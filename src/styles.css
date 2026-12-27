@@ -1,0 +1,1017 @@
+:root {
+  --bg-void: #080c12;
+  --bg-panel: rgba(13, 19, 27, 0.92);
+  --bg-panel-solid: #0f1620;
+  --bg-elevated: #16202e;
+  --bg-hover: #1d2a3b;
+  --border-hairline: rgba(154, 181, 210, 0.16);
+  --border-strong: rgba(154, 181, 210, 0.3);
+
+  --text-primary: #e6edf3;
+  --text-secondary: #95a7bc;
+  --text-muted: #64768c;
+
+  --accent-teal: #4cc9c0;
+  --accent-teal-dim: rgba(76, 201, 192, 0.16);
+  --accent-amber: #e5a445;
+  --accent-amber-dim: rgba(229, 164, 69, 0.16);
+  --accent-danger: #e05a4f;
+  --accent-danger-dim: rgba(224, 90, 79, 0.18);
+  --accent-success: #5bbd86;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.vw-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* Topbar */
+.vw-topbar {
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--bg-panel-solid);
+  border-bottom: 1px solid var(--border-hairline);
+  z-index: 20;
+}
+
+.vw-brand-group,
+.vw-metrics-group,
+.vw-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vw-logo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-primary);
+}
+
+.vw-phase-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.vw-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-hairline);
+}
+
+.vw-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vw-sys-name {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.vw-cluster-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.badge-safe {
+  background: rgba(91, 189, 134, 0.16);
+  color: var(--accent-success);
+  border: 1px solid rgba(91, 189, 134, 0.3);
+}
+
+.badge-warn {
+  background: var(--accent-amber-dim);
+  color: var(--accent-amber);
+  border: 1px solid rgba(229, 164, 69, 0.35);
+}
+
+.badge-danger {
+  background: var(--accent-danger-dim);
+  color: var(--accent-danger);
+  border: 1px solid rgba(224, 90, 79, 0.4);
+}
+
+.vw-metric {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+.vw-metric-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.vw-metric-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.text-amber {
+  color: var(--accent-amber);
+}
+
+.text-teal {
+  color: var(--accent-teal);
+}
+
+.text-danger {
+  color: var(--accent-danger);
+}
+
+.text-success {
+  color: var(--accent-success);
+}
+
+/* Segmented controls & buttons */
+.vw-segmented {
+  display: inline-flex;
+  background: var(--bg-void);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.vw-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.vw-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.vw-seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.vw-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  white-space: nowrap;
+}
+
+.vw-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.vw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.vw-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.vw-btn-xs {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.vw-btn-accent {
+  background: var(--accent-teal-dim);
+  border-color: rgba(76, 201, 192, 0.45);
+  color: var(--accent-teal);
+}
+
+.vw-btn-accent:hover:not(:disabled) {
+  background: rgba(76, 201, 192, 0.25);
+}
+
+.vw-btn-amber {
+  background: var(--accent-amber-dim);
+  border-color: rgba(229, 164, 69, 0.45);
+  color: var(--accent-amber);
+}
+
+.vw-btn-amber:hover:not(:disabled) {
+  background: rgba(229, 164, 69, 0.26);
+}
+
+.vw-btn-danger {
+  background: var(--accent-danger-dim);
+  border-color: rgba(224, 90, 79, 0.45);
+  color: var(--accent-danger);
+}
+
+.vw-btn-ghost {
+  background: transparent;
+  border-color: var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.vw-btn-ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.vw-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.vw-link-btn:hover {
+  color: var(--text-primary);
+}
+
+/* Main Stage */
+.vw-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#tactical-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* Alert & Jump Banners */
+.vw-alert-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(66, 20, 18, 0.92);
+  border: 1px solid rgba(224, 90, 79, 0.6);
+  color: #ffd5d1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.vw-jump-banner {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 310px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(76, 201, 192, 0.45);
+  border-radius: 5px;
+  padding: 9px 12px;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vw-jump-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-teal);
+}
+
+/* Milestones Overlay */
+.vw-milestones {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 268px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  padding: 10px 12px;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+.vw-milestones-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vw-section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.vw-milestones-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vw-milestones-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.vw-milestones-list li.done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.vw-check {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+}
+
+.vw-milestones-list li.done .vw-check {
+  background: rgba(91, 189, 134, 0.22);
+  border-color: var(--accent-success);
+  color: var(--accent-success);
+}
+
+/* Telemetry Log */
+.vw-telemetry {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 268px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.vw-telemetry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.vw-telemetry-list li {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(9, 13, 19, 0.82);
+  border-left: 2px solid var(--text-muted);
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.vw-telemetry-list li.sev-success {
+  border-left-color: var(--accent-success);
+  color: #cdecd9;
+}
+
+.vw-telemetry-list li.sev-warn {
+  border-left-color: var(--accent-amber);
+  color: #f3d7a8;
+}
+
+.vw-telemetry-list li.sev-danger {
+  border-left-color: var(--accent-danger);
+  color: #f7c7c3;
+}
+
+/* Bottom-Center Vitals Strip — centered strictly between left column (280px) and right inspector (294px) */
+.vw-vitals {
+  position: absolute;
+  bottom: 12px;
+  left: 292px;
+  right: 306px;
+  width: fit-content;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  backdrop-filter: blur(8px);
+  z-index: 12;
+  max-width: calc(100% - 598px);
+}
+
+.vw-vitals-hull {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 88px;
+  flex-shrink: 0;
+}
+
+.vw-hull-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.vw-order-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-teal);
+  letter-spacing: 0.05em;
+}
+
+.vw-vitals-bars {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vw-vital-item {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.vw-vital-range {
+  width: auto;
+  min-width: 150px;
+}
+
+.vw-vital-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-vital-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vw-bar-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.vw-bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 100ms linear;
+}
+
+.fill-teal {
+  background: var(--accent-teal);
+}
+
+.fill-amber {
+  background: var(--accent-amber);
+}
+
+.fill-danger {
+  background: var(--accent-danger);
+}
+
+.vw-vitals-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Custom sleek dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #283748 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #283748;
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #3a4f66;
+}
+
+/* Right Contextual Inspector */
+.vw-inspector {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 282px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+}
+
+.vw-panel-block {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  padding: 10px 11px;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vw-flex-grow {
+  flex: 1;
+  min-height: 0;
+}
+
+.vw-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.vw-mono-dim {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-target-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vw-target-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vw-kv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-kv-label {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.vw-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.vw-muted-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.vw-scroll-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.vw-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.vw-contact-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.vw-contact-row.selected {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.vw-contact-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.vw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.vw-contact-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vw-contact-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-cargo-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 115px;
+  overflow-y: auto;
+}
+
+.vw-cargo-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Station Modal */
+.vw-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 13, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+.vw-modal {
+  width: 780px;
+  max-width: 100%;
+  max-height: calc(100vh - 88px);
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.vw-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.vw-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.vw-modal-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.vw-modal-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vw-modal-credits {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 18px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.vw-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.vw-tab:hover {
+  color: var(--text-primary);
+}
+
+.vw-tab.active {
+  color: var(--accent-teal);
+  border-bottom-color: var(--accent-teal);
+}
+
+.vw-modal-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 9px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vw-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vw-item-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vw-item-card.equipped {
+  border-color: rgba(76, 201, 192, 0.55);
+}
+
+.vw-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vw-item-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.vw-item-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.vw-slot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.vw-slot-group:last-child {
+  border-bottom: none;
+}
+
+.vw-slot-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vw-market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-market-table th,
+.vw-market-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.vw-market-table th {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.vw-mobile-only {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .vw-vital-range {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .vw-metrics-group {
+    display: none;
+  }
+  .vw-telemetry {
+    display: none;
+  }
+  .vw-vitals {
+    left: 12px;
+    right: 306px;
+    max-width: calc(100% - 318px);
+  }
+  .vw-slot-row,
+  .vw-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .vw-mobile-only {
+    display: inline-flex;
+  }
+  .vw-inspector {
+    display: none;
+    width: calc(100% - 24px);
+  }
+  .vw-inspector.mobile-open {
+    display: flex;
+  }
+  .vw-milestones {
+    display: none;
+  }
+  .vw-vitals {
+    left: 12px;
+    right: 12px;
+    max-width: calc(100% - 24px);
+    padding: 7px 10px;
+    gap: 8px;
+  }
+}

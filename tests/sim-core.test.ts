@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest';
+import { VoidwrightSim } from '../src/sim-core/simulation';
+import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
+
+function advanceSim(sim: VoidwrightSim, seconds: number): void {
+  const stepSize = 0.05;
+  const steps = Math.ceil(seconds / stepSize);
+  for (let i = 0; i < steps; i++) {
+    sim.step(stepSize);
+  }
+}
+
+describe('Voidwright sim-core Phase 0 invariants', () => {
+  it('generates deterministic Star-Cluster Archipelagos per seed', () => {
+    const a = generateArchipelago(42077, 1);
+    const b = generateArchipelago(42077, 1);
+    const c = generateArchipelago(99991, 1);
+
+    expect(a.stars.size).toBe(b.stars.size);
+    for (const [id, starA] of a.stars.entries()) {
+      const starB = b.stars.get(id)!;
+      expect(starA.x).toBe(starB.x);
+      expect(starA.y).toBe(starB.y);
+      expect(starA.name).toBe(starB.name);
+      expect(starA.hazardLevel).toBe(starB.hazardLevel);
+    }
+
+    // Verify outer cluster Vela Reach shifts angle on a different seed
+    const velaA = a.clusters.find((cl) => cl.id === 'cluster-vela')!;
+    const velaC = c.clusters.find((cl) => cl.id === 'cluster-vela')!;
+    expect(velaA.centerX).not.toBe(velaC.centerX);
+
+    // Local hydration is deterministic too
+    const star = a.stars.get('cluster-vela-0')!;
+    const h1 = hydrateStarSystem(star);
+    const h2 = hydrateStarSystem(star);
+    expect(h1.asteroids).toEqual(h2.asteroids);
+    expect(h1.drones.length).toBe(h2.drones.length);
+  });
+
+  it('completes Core mining, docking, selling, and Deuterium refining loop', () => {
+    const sim = new VoidwrightSim(42077);
+    const snap0 = sim.getSnapshot();
+    const initialCredits = snap0.player.credits;
+    const asteroid = snap0.activeSystem.asteroids[0];
+    expect(asteroid).toBeDefined();
+
+    sim.dispatch({ type: 'MINE', targetId: asteroid.id });
+    advanceSim(sim, 12);
+
+    const afterMine = sim.getSnapshot();
+    expect(afterMine.cargoUsed).toBeGreaterThan(0);
+
+    // Dock at Cradle Exchange & sell cargo
+    const station = afterMine.activeSystem.stations[0];
+    sim.dispatch({ type: 'DOCK', targetId: station.id });
+    advanceSim(sim, 10);
+
+    expect(sim.getSnapshot().player.dockedStationId).toBe(station.id);
+    sim.dispatch({ type: 'SELL_CARGO' });
+
+    const afterSell = sim.getSnapshot();
+    expect(afterSell.cargoUsed).toBe(0);
+    expect(afterSell.player.credits).toBeGreaterThan(initialCredits);
+    expect(afterSell.milestones.find((m) => m.id === 'm1')?.done).toBe(true);
+  });
+
+  it('enforces Scanner, Jump Drive, Fuel, and Hazard gates across the First Void Gulf', () => {
+    const sim = new VoidwrightSim(42077);
+    const snap0 = sim.getSnapshot();
+    const velaStar = snap0.knownStars.find((s) => s.clusterId === 'cluster-vela')!;
+    expect(velaStar).toBeDefined();
+
+    // Gate 1: T1 Scanner at Cradle Prime cannot chart Vela Reach across the Void Gulf
+    expect(snap0.chartedSystemIds.has(velaStar.id)).toBe(false);
+    sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+    expect(sim.getSnapshot().chartedSystemIds.has(velaStar.id)).toBe(false);
+
+    // Gate 2: Jump blocked while uncharted
+    expect(sim.getJumpAssessment(velaStar.id).canJump).toBe(false);
+
+    // Dock, grant test credits, upgrade Scanner T2 + Drive T2 + Tank T2 (keep Shield T1 to test hazard!)
+    const station = snap0.activeSystem.stations[0];
+    sim.dispatch({ type: 'DOCK', targetId: station.id });
+    advanceSim(sim, 8);
+    // Use internal credits via repeated dock/mining shortcut or direct cargo sale simulation
+    (sim as unknown as { player: { credits: number } }).player.credits = 4000;
+
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'tank_t2' });
+    sim.dispatch({ type: 'REFUEL' });
+
+    // Jump to closest Core edge star facing Vela Reach
+    const coreEdgeStars = sim.getSnapshot().knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0');
+    coreEdgeStars.sort(
+      (a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y),
+    );
+    const launchStar = coreEdgeStars[0];
+    expect(sim.getJumpAssessment(launchStar.id).canJump).toBe(true);
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: launchStar.id });
+    advanceSim(sim, 3);
+    expect(sim.getSnapshot().currentSystemId).toBe(launchStar.id);
+
+    // Run Deep-Space Ping with T2 Scanner -> should chart Vela Reach stars across the Gulf!
+    sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+    const afterPing = sim.getSnapshot();
+    const chartedVela = afterPing.knownStars.find(
+      (s) => s.clusterId === 'cluster-vela' && afterPing.chartedSystemIds.has(s.id),
+    );
+    expect(chartedVela).toBeDefined();
+    expect(afterPing.milestones.find((m) => m.id === 'm3')?.done).toBe(true);
+
+    // Cross the Void Gulf into Vela Reach!
+    const jumpCheck = sim.getJumpAssessment(chartedVela!.id);
+    expect(jumpCheck.canJump).toBe(true);
+    expect(jumpCheck.isGulfCrossing).toBe(true);
+    const fuelBefore = sim.getSnapshot().player.fuel;
+
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela!.id });
+    advanceSim(sim, 3);
+
+    const arrived = sim.getSnapshot();
+    expect(arrived.currentSystemId).toBe(chartedVela!.id);
+    expect(arrived.player.fuel).toBeLessThan(fuelBefore);
+    expect(arrived.milestones.find((m) => m.id === 'm4')?.done).toBe(true);
+
+    // Gate 3: Radiation hazard drains T1 Shield (hazardRating 0 < hazardLevel 1)
+    const shieldBefore = arrived.player.shield;
+    advanceSim(sim, 2);
+    expect(sim.getSnapshot().player.hazardDamageRate).toBeGreaterThan(0);
+    expect(sim.getSnapshot().player.shield).toBeLessThan(shieldBefore);
+  });
+
+  it('drops persistent player wreck on deep-space destruction and honors distance-scaled insurance', () => {
+    const sim = new VoidwrightSim(42077);
+    const snap0 = sim.getSnapshot();
+    const station = snap0.activeSystem.stations[0];
+    sim.dispatch({ type: 'DOCK', targetId: station.id });
+    advanceSim(sim, 8);
+
+    // Give credits, buy Aegis hull + T2 modules + Near-Gulf Insurance (<= 28 LY)
+    const internalPlayer = (sim as unknown as { player: { credits: number; cargo: Record<string, number>; hull: number; shield: number } }).player;
+    internalPlayer.credits = 12000;
+    sim.dispatch({ type: 'BUY_HULL', hullId: 'aegis' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'tank_t2' });
+    sim.dispatch({ type: 'REFUEL' });
+
+    const quote = sim.getInsuranceQuote('deep_frontier');
+    expect(quote).toBeGreaterThan(0);
+    sim.dispatch({ type: 'BUY_INSURANCE', tierId: 'deep_frontier' });
+    expect(sim.getSnapshot().player.insuranceTier).toBe('deep_frontier');
+
+    // Hop to Core edge -> scan -> jump to Vela Reach with valuable cargo
+    const velaStar = sim.getSnapshot().knownStars.find((s) => s.clusterId === 'cluster-vela')!;
+    const coreEdge = sim
+      .getSnapshot()
+      .knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0')
+      .sort((a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y))[0];
+
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
+    advanceSim(sim, 2.5);
+    sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+
+    const chartedVela = sim
+      .getSnapshot()
+      .knownStars.find((s) => s.clusterId === 'cluster-vela' && sim.getSnapshot().chartedSystemIds.has(s.id))!;
+
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
+    advanceSim(sim, 2.5);
+    expect(sim.getSnapshot().currentSystemId).toBe(chartedVela.id);
+
+    // Put Helion-3 in cargo and let radiation destroy ship (shield T1 -> hazard drain!)
+    internalPlayer.cargo.helion3 = 10;
+    internalPlayer.shield = 0;
+    internalPlayer.hull = 5;
+    advanceSim(sim, 2);
+
+    // Should respawn docked at Cradle Exchange with Aegis hull preserved (insured!), cargo gone
+    const afterDeath = sim.getSnapshot();
+    expect(afterDeath.currentSystemId).toBe('core-0');
+    expect(afterDeath.player.dockedStationId).toBe('station-cradle-exchange');
+    expect(afterDeath.player.hullId).toBe('aegis'); // Insurance reprinted Aegis!
+    expect(afterDeath.player.insuranceTier).toBe('none'); // Claim consumed
+    expect(afterDeath.cargoUsed).toBe(0);
+
+    // Verify persistent player wreck exists when jumping back to chartedVela!
+    sim.dispatch({ type: 'REFUEL' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'shield_t2' });
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
+    advanceSim(sim, 2.5);
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
+    advanceSim(sim, 2.5);
+
+    const returned = sim.getSnapshot();
+    const playerWreck = returned.activeSystem.wrecks.find((w) => w.origin === 'player');
+    expect(playerWreck).toBeDefined();
+    expect(playerWreck?.cargo.helion3).toBe(10);
+  });
+
+  it('refines Deuterium Ice into emergency jump fuel in deep space', () => {
+    const sim = new VoidwrightSim(42077);
+    const p = (sim as unknown as { player: { fuel: number; cargo: Record<string, number> } }).player;
+    p.fuel = 40;
+    p.cargo.deuterium = 3;
+
+    sim.dispatch({ type: 'REFINE_DEUTERIUM', units: 2 });
+    const after = sim.getSnapshot();
+    expect(after.player.fuel).toBe(76);
+    expect(after.player.cargo.deuterium).toBe(1);
+  });
+});

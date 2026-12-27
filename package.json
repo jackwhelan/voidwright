@@ -1,0 +1,21 @@
+{
+  "name": "voidwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voidwright Phase 0 — One-Gulf Vertical Slice (Command-first tactical space sim with deterministic star-cluster archipelago)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && SINGLE_FILE=1 vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vite-plugin-singlefile": "^2.0.3",
+    "vitest": "^2.1.8"
+  }
+}

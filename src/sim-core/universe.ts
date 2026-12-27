@@ -1,0 +1,548 @@
+import { hashCoords, hashString, SeededRng } from './prng';
+import type {
+  ActiveSystemState,
+  AsteroidNode,
+  ClusterSummary,
+  DerelictEntity,
+  DroneEntity,
+  HazardType,
+  PlanetBody,
+  ResourceId,
+  SecurityZone,
+  StarSystemDef,
+  StationEntity,
+  SystemDelta,
+} from './types';
+
+const STAR_PREFIXES = [
+  'Vela', 'Kestrel', 'Aurelia', 'Sable', 'Cinder', 'Orrery', 'Helios',
+  'Marrow', 'Vespera', 'Caldera', 'Nadir', 'Tarsus', 'Boreal', 'Thule',
+  'Kessler', 'Arctis', 'Cygnus', 'Pyre', 'Draco', 'Solace', 'Verge', 'Omen',
+];
+
+const STAR_SUFFIXES = [
+  'Prime', 'Reach', 'Drift', 'Gate', 'Basin', 'Hollow', 'Spire',
+  'Crossing', 'Shallows', 'Cairn', 'Relay', 'Vault', 'Rift', 'Skerry',
+  'Anchor', 'Point', 'Vigil', 'Step', 'Crown', 'Watch',
+];
+
+const CLUSTER_NAMES = [
+  'Vela Reach',
+  'Ashen Drift',
+  'Kestrel Rim',
+  'Orrery Shoals',
+  'Sable Expanse',
+  'Caldera Verge',
+  'Nadir Archipelago',
+  'Boreal Shallows',
+  'Kessler Margin',
+  'Thule Basin',
+  'Cygnus Hollow',
+  'Pyre Crown',
+];
+
+const STAR_COLORS = ['#f4d58d', '#f6b36b', '#d9e6f2', '#9ec5e8', '#e88b6d'];
+const PLANET_COLORS = ['#7c8fa3', '#b8865b', '#56787e', '#9c6654', '#5c7c9e', '#8f7d64'];
+const PLANET_CLASSES = ['Rocky Barren', 'Silicate Rim', 'Cryo-Crust', 'Gas Dwarf', 'Iron Core', 'Tidal Arid'];
+
+export const CORE_HOME_SYSTEM_ID = 'core-0';
+
+export interface GeneratedUniverse {
+  stars: Map<string, StarSystemDef>;
+  clusters: ClusterSummary[];
+}
+
+/**
+ * Generates the deterministic Star-Cluster Archipelago around (0, 0).
+ * Cell (0,0) is always the safe Cradle Core cluster.
+ * Surrounding rings generate distinct star clusters separated by wide, hazardous Void Gulfs.
+ * Any additional distant macro-cell (cx, cy) can be generated deterministically on demand.
+ */
+export function generateArchipelago(worldSeed: number, cellRadius = 1): GeneratedUniverse {
+  const stars = new Map<string, StarSystemDef>();
+  const clusters: ClusterSummary[] = [];
+
+  // 1. Cradle Core Cluster at (0, 0) — safe learning zone (~0 to 9 LY)
+  const coreCluster = generateCoreCluster(worldSeed);
+  clusters.push(coreCluster.summary);
+  for (const s of coreCluster.stars) stars.set(s.id, s);
+
+  // 2. Hand-paced Inner Gulf Ring (3 distinct outer clusters across the First & Second Void Gulfs)
+  // Using deterministic angle offsets from worldSeed so every seed feels fresh while guaranteeing
+  // crisp Phase 0 progression pacing (Vela Reach ~21 LY, Ashen Drift ~31 LY, Kestrel Rim ~36 LY).
+  const ringRng = new SeededRng(hashCoords(worldSeed, 11, 23, 7));
+  const baseAngle = ringRng.range(0, Math.PI * 2);
+
+  const innerRingSpecs: Array<{
+    id: string;
+    name: string;
+    angleOffset: number;
+    distLY: number;
+    starCount: number;
+    hazardLevel: number;
+    hazardType: HazardType;
+    security: SecurityZone;
+  }> = [
+    {
+      id: 'cluster-vela',
+      name: 'Vela Reach',
+      angleOffset: 0.15,
+      distLY: 27.5,
+      starCount: 5,
+      hazardLevel: 1,
+      hazardType: 'RADIATION',
+      security: 'FRONTIER',
+    },
+    {
+      id: 'cluster-ashen',
+      name: 'Ashen Drift',
+      angleOffset: 2.25,
+      distLY: 38.5,
+      starCount: 5,
+      hazardLevel: 2,
+      hazardType: 'GRAV_SHEAR',
+      security: 'DEEP_VOID',
+    },
+    {
+      id: 'cluster-kestrel',
+      name: 'Kestrel Rim',
+      angleOffset: 4.35,
+      distLY: 30.5,
+      starCount: 5,
+      hazardLevel: 1,
+      hazardType: 'RADIATION',
+      security: 'FRONTIER',
+    },
+  ];
+
+  for (let i = 0; i < innerRingSpecs.length; i++) {
+    const spec = innerRingSpecs[i];
+    const angle = baseAngle + spec.angleOffset + ringRng.range(-0.16, 0.16);
+    const cx = Math.cos(angle) * spec.distLY;
+    const cy = Math.sin(angle) * spec.distLY;
+    const generated = generateClusterAt(
+      worldSeed,
+      spec.id,
+      spec.name,
+      i + 1,
+      0,
+      cx,
+      cy,
+      spec.starCount,
+      spec.security,
+      spec.hazardLevel,
+      spec.hazardType,
+    );
+    clusters.push(generated.summary);
+    for (const s of generated.stars) stars.set(s.id, s);
+  }
+
+  // 3. Outer procedural archipelago macro-cells (truly infinite extensible grid)
+  const cellSizeLY = 54;
+  for (let gx = -cellRadius; gx <= cellRadius; gx++) {
+    for (let gy = -cellRadius; gy <= cellRadius; gy++) {
+      if (gx === 0 && gy === 0) continue;
+      const cellRng = new SeededRng(hashCoords(worldSeed, gx, gy, 991));
+      const centerX = gx * cellSizeLY + cellRng.range(-8, 8);
+      const centerY = gy * cellSizeLY + cellRng.range(-8, 8);
+      const dist = Math.hypot(centerX, centerY);
+      if (dist < 48) continue; // Keep clear Void Gulf around inner clusters
+
+      const cid = `cell_${gx}_${gy}`;
+      const nameIdx = Math.abs(hashCoords(worldSeed, gx, gy, 31)) % CLUSTER_NAMES.length;
+      const cname = `${CLUSTER_NAMES[nameIdx]} ${Math.abs(gx * 3 + gy * 7) + 1}`;
+      const hazardLevel = dist > 62 ? 3 : 2;
+      const hazardType: HazardType = hazardLevel >= 3 ? 'ION_STORM' : 'GRAV_SHEAR';
+      const generated = generateClusterAt(
+        worldSeed,
+        cid,
+        cname,
+        gx,
+        gy,
+        centerX,
+        centerY,
+        cellRng.int(4, 6),
+        'DEEP_VOID',
+        hazardLevel,
+        hazardType,
+      );
+      clusters.push(generated.summary);
+      for (const s of generated.stars) stars.set(s.id, s);
+    }
+  }
+
+  return { stars, clusters };
+}
+
+function generateCoreCluster(worldSeed: number): { stars: StarSystemDef[]; summary: ClusterSummary } {
+  const rng = new SeededRng(hashCoords(worldSeed, 0, 0, 1));
+  const coreNames = [
+    'Cradle Prime',
+    'Anvil Belt',
+    'Ochre Gate',
+    'Loom Reach',
+    'Skerry Watch',
+    'Meridian Edge',
+  ];
+
+  // Cradle Prime at exact origin (0,0), surrounded by 5 evenly spaced inner Core stars (~6.5 - 8.5 LY)
+  const stars: StarSystemDef[] = [];
+  stars.push({
+    id: CORE_HOME_SYSTEM_ID,
+    name: coreNames[0],
+    clusterId: 'cluster-core',
+    clusterName: 'Cradle Core',
+    x: 0,
+    y: 0,
+    distanceLY: 0,
+    starColor: '#f4d58d',
+    starRadius: 34,
+    security: 'CORE',
+    hazardType: 'NONE',
+    hazardLevel: 0,
+    hasCoreStation: true,
+    neighbors: [],
+    seed: hashString(`${worldSeed}:core-0`),
+  });
+
+  for (let i = 1; i < coreNames.length; i++) {
+    const angle = ((i - 1) / (coreNames.length - 1)) * Math.PI * 2 + rng.range(-0.22, 0.22);
+    const radius = rng.range(6.4, 8.6);
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    stars.push({
+      id: `core-${i}`,
+      name: coreNames[i],
+      clusterId: 'cluster-core',
+      clusterName: 'Cradle Core',
+      x,
+      y,
+      distanceLY: Math.hypot(x, y),
+      starColor: rng.pick(STAR_COLORS),
+      starRadius: rng.range(26, 33),
+      security: 'CORE',
+      hazardType: 'NONE',
+      hazardLevel: 0,
+      hasCoreStation: false,
+      neighbors: [],
+      seed: hashString(`${worldSeed}:core-${i}`),
+    });
+  }
+
+  connectClusterStars(stars);
+
+  return {
+    stars,
+    summary: {
+      id: 'cluster-core',
+      name: 'Cradle Core',
+      cx: 0,
+      cy: 0,
+      centerX: 0,
+      centerY: 0,
+      distanceLY: 0,
+      security: 'CORE',
+      hazardLevel: 0,
+      starIds: stars.map((s) => s.id),
+    },
+  };
+}
+
+function generateClusterAt(
+  worldSeed: number,
+  clusterId: string,
+  clusterName: string,
+  cx: number,
+  cy: number,
+  centerX: number,
+  centerY: number,
+  starCount: number,
+  security: SecurityZone,
+  hazardLevel: number,
+  hazardType: HazardType,
+): { stars: StarSystemDef[]; summary: ClusterSummary } {
+  const rng = new SeededRng(hashString(`${worldSeed}:${clusterId}`));
+  const stars: StarSystemDef[] = [];
+  const usedNames = new Set<string>();
+
+  for (let i = 0; i < starCount; i++) {
+    const angle = (i / starCount) * Math.PI * 2 + rng.range(-0.35, 0.35);
+    const spread = i === 0 ? rng.range(0.5, 2.0) : rng.range(3.8, 6.8);
+    const x = centerX + Math.cos(angle) * spread;
+    const y = centerY + Math.sin(angle) * spread;
+
+    let name = '';
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = `${rng.pick(STAR_PREFIXES)} ${rng.pick(STAR_SUFFIXES)}`;
+      if (!usedNames.has(candidate)) {
+        name = candidate;
+        break;
+      }
+    }
+    if (!name) name = `${clusterName} ${i + 1}`;
+    usedNames.add(name);
+
+    const id = `${clusterId}-${i}`;
+    stars.push({
+      id,
+      name,
+      clusterId,
+      clusterName,
+      x,
+      y,
+      distanceLY: Math.hypot(x, y),
+      starColor: rng.pick(STAR_COLORS),
+      starRadius: rng.range(26, 36),
+      security,
+      hazardType,
+      hazardLevel,
+      hasCoreStation: false,
+      neighbors: [],
+      seed: hashString(`${worldSeed}:${id}`),
+    });
+  }
+
+  connectClusterStars(stars);
+
+  return {
+    stars,
+    summary: {
+      id: clusterId,
+      name: clusterName,
+      cx,
+      cy,
+      centerX,
+      centerY,
+      distanceLY: Math.hypot(centerX, centerY),
+      security,
+      hazardLevel,
+      starIds: stars.map((s) => s.id),
+    },
+  };
+}
+
+/** Builds a clean MST + 1 extra loop edge inside a cluster so intra-cluster links look organic. */
+function connectClusterStars(stars: StarSystemDef[]): void {
+  if (stars.length <= 1) return;
+  const connected = new Set<number>([0]);
+  const addLink = (aIdx: number, bIdx: number) => {
+    const a = stars[aIdx];
+    const b = stars[bIdx];
+    if (!a.neighbors.includes(b.id)) a.neighbors.push(b.id);
+    if (!b.neighbors.includes(a.id)) b.neighbors.push(a.id);
+  };
+
+  while (connected.size < stars.length) {
+    let bestA = -1;
+    let bestB = -1;
+    let bestDist = Infinity;
+    for (const aIdx of connected) {
+      for (let bIdx = 0; bIdx < stars.length; bIdx++) {
+        if (connected.has(bIdx)) continue;
+        const d = Math.hypot(stars[aIdx].x - stars[bIdx].x, stars[aIdx].y - stars[bIdx].y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestA = aIdx;
+          bestB = bIdx;
+        }
+      }
+    }
+    if (bestA >= 0 && bestB >= 0) {
+      addLink(bestA, bestB);
+      connected.add(bestB);
+    } else {
+      break;
+    }
+  }
+
+  // Add one secondary loop link for tactical routing inside the cluster
+  if (stars.length >= 4) {
+    let bestA = -1;
+    let bestB = -1;
+    let bestDist = Infinity;
+    for (let i = 0; i < stars.length; i++) {
+      for (let j = i + 1; j < stars.length; j++) {
+        if (stars[i].neighbors.includes(stars[j].id)) continue;
+        const d = Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestA = i;
+          bestB = j;
+        }
+      }
+    }
+    if (bestA >= 0 && bestB >= 0) addLink(bestA, bestB);
+  }
+}
+
+/**
+ * Deterministically hydrates a Star System's local tactical space from its seed + sparse delta.
+ */
+export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): ActiveSystemState {
+  const rng = new SeededRng(star.seed);
+  const planets: PlanetBody[] = [];
+  const stations: StationEntity[] = [];
+  const asteroids: AsteroidNode[] = [];
+  const drones: DroneEntity[] = [];
+  const derelicts: DerelictEntity[] = [];
+
+  // Planets on distinct orbital bands
+  const planetCount = rng.int(2, 4);
+  for (let i = 0; i < planetCount; i++) {
+    const orbitRadius = 210 + i * 185 + rng.range(-25, 25);
+    planets.push({
+      id: `${star.id}-p${i}`,
+      name: `${star.name} ${['I', 'II', 'III', 'IV', 'V'][i]}`,
+      orbitRadius,
+      orbitAngle: rng.range(0, Math.PI * 2),
+      orbitSpeed: rng.range(0.012, 0.032) / (i + 1),
+      radius: rng.range(14, 28),
+      color: rng.pick(PLANET_COLORS),
+      ringed: rng.next() > 0.72,
+      classification: rng.pick(PLANET_CLASSES),
+    });
+  }
+
+  // Core Exchange station in Cradle Prime
+  if (star.hasCoreStation) {
+    stations.push({
+      id: 'station-cradle-exchange',
+      name: 'Cradle Exchange',
+      x: 260,
+      y: -115,
+      dockRadius: 86,
+      role: 'Core Trade Hub, Shipyard & Insurer',
+    });
+  }
+
+  // Resource pool based on distance & zone
+  const beltResources: ResourceId[] =
+    star.security === 'CORE'
+      ? star.hasCoreStation
+        ? ['ferrite', 'ferrite', 'silicate', 'deuterium', 'silicate']
+        : ['ferrite', 'silicate', 'deuterium', 'deuterium', 'silicate']
+      : star.security === 'FRONTIER'
+        ? ['helion3', 'helion3', 'deuterium', 'silicate', 'helion3']
+        : ['aetherite', 'aetherite', 'helion3', 'deuterium', 'aetherite'];
+
+  const asteroidCount = star.hasCoreStation ? 6 : rng.int(5, 8);
+  for (let i = 0; i < asteroidCount; i++) {
+    const aid = `${star.id}-ast${i}`;
+    // In Cradle Prime, place initial asteroids close to the station for immediate gratification
+    const beltRadius =
+      star.hasCoreStation && i < 3
+        ? rng.range(360, 480)
+        : rng.range(260, 760);
+    const angle =
+      star.hasCoreStation && i < 3
+        ? -0.45 + (i - 1) * 0.42
+        : (i / asteroidCount) * Math.PI * 2 + rng.range(-0.3, 0.3);
+
+    const resId = beltResources[i % beltResources.length];
+    const maxAmount =
+      resId === 'aetherite'
+        ? rng.int(22, 36)
+        : resId === 'helion3'
+          ? rng.int(30, 48)
+          : rng.int(45, 75);
+    const persistedAmount = delta?.asteroidAmounts[aid];
+    const amount = persistedAmount !== undefined ? persistedAmount : maxAmount;
+
+    if (amount > 0) {
+      asteroids.push({
+        id: aid,
+        name: `${resId.charAt(0).toUpperCase() + resId.slice(1)} Vein ${i + 1}`,
+        resourceId: resId,
+        x: Math.cos(angle) * beltRadius,
+        y: Math.sin(angle) * beltRadius,
+        radius: rng.range(13, 21),
+        amount,
+        maxAmount,
+      });
+    }
+  }
+
+  // Derelict Megastructures & Rogue Automated Drones in Frontier / Deep Void systems
+  if (star.security !== 'CORE') {
+    const derelictCount = star.security === 'DEEP_VOID' ? rng.int(1, 2) : rng.next() > 0.25 ? 1 : 0;
+    const derelictAnchors: Array<{ x: number; y: number }> = [];
+
+    for (let i = 0; i < derelictCount; i++) {
+      const did = `${star.id}-der${i}`;
+      const angle = rng.range(0, Math.PI * 2);
+      const dist = rng.range(420, 680);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      derelictAnchors.push({ x: dx, y: dy });
+
+      const alreadySalvaged = delta?.salvagedDerelictIds.includes(did) ?? false;
+      const loot: Partial<Record<ResourceId, number>> =
+        star.security === 'DEEP_VOID'
+          ? { relic: rng.int(2, 3), aetherite: rng.int(6, 12) }
+          : { relic: 1, helion3: rng.int(8, 14) };
+
+      derelicts.push({
+        id: did,
+        name: star.security === 'DEEP_VOID' ? `Precursor Vault ${i + 1}` : `Derelict Relay Hull ${i + 1}`,
+        x: dx,
+        y: dy,
+        radius: 26,
+        salvaged: alreadySalvaged,
+        salvageProgress: alreadySalvaged ? 1 : 0,
+        loot: alreadySalvaged ? {} : loot,
+      });
+    }
+
+    const droneCount = star.security === 'DEEP_VOID' ? rng.int(2, 4) : rng.int(1, 3);
+    for (let i = 0; i < droneCount; i++) {
+      const drId = `${star.id}-drn${i}`;
+      if (delta?.destroyedDroneIds.includes(drId)) continue;
+
+      const anchor =
+        derelictAnchors[i % Math.max(1, derelictAnchors.length)] ?? {
+          x: Math.cos(rng.range(0, Math.PI * 2)) * rng.range(360, 620),
+          y: Math.sin(rng.range(0, Math.PI * 2)) * rng.range(360, 620),
+        };
+      const isSentinel = star.security === 'DEEP_VOID' && i === 0;
+      const angle = rng.range(0, Math.PI * 2);
+
+      drones.push({
+        id: drId,
+        name: isSentinel ? `Sentinel Enforcer ${i + 1}` : `Rogue Patrol Drone ${i + 1}`,
+        variant: isSentinel ? 'sentinel' : 'scout',
+        x: anchor.x + Math.cos(angle) * 110,
+        y: anchor.y + Math.sin(angle) * 110,
+        vx: 0,
+        vy: 0,
+        angle,
+        anchorX: anchor.x,
+        anchorY: anchor.y,
+        patrolRadius: 135,
+        aggroRange: isSentinel ? 380 : 320,
+        hull: isSentinel ? 260 : 105,
+        maxHull: isSentinel ? 260 : 105,
+        shield: isSentinel ? 160 : 60,
+        maxShield: isSentinel ? 160 : 60,
+        dps: isSentinel ? 24 : 11,
+        weaponRange: isSentinel ? 310 : 240,
+        fireCooldown: rng.range(0.2, 0.8),
+        speed: isSentinel ? 125 : 155,
+        loot: isSentinel
+          ? { relic: 1, aetherite: rng.int(4, 7) }
+          : { helion3: rng.int(4, 8), deuterium: rng.int(3, 6) },
+      });
+    }
+  }
+
+  return {
+    star,
+    planets,
+    stations,
+    asteroids,
+    drones,
+    derelicts,
+    wrecks: delta ? delta.wrecks.map((w) => ({ ...w, cargo: { ...w.cargo } })) : [],
+    projectiles: [],
+    beams: [],
+  };
+}
