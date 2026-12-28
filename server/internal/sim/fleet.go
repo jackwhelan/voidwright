@@ -821,6 +821,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 								CreatedAt: w.simTime,
 							})
 							sys.Drones = append(sys.Drones[:targetIdx], sys.Drones[targetIdx+1:]...)
+							w.creditDroneKillLocked(ps.ID, sys.Star.ID)
 						}
 					}
 				} else {

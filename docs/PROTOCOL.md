@@ -10,7 +10,7 @@
 | :--- | :--- | :--- |
 | `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
-| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` guest upgrade) → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
@@ -25,6 +25,18 @@
 - `cmd`: `{ clientSeq, command: { type, ... } }` (supports Phase 0/1 `SimCommand`s + Phase 2 `MultiplayerCommand`s)
 - `ping`: `{ clientTimeMs }`
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
+
+#### Contracts
+The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward:
+
+| Kind | Terms | Completed when |
+| :--- | :--- | :--- |
+| `haul` | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which is transferred to the issuer |
+| `bounty` | `quantity` drones | Paid automatically on the final kill in the target system after accepting (no `COMPLETE_CONTRACT`) |
+| `chart` | target uncharted by the issuer | Assignee has charted the target; the issuer receives the chart |
+| `escort` | target differs from the issuer's system | Assignee and issuer are both in the target system |
+
+Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`

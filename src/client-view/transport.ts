@@ -524,11 +524,17 @@ export class RemoteWsTransport implements SimTransport {
   }
 }
 
+/** Storage key for a guest's session token: the only proof of ownership for a passwordless callsign. */
+export function guestTokenKey(wsUrl: string, callsign: string): string {
+  return `voidwright_mp_guest_token:${wsUrl.trim()}:${callsign.trim().toLowerCase()}`;
+}
+
 export async function authenticateServer(
   wsUrl: string,
   action: 'guest' | 'register' | 'login',
   callsign: string,
   password?: string,
+  guestToken?: string | null,
 ): Promise<{ playerId: string; callsign: string; token: string }> {
   const httpBase = wsUrl
     .replace(/^wss:\/\//i, 'https://')
@@ -542,7 +548,10 @@ export async function authenticateServer(
         : `${httpBase}/api/auth/login`;
   const resp = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(action === 'guest' && guestToken ? { Authorization: `Bearer ${guestToken}` } : {}),
+    },
     body: JSON.stringify(action === 'guest' ? { callsign } : { callsign, password }),
   });
   const data = (await resp.json()) as { error?: string; playerId?: string; callsign?: string; token?: string };

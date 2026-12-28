@@ -49,6 +49,7 @@ import {
 import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
+  guestTokenKey,
   LocalSimTransport,
   RemoteWsTransport,
   SAVE_STORAGE_KEY,
@@ -227,8 +228,15 @@ export class VoidwrightApp {
     this.renderMpModal(true);
 
     try {
-      const auth = await authenticateServer(url, action, callsign, password);
+      let guestToken: string | null = null;
       try {
+        guestToken = window.localStorage.getItem(guestTokenKey(url, callsign));
+      } catch {
+        // Ignore storage errors
+      }
+      const auth = await authenticateServer(url, action, callsign, password, guestToken);
+      try {
+        if (action === 'guest') window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
         window.localStorage.setItem('voidwright_mp_url', url);
         window.localStorage.setItem('voidwright_mp_callsign', auth.callsign);
       } catch {
@@ -2453,7 +2461,7 @@ export class VoidwrightApp {
       fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
       ords: snap.multiplayer?.marketOrders?.length ?? 0,
-      ctrs: snap.multiplayer?.contracts?.length ?? 0,
+      ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
       bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });
     if (!force && modalKey === this.lastModalKey) return;

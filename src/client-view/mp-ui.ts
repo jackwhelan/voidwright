@@ -1,6 +1,6 @@
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
-import type { MultiplayerCommand, ResourceId, SimStateSnapshot } from '../sim-core/types';
+import type { ContractItem, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import type { ConnectionState, TransportMode } from './transport';
 
@@ -132,6 +132,48 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   `;
 }
 
+type ContractKind = ContractItem['kind'];
+
+/** Systems the server will accept as a target for this contract kind. */
+export function contractTargetStars(snap: SimStateSnapshot, kind: ContractKind): StarSystemDef[] {
+  const publicDocks = new Set(
+    (snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId),
+  );
+  return snap.knownStars.filter((s) => {
+    const charted = snap.chartedSystemIds.has(s.id);
+    if (kind === 'chart') return !charted;
+    if (kind === 'haul') return charted && (s.hasCoreStation || publicDocks.has(s.id));
+    if (kind === 'bounty') return charted && s.security !== 'CORE';
+    return charted && s.id !== snap.currentSystemId;
+  });
+}
+
+function contractTargetOptionsHtml(snap: SimStateSnapshot, kind: ContractKind): string {
+  return (
+    contractTargetStars(snap, kind)
+      .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+      .join('') || '<option value="">No eligible system</option>'
+  );
+}
+
+export function describeContractTerms(c: ContractItem, stars: readonly StarSystemDef[]): string {
+  const where = stars.find((s) => s.id === c.targetSystemId)?.name ?? c.targetSystemId;
+  switch (c.kind) {
+    case 'haul':
+      return c.resourceId && c.quantity
+        ? `Deliver ${c.quantity} ${RESOURCES[c.resourceId]?.shortName ?? c.resourceId} to ${where}`
+        : 'No delivery terms (cannot be completed)';
+    case 'bounty':
+      return c.quantity
+        ? `Destroy ${c.quantity} drone${c.quantity === 1 ? '' : 's'} in ${where} (pays on final kill)`
+        : 'No kill target (cannot be completed)';
+    case 'chart':
+      return `Share chart data for ${where}`;
+    case 'escort':
+      return `Meet the issuer in ${where}`;
+  }
+}
+
 export function renderContractsTabHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
   if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to browse Contracts &amp; Bounties.</p>';
@@ -144,11 +186,13 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
         <div>
           <strong>${escapeHtml(c.title)}</strong> <span class="vw-badge ${c.status === 'completed' ? 'badge-safe' : 'badge-warn'}">${escapeHtml(c.status.toUpperCase())}</span>
           <div class="vw-mono-dim">${escapeHtml(c.kind.toUpperCase())} · ${c.rewardCredits.toLocaleString()} cr · by ${escapeHtml(c.issuerCallsign)}</div>
+          <div class="vw-mono-dim">${escapeHtml(describeContractTerms(c, snap.knownStars))}${c.collateralCredits > 0 ? ` · ${c.collateralCredits.toLocaleString()} cr collateral` : ''}</div>
         </div>
         <div class="vw-btn-row">
           ${c.status === 'open' && c.issuerId !== mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-accept-ctr="${escapeHtml(c.id)}">Accept</button>` : ''}
-          ${c.status === 'accepted' && c.assigneeId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-mp-complete-ctr="${escapeHtml(c.id)}">Complete</button>` : ''}
-          ${c.status === 'open' && c.issuerId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Cancel</button>` : ''}
+          ${c.status === 'accepted' && c.assigneeId === mp.playerId && c.kind !== 'bounty' ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-mp-complete-ctr="${escapeHtml(c.id)}">Complete</button>` : ''}
+          ${c.status === 'accepted' && c.assigneeId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Abandon</button>` : ''}
+          ${(c.status === 'open' || c.status === 'accepted') && c.issuerId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Cancel</button>` : ''}
         </div>
       </div>`,
     )
@@ -160,6 +204,9 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
       <div class="vw-form-grid">
         <input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title" />
         <select id="mp-ctr-kind" class="vw-input"><option value="haul">Haul</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
+        <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
+        <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${RESOURCE_LIST.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}</select>
+        <input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" />
         <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" />
       </div>
       <button id="btn-mp-create-ctr" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Post Contract</button>
@@ -230,11 +277,31 @@ export function bindMpStationEvents(
     const credits = Number((container.querySelector('#mp-p2p-cr') as HTMLInputElement)?.value || 0);
     dispatch({ type: 'P2P_TRANSFER', targetCallsign, credits });
   });
+  const ctrKind = container.querySelector<HTMLSelectElement>('#mp-ctr-kind');
+  ctrKind?.addEventListener('change', () => {
+    const kind = ctrKind.value as ContractKind;
+    container.querySelector('#mp-ctr-target')!.innerHTML = contractTargetOptionsHtml(snap, kind);
+    container.querySelector('#mp-ctr-res')!.classList.toggle('hidden', kind !== 'haul');
+    const qty = container.querySelector<HTMLInputElement>('#mp-ctr-qty')!;
+    qty.classList.toggle('hidden', kind !== 'haul' && kind !== 'bounty');
+    qty.placeholder = kind === 'bounty' ? 'Drones to destroy' : 'Units to deliver';
+    qty.value = kind === 'bounty' ? '1' : '10';
+  });
   container.querySelector('#btn-mp-create-ctr')?.addEventListener('click', () => {
     const title = (container.querySelector('#mp-ctr-title') as HTMLInputElement)?.value ?? 'Contract';
     const kind = (container.querySelector('#mp-ctr-kind') as HTMLSelectElement)?.value as 'haul' | 'bounty' | 'chart' | 'escort';
     const rewardCredits = Number((container.querySelector('#mp-ctr-reward') as HTMLInputElement)?.value || 500);
-    dispatch({ type: 'CREATE_CONTRACT', kind, targetSystemId: snap.currentSystemId, rewardCredits, title });
+    const targetSystemId = (container.querySelector('#mp-ctr-target') as HTMLSelectElement)?.value ?? '';
+    const resourceId = (container.querySelector('#mp-ctr-res') as HTMLSelectElement)?.value as ResourceId;
+    const quantity = Number((container.querySelector('#mp-ctr-qty') as HTMLInputElement)?.value || 0);
+    dispatch({
+      type: 'CREATE_CONTRACT',
+      kind,
+      targetSystemId,
+      rewardCredits,
+      title,
+      ...(kind === 'haul' ? { resourceId, quantity } : kind === 'bounty' ? { quantity } : {}),
+    });
   });
   container.querySelectorAll<HTMLButtonElement>('[data-mp-accept-ctr]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'ACCEPT_CONTRACT', contractId: b.dataset.mpAcceptCtr! })),

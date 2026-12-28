@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { escapeHtml } from '../src/client-view/empire-ui';
 import {
+  authenticateServer,
   computeReconnectBackoffMs,
+  guestTokenKey,
   hydrateWireSnapshot,
   interpolatePeers,
   lerpAngle,
@@ -129,5 +131,23 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(escaped).not.toContain('<img');
     expect(escaped).not.toContain('"');
     expect(escaped).toBe('&lt;img src=x onerror=&quot;alert(&#39;xss&#39;)&quot;&gt;&amp;');
+  });
+
+  it('sends the saved guest token only for guest auth, and scopes it per server and callsign', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ playerId: 'p1', callsign: 'Nav', token: 'new' }), { status: 201 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await authenticateServer('wss://a.example/ws', 'guest', 'Nav', undefined, 'saved');
+      await authenticateServer('wss://a.example/ws', 'guest', 'Nav');
+      await authenticateServer('wss://a.example/ws', 'login', 'Nav', 'secret1', 'saved');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const auth = fetchMock.mock.calls.map(([, init]) => new Headers(init.headers).get('Authorization'));
+    expect(auth).toEqual(['Bearer saved', null, null]);
+    expect(guestTokenKey('wss://a.example/ws', 'Nav')).toBe(guestTokenKey('wss://a.example/ws', 'nav'));
+    expect(guestTokenKey('wss://a.example/ws', 'Nav')).not.toBe(guestTokenKey('wss://b.example/ws', 'Nav'));
   });
 });
