@@ -31,6 +31,7 @@ type PlayerSession struct {
 	NextEventID      int
 	NextOutpostID    int
 	NextFleetID      int
+	Dirty            bool
 }
 
 type SystemInstance struct {
@@ -58,6 +59,7 @@ type World struct {
 	simTime          float64
 	macroAccum       float64
 	replenishAccum   float64
+	flushAccum       float64
 	store            store.Store
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
@@ -80,7 +82,7 @@ type World struct {
 
 func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if tickHz <= 0 {
-		tickHz = 15
+		tickHz = 20
 	}
 	uni := universe.GenerateArchipelago(worldSeed, 1)
 	starList := make([]catalog.StarSystemDef, 0, len(uni.Stars))
@@ -391,6 +393,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 }
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
+	ps.Dirty = false
 	if w.store == nil {
 		return
 	}
@@ -689,6 +692,18 @@ func (w *World) Step(dt float64) {
 			}
 		}
 	}
+
+	// Batch-flush dirty flight/selection states every 3s off the hot command path
+	w.flushAccum += dt
+	if w.flushAccum >= 3.0 {
+		w.flushAccum = 0
+		ctx := context.Background()
+		for _, ps := range w.players {
+			if ps.Dirty {
+				w.savePlayerLocked(ctx, ps)
+			}
+		}
+	}
 }
 
 func (w *World) stepMacroLocked(dt float64) {
@@ -772,7 +787,8 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		if sp := math.Hypot(p.VX, p.VY); sp > stats.MaxSpeed {
 			p.VX, p.VY = (p.VX/sp)*stats.MaxSpeed, (p.VY/sp)*stats.MaxSpeed
 		}
-		p.Angle = math.Atan2(ny, nx)
+		desiredAngle := math.Atan2(ny, nx)
+		p.Angle = normalizeAngle(p.Angle + normalizeAngle(desiredAngle-p.Angle)*math.Min(1, stats.TurnRate*1.6*dt))
 	} else {
 		w.execOrderLocked(ps, inst, stats, dt)
 	}
@@ -1100,6 +1116,16 @@ func (w *World) findEntityPosLocked(inst *SystemInstance, targetID string) (floa
 	return 0, 0, false
 }
 
+func normalizeAngle(a float64) float64 {
+	for a > math.Pi {
+		a -= math.Pi * 2
+	}
+	for a < -math.Pi {
+		a += math.Pi * 2
+	}
+	return a
+}
+
 func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catalog.ComputedShipStats) bool {
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Hypot(dx, dy)
@@ -1108,7 +1134,8 @@ func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catal
 		p.VY *= math.Pow(0.08, dt)
 		return true
 	}
-	p.Angle = math.Atan2(dy, dx)
+	desiredAngle := math.Atan2(dy, dx)
+	p.Angle = normalizeAngle(p.Angle + normalizeAngle(desiredAngle-p.Angle)*math.Min(1, stats.TurnRate*dt))
 	sp := math.Min(stats.MaxSpeed, math.Max(40, dist*1.4))
 	p.VX += ((dx/dist)*sp - p.VX) * math.Min(1, 3.4*dt)
 	p.VY += ((dy/dist)*sp - p.VY) * math.Min(1, 3.4*dt)
@@ -1119,7 +1146,8 @@ func steerHoldRange(p *catalog.PlayerState, tx, ty, desiredR, dt float64, stats 
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Max(1, math.Hypot(dx, dy))
 	ux, uy := dx/dist, dy/dist
-	p.Angle = math.Atan2(dy, dx)
+	faceAngle := math.Atan2(dy, dx)
+	p.Angle = normalizeAngle(p.Angle + normalizeAngle(faceAngle-p.Angle)*math.Min(1, stats.TurnRate*1.4*dt))
 	dvx, dvy := 0.0, 0.0
 	if dist > desiredR+24 {
 		sp := math.Min(stats.MaxSpeed, math.Max(55, (dist-desiredR)*2.2))
@@ -1152,5 +1180,6 @@ func steerOrbit(p *catalog.PlayerState, tx, ty, orbitR, dt float64, stats catalo
 	}
 	p.VX += ((dirX/l)*sp - p.VX) * math.Min(1, 5.5*dt)
 	p.VY += ((dirY/l)*sp - p.VY) * math.Min(1, 5.5*dt)
-	p.Angle = math.Atan2(p.VY, p.VX)
+	desiredAngle := math.Atan2(p.VY, p.VX)
+	p.Angle = normalizeAngle(p.Angle + normalizeAngle(desiredAngle-p.Angle)*math.Min(1, stats.TurnRate*1.3*dt))
 }

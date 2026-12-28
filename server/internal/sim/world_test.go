@@ -113,3 +113,53 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 		t.Fatalf("expected ledger entries recorded")
 	}
 }
+
+func TestTickSnapshotAndDirtyFlush(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "tick.db")
+	st, err := store.OpenSQLite(dbPath)
+	if err != nil {
+		t.Fatalf("OpenSQLite: %v", err)
+	}
+	defer st.Close()
+
+	w, err := NewWorld(42077, 0, st)
+	if err != nil {
+		t.Fatalf("NewWorld: %v", err)
+	}
+	if w.GetTickHz() != 20 {
+		t.Fatalf("expected default tickHz 20, got %d", w.GetTickHz())
+	}
+
+	js, _ := w.RegisterNewPlayer("p1", "Smooth")
+	_ = st.CreatePlayer(context.Background(), store.PlayerRecord{ID: "p1", Callsign: "Smooth", CurrentSystemID: "core-0", StateJSON: js, UpdatedAtMs: 1})
+	w.SetPlayerOnline("p1", true)
+
+	full, err := w.BuildSnapshot("p1")
+	if err != nil || len(full.KnownStars) == 0 || len(full.Clusters) == 0 {
+		t.Fatalf("expected BuildSnapshot to include KnownStars and Clusters, err=%v", err)
+	}
+
+	tick, err := w.BuildTickSnapshot("p1")
+	if err != nil || len(tick.KnownStars) != 0 || len(tick.Clusters) != 0 {
+		t.Fatalf("expected BuildTickSnapshot to omit KnownStars and Clusters, err=%v", err)
+	}
+
+	if cerr := w.Dispatch("p1", json.RawMessage(`{"type":"MANUAL_THRUST","x":1,"y":0}`)); cerr != nil {
+		t.Fatalf("MANUAL_THRUST failed: %v", cerr)
+	}
+	w.mu.RLock()
+	dirty := w.players["p1"].Dirty
+	w.mu.RUnlock()
+	if !dirty {
+		t.Fatalf("expected MANUAL_THRUST to mark session Dirty instead of flushing immediately")
+	}
+
+	w.FlushAll()
+	w.mu.RLock()
+	dirtyAfter := w.players["p1"].Dirty
+	w.mu.RUnlock()
+	if dirtyAfter {
+		t.Fatalf("expected FlushAll to clear Dirty flag")
+	}
+}
+

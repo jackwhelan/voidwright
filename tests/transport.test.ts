@@ -4,7 +4,9 @@ import {
   computeReconnectBackoffMs,
   hydrateWireSnapshot,
   interpolatePeers,
+  lerpAngle,
   LocalSimTransport,
+  normalizeAngle,
 } from '../src/client-view/transport';
 import type { RemotePeerState } from '../src/sim-core/types';
 
@@ -30,19 +32,34 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(restored.getSnapshot().simTime).toBeLessThan(tr.getSnapshot().simTime + 1);
   });
 
-  it('hydrateWireSnapshot converts chartedSystemIds array into Set', () => {
+  it('hydrateWireSnapshot converts chartedSystemIds array into Set and fills omitted static catalogs', () => {
     const tr = new LocalSimTransport(42077);
     const snap = tr.getSnapshot();
     const wire = {
       ...snap,
+      knownStars: undefined,
+      clusters: undefined,
       chartedSystemIds: Array.from(snap.chartedSystemIds),
     };
-    const hydrated = hydrateWireSnapshot(wire as unknown as Record<string, unknown>);
+    const hydrated = hydrateWireSnapshot(
+      wire as unknown as Record<string, unknown>,
+      snap.knownStars,
+      snap.clusters,
+    );
     expect(hydrated.chartedSystemIds instanceof Set).toBe(true);
     expect(hydrated.chartedSystemIds.has('core-0')).toBe(true);
+    expect(hydrated.knownStars.length).toBe(snap.knownStars.length);
+    expect(hydrated.clusters.length).toBe(snap.clusters.length);
   });
 
-  it('interpolatePeers blends short moves and snaps large teleports', () => {
+  it('lerpAngle wraps cleanly along the shortest arc across +/-PI', () => {
+    const from = Math.PI - 0.1;
+    const to = -Math.PI + 0.1;
+    const mid = lerpAngle(from, to, 0.5);
+    expect(Math.abs(normalizeAngle(mid - Math.PI))).toBeLessThan(0.05);
+  });
+
+  it('interpolatePeers blends short moves, dead-reckons with velocity when dt > 0, and snaps large teleports', () => {
     const displayed = new Map<string, RemotePeerState>();
     const p1: RemotePeerState = {
       playerId: 'p1',
@@ -65,6 +82,11 @@ describe('SimTransport & multiplayer helpers', () => {
     interpolatePeers(displayed, [{ ...p1, x: 140, y: 120 }], 0.5);
     expect(displayed.get('p1')?.x).toBeCloseTo(120, 5);
     expect(displayed.get('p1')?.y).toBeCloseTo(110, 5);
+
+    // Dead-reckoning with velocity when dt > 0 advances past target x
+    const beforeDr = displayed.get('p1')!.x;
+    interpolatePeers(displayed, [{ ...p1, x: 140, y: 120, vx: 200, vy: 0 }], 0.5, 0.05, 0.1);
+    expect(displayed.get('p1')!.x).toBeGreaterThan(beforeDr);
 
     // Teleport > 250u snaps immediately
     interpolatePeers(displayed, [{ ...p1, x: 600, y: 120 }], 0.2);

@@ -14,6 +14,14 @@ import (
 )
 
 func (w *World) BuildSnapshot(playerID string) (*catalog.SimStateSnapshot, error) {
+	return w.buildSnapshot(playerID, true)
+}
+
+func (w *World) BuildTickSnapshot(playerID string) (*catalog.SimStateSnapshot, error) {
+	return w.buildSnapshot(playerID, false)
+}
+
+func (w *World) buildSnapshot(playerID string, includeStatic bool) (*catalog.SimStateSnapshot, error) {
 	w.mu.RLock()
 	defer w.mu.RUnlock()
 	ps, ok := w.players[playerID]
@@ -96,12 +104,19 @@ func (w *World) BuildSnapshot(playerID string) (*catalog.SimStateSnapshot, error
 	unlocked := make([]catalog.ResearchID, len(ps.UnlockedResearch))
 	copy(unlocked, ps.UnlockedResearch)
 
+	var knownStars []catalog.StarSystemDef
+	var clusters []catalog.ClusterSummary
+	if includeStatic {
+		knownStars = w.starList
+		clusters = w.clusters
+	}
+
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, ActiveSystem: inst.State, Player: ps.Player,
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
-		ActiveMiningEstimate: est, KnownStars: w.starList, ChartedSystemIDs: charted,
-		Clusters: w.clusters, Outposts: ps.Outposts, Structures: ownStructs,
+		ActiveMiningEstimate: est, KnownStars: knownStars, ChartedSystemIDs: charted,
+		Clusters: clusters, Outposts: ps.Outposts, Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ActiveMarketPrices: w.getMarketQuotesLocked(ps.CurrentSystemID),
 		ScanPulse:          ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
@@ -586,6 +601,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unsupported command: " + head.Type}
 	}
 
+	switch head.Type {
+	case "SELECT_TARGET", "MOVE_TO", "ORBIT", "MINE", "ATTACK", "SALVAGE", "DOCK", "STOP", "MANUAL_THRUST", "CANCEL_JUMP":
+		ps.Dirty = true
+		return nil
+	}
 	w.savePlayerLocked(context.Background(), ps)
 	return nil
 }

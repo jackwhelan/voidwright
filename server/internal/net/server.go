@@ -354,7 +354,7 @@ func (s *Server) BroadcastSnapshots() {
 	now := time.Now().UnixMilli()
 	tick := s.seqCounter.Load()
 	for _, c := range clients {
-		snap, err := s.world.BuildSnapshot(c.playerID)
+		snap, err := s.world.BuildTickSnapshot(c.playerID)
 		if err != nil {
 			continue
 		}

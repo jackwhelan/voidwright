@@ -97,6 +97,7 @@ export class VoidwrightApp {
   };
 
   private keysPressed = new Set<string>();
+  private lastManualThrust = { x: 0, y: 0 };
   private isDragging = false;
   private dragMoved = false;
   private lastPointer = { x: 0, y: 0 };
@@ -629,6 +630,7 @@ export class VoidwrightApp {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
+      if (e.repeat) return;
       const k = e.key.toLowerCase();
       if (k === 'm') {
         this.setMode(this.mode === 'system' ? 'archipelago' : 'system');
@@ -670,6 +672,12 @@ export class VoidwrightApp {
       this.keysPressed.delete(e.key.toLowerCase());
       this.syncManualThrust();
     });
+
+    window.addEventListener('blur', () => {
+      if (this.keysPressed.size === 0) return;
+      this.keysPressed.clear();
+      this.syncManualThrust();
+    });
   }
 
   private syncStationTabActive(): void {
@@ -685,6 +693,8 @@ export class VoidwrightApp {
     if (this.keysPressed.has('s') || this.keysPressed.has('arrowdown')) y += 1;
     if (this.keysPressed.has('a') || this.keysPressed.has('arrowleft')) x -= 1;
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
+    if (x === this.lastManualThrust.x && y === this.lastManualThrust.y) return;
+    this.lastManualThrust = { x, y };
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
@@ -882,8 +892,9 @@ export class VoidwrightApp {
     const snap = this.transport.getSnapshot();
 
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
-      this.cam.sysX += (snap.player.x - this.cam.sysX) * Math.min(1, 3.6 * dt);
-      this.cam.sysY += (snap.player.y - this.cam.sysY) * Math.min(1, 3.6 * dt);
+      const followK = 1 - Math.exp(-6.5 * dt);
+      this.cam.sysX += (snap.player.x - this.cam.sysX) * followK;
+      this.cam.sysY += (snap.player.y - this.cam.sysY) * followK;
     }
 
     // Dock transition cue

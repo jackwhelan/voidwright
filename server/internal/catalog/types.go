@@ -675,9 +675,9 @@ type SimStateSnapshot struct {
 	Stats                ComputedShipStats          `json:"stats"`
 	CargoUsed            float64                    `json:"cargoUsed"`
 	ActiveMiningEstimate *MiningEstimate            `json:"activeMiningEstimate"`
-	KnownStars           []StarSystemDef            `json:"knownStars"`
+	KnownStars           []StarSystemDef            `json:"knownStars,omitempty"`
 	ChartedSystemIDs     []string                   `json:"chartedSystemIds"`
-	Clusters             []ClusterSummary           `json:"clusters"`
+	Clusters             []ClusterSummary           `json:"clusters,omitempty"`
 	Outposts             []OutpostState             `json:"outposts"`
 	Structures           []ModularStructure         `json:"structures"`
 	RelayLinks           []RelayLink                `json:"relayLinks"`

@@ -41,7 +41,7 @@ func main() {
 	dbPath := envOr("DB_PATH", "./voidwright.db")
 	dbURL := os.Getenv("DATABASE_URL")
 	worldSeed := uint32(envIntOr("WORLD_SEED", int(catalog.DefaultWorldSeed)))
-	tickHz := envIntOr("TICK_HZ", 15)
+	tickHz := envIntOr("TICK_HZ", 20)
 	shardName := envOr("SHARD_NAME", "Voidwright Shard 1")
 	corsOrigins := envOr("CORS_ORIGINS", "*")
 	authSecret := os.Getenv("AUTH_SECRET")

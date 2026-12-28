@@ -1,10 +1,12 @@
 import { VoidwrightSim } from '../sim-core/simulation';
 import type {
   ChatMessage,
+  ClusterSummary,
   MultiplayerCommand,
   RemotePeerState,
   SimCommand,
   SimStateSnapshot,
+  StarSystemDef,
 } from '../sim-core/types';
 
 export type TransportMode = 'solo' | 'multiplayer';
@@ -24,6 +26,67 @@ export interface SimTransport {
 }
 
 export const SAVE_STORAGE_KEY = 'voidwright_phase0_save_v1';
+
+const MAX_EXTRAP_SEC = 0.25;
+const MAX_SNAPSHOT_EXTRAP_SEC = 0.22;
+const MAX_CLOCK_EXTRAP_SEC = 0.5;
+const SNAP_DISTANCE = 240;
+
+/** Wraps an angle in radians into [-PI, PI]. */
+export function normalizeAngle(a: number): number {
+  let r = a;
+  while (r > Math.PI) r -= Math.PI * 2;
+  while (r < -Math.PI) r += Math.PI * 2;
+  return r;
+}
+
+/** Interpolates between two angles along the shortest circular arc. */
+export function lerpAngle(from: number, to: number, t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return normalizeAngle(from + normalizeAngle(to - from) * clamped);
+}
+
+export interface MotionState {
+  x: number;
+  y: number;
+  angle: number;
+}
+
+export interface MotionTarget {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+}
+
+/**
+ * Dead-reckons target forward by clamped elapsed snapshot time and exponentially blends
+ * current display coordinates toward it for crisp 60 FPS motion between server ticks.
+ */
+export function stepMotionEstimate(
+  cur: MotionState,
+  target: MotionTarget,
+  sinceSnapshotSec: number,
+  dt: number,
+  blendRate: number,
+  angleRate = blendRate,
+): void {
+  const lead = Math.max(0, Math.min(MAX_EXTRAP_SEC, sinceSnapshotSec));
+  const predX = target.x + target.vx * lead;
+  const predY = target.y + target.vy * lead;
+  if (Math.hypot(predX - cur.x, predY - cur.y) > SNAP_DISTANCE) {
+    cur.x = predX;
+    cur.y = predY;
+    cur.angle = target.angle;
+    return;
+  }
+  const posK = 1 - Math.exp(-blendRate * Math.max(0, dt));
+  const angK = 1 - Math.exp(-angleRate * Math.max(0, dt));
+  cur.x += (predX - cur.x) * posK;
+  cur.y += (predY - cur.y) * posK;
+  cur.angle = lerpAngle(cur.angle, target.angle, angK);
+}
 
 export class LocalSimTransport implements SimTransport {
   readonly mode: TransportMode = 'solo';
@@ -76,7 +139,11 @@ export class LocalSimTransport implements SimTransport {
   }
 }
 
-export function hydrateWireSnapshot(raw: Record<string, unknown>): SimStateSnapshot {
+export function hydrateWireSnapshot(
+  raw: Record<string, unknown>,
+  fallbackStars?: StarSystemDef[],
+  fallbackClusters?: ClusterSummary[],
+): SimStateSnapshot {
   const chartedRaw = raw.chartedSystemIds;
   const chartedSet =
     chartedRaw instanceof Set
@@ -84,8 +151,19 @@ export function hydrateWireSnapshot(raw: Record<string, unknown>): SimStateSnaps
       : Array.isArray(chartedRaw)
         ? new Set<string>(chartedRaw.map(String))
         : new Set<string>();
+  const base = raw as unknown as SimStateSnapshot;
+  const knownStars =
+    Array.isArray(base.knownStars) && base.knownStars.length > 0
+      ? base.knownStars
+      : fallbackStars ?? [];
+  const clusters =
+    Array.isArray(base.clusters) && base.clusters.length > 0
+      ? base.clusters
+      : fallbackClusters ?? [];
   return {
-    ...(raw as unknown as SimStateSnapshot),
+    ...base,
+    knownStars,
+    clusters,
     chartedSystemIds: chartedSet,
   };
 }
@@ -94,15 +172,21 @@ export function computeReconnectBackoffMs(attempt: number): number {
   return Math.min(15_000, Math.round(1000 * Math.pow(1.7, Math.max(0, attempt))));
 }
 
-/** Smoothly interpolates remote peer ships between server ticks for crisp 60 FPS rendering. */
+/**
+ * Smoothly interpolates remote peer ships between server ticks for crisp 60 FPS rendering.
+ * When `dt > 0`, dead-reckons along `(vx, vy)` using `sinceSnapshotSec` and wraps angles via shortest arc.
+ */
 export function interpolatePeers(
   displayed: Map<string, RemotePeerState>,
   targetPeers: readonly RemotePeerState[],
   alpha: number,
+  dt = 0,
+  sinceSnapshotSec = 0,
 ): RemotePeerState[] {
   const alive = new Set<string>();
   const out: RemotePeerState[] = [];
   const t = Math.max(0, Math.min(1, alpha));
+  const useDeadReckon = dt > 0;
   for (const target of targetPeers) {
     alive.add(target.playerId);
     const prev = displayed.get(target.playerId);
@@ -111,9 +195,13 @@ export function interpolatePeers(
       displayed.set(target.playerId, cloned);
       out.push(cloned);
     } else {
-      prev.x += (target.x - prev.x) * t;
-      prev.y += (target.y - prev.y) * t;
-      prev.angle = target.angle;
+      if (useDeadReckon) {
+        stepMotionEstimate(prev, target, sinceSnapshotSec, dt, 14, 16);
+      } else {
+        prev.x += (target.x - prev.x) * t;
+        prev.y += (target.y - prev.y) * t;
+        prev.angle = lerpAngle(prev.angle, target.angle, t);
+      }
       prev.vx = target.vx;
       prev.vy = target.vy;
       prev.shield = target.shield;
@@ -141,8 +229,13 @@ export class RemoteWsTransport implements SimTransport {
   private token: string;
   private ws: WebSocket | null = null;
   private latestSnapshot: SimStateSnapshot;
+  private cachedStars: StarSystemDef[] = [];
+  private cachedClusters: ClusterSummary[] = [];
   private peerTargets: RemotePeerState[] = [];
   private peerDisplay = new Map<string, RemotePeerState>();
+  private playerDisplay: { systemId: string; x: number; y: number; angle: number } | null = null;
+  private droneDisplay = new Map<string, MotionState>();
+  private sinceSnapshotSec = 0;
   private seq = 1;
   private clientSeq = 1;
   private pingAccum = 0;
@@ -154,7 +247,53 @@ export class RemoteWsTransport implements SimTransport {
     this.wsUrl = wsUrl;
     this.token = token;
     this.latestSnapshot = fallbackSnapshot;
+    if (fallbackSnapshot.knownStars.length > 0) this.cachedStars = fallbackSnapshot.knownStars;
+    if (fallbackSnapshot.clusters.length > 0) this.cachedClusters = fallbackSnapshot.clusters;
+    this.playerDisplay = {
+      systemId: fallbackSnapshot.currentSystemId,
+      x: fallbackSnapshot.player.x,
+      y: fallbackSnapshot.player.y,
+      angle: fallbackSnapshot.player.angle,
+    };
     this.connect();
+  }
+
+  private applyIncomingSnapshot(raw: Record<string, unknown>): void {
+    const snap = hydrateWireSnapshot(raw, this.cachedStars, this.cachedClusters);
+    if (snap.knownStars.length > 0) this.cachedStars = snap.knownStars;
+    if (snap.clusters.length > 0) this.cachedClusters = snap.clusters;
+
+    this.peerTargets = snap.multiplayer?.peers ?? [];
+    this.latestSnapshot = snap;
+    this.sinceSnapshotSec = 0;
+
+    // Snap playerDisplay on first snapshot, system change, dock, or large teleport
+    const p = snap.player;
+    if (
+      !this.playerDisplay ||
+      this.playerDisplay.systemId !== snap.currentSystemId ||
+      Boolean(p.dockedStationId) ||
+      Math.hypot(p.x - this.playerDisplay.x, p.y - this.playerDisplay.y) > SNAP_DISTANCE
+    ) {
+      this.playerDisplay = {
+        systemId: snap.currentSystemId,
+        x: p.x,
+        y: p.y,
+        angle: p.angle,
+      };
+    }
+
+    // Seed new drones and prune despawned ones
+    const aliveDrones = new Set<string>();
+    for (const d of snap.activeSystem.drones) {
+      aliveDrones.add(d.id);
+      if (!this.droneDisplay.has(d.id)) {
+        this.droneDisplay.set(d.id, { x: d.x, y: d.y, angle: d.angle });
+      }
+    }
+    for (const key of Array.from(this.droneDisplay.keys())) {
+      if (!aliveDrones.has(key)) this.droneDisplay.delete(key);
+    }
   }
 
   private connect(): void {
@@ -177,9 +316,7 @@ export class RemoteWsTransport implements SimTransport {
           const env = JSON.parse(String(ev.data)) as { v: number; type: string; payload: Record<string, unknown> };
           if (!env || env.v !== 1) return;
           if ((env.type === 'welcome' || env.type === 'snapshot') && env.payload?.snapshot) {
-            const snap = hydrateWireSnapshot(env.payload.snapshot as Record<string, unknown>);
-            this.peerTargets = snap.multiplayer?.peers ?? [];
-            this.latestSnapshot = snap;
+            this.applyIncomingSnapshot(env.payload.snapshot as Record<string, unknown>);
           } else if (env.type === 'pong') {
             const sent = Number(env.payload?.clientTimeMs ?? 0);
             if (sent > 0) this.rttMs = Math.max(0, Date.now() - sent);
@@ -226,16 +363,72 @@ export class RemoteWsTransport implements SimTransport {
   }
 
   getSnapshot(): SimStateSnapshot {
-    if (this.latestSnapshot.multiplayer) {
-      return {
-        ...this.latestSnapshot,
-        multiplayer: {
-          ...this.latestSnapshot.multiplayer,
-          peers: Array.from(this.peerDisplay.values()),
-        },
-      };
-    }
-    return this.latestSnapshot;
+    const latest = this.latestSnapshot;
+    const extrapT = Math.min(this.sinceSnapshotSec, MAX_SNAPSHOT_EXTRAP_SEC);
+    const clockT = Math.min(this.sinceSnapshotSec, MAX_CLOCK_EXTRAP_SEC);
+    const pd = this.playerDisplay;
+    const lp = latest.player;
+
+    const smoothedPlayer = {
+      ...lp,
+      x: pd ? pd.x : lp.x,
+      y: pd ? pd.y : lp.y,
+      angle: pd ? pd.angle : lp.angle,
+      emergenceFlash: Math.max(0, lp.emergenceFlash - extrapT * 1.6),
+      jumpSpool: lp.jumpSpool
+        ? { ...lp.jumpSpool, remaining: Math.max(0, lp.jumpSpool.remaining - extrapT) }
+        : null,
+      jumpTransit: lp.jumpTransit
+        ? { ...lp.jumpTransit, elapsed: Math.min(lp.jumpTransit.duration, lp.jumpTransit.elapsed + clockT) }
+        : null,
+    };
+
+    const sys = latest.activeSystem;
+    const planets = sys.planets.map((pl) => ({
+      ...pl,
+      orbitAngle: pl.orbitAngle + pl.orbitSpeed * extrapT,
+    }));
+    const drones = sys.drones.map((dr) => {
+      const dd = this.droneDisplay.get(dr.id);
+      return dd ? { ...dr, x: dd.x, y: dd.y, angle: dd.angle } : dr;
+    });
+    const projectiles = sys.projectiles.map((pr) => ({
+      ...pr,
+      x: pr.x + pr.vx * extrapT,
+      y: pr.y + pr.vy * extrapT,
+    }));
+    const beams =
+      pd && sys.beams.length > 0
+        ? sys.beams.map((bm) =>
+            Math.hypot(bm.x1 - lp.x, bm.y1 - lp.y) <= 14
+              ? { ...bm, x1: pd.x, y1: pd.y }
+              : bm,
+          )
+        : sys.beams;
+
+    const scanPulse = latest.scanPulse
+      ? { ...latest.scanPulse, age: Math.min(latest.scanPulse.duration, latest.scanPulse.age + extrapT) }
+      : null;
+
+    return {
+      ...latest,
+      simTime: latest.simTime + clockT,
+      player: smoothedPlayer,
+      scanPulse,
+      activeSystem: {
+        ...sys,
+        planets,
+        drones,
+        projectiles,
+        beams,
+      },
+      multiplayer: latest.multiplayer
+        ? {
+            ...latest.multiplayer,
+            peers: Array.from(this.peerDisplay.values()),
+          }
+        : undefined,
+    };
   }
 
   dispatch(cmd: SimCommand | MultiplayerCommand): void {
@@ -252,7 +445,23 @@ export class RemoteWsTransport implements SimTransport {
   }
 
   step(dt: number): void {
-    interpolatePeers(this.peerDisplay, this.peerTargets, Math.min(1, dt * 10));
+    this.sinceSnapshotSec = Math.min(MAX_CLOCK_EXTRAP_SEC, this.sinceSnapshotSec + dt);
+
+    const latest = this.latestSnapshot;
+    if (this.playerDisplay && !latest.player.dockedStationId && !latest.player.jumpTransit) {
+      stepMotionEstimate(this.playerDisplay, latest.player, this.sinceSnapshotSec, dt, 16, 18);
+    }
+
+    for (const dr of latest.activeSystem.drones) {
+      const dd = this.droneDisplay.get(dr.id);
+      if (dd) {
+        stepMotionEstimate(dd, dr, this.sinceSnapshotSec, dt, 14, 16);
+      }
+    }
+
+    const peerAlpha = 1 - Math.exp(-14 * Math.max(0, dt));
+    interpolatePeers(this.peerDisplay, this.peerTargets, peerAlpha, dt, this.sinceSnapshotSec);
+
     this.pingAccum += dt;
     if (this.pingAccum >= 3.0) {
       this.pingAccum = 0;
