@@ -276,6 +276,10 @@ export interface JumpAssessment {
   hasReturnFuel: boolean;
   isGulfCrossing: boolean;
   isRelayLinked: boolean;
+  /** Total toll owed to other players' Jump Relays on this route (always 0 in solo). */
+  tollCredits: number;
+  /** Callsigns the toll is paid to. */
+  tollOwners: string[];
 }
 
 export interface MiningEstimate {
@@ -656,7 +660,7 @@ export type SimCommand =
   | { type: 'STOP' }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   | { type: 'SCAN_DEEP_SPACE' }
-  | { type: 'JUMP_SYSTEM'; targetSystemId: string }
+  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number }
   | { type: 'CANCEL_JUMP' }
   | { type: 'SELL_CARGO'; resourceId?: ResourceId }
   | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }

@@ -1003,7 +1003,7 @@ export class TacticalRenderer {
         const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
         const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
         const tag = assess.canJump
-          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
+          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits} cr` : ''}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
           : `${assess.distanceLY.toFixed(1)} LY · ${etaStr}${relayTag} · BLOCKED`;
         this.drawPillLabel(midX, midY - 12 / cam.mapZoom, tag, lineColor, cam.mapZoom);
       }

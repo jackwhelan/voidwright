@@ -391,6 +391,8 @@ type JumpSpoolState struct {
 	FuelCost        int     `json:"fuelCost"`
 	TransitDuration float64 `json:"transitDuration"`
 	IsRelayJump     bool    `json:"isRelayJump,omitempty"`
+	// TollCredits is the most this jump may charge; it is only paid on departure.
+	TollCredits int64 `json:"tollCredits,omitempty"`
 }
 
 type JumpTransitState struct {
