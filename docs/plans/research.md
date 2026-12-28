@@ -100,7 +100,7 @@ Each project needs one from the tier above it in the table, unless a different r
 
 | Tier | Project | Unlocks |
 |---|---|---|
-| 1 | Automated Surface Extraction ★ | Planetary outposts |
+| 1 | Automated Extraction Rigs ★ | Planetary outposts |
 | 1 | Surface Engineering | Roads, power lines and terrain clearing |
 | 2 | Closed-Loop Colony Domes ★ | Living colonies |
 | 2 | Hostile Environment Suits | Land on toxic and high-radiation planets |
