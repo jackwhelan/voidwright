@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -22,6 +23,24 @@ var (
 	ErrInvalidToken    = errors.New("invalid or expired session token")
 	callsignRe         = regexp.MustCompile(`^[A-Za-z0-9_-]{2,24}$`)
 )
+
+// Placeholders published in this repository: anyone could forge tokens signed with them.
+var publishedSecrets = []string{"change-me-in-production-32-chars", "replace-with-random-32-plus-byte-secret"}
+
+// ValidateSecret rejects token-signing secrets that are missing, short or publicly known.
+func ValidateSecret(secret string) error {
+	secret = strings.TrimSpace(secret)
+	const hint = "set it to a private random value, e.g. from: openssl rand -hex 32"
+	switch {
+	case secret == "":
+		return errors.New("AUTH_SECRET is not set: " + hint)
+	case slices.Contains(publishedSecrets, secret):
+		return errors.New("AUTH_SECRET is a published placeholder, so anyone could log in as any player: " + hint)
+	case len(secret) < 16:
+		return errors.New("AUTH_SECRET is shorter than 16 characters: " + hint)
+	}
+	return nil
+}
 
 type Service struct {
 	secret []byte

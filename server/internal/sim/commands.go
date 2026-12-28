@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -163,6 +164,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 	if err := json.Unmarshal(raw, &head); err != nil || head.Type == "" {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Malformed command envelope."}
+	}
+	// PostgreSQL text cannot hold NUL: the row would fail to save and vanish on restart.
+	if bytes.Contains(raw, []byte(`\u0000`)) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Text contains invalid characters."}
 	}
 
 	w.mu.Lock()

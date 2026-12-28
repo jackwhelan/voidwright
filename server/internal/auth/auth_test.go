@@ -31,3 +31,14 @@ func TestAuthTokensAndLimiter(t *testing.T) {
 		t.Fatalf("token bucket burst semantics broken")
 	}
 }
+
+func TestValidateSecret(t *testing.T) {
+	for _, bad := range []string{"", "   ", "short", "change-me-in-production-32-chars", " replace-with-random-32-plus-byte-secret "} {
+		if ValidateSecret(bad) == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+	if err := ValidateSecret("0123456789abcdef0123456789abcdef"); err != nil {
+		t.Errorf("rejected a good secret: %v", err)
+	}
+}
