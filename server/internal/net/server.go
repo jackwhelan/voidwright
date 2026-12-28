@@ -49,6 +49,7 @@ type wsClient struct {
 	callsign string
 	send     chan []byte
 	server   *Server
+	done     chan struct{} // closed on disconnect; send is never closed, as other goroutines may still enqueue
 	closed   atomic.Bool
 }
 
@@ -274,7 +275,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	conn.SetReadLimit(65536) // 64 KB frame cap
-	client := &wsClient{conn: conn, send: make(chan []byte, 64), server: s}
+	client := &wsClient{conn: conn, send: make(chan []byte, 64), done: make(chan struct{}), server: s}
 
 	token := r.URL.Query().Get("token")
 	if token != "" {
@@ -332,8 +333,21 @@ func (s *Server) encodeEnvelope(msgType string, payload interface{}) []byte {
 	return out
 }
 
+// snapshotJSON encodes a player's snapshot inside the world lock, because it shares live state.
+func (s *Server) snapshotJSON(playerID string, includeStatic bool) (json.RawMessage, error) {
+	var raw json.RawMessage
+	var encErr error
+	err := s.world.WithSnapshot(playerID, includeStatic, func(snap *catalog.SimStateSnapshot) {
+		raw, encErr = json.Marshal(snap)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return raw, encErr
+}
+
 func (s *Server) sendWelcome(c *wsClient) {
-	snap, err := s.world.BuildSnapshot(c.playerID)
+	snap, err := s.snapshotJSON(c.playerID, true)
 	if err != nil {
 		return
 	}
@@ -359,7 +373,7 @@ func (s *Server) BroadcastSnapshots() {
 	now := time.Now().UnixMilli()
 	tick := s.seqCounter.Load()
 	for _, c := range clients {
-		snap, err := s.world.BuildTickSnapshot(c.playerID)
+		snap, err := s.snapshotJSON(c.playerID, false)
 		if err != nil {
 			continue
 		}
@@ -389,7 +403,7 @@ func (s *Server) removeClient(c *wsClient) {
 	s.mu.Lock()
 	delete(s.clients, c)
 	s.mu.Unlock()
-	close(c.send)
+	close(c.done)
 	_ = c.conn.Close()
 	s.world.SetPlayerOnline(c.playerID, false)
 }
@@ -405,13 +419,18 @@ func (c *wsClient) enqueue(data []byte) {
 }
 
 func (c *wsClient) writeLoop() {
-	for msg := range c.send {
-		_ = c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-		if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
-			break
+	defer c.server.removeClient(c)
+	for {
+		select {
+		case <-c.done:
+			return
+		case msg := <-c.send:
+			_ = c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+				return
+			}
 		}
 	}
-	c.server.removeClient(c)
 }
 
 func (c *wsClient) readLoop() {
@@ -459,20 +478,23 @@ func (c *wsClient) readLoop() {
 				SystemID string `json:"systemId"`
 			}
 			_ = json.Unmarshal(env.Payload, &q)
-			snap, err := c.server.world.BuildSnapshot(c.playerID)
-			if err != nil || snap.Multiplayer == nil {
+			var res json.RawMessage
+			err := c.server.world.WithSnapshot(c.playerID, false, func(snap *catalog.SimStateSnapshot) {
+				var data interface{}
+				switch q.Topic {
+				case "market_orders":
+					data = snap.Multiplayer.MarketOrders
+				case "contracts":
+					data = snap.Multiplayer.Contracts
+				case "discoveries":
+					data = snap.Multiplayer.Discoveries
+				case "bpcs":
+					data = snap.Multiplayer.BPCs
+				}
+				res, _ = json.Marshal(data)
+			})
+			if err != nil {
 				continue
-			}
-			var res interface{}
-			switch q.Topic {
-			case "market_orders":
-				res = snap.Multiplayer.MarketOrders
-			case "contracts":
-				res = snap.Multiplayer.Contracts
-			case "discoveries":
-				res = snap.Multiplayer.Discoveries
-			case "bpcs":
-				res = snap.Multiplayer.BPCs
 			}
 			c.enqueue(c.server.encodeEnvelope("query_result", map[string]interface{}{
 				"topic": q.Topic, "data": res,

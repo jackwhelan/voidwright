@@ -13,17 +13,23 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
-func (w *World) BuildSnapshot(playerID string) (*catalog.SimStateSnapshot, error) {
-	return w.buildSnapshot(playerID, true)
+// WithSnapshot calls fn with the player's current snapshot while holding the
+// world lock. The snapshot shares live maps and slices with the world, so fn must
+// finish with it (normally by encoding it) before returning, and must not call
+// back into World. includeStatic adds the star catalog, which clients cache.
+func (w *World) WithSnapshot(playerID string, includeStatic bool, fn func(*catalog.SimStateSnapshot)) error {
+	// Exclusive lock: building a snapshot may lazily create systems and markets.
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	snap, err := w.buildSnapshotLocked(playerID, includeStatic)
+	if err != nil {
+		return err
+	}
+	fn(snap)
+	return nil
 }
 
-func (w *World) BuildTickSnapshot(playerID string) (*catalog.SimStateSnapshot, error) {
-	return w.buildSnapshot(playerID, false)
-}
-
-func (w *World) buildSnapshot(playerID string, includeStatic bool) (*catalog.SimStateSnapshot, error) {
-	w.mu.RLock()
-	defer w.mu.RUnlock()
+func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catalog.SimStateSnapshot, error) {
 	ps, ok := w.players[playerID]
 	if !ok {
 		return nil, fmt.Errorf("unknown player")
