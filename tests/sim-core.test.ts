@@ -83,8 +83,7 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const station = snap0.activeSystem.stations[0];
     sim.dispatch({ type: 'DOCK', targetId: station.id });
     advanceSim(sim, 8);
-    // Use internal credits via repeated dock/mining shortcut or direct cargo sale simulation
-    (sim as unknown as { player: { credits: number } }).player.credits = 4000;
+    (sim as unknown as { player: { credits: number } }).player.credits = 12000;
 
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
@@ -139,9 +138,9 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     sim.dispatch({ type: 'DOCK', targetId: station.id });
     advanceSim(sim, 8);
 
-    // Give credits, buy Aegis hull + T2 modules + Near-Gulf Insurance (<= 28 LY)
+    // Give credits, buy Aegis hull + T2 modules + Deep Frontier Insurance
     const internalPlayer = (sim as unknown as { player: { credits: number; cargo: Record<string, number>; hull: number; shield: number } }).player;
-    internalPlayer.credits = 12000;
+    internalPlayer.credits = 50000;
     sim.dispatch({ type: 'BUY_HULL', hullId: 'aegis' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
@@ -210,5 +209,58 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const after = sim.getSnapshot();
     expect(after.player.fuel).toBe(76);
     expect(after.player.cargo.deuterium).toBe(1);
+  });
+
+  it('holds tight close-range orbits during mining without wide centrifugal drift', () => {
+    const sim = new VoidwrightSim(42077);
+    const ast = sim.getSnapshot().activeSystem.asteroids[0];
+    sim.dispatch({ type: 'MINE', targetId: ast.id });
+    advanceSim(sim, 10);
+
+    const snap = sim.getSnapshot();
+    const dist = Math.hypot(snap.player.x - ast.x, snap.player.y - ast.y);
+    // Should hug tightly around ast.radius + 36 (~52-60u), well under 80u
+    expect(dist).toBeLessThan(80);
+    expect(dist).toBeGreaterThan(25);
+  });
+
+  it('lands hits reliably in standoff combat with predictive leading and spawns drone wreck', () => {
+    const sim = new VoidwrightSim(42077);
+    const station = sim.getSnapshot().activeSystem.stations[0];
+    sim.dispatch({ type: 'DOCK', targetId: station.id });
+    advanceSim(sim, 8);
+
+    (sim as unknown as { player: { credits: number } }).player.credits = 50000;
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'tank_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'shield_t2' });
+    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'weapon_t2' });
+    sim.dispatch({ type: 'REFUEL' });
+
+    const velaStar = sim.getSnapshot().knownStars.find((s) => s.clusterId === 'cluster-vela')!;
+    const coreEdge = sim
+      .getSnapshot()
+      .knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0')
+      .sort((a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y))[0];
+
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
+    advanceSim(sim, 2.5);
+    sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+
+    const chartedVela = sim
+      .getSnapshot()
+      .knownStars.find((s) => s.clusterId === 'cluster-vela' && sim.getSnapshot().chartedSystemIds.has(s.id))!;
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
+    advanceSim(sim, 2.5);
+
+    const drone = sim.getSnapshot().activeSystem.drones[0];
+    expect(drone).toBeDefined();
+    sim.dispatch({ type: 'ATTACK', targetId: drone.id });
+    advanceSim(sim, 16);
+
+    const afterCombat = sim.getSnapshot();
+    expect(afterCombat.statsTracker.dronesDestroyed).toBeGreaterThanOrEqual(1);
+    expect(afterCombat.activeSystem.wrecks.some((w) => w.origin === 'drone')).toBe(true);
   });
 });

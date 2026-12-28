@@ -317,6 +317,7 @@ body {
   width: 100%;
   height: 100%;
   cursor: crosshair;
+  touch-action: none;
 }
 
 /* Alert & Jump Banners */
@@ -997,9 +998,59 @@ body {
   .vw-mobile-only {
     display: inline-flex;
   }
+  .vw-topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 6px 8px;
+  }
+  .vw-brand-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .vw-phase-tag,
+  .vw-divider,
+  .vw-cluster-meta {
+    display: none;
+  }
+  .vw-logo {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+  .vw-location {
+    gap: 6px;
+  }
+  .vw-sys-name {
+    font-size: 12px;
+  }
+  .vw-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+  .vw-controls-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .vw-seg-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  .vw-controls-group .vw-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
   .vw-inspector {
     display: none;
-    width: calc(100% - 24px);
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    bottom: 64px;
+    width: auto;
+    z-index: 25;
   }
   .vw-inspector.mobile-open {
     display: flex;
@@ -1008,10 +1059,36 @@ body {
     display: none;
   }
   .vw-vitals {
-    left: 12px;
-    right: 12px;
-    max-width: calc(100% - 24px);
-    padding: 7px 10px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+    padding: 7px 9px;
     gap: 8px;
+  }
+  .vw-vitals-hull {
+    min-width: 66px;
+  }
+  .vw-hull-title {
+    font-size: 11px;
+  }
+  .vw-vitals-bars {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
+  .vw-vital-item {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .vw-vital-head {
+    font-size: 9px;
+    gap: 4px;
+  }
+  .vw-vitals-actions .vw-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
   }
 }

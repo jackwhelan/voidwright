@@ -40,6 +40,9 @@ export class VoidwrightApp {
   private isDragging = false;
   private dragMoved = false;
   private lastPointer = { x: 0, y: 0 };
+  private lastTouchTapTime = 0;
+  private lastTouchPos = { x: 0, y: 0 };
+  private pinchDist = 0;
   private uiAccumulator = 0;
   private lastFrameTime = performance.now();
   private lastModalKey = '';
@@ -218,6 +221,91 @@ export class VoidwrightApp {
       },
       { passive: false },
     );
+
+    // Touch support for mobile browsers (tap select, double-tap order, drag pan, pinch zoom)
+    canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          this.isDragging = true;
+          this.dragMoved = false;
+          this.lastPointer = { x: t.clientX, y: t.clientY };
+          this.pinchDist = 0;
+        } else if (e.touches.length === 2) {
+          this.isDragging = false;
+          this.dragMoved = true;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          this.pinchDist = Math.hypot(dx, dy);
+        }
+      },
+      { passive: true },
+    );
+
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && this.isDragging) {
+          const t = e.touches[0];
+          const dx = t.clientX - this.lastPointer.x;
+          const dy = t.clientY - this.lastPointer.y;
+          if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
+          this.lastPointer = { x: t.clientX, y: t.clientY };
+          if (this.mode === 'system') {
+            this.cam.sysX -= dx / this.cam.sysZoom;
+            this.cam.sysY -= dy / this.cam.sysZoom;
+          } else {
+            this.cam.mapX -= dx / this.cam.mapZoom;
+            this.cam.mapY -= dy / this.cam.mapZoom;
+          }
+        } else if (e.touches.length === 2 && this.pinchDist > 0) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const nextDist = Math.hypot(dx, dy);
+          const factor = nextDist / this.pinchDist;
+          this.pinchDist = nextDist;
+          if (this.mode === 'system') {
+            const nextZoom = this.cam.sysZoom * factor;
+            if (nextZoom < 0.34) {
+              this.setMode('archipelago');
+              return;
+            }
+            this.cam.sysZoom = Math.min(2.2, nextZoom);
+          } else {
+            const nextZoom = this.cam.mapZoom * factor;
+            if (nextZoom > 26) {
+              this.setMode('system');
+              return;
+            }
+            this.cam.mapZoom = Math.max(3.8, nextZoom);
+          }
+        }
+      },
+      { passive: false },
+    );
+
+    canvas.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0 && this.isDragging && !this.dragMoved && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        const now = performance.now();
+        const synthetic = { clientX: t.clientX, clientY: t.clientY } as MouseEvent;
+        const distFromLast = Math.hypot(t.clientX - this.lastTouchPos.x, t.clientY - this.lastTouchPos.y);
+        if (now - this.lastTouchTapTime < 340 && distFromLast < 32) {
+          this.handleDoubleClick(canvas, synthetic);
+          this.lastTouchTapTime = 0;
+        } else {
+          this.handleLeftClick(canvas, synthetic);
+          this.lastTouchTapTime = now;
+          this.lastTouchPos = { x: t.clientX, y: t.clientY };
+        }
+      }
+      if (e.touches.length === 0) {
+        this.isDragging = false;
+        this.pinchDist = 0;
+      }
+    });
 
     // Keyboard controls (WASD manual override + quick tactical hotkeys)
     window.addEventListener('keydown', (e) => {
@@ -617,8 +705,14 @@ export class VoidwrightApp {
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
-      body.querySelector('#act-mine')?.addEventListener('click', () => this.sim.dispatch({ type: 'MINE', targetId: ast.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.sim.dispatch({ type: 'ORBIT', targetId: ast.id, radius: 115 }));
+      body.querySelector('#act-mine')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'MINE', targetId: ast.id });
+        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
+      });
+      body.querySelector('#act-orbit')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
+        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
+      });
     } else if (st) {
       const dist = Math.hypot(st.x - p.x, st.y - p.y);
       this.setText('inspector-sub', 'STATION');
@@ -634,6 +728,7 @@ export class VoidwrightApp {
         </div>
       `;
       body.querySelector('#act-dock')?.addEventListener('click', () => {
+        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
         if (p.dockedStationId === st.id) {
           this.stationModalManuallyClosed = false;
           this.renderStationModal(this.sim.getSnapshot(), true);
@@ -657,8 +752,14 @@ export class VoidwrightApp {
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
-      body.querySelector('#act-attack')?.addEventListener('click', () => this.sim.dispatch({ type: 'ATTACK', targetId: dr.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.sim.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 220 }));
+      body.querySelector('#act-attack')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'ATTACK', targetId: dr.id });
+        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
+      });
+      body.querySelector('#act-orbit')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 });
+        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
+      });
     } else if (der) {
       const dist = Math.hypot(der.x - p.x, der.y - p.y);
       this.setText('inspector-sub', 'DERELICT HULK');

@@ -421,7 +421,7 @@ export class TacticalRenderer {
     // Concentric subtle Void Distance Reference Rings (10.5, 28, 46 LY from Cradle Core)
     ctx.lineWidth = 1 / cam.mapZoom;
     const refRings = [
-      { r: 10.5, label: 'CORE (10 LY)', angle: Math.PI * 0.27, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
+      { r: 10.5, label: '', angle: 0, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
       { r: 28, label: 'FIRST VOID GULF (28 LY)', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
       { r: 46, label: 'DEEP VOID RIM (46 LY)', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
     ];
@@ -430,9 +430,11 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
       ctx.stroke();
-      const lx = Math.cos(ring.angle) * (ring.r + 3.4);
-      const ly = Math.sin(ring.angle) * (ring.r + 2.2);
-      this.drawLabel(lx, ly, ring.label, ring.textCol, cam.mapZoom);
+      if (ring.label) {
+        const lx = Math.cos(ring.angle) * (ring.r + 3.4);
+        const ly = Math.sin(ring.angle) * (ring.r + 2.2);
+        this.drawLabel(lx, ly, ring.label, ring.textCol, cam.mapZoom);
+      }
     }
 
     // Current Ship's Scanner Range (dashed amber) and Jump Drive Range (solid teal)

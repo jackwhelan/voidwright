@@ -33,6 +33,46 @@ function normalizeAngle(a: number): number {
   return a;
 }
 
+/**
+ * Solves quadratic intercept angle to lead a moving target cleanly.
+ * Falls back to direct line-of-sight if target outruns projectile.
+ */
+function computeInterceptAngle(
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  tvx: number,
+  tvy: number,
+  projSpeed: number,
+): number {
+  const rx = tx - sx;
+  const ry = ty - sy;
+  const a = tvx * tvx + tvy * tvy - projSpeed * projSpeed;
+  const b = 2 * (rx * tvx + ry * tvy);
+  const c = rx * rx + ry * ry;
+
+  let t = 0;
+  if (Math.abs(a) < 1e-4) {
+    if (Math.abs(b) > 1e-4) t = -c / b;
+  } else {
+    const disc = b * b - 4 * a * c;
+    if (disc >= 0) {
+      const sqrtD = Math.sqrt(disc);
+      const t1 = (-b - sqrtD) / (2 * a);
+      const t2 = (-b + sqrtD) / (2 * a);
+      if (t1 > 0 && t2 > 0) t = Math.min(t1, t2);
+      else if (t1 > 0) t = t1;
+      else if (t2 > 0) t = t2;
+    }
+  }
+
+  if (t <= 0 || t > 2.5) {
+    return Math.atan2(ry, rx);
+  }
+  return Math.atan2(ry + tvy * t, rx + tvx * t);
+}
+
 export class VoidwrightSim {
   readonly worldSeed: number;
   private stars: Map<string, StarSystemDef>;
@@ -109,7 +149,7 @@ export class VoidwrightSim {
       hull: HULLS.vesper.maxHull,
       shield: MODULES.shield_t1.shieldMax!,
       fuel: MODULES.tank_t1.fuelCapacity!,
-      credits: 240,
+      credits: 120,
       cargo: {},
       order: { type: 'IDLE' },
       manualThrust: { x: 0, y: 0 },
@@ -262,7 +302,7 @@ export class VoidwrightSim {
         if (this.player.dockedStationId) this.undock();
         this.player.jumpSpool = null;
         this.player.selectedTargetId = cmd.targetId;
-        this.player.order = { type: 'ORBIT', targetId: cmd.targetId, radius: cmd.radius ?? 140 };
+        this.player.order = { type: 'ORBIT', targetId: cmd.targetId, radius: cmd.radius ?? 62 };
         break;
 
       case 'MINE':
@@ -530,14 +570,14 @@ export class VoidwrightSim {
         return;
       }
       const dist = Math.hypot(ast.x - p.x, ast.y - p.y);
-      const orbitDist = Math.min(115, stats.miningRange * 0.72);
+      const orbitDist = Math.min(ast.radius + 36, stats.miningRange * 0.6);
       this.steerOrbit(ast.x, ast.y, orbitDist, dt, stats);
 
       if (dist <= stats.miningRange) {
         const res = RESOURCES[ast.resourceId];
         const freeVol = stats.cargoCapacity - this.getCargoUsed();
         if (freeVol < res.volumePerUnit) {
-          this.pushEvent('warn', `Cargo hold full (${stats.cargoCapacity} m3). Return to Cradle Exchange or refine Deuterium.`);
+          this.pushEvent('warn', `Cargo hold full (${stats.cargoCapacity} m³). Return to Cradle Exchange or refine Deuterium.`);
           p.order = { type: 'IDLE' };
           return;
         }
@@ -577,15 +617,16 @@ export class VoidwrightSim {
         p.order = { type: 'IDLE' };
         return;
       }
-      const optimalOrbit = stats.weaponRange * 0.72;
-      this.steerOrbit(drone.x, drone.y, optimalOrbit, dt, stats);
+      // Hold tactical standoff range & keep nose locked on target (no forced circling!)
+      const standoffRange = Math.max(125, stats.weaponRange * 0.65);
+      this.steerHoldRange(drone.x, drone.y, standoffRange, dt, stats);
 
       const dist = Math.hypot(drone.x - p.x, drone.y - p.y);
       if (dist <= stats.weaponRange && p.weaponCooldown <= 0) {
         p.weaponCooldown = stats.weaponFireInterval;
         const damagePerShot = stats.weaponDps * stats.weaponFireInterval;
-        const angle = Math.atan2(drone.y - p.y, drone.x - p.x);
-        const speed = 640;
+        const speed = 920;
+        const angle = computeInterceptAngle(p.x, p.y, drone.x, drone.y, drone.vx, drone.vy, speed);
         this.activeSystem.projectiles.push({
           id: `proj-${this.nextProjectileId++}`,
           fromPlayer: true,
@@ -593,7 +634,7 @@ export class VoidwrightSim {
           y: p.y + Math.sin(angle) * 14,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: (stats.weaponRange / speed) * 1.15,
+          life: (stats.weaponRange / speed) * 1.25,
           color: '#5de0d6',
           damage: damagePerShot,
         });
@@ -611,8 +652,9 @@ export class VoidwrightSim {
       }
 
       const dist = Math.hypot(target.x - p.x, target.y - p.y);
-      const salvageRange = 175;
-      this.steerOrbit(target.x, target.y, 95, dt, stats);
+      const salvageRange = 135;
+      const closeOrbit = (derelict ? derelict.radius : 14) + 34;
+      this.steerOrbit(target.x, target.y, closeOrbit, dt, stats);
 
       if (dist <= salvageRange) {
         this.activeSystem.beams.push({
@@ -629,7 +671,7 @@ export class VoidwrightSim {
             p.order = { type: 'IDLE' };
             return;
           }
-          derelict.salvageProgress = Math.min(1, derelict.salvageProgress + dt * 0.34);
+          derelict.salvageProgress = Math.min(1, derelict.salvageProgress + dt * 0.16);
           if (derelict.salvageProgress >= 1) {
             const transferred = this.transferLootToPlayer(derelict.loot);
             derelict.salvaged = true;
@@ -675,23 +717,36 @@ export class VoidwrightSim {
       const canAggro = !p.dockedStationId && distToPlayer <= drone.aggroRange;
 
       if (canAggro) {
-        // Orbit and engage player
+        // Hold tactical standoff range & keep weapons aligned (subtle strafe instead of frantic circling)
         const dx = p.x - drone.x;
         const dy = p.y - drone.y;
         const d = Math.max(1, distToPlayer);
-        const desiredOrbit = drone.weaponRange * 0.72;
-        const radialFactor = Math.max(-1, Math.min(1, (d - desiredOrbit) / 90));
-        const tx = (dx / d) * radialFactor - (dy / d) * 0.85;
-        const ty = (dy / d) * radialFactor + (dx / d) * 0.85;
-        const tLen = Math.hypot(tx, ty) || 1;
-        drone.vx += ((tx / tLen) * drone.speed - drone.vx) * Math.min(1, 3 * dt);
-        drone.vy += ((ty / tLen) * drone.speed - drone.vy) * Math.min(1, 3 * dt);
+        const ux = dx / d;
+        const uy = dy / d;
+        const desiredRange = drone.weaponRange * 0.68;
+
+        let dvx = 0;
+        let dvy = 0;
+        if (d > desiredRange + 26) {
+          dvx = ux * drone.speed;
+          dvy = uy * drone.speed;
+        } else if (d < desiredRange - 30) {
+          dvx = -ux * drone.speed * 0.65;
+          dvy = -uy * drone.speed * 0.65;
+        } else {
+          // Gentle lateral drift so drones feel alive without dodging every shot
+          dvx = -uy * 22;
+          dvy = ux * 22;
+        }
+
+        drone.vx += (dvx - drone.vx) * Math.min(1, 3.8 * dt);
+        drone.vy += (dvy - drone.vy) * Math.min(1, 3.8 * dt);
         drone.angle = Math.atan2(dy, dx);
 
         if (distToPlayer <= drone.weaponRange && drone.fireCooldown <= 0) {
           drone.fireCooldown = drone.variant === 'sentinel' ? 0.65 : 0.85;
-          const speed = 470;
-          const angle = Math.atan2(dy, dx);
+          const speed = 720;
+          const angle = computeInterceptAngle(drone.x, drone.y, p.x, p.y, p.vx, p.vy, speed);
           this.activeSystem.projectiles.push({
             id: `proj-${this.nextProjectileId++}`,
             fromPlayer: false,
@@ -699,23 +754,24 @@ export class VoidwrightSim {
             y: drone.y + Math.sin(angle) * 14,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            life: (drone.weaponRange / speed) * 1.2,
+            life: (drone.weaponRange / speed) * 1.25,
             color: '#e05a4f',
             damage: drone.dps * drone.fireCooldown,
           });
         }
       } else {
-        // Patrol around anchor
+        // Patrol cleanly around anchor
         const dx = drone.anchorX - drone.x;
         const dy = drone.anchorY - drone.y;
         const d = Math.hypot(dx, dy) || 1;
-        const radial = Math.max(-1, Math.min(1, (d - drone.patrolRadius) / 60));
-        const tx = (dx / d) * radial - (dy / d) * 0.7;
-        const ty = (dy / d) * radial + (dx / d) * 0.7;
+        const patrolR = Math.min(drone.patrolRadius, 82);
+        const radial = Math.max(-1.4, Math.min(1.4, (d - patrolR) / 30));
+        const tx = (dx / d) * radial - (dy / d) * 0.6;
+        const ty = (dy / d) * radial + (dx / d) * 0.6;
         const tLen = Math.hypot(tx, ty) || 1;
-        const patrolSpeed = drone.speed * 0.52;
-        drone.vx += ((tx / tLen) * patrolSpeed - drone.vx) * Math.min(1, 2.5 * dt);
-        drone.vy += ((ty / tLen) * patrolSpeed - drone.vy) * Math.min(1, 2.5 * dt);
+        const patrolSpeed = drone.speed * 0.42;
+        drone.vx += ((tx / tLen) * patrolSpeed - drone.vx) * Math.min(1, 3.5 * dt);
+        drone.vy += ((ty / tLen) * patrolSpeed - drone.vy) * Math.min(1, 3.5 * dt);
         drone.angle = Math.atan2(drone.vy, drone.vx);
       }
 
@@ -1241,29 +1297,60 @@ export class VoidwrightSim {
     return false;
   }
 
+  private steerHoldRange(tx: number, ty: number, desiredRange: number, dt: number, stats: ComputedShipStats): void {
+    const p = this.player;
+    const dx = tx - p.x;
+    const dy = ty - p.y;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / dist;
+    const uy = dy / dist;
+
+    // Keep nose smoothly locked onto target for crisp gunnery
+    const faceAngle = Math.atan2(dy, dx);
+    p.angle = normalizeAngle(p.angle + normalizeAngle(faceAngle - p.angle) * Math.min(1, stats.turnRate * 1.4 * dt));
+
+    let dvx = 0;
+    let dvy = 0;
+    if (dist > desiredRange + 24) {
+      const closeSpeed = Math.min(stats.maxSpeed, Math.max(55, (dist - desiredRange) * 2.2));
+      dvx = ux * closeSpeed;
+      dvy = uy * closeSpeed;
+    } else if (dist < desiredRange - 28) {
+      const backSpeed = Math.min(stats.maxSpeed * 0.55, Math.max(35, (desiredRange - dist) * 1.6));
+      dvx = -ux * backSpeed;
+      dvy = -uy * backSpeed;
+    }
+
+    p.vx += (dvx - p.vx) * Math.min(1, 4.5 * dt);
+    p.vy += (dvy - p.vy) * Math.min(1, 4.5 * dt);
+  }
+
   private steerOrbit(tx: number, ty: number, orbitRadius: number, dt: number, stats: ComputedShipStats): void {
     const p = this.player;
     const dx = tx - p.x;
     const dy = ty - p.y;
     const dist = Math.max(1, Math.hypot(dx, dy));
 
-    const radialError = Math.max(-1, Math.min(1, (dist - orbitRadius) / 85));
+    // Strong proportional radial pull eliminates wide centrifugal ballooning
+    const radialError = Math.max(-1.6, Math.min(1.6, (dist - orbitRadius) / 26));
     const ux = dx / dist;
     const uy = dy / dist;
-    // Blend radial pull with counter-clockwise tangent
-    const dirX = ux * radialError - uy * 0.85;
-    const dirY = uy * radialError + ux * 0.85;
+    const tangentWeight = dist > orbitRadius + 45 ? 0.35 : 0.72;
+    const dirX = ux * radialError - uy * tangentWeight;
+    const dirY = uy * radialError + ux * tangentWeight;
     const len = Math.hypot(dirX, dirY) || 1;
 
-    const targetSpeed = dist > orbitRadius + 100 ? stats.maxSpeed : stats.maxSpeed * 0.62;
+    // Slow smoothly into tight close-range orbit speed so hull hugs the target closely
+    const closeOrbitSpeed = Math.min(stats.maxSpeed * 0.44, Math.max(46, orbitRadius * 1.35));
+    const targetSpeed = dist > orbitRadius + 55 ? stats.maxSpeed : closeOrbitSpeed;
     const dvx = (dirX / len) * targetSpeed;
     const dvy = (dirY / len) * targetSpeed;
 
-    p.vx += (dvx - p.vx) * Math.min(1, 3.2 * dt);
-    p.vy += (dvy - p.vy) * Math.min(1, 3.2 * dt);
+    p.vx += (dvx - p.vx) * Math.min(1, 5.5 * dt);
+    p.vy += (dvy - p.vy) * Math.min(1, 5.5 * dt);
 
     const desiredAngle = Math.atan2(p.vy, p.vx);
-    p.angle = normalizeAngle(p.angle + normalizeAngle(desiredAngle - p.angle) * Math.min(1, stats.turnRate * dt));
+    p.angle = normalizeAngle(p.angle + normalizeAngle(desiredAngle - p.angle) * Math.min(1, stats.turnRate * 1.3 * dt));
   }
 
   private findEntityPosition(targetId: string): { x: number; y: number } | null {
