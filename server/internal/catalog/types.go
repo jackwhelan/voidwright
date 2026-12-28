@@ -652,17 +652,18 @@ type ChatMessage struct {
 }
 
 type MultiplayerSnapshotExt struct {
-	PlayerID         string                     `json:"playerId"`
-	Callsign         string                     `json:"callsign"`
-	OnlineCount      int                        `json:"onlineCount"`
-	ServerTickHz     int                        `json:"serverTickHz"`
-	Peers            []RemotePeerState          `json:"peers"`
-	SharedStructures []SharedModularStructure   `json:"sharedStructures"`
-	Discoveries      map[string]SystemDiscovery `json:"discoveries"`
-	MarketOrders     []MarketOrder              `json:"marketOrders"`
-	Contracts        []ContractItem             `json:"contracts"`
-	BPCs             []BlueprintCopy            `json:"bpcs"`
-	Chat             []ChatMessage              `json:"chat"`
+	PlayerID          string                     `json:"playerId"`
+	Callsign          string                     `json:"callsign"`
+	OnlineCount       int                        `json:"onlineCount"`
+	CombatSecondsLeft float64                    `json:"combatSecondsLeft"` // >0 while leaving would strand the ship
+	ServerTickHz      int                        `json:"serverTickHz"`
+	Peers             []RemotePeerState          `json:"peers"`
+	SharedStructures  []SharedModularStructure   `json:"sharedStructures"`
+	Discoveries       map[string]SystemDiscovery `json:"discoveries"`
+	MarketOrders      []MarketOrder              `json:"marketOrders"`
+	Contracts         []ContractItem             `json:"contracts"`
+	BPCs              []BlueprintCopy            `json:"bpcs"`
+	Chat              []ChatMessage              `json:"chat"`
 }
 
 type SimStateSnapshot struct {

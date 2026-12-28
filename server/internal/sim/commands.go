@@ -117,6 +117,10 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		clusters = w.clusters
 	}
 
+	combatLeft := 0.0
+	if ps.inCombat() {
+		combatLeft = ps.CombatLeft
+	}
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, ActiveSystem: inst.State, Player: ps.Player,
@@ -129,6 +133,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		StatsTracker: ps.StatsTracker,
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
+			CombatSecondsLeft: combatLeft,
 			Peers: peers, SharedStructures: shared, Discoveries: w.discoveries,
 			MarketOrders: orders, Contracts: w.contracts, BPCs: bpcs, Chat: chat,
 		},

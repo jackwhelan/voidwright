@@ -33,6 +33,9 @@ type PlayerSession struct {
 	NextOutpostID    int
 	NextFleetID      int
 	Dirty            bool
+	Connections      int     // open sockets
+	CombatLeft       float64 // seconds until the player counts as out of combat
+	LingerLeft       float64 // seconds a disconnected ship remains in the world
 }
 
 type SystemInstance struct {
@@ -316,15 +319,33 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 	return js, nil
 }
 
+// SetPlayerOnline records one connection opening or closing. A player may hold several
+// at once, and only leaves the world when the last closes; mid-combat the ship then
+// stays behind for combatLingerSec.
 func (w *World) SetPlayerOnline(playerID string, online bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if ps, ok := w.players[playerID]; ok {
-		ps.Online = online
-		if !online {
-			w.savePlayerLocked(context.Background(), ps)
-		}
+	ps, ok := w.players[playerID]
+	if !ok {
+		return
 	}
+	if online {
+		ps.Connections++
+		ps.Online = true
+		ps.LingerLeft = 0
+		return
+	}
+	ps.Connections = max(0, ps.Connections-1)
+	if ps.Connections > 0 {
+		return
+	}
+	if ps.inCombat() {
+		ps.LingerLeft = combatLingerSec
+		w.pushEvent(ps, "warn", fmt.Sprintf("Connection lost in combat. Your ship stayed in space, open to attack, for up to %.0fs.", combatLingerSec))
+	} else {
+		ps.Online = false
+	}
+	w.savePlayerLocked(context.Background(), ps)
 }
 
 func (w *World) GetOnlineCount() int {
@@ -650,6 +671,7 @@ func (w *World) Step(dt float64) {
 	activeSystems := make(map[string]bool)
 	activeMiningBySys := make(map[string]map[string]bool)
 	for _, ps := range w.players {
+		w.stepCombatTimersLocked(ps, dt)
 		if !ps.Online && ps.Player.JumpTransit == nil {
 			continue
 		}
@@ -949,6 +971,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				p.WeaponCooldown = stats.WeaponFireInterval
 				const speed = playerShotSpeed
 				ang := interceptAngle(p.X, p.Y, dr.X, dr.Y, dr.VX, dr.VY, speed)
+				ps.CombatLeft = combatTimeoutSec
 				w.nextProjID++
 				inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
 					ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true, OwnerID: ps.ID,

@@ -43,6 +43,7 @@ import {
   computeShipStats,
   estimateMiningFromSnapshot,
   formatEta,
+  isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
 import type {
@@ -1114,7 +1115,7 @@ export class VoidwrightSim {
     const currentStar = this.activeSystem.star;
     const policy = INSURANCE_POLICIES[p.insuranceTier];
     const inCore = currentStar.security === 'CORE';
-    const insured = inCore || currentStar.distanceLY <= policy.maxDistanceLY;
+    const insured = isInsuredAt(currentStar, p.insuranceTier);
 
     const hasCargo = Object.values(p.cargo).some((q) => (q ?? 0) > 0);
     if (!inCore && hasCargo) {

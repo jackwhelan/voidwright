@@ -210,3 +210,91 @@ func TestStationAndOutpostDefenses(t *testing.T) {
 		})
 	}
 }
+
+func TestLeavingMidCombatLeavesTheShipVulnerable(t *testing.T) {
+	w, ps, _ := duel(t, 200)
+	run(w, 1, 0.05)
+	if !ps.inCombat() {
+		t.Fatal("a targeted player should be in combat")
+	}
+	_, _ = w.RegisterNewPlayer("peer", "Peer")
+	w.SetPlayerOnline("peer", true)
+	w.players["peer"].CurrentSystemID = frontierSys
+	w.players["peer"].Player.X = -5000
+
+	w.SetPlayerOnline("p", false)
+	before := vitality(ps)
+	run(w, 10, 0.05)
+	if vitality(ps) >= before {
+		t.Fatal("ship took no damage after its pilot disconnected")
+	}
+	if snap, _ := w.BuildSnapshot("peer"); len(snap.Multiplayer.Peers) != 1 {
+		t.Fatal("lingering ship should stay visible to others")
+	}
+	ps.Player.Hull = 1e6 // still under fire: the linger must end regardless
+	run(w, 5.2, 0.05)
+	if ps.Online {
+		t.Fatal("ship should leave after the linger expires")
+	}
+	before = vitality(ps)
+	run(w, 3, 0.05)
+	if vitality(ps) != before {
+		t.Fatal("departed ship took damage")
+	}
+}
+
+func TestLingeringShipCanBeDestroyed(t *testing.T) {
+	w, ps, inst := duel(t, 200)
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	ps.Player.Hull, ps.Player.Shield = 1, 0
+	ps.Player.Cargo[catalog.ResourceFerrite] = 5
+	run(w, 5, 0.05)
+	if ps.CurrentSystemID != catalog.CoreHomeSystemID || len(inst.State.Wrecks) != 1 {
+		t.Fatalf("ship should be destroyed: system %s wrecks %d", ps.CurrentSystemID, len(inst.State.Wrecks))
+	}
+	if ps.Online {
+		t.Fatal("a destroyed, disconnected player should go offline")
+	}
+}
+
+func TestLeavingOutOfCombatIsImmediate(t *testing.T) {
+	w, ps, _ := duel(t, 900)
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	if ps.Online {
+		t.Fatal("peaceful disconnect should be immediate")
+	}
+
+	w, ps, _ = duel(t, 200)
+	run(w, 1, 0.05)
+	dock := "somewhere"
+	ps.Player.DockedStationID = &dock
+	w.SetPlayerOnline("p", false)
+	if ps.Online {
+		t.Fatal("docked player should be able to leave at once")
+	}
+}
+
+func TestReconnectAndSecondConnection(t *testing.T) {
+	w, ps, _ := duel(t, 200)
+	ps.Player.Hull = 1e6
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	run(w, 5, 0.05)
+	w.SetPlayerOnline("p", true)
+	run(w, 20, 0.05)
+	if !ps.Online {
+		t.Fatal("reconnecting should cancel the linger")
+	}
+
+	// Closing one of two tabs must not make a still-playing pilot untouchable.
+	w.SetPlayerOnline("p", true)
+	w.SetPlayerOnline("p", false)
+	run(w, 20, 0.05)
+	before := vitality(ps)
+	run(w, 3, 0.05)
+	if !ps.Online || vitality(ps) >= before {
+		t.Fatal("player with an open connection became untouchable")
+	}
+}

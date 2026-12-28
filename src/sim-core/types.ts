@@ -574,6 +574,8 @@ export interface MultiplayerSnapshotExt {
   playerId: string;
   callsign: string;
   onlineCount: number;
+  /** Seconds until out of combat; leaving before then strands the ship in space. */
+  combatSecondsLeft?: number;
   serverTickHz: number;
   peers: RemotePeerState[];
   sharedStructures: SharedModularStructure[];

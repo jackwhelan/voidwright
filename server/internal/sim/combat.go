@@ -17,6 +17,9 @@ const (
 	droneShotSpeed       = 720.0
 	playerHitRadius      = 16.0
 	structureTurretRange = 400.0
+
+	combatTimeoutSec = 15.0 // since last being targeted, hit or firing
+	combatLingerSec  = 15.0 // how long a ship stays after its pilot disconnects mid-combat
 )
 
 func droneHitRadius(dr *catalog.DroneEntity) float64 {
@@ -108,6 +111,29 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 	}
 }
 
+// inCombat is false once docked or in transit: those are legitimate escapes.
+func (ps *PlayerSession) inCombat() bool {
+	return ps.CombatLeft > 0 && ps.Player.DockedStationID == nil && ps.Player.JumpTransit == nil
+}
+
+// stepCombatTimersLocked expires combat and removes ships whose pilots have gone.
+func (w *World) stepCombatTimersLocked(ps *PlayerSession, dt float64) {
+	ps.CombatLeft = math.Max(0, ps.CombatLeft-dt)
+	if ps.Player.DockedStationID != nil || ps.Player.JumpTransit != nil {
+		ps.CombatLeft = 0
+	}
+	if !ps.Online || ps.Connections > 0 {
+		return
+	}
+	// Escaping ends the linger early; more fighting never extends it.
+	ps.LingerLeft -= dt
+	if ps.LingerLeft <= 0 || ps.Player.DockedStationID != nil || ps.Player.JumpTransit != nil {
+		ps.LingerLeft = 0
+		ps.Online = false
+		w.savePlayerLocked(context.Background(), ps)
+	}
+}
+
 // combatTarget reports whether drones may target or hit this player in sysID.
 func combatTarget(ps *PlayerSession, sysID string) bool {
 	return ps.Online && ps.CurrentSystemID == sysID && ps.Player.DockedStationID == nil && ps.Player.JumpTransit == nil
@@ -125,17 +151,19 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 		dr.Shield = math.Min(dr.MaxShield, dr.Shield+regen*dt)
 
 		var target *catalog.PlayerState
+		var targetPS *PlayerSession
 		dist := dr.AggroRange
 		for _, ps := range w.players {
 			if !combatTarget(ps, sys.Star.ID) {
 				continue
 			}
 			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist {
-				target, dist = &ps.Player, d
+				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}
 
 		if target != nil {
+			targetPS.CombatLeft = combatTimeoutSec
 			dx, dy := target.X-dr.X, target.Y-dr.Y
 			d := math.Max(1, dist)
 			ux, uy := dx/d, dy/d
@@ -222,6 +250,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 				if combatTarget(ps, inst.State.Star.ID) &&
 					segmentDistance(ox, oy, pr.X, pr.Y, ps.Player.X, ps.Player.Y) <= playerHitRadius {
 					hit = true
+					ps.CombatLeft = combatTimeoutSec
 					w.damagePlayerLocked(ps, pr.Damage, "Rogue Drone fire")
 					break
 				}
@@ -351,6 +380,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
 	p.EmergenceFlash, p.HazardDamageRate = 0, 0
+	ps.CombatLeft = 0
 
 	// Persist both sides together so a restart cannot duplicate or lose the cargo.
 	w.saveSystemDeltaLocked(ctx, lostIn.ID)
