@@ -337,9 +337,8 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 			lostIn.Name, source, policy.Name, station.Name))
 		p.InsuranceTier = catalog.InsuranceNone
 	default:
-		p.HullID = catalog.HullVesper
-		p.Equipped = defaultEquipped()
-		w.pushEvent(ps, "danger", fmt.Sprintf("Uninsured hull loss in %s (%s)! Respawned in starter %s at %s. Your cargo wreck remains out in %s.",
+		loseShip(p)
+		w.pushEvent(ps, "danger", fmt.Sprintf("Uninsured hull loss in %s (%s)! Your ship and its fittings are lost. Respawned in starter %s at %s. Your cargo wreck remains out in %s.",
 			lostIn.Name, source, catalog.Hulls[catalog.HullVesper].Name, station.Name, lostIn.Name))
 	}
 
@@ -356,6 +355,27 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	// Persist both sides together so a restart cannot duplicate or lose the cargo.
 	w.saveSystemDeltaLocked(ctx, lostIn.ID)
 	w.savePlayerLocked(ctx, ps)
+}
+
+// loseShip permanently removes the hull flown and everything fitted to it, leaving
+// hangared spares and the starter ship.
+func loseShip(p *catalog.PlayerState) {
+	starter := defaultEquipped()
+	hulls := make([]catalog.HullID, 0, len(p.OwnedHulls))
+	for _, id := range p.OwnedHulls {
+		if id == catalog.HullVesper || id != p.HullID {
+			hulls = append(hulls, id)
+		}
+	}
+	mods := make([]string, 0, len(p.OwnedModules))
+	for _, id := range p.OwnedModules {
+		slot := catalog.Modules[id].Slot
+		if id == starter[slot] || id != p.Equipped[slot] {
+			mods = append(mods, id)
+		}
+	}
+	p.OwnedHulls, p.OwnedModules = hulls, mods
+	p.HullID, p.Equipped = catalog.HullVesper, starter
 }
 
 func hazardSource(star catalog.StarSystemDef) string {

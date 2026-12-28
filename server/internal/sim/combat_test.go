@@ -3,6 +3,7 @@ package sim
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -126,7 +127,9 @@ func TestInsuranceOnShipLoss(t *testing.T) {
 			w.stars[sysID] = star
 			p := &ps.Player
 			p.HullID, p.InsuranceTier = catalog.HullAegis, tc.tier
+			p.OwnedHulls = append(p.OwnedHulls, catalog.HullAegis, catalog.HullKestrel)
 			p.Equipped[catalog.SlotShield] = "shield_t2"
+			p.OwnedModules = append(p.OwnedModules, "shield_t2", "drive_t2") // drive_t2 is a hangared spare
 			p.Cargo[catalog.ResourceFerrite] = 7
 
 			if !w.damagePlayerLocked(ps, 1e6, "test") {
@@ -138,6 +141,17 @@ func TestInsuranceOnShipLoss(t *testing.T) {
 			}
 			if ps.CurrentSystemID != catalog.CoreHomeSystemID || p.DockedStationID == nil || p.Hull != w.computeStats(ps).MaxHull {
 				t.Fatal("player was not recovered, docked and repaired at home")
+			}
+			if slices.Contains(p.OwnedHulls, catalog.HullAegis) != tc.keepShip || slices.Contains(p.OwnedModules, "shield_t2") != tc.keepShip {
+				t.Fatalf("ownership after loss: hulls %v modules %v, want lost ship kept = %v", p.OwnedHulls, p.OwnedModules, tc.keepShip)
+			}
+			for _, id := range []string{"drive_t2", "shield_t1", "weapon_t1"} {
+				if !slices.Contains(p.OwnedModules, id) {
+					t.Fatalf("spare or starter module %s was lost: %v", id, p.OwnedModules)
+				}
+			}
+			if !slices.Contains(p.OwnedHulls, catalog.HullKestrel) || !slices.Contains(p.OwnedHulls, catalog.HullVesper) {
+				t.Fatalf("spare or starter hull was lost: %v", p.OwnedHulls)
 			}
 			held, wrecks := p.Cargo[catalog.ResourceFerrite], len(inst.State.Wrecks)
 			if tc.core && (held != 7 || wrecks != 0) || !tc.core && (held != 0 || wrecks != 1 || inst.State.Wrecks[0].Cargo[catalog.ResourceFerrite] != 7) {

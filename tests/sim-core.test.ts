@@ -210,6 +210,42 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(playerWreck?.cargo.helion3).toBe(10);
   });
 
+  it('permanently loses the uninsured ship and its fittings but keeps hangared spares', () => {
+    const lose = (tier: 'none' | 'uncharted_void') => {
+      const sim = new VoidwrightSim(42077);
+      const s = sim as unknown as {
+        player: ReturnType<VoidwrightSim['getSnapshot']>['player'];
+        activeSystem: ReturnType<VoidwrightSim['getSnapshot']>['activeSystem'];
+        handlePlayerDestroyed(source: string): void;
+      };
+      s.activeSystem.star = { ...s.activeSystem.star, security: 'FRONTIER', distanceLY: 40 };
+      s.player.hullId = 'aegis';
+      s.player.ownedHulls = ['vesper', 'kestrel', 'aegis'];
+      s.player.ownedModules.push('shield_t2', 'drive_t2'); // drive_t2 is a hangared spare
+      s.player.equipped.shield = 'shield_t2';
+      s.player.insuranceTier = tier;
+      s.handlePlayerDestroyed('test');
+      return sim;
+    };
+
+    const uninsured = lose('none');
+    const p = uninsured.getSnapshot().player;
+    expect(p.hullId).toBe('vesper');
+    expect(p.ownedHulls).toEqual(['vesper', 'kestrel']);
+    expect(p.equipped.shield).toBe('shield_t1');
+    expect(p.ownedModules).not.toContain('shield_t2');
+    expect(p.ownedModules).toEqual(expect.arrayContaining(['shield_t1', 'weapon_t1', 'drive_t2']));
+    uninsured.dispatch({ type: 'EQUIP_HULL', hullId: 'aegis' });
+    uninsured.dispatch({ type: 'EQUIP_MODULE', moduleId: 'shield_t2' });
+    expect(uninsured.getSnapshot().player.hullId).toBe('vesper');
+    expect(uninsured.getSnapshot().player.equipped.shield).toBe('shield_t1');
+
+    const insured = lose('uncharted_void').getSnapshot().player;
+    expect(insured.hullId).toBe('aegis');
+    expect(insured.ownedHulls).toContain('aegis');
+    expect(insured.ownedModules).toContain('shield_t2');
+  });
+
   it('refines Deuterium Ice into emergency jump fuel in deep space', () => {
     const sim = new VoidwrightSim(42077);
     const p = (sim as unknown as { player: { fuel: number; cargo: Record<string, number> } }).player;
