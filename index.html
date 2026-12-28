@@ -2,12 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Voidwright — Phase 0 Tactical Space Simulator</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Voidwright — Tactical Space Simulator</title>
     <meta
       name="description"
-      content="Voidwright Phase 0: One-Gulf Vertical Slice. Command-first space exploration, mining, ship fitting, and procedural Star-Cluster Archipelago navigation."
+      content="Voidwright: Command-first space exploration, mining, ship fitting, and procedural Star-Cluster Archipelago navigation."
     />
+    <meta name="theme-color" content="#080c12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Voidwright" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -16,7 +26,7 @@
   </head>
   <body>
     <div id="app" class="vw-shell">
-      <!-- Top Telemetry Bar -->
+      <!-- Top Telemetry Bar (Single compact bar on mobile, full cockpit bar on desktop) -->
       <header class="vw-topbar" id="topbar">
         <div class="vw-brand-group">
           <h1 class="vw-logo">VOIDWRIGHT</h1>
@@ -32,7 +42,7 @@
         <div class="vw-metrics-group">
           <div class="vw-metric" title="Credits">
             <span class="vw-metric-label">CREDITS</span>
-            <span class="vw-metric-val text-amber" id="hud-credits">240 cr</span>
+            <span class="vw-metric-val text-amber" id="hud-credits">120 cr</span>
           </div>
           <div class="vw-metric" title="Cargo Hold">
             <span class="vw-metric-label">CARGO</span>
@@ -42,6 +52,14 @@
             <span class="vw-metric-label">FUEL</span>
             <span class="vw-metric-val text-teal" id="hud-fuel">110 / 110</span>
           </div>
+        </div>
+
+        <!-- Compact Mobile Telemetry Strip (right side of mobile single-row header) -->
+        <div class="vw-mobile-stats" id="mobile-header-stats">
+          <span class="vw-mob-stat text-amber" id="mob-credits">120 cr</span>
+          <span class="vw-mob-stat text-teal" id="mob-fuel">110F</span>
+          <span class="vw-mob-stat" id="mob-cargo">0/60</span>
+          <button id="btn-mob-speed" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="Toggle speed">1x</button>
         </div>
 
         <div class="vw-controls-group">
@@ -57,9 +75,6 @@
           </button>
           <button id="btn-pause" class="vw-btn vw-btn-ghost" type="button" title="Pause simulation [Space]">
             Pause
-          </button>
-          <button id="btn-toggle-inspector" class="vw-btn vw-btn-ghost vw-mobile-only" type="button">
-            Panel
           </button>
         </div>
       </header>
@@ -91,11 +106,22 @@
           <div class="vw-transit-footer">
             <span id="transit-dist-meta" class="vw-mono-dim">0.0 / 6.4 LY</span>
             <span id="transit-vel-meta" class="vw-mono-dim">1.2 LY/s</span>
-            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Track on Map [M]</button>
+            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Track on Map</button>
           </div>
         </section>
 
-        <!-- Top-Left Guided Phase 0 Objectives -->
+        <!-- Mobile Toast (shows latest telemetry alert concisely at top-left on phones) -->
+        <div id="mobile-toast" class="vw-mobile-toast hidden" role="status"></div>
+
+        <!-- Mobile Camera Re-center Button -->
+        <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center camera on ship" aria-label="Center camera on ship">
+          ⌖
+        </button>
+
+        <!-- Tap-First Floating Action Bar (mobile & tablet thumb zone) -->
+        <section id="tap-action-bar" class="vw-tap-bar hidden" aria-label="Selected target quick actions"></section>
+
+        <!-- Top-Left Guided Phase 0 Objectives (Desktop) -->
         <aside class="vw-milestones" id="milestones-box">
           <div class="vw-milestones-header">
             <span class="vw-section-label">ONE-GULF OBJECTIVES</span>
@@ -104,12 +130,12 @@
           <ul id="milestones-list" class="vw-milestones-list"></ul>
         </aside>
 
-        <!-- Bottom-Left Telemetry Feed -->
+        <!-- Bottom-Left Telemetry Feed (Desktop) -->
         <section class="vw-telemetry" aria-label="Ship telemetry log">
           <ul id="telemetry-list" class="vw-telemetry-list"></ul>
         </section>
 
-        <!-- Bottom-Center Ship Vitals Strip -->
+        <!-- Bottom Ship Vitals Strip (Desktop center / Mobile slim dock strip) -->
         <section class="vw-vitals" aria-label="Ship status and vitals">
           <div class="vw-vitals-hull">
             <span id="hud-hull-name" class="vw-hull-title">Vesper Mk.I</span>
@@ -117,7 +143,7 @@
           </div>
           <div class="vw-vitals-bars">
             <div class="vw-vital-item">
-              <div class="vw-vital-head"><span>SHIELD</span><span id="hud-shield-val">95/95</span></div>
+              <div class="vw-vital-head"><span>SHD</span><span id="hud-shield-val">95/95</span></div>
               <div class="vw-bar-track"><div id="hud-shield-bar" class="vw-bar-fill fill-teal"></div></div>
             </div>
             <div class="vw-vital-item">
@@ -130,12 +156,12 @@
             </div>
           </div>
           <div class="vw-vitals-actions">
-            <button id="btn-stop-ship" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="All Stop [X]">Stop [X]</button>
+            <button id="btn-stop-ship" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" title="All Stop [X]">Stop</button>
             <button id="btn-open-station" class="vw-btn vw-btn-xs vw-btn-amber hidden" type="button">Station</button>
           </div>
         </section>
 
-        <!-- Right Contextual Inspector & Contacts Panel -->
+        <!-- Desktop Right Contextual Inspector & Contacts Panel -->
         <aside class="vw-inspector" id="inspector-panel">
           <div id="inspector-target-section" class="vw-panel-block">
             <div class="vw-panel-head">
@@ -164,7 +190,22 @@
           </div>
         </aside>
 
-        <!-- Docked Station Services Modal / Drawer -->
+        <!-- Mobile Slide-Up Bottom Sheet (Contacts / Ship & Objectives) -->
+        <div id="mobile-sheet-backdrop" class="vw-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div class="vw-sheet" id="mobile-sheet">
+            <div class="vw-sheet-handle"></div>
+            <div class="vw-sheet-header">
+              <div>
+                <h2 id="sheet-title" class="vw-sheet-title">Contacts</h2>
+                <span id="sheet-subtitle" class="vw-mono-dim">CRADLE PRIME</span>
+              </div>
+              <button id="btn-close-sheet" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div id="mobile-sheet-body" class="vw-sheet-body"></div>
+          </div>
+        </div>
+
+        <!-- Docked Station Services Modal / Mobile Sheet -->
         <div id="station-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="station-modal-title">
           <div class="vw-modal">
             <div class="vw-modal-header">
@@ -173,16 +214,16 @@
                 <p class="vw-modal-sub">Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting</p>
               </div>
               <div class="vw-modal-header-right">
-                <div class="vw-modal-credits" id="modal-credits">240 cr</div>
+                <div class="vw-modal-credits" id="modal-credits">120 cr</div>
                 <button id="btn-undock" class="vw-btn vw-btn-amber" type="button">Undock</button>
               </div>
             </div>
 
             <nav class="vw-tabs" role="tablist">
               <button class="vw-tab active" data-tab="market" type="button" role="tab">Market</button>
-              <button class="vw-tab" data-tab="fitting" type="button" role="tab">Fitting &amp; Upgrades</button>
+              <button class="vw-tab" data-tab="fitting" type="button" role="tab">Fitting</button>
               <button class="vw-tab" data-tab="shipyard" type="button" role="tab">Shipyard</button>
-              <button class="vw-tab" data-tab="service" type="button" role="tab">Refuel &amp; Insurance</button>
+              <button class="vw-tab" data-tab="service" type="button" role="tab">Service</button>
             </nav>
 
             <div class="vw-modal-stats" id="modal-ship-summary"></div>
@@ -190,6 +231,52 @@
           </div>
         </div>
       </main>
+
+      <!-- Mobile Thumb-Reach Bottom Navigation Bar (<= 900px) -->
+      <nav class="vw-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button id="nav-system" class="vw-nav-btn active" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3l6.5 16.5L12 16l-6.5 3.5L12 3z" stroke-linejoin="round" />
+          </svg>
+          <span>System</span>
+        </button>
+        <button id="nav-map" class="vw-nav-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" />
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="17.5" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="7" cy="16" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Map</span>
+        </button>
+        <button id="nav-ping" class="vw-nav-btn vw-nav-accent" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M6.8 6.8a7.4 7.4 0 0 1 10.4 0M17.2 17.2a7.4 7.4 0 0 1-10.4 0" stroke-linecap="round" />
+            <path d="M3.8 12a8.2 8.2 0 0 1 1.6-4.9M20.2 12a8.2 8.2 0 0 1-1.6 4.9" stroke-linecap="round" />
+          </svg>
+          <span>Ping</span>
+        </button>
+        <button id="nav-contacts" class="vw-nav-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="8" y1="6" x2="20" y2="6" stroke-linecap="round" />
+            <line x1="8" y1="12" x2="20" y2="12" stroke-linecap="round" />
+            <line x1="8" y1="18" x2="20" y2="18" stroke-linecap="round" />
+            <circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none" />
+            <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+            <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Contacts</span>
+        </button>
+        <button id="nav-ship" class="vw-nav-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="14" rx="2" />
+            <line x1="4" y1="10" x2="20" y2="10" />
+            <line x1="9" y1="14.5" x2="15" y2="14.5" stroke-linecap="round" />
+          </svg>
+          <span>Ship</span>
+        </button>
+      </nav>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

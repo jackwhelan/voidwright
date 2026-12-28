@@ -306,4 +306,25 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(formatEta(5)).toBe('5s');
     expect(formatEta(168)).toBe('2m 48s');
   });
+
+  it('persists and restores ship state, cargo, deltas, and completes offline jump transits', () => {
+    const sim = new VoidwrightSim(42077);
+    const ast = sim.getSnapshot().activeSystem.asteroids[0];
+    sim.dispatch({ type: 'MINE', targetId: ast.id });
+    advanceSim(sim, 10);
+
+    const targetStar = sim.getSnapshot().knownStars.find((s) => s.security === 'CORE' && s.id !== 'core-0')!;
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: targetStar.id });
+    advanceSim(sim, 2.0);
+    expect(sim.getSnapshot().player.jumpTransit).not.toBeNull();
+
+    // Simulate closing the mobile app and returning 60 seconds later
+    const parsed = JSON.parse(sim.exportSaveData());
+    parsed.savedAtMs = Date.now() - 60_000;
+    const restored = VoidwrightSim.fromSaveData(JSON.stringify(parsed))!;
+    expect(restored).not.toBeNull();
+    expect(restored.getSnapshot().player.jumpTransit).toBeNull();
+    expect(restored.getSnapshot().currentSystemId).toBe(targetStar.id);
+    expect(restored.getSnapshot().cargoUsed).toBeGreaterThan(0);
+  });
 });

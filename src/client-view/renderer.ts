@@ -1041,7 +1041,8 @@ export class TacticalRenderer {
   /** Hit-tests entities in local System View. */
   hitTestSystem(wx: number, wy: number, snap: SimStateSnapshot, cam: CameraState): { id: string; kind: string } | null {
     const s = snap.activeSystem;
-    const pad = 12 / cam.sysZoom;
+    const isTouchWidth = this.width <= 900;
+    const pad = (isTouchWidth ? 22 : 12) / cam.sysZoom;
 
     for (const dr of s.drones) {
       if (Math.hypot(dr.x - wx, dr.y - wy) <= 20 + pad) return { id: dr.id, kind: 'drone' };
@@ -1063,7 +1064,7 @@ export class TacticalRenderer {
 
   /** Hit-tests charted stars in Archipelago View. */
   hitTestMap(mx: number, my: number, snap: SimStateSnapshot, cam: CameraState): StarSystemDef | null {
-    const hitRadius = 15 / cam.mapZoom;
+    const hitRadius = (this.width <= 900 ? 24 : 15) / cam.mapZoom;
     let best: StarSystemDef | null = null;
     let bestDist = hitRadius;
     for (const star of snap.knownStars) {

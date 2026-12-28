@@ -16,16 +16,23 @@ import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
 import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
 
 type StationTab = 'market' | 'fitting' | 'shipyard' | 'service';
+type MobileSheetMode = 'contacts' | 'ship' | null;
+
+const SAVE_STORAGE_KEY = 'voidwright_phase0_save_v1';
 
 export class VoidwrightApp {
   private sim: VoidwrightSim;
   private renderer: TacticalRenderer;
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
+  private mobileSheet: MobileSheetMode = null;
   private stationModalManuallyClosed = false;
   private wasDocked = false;
   private selectedStarId: string | null = null;
   private hoveredStarId: string | null = null;
+  private tappedPoint: { x: number; y: number } | null = null;
+  private cameraFollow = true;
+  private resetConfirmArmed = false;
 
   private cam: CameraState = {
     sysX: 280,
@@ -33,7 +40,7 @@ export class VoidwrightApp {
     sysZoom: 0.92,
     mapX: 0,
     mapY: 0,
-    mapZoom: 9.5,
+    mapZoom: 7.5,
   };
 
   private keysPressed = new Set<string>();
@@ -44,6 +51,9 @@ export class VoidwrightApp {
   private lastTouchPos = { x: 0, y: 0 };
   private pinchDist = 0;
   private uiAccumulator = 0;
+  private saveAccumulator = 0;
+  private toastTimer = 0;
+  private lastToastEventId = 0;
   private lastFrameTime = performance.now();
   private lastModalKey = '';
   private lastInspectorKey = '';
@@ -51,9 +61,11 @@ export class VoidwrightApp {
   private lastCargoKey = '';
   private lastMilestonesKey = '';
   private lastEventsKey = '';
+  private lastTapBarKey = '';
+  private lastSheetKey = '';
 
   constructor(worldSeed = 42077) {
-    this.sim = new VoidwrightSim(worldSeed);
+    this.sim = this.loadOrCreateSim(worldSeed);
     const canvas = document.getElementById('tactical-canvas') as HTMLCanvasElement;
     this.renderer = new TacticalRenderer(canvas);
     this.renderer.resize();
@@ -62,27 +74,94 @@ export class VoidwrightApp {
     this.cam.sysX = snap.player.x;
     this.cam.sysY = snap.player.y;
     this.selectedStarId = snap.currentSystemId;
+    this.lastToastEventId = snap.events[0]?.id ?? 0;
 
     this.bindEvents(canvas);
     this.renderHud(snap, true);
     requestAnimationFrame(this.loop);
   }
 
+  private loadOrCreateSim(worldSeed: number): VoidwrightSim {
+    try {
+      const saved = window.localStorage.getItem(SAVE_STORAGE_KEY);
+      if (saved) {
+        const restored = VoidwrightSim.fromSaveData(saved);
+        if (restored) return restored;
+      }
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+    return new VoidwrightSim(worldSeed);
+  }
+
+  private persistSave(): void {
+    try {
+      window.localStorage.setItem(SAVE_STORAGE_KEY, this.sim.exportSaveData());
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
   private bindEvents(canvas: HTMLCanvasElement): void {
     window.addEventListener('resize', () => this.renderer.resize());
+    window.addEventListener('pagehide', () => this.persistSave());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.persistSave();
+    });
+
+    const toggleSpeed = () => {
+      const next = this.sim.getSnapshot().timeScale >= 2 ? 1 : 2;
+      this.sim.dispatch({ type: 'SET_TIME_SCALE', scale: next });
+      this.renderHud(this.sim.getSnapshot(), true);
+    };
+
+    const runPing = () => {
+      this.closeMobileSheet();
+      this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+      this.renderHud(this.sim.getSnapshot(), true);
+    };
 
     // View mode & topbar buttons
     document.getElementById('btn-view-system')?.addEventListener('click', () => this.setMode('system'));
     document.getElementById('btn-view-map')?.addEventListener('click', () => this.setMode('archipelago'));
-    document.getElementById('btn-ping')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
-      this.renderHud(this.sim.getSnapshot(), true);
+    document.getElementById('btn-ping')?.addEventListener('click', runPing);
+    document.getElementById('btn-speed')?.addEventListener('click', toggleSpeed);
+    document.getElementById('btn-mob-speed')?.addEventListener('click', toggleSpeed);
+
+    // Mobile Thumb-Reach Bottom Nav
+    document.getElementById('nav-system')?.addEventListener('click', () => {
+      this.closeMobileSheet();
+      this.setMode('system');
+    });
+    document.getElementById('nav-map')?.addEventListener('click', () => {
+      this.closeMobileSheet();
+      this.setMode('archipelago');
+    });
+    document.getElementById('nav-ping')?.addEventListener('click', runPing);
+    document.getElementById('nav-contacts')?.addEventListener('click', () => {
+      this.toggleMobileSheet('contacts');
+    });
+    document.getElementById('nav-ship')?.addEventListener('click', () => {
+      this.toggleMobileSheet('ship');
     });
 
-    document.getElementById('btn-speed')?.addEventListener('click', () => {
-      const next = this.sim.getSnapshot().timeScale >= 2 ? 1 : 2;
-      this.sim.dispatch({ type: 'SET_TIME_SCALE', scale: next });
-      this.renderHud(this.sim.getSnapshot(), true);
+    // Slide-Up Mobile Sheet close handlers
+    document.getElementById('btn-close-sheet')?.addEventListener('click', () => this.closeMobileSheet());
+    document.getElementById('mobile-sheet-backdrop')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeMobileSheet();
+    });
+
+    // Camera Re-Center button
+    document.getElementById('btn-recenter')?.addEventListener('click', () => {
+      const snap = this.sim.getSnapshot();
+      this.cameraFollow = true;
+      if (this.mode === 'system') {
+        this.cam.sysX = snap.player.x;
+        this.cam.sysY = snap.player.y;
+      } else {
+        this.cam.mapX = snap.activeSystem.star.x;
+        this.cam.mapY = snap.activeSystem.star.y;
+      }
     });
 
     document.getElementById('btn-pause')?.addEventListener('click', () => {
@@ -92,6 +171,7 @@ export class VoidwrightApp {
 
     document.getElementById('btn-stop-ship')?.addEventListener('click', () => {
       this.sim.dispatch({ type: 'STOP' });
+      this.tappedPoint = null;
       this.renderHud(this.sim.getSnapshot(), true);
     });
 
@@ -105,6 +185,7 @@ export class VoidwrightApp {
     });
 
     document.getElementById('btn-open-station')?.addEventListener('click', () => {
+      this.closeMobileSheet();
       this.stationModalManuallyClosed = false;
       this.renderStationModal(this.sim.getSnapshot(), true);
     });
@@ -112,6 +193,7 @@ export class VoidwrightApp {
     document.getElementById('btn-undock')?.addEventListener('click', () => {
       this.sim.dispatch({ type: 'UNDOCK' });
       this.stationModalManuallyClosed = false;
+      this.persistSave();
       this.renderHud(this.sim.getSnapshot(), true);
     });
 
@@ -121,10 +203,6 @@ export class VoidwrightApp {
       if (!list || !btn) return;
       const hidden = list.classList.toggle('hidden');
       btn.textContent = hidden ? 'Show' : 'Hide';
-    });
-
-    document.getElementById('btn-toggle-inspector')?.addEventListener('click', () => {
-      document.getElementById('inspector-panel')?.classList.toggle('mobile-open');
     });
 
     // Station tabs
@@ -357,21 +435,52 @@ export class VoidwrightApp {
     this.sim.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
+  private toggleMobileSheet(target: Exclude<MobileSheetMode, null>): void {
+    if (this.mobileSheet === target) {
+      this.closeMobileSheet();
+      return;
+    }
+    this.mobileSheet = target;
+    this.resetConfirmArmed = false;
+    this.lastSheetKey = '';
+    this.syncBottomNavState();
+    this.renderMobileSheet(this.sim.getSnapshot(), true);
+  }
+
+  private closeMobileSheet(): void {
+    if (!this.mobileSheet) return;
+    this.mobileSheet = null;
+    this.resetConfirmArmed = false;
+    document.getElementById('mobile-sheet-backdrop')?.classList.add('hidden');
+    this.syncBottomNavState();
+  }
+
+  private syncBottomNavState(): void {
+    document.getElementById('nav-system')?.classList.toggle('active', !this.mobileSheet && this.mode === 'system');
+    document.getElementById('nav-map')?.classList.toggle('active', !this.mobileSheet && this.mode === 'archipelago');
+    document.getElementById('nav-contacts')?.classList.toggle('active', this.mobileSheet === 'contacts');
+    document.getElementById('nav-ship')?.classList.toggle('active', this.mobileSheet === 'ship');
+  }
+
   private setMode(next: ViewMode): void {
     this.mode = next;
+    this.tappedPoint = null;
     const snap = this.sim.getSnapshot();
     document.getElementById('btn-view-system')?.classList.toggle('active', next === 'system');
     document.getElementById('btn-view-map')?.classList.toggle('active', next === 'archipelago');
+    this.syncBottomNavState();
 
+    const isNarrow = window.innerWidth <= 900;
     if (next === 'archipelago') {
-      this.cam.mapX = snap.activeSystem.star.x * 0.45 + 3.5;
-      this.cam.mapY = snap.activeSystem.star.y * 0.45 + 2.5;
-      this.cam.mapZoom = 7.8;
+      this.cam.mapX = snap.activeSystem.star.x * 0.45 + (isNarrow ? 0 : 3.5);
+      this.cam.mapY = snap.activeSystem.star.y * 0.45 + (isNarrow ? 2 : 2.5);
+      this.cam.mapZoom = isNarrow ? 5.6 : 7.8;
       if (!this.selectedStarId) this.selectedStarId = snap.currentSystemId;
     } else {
+      this.cameraFollow = true;
       this.cam.sysX = snap.player.x;
       this.cam.sysY = snap.player.y;
-      this.cam.sysZoom = Math.max(0.75, this.cam.sysZoom);
+      this.cam.sysZoom = Math.max(0.72, this.cam.sysZoom);
     }
     this.renderHud(snap, true);
   }
@@ -383,15 +492,26 @@ export class VoidwrightApp {
     const snap = this.sim.getSnapshot();
 
     if (this.mode === 'system') {
+      if (snap.player.jumpTransit) return;
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
-      this.sim.dispatch({ type: 'SELECT_TARGET', targetId: hit?.id ?? null });
+      if (hit) {
+        this.tappedPoint = null;
+        this.sim.dispatch({ type: 'SELECT_TARGET', targetId: hit.id });
+      } else {
+        this.sim.dispatch({ type: 'SELECT_TARGET', targetId: null });
+        // On mobile/tablet viewports, single-tapping open space offers a 1-tap "Fly Here" action
+        this.tappedPoint = window.innerWidth <= 900 ? { x: world.x, y: world.y } : null;
+      }
       this.renderHud(this.sim.getSnapshot(), true);
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
       if (hit) {
         this.selectedStarId = hit.id;
+        this.renderHud(snap, true);
+      } else {
+        this.selectedStarId = null;
         this.renderHud(snap, true);
       }
     }
@@ -404,8 +524,11 @@ export class VoidwrightApp {
     const snap = this.sim.getSnapshot();
 
     if (this.mode === 'system') {
+      if (snap.player.jumpTransit) return;
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
+      this.tappedPoint = null;
+      this.cameraFollow = true;
       if (!hit) {
         this.sim.dispatch({ type: 'MOVE_TO', x: world.x, y: world.y });
       } else if (hit.kind === 'asteroid') {
@@ -436,8 +559,11 @@ export class VoidwrightApp {
     const snap = this.sim.getSnapshot();
 
     if (this.mode === 'system') {
+      if (snap.player.jumpTransit) return;
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
+      this.tappedPoint = null;
+      this.cameraFollow = true;
       if (!hit) {
         this.sim.dispatch({ type: 'MOVE_TO', x: world.x, y: world.y });
       } else if (hit.kind === 'asteroid') {
@@ -455,6 +581,8 @@ export class VoidwrightApp {
       if (hit && hit.id !== snap.currentSystemId) {
         this.selectedStarId = hit.id;
         this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: hit.id });
+        this.setMode('system');
+        return;
       }
     }
     this.renderHud(this.sim.getSnapshot(), true);
@@ -468,19 +596,37 @@ export class VoidwrightApp {
     this.sim.step(dt);
     const snap = this.sim.getSnapshot();
 
-    // Softly track player ship in System View unless player is actively dragging camera
-    if (this.mode === 'system' && !this.isDragging) {
-      this.cam.sysX += (snap.player.x - this.cam.sysX) * Math.min(1, 3.2 * dt);
-      this.cam.sysY += (snap.player.y - this.cam.sysY) * Math.min(1, 3.2 * dt);
+    // Softly track player ship in System View when cameraFollow is active
+    if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
+      this.cam.sysX += (snap.player.x - this.cam.sysX) * Math.min(1, 3.6 * dt);
+      this.cam.sysY += (snap.player.y - this.cam.sysY) * Math.min(1, 3.6 * dt);
     }
 
     // Automatically surface Station Modal on fresh dock event
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
       this.stationModalManuallyClosed = false;
+      this.tappedPoint = null;
+      this.closeMobileSheet();
       this.lastModalKey = '';
+      this.persistSave();
     }
     this.wasDocked = isDocked;
+
+    // Fade mobile telemetry toast
+    if (this.toastTimer > 0) {
+      this.toastTimer = Math.max(0, this.toastTimer - dt);
+      if (this.toastTimer === 0) {
+        document.getElementById('mobile-toast')?.classList.add('hidden');
+      }
+    }
+
+    // Periodic autosave every 5s for PWA persistence
+    this.saveAccumulator += dt;
+    if (this.saveAccumulator >= 5) {
+      this.saveAccumulator = 0;
+      this.persistSave();
+    }
 
     this.renderer.render(this.sim, snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId);
 
@@ -509,25 +655,33 @@ export class VoidwrightApp {
     }
 
     const badge = document.getElementById('hud-security-badge');
+    const isNarrow = window.innerWidth <= 900;
     if (badge) {
       if (transit) {
-        badge.textContent = transit.isGulfCrossing ? 'VOID GULF TRANSIT' : 'LIGHTSPEED';
+        badge.textContent = transit.isGulfCrossing ? (isNarrow ? 'GULF' : 'VOID GULF TRANSIT') : (isNarrow ? 'SLIP' : 'LIGHTSPEED');
         badge.className = transit.isGulfCrossing ? 'vw-badge badge-warn' : 'vw-badge badge-safe';
       } else if (star.security === 'CORE') {
-        badge.textContent = 'CORE SAFE';
+        badge.textContent = isNarrow ? 'CORE' : 'CORE SAFE';
         badge.className = 'vw-badge badge-safe';
       } else if (star.security === 'FRONTIER') {
-        badge.textContent = `FRONTIER · H${star.hazardLevel} ${star.hazardType}`;
+        badge.textContent = isNarrow ? `H${star.hazardLevel}` : `FRONTIER · H${star.hazardLevel} ${star.hazardType}`;
         badge.className = 'vw-badge badge-warn';
       } else {
-        badge.textContent = `DEEP VOID · H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}`;
+        badge.textContent = isNarrow ? `H${star.hazardLevel}` : `DEEP VOID · H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}`;
         badge.className = 'vw-badge badge-danger';
       }
     }
 
-    this.setText('hud-credits', `${Math.floor(p.credits).toLocaleString()} cr`);
+    const crText = `${Math.floor(p.credits).toLocaleString()} cr`;
+    this.setText('hud-credits', crText);
     this.setText('hud-cargo', `${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³`);
     this.setText('hud-fuel', `${Math.floor(p.fuel)} / ${stats.maxFuel}`);
+
+    // Mobile compact single-row header metrics
+    this.setText('mob-credits', crText);
+    this.setText('mob-fuel', `${Math.floor(p.fuel)}F`);
+    this.setText('mob-cargo', `${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity}`);
+    this.setText('btn-mob-speed', `${snap.timeScale}x`);
 
     const speedBtn = document.getElementById('btn-speed');
     if (speedBtn) speedBtn.textContent = `${snap.timeScale}x`;
@@ -539,7 +693,7 @@ export class VoidwrightApp {
     if (hazardBanner) {
       if (p.hazardDamageRate > 0) {
         hazardBanner.classList.remove('hidden');
-        hazardBanner.textContent = `⚠ ${star.hazardType.replace('_', ' ')} TIER ${star.hazardLevel} — SHIELD DRAIN -${p.hazardDamageRate.toFixed(0)}/s (UPGRADE SHIELD)`;
+        hazardBanner.textContent = `⚠ ${star.hazardType.replace('_', ' ')} TIER ${star.hazardLevel} — SHIELD -${p.hazardDamageRate.toFixed(0)}/s`;
       } else {
         hazardBanner.classList.add('hidden');
       }
@@ -632,8 +786,22 @@ export class VoidwrightApp {
     }
 
     document.getElementById('btn-open-station')?.classList.toggle('hidden', !p.dockedStationId);
+    const showStop = !p.dockedStationId && !transit && (p.order.type !== 'IDLE' || !isNarrow);
+    document.getElementById('btn-stop-ship')?.classList.toggle('hidden', !showStop);
 
-    // Milestones
+    // Show fresh telemetry toast briefly on mobile
+    const latestEv = snap.events[0];
+    if (latestEv && latestEv.id !== this.lastToastEventId) {
+      this.lastToastEventId = latestEv.id;
+      const toast = document.getElementById('mobile-toast');
+      if (toast) {
+        toast.textContent = latestEv.message;
+        toast.className = `vw-mobile-toast sev-${latestEv.severity}`;
+        this.toastTimer = 3.6;
+      }
+    }
+
+    // Milestones (Desktop)
     const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
     if (forceLists || mKey !== this.lastMilestonesKey) {
       this.lastMilestonesKey = mKey;
@@ -648,7 +816,7 @@ export class VoidwrightApp {
       }
     }
 
-    // Telemetry Feed (last 5)
+    // Telemetry Feed (Desktop)
     const evKey = snap.events.slice(0, 5).map((e) => e.id).join(',');
     if (forceLists || evKey !== this.lastEventsKey) {
       this.lastEventsKey = evKey;
@@ -661,13 +829,515 @@ export class VoidwrightApp {
       }
     }
 
-    // Inspector & Contacts
+    // Desktop Inspector & Contacts
     this.renderInspector(snap, forceLists);
     this.renderContactsList(snap, forceLists);
     this.renderCargoMini(snap, forceLists);
 
+    // Mobile Tap-First Action Bar & Slide-Up Sheets
+    this.renderTapActionBar(snap, forceLists);
+    if (this.mobileSheet) {
+      this.renderMobileSheet(snap, forceLists);
+    }
+
     // Station Modal
     this.renderStationModal(snap, forceLists);
+  }
+
+  /** Mobile & Tablet Tap-First Floating Quick Action Bar (zero right-click needed). */
+  private renderTapActionBar(snap: SimStateSnapshot, force: boolean): void {
+    const bar = document.getElementById('tap-action-bar');
+    if (!bar) return;
+
+    const recenterBtn = document.getElementById('btn-recenter');
+    const p = snap.player;
+    const hideAll =
+      window.innerWidth > 900 ||
+      Boolean(p.jumpTransit) ||
+      Boolean(this.mobileSheet) ||
+      Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
+
+    if (hideAll) {
+      bar.classList.add('hidden');
+      if (recenterBtn) recenterBtn.style.bottom = '54px';
+      return;
+    }
+
+    if (this.mode === 'archipelago') {
+      const star = snap.knownStars.find((s) => s.id === this.selectedStarId);
+      if (!star || star.id === snap.currentSystemId) {
+        bar.classList.add('hidden');
+        if (recenterBtn) recenterBtn.style.bottom = '54px';
+        return;
+      }
+      const assess = this.sim.getJumpAssessment(star.id);
+      const key = `tap-map:${star.id}:${assess.canJump}:${assess.hasReturnFuel}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+      bar.classList.remove('hidden');
+      if (recenterBtn) recenterBtn.style.bottom = '164px';
+      if (!force && key === this.lastTapBarKey) return;
+      this.lastTapBarKey = key;
+
+      const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
+      const subText = assess.canJump
+        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} Fuel · ETA ${etaStr}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
+        : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason}`;
+
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title">${star.name} <span class="vw-mono-dim">${star.clusterName}</span></div>
+            <div class="vw-tap-bar-sub ${assess.canJump ? (assess.hasReturnFuel ? 'text-teal' : 'text-amber') : 'text-danger'}">${subText}</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-jump" class="vw-btn vw-btn-accent" type="button" ${assess.canJump ? '' : 'disabled'}>Jump (${etaStr})</button>
+          <button id="tap-ping" class="vw-btn vw-btn-ghost" type="button">Ping</button>
+        </div>
+      `;
+      bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
+        this.selectedStarId = null;
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+      bar.querySelector('#tap-jump')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: star.id });
+        this.setMode('system');
+      });
+      bar.querySelector('#tap-ping')?.addEventListener('click', () => {
+        this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+      return;
+    }
+
+    // System View Tap Action Bar (selected entity OR tapped empty-space waypoint)
+    const sys = snap.activeSystem;
+    const tid = p.selectedTargetId;
+    const ast = sys.asteroids.find((a) => a.id === tid);
+    const st = sys.stations.find((x) => x.id === tid);
+    const dr = sys.drones.find((x) => x.id === tid);
+    const der = sys.derelicts.find((x) => x.id === tid);
+    const wr = sys.wrecks.find((x) => x.id === tid);
+
+    if (!ast && !st && !dr && !der && !wr && !this.tappedPoint) {
+      bar.classList.add('hidden');
+      if (recenterBtn) recenterBtn.style.bottom = '54px';
+      return;
+    }
+
+    bar.classList.remove('hidden');
+    if (recenterBtn) recenterBtn.style.bottom = '164px';
+
+    if (this.tappedPoint && !tid) {
+      const dist = Math.round(Math.hypot(this.tappedPoint.x - p.x, this.tappedPoint.y - p.y));
+      const key = `tap-pt:${Math.round(this.tappedPoint.x / 10)}:${Math.round(this.tappedPoint.y / 10)}:${Math.round(dist / 20)}`;
+      if (!force && key === this.lastTapBarKey) return;
+      this.lastTapBarKey = key;
+
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title">Open Space Waypoint</div>
+            <div class="vw-tap-bar-sub">${dist} u from ship</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-fly" class="vw-btn vw-btn-accent" type="button">Fly Here</button>
+        </div>
+      `;
+      bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
+        this.tappedPoint = null;
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+      bar.querySelector('#tap-fly')?.addEventListener('click', () => {
+        if (this.tappedPoint) {
+          this.sim.dispatch({ type: 'MOVE_TO', x: this.tappedPoint.x, y: this.tappedPoint.y });
+          this.tappedPoint = null;
+          this.cameraFollow = true;
+          this.renderHud(this.sim.getSnapshot(), true);
+        }
+      });
+      return;
+    }
+
+    const astEst = ast ? this.sim.getMiningEstimate(ast.id) : null;
+    const entityPos = ast ?? st ?? dr ?? der ?? wr;
+    const dist = entityPos ? Math.round(Math.hypot(entityPos.x - p.x, entityPos.y - p.y)) : 0;
+    const key = ast
+      ? `tap-ast:${ast.id}:${ast.amount}:${astEst ? Math.ceil(astEst.secondsToFull) : 0}:${Math.round(dist / 20)}`
+      : st
+        ? `tap-st:${st.id}:${p.dockedStationId === st.id}:${Math.round(dist / 20)}`
+        : dr
+          ? `tap-dr:${dr.id}:${Math.ceil(dr.shield)}:${Math.ceil(dr.hull)}:${Math.round(dist / 20)}`
+          : der
+            ? `tap-der:${der.id}:${der.salvaged}:${Math.round(dist / 20)}`
+            : `tap-wr:${wr?.id}:${Math.round(dist / 20)}`;
+
+    if (!force && key === this.lastTapBarKey) return;
+    this.lastTapBarKey = key;
+
+    if (ast) {
+      const res = RESOURCES[ast.resourceId];
+      const etaTxt = !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title" style="color:${res.color}">${res.name} <span class="vw-mono-dim">· ${ast.amount} left</span></div>
+            <div class="vw-tap-bar-sub">${res.basePrice} cr/u · ${dist} u · ${etaTxt}</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-mine" class="vw-btn vw-btn-amber" type="button">Mine Vein</button>
+          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
+        </div>
+      `;
+      bar.querySelector('#tap-mine')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'MINE', targetId: ast.id });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+    } else if (st) {
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title text-teal">${st.name}</div>
+            <div class="vw-tap-bar-sub">${dist} u · Market, Fitting, Shipyard & Insurance</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button>
+        </div>
+      `;
+      bar.querySelector('#tap-dock')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        if (p.dockedStationId === st.id) {
+          this.stationModalManuallyClosed = false;
+          this.renderStationModal(this.sim.getSnapshot(), true);
+        } else {
+          this.sim.dispatch({ type: 'DOCK', targetId: st.id });
+        }
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+    } else if (dr) {
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title text-danger">${dr.name}</div>
+            <div class="vw-tap-bar-sub">SHD ${Math.ceil(dr.shield)}/${dr.maxShield} · HP ${Math.ceil(dr.hull)}/${dr.maxHull} · ${dist} u</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-attack" class="vw-btn vw-btn-danger" type="button">Engage</button>
+          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
+        </div>
+      `;
+      bar.querySelector('#tap-attack')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'ATTACK', targetId: dr.id });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+    } else if (der) {
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title text-amber">${der.name}</div>
+            <div class="vw-tap-bar-sub">${der.salvaged ? 'Cleared' : 'Precursor Relics Detected'} · ${dist} u</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button>
+        </div>
+      `;
+      bar.querySelector('#tap-salvage')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'SALVAGE', targetId: der.id });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+    } else if (wr) {
+      const lootDesc = Object.entries(wr.cargo)
+        .filter(([, q]) => (q ?? 0) > 0)
+        .map(([id, q]) => `${q} ${RESOURCES[id as ResourceId].shortName}`)
+        .join(', ');
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div>
+            <div class="vw-tap-bar-title text-amber">${wr.name}</div>
+            <div class="vw-tap-bar-sub">${lootDesc || 'Empty'} · ${dist} u</div>
+          </div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-salvage" class="vw-btn vw-btn-amber" type="button">Recover Cargo</button>
+        </div>
+      `;
+      bar.querySelector('#tap-salvage')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.sim.dispatch({ type: 'SALVAGE', targetId: wr.id });
+        this.renderHud(this.sim.getSnapshot(), true);
+      });
+    }
+
+    bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
+      this.sim.dispatch({ type: 'SELECT_TARGET', targetId: null });
+      this.tappedPoint = null;
+      this.renderHud(this.sim.getSnapshot(), true);
+    });
+  }
+
+  /** Mobile Slide-Up Sheets for Contacts / Charted Stars and Ship / Cargo / Objectives. */
+  private renderMobileSheet(snap: SimStateSnapshot, force: boolean): void {
+    const backdrop = document.getElementById('mobile-sheet-backdrop');
+    const body = document.getElementById('mobile-sheet-body');
+    if (!backdrop || !body || !this.mobileSheet) return;
+
+    backdrop.classList.remove('hidden');
+    const p = snap.player;
+    const stats = snap.stats;
+
+    if (this.mobileSheet === 'contacts') {
+      if (this.mode === 'archipelago') {
+        const charted = snap.knownStars
+          .filter((s) => snap.chartedSystemIds.has(s.id))
+          .sort((a, b) => a.distanceLY - b.distanceLY);
+        const key = `sh-map:${snap.currentSystemId}:${this.selectedStarId}:${charted.length}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+        if (!force && key === this.lastSheetKey) return;
+        this.lastSheetKey = key;
+
+        this.setText('sheet-title', 'Charted Star Systems');
+        this.setText('sheet-subtitle', `${charted.length} CHARTED · JUMP ${stats.jumpRangeLY.toFixed(1)} LY`);
+
+        body.innerHTML = charted
+          .map((star) => {
+            const isCur = star.id === snap.currentSystemId;
+            const assess = this.sim.getJumpAssessment(star.id);
+            const dotColor = star.security === 'CORE' ? '#5bbd86' : star.security === 'FRONTIER' ? '#e5a445' : '#e05a4f';
+            const eta = formatEta(assess.transitDurationSec / snap.timeScale);
+            const sub = isCur
+              ? 'Current location'
+              : `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ${eta} · H${star.hazardLevel}`;
+            return `
+              <div class="vw-sheet-row ${star.id === this.selectedStarId ? 'selected' : ''}">
+                <button class="vw-sheet-row-main" data-sh-star="${star.id}" type="button">
+                  <span class="vw-dot" style="background:${dotColor}"></span>
+                  <span><strong>${star.name}</strong>${isCur ? ' ★' : ''}<span class="vw-sheet-row-sub">${sub}</span></span>
+                </button>
+                ${
+                  !isCur
+                    ? `<button class="vw-btn vw-btn-xs vw-btn-accent" data-sh-jump="${star.id}" type="button" ${assess.canJump ? '' : 'disabled'}>Jump</button>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+        body.querySelectorAll<HTMLButtonElement>('[data-sh-star]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.shStar!;
+            this.selectedStarId = id;
+            const st = snap.knownStars.find((x) => x.id === id);
+            if (st) {
+              this.cam.mapX = st.x;
+              this.cam.mapY = st.y;
+            }
+            this.closeMobileSheet();
+            this.renderHud(this.sim.getSnapshot(), true);
+          });
+        });
+        body.querySelectorAll<HTMLButtonElement>('[data-sh-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.shJump!;
+            this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: id });
+            this.closeMobileSheet();
+            this.setMode('system');
+          });
+        });
+        return;
+      }
+
+      // System Contacts Sheet
+      const sys = snap.activeSystem;
+      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${Boolean(p.jumpTransit)}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${sys.drones.length}:${sys.wrecks.length}`;
+      if (!force && key === this.lastSheetKey) return;
+      this.lastSheetKey = key;
+
+      this.setText('sheet-title', 'System Contacts');
+      this.setText('sheet-subtitle', p.jumpTransit ? 'SENSORS OFFLINE IN TRANSIT' : sys.star.name.toUpperCase());
+
+      if (p.jumpTransit) {
+        body.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Contacts will resolve on arrival in ${p.jumpTransit.targetSystemName}.</p>`;
+        return;
+      }
+
+      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage'; btnClass: string }> = [];
+      for (const st of sys.stations) {
+        items.push({ id: st.id, name: st.name, sub: `${Math.round(Math.hypot(st.x - p.x, st.y - p.y))} u · Core Hub`, color: '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
+      }
+      for (const dr of sys.drones) {
+        items.push({ id: dr.id, name: dr.name, sub: `${Math.round(Math.hypot(dr.x - p.x, dr.y - p.y))} u · HP ${Math.ceil(dr.hull)}`, color: '#e05a4f', actLabel: 'Engage', actType: 'attack', btnClass: 'vw-btn-danger' });
+      }
+      for (const der of sys.derelicts) {
+        items.push({ id: der.id, name: der.name, sub: `${Math.round(Math.hypot(der.x - p.x, der.y - p.y))} u · ${der.salvaged ? 'Cleared' : 'Relics'}`, color: der.salvaged ? '#64768c' : '#f2cc8f', actLabel: 'Salvage', actType: 'salvage', btnClass: 'vw-btn-amber' });
+      }
+      for (const wr of sys.wrecks) {
+        items.push({ id: wr.id, name: wr.name, sub: `${Math.round(Math.hypot(wr.x - p.x, wr.y - p.y))} u · Wreck`, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', actLabel: 'Salvage', actType: 'salvage', btnClass: 'vw-btn-amber' });
+      }
+      for (const ast of sys.asteroids) {
+        const res = RESOURCES[ast.resourceId];
+        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u · ${res.basePrice} cr/u`, color: res.color, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
+      }
+
+      body.innerHTML = items
+        .map(
+          (it) => `
+          <div class="vw-sheet-row ${p.selectedTargetId === it.id ? 'selected' : ''}">
+            <button class="vw-sheet-row-main" data-sh-sel="${it.id}" type="button">
+              <span class="vw-dot" style="background:${it.color}"></span>
+              <span><strong>${it.name}</strong><span class="vw-sheet-row-sub">${it.sub}</span></span>
+            </button>
+            <button class="vw-btn vw-btn-xs ${it.btnClass}" data-sh-act="${it.actType}" data-sh-id="${it.id}" type="button">${it.actLabel}</button>
+          </div>
+        `,
+        )
+        .join('');
+
+      body.querySelectorAll<HTMLButtonElement>('[data-sh-sel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.tappedPoint = null;
+          this.sim.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.shSel! });
+          this.closeMobileSheet();
+          this.renderHud(this.sim.getSnapshot(), true);
+        });
+      });
+      body.querySelectorAll<HTMLButtonElement>('[data-sh-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.shId!;
+          const act = btn.dataset.shAct!;
+          this.tappedPoint = null;
+          this.cameraFollow = true;
+          if (act === 'mine') this.sim.dispatch({ type: 'MINE', targetId: id });
+          else if (act === 'dock') this.sim.dispatch({ type: 'DOCK', targetId: id });
+          else if (act === 'attack') this.sim.dispatch({ type: 'ATTACK', targetId: id });
+          else if (act === 'salvage') this.sim.dispatch({ type: 'SALVAGE', targetId: id });
+          this.closeMobileSheet();
+          this.renderHud(this.sim.getSnapshot(), true);
+        });
+      });
+      return;
+    }
+
+    // Ship, Cargo, Objectives & Settings Sheet
+    const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${p.insuranceTier}:${snap.paused}:${snap.milestones.map((m) => m.done).join('')}:${snap.events[0]?.id ?? 0}:${this.resetConfirmArmed}`;
+    if (!force && key === this.lastSheetKey) return;
+    this.lastSheetKey = key;
+
+    this.setText('sheet-title', `${HULLS[p.hullId].name} · ${HULLS[p.hullId].role}`);
+    this.setText('sheet-subtitle', `${Math.floor(p.credits).toLocaleString()} CR · ${INSURANCE_POLICIES[p.insuranceTier].name.toUpperCase()}`);
+
+    const cargoEntries = Object.entries(p.cargo).filter(([, q]) => (q ?? 0) > 0) as Array<[ResourceId, number]>;
+    const cargoHtml =
+      cargoEntries.length === 0
+        ? `<p class="vw-muted-note">Cargo hold empty (${stats.cargoCapacity} m³ available).</p>`
+        : cargoEntries
+            .map(([id, qty]) => {
+              const res = RESOURCES[id];
+              const right =
+                id === 'deuterium'
+                  ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-refine-deut" type="button">+18 Fuel</button>`
+                  : `<span class="vw-mono-dim">${(qty * res.basePrice).toLocaleString()} cr</span>`;
+              return `<div class="vw-cargo-line"><span style="color:${res.color}">${res.name} ×${qty}</span>${right}</div>`;
+            })
+            .join('');
+
+    body.innerHTML = `
+      <div class="vw-sheet-section">
+        <div class="vw-section-label">CARGO HOLD (${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³)</div>
+        ${cargoHtml}
+      </div>
+
+      <div class="vw-sheet-section">
+        <div class="vw-section-label">SHIP SPECIFICATIONS</div>
+        <div class="vw-kv-grid">
+          <div><div class="vw-kv-label">JUMP RANGE</div>${stats.jumpRangeLY.toFixed(1)} LY</div>
+          <div><div class="vw-kv-label">DEEP SCAN</div>${stats.scanRangeLY.toFixed(0)} LY</div>
+          <div><div class="vw-kv-label">HAZARD RATING</div>H${stats.hazardRating}</div>
+          <div><div class="vw-kv-label">WEAPON DPS</div>${Math.round(stats.weaponDps)} DPS</div>
+          <div><div class="vw-kv-label">MINING RATE</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
+          <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
+        </div>
+      </div>
+
+      <div class="vw-sheet-section">
+        <div class="vw-section-label">ONE-GULF OBJECTIVES</div>
+        <ul class="vw-milestones-list">
+          ${snap.milestones
+            .map((m) => `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${m.label}</span></li>`)
+            .join('')}
+        </ul>
+      </div>
+
+      <div class="vw-sheet-section">
+        <div class="vw-section-label">RECENT TELEMETRY</div>
+        <ul class="vw-telemetry-list">
+          ${snap.events
+            .slice(0, 4)
+            .map((ev) => `<li class="sev-${ev.severity}">${ev.message}</li>`)
+            .join('')}
+        </ul>
+      </div>
+
+      <div class="vw-action-row">
+        <button id="sh-pause" class="vw-btn vw-btn-ghost" type="button">${snap.paused ? 'Resume Sim' : 'Pause Sim'}</button>
+        <button id="sh-reset" class="vw-btn vw-btn-danger" type="button">${this.resetConfirmArmed ? 'Tap Again to Confirm Reset' : 'Reset Local Save'}</button>
+      </div>
+    `;
+
+    body.querySelector('#sh-refine-deut')?.addEventListener('click', () => {
+      this.sim.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
+      this.persistSave();
+      this.renderHud(this.sim.getSnapshot(), true);
+    });
+    body.querySelector('#sh-pause')?.addEventListener('click', () => {
+      this.sim.dispatch({ type: 'TOGGLE_PAUSE' });
+      this.renderHud(this.sim.getSnapshot(), true);
+    });
+    body.querySelector('#sh-reset')?.addEventListener('click', () => {
+      if (!this.resetConfirmArmed) {
+        this.resetConfirmArmed = true;
+        this.renderMobileSheet(this.sim.getSnapshot(), true);
+        return;
+      }
+      try {
+        window.localStorage.removeItem(SAVE_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      this.sim = new VoidwrightSim(42077);
+      this.resetConfirmArmed = false;
+      this.tappedPoint = null;
+      this.cameraFollow = true;
+      const fresh = this.sim.getSnapshot();
+      this.cam.sysX = fresh.player.x;
+      this.cam.sysY = fresh.player.y;
+      this.selectedStarId = fresh.currentSystemId;
+      this.closeMobileSheet();
+      this.renderHud(fresh, true);
+    });
   }
 
   private renderInspector(snap: SimStateSnapshot, force: boolean): void {

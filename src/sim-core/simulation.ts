@@ -1574,4 +1574,81 @@ export class VoidwrightSim {
       statsTracker: { ...this.statsTracker },
     };
   }
+
+  exportSaveData(): string {
+    this.persistCurrentSystemDelta();
+    const deltasObj: Record<string, SystemDelta> = {};
+    for (const [id, d] of this.deltas.entries()) {
+      deltasObj[id] = d;
+    }
+    return JSON.stringify({
+      version: 1,
+      savedAtMs: Date.now(),
+      worldSeed: this.worldSeed,
+      simTime: this.simTime,
+      currentSystemId: this.activeSystem.star.id,
+      player: {
+        ...this.player,
+        manualThrust: { x: 0, y: 0 },
+        jumpSpool: null,
+      },
+      deltas: deltasObj,
+      statsTracker: this.statsTracker,
+      milestonesFlags: this.milestonesFlags,
+    });
+  }
+
+  static fromSaveData(raw: string): VoidwrightSim | null {
+    try {
+      const data = JSON.parse(raw) as {
+        version?: number;
+        savedAtMs?: number;
+        worldSeed?: number;
+        simTime?: number;
+        currentSystemId?: string;
+        player?: PlayerState;
+        deltas?: Record<string, SystemDelta>;
+        statsTracker?: VoidwrightSim['statsTracker'];
+        milestonesFlags?: VoidwrightSim['milestonesFlags'];
+      };
+      if (data.version !== 1 || typeof data.worldSeed !== 'number' || !data.player) return null;
+
+      const sim = new VoidwrightSim(data.worldSeed);
+      sim.simTime = typeof data.simTime === 'number' ? data.simTime : 0;
+
+      if (data.deltas && typeof data.deltas === 'object') {
+        sim.deltas.clear();
+        for (const [id, delta] of Object.entries(data.deltas)) {
+          sim.deltas.set(id, delta);
+        }
+      }
+
+      const targetStar =
+        sim.stars.get(data.currentSystemId ?? CORE_HOME_SYSTEM_ID) ?? sim.stars.get(CORE_HOME_SYSTEM_ID)!;
+      sim.activeSystem = hydrateStarSystem(targetStar, sim.deltas.get(targetStar.id));
+      sim.player = {
+        ...sim.player,
+        ...data.player,
+        manualThrust: { x: 0, y: 0 },
+        jumpSpool: null,
+        emergenceFlash: 0,
+      };
+      if (data.statsTracker) sim.statsTracker = { ...sim.statsTracker, ...data.statsTracker };
+      if (data.milestonesFlags) sim.milestonesFlags = { ...sim.milestonesFlags, ...data.milestonesFlags };
+
+      // Catch up lightspeed jump transit if app was closed or backgrounded mid-jump
+      if (sim.player.jumpTransit && typeof data.savedAtMs === 'number') {
+        const awaySec = Math.max(0, Math.min(3600, (Date.now() - data.savedAtMs) / 1000));
+        sim.player.jumpTransit.elapsed += awaySec;
+        if (sim.player.jumpTransit.elapsed >= sim.player.jumpTransit.duration) {
+          sim.completeTransitArrival();
+        }
+      }
+
+      sim.pushEvent('info', `Session restored in ${sim.activeSystem.star.name}.`);
+      return sim;
+    } catch {
+      return null;
+    }
+  }
 }
