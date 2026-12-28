@@ -331,6 +331,7 @@ type WreckEntity struct {
 type ProjectileEntity struct {
 	ID         string  `json:"id"`
 	FromPlayer bool    `json:"fromPlayer"`
+	OwnerID    string  `json:"-"` // player credited with kills
 	X          float64 `json:"x"`
 	Y          float64 `json:"y"`
 	VX         float64 `json:"vx"`

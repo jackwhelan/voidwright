@@ -2461,7 +2461,7 @@ export class VoidwrightApp {
       fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
       ords: snap.multiplayer?.marketOrders?.length ?? 0,
-      ctrs: snap.multiplayer?.contracts?.length ?? 0,
+      ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
       bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });
     if (!force && modalKey === this.lastModalKey) return;

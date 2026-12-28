@@ -26,6 +26,18 @@
 - `ping`: `{ clientTimeMs }`
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
 
+#### Contracts
+The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward:
+
+| Kind | Terms | Completed when |
+| :--- | :--- | :--- |
+| `haul` | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which is transferred to the issuer |
+| `bounty` | `quantity` drones | Paid automatically on the final kill in the target system after accepting (no `COMPLETE_CONTRACT`) |
+| `chart` | target uncharted by the issuer | Assignee has charted the target; the issuer receives the chart |
+| `escort` | target differs from the issuer's system | Assignee and issuer are both in the target system |
+
+Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract.
+
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`)

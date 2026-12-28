@@ -66,7 +66,7 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 	}
 
 	// Contract create -> accept -> complete
-	if err := w.Dispatch("p1", json.RawMessage(`{"type":"CREATE_CONTRACT","kind":"haul","targetSystemId":"core-1","rewardCredits":400,"title":"Haul Ore"}`)); err != nil {
+	if err := w.Dispatch("p1", json.RawMessage(`{"type":"CREATE_CONTRACT","kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":10,"rewardCredits":400,"title":"Haul Ore"}`)); err != nil {
 		t.Fatalf("create contract: %v", err)
 	}
 	s1, _ := w.BuildSnapshot("p1")

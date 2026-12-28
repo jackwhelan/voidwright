@@ -27,6 +27,7 @@ type PlayerSession struct {
 	Events           []catalog.TelemetryEvent
 	StatsTracker     catalog.StatsTracker
 	MilestonesFlags  map[string]bool
+	BountyKills      map[string]int // accepted bounty contract ID -> kills so far
 	ScanPulse        *catalog.ScanPulseEffect
 	NextEventID      int
 	NextOutpostID    int
@@ -199,6 +200,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.MilestonesFlags != nil {
 					ps.MilestonesFlags = saved.MilestonesFlags
 				}
+				if saved.BountyKills != nil {
+					ps.BountyKills = saved.BountyKills
+				}
 				if saved.NextOutpostID > 0 {
 					ps.NextOutpostID = saved.NextOutpostID
 				}
@@ -231,6 +235,7 @@ type persistedPlayerState struct {
 	UnlockedResearch []catalog.ResearchID      `json:"unlockedResearch"`
 	StatsTracker     catalog.StatsTracker      `json:"statsTracker"`
 	MilestonesFlags  map[string]bool           `json:"milestonesFlags"`
+	BountyKills      map[string]int            `json:"bountyKills,omitempty"`
 	NextOutpostID    int                       `json:"nextOutpostId"`
 	NextFleetID      int                       `json:"nextFleetId"`
 }
@@ -284,6 +289,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		UnlockedResearch: make([]catalog.ResearchID, 0),
 		Events:           make([]catalog.TelemetryEvent, 0),
 		MilestonesFlags:  make(map[string]bool),
+		BountyKills:      make(map[string]int),
 		NextEventID:      1,
 		NextOutpostID:    1,
 		NextFleetID:      1,
@@ -382,6 +388,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		UnlockedResearch: ps.UnlockedResearch,
 		StatsTracker:     ps.StatsTracker,
 		MilestonesFlags:  ps.MilestonesFlags,
+		BountyKills:      ps.BountyKills,
 		NextOutpostID:    ps.NextOutpostID,
 		NextFleetID:      ps.NextFleetID,
 	}
@@ -942,7 +949,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				ang := math.Atan2(dr.Y-p.Y, dr.X-p.X)
 				w.nextProjID++
 				inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
-					ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true,
+					ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true, OwnerID: ps.ID,
 					X: p.X + math.Cos(ang)*14, Y: p.Y + math.Sin(ang)*14,
 					VX: math.Cos(ang) * speed, VY: math.Sin(ang) * speed,
 					Life: (stats.WeaponRange / speed) * 1.25, Color: "#5de0d6",
@@ -1020,6 +1027,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 							Origin: "drone", X: dr.X, Y: dr.Y, Cargo: dr.Loot, CreatedAt: w.simTime,
 						})
 						inst.State.Drones = append(inst.State.Drones[:i], inst.State.Drones[i+1:]...)
+						w.creditDroneKillLocked(pr.OwnerID, inst.State.Star.ID)
 					}
 					break
 				}

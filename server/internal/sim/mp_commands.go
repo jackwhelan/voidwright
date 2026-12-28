@@ -3,7 +3,6 @@ package sim
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"math"
 	"strings"
 	"time"
@@ -282,117 +281,13 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		return true, nil
 
 	case "CREATE_CONTRACT":
-		var c struct {
-			Kind              string             `json:"kind"`
-			TargetSystemID    string             `json:"targetSystemId"`
-			RewardCredits     float64            `json:"rewardCredits"`
-			CollateralCredits float64            `json:"collateralCredits"`
-			ResourceID        catalog.ResourceID `json:"resourceId"`
-			Quantity          int                `json:"quantity"`
-			Title             string             `json:"title"`
-		}
-		if json.Unmarshal(raw, &c) != nil || !isFinite(c.RewardCredits) || c.RewardCredits <= 0 || math.Floor(c.RewardCredits) != c.RewardCredits {
-			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid contract reward."}
-		}
-		reward := int64(c.RewardCredits)
-		if ps.Player.Credits < reward {
-			return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for contract escrow."}
-		}
-		title := strings.TrimSpace(c.Title)
-		if len(title) == 0 || len(title) > 64 {
-			title = fmt.Sprintf("%s Contract", strings.ToUpper(c.Kind))
-		}
-		ps.Player.Credits -= reward
-		w.recordLedger(ctx, "contract_escrow", []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: reward},
-			{Account: "escrow:contracts", Asset: "credits", Credit: reward},
-		})
-		ct := catalog.ContractItem{
-			ID: w.genID("ctr"), Kind: c.Kind, IssuerID: ps.ID, IssuerCallsign: ps.Callsign,
-			OriginSystemID: ps.CurrentSystemID, TargetSystemID: c.TargetSystemID,
-			ResourceID: c.ResourceID, Quantity: c.Quantity, RewardCredits: reward,
-			CollateralCredits: int64(math.Max(0, c.CollateralCredits)),
-			Status:            "open", Title: title, CreatedAtMs: now,
-		}
-		w.contracts = append(w.contracts, ct)
-		if w.store != nil {
-			_ = w.store.SaveContract(ctx, ct)
-		}
-		return true, nil
-
+		return true, w.createContractLocked(ctx, ps, raw)
 	case "ACCEPT_CONTRACT":
-		var c struct {
-			ContractID string `json:"contractId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		for i := range w.contracts {
-			ct := &w.contracts[i]
-			if ct.ID != c.ContractID {
-				continue
-			}
-			if ct.Status != "open" || ct.IssuerID == ps.ID {
-				return true, &CmdError{Code: "FORBIDDEN", Message: "Contract cannot be accepted."}
-			}
-			aid, acs := ps.ID, ps.Callsign
-			ct.AssigneeID, ct.AssigneeCallsign, ct.Status = &aid, &acs, "accepted"
-			if w.store != nil {
-				_ = w.store.SaveContract(ctx, *ct)
-			}
-			return true, nil
-		}
-		return true, &CmdError{Code: "NOT_FOUND", Message: "Contract not found."}
-
+		return true, w.acceptContractLocked(ctx, ps, raw)
 	case "COMPLETE_CONTRACT":
-		var c struct {
-			ContractID string `json:"contractId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		for i := range w.contracts {
-			ct := &w.contracts[i]
-			if ct.ID != c.ContractID {
-				continue
-			}
-			if ct.Status != "accepted" || ct.AssigneeID == nil || *ct.AssigneeID != ps.ID {
-				return true, &CmdError{Code: "FORBIDDEN", Message: "Not assigned to this contract."}
-			}
-			ct.Status = "completed"
-			ps.Player.Credits += ct.RewardCredits
-			w.recordLedger(ctx, "contract_payout", []store.LedgerEntry{
-				{Account: "escrow:contracts", Asset: "credits", Debit: ct.RewardCredits},
-				{Account: "player:" + ps.ID, Asset: "credits", Credit: ct.RewardCredits},
-			})
-			if w.store != nil {
-				_ = w.store.SaveContract(ctx, *ct)
-			}
-			return true, nil
-		}
-		return true, &CmdError{Code: "NOT_FOUND", Message: "Contract not found."}
-
+		return true, w.completeContractLocked(ctx, ps, raw)
 	case "CANCEL_CONTRACT":
-		var c struct {
-			ContractID string `json:"contractId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		for i := range w.contracts {
-			ct := &w.contracts[i]
-			if ct.ID != c.ContractID {
-				continue
-			}
-			if ct.Status != "open" || ct.IssuerID != ps.ID {
-				return true, &CmdError{Code: "FORBIDDEN", Message: "Only open contracts can be cancelled by issuer."}
-			}
-			ct.Status = "cancelled"
-			ps.Player.Credits += ct.RewardCredits
-			w.recordLedger(ctx, "contract_refund", []store.LedgerEntry{
-				{Account: "escrow:contracts", Asset: "credits", Debit: ct.RewardCredits},
-				{Account: "player:" + ps.ID, Asset: "credits", Credit: ct.RewardCredits},
-			})
-			if w.store != nil {
-				_ = w.store.SaveContract(ctx, *ct)
-			}
-			return true, nil
-		}
-		return true, &CmdError{Code: "NOT_FOUND", Message: "Contract not found."}
+		return true, w.cancelContractLocked(ctx, ps, raw)
 
 	case "MINT_BPC":
 		var c struct {
