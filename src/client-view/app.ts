@@ -11,6 +11,8 @@ import {
   SLOT_LABELS,
   SLOT_ORDER,
 } from '../sim-core/catalog';
+import { getStorageUsed } from '../sim-core/empire';
+import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import {
   assessJumpFromSnapshot,
@@ -121,6 +123,7 @@ export class VoidwrightApp {
   private lastSheetKey = '';
   private lastCommsKey = '';
   private lastEmpireKey = '';
+  private confirmRecycleStructId: string | null = null;
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
@@ -193,6 +196,9 @@ export class VoidwrightApp {
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    if (cmd.type === 'SELECT_TARGET' && cmd.targetId !== this.confirmRecycleStructId) {
+      this.confirmRecycleStructId = null;
+    }
     this.transport.dispatch(cmd);
     if (cmd.type === 'SCAN_DEEP_SPACE') {
       this.audio.playPing();
@@ -700,6 +706,7 @@ export class VoidwrightApp {
 
   private openEmpireModal(tab?: EmpireUiState['tab']): void {
     if (tab) this.empireState.tab = tab;
+    this.confirmRecycleStructId = null;
     this.empireModalOpen = true;
     this.closeMobileSheet();
     document.getElementById('empire-modal')?.classList.remove('hidden');
@@ -1215,11 +1222,12 @@ export class VoidwrightApp {
       tab: this.empireState.tab,
       brush: this.empireState.selectedBrush,
       edit: this.empireState.editingStructureId,
+      confirmDecomm: this.empireState.confirmDecommStructId,
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
       op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Object.values(o.storage).join(',')}`),
-      st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}`),
+      st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}`),
       sh: ownedShared.map((s) => `${s.id}:${s.accessMode}:${s.tollCredits}`),
@@ -1527,7 +1535,7 @@ export class VoidwrightApp {
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}`;
+    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -1572,6 +1580,9 @@ export class VoidwrightApp {
       });
     } else if (modSt) {
       const isOwned = snap.structures.some((x) => x.id === modSt.id);
+      const vaultUsed = getStorageUsed(modSt.storage);
+      const refund = computeStructureSalvageRefund(modSt.grid);
+      const confirming = this.confirmRecycleStructId === modSt.id;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
           <div><div class="vw-tap-bar-title text-teal">${escapeHtml(modSt.name)}</div><div class="vw-tap-bar-sub">${dist} u · ${modSt.hasJumpRelay ? 'RELAY ' : ''}${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD' : ''}</div></div>
@@ -1580,6 +1591,13 @@ export class VoidwrightApp {
         <div class="vw-tap-actions">
           <button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
           ${isOwned ? '<button id="tap-edit-grid" class="vw-btn vw-btn-amber" type="button">Edit 5×5</button>' : ''}
+          ${
+            isOwned
+              ? vaultUsed > 0
+                ? `<button id="tap-recycle-struct" class="vw-btn vw-btn-ghost" type="button" disabled title="Empty station cargo vault before recycling">Vault (${vaultUsed} m³)</button>`
+                : `<button id="tap-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}" type="button">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
+              : ''
+          }
         </div>
       `;
       bar.querySelector('#tap-dock')?.addEventListener('click', () => {
@@ -1593,6 +1611,16 @@ export class VoidwrightApp {
         this.empireState.draftGrid = { ...modSt.grid };
         this.empireState.draftName = modSt.name;
         this.openEmpireModal('build');
+      });
+      bar.querySelector('#tap-recycle-struct')?.addEventListener('click', () => {
+        if (this.confirmRecycleStructId !== modSt.id) {
+          this.confirmRecycleStructId = modSt.id;
+          this.renderHud(this.transport.getSnapshot(), true);
+          return;
+        }
+        this.confirmRecycleStructId = null;
+        this.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: modSt.id });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
     } else if (pl) {
       const deployCost = getOutpostDeployCost(sys.star.security);
@@ -1976,7 +2004,7 @@ export class VoidwrightApp {
       : (ast ?? st ?? modSt ?? dr ?? der ?? wr);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
@@ -2025,6 +2053,9 @@ export class VoidwrightApp {
       });
     } else if (modSt) {
       const isOwned = snap.structures.some((x) => x.id === modSt.id);
+      const vaultUsed = getStorageUsed(modSt.storage);
+      const refund = computeStructureSalvageRefund(modSt.grid);
+      const confirming = this.confirmRecycleStructId === modSt.id;
       const dist = Math.hypot(modSt.x - p.x, modSt.y - p.y);
       const sharedInfo = 'ownerCallsign' in modSt ? (modSt as SharedModularStructure) : null;
       this.setText('inspector-sub', modSt.hasJumpRelay ? 'RELAY STATION' : 'MODULAR STATION');
@@ -2040,6 +2071,13 @@ export class VoidwrightApp {
         <div class="vw-action-row">
           <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
           ${isOwned ? '<button id="act-edit-grid" class="vw-btn vw-btn-amber">Edit 5×5 Grid</button>' : ''}
+          ${
+            isOwned
+              ? vaultUsed > 0
+                ? `<button id="act-recycle-struct" class="vw-btn vw-btn-ghost" disabled title="Empty station cargo vault before recycling">Vault (${vaultUsed} m³)</button>`
+                : `<button id="act-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
+              : ''
+          }
         </div>
       `;
       body.querySelector('#act-dock')?.addEventListener('click', () => {
@@ -2053,6 +2091,16 @@ export class VoidwrightApp {
         this.empireState.draftGrid = { ...modSt.grid };
         this.empireState.draftName = modSt.name;
         this.openEmpireModal('build');
+      });
+      body.querySelector('#act-recycle-struct')?.addEventListener('click', () => {
+        if (this.confirmRecycleStructId !== modSt.id) {
+          this.confirmRecycleStructId = modSt.id;
+          this.renderHud(this.transport.getSnapshot(), true);
+          return;
+        }
+        this.confirmRecycleStructId = null;
+        this.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: modSt.id });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
     } else if (pl) {
       const deployCost = getOutpostDeployCost(sys.star.security);

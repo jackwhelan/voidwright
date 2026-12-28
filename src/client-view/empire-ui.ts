@@ -9,6 +9,7 @@ import {
 } from '../sim-core/empire';
 import {
   computeGridUpgradeDeltaCost,
+  computeStructureSalvageRefund,
   gridKey,
   validateModularGrid,
 } from '../sim-core/modular';
@@ -44,6 +45,7 @@ export interface EmpireUiState {
   draftGrid: Record<string, GridTileType>;
   draftName: string;
   editingStructureId: string | null;
+  confirmDecommStructId: string | null;
   fleetRole: AutomatedShipRole;
   fleetHomeId: string;
   fleetTargetId: string;
@@ -57,6 +59,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     draftGrid: createStarterStationGrid(),
     draftName: 'Frontier Relay Hub',
     editingStructureId: null,
+    confirmDecommStructId: null,
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
     fleetTargetId: currentSystemId,
@@ -110,11 +113,33 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
 
   let body = '';
 
+  const renderStructRecycleBtn = (
+    s: SimStateSnapshot['structures'][number],
+    opts?: { fullWidth?: boolean; detailed?: boolean },
+  ) => {
+    const refund = computeStructureSalvageRefund(s.grid);
+    const vaultUsed = getStorageUsed(s.storage);
+    const confirming = st.confirmDecommStructId === s.id;
+    const sizeCls = opts?.fullWidth ? 'vw-btn-full' : 'vw-btn-xs';
+    if (vaultUsed > 0) {
+      return `<button type="button" class="vw-btn ${sizeCls} vw-btn-ghost" disabled title="Empty station cargo vault before recycling">Vault (${vaultUsed} m³)</button>`;
+    }
+    const label = confirming
+      ? opts?.detailed
+        ? `Confirm Recycle ${escapeHtml(s.name)}!`
+        : 'Confirm Recycle!'
+      : opts?.detailed
+        ? `Recycle Station (+${refund.credits.toLocaleString()} cr · 50% ore)`
+        : `Recycle (+${refund.credits.toLocaleString()} cr)`;
+    return `<button type="button" class="vw-btn ${sizeCls} ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}" data-emp-decomm-struct="${escapeHtml(s.id)}">${label}</button>`;
+  };
+
   if (st.tab === 'summary') {
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const totalPop = Math.round(snap.outposts.reduce((a, o) => a + o.population, 0));
     const totalFleetCr = snap.fleetShips.reduce((a, s) => a + s.totalCreditsGenerated, 0);
     const localStructures = snap.structures.filter((s) => s.systemId === star.id);
+    const otherStructures = snap.structures.filter((s) => s.systemId !== star.id);
 
     body = `
       <div class="vw-emp-kpis">
@@ -150,9 +175,31 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                   <strong>${escapeHtml(s.name)}</strong>
                   <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
                 </div>
-                <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-edit-struct="${escapeHtml(s.id)}">Edit Grid</button>
+                <div class="vw-btn-row">
+                  <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-edit-struct="${escapeHtml(s.id)}">Edit Grid</button>
+                  ${renderStructRecycleBtn(s)}
+                </div>
               </div>`,
               )
+              .join('')}</div>`
+          : ''
+      }
+      ${
+        otherStructures.length > 0
+          ? `<div class="vw-card"><div class="vw-card-title">Stations in Other Systems</div>${otherStructures
+              .map((s) => {
+                const sysName = snap.knownStars.find((x) => x.id === s.systemId)?.name ?? s.systemId;
+                return `
+              <div class="vw-list-row">
+                <div>
+                  <strong>${escapeHtml(s.name)}</strong> <span class="vw-mono-dim">(${escapeHtml(sysName)})</span>
+                  <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                </div>
+                <div class="vw-btn-row">
+                  ${renderStructRecycleBtn(s)}
+                </div>
+              </div>`;
+              })
               .join('')}</div>`
           : ''
       }
@@ -312,6 +359,14 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-commit-struct="1" ${!val.valid ? 'disabled' : ''}>
           ${editingStruct ? `Apply Grid Upgrade to ${escapeHtml(editingStruct.name)}` : `Construct in ${escapeHtml(star.name)}`}
         </button>
+        ${
+          editingStruct
+            ? `<div style="margin-top:8px;">
+                ${renderStructRecycleBtn(editingStruct, { fullWidth: true, detailed: true })}
+                ${getStorageUsed(editingStruct.storage) > 0 ? '<div class="vw-mono-dim" style="margin-top:4px;">Empty station cargo vault before recycling.</div>' : ''}
+              </div>`
+            : ''
+        }
       </div>
     `;
   } else if (st.tab === 'research') {
@@ -414,6 +469,7 @@ export function bindEmpireEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       st.tab = btn.dataset.empTab as EmpireTab;
+      st.confirmDecommStructId = null;
       rerender();
     });
   });
@@ -493,6 +549,7 @@ export function bindEmpireEvents(
       const target = snap.structures.find((s) => s.id === btn.dataset.empEditStruct);
       if (!target) return;
       st.editingStructureId = target.id;
+      st.confirmDecommStructId = null;
       st.draftGrid = { ...target.grid };
       st.draftName = target.name;
       st.tab = 'build';
@@ -502,8 +559,28 @@ export function bindEmpireEvents(
 
   container.querySelector('[data-emp-new-struct]')?.addEventListener('click', () => {
     st.editingStructureId = null;
+    st.confirmDecommStructId = null;
     st.draftGrid = createStarterStationGrid();
     rerender();
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-decomm-struct]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.empDecommStruct!;
+      if (st.confirmDecommStructId !== id) {
+        st.confirmDecommStructId = id;
+        rerender();
+        return;
+      }
+      st.confirmDecommStructId = null;
+      if (st.editingStructureId === id) {
+        st.editingStructureId = null;
+        st.draftGrid = createStarterStationGrid();
+        st.draftName = 'Frontier Relay Hub';
+      }
+      dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: id });
+      rerender();
+    });
   });
 
   const nameInput = container.querySelector<HTMLInputElement>('#emp-struct-name');

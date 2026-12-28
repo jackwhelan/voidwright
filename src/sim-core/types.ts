@@ -673,6 +673,7 @@ export type SimCommand =
   | { type: 'REFUEL_AT_OUTPOST'; outpostId: string }
   | { type: 'BUILD_STRUCTURE'; name: string; grid: Record<string, GridTileType> }
   | { type: 'UPDATE_STRUCTURE_GRID'; structureId: string; grid: Record<string, GridTileType> }
+  | { type: 'DECOMMISSION_STRUCTURE'; structureId: string }
   | { type: 'RESEARCH_BLUEPRINT'; researchId: ResearchId }
   | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }

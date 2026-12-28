@@ -110,6 +110,7 @@ type Store interface {
 	// Shared structures, order books, contracts, BPCs, chat
 	SaveSharedStructure(ctx context.Context, s catalog.SharedModularStructure, stateJSON string) error
 	LoadSharedStructures(ctx context.Context) ([]catalog.SharedModularStructure, error)
+	DeleteSharedStructure(ctx context.Context, id string) error
 
 	SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error
 	LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error)

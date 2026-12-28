@@ -354,6 +354,11 @@ func (s *SQLiteStore) LoadSharedStructures(ctx context.Context) ([]catalog.Share
 	return out, rows.Err()
 }
 
+func (s *SQLiteStore) DeleteSharedStructure(ctx context.Context, id string) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM shared_structures WHERE id = ?`, id)
+	return err
+}
+
 func (s *SQLiteStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
 	_, err := s.db.ExecContext(ctx,
 		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms)

@@ -347,6 +347,11 @@ func (s *PostgresStore) LoadSharedStructures(ctx context.Context) ([]catalog.Sha
 	return out, rows.Err()
 }
 
+func (s *PostgresStore) DeleteSharedStructure(ctx context.Context, id string) error {
+	_, err := s.pool.Exec(ctx, `DELETE FROM shared_structures WHERE id = $1`, id)
+	return err
+}
+
 func (s *PostgresStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
 	_, err := s.pool.Exec(ctx,
 		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms)

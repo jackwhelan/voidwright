@@ -3,6 +3,7 @@ import { applyMarketTradeImpact, getStorageUsed } from '../src/sim-core/empire';
 import {
   canResizeStructureStorage,
   computeGridUpgradeDeltaCost,
+  computeStructureSalvageRefund,
   validateModularGrid,
 } from '../src/sim-core/modular';
 import {
@@ -674,6 +675,66 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     afterOffline.dispatch({ type: 'SET_TIME_SCALE', scale: Number.NaN });
     expect(Number.isFinite(afterOffline.getSnapshot().player.x)).toBe(true);
     expect(Number.isFinite(afterOffline.getSnapshot().timeScale)).toBe(true);
+  });
+
+  it('computes 50% salvage refunds and safely dismantles modular stations', () => {
+    const grid: Record<string, GridTileType> = {
+      '2,2': 'core',
+      '2,1': 'reactor',
+      '3,2': 'shipyard',
+      '2,3': 'vault',
+    };
+    const val = validateModularGrid(grid, ['fleet_ai']);
+    expect(val.valid).toBe(true);
+    const refund = computeStructureSalvageRefund(grid);
+    expect(refund.credits).toBe(Math.round(val.totalCreditCost * 0.5));
+    for (const [rid, amt] of Object.entries(val.totalOreCost)) {
+      const expected = Math.floor((amt ?? 0) * 0.5);
+      expect(refund.ore[rid as keyof typeof refund.ore] ?? 0).toBe(expected);
+    }
+
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as {
+      unlockedResearch: ResearchId[];
+      player: {
+        credits: number;
+        cargo: Record<string, number>;
+        dockedStationId: string | null;
+        selectedTargetId: string | null;
+      };
+      structures: Array<{ id: string; storage: Record<string, number> }>;
+    };
+    internal.unlockedResearch.push('fleet_ai');
+    internal.player.credits = 50000;
+    for (const [rid, amt] of Object.entries(val.totalOreCost)) {
+      internal.player.cargo[rid] = amt ?? 0;
+    }
+
+    sim.dispatch({ type: 'BUILD_STRUCTURE', name: 'Duplicate Shipyard', grid });
+    expect(sim.getSnapshot().structures.length).toBe(1);
+    const st = sim.getSnapshot().structures[0];
+    const postBuildCr = sim.getSnapshot().player.credits;
+
+    // Non-empty vault blocks dismantle
+    internal.structures[0].storage.ferrite = 5;
+    sim.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: st.id });
+    expect(sim.getSnapshot().structures.length).toBe(1);
+    expect(sim.getSnapshot().events[0].message).toContain('vault');
+
+    // Empty vault + docked + selected -> safely undocks, clears target, refunds 50% credits & ore
+    delete internal.structures[0].storage.ferrite;
+    internal.player.cargo = {};
+    internal.player.dockedStationId = st.id;
+    internal.player.selectedTargetId = st.id;
+
+    sim.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: st.id });
+    const after = sim.getSnapshot();
+    expect(after.structures.length).toBe(0);
+    expect(after.player.dockedStationId).toBeNull();
+    expect(after.player.selectedTargetId).toBeNull();
+    expect(after.player.credits).toBe(postBuildCr + refund.credits);
+    const totalRefundedOre = Object.values(after.player.cargo).reduce((a, b) => a + (b ?? 0), 0);
+    expect(totalRefundedOre).toBeGreaterThan(0);
   });
 });
 

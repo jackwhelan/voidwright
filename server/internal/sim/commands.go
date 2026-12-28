@@ -563,6 +563,16 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.updateStructureGridLocked(ps, c.StructureID, c.Grid); err != nil {
 			return err
 		}
+	case "DECOMMISSION_STRUCTURE":
+		var c struct {
+			StructureID string `json:"structureId"`
+		}
+		if json.Unmarshal(raw, &c) != nil || c.StructureID == "" {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Missing structureId."}
+		}
+		if err := w.decommissionStructureLocked(ps, stats, c.StructureID); err != nil {
+			return err
+		}
 	case "COMMISSION_FLEET_SHIP":
 		var c struct {
 			Role           catalog.AutomatedShipRole `json:"role"`
@@ -1234,6 +1244,169 @@ func (w *World) updateStructureGridLocked(ps *PlayerSession, structureID string,
 		_ = w.store.SaveSharedStructure(context.Background(), *target, string(js))
 	}
 	w.pushEvent(ps, "success", "Updated "+target.Name+" modular grid.")
+	return nil
+}
+
+func (w *World) decommissionStructureLocked(ps *PlayerSession, stats catalog.ComputedShipStats, structureID string) *CmdError {
+	idx := -1
+	for i := range w.sharedStructures {
+		if w.sharedStructures[i].ID == structureID {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Structure not found."}
+	}
+	if w.sharedStructures[idx].OwnerID != ps.ID {
+		return &CmdError{Code: "FORBIDDEN", Message: "You can only recycle stations you own."}
+	}
+	for _, qty := range w.sharedStructures[idx].Storage {
+		if qty > 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Empty station cargo vault before recycling this station."}
+		}
+	}
+
+	st := w.sharedStructures[idx]
+	w.sharedStructures = append(w.sharedStructures[:idx], w.sharedStructures[idx+1:]...)
+	if w.store != nil {
+		_ = w.store.DeleteSharedStructure(context.Background(), st.ID)
+	}
+
+	for _, other := range w.players {
+		changed := false
+		if other.Player.DockedStationID != nil && *other.Player.DockedStationID == st.ID {
+			other.Player.DockedStationID = nil
+			other.Player.X = st.X + 80
+			other.Player.Y = st.Y
+			other.Player.VX = 0
+			other.Player.VY = 0
+			other.Player.Order = catalog.ShipOrder{Type: "IDLE"}
+			if other.ID != ps.ID {
+				w.pushEvent(other, "warn", st.Name+" was decommissioned — ship safely undocked.")
+			}
+			changed = true
+		}
+		if other.Player.SelectedTargetID != nil && *other.Player.SelectedTargetID == st.ID {
+			other.Player.SelectedTargetID = nil
+			changed = true
+		}
+		if other.Player.Order.TargetID == st.ID {
+			other.Player.Order = catalog.ShipOrder{Type: "IDLE"}
+			changed = true
+		}
+		if st.HasJumpRelay && other.Player.JumpSpool != nil && other.Player.JumpSpool.IsRelayJump && other.CurrentSystemID == st.SystemID {
+			other.Player.JumpSpool = nil
+			changed = true
+		}
+		if changed && other.ID != ps.ID {
+			w.savePlayerLocked(context.Background(), other)
+		}
+	}
+
+	refundCr, refundOre := modular.ComputeStructureSalvageRefund(st.Grid)
+	entries := make([]store.LedgerEntry, 0)
+	if refundCr > 0 {
+		ps.Player.Credits += refundCr
+		entries = append(entries,
+			store.LedgerEntry{Account: "npc:construction", Asset: "credits", Debit: refundCr},
+			store.LedgerEntry{Account: "player:" + ps.ID, Asset: "credits", Credit: refundCr},
+		)
+	}
+
+	if ps.Player.Cargo == nil {
+		ps.Player.Cargo = make(map[catalog.ResourceID]int)
+	}
+	parts := make([]string, 0)
+	for _, rid := range catalog.ResourceOrder {
+		rem := refundOre[rid]
+		if rem <= 0 {
+			continue
+		}
+		resDef, ok := catalog.Resources[rid]
+		if !ok {
+			continue
+		}
+		recovered := 0
+
+		if st.SystemID == ps.CurrentSystemID {
+			freeCargo := stats.CargoCapacity - modular.ComputeStorageVolume(ps.Player.Cargo)
+			take := int(math.Floor((freeCargo + 1e-9) / resDef.VolumePerUnit))
+			if take > rem {
+				take = rem
+			}
+			if take > 0 {
+				ps.Player.Cargo[rid] += take
+				rem -= take
+				recovered += take
+			}
+		}
+
+		if rem > 0 {
+			for i := range ps.Outposts {
+				op := &ps.Outposts[i]
+				if op.SystemID != st.SystemID || rem <= 0 {
+					continue
+				}
+				if op.Storage == nil {
+					op.Storage = make(map[catalog.ResourceID]int)
+				}
+				freeOp := op.StorageCapacity - modular.ComputeStorageVolume(op.Storage)
+				take := int(math.Floor((freeOp + 1e-9) / resDef.VolumePerUnit))
+				if take > rem {
+					take = rem
+				}
+				if take > 0 {
+					op.Storage[rid] += take
+					rem -= take
+					recovered += take
+				}
+			}
+		}
+
+		if rem > 0 {
+			for i := range w.sharedStructures {
+				other := &w.sharedStructures[i]
+				if other.SystemID != st.SystemID || other.OwnerID != ps.ID || rem <= 0 {
+					continue
+				}
+				if other.Storage == nil {
+					other.Storage = make(map[catalog.ResourceID]int)
+				}
+				freeSt := other.StorageCapacity - modular.ComputeStorageVolume(other.Storage)
+				take := int(math.Floor((freeSt + 1e-9) / resDef.VolumePerUnit))
+				if take > rem {
+					take = rem
+				}
+				if take > 0 {
+					other.Storage[rid] += take
+					rem -= take
+					recovered += take
+					if w.store != nil {
+						js, _ := json.Marshal(other.ModularStructure)
+						_ = w.store.SaveSharedStructure(context.Background(), *other, string(js))
+					}
+				}
+			}
+		}
+
+		if recovered > 0 {
+			entries = append(entries,
+				store.LedgerEntry{Account: "npc:construction", Asset: string(rid), Debit: int64(recovered)},
+				store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Credit: int64(recovered)},
+			)
+			parts = append(parts, fmt.Sprintf("+%d %s", recovered, resDef.ShortName))
+		}
+	}
+
+	if len(entries) > 0 {
+		w.recordLedger(context.Background(), "decommission_structure", entries)
+	}
+	oreSuffix := ""
+	if len(parts) > 0 {
+		oreSuffix = ", " + strings.Join(parts, ", ")
+	}
+	w.pushEvent(ps, "success", fmt.Sprintf("Recycled %s (+%d cr%s).", st.Name, refundCr, oreSuffix))
 	return nil
 }
 

@@ -217,3 +217,31 @@ export function canResizeStructureStorage(
   }
   return { ok: true, error: null };
 }
+
+/** Computes the 50% salvage refund (rounded credits, floored ore) for decommissioning a modular station. */
+export function computeStructureSalvageRefund(
+  grid: Record<string, GridTileType>,
+): { credits: number; ore: Partial<Record<ResourceId, number>> } {
+  let totalCredits = 0;
+  const totalOre: Partial<Record<ResourceId, number>> = {};
+  for (const [k, t] of Object.entries(grid ?? {})) {
+    if (!parseGridKey(k) || !isValidTileType(t)) continue;
+    const def = GRID_TILES[t];
+    if (!def) continue;
+    totalCredits += def.costCredits;
+    for (const [rid, amt] of Object.entries(def.costOre)) {
+      if (!amt || amt <= 0) continue;
+      const r = rid as ResourceId;
+      totalOre[r] = (totalOre[r] ?? 0) + amt;
+    }
+  }
+  const ore: Partial<Record<ResourceId, number>> = {};
+  for (const [rid, amt] of Object.entries(totalOre)) {
+    const half = Math.floor((amt ?? 0) * 0.5);
+    if (half > 0) ore[rid as ResourceId] = half;
+  }
+  return {
+    credits: Math.round(totalCredits * 0.5),
+    ore,
+  };
+}

@@ -5,6 +5,7 @@ import {
   INSURANCE_POLICIES,
   MODULES,
   REPAIR_PRICE_PER_HP,
+  RESOURCE_LIST,
   RESOURCES,
 } from './catalog';
 import {
@@ -21,7 +22,12 @@ import {
   stepActiveSystemFleet,
   stepEmpireMacro,
 } from './empire';
-import { canResizeStructureStorage, computeGridUpgradeDeltaCost, validateModularGrid } from './modular';
+import {
+  canResizeStructureStorage,
+  computeGridUpgradeDeltaCost,
+  computeStructureSalvageRefund,
+  validateModularGrid,
+} from './modular';
 import {
   FLEET_SHIP_DEFS,
   getOutpostDeployCost,
@@ -551,6 +557,10 @@ export class VoidwrightSim {
 
       case 'UPDATE_STRUCTURE_GRID':
         this.updateStructureGrid(cmd.structureId, cmd.grid);
+        break;
+
+      case 'DECOMMISSION_STRUCTURE':
+        this.decommissionStructure(cmd.structureId);
         break;
 
       case 'RESEARCH_BLUEPRINT':
@@ -1655,6 +1665,93 @@ export class VoidwrightSim {
     st.turretDps = val.turretDps;
     if (val.hasJumpRelay) this.milestonesFlags.builtJumpRelay = true;
     this.pushEvent('success', `Updated ${st.name} modular grid (-${delta.credits.toLocaleString()} cr).`);
+  }
+
+  private decommissionStructure(structureId: string): void {
+    const idx = this.structures.findIndex((s) => s.id === structureId);
+    if (idx < 0) return;
+    const st = this.structures[idx];
+    const hasCargo = Object.values(st.storage).some((q) => (q ?? 0) > 0) || getStorageUsed(st.storage) > 0;
+    if (hasCargo) {
+      this.pushEvent('warn', 'Empty station cargo vault before recycling this station.');
+      return;
+    }
+
+    if (this.player.dockedStationId === st.id) {
+      this.player.dockedStationId = null;
+      this.player.x = st.x + 80;
+      this.player.y = st.y;
+      this.player.vx = 0;
+      this.player.vy = 0;
+      this.player.order = { type: 'IDLE' };
+    }
+    if (this.player.selectedTargetId === st.id) {
+      this.player.selectedTargetId = null;
+    }
+    if ('targetId' in this.player.order && this.player.order.targetId === st.id) {
+      this.player.order = { type: 'IDLE' };
+    }
+    if (st.hasJumpRelay && this.player.jumpSpool?.isRelayJump && this.activeSystem.star.id === st.systemId) {
+      this.player.jumpSpool = null;
+    }
+
+    this.structures.splice(idx, 1);
+
+    const refund = computeStructureSalvageRefund(st.grid);
+    this.player.credits += refund.credits;
+
+    const stats = this.getComputedStats();
+    const parts: string[] = [];
+    for (const res of RESOURCE_LIST) {
+      let rem = refund.ore[res.id] ?? 0;
+      if (rem <= 0) continue;
+      let recovered = 0;
+
+      if (st.systemId === this.activeSystem.star.id) {
+        const freeCargo = stats.cargoCapacity - this.getCargoUsed();
+        const take = Math.min(rem, Math.floor((freeCargo + 1e-9) / res.volumePerUnit));
+        if (take > 0) {
+          this.player.cargo[res.id] = (this.player.cargo[res.id] ?? 0) + take;
+          rem -= take;
+          recovered += take;
+        }
+      }
+
+      if (rem > 0) {
+        for (const op of this.outposts) {
+          if (op.systemId !== st.systemId || rem <= 0) continue;
+          const freeOp = op.storageCapacity - getStorageUsed(op.storage);
+          const take = Math.min(rem, Math.floor((freeOp + 1e-9) / res.volumePerUnit));
+          if (take > 0) {
+            op.storage[res.id] = (op.storage[res.id] ?? 0) + take;
+            rem -= take;
+            recovered += take;
+          }
+        }
+      }
+
+      if (rem > 0) {
+        for (const other of this.structures) {
+          if (other.systemId !== st.systemId || rem <= 0) continue;
+          const freeSt = other.storageCapacity - getStorageUsed(other.storage);
+          const take = Math.min(rem, Math.floor((freeSt + 1e-9) / res.volumePerUnit));
+          if (take > 0) {
+            other.storage[res.id] = (other.storage[res.id] ?? 0) + take;
+            rem -= take;
+            recovered += take;
+          }
+        }
+      }
+
+      if (recovered > 0) {
+        parts.push(`+${recovered} ${res.shortName}`);
+      }
+    }
+
+    this.pushEvent(
+      'success',
+      `Recycled ${st.name} (+${refund.credits.toLocaleString()} cr${parts.length ? `, ${parts.join(', ')}` : ''}).`,
+    );
   }
 
   private researchBlueprint(researchId: ResearchId): void {
