@@ -15,6 +15,7 @@ import {
 import {
   assessJumpFromSnapshot,
   estimateMiningFromSnapshot,
+  getInsuranceWarning,
   quoteInsuranceFromSnapshot,
 } from '../src/sim-core/queries';
 import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
@@ -208,6 +209,64 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const playerWreck = returned.activeSystem.wrecks.find((w) => w.origin === 'player');
     expect(playerWreck).toBeDefined();
     expect(playerWreck?.cargo.helion3).toBe(10);
+  });
+
+  it('permanently loses the uninsured ship and its fittings but keeps hangared spares', () => {
+    const lose = (tier: 'none' | 'uncharted_void') => {
+      const sim = new VoidwrightSim(42077);
+      const s = sim as unknown as {
+        player: ReturnType<VoidwrightSim['getSnapshot']>['player'];
+        activeSystem: ReturnType<VoidwrightSim['getSnapshot']>['activeSystem'];
+        handlePlayerDestroyed(source: string): void;
+      };
+      s.activeSystem.star = { ...s.activeSystem.star, security: 'FRONTIER', distanceLY: 40 };
+      s.player.hullId = 'aegis';
+      s.player.ownedHulls = ['vesper', 'kestrel', 'aegis'];
+      s.player.ownedModules.push('shield_t2', 'drive_t2'); // drive_t2 is a hangared spare
+      s.player.equipped.shield = 'shield_t2';
+      s.player.insuranceTier = tier;
+      s.handlePlayerDestroyed('test');
+      return sim;
+    };
+
+    const uninsured = lose('none');
+    const p = uninsured.getSnapshot().player;
+    expect(p.hullId).toBe('vesper');
+    expect(p.ownedHulls).toEqual(['vesper', 'kestrel']);
+    expect(p.equipped.shield).toBe('shield_t1');
+    expect(p.ownedModules).not.toContain('shield_t2');
+    expect(p.ownedModules).toEqual(expect.arrayContaining(['shield_t1', 'weapon_t1', 'drive_t2']));
+    uninsured.dispatch({ type: 'EQUIP_HULL', hullId: 'aegis' });
+    uninsured.dispatch({ type: 'EQUIP_MODULE', moduleId: 'shield_t2' });
+    expect(uninsured.getSnapshot().player.hullId).toBe('vesper');
+    expect(uninsured.getSnapshot().player.equipped.shield).toBe('shield_t1');
+
+    const insured = lose('uncharted_void').getSnapshot().player;
+    expect(insured.hullId).toBe('aegis');
+    expect(insured.ownedHulls).toContain('aegis');
+    expect(insured.ownedModules).toContain('shield_t2');
+  });
+
+  it('warns before jumping beyond insurance coverage', () => {
+    const snap = new VoidwrightSim(42077).getSnapshot();
+    const frontier = snap.knownStars.find((s) => s.security === 'FRONTIER')!;
+    const at = (distanceLY: number) => ({ ...frontier, distanceLY });
+    const flying = (hullId: 'vesper' | 'aegis', insuranceTier: typeof snap.player.insuranceTier, from = snap.activeSystem.star) => ({
+      player: { ...snap.player, hullId, insuranceTier },
+      activeSystem: { ...snap.activeSystem, star: from },
+    });
+
+    expect(getInsuranceWarning(flying('aegis', 'near_gulf'), at(28))).toBeNull();
+    const past = getInsuranceWarning(flying('aegis', 'near_gulf'), at(28.3));
+    expect(past?.message).toContain('covers 28 LY');
+    expect(past?.message).toContain('28.3 LY');
+    expect(past?.leavingCoverage).toBe(true);
+    expect(getInsuranceWarning(flying('aegis', 'near_gulf', at(30)), at(35))?.leavingCoverage).toBe(false);
+    expect(getInsuranceWarning(flying('aegis', 'none'), at(20))?.message).toContain('No insurance');
+    expect(getInsuranceWarning(flying('aegis', 'uncharted_void'), at(500))).toBeNull();
+    expect(getInsuranceWarning(flying('aegis', 'none'), { ...frontier, security: 'CORE' })).toBeNull();
+    // Nothing to lose in the free starter ship.
+    expect(getInsuranceWarning(flying('vesper', 'none'), at(20))).toBeNull();
   });
 
   it('refines Deuterium Ice into emergency jump fuel in deep space', () => {

@@ -778,15 +778,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 					ship.Angle = math.Atan2(dr.Y-ship.Y, dr.X-ship.X)
 
 					if dist <= escortDef.WeaponRange {
-						dmg := escortDef.WeaponDPS * dt
-						if dr.Shield > 0 {
-							abs := math.Min(dr.Shield, dmg)
-							dr.Shield -= abs
-							dmg -= abs
-						}
-						if dmg > 0 {
-							dr.Hull -= dmg
-						}
+						damageDrone(dr, escortDef.WeaponDPS*dt)
 						sys.Beams = append(sys.Beams, catalog.BeamEffect{
 							Kind:  "laser",
 							X1:    ship.X,
@@ -810,18 +802,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 								{Account: "player:" + ps.ID, Asset: "credits", Credit: bounty},
 							})
 							w.pushEvent(ps, "success", fmt.Sprintf("%s neutralized %s (+%d cr security bounty).", ship.Name, dr.Name, bounty))
-							w.nextWreckID++
-							sys.Wrecks = append(sys.Wrecks, catalog.WreckEntity{
-								ID:        fmt.Sprintf("wreck-%d", w.nextWreckID),
-								Name:      dr.Name + " Wreck",
-								Origin:    "drone",
-								X:         dr.X,
-								Y:         dr.Y,
-								Cargo:     dr.Loot,
-								CreatedAt: w.simTime,
-							})
-							sys.Drones = append(sys.Drones[:targetIdx], sys.Drones[targetIdx+1:]...)
-							w.creditDroneKillLocked(ps.ID, sys.Star.ID)
+							w.destroyDroneLocked(inst, targetIdx, ps)
 						}
 					}
 				} else {

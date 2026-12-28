@@ -43,6 +43,7 @@ import {
   computeShipStats,
   estimateMiningFromSnapshot,
   formatEta,
+  isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
 import type {
@@ -87,6 +88,15 @@ const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
   'REASSIGN_FLEET_SHIP',
   'DECOMMISSION_FLEET_SHIP',
 ]);
+
+const STARTER_EQUIPPED: Readonly<PlayerState['equipped']> = {
+  drive: 'drive_t1',
+  tank: 'tank_t1',
+  scanner: 'scanner_t1',
+  shield: 'shield_t1',
+  mining: 'mining_t1',
+  weapon: 'weapon_t1',
+};
 
 function normalizeAngle(a: number): number {
   let out = a;
@@ -219,15 +229,8 @@ export class VoidwrightSim {
       angle: 0,
       hullId: 'vesper',
       ownedHulls: ['vesper'],
-      equipped: {
-        drive: 'drive_t1',
-        tank: 'tank_t1',
-        scanner: 'scanner_t1',
-        shield: 'shield_t1',
-        mining: 'mining_t1',
-        weapon: 'weapon_t1',
-      },
-      ownedModules: ['drive_t1', 'tank_t1', 'scanner_t1', 'shield_t1', 'mining_t1', 'weapon_t1'],
+      equipped: { ...STARTER_EQUIPPED },
+      ownedModules: Object.values(STARTER_EQUIPPED),
       hull: HULLS.vesper.maxHull,
       shield: MODULES.shield_t1.shieldMax!,
       fuel: MODULES.tank_t1.fuelCapacity!,
@@ -1112,7 +1115,7 @@ export class VoidwrightSim {
     const currentStar = this.activeSystem.star;
     const policy = INSURANCE_POLICIES[p.insuranceTier];
     const inCore = currentStar.security === 'CORE';
-    const insured = inCore || currentStar.distanceLY <= policy.maxDistanceLY;
+    const insured = isInsuredAt(currentStar, p.insuranceTier);
 
     const hasCargo = Object.values(p.cargo).some((q) => (q ?? 0) > 0);
     if (!inCore && hasCargo) {
@@ -1139,18 +1142,17 @@ export class VoidwrightSim {
       );
       p.insuranceTier = 'none';
     } else {
+      // The hull flown and everything fitted to it are gone for good; hangared spares survive.
+      const lostHull = p.hullId;
+      const lostModules = new Set(Object.values(p.equipped));
+      const starterModules = new Set(Object.values(STARTER_EQUIPPED));
+      p.ownedHulls = p.ownedHulls.filter((id) => id === 'vesper' || id !== lostHull);
+      p.ownedModules = p.ownedModules.filter((id) => starterModules.has(id) || !lostModules.has(id));
       p.hullId = 'vesper';
-      p.equipped = {
-        drive: 'drive_t1',
-        tank: 'tank_t1',
-        scanner: 'scanner_t1',
-        shield: 'shield_t1',
-        mining: 'mining_t1',
-        weapon: 'weapon_t1',
-      };
+      p.equipped = { ...STARTER_EQUIPPED };
       this.pushEvent(
         'danger',
-        `Uninsured hull loss in ${currentStar.name} (${source})! Respawned in starter Vesper Mk.I at Cradle Exchange. Your cargo wreck remains out in ${currentStar.name}.`,
+        `Uninsured hull loss in ${currentStar.name} (${source})! Your ship and its fittings are lost. Respawned in starter Vesper Mk.I at Cradle Exchange. Your cargo wreck remains out in ${currentStar.name}.`,
       );
     }
 

@@ -117,6 +117,10 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		clusters = w.clusters
 	}
 
+	combatLeft := 0.0
+	if ps.inCombat() {
+		combatLeft = ps.CombatLeft
+	}
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, ActiveSystem: inst.State, Player: ps.Player,
@@ -129,6 +133,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		StatsTracker: ps.StatsTracker,
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
+			CombatSecondsLeft: combatLeft,
 			Peers: peers, SharedStructures: shared, Discoveries: w.discoveries,
 			MarketOrders: orders, Contracts: w.contracts, BPCs: bpcs, Chat: chat,
 		},
@@ -439,12 +444,16 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !ok {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown insurance policy."}
 		}
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy insurance."}
+		}
 		quote := int64(math.Round(float64(stats.TotalAssetValue) * pol.PremiumRate))
 		if ps.Player.Credits < quote {
 			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
 		ps.Player.Credits -= quote
 		ps.Player.InsuranceTier = c.TierID
+		w.recordLedger(context.Background(), "buy_insurance", moveEntries("player:"+ps.ID, "npc:insurance", "credits", quote))
 	case "DEPLOY_OUTPOST":
 		var c struct {
 			PlanetID string `json:"planetId"`

@@ -1,0 +1,413 @@
+package sim
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Combat rules mirror src/sim-core (simulation.ts stepDronesAndProjectiles and
+// handlePlayerDestroyed, empire.ts stepActiveSystemDefenses). Keep them in step.
+
+const (
+	playerShotSpeed      = 920.0
+	droneShotSpeed       = 720.0
+	playerHitRadius      = 16.0
+	structureTurretRange = 400.0
+
+	combatTimeoutSec = 15.0 // since last being targeted, hit or firing
+	combatLingerSec  = 15.0 // how long a ship stays after its pilot disconnects mid-combat
+)
+
+func droneHitRadius(dr *catalog.DroneEntity) float64 {
+	if dr.Variant == "sentinel" {
+		return 22
+	}
+	return 16
+}
+
+// interceptAngle leads a moving target, falling back to line of sight if it cannot be caught.
+func interceptAngle(sx, sy, tx, ty, tvx, tvy, speed float64) float64 {
+	rx, ry := tx-sx, ty-sy
+	a := tvx*tvx + tvy*tvy - speed*speed
+	b := 2 * (rx*tvx + ry*tvy)
+	c := rx*rx + ry*ry
+	t := 0.0
+	if math.Abs(a) < 1e-4 {
+		if math.Abs(b) > 1e-4 {
+			t = -c / b
+		}
+	} else if disc := b*b - 4*a*c; disc >= 0 {
+		sq := math.Sqrt(disc)
+		t1, t2 := (-b-sq)/(2*a), (-b+sq)/(2*a)
+		switch {
+		case t1 > 0 && t2 > 0:
+			t = math.Min(t1, t2)
+		case t1 > 0:
+			t = t1
+		case t2 > 0:
+			t = t2
+		}
+	}
+	if t <= 0 || t > 2.5 {
+		return math.Atan2(ry, rx)
+	}
+	return math.Atan2(ry+tvy*t, rx+tvx*t)
+}
+
+// segmentDistance is the distance from point p to the segment a-b. Shots cover more
+// ground per server tick than a hit radius, so testing only end points would miss.
+func segmentDistance(ax, ay, bx, by, px, py float64) float64 {
+	dx, dy := bx-ax, by-ay
+	t := 0.0
+	if l2 := dx*dx + dy*dy; l2 > 0 {
+		t = clamp(((px-ax)*dx+(py-ay)*dy)/l2, 0, 1)
+	}
+	return math.Hypot(ax+dx*t-px, ay+dy*t-py)
+}
+
+func damageDrone(dr *catalog.DroneEntity, amt float64) {
+	if dr.Shield > 0 {
+		a := math.Min(dr.Shield, amt)
+		dr.Shield -= a
+		amt -= a
+	}
+	dr.Hull -= amt
+}
+
+func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
+	best, bestDist := -1, maxRange
+	for i := range sys.Drones {
+		if d := math.Hypot(sys.Drones[i].X-x, sys.Drones[i].Y-y); d <= bestDist {
+			best, bestDist = i, d
+		}
+	}
+	return best
+}
+
+// destroyDroneLocked replaces a drone with a salvageable wreck and credits the kill to killer (may be nil).
+func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *PlayerSession) {
+	dr := inst.State.Drones[idx]
+	inst.State.Drones = append(inst.State.Drones[:idx], inst.State.Drones[idx+1:]...)
+	w.nextWreckID++
+	wreckID := fmt.Sprintf("wreck-%d", w.nextWreckID)
+	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
+		ID: wreckID, Name: dr.Name + " Wreck",
+		Origin: "drone", X: dr.X, Y: dr.Y, Cargo: dr.Loot, CreatedAt: w.simTime,
+	})
+	for _, p := range w.players {
+		if p.Player.SelectedTargetID != nil && *p.Player.SelectedTargetID == dr.ID {
+			id := wreckID
+			p.Player.SelectedTargetID = &id
+		}
+	}
+	if killer != nil {
+		killer.StatsTracker.DronesDestroyed++
+		killer.Dirty = true
+		w.creditDroneKillLocked(killer.ID, inst.State.Star.ID)
+	}
+}
+
+// inCombat is false once docked or in transit: those are legitimate escapes.
+func (ps *PlayerSession) inCombat() bool {
+	return ps.CombatLeft > 0 && ps.Player.DockedStationID == nil && ps.Player.JumpTransit == nil
+}
+
+// stepCombatTimersLocked expires combat and removes ships whose pilots have gone.
+func (w *World) stepCombatTimersLocked(ps *PlayerSession, dt float64) {
+	ps.CombatLeft = math.Max(0, ps.CombatLeft-dt)
+	if ps.Player.DockedStationID != nil || ps.Player.JumpTransit != nil {
+		ps.CombatLeft = 0
+	}
+	if !ps.Online || ps.Connections > 0 {
+		return
+	}
+	// Escaping ends the linger early; more fighting never extends it.
+	ps.LingerLeft -= dt
+	if ps.LingerLeft <= 0 || ps.Player.DockedStationID != nil || ps.Player.JumpTransit != nil {
+		ps.LingerLeft = 0
+		ps.Online = false
+		w.savePlayerLocked(context.Background(), ps)
+	}
+}
+
+// combatTarget reports whether drones may target or hit this player in sysID.
+func combatTarget(ps *PlayerSession, sysID string) bool {
+	return ps.Online && ps.CurrentSystemID == sysID && ps.Player.DockedStationID == nil && ps.Player.JumpTransit == nil
+}
+
+func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
+	sys := &inst.State
+	for i := range sys.Drones {
+		dr := &sys.Drones[i]
+		dr.FireCooldown = math.Max(0, dr.FireCooldown-dt)
+		regen := 2.0
+		if dr.Variant == "sentinel" {
+			regen = 4
+		}
+		dr.Shield = math.Min(dr.MaxShield, dr.Shield+regen*dt)
+
+		var target *catalog.PlayerState
+		var targetPS *PlayerSession
+		dist := dr.AggroRange
+		for _, ps := range w.players {
+			if !combatTarget(ps, sys.Star.ID) {
+				continue
+			}
+			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist {
+				target, targetPS, dist = &ps.Player, ps, d
+			}
+		}
+
+		if target != nil {
+			targetPS.CombatLeft = combatTimeoutSec
+			dx, dy := target.X-dr.X, target.Y-dr.Y
+			d := math.Max(1, dist)
+			ux, uy := dx/d, dy/d
+			desired := dr.WeaponRange * 0.68
+			dvx, dvy := -uy*22, ux*22
+			if d > desired+26 {
+				dvx, dvy = ux*dr.Speed, uy*dr.Speed
+			} else if d < desired-30 {
+				dvx, dvy = -ux*dr.Speed*0.65, -uy*dr.Speed*0.65
+			}
+			k := math.Min(1, 3.8*dt)
+			dr.VX += (dvx - dr.VX) * k
+			dr.VY += (dvy - dr.VY) * k
+			dr.Angle = math.Atan2(dy, dx)
+
+			if dist <= dr.WeaponRange && dr.FireCooldown <= 0 {
+				dr.FireCooldown = 0.85
+				if dr.Variant == "sentinel" {
+					dr.FireCooldown = 0.65
+				}
+				ang := interceptAngle(dr.X, dr.Y, target.X, target.Y, target.VX, target.VY, droneShotSpeed)
+				w.nextProjID++
+				sys.Projectiles = append(sys.Projectiles, catalog.ProjectileEntity{
+					ID: fmt.Sprintf("proj-%d", w.nextProjID),
+					X:  dr.X + math.Cos(ang)*14, Y: dr.Y + math.Sin(ang)*14,
+					VX: math.Cos(ang) * droneShotSpeed, VY: math.Sin(ang) * droneShotSpeed,
+					Life: (dr.WeaponRange / droneShotSpeed) * 1.25, Color: "#e05a4f",
+					Damage: dr.DPS * dr.FireCooldown,
+				})
+			}
+		} else {
+			dx, dy := dr.AnchorX-dr.X, dr.AnchorY-dr.Y
+			d := math.Hypot(dx, dy)
+			if d == 0 {
+				d = 1
+			}
+			radial := clamp((d-math.Min(dr.PatrolRadius, 82))/30, -1.4, 1.4)
+			tx := (dx/d)*radial - (dy/d)*0.6
+			ty := (dy/d)*radial + (dx/d)*0.6
+			l := math.Hypot(tx, ty)
+			if l == 0 {
+				l = 1
+			}
+			k := math.Min(1, 3.5*dt)
+			dr.VX += ((tx/l)*dr.Speed*0.42 - dr.VX) * k
+			dr.VY += ((ty/l)*dr.Speed*0.42 - dr.VY) * k
+			dr.Angle = math.Atan2(dr.VY, dr.VX)
+		}
+		dr.X += dr.VX * dt
+		dr.Y += dr.VY * dt
+	}
+}
+
+func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
+	rem := inst.State.Projectiles[:0]
+	for _, pr := range inst.State.Projectiles {
+		ox, oy := pr.X, pr.Y
+		pr.X += pr.VX * dt
+		pr.Y += pr.VY * dt
+		pr.Life -= dt
+		if pr.Life <= 0 {
+			continue
+		}
+		hit := false
+		if pr.FromPlayer {
+			for i := range inst.State.Drones {
+				dr := &inst.State.Drones[i]
+				if segmentDistance(ox, oy, pr.X, pr.Y, dr.X, dr.Y) > droneHitRadius(dr) {
+					continue
+				}
+				hit = true
+				damageDrone(dr, pr.Damage)
+				if dr.Hull <= 0 {
+					killer := w.players[pr.OwnerID]
+					if killer != nil {
+						w.pushEvent(killer, "success", dr.Name+" neutralized! Salvageable wreck drifting nearby.")
+					}
+					w.destroyDroneLocked(inst, i, killer)
+				}
+				break
+			}
+		} else {
+			for _, ps := range w.players {
+				if combatTarget(ps, inst.State.Star.ID) &&
+					segmentDistance(ox, oy, pr.X, pr.Y, ps.Player.X, ps.Player.Y) <= playerHitRadius {
+					hit = true
+					ps.CombatLeft = combatTimeoutSec
+					w.damagePlayerLocked(ps, pr.Damage, "Rogue Drone fire")
+					break
+				}
+			}
+		}
+		if !hit {
+			rem = append(rem, pr)
+		}
+	}
+	inst.State.Projectiles = rem
+}
+
+// stepSystemDefensesLocked runs outpost batteries, station shield regen and station turrets.
+func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
+	sys := &inst.State
+	fire := func(x, y, dps, rng float64, color string, owner *PlayerSession) {
+		idx := nearestDrone(sys, x, y, rng)
+		if idx < 0 {
+			return
+		}
+		dr := &sys.Drones[idx]
+		damageDrone(dr, dps*dt)
+		sys.Beams = append(sys.Beams, catalog.BeamEffect{Kind: "laser", X1: x, Y1: y, X2: dr.X, Y2: dr.Y, Color: color})
+		if dr.Hull > 0 {
+			return
+		}
+		if owner != nil {
+			bounty := int64(75)
+			if dr.Variant == "sentinel" {
+				bounty = 180
+			}
+			owner.Player.Credits += bounty
+			owner.StatsTracker.TotalCreditsEarned += bounty
+			w.recordLedger(context.Background(), "defense_bounty", moveEntries("npc:bounty", "player:"+owner.ID, "credits", bounty))
+			w.pushEvent(owner, "success", fmt.Sprintf("%s neutralized by orbital defense (+%d cr)!", dr.Name, bounty))
+		}
+		w.destroyDroneLocked(inst, idx, owner)
+	}
+
+	for _, ps := range w.players {
+		for i := range ps.Outposts {
+			op := &ps.Outposts[i]
+			if op.SystemID != sys.Star.ID || op.DefenseLevel <= 0 {
+				continue
+			}
+			lvl := math.Min(3, float64(op.DefenseLevel))
+			for _, pl := range sys.Planets {
+				if pl.ID == op.PlanetID {
+					fire(math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius,
+						lvl*14, 300+lvl*35, "#4cc9c0", ps)
+					break
+				}
+			}
+		}
+	}
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.SystemID != sys.Star.ID {
+			continue
+		}
+		if st.Shield < st.MaxShield {
+			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*0.04*dt)
+		}
+		if st.TurretDPS > 0 {
+			fire(st.X, st.Y, st.TurretDPS, structureTurretRange, "#e5a445", w.players[st.OwnerID])
+		}
+	}
+}
+
+// damagePlayerLocked applies damage and reports whether it destroyed the ship.
+func (w *World) damagePlayerLocked(ps *PlayerSession, amt float64, source string) bool {
+	p := &ps.Player
+	if p.Shield > 0 {
+		a := math.Min(p.Shield, amt)
+		p.Shield -= a
+		amt -= a
+	}
+	p.Hull -= amt
+	if p.Hull > 0 {
+		return false
+	}
+	w.destroyPlayerShipLocked(ps, source)
+	return true
+}
+
+func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
+	ctx := context.Background()
+	p := &ps.Player
+	lostIn := w.stars[ps.CurrentSystemID]
+	policy, ok := catalog.InsurancePolicies[p.InsuranceTier]
+	if !ok {
+		policy = catalog.InsurancePolicies[catalog.InsuranceNone]
+	}
+	inCore := lostIn.Security == catalog.SecurityCore
+
+	if !inCore && len(p.Cargo) > 0 {
+		w.nextWreckID++
+		inst := w.ensureSystem(lostIn.ID)
+		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
+			ID: fmt.Sprintf("wreck-player-%d", w.nextWreckID), Name: ps.Callsign + " Wreck",
+			Origin: "player", X: p.X, Y: p.Y, Cargo: p.Cargo, CreatedAt: w.simTime,
+		})
+		p.Cargo = make(map[catalog.ResourceID]int)
+	}
+
+	home := w.stars[catalog.CoreHomeSystemID]
+	station := w.ensureSystem(home.ID).State.Stations[0]
+	switch {
+	case inCore:
+		w.pushEvent(ps, "warn", fmt.Sprintf("Hull critical in Core (%s). Emergency Core Tow recovered your ship & cargo.", source))
+	case policy.UnlimitedDistance || lostIn.DistanceLY <= policy.MaxDistanceLY:
+		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s reprinted your hull & fittings at %s. Cargo left in your wreck!",
+			lostIn.Name, source, policy.Name, station.Name))
+		p.InsuranceTier = catalog.InsuranceNone
+	default:
+		loseShip(p)
+		w.pushEvent(ps, "danger", fmt.Sprintf("Uninsured hull loss in %s (%s)! Your ship and its fittings are lost. Respawned in starter %s at %s. Your cargo wreck remains out in %s.",
+			lostIn.Name, source, catalog.Hulls[catalog.HullVesper].Name, station.Name, lostIn.Name))
+	}
+
+	ps.CurrentSystemID = home.ID
+	id := station.ID
+	p.DockedStationID = &id
+	p.X, p.Y, p.VX, p.VY = station.X, station.Y, 0, 0
+	stats := w.computeStats(ps)
+	p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, math.Max(p.Fuel, stats.MaxFuel*0.5)
+	p.Order = catalog.ShipOrder{Type: "IDLE"}
+	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
+	p.EmergenceFlash, p.HazardDamageRate = 0, 0
+	ps.CombatLeft = 0
+
+	// Persist both sides together so a restart cannot duplicate or lose the cargo.
+	w.saveSystemDeltaLocked(ctx, lostIn.ID)
+	w.savePlayerLocked(ctx, ps)
+}
+
+// loseShip permanently removes the hull flown and everything fitted to it, leaving
+// hangared spares and the starter ship.
+func loseShip(p *catalog.PlayerState) {
+	starter := defaultEquipped()
+	hulls := make([]catalog.HullID, 0, len(p.OwnedHulls))
+	for _, id := range p.OwnedHulls {
+		if id == catalog.HullVesper || id != p.HullID {
+			hulls = append(hulls, id)
+		}
+	}
+	mods := make([]string, 0, len(p.OwnedModules))
+	for _, id := range p.OwnedModules {
+		slot := catalog.Modules[id].Slot
+		if id == starter[slot] || id != p.Equipped[slot] {
+			mods = append(mods, id)
+		}
+	}
+	p.OwnedHulls, p.OwnedModules = hulls, mods
+	p.HullID, p.Equipped = catalog.HullVesper, starter
+}
+
+func hazardSource(star catalog.StarSystemDef) string {
+	return strings.Replace(string(star.HazardType), "_", " ", 1) + " hazard"
+}

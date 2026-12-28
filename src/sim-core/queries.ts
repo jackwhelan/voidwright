@@ -264,3 +264,28 @@ export function quoteInsuranceFromSnapshot(
   const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
   return Math.round(stats.totalAssetValue * policy.premiumRate);
 }
+
+/** Whether losing a ship at this star keeps the hull & fittings (Core is always towed for free). */
+export function isInsuredAt(star: Pick<StarSystemDef, 'security' | 'distanceLY'>, tierId: InsuranceTierId): boolean {
+  return star.security === 'CORE' || star.distanceLY <= INSURANCE_POLICIES[tierId].maxDistanceLY;
+}
+
+/** Warns when the ship would be lost for good at the target star; null if covered or nothing is at stake. */
+export function getInsuranceWarning(
+  snap: Pick<SimStateSnapshot, 'player' | 'activeSystem'>,
+  star: StarSystemDef,
+): { message: string; leavingCoverage: boolean } | null {
+  const p = snap.player;
+  if (isInsuredAt(star, p.insuranceTier)) return null;
+  // Only the free starter ship aboard: dying uninsured replaces it like for like.
+  if (HULLS[p.hullId].cost === 0 && SLOT_ORDER.every((slot) => MODULES[p.equipped[slot]].cost === 0)) return null;
+  const policy = INSURANCE_POLICIES[p.insuranceTier];
+  const cause =
+    p.insuranceTier === 'none'
+      ? 'No insurance'
+      : `${policy.name} covers ${policy.maxDistanceLY} LY; ${star.name} is ${star.distanceLY.toFixed(1)} LY out`;
+  return {
+    message: `${cause}. If destroyed there, your ship and its fittings are lost for good.`,
+    leavingCoverage: isInsuredAt(snap.activeSystem.star, p.insuranceTier),
+  };
+}

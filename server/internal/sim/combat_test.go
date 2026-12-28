@@ -1,0 +1,300 @@
+package sim
+
+import (
+	"encoding/json"
+	"math"
+	"slices"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// duel puts an online player in the frontier, off from a single drone by dx, with nothing else nearby.
+func duel(t *testing.T, dx float64) (*World, *PlayerSession, *SystemInstance) {
+	t.Helper()
+	w, err := NewWorld(42077, 20, nil)
+	if err != nil {
+		t.Fatalf("NewWorld: %v", err)
+	}
+	_, _ = w.RegisterNewPlayer("p", "Pilot")
+	w.SetPlayerOnline("p", true)
+	ps, inst := w.players["p"], w.ensureSystem(frontierSys)
+	inst.State.Star.HazardLevel = 0
+	inst.State.Drones = inst.State.Drones[:1]
+	d := &inst.State.Drones[0]
+	d.X, d.Y, d.VX, d.VY = 3000, 0, 0, 0
+	d.AnchorX, d.AnchorY = d.X, d.Y
+	ps.CurrentSystemID = frontierSys
+	ps.Player.X, ps.Player.Y = d.X+dx, 0
+	return w, ps, inst
+}
+
+func run(w *World, seconds, dt float64) {
+	for i := 0; i < int(math.Round(seconds/dt)); i++ {
+		w.Step(dt)
+	}
+}
+
+func vitality(ps *PlayerSession) float64 { return ps.Player.Hull + ps.Player.Shield }
+
+func TestDroneAggroRules(t *testing.T) {
+	dock := "somewhere"
+	for name, tc := range map[string]struct {
+		dx      float64
+		setup   func(*PlayerSession)
+		damaged bool
+	}{
+		"in range":     {200, func(*PlayerSession) {}, true},
+		"out of range": {900, func(*PlayerSession) {}, false},
+		"docked":       {200, func(ps *PlayerSession) { ps.Player.DockedStationID = &dock }, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w, ps, _ := duel(t, tc.dx)
+			tc.setup(ps)
+			before := vitality(ps)
+			run(w, 4, 0.05)
+			if damaged := vitality(ps) < before; damaged != tc.damaged {
+				t.Fatalf("damaged = %v, want %v (%.1f -> %.1f)", damaged, tc.damaged, before, vitality(ps))
+			}
+		})
+	}
+}
+
+func TestDroneAttacksNearestOnlinePlayer(t *testing.T) {
+	w, far, inst := duel(t, 260)
+	add := func(id string, dx float64, online bool) *PlayerSession {
+		_, _ = w.RegisterNewPlayer(id, id)
+		w.SetPlayerOnline(id, online)
+		ps := w.players[id]
+		ps.CurrentSystemID = frontierSys
+		ps.Player.X, ps.Player.Y = inst.State.Drones[0].X+dx, 0
+		return ps
+	}
+	near, offline := add("near", -160, true), add("offline", -60, false)
+	b1, b2, b3 := vitality(far), vitality(near), vitality(offline)
+	run(w, 2, 0.05)
+	if vitality(near) >= b2 || vitality(far) != b1 || vitality(offline) != b3 {
+		t.Fatalf("near %.1f->%.1f far %.1f->%.1f offline %.1f->%.1f", b2, vitality(near), b1, vitality(far), b3, vitality(offline))
+	}
+}
+
+func TestPlayerDestroysMovingDroneAtAnyTickRate(t *testing.T) {
+	for _, hz := range []float64{10, 15, 20, 60} {
+		w, ps, inst := duel(t, 200)
+		ps.Player.Hull = 1e6
+		id := inst.State.Drones[0].ID
+		if err := w.Dispatch("p", json.RawMessage(`{"type":"ATTACK","targetId":"`+id+`"}`)); err != nil {
+			t.Fatal(err)
+		}
+		run(w, 30, 1/hz)
+		if len(inst.State.Drones) != 0 {
+			t.Fatalf("%v Hz: drone survived 30s with %.0f hull", hz, inst.State.Drones[0].Hull)
+		}
+		if ps.StatsTracker.DronesDestroyed != 1 || len(inst.State.Wrecks) != 1 {
+			t.Fatalf("%v Hz: kills=%d wrecks=%d, want 1 and 1", hz, ps.StatsTracker.DronesDestroyed, len(inst.State.Wrecks))
+		}
+		if sel := ps.Player.SelectedTargetID; sel == nil || *sel != inst.State.Wrecks[0].ID {
+			t.Fatalf("%v Hz: selection should move to the wreck", hz)
+		}
+	}
+}
+
+func TestInsuranceOnShipLoss(t *testing.T) {
+	const distance = 40.0
+	for name, tc := range map[string]struct {
+		tier     catalog.InsuranceTierID
+		core     bool
+		keepShip bool
+		tierLeft catalog.InsuranceTierID
+	}{
+		"uninsured":          {catalog.InsuranceNone, false, false, catalog.InsuranceNone},
+		"beyond coverage":    {catalog.InsuranceNearGulf, false, false, catalog.InsuranceNearGulf},
+		"covered":            {catalog.InsuranceDeepFrontier, false, true, catalog.InsuranceNone},
+		"unlimited":          {catalog.InsuranceUnchartedVoid, false, true, catalog.InsuranceNone},
+		"core tow is free":   {catalog.InsuranceNone, true, true, catalog.InsuranceNone},
+		"core keeps premium": {catalog.InsuranceNearGulf, true, true, catalog.InsuranceNearGulf},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w, ps, inst := duel(t, 200)
+			sysID := frontierSys
+			if tc.core {
+				sysID = "core-1"
+				ps.CurrentSystemID = sysID
+				inst = w.ensureSystem(sysID)
+			}
+			star := w.stars[sysID]
+			star.DistanceLY = distance
+			w.stars[sysID] = star
+			p := &ps.Player
+			p.HullID, p.InsuranceTier = catalog.HullAegis, tc.tier
+			p.OwnedHulls = append(p.OwnedHulls, catalog.HullAegis, catalog.HullKestrel)
+			p.Equipped[catalog.SlotShield] = "shield_t2"
+			p.OwnedModules = append(p.OwnedModules, "shield_t2", "drive_t2") // drive_t2 is a hangared spare
+			p.Cargo[catalog.ResourceFerrite] = 7
+
+			if !w.damagePlayerLocked(ps, 1e6, "test") {
+				t.Fatal("ship survived")
+			}
+			kept := p.HullID == catalog.HullAegis && p.Equipped[catalog.SlotShield] == "shield_t2"
+			if kept != tc.keepShip || p.InsuranceTier != tc.tierLeft {
+				t.Fatalf("kept ship = %v tier = %s, want %v and %s", kept, p.InsuranceTier, tc.keepShip, tc.tierLeft)
+			}
+			if ps.CurrentSystemID != catalog.CoreHomeSystemID || p.DockedStationID == nil || p.Hull != w.computeStats(ps).MaxHull {
+				t.Fatal("player was not recovered, docked and repaired at home")
+			}
+			if slices.Contains(p.OwnedHulls, catalog.HullAegis) != tc.keepShip || slices.Contains(p.OwnedModules, "shield_t2") != tc.keepShip {
+				t.Fatalf("ownership after loss: hulls %v modules %v, want lost ship kept = %v", p.OwnedHulls, p.OwnedModules, tc.keepShip)
+			}
+			for _, id := range []string{"drive_t2", "shield_t1", "weapon_t1"} {
+				if !slices.Contains(p.OwnedModules, id) {
+					t.Fatalf("spare or starter module %s was lost: %v", id, p.OwnedModules)
+				}
+			}
+			if !slices.Contains(p.OwnedHulls, catalog.HullKestrel) || !slices.Contains(p.OwnedHulls, catalog.HullVesper) {
+				t.Fatalf("spare or starter hull was lost: %v", p.OwnedHulls)
+			}
+			held, wrecks := p.Cargo[catalog.ResourceFerrite], len(inst.State.Wrecks)
+			if tc.core && (held != 7 || wrecks != 0) || !tc.core && (held != 0 || wrecks != 1 || inst.State.Wrecks[0].Cargo[catalog.ResourceFerrite] != 7) {
+				t.Fatalf("cargo held = %d, wrecks = %d", held, wrecks)
+			}
+		})
+	}
+}
+
+func TestInsuranceMustBeBoughtDocked(t *testing.T) {
+	w, ps, _ := duel(t, 900)
+	ps.Player.Credits = 1_000_000
+	buy := json.RawMessage(`{"type":"BUY_INSURANCE","tierId":"near_gulf"}`)
+	if err := w.Dispatch("p", buy); err == nil || ps.Player.InsuranceTier != catalog.InsuranceNone {
+		t.Fatalf("bought insurance in flight: %v", err)
+	}
+	dock := "station-cradle-exchange"
+	ps.CurrentSystemID, ps.Player.DockedStationID = catalog.CoreHomeSystemID, &dock
+	if err := w.Dispatch("p", buy); err != nil || ps.Player.InsuranceTier != catalog.InsuranceNearGulf {
+		t.Fatalf("docked purchase: %v", err)
+	}
+}
+
+func TestStationAndOutpostDefenses(t *testing.T) {
+	for name, arm := range map[string]func(*World, *PlayerSession, *SystemInstance){
+		"station turret": func(w *World, ps *PlayerSession, inst *SystemInstance) {
+			d := inst.State.Drones[0]
+			w.sharedStructures = append(w.sharedStructures, catalog.SharedModularStructure{OwnerID: ps.ID, ModularStructure: catalog.ModularStructure{
+				ID: "st", SystemID: frontierSys, X: d.X + 150, Y: 0, TurretDPS: 28, MaxShield: 200, Shield: 100,
+			}})
+		},
+		"outpost battery": func(w *World, ps *PlayerSession, inst *SystemInstance) {
+			pl := inst.State.Planets[0]
+			d := &inst.State.Drones[0]
+			d.X, d.Y = math.Cos(pl.OrbitAngle)*pl.OrbitRadius+100, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
+			d.AnchorX, d.AnchorY = d.X, d.Y
+			ps.Outposts = append(ps.Outposts, catalog.OutpostState{ID: "op", PlanetID: pl.ID, SystemID: frontierSys, DefenseLevel: 3, Storage: map[catalog.ResourceID]int{}})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w, ps, inst := duel(t, 900)
+			arm(w, ps, inst)
+			credits := ps.Player.Credits
+			run(w, 15, 0.05)
+			if len(inst.State.Drones) != 0 {
+				t.Fatalf("drone survived with %.0f hull", inst.State.Drones[0].Hull)
+			}
+			if got := ps.Player.Credits - credits; got != 75 {
+				t.Fatalf("bounty = %d, want 75", got)
+			}
+			for _, st := range w.sharedStructures {
+				if st.Shield != st.MaxShield {
+					t.Fatalf("station shield = %.0f, want %.0f", st.Shield, st.MaxShield)
+				}
+			}
+		})
+	}
+}
+
+func TestLeavingMidCombatLeavesTheShipVulnerable(t *testing.T) {
+	w, ps, _ := duel(t, 200)
+	run(w, 1, 0.05)
+	if !ps.inCombat() {
+		t.Fatal("a targeted player should be in combat")
+	}
+	_, _ = w.RegisterNewPlayer("peer", "Peer")
+	w.SetPlayerOnline("peer", true)
+	w.players["peer"].CurrentSystemID = frontierSys
+	w.players["peer"].Player.X = -5000
+
+	w.SetPlayerOnline("p", false)
+	before := vitality(ps)
+	run(w, 10, 0.05)
+	if vitality(ps) >= before {
+		t.Fatal("ship took no damage after its pilot disconnected")
+	}
+	if snap, _ := w.BuildSnapshot("peer"); len(snap.Multiplayer.Peers) != 1 {
+		t.Fatal("lingering ship should stay visible to others")
+	}
+	ps.Player.Hull = 1e6 // still under fire: the linger must end regardless
+	run(w, 5.2, 0.05)
+	if ps.Online {
+		t.Fatal("ship should leave after the linger expires")
+	}
+	before = vitality(ps)
+	run(w, 3, 0.05)
+	if vitality(ps) != before {
+		t.Fatal("departed ship took damage")
+	}
+}
+
+func TestLingeringShipCanBeDestroyed(t *testing.T) {
+	w, ps, inst := duel(t, 200)
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	ps.Player.Hull, ps.Player.Shield = 1, 0
+	ps.Player.Cargo[catalog.ResourceFerrite] = 5
+	run(w, 5, 0.05)
+	if ps.CurrentSystemID != catalog.CoreHomeSystemID || len(inst.State.Wrecks) != 1 {
+		t.Fatalf("ship should be destroyed: system %s wrecks %d", ps.CurrentSystemID, len(inst.State.Wrecks))
+	}
+	if ps.Online {
+		t.Fatal("a destroyed, disconnected player should go offline")
+	}
+}
+
+func TestLeavingOutOfCombatIsImmediate(t *testing.T) {
+	w, ps, _ := duel(t, 900)
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	if ps.Online {
+		t.Fatal("peaceful disconnect should be immediate")
+	}
+
+	w, ps, _ = duel(t, 200)
+	run(w, 1, 0.05)
+	dock := "somewhere"
+	ps.Player.DockedStationID = &dock
+	w.SetPlayerOnline("p", false)
+	if ps.Online {
+		t.Fatal("docked player should be able to leave at once")
+	}
+}
+
+func TestReconnectAndSecondConnection(t *testing.T) {
+	w, ps, _ := duel(t, 200)
+	ps.Player.Hull = 1e6
+	run(w, 1, 0.05)
+	w.SetPlayerOnline("p", false)
+	run(w, 5, 0.05)
+	w.SetPlayerOnline("p", true)
+	run(w, 20, 0.05)
+	if !ps.Online {
+		t.Fatal("reconnecting should cancel the linger")
+	}
+
+	// Closing one of two tabs must not make a still-playing pilot untouchable.
+	w.SetPlayerOnline("p", true)
+	w.SetPlayerOnline("p", false)
+	run(w, 20, 0.05)
+	before := vitality(ps)
+	run(w, 3, 0.05)
+	if !ps.Online || vitality(ps) >= before {
+		t.Fatal("player with an open connection became untouchable")
+	}
+}
