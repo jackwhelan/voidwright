@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -15,18 +14,14 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
-	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
 // Snapshots, commands, queries and disconnects all overlap on a live server.
 // Unsynchronised access here kills the process: the runtime aborts on concurrent
 // map use, and sending to a departed client's closed channel panics.
 func TestConcurrentSnapshotsCommandsAndDisconnects(t *testing.T) {
-	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "stress.db"))
-	if err != nil {
-		t.Fatalf("sqlite: %v", err)
-	}
-	defer st.Close()
+	st := storetest.Open(t)
 	w, err := sim.NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatalf("world: %v", err)

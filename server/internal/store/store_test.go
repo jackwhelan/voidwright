@@ -1,23 +1,23 @@
-package store
+package store_test
 
 import (
 	"context"
-	"path/filepath"
+	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
-func TestSQLiteLedgerAndPersistence(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "test.db")
-	st, err := OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+func TestStoreLedgerAndPersistence(t *testing.T) {
+	openStore := storetest.New(t)
+	st := openStore()
 	ctx := context.Background()
 
 	// Reject unbalanced ledger tx
-	err = st.RecordLedgerTx(ctx, "tx-bad", "exploit", []LedgerEntry{
+	err := st.RecordLedgerTx(ctx, "tx-bad", "exploit", []store.LedgerEntry{
 		{Account: "player:1", Asset: "credits", Credit: 100},
 	}, 1000)
 	if err == nil {
@@ -25,7 +25,7 @@ func TestSQLiteLedgerAndPersistence(t *testing.T) {
 	}
 
 	// Accept balanced double-entry tx
-	err = st.RecordLedgerTx(ctx, "tx-ok", "trade", []LedgerEntry{
+	err = st.RecordLedgerTx(ctx, "tx-ok", "trade", []store.LedgerEntry{
 		{Account: "npc:exchange", Asset: "credits", Debit: 500},
 		{Account: "player:1", Asset: "credits", Credit: 500},
 	}, 1001)
@@ -48,10 +48,7 @@ func TestSQLiteLedgerAndPersistence(t *testing.T) {
 	_ = st.Close()
 
 	// Reopen persistence check
-	st2, err := OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("reopen: %v", err)
-	}
+	st2 := openStore()
 	defer st2.Close()
 	disc, _ := st2.LoadDiscoveries(ctx)
 	if disc["cluster-vela-0"].FirstChartedBy != "Alpha" {
@@ -59,12 +56,9 @@ func TestSQLiteLedgerAndPersistence(t *testing.T) {
 	}
 }
 
-func TestSQLiteDeleteSharedStructure(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "structs.db")
-	st, err := OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+func TestStoreDeleteSharedStructure(t *testing.T) {
+	openStore := storetest.New(t)
+	st := openStore()
 	ctx := context.Background()
 
 	ss := catalog.SharedModularStructure{
@@ -91,13 +85,101 @@ func TestSQLiteDeleteSharedStructure(t *testing.T) {
 	}
 	_ = st.Close()
 
-	st2, err := OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("reopen: %v", err)
-	}
+	st2 := openStore()
 	defer st2.Close()
 	loaded2, err := st2.LoadSharedStructures(ctx)
 	if err != nil || len(loaded2) != 0 {
 		t.Fatalf("expected 0 structures after reopen, got %d (err=%v)", len(loaded2), err)
+	}
+}
+
+// Every value the server relies on after a restart must survive the round trip on both databases.
+func TestStoreRoundTrip(t *testing.T) {
+	openStore := storetest.New(t)
+	st := openStore()
+	ctx := context.Background()
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	const ms = int64(1_798_000_000_000) // wider than 32 bits
+	pl := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h", TokenHash: "t", CurrentSystemID: "core-0", StateJSON: `{"a":"é"}`, UpdatedAtMs: ms}
+	must(st.CreatePlayer(ctx, pl))
+	must(st.SavePlayerState(ctx, "p1", "core-1", `{"b":2}`, `{"t":1}`, ms+1))
+	must(st.UpdatePlayerAuth(ctx, "p1", "h2", "t2"))
+	must(st.SaveSystemDelta(ctx, "core-0", "old", ms))
+	must(st.SaveSystemDelta(ctx, "core-0", "new", ms))
+
+	order := catalog.MarketOrder{ID: "o1", SystemID: "core-0", OwnerID: "p1", OwnerCallsign: "Ace", Side: "sell", ResourceID: catalog.ResourceFerrite, Price: 1 << 40, Quantity: 9, Remaining: 9, CreatedAtMs: ms}
+	must(st.SaveMarketOrder(ctx, order, "open"))
+	order.Remaining = 4
+	must(st.SaveMarketOrder(ctx, order, "open"))
+	gone := order
+	gone.ID = "o2"
+	must(st.SaveMarketOrder(ctx, gone, "cancelled"))
+
+	open := catalog.ContractItem{ID: "c1", Kind: "haul", IssuerID: "p1", IssuerCallsign: "Ace", OriginSystemID: "core-0", TargetSystemID: "core-1", RewardCredits: 1 << 40, Status: "open", Title: "Run", CreatedAtMs: ms}
+	must(st.SaveContract(ctx, open))
+	taken, who := open, "p2"
+	taken.ID = "c2"
+	must(st.SaveContract(ctx, taken))
+	taken.AssigneeID, taken.AssigneeCallsign, taken.Status = &who, &who, "accepted"
+	must(st.SaveContract(ctx, taken))
+
+	must(st.SaveBPC(ctx, "p1", catalog.BlueprintCopy{ID: "b1", Hash: "x", Name: "Yard", CreatorCallsign: "Ace", RunsRemaining: 2, MaxRuns: 3}, `{"2,2":"core"}`, ms))
+	for i, id := range []string{"m1", "m2", "m3"} {
+		must(st.AppendChat(ctx, catalog.ChatMessage{ID: id, Channel: "global", SystemID: "core-0", FromPlayerID: "p1", FromCallsign: "Ace", Text: id, TS: ms + int64(i)}))
+	}
+	must(st.Close())
+
+	st = openStore()
+	defer st.Close()
+	got, err := st.GetPlayerByCallsign(ctx, "aCE")
+	must(err)
+	want := store.PlayerRecord{ID: "p1", Callsign: "Ace", PasswordHash: "h2", TokenHash: "t2", CurrentSystemID: "core-1", StateJSON: `{"b":2}`, InTransitJSON: `{"t":1}`, UpdatedAtMs: ms + 1}
+	if *got != want {
+		t.Fatalf("player = %+v, want %+v", *got, want)
+	}
+	for _, id := range []string{"missing", ""} {
+		if _, err := st.GetPlayerByID(ctx, id); !errors.Is(err, store.ErrNotFound) {
+			t.Fatalf("missing player error = %v", err)
+		}
+	}
+	if d, err := st.LoadAllSystemDeltas(ctx); err != nil || d["core-0"] != "new" {
+		t.Fatalf("deltas = %v (%v)", d, err)
+	}
+	if o, err := st.LoadOpenMarketOrders(ctx); err != nil || len(o) != 1 || o[0] != order {
+		t.Fatalf("orders = %+v (%v)", o, err)
+	}
+	cs, err := st.LoadContracts(ctx)
+	must(err)
+	byID := map[string]catalog.ContractItem{}
+	for _, c := range cs {
+		byID[c.ID] = c
+	}
+	if !reflect.DeepEqual(byID, map[string]catalog.ContractItem{"c1": open, "c2": taken}) {
+		t.Fatalf("contracts = %+v", byID)
+	}
+	if b, err := st.LoadBPCs(ctx); err != nil || len(b["p1"]) != 1 || b["p1"][0].Grid["2,2"] != catalog.TileCore || b["p1"][0].RunsRemaining != 2 {
+		t.Fatalf("bpcs = %+v (%v)", b, err)
+	}
+	if m, err := st.LoadRecentChat(ctx, 2); err != nil || len(m) != 2 || m[0].ID != "m2" || m[1].ID != "m3" {
+		t.Fatalf("chat = %+v (%v)", m, err)
+	}
+}
+
+func TestStoreCallsignsAreUniqueIgnoringCase(t *testing.T) {
+	st := storetest.Open(t)
+	ctx := context.Background()
+	if err := st.CreatePlayer(ctx, store.PlayerRecord{ID: "p1", Callsign: "Ace", CurrentSystemID: "core-0", StateJSON: "{}"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, cs := range []string{"Ace", "aCE"} {
+		err := st.CreatePlayer(ctx, store.PlayerRecord{ID: "p-" + cs, Callsign: cs, CurrentSystemID: "core-0", StateJSON: "{}"})
+		if !errors.Is(err, store.ErrAlreadyExists) {
+			t.Fatalf("creating %q = %v, want ErrAlreadyExists", cs, err)
+		}
 	}
 }

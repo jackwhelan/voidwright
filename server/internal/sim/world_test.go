@@ -3,19 +3,16 @@ package sim
 import (
 	"context"
 	"encoding/json"
-	"path/filepath"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
 func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "mp.db")
-	st, err := store.OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+	openStore := storetest.New(t)
+	st := openStore()
 	w, err := NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatalf("NewWorld: %v", err)
@@ -95,7 +92,7 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 	_ = st.Close()
 
 	// Reopen server from SQLite and complete IN_TRANSIT jump cleanly
-	st2, _ := store.OpenSQLite(dbPath)
+	st2 := openStore()
 	defer st2.Close()
 	w2, err := NewWorld(42077, 20, st2)
 	if err != nil {
@@ -115,11 +112,8 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 }
 
 func TestTickSnapshotAndDirtyFlush(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "tick.db")
-	st, err := store.OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+	openStore := storetest.New(t)
+	st := openStore()
 	defer st.Close()
 
 	w, err := NewWorld(42077, 0, st)
@@ -164,11 +158,8 @@ func TestTickSnapshotAndDirtyFlush(t *testing.T) {
 }
 
 func TestDecommissionSharedStructure(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "decomm.db")
-	st, err := store.OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+	openStore := storetest.New(t)
+	st := openStore()
 	w, err := NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatalf("NewWorld: %v", err)
@@ -263,10 +254,7 @@ func TestDecommissionSharedStructure(t *testing.T) {
 
 	// Reopen DB in a fresh World and confirm deletion persisted
 	_ = st.Close()
-	st2, err := store.OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("reopen SQLite: %v", err)
-	}
+	st2 := openStore()
 	defer st2.Close()
 	w2, err := NewWorld(42077, 20, st2)
 	if err != nil {
@@ -281,11 +269,8 @@ func TestDecommissionSharedStructure(t *testing.T) {
 }
 
 func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
-	dbPath := filepath.Join(t.TempDir(), "fleet.db")
-	st, err := store.OpenSQLite(dbPath)
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
+	openStore := storetest.New(t)
+	st := openStore()
 	w, err := NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatalf("NewWorld: %v", err)

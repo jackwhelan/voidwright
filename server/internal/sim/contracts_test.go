@@ -3,22 +3,18 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
 const frontierSys = "cluster-vela-0"
 
 func newContractWorld(t *testing.T) *World {
 	t.Helper()
-	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "c.db"))
-	if err != nil {
-		t.Fatalf("OpenSQLite: %v", err)
-	}
-	t.Cleanup(func() { _ = st.Close() })
+	st := storetest.Open(t)
 	w, err := NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatalf("NewWorld: %v", err)
@@ -190,4 +186,10 @@ func TestContractCreationRejectsImpossibleTerms(t *testing.T) {
 	if len(w.contracts) != 0 {
 		t.Fatalf("%d impossible contracts were posted", len(w.contracts))
 	}
+}
+
+// PostgreSQL text cannot hold NUL, so accepting one would silently lose the escrowed contract.
+func TestCommandsRejectNULCharacters(t *testing.T) {
+	w := newContractWorld(t)
+	refuse(t, w, "issuer", `{"type":"CREATE_CONTRACT","kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":1,"rewardCredits":100,"title":"a\u0000b"}`)
 }

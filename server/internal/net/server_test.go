@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -15,15 +14,11 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
-	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
 func TestHTTPAndWebSocketGateway(t *testing.T) {
-	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "gw.db"))
-	if err != nil {
-		t.Fatalf("sqlite: %v", err)
-	}
-	defer st.Close()
+	st := storetest.Open(t)
 	w, err := sim.NewWorld(42077, 10, st)
 	if err != nil {
 		t.Fatalf("world: %v", err)
@@ -97,11 +92,7 @@ func TestHTTPAndWebSocketGateway(t *testing.T) {
 
 // Regression: a system-channel message used to deadlock the world mutex.
 func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
-	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "chat.db"))
-	if err != nil {
-		t.Fatalf("sqlite: %v", err)
-	}
-	defer st.Close()
+	st := storetest.Open(t)
 	w, err := sim.NewWorld(42077, 10, st)
 	if err != nil {
 		t.Fatalf("world: %v", err)
@@ -165,11 +156,7 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 }
 
 func TestGuestCallsignCannotBeTakenOver(t *testing.T) {
-	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "guest.db"))
-	if err != nil {
-		t.Fatalf("sqlite: %v", err)
-	}
-	defer st.Close()
+	st := storetest.Open(t)
 	w, err := sim.NewWorld(42077, 10, st)
 	if err != nil {
 		t.Fatalf("world: %v", err)

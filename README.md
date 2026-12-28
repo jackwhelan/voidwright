@@ -30,7 +30,7 @@ npm run build:single  # Self-contained single-file HTML bundle (dist-single/inde
 cd server
 go vet ./...
 go test -race ./...
-go run ./cmd/voidwright-server
+AUTH_SECRET=$(openssl rand -hex 32) go run ./cmd/voidwright-server
 ```
 
 Or run via Docker Compose — see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).

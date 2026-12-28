@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -34,6 +35,21 @@ func envIntOr(key string, fallback int) int {
 	return fallback
 }
 
+// openStore never falls back to another database: a misconfigured shard would
+// otherwise run on an empty one and lose its players' progress.
+func openStore(ctx context.Context, driver, path, url string) (store.Store, error) {
+	switch driver {
+	case "sqlite":
+		return store.OpenSQLite(path)
+	case "postgres":
+		if url == "" {
+			return nil, errors.New("DB_DRIVER=postgres needs DATABASE_URL")
+		}
+		return store.OpenPostgres(ctx, url)
+	}
+	return nil, fmt.Errorf("unknown DB_DRIVER %q: use sqlite or postgres", driver)
+}
+
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	port := envOr("PORT", "8080")
@@ -46,13 +62,12 @@ func main() {
 	corsOrigins := envOr("CORS_ORIGINS", "*")
 	authSecret := os.Getenv("AUTH_SECRET")
 
-	var st store.Store
-	var err error
-	if driver == "postgres" && dbURL != "" {
-		st, err = store.OpenPostgres(context.Background(), dbURL)
-	} else {
-		st, err = store.OpenSQLite(dbPath)
+	if err := auth.ValidateSecret(authSecret); err != nil {
+		logger.Error("refusing to start", "err", err)
+		os.Exit(1)
 	}
+
+	st, err := openStore(context.Background(), driver, dbPath, dbURL)
 	if err != nil {
 		logger.Error("failed to open store", "driver", driver, "err", err)
 		os.Exit(1)

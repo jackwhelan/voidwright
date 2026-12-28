@@ -51,6 +51,8 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			in_transit_json TEXT NOT NULL DEFAULT '',
 			updated_at_ms BIGINT NOT NULL
 		)`,
+		// Callsigns are looked up ignoring case, so they must be unique the same way.
+		`CREATE UNIQUE INDEX IF NOT EXISTS players_callsign_lower ON players (LOWER(callsign))`,
 		`CREATE TABLE IF NOT EXISTS ledger_entries (
 			id BIGSERIAL PRIMARY KEY,
 			tx_id TEXT NOT NULL,

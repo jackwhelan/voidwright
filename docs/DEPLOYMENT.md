@@ -3,7 +3,7 @@
 Voidwright ships in three modes from the same repository:
 
 1. **Solo Offline PWA (GitHub Pages)** — default, zero backend required.
-2. **Persistent Multiplayer Shard (Go 1.24 Server + Docker Compose)** — optional authoritative MMO backend with SQLite (default) or PostgreSQL.
+2. **Persistent Multiplayer Shard (Go 1.24 Server + Docker Compose)** — optional authoritative MMO backend with PostgreSQL (Compose) or SQLite (standalone binary).
 3. **Native Mobile Packaging (Capacitor iOS / Android)** — wraps `./dist` using `capacitor.config.json`.
 
 ---
@@ -20,12 +20,15 @@ Pushes to `main` automatically run `.github/workflows/deploy-pages.yml` (`npm ci
 
 ## 2. Authoritative Go Server (Docker Compose)
 
-1. Copy `.env.example` to `.env` and set a strong `AUTH_SECRET`:
+1. Copy `.env.example` to `.env`, generate a secret and set it as `AUTH_SECRET`:
    ```bash
    cp .env.example .env
    openssl rand -hex 32
    ```
-2. Start the server (SQLite WAL stored in a persistent Docker volume):
+   The server refuses to start without one. Anyone who knows it can log in as any player, so keep it private.
+   Changing it logs everyone out: registered players can log back in, but **guests lose access to their characters**.
+2. Set `POSTGRES_PASSWORD` in `.env` before the first start. It only takes effect when the database volume is created.
+   Then start the server and PostgreSQL (data lives in the `pgdata` volume):
    ```bash
    docker compose up --build -d
    ```
@@ -38,22 +41,39 @@ Pushes to `main` automatically run `.github/workflows/deploy-pages.yml` (`npm ci
    - Ensure the reverse proxy forwards `Upgrade` and `Connection: upgrade` headers for `/ws`.
    - Set `CORS_ORIGINS` to your Pages origin (e.g. `https://jackwhelan.github.io`) in production.
 
-### PostgreSQL Option
+### Updating
 
-To scale beyond single-node SQLite, set:
-```env
-DB_DRIVER=postgres
-DATABASE_URL=postgres://voidwright:secret@postgres:5432/voidwright?sslmode=disable
+Rebuild from the latest code. Existing data is kept:
+```bash
+git pull
+docker compose up --build -d
 ```
-Both `sqlite` (`modernc.org/sqlite`, zero-CGO) and `postgres` (`pgx/v5`) implement the same `store.Store` interface with double-entry ledger validation.
 
-### Local Dev (No Docker)
+### Without Docker
 
+The server stores data in SQLite unless told otherwise:
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `AUTH_SECRET` | none, required | Signs login tokens (16+ characters) |
+| `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
+| `DB_PATH` | `./voidwright.db` | SQLite file |
+| `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
+
+```bash
+cd server
+AUTH_SECRET=$(openssl rand -hex 32) go run ./cmd/voidwright-server
+```
+Reuse the same secret between runs to keep players logged in.
+
+### Tests
+
+Tests use SQLite. Set `TEST_DATABASE_URL` to run the same tests on PostgreSQL; each test gets its own temporary schema. CI runs both.
 ```bash
 cd server
 go vet ./...
 go test -race ./...
-go run ./cmd/voidwright-server
+TEST_DATABASE_URL='postgres://user:password@127.0.0.1:5432/postgres?sslmode=disable' go test -race ./...
 ```
 
 ---
