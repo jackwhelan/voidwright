@@ -46,11 +46,16 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			_ = w.store.AppendChat(ctx, msg)
 		}
 		if w.broadcastFn != nil {
-			sysScope := ""
+			var recipients map[string]bool
 			if ch == "system" {
-				sysScope = ps.CurrentSystemID
+				recipients = make(map[string]bool)
+				for id, p := range w.players {
+					if p.Online && p.CurrentSystemID == ps.CurrentSystemID {
+						recipients[id] = true
+					}
+				}
 			}
-			w.broadcastFn(BroadcastEvent{Type: "chat", SystemID: sysScope, Payload: msg})
+			w.broadcastFn(BroadcastEvent{Type: "chat", Recipients: recipients, Payload: msg})
 		}
 		return true, nil
 

@@ -94,3 +94,72 @@ func TestHTTPAndWebSocketGateway(t *testing.T) {
 		t.Fatalf("did not receive pong over WS")
 	}
 }
+
+// Regression: a system-channel message used to deadlock the world mutex.
+func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
+	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "chat.db"))
+	if err != nil {
+		t.Fatalf("sqlite: %v", err)
+	}
+	defer st.Close()
+	w, err := sim.NewWorld(42077, 10, st)
+	if err != nil {
+		t.Fatalf("world: %v", err)
+	}
+	srv := NewServer(w, st, auth.NewService("test-secret-0123456789"), "Test Shard", "*", nil)
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	dial := func(callsign string) *websocket.Conn {
+		resp, err := http.Post(ts.URL+"/api/auth/guest", "application/json", strings.NewReader(`{"callsign":"`+callsign+`"}`))
+		if err != nil {
+			t.Fatalf("guest auth: %v", err)
+		}
+		defer resp.Body.Close()
+		var body struct {
+			Token string `json:"token"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&body)
+		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+body.Token, nil)
+		if err != nil {
+			t.Fatalf("ws dial: %v", err)
+		}
+		_ = conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+		return conn
+	}
+	await := func(conn *websocket.Conn, want string) {
+		t.Helper()
+		for {
+			_, m, err := conn.ReadMessage()
+			if err != nil {
+				t.Fatalf("waiting for %q: %v", want, err)
+			}
+			var e Envelope
+			if json.Unmarshal(m, &e) == nil && e.Type == want {
+				return
+			}
+		}
+	}
+
+	sender, listener := dial("Sender"), dial("Listener")
+	defer sender.Close()
+	defer listener.Close()
+	await(sender, "welcome")
+	await(listener, "welcome")
+
+	_ = sender.WriteJSON(map[string]interface{}{
+		"v": 1, "type": "cmd",
+		"payload": map[string]interface{}{
+			"clientSeq": 1,
+			"command":   map[string]string{"type": "SEND_CHAT", "channel": "system", "text": "hello"},
+		},
+	})
+	await(sender, "chat")
+	await(listener, "chat")
+
+	// World must still accept ticks and serve snapshots.
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	srv.StartTickLoop(ctx)
+	await(listener, "snapshot")
+}

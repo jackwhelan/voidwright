@@ -409,3 +409,33 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 	_ = st.Close()
 }
 
+
+func TestChatBroadcastRecipients(t *testing.T) {
+	w, err := NewWorld(42077, 20, nil)
+	if err != nil {
+		t.Fatalf("NewWorld: %v", err)
+	}
+	for _, id := range []string{"sender", "near", "far", "offline"} {
+		_, _ = w.RegisterNewPlayer(id, id)
+		w.SetPlayerOnline(id, id != "offline")
+	}
+	w.mu.Lock()
+	w.players["far"].CurrentSystemID = "cluster-vela-0"
+	w.mu.Unlock()
+
+	var got BroadcastEvent
+	w.SetBroadcast(func(ev BroadcastEvent) { got = ev })
+
+	if cerr := w.Dispatch("sender", json.RawMessage(`{"type":"SEND_CHAT","channel":"system","text":"hi"}`)); cerr != nil {
+		t.Fatalf("system chat: %v", cerr)
+	}
+	if len(got.Recipients) != 2 || !got.Recipients["sender"] || !got.Recipients["near"] {
+		t.Fatalf("system chat recipients = %v, want sender and near", got.Recipients)
+	}
+	if cerr := w.Dispatch("sender", json.RawMessage(`{"type":"SEND_CHAT","channel":"global","text":"hi"}`)); cerr != nil {
+		t.Fatalf("global chat: %v", cerr)
+	}
+	if got.Recipients != nil {
+		t.Fatalf("global chat recipients = %v, want nil (everyone)", got.Recipients)
+	}
+}

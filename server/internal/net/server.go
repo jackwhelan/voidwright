@@ -364,16 +364,14 @@ func (s *Server) BroadcastSnapshots() {
 	}
 }
 
+// HandleBroadcast runs with the world lock held: it must not call into s.world.
 func (s *Server) HandleBroadcast(ev sim.BroadcastEvent) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	raw := s.encodeEnvelope(ev.Type, ev.Payload)
 	for c := range s.clients {
-		if ev.SystemID != "" {
-			snap, err := s.world.BuildSnapshot(c.playerID)
-			if err != nil || snap.CurrentSystemID != ev.SystemID {
-				continue
-			}
+		if ev.Recipients != nil && !ev.Recipients[c.playerID] {
+			continue
 		}
 		c.enqueue(raw)
 	}

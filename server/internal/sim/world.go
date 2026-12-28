@@ -46,10 +46,12 @@ type CmdError struct {
 
 func (e *CmdError) Error() string { return e.Message }
 
+// BroadcastEvent is delivered to broadcastFn while the world lock is held, so
+// handlers must not call back into World.
 type BroadcastEvent struct {
-	Type     string
-	SystemID string // "" = global
-	Payload  interface{}
+	Type       string
+	Recipients map[string]bool // player IDs to deliver to; nil = everyone
+	Payload    interface{}
 }
 
 type World struct {
