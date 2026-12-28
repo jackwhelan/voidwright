@@ -1,6 +1,9 @@
 package auth
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestAuthTokensAndLimiter(t *testing.T) {
 	svc := NewService("super-secret-voidwright-key-1234")
@@ -40,5 +43,27 @@ func TestValidateSecret(t *testing.T) {
 	}
 	if err := ValidateSecret("0123456789abcdef0123456789abcdef"); err != nil {
 		t.Errorf("rejected a good secret: %v", err)
+	}
+}
+
+func TestAdminTokensAreSeparateAndExpire(t *testing.T) {
+	svc, now := NewService("super-secret-voidwright-key-1234"), time.Now()
+	admin := svc.IssueAdminToken(now)
+	if err := svc.VerifyAdminToken(admin, now); err != nil {
+		t.Fatalf("valid admin token rejected: %v", err)
+	}
+	if _, _, err := svc.VerifyToken(admin); err == nil {
+		t.Error("admin token worked as a player login")
+	}
+	for name, tok := range map[string]string{
+		"player token": svc.IssueToken("p1", "admin"),
+		"expired":      svc.IssueAdminToken(now.Add(-2 * time.Minute)),
+		"future":       svc.IssueAdminToken(now.Add(2 * time.Minute)),
+		"tampered":     admin + "x",
+		"empty":        "",
+	} {
+		if svc.VerifyAdminToken(tok, now) == nil {
+			t.Errorf("%s accepted as admin", name)
+		}
 	}
 }

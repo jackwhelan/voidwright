@@ -51,6 +51,14 @@ func openStore(ctx context.Context, driver, path, url string) (store.Store, erro
 }
 
 func main() {
+	if len(os.Args) > 1 {
+		baseURL := "http://127.0.0.1:" + envOr("PORT", "8080")
+		if err := runCommand(os.Args[1:], baseURL, os.Getenv("AUTH_SECRET"), os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	port := envOr("PORT", "8080")
 	driver := envOr("DB_DRIVER", "sqlite")

@@ -49,6 +49,14 @@ git pull
 docker compose up --build -d
 ```
 
+### Giving Players Credits
+
+Run this on the server's machine while it is up. It works whether or not the player is online, and callsigns ignore case:
+```bash
+docker compose exec voidwright-server /app/voidwright-server give-credits <callsign> <amount>
+```
+Without Docker, run `voidwright-server give-credits <callsign> <amount>` with the same `AUTH_SECRET` and `PORT` as the server. Grants are recorded in the ledger as `admin_grant`.
+
 ### Without Docker
 
 The server stores data in SQLite unless told otherwise:
