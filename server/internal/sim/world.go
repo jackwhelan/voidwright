@@ -694,10 +694,13 @@ func (w *World) Step(dt float64) {
 		w.stepPlayerPhysicsLocked(ps, inst, stats, dt*inst.TimeScale)
 	}
 
-	// Tier-1 active-system AI fleet hydration & combat (runs even while player is docked)
+	// Tier-1 active-system defenses, AI fleet & drone combat (runs even while player is docked)
 	for sysID := range activeSystems {
 		inst := w.ensureSystem(sysID)
-		w.stepActiveSystemFleetLocked(inst, dt*inst.TimeScale)
+		sdt := dt * inst.TimeScale
+		w.stepSystemDefensesLocked(inst, sdt)
+		w.stepActiveSystemFleetLocked(inst, sdt)
+		w.stepDronesLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -796,8 +799,7 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 	gap := inst.State.Star.HazardLevel - stats.HazardRating
 	if gap > 0 {
 		p.HazardDamageRate = float64(gap) * 15.0
-		w.damagePlayerLocked(ps, p.HazardDamageRate*dt, "Hazard storm")
-		if p.Hull <= 0 {
+		if w.damagePlayerLocked(ps, p.HazardDamageRate*dt, hazardSource(inst.State.Star)) {
 			return
 		}
 	} else {
@@ -945,8 +947,8 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 			steerHoldRange(p, dr.X, dr.Y, standoff, dt, stats)
 			if math.Hypot(dr.X-p.X, dr.Y-p.Y) <= stats.WeaponRange && p.WeaponCooldown <= 0 {
 				p.WeaponCooldown = stats.WeaponFireInterval
-				const speed = 920.0
-				ang := math.Atan2(dr.Y-p.Y, dr.X-p.X)
+				const speed = playerShotSpeed
+				ang := interceptAngle(p.X, p.Y, dr.X, dr.Y, dr.VX, dr.VY, speed)
 				w.nextProjID++
 				inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
 					ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true, OwnerID: ps.ID,
@@ -995,84 +997,6 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 			return
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
-	}
-}
-
-func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
-	rem := inst.State.Projectiles[:0]
-	for _, pr := range inst.State.Projectiles {
-		pr.X += pr.VX * dt
-		pr.Y += pr.VY * dt
-		pr.Life -= dt
-		if pr.Life <= 0 {
-			continue
-		}
-		hit := false
-		if pr.FromPlayer {
-			for i := range inst.State.Drones {
-				dr := &inst.State.Drones[i]
-				if math.Hypot(dr.X-pr.X, dr.Y-pr.Y) <= 20 {
-					hit = true
-					dmg := pr.Damage
-					if dr.Shield > 0 {
-						a := math.Min(dr.Shield, dmg)
-						dr.Shield -= a
-						dmg -= a
-					}
-					dr.Hull -= dmg
-					if dr.Hull <= 0 {
-						w.nextWreckID++
-						inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-							ID: fmt.Sprintf("wreck-%d", w.nextWreckID), Name: dr.Name + " Wreck",
-							Origin: "drone", X: dr.X, Y: dr.Y, Cargo: dr.Loot, CreatedAt: w.simTime,
-						})
-						inst.State.Drones = append(inst.State.Drones[:i], inst.State.Drones[i+1:]...)
-						w.creditDroneKillLocked(pr.OwnerID, inst.State.Star.ID)
-					}
-					break
-				}
-			}
-		}
-		if !hit {
-			rem = append(rem, pr)
-		}
-	}
-	inst.State.Projectiles = rem
-}
-
-func (w *World) damagePlayerLocked(ps *PlayerSession, amt float64, reason string) {
-	p := &ps.Player
-	if p.Shield > 0 {
-		a := math.Min(p.Shield, amt)
-		p.Shield -= a
-		amt -= a
-	}
-	p.Hull -= amt
-	if p.Hull <= 0 {
-		inCore := w.stars[ps.CurrentSystemID].Security == catalog.SecurityCore
-		if !inCore && len(p.Cargo) > 0 {
-			w.nextWreckID++
-			inst := w.ensureSystem(ps.CurrentSystemID)
-			cc := make(map[catalog.ResourceID]int, len(p.Cargo))
-			for k, v := range p.Cargo {
-				cc[k] = v
-			}
-			inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-				ID: fmt.Sprintf("wreck-player-%d", w.nextWreckID), Name: ps.Callsign + " Wreck",
-				Origin: "player", X: p.X, Y: p.Y, Cargo: cc, CreatedAt: w.simTime,
-			})
-			p.Cargo = make(map[catalog.ResourceID]int)
-		}
-		ps.CurrentSystemID = catalog.CoreHomeSystemID
-		st := w.ensureSystem(catalog.CoreHomeSystemID).State.Stations[0]
-		id := st.ID
-		p.DockedStationID = &id
-		p.X, p.Y, p.VX, p.VY = st.X, st.Y, 0, 0
-		stats := w.computeStats(ps)
-		p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, math.Max(p.Fuel, stats.MaxFuel*0.5)
-		p.Order = catalog.ShipOrder{Type: "IDLE"}
-		p.JumpSpool, p.JumpTransit = nil, nil
-		w.pushEvent(ps, "warn", "Ship recovered at Cradle Exchange ("+reason+").")
 	}
 }
 

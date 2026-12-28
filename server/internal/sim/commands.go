@@ -439,12 +439,16 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !ok {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown insurance policy."}
 		}
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy insurance."}
+		}
 		quote := int64(math.Round(float64(stats.TotalAssetValue) * pol.PremiumRate))
 		if ps.Player.Credits < quote {
 			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
 		ps.Player.Credits -= quote
 		ps.Player.InsuranceTier = c.TierID
+		w.recordLedger(context.Background(), "buy_insurance", moveEntries("player:"+ps.ID, "npc:insurance", "credits", quote))
 	case "DEPLOY_OUTPOST":
 		var c struct {
 			PlanetID string `json:"planetId"`
