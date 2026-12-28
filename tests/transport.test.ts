@@ -88,6 +88,26 @@ describe('SimTransport & multiplayer helpers', () => {
     interpolatePeers(displayed, [{ ...p1, x: 140, y: 120, vx: 200, vy: 0 }], 0.5, 0.05, 0.1);
     expect(displayed.get('p1')!.x).toBeGreaterThan(beforeDr);
 
+    // Hull/callsign/faction upgrades sync immediately on tracked peers (< 250u)
+    interpolatePeers(
+      displayed,
+      [{ ...p1, x: 142, y: 120, hullId: 'kestrel', callsign: 'VegaPrime', factionId: 'fac-1', maxHull: 210, hull: 210 }],
+      0.5,
+    );
+    expect(displayed.get('p1')?.hullId).toBe('kestrel');
+    expect(displayed.get('p1')?.callsign).toBe('VegaPrime');
+    expect(displayed.get('p1')?.factionId).toBe('fac-1');
+    expect(displayed.get('p1')?.maxHull).toBe(210);
+
+    // Dock/undock transition snaps cleanly with new hullId
+    interpolatePeers(
+      displayed,
+      [{ ...p1, x: 20, y: 0, hullId: 'aegis', maxHull: 340, hull: 340, dockedStationId: 'station-cradle-exchange' }],
+      0.2,
+    );
+    expect(displayed.get('p1')?.hullId).toBe('aegis');
+    expect(displayed.get('p1')?.x).toBe(20);
+
     // Teleport > 250u snaps immediately
     interpolatePeers(displayed, [{ ...p1, x: 600, y: 120 }], 0.2);
     expect(displayed.get('p1')?.x).toBe(600);

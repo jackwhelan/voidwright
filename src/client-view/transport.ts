@@ -190,7 +190,11 @@ export function interpolatePeers(
   for (const target of targetPeers) {
     alive.add(target.playerId);
     const prev = displayed.get(target.playerId);
-    if (!prev || Math.hypot(target.x - prev.x, target.y - prev.y) > 250) {
+    if (
+      !prev ||
+      prev.dockedStationId !== target.dockedStationId ||
+      Math.hypot(target.x - prev.x, target.y - prev.y) > 250
+    ) {
       const cloned = { ...target };
       displayed.set(target.playerId, cloned);
       out.push(cloned);
@@ -202,6 +206,9 @@ export function interpolatePeers(
         prev.y += (target.y - prev.y) * t;
         prev.angle = lerpAngle(prev.angle, target.angle, t);
       }
+      prev.hullId = target.hullId;
+      prev.callsign = target.callsign;
+      prev.factionId = target.factionId;
       prev.vx = target.vx;
       prev.vy = target.vy;
       prev.shield = target.shield;
