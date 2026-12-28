@@ -90,11 +90,135 @@ function pooledCount(snap: SimStateSnapshot, rid: ResourceId, allowLocal: boolea
   return total;
 }
 
+export function isDockedAtShipyard(snap: SimStateSnapshot): boolean {
+  const id = snap.player.dockedStationId;
+  if (!id) return false;
+  if (snap.activeSystem.stations.some((s) => s.id === id)) return true;
+  if (snap.multiplayer?.sharedStructures?.some((s) => s.id === id && s.hasShipyard)) return true;
+  if (snap.structures.some((s) => s.id === id && s.hasShipyard)) return true;
+  return false;
+}
+
+function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
+  const star = snap.activeSystem.star;
+  const rawCharted = snap.knownStars.filter((s) => snap.chartedSystemIds.has(s.id));
+  const charted = rawCharted.length > 0 ? rawCharted : [star];
+  const allMarketStructures = [
+    ...snap.structures,
+    ...(snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC'),
+  ];
+  const marketStars = charted.filter((s) => hasSystemMarket(s.id, snap.knownStars, allMarketStructures));
+  const homeChoices = marketStars.length > 0 ? marketStars : charted;
+  const targetId = charted.some((s) => s.id === st.fleetTargetId) ? st.fleetTargetId : star.id;
+  const homeId = homeChoices.some((s) => s.id === st.fleetHomeId) ? st.fleetHomeId : homeChoices[0].id;
+  const targetStar = snap.knownStars.find((s) => s.id === targetId) ?? star;
+  const validResources = RESOURCE_LIST.filter((r) =>
+    st.fleetRole === 'miner' ? isResourceMineableInSystem(r.id, targetStar) : r.id !== 'relic',
+  );
+  const resourceId = validResources.some((r) => r.id === st.fleetResource)
+    ? st.fleetResource
+    : (validResources[0]?.id ?? 'ferrite');
+  return { charted, homeChoices, targetId, homeId, targetStar, validResources, resourceId };
+}
+
+export function renderFleetCommissionCardHtml(
+  snap: SimStateSnapshot,
+  st: EmpireUiState,
+  opts?: { showEmpireShortcuts?: boolean },
+): string {
+  const { charted, homeChoices, targetId, homeId, validResources, resourceId } = resolveFleetFormOptions(snap, st);
+  const hasFleetTech = snap.unlockedResearch.includes('fleet_ai');
+  const canCommission = isDockedAtShipyard(snap);
+  const def = FLEET_SHIP_DEFS[st.fleetRole];
+  const badgeHtml = !hasFleetTech
+    ? '<span class="vw-tag tag-warn">Needs Fleet AI</span>'
+    : !canCommission
+      ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>'
+      : `<span class="vw-badge badge-safe">Active: ${snap.fleetShips.length}</span>`;
+  const shortcutsHtml = opts?.showEmpireShortcuts
+    ? !hasFleetTech || snap.fleetShips.length > 0
+      ? `<div class="vw-btn-row" style="margin-top:8px;">
+          ${!hasFleetTech ? '<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-open-emp-tab="research">Open Research Lab</button>' : ''}
+          ${snap.fleetShips.length > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-open-emp-tab="fleet">Manage Active Fleet (${snap.fleetShips.length})</button>` : ''}
+        </div>`
+      : ''
+    : '';
+
+  return `
+      <div class="vw-card">
+        <div class="vw-card-title">Commission AI / Automated Ship ${badgeHtml}</div>
+        <p class="vw-muted-note">${escapeHtml(def.description)}</p>
+        <div class="vw-form-grid">
+          <select class="vw-input" data-fleet-role="1">
+            <option value="miner" ${st.fleetRole === 'miner' ? 'selected' : ''}>AI Auto-Miner (${FLEET_SHIP_DEFS.miner.costCredits} cr)</option>
+            <option value="hauler" ${st.fleetRole === 'hauler' ? 'selected' : ''}>AI Freighter Hauler (${FLEET_SHIP_DEFS.hauler.costCredits} cr)</option>
+            <option value="escort" ${st.fleetRole === 'escort' ? 'selected' : ''}>AI Patrol Escort (${FLEET_SHIP_DEFS.escort.costCredits} cr)</option>
+          </select>
+          <select class="vw-input" data-fleet-target="1">
+            ${charted.map((s) => `<option value="${escapeHtml(s.id)}" ${targetId === s.id ? 'selected' : ''}>Target: ${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+          <select class="vw-input" data-fleet-home="1">
+            ${homeChoices.map((s) => `<option value="${escapeHtml(s.id)}" ${homeId === s.id ? 'selected' : ''}>Home: ${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+          ${
+            st.fleetRole !== 'escort'
+              ? `<select class="vw-input" data-fleet-res="1">${validResources.map((r) => `<option value="${r.id}" ${resourceId === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}</select>`
+              : ''
+          }
+        </div>
+        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-fleet-commission="1" ${!hasFleetTech || !canCommission || snap.player.credits < def.costCredits ? 'disabled' : ''}>
+          Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)
+        </button>
+        ${shortcutsHtml}
+      </div>`;
+}
+
+export function bindFleetCommissionEvents(
+  container: HTMLElement,
+  snap: SimStateSnapshot,
+  st: EmpireUiState,
+  dispatch: (cmd: SimCommand) => void,
+  rerender: () => void,
+  onOpenEmpireTab?: (tab: EmpireTab) => void,
+): void {
+  container.querySelector<HTMLSelectElement>('[data-fleet-role]')?.addEventListener('change', (e) => {
+    st.fleetRole = (e.target as HTMLSelectElement).value as AutomatedShipRole;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('[data-fleet-target]')?.addEventListener('change', (e) => {
+    st.fleetTargetId = (e.target as HTMLSelectElement).value;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('[data-fleet-home]')?.addEventListener('change', (e) => {
+    st.fleetHomeId = (e.target as HTMLSelectElement).value;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('[data-fleet-res]')?.addEventListener('change', (e) => {
+    st.fleetResource = (e.target as HTMLSelectElement).value as ResourceId;
+    rerender();
+  });
+  container.querySelector('[data-fleet-commission]')?.addEventListener('click', () => {
+    const { homeId, targetId, resourceId } = resolveFleetFormOptions(snap, st);
+    dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: st.fleetRole,
+      homeSystemId: homeId,
+      targetSystemId: targetId,
+      resourceId,
+    });
+    rerender();
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-open-emp-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      onOpenEmpireTab?.(btn.dataset.openEmpTab as EmpireTab);
+    });
+  });
+}
+
 export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const star = snap.activeSystem.star;
   const hasMarketHere = hasSystemMarket(star.id, snap.knownStars, snap.structures);
   const hasShipyardHere = hasSystemShipyard(star.id, snap.knownStars, snap.structures);
-  const canCommissionHere = Boolean(snap.player.dockedStationId) && hasShipyardHere;
 
   const tabsHtml = (
     [
@@ -396,17 +520,6 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       </div>
     `;
   } else if (st.tab === 'fleet') {
-    const charted = snap.knownStars.filter((s) => snap.chartedSystemIds.has(s.id));
-    const targetStar = snap.knownStars.find((s) => s.id === st.fleetTargetId) ?? star;
-    const marketStars = charted.filter((s) => hasSystemMarket(s.id, snap.knownStars, snap.structures));
-    const validResources = RESOURCE_LIST.filter((r) =>
-      st.fleetRole === 'miner'
-        ? isResourceMineableInSystem(r.id, targetStar)
-        : r.id !== 'relic',
-    );
-    const hasFleetTech = snap.unlockedResearch.includes('fleet_ai');
-    const def = FLEET_SHIP_DEFS[st.fleetRole];
-
     const shipsHtml = snap.fleetShips
       .map((s) => {
         const homeName = snap.knownStars.find((x) => x.id === s.homeSystemId)?.name ?? s.homeSystemId;
@@ -428,30 +541,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       .join('');
 
     body = `
-      <div class="vw-card">
-        <div class="vw-card-title">Commission AI Ship ${!hasFleetTech ? '<span class="vw-tag tag-warn">Needs Fleet AI</span>' : !canCommissionHere ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>' : ''}</div>
-        <div class="vw-form-grid">
-          <select id="emp-fleet-role" class="vw-input">
-            <option value="miner" ${st.fleetRole === 'miner' ? 'selected' : ''}>AI Auto-Miner (${FLEET_SHIP_DEFS.miner.costCredits} cr)</option>
-            <option value="hauler" ${st.fleetRole === 'hauler' ? 'selected' : ''}>AI Freighter Hauler (${FLEET_SHIP_DEFS.hauler.costCredits} cr)</option>
-            <option value="escort" ${st.fleetRole === 'escort' ? 'selected' : ''}>AI Patrol Escort (${FLEET_SHIP_DEFS.escort.costCredits} cr)</option>
-          </select>
-          <select id="emp-fleet-target" class="vw-input">
-            ${charted.map((s) => `<option value="${escapeHtml(s.id)}" ${st.fleetTargetId === s.id ? 'selected' : ''}>Target: ${escapeHtml(s.name)}</option>`).join('')}
-          </select>
-          <select id="emp-fleet-home" class="vw-input">
-            ${(marketStars.length ? marketStars : charted).map((s) => `<option value="${escapeHtml(s.id)}" ${st.fleetHomeId === s.id ? 'selected' : ''}>Home: ${escapeHtml(s.name)}</option>`).join('')}
-          </select>
-          ${
-            st.fleetRole !== 'escort'
-              ? `<select id="emp-fleet-res" class="vw-input">${validResources.map((r) => `<option value="${r.id}" ${st.fleetResource === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}</select>`
-              : ''
-          }
-        </div>
-        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-commission="1" ${!hasFleetTech || !canCommissionHere || snap.player.credits < def.costCredits ? 'disabled' : ''}>
-          Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)
-        </button>
-      </div>
+      ${renderFleetCommissionCardHtml(snap, st)}
       ${shipsHtml || '<p class="vw-muted-note">No automated fleet ships commissioned yet.</p>'}
     `;
   }
@@ -597,37 +687,7 @@ export function bindEmpireEvents(
     rerender();
   });
 
-  container.querySelector<HTMLSelectElement>('#emp-fleet-role')?.addEventListener('change', (e) => {
-    st.fleetRole = (e.target as HTMLSelectElement).value as AutomatedShipRole;
-    rerender();
-  });
-  container.querySelector<HTMLSelectElement>('#emp-fleet-target')?.addEventListener('change', (e) => {
-    st.fleetTargetId = (e.target as HTMLSelectElement).value;
-    rerender();
-  });
-  container.querySelector<HTMLSelectElement>('#emp-fleet-home')?.addEventListener('change', (e) => {
-    st.fleetHomeId = (e.target as HTMLSelectElement).value;
-    rerender();
-  });
-  container.querySelector<HTMLSelectElement>('#emp-fleet-res')?.addEventListener('change', (e) => {
-    st.fleetResource = (e.target as HTMLSelectElement).value as ResourceId;
-  });
-
-  container.querySelector('[data-emp-commission]')?.addEventListener('click', () => {
-    const tgt = snap.knownStars.find((s) => s.id === st.fleetTargetId) ?? snap.activeSystem.star;
-    const valid = RESOURCE_LIST.filter((r) =>
-      st.fleetRole === 'miner' ? isResourceMineableInSystem(r.id, tgt) : r.id !== 'relic',
-    );
-    const chosenRes = valid.some((r) => r.id === st.fleetResource) ? st.fleetResource : (valid[0]?.id ?? 'ferrite');
-    dispatch({
-      type: 'COMMISSION_FLEET_SHIP',
-      role: st.fleetRole,
-      homeSystemId: st.fleetHomeId,
-      targetSystemId: st.fleetTargetId,
-      resourceId: chosenRes,
-    });
-    rerender();
-  });
+  bindFleetCommissionEvents(container, snap, st, dispatch, rerender);
 
   container.querySelectorAll<HTMLButtonElement>('[data-emp-decomm]').forEach((btn) => {
     btn.addEventListener('click', () => {

@@ -30,10 +30,12 @@ import type {
 import { TacticalAudio } from './audio';
 import {
   bindEmpireEvents,
+  bindFleetCommissionEvents,
   createInitialEmpireState,
   type EmpireUiState,
   escapeHtml,
   renderEmpireBodyHtml,
+  renderFleetCommissionCardHtml,
 } from './empire-ui';
 import {
   bindMpStationEvents,
@@ -2343,6 +2345,9 @@ export class VoidwrightApp {
       id: docked.id,
       tab: this.stationTab,
       mode: this.transport.mode,
+      hasMarket: docked.hasMarket,
+      hasShipyard: docked.hasShipyard,
+      hasJumpRelay: docked.hasJumpRelay,
       credits: Math.floor(snap.player.credits),
       cargo: snap.player.cargo,
       hullId: snap.player.hullId,
@@ -2352,6 +2357,13 @@ export class VoidwrightApp {
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
       ins: snap.player.insuranceTier,
+      res: snap.unlockedResearch,
+      fleetCount: snap.fleetShips.length,
+      charted: snap.chartedSystemIds.size,
+      fRole: this.empireState.fleetRole,
+      fHome: this.empireState.fleetHomeId,
+      fTgt: this.empireState.fleetTargetId,
+      fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
       ords: snap.multiplayer?.marketOrders?.length ?? 0,
       ctrs: snap.multiplayer?.contracts?.length ?? 0,
@@ -2520,10 +2532,13 @@ export class VoidwrightApp {
       );
     } else if (this.stationTab === 'shipyard') {
       if (!docked.hasShipyard) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
         return;
       }
       content.innerHTML = `
+        <div class="vw-section-label">AUTOMATED AI FLEET SHIPS</div>
+        ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
+        <div class="vw-section-label" style="margin-top:12px">PILOT SHIP CHASSIS</div>
         <p class="vw-muted-note">Commission specialized chassis. Fitted modules automatically transfer onto your active hull.</p>
         <div class="vw-grid-2">
           ${HULL_LIST.map((h) => {
@@ -2548,6 +2563,24 @@ export class VoidwrightApp {
               </div>`;
           }).join('')}
         </div>`;
+      bindFleetCommissionEvents(
+        content,
+        snap,
+        this.empireState,
+        (cmd) => {
+          this.dispatch(cmd);
+          this.buzz(8);
+          this.lastModalKey = '';
+        },
+        () => {
+          this.lastModalKey = '';
+          this.renderStationModal(this.transport.getSnapshot(), true);
+          this.renderHud(this.transport.getSnapshot(), true);
+        },
+        (tab) => {
+          this.openEmpireModal(tab);
+        },
+      );
       content.querySelectorAll<HTMLButtonElement>('[data-hull-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const id = btn.dataset.hullId as keyof typeof HULLS;

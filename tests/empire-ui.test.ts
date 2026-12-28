@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createInitialEmpireState,
+  isDockedAtShipyard,
+  renderFleetCommissionCardHtml,
+} from '../src/client-view/empire-ui';
+import { VoidwrightSim } from '../src/sim-core/simulation';
+import type { GridTileType, ResearchId } from '../src/sim-core/types';
+
+describe('empire-ui docked shipyard and AI fleet commissioning', () => {
+  it('detects docked shipyard accurately for player 5x5 stations and multiplayer shared stations', () => {
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as {
+      unlockedResearch: ResearchId[];
+      player: { credits: number; cargo: Record<string, number>; dockedStationId: string | null };
+    };
+    internal.unlockedResearch.push('fleet_ai');
+    internal.player.credits = 50000;
+    internal.player.cargo = { ferrite: 100, silicate: 60 };
+
+    // Build one station WITH shipyard and one station WITHOUT shipyard in core-0
+    const yardGrid: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' };
+    const hubGrid: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor' };
+    sim.dispatch({ type: 'BUILD_STRUCTURE', name: 'Alpha Yard', grid: yardGrid });
+    sim.dispatch({ type: 'BUILD_STRUCTURE', name: 'Plain Hub', grid: hubGrid });
+
+    const snap = sim.getSnapshot();
+    const yard = snap.structures.find((s) => s.name === 'Alpha Yard')!;
+    const hub = snap.structures.find((s) => s.name === 'Plain Hub')!;
+
+    expect(isDockedAtShipyard({ ...snap, player: { ...snap.player, dockedStationId: null } })).toBe(false);
+    expect(isDockedAtShipyard({ ...snap, player: { ...snap.player, dockedStationId: yard.id } })).toBe(true);
+    // Even though core-0 has a Core Exchange and Alpha Yard, docking at Plain Hub itself has no shipyard
+    expect(isDockedAtShipyard({ ...snap, player: { ...snap.player, dockedStationId: hub.id } })).toBe(false);
+
+    // Public multiplayer shared structure with shipyard
+    const mpSnap = {
+      ...snap,
+      player: { ...snap.player, dockedStationId: 'shared-yard-1' },
+      multiplayer: {
+        playerId: 'p2',
+        callsign: 'Beta',
+        onlineCount: 2,
+        serverTickHz: 20,
+        peers: [],
+        sharedStructures: [
+          {
+            ...yard,
+            id: 'shared-yard-1',
+            ownerId: 'p1',
+            ownerCallsign: 'Alpha',
+            accessMode: 'PUBLIC' as const,
+            tollCredits: 0,
+          },
+        ],
+        discoveries: {},
+        marketOrders: [],
+        contracts: [],
+        bpcs: [],
+        chat: [],
+      },
+    };
+    expect(isDockedAtShipyard(mpSnap)).toBe(true);
+  });
+
+  it('renders AI Auto-Miner, Freighter Hauler, and Patrol Escort options with research gating', () => {
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as {
+      unlockedResearch: ResearchId[];
+      player: { credits: number; cargo: Record<string, number>; dockedStationId: string | null };
+    };
+    internal.player.credits = 50000;
+    internal.player.cargo = { ferrite: 100, silicate: 60 };
+
+    const st = createInitialEmpireState(sim.getSnapshot().currentSystemId);
+
+    // Locked before fleet_ai research
+    const lockedSnap = {
+      ...sim.getSnapshot(),
+      player: { ...sim.getSnapshot().player, dockedStationId: 'station-cradle-exchange' },
+    };
+    const lockedHtml = renderFleetCommissionCardHtml(lockedSnap, st, { showEmpireShortcuts: true });
+    expect(lockedHtml).toContain('AI Auto-Miner');
+    expect(lockedHtml).toContain('AI Freighter Hauler');
+    expect(lockedHtml).toContain('AI Patrol Escort');
+    expect(lockedHtml).toContain('Needs Fleet AI');
+    expect(lockedHtml).toContain('Open Research Lab');
+    expect(lockedHtml).toMatch(/data-fleet-commission="1"\s+disabled/);
+
+    // Unlocked + docked at player-built 5x5 shipyard -> enabled
+    internal.unlockedResearch.push('fleet_ai');
+    sim.dispatch({
+      type: 'BUILD_STRUCTURE',
+      name: 'Frontier Yard',
+      grid: { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' },
+    });
+    const yard = sim.getSnapshot().structures[0];
+    const readySnap = {
+      ...sim.getSnapshot(),
+      player: { ...sim.getSnapshot().player, dockedStationId: yard.id },
+    };
+    const readyHtml = renderFleetCommissionCardHtml(readySnap, st, { showEmpireShortcuts: true });
+    expect(readyHtml).not.toContain('Needs Fleet AI');
+    expect(readyHtml).not.toContain('Dock at Shipyard');
+    expect(readyHtml).toMatch(/data-fleet-commission="1"\s*>/);
+  });
+});
