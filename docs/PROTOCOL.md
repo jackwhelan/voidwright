@@ -10,7 +10,7 @@
 | :--- | :--- | :--- |
 | `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
-| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` guest upgrade) → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |

@@ -163,3 +163,45 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 	srv.StartTickLoop(ctx)
 	await(listener, "snapshot")
 }
+
+func TestGuestCallsignCannotBeTakenOver(t *testing.T) {
+	st, err := store.OpenSQLite(filepath.Join(t.TempDir(), "guest.db"))
+	if err != nil {
+		t.Fatalf("sqlite: %v", err)
+	}
+	defer st.Close()
+	w, err := sim.NewWorld(42077, 10, st)
+	if err != nil {
+		t.Fatalf("world: %v", err)
+	}
+	h := NewServer(w, st, auth.NewService("test-secret-0123456789"), "Test Shard", "*", nil).Handler()
+
+	guest := func(callsign, token string) (int, map[string]string) {
+		req := httptest.NewRequest(http.MethodPost, "/api/auth/guest", strings.NewReader(`{"callsign":"`+callsign+`"}`))
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		body := map[string]string{}
+		_ = json.NewDecoder(rec.Body).Decode(&body)
+		return rec.Code, body
+	}
+
+	code, victim := guest("Victim", "")
+	if code != http.StatusCreated {
+		t.Fatalf("create guest: %d %v", code, victim)
+	}
+	_, other := guest("Other", "")
+
+	for name, tok := range map[string]string{"no token": "", "garbage token": "x.y", "another player's token": other["token"]} {
+		for _, cs := range []string{"Victim", "vICTIM"} {
+			if code, body := guest(cs, tok); code != http.StatusConflict || body["token"] != "" {
+				t.Fatalf("%s as %s: got %d %v, want 409 and no token", name, cs, code, body)
+			}
+		}
+	}
+	if code, body := guest("Victim", victim["token"]); code != http.StatusCreated || body["playerId"] != victim["playerId"] {
+		t.Fatalf("owner resume: got %d %v", code, body)
+	}
+}

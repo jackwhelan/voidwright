@@ -163,10 +163,15 @@ func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	// Make guest callsign unique if already taken
+	// A guest callsign can only be resumed by presenting that player's own token
 	if existing, err := s.store.GetPlayerByCallsign(r.Context(), cs); err == nil && existing != nil {
 		if existing.PasswordHash != "" {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already registered"})
+			return
+		}
+		bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if pid, _, verr := s.authSvc.VerifyToken(bearer); verr != nil || pid != existing.ID {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already in use"})
 			return
 		}
 		tok := s.authSvc.IssueToken(existing.ID, existing.Callsign)
