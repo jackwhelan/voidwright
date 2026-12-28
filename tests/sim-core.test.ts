@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VoidwrightSim } from '../src/sim-core/simulation';
+import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
 
 function advanceSim(sim: VoidwrightSim, seconds: number): void {
@@ -8,6 +8,13 @@ function advanceSim(sim: VoidwrightSim, seconds: number): void {
   for (let i = 0; i < steps; i++) {
     sim.step(stepSize);
   }
+}
+
+/** Helper that advances through jump spool + full lightspeed transit until arrival. */
+function completeJump(sim: VoidwrightSim, targetSystemId: string): void {
+  const assess = sim.getJumpAssessment(targetSystemId);
+  sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId });
+  advanceSim(sim, assess.transitDurationSec + 2.5);
 }
 
 describe('Voidwright sim-core Phase 0 invariants', () => {
@@ -97,8 +104,7 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     );
     const launchStar = coreEdgeStars[0];
     expect(sim.getJumpAssessment(launchStar.id).canJump).toBe(true);
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: launchStar.id });
-    advanceSim(sim, 3);
+    completeJump(sim, launchStar.id);
     expect(sim.getSnapshot().currentSystemId).toBe(launchStar.id);
 
     // Run Deep-Space Ping with T2 Scanner -> should chart Vela Reach stars across the Gulf!
@@ -114,14 +120,22 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const jumpCheck = sim.getJumpAssessment(chartedVela!.id);
     expect(jumpCheck.canJump).toBe(true);
     expect(jumpCheck.isGulfCrossing).toBe(true);
+    expect(jumpCheck.transitDurationSec).toBeGreaterThanOrEqual(20);
     const fuelBefore = sim.getSnapshot().player.fuel;
 
+    // Verify intermediate lightspeed transit state before arrival
     sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela!.id });
-    advanceSim(sim, 3);
+    advanceSim(sim, 2.0);
+    const midTransit = sim.getSnapshot();
+    expect(midTransit.player.jumpTransit).not.toBeNull();
+    expect(midTransit.player.jumpTransit?.targetSystemId).toBe(chartedVela!.id);
+    expect(midTransit.player.fuel).toBeLessThan(fuelBefore);
 
+    // Complete transit
+    advanceSim(sim, jumpCheck.transitDurationSec + 1);
     const arrived = sim.getSnapshot();
+    expect(arrived.player.jumpTransit).toBeNull();
     expect(arrived.currentSystemId).toBe(chartedVela!.id);
-    expect(arrived.player.fuel).toBeLessThan(fuelBefore);
     expect(arrived.milestones.find((m) => m.id === 'm4')?.done).toBe(true);
 
     // Gate 3: Radiation hazard drains T1 Shield (hazardRating 0 < hazardLevel 1)
@@ -159,16 +173,14 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
       .knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0')
       .sort((a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y))[0];
 
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
-    advanceSim(sim, 2.5);
+    completeJump(sim, coreEdge.id);
     sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
 
     const chartedVela = sim
       .getSnapshot()
       .knownStars.find((s) => s.clusterId === 'cluster-vela' && sim.getSnapshot().chartedSystemIds.has(s.id))!;
 
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
-    advanceSim(sim, 2.5);
+    completeJump(sim, chartedVela.id);
     expect(sim.getSnapshot().currentSystemId).toBe(chartedVela.id);
 
     // Put Helion-3 in cargo and let radiation destroy ship (shield T1 -> hazard drain!)
@@ -188,10 +200,8 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     // Verify persistent player wreck exists when jumping back to chartedVela!
     sim.dispatch({ type: 'REFUEL' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'shield_t2' });
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
-    advanceSim(sim, 2.5);
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
-    advanceSim(sim, 2.5);
+    completeJump(sim, coreEdge.id);
+    completeJump(sim, chartedVela.id);
 
     const returned = sim.getSnapshot();
     const playerWreck = returned.activeSystem.wrecks.find((w) => w.origin === 'player');
@@ -219,7 +229,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
 
     const snap = sim.getSnapshot();
     const dist = Math.hypot(snap.player.x - ast.x, snap.player.y - ast.y);
-    // Should hug tightly around ast.radius + 36 (~52-60u), well under 80u
     expect(dist).toBeLessThan(80);
     expect(dist).toBeGreaterThan(25);
   });
@@ -244,15 +253,13 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
       .knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0')
       .sort((a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y))[0];
 
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: coreEdge.id });
-    advanceSim(sim, 2.5);
+    completeJump(sim, coreEdge.id);
     sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
 
     const chartedVela = sim
       .getSnapshot()
       .knownStars.find((s) => s.clusterId === 'cluster-vela' && sim.getSnapshot().chartedSystemIds.has(s.id))!;
-    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela.id });
-    advanceSim(sim, 2.5);
+    completeJump(sim, chartedVela.id);
 
     const drone = sim.getSnapshot().activeSystem.drones[0];
     expect(drone).toBeDefined();
@@ -262,5 +269,41 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const afterCombat = sim.getSnapshot();
     expect(afterCombat.statsTracker.dronesDestroyed).toBeGreaterThanOrEqual(1);
     expect(afterCombat.activeSystem.wrecks.some((w) => w.origin === 'drone')).toBe(true);
+  });
+
+  it('estimates mining time-until-cargo-full accurately and counts down as cargo fills', () => {
+    const sim = new VoidwrightSim(42077);
+    const ast = sim.getSnapshot().activeSystem.asteroids[0];
+    const initialEst = sim.getMiningEstimate(ast.id)!;
+    expect(initialEst).not.toBeNull();
+    // 60 m³ / 0.65 u/s ≈ 92.3 seconds
+    expect(initialEst.secondsToFull).toBeGreaterThan(85);
+    expect(initialEst.secondsToFull).toBeLessThan(100);
+
+    sim.dispatch({ type: 'MINE', targetId: ast.id });
+    advanceSim(sim, 15);
+    const activeSnap = sim.getSnapshot();
+    expect(activeSnap.activeMiningEstimate).not.toBeNull();
+    expect(activeSnap.activeMiningEstimate!.secondsToFull).toBeLessThan(initialEst.secondsToFull - 5);
+  });
+
+  it('scales jump transit time from seconds on short hops to a couple minutes on max jumps', () => {
+    // Short Core link (6.4 LY) -> matter of seconds
+    const shortSec = computeJumpDurationSec(6.4, false);
+    expect(shortSec).toBeGreaterThanOrEqual(4);
+    expect(shortSec).toBeLessThanOrEqual(10);
+
+    // Mid-range First Gulf crossing (20 LY) -> ~30-45s
+    const gulfSec = computeJumpDurationSec(20, true);
+    expect(gulfSec).toBeGreaterThanOrEqual(25);
+    expect(gulfSec).toBeLessThanOrEqual(50);
+
+    // Biggest possible Meridian + T3 Drive jump (~52.8 LY) -> a couple of minutes (~2-3 min)
+    const maxSec = computeJumpDurationSec(52.8, true);
+    expect(maxSec).toBeGreaterThanOrEqual(120);
+    expect(maxSec).toBeLessThanOrEqual(200);
+
+    expect(formatEta(5)).toBe('5s');
+    expect(formatEta(168)).toBe('2m 48s');
   });
 });

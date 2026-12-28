@@ -245,6 +245,31 @@ export interface ComputedShipStats {
   totalAssetValue: number;
 }
 
+export interface JumpTransitState {
+  fromSystemId: string;
+  fromSystemName: string;
+  fromX: number;
+  fromY: number;
+  targetSystemId: string;
+  targetSystemName: string;
+  targetClusterName: string;
+  targetX: number;
+  targetY: number;
+  distanceLY: number;
+  elapsed: number;
+  duration: number;
+  isGulfCrossing: boolean;
+}
+
+export interface MiningEstimate {
+  targetId: string;
+  inRange: boolean;
+  unitsToFillCargo: number;
+  secondsToFull: number;
+  secondsToDeplete: number;
+  depletesBeforeFull: boolean;
+}
+
 export interface PlayerState {
   x: number;
   y: number;
@@ -272,7 +297,10 @@ export interface PlayerState {
     remaining: number;
     duration: number;
     fuelCost: number;
+    transitDuration: number;
   } | null;
+  jumpTransit: JumpTransitState | null;
+  emergenceFlash: number;
   hazardDamageRate: number;
 }
 
@@ -320,6 +348,7 @@ export interface SimStateSnapshot {
   player: PlayerState;
   stats: ComputedShipStats;
   cargoUsed: number;
+  activeMiningEstimate: MiningEstimate | null;
   knownStars: StarSystemDef[];
   chartedSystemIds: Set<string>;
   clusters: ClusterSummary[];

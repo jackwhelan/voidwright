@@ -15,6 +15,7 @@ import type {
   ComputedShipStats,
   InsuranceTierId,
   MilestoneItem,
+  MiningEstimate,
   PlayerState,
   ResourceId,
   ScanPulseEffect,
@@ -26,6 +27,25 @@ import type {
   WreckEntity,
 } from './types';
 import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem } from './universe';
+
+/**
+ * Superlinear hyperspace transit duration curve:
+ * - Close intra-cluster jumps (~5-8.5 LY): ~4-7 seconds
+ * - First Void Gulf crossings (~16-23 LY): ~25-41 seconds
+ * - Deep T3/Meridian leaps (~40-52.8 LY): ~1m 40s - 2m 48s
+ */
+export function computeJumpDurationSec(distanceLY: number, isGulfCrossing: boolean): number {
+  const raw = 2.5 + 0.052 * Math.pow(Math.max(0, distanceLY), 2.02) + (isGulfCrossing ? 8 : 0);
+  return Math.max(4, Math.round(raw));
+}
+
+export function formatEta(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  if (s < 60) return `${s}s`;
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${mins}m ${rem.toString().padStart(2, '0')}s`;
+}
 
 function normalizeAngle(a: number): number {
   while (a > Math.PI) a -= Math.PI * 2;
@@ -159,6 +179,8 @@ export class VoidwrightSim {
       miningRemainder: 0,
       insuranceTier: 'none',
       jumpSpool: null,
+      jumpTransit: null,
+      emergenceFlash: 0,
       hazardDamageRate: 0,
     };
 
@@ -209,6 +231,37 @@ export class VoidwrightSim {
     return Number(used.toFixed(1));
   }
 
+  getMiningEstimate(asteroidId: string): MiningEstimate | null {
+    const ast = this.activeSystem.asteroids.find((a) => a.id === asteroidId);
+    if (!ast || ast.amount <= 0) return null;
+
+    const stats = this.getComputedStats();
+    const res = RESOURCES[ast.resourceId];
+    const freeVol = Math.max(0, stats.cargoCapacity - this.getCargoUsed());
+    const unitsToFillCargo = Math.floor(freeVol / res.volumePerUnit);
+    const dist = Math.hypot(ast.x - this.player.x, ast.y - this.player.y);
+    const inRange = dist <= stats.miningRange;
+    const isActivelyMining = this.player.order.type === 'MINE' && this.player.order.targetId === ast.id;
+    const remainder = isActivelyMining && inRange ? this.player.miningRemainder : 0;
+    const approachSec = isActivelyMining && !inRange ? Math.max(0, (dist - stats.miningRange) / stats.maxSpeed) : 0;
+
+    const secondsToFull =
+      unitsToFillCargo <= 0
+        ? 0
+        : approachSec + Math.max(0, unitsToFillCargo - remainder) / stats.miningYieldPerSec;
+    const secondsToDeplete =
+      approachSec + Math.max(0, ast.amount - remainder) / stats.miningYieldPerSec;
+
+    return {
+      targetId: ast.id,
+      inRange,
+      unitsToFillCargo,
+      secondsToFull,
+      secondsToDeplete,
+      depletesBeforeFull: unitsToFillCargo > 0 && ast.amount < unitsToFillCargo,
+    };
+  }
+
   getInsuranceQuote(tierId: InsuranceTierId): number {
     const policy = INSURANCE_POLICIES[tierId];
     const stats = this.getComputedStats();
@@ -220,22 +273,51 @@ export class VoidwrightSim {
     reason: string | null;
     distanceLY: number;
     fuelCost: number;
+    transitDurationSec: number;
     hasReturnFuel: boolean;
     isGulfCrossing: boolean;
   } {
     const target = this.stars.get(targetSystemId);
     const current = this.activeSystem.star;
     if (!target) {
-      return { canJump: false, reason: 'Unknown system', distanceLY: 0, fuelCost: 0, hasReturnFuel: false, isGulfCrossing: false };
+      return {
+        canJump: false,
+        reason: 'Unknown system',
+        distanceLY: 0,
+        fuelCost: 0,
+        transitDurationSec: 0,
+        hasReturnFuel: false,
+        isGulfCrossing: false,
+      };
+    }
+    if (this.player.jumpTransit) {
+      return {
+        canJump: false,
+        reason: 'Already in lightspeed transit',
+        distanceLY: Math.hypot(target.x - current.x, target.y - current.y),
+        fuelCost: 0,
+        transitDurationSec: 0,
+        hasReturnFuel: false,
+        isGulfCrossing: target.clusterId !== current.clusterId,
+      };
     }
     if (target.id === current.id) {
-      return { canJump: false, reason: 'Already in system', distanceLY: 0, fuelCost: 0, hasReturnFuel: true, isGulfCrossing: false };
+      return {
+        canJump: false,
+        reason: 'Already in system',
+        distanceLY: 0,
+        fuelCost: 0,
+        transitDurationSec: 0,
+        hasReturnFuel: true,
+        isGulfCrossing: false,
+      };
     }
 
     const stats = this.getComputedStats();
     const distanceLY = Math.hypot(target.x - current.x, target.y - current.y);
     const isGulfCrossing = target.clusterId !== current.clusterId;
     const fuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? 1.15 : 0.85));
+    const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing);
     const charted = this.isCharted(target.id);
 
     if (!charted) {
@@ -244,6 +326,7 @@ export class VoidwrightSim {
         reason: 'Uncharted — upgrade Deep Scanner and run Ping',
         distanceLY,
         fuelCost,
+        transitDurationSec,
         hasReturnFuel: false,
         isGulfCrossing,
       };
@@ -254,6 +337,7 @@ export class VoidwrightSim {
         reason: `Out of jump range (${distanceLY.toFixed(1)} LY > ${stats.jumpRangeLY.toFixed(1)} LY)`,
         distanceLY,
         fuelCost,
+        transitDurationSec,
         hasReturnFuel: false,
         isGulfCrossing,
       };
@@ -264,6 +348,7 @@ export class VoidwrightSim {
         reason: `Insufficient fuel (need ${fuelCost}, have ${Math.floor(this.player.fuel)})`,
         distanceLY,
         fuelCost,
+        transitDurationSec,
         hasReturnFuel: false,
         isGulfCrossing,
       };
@@ -274,6 +359,7 @@ export class VoidwrightSim {
       reason: null,
       distanceLY,
       fuelCost,
+      transitDurationSec,
       hasReturnFuel: this.player.fuel >= fuelCost * 2,
       isGulfCrossing,
     };
@@ -287,6 +373,17 @@ export class VoidwrightSim {
    * Authoritative command handler. Every client interaction goes through here.
    */
   dispatch(cmd: SimCommand): void {
+    // Allow non-flight meta controls even during hyperspace transit
+    if (
+      this.player.jumpTransit &&
+      cmd.type !== 'SET_TIME_SCALE' &&
+      cmd.type !== 'TOGGLE_PAUSE' &&
+      cmd.type !== 'REFINE_DEUTERIUM' &&
+      cmd.type !== 'SELECT_TARGET'
+    ) {
+      return;
+    }
+
     switch (cmd.type) {
       case 'SELECT_TARGET':
         this.player.selectedTargetId = cmd.targetId;
@@ -438,13 +535,28 @@ export class VoidwrightSim {
 
     const stats = this.getComputedStats();
 
-    // Handle active Jump Spool
+    if (this.player.emergenceFlash > 0) {
+      this.player.emergenceFlash = Math.max(0, this.player.emergenceFlash - dt * 1.6);
+    }
+
+    // Active Lightspeed / Hyperspace Transit
+    if (this.player.jumpTransit) {
+      this.player.jumpTransit.elapsed += dt;
+      this.player.hazardDamageRate = 0;
+      this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * 0.5 * dt);
+      if (this.player.jumpTransit.elapsed >= this.player.jumpTransit.duration) {
+        this.completeTransitArrival();
+      }
+      return;
+    }
+
+    // Handle active Jump Spool (pre-jump ignition window, abortable)
     if (this.player.jumpSpool) {
       this.player.jumpSpool.remaining -= dt;
       this.player.vx *= Math.pow(0.25, dt);
       this.player.vy *= Math.pow(0.25, dt);
       if (this.player.jumpSpool.remaining <= 0) {
-        this.completeJump();
+        this.enterJumpTransit();
         return;
       }
     }
@@ -919,6 +1031,8 @@ export class VoidwrightSim {
     p.dockedStationId = station.id;
     p.order = { type: 'IDLE' };
     p.jumpSpool = null;
+    p.jumpTransit = null;
+    p.emergenceFlash = 0;
     p.selectedTargetId = null;
     p.hazardDamageRate = 0;
   }
@@ -978,20 +1092,22 @@ export class VoidwrightSim {
     this.player.order = { type: 'IDLE' };
     this.player.jumpSpool = {
       targetSystemId,
-      remaining: assessment.isGulfCrossing ? 1.5 : 0.9,
-      duration: assessment.isGulfCrossing ? 1.5 : 0.9,
+      remaining: 1.2,
+      duration: 1.2,
       fuelCost: assessment.fuelCost,
+      transitDuration: assessment.transitDurationSec,
     };
     const target = this.stars.get(targetSystemId)!;
+    const etaStr = formatEta(assessment.transitDurationSec);
     this.pushEvent(
       assessment.hasReturnFuel ? 'info' : 'warn',
       assessment.hasReturnFuel
-        ? `Spooling jump drive → ${target.name} (${assessment.distanceLY.toFixed(1)} LY, ${assessment.fuelCost} fuel)...`
-        : `ONE-WAY WARNING: Spooling jump → ${target.name} (${assessment.fuelCost} fuel). Mine Deuterium on arrival for return fuel!`,
+        ? `Spooling jump drive → ${target.name} (${assessment.distanceLY.toFixed(1)} LY · ETA ${etaStr} · ${assessment.fuelCost} fuel)...`
+        : `ONE-WAY WARNING: Spooling jump → ${target.name} (ETA ${etaStr} · ${assessment.fuelCost} fuel). Mine Deuterium on arrival!`,
     );
   }
 
-  private completeJump(): void {
+  private enterJumpTransit(): void {
     const spool = this.player.jumpSpool;
     if (!spool) return;
     const prevStar = this.activeSystem.star;
@@ -1002,21 +1118,55 @@ export class VoidwrightSim {
     this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
     this.persistCurrentSystemDelta();
 
+    const distanceLY = Math.hypot(targetStar.x - prevStar.x, targetStar.y - prevStar.y);
+    const isGulfCrossing = prevStar.clusterId !== targetStar.clusterId;
+    this.player.jumpTransit = {
+      fromSystemId: prevStar.id,
+      fromSystemName: prevStar.name,
+      fromX: prevStar.x,
+      fromY: prevStar.y,
+      targetSystemId: targetStar.id,
+      targetSystemName: targetStar.name,
+      targetClusterName: targetStar.clusterName,
+      targetX: targetStar.x,
+      targetY: targetStar.y,
+      distanceLY,
+      elapsed: 0,
+      duration: spool.transitDuration,
+      isGulfCrossing,
+    };
+    this.player.vx = 0;
+    this.player.vy = 0;
+    this.player.order = { type: 'IDLE' };
+    this.pushEvent(
+      'info',
+      `Lightspeed engaged → ${targetStar.name} (${distanceLY.toFixed(1)} LY · ETA ${formatEta(spool.transitDuration)}).`,
+    );
+  }
+
+  private completeTransitArrival(): void {
+    const transit = this.player.jumpTransit;
+    if (!transit) return;
+    const targetStar = this.stars.get(transit.targetSystemId);
+    this.player.jumpTransit = null;
+    if (!targetStar) return;
+
     this.activeSystem = hydrateStarSystem(targetStar, this.deltas.get(targetStar.id));
     // Enter system on outer arrival ring facing inward
-    const entryAngle = Math.atan2(prevStar.y - targetStar.y, prevStar.x - targetStar.x);
+    const entryAngle = Math.atan2(transit.fromY - targetStar.y, transit.fromX - targetStar.x);
     this.player.x = Math.cos(entryAngle) * 430;
     this.player.y = Math.sin(entryAngle) * 430;
     this.player.vx = -Math.cos(entryAngle) * 65;
     this.player.vy = -Math.sin(entryAngle) * 65;
     this.player.angle = entryAngle + Math.PI;
+    this.player.emergenceFlash = 1.0;
     this.player.selectedTargetId =
       this.activeSystem.stations[0]?.id ??
       this.activeSystem.derelicts[0]?.id ??
       this.activeSystem.asteroids[0]?.id ??
       null;
 
-    if (prevStar.clusterId !== targetStar.clusterId) {
+    if (transit.isGulfCrossing) {
       this.statsTracker.gulfsCrossed += 1;
       if (targetStar.security !== 'CORE') {
         this.milestonesFlags.crossedVoidGulf = true;
@@ -1401,6 +1551,9 @@ export class VoidwrightSim {
       if (delta.charted) chartedSystemIds.add(id);
     }
 
+    const activeMiningEstimate =
+      this.player.order.type === 'MINE' ? this.getMiningEstimate(this.player.order.targetId) : null;
+
     return {
       worldSeed: this.worldSeed,
       simTime: this.simTime,
@@ -1411,6 +1564,7 @@ export class VoidwrightSim {
       player: this.player,
       stats: this.getComputedStats(),
       cargoUsed: this.getCargoUsed(),
+      activeMiningEstimate,
       knownStars: Array.from(this.stars.values()),
       chartedSystemIds,
       clusters: this.clusters,

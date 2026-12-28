@@ -1,5 +1,5 @@
 import { RESOURCES } from '../sim-core/catalog';
-import type { VoidwrightSim } from '../sim-core/simulation';
+import { formatEta, type VoidwrightSim } from '../sim-core/simulation';
 import type { HullId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
@@ -22,10 +22,19 @@ interface BgStar {
   alpha: number;
 }
 
+interface WarpStreak {
+  angle: number;
+  radialSpread: number;
+  phase: number;
+  speedMult: number;
+  warm: boolean;
+}
+
 export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private bgStars: BgStar[] = [];
+  private warpStreaks: WarpStreak[] = [];
   private width = 1280;
   private height = 720;
 
@@ -47,6 +56,15 @@ export class TacticalRenderer {
         y: next(),
         size: next() > 0.85 ? 1.7 : 1.0,
         alpha: 0.14 + next() * 0.34,
+      });
+    }
+    for (let i = 0; i < 145; i++) {
+      this.warpStreaks.push({
+        angle: next() * Math.PI * 2,
+        radialSpread: 0.25 + next() * 0.95,
+        phase: next(),
+        speedMult: 0.65 + next() * 0.9,
+        warm: next() > 0.72,
       });
     }
   }
@@ -90,6 +108,12 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
+    // Full-screen Lightspeed / Hyperspace Tunnel when in transit in System view
+    if (mode === 'system' && snap.player.jumpTransit) {
+      this.renderLightspeedView(snap);
+      return;
+    }
+
     // Deep obsidian void backdrop
     ctx.fillStyle = '#080c12';
     ctx.fillRect(0, 0, this.width, this.height);
@@ -109,6 +133,124 @@ export class TacticalRenderer {
     } else {
       this.renderArchipelagoView(sim, snap, cam, selectedStarId, hoveredStarId);
     }
+  }
+
+  private renderLightspeedView(snap: SimStateSnapshot): void {
+    const ctx = this.ctx;
+    const transit = snap.player.jumpTransit;
+    if (!transit) return;
+
+    const p = snap.player;
+    const isDesktop = this.width >= 960;
+    // Center vanishing point in the open stage left of the desktop inspector
+    const cx = isDesktop ? (this.width - 282) * 0.5 : this.width * 0.5;
+    const cy = this.height * 0.42;
+    const maxR = Math.hypot(this.width, this.height) * 0.72;
+    const progress = Math.max(0, Math.min(1, transit.elapsed / transit.duration));
+    // Smooth acceleration & deceleration envelope at start/end of jump
+    const speedFactor = 0.65 + Math.sin(Math.min(1, progress) * Math.PI) * 0.65;
+
+    // Deep slipspace radial backdrop
+    const bgGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR);
+    if (transit.isGulfCrossing) {
+      bgGrad.addColorStop(0, '#1c2430');
+      bgGrad.addColorStop(0.28, '#101722');
+      bgGrad.addColorStop(0.7, '#090d14');
+      bgGrad.addColorStop(1, '#05080d');
+    } else {
+      bgGrad.addColorStop(0, '#132a36');
+      bgGrad.addColorStop(0.3, '#0b1520');
+      bgGrad.addColorStop(0.72, '#070b11');
+      bgGrad.addColorStop(1, '#05080d');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // Expanding subtle slipspace corridor rings
+    const ringCount = 6;
+    for (let i = 0; i < ringCount; i++) {
+      const z = ((snap.simTime * 0.55 + i / ringCount) % 1);
+      const r = 16 + Math.pow(z, 2.2) * maxR * 0.95;
+      const alpha = Math.sin(z * Math.PI) * (transit.isGulfCrossing ? 0.16 : 0.14);
+      ctx.strokeStyle = transit.isGulfCrossing
+        ? `rgba(229, 164, 69, ${alpha})`
+        : `rgba(76, 201, 192, ${alpha})`;
+      ctx.lineWidth = 1 + z * 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Radial starlight streaks flying outward from vanishing point
+    const tBase = snap.simTime * 1.45;
+    for (const st of this.warpStreaks) {
+      const zNow = (st.phase + tBase * st.speedMult) % 1;
+      const zPrev = Math.max(0.01, zNow - 0.11 * st.speedMult * speedFactor);
+      const r1 = 10 + Math.pow(zPrev, 2.35) * maxR * st.radialSpread;
+      const r2 = 10 + Math.pow(zNow, 2.35) * maxR * st.radialSpread;
+
+      const x1 = cx + Math.cos(st.angle) * r1;
+      const y1 = cy + Math.sin(st.angle) * r1;
+      const x2 = cx + Math.cos(st.angle) * r2;
+      const y2 = cy + Math.sin(st.angle) * r2;
+
+      const alpha = Math.min(0.92, zNow * 1.15) * (1 - Math.max(0, (zNow - 0.92) / 0.08));
+      ctx.strokeStyle =
+        transit.isGulfCrossing && st.warm
+          ? `rgba(240, 185, 102, ${alpha * 0.85})`
+          : st.warm
+            ? `rgba(232, 242, 250, ${alpha})`
+            : `rgba(116, 224, 218, ${alpha * 0.9})`;
+      ctx.lineWidth = 0.8 + zNow * 2.1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Bright focal horizon singularity ahead
+    const focalGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 46);
+    focalGrad.addColorStop(0, 'rgba(220, 248, 250, 0.72)');
+    focalGrad.addColorStop(0.35, transit.isGulfCrossing ? 'rgba(229, 164, 69, 0.25)' : 'rgba(76, 201, 192, 0.28)');
+    focalGrad.addColorStop(1, 'rgba(76, 201, 192, 0)');
+    ctx.fillStyle = focalGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Centered Player Ship cruising nose-up into the slipstream
+    const vibX = Math.sin(snap.simTime * 29) * 0.9;
+    const vibY = Math.cos(snap.simTime * 23) * 0.8;
+    const shipX = cx + vibX;
+    const shipY = cy + 68 + vibY;
+
+    ctx.save();
+    ctx.translate(shipX, shipY);
+    ctx.scale(1.55, 1.55);
+
+    // Slipstream bow shock arc hugging the nose
+    ctx.strokeStyle = transit.isGulfCrossing ? 'rgba(229, 164, 69, 0.55)' : 'rgba(93, 224, 214, 0.65)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 6, 28, -Math.PI * 0.82, -Math.PI * 0.18);
+    ctx.stroke();
+
+    // Extended luminous lightspeed drive wake
+    const wakeLen = 34 + Math.sin(snap.simTime * 34) * 5;
+    const wakeGrad = ctx.createLinearGradient(0, 10, 0, 10 + wakeLen);
+    wakeGrad.addColorStop(0, 'rgba(210, 252, 250, 0.95)');
+    wakeGrad.addColorStop(0.35, 'rgba(76, 201, 192, 0.65)');
+    wakeGrad.addColorStop(1, 'rgba(76, 201, 192, 0)');
+    ctx.fillStyle = wakeGrad;
+    ctx.beginPath();
+    ctx.moveTo(-6, 10);
+    ctx.lineTo(0, 10 + wakeLen);
+    ctx.lineTo(6, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, 1.55);
+    ctx.restore();
   }
 
   private renderSystemView(snap: SimStateSnapshot, cam: CameraState): void {
@@ -401,6 +543,22 @@ export class TacticalRenderer {
     }
 
     ctx.restore();
+
+    // Brief cyan-white deceleration flash when dropping out of lightspeed
+    if (p.emergenceFlash > 0.01) {
+      const grad = ctx.createRadialGradient(
+        this.width * 0.5,
+        this.height * 0.5,
+        10,
+        this.width * 0.5,
+        this.height * 0.5,
+        Math.max(this.width, this.height) * 0.7,
+      );
+      grad.addColorStop(0, `rgba(195, 248, 244, ${p.emergenceFlash * 0.52})`);
+      grad.addColorStop(1, 'rgba(76, 201, 192, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
   }
 
   private renderArchipelagoView(
@@ -579,8 +737,62 @@ export class TacticalRenderer {
       );
     }
 
+    // Active Lightspeed Transit Route & Live Gliding Ship Blip
+    const transit = snap.player.jumpTransit;
+    if (transit) {
+      const t = Math.max(0, Math.min(1, transit.elapsed / transit.duration));
+      const sx = transit.fromX + (transit.targetX - transit.fromX) * t;
+      const sy = transit.fromY + (transit.targetY - transit.fromY) * t;
+      const routeCol = transit.isGulfCrossing ? '#e5a445' : '#4cc9c0';
+
+      // Remaining path (dashed)
+      ctx.save();
+      ctx.setLineDash([4 / cam.mapZoom, 4 / cam.mapZoom]);
+      ctx.strokeStyle = 'rgba(148, 195, 210, 0.45)';
+      ctx.lineWidth = 1.6 / cam.mapZoom;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(transit.targetX, transit.targetY);
+      ctx.stroke();
+
+      // Traveled path (solid glowing)
+      ctx.setLineDash([]);
+      ctx.strokeStyle = routeCol;
+      ctx.lineWidth = 2.4 / cam.mapZoom;
+      ctx.beginPath();
+      ctx.moveTo(transit.fromX, transit.fromY);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Live directional ship blip
+      const heading = Math.atan2(transit.targetY - transit.fromY, transit.targetX - transit.fromX);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(heading);
+      ctx.scale(1 / cam.mapZoom, 1 / cam.mapZoom);
+      ctx.fillStyle = routeCol;
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(-6, -5);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const etaLeft = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
+      this.drawPillLabel(
+        sx,
+        sy - 16 / cam.mapZoom,
+        `IN TRANSIT · ETA ${formatEta(etaLeft)}`,
+        routeCol,
+        cam.mapZoom,
+      );
+    }
+
     // Preview Jump Vector Line & Pill Tag drawn on top of stars for crisp legibility
-    const previewId = hoveredStarId ?? selectedStarId;
+    const previewId = !transit ? (hoveredStarId ?? selectedStarId) : null;
     if (previewId && previewId !== currentStar.id) {
       const target = starMap.get(previewId);
       if (target) {
@@ -602,9 +814,10 @@ export class TacticalRenderer {
 
         const midX = (currentStar.x + target.x) * 0.5;
         const midY = (currentStar.y + target.y) * 0.5;
+        const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
         const tag = assess.canJump
-          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
-          : `${assess.distanceLY.toFixed(1)} LY · BLOCKED`;
+          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
+          : `${assess.distanceLY.toFixed(1)} LY · ${etaStr} · BLOCKED`;
         this.drawPillLabel(midX, midY - 12 / cam.mapZoom, tag, lineColor, cam.mapZoom);
       }
     }

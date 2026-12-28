@@ -11,7 +11,7 @@ import {
   SLOT_LABELS,
   SLOT_ORDER,
 } from '../sim-core/catalog';
-import { VoidwrightSim } from '../sim-core/simulation';
+import { formatEta, VoidwrightSim } from '../sim-core/simulation';
 import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
 import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
 
@@ -98,6 +98,10 @@ export class VoidwrightApp {
     document.getElementById('btn-cancel-jump')?.addEventListener('click', () => {
       this.sim.dispatch({ type: 'CANCEL_JUMP' });
       this.renderHud(this.sim.getSnapshot(), true);
+    });
+
+    document.getElementById('btn-transit-map')?.addEventListener('click', () => {
+      this.setMode('archipelago');
     });
 
     document.getElementById('btn-open-station')?.addEventListener('click', () => {
@@ -493,14 +497,23 @@ export class VoidwrightApp {
     const star = snap.activeSystem.star;
     const p = snap.player;
     const stats = snap.stats;
+    const transit = p.jumpTransit;
 
     // Topbar
-    this.setText('hud-system-name', star.name);
-    this.setText('hud-cluster-meta', `${star.clusterName} · ${star.distanceLY.toFixed(1)} LY`);
+    if (transit) {
+      this.setText('hud-system-name', `→ ${transit.targetSystemName}`);
+      this.setText('hud-cluster-meta', `${transit.fromSystemName} → ${transit.targetClusterName}`);
+    } else {
+      this.setText('hud-system-name', star.name);
+      this.setText('hud-cluster-meta', `${star.clusterName} · ${star.distanceLY.toFixed(1)} LY`);
+    }
 
     const badge = document.getElementById('hud-security-badge');
     if (badge) {
-      if (star.security === 'CORE') {
+      if (transit) {
+        badge.textContent = transit.isGulfCrossing ? 'VOID GULF TRANSIT' : 'LIGHTSPEED';
+        badge.className = transit.isGulfCrossing ? 'vw-badge badge-warn' : 'vw-badge badge-safe';
+      } else if (star.security === 'CORE') {
         badge.textContent = 'CORE SAFE';
         badge.className = 'vw-badge badge-safe';
       } else if (star.security === 'FRONTIER') {
@@ -532,7 +545,7 @@ export class VoidwrightApp {
       }
     }
 
-    // Jump Spool Banner
+    // Jump Spool Banner (pre-jump ignition window)
     const jumpBanner = document.getElementById('jump-banner');
     if (jumpBanner) {
       if (p.jumpSpool) {
@@ -540,7 +553,7 @@ export class VoidwrightApp {
         const target = snap.knownStars.find((s) => s.id === p.jumpSpool?.targetSystemId);
         this.setText(
           'jump-banner-text',
-          `Jump → ${target?.name ?? 'Target'} (${Math.max(0, p.jumpSpool.remaining).toFixed(1)}s)`,
+          `Igniting Drive → ${target?.name ?? 'Target'} (${Math.max(0, p.jumpSpool.remaining).toFixed(1)}s)`,
         );
         const pct = Math.max(0, Math.min(100, (1 - p.jumpSpool.remaining / p.jumpSpool.duration) * 100));
         const fill = document.getElementById('jump-progress-fill');
@@ -550,9 +563,61 @@ export class VoidwrightApp {
       }
     }
 
-    // Vitals Strip
+    // Lightspeed Transit Overlay (shown on Lightspeed screen in System mode)
+    const transitOverlay = document.getElementById('transit-overlay');
+    if (transitOverlay) {
+      if (transit && this.mode === 'system') {
+        transitOverlay.classList.remove('hidden');
+        transitOverlay.classList.toggle('gulf-mode', transit.isGulfCrossing);
+        const progress = Math.max(0, Math.min(1, transit.elapsed / transit.duration));
+        const etaSec = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
+        const distRemaining = Math.max(0, transit.distanceLY * (1 - progress));
+        const velLY = (transit.distanceLY / transit.duration) * snap.timeScale;
+
+        const modeEl = document.getElementById('transit-mode-label');
+        if (modeEl) {
+          modeEl.textContent = transit.isGulfCrossing ? 'VOID GULF CROSSING' : 'LIGHTSPEED TRANSIT';
+          modeEl.className = `vw-section-label ${transit.isGulfCrossing ? 'text-amber' : 'text-teal'}`;
+        }
+        this.setText('transit-eta-val', `ETA ${formatEta(etaSec)}`);
+        this.setText(
+          'transit-route-line',
+          `${transit.fromSystemName}  →  ${transit.targetSystemName} (${transit.targetClusterName})`,
+        );
+        this.setText('transit-dist-meta', `${distRemaining.toFixed(1)} / ${transit.distanceLY.toFixed(1)} LY left`);
+        this.setText('transit-vel-meta', `${velLY.toFixed(2)} LY/s`);
+
+        const fill = document.getElementById('transit-progress-fill');
+        if (fill) {
+          fill.style.width = `${(progress * 100).toFixed(1)}%`;
+          fill.className = `vw-bar-fill ${transit.isGulfCrossing ? 'fill-amber' : 'fill-teal'}`;
+        }
+      } else {
+        transitOverlay.classList.add('hidden');
+      }
+    }
+
+    // Vitals Strip (including live Mining Cargo-Full ETA & Transit ETA!)
     this.setText('hud-hull-name', HULLS[p.hullId].name);
-    this.setText('hud-order-status', p.dockedStationId ? 'DOCKED' : p.order.type.replace('_', ' '));
+    let orderLabel = p.dockedStationId ? 'DOCKED' : p.order.type.replace('_', ' ');
+    if (transit) {
+      const etaSec = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
+      orderLabel = `TRANSIT · ${formatEta(etaSec)}`;
+    } else if (snap.activeMiningEstimate) {
+      const est = snap.activeMiningEstimate;
+      if (est.unitsToFillCargo <= 0) {
+        orderLabel = 'CARGO FULL';
+      } else {
+        const fullStr = formatEta(est.secondsToFull / snap.timeScale);
+        if (est.depletesBeforeFull) {
+          const depStr = formatEta(est.secondsToDeplete / snap.timeScale);
+          orderLabel = `MINE · VEIN ${depStr}`;
+        } else {
+          orderLabel = `MINE · FULL ${fullStr}`;
+        }
+      }
+    }
+    this.setText('hud-order-status', orderLabel);
     this.setText('hud-shield-val', `${Math.ceil(p.shield)}/${stats.maxShield}`);
     this.setText('hud-hull-val', `${Math.ceil(p.hull)}/${stats.maxHull}`);
     this.setText('hud-range-val', `${stats.jumpRangeLY.toFixed(1)} LY · H${stats.hazardRating}`);
@@ -612,13 +677,17 @@ export class VoidwrightApp {
     if (this.mode === 'archipelago') {
       const star = snap.knownStars.find((s) => s.id === this.selectedStarId) ?? snap.activeSystem.star;
       const assess = this.sim.getJumpAssessment(star.id);
-      const key = `map:${star.id}:${snap.currentSystemId}:${assess.canJump}:${assess.hasReturnFuel}:${Math.floor(snap.player.fuel)}:${snap.stats.jumpRangeLY}:${snap.stats.hazardRating}`;
+      const transit = snap.player.jumpTransit;
+      const etaTick = transit ? Math.ceil(transit.duration - transit.elapsed) : 0;
+      const key = `map:${star.id}:${snap.currentSystemId}:${assess.canJump}:${assess.hasReturnFuel}:${Math.floor(snap.player.fuel)}:${snap.stats.jumpRangeLY}:${snap.stats.hazardRating}:${snap.timeScale}:${etaTick}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
       this.setText('inspector-heading', 'STAR NAVIGATION');
       this.setText('inspector-sub', star.clusterName.toUpperCase());
       const hazardSafe = snap.stats.hazardRating >= star.hazardLevel;
+      const transitEtaStr =
+        star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / snap.timeScale);
 
       body.innerHTML = `
         <div class="vw-target-title">${star.name}</div>
@@ -627,23 +696,29 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">JUMP DIST</div>${assess.distanceLY.toFixed(1)} LY</div>
           <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}</span></div>
           <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
+          <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${transitEtaStr}</span></div>
+          <div><div class="vw-kv-label">CROSSING</div>${assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
         </div>
         ${
-          star.id === snap.currentSystemId
-            ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${snap.stats.scanRangeLY.toFixed(0)} LY.</p>`
-            : !assess.canJump
-              ? `<p class="vw-muted-note text-danger">${assess.reason}</p>`
-              : !assess.hasReturnFuel
-                ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring/mine Deuterium Ice for return trip.</p>`
-                : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
+          transit
+            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${transit.targetSystemName} (ETA ${formatEta((transit.duration - transit.elapsed) / snap.timeScale)}).</p>`
+            : star.id === snap.currentSystemId
+              ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${snap.stats.scanRangeLY.toFixed(0)} LY.</p>`
+              : !assess.canJump
+                ? `<p class="vw-muted-note text-danger">${assess.reason}</p>`
+                : !assess.hasReturnFuel
+                  ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring/mine Deuterium Ice for return trip.</p>`
+                  : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
         }
         <div class="vw-action-row">
           ${
-            star.id !== snap.currentSystemId
-              ? `<button id="act-jump-star" class="vw-btn vw-btn-accent" ${assess.canJump ? '' : 'disabled'}>Jump to ${star.name}</button>`
-              : `<button id="act-enter-sys" class="vw-btn vw-btn-accent">Return to System View</button>`
+            transit
+              ? `<button id="act-enter-sys" class="vw-btn vw-btn-accent">View Lightspeed Tunnel</button>`
+              : star.id !== snap.currentSystemId
+                ? `<button id="act-jump-star" class="vw-btn vw-btn-accent" ${assess.canJump ? '' : 'disabled'}>Jump (${transitEtaStr})</button>`
+                : `<button id="act-enter-sys" class="vw-btn vw-btn-accent">Return to System View</button>`
           }
-          <button id="act-map-ping" class="vw-btn vw-btn-ghost">Deep-Space Ping</button>
+          <button id="act-map-ping" class="vw-btn vw-btn-ghost" ${transit ? 'disabled' : ''}>Deep-Space Ping</button>
         </div>
       `;
 
@@ -659,6 +734,29 @@ export class VoidwrightApp {
       return;
     }
 
+    // System View during active Lightspeed Transit
+    if (snap.player.jumpTransit) {
+      const tr = snap.player.jumpTransit;
+      const etaSec = Math.max(0, (tr.duration - tr.elapsed) / snap.timeScale);
+      const key = `transit:${tr.targetSystemId}:${Math.ceil(etaSec)}`;
+      if (!force && key === this.lastInspectorKey) return;
+      this.lastInspectorKey = key;
+
+      this.setText('inspector-heading', 'SLIPSTREAM NAV');
+      this.setText('inspector-sub', tr.isGulfCrossing ? 'VOID GULF' : 'HYPERSPACE');
+      body.innerHTML = `
+        <div class="vw-target-title">${tr.fromSystemName} → ${tr.targetSystemName}</div>
+        <div class="vw-kv-grid">
+          <div><div class="vw-kv-label">ETA ARRIVAL</div><span class="text-teal">${formatEta(etaSec)}</span></div>
+          <div><div class="vw-kv-label">DISTANCE</div>${tr.distanceLY.toFixed(1)} LY</div>
+          <div><div class="vw-kv-label">DESTINATION</div>${tr.targetClusterName}</div>
+          <div><div class="vw-kv-label">PROGRESS</div>${Math.min(100, Math.round((tr.elapsed / tr.duration) * 100))}%</div>
+        </div>
+        <p class="vw-muted-note">Local flight controls locked during lightspeed transit. You can still inspect the Archipelago map or synthesize Deuterium fuel.</p>
+      `;
+      return;
+    }
+
     // System View Target Inspector
     this.setText('inspector-heading', 'TARGET TELEMETRY');
     const tid = snap.player.selectedTargetId;
@@ -671,10 +769,11 @@ export class VoidwrightApp {
     const der = sys.derelicts.find((x) => x.id === tid);
     const wr = sys.wrecks.find((x) => x.id === tid);
 
+    const astEst = ast ? this.sim.getMiningEstimate(ast.id) : null;
     const targetPos = ast ?? st ?? dr ?? der ?? wr;
     const distBucket = targetPos ? Math.round(Math.hypot(targetPos.x - p.x, targetPos.y - p.y) / 15) : -1;
     const stateSig = ast
-      ? `ast:${ast.id}:${ast.amount}`
+      ? `ast:${ast.id}:${ast.amount}:${astEst ? Math.ceil(astEst.secondsToFull) : 0}:${snap.timeScale}`
       : st
         ? `st:${st.id}:${p.dockedStationId === st.id}`
         : dr
@@ -691,6 +790,11 @@ export class VoidwrightApp {
     if (ast) {
       const res = RESOURCES[ast.resourceId];
       const dist = Math.hypot(ast.x - p.x, ast.y - p.y);
+      const fillLabel =
+        !astEst || astEst.unitsToFillCargo <= 0
+          ? 'Cargo Full'
+          : formatEta(astEst.secondsToFull / snap.timeScale);
+      const depleteLabel = astEst ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
       this.setText('inspector-sub', 'ASTEROID VEIN');
       body.innerHTML = `
         <div class="vw-target-title">${ast.name}</div>
@@ -699,6 +803,8 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">REMAINING</div>${ast.amount} / ${ast.maxAmount}</div>
           <div><div class="vw-kv-label">VALUE</div>${res.basePrice} cr / u</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">CARGO FULL ETA</div><span class="text-teal">${fillLabel}</span></div>
+          <div><div class="vw-kv-label">VEIN DEPLETES</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
         </div>
         <div class="vw-action-row">
           <button id="act-mine" class="vw-btn vw-btn-amber">Mine Vein</button>
@@ -846,6 +952,16 @@ export class VoidwrightApp {
     }
 
     // Local system contacts
+    if (snap.player.jumpTransit) {
+      const key = `transit-contacts:${snap.player.jumpTransit.targetSystemId}`;
+      if (!force && key === this.lastContactsKey) return;
+      this.lastContactsKey = key;
+      this.setText('contacts-heading', 'SYSTEM CONTACTS');
+      this.setText('contacts-count', '—');
+      container.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Contacts will resolve on arrival in ${snap.player.jumpTransit.targetSystemName}.</p>`;
+      return;
+    }
+
     const sys = snap.activeSystem;
     const p = snap.player;
     const key = `sys:${sys.star.id}:${p.selectedTargetId}:${sys.stations.length}:${sys.drones.length}:${sys.derelicts.map((d) => d.salvaged).join('')}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}`;

@@ -78,6 +78,23 @@
           <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
         </div>
 
+        <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
+        <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Lightspeed transit telemetry">
+          <div class="vw-transit-top">
+            <span id="transit-mode-label" class="vw-section-label text-teal">LIGHTSPEED TRANSIT</span>
+            <span id="transit-eta-val" class="vw-transit-eta">ETA 0s</span>
+          </div>
+          <div id="transit-route-line" class="vw-transit-route">Cradle Prime → Anvil Belt</div>
+          <div class="vw-bar-track vw-transit-track">
+            <div id="transit-progress-fill" class="vw-bar-fill fill-teal"></div>
+          </div>
+          <div class="vw-transit-footer">
+            <span id="transit-dist-meta" class="vw-mono-dim">0.0 / 6.4 LY</span>
+            <span id="transit-vel-meta" class="vw-mono-dim">1.2 LY/s</span>
+            <button id="btn-transit-map" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Track on Map [M]</button>
+          </div>
+        </section>
+
         <!-- Top-Left Guided Phase 0 Objectives -->
         <aside class="vw-milestones" id="milestones-box">
           <div class="vw-milestones-header">
