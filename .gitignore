@@ -5,3 +5,9 @@ dist-single/
 *.log
 .vite/
 coverage/
+.agents/
+server/bin/
+*.db
+*.db-wal
+*.db-shm
+.env

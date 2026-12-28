@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  client:
+    name: TypeScript & PWA Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Verify zero DOM globals in src/sim-core/
+        run: |
+          if grep -rnE '\b(window|document|localStorage|HTMLElement|CanvasRenderingContext2D|requestAnimationFrame|navigator)\b' src/sim-core/; then
+            echo "ERROR: Forbidden browser global detected in src/sim-core/"
+            exit 1
+          fi
+      - run: npm run build
+      - run: npm run build:single
+
+  server:
+    name: Go Authoritative Server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: server/go.sum
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build -o bin/voidwright-server ./cmd/voidwright-server

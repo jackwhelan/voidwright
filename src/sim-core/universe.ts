@@ -47,6 +47,107 @@ const PLANET_CLASSES = ['Rocky Barren', 'Silicate Rim', 'Cryo-Crust', 'Gas Dwarf
 
 export const CORE_HOME_SYSTEM_ID = 'core-0';
 
+export const SECURITY_MINEABLE_RESOURCES: Record<SecurityZone, readonly ResourceId[]> = {
+  CORE: ['ferrite', 'silicate', 'deuterium'],
+  FRONTIER: ['helion3', 'deuterium', 'silicate'],
+  DEEP_VOID: ['aetherite', 'helion3', 'deuterium'],
+};
+
+/**
+ * Single source of truth for resources legally mineable in a given security zone.
+ * Strictly forbids 'relic' (Precursor salvage only).
+ */
+export function isResourceMineableInSecurity(resourceId: ResourceId, security: SecurityZone): boolean {
+  if (resourceId === 'relic') return false;
+  return SECURITY_MINEABLE_RESOURCES[security].includes(resourceId);
+}
+
+function derivePlanetResources(
+  security: SecurityZone,
+  classification: string,
+  planetRng: SeededRng,
+): { primaryResource: ResourceId; secondaryResource: ResourceId; richness: number } {
+  let primaryResource: ResourceId;
+  let secondaryResource: ResourceId;
+
+  if (security === 'CORE') {
+    switch (classification) {
+      case 'Iron Core':
+        primaryResource = 'ferrite';
+        secondaryResource = 'silicate';
+        break;
+      case 'Rocky Barren':
+        primaryResource = 'ferrite';
+        secondaryResource = 'deuterium';
+        break;
+      case 'Silicate Rim':
+        primaryResource = 'silicate';
+        secondaryResource = 'ferrite';
+        break;
+      case 'Tidal Arid':
+        primaryResource = 'silicate';
+        secondaryResource = 'deuterium';
+        break;
+      case 'Cryo-Crust':
+        primaryResource = 'deuterium';
+        secondaryResource = 'silicate';
+        break;
+      case 'Gas Dwarf':
+      default:
+        primaryResource = 'deuterium';
+        secondaryResource = 'ferrite';
+        break;
+    }
+  } else if (security === 'FRONTIER') {
+    switch (classification) {
+      case 'Gas Dwarf':
+      case 'Rocky Barren':
+        primaryResource = 'helion3';
+        secondaryResource = 'deuterium';
+        break;
+      case 'Tidal Arid':
+      case 'Iron Core':
+        primaryResource = 'helion3';
+        secondaryResource = 'silicate';
+        break;
+      case 'Silicate Rim':
+        primaryResource = 'silicate';
+        secondaryResource = 'helion3';
+        break;
+      case 'Cryo-Crust':
+      default:
+        primaryResource = 'deuterium';
+        secondaryResource = 'helion3';
+        break;
+    }
+  } else {
+    switch (classification) {
+      case 'Rocky Barren':
+        primaryResource = 'aetherite';
+        secondaryResource = 'deuterium';
+        break;
+      case 'Gas Dwarf':
+        primaryResource = 'helion3';
+        secondaryResource = 'aetherite';
+        break;
+      case 'Cryo-Crust':
+        primaryResource = 'deuterium';
+        secondaryResource = 'aetherite';
+        break;
+      case 'Iron Core':
+      case 'Tidal Arid':
+      case 'Silicate Rim':
+      default:
+        primaryResource = 'aetherite';
+        secondaryResource = 'helion3';
+        break;
+    }
+  }
+
+  const richness = Math.round(planetRng.range(0.85, 1.45) * 100) / 100;
+  return { primaryResource, secondaryResource, richness };
+}
+
 export interface GeneratedUniverse {
   stars: Map<string, StarSystemDef>;
   clusters: ClusterSummary[];
@@ -386,20 +487,37 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
   const drones: DroneEntity[] = [];
   const derelicts: DerelictEntity[] = [];
 
-  // Planets on distinct orbital bands
+  // Planets on distinct orbital bands (preserve exact 7-draw Phase 0 RNG order!)
   const planetCount = rng.int(2, 4);
   for (let i = 0; i < planetCount; i++) {
     const orbitRadius = 210 + i * 185 + rng.range(-25, 25);
+    const orbitAngle = rng.range(0, Math.PI * 2);
+    const orbitSpeed = rng.range(0.012, 0.032) / (i + 1);
+    const radius = rng.range(14, 28);
+    const color = rng.pick(PLANET_COLORS);
+    const ringed = rng.next() > 0.72;
+    const classification = rng.pick(PLANET_CLASSES);
+
+    const planetRng = new SeededRng(hashString(`${star.seed}:planet:${i}`));
+    const { primaryResource, secondaryResource, richness } = derivePlanetResources(
+      star.security,
+      classification,
+      planetRng,
+    );
+
     planets.push({
       id: `${star.id}-p${i}`,
       name: `${star.name} ${['I', 'II', 'III', 'IV', 'V'][i]}`,
       orbitRadius,
-      orbitAngle: rng.range(0, Math.PI * 2),
-      orbitSpeed: rng.range(0.012, 0.032) / (i + 1),
-      radius: rng.range(14, 28),
-      color: rng.pick(PLANET_COLORS),
-      ringed: rng.next() > 0.72,
-      classification: rng.pick(PLANET_CLASSES),
+      orbitAngle,
+      orbitSpeed,
+      radius,
+      color,
+      ringed,
+      classification,
+      primaryResource,
+      secondaryResource,
+      richness,
     });
   }
 

@@ -1,0 +1,96 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+	"time"
+
+	"github.com/jackwhelan/voidwright/server/internal/auth"
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/net"
+	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func envIntOr(key string, fallback int) int {
+	if v := os.Getenv(key); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			return n
+		}
+	}
+	return fallback
+}
+
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	port := envOr("PORT", "8080")
+	driver := envOr("DB_DRIVER", "sqlite")
+	dbPath := envOr("DB_PATH", "./voidwright.db")
+	dbURL := os.Getenv("DATABASE_URL")
+	worldSeed := uint32(envIntOr("WORLD_SEED", int(catalog.DefaultWorldSeed)))
+	tickHz := envIntOr("TICK_HZ", 15)
+	shardName := envOr("SHARD_NAME", "Voidwright Shard 1")
+	corsOrigins := envOr("CORS_ORIGINS", "*")
+	authSecret := os.Getenv("AUTH_SECRET")
+
+	var st store.Store
+	var err error
+	if driver == "postgres" && dbURL != "" {
+		st, err = store.OpenPostgres(context.Background(), dbURL)
+	} else {
+		st, err = store.OpenSQLite(dbPath)
+	}
+	if err != nil {
+		logger.Error("failed to open store", "driver", driver, "err", err)
+		os.Exit(1)
+	}
+	defer st.Close()
+
+	world, err := sim.NewWorld(worldSeed, tickHz, st)
+	if err != nil {
+		logger.Error("failed to initialize world", "err", err)
+		os.Exit(1)
+	}
+
+	srv := net.NewServer(world, st, auth.NewService(authSecret), shardName, corsOrigins, logger)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	srv.StartTickLoop(ctx)
+
+	httpSrv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           srv.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	go func() {
+		logger.Info("voidwright server listening", "addr", httpSrv.Addr, "driver", driver, "tickHz", tickHz, "seed", worldSeed)
+		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Error("http server error", "err", err)
+			os.Exit(1)
+		}
+	}()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+	sig := <-sigCh
+	logger.Info("shutting down gracefully", "signal", fmt.Sprint(sig))
+	cancel()
+	shutCtx, shutCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer shutCancel()
+	_ = httpSrv.Shutdown(shutCtx)
+	world.FlushAll()
+}

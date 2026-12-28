@@ -1,5 +1,4 @@
 import {
-  BASE_FUEL_PER_LY,
   DEUTERIUM_FUEL_YIELD,
   FUEL_PRICE_PER_UNIT,
   HULLS,
@@ -7,16 +6,57 @@ import {
   MODULES,
   REPAIR_PRICE_PER_HP,
   RESOURCES,
-  SLOT_ORDER,
 } from './catalog';
+import {
+  applyMarketTradeImpact,
+  clampMarketMultiplier,
+  computeRelayLinks,
+  getMarketQuotes,
+  getStorageUsed,
+  hasSystemMarket,
+  isResourceMineableInSystem,
+  isSystemInRelayNetwork,
+  nudgeMarketTowardColonyDemand,
+  stepActiveSystemDefenses,
+  stepActiveSystemFleet,
+  stepEmpireMacro,
+} from './empire';
+import { canResizeStructureStorage, computeGridUpgradeDeltaCost, validateModularGrid } from './modular';
+import {
+  FLEET_SHIP_DEFS,
+  getOutpostDeployCost,
+  getOutpostUpgradeCost,
+  getOutpostUpgradeMaxLevel,
+  OUTPOST_ECONOMY,
+  RESEARCH_TREE,
+  STRUCTURE_DOCK_RADIUS,
+} from './phase1-catalog';
+import {
+  assessJumpCore,
+  computeCargoUsed,
+  computeShipStats,
+  estimateMiningFromSnapshot,
+  formatEta,
+  quoteInsuranceFromSnapshot,
+} from './queries';
 import type {
   ActiveSystemState,
+  AutomatedShip,
+  AutomatedShipRole,
   ClusterSummary,
   ComputedShipStats,
+  DroneEntity,
+  GridTileType,
   InsuranceTierId,
+  JumpAssessment,
+  LocalMarketState,
   MilestoneItem,
   MiningEstimate,
+  ModularStructure,
+  OutpostState,
+  OutpostUpgradeTrack,
   PlayerState,
+  ResearchId,
   ResourceId,
   ScanPulseEffect,
   SimCommand,
@@ -28,29 +68,30 @@ import type {
 } from './types';
 import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem } from './universe';
 
-/**
- * Superlinear hyperspace transit duration curve:
- * - Close intra-cluster jumps (~5-8.5 LY): ~4-7 seconds
- * - First Void Gulf crossings (~16-23 LY): ~25-41 seconds
- * - Deep T3/Meridian leaps (~40-52.8 LY): ~1m 40s - 2m 48s
- */
-export function computeJumpDurationSec(distanceLY: number, isGulfCrossing: boolean): number {
-  const raw = 2.5 + 0.052 * Math.pow(Math.max(0, distanceLY), 2.02) + (isGulfCrossing ? 8 : 0);
-  return Math.max(4, Math.round(raw));
-}
+export { computeJumpDurationSec, formatEta } from './queries';
 
-export function formatEta(seconds: number): string {
-  const s = Math.max(0, Math.ceil(seconds));
-  if (s < 60) return `${s}s`;
-  const mins = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${mins}m ${rem.toString().padStart(2, '0')}s`;
-}
+const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
+  'SET_TIME_SCALE',
+  'TOGGLE_PAUSE',
+  'REFINE_DEUTERIUM',
+  'SELECT_TARGET',
+  'RESEARCH_BLUEPRINT',
+  'UPGRADE_OUTPOST',
+  'EVOLVE_COLONY',
+  'REASSIGN_FLEET_SHIP',
+  'DECOMMISSION_FLEET_SHIP',
+]);
 
 function normalizeAngle(a: number): number {
-  while (a > Math.PI) a -= Math.PI * 2;
-  while (a < -Math.PI) a += Math.PI * 2;
-  return a;
+  let out = a;
+  while (out > Math.PI) out -= Math.PI * 2;
+  while (out < -Math.PI) out += Math.PI * 2;
+  return out;
+}
+
+function extractTrailingNumber(id: string): number {
+  const m = /-(\d+)$/.exec(id);
+  return m ? Number(m[1]) : 0;
 }
 
 /**
@@ -98,6 +139,11 @@ export class VoidwrightSim {
   private stars: Map<string, StarSystemDef>;
   private clusters: ClusterSummary[];
   private deltas: Map<string, SystemDelta> = new Map();
+  private outposts: OutpostState[] = [];
+  private structures: ModularStructure[] = [];
+  private fleetShips: AutomatedShip[] = [];
+  private markets: Map<string, LocalMarketState> = new Map();
+  private unlockedResearch: ResearchId[] = [];
   private activeSystem: ActiveSystemState;
   private player: PlayerState;
   private simTime = 0;
@@ -105,9 +151,13 @@ export class VoidwrightSim {
   private paused = false;
   private scanPulse: ScanPulseEffect | null = null;
   private events: TelemetryEvent[] = [];
+  private eventCooldowns: Map<string, number> = new Map();
   private nextEventId = 1;
   private nextProjectileId = 1;
   private nextWreckId = 1;
+  private nextOutpostId = 1;
+  private nextStructureId = 1;
+  private nextFleetShipId = 1;
 
   private statsTracker = {
     systemsCharted: 0,
@@ -123,6 +173,12 @@ export class VoidwrightSim {
     scannedOuterCluster: false,
     crossedVoidGulf: false,
     returnedFrontierLoot: false,
+    researchedBlueprint: false,
+    deployedOutpost: false,
+    builtStructure: false,
+    builtJumpRelay: false,
+    commissionedFleet: false,
+    evolvedColony: false,
   };
 
   constructor(worldSeed = 42077) {
@@ -131,7 +187,6 @@ export class VoidwrightSim {
     this.stars = generated.stars;
     this.clusters = generated.clusters;
 
-    // Core cluster stars start charted so the player has immediate local navigation
     for (const star of this.stars.values()) {
       if (star.security === 'CORE') {
         this.deltas.set(star.id, {
@@ -188,199 +243,151 @@ export class VoidwrightSim {
   }
 
   getComputedStats(): ComputedShipStats {
-    const hull = HULLS[this.player.hullId];
-    const drive = MODULES[this.player.equipped.drive];
-    const tank = MODULES[this.player.equipped.tank];
-    const scanner = MODULES[this.player.equipped.scanner];
-    const shield = MODULES[this.player.equipped.shield];
-    const mining = MODULES[this.player.equipped.mining];
-    const weapon = MODULES[this.player.equipped.weapon];
-
-    let modulesValue = 0;
-    for (const slot of SLOT_ORDER) {
-      modulesValue += MODULES[this.player.equipped[slot]].cost;
-    }
-
-    return {
-      maxHull: hull.maxHull,
-      maxShield: shield.shieldMax ?? 80,
-      shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult,
-      maxSpeed: hull.baseSpeed,
-      turnRate: hull.turnRate,
-      cargoCapacity: hull.cargoCapacity,
-      maxFuel: tank.fuelCapacity ?? 100,
-      jumpRangeLY: Number(((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult).toFixed(1)),
-      scanRangeLY: Number(((scanner.scanRangeLY ?? 12) * hull.scanRangeMult).toFixed(1)),
-      hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
-      miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult,
-      miningRange: mining.miningRange ?? 160,
-      weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult,
-      weaponRange: weapon.weaponRange ?? 240,
-      weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
-      fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult,
-      totalAssetValue: Math.max(400, hull.cost + modulesValue),
-    };
+    return computeShipStats(this.player, this.unlockedResearch);
   }
 
   getCargoUsed(): number {
-    let used = 0;
-    for (const [id, qty] of Object.entries(this.player.cargo)) {
-      if (!qty) continue;
-      used += qty * RESOURCES[id as ResourceId].volumePerUnit;
-    }
-    return Number(used.toFixed(1));
+    return computeCargoUsed(this.player.cargo);
   }
 
   getMiningEstimate(asteroidId: string): MiningEstimate | null {
-    const ast = this.activeSystem.asteroids.find((a) => a.id === asteroidId);
-    if (!ast || ast.amount <= 0) return null;
-
-    const stats = this.getComputedStats();
-    const res = RESOURCES[ast.resourceId];
-    const freeVol = Math.max(0, stats.cargoCapacity - this.getCargoUsed());
-    const unitsToFillCargo = Math.floor(freeVol / res.volumePerUnit);
-    const dist = Math.hypot(ast.x - this.player.x, ast.y - this.player.y);
-    const inRange = dist <= stats.miningRange;
-    const isActivelyMining = this.player.order.type === 'MINE' && this.player.order.targetId === ast.id;
-    const remainder = isActivelyMining && inRange ? this.player.miningRemainder : 0;
-    const approachSec = isActivelyMining && !inRange ? Math.max(0, (dist - stats.miningRange) / stats.maxSpeed) : 0;
-
-    const secondsToFull =
-      unitsToFillCargo <= 0
-        ? 0
-        : approachSec + Math.max(0, unitsToFillCargo - remainder) / stats.miningYieldPerSec;
-    const secondsToDeplete =
-      approachSec + Math.max(0, ast.amount - remainder) / stats.miningYieldPerSec;
-
-    return {
-      targetId: ast.id,
-      inRange,
-      unitsToFillCargo,
-      secondsToFull,
-      secondsToDeplete,
-      depletesBeforeFull: unitsToFillCargo > 0 && ast.amount < unitsToFillCargo,
-    };
+    return estimateMiningFromSnapshot(
+      {
+        activeSystem: this.activeSystem,
+        player: this.player,
+        unlockedResearch: this.unlockedResearch,
+        stats: this.getComputedStats(),
+        cargoUsed: this.getCargoUsed(),
+      },
+      asteroidId,
+    );
   }
 
   getInsuranceQuote(tierId: InsuranceTierId): number {
-    const policy = INSURANCE_POLICIES[tierId];
-    const stats = this.getComputedStats();
-    return Math.round(stats.totalAssetValue * policy.premiumRate);
+    return quoteInsuranceFromSnapshot(
+      {
+        player: this.player,
+        unlockedResearch: this.unlockedResearch,
+        stats: this.getComputedStats(),
+      },
+      tierId,
+    );
   }
 
-  getJumpAssessment(targetSystemId: string): {
-    canJump: boolean;
-    reason: string | null;
-    distanceLY: number;
-    fuelCost: number;
-    transitDurationSec: number;
-    hasReturnFuel: boolean;
-    isGulfCrossing: boolean;
-  } {
-    const target = this.stars.get(targetSystemId);
-    const current = this.activeSystem.star;
-    if (!target) {
-      return {
-        canJump: false,
-        reason: 'Unknown system',
-        distanceLY: 0,
-        fuelCost: 0,
-        transitDurationSec: 0,
-        hasReturnFuel: false,
-        isGulfCrossing: false,
-      };
-    }
-    if (this.player.jumpTransit) {
-      return {
-        canJump: false,
-        reason: 'Already in lightspeed transit',
-        distanceLY: Math.hypot(target.x - current.x, target.y - current.y),
-        fuelCost: 0,
-        transitDurationSec: 0,
-        hasReturnFuel: false,
-        isGulfCrossing: target.clusterId !== current.clusterId,
-      };
-    }
-    if (target.id === current.id) {
-      return {
-        canJump: false,
-        reason: 'Already in system',
-        distanceLY: 0,
-        fuelCost: 0,
-        transitDurationSec: 0,
-        hasReturnFuel: true,
-        isGulfCrossing: false,
-      };
-    }
-
-    const stats = this.getComputedStats();
-    const distanceLY = Math.hypot(target.x - current.x, target.y - current.y);
-    const isGulfCrossing = target.clusterId !== current.clusterId;
-    const fuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? 1.15 : 0.85));
-    const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing);
-    const charted = this.isCharted(target.id);
-
-    if (!charted) {
-      return {
-        canJump: false,
-        reason: 'Uncharted — upgrade Deep Scanner and run Ping',
-        distanceLY,
-        fuelCost,
-        transitDurationSec,
-        hasReturnFuel: false,
-        isGulfCrossing,
-      };
-    }
-    if (distanceLY > stats.jumpRangeLY) {
-      return {
-        canJump: false,
-        reason: `Out of jump range (${distanceLY.toFixed(1)} LY > ${stats.jumpRangeLY.toFixed(1)} LY)`,
-        distanceLY,
-        fuelCost,
-        transitDurationSec,
-        hasReturnFuel: false,
-        isGulfCrossing,
-      };
-    }
-    if (this.player.fuel < fuelCost) {
-      return {
-        canJump: false,
-        reason: `Insufficient fuel (need ${fuelCost}, have ${Math.floor(this.player.fuel)})`,
-        distanceLY,
-        fuelCost,
-        transitDurationSec,
-        hasReturnFuel: false,
-        isGulfCrossing,
-      };
-    }
-
-    return {
-      canJump: true,
-      reason: null,
-      distanceLY,
-      fuelCost,
-      transitDurationSec,
-      hasReturnFuel: this.player.fuel >= fuelCost * 2,
-      isGulfCrossing,
-    };
+  getJumpAssessment(targetSystemId: string): JumpAssessment {
+    return assessJumpCore({
+      currentStar: this.activeSystem.star,
+      targetStar: this.stars.get(targetSystemId),
+      player: this.player,
+      stats: this.getComputedStats(),
+      charted: this.isCharted(targetSystemId),
+      structures: this.structures,
+    });
   }
 
   isCharted(systemId: string): boolean {
     return this.deltas.get(systemId)?.charted ?? false;
   }
 
+  private getDockedCapabilities(): {
+    docked: boolean;
+    name: string;
+    hasMarket: boolean;
+    hasShipyard: boolean;
+    dockRadius: number;
+  } {
+    const id = this.player.dockedStationId;
+    if (!id) return { docked: false, name: '', hasMarket: false, hasShipyard: false, dockRadius: 0 };
+    const core = this.activeSystem.stations.find((s) => s.id === id);
+    if (core) {
+      return { docked: true, name: core.name, hasMarket: true, hasShipyard: true, dockRadius: core.dockRadius };
+    }
+    const st = this.structures.find((s) => s.id === id && s.systemId === this.activeSystem.star.id);
+    if (st) {
+      return {
+        docked: true,
+        name: st.name,
+        hasMarket: st.hasMarket,
+        hasShipyard: st.hasShipyard,
+        dockRadius: STRUCTURE_DOCK_RADIUS,
+      };
+    }
+    return { docked: false, name: '', hasMarket: false, hasShipyard: false, dockRadius: 0 };
+  }
+
+  private canAffordPooledResources(
+    cost: Partial<Record<ResourceId, number>>,
+    allowLocalDepots: boolean,
+  ): { ok: boolean; missing: string[] } {
+    const missing: string[] = [];
+    const sysId = this.activeSystem.star.id;
+
+    for (const [k, rawReq] of Object.entries(cost)) {
+      const rid = k as ResourceId;
+      const req = rawReq ?? 0;
+      if (req <= 0) continue;
+      let have = this.player.cargo[rid] ?? 0;
+      if (allowLocalDepots) {
+        for (const op of this.outposts) {
+          if (op.systemId === sysId) have += op.storage[rid] ?? 0;
+        }
+        for (const st of this.structures) {
+          if (st.systemId === sysId) have += st.storage[rid] ?? 0;
+        }
+      }
+      if (have < req) {
+        missing.push(`${req - have} ${RESOURCES[rid].shortName}`);
+      }
+    }
+    return { ok: missing.length === 0, missing };
+  }
+
+  private consumePooledResources(
+    cost: Partial<Record<ResourceId, number>>,
+    allowLocalDepots: boolean,
+  ): void {
+    const sysId = this.activeSystem.star.id;
+
+    for (const [k, rawReq] of Object.entries(cost)) {
+      const rid = k as ResourceId;
+      let rem = rawReq ?? 0;
+      if (rem <= 0) continue;
+
+      const fromCargo = Math.min(rem, this.player.cargo[rid] ?? 0);
+      if (fromCargo > 0) {
+        this.player.cargo[rid] = (this.player.cargo[rid] ?? 0) - fromCargo;
+        if ((this.player.cargo[rid] ?? 0) <= 0) delete this.player.cargo[rid];
+        rem -= fromCargo;
+      }
+      if (!allowLocalDepots || rem <= 0) continue;
+
+      for (const op of this.outposts) {
+        if (op.systemId !== sysId || rem <= 0) continue;
+        const take = Math.min(rem, op.storage[rid] ?? 0);
+        if (take > 0) {
+          op.storage[rid] = (op.storage[rid] ?? 0) - take;
+          if ((op.storage[rid] ?? 0) <= 0) delete op.storage[rid];
+          rem -= take;
+        }
+      }
+
+      for (const st of this.structures) {
+        if (st.systemId !== sysId || rem <= 0) continue;
+        const take = Math.min(rem, st.storage[rid] ?? 0);
+        if (take > 0) {
+          st.storage[rid] = (st.storage[rid] ?? 0) - take;
+          if ((st.storage[rid] ?? 0) <= 0) delete st.storage[rid];
+          rem -= take;
+        }
+      }
+    }
+  }
+
   /**
    * Authoritative command handler. Every client interaction goes through here.
    */
   dispatch(cmd: SimCommand): void {
-    // Allow non-flight meta controls even during hyperspace transit
-    if (
-      this.player.jumpTransit &&
-      cmd.type !== 'SET_TIME_SCALE' &&
-      cmd.type !== 'TOGGLE_PAUSE' &&
-      cmd.type !== 'REFINE_DEUTERIUM' &&
-      cmd.type !== 'SELECT_TARGET'
-    ) {
+    if (this.player.jumpTransit && !TRANSIT_ALLOWED_COMMANDS.has(cmd.type)) {
       return;
     }
 
@@ -390,17 +397,23 @@ export class VoidwrightSim {
         break;
 
       case 'MOVE_TO':
+        if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return;
         if (this.player.dockedStationId) this.undock();
         this.player.jumpSpool = null;
         this.player.order = { type: 'MOVE_TO', x: cmd.x, y: cmd.y };
         break;
 
-      case 'ORBIT':
+      case 'ORBIT': {
         if (this.player.dockedStationId) this.undock();
         this.player.jumpSpool = null;
         this.player.selectedTargetId = cmd.targetId;
-        this.player.order = { type: 'ORBIT', targetId: cmd.targetId, radius: cmd.radius ?? 62 };
+        const radius =
+          cmd.radius !== undefined && Number.isFinite(cmd.radius)
+            ? Math.max(20, Math.min(2000, cmd.radius))
+            : 62;
+        this.player.order = { type: 'ORBIT', targetId: cmd.targetId, radius };
         break;
+      }
 
       case 'MINE':
         if (this.player.dockedStationId) this.undock();
@@ -440,6 +453,7 @@ export class VoidwrightSim {
         break;
 
       case 'MANUAL_THRUST':
+        if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) return;
         if (this.player.dockedStationId && (cmd.x !== 0 || cmd.y !== 0)) {
           this.undock();
         }
@@ -471,9 +485,16 @@ export class VoidwrightSim {
         this.sellCargo(cmd.resourceId);
         break;
 
-      case 'REFINE_DEUTERIUM':
-        this.refineDeuterium(cmd.units ?? 1);
+      case 'BUY_CARGO':
+        this.buyCargo(cmd.resourceId, cmd.units);
         break;
+
+      case 'REFINE_DEUTERIUM': {
+        const units = cmd.units ?? 1;
+        if (!Number.isFinite(units) || !Number.isInteger(units) || units <= 0) return;
+        this.refineDeuterium(units);
+        break;
+      }
 
       case 'REFUEL':
         this.refuelAtStation();
@@ -500,37 +521,110 @@ export class VoidwrightSim {
         break;
 
       case 'BUY_INSURANCE':
+        if (!INSURANCE_POLICIES[cmd.tierId]) return;
         this.buyInsurance(cmd.tierId);
         break;
 
+      case 'DEPLOY_OUTPOST':
+        this.deployOutpost(cmd.planetId);
+        break;
+
+      case 'UPGRADE_OUTPOST':
+        this.upgradeOutpost(cmd.outpostId, cmd.upgrade);
+        break;
+
+      case 'EVOLVE_COLONY':
+        this.evolveColony(cmd.outpostId);
+        break;
+
+      case 'COLLECT_OUTPOST':
+        this.collectOutpost(cmd.outpostId);
+        break;
+
+      case 'REFUEL_AT_OUTPOST':
+        this.refuelAtOutpost(cmd.outpostId);
+        break;
+
+      case 'BUILD_STRUCTURE':
+        this.buildStructure(cmd.name, cmd.grid);
+        break;
+
+      case 'UPDATE_STRUCTURE_GRID':
+        this.updateStructureGrid(cmd.structureId, cmd.grid);
+        break;
+
+      case 'RESEARCH_BLUEPRINT':
+        this.researchBlueprint(cmd.researchId);
+        break;
+
+      case 'COMMISSION_FLEET_SHIP':
+        this.commissionFleetShip(cmd.role, cmd.homeSystemId, cmd.targetSystemId, cmd.resourceId);
+        break;
+
+      case 'REASSIGN_FLEET_SHIP':
+        this.reassignFleetShip(cmd.shipId, cmd.homeSystemId, cmd.targetSystemId, cmd.resourceId);
+        break;
+
+      case 'DECOMMISSION_FLEET_SHIP':
+        this.decommissionFleetShip(cmd.shipId);
+        break;
+
       case 'SET_TIME_SCALE':
+        if (!Number.isFinite(cmd.scale)) return;
         this.timeScale = Math.max(0.5, Math.min(3, cmd.scale));
         break;
 
       case 'TOGGLE_PAUSE':
         this.paused = !this.paused;
         break;
+
+      default: {
+        const _exhaustive: never = cmd;
+        return _exhaustive;
+      }
     }
+  }
+
+  private stepMacro(dt: number, suppressEvents = false): void {
+    stepEmpireMacro(
+      {
+        outposts: this.outposts,
+        structures: this.structures,
+        fleetShips: this.fleetShips,
+        markets: this.markets,
+        stars: this.stars,
+        unlockedResearch: this.unlockedResearch,
+        addPlayerCredits: (amount) => {
+          this.player.credits += amount;
+          this.statsTracker.totalCreditsEarned += amount;
+        },
+        pushEvent: (severity, message) => this.pushEvent(severity, message),
+        simTime: this.simTime,
+        eventCooldowns: this.eventCooldowns,
+        suppressEvents,
+      },
+      dt,
+    );
   }
 
   /** Advances the authoritative simulation by dt seconds (call at ~20 Hz). */
   step(rawDt: number): void {
-    if (this.paused) return;
+    if (this.paused || !Number.isFinite(rawDt) || rawDt <= 0) return;
     const dt = Math.min(rawDt, 0.1) * this.timeScale;
     this.simTime += dt;
     this.activeSystem.beams = [];
+
+    // Tier-2 macro simulation runs unconditionally (even while docked or in lightspeed transit!)
+    this.stepMacro(dt);
 
     // Advance planet orbits
     for (const p of this.activeSystem.planets) {
       p.orbitAngle += p.orbitSpeed * dt;
     }
 
-    // Advance scan pulse visual
     if (this.scanPulse) {
       this.scanPulse.age += dt;
-      if (this.scanPulse.age >= this.scanPulse.duration) {
-        this.scanPulse = null;
-      }
+      if (this.scanPulse.age >= this.scanPulse.duration) this.scanPulse = null;
     }
 
     const stats = this.getComputedStats();
@@ -539,7 +633,6 @@ export class VoidwrightSim {
       this.player.emergenceFlash = Math.max(0, this.player.emergenceFlash - dt * 1.6);
     }
 
-    // Active Lightspeed / Hyperspace Transit
     if (this.player.jumpTransit) {
       this.player.jumpTransit.elapsed += dt;
       this.player.hazardDamageRate = 0;
@@ -550,7 +643,6 @@ export class VoidwrightSim {
       return;
     }
 
-    // Handle active Jump Spool (pre-jump ignition window, abortable)
     if (this.player.jumpSpool) {
       this.player.jumpSpool.remaining -= dt;
       this.player.vx *= Math.pow(0.25, dt);
@@ -561,15 +653,14 @@ export class VoidwrightSim {
       }
     }
 
-    // If docked, rapidly top off shields and skip local flight/hazards
     if (this.player.dockedStationId) {
       this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * 4 * dt);
       this.player.hazardDamageRate = 0;
+      this.stepOrbitalDefensesAndFleet(dt);
       this.stepDronesAndProjectiles(dt);
       return;
     }
 
-    // Cosmic Hazard Environmental Drain (Gate #3!)
     const hazardGap = Math.max(0, this.activeSystem.star.hazardLevel - stats.hazardRating);
     if (hazardGap > 0) {
       const drain = hazardGap * 15;
@@ -582,16 +673,46 @@ export class VoidwrightSim {
 
     if (this.player.hull <= 0) return;
 
-    // Player movement & active commands
     this.stepPlayerFlightAndOrders(dt, stats);
+    this.stepOrbitalDefensesAndFleet(dt);
     this.stepDronesAndProjectiles(dt);
+  }
+
+  private stepOrbitalDefensesAndFleet(dt: number): void {
+    stepActiveSystemDefenses(
+      {
+        activeSystem: this.activeSystem,
+        outposts: this.outposts,
+        structures: this.structures,
+        onDroneDestroyed: (drone) => this.handleDroneDestroyed(drone, true),
+      },
+      dt,
+    );
+
+    stepActiveSystemFleet(
+      {
+        activeSystem: this.activeSystem,
+        outposts: this.outposts,
+        structures: this.structures,
+        fleetShips: this.fleetShips,
+        stars: this.stars,
+        playerPos: { x: this.player.x, y: this.player.y },
+        simTime: this.simTime,
+        addPlayerCredits: (amount) => {
+          this.player.credits += amount;
+          this.statsTracker.totalCreditsEarned += amount;
+        },
+        onDroneDestroyed: (drone) => this.handleDroneDestroyed(drone, false),
+        pushEvent: (severity, message) => this.pushEvent(severity, message),
+      },
+      dt,
+    );
   }
 
   private stepPlayerFlightAndOrders(dt: number, stats: ComputedShipStats): void {
     const p = this.player;
     p.weaponCooldown = Math.max(0, p.weaponCooldown - dt);
 
-    // Manual WASD override takes priority for velocity
     const manualMag = Math.hypot(p.manualThrust.x, p.manualThrust.y);
     if (manualMag > 0.01) {
       const nx = p.manualThrust.x / manualMag;
@@ -607,15 +728,12 @@ export class VoidwrightSim {
       const desiredAngle = Math.atan2(ny, nx);
       p.angle = normalizeAngle(p.angle + normalizeAngle(desiredAngle - p.angle) * Math.min(1, stats.turnRate * 1.6 * dt));
     } else {
-      // Autopilot / Command-first steering
       this.executeOrder(dt, stats);
     }
 
-    // Apply position integration
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    // Soft star repulsion so you don't sit on top of the star center
     const starDist = Math.hypot(p.x, p.y);
     const minStarDist = this.activeSystem.star.starRadius + 24;
     if (starDist < minStarDist && starDist > 0.001) {
@@ -635,10 +753,7 @@ export class VoidwrightSim {
     }
 
     if (order.type === 'MOVE_TO') {
-      const arrived = this.steerTowards(order.x, order.y, 14, dt, stats);
-      if (arrived) {
-        p.order = { type: 'IDLE' };
-      }
+      if (this.steerTowards(order.x, order.y, 14, dt, stats)) p.order = { type: 'IDLE' };
       return;
     }
 
@@ -653,23 +768,31 @@ export class VoidwrightSim {
     }
 
     if (order.type === 'DOCK') {
-      const station = this.activeSystem.stations.find((s) => s.id === order.targetId);
-      if (!station) {
+      const coreStation = this.activeSystem.stations.find((s) => s.id === order.targetId);
+      const modStruct = this.structures.find(
+        (s) => s.id === order.targetId && s.systemId === this.activeSystem.star.id,
+      );
+      const target = coreStation
+        ? { id: coreStation.id, name: coreStation.name, x: coreStation.x, y: coreStation.y, dockRadius: coreStation.dockRadius }
+        : modStruct
+          ? { id: modStruct.id, name: modStruct.name, x: modStruct.x, y: modStruct.y, dockRadius: STRUCTURE_DOCK_RADIUS }
+          : null;
+      if (!target) {
         p.order = { type: 'IDLE' };
         return;
       }
-      const dist = Math.hypot(station.x - p.x, station.y - p.y);
-      if (dist <= station.dockRadius) {
-        p.dockedStationId = station.id;
-        p.x = station.x;
-        p.y = station.y;
+      const dist = Math.hypot(target.x - p.x, target.y - p.y);
+      if (dist <= target.dockRadius) {
+        p.dockedStationId = target.id;
+        p.x = target.x;
+        p.y = target.y;
         p.vx = 0;
         p.vy = 0;
         p.order = { type: 'IDLE' };
-        this.pushEvent('success', `Docked at ${station.name}. Station market, fitting, and insurance ready.`);
-        this.checkFrontierReturnMilestone();
+        this.pushEvent('success', `Docked at ${target.name}.`);
+        if (this.activeSystem.star.security === 'CORE') this.checkFrontierReturnMilestone();
       } else {
-        this.steerTowards(station.x, station.y, station.dockRadius * 0.6, dt, stats);
+        this.steerTowards(target.x, target.y, target.dockRadius * 0.6, dt, stats);
       }
       return;
     }
@@ -689,19 +812,12 @@ export class VoidwrightSim {
         const res = RESOURCES[ast.resourceId];
         const freeVol = stats.cargoCapacity - this.getCargoUsed();
         if (freeVol < res.volumePerUnit) {
-          this.pushEvent('warn', `Cargo hold full (${stats.cargoCapacity} m³). Return to Cradle Exchange or refine Deuterium.`);
+          this.pushEvent('warn', `Cargo hold full (${stats.cargoCapacity} m³). Return to Exchange or refine Deuterium.`);
           p.order = { type: 'IDLE' };
           return;
         }
 
-        this.activeSystem.beams.push({
-          kind: 'mining',
-          x1: p.x,
-          y1: p.y,
-          x2: ast.x,
-          y2: ast.y,
-          color: res.color,
-        });
+        this.activeSystem.beams.push({ kind: 'mining', x1: p.x, y1: p.y, x2: ast.x, y2: ast.y, color: res.color });
 
         p.miningRemainder += stats.miningYieldPerSec * dt;
         const wholeUnits = Math.floor(p.miningRemainder);
@@ -729,7 +845,6 @@ export class VoidwrightSim {
         p.order = { type: 'IDLE' };
         return;
       }
-      // Hold tactical standoff range & keep nose locked on target (no forced circling!)
       const standoffRange = Math.max(125, stats.weaponRange * 0.65);
       this.steerHoldRange(drone.x, drone.y, standoffRange, dt, stats);
 
@@ -769,14 +884,7 @@ export class VoidwrightSim {
       this.steerOrbit(target.x, target.y, closeOrbit, dt, stats);
 
       if (dist <= salvageRange) {
-        this.activeSystem.beams.push({
-          kind: 'salvage',
-          x1: p.x,
-          y1: p.y,
-          x2: target.x,
-          y2: target.y,
-          color: '#f2cc8f',
-        });
+        this.activeSystem.beams.push({ kind: 'salvage', x1: p.x, y1: p.y, x2: target.x, y2: target.y, color: '#f2cc8f' });
 
         if (derelict) {
           if (derelict.salvaged) {
@@ -788,9 +896,7 @@ export class VoidwrightSim {
             const transferred = this.transferLootToPlayer(derelict.loot);
             derelict.salvaged = true;
             derelict.loot = {};
-            if (transferred.relics > 0) {
-              this.statsTracker.relicsRecovered += transferred.relics;
-            }
+            if (transferred.relics > 0) this.statsTracker.relicsRecovered += transferred.relics;
             this.pushEvent(
               'success',
               transferred.summary
@@ -801,9 +907,7 @@ export class VoidwrightSim {
           }
         } else if (wreck) {
           const transferred = this.transferLootToPlayer(wreck.cargo);
-          if (transferred.relics > 0) {
-            this.statsTracker.relicsRecovered += transferred.relics;
-          }
+          if (transferred.relics > 0) this.statsTracker.relicsRecovered += transferred.relics;
           const remainingUnits = Object.values(wreck.cargo).reduce((a, b) => a + (b ?? 0), 0);
           if (remainingUnits <= 0) {
             this.activeSystem.wrecks = this.activeSystem.wrecks.filter((w) => w.id !== wreck.id);
@@ -820,7 +924,6 @@ export class VoidwrightSim {
   private stepDronesAndProjectiles(dt: number): void {
     const p = this.player;
 
-    // Update Drones
     for (const drone of this.activeSystem.drones) {
       drone.fireCooldown = Math.max(0, drone.fireCooldown - dt);
       drone.shield = Math.min(drone.maxShield, drone.shield + (drone.variant === 'sentinel' ? 4 : 2) * dt);
@@ -829,7 +932,6 @@ export class VoidwrightSim {
       const canAggro = !p.dockedStationId && distToPlayer <= drone.aggroRange;
 
       if (canAggro) {
-        // Hold tactical standoff range & keep weapons aligned (subtle strafe instead of frantic circling)
         const dx = p.x - drone.x;
         const dy = p.y - drone.y;
         const d = Math.max(1, distToPlayer);
@@ -846,7 +948,6 @@ export class VoidwrightSim {
           dvx = -ux * drone.speed * 0.65;
           dvy = -uy * drone.speed * 0.65;
         } else {
-          // Gentle lateral drift so drones feel alive without dodging every shot
           dvx = -uy * 22;
           dvy = ux * 22;
         }
@@ -872,7 +973,6 @@ export class VoidwrightSim {
           });
         }
       } else {
-        // Patrol cleanly around anchor
         const dx = drone.anchorX - drone.x;
         const dy = drone.anchorY - drone.y;
         const d = Math.hypot(dx, dy) || 1;
@@ -891,7 +991,6 @@ export class VoidwrightSim {
       drone.y += drone.vy * dt;
     }
 
-    // Update Projectiles & Hit Detection
     const remainingProj = [];
     for (const proj of this.activeSystem.projectiles) {
       proj.x += proj.vx * dt;
@@ -911,9 +1010,7 @@ export class VoidwrightSim {
               rem -= absorbed;
             }
             if (rem > 0) drone.hull -= rem;
-            if (drone.hull <= 0) {
-              this.handleDroneDestroyed(drone);
-            }
+            if (drone.hull <= 0) this.handleDroneDestroyed(drone, false);
             break;
           }
         }
@@ -929,7 +1026,8 @@ export class VoidwrightSim {
     this.activeSystem.projectiles = remainingProj;
   }
 
-  private handleDroneDestroyed(drone: (typeof this.activeSystem.drones)[number]): void {
+  private handleDroneDestroyed(drone: DroneEntity, awardBounty: boolean): void {
+    if (!this.activeSystem.drones.some((d) => d.id === drone.id)) return;
     this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.id !== drone.id);
     this.statsTracker.dronesDestroyed += 1;
 
@@ -943,10 +1041,16 @@ export class VoidwrightSim {
       createdAt: this.simTime,
     };
     this.activeSystem.wrecks.push(wreck);
-    if (this.player.selectedTargetId === drone.id) {
-      this.player.selectedTargetId = wreck.id;
+    if (this.player.selectedTargetId === drone.id) this.player.selectedTargetId = wreck.id;
+
+    if (awardBounty) {
+      const bounty = drone.variant === 'sentinel' ? 180 : 75;
+      this.player.credits += bounty;
+      this.statsTracker.totalCreditsEarned += bounty;
+      this.pushEvent('success', `${drone.name} neutralized by orbital defense (+${bounty} cr)!`);
+    } else {
+      this.pushEvent('success', `${drone.name} neutralized! Salvageable wreck drifting nearby.`);
     }
-    this.pushEvent('success', `${drone.name} neutralized! Salvageable wreck drifting nearby.`);
   }
 
   private applyDamageToPlayer(amount: number, source: string): void {
@@ -957,13 +1061,8 @@ export class VoidwrightSim {
       p.shield -= absorbed;
       remaining -= absorbed;
     }
-    if (remaining > 0) {
-      p.hull = Math.max(0, p.hull - remaining);
-    }
-
-    if (p.hull <= 0) {
-      this.handlePlayerDestroyed(source);
-    }
+    if (remaining > 0) p.hull = Math.max(0, p.hull - remaining);
+    if (p.hull <= 0) this.handlePlayerDestroyed(source);
   }
 
   private handlePlayerDestroyed(source: string): void {
@@ -973,7 +1072,6 @@ export class VoidwrightSim {
     const inCore = currentStar.security === 'CORE';
     const insured = inCore || currentStar.distanceLY <= policy.maxDistanceLY;
 
-    // Drop persistent player wreck containing cargo in Deep Space / Frontier
     const hasCargo = Object.values(p.cargo).some((q) => (q ?? 0) > 0);
     if (!inCore && hasCargo) {
       this.activeSystem.wrecks.push({
@@ -988,7 +1086,6 @@ export class VoidwrightSim {
       p.cargo = {};
     }
 
-    // Save delta before relocating back to Cradle Prime
     this.persistCurrentSystemDelta();
 
     if (inCore) {
@@ -998,9 +1095,8 @@ export class VoidwrightSim {
         'warn',
         `Ship destroyed in ${currentStar.name} (${source})! ${policy.name} reprinted your hull & fittings at Cradle Exchange. Cargo left in your wreck!`,
       );
-      p.insuranceTier = 'none'; // Policy consumed on claim
+      p.insuranceTier = 'none';
     } else {
-      // Uninsured deep-space full loss! Reset to starter Vesper Mk.I
       p.hullId = 'vesper';
       p.equipped = {
         drive: 'drive_t1',
@@ -1016,7 +1112,6 @@ export class VoidwrightSim {
       );
     }
 
-    // Relocate to Cradle Exchange docked
     const homeStar = this.stars.get(CORE_HOME_SYSTEM_ID)!;
     this.activeSystem = hydrateStarSystem(homeStar, this.deltas.get(homeStar.id));
     const station = this.activeSystem.stations[0];
@@ -1096,14 +1191,16 @@ export class VoidwrightSim {
       duration: 1.2,
       fuelCost: assessment.fuelCost,
       transitDuration: assessment.transitDurationSec,
+      isRelayJump: assessment.isRelayLinked,
     };
     const target = this.stars.get(targetSystemId)!;
     const etaStr = formatEta(assessment.transitDurationSec);
+    const prefix = assessment.isRelayLinked ? 'Relay ' : '';
     this.pushEvent(
       assessment.hasReturnFuel ? 'info' : 'warn',
       assessment.hasReturnFuel
-        ? `Spooling jump drive → ${target.name} (${assessment.distanceLY.toFixed(1)} LY · ETA ${etaStr} · ${assessment.fuelCost} fuel)...`
-        : `ONE-WAY WARNING: Spooling jump → ${target.name} (ETA ${etaStr} · ${assessment.fuelCost} fuel). Mine Deuterium on arrival!`,
+        ? `Spooling ${prefix}jump drive → ${target.name} (${assessment.distanceLY.toFixed(1)} LY · ETA ${etaStr} · ${assessment.fuelCost} fuel)...`
+        : `ONE-WAY WARNING: Spooling ${prefix}jump → ${target.name} (ETA ${etaStr} · ${assessment.fuelCost} fuel). Mine Deuterium on arrival!`,
     );
   }
 
@@ -1134,13 +1231,14 @@ export class VoidwrightSim {
       elapsed: 0,
       duration: spool.transitDuration,
       isGulfCrossing,
+      isRelayJump: Boolean(spool.isRelayJump),
     };
     this.player.vx = 0;
     this.player.vy = 0;
     this.player.order = { type: 'IDLE' };
     this.pushEvent(
       'info',
-      `Lightspeed engaged → ${targetStar.name} (${distanceLY.toFixed(1)} LY · ETA ${formatEta(spool.transitDuration)}).`,
+      `${spool.isRelayJump ? 'Relay corridor' : 'Lightspeed'} engaged → ${targetStar.name} (${distanceLY.toFixed(1)} LY · ETA ${formatEta(spool.transitDuration)}).`,
     );
   }
 
@@ -1152,7 +1250,6 @@ export class VoidwrightSim {
     if (!targetStar) return;
 
     this.activeSystem = hydrateStarSystem(targetStar, this.deltas.get(targetStar.id));
-    // Enter system on outer arrival ring facing inward
     const entryAngle = Math.atan2(transit.fromY - targetStar.y, transit.fromX - targetStar.x);
     this.player.x = Math.cos(entryAngle) * 430;
     this.player.y = Math.sin(entryAngle) * 430;
@@ -1160,18 +1257,22 @@ export class VoidwrightSim {
     this.player.vy = -Math.sin(entryAngle) * 65;
     this.player.angle = entryAngle + Math.PI;
     this.player.emergenceFlash = 1.0;
+
+    const localStructure = this.structures.find((s) => s.systemId === targetStar.id);
     this.player.selectedTargetId =
       this.activeSystem.stations[0]?.id ??
+      localStructure?.id ??
       this.activeSystem.derelicts[0]?.id ??
       this.activeSystem.asteroids[0]?.id ??
       null;
 
     if (transit.isGulfCrossing) {
       this.statsTracker.gulfsCrossed += 1;
-      if (targetStar.security !== 'CORE') {
-        this.milestonesFlags.crossedVoidGulf = true;
-      }
-      this.pushEvent('success', `Void Gulf crossed! Arrived in ${targetStar.name} (${targetStar.clusterName}).`);
+      if (targetStar.security !== 'CORE') this.milestonesFlags.crossedVoidGulf = true;
+      this.pushEvent(
+        'success',
+        `${transit.isRelayJump ? 'Relay Highway' : 'Void Gulf'} crossed! Arrived in ${targetStar.name} (${targetStar.clusterName}).`,
+      );
     } else {
       this.pushEvent('info', `Arrived in ${targetStar.name}.`);
     }
@@ -1187,23 +1288,34 @@ export class VoidwrightSim {
 
   private undock(): void {
     if (!this.player.dockedStationId) return;
-    const station = this.activeSystem.stations.find((s) => s.id === this.player.dockedStationId);
+    const caps = this.getDockedCapabilities();
+    const core = this.activeSystem.stations.find((s) => s.id === this.player.dockedStationId);
+    const mod = this.structures.find((s) => s.id === this.player.dockedStationId && s.systemId === this.activeSystem.star.id);
+    const dock = core
+      ? { x: core.x, y: core.y, r: core.dockRadius }
+      : mod
+        ? { x: mod.x, y: mod.y, r: STRUCTURE_DOCK_RADIUS }
+        : null;
     this.player.dockedStationId = null;
-    if (station) {
-      this.player.x = station.x + station.dockRadius + 24;
-      this.player.y = station.y + 18;
+    if (dock) {
+      this.player.x = dock.x + dock.r + 24;
+      this.player.y = dock.y + 18;
       this.player.vx = 55;
       this.player.vy = 10;
       this.player.angle = 0.18;
     }
-    this.pushEvent('info', 'Undocked from Cradle Exchange.');
+    this.pushEvent('info', `Undocked from ${caps.name || 'station'}.`);
   }
 
   private sellCargo(resourceId?: ResourceId): void {
-    if (!this.player.dockedStationId) {
-      this.pushEvent('warn', 'Dock at Cradle Exchange to sell cargo.');
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) {
+      this.pushEvent('warn', 'Dock at Cradle Exchange or a Trade Exchange station to sell cargo.');
       return;
     }
+    if (resourceId && !RESOURCES[resourceId]) return;
+
+    const quotes = getMarketQuotes(this.markets, this.activeSystem.star, this.outposts);
     const keys: ResourceId[] = resourceId
       ? [resourceId]
       : (Object.keys(this.player.cargo) as ResourceId[]);
@@ -1213,10 +1325,10 @@ export class VoidwrightSim {
     for (const id of keys) {
       const qty = this.player.cargo[id] ?? 0;
       if (qty <= 0) continue;
-      const value = qty * RESOURCES[id].basePrice;
-      totalEarned += value;
+      totalEarned += qty * quotes[id].sellPrice;
       if (RESOURCES[id].tier >= 2) soldFrontier = true;
       delete this.player.cargo[id];
+      applyMarketTradeImpact(this.markets, this.activeSystem.star, id, qty, this.outposts);
     }
 
     if (totalEarned > 0) {
@@ -1226,6 +1338,472 @@ export class VoidwrightSim {
       if (soldFrontier) this.milestonesFlags.returnedFrontierLoot = true;
       this.pushEvent('success', `Sold cargo for +${totalEarned.toLocaleString()} cr.`);
     }
+  }
+
+  private buyCargo(resourceId: ResourceId, units: number): void {
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) {
+      this.pushEvent('warn', 'Dock at Cradle Exchange or a Trade Exchange station to buy cargo.');
+      return;
+    }
+    const res = RESOURCES[resourceId];
+    if (!res) return;
+    if (resourceId === 'relic') {
+      this.pushEvent('warn', 'Precursor Relics cannot be purchased — salvage Derelicts or Sentinels.');
+      return;
+    }
+    if (!Number.isFinite(units) || !Number.isInteger(units) || units <= 0) return;
+
+    const stats = this.getComputedStats();
+    const freeVol = stats.cargoCapacity - this.getCargoUsed();
+    if (units * res.volumePerUnit > freeVol + 1e-6) {
+      this.pushEvent('warn', `Insufficient cargo space for ${units} ${res.shortName}.`);
+      return;
+    }
+
+    const quotes = getMarketQuotes(this.markets, this.activeSystem.star, this.outposts);
+    const totalCost = quotes[resourceId].buyPrice * units;
+    if (this.player.credits < totalCost) {
+      this.pushEvent('warn', `Need ${totalCost.toLocaleString()} cr to buy ${units} ${res.shortName}.`);
+      return;
+    }
+
+    this.player.credits -= totalCost;
+    this.player.cargo[resourceId] = (this.player.cargo[resourceId] ?? 0) + units;
+    applyMarketTradeImpact(this.markets, this.activeSystem.star, resourceId, -units, this.outposts);
+    this.pushEvent('success', `Bought ${units} ${res.name} (-${totalCost.toLocaleString()} cr).`);
+  }
+
+  private deployOutpost(planetId: string): void {
+    if (!this.unlockedResearch.includes('outpost_automation')) {
+      this.pushEvent('warn', 'Research "Automated Extraction Rigs" first to deploy outposts.');
+      return;
+    }
+    const star = this.activeSystem.star;
+    if (!this.isCharted(star.id)) return;
+    const planet = this.activeSystem.planets.find((p) => p.id === planetId);
+    if (!planet) return;
+    if (this.outposts.some((o) => o.planetId === planet.id)) {
+      this.pushEvent('warn', `${planet.name} already hosts an outpost.`);
+      return;
+    }
+
+    const cost = getOutpostDeployCost(star.security);
+    if (this.player.credits < cost) {
+      this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to deploy outpost on ${planet.name}.`);
+      return;
+    }
+
+    this.player.credits -= cost;
+    const op: OutpostState = {
+      id: `outpost-${this.nextOutpostId++}`,
+      planetId: planet.id,
+      planetName: planet.name,
+      systemId: star.id,
+      systemName: star.name,
+      tier: 'outpost',
+      primaryResource: planet.primaryResource,
+      secondaryResource: planet.secondaryResource,
+      richness: planet.richness,
+      extractorLevel: 1,
+      refineryLevel: 0,
+      habitatLevel: 0,
+      defenseLevel: 0,
+      population: 0,
+      fuelStock: 0,
+      fuelCapacity: 0,
+      storage: {},
+      storageCapacity: 240,
+      extractAccumPrimary: 0,
+      extractAccumSecondary: 0,
+      taxPoolCredits: 0,
+    };
+    this.outposts.push(op);
+    this.milestonesFlags.deployedOutpost = true;
+    this.pushEvent('success', `Deployed Industrial Outpost on ${planet.name} (-${cost.toLocaleString()} cr).`);
+  }
+
+  private upgradeOutpost(outpostId: string, upgrade: OutpostUpgradeTrack): void {
+    const op = this.outposts.find((o) => o.id === outpostId);
+    if (!op) return;
+    if (!['extractor', 'refinery', 'habitat', 'defense'].includes(upgrade)) return;
+    if (upgrade === 'habitat' && op.tier !== 'colony') {
+      this.pushEvent('warn', 'Evolve this outpost into a Living Colony before expanding Habitats.');
+      return;
+    }
+
+    const currentLevel =
+      upgrade === 'extractor'
+        ? op.extractorLevel
+        : upgrade === 'refinery'
+          ? op.refineryLevel
+          : upgrade === 'defense'
+            ? op.defenseLevel
+            : op.habitatLevel;
+    const maxLevel = getOutpostUpgradeMaxLevel(upgrade);
+    if (currentLevel >= maxLevel) {
+      this.pushEvent('info', `${upgrade} is already at max level (${maxLevel}).`);
+      return;
+    }
+
+    const cost = getOutpostUpgradeCost(upgrade, currentLevel);
+    if (this.player.credits < cost) {
+      this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to upgrade ${upgrade} to L${currentLevel + 1}.`);
+      return;
+    }
+
+    this.player.credits -= cost;
+    if (upgrade === 'extractor') {
+      op.extractorLevel += 1;
+      op.storageCapacity += 120;
+    } else if (upgrade === 'refinery') {
+      op.refineryLevel += 1;
+      op.fuelCapacity = op.refineryLevel * 120;
+    } else if (upgrade === 'defense') {
+      op.defenseLevel += 1;
+    } else {
+      op.habitatLevel += 1;
+      op.storageCapacity += 80;
+      const star = this.stars.get(op.systemId);
+      if (star) nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
+    }
+
+    this.pushEvent('success', `Upgraded ${op.planetName} ${upgrade} to L${currentLevel + 1} (-${cost.toLocaleString()} cr).`);
+  }
+
+  private evolveColony(outpostId: string): void {
+    if (!this.unlockedResearch.includes('colony_habitats')) {
+      this.pushEvent('warn', 'Research "Closed-Loop Colony Domes" to evolve Living Colonies.');
+      return;
+    }
+    const op = this.outposts.find((o) => o.id === outpostId);
+    if (!op || op.tier === 'colony') return;
+    const star = this.stars.get(op.systemId);
+    if (!star) return;
+
+    const linked = star.security === 'CORE' || isSystemInRelayNetwork(op.systemId, this.structures);
+    if (!linked) {
+      this.pushEvent('warn', `Link ${star.name} to your Jump Relay Network before evolving a Frontier Colony.`);
+      return;
+    }
+
+    const cost = OUTPOST_ECONOMY.evolveColonyCredits;
+    if (this.player.credits < cost) {
+      this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to evolve ${op.planetName} into a Living Colony.`);
+      return;
+    }
+
+    this.player.credits -= cost;
+    op.tier = 'colony';
+    op.habitatLevel = Math.max(1, op.habitatLevel);
+    op.population = Math.max(50, op.population);
+    op.storageCapacity += 160;
+    this.milestonesFlags.evolvedColony = true;
+    nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
+    this.pushEvent('success', `${op.planetName} evolved into a Living Colony (-${cost.toLocaleString()} cr)!`);
+  }
+
+  private collectOutpost(outpostId: string): void {
+    const op = this.outposts.find((o) => o.id === outpostId);
+    if (!op || op.systemId !== this.activeSystem.star.id) return;
+    const hasLoot = Object.values(op.storage).some((q) => (q ?? 0) > 0);
+    if (!hasLoot) {
+      this.pushEvent('info', `${op.planetName} depot is currently empty.`);
+      return;
+    }
+    const transferred = this.transferLootToPlayer(op.storage);
+    if (transferred.relics > 0) this.statsTracker.relicsRecovered += transferred.relics;
+    this.pushEvent(
+      transferred.summary ? 'success' : 'warn',
+      transferred.summary
+        ? `Collected from ${op.planetName}: ${transferred.summary}`
+        : `Cargo hold full — cannot collect from ${op.planetName}.`,
+    );
+  }
+
+  private refuelAtOutpost(outpostId: string): void {
+    const op = this.outposts.find((o) => o.id === outpostId);
+    if (!op || op.systemId !== this.activeSystem.star.id) return;
+    if (op.refineryLevel <= 0 || op.fuelStock < 0.5) {
+      this.pushEvent('warn', `${op.planetName} fuel depot has no refined fuel available.`);
+      return;
+    }
+    const stats = this.getComputedStats();
+    const missing = Math.max(0, stats.maxFuel - this.player.fuel);
+    if (missing < 0.5) {
+      this.pushEvent('info', 'Ship fuel tank is already full.');
+      return;
+    }
+    const take = Math.min(missing, op.fuelStock);
+    op.fuelStock -= take;
+    this.player.fuel += take;
+    this.pushEvent('success', `Refueled +${Math.round(take)} fuel from ${op.planetName} Refinery.`);
+  }
+
+  private buildStructure(name: string, grid: Record<string, GridTileType>): void {
+    if (!grid || typeof grid !== 'object' || Array.isArray(grid)) return;
+    const trimmed = (typeof name === 'string' ? name : '').trim().replace(/\s+/g, ' ').slice(0, 48);
+    if (!trimmed) {
+      this.pushEvent('warn', 'Enter a valid station name.');
+      return;
+    }
+    const val = validateModularGrid(grid, this.unlockedResearch);
+    if (!val.valid) {
+      this.pushEvent('warn', `Invalid grid: ${val.errors[0]}`);
+      return;
+    }
+    if (this.player.credits < val.totalCreditCost) {
+      this.pushEvent('warn', `Need ${val.totalCreditCost.toLocaleString()} cr to construct ${trimmed}.`);
+      return;
+    }
+    const oreCheck = this.canAffordPooledResources(val.totalOreCost, true);
+    if (!oreCheck.ok) {
+      this.pushEvent('warn', `Missing materials: ${oreCheck.missing.join(', ')}.`);
+      return;
+    }
+
+    this.player.jumpSpool = null;
+    this.player.credits -= val.totalCreditCost;
+    this.consumePooledResources(val.totalOreCost, true);
+
+    // Find clear orbital slot avoiding star and existing stations/structures
+    const starR = this.activeSystem.star.starRadius;
+    let sx = Math.cos(0.9) * Math.max(starR + 185, 250);
+    let sy = Math.sin(0.9) * Math.max(starR + 185, 250);
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const a = 0.7 + attempt * 0.42;
+      const r = starR + 175 + (attempt % 3) * 85;
+      const cx = Math.cos(a) * r;
+      const cy = Math.sin(a) * r;
+      const hitsCore = this.activeSystem.stations.some((s) => Math.hypot(s.x - cx, s.y - cy) < 150);
+      const hitsMod = this.structures.some(
+        (s) => s.systemId === this.activeSystem.star.id && Math.hypot(s.x - cx, s.y - cy) < 140,
+      );
+      if (!hitsCore && !hitsMod) {
+        sx = cx;
+        sy = cy;
+        break;
+      }
+    }
+
+    const st: ModularStructure = {
+      id: `struct-${this.nextStructureId++}`,
+      name: trimmed,
+      systemId: this.activeSystem.star.id,
+      x: sx,
+      y: sy,
+      grid: { ...grid },
+      shield: val.maxShield,
+      maxShield: val.maxShield,
+      turretCooldown: 0,
+      hasJumpRelay: val.hasJumpRelay,
+      hasMarket: val.hasMarket,
+      hasShipyard: val.hasShipyard,
+      storageCapacity: val.storageCapacity,
+      turretDps: val.turretDps,
+      storage: {},
+    };
+    this.structures.push(st);
+    this.milestonesFlags.builtStructure = true;
+    if (val.hasJumpRelay) {
+      this.milestonesFlags.builtJumpRelay = true;
+      if (st.systemId === CORE_HOME_SYSTEM_ID) {
+        this.pushEvent('info', 'Note: Cradle Prime already hosts the free Core Anchor Relay. Build Relays in Frontier systems to extend the highway!');
+      }
+    }
+    this.pushEvent('success', `Constructed ${st.name} (-${val.totalCreditCost.toLocaleString()} cr).`);
+  }
+
+  private updateStructureGrid(structureId: string, grid: Record<string, GridTileType>): void {
+    if (!grid || typeof grid !== 'object' || Array.isArray(grid)) return;
+    const st = this.structures.find((s) => s.id === structureId && s.systemId === this.activeSystem.star.id);
+    if (!st) return;
+
+    const val = validateModularGrid(grid, this.unlockedResearch);
+    if (!val.valid) {
+      this.pushEvent('warn', `Invalid grid: ${val.errors[0]}`);
+      return;
+    }
+
+    const resizeCheck = canResizeStructureStorage(val, getStorageUsed(st.storage));
+    if (!resizeCheck.ok) {
+      this.pushEvent('warn', resizeCheck.error!);
+      return;
+    }
+
+    const delta = computeGridUpgradeDeltaCost(st.grid, grid);
+    if (this.player.credits < delta.credits) {
+      this.pushEvent('warn', `Need ${delta.credits.toLocaleString()} cr for grid upgrade.`);
+      return;
+    }
+    const oreCheck = this.canAffordPooledResources(delta.ore, true);
+    if (!oreCheck.ok) {
+      this.pushEvent('warn', `Missing materials: ${oreCheck.missing.join(', ')}.`);
+      return;
+    }
+
+    this.player.jumpSpool = null;
+    this.player.credits -= delta.credits;
+    this.consumePooledResources(delta.ore, true);
+    st.grid = { ...grid };
+    st.maxShield = val.maxShield;
+    st.shield = Math.min(val.maxShield, st.shield);
+    st.hasJumpRelay = val.hasJumpRelay;
+    st.hasMarket = val.hasMarket;
+    st.hasShipyard = val.hasShipyard;
+    st.storageCapacity = val.storageCapacity;
+    st.turretDps = val.turretDps;
+    if (val.hasJumpRelay) this.milestonesFlags.builtJumpRelay = true;
+    this.pushEvent('success', `Updated ${st.name} modular grid (-${delta.credits.toLocaleString()} cr).`);
+  }
+
+  private researchBlueprint(researchId: ResearchId): void {
+    const def = RESEARCH_TREE[researchId];
+    if (!def) return;
+    if (this.unlockedResearch.includes(researchId)) return;
+    if (def.prereq && !this.unlockedResearch.includes(def.prereq)) {
+      this.pushEvent('warn', `Requires prerequisite "${RESEARCH_TREE[def.prereq].name}".`);
+      return;
+    }
+    if (this.player.credits < def.costCredits) {
+      this.pushEvent('warn', `Need ${def.costCredits.toLocaleString()} cr to research ${def.name}.`);
+      return;
+    }
+    const allowLocal = this.player.jumpTransit === null;
+    const relicCost: Partial<Record<ResourceId, number>> = def.costRelics > 0 ? { relic: def.costRelics } : {};
+    const relicCheck = this.canAffordPooledResources(relicCost, allowLocal);
+    if (!relicCheck.ok) {
+      this.pushEvent('warn', `Missing ${relicCheck.missing.join(', ')} to reverse-engineer ${def.name}.`);
+      return;
+    }
+
+    this.player.credits -= def.costCredits;
+    this.consumePooledResources(relicCost, allowLocal);
+    this.unlockedResearch.push(researchId);
+    this.milestonesFlags.researchedBlueprint = true;
+    this.pushEvent('success', `Researched ${def.name}: ${def.effectLabel}!`);
+  }
+
+  private validateFleetAssignment(
+    role: AutomatedShipRole,
+    homeSystemId: string,
+    targetSystemId: string,
+    resourceId?: ResourceId,
+  ): { ok: boolean; error?: string; resolvedResource: ResourceId } {
+    const home = this.stars.get(homeSystemId);
+    const target = this.stars.get(targetSystemId);
+    if (!home || !target) return { ok: false, error: 'Unknown star system.', resolvedResource: 'ferrite' };
+    if (!this.isCharted(homeSystemId) || !this.isCharted(targetSystemId)) {
+      return { ok: false, error: 'Both systems must be charted before assigning fleet ships.', resolvedResource: 'ferrite' };
+    }
+    if (role === 'miner' || role === 'hauler') {
+      if (!hasSystemMarket(homeSystemId, this.stars, this.structures)) {
+        return { ok: false, error: `${home.name} lacks a Trade Exchange market.`, resolvedResource: 'ferrite' };
+      }
+    }
+    if (role === 'miner') {
+      const rid = resourceId ?? 'ferrite';
+      if (!RESOURCES[rid] || !isResourceMineableInSystem(rid, target)) {
+        return { ok: false, error: `${rid} cannot be mined by AI in ${target.name} (${target.security}).`, resolvedResource: rid };
+      }
+      return { ok: true, resolvedResource: rid };
+    }
+    if (role === 'hauler') {
+      const rid = resourceId ?? 'ferrite';
+      if (!RESOURCES[rid] || rid === 'relic') {
+        return { ok: false, error: 'AI Haulers cannot be assigned to Precursor Relics.', resolvedResource: 'ferrite' };
+      }
+      return { ok: true, resolvedResource: rid };
+    }
+    return { ok: true, resolvedResource: resourceId && RESOURCES[resourceId] ? resourceId : 'ferrite' };
+  }
+
+  private commissionFleetShip(
+    role: AutomatedShipRole,
+    homeSystemId: string,
+    targetSystemId: string,
+    resourceId?: ResourceId,
+  ): void {
+    if (!this.unlockedResearch.includes('fleet_ai')) {
+      this.pushEvent('warn', 'Research "Autonomous Fleet Cores" first to build AI ships.');
+      return;
+    }
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasShipyard) {
+      this.pushEvent('warn', 'Dock at Cradle Exchange or a Shipyard Bay station to commission AI ships.');
+      return;
+    }
+    const def = FLEET_SHIP_DEFS[role];
+    if (!def) return;
+
+    const check = this.validateFleetAssignment(role, homeSystemId, targetSystemId, resourceId);
+    if (!check.ok) {
+      this.pushEvent('warn', check.error!);
+      return;
+    }
+    if (this.player.credits < def.costCredits) {
+      this.pushEvent('warn', `Need ${def.costCredits.toLocaleString()} cr to commission ${def.name}.`);
+      return;
+    }
+
+    this.player.credits -= def.costCredits;
+    const idNum = this.nextFleetShipId++;
+    const ship: AutomatedShip = {
+      id: `ship-${idNum}`,
+      name: `${def.name} #${idNum}`,
+      role,
+      homeSystemId,
+      targetSystemId,
+      resourceId: check.resolvedResource,
+      state: role === 'miner' ? 'mining' : role === 'hauler' ? 'loading' : 'patrolling',
+      cycleProgress: 0,
+      cycleDuration: role === 'miner' ? 22 : role === 'hauler' ? 4 : 45,
+      cargoCapacity: def.cargoCapacity,
+      cargo: {},
+      totalCreditsGenerated: 0,
+      totalUnitsMoved: 0,
+      x: 0,
+      y: 0,
+      angle: 0,
+    };
+    this.fleetShips.push(ship);
+    this.milestonesFlags.commissionedFleet = true;
+    this.pushEvent('success', `Commissioned ${ship.name} (-${def.costCredits.toLocaleString()} cr).`);
+  }
+
+  private reassignFleetShip(
+    shipId: string,
+    homeSystemId: string,
+    targetSystemId: string,
+    resourceId?: ResourceId,
+  ): void {
+    const ship = this.fleetShips.find((s) => s.id === shipId);
+    if (!ship) return;
+    const check = this.validateFleetAssignment(ship.role, homeSystemId, targetSystemId, resourceId ?? ship.resourceId);
+    if (!check.ok) {
+      this.pushEvent('warn', check.error!);
+      return;
+    }
+    ship.homeSystemId = homeSystemId;
+    ship.targetSystemId = targetSystemId;
+    ship.resourceId = check.resolvedResource;
+    ship.cycleProgress = 0;
+    if (ship.role === 'hauler' && getStorageUsed(ship.cargo) > 0) {
+      ship.state = 'transit_back';
+    } else {
+      ship.state = ship.role === 'miner' ? 'mining' : ship.role === 'hauler' ? 'loading' : 'patrolling';
+    }
+    this.pushEvent('info', `Reassigned ${ship.name} → ${this.stars.get(targetSystemId)?.name ?? targetSystemId}.`);
+  }
+
+  private decommissionFleetShip(shipId: string): void {
+    const idx = this.fleetShips.findIndex((s) => s.id === shipId);
+    if (idx < 0) return;
+    const ship = this.fleetShips[idx];
+    const refund = Math.round(FLEET_SHIP_DEFS[ship.role].costCredits * 0.5);
+    this.fleetShips.splice(idx, 1);
+    this.player.credits += refund;
+    this.pushEvent('info', `Decommissioned ${ship.name} (+${refund.toLocaleString()} cr salvage).`);
   }
 
   private refineDeuterium(units: number): void {
@@ -1249,7 +1827,8 @@ export class VoidwrightSim {
   }
 
   private refuelAtStation(): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) return;
     const stats = this.getComputedStats();
     const needed = Math.max(0, stats.maxFuel - this.player.fuel);
     if (needed < 0.5) return;
@@ -1271,7 +1850,8 @@ export class VoidwrightSim {
   }
 
   private repairAtStation(): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) return;
     const stats = this.getComputedStats();
     const missing = Math.max(0, stats.maxHull - this.player.hull);
     if (missing < 0.5) return;
@@ -1286,8 +1866,9 @@ export class VoidwrightSim {
   }
 
   private buyModule(moduleId: string): void {
-    if (!this.player.dockedStationId) {
-      this.pushEvent('warn', 'Dock at Cradle Exchange to purchase modules.');
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) {
+      this.pushEvent('warn', 'Dock at Cradle Exchange or a Market station to purchase modules.');
       return;
     }
     const mod = MODULES[moduleId];
@@ -1308,7 +1889,8 @@ export class VoidwrightSim {
   }
 
   private equipModule(moduleId: string): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) return;
     const mod = MODULES[moduleId];
     if (!mod || !this.player.ownedModules.includes(moduleId)) return;
     this.player.equipped[mod.slot] = moduleId;
@@ -1318,7 +1900,11 @@ export class VoidwrightSim {
   }
 
   private buyHull(hullId: PlayerState['hullId']): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasShipyard) {
+      this.pushEvent('warn', 'Dock at Cradle Exchange or a Shipyard Bay station to buy hulls.');
+      return;
+    }
     const hull = HULLS[hullId];
     if (!hull) return;
     if (this.player.ownedHulls.includes(hullId)) {
@@ -1337,7 +1923,8 @@ export class VoidwrightSim {
   }
 
   private equipHull(hullId: PlayerState['hullId']): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasShipyard) return;
     if (!this.player.ownedHulls.includes(hullId)) return;
     if (this.getCargoUsed() > HULLS[hullId].cargoCapacity) {
       this.pushEvent('warn', `Sell cargo first: ${HULLS[hullId].name} only holds ${HULLS[hullId].cargoCapacity} m3.`);
@@ -1350,7 +1937,8 @@ export class VoidwrightSim {
   }
 
   private buyInsurance(tierId: InsuranceTierId): void {
-    if (!this.player.dockedStationId) return;
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) return;
     const quote = this.getInsuranceQuote(tierId);
     if (this.player.credits < quote) {
       this.pushEvent('warn', `Need ${quote.toLocaleString()} cr for ${INSURANCE_POLICIES[tierId].name}.`);
@@ -1366,7 +1954,7 @@ export class VoidwrightSim {
 
   private checkFrontierReturnMilestone(): void {
     for (const [id, qty] of Object.entries(this.player.cargo)) {
-      if ((qty ?? 0) > 0 && RESOURCES[id as ResourceId].tier >= 2) {
+      if ((qty ?? 0) > 0 && RESOURCES[id as ResourceId]?.tier >= 2) {
         this.milestonesFlags.returnedFrontierLoot = true;
       }
     }
@@ -1383,7 +1971,6 @@ export class VoidwrightSim {
       wrecks: [],
     };
 
-    // Record current asteroid amounts (including depleted ones by diffing fresh hydration)
     const fresh = hydrateStarSystem(star);
     const currentAstMap = new Map(this.activeSystem.asteroids.map((a) => [a.id, a.amount]));
     for (const baseAst of fresh.asteroids) {
@@ -1411,8 +1998,9 @@ export class VoidwrightSim {
       const available = qty ?? 0;
       if (available <= 0) continue;
       const res = RESOURCES[id];
+      if (!res) continue;
       const freeVol = stats.cargoCapacity - this.getCargoUsed();
-      const canTake = Math.min(available, Math.floor(freeVol / res.volumePerUnit));
+      const canTake = Math.min(available, Math.floor((freeVol + 1e-9) / res.volumePerUnit));
       if (canTake > 0) {
         this.player.cargo[id] = (this.player.cargo[id] ?? 0) + canTake;
         loot[id] = available - canTake;
@@ -1455,7 +2043,6 @@ export class VoidwrightSim {
     const ux = dx / dist;
     const uy = dy / dist;
 
-    // Keep nose smoothly locked onto target for crisp gunnery
     const faceAngle = Math.atan2(dy, dx);
     p.angle = normalizeAngle(p.angle + normalizeAngle(faceAngle - p.angle) * Math.min(1, stats.turnRate * 1.4 * dt));
 
@@ -1481,7 +2068,6 @@ export class VoidwrightSim {
     const dy = ty - p.y;
     const dist = Math.max(1, Math.hypot(dx, dy));
 
-    // Strong proportional radial pull eliminates wide centrifugal ballooning
     const radialError = Math.max(-1.6, Math.min(1.6, (dist - orbitRadius) / 26));
     const ux = dx / dist;
     const uy = dy / dist;
@@ -1490,7 +2076,6 @@ export class VoidwrightSim {
     const dirY = uy * radialError + ux * tangentWeight;
     const len = Math.hypot(dirX, dirY) || 1;
 
-    // Slow smoothly into tight close-range orbit speed so hull hugs the target closely
     const closeOrbitSpeed = Math.min(stats.maxSpeed * 0.44, Math.max(46, orbitRadius * 1.35));
     const targetSpeed = dist > orbitRadius + 55 ? stats.maxSpeed : closeOrbitSpeed;
     const dvx = (dirX / len) * targetSpeed;
@@ -1509,6 +2094,8 @@ export class VoidwrightSim {
     if (ast) return ast;
     const st = s.stations.find((x) => x.id === targetId);
     if (st) return st;
+    const mod = this.structures.find((x) => x.id === targetId && x.systemId === s.star.id);
+    if (mod) return mod;
     const dr = s.drones.find((x) => x.id === targetId);
     if (dr) return dr;
     const der = s.derelicts.find((x) => x.id === targetId);
@@ -1522,6 +2109,8 @@ export class VoidwrightSim {
         y: Math.sin(pl.orbitAngle) * pl.orbitRadius,
       };
     }
+    const fl = this.fleetShips.find((x) => x.id === targetId && x.targetSystemId === s.star.id);
+    if (fl) return { x: fl.x, y: fl.y };
     return null;
   }
 
@@ -1542,6 +2131,12 @@ export class VoidwrightSim {
       { id: 'm3', label: 'Run Deep-Space Ping to chart an Outer Cluster', done: this.milestonesFlags.scannedOuterCluster },
       { id: 'm4', label: 'Cross the Void Gulf into Frontier space', done: this.milestonesFlags.crossedVoidGulf },
       { id: 'm5', label: 'Return Frontier exotics or Relics to Cradle', done: this.milestonesFlags.returnedFrontierLoot },
+      { id: 'm6', label: 'Research a Blueprint in the Tech Tree', done: this.milestonesFlags.researchedBlueprint },
+      { id: 'm7', label: 'Deploy a Planetary Extraction Outpost', done: this.milestonesFlags.deployedOutpost },
+      { id: 'm8', label: 'Construct a 5×5 Modular Orbital Station', done: this.milestonesFlags.builtStructure },
+      { id: 'm9', label: 'Link a Jump Relay across a Void Gulf', done: this.milestonesFlags.builtJumpRelay },
+      { id: 'm10', label: 'Commission an Automated AI Fleet Ship', done: this.milestonesFlags.commissionedFleet },
+      { id: 'm11', label: 'Evolve an Outpost into a Living Colony', done: this.milestonesFlags.evolvedColony },
     ];
   }
 
@@ -1568,6 +2163,12 @@ export class VoidwrightSim {
       knownStars: Array.from(this.stars.values()),
       chartedSystemIds,
       clusters: this.clusters,
+      outposts: this.outposts,
+      structures: this.structures,
+      relayLinks: computeRelayLinks(this.structures, this.stars),
+      fleetShips: this.fleetShips,
+      unlockedResearch: [...this.unlockedResearch],
+      activeMarketPrices: getMarketQuotes(this.markets, this.activeSystem.star, this.outposts),
       scanPulse: this.scanPulse,
       events: this.events,
       milestones: this.getMilestones(),
@@ -1578,11 +2179,12 @@ export class VoidwrightSim {
   exportSaveData(): string {
     this.persistCurrentSystemDelta();
     const deltasObj: Record<string, SystemDelta> = {};
-    for (const [id, d] of this.deltas.entries()) {
-      deltasObj[id] = d;
-    }
+    for (const [id, d] of this.deltas.entries()) deltasObj[id] = d;
+    const marketsObj: Record<string, LocalMarketState> = {};
+    for (const [id, m] of this.markets.entries()) marketsObj[id] = m;
+
     return JSON.stringify({
-      version: 1,
+      version: 2,
       savedAtMs: Date.now(),
       worldSeed: this.worldSeed,
       simTime: this.simTime,
@@ -1593,6 +2195,15 @@ export class VoidwrightSim {
         jumpSpool: null,
       },
       deltas: deltasObj,
+      outposts: this.outposts,
+      structures: this.structures,
+      fleetShips: this.fleetShips,
+      unlockedResearch: this.unlockedResearch,
+      markets: marketsObj,
+      nextWreckId: this.nextWreckId,
+      nextOutpostId: this.nextOutpostId,
+      nextStructureId: this.nextStructureId,
+      nextFleetShipId: this.nextFleetShipId,
       statsTracker: this.statsTracker,
       milestonesFlags: this.milestonesFlags,
     });
@@ -1608,18 +2219,49 @@ export class VoidwrightSim {
         currentSystemId?: string;
         player?: PlayerState;
         deltas?: Record<string, SystemDelta>;
-        statsTracker?: VoidwrightSim['statsTracker'];
-        milestonesFlags?: VoidwrightSim['milestonesFlags'];
+        outposts?: OutpostState[];
+        structures?: ModularStructure[];
+        fleetShips?: AutomatedShip[];
+        unlockedResearch?: ResearchId[];
+        markets?: Record<string, LocalMarketState>;
+        nextWreckId?: number;
+        nextOutpostId?: number;
+        nextStructureId?: number;
+        nextFleetShipId?: number;
+        statsTracker?: Partial<VoidwrightSim['statsTracker']>;
+        milestonesFlags?: Partial<VoidwrightSim['milestonesFlags']>;
       };
-      if (data.version !== 1 || typeof data.worldSeed !== 'number' || !data.player) return null;
+      if ((data.version !== 1 && data.version !== 2) || typeof data.worldSeed !== 'number' || !Number.isFinite(data.worldSeed) || !data.player) {
+        return null;
+      }
 
       const sim = new VoidwrightSim(data.worldSeed);
-      sim.simTime = typeof data.simTime === 'number' ? data.simTime : 0;
+      sim.simTime = typeof data.simTime === 'number' && Number.isFinite(data.simTime) ? data.simTime : 0;
 
       if (data.deltas && typeof data.deltas === 'object') {
         sim.deltas.clear();
         for (const [id, delta] of Object.entries(data.deltas)) {
           sim.deltas.set(id, delta);
+        }
+      }
+
+      sim.outposts = Array.isArray(data.outposts) ? data.outposts : [];
+      sim.structures = Array.isArray(data.structures) ? data.structures : [];
+      sim.fleetShips = Array.isArray(data.fleetShips) ? data.fleetShips : [];
+      sim.unlockedResearch = Array.isArray(data.unlockedResearch)
+        ? data.unlockedResearch.filter((id) => Boolean(RESEARCH_TREE[id]))
+        : [];
+      sim.markets.clear();
+      if (data.markets && typeof data.markets === 'object') {
+        for (const [id, m] of Object.entries(data.markets)) {
+          if (!m || typeof m.multipliers !== 'object') continue;
+          const clamped = {} as Record<ResourceId, number>;
+          for (const [rid, mult] of Object.entries(m.multipliers)) {
+            if (RESOURCES[rid as ResourceId]) {
+              clamped[rid as ResourceId] = clampMarketMultiplier(Number(mult));
+            }
+          }
+          sim.markets.set(id, { systemId: id, multipliers: clamped });
         }
       }
 
@@ -1629,19 +2271,75 @@ export class VoidwrightSim {
       sim.player = {
         ...sim.player,
         ...data.player,
+        cargo: { ...(data.player.cargo ?? {}) },
+        equipped: { ...sim.player.equipped, ...(data.player.equipped ?? {}) },
+        ownedHulls: Array.isArray(data.player.ownedHulls) ? [...data.player.ownedHulls] : ['vesper'],
+        ownedModules: Array.isArray(data.player.ownedModules) ? [...data.player.ownedModules] : [...sim.player.ownedModules],
         manualThrust: { x: 0, y: 0 },
         jumpSpool: null,
         emergenceFlash: 0,
+        jumpTransit: data.player.jumpTransit
+          ? { ...data.player.jumpTransit, isRelayJump: Boolean(data.player.jumpTransit.isRelayJump) }
+          : null,
       };
+
+      // Validate dockedStationId against Core station or local modular structures
+      if (sim.player.dockedStationId) {
+        const validCore = sim.activeSystem.stations.some((s) => s.id === sim.player.dockedStationId);
+        const validMod = sim.structures.some(
+          (s) => s.id === sim.player.dockedStationId && s.systemId === sim.activeSystem.star.id,
+        );
+        if (!validCore && !validMod) sim.player.dockedStationId = null;
+      }
+
       if (data.statsTracker) sim.statsTracker = { ...sim.statsTracker, ...data.statsTracker };
       if (data.milestonesFlags) sim.milestonesFlags = { ...sim.milestonesFlags, ...data.milestonesFlags };
 
-      // Catch up lightspeed jump transit if app was closed or backgrounded mid-jump
-      if (sim.player.jumpTransit && typeof data.savedAtMs === 'number') {
-        const awaySec = Math.max(0, Math.min(3600, (Date.now() - data.savedAtMs) / 1000));
-        sim.player.jumpTransit.elapsed += awaySec;
-        if (sim.player.jumpTransit.elapsed >= sim.player.jumpTransit.duration) {
-          sim.completeTransitArrival();
+      // Monotonic ID recovery (prevents collisions on v1 -> v2 migration!)
+      let maxWreck = 0;
+      for (const d of sim.deltas.values()) {
+        for (const w of d.wrecks ?? []) maxWreck = Math.max(maxWreck, extractTrailingNumber(w.id));
+      }
+      for (const w of sim.activeSystem.wrecks) maxWreck = Math.max(maxWreck, extractTrailingNumber(w.id));
+      let maxOutpost = 0;
+      for (const o of sim.outposts) maxOutpost = Math.max(maxOutpost, extractTrailingNumber(o.id));
+      let maxStruct = 0;
+      for (const s of sim.structures) maxStruct = Math.max(maxStruct, extractTrailingNumber(s.id));
+      let maxFleet = 0;
+      for (const f of sim.fleetShips) maxFleet = Math.max(maxFleet, extractTrailingNumber(f.id));
+
+      sim.nextWreckId = Math.max(1, typeof data.nextWreckId === 'number' ? data.nextWreckId : 1, maxWreck + 1);
+      sim.nextOutpostId = Math.max(1, typeof data.nextOutpostId === 'number' ? data.nextOutpostId : 1, maxOutpost + 1);
+      sim.nextStructureId = Math.max(1, typeof data.nextStructureId === 'number' ? data.nextStructureId : 1, maxStruct + 1);
+      sim.nextFleetShipId = Math.max(1, typeof data.nextFleetShipId === 'number' ? data.nextFleetShipId : 1, maxFleet + 1);
+
+      // Chunked offline catch-up (<= 4s per step, capped at 3600s)
+      const awaySec =
+        typeof data.savedAtMs === 'number' && Number.isFinite(data.savedAtMs)
+          ? Math.max(0, Math.min(3600, (Date.now() - data.savedAtMs) / 1000))
+          : 0;
+      if (awaySec > 0) {
+        const creditsBefore = sim.player.credits;
+        const hadEmpire = sim.outposts.length > 0 || sim.fleetShips.length > 0;
+        let remaining = awaySec;
+        while (remaining > 1e-6) {
+          const chunk = Math.min(4, remaining);
+          remaining -= chunk;
+          sim.simTime += chunk;
+          if (sim.player.jumpTransit) {
+            sim.player.jumpTransit.elapsed += chunk;
+            if (sim.player.jumpTransit.elapsed >= sim.player.jumpTransit.duration) {
+              sim.completeTransitArrival();
+            }
+          }
+          sim.stepMacro(chunk, true);
+        }
+        if (awaySec >= 5 && hadEmpire) {
+          const deltaCr = Math.floor(sim.player.credits - creditsBefore);
+          sim.pushEvent(
+            'success',
+            `Offline catch-up (${formatEta(awaySec)}): ${sim.outposts.length} outpost${sim.outposts.length === 1 ? '' : 's'}, ${sim.fleetShips.length} AI ship${sim.fleetShips.length === 1 ? '' : 's'}${deltaCr > 0 ? `, +${deltaCr.toLocaleString()} cr` : ''}.`,
+          );
         }
       }
 

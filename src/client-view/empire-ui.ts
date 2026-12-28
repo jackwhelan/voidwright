@@ -1,0 +1,561 @@
+import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import {
+  getOutpostDefenseModifiers,
+  getStorageUsed,
+  hasSystemMarket,
+  hasSystemShipyard,
+  isResourceMineableInSystem,
+  isSystemInRelayNetwork,
+} from '../sim-core/empire';
+import {
+  computeGridUpgradeDeltaCost,
+  gridKey,
+  validateModularGrid,
+} from '../sim-core/modular';
+import {
+  createJumpRelayPresetGrid,
+  createStarterStationGrid,
+  FLEET_SHIP_DEFS,
+  getOutpostDeployCost,
+  getOutpostUpgradeCost,
+  getOutpostUpgradeMaxLevel,
+  GRID_CENTER,
+  GRID_SIZE,
+  GRID_TILE_LIST,
+  GRID_TILES,
+  OUTPOST_ECONOMY,
+  RESEARCH_LIST,
+  RESEARCH_TREE,
+} from '../sim-core/phase1-catalog';
+import type {
+  AutomatedShipRole,
+  GridTileType,
+  OutpostUpgradeTrack,
+  ResourceId,
+  SimCommand,
+  SimStateSnapshot,
+} from '../sim-core/types';
+
+export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet';
+
+export interface EmpireUiState {
+  tab: EmpireTab;
+  selectedBrush: GridTileType | 'erase';
+  draftGrid: Record<string, GridTileType>;
+  draftName: string;
+  editingStructureId: string | null;
+  fleetRole: AutomatedShipRole;
+  fleetHomeId: string;
+  fleetTargetId: string;
+  fleetResource: ResourceId;
+}
+
+export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiState {
+  return {
+    tab: 'summary',
+    selectedBrush: 'reactor',
+    draftGrid: createStarterStationGrid(),
+    draftName: 'Frontier Relay Hub',
+    editingStructureId: null,
+    fleetRole: 'miner',
+    fleetHomeId: currentSystemId,
+    fleetTargetId: currentSystemId,
+    fleetResource: 'ferrite',
+  };
+}
+
+/** Escapes all untrusted user or server text before HTML interpolation (strict XSS defense). */
+export function escapeHtml(raw: string): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function pooledCount(snap: SimStateSnapshot, rid: ResourceId, allowLocal: boolean): number {
+  let total = snap.player.cargo[rid] ?? 0;
+  if (!allowLocal) return total;
+  const sysId = snap.currentSystemId;
+  for (const op of snap.outposts) {
+    if (op.systemId === sysId) total += op.storage[rid] ?? 0;
+  }
+  for (const st of snap.structures) {
+    if (st.systemId === sysId) total += st.storage[rid] ?? 0;
+  }
+  return total;
+}
+
+export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
+  const star = snap.activeSystem.star;
+  const hasMarketHere = hasSystemMarket(star.id, snap.knownStars, snap.structures);
+  const hasShipyardHere = hasSystemShipyard(star.id, snap.knownStars, snap.structures);
+  const canCommissionHere = Boolean(snap.player.dockedStationId) && hasShipyardHere;
+
+  const tabsHtml = (
+    [
+      ['summary', 'Summary'],
+      ['outposts', `Outposts (${snap.outposts.length})`],
+      ['build', '5×5 Grid'],
+      ['research', `Tech (${snap.unlockedResearch.length}/6)`],
+      ['fleet', `Fleet (${snap.fleetShips.length})`],
+    ] as Array<[EmpireTab, string]>
+  )
+    .map(
+      ([id, label]) =>
+        `<button type="button" class="vw-subtab ${st.tab === id ? 'active' : ''}" data-emp-tab="${id}">${label}</button>`,
+    )
+    .join('');
+
+  let body = '';
+
+  if (st.tab === 'summary') {
+    const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
+    const totalPop = Math.round(snap.outposts.reduce((a, o) => a + o.population, 0));
+    const totalFleetCr = snap.fleetShips.reduce((a, s) => a + s.totalCreditsGenerated, 0);
+    const localStructures = snap.structures.filter((s) => s.systemId === star.id);
+
+    body = `
+      <div class="vw-emp-kpis">
+        <div class="vw-kpi"><span class="vw-kpi-lbl">OUTPOSTS</span><strong class="text-teal">${snap.outposts.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">POPULATION</span><strong>${totalPop.toLocaleString()}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">STATIONS</span><strong class="text-amber">${snap.structures.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">RELAY LINKS</span><strong class="text-teal">${snap.relayLinks.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">AI FLEET</span><strong class="text-amber">${snap.fleetShips.length}</strong></div>
+      </div>
+      <div class="vw-card">
+        <div class="vw-card-title">Current System: ${escapeHtml(star.name)}</div>
+        <p class="vw-muted-note">
+          Zone: <strong>${star.security}</strong> · Hazard H${star.hazardLevel} ·
+          ${hasMarketHere ? '<span class="text-success">Market Online</span>' : 'No Market'} ·
+          ${hasShipyardHere ? '<span class="text-amber">Shipyard Online</span>' : 'No Shipyard'} ·
+          ${isSystemInRelayNetwork(star.id, snap.structures) ? '<span class="text-teal">Relay Linked</span>' : 'Unlinked'}
+        </p>
+        <p class="vw-muted-note">Total AI fleet revenue earned: <strong class="text-amber">${totalFleetCr.toLocaleString()} cr</strong> · Precursor Relics in system pool: <strong>${pooledCount(snap, 'relic', true)}</strong></p>
+        <div class="vw-btn-row">
+          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-tab="outposts">Manage Outposts</button>
+          <button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-tab="build">Open 5×5 Builder</button>
+          <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-tab="research">Research Lab</button>
+        </div>
+      </div>
+      ${
+        localStructures.length > 0
+          ? `<div class="vw-card"><div class="vw-card-title">Stations in ${escapeHtml(star.name)}</div>${localStructures
+              .map(
+                (s) => `
+              <div class="vw-list-row">
+                <div>
+                  <strong>${escapeHtml(s.name)}</strong>
+                  <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                </div>
+                <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-edit-struct="${escapeHtml(s.id)}">Edit Grid</button>
+              </div>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
+      <div class="vw-card">
+        <div class="vw-card-title">Objectives</div>
+        <ul class="vw-milestones-list">
+          ${snap.milestones
+            .map(
+              (m) =>
+                `<li class="vw-milestone ${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : '○'}</span><span>${escapeHtml(m.label)}</span></li>`,
+            )
+            .join('')}
+        </ul>
+      </div>
+    `;
+  } else if (st.tab === 'outposts') {
+    const canDeploy = snap.unlockedResearch.includes('outpost_automation');
+    const deployCost = getOutpostDeployCost(star.security);
+    const unsettled = snap.activeSystem.planets.filter(
+      (pl) => !snap.outposts.some((o) => o.planetId === pl.id),
+    );
+
+    const deployCards = unsettled.length
+      ? `<div class="vw-card">
+          <div class="vw-card-title">Deploy in ${escapeHtml(star.name)} ${!canDeploy ? '<span class="vw-tag tag-warn">Needs Tech</span>' : ''}</div>
+          ${unsettled
+            .map(
+              (pl) => `
+            <div class="vw-list-row">
+              <div>
+                <strong>${escapeHtml(pl.name)}</strong> <span class="vw-mono-dim">${escapeHtml(pl.classification)} · ${(pl.richness * 100).toFixed(0)}%</span>
+                <div class="vw-mono-dim">${RESOURCES[pl.primaryResource].shortName} / ${RESOURCES[pl.secondaryResource].shortName}</div>
+              </div>
+              <button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-deploy="${escapeHtml(pl.id)}" ${!canDeploy || snap.player.credits < deployCost ? 'disabled' : ''}>Deploy (${deployCost.toLocaleString()} cr)</button>
+            </div>`,
+            )
+            .join('')}
+        </div>`
+      : '';
+
+    const outpostCards = snap.outposts
+      .map((op) => {
+        const opStar = snap.knownStars.find((s) => s.id === op.systemId);
+        const inSystem = op.systemId === star.id;
+        const used = getStorageUsed(op.storage);
+        const pct = Math.min(100, Math.round((used / Math.max(1, op.storageCapacity)) * 100));
+        const defMods = getOutpostDefenseModifiers(op, opStar);
+        const canEvolve =
+          op.tier === 'outpost' &&
+          snap.unlockedResearch.includes('colony_habitats') &&
+          (opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.structures));
+
+        const upgBtn = (track: OutpostUpgradeTrack, label: string, lvl: number) => {
+          const max = getOutpostUpgradeMaxLevel(track);
+          if (lvl >= max) return `<span class="vw-tag tag-safe">${label} MAX</span>`;
+          if (track === 'habitat' && op.tier !== 'colony') return '';
+          const c = getOutpostUpgradeCost(track, lvl);
+          return `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-upg="${escapeHtml(op.id)}:${track}" ${snap.player.credits < c ? 'disabled' : ''}>${label} L${lvl + 1} (${c.toLocaleString()})</button>`;
+        };
+
+        return `
+          <div class="vw-card">
+            <div class="vw-card-head">
+              <div>
+                <div class="vw-card-title">${escapeHtml(op.planetName)} <span class="vw-badge ${op.tier === 'colony' ? 'badge-safe' : 'badge-warn'}">${op.tier === 'colony' ? 'COLONY' : 'OUTPOST'}</span></div>
+                <div class="vw-mono-dim">${escapeHtml(op.systemName)} · ${RESOURCES[op.primaryResource].shortName}/${RESOURCES[op.secondaryResource].shortName} · Richness ${(op.richness * 100).toFixed(0)}%${defMods.orbitalTurretDps > 0 ? ` · ${defMods.orbitalTurretDps} DPS` : ''}</div>
+              </div>
+              ${op.tier === 'colony' ? `<span class="text-success vw-mono-dim">POP ${Math.floor(op.population)}</span>` : ''}
+            </div>
+            <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
+            <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³ · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}</div>
+            <div class="vw-btn-row">
+              ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
+              ${inSystem && op.refineryLevel > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-refuel="${escapeHtml(op.id)}">Refuel</button>` : ''}
+              ${upgBtn('extractor', 'Ext', op.extractorLevel)}
+              ${upgBtn('refinery', 'Ref', op.refineryLevel)}
+              ${upgBtn('defense', 'Def', op.defenseLevel)}
+              ${upgBtn('habitat', 'Hab', op.habitatLevel)}
+              ${
+                op.tier === 'outpost'
+                  ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-evolve="${escapeHtml(op.id)}" ${!canEvolve || snap.player.credits < OUTPOST_ECONOMY.evolveColonyCredits ? 'disabled' : ''}>Evolve (${OUTPOST_ECONOMY.evolveColonyCredits.toLocaleString()})</button>`
+                  : ''
+              }
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    body = deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
+  } else if (st.tab === 'build') {
+    const editingStruct = st.editingStructureId
+      ? snap.structures.find((s) => s.id === st.editingStructureId && s.systemId === star.id) ?? null
+      : null;
+    const val = validateModularGrid(st.draftGrid, snap.unlockedResearch);
+    const delta = editingStruct ? computeGridUpgradeDeltaCost(editingStruct.grid, st.draftGrid) : null;
+    const creditCost = delta ? delta.credits : val.totalCreditCost;
+    const oreCost = delta ? delta.ore : val.totalOreCost;
+
+    const paletteHtml = [
+      ...GRID_TILE_LIST.filter((t) => t.type !== 'core').map((t) => {
+        const locked = Boolean(t.requiresResearch && !snap.unlockedResearch.includes(t.requiresResearch));
+        return `<button type="button" class="vw-chip-btn ${st.selectedBrush === t.type ? 'active' : ''}" data-emp-brush="${t.type}" style="--chip-col:${t.color}" ${locked ? 'title="Research required"' : ''}>${t.short}${locked ? '🔒' : ''}</button>`;
+      }),
+      `<button type="button" class="vw-chip-btn ${st.selectedBrush === 'erase' ? 'active' : ''}" data-emp-brush="erase" style="--chip-col:#e05a4f">ERASE</button>`,
+    ].join('');
+
+    let gridCells = '';
+    for (let gy = 0; gy < GRID_SIZE; gy++) {
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
+        const key = gridKey(gx, gy);
+        const tileType = st.draftGrid[key];
+        const def = tileType ? GRID_TILES[tileType] : null;
+        const isCenter = gx === GRID_CENTER && gy === GRID_CENTER;
+        gridCells += `<button type="button" class="vw-grid-cell ${def ? 'filled' : ''} ${isCenter ? 'center' : ''}" data-testid="grid-cell-${gx}-${gy}" data-emp-cell="${key}" style="${def ? `border-color:${def.color};color:${def.color};background:${def.color}22` : ''}">
+          <span>${def ? def.short : '+'}</span>
+        </button>`;
+      }
+    }
+
+    const oreText = Object.entries(oreCost)
+      .filter(([, q]) => (q ?? 0) > 0)
+      .map(([rid, q]) => {
+        const r = rid as ResourceId;
+        const have = pooledCount(snap, r, true);
+        const ok = have >= (q ?? 0);
+        return `<span class="${ok ? 'text-success' : 'text-danger'}">${q} ${RESOURCES[r].shortName} (${have})</span>`;
+      })
+      .join(' · ') || 'None';
+
+    body = `
+      <div class="vw-card" data-testid="grid-builder">
+        <div class="vw-builder-top">
+          <input id="emp-struct-name" class="vw-input" type="text" maxlength="48" value="${escapeHtml(editingStruct ? editingStruct.name : st.draftName)}" placeholder="Station Name" ${editingStruct ? 'disabled' : ''} />
+          <div class="vw-btn-row">
+            <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-preset="starter">Starter</button>
+            <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-preset="relay">Relay Citadel</button>
+            ${editingStruct ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-new-struct="1">New Station</button>` : ''}
+          </div>
+        </div>
+        <div class="vw-chip-palette">${paletteHtml}</div>
+        <div class="vw-modular-grid">${gridCells}</div>
+        <div class="vw-builder-stats">
+          <span class="${val.netPower >= 0 ? 'text-teal' : 'text-danger'}">PWR ${val.netPower >= 0 ? '+' : ''}${val.netPower} (${val.powerGenerated}/${val.powerDraw})</span>
+          <span>SHD ${val.maxShield}</span>
+          <span>VLT ${val.storageCapacity} m³</span>
+          <span>DPS ${val.turretDps}</span>
+          ${val.hasJumpRelay ? '<span class="text-teal">RELAY</span>' : ''}
+          ${val.hasMarket ? '<span class="text-success">MKT</span>' : ''}
+          ${val.hasShipyard ? '<span class="text-amber">SYD</span>' : ''}
+        </div>
+        ${
+          val.errors.length > 0
+            ? `<div class="vw-val-errors">${val.errors.map((e) => `<div>• ${escapeHtml(e)}</div>`).join('')}</div>`
+            : `<div class="vw-val-ok">✓ Structure valid — connected &amp; powered</div>`
+        }
+        <div class="vw-mono-dim">Cost: <strong class="${snap.player.credits >= creditCost ? 'text-amber' : 'text-danger'}">${creditCost.toLocaleString()} cr</strong> · Ore (pooled): ${oreText}</div>
+        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-commit-struct="1" ${!val.valid ? 'disabled' : ''}>
+          ${editingStruct ? `Apply Grid Upgrade to ${escapeHtml(editingStruct.name)}` : `Construct in ${escapeHtml(star.name)}`}
+        </button>
+      </div>
+    `;
+  } else if (st.tab === 'research') {
+    const relics = pooledCount(snap, 'relic', snap.player.jumpTransit === null);
+    body = `
+      <div class="vw-mono-dim" style="margin-bottom:8px;">Available Precursor Relics (cargo + local depots): <strong class="text-amber">${relics}</strong></div>
+      <div class="vw-emp-grid">
+        ${RESEARCH_LIST.map((r) => {
+          const done = snap.unlockedResearch.includes(r.id);
+          const prereqOk = !r.prereq || snap.unlockedResearch.includes(r.prereq);
+          const canAfford = snap.player.credits >= r.costCredits && relics >= r.costRelics;
+          return `
+            <div class="vw-card ${done ? 'card-done' : ''}">
+              <div class="vw-card-title">${escapeHtml(r.name)} ${done ? '<span class="vw-badge badge-safe">DONE</span>' : ''}</div>
+              <p class="vw-muted-note">${escapeHtml(r.summary)}</p>
+              <div class="vw-mono-dim text-teal">${escapeHtml(r.effectLabel)}</div>
+              <div class="vw-list-row" style="margin-top:8px;">
+                <span class="vw-mono-dim">${r.costCredits.toLocaleString()} cr${r.costRelics > 0 ? ` · ${r.costRelics} Relic` : ''}${r.prereq && !prereqOk ? ` · Req: ${escapeHtml(RESEARCH_TREE[r.prereq].name)}` : ''}</span>
+                ${
+                  done
+                    ? ''
+                    : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-research="${r.id}" ${!prereqOk || !canAfford ? 'disabled' : ''}>Research</button>`
+                }
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    `;
+  } else if (st.tab === 'fleet') {
+    const charted = snap.knownStars.filter((s) => snap.chartedSystemIds.has(s.id));
+    const targetStar = snap.knownStars.find((s) => s.id === st.fleetTargetId) ?? star;
+    const marketStars = charted.filter((s) => hasSystemMarket(s.id, snap.knownStars, snap.structures));
+    const validResources = RESOURCE_LIST.filter((r) =>
+      st.fleetRole === 'miner'
+        ? isResourceMineableInSystem(r.id, targetStar)
+        : r.id !== 'relic',
+    );
+    const hasFleetTech = snap.unlockedResearch.includes('fleet_ai');
+    const def = FLEET_SHIP_DEFS[st.fleetRole];
+
+    const shipsHtml = snap.fleetShips
+      .map((s) => {
+        const homeName = snap.knownStars.find((x) => x.id === s.homeSystemId)?.name ?? s.homeSystemId;
+        const tgtName = snap.knownStars.find((x) => x.id === s.targetSystemId)?.name ?? s.targetSystemId;
+        const pct = Math.min(100, Math.round(s.cycleProgress * 100));
+        return `
+          <div class="vw-card">
+            <div class="vw-card-head">
+              <div>
+                <div class="vw-card-title">${escapeHtml(s.name)} <span class="vw-badge badge-safe">${s.role.toUpperCase()}</span></div>
+                <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)} · ${s.state.toUpperCase()} · ${RESOURCES[s.resourceId].shortName}</div>
+              </div>
+              <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}">Scrap</button>
+            </div>
+            <div class="vw-bar-track"><div class="vw-bar-fill fill-amber" style="width:${pct}%"></div></div>
+            <div class="vw-mono-dim">Earned: ${s.totalCreditsGenerated.toLocaleString()} cr · Moved: ${s.totalUnitsMoved}</div>
+          </div>`;
+      })
+      .join('');
+
+    body = `
+      <div class="vw-card">
+        <div class="vw-card-title">Commission AI Ship ${!hasFleetTech ? '<span class="vw-tag tag-warn">Needs Fleet AI</span>' : !canCommissionHere ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>' : ''}</div>
+        <div class="vw-form-grid">
+          <select id="emp-fleet-role" class="vw-input">
+            <option value="miner" ${st.fleetRole === 'miner' ? 'selected' : ''}>AI Auto-Miner (${FLEET_SHIP_DEFS.miner.costCredits} cr)</option>
+            <option value="hauler" ${st.fleetRole === 'hauler' ? 'selected' : ''}>AI Freighter Hauler (${FLEET_SHIP_DEFS.hauler.costCredits} cr)</option>
+            <option value="escort" ${st.fleetRole === 'escort' ? 'selected' : ''}>AI Patrol Escort (${FLEET_SHIP_DEFS.escort.costCredits} cr)</option>
+          </select>
+          <select id="emp-fleet-target" class="vw-input">
+            ${charted.map((s) => `<option value="${escapeHtml(s.id)}" ${st.fleetTargetId === s.id ? 'selected' : ''}>Target: ${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+          <select id="emp-fleet-home" class="vw-input">
+            ${(marketStars.length ? marketStars : charted).map((s) => `<option value="${escapeHtml(s.id)}" ${st.fleetHomeId === s.id ? 'selected' : ''}>Home: ${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+          ${
+            st.fleetRole !== 'escort'
+              ? `<select id="emp-fleet-res" class="vw-input">${validResources.map((r) => `<option value="${r.id}" ${st.fleetResource === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}</select>`
+              : ''
+          }
+        </div>
+        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-commission="1" ${!hasFleetTech || !canCommissionHere || snap.player.credits < def.costCredits ? 'disabled' : ''}>
+          Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)
+        </button>
+      </div>
+      ${shipsHtml || '<p class="vw-muted-note">No automated fleet ships commissioned yet.</p>'}
+    `;
+  }
+
+  return `<div class="vw-subtabs">${tabsHtml}</div><div class="vw-emp-body">${body}</div>`;
+}
+
+export function bindEmpireEvents(
+  container: HTMLElement,
+  snap: SimStateSnapshot,
+  st: EmpireUiState,
+  dispatch: (cmd: SimCommand) => void,
+  rerender: () => void,
+): void {
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.tab = btn.dataset.empTab as EmpireTab;
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-deploy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'DEPLOY_OUTPOST', planetId: btn.dataset.empDeploy! });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-collect]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'COLLECT_OUTPOST', outpostId: btn.dataset.empCollect! });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-refuel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: btn.dataset.empRefuel! });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-upg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [outpostId, upgrade] = btn.dataset.empUpg!.split(':');
+      dispatch({ type: 'UPGRADE_OUTPOST', outpostId, upgrade: upgrade as OutpostUpgradeTrack });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-evolve]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'EVOLVE_COLONY', outpostId: btn.dataset.empEvolve! });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-research]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: btn.dataset.empResearch as SimCommand extends never ? never : typeof RESEARCH_LIST[number]['id'] });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-brush]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.selectedBrush = btn.dataset.empBrush as GridTileType | 'erase';
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-cell]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.empCell!;
+      if (key === `${GRID_CENTER},${GRID_CENTER}`) return;
+      if (st.selectedBrush === 'erase') {
+        delete st.draftGrid[key];
+      } else {
+        st.draftGrid[key] = st.selectedBrush;
+      }
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.draftGrid = btn.dataset.empPreset === 'relay' ? createJumpRelayPresetGrid() : createStarterStationGrid();
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-edit-struct]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = snap.structures.find((s) => s.id === btn.dataset.empEditStruct);
+      if (!target) return;
+      st.editingStructureId = target.id;
+      st.draftGrid = { ...target.grid };
+      st.draftName = target.name;
+      st.tab = 'build';
+      rerender();
+    });
+  });
+
+  container.querySelector('[data-emp-new-struct]')?.addEventListener('click', () => {
+    st.editingStructureId = null;
+    st.draftGrid = createStarterStationGrid();
+    rerender();
+  });
+
+  const nameInput = container.querySelector<HTMLInputElement>('#emp-struct-name');
+  nameInput?.addEventListener('input', () => {
+    st.draftName = nameInput.value;
+  });
+
+  container.querySelector('[data-emp-commit-struct]')?.addEventListener('click', () => {
+    if (st.editingStructureId) {
+      dispatch({ type: 'UPDATE_STRUCTURE_GRID', structureId: st.editingStructureId, grid: { ...st.draftGrid } });
+    } else {
+      dispatch({ type: 'BUILD_STRUCTURE', name: st.draftName || 'Orbital Station', grid: { ...st.draftGrid } });
+    }
+    rerender();
+  });
+
+  container.querySelector<HTMLSelectElement>('#emp-fleet-role')?.addEventListener('change', (e) => {
+    st.fleetRole = (e.target as HTMLSelectElement).value as AutomatedShipRole;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('#emp-fleet-target')?.addEventListener('change', (e) => {
+    st.fleetTargetId = (e.target as HTMLSelectElement).value;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('#emp-fleet-home')?.addEventListener('change', (e) => {
+    st.fleetHomeId = (e.target as HTMLSelectElement).value;
+    rerender();
+  });
+  container.querySelector<HTMLSelectElement>('#emp-fleet-res')?.addEventListener('change', (e) => {
+    st.fleetResource = (e.target as HTMLSelectElement).value as ResourceId;
+  });
+
+  container.querySelector('[data-emp-commission]')?.addEventListener('click', () => {
+    const tgt = snap.knownStars.find((s) => s.id === st.fleetTargetId) ?? snap.activeSystem.star;
+    const valid = RESOURCE_LIST.filter((r) =>
+      st.fleetRole === 'miner' ? isResourceMineableInSystem(r.id, tgt) : r.id !== 'relic',
+    );
+    const chosenRes = valid.some((r) => r.id === st.fleetResource) ? st.fleetResource : (valid[0]?.id ?? 'ferrite');
+    dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: st.fleetRole,
+      homeSystemId: st.fleetHomeId,
+      targetSystemId: st.fleetTargetId,
+      resourceId: chosenRes,
+    });
+    rerender();
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-decomm]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: btn.dataset.empDecomm! });
+      rerender();
+    });
+  });
+}

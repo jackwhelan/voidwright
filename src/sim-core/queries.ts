@@ -1,0 +1,266 @@
+import {
+  BASE_FUEL_PER_LY,
+  HULLS,
+  INSURANCE_POLICIES,
+  MODULES,
+  RESOURCES,
+  SLOT_ORDER,
+} from './catalog';
+import { isRelayLinked } from './empire';
+import type {
+  ComputedShipStats,
+  InsuranceTierId,
+  JumpAssessment,
+  MiningEstimate,
+  ModularStructure,
+  PlayerState,
+  RelayLink,
+  ResearchId,
+  ResourceId,
+  SimStateSnapshot,
+  StarSystemDef,
+} from './types';
+
+/**
+ * Superlinear hyperspace transit duration curve:
+ * - Close intra-cluster jumps (~5-8.5 LY): ~4-7 seconds
+ * - First Void Gulf crossings (~16-23 LY): ~25-41 seconds
+ * - Deep T3/Meridian leaps (~40-52.8 LY): ~1m 40s - 2m 48s
+ * - Relay-linked jumps: -70% duration (min 3s)
+ */
+export function computeJumpDurationSec(
+  distanceLY: number,
+  isGulfCrossing: boolean,
+  relayLinked = false,
+): number {
+  const base = Math.max(
+    4,
+    Math.round(2.5 + 0.052 * Math.pow(Math.max(0, distanceLY), 2.02) + (isGulfCrossing ? 8 : 0)),
+  );
+  return relayLinked ? Math.max(3, Math.round(base * 0.3)) : base;
+}
+
+export function formatEta(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  if (s < 60) return `${s}s`;
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${mins}m ${rem.toString().padStart(2, '0')}s`;
+}
+
+export function computeShipStats(
+  player: Pick<PlayerState, 'hullId' | 'equipped'>,
+  unlockedResearch: readonly ResearchId[] = [],
+): ComputedShipStats {
+  const hull = HULLS[player.hullId] ?? HULLS.vesper;
+  const drive = MODULES[player.equipped.drive] ?? MODULES.drive_t1;
+  const tank = MODULES[player.equipped.tank] ?? MODULES.tank_t1;
+  const scanner = MODULES[player.equipped.scanner] ?? MODULES.scanner_t1;
+  const shield = MODULES[player.equipped.shield] ?? MODULES.shield_t1;
+  const mining = MODULES[player.equipped.mining] ?? MODULES.mining_t1;
+  const weapon = MODULES[player.equipped.weapon] ?? MODULES.weapon_t1;
+
+  const hasOverdrive = unlockedResearch.includes('precursor_overdrive');
+  const overdriveJumpMult = hasOverdrive ? 1.2 : 1.0;
+  const overdriveMiningMult = hasOverdrive ? 1.25 : 1.0;
+
+  let modulesValue = 0;
+  for (const slot of SLOT_ORDER) {
+    modulesValue += (MODULES[player.equipped[slot]] ?? MODULES[`${slot}_t1`]).cost;
+  }
+
+  return {
+    maxHull: hull.maxHull,
+    maxShield: shield.shieldMax ?? 80,
+    shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult,
+    maxSpeed: hull.baseSpeed,
+    turnRate: hull.turnRate,
+    cargoCapacity: hull.cargoCapacity,
+    maxFuel: tank.fuelCapacity ?? 100,
+    jumpRangeLY: Number(((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * overdriveJumpMult).toFixed(1)),
+    scanRangeLY: Number(((scanner.scanRangeLY ?? 12) * hull.scanRangeMult).toFixed(1)),
+    hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
+    miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * overdriveMiningMult,
+    miningRange: mining.miningRange ?? 160,
+    weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult,
+    weaponRange: weapon.weaponRange ?? 240,
+    weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
+    fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult,
+    totalAssetValue: Math.max(400, hull.cost + modulesValue),
+  };
+}
+
+export function computeCargoUsed(cargo: Partial<Record<ResourceId, number>>): number {
+  let used = 0;
+  for (const [id, qty] of Object.entries(cargo)) {
+    if (!qty || !Number.isFinite(qty) || qty <= 0) continue;
+    const res = RESOURCES[id as ResourceId];
+    if (!res) continue;
+    used += qty * res.volumePerUnit;
+  }
+  return Number(used.toFixed(1));
+}
+
+export interface JumpAssessmentInput {
+  currentStar: StarSystemDef;
+  targetStar: StarSystemDef | undefined;
+  player: Pick<PlayerState, 'fuel' | 'jumpTransit'>;
+  stats: Pick<ComputedShipStats, 'fuelPerLY' | 'jumpRangeLY'>;
+  charted: boolean;
+  structures: readonly ModularStructure[];
+  relayLinks?: readonly RelayLink[];
+}
+
+export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
+  const { currentStar, targetStar, player, stats, charted, structures, relayLinks } = input;
+  if (!targetStar) {
+    return {
+      canJump: false,
+      reason: 'Unknown system',
+      reasons: ['Unknown system'],
+      distanceLY: 0,
+      fuelCost: 0,
+      transitDurationSec: 0,
+      durationSec: 0,
+      hasReturnFuel: false,
+      isGulfCrossing: false,
+      isRelayLinked: false,
+    };
+  }
+
+  const relayLinked =
+    isRelayLinked(currentStar.id, targetStar.id, structures) ||
+    Boolean(
+      relayLinks?.some(
+        (l) =>
+          (l.fromSystemId === currentStar.id && l.toSystemId === targetStar.id) ||
+          (l.fromSystemId === targetStar.id && l.toSystemId === currentStar.id),
+      ),
+    );
+
+  const distanceLY = Math.hypot(targetStar.x - currentStar.x, targetStar.y - currentStar.y);
+  const isGulfCrossing = targetStar.clusterId !== currentStar.clusterId;
+
+  if (player.jumpTransit) {
+    const r = 'Already in lightspeed transit';
+    return {
+      canJump: false,
+      reason: r,
+      reasons: [r],
+      distanceLY,
+      fuelCost: 0,
+      transitDurationSec: 0,
+      durationSec: 0,
+      hasReturnFuel: false,
+      isGulfCrossing,
+      isRelayLinked: relayLinked,
+    };
+  }
+
+  if (targetStar.id === currentStar.id) {
+    const r = 'Already in system';
+    return {
+      canJump: false,
+      reason: r,
+      reasons: [r],
+      distanceLY: 0,
+      fuelCost: 0,
+      transitDurationSec: 0,
+      durationSec: 0,
+      hasReturnFuel: true,
+      isGulfCrossing: false,
+      isRelayLinked: false,
+    };
+  }
+
+  const baseFuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? 1.15 : 0.85));
+  const fuelCost = relayLinked ? Math.max(1, Math.ceil(baseFuelCost * 0.35)) : baseFuelCost;
+  const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing, relayLinked);
+
+  const reasons: string[] = [];
+  if (!charted) {
+    reasons.push('Uncharted — upgrade Deep Scanner and run Ping');
+  }
+  if (!relayLinked && distanceLY > stats.jumpRangeLY) {
+    reasons.push(`Out of jump range (${distanceLY.toFixed(1)} LY > ${stats.jumpRangeLY.toFixed(1)} LY)`);
+  }
+  if (player.fuel < fuelCost) {
+    reasons.push(`Insufficient fuel (need ${fuelCost}, have ${Math.floor(player.fuel)})`);
+  }
+
+  const canJump = reasons.length === 0;
+  return {
+    canJump,
+    reason: canJump ? null : reasons[0],
+    reasons,
+    distanceLY,
+    fuelCost,
+    transitDurationSec,
+    durationSec: transitDurationSec,
+    hasReturnFuel: canJump ? player.fuel >= fuelCost * 2 : false,
+    isGulfCrossing,
+    isRelayLinked: relayLinked,
+  };
+}
+
+export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: string): JumpAssessment {
+  const targetStar = snap.knownStars.find((s) => s.id === targetSystemId);
+  return assessJumpCore({
+    currentStar: snap.activeSystem.star,
+    targetStar,
+    player: snap.player,
+    stats: snap.stats,
+    charted: snap.chartedSystemIds.has(targetSystemId),
+    structures: snap.structures,
+    relayLinks: snap.relayLinks,
+  });
+}
+
+export function estimateMiningFromSnapshot(
+  snap: Pick<SimStateSnapshot, 'activeSystem' | 'player' | 'unlockedResearch'> & {
+    stats?: ComputedShipStats;
+    cargoUsed?: number;
+  },
+  asteroidId: string,
+): MiningEstimate | null {
+  const ast = snap.activeSystem.asteroids.find((a) => a.id === asteroidId);
+  if (!ast || ast.amount <= 0) return null;
+
+  const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
+  const cargoUsed = snap.cargoUsed ?? computeCargoUsed(snap.player.cargo);
+  const res = RESOURCES[ast.resourceId];
+  const freeVol = Math.max(0, stats.cargoCapacity - cargoUsed);
+  const unitsToFillCargo = Math.floor(freeVol / res.volumePerUnit);
+  const dist = Math.hypot(ast.x - snap.player.x, ast.y - snap.player.y);
+  const inRange = dist <= stats.miningRange;
+  const isActivelyMining = snap.player.order.type === 'MINE' && snap.player.order.targetId === ast.id;
+  const remainder = isActivelyMining && inRange ? snap.player.miningRemainder : 0;
+  const approachSec =
+    isActivelyMining && !inRange ? Math.max(0, (dist - stats.miningRange) / stats.maxSpeed) : 0;
+
+  const secondsToFull =
+    unitsToFillCargo <= 0
+      ? 0
+      : approachSec + Math.max(0, unitsToFillCargo - remainder) / stats.miningYieldPerSec;
+  const secondsToDeplete =
+    approachSec + Math.max(0, ast.amount - remainder) / stats.miningYieldPerSec;
+
+  return {
+    targetId: ast.id,
+    inRange,
+    unitsToFillCargo,
+    secondsToFull,
+    secondsToDeplete,
+    depletesBeforeFull: unitsToFillCargo > 0 && ast.amount < unitsToFillCargo,
+  };
+}
+
+export function quoteInsuranceFromSnapshot(
+  snap: Pick<SimStateSnapshot, 'player' | 'unlockedResearch'> & { stats?: ComputedShipStats },
+  tierId: InsuranceTierId,
+): number {
+  const policy = INSURANCE_POLICIES[tierId];
+  if (!policy) return 0;
+  const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
+  return Math.round(stats.totalAssetValue * policy.premiumRate);
+}

@@ -1,6 +1,9 @@
 import { RESOURCES } from '../sim-core/catalog';
-import { formatEta, type VoidwrightSim } from '../sim-core/simulation';
-import type { HullId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
+import { parseGridKey } from '../sim-core/modular';
+import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
+import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
+import type { HullId, ModularStructure, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -98,7 +101,6 @@ export class TacticalRenderer {
   }
 
   render(
-    sim: VoidwrightSim,
     snap: SimStateSnapshot,
     mode: ViewMode,
     cam: CameraState,
@@ -131,7 +133,7 @@ export class TacticalRenderer {
     if (mode === 'system') {
       this.renderSystemView(snap, cam);
     } else {
-      this.renderArchipelagoView(sim, snap, cam, selectedStarId, hoveredStarId);
+      this.renderArchipelagoView(snap, cam, selectedStarId, hoveredStarId);
     }
   }
 
@@ -303,10 +305,13 @@ export class TacticalRenderer {
     ctx.arc(0, 0, sys.star.starRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Planets
+    // Planets (with Outpost / Living Colony orbital indicator rings & selection)
     for (const pl of sys.planets) {
       const x = Math.cos(pl.orbitAngle) * pl.orbitRadius;
       const y = Math.sin(pl.orbitAngle) * pl.orbitRadius;
+      const selected = p.selectedTargetId === pl.id;
+      const op = snap.outposts.find((o) => o.planetId === pl.id);
+
       ctx.fillStyle = pl.color;
       ctx.beginPath();
       ctx.arc(x, y, pl.radius, 0, Math.PI * 2);
@@ -319,13 +324,27 @@ export class TacticalRenderer {
         ctx.ellipse(x, y, pl.radius * 1.75, pl.radius * 0.55, 0.4, 0, Math.PI * 2);
         ctx.stroke();
       }
-      this.drawLabel(x, y + pl.radius + 14 / cam.sysZoom, pl.name, 'rgba(155, 174, 196, 0.55)', cam.sysZoom);
+      if (op) {
+        ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
+        ctx.lineWidth = 1.8 / cam.sysZoom;
+        ctx.beginPath();
+        ctx.arc(x, y, pl.radius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+        this.drawLabel(
+          x,
+          y - pl.radius - 13 / cam.sysZoom,
+          op.tier === 'colony' ? `COLONY · ${Math.floor(op.population)}` : `OUTPOST L${op.extractorLevel}`,
+          op.tier === 'colony' ? '#5bbd86' : '#e5a445',
+          cam.sysZoom,
+        );
+      }
+      if (selected) this.drawSelectionBrackets(x, y, pl.radius + 10, '#4cc9c0', cam.sysZoom);
+      this.drawLabel(x, y + pl.radius + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
     }
 
     // Stations (Cradle Exchange)
     for (const st of sys.stations) {
       const selected = p.selectedTargetId === st.id;
-      // Docking ring perimeter
       ctx.save();
       ctx.setLineDash([5 / cam.sysZoom, 5 / cam.sysZoom]);
       ctx.strokeStyle = selected ? 'rgba(76, 201, 192, 0.55)' : 'rgba(76, 201, 192, 0.24)';
@@ -335,7 +354,6 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
 
-      // Octagonal tactical station core
       ctx.save();
       ctx.translate(st.x, st.y);
       ctx.rotate(snap.simTime * 0.14);
@@ -355,6 +373,101 @@ export class TacticalRenderer {
 
       if (selected) this.drawSelectionBrackets(st.x, st.y, 34, '#4cc9c0', cam.sysZoom);
       this.drawLabel(st.x, st.y - 34 / cam.sysZoom, st.name.toUpperCase(), '#4cc9c0', cam.sysZoom);
+    }
+
+    // Player & Shared Modular 5x5 Structures
+    const localStructures: Array<ModularStructure & { ownerCallsign?: string; tollCredits?: number }> = [];
+    if (snap.multiplayer?.sharedStructures?.length) {
+      for (const ss of snap.multiplayer.sharedStructures) {
+        if (ss.systemId === sys.star.id) localStructures.push(ss);
+      }
+    } else {
+      for (const st of snap.structures) {
+        if (st.systemId === sys.star.id) localStructures.push(st);
+      }
+    }
+    for (const ms of localStructures) {
+      const selected = p.selectedTargetId === ms.id;
+      ctx.save();
+      ctx.setLineDash([4 / cam.sysZoom, 4 / cam.sysZoom]);
+      ctx.strokeStyle = selected ? 'rgba(229, 164, 69, 0.58)' : 'rgba(148, 175, 204, 0.22)';
+      ctx.lineWidth = 1.1 / cam.sysZoom;
+      ctx.beginPath();
+      ctx.arc(ms.x, ms.y, STRUCTURE_DOCK_RADIUS, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      if (ms.hasJumpRelay) {
+        ctx.save();
+        ctx.translate(ms.x, ms.y);
+        ctx.rotate(-snap.simTime * 0.4);
+        ctx.strokeStyle = 'rgba(93, 224, 214, 0.65)';
+        ctx.lineWidth = 1.6 / cam.sysZoom;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 1.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, Math.PI * 1.6, Math.PI * 2.0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const cellSz = 11;
+      for (const [k, tileType] of Object.entries(ms.grid)) {
+        const parsed = parseGridKey(k);
+        if (!parsed) continue;
+        const [gx, gy] = parsed;
+        const def = GRID_TILES[tileType];
+        if (!def) continue;
+        const tx = ms.x + (gx - GRID_CENTER) * cellSz - cellSz * 0.5;
+        const ty = ms.y + (gy - GRID_CENTER) * cellSz - cellSz * 0.5;
+        ctx.fillStyle = def.color;
+        ctx.fillRect(tx + 0.8, ty + 0.8, cellSz - 1.6, cellSz - 1.6);
+        ctx.strokeStyle = '#080c12';
+        ctx.lineWidth = 0.8 / cam.sysZoom;
+        ctx.strokeRect(tx + 0.8, ty + 0.8, cellSz - 1.6, cellSz - 1.6);
+      }
+
+      if (selected) this.drawSelectionBrackets(ms.x, ms.y, 40, '#e5a445', cam.sysZoom);
+      const tag = ms.hasJumpRelay ? `${ms.name} [RELAY]` : ms.name;
+      this.drawLabel(ms.x, ms.y - 44 / cam.sysZoom, tag.toUpperCase(), ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
+      if (ms.ownerCallsign && ms.tollCredits && ms.tollCredits > 0) {
+        this.drawLabel(ms.x, ms.y + 44 / cam.sysZoom, `TOLL ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
+      }
+    }
+
+    // Hydrated AI Automated Fleet Ships
+    for (const ship of snap.fleetShips) {
+      if (getAutomatedShipVisibleSystemId(ship) !== sys.star.id) continue;
+      if (ship.x === 0 && ship.y === 0) continue;
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.rotate(ship.angle);
+      const col = ship.role === 'escort' ? '#4cc9c0' : ship.role === 'hauler' ? '#e5a445' : '#5bbd86';
+      ctx.fillStyle = '#0f1822';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5 / cam.sysZoom;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-7, -5.5);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-7, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      this.drawLabel(ship.x, ship.y + 13 / cam.sysZoom, ship.role.toUpperCase(), col, cam.sysZoom);
+    }
+
+    // Remote Multiplayer Peers
+    if (snap.multiplayer?.peers?.length) {
+      for (const peer of snap.multiplayer.peers) {
+        if (peer.dockedStationId) continue;
+        const speed = Math.hypot(peer.vx, peer.vy);
+        const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom);
+        this.drawLabel(peer.x, peer.y - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
+      }
     }
 
     // Asteroids
@@ -562,7 +675,6 @@ export class TacticalRenderer {
   }
 
   private renderArchipelagoView(
-    sim: VoidwrightSim,
     snap: SimStateSnapshot,
     cam: CameraState,
     selectedStarId: string | null,
@@ -674,6 +786,48 @@ export class TacticalRenderer {
       }
     }
 
+    // Jump Relay Network Conduits bridging Void Gulfs
+    const relayStarIds = new Set<string>();
+    for (const link of snap.relayLinks) {
+      const a = starMap.get(link.fromSystemId);
+      const b = starMap.get(link.toSystemId);
+      if (!a || !b) continue;
+      relayStarIds.add(a.id);
+      relayStarIds.add(b.id);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(93, 224, 214, 0.62)';
+      ctx.lineWidth = 2.0 / cam.mapZoom;
+      ctx.setLineDash([6 / cam.mapZoom, 4 / cam.mapZoom]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const pulseT = (snap.simTime * 0.28) % 1;
+      const px = a.x + (b.x - a.x) * pulseT;
+      const py = a.y + (b.y - a.y) * pulseT;
+      ctx.fillStyle = '#5de0d6';
+      ctx.beginPath();
+      ctx.arc(px, py, 2.6 / cam.mapZoom, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Gliding AI Hauler Transit Blips
+    for (const ship of snap.fleetShips) {
+      if (ship.role !== 'hauler' || (ship.state !== 'transit_back' && ship.state !== 'transit_out')) continue;
+      const from = starMap.get(ship.state === 'transit_back' ? ship.targetSystemId : ship.homeSystemId);
+      const to = starMap.get(ship.state === 'transit_back' ? ship.homeSystemId : ship.targetSystemId);
+      if (!from || !to) continue;
+      const t = Math.max(0, Math.min(1, ship.cycleProgress));
+      const bx = from.x + (to.x - from.x) * t;
+      const by = from.y + (to.y - from.y) * t;
+      ctx.fillStyle = '#e5a445';
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.8 / cam.mapZoom, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Draw Stars (Charted vs Uncharted Faint Signatures)
     for (const star of snap.knownStars) {
       const charted = snap.chartedSystemIds.has(star.id);
@@ -703,6 +857,26 @@ export class TacticalRenderer {
         ctx.arc(star.x, star.y, r + 3.5 / cam.mapZoom, 0, Math.PI * 2);
         ctx.stroke();
       }
+      if (relayStarIds.has(star.id)) {
+        const d = r + 5.5 / cam.mapZoom;
+        ctx.strokeStyle = '#5de0d6';
+        ctx.lineWidth = 1.2 / cam.mapZoom;
+        ctx.beginPath();
+        ctx.moveTo(star.x, star.y - d);
+        ctx.lineTo(star.x + d, star.y);
+        ctx.lineTo(star.x, star.y + d);
+        ctx.lineTo(star.x - d, star.y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      const hasOutpost = snap.outposts.some((o) => o.systemId === star.id);
+      const hasColony = snap.outposts.some((o) => o.systemId === star.id && o.tier === 'colony');
+      if (hasOutpost) {
+        ctx.fillStyle = hasColony ? '#5bbd86' : '#e5a445';
+        ctx.beginPath();
+        ctx.arc(star.x + r + 3 / cam.mapZoom, star.y - r - 2 / cam.mapZoom, 2.4 / cam.mapZoom, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       if (isCurrent) {
         ctx.strokeStyle = '#4cc9c0';
@@ -716,7 +890,6 @@ export class TacticalRenderer {
         this.drawSelectionBrackets(star.x, star.y, 12 / cam.mapZoom, isSelected ? '#e5a445' : '#4cc9c0', cam.mapZoom);
       }
 
-      // 2D radial outward label placement keeps every star label clear of cluster center & neighbors
       const cl = clusterCenterMap.get(star.clusterId);
       const relX = cl ? star.x - cl.centerX : 0;
       const relY = cl ? star.y - cl.centerY : 0;
@@ -743,9 +916,8 @@ export class TacticalRenderer {
       const t = Math.max(0, Math.min(1, transit.elapsed / transit.duration));
       const sx = transit.fromX + (transit.targetX - transit.fromX) * t;
       const sy = transit.fromY + (transit.targetY - transit.fromY) * t;
-      const routeCol = transit.isGulfCrossing ? '#e5a445' : '#4cc9c0';
+      const routeCol = transit.isRelayJump ? '#5de0d6' : transit.isGulfCrossing ? '#e5a445' : '#4cc9c0';
 
-      // Remaining path (dashed)
       ctx.save();
       ctx.setLineDash([4 / cam.mapZoom, 4 / cam.mapZoom]);
       ctx.strokeStyle = 'rgba(148, 195, 210, 0.45)';
@@ -755,7 +927,6 @@ export class TacticalRenderer {
       ctx.lineTo(transit.targetX, transit.targetY);
       ctx.stroke();
 
-      // Traveled path (solid glowing)
       ctx.setLineDash([]);
       ctx.strokeStyle = routeCol;
       ctx.lineWidth = 2.4 / cam.mapZoom;
@@ -765,7 +936,6 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
 
-      // Live directional ship blip
       const heading = Math.atan2(transit.targetY - transit.fromY, transit.targetX - transit.fromX);
       ctx.save();
       ctx.translate(sx, sy);
@@ -785,7 +955,7 @@ export class TacticalRenderer {
       this.drawPillLabel(
         sx,
         sy - 16 / cam.mapZoom,
-        `IN TRANSIT · ETA ${formatEta(etaLeft)}`,
+        `${transit.isRelayJump ? 'RELAY' : 'IN TRANSIT'} · ETA ${formatEta(etaLeft)}`,
         routeCol,
         cam.mapZoom,
       );
@@ -796,12 +966,14 @@ export class TacticalRenderer {
     if (previewId && previewId !== currentStar.id) {
       const target = starMap.get(previewId);
       if (target) {
-        const assess = sim.getJumpAssessment(target.id);
+        const assess = assessJumpFromSnapshot(snap, target.id);
         const lineColor = !assess.canJump
           ? '#e05a4f'
-          : assess.hasReturnFuel
-            ? '#4cc9c0'
-            : '#e5a445';
+          : assess.isRelayLinked
+            ? '#5de0d6'
+            : assess.hasReturnFuel
+              ? '#4cc9c0'
+              : '#e5a445';
         ctx.save();
         ctx.setLineDash(assess.canJump ? [] : [5 / cam.mapZoom, 4 / cam.mapZoom]);
         ctx.strokeStyle = lineColor;
@@ -815,9 +987,10 @@ export class TacticalRenderer {
         const midX = (currentStar.x + target.x) * 0.5;
         const midY = (currentStar.y + target.y) * 0.5;
         const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
+        const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
         const tag = assess.canJump
-          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
-          : `${assess.distanceLY.toFixed(1)} LY · ${etaStr} · BLOCKED`;
+          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
+          : `${assess.distanceLY.toFixed(1)} LY · ${etaStr}${relayTag} · BLOCKED`;
         this.drawPillLabel(midX, midY - 12 / cam.mapZoom, tag, lineColor, cam.mapZoom);
       }
     }
@@ -1028,14 +1201,25 @@ export class TacticalRenderer {
 
   private findEntityPos(snap: SimStateSnapshot, id: string): { x: number; y: number } | null {
     const s = snap.activeSystem;
-    return (
+    const base =
       s.asteroids.find((a) => a.id === id) ??
       s.stations.find((x) => x.id === id) ??
       s.drones.find((x) => x.id === id) ??
       s.derelicts.find((x) => x.id === id) ??
-      s.wrecks.find((x) => x.id === id) ??
-      null
-    );
+      s.wrecks.find((x) => x.id === id);
+    if (base) return base;
+    const mod =
+      snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === s.star.id) ??
+      snap.structures.find((x) => x.id === id && x.systemId === s.star.id);
+    if (mod) return { x: mod.x, y: mod.y };
+    const pl = s.planets.find((x) => x.id === id);
+    if (pl) {
+      return {
+        x: Math.cos(pl.orbitAngle) * pl.orbitRadius,
+        y: Math.sin(pl.orbitAngle) * pl.orbitRadius,
+      };
+    }
+    return null;
   }
 
   /** Hit-tests entities in local System View. */
@@ -1056,8 +1240,19 @@ export class TacticalRenderer {
     for (const st of s.stations) {
       if (Math.hypot(st.x - wx, st.y - wy) <= 34 + pad) return { id: st.id, kind: 'station' };
     }
+    const localStructs = snap.multiplayer?.sharedStructures?.length
+      ? snap.multiplayer.sharedStructures.filter((x) => x.systemId === s.star.id)
+      : snap.structures.filter((x) => x.systemId === s.star.id);
+    for (const ms of localStructs) {
+      if (Math.hypot(ms.x - wx, ms.y - wy) <= 40 + pad) return { id: ms.id, kind: 'structure' };
+    }
     for (const ast of s.asteroids) {
       if (Math.hypot(ast.x - wx, ast.y - wy) <= ast.radius + pad) return { id: ast.id, kind: 'asteroid' };
+    }
+    for (const pl of s.planets) {
+      const px = Math.cos(pl.orbitAngle) * pl.orbitRadius;
+      const py = Math.sin(pl.orbitAngle) * pl.orbitRadius;
+      if (Math.hypot(px - wx, py - wy) <= pl.radius + pad) return { id: pl.id, kind: 'planet' };
     }
     return null;
   }

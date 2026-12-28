@@ -1,0 +1,692 @@
+package catalog
+
+type ResourceID string
+
+const (
+	ResourceFerrite   ResourceID = "ferrite"
+	ResourceSilicate  ResourceID = "silicate"
+	ResourceDeuterium ResourceID = "deuterium"
+	ResourceHelion3   ResourceID = "helion3"
+	ResourceAetherite ResourceID = "aetherite"
+	ResourceRelic     ResourceID = "relic"
+)
+
+type ModuleSlot string
+
+const (
+	SlotDrive   ModuleSlot = "drive"
+	SlotTank    ModuleSlot = "tank"
+	SlotScanner ModuleSlot = "scanner"
+	SlotShield  ModuleSlot = "shield"
+	SlotMining  ModuleSlot = "mining"
+	SlotWeapon  ModuleSlot = "weapon"
+)
+
+type HullID string
+
+const (
+	HullVesper   HullID = "vesper"
+	HullKestrel  HullID = "kestrel"
+	HullAegis    HullID = "aegis"
+	HullMeridian HullID = "meridian"
+)
+
+type SecurityZone string
+
+const (
+	SecurityCore     SecurityZone = "CORE"
+	SecurityFrontier SecurityZone = "FRONTIER"
+	SecurityDeepVoid SecurityZone = "DEEP_VOID"
+)
+
+type HazardType string
+
+const (
+	HazardNone      HazardType = "NONE"
+	HazardRadiation HazardType = "RADIATION"
+	HazardGravShear HazardType = "GRAV_SHEAR"
+	HazardIonStorm  HazardType = "ION_STORM"
+)
+
+type InsuranceTierID string
+
+const (
+	InsuranceNone          InsuranceTierID = "none"
+	InsuranceNearGulf      InsuranceTierID = "near_gulf"
+	InsuranceDeepFrontier  InsuranceTierID = "deep_frontier"
+	InsuranceUnchartedVoid InsuranceTierID = "uncharted_void"
+)
+
+type OutpostTier string
+
+const (
+	OutpostTierOutpost OutpostTier = "outpost"
+	OutpostTierColony  OutpostTier = "colony"
+)
+
+type OutpostUpgradeTrack string
+
+const (
+	UpgradeExtractor OutpostUpgradeTrack = "extractor"
+	UpgradeRefinery  OutpostUpgradeTrack = "refinery"
+	UpgradeHabitat   OutpostUpgradeTrack = "habitat"
+	UpgradeDefense   OutpostUpgradeTrack = "defense"
+)
+
+type GridTileType string
+
+const (
+	TileCore     GridTileType = "core"
+	TileReactor  GridTileType = "reactor"
+	TileRelay    GridTileType = "relay"
+	TileVault    GridTileType = "vault"
+	TileMarket   GridTileType = "market"
+	TileShield   GridTileType = "shield"
+	TileTurret   GridTileType = "turret"
+	TileShipyard GridTileType = "shipyard"
+)
+
+type ResearchID string
+
+const (
+	ResearchOutpostAutomation  ResearchID = "outpost_automation"
+	ResearchJumpRelayTech      ResearchID = "jump_relay_tech"
+	ResearchFleetAI            ResearchID = "fleet_ai"
+	ResearchColonyHabitats     ResearchID = "colony_habitats"
+	ResearchDeepRefining       ResearchID = "deep_refining"
+	ResearchPrecursorOverdrive ResearchID = "precursor_overdrive"
+)
+
+type AutomatedShipRole string
+
+const (
+	RoleMiner  AutomatedShipRole = "miner"
+	RoleHauler AutomatedShipRole = "hauler"
+	RoleEscort AutomatedShipRole = "escort"
+)
+
+type AccessMode string
+
+const (
+	AccessPublic  AccessMode = "PUBLIC"
+	AccessPrivate AccessMode = "PRIVATE"
+)
+
+type ResourceDef struct {
+	ID            ResourceID     `json:"id"`
+	Name          string         `json:"name"`
+	ShortName     string         `json:"shortName"`
+	VolumePerUnit float64        `json:"volumePerUnit"`
+	BasePrice     int64          `json:"basePrice"`
+	Color         string         `json:"color"`
+	Tier          int            `json:"tier"`
+	Description   string         `json:"description"`
+	Buyable       bool           `json:"-"`
+	AIMineable    bool           `json:"-"`
+	Securities    []SecurityZone `json:"-"`
+}
+
+type HullDef struct {
+	ID                 HullID  `json:"id"`
+	Name               string  `json:"name"`
+	Role               string  `json:"role"`
+	Cost               int64   `json:"cost"`
+	MaxHull            float64 `json:"maxHull"`
+	BaseSpeed          float64 `json:"baseSpeed"`
+	TurnRate           float64 `json:"turnRate"`
+	CargoCapacity      float64 `json:"cargoCapacity"`
+	MiningSpeedMult    float64 `json:"miningSpeedMult"`
+	WeaponDamageMult   float64 `json:"weaponDamageMult"`
+	ShieldRegenMult    float64 `json:"shieldRegenMult"`
+	JumpRangeMult      float64 `json:"jumpRangeMult"`
+	ScanRangeMult      float64 `json:"scanRangeMult"`
+	FuelEfficiencyMult float64 `json:"fuelEfficiencyMult"`
+	InnateHazardRating int     `json:"innateHazardRating"`
+	Description        string  `json:"description"`
+}
+
+type ModuleDef struct {
+	ID                 string     `json:"id"`
+	Slot               ModuleSlot `json:"slot"`
+	Tier               int        `json:"tier"`
+	Name               string     `json:"name"`
+	Cost               int64      `json:"cost"`
+	Description        string     `json:"description"`
+	JumpRangeLY        float64    `json:"jumpRangeLY,omitempty"`
+	FuelCapacity       float64    `json:"fuelCapacity,omitempty"`
+	ScanRangeLY        float64    `json:"scanRangeLY,omitempty"`
+	ShieldMax          float64    `json:"shieldMax,omitempty"`
+	ShieldRegen        float64    `json:"shieldRegen,omitempty"`
+	HazardRating       int        `json:"hazardRating,omitempty"`
+	MiningYieldPerSec  float64    `json:"miningYieldPerSec,omitempty"`
+	MiningRange        float64    `json:"miningRange,omitempty"`
+	WeaponDps          float64    `json:"weaponDps,omitempty"`
+	WeaponRange        float64    `json:"weaponRange,omitempty"`
+	WeaponFireInterval float64    `json:"weaponFireInterval,omitempty"`
+}
+
+type InsurancePolicyDef struct {
+	ID                InsuranceTierID `json:"id"`
+	Name              string          `json:"name"`
+	MaxDistanceLY     float64         `json:"maxDistanceLY"`
+	UnlimitedDistance bool            `json:"unlimitedDistance,omitempty"`
+	PremiumRate       float64         `json:"premiumRate"`
+	Description       string          `json:"description"`
+}
+
+func (p InsurancePolicyDef) CoversDistance(distanceLY float64) bool {
+	return p.UnlimitedDistance || distanceLY <= p.MaxDistanceLY
+}
+
+type GridTileDef struct {
+	Type             GridTileType       `json:"type"`
+	Name             string             `json:"name"`
+	Short            string             `json:"short"`
+	Color            string             `json:"color"`
+	CostCredits      int64              `json:"costCredits"`
+	CostOre          map[ResourceID]int `json:"costOre"`
+	PowerDelta       int                `json:"powerDelta"`
+	StorageBonus     float64            `json:"storageBonus,omitempty"`
+	ShieldBonus      float64            `json:"shieldBonus,omitempty"`
+	TurretDPS        float64            `json:"turretDps,omitempty"`
+	RequiresResearch ResearchID         `json:"requiresResearch,omitempty"`
+	MaxPerStructure  int                `json:"maxPerStructure,omitempty"`
+	Description      string             `json:"description"`
+}
+
+type ResearchDef struct {
+	ID          ResearchID `json:"id"`
+	Name        string     `json:"name"`
+	CostCredits int64      `json:"costCredits"`
+	CostRelics  int        `json:"costRelics"`
+	Prereq      ResearchID `json:"prereq,omitempty"`
+	Summary     string     `json:"summary"`
+	EffectLabel string     `json:"effectLabel"`
+}
+
+type FleetShipDef struct {
+	Role          AutomatedShipRole `json:"role"`
+	Name          string            `json:"name"`
+	CostCredits   int64             `json:"costCredits"`
+	CargoCapacity float64           `json:"cargoCapacity"`
+	Speed         float64           `json:"speed"`
+	WeaponDPS     float64           `json:"weaponDps"`
+	WeaponRange   float64           `json:"weaponRange"`
+	Description   string            `json:"description"`
+}
+
+// Wire structs matching src/sim-core/types.ts camelCase JSON tags
+
+type StarSystemDef struct {
+	ID             string       `json:"id"`
+	Name           string       `json:"name"`
+	ClusterID      string       `json:"clusterId"`
+	ClusterName    string       `json:"clusterName"`
+	X              float64      `json:"x"`
+	Y              float64      `json:"y"`
+	DistanceLY     float64      `json:"distanceLY"`
+	StarColor      string       `json:"starColor"`
+	StarRadius     float64      `json:"starRadius"`
+	Security       SecurityZone `json:"security"`
+	HazardType     HazardType   `json:"hazardType"`
+	HazardLevel    int          `json:"hazardLevel"`
+	HasCoreStation bool         `json:"hasCoreStation"`
+	Neighbors      []string     `json:"neighbors"`
+	Seed           uint32       `json:"seed"`
+}
+
+type ClusterSummary struct {
+	ID          string       `json:"id"`
+	Name        string       `json:"name"`
+	CX          int          `json:"cx"`
+	CY          int          `json:"cy"`
+	CenterX     float64      `json:"centerX"`
+	CenterY     float64      `json:"centerY"`
+	DistanceLY  float64      `json:"distanceLY"`
+	Security    SecurityZone `json:"security"`
+	HazardLevel int          `json:"hazardLevel"`
+	StarIDs     []string     `json:"starIds"`
+}
+
+type PlanetBody struct {
+	ID                string     `json:"id"`
+	Name              string     `json:"name"`
+	OrbitRadius       float64    `json:"orbitRadius"`
+	OrbitAngle        float64    `json:"orbitAngle"`
+	OrbitSpeed        float64    `json:"orbitSpeed"`
+	Radius            float64    `json:"radius"`
+	Color             string     `json:"color"`
+	Ringed            bool       `json:"ringed"`
+	Classification    string     `json:"classification"`
+	PrimaryResource   ResourceID `json:"primaryResource"`
+	SecondaryResource ResourceID `json:"secondaryResource"`
+	Richness          float64    `json:"richness"`
+}
+
+type StationEntity struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	X          float64 `json:"x"`
+	Y          float64 `json:"y"`
+	DockRadius float64 `json:"dockRadius"`
+	Role       string  `json:"role"`
+}
+
+type AsteroidNode struct {
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	ResourceID ResourceID `json:"resourceId"`
+	X          float64    `json:"x"`
+	Y          float64    `json:"y"`
+	Radius     float64    `json:"radius"`
+	Amount     int        `json:"amount"`
+	MaxAmount  int        `json:"maxAmount"`
+}
+
+type DroneEntity struct {
+	ID           string             `json:"id"`
+	Name         string             `json:"name"`
+	Variant      string             `json:"variant"`
+	X            float64            `json:"x"`
+	Y            float64            `json:"y"`
+	VX           float64            `json:"vx"`
+	VY           float64            `json:"vy"`
+	Angle        float64            `json:"angle"`
+	AnchorX      float64            `json:"anchorX"`
+	AnchorY      float64            `json:"anchorY"`
+	PatrolRadius float64            `json:"patrolRadius"`
+	AggroRange   float64            `json:"aggroRange"`
+	Hull         float64            `json:"hull"`
+	MaxHull      float64            `json:"maxHull"`
+	Shield       float64            `json:"shield"`
+	MaxShield    float64            `json:"maxShield"`
+	DPS          float64            `json:"dps"`
+	WeaponRange  float64            `json:"weaponRange"`
+	FireCooldown float64            `json:"fireCooldown"`
+	Speed        float64            `json:"speed"`
+	Loot         map[ResourceID]int `json:"loot"`
+}
+
+type DerelictEntity struct {
+	ID              string             `json:"id"`
+	Name            string             `json:"name"`
+	X               float64            `json:"x"`
+	Y               float64            `json:"y"`
+	Radius          float64            `json:"radius"`
+	Salvaged        bool               `json:"salvaged"`
+	SalvageProgress float64            `json:"salvageProgress"`
+	Loot            map[ResourceID]int `json:"loot"`
+}
+
+type WreckEntity struct {
+	ID        string             `json:"id"`
+	Name      string             `json:"name"`
+	Origin    string             `json:"origin"`
+	X         float64            `json:"x"`
+	Y         float64            `json:"y"`
+	Cargo     map[ResourceID]int `json:"cargo"`
+	CreatedAt float64            `json:"createdAt"`
+}
+
+type ProjectileEntity struct {
+	ID         string  `json:"id"`
+	FromPlayer bool    `json:"fromPlayer"`
+	X          float64 `json:"x"`
+	Y          float64 `json:"y"`
+	VX         float64 `json:"vx"`
+	VY         float64 `json:"vy"`
+	Life       float64 `json:"life"`
+	Color      string  `json:"color"`
+	Damage     float64 `json:"damage"`
+}
+
+type BeamEffect struct {
+	Kind  string  `json:"kind"`
+	X1    float64 `json:"x1"`
+	Y1    float64 `json:"y1"`
+	X2    float64 `json:"x2"`
+	Y2    float64 `json:"y2"`
+	Color string  `json:"color"`
+}
+
+type SystemDelta struct {
+	Charted             bool           `json:"charted"`
+	FirstChartedAt      *float64       `json:"firstChartedAt"`
+	AsteroidAmounts     map[string]int `json:"asteroidAmounts"`
+	DestroyedDroneIDs   []string       `json:"destroyedDroneIds"`
+	SalvagedDerelictIDs []string       `json:"salvagedDerelictIds"`
+	Wrecks              []WreckEntity  `json:"wrecks"`
+}
+
+type ActiveSystemState struct {
+	Star        StarSystemDef      `json:"star"`
+	Planets     []PlanetBody       `json:"planets"`
+	Stations    []StationEntity    `json:"stations"`
+	Asteroids   []AsteroidNode     `json:"asteroids"`
+	Drones      []DroneEntity      `json:"drones"`
+	Derelicts   []DerelictEntity   `json:"derelicts"`
+	Wrecks      []WreckEntity      `json:"wrecks"`
+	Projectiles []ProjectileEntity `json:"projectiles"`
+	Beams       []BeamEffect       `json:"beams"`
+}
+
+type ShipOrder struct {
+	Type     string   `json:"type"`
+	TargetID string   `json:"targetId,omitempty"`
+	X        *float64 `json:"x,omitempty"`
+	Y        *float64 `json:"y,omitempty"`
+	Radius   *float64 `json:"radius,omitempty"`
+}
+
+type ManualThrust struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+type JumpSpoolState struct {
+	TargetSystemID  string  `json:"targetSystemId"`
+	Remaining       float64 `json:"remaining"`
+	Duration        float64 `json:"duration"`
+	FuelCost        int     `json:"fuelCost"`
+	TransitDuration float64 `json:"transitDuration"`
+	IsRelayJump     bool    `json:"isRelayJump,omitempty"`
+}
+
+type JumpTransitState struct {
+	FromSystemID      string  `json:"fromSystemId"`
+	FromSystemName    string  `json:"fromSystemName"`
+	FromX             float64 `json:"fromX"`
+	FromY             float64 `json:"fromY"`
+	TargetSystemID    string  `json:"targetSystemId"`
+	TargetSystemName  string  `json:"targetSystemName"`
+	TargetClusterName string  `json:"targetClusterName"`
+	TargetX           float64 `json:"targetX"`
+	TargetY           float64 `json:"targetY"`
+	DistanceLY        float64 `json:"distanceLY"`
+	Elapsed           float64 `json:"elapsed"`
+	Duration          float64 `json:"duration"`
+	IsGulfCrossing    bool    `json:"isGulfCrossing"`
+	IsRelayJump       bool    `json:"isRelayJump,omitempty"`
+}
+
+type ComputedShipStats struct {
+	MaxHull            float64 `json:"maxHull"`
+	MaxShield          float64 `json:"maxShield"`
+	ShieldRegen        float64 `json:"shieldRegen"`
+	MaxSpeed           float64 `json:"maxSpeed"`
+	TurnRate           float64 `json:"turnRate"`
+	CargoCapacity      float64 `json:"cargoCapacity"`
+	MaxFuel            float64 `json:"maxFuel"`
+	JumpRangeLY        float64 `json:"jumpRangeLY"`
+	ScanRangeLY        float64 `json:"scanRangeLY"`
+	HazardRating       int     `json:"hazardRating"`
+	MiningYieldPerSec  float64 `json:"miningYieldPerSec"`
+	MiningRange        float64 `json:"miningRange"`
+	WeaponDPS          float64 `json:"weaponDps"`
+	WeaponRange        float64 `json:"weaponRange"`
+	WeaponFireInterval float64 `json:"weaponFireInterval"`
+	FuelPerLY          float64 `json:"fuelPerLY"`
+	TotalAssetValue    int64   `json:"totalAssetValue"`
+}
+
+type PlayerState struct {
+	X                float64               `json:"x"`
+	Y                float64               `json:"y"`
+	VX               float64               `json:"vx"`
+	VY               float64               `json:"vy"`
+	Angle            float64               `json:"angle"`
+	HullID           HullID                `json:"hullId"`
+	OwnedHulls       []HullID              `json:"ownedHulls"`
+	Equipped         map[ModuleSlot]string `json:"equipped"`
+	OwnedModules     []string              `json:"ownedModules"`
+	Hull             float64               `json:"hull"`
+	Shield           float64               `json:"shield"`
+	Fuel             float64               `json:"fuel"`
+	Credits          int64                 `json:"credits"`
+	Cargo            map[ResourceID]int    `json:"cargo"`
+	Order            ShipOrder             `json:"order"`
+	ManualThrust     ManualThrust          `json:"manualThrust"`
+	DockedStationID  *string               `json:"dockedStationId"`
+	SelectedTargetID *string               `json:"selectedTargetId"`
+	WeaponCooldown   float64               `json:"weaponCooldown"`
+	MiningRemainder  float64               `json:"miningRemainder"`
+	InsuranceTier    InsuranceTierID       `json:"insuranceTier"`
+	JumpSpool        *JumpSpoolState       `json:"jumpSpool"`
+	JumpTransit      *JumpTransitState     `json:"jumpTransit"`
+	EmergenceFlash   float64               `json:"emergenceFlash"`
+	HazardDamageRate float64               `json:"hazardDamageRate"`
+}
+
+type OutpostState struct {
+	ID                    string             `json:"id"`
+	PlanetID              string             `json:"planetId"`
+	PlanetName            string             `json:"planetName"`
+	SystemID              string             `json:"systemId"`
+	SystemName            string             `json:"systemName"`
+	Tier                  OutpostTier        `json:"tier"`
+	PrimaryResource       ResourceID         `json:"primaryResource"`
+	SecondaryResource     ResourceID         `json:"secondaryResource"`
+	Richness              float64            `json:"richness"`
+	ExtractorLevel        int                `json:"extractorLevel"`
+	RefineryLevel         int                `json:"refineryLevel"`
+	HabitatLevel          int                `json:"habitatLevel"`
+	DefenseLevel          int                `json:"defenseLevel"`
+	Population            float64            `json:"population"`
+	FuelStock             float64            `json:"fuelStock"`
+	FuelCapacity          float64            `json:"fuelCapacity"`
+	Storage               map[ResourceID]int `json:"storage"`
+	StorageCapacity       float64            `json:"storageCapacity"`
+	ExtractAccumPrimary   float64            `json:"extractAccumPrimary"`
+	ExtractAccumSecondary float64            `json:"extractAccumSecondary"`
+	TaxPoolCredits        float64            `json:"taxPoolCredits"`
+}
+
+type ModularStructure struct {
+	ID              string                  `json:"id"`
+	Name            string                  `json:"name"`
+	SystemID        string                  `json:"systemId"`
+	X               float64                 `json:"x"`
+	Y               float64                 `json:"y"`
+	Grid            map[string]GridTileType `json:"grid"`
+	Shield          float64                 `json:"shield"`
+	MaxShield       float64                 `json:"maxShield"`
+	TurretCooldown  float64                 `json:"turretCooldown"`
+	HasJumpRelay    bool                    `json:"hasJumpRelay"`
+	HasMarket       bool                    `json:"hasMarket"`
+	HasShipyard     bool                    `json:"hasShipyard"`
+	StorageCapacity float64                 `json:"storageCapacity"`
+	TurretDPS       float64                 `json:"turretDps"`
+	Storage         map[ResourceID]int      `json:"storage"`
+}
+
+type SharedModularStructure struct {
+	ModularStructure
+	OwnerID       string     `json:"ownerId"`
+	OwnerCallsign string     `json:"ownerCallsign"`
+	AccessMode    AccessMode `json:"accessMode"`
+	TollCredits   int64      `json:"tollCredits"`
+}
+
+type AutomatedShip struct {
+	ID                    string             `json:"id"`
+	Name                  string             `json:"name"`
+	Role                  AutomatedShipRole  `json:"role"`
+	HomeSystemID          string             `json:"homeSystemId"`
+	TargetSystemID        string             `json:"targetSystemId"`
+	ResourceID            ResourceID         `json:"resourceId"`
+	State                 string             `json:"state"`
+	CycleProgress         float64            `json:"cycleProgress"`
+	CycleDuration         float64            `json:"cycleDuration"`
+	CargoCapacity         float64            `json:"cargoCapacity"`
+	Cargo                 map[ResourceID]int `json:"cargo"`
+	TotalCreditsGenerated int64              `json:"totalCreditsGenerated"`
+	TotalUnitsMoved       int                `json:"totalUnitsMoved"`
+	X                     float64            `json:"x"`
+	Y                     float64            `json:"y"`
+	Angle                 float64            `json:"angle"`
+}
+
+type RelayLink struct {
+	FromSystemID string  `json:"fromSystemId"`
+	ToSystemID   string  `json:"toSystemId"`
+	DistanceLY   float64 `json:"distanceLY"`
+}
+
+type MarketQuote struct {
+	SellPrice  int64   `json:"sellPrice"`
+	BuyPrice   int64   `json:"buyPrice"`
+	Multiplier float64 `json:"multiplier"`
+}
+
+type MiningEstimate struct {
+	TargetID           string  `json:"targetId"`
+	InRange            bool    `json:"inRange"`
+	UnitsToFillCargo   int     `json:"unitsToFillCargo"`
+	SecondsToFull      float64 `json:"secondsToFull"`
+	SecondsToDeplete   float64 `json:"secondsToDeplete"`
+	DepletesBeforeFull bool    `json:"depletesBeforeFull"`
+}
+
+type ScanPulseEffect struct {
+	X          float64 `json:"x"`
+	Y          float64 `json:"y"`
+	Age        float64 `json:"age"`
+	Duration   float64 `json:"duration"`
+	MaxRangeLY float64 `json:"maxRangeLY"`
+}
+
+type TelemetryEvent struct {
+	ID       int     `json:"id"`
+	Time     float64 `json:"time"`
+	Severity string  `json:"severity"`
+	Message  string  `json:"message"`
+}
+
+type MilestoneItem struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Done  bool   `json:"done"`
+}
+
+type StatsTracker struct {
+	SystemsCharted     int   `json:"systemsCharted"`
+	GulfsCrossed       int   `json:"gulfsCrossed"`
+	DronesDestroyed    int   `json:"dronesDestroyed"`
+	RelicsRecovered    int   `json:"relicsRecovered"`
+	TotalCreditsEarned int64 `json:"totalCreditsEarned"`
+}
+
+type RemotePeerState struct {
+	PlayerID        string  `json:"playerId"`
+	Callsign        string  `json:"callsign"`
+	HullID          HullID  `json:"hullId"`
+	X               float64 `json:"x"`
+	Y               float64 `json:"y"`
+	VX              float64 `json:"vx"`
+	VY              float64 `json:"vy"`
+	Angle           float64 `json:"angle"`
+	Shield          float64 `json:"shield"`
+	MaxShield       float64 `json:"maxShield"`
+	Hull            float64 `json:"hull"`
+	MaxHull         float64 `json:"maxHull"`
+	DockedStationID *string `json:"dockedStationId"`
+	FactionID       string  `json:"factionId,omitempty"`
+}
+
+type SystemDiscovery struct {
+	SystemID       string `json:"systemId"`
+	FirstChartedBy string `json:"firstChartedBy"`
+	FirstChartedAt int64  `json:"firstChartedAtMs"`
+}
+
+type MarketOrder struct {
+	ID            string     `json:"id"`
+	SystemID      string     `json:"systemId"`
+	OwnerID       string     `json:"ownerId"`
+	OwnerCallsign string     `json:"ownerCallsign"`
+	Side          string     `json:"side"`
+	ResourceID    ResourceID `json:"resourceId"`
+	Price         int64      `json:"price"`
+	Quantity      int        `json:"quantity"`
+	Remaining     int        `json:"remaining"`
+	CreatedAtMs   int64      `json:"createdAtMs"`
+}
+
+type ContractItem struct {
+	ID                string     `json:"id"`
+	Kind              string     `json:"kind"`
+	IssuerID          string     `json:"issuerId"`
+	IssuerCallsign    string     `json:"issuerCallsign"`
+	AssigneeID        *string    `json:"assigneeId"`
+	AssigneeCallsign  *string    `json:"assigneeCallsign"`
+	OriginSystemID    string     `json:"originSystemId"`
+	TargetSystemID    string     `json:"targetSystemId"`
+	ResourceID        ResourceID `json:"resourceId,omitempty"`
+	Quantity          int        `json:"quantity,omitempty"`
+	RewardCredits     int64      `json:"rewardCredits"`
+	CollateralCredits int64      `json:"collateralCredits"`
+	Status            string     `json:"status"`
+	Title             string     `json:"title"`
+	CreatedAtMs       int64      `json:"createdAtMs"`
+}
+
+type BlueprintCopy struct {
+	ID              string                  `json:"id"`
+	Hash            string                  `json:"hash"`
+	Name            string                  `json:"name"`
+	CreatorCallsign string                  `json:"creatorCallsign"`
+	Grid            map[string]GridTileType `json:"grid"`
+	RunsRemaining   int                     `json:"runsRemaining"`
+	MaxRuns         int                     `json:"maxRuns"`
+}
+
+type ChatMessage struct {
+	ID           string `json:"id"`
+	Channel      string `json:"channel"`
+	SystemID     string `json:"systemId"`
+	FromPlayerID string `json:"fromPlayerId"`
+	FromCallsign string `json:"fromCallsign"`
+	Text         string `json:"text"`
+	TS           int64  `json:"ts"`
+}
+
+type MultiplayerSnapshotExt struct {
+	PlayerID         string                     `json:"playerId"`
+	Callsign         string                     `json:"callsign"`
+	OnlineCount      int                        `json:"onlineCount"`
+	ServerTickHz     int                        `json:"serverTickHz"`
+	Peers            []RemotePeerState          `json:"peers"`
+	SharedStructures []SharedModularStructure   `json:"sharedStructures"`
+	Discoveries      map[string]SystemDiscovery `json:"discoveries"`
+	MarketOrders     []MarketOrder              `json:"marketOrders"`
+	Contracts        []ContractItem             `json:"contracts"`
+	BPCs             []BlueprintCopy            `json:"bpcs"`
+	Chat             []ChatMessage              `json:"chat"`
+}
+
+type SimStateSnapshot struct {
+	WorldSeed            uint32                     `json:"worldSeed"`
+	SimTime              float64                    `json:"simTime"`
+	TimeScale            float64                    `json:"timeScale"`
+	Paused               bool                       `json:"paused"`
+	CurrentSystemID      string                     `json:"currentSystemId"`
+	ActiveSystem         ActiveSystemState          `json:"activeSystem"`
+	Player               PlayerState                `json:"player"`
+	Stats                ComputedShipStats          `json:"stats"`
+	CargoUsed            float64                    `json:"cargoUsed"`
+	ActiveMiningEstimate *MiningEstimate            `json:"activeMiningEstimate"`
+	KnownStars           []StarSystemDef            `json:"knownStars"`
+	ChartedSystemIDs     []string                   `json:"chartedSystemIds"`
+	Clusters             []ClusterSummary           `json:"clusters"`
+	Outposts             []OutpostState             `json:"outposts"`
+	Structures           []ModularStructure         `json:"structures"`
+	RelayLinks           []RelayLink                `json:"relayLinks"`
+	FleetShips           []AutomatedShip            `json:"fleetShips"`
+	UnlockedResearch     []ResearchID               `json:"unlockedResearch"`
+	ActiveMarketPrices   map[ResourceID]MarketQuote `json:"activeMarketPrices"`
+	ScanPulse            *ScanPulseEffect           `json:"scanPulse"`
+	Events               []TelemetryEvent           `json:"events"`
+	Milestones           []MilestoneItem            `json:"milestones"`
+	StatsTracker         StatsTracker               `json:"statsTracker"`
+	Multiplayer          *MultiplayerSnapshotExt    `json:"multiplayer,omitempty"`
+}

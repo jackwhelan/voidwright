@@ -1,28 +1,41 @@
-# Voidwright — Phase 0 ("One-Gulf Vertical Slice")
+# Voidwright
 
-A command-first tactical space exploration, mining, ship-fitting, and Star-Cluster Archipelago prototype built with a strict headless-simulation / presentation split.
+A mobile-first (installable PWA, Capacitor-ready, desktop-compatible) tactical space exploration, economy, colony automation, and persistent multiplayer MMO simulator.
+
+**Live Solo Edition (GitHub Pages):** `https://jackwhelan.github.io/voidwright/`
 
 ## Architecture
 
-- [`src/sim-core/`](src/sim-core/) — **Zero-DOM authoritative simulation engine** (`20 Hz` tick loop, deterministic seeded Star-Cluster Archipelago generator, sparse system delta persistence, flight/mining/combat/salvage orders, four-layer Void Gulf travel gates, Deuterium fuel synthesis, and distance-scaled insurance + persistent wrecks). Designed to extract cleanly into Phase 2+ dedicated Star System Workers.
-- [`src/client-view/`](src/client-view/) — Stylized minimalist aerospace Canvas 2D renderer (`TacticalRenderer`), seamless Local System ↔ Archipelago Strategic Map zoom, command-first HUD, and Cradle Exchange station interface (`VoidwrightApp`).
-- [`tests/sim-core.test.ts`](tests/sim-core.test.ts) — Vitest invariants verifying determinism, Core economy loop, Void Gulf travel gates, hazards, Deuterium refining, and insured/persistent wreck mechanics.
+- [`src/sim-core/`](src/sim-core/) — **Zero-DOM authoritative simulation engine** (deterministic seeded Star-Cluster Archipelago generator, sparse system deltas, dynamic regional markets, Planetary Outposts & Living Colonies, 5×5 Modular Orbital Stations & Jump Relays, Tech Tree research, AI Fleet automation, lightspeed transit, and `v1 → v2` save migration with offline catch-up).
+- [`src/client-view/`](src/client-view/) — Stylized aerospace Canvas 2D renderer (`TacticalRenderer`), `SimTransport` abstraction (`LocalSimTransport` solo offline default + `RemoteWsTransport` multiplayer client), mobile-first thumb-nav & 5×5 tap-to-paint Builder (`empire-ui.ts`), multiplayer Shard/Orders/Contracts/Comms UI (`mp-ui.ts`), and zero-asset procedural Web Audio SFX (`audio.ts`).
+- [`server/`](server/) — **Optional persistent authoritative Go 1.24 server** (`gorilla/websocket`, pluggable zero-CGO SQLite WAL + PostgreSQL `pgx/v5`, double-entry ledger, bit-exact PRNG/universe parity with TypeScript, `IN_TRANSIT` restart persistence, player market orders, contracts, BPCs, chat, and Jump Relay tolls).
+- [`docs/PROTOCOL.md`](docs/PROTOCOL.md) & [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — WebSocket v1 wire spec, Docker Compose + TLS `wss://` deployment, PostgreSQL option, and Capacitor iOS/Android packaging.
 
 ## Commands
 
+### Web Client / PWA
+
 ```bash
 npm install
-npm test            # Run headless sim-core unit tests
-npm run dev         # Start local Vite dev server
-npm run build       # Typecheck and build standard bundle (dist/)
-npm run build:single # Build self-contained single-file HTML bundle (dist-single/index.html)
+npm run typecheck     # Strict TypeScript check
+npm test              # Vitest unit tests (sim-core, transport, PWA/audio hygiene)
+npm run dev           # Local Vite dev server
+npm run build         # Production PWA build (dist/) with SW asset injection
+npm run build:single  # Self-contained single-file HTML bundle (dist-single/index.html)
 ```
+
+### Authoritative Go Server (Optional)
+
+```bash
+cd server
+go vet ./...
+go test -race ./...
+go run ./cmd/voidwright-server
+```
+
+Or run via Docker Compose — see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Controls
 
-- **Left-click**: Select asteroid, station, drone, derelict, wreck, or charted star
-- **Right-click / Double-click**: Context command (`Move`, `Mine`, `Dock`, `Engage`, `Salvage`, or `Jump`)
-- **WASD / Arrow keys**: Manual flight thruster override
-- **Scroll wheel / `M`**: Seamless zoom between Local System View and Star-Cluster Archipelago Map
-- **`P`**: Run Deep-Space Scanner Ping
-- **`X`**: All Stop · **`Space`**: Pause / Resume
+- **Mobile / Touch**: Tap to select, tap quick-action bar (`Mine`, `Dock`, `Deploy`, `Jump`), drag to pan, pinch to zoom, exact 5-tab bottom bar (`System`, `Map`, `Contacts`, `Empire`, `Ship`), floating `Ping` & `Re-center` buttons.
+- **Desktop**: Left-click select, Right-click / Double-click direct command (`Move`, `Mine`, `Dock`, `Orbit`, `Engage`, `Salvage`, `Jump`), `WASD`/Arrows manual thrust, scroll wheel or `M` (System ↔ Archipelago Map), `E` (Empire Command), `P` (Deep-Space Ping), `X` (All Stop), `Space` (Pause/Resume in Solo).

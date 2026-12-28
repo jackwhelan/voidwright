@@ -1,0 +1,1365 @@
+package sim
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strings"
+	"time"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+func (w *World) BuildSnapshot(playerID string) (*catalog.SimStateSnapshot, error) {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	ps, ok := w.players[playerID]
+	if !ok {
+		return nil, fmt.Errorf("unknown player")
+	}
+	inst := w.ensureSystem(ps.CurrentSystemID)
+	stats := w.computeStats(ps)
+	charted := make([]string, 0, len(ps.Charted))
+	for id, c := range ps.Charted {
+		if c {
+			charted = append(charted, id)
+		}
+	}
+	ownStructs := make([]catalog.ModularStructure, 0)
+	shared := make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
+	for _, st := range w.sharedStructures {
+		if st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID {
+			shared = append(shared, st)
+			if st.OwnerID == playerID {
+				ownStructs = append(ownStructs, st.ModularStructure)
+			}
+		}
+	}
+	peers := make([]catalog.RemotePeerState, 0)
+	onlineCount := 0
+	for _, other := range w.players {
+		if other.Online {
+			onlineCount++
+		}
+		if other.ID == playerID || !other.Online || other.CurrentSystemID != ps.CurrentSystemID || other.Player.JumpTransit != nil {
+			continue
+		}
+		os := w.computeStats(other)
+		peers = append(peers, catalog.RemotePeerState{
+			PlayerID: other.ID, Callsign: other.Callsign, HullID: other.Player.HullID,
+			X: other.Player.X, Y: other.Player.Y, VX: other.Player.VX, VY: other.Player.VY,
+			Angle: other.Player.Angle, Shield: other.Player.Shield, MaxShield: os.MaxShield,
+			Hull: other.Player.Hull, MaxHull: os.MaxHull, DockedStationID: other.Player.DockedStationID,
+		})
+	}
+	relayLinks, _ := w.relayLinksLocked(playerID)
+	orders := make([]catalog.MarketOrder, 0)
+	for _, o := range w.orders {
+		if o.SystemID == ps.CurrentSystemID && o.Remaining > 0 {
+			orders = append(orders, o)
+		}
+	}
+	bpcs := make([]catalog.BlueprintCopy, 0)
+	if list, ok := w.bpcs[playerID]; ok {
+		bpcs = append(bpcs, list...)
+	}
+	chat := make([]catalog.ChatMessage, 0, len(w.chat))
+	for _, m := range w.chat {
+		if m.Channel == "global" || m.SystemID == ps.CurrentSystemID {
+			chat = append(chat, m)
+		}
+	}
+	var est *catalog.MiningEstimate
+	if ps.Player.Order.Type == "MINE" {
+		for _, a := range inst.State.Asteroids {
+			if a.ID == ps.Player.Order.TargetID {
+				res := catalog.Resources[a.ResourceID]
+				free := math.Max(0, stats.CargoCapacity-modular.ComputeStorageVolume(ps.Player.Cargo))
+				toFill := int(math.Floor(free / res.VolumePerUnit))
+				secFull := 0.0
+				if toFill > 0 {
+					secFull = float64(toFill) / stats.MiningYieldPerSec
+				}
+				secDep := float64(a.Amount) / stats.MiningYieldPerSec
+				est = &catalog.MiningEstimate{
+					TargetID: a.ID, InRange: math.Hypot(a.X-ps.Player.X, a.Y-ps.Player.Y) <= stats.MiningRange,
+					UnitsToFillCargo: toFill, SecondsToFull: secFull, SecondsToDeplete: secDep,
+					DepletesBeforeFull: toFill > 0 && a.Amount < toFill,
+				}
+				break
+			}
+		}
+	}
+	unlocked := make([]catalog.ResearchID, len(ps.UnlockedResearch))
+	copy(unlocked, ps.UnlockedResearch)
+
+	return &catalog.SimStateSnapshot{
+		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
+		CurrentSystemID: ps.CurrentSystemID, ActiveSystem: inst.State, Player: ps.Player,
+		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
+		ActiveMiningEstimate: est, KnownStars: w.starList, ChartedSystemIDs: charted,
+		Clusters: w.clusters, Outposts: ps.Outposts, Structures: ownStructs,
+		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
+		ActiveMarketPrices: w.getMarketQuotesLocked(ps.CurrentSystemID),
+		ScanPulse:          ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
+		StatsTracker: ps.StatsTracker,
+		Multiplayer: &catalog.MultiplayerSnapshotExt{
+			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
+			Peers: peers, SharedStructures: shared, Discoveries: w.discoveries,
+			MarketOrders: orders, Contracts: w.contracts, BPCs: bpcs, Chat: chat,
+		},
+	}, nil
+}
+
+func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
+	f := ps.MilestonesFlags
+	return []catalog.MilestoneItem{
+		{ID: "m1", Label: "Mine Core ore & sell at Cradle Exchange", Done: f["m1"]},
+		{ID: "m2", Label: "Upgrade Jump Drive, Scanner, or Shield", Done: f["m2"]},
+		{ID: "m3", Label: "Run Deep-Space Ping to chart an Outer Cluster", Done: f["m3"]},
+		{ID: "m4", Label: "Cross the Void Gulf into Frontier space", Done: f["m4"]},
+		{ID: "m5", Label: "Return Frontier exotics or Relics to Cradle", Done: f["m5"]},
+		{ID: "m6", Label: "Research a Blueprint in the Tech Tree", Done: f["m6"]},
+		{ID: "m7", Label: "Deploy a Planetary Extraction Outpost", Done: f["m7"]},
+		{ID: "m8", Label: "Construct a 5x5 Modular Orbital Station", Done: f["m8"]},
+		{ID: "m9", Label: "Link a Jump Relay across a Void Gulf", Done: f["m9"]},
+		{ID: "m10", Label: "Commission an Automated AI Fleet Ship", Done: f["m10"]},
+		{ID: "m11", Label: "Evolve an Outpost into a Living Colony", Done: f["m11"]},
+	}
+}
+
+func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
+	var head struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(raw, &head); err != nil || head.Type == "" {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Malformed command envelope."}
+	}
+
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ps, ok := w.players[playerID]
+	if !ok {
+		return &CmdError{Code: "FORBIDDEN", Message: "Player session not found."}
+	}
+
+	// Authoritative server disables client pause / timeScale acceleration
+	if head.Type == "SET_TIME_SCALE" || head.Type == "TOGGLE_PAUSE" {
+		return &CmdError{Code: "FORBIDDEN", Message: "Server clock is authoritative in multiplayer."}
+	}
+
+	// Check multiplayer-only commands first
+	if handled, err := w.dispatchMultiplayerLocked(ps, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
+
+	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
+		head.Type != "RESEARCH_BLUEPRINT" && head.Type != "UPGRADE_OUTPOST" && head.Type != "EVOLVE_COLONY" &&
+		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
+		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
+	}
+
+	inst := w.ensureSystem(ps.CurrentSystemID)
+	stats := w.computeStats(ps)
+
+	switch head.Type {
+	case "SELECT_TARGET":
+		var c struct {
+			TargetID *string `json:"targetId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		ps.Player.SelectedTargetID = c.TargetID
+	case "MOVE_TO":
+		var c struct {
+			X float64 `json:"x"`
+			Y float64 `json:"y"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isFinite(c.X) || !isFinite(c.Y) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid MOVE_TO coordinates."}
+		}
+		ps.Player.DockedStationID = nil
+		ps.Player.JumpSpool = nil
+		x, y := c.X, c.Y
+		ps.Player.Order = catalog.ShipOrder{Type: "MOVE_TO", X: &x, Y: &y}
+	case "ORBIT", "MINE", "ATTACK", "SALVAGE", "DOCK":
+		var c struct {
+			TargetID string   `json:"targetId"`
+			Radius   *float64 `json:"radius"`
+		}
+		if json.Unmarshal(raw, &c) != nil || c.TargetID == "" {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Missing targetId."}
+		}
+		if head.Type != "DOCK" {
+			ps.Player.DockedStationID = nil
+		}
+		ps.Player.JumpSpool = nil
+		tid := c.TargetID
+		ps.Player.SelectedTargetID = &tid
+		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius}
+	case "UNDOCK":
+		ps.Player.DockedStationID = nil
+		ps.Player.X += 110
+	case "STOP":
+		ps.Player.JumpSpool = nil
+		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
+	case "MANUAL_THRUST":
+		var c struct {
+			X float64 `json:"x"`
+			Y float64 `json:"y"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isFinite(c.X) || !isFinite(c.Y) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid thrust vector."}
+		}
+		if c.X != 0 || c.Y != 0 {
+			ps.Player.DockedStationID = nil
+			ps.Player.JumpSpool = nil
+		}
+		ps.Player.ManualThrust = catalog.ManualThrust{X: clamp(c.X, -1, 1), Y: clamp(c.Y, -1, 1)}
+	case "SCAN_DEEP_SPACE":
+		w.runScanLocked(ps, stats)
+	case "JUMP_SYSTEM":
+		var c struct {
+			TargetSystemID string `json:"targetSystemId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID); err != nil {
+			return err
+		}
+	case "CANCEL_JUMP":
+		ps.Player.JumpSpool = nil
+	case "SELL_CARGO":
+		var c struct {
+			ResourceID catalog.ResourceID `json:"resourceId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.sellCargoLocked(ps, c.ResourceID); err != nil {
+			return err
+		}
+	case "BUY_CARGO":
+		var c struct {
+			ResourceID catalog.ResourceID `json:"resourceId"`
+			Units      float64            `json:"units"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isFinite(c.Units) || math.Floor(c.Units) != c.Units || c.Units <= 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a positive integer."}
+		}
+		if err := w.buyCargoLocked(ps, stats, c.ResourceID, int(c.Units)); err != nil {
+			return err
+		}
+	case "REFINE_DEUTERIUM":
+		var c struct {
+			Units float64 `json:"units"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		units := 1
+		if c.Units > 0 && isFinite(c.Units) && math.Floor(c.Units) == c.Units {
+			units = int(c.Units)
+		}
+		avail := ps.Player.Cargo[catalog.ResourceDeuterium]
+		if avail <= 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "No Deuterium Ice in cargo."}
+		}
+		if units > avail {
+			units = avail
+		}
+		add := math.Min(stats.MaxFuel-ps.Player.Fuel, float64(units)*catalog.DeuteriumFuelYield)
+		ps.Player.Cargo[catalog.ResourceDeuterium] -= units
+		if ps.Player.Cargo[catalog.ResourceDeuterium] <= 0 {
+			delete(ps.Player.Cargo, catalog.ResourceDeuterium)
+		}
+		ps.Player.Fuel += add
+	case "REFUEL":
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to refuel."}
+		}
+		need := math.Max(0, stats.MaxFuel-ps.Player.Fuel)
+		cost := int64(math.Ceil(need * catalog.FuelPricePerUnit))
+		if cost > 0 && ps.Player.Credits >= cost {
+			ps.Player.Credits -= cost
+			ps.Player.Fuel = stats.MaxFuel
+			w.recordLedger(context.Background(), "refuel", []store.LedgerEntry{
+				{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+				{Account: "npc:exchange", Asset: "credits", Credit: cost},
+			})
+		}
+	case "REPAIR_HULL":
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to repair."}
+		}
+		need := math.Max(0, stats.MaxHull-ps.Player.Hull)
+		cost := int64(math.Ceil(need * catalog.RepairPricePerHP))
+		if cost > 0 && ps.Player.Credits >= cost {
+			ps.Player.Credits -= cost
+			ps.Player.Hull = stats.MaxHull
+			w.recordLedger(context.Background(), "repair", []store.LedgerEntry{
+				{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+				{Account: "npc:exchange", Asset: "credits", Credit: cost},
+			})
+		}
+	case "BUY_MODULE":
+		var c struct {
+			ModuleID string `json:"moduleId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange."}
+		}
+		m, ok := catalog.Modules[c.ModuleID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
+		}
+		if !containsStr(ps.Player.OwnedModules, m.ID) {
+			if ps.Player.Credits < m.Cost {
+				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+			}
+			ps.Player.Credits -= m.Cost
+			ps.Player.OwnedModules = append(ps.Player.OwnedModules, m.ID)
+			w.recordLedger(context.Background(), "buy_module", []store.LedgerEntry{
+				{Account: "player:" + ps.ID, Asset: "credits", Debit: m.Cost},
+				{Account: "npc:exchange", Asset: "credits", Credit: m.Cost},
+			})
+		}
+		ps.Player.Equipped[m.Slot] = m.ID
+		ns := w.computeStats(ps)
+		ps.Player.Shield = ns.MaxShield
+		if m.Tier >= 2 {
+			ps.MilestonesFlags["m2"] = true
+		}
+	case "EQUIP_MODULE":
+		var c struct {
+			ModuleID string `json:"moduleId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to swap modules."}
+		}
+		m, ok := catalog.Modules[c.ModuleID]
+		if !ok || !containsStr(ps.Player.OwnedModules, m.ID) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Module not owned."}
+		}
+		ps.Player.Equipped[m.Slot] = m.ID
+		ns := w.computeStats(ps)
+		ps.Player.Shield = math.Min(ns.MaxShield, math.Max(ps.Player.Shield, ns.MaxShield))
+		ps.Player.Fuel = math.Min(ps.Player.Fuel, ns.MaxFuel)
+	case "BUY_HULL":
+		var c struct {
+			HullID catalog.HullID `json:"hullId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if !w.hasDockedShipyard(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
+		}
+		h, ok := catalog.Hulls[c.HullID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
+		}
+		found := false
+		for _, oh := range ps.Player.OwnedHulls {
+			if oh == h.ID {
+				found = true
+			}
+		}
+		if !found {
+			if ps.Player.Credits < h.Cost {
+				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+			}
+			ps.Player.Credits -= h.Cost
+			ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, h.ID)
+			w.recordLedger(context.Background(), "buy_hull", []store.LedgerEntry{
+				{Account: "player:" + ps.ID, Asset: "credits", Debit: h.Cost},
+				{Account: "npc:exchange", Asset: "credits", Credit: h.Cost},
+			})
+		}
+		if modular.ComputeStorageVolume(ps.Player.Cargo) > h.CargoCapacity+1e-9 {
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, h.CargoCapacity)}
+		}
+		ps.Player.HullID = h.ID
+		ns := w.computeStats(ps)
+		ps.Player.Hull, ps.Player.Shield = ns.MaxHull, ns.MaxShield
+		ps.MilestonesFlags["m2"] = true
+	case "EQUIP_HULL":
+		var c struct {
+			HullID catalog.HullID `json:"hullId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if !w.hasDockedShipyard(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
+		}
+		h, ok := catalog.Hulls[c.HullID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
+		}
+		owned := false
+		for _, oh := range ps.Player.OwnedHulls {
+			if oh == h.ID {
+				owned = true
+				break
+			}
+		}
+		if !owned {
+			return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
+		}
+		if modular.ComputeStorageVolume(ps.Player.Cargo) > h.CargoCapacity+1e-9 {
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, h.CargoCapacity)}
+		}
+		ps.Player.HullID = h.ID
+		ns := w.computeStats(ps)
+		ps.Player.Hull, ps.Player.Shield = ns.MaxHull, ns.MaxShield
+	case "BUY_INSURANCE":
+		var c struct {
+			TierID catalog.InsuranceTierID `json:"tierId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		pol, ok := catalog.InsurancePolicies[c.TierID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown insurance policy."}
+		}
+		quote := int64(math.Round(float64(stats.TotalAssetValue) * pol.PremiumRate))
+		if ps.Player.Credits < quote {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+		}
+		ps.Player.Credits -= quote
+		ps.Player.InsuranceTier = c.TierID
+	case "DEPLOY_OUTPOST":
+		var c struct {
+			PlanetID string `json:"planetId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if !hasResearch(ps, catalog.ResearchOutpostAutomation) {
+			return &CmdError{Code: "FORBIDDEN", Message: "Research Automated Extraction Rigs first."}
+		}
+		for _, existing := range ps.Outposts {
+			if existing.PlanetID == c.PlanetID {
+				return &CmdError{Code: "INVALID_INPUT", Message: "Outpost already exists on this planet."}
+			}
+		}
+		cost := catalog.OutpostDeployCost(inst.State.Star.Security)
+		if ps.Player.Credits < cost {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for outpost."}
+		}
+		for _, pl := range inst.State.Planets {
+			if pl.ID == c.PlanetID {
+				ps.Player.Credits -= cost
+				opID := fmt.Sprintf("outpost-%d", ps.NextOutpostID)
+				ps.NextOutpostID++
+				ps.Outposts = append(ps.Outposts, catalog.OutpostState{
+					ID: opID, PlanetID: pl.ID, PlanetName: pl.Name, SystemID: inst.State.Star.ID, SystemName: inst.State.Star.Name,
+					Tier: catalog.OutpostTierOutpost, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
+					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: 240,
+				})
+				ps.MilestonesFlags["m7"] = true
+				w.recordLedger(context.Background(), "deploy_outpost", []store.LedgerEntry{
+					{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+					{Account: "npc:treasury", Asset: "credits", Credit: cost},
+				})
+				w.savePlayerLocked(context.Background(), ps)
+				return nil
+			}
+		}
+		return &CmdError{Code: "INVALID_INPUT", Message: "Planet not found in current system."}
+	case "UPGRADE_OUTPOST":
+		var c struct {
+			OutpostID string                      `json:"outpostId"`
+			Upgrade   catalog.OutpostUpgradeTrack `json:"upgrade"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.upgradeOutpostLocked(ps, c.OutpostID, c.Upgrade); err != nil {
+			return err
+		}
+	case "EVOLVE_COLONY":
+		var c struct {
+			OutpostID string `json:"outpostId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.evolveColonyLocked(ps, c.OutpostID); err != nil {
+			return err
+		}
+	case "COLLECT_OUTPOST":
+		var c struct {
+			OutpostID string `json:"outpostId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.collectOutpostLocked(ps, stats, c.OutpostID); err != nil {
+			return err
+		}
+	case "REFUEL_AT_OUTPOST":
+		var c struct {
+			OutpostID string `json:"outpostId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.refuelAtOutpostLocked(ps, stats, c.OutpostID); err != nil {
+			return err
+		}
+	case "RESEARCH_BLUEPRINT":
+		var c struct {
+			ResearchID catalog.ResearchID `json:"researchId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		def, ok := catalog.ResearchTree[c.ResearchID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown research blueprint."}
+		}
+		if hasResearch(ps, def.ID) {
+			return nil
+		}
+		if def.Prereq != "" && !hasResearch(ps, def.Prereq) {
+			return &CmdError{Code: "FORBIDDEN", Message: "Prerequisite research required."}
+		}
+		allowLocal := ps.Player.JumpTransit == nil
+		relicCost := map[catalog.ResourceID]int{}
+		if def.CostRelics > 0 {
+			relicCost[catalog.ResourceRelic] = def.CostRelics
+		}
+		if ps.Player.Credits < def.CostCredits || !w.canAffordPooledLocked(ps, relicCost, allowLocal) {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits or Precursor Relics."}
+		}
+		ps.Player.Credits -= def.CostCredits
+		entries := []store.LedgerEntry{
+			{Account: "player:" + ps.ID, Asset: "credits", Debit: def.CostCredits},
+			{Account: "npc:research", Asset: "credits", Credit: def.CostCredits},
+		}
+		entries = append(entries, w.consumePooledLocked(ps, relicCost, allowLocal, "npc:research")...)
+		ps.UnlockedResearch = append(ps.UnlockedResearch, def.ID)
+		ps.MilestonesFlags["m6"] = true
+		w.recordLedger(context.Background(), "research", entries)
+	case "BUILD_STRUCTURE":
+		var c struct {
+			Name string                          `json:"name"`
+			Grid map[string]catalog.GridTileType `json:"grid"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid structure payload."}
+		}
+		if err := w.buildStructureLocked(ps, c.Name, c.Grid); err != nil {
+			return err
+		}
+	case "UPDATE_STRUCTURE_GRID":
+		var c struct {
+			StructureID string                          `json:"structureId"`
+			Grid        map[string]catalog.GridTileType `json:"grid"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid structure grid payload."}
+		}
+		if err := w.updateStructureGridLocked(ps, c.StructureID, c.Grid); err != nil {
+			return err
+		}
+	case "COMMISSION_FLEET_SHIP":
+		var c struct {
+			Role           catalog.AutomatedShipRole `json:"role"`
+			HomeSystemID   string                    `json:"homeSystemId"`
+			TargetSystemID string                    `json:"targetSystemId"`
+			ResourceID     catalog.ResourceID        `json:"resourceId"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid fleet commission payload."}
+		}
+		if err := w.commissionFleetShipLocked(ps, inst, c.Role, c.HomeSystemID, c.TargetSystemID, c.ResourceID); err != nil {
+			return err
+		}
+	case "REASSIGN_FLEET_SHIP":
+		var c struct {
+			ShipID         string             `json:"shipId"`
+			HomeSystemID   string             `json:"homeSystemId"`
+			TargetSystemID string             `json:"targetSystemId"`
+			ResourceID     catalog.ResourceID `json:"resourceId"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid fleet reassignment payload."}
+		}
+		if err := w.reassignFleetShipLocked(ps, c.ShipID, c.HomeSystemID, c.TargetSystemID, c.ResourceID); err != nil {
+			return err
+		}
+	case "DECOMMISSION_FLEET_SHIP":
+		var c struct {
+			ShipID string `json:"shipId"`
+		}
+		_ = json.Unmarshal(raw, &c)
+		if err := w.decommissionFleetShipLocked(ps, c.ShipID); err != nil {
+			return err
+		}
+	default:
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unsupported command: " + head.Type}
+	}
+
+	w.savePlayerLocked(context.Background(), ps)
+	return nil
+}
+
+func (w *World) hasDockedMarket(ps *PlayerSession, inst *SystemInstance) bool {
+	if ps.Player.DockedStationID == nil {
+		return false
+	}
+	id := *ps.Player.DockedStationID
+	for _, s := range inst.State.Stations {
+		if s.ID == id {
+			return true
+		}
+	}
+	for _, st := range w.sharedStructures {
+		if st.ID == id && st.HasMarket {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *World) hasDockedShipyard(ps *PlayerSession, inst *SystemInstance) bool {
+	if ps.Player.DockedStationID == nil {
+		return false
+	}
+	id := *ps.Player.DockedStationID
+	for _, s := range inst.State.Stations {
+		if s.ID == id {
+			return true
+		}
+	}
+	for _, st := range w.sharedStructures {
+		if st.ID == id && st.HasShipyard {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *World) hasSystemMarket(ps *PlayerSession, sysID string) bool {
+	if star, ok := w.stars[sysID]; ok && star.HasCoreStation {
+		return true
+	}
+	for _, st := range w.sharedStructures {
+		if st.SystemID == sysID && st.HasMarket && (st.AccessMode == catalog.AccessPublic || st.OwnerID == ps.ID) {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats) {
+	cur := w.stars[ps.CurrentSystemID]
+	ps.ScanPulse = &catalog.ScanPulseEffect{X: cur.X, Y: cur.Y, Duration: 1.8, MaxRangeLY: stats.ScanRangeLY}
+	newly := 0
+	for _, star := range w.stars {
+		if ps.Charted[star.ID] {
+			continue
+		}
+		if math.Hypot(star.X-cur.X, star.Y-cur.Y) <= stats.ScanRangeLY {
+			ps.Charted[star.ID] = true
+			newly++
+			ps.StatsTracker.SystemsCharted++
+			if star.Security != catalog.SecurityCore {
+				ps.MilestonesFlags["m3"] = true
+				if _, exists := w.discoveries[star.ID]; !exists {
+					disc := catalog.SystemDiscovery{SystemID: star.ID, FirstChartedBy: ps.Callsign, FirstChartedAt: time.Now().UnixMilli()}
+					inserted := true
+					if w.store != nil {
+						inserted, _ = w.store.RecordDiscovery(context.Background(), disc)
+					}
+					if inserted {
+						w.discoveries[star.ID] = disc
+						if w.broadcastFn != nil {
+							w.broadcastFn(BroadcastEvent{
+								Type: "event",
+								Payload: map[string]interface{}{
+									"id": w.genID("ev"), "category": "discovery",
+									"message": fmt.Sprintf("%s first charted %s (%s)!", ps.Callsign, star.Name, star.ClusterName),
+									"ts":      time.Now().UnixMilli(),
+								},
+							})
+						}
+					}
+				}
+			}
+		}
+	}
+	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
+}
+
+func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShipStats, targetID string) *CmdError {
+	target, ok := w.stars[targetID]
+	cur := w.stars[ps.CurrentSystemID]
+	if !ok || target.ID == cur.ID {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump target."}
+	}
+	if !ps.Charted[targetID] {
+		return &CmdError{Code: "FORBIDDEN", Message: "Target system is uncharted."}
+	}
+	dist := math.Hypot(target.X-cur.X, target.Y-cur.Y)
+	isGulf := target.ClusterID != cur.ClusterID
+	_, relaySys := w.relayLinksLocked(ps.ID)
+	relayLinked := relaySys[cur.ID] && relaySys[targetID]
+	if !relayLinked && dist > stats.JumpRangeLY {
+		return &CmdError{Code: "OUT_OF_RANGE", Message: "Target out of jump range."}
+	}
+	mult := 0.85
+	if isGulf {
+		mult = 1.15
+	}
+	fuelCost := int(math.Ceil(dist * stats.FuelPerLY * mult))
+	var tollOwner string
+	var tollAmount int64
+	if relayLinked {
+		fuelCost = int(math.Ceil(float64(fuelCost) * catalog.RelayJumpFuelMult))
+		if fuelCost < 1 {
+			fuelCost = 1
+		}
+		for _, st := range w.sharedStructures {
+			if st.HasJumpRelay && st.AccessMode == catalog.AccessPublic && st.OwnerID != ps.ID &&
+				(st.SystemID == targetID || st.SystemID == cur.ID) && st.TollCredits > 0 {
+				tollOwner = st.OwnerID
+				tollAmount = st.TollCredits
+				break
+			}
+		}
+	}
+	if ps.Player.Fuel < float64(fuelCost) {
+		return &CmdError{Code: "INSUFFICIENT_FUEL", Message: "Insufficient jump fuel."}
+	}
+	if tollAmount > 0 && ps.Player.Credits < tollAmount {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for Jump Relay toll.", tollAmount)}
+	}
+	if tollAmount > 0 {
+		ps.Player.Credits -= tollAmount
+		if owner, exists := w.players[tollOwner]; exists {
+			owner.Player.Credits += tollAmount
+			w.savePlayerLocked(context.Background(), owner)
+		}
+		w.recordLedger(context.Background(), "relay_toll", []store.LedgerEntry{
+			{Account: "player:" + ps.ID, Asset: "credits", Debit: tollAmount},
+			{Account: "player:" + tollOwner, Asset: "credits", Credit: tollAmount},
+		})
+	}
+	ps.Player.DockedStationID = nil
+	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
+	ps.Player.JumpSpool = &catalog.JumpSpoolState{
+		TargetSystemID: targetID, Remaining: catalog.JumpSpoolDurationSec,
+		Duration: catalog.JumpSpoolDurationSec, FuelCost: fuelCost,
+		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked)),
+		IsRelayJump:     relayLinked,
+	}
+	return nil
+}
+
+func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
+	sp := ps.Player.JumpSpool
+	if sp == nil {
+		return
+	}
+	prev := w.stars[ps.CurrentSystemID]
+	target := w.stars[sp.TargetSystemID]
+	ps.Player.JumpSpool = nil
+	ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
+	ps.Player.JumpTransit = &catalog.JumpTransitState{
+		FromSystemID: prev.ID, FromSystemName: prev.Name, FromX: prev.X, FromY: prev.Y,
+		TargetSystemID: target.ID, TargetSystemName: target.Name, TargetClusterName: target.ClusterName,
+		TargetX: target.X, TargetY: target.Y,
+		DistanceLY: math.Hypot(target.X-prev.X, target.Y-prev.Y),
+		Elapsed:    0, Duration: sp.TransitDuration,
+		IsGulfCrossing: prev.ClusterID != target.ClusterID, IsRelayJump: sp.IsRelayJump,
+	}
+	w.saveSystemDeltaLocked(context.Background(), prev.ID)
+	w.savePlayerLocked(context.Background(), ps)
+}
+
+func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
+	jt := ps.Player.JumpTransit
+	if jt == nil {
+		return
+	}
+	ps.Player.JumpTransit = nil
+	ps.CurrentSystemID = jt.TargetSystemID
+	target := w.stars[jt.TargetSystemID]
+	w.ensureSystem(target.ID)
+	ang := math.Atan2(jt.FromY-target.Y, jt.FromX-target.X)
+	ps.Player.X, ps.Player.Y = math.Cos(ang)*430, math.Sin(ang)*430
+	ps.Player.VX, ps.Player.VY = -math.Cos(ang)*65, -math.Sin(ang)*65
+	ps.Player.Angle = ang + math.Pi
+	ps.Player.EmergenceFlash = 1.0
+	if jt.IsGulfCrossing {
+		ps.StatsTracker.GulfsCrossed++
+		if target.Security != catalog.SecurityCore {
+			ps.MilestonesFlags["m4"] = true
+		}
+	}
+	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
+	w.savePlayerLocked(context.Background(), ps)
+}
+
+func (w *World) sellCargoLocked(ps *PlayerSession, resID catalog.ResourceID) *CmdError {
+	inst := w.ensureSystem(ps.CurrentSystemID)
+	if !w.hasDockedMarket(ps, inst) {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to sell cargo."}
+	}
+	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
+	var total int64
+	entries := make([]store.LedgerEntry, 0)
+	keys := catalog.ResourceOrder
+	if resID != "" {
+		keys = []catalog.ResourceID{resID}
+	}
+	for _, rid := range keys {
+		qty := ps.Player.Cargo[rid]
+		if qty <= 0 {
+			continue
+		}
+		val := int64(qty) * quotes[rid].SellPrice
+		total += val
+		delete(ps.Player.Cargo, rid)
+		w.markets[ps.CurrentSystemID][rid] = catalog.ClampMarketMultiplier(w.markets[ps.CurrentSystemID][rid] - float64(qty)*0.0022)
+		entries = append(entries,
+			store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(qty)},
+			store.LedgerEntry{Account: "npc:exchange", Asset: string(rid), Credit: int64(qty)},
+		)
+	}
+	if total > 0 {
+		ps.Player.Credits += total
+		ps.StatsTracker.TotalCreditsEarned += total
+		ps.MilestonesFlags["m1"] = true
+		entries = append(entries,
+			store.LedgerEntry{Account: "npc:exchange", Asset: "credits", Debit: total},
+			store.LedgerEntry{Account: "player:" + ps.ID, Asset: "credits", Credit: total},
+		)
+		w.recordLedger(context.Background(), "market_sell", entries)
+		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
+	}
+	return nil
+}
+
+func (w *World) buyCargoLocked(ps *PlayerSession, stats catalog.ComputedShipStats, resID catalog.ResourceID, units int) *CmdError {
+	inst := w.ensureSystem(ps.CurrentSystemID)
+	if !w.hasDockedMarket(ps, inst) {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy cargo."}
+	}
+	res, ok := catalog.Resources[resID]
+	if !ok || !res.Buyable {
+		return &CmdError{Code: "INVALID_INPUT", Message: "This commodity cannot be purchased from NPC markets."}
+	}
+	free := stats.CargoCapacity - modular.ComputeStorageVolume(ps.Player.Cargo)
+	if float64(units)*res.VolumePerUnit > free+1e-6 {
+		return &CmdError{Code: "CARGO_FULL", Message: "Insufficient cargo capacity."}
+	}
+	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
+	cost := int64(units) * quotes[resID].BuyPrice
+	if ps.Player.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+	}
+	ps.Player.Credits -= cost
+	ps.Player.Cargo[resID] += units
+	w.markets[ps.CurrentSystemID][resID] = catalog.ClampMarketMultiplier(w.markets[ps.CurrentSystemID][resID] + float64(units)*0.0022)
+	w.recordLedger(context.Background(), "market_buy", []store.LedgerEntry{
+		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+		{Account: "npc:exchange", Asset: "credits", Credit: cost},
+		{Account: "npc:exchange", Asset: string(resID), Debit: int64(units)},
+		{Account: "player:" + ps.ID, Asset: string(resID), Credit: int64(units)},
+	})
+	return nil
+}
+
+func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool) bool {
+	sysID := ps.CurrentSystemID
+	for rid, req := range cost {
+		if req <= 0 {
+			continue
+		}
+		have := ps.Player.Cargo[rid]
+		if allowLocal {
+			for _, op := range ps.Outposts {
+				if op.SystemID == sysID {
+					have += op.Storage[rid]
+				}
+			}
+			for _, st := range w.sharedStructures {
+				if st.SystemID == sysID && st.OwnerID == ps.ID {
+					have += st.Storage[rid]
+				}
+			}
+		}
+		if have < req {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *World) consumePooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool, counterAccount string) []store.LedgerEntry {
+	sysID := ps.CurrentSystemID
+	entries := make([]store.LedgerEntry, 0)
+	for rid, req := range cost {
+		rem := req
+		if rem <= 0 {
+			continue
+		}
+		fromCargo := rem
+		if ps.Player.Cargo[rid] < fromCargo {
+			fromCargo = ps.Player.Cargo[rid]
+		}
+		if fromCargo > 0 {
+			ps.Player.Cargo[rid] -= fromCargo
+			if ps.Player.Cargo[rid] <= 0 {
+				delete(ps.Player.Cargo, rid)
+			}
+			rem -= fromCargo
+			entries = append(entries,
+				store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(fromCargo)},
+				store.LedgerEntry{Account: counterAccount, Asset: string(rid), Credit: int64(fromCargo)},
+			)
+		}
+		if !allowLocal || rem <= 0 {
+			continue
+		}
+		for i := range ps.Outposts {
+			op := &ps.Outposts[i]
+			if op.SystemID != sysID || rem <= 0 {
+				continue
+			}
+			take := rem
+			if op.Storage[rid] < take {
+				take = op.Storage[rid]
+			}
+			if take > 0 {
+				op.Storage[rid] -= take
+				if op.Storage[rid] <= 0 {
+					delete(op.Storage, rid)
+				}
+				rem -= take
+				entries = append(entries,
+					store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(take)},
+					store.LedgerEntry{Account: counterAccount, Asset: string(rid), Credit: int64(take)},
+				)
+			}
+		}
+		for i := range w.sharedStructures {
+			st := &w.sharedStructures[i]
+			if st.SystemID != sysID || st.OwnerID != ps.ID || rem <= 0 {
+				continue
+			}
+			take := rem
+			if st.Storage[rid] < take {
+				take = st.Storage[rid]
+			}
+			if take > 0 {
+				st.Storage[rid] -= take
+				if st.Storage[rid] <= 0 {
+					delete(st.Storage, rid)
+				}
+				rem -= take
+				entries = append(entries,
+					store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(take)},
+					store.LedgerEntry{Account: counterAccount, Asset: string(rid), Credit: int64(take)},
+				)
+				if w.store != nil {
+					js, _ := json.Marshal(st.ModularStructure)
+					_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+				}
+			}
+		}
+	}
+	return entries
+}
+
+func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track catalog.OutpostUpgradeTrack) *CmdError {
+	var op *catalog.OutpostState
+	for i := range ps.Outposts {
+		if ps.Outposts[i].ID == outpostID {
+			op = &ps.Outposts[i]
+			break
+		}
+	}
+	if op == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found."}
+	}
+	maxLvl := catalog.OutpostUpgradeMaxLevel(track)
+	if maxLvl <= 0 {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown upgrade track."}
+	}
+	var curLvl int
+	switch track {
+	case catalog.UpgradeExtractor:
+		curLvl = op.ExtractorLevel
+	case catalog.UpgradeRefinery:
+		curLvl = op.RefineryLevel
+	case catalog.UpgradeDefense:
+		curLvl = op.DefenseLevel
+	case catalog.UpgradeHabitat:
+		if op.Tier != catalog.OutpostTierColony {
+			return &CmdError{Code: "FORBIDDEN", Message: "Evolve outpost into a Living Colony before upgrading habitats."}
+		}
+		curLvl = op.HabitatLevel
+	}
+	if curLvl >= maxLvl {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s already at max level.", track)}
+	}
+	cost := catalog.OutpostUpgradeCost(track, curLvl)
+	if ps.Player.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to upgrade %s.", cost, track)}
+	}
+	ps.Player.Credits -= cost
+	switch track {
+	case catalog.UpgradeExtractor:
+		op.ExtractorLevel++
+		op.StorageCapacity += 120
+	case catalog.UpgradeRefinery:
+		op.RefineryLevel++
+		op.FuelCapacity = float64(op.RefineryLevel) * 120
+	case catalog.UpgradeDefense:
+		op.DefenseLevel++
+	case catalog.UpgradeHabitat:
+		op.HabitatLevel++
+		op.StorageCapacity += 80
+	}
+	w.recordLedger(context.Background(), "upgrade_outpost", []store.LedgerEntry{
+		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+		{Account: "npc:treasury", Asset: "credits", Credit: cost},
+	})
+	w.pushEvent(ps, "success", fmt.Sprintf("Upgraded %s %s to L%d.", op.PlanetName, track, curLvl+1))
+	return nil
+}
+
+func (w *World) evolveColonyLocked(ps *PlayerSession, outpostID string) *CmdError {
+	if !hasResearch(ps, catalog.ResearchColonyHabitats) {
+		return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
+	}
+	var op *catalog.OutpostState
+	for i := range ps.Outposts {
+		if ps.Outposts[i].ID == outpostID {
+			op = &ps.Outposts[i]
+			break
+		}
+	}
+	if op == nil || op.Tier == catalog.OutpostTierColony {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Outpost cannot be evolved."}
+	}
+	star := w.stars[op.SystemID]
+	_, relaySys := w.relayLinksLocked(ps.ID)
+	if star.Security != catalog.SecurityCore && !relaySys[op.SystemID] {
+		return &CmdError{Code: "FORBIDDEN", Message: "Link system to Jump Relay Network before evolving a Frontier Colony."}
+	}
+	cost := catalog.EvolveColonyCredits
+	if ps.Player.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to evolve colony.", cost)}
+	}
+	ps.Player.Credits -= cost
+	op.Tier = catalog.OutpostTierColony
+	if op.HabitatLevel < 1 {
+		op.HabitatLevel = 1
+	}
+	if op.Population < 50 {
+		op.Population = 50
+	}
+	op.StorageCapacity += 160
+	ps.MilestonesFlags["m11"] = true
+	w.recordLedger(context.Background(), "evolve_colony", []store.LedgerEntry{
+		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+		{Account: "npc:treasury", Asset: "credits", Credit: cost},
+	})
+	w.pushEvent(ps, "success", op.PlanetName+" evolved into a Living Colony!")
+	return nil
+}
+
+func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedShipStats, outpostID string) *CmdError {
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		if op.ID != outpostID || op.SystemID != ps.CurrentSystemID {
+			continue
+		}
+		if len(op.Storage) == 0 {
+			return nil
+		}
+		w.transferLootLocked(ps, stats, op.Storage)
+		return nil
+	}
+	return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found in current system."}
+}
+
+func (w *World) refuelAtOutpostLocked(ps *PlayerSession, stats catalog.ComputedShipStats, outpostID string) *CmdError {
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		if op.ID != outpostID || op.SystemID != ps.CurrentSystemID {
+			continue
+		}
+		if op.RefineryLevel <= 0 || op.FuelStock < 0.5 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Outpost refinery has no fuel stock."}
+		}
+		missing := math.Max(0, stats.MaxFuel-ps.Player.Fuel)
+		if missing < 0.5 {
+			return nil
+		}
+		take := math.Min(missing, op.FuelStock)
+		op.FuelStock -= take
+		ps.Player.Fuel += take
+		w.pushEvent(ps, "success", fmt.Sprintf("Refueled +%.0f fuel from %s.", take, op.PlanetName))
+		return nil
+	}
+	return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found in current system."}
+}
+
+func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[string]catalog.GridTileType) *CmdError {
+	trimmed := strings.TrimSpace(name)
+	if len(trimmed) == 0 || len(trimmed) > 48 {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Structure name must be 1-48 characters."}
+	}
+	unlocked := make(map[catalog.ResearchID]bool, len(ps.UnlockedResearch))
+	for _, r := range ps.UnlockedResearch {
+		unlocked[r] = true
+	}
+	val := modular.ValidateModularGrid(grid, unlocked)
+	if !val.Valid {
+		return &CmdError{Code: "GRID_INVALID", Message: val.Errors[0]}
+	}
+	if ps.Player.Credits < val.TotalCreditCost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for structure."}
+	}
+	if !w.canAffordPooledLocked(ps, val.TotalOreCost, true) {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient ore in cargo or local depots."}
+	}
+	ps.Player.Credits -= val.TotalCreditCost
+	entries := []store.LedgerEntry{
+		{Account: "player:" + ps.ID, Asset: "credits", Debit: val.TotalCreditCost},
+		{Account: "npc:construction", Asset: "credits", Credit: val.TotalCreditCost},
+	}
+	entries = append(entries, w.consumePooledLocked(ps, val.TotalOreCost, true, "npc:construction")...)
+	w.recordLedger(context.Background(), "build_structure", entries)
+
+	gridCopy := make(map[string]catalog.GridTileType, len(grid))
+	for k, v := range grid {
+		gridCopy[k] = v
+	}
+	st := catalog.SharedModularStructure{
+		ModularStructure: catalog.ModularStructure{
+			ID: w.genID("struct"), Name: trimmed, SystemID: ps.CurrentSystemID,
+			X: 250 + float64(len(w.sharedStructures)%5)*80, Y: 180,
+			Grid: gridCopy, Shield: val.MaxShield, MaxShield: val.MaxShield,
+			HasJumpRelay: val.HasJumpRelay, HasMarket: val.HasMarket, HasShipyard: val.HasShipyard,
+			StorageCapacity: val.StorageCapacity, TurretDPS: val.TurretDPS,
+			Storage: make(map[catalog.ResourceID]int),
+		},
+		OwnerID: ps.ID, OwnerCallsign: ps.Callsign, AccessMode: catalog.AccessPublic, TollCredits: 0,
+	}
+	w.sharedStructures = append(w.sharedStructures, st)
+	if w.store != nil {
+		js, _ := json.Marshal(st.ModularStructure)
+		_ = w.store.SaveSharedStructure(context.Background(), st, string(js))
+	}
+	ps.MilestonesFlags["m8"] = true
+	if val.HasJumpRelay {
+		ps.MilestonesFlags["m9"] = true
+	}
+	return nil
+}
+
+func (w *World) updateStructureGridLocked(ps *PlayerSession, structureID string, grid map[string]catalog.GridTileType) *CmdError {
+	var target *catalog.SharedModularStructure
+	for i := range w.sharedStructures {
+		s := &w.sharedStructures[i]
+		if s.ID == structureID && s.SystemID == ps.CurrentSystemID && s.OwnerID == ps.ID {
+			target = s
+			break
+		}
+	}
+	if target == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Owned structure not found in current system."}
+	}
+	unlocked := make(map[catalog.ResearchID]bool, len(ps.UnlockedResearch))
+	for _, r := range ps.UnlockedResearch {
+		unlocked[r] = true
+	}
+	val := modular.ValidateModularGrid(grid, unlocked)
+	if !val.Valid {
+		return &CmdError{Code: "GRID_INVALID", Message: val.Errors[0]}
+	}
+	if err := modular.ValidateStorageResize(modular.ComputeStorageVolume(target.Storage), val.StorageCapacity); err != nil {
+		return &CmdError{Code: "GRID_INVALID", Message: err.Error()}
+	}
+	deltaCr, deltaOre := modular.ComputeGridUpgradeDeltaCost(target.Grid, grid)
+	if ps.Player.Credits < deltaCr {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for grid upgrade.", deltaCr)}
+	}
+	if !w.canAffordPooledLocked(ps, deltaOre, true) {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient ore in cargo or local depots."}
+	}
+	ps.Player.Credits -= deltaCr
+	entries := []store.LedgerEntry{}
+	if deltaCr > 0 {
+		entries = append(entries,
+			store.LedgerEntry{Account: "player:" + ps.ID, Asset: "credits", Debit: deltaCr},
+			store.LedgerEntry{Account: "npc:construction", Asset: "credits", Credit: deltaCr},
+		)
+	}
+	entries = append(entries, w.consumePooledLocked(ps, deltaOre, true, "npc:construction")...)
+	if len(entries) > 0 {
+		w.recordLedger(context.Background(), "upgrade_structure", entries)
+	}
+	gridCopy := make(map[string]catalog.GridTileType, len(grid))
+	for k, v := range grid {
+		gridCopy[k] = v
+	}
+	target.Grid = gridCopy
+	target.MaxShield = val.MaxShield
+	if target.Shield > val.MaxShield {
+		target.Shield = val.MaxShield
+	}
+	target.HasJumpRelay = val.HasJumpRelay
+	target.HasMarket = val.HasMarket
+	target.HasShipyard = val.HasShipyard
+	target.StorageCapacity = val.StorageCapacity
+	target.TurretDPS = val.TurretDPS
+	if val.HasJumpRelay {
+		ps.MilestonesFlags["m9"] = true
+	}
+	if w.store != nil {
+		js, _ := json.Marshal(target.ModularStructure)
+		_ = w.store.SaveSharedStructure(context.Background(), *target, string(js))
+	}
+	w.pushEvent(ps, "success", "Updated "+target.Name+" modular grid.")
+	return nil
+}
+
+func (w *World) validateFleetAssignmentLocked(ps *PlayerSession, role catalog.AutomatedShipRole, homeID, targetID string, resID catalog.ResourceID) (catalog.ResourceID, *CmdError) {
+	_, okHome := w.stars[homeID]
+	target, okTgt := w.stars[targetID]
+	if !okHome || !okTgt {
+		return catalog.ResourceFerrite, &CmdError{Code: "INVALID_INPUT", Message: "Unknown star system."}
+	}
+	if !ps.Charted[homeID] || !ps.Charted[targetID] {
+		return catalog.ResourceFerrite, &CmdError{Code: "FORBIDDEN", Message: "Both systems must be charted first."}
+	}
+	if (role == catalog.RoleMiner || role == catalog.RoleHauler) && !w.hasSystemMarket(ps, homeID) {
+		return catalog.ResourceFerrite, &CmdError{Code: "INVALID_INPUT", Message: "Home system lacks a Trade Exchange market."}
+	}
+	if resID == "" {
+		resID = catalog.ResourceFerrite
+	}
+	if role == catalog.RoleMiner {
+		if !catalog.IsResourceMineableInSecurity(resID, target.Security) {
+			return resID, &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s cannot be mined by AI in %s.", resID, target.Security)}
+		}
+		return resID, nil
+	}
+	if role == catalog.RoleHauler {
+		if _, ok := catalog.Resources[resID]; !ok || resID == catalog.ResourceRelic {
+			return catalog.ResourceFerrite, &CmdError{Code: "INVALID_INPUT", Message: "AI Haulers cannot haul Precursor Relics."}
+		}
+		return resID, nil
+	}
+	if _, ok := catalog.Resources[resID]; !ok {
+		resID = catalog.ResourceFerrite
+	}
+	return resID, nil
+}
+
+func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstance, role catalog.AutomatedShipRole, homeID, targetID string, resID catalog.ResourceID) *CmdError {
+	if !hasResearch(ps, catalog.ResearchFleetAI) {
+		return &CmdError{Code: "FORBIDDEN", Message: "Research Autonomous Fleet Cores first."}
+	}
+	if !w.hasDockedShipyard(ps, inst) {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard to commission AI ships."}
+	}
+	def, ok := catalog.FleetShipDefs[role]
+	if !ok {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown fleet role."}
+	}
+	resolvedRes, err := w.validateFleetAssignmentLocked(ps, role, homeID, targetID, resID)
+	if err != nil {
+		return err
+	}
+	if ps.Player.Credits < def.CostCredits {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to commission %s.", def.CostCredits, def.Name)}
+	}
+	ps.Player.Credits -= def.CostCredits
+	idNum := ps.NextFleetID
+	ps.NextFleetID++
+	state := "mining"
+	dur := 22.0
+	if role == catalog.RoleHauler {
+		state = "loading"
+		dur = 4.0
+	} else if role == catalog.RoleEscort {
+		state = "patrolling"
+		dur = 45.0
+	}
+	ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{
+		ID: fmt.Sprintf("ship-%d", idNum), Name: fmt.Sprintf("%s #%d", def.Name, idNum),
+		Role: role, HomeSystemID: homeID, TargetSystemID: targetID, ResourceID: resolvedRes,
+		State: state, CycleProgress: 0, CycleDuration: dur, CargoCapacity: def.CargoCapacity,
+		Cargo: make(map[catalog.ResourceID]int),
+	})
+	ps.MilestonesFlags["m10"] = true
+	w.recordLedger(context.Background(), "commission_fleet", []store.LedgerEntry{
+		{Account: "player:" + ps.ID, Asset: "credits", Debit: def.CostCredits},
+		{Account: "npc:shipyard", Asset: "credits", Credit: def.CostCredits},
+	})
+	w.pushEvent(ps, "success", fmt.Sprintf("Commissioned %s #%d.", def.Name, idNum))
+	return nil
+}
+
+func (w *World) reassignFleetShipLocked(ps *PlayerSession, shipID, homeID, targetID string, resID catalog.ResourceID) *CmdError {
+	for i := range ps.FleetShips {
+		ship := &ps.FleetShips[i]
+		if ship.ID != shipID {
+			continue
+		}
+		if resID == "" {
+			resID = ship.ResourceID
+		}
+		resolvedRes, err := w.validateFleetAssignmentLocked(ps, ship.Role, homeID, targetID, resID)
+		if err != nil {
+			return err
+		}
+		ship.HomeSystemID = homeID
+		ship.TargetSystemID = targetID
+		ship.ResourceID = resolvedRes
+		ship.CycleProgress = 0
+		if ship.Role == catalog.RoleHauler && modular.ComputeStorageVolume(ship.Cargo) > 0 {
+			ship.State = "transit_back"
+		} else if ship.Role == catalog.RoleMiner {
+			ship.State = "mining"
+		} else if ship.Role == catalog.RoleHauler {
+			ship.State = "loading"
+		} else {
+			ship.State = "patrolling"
+		}
+		return nil
+	}
+	return &CmdError{Code: "INVALID_INPUT", Message: "Fleet ship not found."}
+}
+
+func (w *World) decommissionFleetShipLocked(ps *PlayerSession, shipID string) *CmdError {
+	for i := range ps.FleetShips {
+		if ps.FleetShips[i].ID != shipID {
+			continue
+		}
+		ship := ps.FleetShips[i]
+		refund := int64(math.Round(float64(catalog.FleetShipDefs[ship.Role].CostCredits) * 0.5))
+		ps.FleetShips = append(ps.FleetShips[:i], ps.FleetShips[i+1:]...)
+		ps.Player.Credits += refund
+		w.recordLedger(context.Background(), "decommission_fleet", []store.LedgerEntry{
+			{Account: "npc:shipyard", Asset: "credits", Debit: refund},
+			{Account: "player:" + ps.ID, Asset: "credits", Credit: refund},
+		})
+		w.pushEvent(ps, "info", fmt.Sprintf("Decommissioned %s (+%d cr).", ship.Name, refund))
+		return nil
+	}
+	return &CmdError{Code: "INVALID_INPUT", Message: "Fleet ship not found."}
+}
+
+func isFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+func clamp(v, lo, hi float64) float64 {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
+}
+func containsStr(list []string, target string) bool {
+	for _, x := range list {
+		if x == target {
+			return true
+		}
+	}
+	return false
+}

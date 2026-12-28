@@ -11,28 +11,81 @@ import {
   SLOT_LABELS,
   SLOT_ORDER,
 } from '../sim-core/catalog';
-import { formatEta, VoidwrightSim } from '../sim-core/simulation';
-import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
+import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
+import {
+  assessJumpFromSnapshot,
+  estimateMiningFromSnapshot,
+  formatEta,
+  quoteInsuranceFromSnapshot,
+} from '../sim-core/queries';
+import type {
+  MultiplayerCommand,
+  ResourceId,
+  SharedModularStructure,
+  SimCommand,
+  SimStateSnapshot,
+} from '../sim-core/types';
+import { TacticalAudio } from './audio';
+import {
+  bindEmpireEvents,
+  createInitialEmpireState,
+  type EmpireUiState,
+  escapeHtml,
+  renderEmpireBodyHtml,
+} from './empire-ui';
+import {
+  bindMpStationEvents,
+  createInitialMpUiState,
+  type MpUiState,
+  renderChatPanelHtml,
+  renderContractsTabHtml,
+  renderMpSettingsHtml,
+  renderOrdersTabHtml,
+} from './mp-ui';
 import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
+import {
+  authenticateServer,
+  LocalSimTransport,
+  RemoteWsTransport,
+  SAVE_STORAGE_KEY,
+  type SimTransport,
+} from './transport';
 
-type StationTab = 'market' | 'fitting' | 'shipyard' | 'service';
+type StationTab = 'market' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
-const SAVE_STORAGE_KEY = 'voidwright_phase0_save_v1';
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+interface WakeLockSentinelLike {
+  release(): Promise<void>;
+}
 
 export class VoidwrightApp {
-  private sim: VoidwrightSim;
+  private worldSeed: number;
+  private transport: SimTransport;
   private renderer: TacticalRenderer;
+  private audio = new TacticalAudio();
+  private empireState: EmpireUiState;
+  private mpState: MpUiState;
+
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
   private mobileSheet: MobileSheetMode = null;
+  private empireModalOpen = false;
+  private mpModalOpen = false;
+  private commsOpen = false;
   private stationModalManuallyClosed = false;
   private wasDocked = false;
+  private wasInTransit = false;
   private selectedStarId: string | null = null;
   private hoveredStarId: string | null = null;
   private tappedPoint: { x: number; y: number } | null = null;
   private cameraFollow = true;
-  private resetConfirmArmed = false;
+  private deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
+  private wakeLockSentinel: WakeLockSentinelLike | null = null;
 
   private cam: CameraState = {
     sysX: 280,
@@ -55,6 +108,8 @@ export class VoidwrightApp {
   private toastTimer = 0;
   private lastToastEventId = 0;
   private lastFrameTime = performance.now();
+  private lastHazardSoundAt = 0;
+
   private lastModalKey = '';
   private lastInspectorKey = '';
   private lastContactsKey = '';
@@ -63,14 +118,20 @@ export class VoidwrightApp {
   private lastEventsKey = '';
   private lastTapBarKey = '';
   private lastSheetKey = '';
+  private lastCommsKey = '';
+  private lastEmpireKey = '';
 
   constructor(worldSeed = 42077) {
-    this.sim = this.loadOrCreateSim(worldSeed);
+    this.worldSeed = worldSeed;
+    this.transport = this.loadSoloTransport(worldSeed);
+    this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
+    this.mpState = createInitialMpUiState();
+
     const canvas = document.getElementById('tactical-canvas') as HTMLCanvasElement;
     this.renderer = new TacticalRenderer(canvas);
     this.renderer.resize();
 
-    const snap = this.sim.getSnapshot();
+    const snap = this.transport.getSnapshot();
     this.cam.sysX = snap.player.x;
     this.cam.sysY = snap.player.y;
     this.selectedStarId = snap.currentSystemId;
@@ -78,27 +139,162 @@ export class VoidwrightApp {
 
     this.bindEvents(canvas);
     this.renderHud(snap, true);
+
+    // Auto-connect to multiplayer ONLY when explicitly requested via ?server= query param
+    try {
+      const serverParam = new URLSearchParams(window.location.search).get('server');
+      if (serverParam) {
+        this.mpState.serverUrl = serverParam;
+        void this.connectMultiplayer('guest');
+      }
+    } catch {
+      // Ignore query-param errors
+    }
+
     requestAnimationFrame(this.loop);
   }
 
-  private loadOrCreateSim(worldSeed: number): VoidwrightSim {
+  private loadSoloTransport(worldSeed: number): LocalSimTransport {
+    let saved: string | null = null;
     try {
-      const saved = window.localStorage.getItem(SAVE_STORAGE_KEY);
-      if (saved) {
-        const restored = VoidwrightSim.fromSaveData(saved);
-        if (restored) return restored;
-      }
+      saved = window.localStorage.getItem(SAVE_STORAGE_KEY);
     } catch {
       // Ignore storage failures in private browsing
     }
-    return new VoidwrightSim(worldSeed);
+    return new LocalSimTransport(worldSeed, saved);
   }
 
   private persistSave(): void {
+    if (this.transport.mode !== 'solo' || !this.transport.exportSaveData) return;
     try {
-      window.localStorage.setItem(SAVE_STORAGE_KEY, this.sim.exportSaveData());
+      window.localStorage.setItem(SAVE_STORAGE_KEY, this.transport.exportSaveData());
     } catch {
       // Ignore storage quota or private mode errors
+    }
+  }
+
+  private buzz(ms = 10): void {
+    try {
+      if (window.innerWidth <= 900 && 'vibrate' in navigator) {
+        navigator.vibrate(ms);
+      }
+    } catch {
+      // Ignore vibration failures
+    }
+  }
+
+  private showToast(message: string, severity: 'info' | 'success' | 'warn' | 'danger' = 'info'): void {
+    const toast = document.getElementById('mobile-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = `vw-mobile-toast sev-${severity}`;
+    this.toastTimer = 3.6;
+  }
+
+  private dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    this.transport.dispatch(cmd);
+    if (cmd.type === 'SCAN_DEEP_SPACE') {
+      this.audio.playPing();
+      this.buzz(12);
+    } else if (cmd.type === 'JUMP_SYSTEM') {
+      this.audio.playJumpSpool();
+      this.buzz(14);
+    } else if (cmd.type === 'DOCK' || cmd.type === 'UNDOCK') {
+      this.audio.playClick();
+    }
+  }
+
+  private async connectMultiplayer(actionOverride?: 'guest' | 'register' | 'login', password?: string): Promise<void> {
+    const action = actionOverride ?? this.mpState.authMode;
+    const url = this.mpState.serverUrl.trim();
+    const callsign = this.mpState.callsign.trim() || 'Pilot';
+    if (!/^wss?:\/\//i.test(url)) {
+      this.mpState.statusMsg = 'Server URL must start with ws:// or wss://';
+      this.renderMpModal(true);
+      return;
+    }
+
+    this.mpState.statusMsg = 'Authenticating with shard...';
+    this.renderMpModal(true);
+
+    try {
+      const auth = await authenticateServer(url, action, callsign, password);
+      try {
+        window.localStorage.setItem('voidwright_mp_url', url);
+        window.localStorage.setItem('voidwright_mp_callsign', auth.callsign);
+      } catch {
+        // Ignore storage errors
+      }
+      this.persistSave();
+      const fallback = this.transport.getSnapshot();
+      this.transport.disconnect?.();
+
+      const ws = new RemoteWsTransport(url, auth.token, fallback);
+      ws.onChat = () => {
+        if (this.commsOpen) this.renderCommsDrawer(this.transport.getSnapshot(), true);
+      };
+      ws.onError = (msg) => {
+        this.showToast(msg, 'warn');
+        this.mpState.statusMsg = msg;
+        if (this.mpModalOpen) this.renderMpModal(true);
+      };
+      this.transport = ws;
+      this.mpState.callsign = auth.callsign;
+      this.mpState.statusMsg = `Connected as ${auth.callsign}`;
+      this.lastModalKey = '';
+      this.lastInspectorKey = '';
+      this.lastContactsKey = '';
+      this.lastEmpireKey = '';
+      this.lastCommsKey = '';
+      this.renderHud(this.transport.getSnapshot(), true);
+      if (this.mpModalOpen) this.renderMpModal(true);
+    } catch (err) {
+      this.mpState.statusMsg = `Auth failed: ${err instanceof Error ? err.message : String(err)}`;
+      this.renderMpModal(true);
+    }
+  }
+
+  private returnToSolo(): void {
+    this.transport.disconnect?.();
+    this.transport = this.loadSoloTransport(this.worldSeed);
+    if (this.stationTab === 'orders' || this.stationTab === 'contracts') {
+      this.stationTab = 'market';
+      this.syncStationTabActive();
+    }
+    this.mpState.statusMsg = 'Returned to Solo Offline mode.';
+    const snap = this.transport.getSnapshot();
+    this.cam.sysX = snap.player.x;
+    this.cam.sysY = snap.player.y;
+    this.selectedStarId = snap.currentSystemId;
+    this.lastToastEventId = snap.events[0]?.id ?? 0;
+    this.lastModalKey = '';
+    this.lastInspectorKey = '';
+    this.lastContactsKey = '';
+    this.lastEmpireKey = '';
+    this.lastCommsKey = '';
+    this.renderHud(snap, true);
+    if (this.mpModalOpen) this.renderMpModal(true);
+  }
+
+  private async updateWakeLock(inTransit: boolean): Promise<void> {
+    if (inTransit && !this.wakeLockSentinel) {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> };
+        };
+        if (nav.wakeLock) {
+          this.wakeLockSentinel = await nav.wakeLock.request('screen');
+        }
+      } catch {
+        this.wakeLockSentinel = null;
+      }
+    } else if (!inTransit && this.wakeLockSentinel) {
+      try {
+        await this.wakeLockSentinel.release();
+      } catch {
+        // Ignore release errors
+      }
+      this.wakeLockSentinel = null;
     }
   }
 
@@ -106,42 +302,84 @@ export class VoidwrightApp {
     window.addEventListener('resize', () => this.renderer.resize());
     window.addEventListener('pagehide', () => this.persistSave());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') this.persistSave();
+      if (document.visibilityState === 'hidden') {
+        this.persistSave();
+        void this.updateWakeLock(false);
+      } else if (this.transport.getSnapshot().player.jumpTransit) {
+        void this.updateWakeLock(true);
+      }
     });
 
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e as BeforeInstallPromptEvent;
+      if (this.mpModalOpen) this.renderMpModal(true);
+    });
+
+    // Unlock procedural Web Audio on first user gesture
+    const unlockAudio = () => this.audio.unlock();
+    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+
     const toggleSpeed = () => {
-      const next = this.sim.getSnapshot().timeScale >= 2 ? 1 : 2;
-      this.sim.dispatch({ type: 'SET_TIME_SCALE', scale: next });
-      this.renderHud(this.sim.getSnapshot(), true);
+      if (this.transport.mode !== 'solo') return;
+      const next = this.transport.getSnapshot().timeScale >= 2 ? 1 : 2;
+      this.dispatch({ type: 'SET_TIME_SCALE', scale: next });
+      this.renderHud(this.transport.getSnapshot(), true);
     };
 
     const runPing = () => {
       this.closeMobileSheet();
-      this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.dispatch({ type: 'SCAN_DEEP_SPACE' });
+      this.renderHud(this.transport.getSnapshot(), true);
     };
 
     // View mode & topbar buttons
     document.getElementById('btn-view-system')?.addEventListener('click', () => this.setMode('system'));
     document.getElementById('btn-view-map')?.addEventListener('click', () => this.setMode('archipelago'));
+    document.getElementById('btn-empire')?.addEventListener('click', () => this.toggleEmpireModal());
+    document.getElementById('btn-comms')?.addEventListener('click', () => this.toggleCommsDrawer());
+    document.getElementById('btn-mode-pill')?.addEventListener('click', () => this.openMpModal());
     document.getElementById('btn-ping')?.addEventListener('click', runPing);
+    document.getElementById('btn-mob-ping')?.addEventListener('click', runPing);
     document.getElementById('btn-speed')?.addEventListener('click', toggleSpeed);
     document.getElementById('btn-mob-speed')?.addEventListener('click', toggleSpeed);
 
-    // Mobile Thumb-Reach Bottom Nav
+    // Close modals
+    document.getElementById('btn-close-empire')?.addEventListener('click', () => this.closeEmpireModal());
+    document.getElementById('empire-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeEmpireModal();
+    });
+    document.getElementById('btn-close-mp')?.addEventListener('click', () => this.closeMpModal());
+    document.getElementById('mp-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeMpModal();
+    });
+    document.getElementById('btn-close-comms')?.addEventListener('click', () => {
+      this.commsOpen = false;
+      document.getElementById('comms-drawer')?.classList.add('hidden');
+    });
+
+    // Exact 5-tab Mobile Thumb-Reach Bottom Nav
     document.getElementById('nav-system')?.addEventListener('click', () => {
       this.closeMobileSheet();
+      this.closeEmpireModal();
       this.setMode('system');
     });
     document.getElementById('nav-map')?.addEventListener('click', () => {
       this.closeMobileSheet();
+      this.closeEmpireModal();
       this.setMode('archipelago');
     });
-    document.getElementById('nav-ping')?.addEventListener('click', runPing);
     document.getElementById('nav-contacts')?.addEventListener('click', () => {
+      this.closeEmpireModal();
       this.toggleMobileSheet('contacts');
     });
+    document.getElementById('nav-empire')?.addEventListener('click', () => {
+      this.closeMobileSheet();
+      this.toggleEmpireModal();
+    });
     document.getElementById('nav-ship')?.addEventListener('click', () => {
+      this.closeEmpireModal();
       this.toggleMobileSheet('ship');
     });
 
@@ -153,7 +391,7 @@ export class VoidwrightApp {
 
     // Camera Re-Center button
     document.getElementById('btn-recenter')?.addEventListener('click', () => {
-      const snap = this.sim.getSnapshot();
+      const snap = this.transport.getSnapshot();
       this.cameraFollow = true;
       if (this.mode === 'system') {
         this.cam.sysX = snap.player.x;
@@ -165,19 +403,20 @@ export class VoidwrightApp {
     });
 
     document.getElementById('btn-pause')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'TOGGLE_PAUSE' });
-      this.renderHud(this.sim.getSnapshot(), true);
+      if (this.transport.mode !== 'solo') return;
+      this.dispatch({ type: 'TOGGLE_PAUSE' });
+      this.renderHud(this.transport.getSnapshot(), true);
     });
 
     document.getElementById('btn-stop-ship')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'STOP' });
+      this.dispatch({ type: 'STOP' });
       this.tappedPoint = null;
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.renderHud(this.transport.getSnapshot(), true);
     });
 
     document.getElementById('btn-cancel-jump')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'CANCEL_JUMP' });
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.dispatch({ type: 'CANCEL_JUMP' });
+      this.renderHud(this.transport.getSnapshot(), true);
     });
 
     document.getElementById('btn-transit-map')?.addEventListener('click', () => {
@@ -186,15 +425,17 @@ export class VoidwrightApp {
 
     document.getElementById('btn-open-station')?.addEventListener('click', () => {
       this.closeMobileSheet();
+      this.closeEmpireModal();
       this.stationModalManuallyClosed = false;
-      this.renderStationModal(this.sim.getSnapshot(), true);
+      this.lastModalKey = '';
+      this.renderStationModal(this.transport.getSnapshot(), true);
     });
 
     document.getElementById('btn-undock')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'UNDOCK' });
+      this.dispatch({ type: 'UNDOCK' });
       this.stationModalManuallyClosed = false;
       this.persistSave();
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.renderHud(this.transport.getSnapshot(), true);
     });
 
     document.getElementById('btn-toggle-milestones')?.addEventListener('click', () => {
@@ -211,9 +452,9 @@ export class VoidwrightApp {
         const t = tabBtn.dataset.tab as StationTab | undefined;
         if (!t) return;
         this.stationTab = t;
-        document.querySelectorAll('.vw-tab').forEach((b) => b.classList.toggle('active', b === tabBtn));
+        this.syncStationTabActive();
         this.lastModalKey = '';
-        this.renderStationModal(this.sim.getSnapshot(), true);
+        this.renderStationModal(this.transport.getSnapshot(), true);
       });
     });
 
@@ -227,7 +468,6 @@ export class VoidwrightApp {
 
     // Canvas Mouse & Wheel interactions
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
     canvas.addEventListener('mousedown', (e) => {
       if (e.button === 0) {
         this.isDragging = true;
@@ -242,7 +482,6 @@ export class VoidwrightApp {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
-
       if (this.isDragging) {
         const dx = e.clientX - this.lastPointer.x;
         const dy = e.clientY - this.lastPointer.y;
@@ -256,7 +495,7 @@ export class VoidwrightApp {
           this.cam.mapY -= dy / this.cam.mapZoom;
         }
       } else if (this.mode === 'archipelago') {
-        const snap = this.sim.getSnapshot();
+        const snap = this.transport.getSnapshot();
         const mPos = this.renderer.screenToMap(sx, sy, this.cam);
         const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
         this.hoveredStarId = hit?.id ?? null;
@@ -269,14 +508,10 @@ export class VoidwrightApp {
     window.addEventListener('mouseup', (e) => {
       if (e.button !== 0 || !this.isDragging) return;
       this.isDragging = false;
-      if (!this.dragMoved) {
-        this.handleLeftClick(canvas, e);
-      }
+      if (!this.dragMoved) this.handleLeftClick(canvas, e);
     });
 
-    canvas.addEventListener('dblclick', (e) => {
-      this.handleDoubleClick(canvas, e);
-    });
+    canvas.addEventListener('dblclick', (e) => this.handleDoubleClick(canvas, e));
 
     canvas.addEventListener(
       'wheel',
@@ -285,7 +520,6 @@ export class VoidwrightApp {
         const factor = e.deltaY < 0 ? 1.14 : 0.87;
         if (this.mode === 'system') {
           const nextZoom = this.cam.sysZoom * factor;
-          // Seamless zoom-out transition into Archipelago Strategic Map!
           if (nextZoom < 0.34) {
             this.setMode('archipelago');
             return;
@@ -293,7 +527,6 @@ export class VoidwrightApp {
           this.cam.sysZoom = Math.min(2.2, nextZoom);
         } else {
           const nextZoom = this.cam.mapZoom * factor;
-          // Seamless zoom-in transition back to Local System Tactical View!
           if (nextZoom > 26) {
             this.setMode('system');
             return;
@@ -304,7 +537,7 @@ export class VoidwrightApp {
       { passive: false },
     );
 
-    // Touch support for mobile browsers (tap select, double-tap order, drag pan, pinch zoom)
+    // Touch controls
     canvas.addEventListener(
       'touchstart',
       (e) => {
@@ -317,9 +550,10 @@ export class VoidwrightApp {
         } else if (e.touches.length === 2) {
           this.isDragging = false;
           this.dragMoved = true;
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          this.pinchDist = Math.hypot(dx, dy);
+          this.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY,
+          );
         }
       },
       { passive: true },
@@ -343,9 +577,10 @@ export class VoidwrightApp {
             this.cam.mapY -= dy / this.cam.mapZoom;
           }
         } else if (e.touches.length === 2 && this.pinchDist > 0) {
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          const nextDist = Math.hypot(dx, dy);
+          const nextDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY,
+          );
           const factor = nextDist / this.pinchDist;
           this.pinchDist = nextDist;
           if (this.mode === 'system') {
@@ -389,30 +624,42 @@ export class VoidwrightApp {
       }
     });
 
-    // Keyboard controls (WASD manual override + quick tactical hotkeys)
+    // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === 'm') {
         this.setMode(this.mode === 'system' ? 'archipelago' : 'system');
         return;
       }
-      if (k === 'p') {
-        this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
-        this.renderHud(this.sim.getSnapshot(), true);
+      if (k === 'e') {
+        this.toggleEmpireModal();
         return;
       }
-      if (k === 's' && !this.keysPressed.has('w') && !this.keysPressed.has('a') && !this.keysPressed.has('d')) {
-        // S acts as manual thrust down; Shift+S or X stops ship cleanly
+      if (k === 'p') {
+        runPing();
+        return;
       }
       if (k === 'x') {
-        this.sim.dispatch({ type: 'STOP' });
+        this.dispatch({ type: 'STOP' });
         return;
       }
-      if (e.code === 'Space') {
+      if (k === 'escape') {
+        this.closeEmpireModal();
+        this.closeMpModal();
+        this.closeMobileSheet();
+        if (this.commsOpen) {
+          this.commsOpen = false;
+          document.getElementById('comms-drawer')?.classList.add('hidden');
+        }
+        return;
+      }
+      if (e.code === 'Space' && this.transport.mode === 'solo') {
         e.preventDefault();
-        this.sim.dispatch({ type: 'TOGGLE_PAUSE' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'TOGGLE_PAUSE' });
+        this.renderHud(this.transport.getSnapshot(), true);
         return;
       }
       this.keysPressed.add(k);
@@ -425,6 +672,12 @@ export class VoidwrightApp {
     });
   }
 
+  private syncStationTabActive(): void {
+    document.querySelectorAll<HTMLButtonElement>('.vw-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === this.stationTab);
+    });
+  }
+
   private syncManualThrust(): void {
     let x = 0;
     let y = 0;
@@ -432,7 +685,51 @@ export class VoidwrightApp {
     if (this.keysPressed.has('s') || this.keysPressed.has('arrowdown')) y += 1;
     if (this.keysPressed.has('a') || this.keysPressed.has('arrowleft')) x -= 1;
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
-    this.sim.dispatch({ type: 'MANUAL_THRUST', x, y });
+    this.dispatch({ type: 'MANUAL_THRUST', x, y });
+  }
+
+  private openEmpireModal(tab?: EmpireUiState['tab']): void {
+    if (tab) this.empireState.tab = tab;
+    this.empireModalOpen = true;
+    this.closeMobileSheet();
+    document.getElementById('empire-modal')?.classList.remove('hidden');
+    this.lastEmpireKey = '';
+    this.syncBottomNavState();
+    this.renderEmpireModal(this.transport.getSnapshot(), true);
+  }
+
+  private toggleEmpireModal(): void {
+    if (this.empireModalOpen) this.closeEmpireModal();
+    else this.openEmpireModal();
+  }
+
+  private closeEmpireModal(): void {
+    if (!this.empireModalOpen) return;
+    this.empireModalOpen = false;
+    document.getElementById('empire-modal')?.classList.add('hidden');
+    this.syncBottomNavState();
+  }
+
+  private openMpModal(): void {
+    this.mpModalOpen = true;
+    this.mpState.resetArmed = false;
+    document.getElementById('mp-modal')?.classList.remove('hidden');
+    this.renderMpModal(true);
+  }
+
+  private closeMpModal(): void {
+    this.mpModalOpen = false;
+    this.mpState.resetArmed = false;
+    document.getElementById('mp-modal')?.classList.add('hidden');
+  }
+
+  private toggleCommsDrawer(): void {
+    this.commsOpen = !this.commsOpen;
+    document.getElementById('comms-drawer')?.classList.toggle('hidden', !this.commsOpen);
+    if (this.commsOpen) {
+      this.lastCommsKey = '';
+      this.renderCommsDrawer(this.transport.getSnapshot(), true);
+    }
   }
 
   private toggleMobileSheet(target: Exclude<MobileSheetMode, null>): void {
@@ -441,31 +738,32 @@ export class VoidwrightApp {
       return;
     }
     this.mobileSheet = target;
-    this.resetConfirmArmed = false;
+    this.mpState.resetArmed = false;
     this.lastSheetKey = '';
     this.syncBottomNavState();
-    this.renderMobileSheet(this.sim.getSnapshot(), true);
+    this.renderMobileSheet(this.transport.getSnapshot(), true);
   }
 
   private closeMobileSheet(): void {
     if (!this.mobileSheet) return;
     this.mobileSheet = null;
-    this.resetConfirmArmed = false;
+    this.mpState.resetArmed = false;
     document.getElementById('mobile-sheet-backdrop')?.classList.add('hidden');
     this.syncBottomNavState();
   }
 
   private syncBottomNavState(): void {
-    document.getElementById('nav-system')?.classList.toggle('active', !this.mobileSheet && this.mode === 'system');
-    document.getElementById('nav-map')?.classList.toggle('active', !this.mobileSheet && this.mode === 'archipelago');
+    document.getElementById('nav-system')?.classList.toggle('active', !this.mobileSheet && !this.empireModalOpen && this.mode === 'system');
+    document.getElementById('nav-map')?.classList.toggle('active', !this.mobileSheet && !this.empireModalOpen && this.mode === 'archipelago');
     document.getElementById('nav-contacts')?.classList.toggle('active', this.mobileSheet === 'contacts');
+    document.getElementById('nav-empire')?.classList.toggle('active', this.empireModalOpen);
     document.getElementById('nav-ship')?.classList.toggle('active', this.mobileSheet === 'ship');
   }
 
   private setMode(next: ViewMode): void {
     this.mode = next;
     this.tappedPoint = null;
-    const snap = this.sim.getSnapshot();
+    const snap = this.transport.getSnapshot();
     document.getElementById('btn-view-system')?.classList.toggle('active', next === 'system');
     document.getElementById('btn-view-map')?.classList.toggle('active', next === 'archipelago');
     this.syncBottomNavState();
@@ -489,7 +787,7 @@ export class VoidwrightApp {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    const snap = this.sim.getSnapshot();
+    const snap = this.transport.getSnapshot();
 
     if (this.mode === 'system') {
       if (snap.player.jumpTransit) return;
@@ -497,23 +795,35 @@ export class VoidwrightApp {
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
       if (hit) {
         this.tappedPoint = null;
-        this.sim.dispatch({ type: 'SELECT_TARGET', targetId: hit.id });
+        this.dispatch({ type: 'SELECT_TARGET', targetId: hit.id });
       } else {
-        this.sim.dispatch({ type: 'SELECT_TARGET', targetId: null });
-        // On mobile/tablet viewports, single-tapping open space offers a 1-tap "Fly Here" action
+        this.dispatch({ type: 'SELECT_TARGET', targetId: null });
         this.tappedPoint = window.innerWidth <= 900 ? { x: world.x, y: world.y } : null;
       }
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.renderHud(this.transport.getSnapshot(), true);
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
-      if (hit) {
-        this.selectedStarId = hit.id;
-        this.renderHud(snap, true);
-      } else {
-        this.selectedStarId = null;
-        this.renderHud(snap, true);
-      }
+      this.selectedStarId = hit?.id ?? null;
+      this.renderHud(snap, true);
+    }
+  }
+
+  private issueContextOrder(hit: { id: string; kind: string } | null, wx: number, wy: number): void {
+    this.tappedPoint = null;
+    this.cameraFollow = true;
+    if (!hit) {
+      this.dispatch({ type: 'MOVE_TO', x: wx, y: wy });
+    } else if (hit.kind === 'asteroid') {
+      this.dispatch({ type: 'MINE', targetId: hit.id });
+    } else if (hit.kind === 'station' || hit.kind === 'structure') {
+      this.dispatch({ type: 'DOCK', targetId: hit.id });
+    } else if (hit.kind === 'drone') {
+      this.dispatch({ type: 'ATTACK', targetId: hit.id });
+    } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
+      this.dispatch({ type: 'SALVAGE', targetId: hit.id });
+    } else if (hit.kind === 'planet') {
+      this.dispatch({ type: 'ORBIT', targetId: hit.id, radius: 64 });
     }
   }
 
@@ -521,33 +831,21 @@ export class VoidwrightApp {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    const snap = this.sim.getSnapshot();
+    const snap = this.transport.getSnapshot();
 
     if (this.mode === 'system') {
       if (snap.player.jumpTransit) return;
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
-      this.tappedPoint = null;
-      this.cameraFollow = true;
-      if (!hit) {
-        this.sim.dispatch({ type: 'MOVE_TO', x: world.x, y: world.y });
-      } else if (hit.kind === 'asteroid') {
-        this.sim.dispatch({ type: 'MINE', targetId: hit.id });
-      } else if (hit.kind === 'station') {
-        this.sim.dispatch({ type: 'DOCK', targetId: hit.id });
-      } else if (hit.kind === 'drone') {
-        this.sim.dispatch({ type: 'ATTACK', targetId: hit.id });
-      } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
-        this.sim.dispatch({ type: 'SALVAGE', targetId: hit.id });
-      }
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.issueContextOrder(hit, world.x, world.y);
+      this.renderHud(this.transport.getSnapshot(), true);
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
       if (hit && hit.id !== snap.currentSystemId) {
         this.selectedStarId = hit.id;
-        this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: hit.id });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: hit.id });
+        this.renderHud(this.transport.getSnapshot(), true);
       }
     }
   }
@@ -556,64 +854,69 @@ export class VoidwrightApp {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    const snap = this.sim.getSnapshot();
+    const snap = this.transport.getSnapshot();
 
     if (this.mode === 'system') {
       if (snap.player.jumpTransit) return;
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
-      this.tappedPoint = null;
-      this.cameraFollow = true;
-      if (!hit) {
-        this.sim.dispatch({ type: 'MOVE_TO', x: world.x, y: world.y });
-      } else if (hit.kind === 'asteroid') {
-        this.sim.dispatch({ type: 'MINE', targetId: hit.id });
-      } else if (hit.kind === 'station') {
-        this.sim.dispatch({ type: 'DOCK', targetId: hit.id });
-      } else if (hit.kind === 'drone') {
-        this.sim.dispatch({ type: 'ATTACK', targetId: hit.id });
-      } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
-        this.sim.dispatch({ type: 'SALVAGE', targetId: hit.id });
-      }
+      this.issueContextOrder(hit, world.x, world.y);
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
       if (hit && hit.id !== snap.currentSystemId) {
         this.selectedStarId = hit.id;
-        this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: hit.id });
+        this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: hit.id });
         this.setMode('system');
         return;
       }
     }
-    this.renderHud(this.sim.getSnapshot(), true);
+    this.renderHud(this.transport.getSnapshot(), true);
   }
 
   private loop = (now: number): void => {
     const dt = Math.min(0.08, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
 
-    // Step authoritative sim in crisp fixed chunks
-    this.sim.step(dt);
-    const snap = this.sim.getSnapshot();
+    this.transport.step(dt);
+    const snap = this.transport.getSnapshot();
 
-    // Softly track player ship in System View when cameraFollow is active
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
       this.cam.sysX += (snap.player.x - this.cam.sysX) * Math.min(1, 3.6 * dt);
       this.cam.sysY += (snap.player.y - this.cam.sysY) * Math.min(1, 3.6 * dt);
     }
 
-    // Automatically surface Station Modal on fresh dock event
+    // Dock transition cue
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
       this.stationModalManuallyClosed = false;
       this.tappedPoint = null;
       this.closeMobileSheet();
+      this.closeEmpireModal();
       this.lastModalKey = '';
+      this.audio.playDock();
+      this.buzz(14);
       this.persistSave();
     }
     this.wasDocked = isDocked;
 
-    // Fade mobile telemetry toast
+    // Lightspeed arrival cue + Wake Lock lifecycle
+    const inTransit = Boolean(snap.player.jumpTransit);
+    if (inTransit !== this.wasInTransit) {
+      void this.updateWakeLock(inTransit);
+      if (!inTransit && this.wasInTransit) {
+        this.audio.playJumpArrive();
+        this.buzz(18);
+      }
+      this.wasInTransit = inTransit;
+    }
+
+    // Subtle hazard alert SFX (throttled)
+    if (snap.player.hazardDamageRate > 0 && now - this.lastHazardSoundAt > 3000) {
+      this.lastHazardSoundAt = now;
+      this.audio.playHazard();
+    }
+
     if (this.toastTimer > 0) {
       this.toastTimer = Math.max(0, this.toastTimer - dt);
       if (this.toastTimer === 0) {
@@ -621,14 +924,13 @@ export class VoidwrightApp {
       }
     }
 
-    // Periodic autosave every 5s for PWA persistence
     this.saveAccumulator += dt;
     if (this.saveAccumulator >= 5) {
       this.saveAccumulator = 0;
       this.persistSave();
     }
 
-    this.renderer.render(this.sim, snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId);
+    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId);
 
     this.uiAccumulator += dt;
     if (this.uiAccumulator >= 0.12) {
@@ -639,13 +941,74 @@ export class VoidwrightApp {
     requestAnimationFrame(this.loop);
   };
 
+  private getDockedInfo(snap: SimStateSnapshot): {
+    id: string;
+    name: string;
+    hasMarket: boolean;
+    hasShipyard: boolean;
+    isCore: boolean;
+    ownerCallsign?: string;
+    hasJumpRelay?: boolean;
+  } | null {
+    const id = snap.player.dockedStationId;
+    if (!id) return null;
+    const core = snap.activeSystem.stations.find((s) => s.id === id);
+    if (core) {
+      return { id: core.id, name: core.name, hasMarket: true, hasShipyard: true, isCore: true };
+    }
+    const shared = snap.multiplayer?.sharedStructures?.find((s) => s.id === id);
+    if (shared) {
+      return {
+        id: shared.id,
+        name: shared.name,
+        hasMarket: shared.hasMarket,
+        hasShipyard: shared.hasShipyard,
+        isCore: false,
+        ownerCallsign: shared.ownerCallsign,
+        hasJumpRelay: shared.hasJumpRelay,
+      };
+    }
+    const own = snap.structures.find((s) => s.id === id);
+    if (own) {
+      return {
+        id: own.id,
+        name: own.name,
+        hasMarket: own.hasMarket,
+        hasShipyard: own.hasShipyard,
+        isCore: false,
+        hasJumpRelay: own.hasJumpRelay,
+      };
+    }
+    return null;
+  }
+
   private renderHud(snap: SimStateSnapshot, forceLists: boolean): void {
     const star = snap.activeSystem.star;
     const p = snap.player;
     const stats = snap.stats;
     const transit = p.jumpTransit;
+    const isMp = this.transport.mode === 'multiplayer';
+    const isNarrow = window.innerWidth <= 900;
 
-    // Topbar
+    // Mode pill & Solo-only clock controls
+    const modePill = document.getElementById('btn-mode-pill');
+    if (modePill) {
+      if (!isMp) {
+        modePill.textContent = 'SOLO';
+        modePill.className = 'vw-mode-pill mode-solo';
+      } else if (this.transport.connectionState === 'connected') {
+        modePill.textContent = `LIVE · ${this.transport.rttMs ?? '--'}ms`;
+        modePill.className = 'vw-mode-pill mode-live';
+      } else {
+        modePill.textContent = isNarrow ? 'SYNC' : this.transport.connectionState.toUpperCase();
+        modePill.className = 'vw-mode-pill mode-warn';
+      }
+    }
+    document.getElementById('btn-speed')?.classList.toggle('hidden', isMp);
+    document.getElementById('btn-pause')?.classList.toggle('hidden', isMp);
+    document.getElementById('btn-mob-speed')?.classList.toggle('hidden', isMp);
+
+    // Topbar location
     if (transit) {
       this.setText('hud-system-name', `→ ${transit.targetSystemName}`);
       this.setText('hud-cluster-meta', `${transit.fromSystemName} → ${transit.targetClusterName}`);
@@ -655,10 +1018,19 @@ export class VoidwrightApp {
     }
 
     const badge = document.getElementById('hud-security-badge');
-    const isNarrow = window.innerWidth <= 900;
     if (badge) {
       if (transit) {
-        badge.textContent = transit.isGulfCrossing ? (isNarrow ? 'GULF' : 'VOID GULF TRANSIT') : (isNarrow ? 'SLIP' : 'LIGHTSPEED');
+        badge.textContent = transit.isRelayJump
+          ? isNarrow
+            ? 'RLY'
+            : 'RELAY TRANSIT'
+          : transit.isGulfCrossing
+            ? isNarrow
+              ? 'GULF'
+              : 'VOID GULF TRANSIT'
+            : isNarrow
+              ? 'SLIP'
+              : 'LIGHTSPEED';
         badge.className = transit.isGulfCrossing ? 'vw-badge badge-warn' : 'vw-badge badge-safe';
       } else if (star.security === 'CORE') {
         badge.textContent = isNarrow ? 'CORE' : 'CORE SAFE';
@@ -677,18 +1049,13 @@ export class VoidwrightApp {
     this.setText('hud-cargo', `${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³`);
     this.setText('hud-fuel', `${Math.floor(p.fuel)} / ${stats.maxFuel}`);
 
-    // Mobile compact single-row header metrics
     this.setText('mob-credits', crText);
     this.setText('mob-fuel', `${Math.floor(p.fuel)}F`);
     this.setText('mob-cargo', `${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity}`);
     this.setText('btn-mob-speed', `${snap.timeScale}x`);
+    this.setText('btn-speed', `${snap.timeScale}x`);
+    this.setText('btn-pause', snap.paused ? 'Resume' : 'Pause');
 
-    const speedBtn = document.getElementById('btn-speed');
-    if (speedBtn) speedBtn.textContent = `${snap.timeScale}x`;
-    const pauseBtn = document.getElementById('btn-pause');
-    if (pauseBtn) pauseBtn.textContent = snap.paused ? 'Resume' : 'Pause';
-
-    // Hazard banner
     const hazardBanner = document.getElementById('hazard-banner');
     if (hazardBanner) {
       if (p.hazardDamageRate > 0) {
@@ -699,7 +1066,6 @@ export class VoidwrightApp {
       }
     }
 
-    // Jump Spool Banner (pre-jump ignition window)
     const jumpBanner = document.getElementById('jump-banner');
     if (jumpBanner) {
       if (p.jumpSpool) {
@@ -707,7 +1073,7 @@ export class VoidwrightApp {
         const target = snap.knownStars.find((s) => s.id === p.jumpSpool?.targetSystemId);
         this.setText(
           'jump-banner-text',
-          `Igniting Drive → ${target?.name ?? 'Target'} (${Math.max(0, p.jumpSpool.remaining).toFixed(1)}s)`,
+          `${p.jumpSpool.isRelayJump ? '[RELAY] ' : ''}Igniting Drive → ${target?.name ?? 'Target'} (${Math.max(0, p.jumpSpool.remaining).toFixed(1)}s)`,
         );
         const pct = Math.max(0, Math.min(100, (1 - p.jumpSpool.remaining / p.jumpSpool.duration) * 100));
         const fill = document.getElementById('jump-progress-fill');
@@ -717,21 +1083,24 @@ export class VoidwrightApp {
       }
     }
 
-    // Lightspeed Transit Overlay (shown on Lightspeed screen in System mode)
     const transitOverlay = document.getElementById('transit-overlay');
     if (transitOverlay) {
       if (transit && this.mode === 'system') {
         transitOverlay.classList.remove('hidden');
         transitOverlay.classList.toggle('gulf-mode', transit.isGulfCrossing);
         const progress = Math.max(0, Math.min(1, transit.elapsed / transit.duration));
-        const etaSec = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
+        const etaSec = Math.max(0, (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale));
         const distRemaining = Math.max(0, transit.distanceLY * (1 - progress));
         const velLY = (transit.distanceLY / transit.duration) * snap.timeScale;
 
         const modeEl = document.getElementById('transit-mode-label');
         if (modeEl) {
-          modeEl.textContent = transit.isGulfCrossing ? 'VOID GULF CROSSING' : 'LIGHTSPEED TRANSIT';
-          modeEl.className = `vw-section-label ${transit.isGulfCrossing ? 'text-amber' : 'text-teal'}`;
+          modeEl.textContent = transit.isRelayJump
+            ? 'JUMP RELAY HIGHWAY'
+            : transit.isGulfCrossing
+              ? 'VOID GULF CROSSING'
+              : 'LIGHTSPEED TRANSIT';
+          modeEl.className = `vw-section-label ${transit.isGulfCrossing && !transit.isRelayJump ? 'text-amber' : 'text-teal'}`;
         }
         this.setText('transit-eta-val', `ETA ${formatEta(etaSec)}`);
         this.setText(
@@ -740,36 +1109,27 @@ export class VoidwrightApp {
         );
         this.setText('transit-dist-meta', `${distRemaining.toFixed(1)} / ${transit.distanceLY.toFixed(1)} LY left`);
         this.setText('transit-vel-meta', `${velLY.toFixed(2)} LY/s`);
-
         const fill = document.getElementById('transit-progress-fill');
         if (fill) {
           fill.style.width = `${(progress * 100).toFixed(1)}%`;
-          fill.className = `vw-bar-fill ${transit.isGulfCrossing ? 'fill-amber' : 'fill-teal'}`;
+          fill.className = `vw-bar-fill ${transit.isGulfCrossing && !transit.isRelayJump ? 'fill-amber' : 'fill-teal'}`;
         }
       } else {
         transitOverlay.classList.add('hidden');
       }
     }
 
-    // Vitals Strip (including live Mining Cargo-Full ETA & Transit ETA!)
+    // Vitals strip
     this.setText('hud-hull-name', HULLS[p.hullId].name);
     let orderLabel = p.dockedStationId ? 'DOCKED' : p.order.type.replace('_', ' ');
     if (transit) {
-      const etaSec = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
+      const etaSec = Math.max(0, (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale));
       orderLabel = `TRANSIT · ${formatEta(etaSec)}`;
     } else if (snap.activeMiningEstimate) {
       const est = snap.activeMiningEstimate;
-      if (est.unitsToFillCargo <= 0) {
-        orderLabel = 'CARGO FULL';
-      } else {
-        const fullStr = formatEta(est.secondsToFull / snap.timeScale);
-        if (est.depletesBeforeFull) {
-          const depStr = formatEta(est.secondsToDeplete / snap.timeScale);
-          orderLabel = `MINE · VEIN ${depStr}`;
-        } else {
-          orderLabel = `MINE · FULL ${fullStr}`;
-        }
-      }
+      if (est.unitsToFillCargo <= 0) orderLabel = 'CARGO FULL';
+      else if (est.depletesBeforeFull) orderLabel = `MINE · VEIN ${formatEta(est.secondsToDeplete / snap.timeScale)}`;
+      else orderLabel = `MINE · FULL ${formatEta(est.secondsToFull / snap.timeScale)}`;
     }
     this.setText('hud-order-status', orderLabel);
     this.setText('hud-shield-val', `${Math.ceil(p.shield)}/${stats.maxShield}`);
@@ -777,10 +1137,10 @@ export class VoidwrightApp {
     this.setText('hud-range-val', `${stats.jumpRangeLY.toFixed(1)} LY · H${stats.hazardRating}`);
 
     const shieldBar = document.getElementById('hud-shield-bar');
-    if (shieldBar) shieldBar.style.width = `${(p.shield / stats.maxShield) * 100}%`;
+    if (shieldBar) shieldBar.style.width = `${(p.shield / Math.max(1, stats.maxShield)) * 100}%`;
     const hullBar = document.getElementById('hud-hull-bar');
     if (hullBar) {
-      const hpPct = (p.hull / stats.maxHull) * 100;
+      const hpPct = (p.hull / Math.max(1, stats.maxHull)) * 100;
       hullBar.style.width = `${hpPct}%`;
       hullBar.className = `vw-bar-fill ${hpPct < 35 ? 'fill-danger' : 'fill-amber'}`;
     }
@@ -789,19 +1149,13 @@ export class VoidwrightApp {
     const showStop = !p.dockedStationId && !transit && (p.order.type !== 'IDLE' || !isNarrow);
     document.getElementById('btn-stop-ship')?.classList.toggle('hidden', !showStop);
 
-    // Show fresh telemetry toast briefly on mobile
     const latestEv = snap.events[0];
     if (latestEv && latestEv.id !== this.lastToastEventId) {
       this.lastToastEventId = latestEv.id;
-      const toast = document.getElementById('mobile-toast');
-      if (toast) {
-        toast.textContent = latestEv.message;
-        toast.className = `vw-mobile-toast sev-${latestEv.severity}`;
-        this.toastTimer = 3.6;
-      }
+      this.showToast(latestEv.message, latestEv.severity);
     }
 
-    // Milestones (Desktop)
+    // Milestones (escaped)
     const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
     if (forceLists || mKey !== this.lastMilestonesKey) {
       this.lastMilestonesKey = mKey;
@@ -810,13 +1164,13 @@ export class VoidwrightApp {
         mList.innerHTML = snap.milestones
           .map(
             (m) =>
-              `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${m.label}</span></li>`,
+              `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${escapeHtml(m.label)}</span></li>`,
           )
           .join('');
       }
     }
 
-    // Telemetry Feed (Desktop)
+    // Telemetry feed (escaped)
     const evKey = snap.events.slice(0, 5).map((e) => e.id).join(',');
     if (forceLists || evKey !== this.lastEventsKey) {
       this.lastEventsKey = evKey;
@@ -824,42 +1178,242 @@ export class VoidwrightApp {
       if (tList) {
         tList.innerHTML = snap.events
           .slice(0, 5)
-          .map((ev) => `<li class="sev-${ev.severity}">${ev.message}</li>`)
+          .map((ev) => `<li class="sev-${escapeHtml(ev.severity)}">${escapeHtml(ev.message)}</li>`)
           .join('');
       }
     }
 
-    // Desktop Inspector & Contacts
     this.renderInspector(snap, forceLists);
     this.renderContactsList(snap, forceLists);
     this.renderCargoMini(snap, forceLists);
-
-    // Mobile Tap-First Action Bar & Slide-Up Sheets
     this.renderTapActionBar(snap, forceLists);
-    if (this.mobileSheet) {
-      this.renderMobileSheet(snap, forceLists);
-    }
-
-    // Station Modal
+    if (this.mobileSheet) this.renderMobileSheet(snap, forceLists);
+    if (this.empireModalOpen) this.renderEmpireModal(snap, forceLists);
+    if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
     this.renderStationModal(snap, forceLists);
   }
 
-  /** Mobile & Tablet Tap-First Floating Quick Action Bar (zero right-click needed). */
+  private renderEmpireModal(snap: SimStateSnapshot, force: boolean): void {
+    const body = document.getElementById('empire-modal-body');
+    if (!body) return;
+    this.setText('empire-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
+
+    const mp = snap.multiplayer;
+    const ownedShared = mp ? mp.sharedStructures.filter((s) => s.ownerId === mp.playerId) : [];
+    const key = JSON.stringify({
+      tab: this.empireState.tab,
+      brush: this.empireState.selectedBrush,
+      edit: this.empireState.editingStructureId,
+      grid: this.empireState.draftGrid,
+      cr: Math.floor(snap.player.credits),
+      sys: snap.currentSystemId,
+      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Object.values(o.storage).join(',')}`),
+      st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}`),
+      res: snap.unlockedResearch,
+      fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}`),
+      sh: ownedShared.map((s) => `${s.id}:${s.accessMode}:${s.tollCredits}`),
+      dock: snap.player.dockedStationId,
+      role: this.empireState.fleetRole,
+      fHome: this.empireState.fleetHomeId,
+      fTgt: this.empireState.fleetTargetId,
+      fRes: this.empireState.fleetResource,
+    });
+    if (!force && key === this.lastEmpireKey) return;
+    this.lastEmpireKey = key;
+
+    const relayAccessHtml =
+      this.transport.mode === 'multiplayer' && ownedShared.length > 0 && this.empireState.tab === 'summary'
+        ? `<div class="vw-card">
+            <div class="vw-card-title">Multiplayer Relay &amp; Station Access</div>
+            ${ownedShared
+              .map(
+                (s) => `
+                <div class="vw-list-row">
+                  <div>
+                    <strong>${escapeHtml(s.name)}</strong>
+                    <div class="vw-mono-dim">${escapeHtml(s.accessMode)} · Toll ${s.tollCredits} cr</div>
+                  </div>
+                  <div class="vw-btn-row">
+                    <input type="number" min="0" max="5000" value="${s.tollCredits}" class="vw-input" style="width:74px" data-mp-toll-input="${escapeHtml(s.id)}" />
+                    <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-mp-access-toggle="${escapeHtml(s.id)}" data-mode="${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}">
+                      Set ${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}
+                    </button>
+                  </div>
+                </div>`,
+              )
+              .join('')}
+          </div>`
+        : '';
+
+    body.innerHTML = renderEmpireBodyHtml(snap, this.empireState) + relayAccessHtml;
+    bindEmpireEvents(
+      body,
+      snap,
+      this.empireState,
+      (cmd) => {
+        this.dispatch(cmd);
+        this.buzz(8);
+        this.lastEmpireKey = '';
+      },
+      () => {
+        this.lastEmpireKey = '';
+        this.renderEmpireModal(this.transport.getSnapshot(), true);
+        this.renderHud(this.transport.getSnapshot(), true);
+      },
+    );
+
+    body.querySelectorAll<HTMLButtonElement>('[data-mp-access-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const structureId = btn.dataset.mpAccessToggle!;
+        const accessMode = btn.dataset.mode as 'PUBLIC' | 'PRIVATE';
+        const input = body.querySelector<HTMLInputElement>(`[data-mp-toll-input="${CSS.escape(structureId)}"]`);
+        const tollCredits = Math.max(0, Math.floor(Number(input?.value || 0)));
+        this.dispatch({ type: 'SET_RELAY_ACCESS', structureId, accessMode, tollCredits });
+        this.lastEmpireKey = '';
+      });
+    });
+  }
+
+  private renderMpModal(force: boolean): void {
+    const body = document.getElementById('mp-modal-body');
+    if (!body || (!force && !this.mpModalOpen)) return;
+
+    const snap = this.transport.getSnapshot();
+    body.innerHTML = renderMpSettingsHtml(
+      this.transport.mode,
+      this.transport.connectionState,
+      this.transport.rttMs,
+      snap.multiplayer?.onlineCount ?? 1,
+      this.audio.isMuted(),
+      Boolean(this.deferredInstallPrompt),
+      this.mpState,
+    );
+
+    const urlEl = body.querySelector<HTMLInputElement>('#mp-server-url');
+    const csEl = body.querySelector<HTMLInputElement>('#mp-callsign');
+    const modeEl = body.querySelector<HTMLSelectElement>('#mp-auth-mode');
+    const pwEl = body.querySelector<HTMLInputElement>('#mp-password');
+
+    urlEl?.addEventListener('input', () => {
+      this.mpState.serverUrl = urlEl.value;
+    });
+    csEl?.addEventListener('input', () => {
+      this.mpState.callsign = csEl.value;
+    });
+    modeEl?.addEventListener('change', () => {
+      this.mpState.authMode = modeEl.value as MpUiState['authMode'];
+      this.renderMpModal(true);
+    });
+
+    body.querySelector('#btn-mp-connect')?.addEventListener('click', () => {
+      void this.connectMultiplayer(this.mpState.authMode, pwEl?.value);
+    });
+    body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
+    body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
+      this.audio.toggleMute();
+      this.renderMpModal(true);
+    });
+    body.querySelector('#btn-install-pwa')?.addEventListener('click', async () => {
+      if (!this.deferredInstallPrompt) return;
+      await this.deferredInstallPrompt.prompt();
+      this.deferredInstallPrompt = null;
+      this.renderMpModal(true);
+    });
+    body.querySelector('#btn-desktop-reset-save')?.addEventListener('click', () => this.handleResetSave());
+  }
+
+  private renderCommsDrawer(snap: SimStateSnapshot, force: boolean): void {
+    const body = document.getElementById('comms-body');
+    if (!body) return;
+    const msgs = snap.multiplayer?.chat ?? [];
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[msgs.length - 1]?.id ?? ''}`;
+    if (!force && key === this.lastCommsKey) return;
+    this.lastCommsKey = key;
+
+    if (this.transport.mode === 'solo') {
+      body.innerHTML = `<p class="vw-muted-note">Sector Comms requires a persistent Multiplayer shard. Click <strong>SOLO</strong> in the top bar to connect.</p>`;
+      return;
+    }
+
+    body.innerHTML = renderChatPanelHtml(snap, this.mpState.chatChannel);
+    const chSel = body.querySelector<HTMLSelectElement>('#mp-chat-channel');
+    const input = body.querySelector<HTMLInputElement>('#mp-chat-input');
+    const send = () => {
+      const text = input?.value.trim() ?? '';
+      if (!text) return;
+      this.dispatch({ type: 'SEND_CHAT', channel: this.mpState.chatChannel, text });
+      if (input) input.value = '';
+    };
+    chSel?.addEventListener('change', () => {
+      this.mpState.chatChannel = chSel.value === 'system' ? 'system' : 'global';
+    });
+    body.querySelector('#btn-mp-send-chat')?.addEventListener('click', send);
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        send();
+      }
+    });
+  }
+
+  private handleResetSave(): void {
+    if (!this.mpState.resetArmed) {
+      this.mpState.resetArmed = true;
+      if (this.mpModalOpen) this.renderMpModal(true);
+      if (this.mobileSheet === 'ship') this.renderMobileSheet(this.transport.getSnapshot(), true);
+      return;
+    }
+    try {
+      window.localStorage.removeItem(SAVE_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    this.transport.disconnect?.();
+    this.transport = new LocalSimTransport(this.worldSeed);
+    this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
+    this.mpState.resetArmed = false;
+    this.tappedPoint = null;
+    this.cameraFollow = true;
+    const fresh = this.transport.getSnapshot();
+    this.cam.sysX = fresh.player.x;
+    this.cam.sysY = fresh.player.y;
+    this.selectedStarId = fresh.currentSystemId;
+    this.closeMobileSheet();
+    this.closeMpModal();
+    this.renderHud(fresh, true);
+  }
+
+  private findAnyStructure(snap: SimStateSnapshot, id: string | null) {
+    if (!id) return null;
+    const shared = snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === snap.currentSystemId);
+    if (shared) return shared;
+    const own = snap.structures.find((x) => x.id === id && x.systemId === snap.currentSystemId);
+    return own ?? null;
+  }
+
   private renderTapActionBar(snap: SimStateSnapshot, force: boolean): void {
     const bar = document.getElementById('tap-action-bar');
     if (!bar) return;
 
     const recenterBtn = document.getElementById('btn-recenter');
+    const pingFab = document.getElementById('btn-mob-ping');
     const p = snap.player;
     const hideAll =
       window.innerWidth > 900 ||
       Boolean(p.jumpTransit) ||
       Boolean(this.mobileSheet) ||
+      this.empireModalOpen ||
+      this.mpModalOpen ||
       Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
+
+    const setFabOffset = (up: boolean) => {
+      if (recenterBtn) recenterBtn.style.bottom = up ? '164px' : '54px';
+      if (pingFab) pingFab.style.bottom = up ? '210px' : '100px';
+    };
 
     if (hideAll) {
       bar.classList.add('hidden');
-      if (recenterBtn) recenterBtn.style.bottom = '54px';
+      setFabOffset(false);
       return;
     }
 
@@ -867,26 +1421,27 @@ export class VoidwrightApp {
       const star = snap.knownStars.find((s) => s.id === this.selectedStarId);
       if (!star || star.id === snap.currentSystemId) {
         bar.classList.add('hidden');
-        if (recenterBtn) recenterBtn.style.bottom = '54px';
+        setFabOffset(false);
         return;
       }
-      const assess = this.sim.getJumpAssessment(star.id);
-      const key = `tap-map:${star.id}:${assess.canJump}:${assess.hasReturnFuel}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+      const assess = assessJumpFromSnapshot(snap, star.id);
+      const key = `tap-map:${star.id}:${assess.canJump}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
       bar.classList.remove('hidden');
-      if (recenterBtn) recenterBtn.style.bottom = '164px';
+      setFabOffset(true);
       if (!force && key === this.lastTapBarKey) return;
       this.lastTapBarKey = key;
 
-      const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
+      const etaStr = formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
+      const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
       const subText = assess.canJump
-        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} Fuel · ETA ${etaStr}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
-        : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason}`;
+        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ETA ${etaStr}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
+        : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason ?? 'Unavailable'}`;
 
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
           <div>
-            <div class="vw-tap-bar-title">${star.name} <span class="vw-mono-dim">${star.clusterName}</span></div>
-            <div class="vw-tap-bar-sub ${assess.canJump ? (assess.hasReturnFuel ? 'text-teal' : 'text-amber') : 'text-danger'}">${subText}</div>
+            <div class="vw-tap-bar-title">${escapeHtml(star.name)}${relayTag} <span class="vw-mono-dim">${escapeHtml(star.clusterName)}</span></div>
+            <div class="vw-tap-bar-sub ${assess.canJump ? (assess.hasReturnFuel ? 'text-teal' : 'text-amber') : 'text-danger'}">${escapeHtml(subText)}</div>
           </div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
@@ -897,83 +1452,71 @@ export class VoidwrightApp {
       `;
       bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
         this.selectedStarId = null;
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       bar.querySelector('#tap-jump')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: star.id });
+        this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: star.id });
         this.setMode('system');
       });
       bar.querySelector('#tap-ping')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'SCAN_DEEP_SPACE' });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       return;
     }
 
-    // System View Tap Action Bar (selected entity OR tapped empty-space waypoint)
     const sys = snap.activeSystem;
     const tid = p.selectedTargetId;
     const ast = sys.asteroids.find((a) => a.id === tid);
     const st = sys.stations.find((x) => x.id === tid);
+    const modSt = this.findAnyStructure(snap, tid);
+    const pl = sys.planets.find((x) => x.id === tid);
     const dr = sys.drones.find((x) => x.id === tid);
     const der = sys.derelicts.find((x) => x.id === tid);
     const wr = sys.wrecks.find((x) => x.id === tid);
 
-    if (!ast && !st && !dr && !der && !wr && !this.tappedPoint) {
+    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !this.tappedPoint) {
       bar.classList.add('hidden');
-      if (recenterBtn) recenterBtn.style.bottom = '54px';
+      setFabOffset(false);
       return;
     }
 
     bar.classList.remove('hidden');
-    if (recenterBtn) recenterBtn.style.bottom = '164px';
+    setFabOffset(true);
 
     if (this.tappedPoint && !tid) {
       const dist = Math.round(Math.hypot(this.tappedPoint.x - p.x, this.tappedPoint.y - p.y));
       const key = `tap-pt:${Math.round(this.tappedPoint.x / 10)}:${Math.round(this.tappedPoint.y / 10)}:${Math.round(dist / 20)}`;
       if (!force && key === this.lastTapBarKey) return;
       this.lastTapBarKey = key;
-
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title">Open Space Waypoint</div>
-            <div class="vw-tap-bar-sub">${dist} u from ship</div>
-          </div>
+          <div><div class="vw-tap-bar-title">Open Space Waypoint</div><div class="vw-tap-bar-sub">${dist} u from ship</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
-        <div class="vw-tap-actions">
-          <button id="tap-fly" class="vw-btn vw-btn-accent" type="button">Fly Here</button>
-        </div>
+        <div class="vw-tap-actions"><button id="tap-fly" class="vw-btn vw-btn-accent" type="button">Fly Here</button></div>
       `;
       bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
         this.tappedPoint = null;
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       bar.querySelector('#tap-fly')?.addEventListener('click', () => {
-        if (this.tappedPoint) {
-          this.sim.dispatch({ type: 'MOVE_TO', x: this.tappedPoint.x, y: this.tappedPoint.y });
-          this.tappedPoint = null;
-          this.cameraFollow = true;
-          this.renderHud(this.sim.getSnapshot(), true);
-        }
+        if (!this.tappedPoint) return;
+        this.dispatch({ type: 'MOVE_TO', x: this.tappedPoint.x, y: this.tappedPoint.y });
+        this.tappedPoint = null;
+        this.cameraFollow = true;
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       return;
     }
 
-    const astEst = ast ? this.sim.getMiningEstimate(ast.id) : null;
-    const entityPos = ast ?? st ?? dr ?? der ?? wr;
-    const dist = entityPos ? Math.round(Math.hypot(entityPos.x - p.x, entityPos.y - p.y)) : 0;
-    const key = ast
-      ? `tap-ast:${ast.id}:${ast.amount}:${astEst ? Math.ceil(astEst.secondsToFull) : 0}:${Math.round(dist / 20)}`
-      : st
-        ? `tap-st:${st.id}:${p.dockedStationId === st.id}:${Math.round(dist / 20)}`
-        : dr
-          ? `tap-dr:${dr.id}:${Math.ceil(dr.shield)}:${Math.ceil(dr.hull)}:${Math.round(dist / 20)}`
-          : der
-            ? `tap-der:${der.id}:${der.salvaged}:${Math.round(dist / 20)}`
-            : `tap-wr:${wr?.id}:${Math.round(dist / 20)}`;
-
+    const pos = pl
+      ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr);
+    const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
+    const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
+    const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
+    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -982,10 +1525,7 @@ export class VoidwrightApp {
       const etaTxt = !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title" style="color:${res.color}">${res.name} <span class="vw-mono-dim">· ${ast.amount} left</span></div>
-            <div class="vw-tap-bar-sub">${res.basePrice} cr/u · ${dist} u · ${etaTxt}</div>
-          </div>
+          <div><div class="vw-tap-bar-title" style="color:${res.color}">${escapeHtml(res.name)} <span class="vw-mono-dim">· ${ast.amount} left</span></div><div class="vw-tap-bar-sub">${dist} u · ${escapeHtml(etaTxt)}</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
@@ -995,44 +1535,81 @@ export class VoidwrightApp {
       `;
       bar.querySelector('#tap-mine')?.addEventListener('click', () => {
         this.cameraFollow = true;
-        this.sim.dispatch({ type: 'MINE', targetId: ast.id });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'MINE', targetId: ast.id });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       bar.querySelector('#tap-orbit')?.addEventListener('click', () => {
         this.cameraFollow = true;
-        this.sim.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
     } else if (st) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title text-teal">${st.name}</div>
-            <div class="vw-tap-bar-sub">${dist} u · Market, Fitting, Shipyard & Insurance</div>
-          </div>
+          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(st.name)}</div><div class="vw-tap-bar-sub">${dist} u · Core Exchange</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
-        <div class="vw-tap-actions">
-          <button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button>
-        </div>
+        <div class="vw-tap-actions"><button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button></div>
       `;
       bar.querySelector('#tap-dock')?.addEventListener('click', () => {
         this.cameraFollow = true;
         if (p.dockedStationId === st.id) {
           this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.sim.getSnapshot(), true);
-        } else {
-          this.sim.dispatch({ type: 'DOCK', targetId: st.id });
-        }
-        this.renderHud(this.sim.getSnapshot(), true);
+          this.renderStationModal(this.transport.getSnapshot(), true);
+        } else this.dispatch({ type: 'DOCK', targetId: st.id });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
+    } else if (modSt) {
+      const isOwned = snap.structures.some((x) => x.id === modSt.id);
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(modSt.name)}</div><div class="vw-tap-bar-sub">${dist} u · ${modSt.hasJumpRelay ? 'RELAY ' : ''}${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD' : ''}</div></div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
+          ${isOwned ? '<button id="tap-edit-grid" class="vw-btn vw-btn-amber" type="button">Edit 5×5</button>' : ''}
+        </div>
+      `;
+      bar.querySelector('#tap-dock')?.addEventListener('click', () => {
+        if (p.dockedStationId === modSt.id) {
+          this.stationModalManuallyClosed = false;
+          this.renderStationModal(this.transport.getSnapshot(), true);
+        } else this.dispatch({ type: 'DOCK', targetId: modSt.id });
+      });
+      bar.querySelector('#tap-edit-grid')?.addEventListener('click', () => {
+        this.empireState.editingStructureId = modSt.id;
+        this.empireState.draftGrid = { ...modSt.grid };
+        this.empireState.draftName = modSt.name;
+        this.openEmpireModal('build');
+      });
+    } else if (pl) {
+      const deployCost = getOutpostDeployCost(sys.star.security);
+      const canDeploy = !outpostOnPl && snap.unlockedResearch.includes('outpost_automation') && p.credits >= deployCost;
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div><div class="vw-tap-bar-title">${escapeHtml(pl.name)}</div><div class="vw-tap-bar-sub">${escapeHtml(pl.classification)} · ${RESOURCES[pl.primaryResource].shortName}/${RESOURCES[pl.secondaryResource].shortName} · ${outpostOnPl ? outpostOnPl.tier.toUpperCase() : 'Unclaimed'}</div></div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          ${
+            outpostOnPl
+              ? '<button id="tap-manage-pl" class="vw-btn vw-btn-accent" type="button">Manage</button><button id="tap-collect-pl" class="vw-btn vw-btn-amber" type="button">Collect</button>'
+              : `<button id="tap-deploy-pl" class="vw-btn vw-btn-amber" type="button" ${canDeploy ? '' : 'disabled'}>Deploy (${deployCost} cr)</button>`
+          }
+          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
+        </div>
+      `;
+      bar.querySelector('#tap-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
+      bar.querySelector('#tap-collect-pl')?.addEventListener('click', () => {
+        if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
+      });
+      bar.querySelector('#tap-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: 64 }));
     } else if (dr) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title text-danger">${dr.name}</div>
-            <div class="vw-tap-bar-sub">SHD ${Math.ceil(dr.shield)}/${dr.maxShield} · HP ${Math.ceil(dr.hull)}/${dr.maxHull} · ${dist} u</div>
-          </div>
+          <div><div class="vw-tap-bar-title text-danger">${escapeHtml(dr.name)}</div><div class="vw-tap-bar-sub">SHD ${Math.ceil(dr.shield)} · HP ${Math.ceil(dr.hull)} · ${dist} u</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
@@ -1040,72 +1617,41 @@ export class VoidwrightApp {
           <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
         </div>
       `;
-      bar.querySelector('#tap-attack')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.sim.dispatch({ type: 'ATTACK', targetId: dr.id });
-        this.renderHud(this.sim.getSnapshot(), true);
-      });
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.sim.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 });
-        this.renderHud(this.sim.getSnapshot(), true);
-      });
+      bar.querySelector('#tap-attack')?.addEventListener('click', () => this.dispatch({ type: 'ATTACK', targetId: dr.id }));
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
     } else if (der) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title text-amber">${der.name}</div>
-            <div class="vw-tap-bar-sub">${der.salvaged ? 'Cleared' : 'Precursor Relics Detected'} · ${dist} u</div>
-          </div>
+          <div><div class="vw-tap-bar-title text-amber">${escapeHtml(der.name)}</div><div class="vw-tap-bar-sub">${der.salvaged ? 'Cleared' : 'Precursor Relics'} · ${dist} u</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
-        <div class="vw-tap-actions">
-          <button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button>
-        </div>
+        <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
-      bar.querySelector('#tap-salvage')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.sim.dispatch({ type: 'SALVAGE', targetId: der.id });
-        this.renderHud(this.sim.getSnapshot(), true);
-      });
+      bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
     } else if (wr) {
-      const lootDesc = Object.entries(wr.cargo)
-        .filter(([, q]) => (q ?? 0) > 0)
-        .map(([id, q]) => `${q} ${RESOURCES[id as ResourceId].shortName}`)
-        .join(', ');
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title text-amber">${wr.name}</div>
-            <div class="vw-tap-bar-sub">${lootDesc || 'Empty'} · ${dist} u</div>
-          </div>
+          <div><div class="vw-tap-bar-title text-amber">${escapeHtml(wr.name)}</div><div class="vw-tap-bar-sub">Salvage Wreck · ${dist} u</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
-        <div class="vw-tap-actions">
-          <button id="tap-salvage" class="vw-btn vw-btn-amber" type="button">Recover Cargo</button>
-        </div>
+        <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button">Recover Cargo</button></div>
       `;
-      bar.querySelector('#tap-salvage')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.sim.dispatch({ type: 'SALVAGE', targetId: wr.id });
-        this.renderHud(this.sim.getSnapshot(), true);
-      });
+      bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
     }
 
     bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'SELECT_TARGET', targetId: null });
+      this.dispatch({ type: 'SELECT_TARGET', targetId: null });
       this.tappedPoint = null;
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.renderHud(this.transport.getSnapshot(), true);
     });
   }
 
-  /** Mobile Slide-Up Sheets for Contacts / Charted Stars and Ship / Cargo / Objectives. */
   private renderMobileSheet(snap: SimStateSnapshot, force: boolean): void {
     const backdrop = document.getElementById('mobile-sheet-backdrop');
     const body = document.getElementById('mobile-sheet-body');
     if (!backdrop || !body || !this.mobileSheet) return;
-
     backdrop.classList.remove('hidden');
+
     const p = snap.player;
     const stats = snap.stats;
 
@@ -1114,79 +1660,78 @@ export class VoidwrightApp {
         const charted = snap.knownStars
           .filter((s) => snap.chartedSystemIds.has(s.id))
           .sort((a, b) => a.distanceLY - b.distanceLY);
-        const key = `sh-map:${snap.currentSystemId}:${this.selectedStarId}:${charted.length}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+        const key = `sh-map:${snap.currentSystemId}:${this.selectedStarId}:${charted.length}:${Math.floor(p.fuel)}`;
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;
 
         this.setText('sheet-title', 'Charted Star Systems');
         this.setText('sheet-subtitle', `${charted.length} CHARTED · JUMP ${stats.jumpRangeLY.toFixed(1)} LY`);
-
         body.innerHTML = charted
           .map((star) => {
             const isCur = star.id === snap.currentSystemId;
-            const assess = this.sim.getJumpAssessment(star.id);
+            const assess = assessJumpFromSnapshot(snap, star.id);
             const dotColor = star.security === 'CORE' ? '#5bbd86' : star.security === 'FRONTIER' ? '#e5a445' : '#e05a4f';
-            const eta = formatEta(assess.transitDurationSec / snap.timeScale);
+            const eta = formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
             const sub = isCur
               ? 'Current location'
-              : `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ${eta} · H${star.hazardLevel}`;
+              : `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ${eta}${assess.isRelayLinked ? ' · RELAY' : ''}`;
             return `
               <div class="vw-sheet-row ${star.id === this.selectedStarId ? 'selected' : ''}">
-                <button class="vw-sheet-row-main" data-sh-star="${star.id}" type="button">
+                <button class="vw-sheet-row-main" data-sh-star="${escapeHtml(star.id)}" type="button">
                   <span class="vw-dot" style="background:${dotColor}"></span>
-                  <span><strong>${star.name}</strong>${isCur ? ' ★' : ''}<span class="vw-sheet-row-sub">${sub}</span></span>
+                  <span><strong>${escapeHtml(star.name)}</strong>${isCur ? ' ★' : ''}<span class="vw-sheet-row-sub">${escapeHtml(sub)}</span></span>
                 </button>
-                ${
-                  !isCur
-                    ? `<button class="vw-btn vw-btn-xs vw-btn-accent" data-sh-jump="${star.id}" type="button" ${assess.canJump ? '' : 'disabled'}>Jump</button>`
-                    : ''
-                }
-              </div>
-            `;
+                ${!isCur ? `<button class="vw-btn vw-btn-xs vw-btn-accent" data-sh-jump="${escapeHtml(star.id)}" type="button" ${assess.canJump ? '' : 'disabled'}>Jump</button>` : ''}
+              </div>`;
           })
           .join('');
-
-        body.querySelectorAll<HTMLButtonElement>('[data-sh-star]').forEach((btn) => {
+        body.querySelectorAll<HTMLButtonElement>('[data-sh-star]').forEach((btn) =>
           btn.addEventListener('click', () => {
-            const id = btn.dataset.shStar!;
-            this.selectedStarId = id;
-            const st = snap.knownStars.find((x) => x.id === id);
+            this.selectedStarId = btn.dataset.shStar!;
+            const st = snap.knownStars.find((x) => x.id === this.selectedStarId);
             if (st) {
               this.cam.mapX = st.x;
               this.cam.mapY = st.y;
             }
             this.closeMobileSheet();
-            this.renderHud(this.sim.getSnapshot(), true);
-          });
-        });
-        body.querySelectorAll<HTMLButtonElement>('[data-sh-jump]').forEach((btn) => {
+            this.renderHud(this.transport.getSnapshot(), true);
+          }),
+        );
+        body.querySelectorAll<HTMLButtonElement>('[data-sh-jump]').forEach((btn) =>
           btn.addEventListener('click', () => {
-            const id = btn.dataset.shJump!;
-            this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: id });
+            this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: btn.dataset.shJump! });
             this.closeMobileSheet();
             this.setMode('system');
-          });
-        });
+          }),
+        );
         return;
       }
 
-      // System Contacts Sheet
       const sys = snap.activeSystem;
-      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${Boolean(p.jumpTransit)}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${sys.drones.length}:${sys.wrecks.length}`;
+      const localStructs = snap.multiplayer?.sharedStructures?.length
+        ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
+        : snap.structures.filter((s) => s.systemId === sys.star.id);
+      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}`;
       if (!force && key === this.lastSheetKey) return;
       this.lastSheetKey = key;
 
       this.setText('sheet-title', 'System Contacts');
       this.setText('sheet-subtitle', p.jumpTransit ? 'SENSORS OFFLINE IN TRANSIT' : sys.star.name.toUpperCase());
-
       if (p.jumpTransit) {
-        body.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Contacts will resolve on arrival in ${p.jumpTransit.targetSystemName}.</p>`;
+        body.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Arriving in ${escapeHtml(p.jumpTransit.targetSystemName)}.</p>`;
         return;
       }
 
-      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage'; btnClass: string }> = [];
+      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit'; btnClass: string }> = [];
       for (const st of sys.stations) {
         items.push({ id: st.id, name: st.name, sub: `${Math.round(Math.hypot(st.x - p.x, st.y - p.y))} u · Core Hub`, color: '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
+      }
+      for (const ms of localStructs) {
+        items.push({ id: ms.id, name: ms.name, sub: `${Math.round(Math.hypot(ms.x - p.x, ms.y - p.y))} u · ${ms.hasJumpRelay ? 'Relay Station' : 'Modular Station'}`, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
+      }
+      for (const pl of sys.planets) {
+        const op = snap.outposts.find((o) => o.planetId === pl.id);
+        items.push({ id: pl.id, name: pl.name, sub: `${pl.classification} · ${op ? op.tier.toUpperCase() : RESOURCES[pl.primaryResource].shortName}`, color: op ? '#5bbd86' : pl.color, actLabel: 'Orbit', actType: 'orbit', btnClass: 'vw-btn-ghost' });
       }
       for (const dr of sys.drones) {
         items.push({ id: dr.id, name: dr.name, sub: `${Math.round(Math.hypot(dr.x - p.x, dr.y - p.y))} u · HP ${Math.ceil(dr.hull)}`, color: '#e05a4f', actLabel: 'Engage', actType: 'attack', btnClass: 'vw-btn-danger' });
@@ -1199,50 +1744,47 @@ export class VoidwrightApp {
       }
       for (const ast of sys.asteroids) {
         const res = RESOURCES[ast.resourceId];
-        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u · ${res.basePrice} cr/u`, color: res.color, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
+        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
       }
 
       body.innerHTML = items
         .map(
           (it) => `
           <div class="vw-sheet-row ${p.selectedTargetId === it.id ? 'selected' : ''}">
-            <button class="vw-sheet-row-main" data-sh-sel="${it.id}" type="button">
+            <button class="vw-sheet-row-main" data-sh-sel="${escapeHtml(it.id)}" type="button">
               <span class="vw-dot" style="background:${it.color}"></span>
-              <span><strong>${it.name}</strong><span class="vw-sheet-row-sub">${it.sub}</span></span>
+              <span><strong>${escapeHtml(it.name)}</strong><span class="vw-sheet-row-sub">${escapeHtml(it.sub)}</span></span>
             </button>
-            <button class="vw-btn vw-btn-xs ${it.btnClass}" data-sh-act="${it.actType}" data-sh-id="${it.id}" type="button">${it.actLabel}</button>
-          </div>
-        `,
+            <button class="vw-btn vw-btn-xs ${it.btnClass}" data-sh-act="${it.actType}" data-sh-id="${escapeHtml(it.id)}" type="button">${it.actLabel}</button>
+          </div>`,
         )
         .join('');
-
-      body.querySelectorAll<HTMLButtonElement>('[data-sh-sel]').forEach((btn) => {
+      body.querySelectorAll<HTMLButtonElement>('[data-sh-sel]').forEach((btn) =>
         btn.addEventListener('click', () => {
-          this.tappedPoint = null;
-          this.sim.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.shSel! });
+          this.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.shSel! });
           this.closeMobileSheet();
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
-      body.querySelectorAll<HTMLButtonElement>('[data-sh-act]').forEach((btn) => {
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
+      body.querySelectorAll<HTMLButtonElement>('[data-sh-act]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const id = btn.dataset.shId!;
           const act = btn.dataset.shAct!;
-          this.tappedPoint = null;
           this.cameraFollow = true;
-          if (act === 'mine') this.sim.dispatch({ type: 'MINE', targetId: id });
-          else if (act === 'dock') this.sim.dispatch({ type: 'DOCK', targetId: id });
-          else if (act === 'attack') this.sim.dispatch({ type: 'ATTACK', targetId: id });
-          else if (act === 'salvage') this.sim.dispatch({ type: 'SALVAGE', targetId: id });
+          if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
+          else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
+          else if (act === 'attack') this.dispatch({ type: 'ATTACK', targetId: id });
+          else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
+          else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
           this.closeMobileSheet();
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
       return;
     }
 
     // Ship, Cargo, Objectives & Settings Sheet
-    const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${p.insuranceTier}:${snap.paused}:${snap.milestones.map((m) => m.done).join('')}:${snap.events[0]?.id ?? 0}:${this.resetConfirmArmed}`;
+    const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${snap.paused}:${snap.events[0]?.id ?? 0}:${this.mpState.resetArmed}:${this.transport.mode}`;
     if (!force && key === this.lastSheetKey) return;
     this.lastSheetKey = key;
 
@@ -1259,8 +1801,8 @@ export class VoidwrightApp {
               const right =
                 id === 'deuterium'
                   ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-refine-deut" type="button">+18 Fuel</button>`
-                  : `<span class="vw-mono-dim">${(qty * res.basePrice).toLocaleString()} cr</span>`;
-              return `<div class="vw-cargo-line"><span style="color:${res.color}">${res.name} ×${qty}</span>${right}</div>`;
+                  : `<span class="vw-mono-dim">${(qty * (snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice)).toLocaleString()} cr</span>`;
+              return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${right}</div>`;
             })
             .join('');
 
@@ -1269,7 +1811,6 @@ export class VoidwrightApp {
         <div class="vw-section-label">CARGO HOLD (${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³)</div>
         ${cargoHtml}
       </div>
-
       <div class="vw-sheet-section">
         <div class="vw-section-label">SHIP SPECIFICATIONS</div>
         <div class="vw-kv-grid">
@@ -1281,63 +1822,44 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
         </div>
       </div>
-
       <div class="vw-sheet-section">
-        <div class="vw-section-label">ONE-GULF OBJECTIVES</div>
+        <div class="vw-section-label">EMPIRE OBJECTIVES</div>
         <ul class="vw-milestones-list">
-          ${snap.milestones
-            .map((m) => `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${m.label}</span></li>`)
-            .join('')}
+          ${snap.milestones.map((m) => `<li class="${m.done ? 'done' : ''}"><span class="vw-check">${m.done ? '✓' : ''}</span><span>${escapeHtml(m.label)}</span></li>`).join('')}
         </ul>
       </div>
-
       <div class="vw-sheet-section">
         <div class="vw-section-label">RECENT TELEMETRY</div>
         <ul class="vw-telemetry-list">
-          ${snap.events
-            .slice(0, 4)
-            .map((ev) => `<li class="sev-${ev.severity}">${ev.message}</li>`)
-            .join('')}
+          ${snap.events.slice(0, 4).map((ev) => `<li class="sev-${escapeHtml(ev.severity)}">${escapeHtml(ev.message)}</li>`).join('')}
         </ul>
       </div>
-
       <div class="vw-action-row">
-        <button id="sh-pause" class="vw-btn vw-btn-ghost" type="button">${snap.paused ? 'Resume Sim' : 'Pause Sim'}</button>
-        <button id="sh-reset" class="vw-btn vw-btn-danger" type="button">${this.resetConfirmArmed ? 'Tap Again to Confirm Reset' : 'Reset Local Save'}</button>
+        <button id="sh-open-comms" class="vw-btn vw-btn-ghost" type="button">Comms</button>
+        <button id="sh-open-mp" class="vw-btn vw-btn-accent" type="button">Shard / Settings</button>
+        ${this.transport.mode === 'solo' ? `<button id="sh-pause" class="vw-btn vw-btn-ghost" type="button">${snap.paused ? 'Resume' : 'Pause'}</button>` : ''}
+        <button id="sh-reset" class="vw-btn vw-btn-danger" type="button">${this.mpState.resetArmed ? 'Confirm Reset!' : 'Reset Save'}</button>
       </div>
     `;
 
     body.querySelector('#sh-refine-deut')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
+      this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
       this.persistSave();
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.renderHud(this.transport.getSnapshot(), true);
+    });
+    body.querySelector('#sh-open-comms')?.addEventListener('click', () => {
+      this.closeMobileSheet();
+      this.toggleCommsDrawer();
+    });
+    body.querySelector('#sh-open-mp')?.addEventListener('click', () => {
+      this.closeMobileSheet();
+      this.openMpModal();
     });
     body.querySelector('#sh-pause')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'TOGGLE_PAUSE' });
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.dispatch({ type: 'TOGGLE_PAUSE' });
+      this.renderHud(this.transport.getSnapshot(), true);
     });
-    body.querySelector('#sh-reset')?.addEventListener('click', () => {
-      if (!this.resetConfirmArmed) {
-        this.resetConfirmArmed = true;
-        this.renderMobileSheet(this.sim.getSnapshot(), true);
-        return;
-      }
-      try {
-        window.localStorage.removeItem(SAVE_STORAGE_KEY);
-      } catch {
-        // ignore
-      }
-      this.sim = new VoidwrightSim(42077);
-      this.resetConfirmArmed = false;
-      this.tappedPoint = null;
-      this.cameraFollow = true;
-      const fresh = this.sim.getSnapshot();
-      this.cam.sysX = fresh.player.x;
-      this.cam.sysY = fresh.player.y;
-      this.selectedStarId = fresh.currentSystemId;
-      this.closeMobileSheet();
-      this.renderHud(fresh, true);
-    });
+    body.querySelector('#sh-reset')?.addEventListener('click', () => this.handleResetSave());
   }
 
   private renderInspector(snap: SimStateSnapshot, force: boolean): void {
@@ -1346,38 +1868,38 @@ export class VoidwrightApp {
 
     if (this.mode === 'archipelago') {
       const star = snap.knownStars.find((s) => s.id === this.selectedStarId) ?? snap.activeSystem.star;
-      const assess = this.sim.getJumpAssessment(star.id);
+      const assess = assessJumpFromSnapshot(snap, star.id);
+      const disc = snap.multiplayer?.discoveries?.[star.id];
       const transit = snap.player.jumpTransit;
-      const etaTick = transit ? Math.ceil(transit.duration - transit.elapsed) : 0;
-      const key = `map:${star.id}:${snap.currentSystemId}:${assess.canJump}:${assess.hasReturnFuel}:${Math.floor(snap.player.fuel)}:${snap.stats.jumpRangeLY}:${snap.stats.hazardRating}:${snap.timeScale}:${etaTick}`;
+      const key = `map:${star.id}:${snap.currentSystemId}:${assess.canJump}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? Math.ceil(transit.duration - transit.elapsed) : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
       this.setText('inspector-heading', 'STAR NAVIGATION');
       this.setText('inspector-sub', star.clusterName.toUpperCase());
       const hazardSafe = snap.stats.hazardRating >= star.hazardLevel;
-      const transitEtaStr =
-        star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / snap.timeScale);
+      const etaStr = star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
 
       body.innerHTML = `
-        <div class="vw-target-title">${star.name}</div>
+        <div class="vw-target-title">${escapeHtml(star.name)}${assess.isRelayLinked ? ' <span class="vw-badge badge-safe">RELAY</span>' : ''}</div>
+        ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">DIST FROM CORE</div>${star.distanceLY.toFixed(1)} LY</div>
           <div><div class="vw-kv-label">JUMP DIST</div>${assess.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}</span></div>
+          <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
           <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
-          <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${transitEtaStr}</span></div>
-          <div><div class="vw-kv-label">CROSSING</div>${assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
+          <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${etaStr}</span></div>
+          <div><div class="vw-kv-label">CROSSING</div>${assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
         </div>
         ${
           transit
-            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${transit.targetSystemName} (ETA ${formatEta((transit.duration - transit.elapsed) / snap.timeScale)}).</p>`
+            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${escapeHtml(transit.targetSystemName)} (ETA ${formatEta((transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale))}).</p>`
             : star.id === snap.currentSystemId
               ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${snap.stats.scanRangeLY.toFixed(0)} LY.</p>`
               : !assess.canJump
-                ? `<p class="vw-muted-note text-danger">${assess.reason}</p>`
+                ? `<p class="vw-muted-note text-danger">${escapeHtml(assess.reason ?? 'Unavailable')}</p>`
                 : !assess.hasReturnFuel
-                  ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring/mine Deuterium Ice for return trip.</p>`
+                  ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring Deuterium Ice for return trip.</p>`
                   : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
         }
         <div class="vw-action-row">
@@ -1385,49 +1907,45 @@ export class VoidwrightApp {
             transit
               ? `<button id="act-enter-sys" class="vw-btn vw-btn-accent">View Lightspeed Tunnel</button>`
               : star.id !== snap.currentSystemId
-                ? `<button id="act-jump-star" class="vw-btn vw-btn-accent" ${assess.canJump ? '' : 'disabled'}>Jump (${transitEtaStr})</button>`
+                ? `<button id="act-jump-star" class="vw-btn vw-btn-accent" ${assess.canJump ? '' : 'disabled'}>Jump (${etaStr})</button>`
                 : `<button id="act-enter-sys" class="vw-btn vw-btn-accent">Return to System View</button>`
           }
-          <button id="act-map-ping" class="vw-btn vw-btn-ghost" ${transit ? 'disabled' : ''}>Deep-Space Ping</button>
+          <button id="act-map-ping" class="vw-btn vw-btn-ghost" ${transit ? 'disabled' : ''}>Ping [P]</button>
         </div>
       `;
-
       body.querySelector('#act-jump-star')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: star.id });
+        this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: star.id });
         this.setMode('system');
       });
       body.querySelector('#act-enter-sys')?.addEventListener('click', () => this.setMode('system'));
       body.querySelector('#act-map-ping')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'SCAN_DEEP_SPACE' });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       return;
     }
 
-    // System View during active Lightspeed Transit
     if (snap.player.jumpTransit) {
       const tr = snap.player.jumpTransit;
-      const etaSec = Math.max(0, (tr.duration - tr.elapsed) / snap.timeScale);
+      const etaSec = Math.max(0, (tr.duration - tr.elapsed) / Math.max(0.5, snap.timeScale));
       const key = `transit:${tr.targetSystemId}:${Math.ceil(etaSec)}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
-
       this.setText('inspector-heading', 'SLIPSTREAM NAV');
-      this.setText('inspector-sub', tr.isGulfCrossing ? 'VOID GULF' : 'HYPERSPACE');
+      this.setText('inspector-sub', tr.isRelayJump ? 'RELAY LINK' : tr.isGulfCrossing ? 'VOID GULF' : 'HYPERSPACE');
       body.innerHTML = `
-        <div class="vw-target-title">${tr.fromSystemName} → ${tr.targetSystemName}</div>
+        <div class="vw-target-title">${escapeHtml(tr.fromSystemName)} → ${escapeHtml(tr.targetSystemName)}</div>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">ETA ARRIVAL</div><span class="text-teal">${formatEta(etaSec)}</span></div>
           <div><div class="vw-kv-label">DISTANCE</div>${tr.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">DESTINATION</div>${tr.targetClusterName}</div>
+          <div><div class="vw-kv-label">DESTINATION</div>${escapeHtml(tr.targetClusterName)}</div>
           <div><div class="vw-kv-label">PROGRESS</div>${Math.min(100, Math.round((tr.elapsed / tr.duration) * 100))}%</div>
         </div>
-        <p class="vw-muted-note">Local flight controls locked during lightspeed transit. You can still inspect the Archipelago map or synthesize Deuterium fuel.</p>
+        <p class="vw-muted-note">Flight controls locked during lightspeed transit. Tech, Outpost upgrades, Map &amp; Fuel Synth remain available.</p>
       `;
       return;
     }
 
-    // System View Target Inspector
     this.setText('inspector-heading', 'TARGET TELEMETRY');
     const tid = snap.player.selectedTargetId;
     const sys = snap.activeSystem;
@@ -1435,43 +1953,34 @@ export class VoidwrightApp {
 
     const ast = sys.asteroids.find((a) => a.id === tid);
     const st = sys.stations.find((x) => x.id === tid);
+    const modSt = this.findAnyStructure(snap, tid);
+    const pl = sys.planets.find((x) => x.id === tid);
     const dr = sys.drones.find((x) => x.id === tid);
     const der = sys.derelicts.find((x) => x.id === tid);
     const wr = sys.wrecks.find((x) => x.id === tid);
 
-    const astEst = ast ? this.sim.getMiningEstimate(ast.id) : null;
-    const targetPos = ast ?? st ?? dr ?? der ?? wr;
-    const distBucket = targetPos ? Math.round(Math.hypot(targetPos.x - p.x, targetPos.y - p.y) / 15) : -1;
-    const stateSig = ast
-      ? `ast:${ast.id}:${ast.amount}:${astEst ? Math.ceil(astEst.secondsToFull) : 0}:${snap.timeScale}`
-      : st
-        ? `st:${st.id}:${p.dockedStationId === st.id}`
-        : dr
-          ? `dr:${dr.id}:${Math.ceil(dr.shield)}:${Math.ceil(dr.hull)}`
-          : der
-            ? `der:${der.id}:${der.salvaged}`
-            : wr
-              ? `wr:${wr.id}:${Object.values(wr.cargo).join(',')}`
-              : 'none';
-    const key = `sys:${snap.currentSystemId}:${stateSig}:${distBucket}`;
+    const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
+    const pos = pl
+      ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr);
+    const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
+    const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
+    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
     if (ast) {
       const res = RESOURCES[ast.resourceId];
       const dist = Math.hypot(ast.x - p.x, ast.y - p.y);
-      const fillLabel =
-        !astEst || astEst.unitsToFillCargo <= 0
-          ? 'Cargo Full'
-          : formatEta(astEst.secondsToFull / snap.timeScale);
+      const fillLabel = !astEst || astEst.unitsToFillCargo <= 0 ? 'Cargo Full' : formatEta(astEst.secondsToFull / snap.timeScale);
       const depleteLabel = astEst ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
       this.setText('inspector-sub', 'ASTEROID VEIN');
       body.innerHTML = `
-        <div class="vw-target-title">${ast.name}</div>
+        <div class="vw-target-title">${escapeHtml(ast.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">MINERAL</div><span style="color:${res.color}">${res.name}</span></div>
+          <div><div class="vw-kv-label">MINERAL</div><span style="color:${res.color}">${escapeHtml(res.name)}</span></div>
           <div><div class="vw-kv-label">REMAINING</div>${ast.amount} / ${ast.maxAmount}</div>
-          <div><div class="vw-kv-label">VALUE</div>${res.basePrice} cr / u</div>
+          <div><div class="vw-kv-label">MARKET SELL</div>${snap.activeMarketPrices[ast.resourceId]?.sellPrice ?? res.basePrice} cr / u</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
           <div><div class="vw-kv-label">CARGO FULL ETA</div><span class="text-teal">${fillLabel}</span></div>
           <div><div class="vw-kv-label">VEIN DEPLETES</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
@@ -1481,20 +1990,14 @@ export class VoidwrightApp {
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
-      body.querySelector('#act-mine')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'MINE', targetId: ast.id });
-        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
-      });
-      body.querySelector('#act-orbit')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
-        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
-      });
+      body.querySelector('#act-mine')?.addEventListener('click', () => this.dispatch({ type: 'MINE', targetId: ast.id }));
+      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) }));
     } else if (st) {
       const dist = Math.hypot(st.x - p.x, st.y - p.y);
-      this.setText('inspector-sub', 'STATION');
+      this.setText('inspector-sub', 'CORE STATION');
       body.innerHTML = `
-        <div class="vw-target-title">${st.name}</div>
-        <p class="vw-muted-note">${st.role}</p>
+        <div class="vw-target-title">${escapeHtml(st.name)}</div>
+        <p class="vw-muted-note">${escapeHtml(st.role)}</p>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
           <div><div class="vw-kv-label">DOCK RING</div>${st.dockRadius} u</div>
@@ -1504,19 +2007,75 @@ export class VoidwrightApp {
         </div>
       `;
       body.querySelector('#act-dock')?.addEventListener('click', () => {
-        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
         if (p.dockedStationId === st.id) {
           this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.sim.getSnapshot(), true);
-        } else {
-          this.sim.dispatch({ type: 'DOCK', targetId: st.id });
-        }
+          this.renderStationModal(this.transport.getSnapshot(), true);
+        } else this.dispatch({ type: 'DOCK', targetId: st.id });
       });
+    } else if (modSt) {
+      const isOwned = snap.structures.some((x) => x.id === modSt.id);
+      const dist = Math.hypot(modSt.x - p.x, modSt.y - p.y);
+      const sharedInfo = 'ownerCallsign' in modSt ? (modSt as SharedModularStructure) : null;
+      this.setText('inspector-sub', modSt.hasJumpRelay ? 'RELAY STATION' : 'MODULAR STATION');
+      body.innerHTML = `
+        <div class="vw-target-title text-teal">${escapeHtml(modSt.name)}</div>
+        ${sharedInfo ? `<div class="vw-mono-dim">Owner: ${escapeHtml(sharedInfo.ownerCallsign)} · ${escapeHtml(sharedInfo.accessMode)}${sharedInfo.tollCredits > 0 ? ` · Toll ${sharedInfo.tollCredits} cr` : ''}</div>` : ''}
+        <div class="vw-kv-grid">
+          <div><div class="vw-kv-label">SHIELD</div>${Math.round(modSt.shield)} / ${Math.round(modSt.maxShield)}</div>
+          <div><div class="vw-kv-label">DOCK RING</div>${STRUCTURE_DOCK_RADIUS} u</div>
+          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+          <div><div class="vw-kv-label">SERVICES</div>${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD ' : ''}${modSt.hasJumpRelay ? 'RLY' : 'HUB'}</div>
+        </div>
+        <div class="vw-action-row">
+          <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
+          ${isOwned ? '<button id="act-edit-grid" class="vw-btn vw-btn-amber">Edit 5×5 Grid</button>' : ''}
+        </div>
+      `;
+      body.querySelector('#act-dock')?.addEventListener('click', () => {
+        if (p.dockedStationId === modSt.id) {
+          this.stationModalManuallyClosed = false;
+          this.renderStationModal(this.transport.getSnapshot(), true);
+        } else this.dispatch({ type: 'DOCK', targetId: modSt.id });
+      });
+      body.querySelector('#act-edit-grid')?.addEventListener('click', () => {
+        this.empireState.editingStructureId = modSt.id;
+        this.empireState.draftGrid = { ...modSt.grid };
+        this.empireState.draftName = modSt.name;
+        this.openEmpireModal('build');
+      });
+    } else if (pl) {
+      const deployCost = getOutpostDeployCost(sys.star.security);
+      const canDeploy = !opOnPl && snap.unlockedResearch.includes('outpost_automation') && p.credits >= deployCost;
+      this.setText('inspector-sub', opOnPl ? opOnPl.tier.toUpperCase() : 'PLANET');
+      body.innerHTML = `
+        <div class="vw-target-title">${escapeHtml(pl.name)}</div>
+        <div class="vw-kv-grid">
+          <div><div class="vw-kv-label">CLASS</div>${escapeHtml(pl.classification)}</div>
+          <div><div class="vw-kv-label">RICHNESS</div>${Math.round(pl.richness * 100)}%</div>
+          <div><div class="vw-kv-label">PRIMARY</div>${escapeHtml(RESOURCES[pl.primaryResource].shortName)}</div>
+          <div><div class="vw-kv-label">SECONDARY</div>${escapeHtml(RESOURCES[pl.secondaryResource].shortName)}</div>
+        </div>
+        <div class="vw-action-row">
+          ${
+            opOnPl
+              ? `<button id="act-manage-pl" class="vw-btn vw-btn-accent">Manage</button>
+                 <button id="act-collect-pl" class="vw-btn vw-btn-amber">Collect Ore</button>
+                 ${opOnPl.refineryLevel > 0 ? '<button id="act-refuel-pl" class="vw-btn vw-btn-ghost">Refuel</button>' : ''}`
+              : `<button id="act-deploy-pl" class="vw-btn vw-btn-amber" ${canDeploy ? '' : 'disabled'}>Deploy Outpost (${deployCost.toLocaleString()} cr)</button>`
+          }
+          <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
+        </div>
+      `;
+      body.querySelector('#act-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
+      body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
+      body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));
+      body.querySelector('#act-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
+      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: 64 }));
     } else if (dr) {
       const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
       this.setText('inspector-sub', dr.variant === 'sentinel' ? 'HEAVY HOSTILE' : 'ROGUE DRONE');
       body.innerHTML = `
-        <div class="vw-target-title text-danger">${dr.name}</div>
+        <div class="vw-target-title text-danger">${escapeHtml(dr.name)}</div>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">SHIELD</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
           <div><div class="vw-kv-label">HULL</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
@@ -1528,28 +2087,20 @@ export class VoidwrightApp {
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
-      body.querySelector('#act-attack')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'ATTACK', targetId: dr.id });
-        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
-      });
-      body.querySelector('#act-orbit')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 });
-        document.getElementById('inspector-panel')?.classList.remove('mobile-open');
-      });
+      body.querySelector('#act-attack')?.addEventListener('click', () => this.dispatch({ type: 'ATTACK', targetId: dr.id }));
+      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
     } else if (der) {
       const dist = Math.hypot(der.x - p.x, der.y - p.y);
       this.setText('inspector-sub', 'DERELICT HULK');
       body.innerHTML = `
-        <div class="vw-target-title text-amber">${der.name}</div>
+        <div class="vw-target-title text-amber">${escapeHtml(der.name)}</div>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">STATUS</div>${der.salvaged ? 'Cleared' : 'Relics Detected'}</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
         </div>
-        <div class="vw-action-row">
-          <button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button>
-        </div>
+        <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
-      body.querySelector('#act-salvage')?.addEventListener('click', () => this.sim.dispatch({ type: 'SALVAGE', targetId: der.id }));
+      body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
     } else if (wr) {
       const dist = Math.hypot(wr.x - p.x, wr.y - p.y);
       const lootDesc = Object.entries(wr.cargo)
@@ -1558,16 +2109,14 @@ export class VoidwrightApp {
         .join(', ');
       this.setText('inspector-sub', wr.origin === 'player' ? 'YOUR WRECK' : 'SALVAGE WRECK');
       body.innerHTML = `
-        <div class="vw-target-title text-amber">${wr.name}</div>
+        <div class="vw-target-title text-amber">${escapeHtml(wr.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">CONTENTS</div>${lootDesc || 'Empty'}</div>
+          <div><div class="vw-kv-label">CONTENTS</div>${escapeHtml(lootDesc || 'Empty')}</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
         </div>
-        <div class="vw-action-row">
-          <button id="act-salvage" class="vw-btn vw-btn-amber">Recover Cargo</button>
-        </div>
+        <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber">Recover Cargo</button></div>
       `;
-      body.querySelector('#act-salvage')?.addEventListener('click', () => this.sim.dispatch({ type: 'SALVAGE', targetId: wr.id }));
+      body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
     } else {
       this.setText('inspector-sub', 'NONE');
       body.innerHTML = `<p class="vw-muted-note">Left-click a contact to inspect, or right-click space/objects to issue direct commands.</p>`;
@@ -1582,83 +2131,71 @@ export class VoidwrightApp {
       const charted = snap.knownStars
         .filter((s) => snap.chartedSystemIds.has(s.id))
         .sort((a, b) => a.distanceLY - b.distanceLY);
-      const key = `map:${snap.currentSystemId}:${this.selectedStarId}:${charted.length}`;
+      const key = `map:${snap.currentSystemId}:${this.selectedStarId}:${charted.length}:${snap.relayLinks.length}`;
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
 
       this.setText('contacts-heading', 'CHARTED SYSTEMS');
       this.setText('contacts-count', `${charted.length}`);
-
       container.innerHTML = charted
         .map((star) => {
           const isCur = star.id === snap.currentSystemId;
           const isSel = star.id === this.selectedStarId;
           const dotColor = star.security === 'CORE' ? '#5bbd86' : star.security === 'FRONTIER' ? '#e5a445' : '#e05a4f';
           return `
-            <button class="vw-contact-row ${isSel ? 'selected' : ''}" data-star-id="${star.id}" type="button">
+            <button class="vw-contact-row ${isSel ? 'selected' : ''}" data-star-id="${escapeHtml(star.id)}" type="button">
               <span class="vw-contact-left">
                 <span class="vw-dot" style="background:${dotColor}"></span>
-                <span class="vw-contact-name">${star.name}${isCur ? ' ★' : ''}</span>
+                <span class="vw-contact-name">${escapeHtml(star.name)}${isCur ? ' ★' : ''}</span>
               </span>
               <span class="vw-contact-meta">${star.distanceLY.toFixed(0)} LY</span>
-            </button>
-          `;
+            </button>`;
         })
         .join('');
-
-      container.querySelectorAll<HTMLButtonElement>('[data-star-id]').forEach((btn) => {
+      container.querySelectorAll<HTMLButtonElement>('[data-star-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
-          const id = btn.dataset.starId!;
-          this.selectedStarId = id;
-          const st = snap.knownStars.find((x) => x.id === id);
+          this.selectedStarId = btn.dataset.starId!;
+          const st = snap.knownStars.find((x) => x.id === this.selectedStarId);
           if (st) {
             this.cam.mapX = st.x;
             this.cam.mapY = st.y;
           }
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
       return;
     }
 
-    // Local system contacts
     if (snap.player.jumpTransit) {
       const key = `transit-contacts:${snap.player.jumpTransit.targetSystemId}`;
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
       this.setText('contacts-heading', 'SYSTEM CONTACTS');
       this.setText('contacts-count', '—');
-      container.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Contacts will resolve on arrival in ${snap.player.jumpTransit.targetSystemName}.</p>`;
+      container.innerHTML = `<p class="vw-muted-note">Local sensors offline inside lightspeed slipstream. Arriving in ${escapeHtml(snap.player.jumpTransit.targetSystemName)}.</p>`;
       return;
     }
 
     const sys = snap.activeSystem;
     const p = snap.player;
-    const key = `sys:${sys.star.id}:${p.selectedTargetId}:${sys.stations.length}:${sys.drones.length}:${sys.derelicts.map((d) => d.salvaged).join('')}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}`;
+    const localStructs = snap.multiplayer?.sharedStructures?.length
+      ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
+      : snap.structures.filter((s) => s.systemId === sys.star.id);
+    const key = `sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${snap.outposts.length}`;
     if (!force && key === this.lastContactsKey) return;
     this.lastContactsKey = key;
 
     this.setText('contacts-heading', 'SYSTEM CONTACTS');
-    const rows: Array<{ id: string; name: string; color: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' }> = [];
-
-    for (const st of sys.stations) {
-      rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
+    const rows: Array<{ id: string; name: string; color: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' }> = [];
+    for (const st of sys.stations) rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
+    for (const ms of localStructs) rows.push({ id: ms.id, name: ms.name, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', meta: ms.hasJumpRelay ? 'RELAY' : 'MOD', action: 'dock' });
+    for (const pl of sys.planets) {
+      const op = snap.outposts.find((o) => o.planetId === pl.id);
+      rows.push({ id: pl.id, name: pl.name, color: op ? '#5bbd86' : pl.color, meta: op ? (op.tier === 'colony' ? 'COLONY' : 'OUTPST') : 'PLANET', action: 'orbit' });
     }
-    for (const dr of sys.drones) {
-      rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: dr.variant === 'sentinel' ? 'HEAVY' : 'HOSTILE', action: 'attack' });
-    }
-    for (const der of sys.derelicts) {
-      rows.push({
-        id: der.id,
-        name: der.name,
-        color: der.salvaged ? '#64768c' : '#f2cc8f',
-        meta: der.salvaged ? 'EMPTY' : 'RELIC',
-        action: 'salvage',
-      });
-    }
-    for (const wr of sys.wrecks) {
-      rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
-    }
+    for (const dr of sys.drones) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: dr.variant === 'sentinel' ? 'HEAVY' : 'HOSTILE', action: 'attack' });
+    for (const der of sys.derelicts) rows.push({ id: der.id, name: der.name, color: der.salvaged ? '#64768c' : '#f2cc8f', meta: der.salvaged ? 'EMPTY' : 'RELIC', action: 'salvage' });
+    for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
     for (const ast of sys.asteroids) {
       const res = RESOURCES[ast.resourceId];
       rows.push({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, meta: res.shortName, action: 'mine' });
@@ -1668,30 +2205,29 @@ export class VoidwrightApp {
     container.innerHTML = rows
       .map(
         (r) => `
-          <button class="vw-contact-row ${p.selectedTargetId === r.id ? 'selected' : ''}" data-cid="${r.id}" data-act="${r.action}" type="button">
+          <button class="vw-contact-row ${p.selectedTargetId === r.id ? 'selected' : ''}" data-cid="${escapeHtml(r.id)}" data-act="${r.action}" type="button">
             <span class="vw-contact-left">
               <span class="vw-dot" style="background:${r.color}"></span>
-              <span class="vw-contact-name">${r.name}</span>
+              <span class="vw-contact-name">${escapeHtml(r.name)}</span>
             </span>
             <span class="vw-contact-meta">${r.meta}</span>
-          </button>
-        `,
+          </button>`,
       )
       .join('');
-
     container.querySelectorAll<HTMLButtonElement>('[data-cid]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.cid! });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.cid! });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       btn.addEventListener('dblclick', () => {
         const id = btn.dataset.cid!;
         const act = btn.dataset.act!;
-        if (act === 'mine') this.sim.dispatch({ type: 'MINE', targetId: id });
-        else if (act === 'dock') this.sim.dispatch({ type: 'DOCK', targetId: id });
-        else if (act === 'attack') this.sim.dispatch({ type: 'ATTACK', targetId: id });
-        else if (act === 'salvage') this.sim.dispatch({ type: 'SALVAGE', targetId: id });
-        this.renderHud(this.sim.getSnapshot(), true);
+        if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
+        else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
+        else if (act === 'attack') this.dispatch({ type: 'ATTACK', targetId: id });
+        else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
+        else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
     });
   }
@@ -1704,42 +2240,50 @@ export class VoidwrightApp {
     this.setText('cargo-mini-stat', `${snap.cargoUsed.toFixed(0)}/${snap.stats.cargoCapacity} m³`);
     const box = document.getElementById('cargo-mini-list');
     if (!box) return;
-
     const entries = Object.entries(snap.player.cargo).filter(([, q]) => (q ?? 0) > 0) as Array<[ResourceId, number]>;
     if (entries.length === 0) {
       box.innerHTML = `<span class="vw-muted-note">Hold empty. Mine ore or salvage wrecks.</span>`;
       return;
     }
-
     box.innerHTML = entries
       .map(([id, qty]) => {
         const res = RESOURCES[id];
+        const unitSell = snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice;
         const refineBtn =
           id === 'deuterium'
             ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="btn-refine-deut" type="button">+18 Fuel</button>`
-            : `<span class="vw-mono-dim">${(qty * res.basePrice).toLocaleString()} cr</span>`;
-        return `<div class="vw-cargo-line"><span style="color:${res.color}">${res.name} ×${qty}</span>${refineBtn}</div>`;
+            : `<span class="vw-mono-dim">${(qty * unitSell).toLocaleString()} cr</span>`;
+        return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${refineBtn}</div>`;
       })
       .join('');
-
     box.querySelector('#btn-refine-deut')?.addEventListener('click', () => {
-      this.sim.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
-      this.renderHud(this.sim.getSnapshot(), true);
+      this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
+      this.renderHud(this.transport.getSnapshot(), true);
     });
   }
 
   private renderStationModal(snap: SimStateSnapshot, force: boolean): void {
     const modal = document.getElementById('station-modal');
     if (!modal) return;
-
-    if (!snap.player.dockedStationId || this.stationModalManuallyClosed) {
+    const docked = this.getDockedInfo(snap);
+    if (!docked || this.stationModalManuallyClosed) {
       modal.classList.add('hidden');
       return;
     }
     modal.classList.remove('hidden');
 
+    const isMp = this.transport.mode === 'multiplayer';
+    document.querySelector('[data-tab="orders"]')?.classList.toggle('hidden', !isMp);
+    document.querySelector('[data-tab="contracts"]')?.classList.toggle('hidden', !isMp);
+    if (!isMp && (this.stationTab === 'orders' || this.stationTab === 'contracts')) {
+      this.stationTab = 'market';
+      this.syncStationTabActive();
+    }
+
     const modalKey = JSON.stringify({
+      id: docked.id,
       tab: this.stationTab,
+      mode: this.transport.mode,
       credits: Math.floor(snap.player.credits),
       cargo: snap.player.cargo,
       hullId: snap.player.hullId,
@@ -1749,18 +2293,34 @@ export class VoidwrightApp {
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
       ins: snap.player.insuranceTier,
+      mkt: snap.activeMarketPrices,
+      ords: snap.multiplayer?.marketOrders?.length ?? 0,
+      ctrs: snap.multiplayer?.contracts?.length ?? 0,
+      bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });
     if (!force && modalKey === this.lastModalKey) return;
     this.lastModalKey = modalKey;
 
     const p = snap.player;
     const stats = snap.stats;
+    this.setText('station-modal-title', docked.name);
+    const capsLabel = docked.isCore
+      ? 'Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting'
+      : [
+          docked.ownerCallsign ? `Owner: ${docked.ownerCallsign}` : 'Player Station',
+          docked.hasMarket ? 'Trade Market' : 'No Market',
+          docked.hasShipyard ? 'Shipyard' : 'No Shipyard',
+          docked.hasJumpRelay ? 'Jump Relay' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+    this.setText('station-modal-sub', capsLabel);
     this.setText('modal-credits', `${Math.floor(p.credits).toLocaleString()} cr`);
 
     const summary = document.getElementById('modal-ship-summary');
     if (summary) {
       summary.innerHTML = `
-        <span>HULL: <strong>${HULLS[p.hullId].name}</strong></span>
+        <span>HULL: <strong>${escapeHtml(HULLS[p.hullId].name)}</strong></span>
         <span>JUMP: <strong class="text-teal">${stats.jumpRangeLY.toFixed(1)} LY</strong></span>
         <span>SCAN: <strong>${stats.scanRangeLY.toFixed(0)} LY</strong></span>
         <span>HAZARD: <strong class="text-amber">H${stats.hazardRating}</strong></span>
@@ -1774,51 +2334,97 @@ export class VoidwrightApp {
     if (!content) return;
 
     if (this.stationTab === 'market') {
-      const cargoEntries = RESOURCE_LIST.map((r) => ({ res: r, qty: p.cargo[r.id] ?? 0 }));
-      const totalVal = cargoEntries.reduce((sum, item) => sum + item.qty * item.res.basePrice, 0);
+      if (!docked.hasMarket) {
+        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">This station does not have a Trade Exchange Core installed. Add an <strong>MKT</strong> tile in the 5×5 Grid Builder to trade here.</p></div>`;
+        return;
+      }
+      const entries = RESOURCE_LIST.map((r) => {
+        const q = snap.activeMarketPrices[r.id] ?? { sellPrice: r.basePrice, buyPrice: Math.max(r.basePrice + 2, Math.round(r.basePrice * 1.18)), multiplier: 1 };
+        const pct = Math.round((q.multiplier - 1) * 100);
+        return { res: r, qty: p.cargo[r.id] ?? 0, quote: q, deltaLabel: `${pct >= 0 ? '+' : ''}${pct}%`, deltaClass: pct >= 0 ? 'vw-delta-up' : 'vw-delta-down' };
+      });
+      const totalVal = entries.reduce((sum, item) => sum + item.qty * item.quote.sellPrice, 0);
+      const freeVol = Math.max(0, stats.cargoCapacity - snap.cargoUsed);
+
+      const desktopRows = entries
+        .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
+          const buyable = res.id !== 'relic';
+          const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
+          const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
+          return `
+            <tr>
+              <td><strong style="color:${res.color}">${escapeHtml(res.name)}</strong></td>
+              <td>${qty}</td>
+              <td>${quote.sellPrice} cr <span class="${deltaClass}">${deltaLabel}</span></td>
+              <td>${buyable ? `${quote.buyPrice} cr` : '<span class="vw-mono-dim">SALVAGE ONLY</span>'}</td>
+              <td>
+                <div class="vw-btn-row">
+                  ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="1" ${canBuy1 ? '' : 'disabled'}>+1</button>` : ''}
+                  ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="10" ${canBuy10 ? '' : 'disabled'}>+10</button>` : ''}
+                  <button class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" ${qty <= 0 ? 'disabled' : ''}>Sell (${(qty * quote.sellPrice).toLocaleString()})</button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join('');
+
+      const mobileCards = entries
+        .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
+          const buyable = res.id !== 'relic';
+          const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
+          const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
+          return `
+            <div class="vw-market-card">
+              <div class="vw-market-card-top">
+                <strong style="color:${res.color}">${escapeHtml(res.name)} <span class="vw-mono-dim">×${qty}</span></strong>
+                <span class="vw-mono-dim">Sell ${quote.sellPrice} cr <span class="${deltaClass}">${deltaLabel}</span>${buyable ? ` · Buy ${quote.buyPrice}` : ''}</span>
+              </div>
+              <div class="vw-market-card-actions">
+                ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="1" ${canBuy1 ? '' : 'disabled'}>Buy 1</button>` : ''}
+                ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="10" ${canBuy10 ? '' : 'disabled'}>Buy 10</button>` : ''}
+                <button class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" ${qty <= 0 ? 'disabled' : ''}>Sell All (${(qty * quote.sellPrice).toLocaleString()})</button>
+              </div>
+            </div>`;
+        })
+        .join('');
 
       content.innerHTML = `
-        <div class="vw-item-top">
-          <p class="vw-muted-note">Core Exchange buys all minerals and salvaged Precursor Relics at guaranteed rates.</p>
-          <button id="btn-sell-all" class="vw-btn vw-btn-amber" ${totalVal <= 0 ? 'disabled' : ''}>Sell All Cargo (+${totalVal.toLocaleString()} cr)</button>
+        <div class="vw-item-top" style="flex-wrap:wrap">
+          <p class="vw-muted-note">Dynamic regional pricing reflects zone scarcity, living colony demand, and recent trade volume.</p>
+          <button id="btn-sell-all" class="vw-btn vw-btn-amber" ${totalVal <= 0 ? 'disabled' : ''}>Sell All (+${totalVal.toLocaleString()} cr)</button>
         </div>
-        <table class="vw-market-table">
-          <thead>
-            <tr><th>COMMODITY</th><th>ORIGIN TIER</th><th>IN HOLD</th><th>UNIT PRICE</th><th>ACTION</th></tr>
-          </thead>
-          <tbody>
-            ${cargoEntries
-              .map(
-                ({ res, qty }) => `
-              <tr>
-                <td><strong style="color:${res.color}">${res.name}</strong></td>
-                <td>${res.tier === 1 ? 'Core Belt' : res.tier === 2 ? 'First Gulf Frontier' : 'Deep Void / Relics'}</td>
-                <td>${qty}</td>
-                <td>${res.basePrice} cr</td>
-                <td>
-                  <button class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" ${qty <= 0 ? 'disabled' : ''}>
-                    Sell (${(qty * res.basePrice).toLocaleString()} cr)
-                  </button>
-                </td>
-              </tr>
-            `,
-              )
-              .join('')}
-          </tbody>
+        <table class="vw-market-table vw-market-table-desktop">
+          <thead><tr><th>COMMODITY</th><th>HOLD</th><th>SELL (DEMAND)</th><th>BUY</th><th>ACTIONS</th></tr></thead>
+          <tbody>${desktopRows}</tbody>
         </table>
+        <div class="vw-market-cards vw-market-cards-mobile">${mobileCards}</div>
       `;
 
       content.querySelector('#btn-sell-all')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'SELL_CARGO' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'SELL_CARGO' });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
-      content.querySelectorAll<HTMLButtonElement>('[data-sell-res]').forEach((btn) => {
+      content.querySelectorAll<HTMLButtonElement>('[data-sell-res]').forEach((btn) =>
         btn.addEventListener('click', () => {
-          this.sim.dispatch({ type: 'SELL_CARGO', resourceId: btn.dataset.sellRes as ResourceId });
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
+          this.dispatch({ type: 'SELL_CARGO', resourceId: btn.dataset.sellRes as ResourceId });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
+      content.querySelectorAll<HTMLButtonElement>('[data-buy-res]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          this.dispatch({
+            type: 'BUY_CARGO',
+            resourceId: btn.dataset.buyRes as ResourceId,
+            units: Number(btn.dataset.buyQty || 1),
+          });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
     } else if (this.stationTab === 'fitting') {
+      if (!docked.hasMarket) {
+        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Module fitting requires a Trade Exchange Core (MKT) at this station.</p></div>`;
+        return;
+      }
       content.innerHTML = SLOT_ORDER.map((slot) => {
         const mods = MODULE_LIST.filter((m) => m.slot === slot);
         return `
@@ -1833,37 +2439,31 @@ export class VoidwrightApp {
                   return `
                     <div class="vw-item-card ${equipped ? 'equipped' : ''}">
                       <div>
-                        <div class="vw-item-top">
-                          <span class="vw-item-name">${m.name}</span>
-                          <span class="vw-mono-dim">T${m.tier}</span>
-                        </div>
-                        <p class="vw-item-desc">${m.description}</p>
+                        <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
+                        <p class="vw-item-desc">${escapeHtml(m.description)}</p>
                       </div>
-                      <button
-                        class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}"
-                        data-mod-id="${m.id}"
-                        ${equipped || (!owned && !canAfford) ? 'disabled' : ''}
-                      >
+                      <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !canAfford) ? 'disabled' : ''}>
                         ${equipped ? 'Fitted' : owned ? 'Equip' : `Buy & Fit · ${m.cost.toLocaleString()} cr`}
                       </button>
-                    </div>
-                  `;
+                    </div>`;
                 })
                 .join('')}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-
-      content.querySelectorAll<HTMLButtonElement>('[data-mod-id]').forEach((btn) => {
+      content.querySelectorAll<HTMLButtonElement>('[data-mod-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const id = btn.dataset.modId!;
-          if (p.ownedModules.includes(id)) this.sim.dispatch({ type: 'EQUIP_MODULE', moduleId: id });
-          else this.sim.dispatch({ type: 'BUY_MODULE', moduleId: id });
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
+          if (p.ownedModules.includes(id)) this.dispatch({ type: 'EQUIP_MODULE', moduleId: id });
+          else this.dispatch({ type: 'BUY_MODULE', moduleId: id });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
     } else if (this.stationTab === 'shipyard') {
+      if (!docked.hasShipyard) {
+        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        return;
+      }
       content.innerHTML = `
         <p class="vw-muted-note">Commission specialized chassis. Fitted modules automatically transfer onto your active hull.</p>
         <div class="vw-grid-2">
@@ -1874,11 +2474,8 @@ export class VoidwrightApp {
             return `
               <div class="vw-item-card ${active ? 'equipped' : ''}">
                 <div>
-                  <div class="vw-item-top">
-                    <span class="vw-item-name">${h.name}</span>
-                    <span class="vw-mono-dim">${h.role}</span>
-                  </div>
-                  <p class="vw-item-desc">${h.description}</p>
+                  <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
+                  <p class="vw-item-desc">${escapeHtml(h.description)}</p>
                   <div class="vw-kv-grid" style="margin-top:8px">
                     <div><div class="vw-kv-label">HULL</div>${h.maxHull} HP</div>
                     <div><div class="vw-kv-label">CARGO</div>${h.cargoCapacity} m³</div>
@@ -1886,100 +2483,77 @@ export class VoidwrightApp {
                     <div><div class="vw-kv-label">JUMP MULT</div>×${h.jumpRangeMult.toFixed(2)}</div>
                   </div>
                 </div>
-                <button
-                  class="vw-btn ${active ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}"
-                  data-hull-id="${h.id}"
-                  ${active || (!owned && !canAfford) ? 'disabled' : ''}
-                >
+                <button class="vw-btn ${active ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-hull-id="${escapeHtml(h.id)}" ${active || (!owned && !canAfford) ? 'disabled' : ''}>
                   ${active ? 'Active Chassis' : owned ? 'Board Hull' : `Commission · ${h.cost.toLocaleString()} cr`}
                 </button>
-              </div>
-            `;
+              </div>`;
           }).join('')}
-        </div>
-      `;
-
-      content.querySelectorAll<HTMLButtonElement>('[data-hull-id]').forEach((btn) => {
+        </div>`;
+      content.querySelectorAll<HTMLButtonElement>('[data-hull-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const id = btn.dataset.hullId as keyof typeof HULLS;
-          if (p.ownedHulls.includes(id)) this.sim.dispatch({ type: 'EQUIP_HULL', hullId: id });
-          else this.sim.dispatch({ type: 'BUY_HULL', hullId: id });
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
+          if (p.ownedHulls.includes(id)) this.dispatch({ type: 'EQUIP_HULL', hullId: id });
+          else this.dispatch({ type: 'BUY_HULL', hullId: id });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
+    } else if (this.stationTab === 'orders') {
+      content.innerHTML = renderOrdersTabHtml(snap);
+      bindMpStationEvents(content, snap, (cmd) => {
+        this.dispatch(cmd);
+        this.lastModalKey = '';
+      });
+    } else if (this.stationTab === 'contracts') {
+      content.innerHTML = renderContractsTabHtml(snap);
+      bindMpStationEvents(content, snap, (cmd) => {
+        this.dispatch(cmd);
+        this.lastModalKey = '';
       });
     } else {
-      // Refuel, Repair & Distance-Scaled Void Insurance
       const fuelMissing = Math.max(0, stats.maxFuel - p.fuel);
       const fuelCost = Math.ceil(fuelMissing * FUEL_PRICE_PER_UNIT);
       const hullMissing = Math.max(0, stats.maxHull - p.hull);
       const repairCost = Math.ceil(hullMissing * REPAIR_PRICE_PER_HP);
-
       content.innerHTML = `
         <div class="vw-grid-2">
           <div class="vw-item-card">
-            <div>
-              <div class="vw-item-top"><span class="vw-item-name">Station Fuel Depot</span><span class="vw-mono-dim">${Math.floor(p.fuel)} / ${stats.maxFuel}</span></div>
-              <p class="vw-item-desc">Top off jump fuel tanks before attempting a Void Gulf crossing.</p>
-            </div>
-            <button id="btn-refuel" class="vw-btn vw-btn-accent" ${fuelMissing < 1 || p.credits < 2 ? 'disabled' : ''}>
-              ${fuelMissing < 1 ? 'Tanks Full' : `Refuel All · ${fuelCost} cr`}
-            </button>
+            <div><div class="vw-item-top"><span class="vw-item-name">Station Fuel Depot</span><span class="vw-mono-dim">${Math.floor(p.fuel)} / ${stats.maxFuel}</span></div><p class="vw-item-desc">Top off jump fuel tanks before a Void Gulf crossing.</p></div>
+            <button id="btn-refuel" class="vw-btn vw-btn-accent" ${!docked.hasMarket || fuelMissing < 1 || p.credits < 2 ? 'disabled' : ''}>${fuelMissing < 1 ? 'Tanks Full' : `Refuel All · ${fuelCost} cr`}</button>
           </div>
-
           <div class="vw-item-card">
-            <div>
-              <div class="vw-item-top"><span class="vw-item-name">Drydock Hull Repair</span><span class="vw-mono-dim">${Math.ceil(p.hull)} / ${stats.maxHull} HP</span></div>
-              <p class="vw-item-desc">Restore hull plating damaged by Frontier radiation or drone fire.</p>
-            </div>
-            <button id="btn-repair" class="vw-btn vw-btn-amber" ${hullMissing < 1 || p.credits < repairCost ? 'disabled' : ''}>
-              ${hullMissing < 1 ? 'Hull 100%' : `Repair Hull · ${repairCost} cr`}
-            </button>
+            <div><div class="vw-item-top"><span class="vw-item-name">Drydock Hull Repair</span><span class="vw-mono-dim">${Math.ceil(p.hull)} / ${stats.maxHull} HP</span></div><p class="vw-item-desc">Restore hull plating damaged by Frontier hazards or drones.</p></div>
+            <button id="btn-repair" class="vw-btn vw-btn-amber" ${!docked.hasMarket || hullMissing < 1 || p.credits < repairCost ? 'disabled' : ''}>${hullMissing < 1 ? 'Hull 100%' : `Repair Hull · ${repairCost} cr`}</button>
           </div>
         </div>
-
         <div class="vw-section-label" style="margin-top:6px">DISTANCE-SCALED VOID INSURANCE (SHIP VALUE: ${stats.totalAssetValue.toLocaleString()} cr)</div>
-        <p class="vw-muted-note">Core space offers free recovery. Outside Core, hull loss is permanent unless covered by an underwriting policy — cargo always drops in a persistent salvageable wreck.</p>
         <div class="vw-grid-2">
           ${INSURANCE_LIST.map((pol) => {
             const active = p.insuranceTier === pol.id;
-            const quote = this.sim.getInsuranceQuote(pol.id);
+            const quote = quoteInsuranceFromSnapshot(snap, pol.id);
             const canAfford = p.credits >= quote;
             return `
               <div class="vw-item-card ${active ? 'equipped' : ''}">
-                <div>
-                  <div class="vw-item-top">
-                    <span class="vw-item-name">${pol.name}</span>
-                    <span class="vw-mono-dim">${pol.maxDistanceLY === Infinity ? '∞ LY' : `≤ ${pol.maxDistanceLY} LY`}</span>
-                  </div>
-                  <p class="vw-item-desc">${pol.description}</p>
-                </div>
-                <button
-                  class="vw-btn vw-btn-xs ${active ? 'vw-btn-ghost' : 'vw-btn-amber'}"
-                  data-ins-id="${pol.id}"
-                  ${active || !canAfford ? 'disabled' : ''}
-                >
+                <div><div class="vw-item-top"><span class="vw-item-name">${escapeHtml(pol.name)}</span><span class="vw-mono-dim">${pol.maxDistanceLY === Infinity ? '∞ LY' : `≤ ${pol.maxDistanceLY} LY`}</span></div><p class="vw-item-desc">${escapeHtml(pol.description)}</p></div>
+                <button class="vw-btn vw-btn-xs ${active ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-ins-id="${escapeHtml(pol.id)}" ${!docked.hasMarket || active || !canAfford ? 'disabled' : ''}>
                   ${active ? 'Active Coverage' : quote === 0 ? 'Select Free Core Tow' : `Bind Policy · ${quote.toLocaleString()} cr`}
                 </button>
-              </div>
-            `;
+              </div>`;
           }).join('')}
-        </div>
-      `;
-
+        </div>`;
       content.querySelector('#btn-refuel')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'REFUEL' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'REFUEL' });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
       content.querySelector('#btn-repair')?.addEventListener('click', () => {
-        this.sim.dispatch({ type: 'REPAIR_HULL' });
-        this.renderHud(this.sim.getSnapshot(), true);
+        this.dispatch({ type: 'REPAIR_HULL' });
+        this.renderHud(this.transport.getSnapshot(), true);
       });
-      content.querySelectorAll<HTMLButtonElement>('[data-ins-id]').forEach((btn) => {
+      content.querySelectorAll<HTMLButtonElement>('[data-ins-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
-          this.sim.dispatch({ type: 'BUY_INSURANCE', tierId: btn.dataset.insId as keyof typeof INSURANCE_POLICIES });
-          this.renderHud(this.sim.getSnapshot(), true);
-        });
-      });
+          this.dispatch({ type: 'BUY_INSURANCE', tierId: btn.dataset.insId as keyof typeof INSURANCE_POLICIES });
+          this.renderHud(this.transport.getSnapshot(), true);
+        }),
+      );
     }
   }
 

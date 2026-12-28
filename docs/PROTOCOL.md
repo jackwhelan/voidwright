@@ -1,0 +1,42 @@
+# Voidwright Multiplayer Protocol v1
+
+## Transport Overview
+- **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
+- **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope)
+- **Frame Limit:** 64 KB max per WS message; server-side token-bucket rate limiter (30/s sustained, burst 60).
+
+## HTTP Endpoints
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
+| `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
+| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` guest upgrade) → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
+
+## WebSocket Envelope (v1)
+```json
+{ "v": 1, "type": "<type>", "seq": 1, "ts": 1735350000000, "payload": {} }
+```
+
+### Client → Server
+- `auth`: `{ token }` (if not supplied in query string)
+- `cmd`: `{ clientSeq, command: { type, ... } }` (supports Phase 0/1 `SimCommand`s + Phase 2 `MultiplayerCommand`s)
+- `ping`: `{ clientTimeMs }`
+- `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
+
+### Server → Client
+- `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
+- `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`)
+- `event`: `{ id, category, message, ts }` (e.g., global first-chart discovery broadcast)
+- `chat`: `{ id, channel, systemId, fromPlayerId, fromCallsign, text, ts }`
+- `query_result`: `{ topic, data }`
+- `cmd_error`: `{ clientSeq, code, message }`
+- `pong`: `{ clientTimeMs, serverTimeMs }`
+
+## Error Codes
+`INVALID_INPUT`, `FORBIDDEN`, `NOT_DOCKED`, `NOT_FOUND`, `INSUFFICIENT_FUNDS`, `INSUFFICIENT_ORE`, `INSUFFICIENT_FUEL`, `OUT_OF_RANGE`, `CARGO_FULL`, `GRID_INVALID`, `IN_TRANSIT`, `RATE_LIMITED`.
+
+## Phase 3+ Schema Foundations
+SQLite and PostgreSQL schemas already include foundational tables for Factions (`factions`, `faction_members` with RBAC bitflags, `faction_diplomacy` with `ALLY/TRUCE/NEUTRAL/ENEMY`), Orbital Siege states (`structure_sieges`), and per-system `TimeScale` (TiDi) hooks.

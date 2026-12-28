@@ -1,0 +1,1093 @@
+import { RESOURCES } from './catalog';
+import { FLEET_SHIP_DEFS } from './phase1-catalog';
+import { hashString } from './prng';
+import type {
+  ActiveSystemState,
+  AutomatedShip,
+  DroneEntity,
+  LocalMarketState,
+  MarketQuote,
+  ModularStructure,
+  OutpostState,
+  RelayLink,
+  ResearchId,
+  ResourceId,
+  StarSystemDef,
+} from './types';
+import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity } from './universe';
+
+const ALL_RESOURCES: ResourceId[] = ['ferrite', 'silicate', 'deuterium', 'helion3', 'aetherite', 'relic'];
+
+export const MARKET_MULT_MIN = 0.65;
+export const MARKET_MULT_MAX = 1.75;
+
+const MAX_SHIP_CYCLE_ITERS = 256;
+const CYCLE_EPS = 1e-9;
+const MINER_CYCLE_SEC = 22;
+const MINER_RETRY_SEC = 6;
+const HAULER_LOAD_SEC = 4;
+const HAULER_UNLOAD_SEC = 3;
+const HAULER_RETRY_SEC = 8;
+const ESCORT_PATROL_SEC = 45;
+const JUMP_RING_RADIUS = 430;
+
+const COLONY_DEMAND_WEIGHT: Record<ResourceId, number> = {
+  ferrite: 1.0,
+  silicate: 1.0,
+  deuterium: 1.0,
+  helion3: 0.65,
+  aetherite: 0.35,
+  relic: 0.0,
+};
+
+function normalizeAngle(a: number): number {
+  let out = a;
+  while (out > Math.PI) out -= Math.PI * 2;
+  while (out < -Math.PI) out += Math.PI * 2;
+  return out;
+}
+
+export function clampMarketMultiplier(mult: number): number {
+  if (!Number.isFinite(mult)) return 1.0;
+  return Math.max(MARKET_MULT_MIN, Math.min(MARKET_MULT_MAX, mult));
+}
+
+export function getActiveRelaySystemIds(structures: readonly ModularStructure[]): Set<string> {
+  const relaySystems = new Set<string>();
+  for (const st of structures) {
+    if (st.hasJumpRelay) relaySystems.add(st.systemId);
+  }
+  if (relaySystems.size === 0) return relaySystems;
+  relaySystems.add(CORE_HOME_SYSTEM_ID);
+  return relaySystems;
+}
+
+export function isSystemInRelayNetwork(
+  systemId: string,
+  structures: readonly ModularStructure[],
+): boolean {
+  const active = getActiveRelaySystemIds(structures);
+  return active.size >= 2 && active.has(systemId);
+}
+
+/**
+ * Computes all active player-built Jump Relay conduits deterministically.
+ * Cradle Prime hosts a free Core Anchor Relay once the player builds their first Frontier Relay.
+ */
+export function computeRelayLinks(
+  structures: readonly ModularStructure[],
+  stars: ReadonlyMap<string, StarSystemDef>,
+): RelayLink[] {
+  const relaySystemIds = getActiveRelaySystemIds(structures);
+  if (relaySystemIds.size < 2) return [];
+
+  const ids = Array.from(relaySystemIds).sort();
+  const links: RelayLink[] = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const a = stars.get(ids[i]);
+      const b = stars.get(ids[j]);
+      if (!a || !b) continue;
+      links.push({
+        fromSystemId: a.id,
+        toSystemId: b.id,
+        distanceLY: Math.hypot(a.x - b.x, a.y - b.y),
+      });
+    }
+  }
+  return links;
+}
+
+export function isRelayLinked(
+  systemA: string,
+  systemB: string,
+  structures: readonly ModularStructure[],
+): boolean {
+  if (systemA === systemB) return false;
+  const active = getActiveRelaySystemIds(structures);
+  return active.size >= 2 && active.has(systemA) && active.has(systemB);
+}
+
+export function isResourceMineableInSystem(resourceId: ResourceId, star: StarSystemDef): boolean {
+  return isResourceMineableInSecurity(resourceId, star.security);
+}
+
+function findStar(
+  systemId: string,
+  stars: ReadonlyMap<string, StarSystemDef> | readonly StarSystemDef[],
+): StarSystemDef | undefined {
+  return typeof (stars as ReadonlyMap<string, StarSystemDef>).get === 'function'
+    ? (stars as ReadonlyMap<string, StarSystemDef>).get(systemId)
+    : (stars as readonly StarSystemDef[]).find((s) => s.id === systemId);
+}
+
+export function hasSystemMarket(
+  systemId: string,
+  stars: ReadonlyMap<string, StarSystemDef> | readonly StarSystemDef[],
+  structures: readonly ModularStructure[],
+): boolean {
+  const star = findStar(systemId, stars);
+  if (star?.hasCoreStation) return true;
+  return structures.some((st) => st.systemId === systemId && st.hasMarket);
+}
+
+export function hasSystemShipyard(
+  systemId: string,
+  stars: ReadonlyMap<string, StarSystemDef> | readonly StarSystemDef[],
+  structures: readonly ModularStructure[],
+): boolean {
+  const star = findStar(systemId, stars);
+  if (star?.hasCoreStation) return true;
+  return structures.some((st) => st.systemId === systemId && st.hasShipyard);
+}
+
+/** Living Colonies consume metals, fuel, and isotopes, elevating local market demand baselines. */
+export function getColonyDemandBoost(
+  star: StarSystemDef,
+  resourceId: ResourceId,
+  outposts: readonly OutpostState[] = [],
+): number {
+  const weight = COLONY_DEMAND_WEIGHT[resourceId] ?? 0;
+  if (weight <= 0 || outposts.length === 0) return 0;
+
+  let intensity = 0;
+  for (const op of outposts) {
+    if (op.systemId !== star.id || op.tier !== 'colony') continue;
+    const basePresence = 0.04;
+    const habTerm = Math.max(0, op.habitatLevel) * 0.035;
+    const popTerm = Math.min(0.12, (Math.max(0, op.population) / 1500) * 0.12);
+    intensity += basePresence + habTerm + popTerm;
+  }
+  return Math.min(0.38, intensity) * weight;
+}
+
+/** Baseline regional price multiplier for a resource in a given star system. */
+export function getBaselineMarketMultiplier(
+  star: StarSystemDef,
+  resourceId: ResourceId,
+  outposts: readonly OutpostState[] = [],
+): number {
+  const res = RESOURCES[resourceId];
+  let base: number;
+  if (star.security === 'CORE') {
+    if (res.tier === 1) base = 1.0;
+    else if (res.tier === 2) base = 1.18;
+    else base = 1.22;
+  } else if (star.security === 'FRONTIER') {
+    if (resourceId === 'ferrite' || resourceId === 'silicate') base = 1.42;
+    else if (resourceId === 'deuterium') base = 1.25;
+    else if (resourceId === 'helion3') base = 0.9;
+    else base = 1.15;
+  } else {
+    if (resourceId === 'ferrite' || resourceId === 'silicate') base = 1.6;
+    else if (resourceId === 'deuterium') base = 1.45;
+    else if (resourceId === 'aetherite') base = 0.88;
+    else base = 1.05;
+  }
+  return clampMarketMultiplier(base + getColonyDemandBoost(star, resourceId, outposts));
+}
+
+export function getOrCreateMarket(
+  markets: Map<string, LocalMarketState>,
+  star: StarSystemDef,
+  outposts: readonly OutpostState[] = [],
+): LocalMarketState {
+  let m = markets.get(star.id);
+  if (!m) {
+    const multipliers = {} as Record<ResourceId, number>;
+    for (const id of ALL_RESOURCES) {
+      multipliers[id] = getBaselineMarketMultiplier(star, id, outposts);
+    }
+    m = { systemId: star.id, multipliers };
+    markets.set(star.id, m);
+  }
+  return m;
+}
+
+export function getMarketQuotes(
+  markets: Map<string, LocalMarketState>,
+  star: StarSystemDef,
+  outposts: readonly OutpostState[] = [],
+): Record<ResourceId, MarketQuote> {
+  const market = getOrCreateMarket(markets, star, outposts);
+  const out = {} as Record<ResourceId, MarketQuote>;
+  for (const id of ALL_RESOURCES) {
+    const mult = clampMarketMultiplier(
+      market.multipliers[id] ?? getBaselineMarketMultiplier(star, id, outposts),
+    );
+    const sellPrice = Math.max(1, Math.round(RESOURCES[id].basePrice * mult));
+    const buyPrice = Math.max(sellPrice + 2, Math.round(sellPrice * 1.18));
+    out[id] = { sellPrice, buyPrice, multiplier: Number(mult.toFixed(2)) };
+  }
+  return out;
+}
+
+/**
+ * Applies supply/demand pressure when players or AI haulers trade volume at a local hub.
+ * Positive unitsSoldByPlayer lowers multiplier; negative (buying) raises multiplier.
+ */
+export function applyMarketTradeImpact(
+  markets: Map<string, LocalMarketState>,
+  star: StarSystemDef,
+  resourceId: ResourceId,
+  unitsSoldByPlayer: number,
+  outposts: readonly OutpostState[] = [],
+): void {
+  if (!Number.isFinite(unitsSoldByPlayer)) return;
+  const market = getOrCreateMarket(markets, star, outposts);
+  const current = market.multipliers[resourceId] ?? getBaselineMarketMultiplier(star, resourceId, outposts);
+  const delta = -unitsSoldByPlayer * 0.0022;
+  market.multipliers[resourceId] = clampMarketMultiplier(current + delta);
+}
+
+/** Immediately shifts local market multipliers partway upward when a colony evolves or upgrades habitats. */
+export function nudgeMarketTowardColonyDemand(
+  markets: Map<string, LocalMarketState>,
+  star: StarSystemDef,
+  outposts: readonly OutpostState[],
+  factor = 0.5,
+): void {
+  const market = getOrCreateMarket(markets, star, outposts);
+  for (const id of ALL_RESOURCES) {
+    const base = getBaselineMarketMultiplier(star, id, outposts);
+    const cur = market.multipliers[id] ?? base;
+    if (base > cur) {
+      market.multipliers[id] = clampMarketMultiplier(cur + (base - cur) * factor);
+    }
+  }
+}
+
+export function getStorageUsed(storage: Partial<Record<ResourceId, number>>): number {
+  let vol = 0;
+  for (const [id, qty] of Object.entries(storage)) {
+    if (!qty || !Number.isFinite(qty) || qty <= 0) continue;
+    const def = RESOURCES[id as ResourceId];
+    if (!def) continue;
+    vol += qty * def.volumePerUnit;
+  }
+  return Number(vol.toFixed(1));
+}
+
+export function depositResourceIntoSystemDepots(
+  systemId: string,
+  resourceId: ResourceId,
+  units: number,
+  outposts: OutpostState[],
+  structures: ModularStructure[],
+): number {
+  if (!Number.isFinite(units) || units <= 0) return 0;
+  const def = RESOURCES[resourceId];
+  if (!def) return 0;
+  let remaining = Math.floor(units);
+
+  for (const op of outposts) {
+    if (op.systemId !== systemId || remaining <= 0) continue;
+    const free = Math.max(0, op.storageCapacity - getStorageUsed(op.storage));
+    const fit = Math.min(remaining, Math.floor((free + 1e-9) / def.volumePerUnit));
+    if (fit > 0) {
+      op.storage[resourceId] = (op.storage[resourceId] ?? 0) + fit;
+      remaining -= fit;
+    }
+  }
+
+  for (const st of structures) {
+    if (st.systemId !== systemId || st.storageCapacity <= 0 || remaining <= 0) continue;
+    const free = Math.max(0, st.storageCapacity - getStorageUsed(st.storage));
+    const fit = Math.min(remaining, Math.floor((free + 1e-9) / def.volumePerUnit));
+    if (fit > 0) {
+      st.storage[resourceId] = (st.storage[resourceId] ?? 0) + fit;
+      remaining -= fit;
+    }
+  }
+
+  return Math.floor(units) - remaining;
+}
+
+export interface OutpostDefenseModifiers {
+  hazardMitigationMult: number;
+  taxEfficiencyMult: number;
+  orbitalTurretDps: number;
+  orbitalTurretRange: number;
+}
+
+export function getOutpostDefenseModifiers(
+  outpost: OutpostState,
+  star: StarSystemDef | undefined,
+  escortCount = 0,
+): OutpostDefenseModifiers {
+  const defLvl = Math.max(0, Math.min(3, Math.floor(outpost.defenseLevel)));
+  const hazardLevel = star?.hazardLevel ?? 0;
+  const unmitigatedHazard = Math.max(0, hazardLevel - defLvl - Math.max(0, escortCount));
+  return {
+    hazardMitigationMult: Math.max(0.55, 1 - unmitigatedHazard * 0.15),
+    taxEfficiencyMult: 1 + defLvl * 0.12,
+    orbitalTurretDps: defLvl * 14,
+    orbitalTurretRange: defLvl > 0 ? 300 + defLvl * 35 : 0,
+  };
+}
+
+export interface EmpireMacroContext {
+  outposts: OutpostState[];
+  structures: ModularStructure[];
+  fleetShips: AutomatedShip[];
+  markets: Map<string, LocalMarketState>;
+  stars: ReadonlyMap<string, StarSystemDef>;
+  unlockedResearch: readonly ResearchId[];
+  addPlayerCredits: (amount: number, reason?: string) => void;
+  pushEvent: (severity: 'info' | 'success' | 'warn' | 'danger', message: string) => void;
+  simTime?: number;
+  eventCooldowns?: Map<string, number>;
+  suppressEvents?: boolean;
+}
+
+function pushThrottledEvent(
+  ctx: EmpireMacroContext,
+  key: string,
+  cooldownSec: number,
+  severity: 'info' | 'success' | 'warn' | 'danger',
+  message: string,
+): void {
+  if (ctx.suppressEvents) return;
+  if (ctx.eventCooldowns && typeof ctx.simTime === 'number') {
+    const nextAllowed = ctx.eventCooldowns.get(key) ?? -Infinity;
+    if (ctx.simTime < nextAllowed) return;
+    ctx.eventCooldowns.set(key, ctx.simTime + cooldownSec);
+  }
+  ctx.pushEvent(severity, message);
+}
+
+/**
+ * Tier-2 Unobserved Macro Simulation Tick.
+ * Runs deterministically live AND in chunked batch catch-up when returning to the app.
+ */
+export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  const refineBonus = ctx.unlockedResearch.includes('deep_refining') ? 1.35 : 1.0;
+
+  const escortsBySystem = new Map<string, number>();
+  for (const ship of ctx.fleetShips) {
+    if (ship.role === 'escort') {
+      escortsBySystem.set(ship.targetSystemId, (escortsBySystem.get(ship.targetSystemId) ?? 0) + 1);
+    }
+  }
+
+  // 1. Planetary Outposts & Living Colonies
+  for (const op of ctx.outposts) {
+    const opStar = ctx.stars.get(op.systemId);
+    const defMods = getOutpostDefenseModifiers(op, opStar, escortsBySystem.get(op.systemId) ?? 0);
+    const rateMult =
+      (1 + (op.extractorLevel - 1) * 0.65) *
+      (1 + op.refineryLevel * 0.2) *
+      op.richness *
+      refineBonus *
+      defMods.hazardMitigationMult;
+    const primaryRatePerSec = 0.085 * rateMult;
+    const secondaryRatePerSec = 0.035 * rateMult;
+
+    const freeVol = Math.max(0, op.storageCapacity - getStorageUsed(op.storage));
+    if (freeVol >= RESOURCES[op.primaryResource].volumePerUnit) {
+      op.extractAccumPrimary += primaryRatePerSec * dt;
+      const whole = Math.floor(op.extractAccumPrimary);
+      if (whole >= 1) {
+        op.extractAccumPrimary -= whole;
+        const maxFit = Math.floor((freeVol + 1e-9) / RESOURCES[op.primaryResource].volumePerUnit);
+        const added = Math.min(whole, maxFit);
+        if (added > 0) op.storage[op.primaryResource] = (op.storage[op.primaryResource] ?? 0) + added;
+      }
+    }
+
+    const freeVol2 = Math.max(0, op.storageCapacity - getStorageUsed(op.storage));
+    if (freeVol2 >= RESOURCES[op.secondaryResource].volumePerUnit) {
+      op.extractAccumSecondary += secondaryRatePerSec * dt;
+      const whole2 = Math.floor(op.extractAccumSecondary);
+      if (whole2 >= 1) {
+        op.extractAccumSecondary -= whole2;
+        const maxFit = Math.floor((freeVol2 + 1e-9) / RESOURCES[op.secondaryResource].volumePerUnit);
+        const added = Math.min(whole2, maxFit);
+        if (added > 0) op.storage[op.secondaryResource] = (op.storage[op.secondaryResource] ?? 0) + added;
+      }
+    }
+
+    if (op.refineryLevel > 0 && op.fuelStock < op.fuelCapacity) {
+      op.fuelStock = Math.min(op.fuelCapacity, op.fuelStock + op.refineryLevel * 0.45 * refineBonus * dt);
+    }
+
+    if (op.tier === 'colony') {
+      const popCap = 250 + op.habitatLevel * 350;
+      if (op.population < popCap) {
+        const growthRate = (0.45 + op.habitatLevel * 0.35) * dt;
+        op.population = Math.min(popCap, op.population + growthRate);
+      }
+      const taxPerSec = (op.population / 220) * (1 + op.habitatLevel * 0.25) * defMods.taxEfficiencyMult;
+      op.taxPoolCredits += taxPerSec * dt;
+      if (op.taxPoolCredits >= 25) {
+        const payout = Math.floor(op.taxPoolCredits);
+        op.taxPoolCredits -= payout;
+        ctx.addPlayerCredits(payout, 'colony_tax');
+        pushThrottledEvent(
+          ctx,
+          `tax:${op.id}`,
+          45,
+          'info',
+          `${op.planetName} Colony remitted +${payout.toLocaleString()} cr in taxes.`,
+        );
+      }
+    }
+  }
+
+  // 2. Dynamic Market Mean Reversion
+  for (const market of ctx.markets.values()) {
+    const star = ctx.stars.get(market.systemId);
+    if (!star) continue;
+    for (const id of ALL_RESOURCES) {
+      const base = getBaselineMarketMultiplier(star, id, ctx.outposts);
+      const cur = market.multipliers[id] ?? base;
+      market.multipliers[id] = clampMarketMultiplier(cur + (base - cur) * Math.min(1, 0.006 * dt));
+    }
+  }
+
+  // 3. Automated AI Fleet in deterministic passes (miner -> hauler -> escort)
+  for (const role of ['miner', 'hauler', 'escort'] as const) {
+    for (const ship of ctx.fleetShips) {
+      if (ship.role === role) stepAutomatedShip(ctx, ship, dt, refineBonus);
+    }
+  }
+}
+
+function stepAutomatedShip(
+  ctx: EmpireMacroContext,
+  ship: AutomatedShip,
+  dt: number,
+  refineBonus: number,
+): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  if (!Number.isFinite(ship.cycleProgress) || ship.cycleProgress < 0) ship.cycleProgress = 0;
+
+  const starA = ctx.stars.get(ship.homeSystemId);
+  const starB = ctx.stars.get(ship.targetSystemId);
+  if (!starA || !starB) {
+    ship.state = 'idle';
+    ship.cycleProgress = 0;
+    return;
+  }
+
+  let remainingDt = dt;
+  let iters = 0;
+
+  if (ship.role === 'miner') {
+    if (!isResourceMineableInSystem(ship.resourceId, starB)) {
+      ship.state = 'idle';
+      ship.cycleProgress = 0;
+      return;
+    }
+    if (ship.state !== 'mining' && ship.state !== 'unloading') {
+      ship.state = 'mining';
+      ship.cycleDuration = MINER_CYCLE_SEC;
+      ship.cycleProgress = 0;
+    }
+
+    while (remainingDt > CYCLE_EPS && iters < MAX_SHIP_CYCLE_ITERS) {
+      iters++;
+      if (ship.state === 'mining') {
+        const baseDur = Math.max(
+          8,
+          Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : MINER_CYCLE_SEC,
+        );
+        const phaseSec = baseDur / Math.max(0.1, refineBonus);
+        const timeToFinish = Math.max(0, (1 - ship.cycleProgress) * phaseSec);
+        if (remainingDt + CYCLE_EPS < timeToFinish) {
+          ship.cycleProgress = Math.min(1, ship.cycleProgress + remainingDt / phaseSec);
+          remainingDt = 0;
+          break;
+        }
+        remainingDt = Math.max(0, remainingDt - timeToFinish);
+        ship.cycleProgress = 0;
+
+        const res = RESOURCES[ship.resourceId];
+        const batchUnits = Math.max(4, Math.floor((ship.cargoCapacity * 0.45) / res.volumePerUnit));
+        const held = ship.cargo[ship.resourceId] ?? 0;
+        delete ship.cargo[ship.resourceId];
+        const totalUnits = held + batchUnits;
+
+        const deposited = depositResourceIntoSystemDepots(
+          starB.id,
+          ship.resourceId,
+          totalUnits,
+          ctx.outposts,
+          ctx.structures,
+        );
+        ship.totalUnitsMoved += deposited;
+        let leftover = totalUnits - deposited;
+
+        if (leftover > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
+          const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
+          const revenue = Math.round(leftover * quotes[ship.resourceId].sellPrice * 0.85);
+          ship.totalUnitsMoved += leftover;
+          ship.totalCreditsGenerated += revenue;
+          ctx.addPlayerCredits(revenue, 'miner_autosell');
+          applyMarketTradeImpact(ctx.markets, starB, ship.resourceId, leftover, ctx.outposts);
+          pushThrottledEvent(
+            ctx,
+            `mine-sell:${ship.id}`,
+            60,
+            'info',
+            `${ship.name} sold ${leftover} ${res.shortName} in ${starB.name} (+${revenue.toLocaleString()} cr).`,
+          );
+          leftover = 0;
+        }
+
+        if (leftover > 0) {
+          const freeHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
+          const keep = Math.min(leftover, Math.floor((freeHold + 1e-9) / res.volumePerUnit));
+          if (keep > 0) ship.cargo[ship.resourceId] = keep;
+          const remainingHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
+          if (keep < leftover || remainingHold < res.volumePerUnit) {
+            ship.state = 'unloading';
+            ship.cycleDuration = MINER_RETRY_SEC;
+            pushThrottledEvent(
+              ctx,
+              `mine-hold:${ship.id}`,
+              90,
+              'warn',
+              `${ship.name} hold full in ${starB.name} — no free outpost, vault, or local market.`,
+            );
+          }
+        }
+      } else {
+        const phaseSec = Math.max(
+          3,
+          Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : MINER_RETRY_SEC,
+        );
+        const timeToFinish = Math.max(0, (1 - ship.cycleProgress) * phaseSec);
+        if (remainingDt + CYCLE_EPS < timeToFinish) {
+          ship.cycleProgress = Math.min(1, ship.cycleProgress + remainingDt / phaseSec);
+          remainingDt = 0;
+          break;
+        }
+        remainingDt = Math.max(0, remainingDt - timeToFinish);
+        ship.cycleProgress = 0;
+
+        for (const [k, qty] of Object.entries(ship.cargo)) {
+          const rid = k as ResourceId;
+          if (!qty || qty <= 0) continue;
+          const deposited = depositResourceIntoSystemDepots(starB.id, rid, qty, ctx.outposts, ctx.structures);
+          ship.totalUnitsMoved += deposited;
+          let left = qty - deposited;
+          if (left > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
+            const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
+            const revenue = Math.round(left * quotes[rid].sellPrice * 0.85);
+            ship.totalUnitsMoved += left;
+            ship.totalCreditsGenerated += revenue;
+            ctx.addPlayerCredits(revenue, 'miner_autosell');
+            applyMarketTradeImpact(ctx.markets, starB, rid, left, ctx.outposts);
+            left = 0;
+          }
+          if (left > 0) ship.cargo[rid] = left;
+          else delete ship.cargo[rid];
+        }
+
+        const res = RESOURCES[ship.resourceId];
+        const freeHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
+        if (freeHold >= res.volumePerUnit) {
+          ship.state = 'mining';
+          ship.cycleDuration = MINER_CYCLE_SEC;
+        } else {
+          ship.cycleDuration = MINER_RETRY_SEC;
+          ship.cycleProgress = (remainingDt % MINER_RETRY_SEC) / MINER_RETRY_SEC;
+          remainingDt = 0;
+          break;
+        }
+      }
+    }
+    return;
+  }
+
+  if (ship.role === 'hauler') {
+    const distLY = Math.hypot(starA.x - starB.x, starA.y - starB.y);
+    const relayBoost = isRelayLinked(starA.id, starB.id, ctx.structures);
+    const legSeconds = Math.max(10, Math.round((8 + distLY * 1.15) * (relayBoost ? 0.35 : 1.0)));
+
+    if (ship.state === 'idle' || ship.state === 'mining' || ship.state === 'patrolling') {
+      ship.state = 'loading';
+      ship.cycleDuration = HAULER_LOAD_SEC;
+      ship.cycleProgress = 0;
+    }
+
+    while (remainingDt > CYCLE_EPS && iters < MAX_SHIP_CYCLE_ITERS) {
+      iters++;
+      const minDur = ship.state === 'transit_back' || ship.state === 'transit_out' ? 10 : 3;
+      const phaseSec = Math.max(
+        minDur,
+        Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : minDur,
+      );
+      const timeToFinish = Math.max(0, (1 - ship.cycleProgress) * phaseSec);
+      if (remainingDt + CYCLE_EPS < timeToFinish) {
+        ship.cycleProgress = Math.min(1, ship.cycleProgress + remainingDt / phaseSec);
+        remainingDt = 0;
+        break;
+      }
+      remainingDt = Math.max(0, remainingDt - timeToFinish);
+      ship.cycleProgress = 0;
+
+      if (ship.state === 'loading') {
+        if (starA.id === starB.id && !hasSystemMarket(starA.id, ctx.stars, ctx.structures)) {
+          ship.cycleDuration = HAULER_RETRY_SEC;
+          ship.cycleProgress = (remainingDt % HAULER_RETRY_SEC) / HAULER_RETRY_SEC;
+          remainingDt = 0;
+          break;
+        }
+        let freeVol = ship.cargoCapacity - getStorageUsed(ship.cargo);
+        const pullFromStorage = (storage: Partial<Record<ResourceId, number>>) => {
+          const keys: ResourceId[] = [];
+          if (ship.resourceId !== 'relic') keys.push(ship.resourceId);
+          for (const k of Object.keys(storage) as ResourceId[]) {
+            if (k !== ship.resourceId && k !== 'relic') keys.push(k);
+          }
+          for (const rid of keys) {
+            const avail = storage[rid] ?? 0;
+            if (avail <= 0) continue;
+            const unitVol = RESOURCES[rid].volumePerUnit;
+            const take = Math.min(avail, Math.floor((freeVol + 1e-9) / unitVol));
+            if (take > 0) {
+              storage[rid] = avail - take;
+              if ((storage[rid] ?? 0) <= 0) delete storage[rid];
+              ship.cargo[rid] = (ship.cargo[rid] ?? 0) + take;
+              freeVol -= take * unitVol;
+            }
+          }
+        };
+
+        for (const op of ctx.outposts) {
+          if (op.systemId === starB.id) pullFromStorage(op.storage);
+        }
+        for (const st of ctx.structures) {
+          if (st.systemId === starB.id && st.storageCapacity > 0) pullFromStorage(st.storage);
+        }
+
+        if (getStorageUsed(ship.cargo) > 0) {
+          ship.state = 'transit_back';
+          ship.cycleDuration = legSeconds;
+        } else {
+          ship.state = 'loading';
+          ship.cycleDuration = HAULER_RETRY_SEC;
+          ship.cycleProgress = (remainingDt % HAULER_RETRY_SEC) / HAULER_RETRY_SEC;
+          remainingDt = 0;
+          break;
+        }
+      } else if (ship.state === 'transit_back') {
+        ship.state = 'unloading';
+        ship.cycleDuration = HAULER_UNLOAD_SEC;
+      } else if (ship.state === 'unloading') {
+        if (hasSystemMarket(starA.id, ctx.stars, ctx.structures)) {
+          const quotes = getMarketQuotes(ctx.markets, starA, ctx.outposts);
+          let earned = 0;
+          let units = 0;
+          for (const [k, qty] of Object.entries(ship.cargo)) {
+            const rid = k as ResourceId;
+            if (!qty || qty <= 0 || rid === 'relic') continue;
+            earned += qty * quotes[rid].sellPrice;
+            units += qty;
+            applyMarketTradeImpact(ctx.markets, starA, rid, qty, ctx.outposts);
+            delete ship.cargo[rid];
+          }
+          if (earned > 0) {
+            ship.totalCreditsGenerated += earned;
+            ship.totalUnitsMoved += units;
+            ctx.addPlayerCredits(earned, 'hauler_trade');
+            pushThrottledEvent(
+              ctx,
+              `haul:${ship.id}`,
+              25,
+              'success',
+              `${ship.name} delivered ${units} cargo to ${starA.name} (+${earned.toLocaleString()} cr).`,
+            );
+          }
+          ship.state = 'transit_out';
+          ship.cycleDuration = legSeconds;
+        } else {
+          if (starA.id !== starB.id) {
+            for (const [k, qty] of Object.entries(ship.cargo)) {
+              const rid = k as ResourceId;
+              if (!qty || qty <= 0) continue;
+              const deposited = depositResourceIntoSystemDepots(starA.id, rid, qty, ctx.outposts, ctx.structures);
+              ship.totalUnitsMoved += deposited;
+              const left = qty - deposited;
+              if (left > 0) ship.cargo[rid] = left;
+              else delete ship.cargo[rid];
+            }
+          }
+          if (getStorageUsed(ship.cargo) <= 0) {
+            ship.state = 'transit_out';
+            ship.cycleDuration = legSeconds;
+          } else {
+            ship.state = 'unloading';
+            ship.cycleDuration = HAULER_RETRY_SEC;
+            pushThrottledEvent(
+              ctx,
+              `haul-hold:${ship.id}`,
+              90,
+              'warn',
+              `${ship.name} holding cargo at ${starA.name} — build a Trade Exchange or Cargo Vault.`,
+            );
+            ship.cycleProgress = (remainingDt % HAULER_RETRY_SEC) / HAULER_RETRY_SEC;
+            remainingDt = 0;
+            break;
+          }
+        }
+      } else if (ship.state === 'transit_out') {
+        ship.state = 'loading';
+        ship.cycleDuration = HAULER_LOAD_SEC;
+      }
+    }
+    return;
+  }
+
+  // role === 'escort' macro patrol sweep
+  if (ship.state !== 'patrolling') {
+    ship.state = 'patrolling';
+    ship.cycleDuration = ESCORT_PATROL_SEC;
+    ship.cycleProgress = 0;
+  }
+  while (remainingDt > CYCLE_EPS && iters < MAX_SHIP_CYCLE_ITERS) {
+    iters++;
+    const phaseSec = Math.max(
+      15,
+      Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : ESCORT_PATROL_SEC,
+    );
+    const timeToFinish = Math.max(0, (1 - ship.cycleProgress) * phaseSec);
+    if (remainingDt + CYCLE_EPS < timeToFinish) {
+      ship.cycleProgress = Math.min(1, ship.cycleProgress + remainingDt / phaseSec);
+      remainingDt = 0;
+      break;
+    }
+    remainingDt = Math.max(0, remainingDt - timeToFinish);
+    ship.cycleProgress = 0;
+
+    const bounty = starB.security === 'CORE' ? 0 : starB.security === 'FRONTIER' ? 65 : 120;
+    if (bounty > 0) {
+      ship.totalCreditsGenerated += bounty;
+      ship.totalUnitsMoved += 1;
+      ctx.addPlayerCredits(bounty, 'escort_patrol');
+      pushThrottledEvent(
+        ctx,
+        `escort-patrol:${ship.id}`,
+        90,
+        'info',
+        `${ship.name} cleared sector raiders in ${starB.name} (+${bounty} cr).`,
+      );
+    }
+  }
+}
+
+/** Returns star system ID where an AutomatedShip is physically hydrated, or null during mid-hyperspace transit. */
+export function getAutomatedShipVisibleSystemId(ship: AutomatedShip): string | null {
+  if (ship.role === 'miner' || ship.role === 'escort') {
+    return ship.targetSystemId;
+  }
+  if (ship.homeSystemId === ship.targetSystemId) return ship.homeSystemId;
+  if (ship.state === 'loading') return ship.targetSystemId;
+  if (ship.state === 'unloading' || ship.state === 'idle') return ship.homeSystemId;
+  if (ship.state === 'transit_back') {
+    if (ship.cycleProgress < 0.25) return ship.targetSystemId;
+    if (ship.cycleProgress > 0.75) return ship.homeSystemId;
+    return null;
+  }
+  if (ship.state === 'transit_out') {
+    if (ship.cycleProgress < 0.25) return ship.homeSystemId;
+    if (ship.cycleProgress > 0.75) return ship.targetSystemId;
+    return null;
+  }
+  return ship.homeSystemId;
+}
+
+export interface ActiveSystemDefenseContext {
+  activeSystem: ActiveSystemState;
+  outposts: readonly OutpostState[];
+  structures: ModularStructure[];
+  onDroneDestroyed: (drone: DroneEntity) => void;
+}
+
+/** Steps Tier-1 orbital defense batteries on Outposts and shield regen / turrets on Modular Structures. */
+export function stepActiveSystemDefenses(ctx: ActiveSystemDefenseContext, dt: number): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  const sys = ctx.activeSystem;
+
+  for (const op of ctx.outposts) {
+    if (op.systemId !== sys.star.id || op.defenseLevel <= 0) continue;
+    const planet = sys.planets.find((p) => p.id === op.planetId);
+    if (!planet) continue;
+    const px = Math.cos(planet.orbitAngle) * planet.orbitRadius;
+    const py = Math.sin(planet.orbitAngle) * planet.orbitRadius;
+    const { orbitalTurretDps, orbitalTurretRange } = getOutpostDefenseModifiers(op, sys.star);
+
+    let target: DroneEntity | null = null;
+    let bestDist = orbitalTurretRange;
+    for (const drone of sys.drones) {
+      if (drone.hull <= 0) continue;
+      const d = Math.hypot(drone.x - px, drone.y - py);
+      if (d <= bestDist) {
+        bestDist = d;
+        target = drone;
+      }
+    }
+    if (target) {
+      applyDamage(target, orbitalTurretDps * dt);
+      sys.beams.push({ kind: 'laser', x1: px, y1: py, x2: target.x, y2: target.y, color: '#4cc9c0' });
+      if (target.hull <= 0) ctx.onDroneDestroyed(target);
+    }
+  }
+
+  for (const st of ctx.structures) {
+    if (st.systemId !== sys.star.id) continue;
+    if (st.maxShield > 0 && st.shield < st.maxShield) {
+      st.shield = Math.min(st.maxShield, st.shield + st.maxShield * 0.04 * dt);
+    }
+    if (st.turretDps <= 0) continue;
+    st.turretCooldown = Math.max(0, st.turretCooldown - dt);
+
+    let target: DroneEntity | null = null;
+    let bestDist = 400;
+    for (const drone of sys.drones) {
+      if (drone.hull <= 0) continue;
+      const d = Math.hypot(drone.x - st.x, drone.y - st.y);
+      if (d <= bestDist) {
+        bestDist = d;
+        target = drone;
+      }
+    }
+    if (target) {
+      applyDamage(target, st.turretDps * dt);
+      sys.beams.push({ kind: 'laser', x1: st.x, y1: st.y, x2: target.x, y2: target.y, color: '#e5a445' });
+      if (target.hull <= 0) ctx.onDroneDestroyed(target);
+    }
+  }
+}
+
+export interface ActiveSystemFleetContext {
+  activeSystem: ActiveSystemState;
+  outposts: readonly OutpostState[];
+  structures: readonly ModularStructure[];
+  fleetShips: AutomatedShip[];
+  stars: ReadonlyMap<string, StarSystemDef>;
+  playerPos: { x: number; y: number };
+  simTime: number;
+  addPlayerCredits: (amount: number, reason?: string) => void;
+  onDroneDestroyed: (drone: DroneEntity) => void;
+  pushEvent: (severity: 'info' | 'success' | 'warn' | 'danger', message: string) => void;
+}
+
+function applyDamage(drone: DroneEntity, amount: number): void {
+  let rem = amount;
+  if (drone.shield > 0) {
+    const abs = Math.min(drone.shield, rem);
+    drone.shield -= abs;
+    rem -= abs;
+  }
+  if (rem > 0) drone.hull -= rem;
+}
+
+/** Updates hydrated coordinates, mining beams, and active AI Escort combat inside activeSystem. */
+export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  const sys = ctx.activeSystem;
+  const activeStar = sys.star;
+
+  const findDepotAnchor = (): { x: number; y: number } => {
+    const st = ctx.structures.find((s) => s.systemId === activeStar.id && (s.hasMarket || s.storageCapacity > 0));
+    if (st) return { x: st.x, y: st.y };
+    const op = ctx.outposts.find((o) => o.systemId === activeStar.id);
+    if (op) {
+      const pl = sys.planets.find((p) => p.id === op.planetId);
+      if (pl) return { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius };
+    }
+    if (sys.stations[0]) return { x: sys.stations[0].x, y: sys.stations[0].y };
+    return { x: 220, y: 0 };
+  };
+
+  const findStationAnchor = (): { x: number; y: number } => {
+    if (sys.stations[0]) return { x: sys.stations[0].x, y: sys.stations[0].y };
+    const mkt = ctx.structures.find((s) => s.systemId === activeStar.id && s.hasMarket);
+    if (mkt) return { x: mkt.x, y: mkt.y };
+    const anySt = ctx.structures.find((s) => s.systemId === activeStar.id);
+    if (anySt) return { x: anySt.x, y: anySt.y };
+    return findDepotAnchor();
+  };
+
+  for (const ship of ctx.fleetShips) {
+    if (getAutomatedShipVisibleSystemId(ship) !== activeStar.id) continue;
+    const seed = hashString(ship.id);
+    const basePhase = ((seed % 1000) / 1000) * Math.PI * 2;
+    const depotPos = findDepotAnchor();
+    const stationPos = findStationAnchor();
+
+    const moveLerp = (a: { x: number; y: number }, b: { x: number; y: number }, rawT: number) => {
+      const t = Math.max(0, Math.min(1, rawT));
+      ship.x = a.x + (b.x - a.x) * t;
+      ship.y = a.y + (b.y - a.y) * t;
+      ship.angle = Math.hypot(b.x - a.x, b.y - a.y) > 1e-3 ? Math.atan2(b.y - a.y, b.x - a.x) : basePhase;
+    };
+
+    if (ship.role === 'miner') {
+      const matching = sys.asteroids.filter((a) => a.resourceId === ship.resourceId);
+      const targetAst =
+        matching.length > 0
+          ? matching[seed % matching.length]
+          : sys.asteroids.length > 0
+            ? sys.asteroids[seed % sys.asteroids.length]
+            : null;
+      const anchor = targetAst ?? depotPos;
+      const orbitR = targetAst ? targetAst.radius + 38 : 64;
+      const orbitAngle = basePhase + ctx.simTime * 0.72;
+      const tx = anchor.x + Math.cos(orbitAngle) * orbitR;
+      const ty = anchor.y + Math.sin(orbitAngle) * orbitR;
+      const prevX = ship.x;
+      const prevY = ship.y;
+
+      if (ship.x === 0 && ship.y === 0) {
+        ship.x = tx;
+        ship.y = ty;
+        ship.angle = normalizeAngle(orbitAngle + Math.PI / 2);
+      } else {
+        const alpha = Math.min(1, dt * 4.0);
+        ship.x += (tx - ship.x) * alpha;
+        ship.y += (ty - ship.y) * alpha;
+        ship.angle =
+          Math.hypot(tx - prevX, ty - prevY) > 12
+            ? Math.atan2(ship.y - prevY, ship.x - prevX)
+            : normalizeAngle(orbitAngle + Math.PI / 2);
+      }
+
+      if (ship.state === 'mining' && targetAst && Math.hypot(targetAst.x - ship.x, targetAst.y - ship.y) <= 120) {
+        sys.beams.push({
+          kind: 'mining',
+          x1: ship.x,
+          y1: ship.y,
+          x2: targetAst.x,
+          y2: targetAst.y,
+          color: RESOURCES[ship.resourceId].color,
+        });
+      }
+      continue;
+    }
+
+    if (ship.role === 'hauler') {
+      const orbitAt = (anchor: { x: number; y: number }, r: number) => {
+        const a = basePhase + ctx.simTime * 0.55;
+        ship.x = anchor.x + Math.cos(a) * r;
+        ship.y = anchor.y + Math.sin(a) * r;
+        ship.angle = normalizeAngle(a + Math.PI / 2);
+      };
+
+      if (ship.homeSystemId === ship.targetSystemId) {
+        if (ship.state === 'loading') orbitAt(depotPos, 44);
+        else if (ship.state === 'transit_back') moveLerp(depotPos, stationPos, ship.cycleProgress);
+        else if (ship.state === 'transit_out') moveLerp(stationPos, depotPos, ship.cycleProgress);
+        else orbitAt(stationPos, 52);
+      } else {
+        const inTarget = activeStar.id === ship.targetSystemId;
+        const otherStar = ctx.stars.get(inTarget ? ship.homeSystemId : ship.targetSystemId);
+        const ringAngle =
+          otherStar && (otherStar.x !== activeStar.x || otherStar.y !== activeStar.y)
+            ? Math.atan2(otherStar.y - activeStar.y, otherStar.x - activeStar.x)
+            : basePhase;
+        const ringPos = { x: Math.cos(ringAngle) * JUMP_RING_RADIUS, y: Math.sin(ringAngle) * JUMP_RING_RADIUS };
+
+        if (inTarget) {
+          if (ship.state === 'loading') orbitAt(depotPos, 48);
+          else if (ship.state === 'transit_back') moveLerp(depotPos, ringPos, ship.cycleProgress / 0.25);
+          else if (ship.state === 'transit_out') moveLerp(ringPos, depotPos, (ship.cycleProgress - 0.75) / 0.25);
+        } else {
+          if (ship.state === 'transit_back') moveLerp(ringPos, stationPos, (ship.cycleProgress - 0.75) / 0.25);
+          else if (ship.state === 'transit_out') moveLerp(stationPos, ringPos, ship.cycleProgress / 0.25);
+          else orbitAt(stationPos, 54);
+        }
+      }
+      continue;
+    }
+
+    // Active AI Patrol Escort
+    const escortDef = FLEET_SHIP_DEFS.escort;
+    const anchor =
+      ctx.structures.find((s) => s.systemId === activeStar.id) ??
+      (() => {
+        const op = ctx.outposts.find((o) => o.systemId === activeStar.id);
+        const pl = op ? sys.planets.find((p) => p.id === op.planetId) : null;
+        return pl ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius } : null;
+      })() ??
+      sys.stations[0] ??
+      ctx.playerPos;
+
+    if (ship.x === 0 && ship.y === 0) {
+      ship.x = anchor.x + Math.cos(basePhase) * 95;
+      ship.y = anchor.y + Math.sin(basePhase) * 95;
+      ship.angle = normalizeAngle(basePhase + Math.PI / 2);
+    }
+
+    let targetDrone: DroneEntity | null = null;
+    let bestDist = Infinity;
+    for (const drone of sys.drones) {
+      if (drone.hull <= 0) continue;
+      const dAnchor = Math.hypot(drone.x - anchor.x, drone.y - anchor.y);
+      const dShip = Math.hypot(drone.x - ship.x, drone.y - ship.y);
+      if (dAnchor <= 750 || dShip <= 450) {
+        if (dShip < bestDist) {
+          bestDist = dShip;
+          targetDrone = drone;
+        }
+      }
+    }
+
+    if (targetDrone) {
+      const dx = targetDrone.x - ship.x;
+      const dy = targetDrone.y - ship.y;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const standoff = 175;
+      if (dist > standoff + 15) {
+        const stepLen = Math.min(dist - standoff, escortDef.speed * dt);
+        ship.x += ux * stepLen;
+        ship.y += uy * stepLen;
+      } else if (dist < standoff - 25) {
+        const stepLen = Math.min(standoff - dist, escortDef.speed * 0.6 * dt);
+        ship.x -= ux * stepLen;
+        ship.y -= uy * stepLen;
+      } else {
+        ship.x += -uy * 35 * dt;
+        ship.y += ux * 35 * dt;
+      }
+      ship.angle = Math.atan2(targetDrone.y - ship.y, targetDrone.x - ship.x);
+
+      if (dist <= escortDef.weaponRange) {
+        applyDamage(targetDrone, escortDef.weaponDps * dt);
+        sys.beams.push({ kind: 'laser', x1: ship.x, y1: ship.y, x2: targetDrone.x, y2: targetDrone.y, color: '#4cc9c0' });
+        if (targetDrone.hull <= 0) {
+          const bounty = targetDrone.variant === 'sentinel' ? 450 : 180;
+          ship.totalCreditsGenerated += bounty;
+          ship.totalUnitsMoved += 1;
+          ctx.addPlayerCredits(bounty, 'escort_bounty');
+          ctx.pushEvent('success', `${ship.name} neutralized ${targetDrone.name} (+${bounty} cr security bounty).`);
+          ctx.onDroneDestroyed(targetDrone);
+        }
+      }
+    } else {
+      const patrolR = 95 + (seed % 3) * 18;
+      const orbitAngle = basePhase + ctx.simTime * 0.95;
+      const tx = anchor.x + Math.cos(orbitAngle) * patrolR;
+      const ty = anchor.y + Math.sin(orbitAngle) * patrolR;
+      const dx = tx - ship.x;
+      const dy = ty - ship.y;
+      const d = Math.hypot(dx, dy);
+      const maxMove = escortDef.speed * dt;
+      if (d <= maxMove || d < 1e-3) {
+        ship.x = tx;
+        ship.y = ty;
+        ship.angle = normalizeAngle(orbitAngle + Math.PI / 2);
+      } else {
+        ship.x += (dx / d) * maxMove;
+        ship.y += (dy / d) * maxMove;
+        ship.angle = Math.atan2(dy, dx);
+      }
+    }
+  }
+}

@@ -1,0 +1,498 @@
+package net
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/gorilla/websocket"
+
+	"github.com/jackwhelan/voidwright/server/internal/auth"
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+type Envelope struct {
+	V       int             `json:"v"`
+	Type    string          `json:"type"`
+	Seq     int64           `json:"seq"`
+	TS      int64           `json:"ts"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+type Server struct {
+	world       *sim.World
+	store       store.Store
+	authSvc     *auth.Service
+	limiter     *auth.TokenBucket
+	shardName   string
+	corsOrigins string
+	startedAt   time.Time
+	upgrader    websocket.Upgrader
+	mu          sync.RWMutex
+	clients     map[*wsClient]bool
+	seqCounter  atomic.Int64
+	idCounter   atomic.Int64
+	logger      *slog.Logger
+}
+
+type wsClient struct {
+	conn     *websocket.Conn
+	playerID string
+	callsign string
+	send     chan []byte
+	server   *Server
+	closed   atomic.Bool
+}
+
+func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, corsOrigins string, logger *slog.Logger) *Server {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	s := &Server{
+		world:       w,
+		store:       st,
+		authSvc:     authSvc,
+		limiter:     auth.NewTokenBucket(30, 60),
+		shardName:   shardName,
+		corsOrigins: corsOrigins,
+		startedAt:   time.Now(),
+		clients:     make(map[*wsClient]bool),
+		logger:      logger,
+		upgrader: websocket.Upgrader{
+			ReadBufferSize:  4096,
+			WriteBufferSize: 4096,
+			CheckOrigin:     func(r *http.Request) bool { return true },
+		},
+	}
+	w.SetBroadcast(s.HandleBroadcast)
+	return s
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", s.handleHealth)
+	mux.HandleFunc("/api/status", s.handleStatus)
+	mux.HandleFunc("/api/auth/guest", s.handleGuestAuth)
+	mux.HandleFunc("/api/auth/register", s.handleRegister)
+	mux.HandleFunc("/api/auth/login", s.handleLogin)
+	mux.HandleFunc("/metrics", s.handleMetrics)
+	mux.HandleFunc("/ws", s.handleWS)
+	return s.withCORS(mux)
+}
+
+func (s *Server) withCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := s.corsOrigins
+		if origin == "" || origin == "*" {
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+		} else {
+			reqOrigin := r.Header.Get("Origin")
+			for _, allowed := range strings.Split(origin, ",") {
+				if strings.TrimSpace(allowed) == reqOrigin {
+					w.Header().Set("Access-Control-Allow-Origin", reqOrigin)
+					break
+				}
+			}
+		}
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func writeJSON(w http.ResponseWriter, status int, data interface{}) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(data)
+}
+
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok":        true,
+		"tickHz":    s.world.GetTickHz(),
+		"uptimeSec": time.Since(s.startedAt).Seconds(),
+	})
+}
+
+func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"shardName":       s.shardName,
+		"worldSeed":       s.world.GetSeed(),
+		"onlinePlayers":   s.world.GetOnlineCount(),
+		"activeSystems":   s.world.GetActiveSystemsCount(),
+		"tickHz":          s.world.GetTickHz(),
+		"protocolVersion": 1,
+	})
+}
+
+func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"uptime_sec":      time.Since(s.startedAt).Seconds(),
+		"online_players":  s.world.GetOnlineCount(),
+		"active_systems":  s.world.GetActiveSystemsCount(),
+		"ledger_tx_total": s.world.GetLedgerTxTotal(),
+	})
+}
+
+func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	var body struct {
+		Callsign string `json:"callsign"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	cs, err := auth.SanitizeCallsign(body.Callsign)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	// Make guest callsign unique if already taken
+	if existing, err := s.store.GetPlayerByCallsign(r.Context(), cs); err == nil && existing != nil {
+		if existing.PasswordHash != "" {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already registered"})
+			return
+		}
+		tok := s.authSvc.IssueToken(existing.ID, existing.Callsign)
+		_ = s.store.UpdatePlayerAuth(r.Context(), existing.ID, existing.PasswordHash, auth.HashToken(tok))
+		writeJSON(w, http.StatusCreated, map[string]string{"playerId": existing.ID, "callsign": existing.Callsign, "token": tok})
+		return
+	}
+
+	pid := fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
+	stateJS, _ := s.world.RegisterNewPlayer(pid, cs)
+	tok := s.authSvc.IssueToken(pid, cs)
+	rec := store.PlayerRecord{
+		ID: pid, Callsign: cs, TokenHash: auth.HashToken(tok),
+		CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: stateJS,
+		UpdatedAtMs: time.Now().UnixMilli(),
+	}
+	if err := s.store.CreatePlayer(r.Context(), rec); err != nil {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
+}
+
+func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	var body struct {
+		Callsign string `json:"callsign"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	cs, err := auth.SanitizeCallsign(body.Callsign)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	pwHash, err := auth.HashPassword(body.Password)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	// Upgrade guest if Bearer token matches existing player
+	if hdr := r.Header.Get("Authorization"); strings.HasPrefix(hdr, "Bearer ") {
+		if pid, _, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil {
+			tok := s.authSvc.IssueToken(pid, cs)
+			if err := s.store.UpdatePlayerAuth(r.Context(), pid, pwHash, auth.HashToken(tok)); err == nil {
+				writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
+				return
+			}
+		}
+	}
+
+	pid := fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
+	stateJS, _ := s.world.RegisterNewPlayer(pid, cs)
+	tok := s.authSvc.IssueToken(pid, cs)
+	err = s.store.CreatePlayer(r.Context(), store.PlayerRecord{
+		ID: pid, Callsign: cs, PasswordHash: pwHash, TokenHash: auth.HashToken(tok),
+		CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: stateJS,
+		UpdatedAtMs: time.Now().UnixMilli(),
+	})
+	if err != nil {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
+}
+
+func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	var body struct {
+		Callsign string `json:"callsign"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	rec, err := s.store.GetPlayerByCallsign(r.Context(), strings.TrimSpace(body.Callsign))
+	if err != nil || !auth.CheckPassword(rec.PasswordHash, body.Password) {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid credentials"})
+		return
+	}
+	tok := s.authSvc.IssueToken(rec.ID, rec.Callsign)
+	_ = s.store.UpdatePlayerAuth(r.Context(), rec.ID, rec.PasswordHash, auth.HashToken(tok))
+	writeJSON(w, http.StatusOK, map[string]string{"playerId": rec.ID, "callsign": rec.Callsign, "token": tok})
+}
+
+func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
+	conn, err := s.upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		return
+	}
+	conn.SetReadLimit(65536) // 64 KB frame cap
+	client := &wsClient{conn: conn, send: make(chan []byte, 64), server: s}
+
+	token := r.URL.Query().Get("token")
+	if token != "" {
+		pid, cs, verr := s.authSvc.VerifyToken(token)
+		if verr != nil {
+			_ = conn.Close()
+			return
+		}
+		client.playerID = pid
+		client.callsign = cs
+	} else {
+		// Wait for first-frame auth envelope
+		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+		_, data, rerr := conn.ReadMessage()
+		if rerr != nil {
+			_ = conn.Close()
+			return
+		}
+		var env Envelope
+		if json.Unmarshal(data, &env) != nil || env.Type != "auth" {
+			_ = conn.Close()
+			return
+		}
+		var payload struct {
+			Token string `json:"token"`
+		}
+		_ = json.Unmarshal(env.Payload, &payload)
+		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
+		if verr != nil {
+			_ = conn.Close()
+			return
+		}
+		client.playerID = pid
+		client.callsign = cs
+		_ = conn.SetReadDeadline(time.Time{})
+	}
+
+	s.world.SetPlayerOnline(client.playerID, true)
+	s.mu.Lock()
+	s.clients[client] = true
+	s.mu.Unlock()
+
+	go client.writeLoop()
+	s.sendWelcome(client)
+	client.readLoop()
+}
+
+func (s *Server) encodeEnvelope(msgType string, payload interface{}) []byte {
+	raw, _ := json.Marshal(payload)
+	env := Envelope{
+		V: 1, Type: msgType, Seq: s.seqCounter.Add(1),
+		TS: time.Now().UnixMilli(), Payload: raw,
+	}
+	out, _ := json.Marshal(env)
+	return out
+}
+
+func (s *Server) sendWelcome(c *wsClient) {
+	snap, err := s.world.BuildSnapshot(c.playerID)
+	if err != nil {
+		return
+	}
+	c.enqueue(s.encodeEnvelope("welcome", map[string]interface{}{
+		"protocolVersion": 1,
+		"worldSeed":       s.world.GetSeed(),
+		"playerId":        c.playerID,
+		"callsign":        c.callsign,
+		"tickHz":          s.world.GetTickHz(),
+		"serverTimeMs":    time.Now().UnixMilli(),
+		"snapshot":        snap,
+	}))
+}
+
+func (s *Server) BroadcastSnapshots() {
+	s.mu.RLock()
+	clients := make([]*wsClient, 0, len(s.clients))
+	for c := range s.clients {
+		clients = append(clients, c)
+	}
+	s.mu.RUnlock()
+
+	now := time.Now().UnixMilli()
+	tick := s.seqCounter.Load()
+	for _, c := range clients {
+		snap, err := s.world.BuildSnapshot(c.playerID)
+		if err != nil {
+			continue
+		}
+		c.enqueue(s.encodeEnvelope("snapshot", map[string]interface{}{
+			"tick": tick, "serverTimeMs": now, "snapshot": snap,
+		}))
+	}
+}
+
+func (s *Server) HandleBroadcast(ev sim.BroadcastEvent) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	raw := s.encodeEnvelope(ev.Type, ev.Payload)
+	for c := range s.clients {
+		if ev.SystemID != "" {
+			snap, err := s.world.BuildSnapshot(c.playerID)
+			if err != nil || snap.CurrentSystemID != ev.SystemID {
+				continue
+			}
+		}
+		c.enqueue(raw)
+	}
+}
+
+func (s *Server) removeClient(c *wsClient) {
+	if c.closed.Swap(true) {
+		return
+	}
+	s.mu.Lock()
+	delete(s.clients, c)
+	s.mu.Unlock()
+	close(c.send)
+	_ = c.conn.Close()
+	s.world.SetPlayerOnline(c.playerID, false)
+}
+
+func (c *wsClient) enqueue(data []byte) {
+	if c.closed.Load() {
+		return
+	}
+	select {
+	case c.send <- data:
+	default:
+	}
+}
+
+func (c *wsClient) writeLoop() {
+	for msg := range c.send {
+		_ = c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+		if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+			break
+		}
+	}
+	c.server.removeClient(c)
+}
+
+func (c *wsClient) readLoop() {
+	defer c.server.removeClient(c)
+	for {
+		_, data, err := c.conn.ReadMessage()
+		if err != nil {
+			return
+		}
+		if !c.server.limiter.Allow(c.playerID) {
+			c.enqueue(c.server.encodeEnvelope("cmd_error", map[string]interface{}{
+				"code": "RATE_LIMITED", "message": "Too many commands per second.",
+			}))
+			continue
+		}
+		var env Envelope
+		if json.Unmarshal(data, &env) != nil || env.V != 1 {
+			continue
+		}
+		switch env.Type {
+		case "ping":
+			var p struct {
+				ClientTimeMs int64 `json:"clientTimeMs"`
+			}
+			_ = json.Unmarshal(env.Payload, &p)
+			c.enqueue(c.server.encodeEnvelope("pong", map[string]int64{
+				"clientTimeMs": p.ClientTimeMs, "serverTimeMs": time.Now().UnixMilli(),
+			}))
+		case "cmd":
+			var p struct {
+				ClientSeq int64           `json:"clientSeq"`
+				Command   json.RawMessage `json:"command"`
+			}
+			if json.Unmarshal(env.Payload, &p) != nil {
+				continue
+			}
+			if cerr := c.server.world.Dispatch(c.playerID, p.Command); cerr != nil {
+				c.enqueue(c.server.encodeEnvelope("cmd_error", map[string]interface{}{
+					"clientSeq": p.ClientSeq, "code": cerr.Code, "message": cerr.Message,
+				}))
+			}
+		case "query":
+			var q struct {
+				Topic    string `json:"topic"`
+				SystemID string `json:"systemId"`
+			}
+			_ = json.Unmarshal(env.Payload, &q)
+			snap, err := c.server.world.BuildSnapshot(c.playerID)
+			if err != nil || snap.Multiplayer == nil {
+				continue
+			}
+			var res interface{}
+			switch q.Topic {
+			case "market_orders":
+				res = snap.Multiplayer.MarketOrders
+			case "contracts":
+				res = snap.Multiplayer.Contracts
+			case "discoveries":
+				res = snap.Multiplayer.Discoveries
+			case "bpcs":
+				res = snap.Multiplayer.BPCs
+			}
+			c.enqueue(c.server.encodeEnvelope("query_result", map[string]interface{}{
+				"topic": q.Topic, "data": res,
+			}))
+		}
+	}
+}
+
+func (s *Server) StartTickLoop(ctx context.Context) {
+	hz := s.world.GetTickHz()
+	interval := time.Second / time.Duration(hz)
+	ticker := time.NewTicker(interval)
+	go func() {
+		defer ticker.Stop()
+		dt := interval.Seconds()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				s.world.Step(dt)
+				s.BroadcastSnapshots()
+			}
+		}
+	}()
+}

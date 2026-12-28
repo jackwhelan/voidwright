@@ -30,7 +30,8 @@
       <header class="vw-topbar" id="topbar">
         <div class="vw-brand-group">
           <h1 class="vw-logo">VOIDWRIGHT</h1>
-          <span class="vw-phase-tag">PHASE 0</span>
+          <span class="vw-phase-tag">SANDBOX</span>
+          <button id="btn-mode-pill" data-testid="mode-pill" class="vw-mode-pill mode-solo" type="button" title="Universe Mode &amp; Settings">SOLO</button>
           <div class="vw-divider"></div>
           <div class="vw-location" id="location-readout">
             <span class="vw-sys-name" id="hud-system-name">Cradle Prime</span>
@@ -65,8 +66,14 @@
         <div class="vw-controls-group">
           <div class="vw-segmented" role="group" aria-label="View mode">
             <button id="btn-view-system" class="vw-seg-btn active" type="button">System</button>
-            <button id="btn-view-map" class="vw-seg-btn" type="button">Archipelago [M]</button>
+            <button id="btn-view-map" class="vw-seg-btn" type="button">Map [M]</button>
           </div>
+          <button id="btn-empire" class="vw-btn vw-btn-amber" type="button" title="Open Empire, Outposts, 5×5 Builder &amp; Tech [E]">
+            Empire [E]
+          </button>
+          <button id="btn-comms" class="vw-btn vw-btn-ghost" type="button" title="Sector Comms &amp; Chat">
+            Comms
+          </button>
           <button id="btn-ping" class="vw-btn vw-btn-accent" type="button" title="Run Deep-Space Scanner Ping [P]">
             Ping [P]
           </button>
@@ -113,7 +120,14 @@
         <!-- Mobile Toast (shows latest telemetry alert concisely at top-left on phones) -->
         <div id="mobile-toast" class="vw-mobile-toast hidden" role="status"></div>
 
-        <!-- Mobile Camera Re-center Button -->
+        <!-- Mobile Floating Action Buttons (Ping above Re-center) -->
+        <button id="btn-mob-ping" class="vw-fab-ping" type="button" title="Deep-Space Scanner Ping" aria-label="Deep-Space Scanner Ping">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M6.8 6.8a7.4 7.4 0 0 1 10.4 0M17.2 17.2a7.4 7.4 0 0 1-10.4 0" stroke-linecap="round" />
+            <path d="M3.8 12a8.2 8.2 0 0 1 1.6-4.9M20.2 12a8.2 8.2 0 0 1-1.6 4.9" stroke-linecap="round" />
+          </svg>
+        </button>
         <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center camera on ship" aria-label="Center camera on ship">
           ⌖
         </button>
@@ -121,10 +135,10 @@
         <!-- Tap-First Floating Action Bar (mobile & tablet thumb zone) -->
         <section id="tap-action-bar" class="vw-tap-bar hidden" aria-label="Selected target quick actions"></section>
 
-        <!-- Top-Left Guided Phase 0 Objectives (Desktop) -->
+        <!-- Top-Left Guided Empire Objectives (Desktop) -->
         <aside class="vw-milestones" id="milestones-box">
           <div class="vw-milestones-header">
-            <span class="vw-section-label">ONE-GULF OBJECTIVES</span>
+            <span class="vw-section-label">EMPIRE OBJECTIVES</span>
             <button id="btn-toggle-milestones" class="vw-link-btn" type="button">Hide</button>
           </div>
           <ul id="milestones-list" class="vw-milestones-list"></ul>
@@ -152,7 +166,7 @@
             </div>
             <div class="vw-vital-item vw-vital-range">
               <div class="vw-vital-head"><span>RANGE / HZ</span><span id="hud-range-val">10.5 LY · H0</span></div>
-              <div class="vw-vital-hint">RMB Order · WASD · Scroll</div>
+              <div class="vw-vital-hint">RMB Order · WASD · [E] Empire</div>
             </div>
           </div>
           <div class="vw-vitals-actions">
@@ -169,7 +183,7 @@
               <span class="vw-mono-dim" id="inspector-sub">NONE</span>
             </div>
             <div id="inspector-target-body" class="vw-target-body">
-              <p class="vw-muted-note">Select an asteroid, station, drone, derelict, or star to issue commands.</p>
+              <p class="vw-muted-note">Select an asteroid, planet, station, drone, derelict, or star to issue commands.</p>
             </div>
           </div>
 
@@ -205,13 +219,53 @@
           </div>
         </div>
 
+        <!-- Empire, Outposts, 5×5 Grid Builder, Tech & AI Fleet Modal -->
+        <div id="empire-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="empire-modal-title">
+          <div class="vw-modal vw-modal-wide">
+            <div class="vw-modal-header">
+              <div>
+                <h2 id="empire-modal-title" class="vw-modal-title">EMPIRE COMMAND</h2>
+                <p class="vw-modal-sub">Outposts · Living Colonies · 5×5 Modular Orbital Stations · Tech Tree · AI Fleet</p>
+              </div>
+              <div class="vw-modal-header-right">
+                <div class="vw-modal-credits" id="empire-credits">120 cr</div>
+                <button id="btn-close-empire" class="vw-btn vw-btn-ghost" type="button">Close</button>
+              </div>
+            </div>
+            <div class="vw-modal-body" id="empire-modal-body"></div>
+          </div>
+        </div>
+
+        <!-- Multiplayer Mode & Settings Modal -->
+        <div id="mp-modal" data-testid="mp-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mp-modal-title">
+          <div class="vw-modal vw-modal-narrow">
+            <div class="vw-modal-header">
+              <div>
+                <h2 id="mp-modal-title" class="vw-modal-title">SHARD &amp; SETTINGS</h2>
+                <p class="vw-modal-sub">Solo Offline Default · Persistent Go Shard · Audio · App Install</p>
+              </div>
+              <button id="btn-close-mp" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-modal-body" id="mp-modal-body"></div>
+          </div>
+        </div>
+
+        <!-- Sector Comms & Chat Drawer -->
+        <div id="comms-drawer" class="vw-comms-drawer hidden" role="region" aria-label="Sector comms">
+          <div class="vw-panel-head">
+            <span class="vw-section-label">SECTOR COMMS</span>
+            <button id="btn-close-comms" class="vw-btn vw-btn-xs vw-btn-ghost" type="button">Close</button>
+          </div>
+          <div id="comms-body" class="vw-comms-body"></div>
+        </div>
+
         <!-- Docked Station Services Modal / Mobile Sheet -->
         <div id="station-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="station-modal-title">
           <div class="vw-modal">
             <div class="vw-modal-header">
               <div>
                 <h2 id="station-modal-title" class="vw-modal-title">Cradle Exchange</h2>
-                <p class="vw-modal-sub">Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting</p>
+                <p id="station-modal-sub" class="vw-modal-sub">Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting</p>
               </div>
               <div class="vw-modal-header-right">
                 <div class="vw-modal-credits" id="modal-credits">120 cr</div>
@@ -224,6 +278,8 @@
               <button class="vw-tab" data-tab="fitting" type="button" role="tab">Fitting</button>
               <button class="vw-tab" data-tab="shipyard" type="button" role="tab">Shipyard</button>
               <button class="vw-tab" data-tab="service" type="button" role="tab">Service</button>
+              <button class="vw-tab hidden" data-tab="orders" data-testid="orders-tab" type="button" role="tab">Orders</button>
+              <button class="vw-tab hidden" data-tab="contracts" data-testid="contracts-tab" type="button" role="tab">Contracts</button>
             </nav>
 
             <div class="vw-modal-stats" id="modal-ship-summary"></div>
@@ -232,7 +288,7 @@
         </div>
       </main>
 
-      <!-- Mobile Thumb-Reach Bottom Navigation Bar (<= 900px) -->
+      <!-- Mobile Thumb-Reach Bottom Navigation Bar (<= 900px, exact 5 tabs) -->
       <nav class="vw-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation">
         <button id="nav-system" class="vw-nav-btn active" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -249,14 +305,6 @@
           </svg>
           <span>Map</span>
         </button>
-        <button id="nav-ping" class="vw-nav-btn vw-nav-accent" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="2.5" />
-            <path d="M6.8 6.8a7.4 7.4 0 0 1 10.4 0M17.2 17.2a7.4 7.4 0 0 1-10.4 0" stroke-linecap="round" />
-            <path d="M3.8 12a8.2 8.2 0 0 1 1.6-4.9M20.2 12a8.2 8.2 0 0 1-1.6 4.9" stroke-linecap="round" />
-          </svg>
-          <span>Ping</span>
-        </button>
         <button id="nav-contacts" class="vw-nav-btn" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <line x1="8" y1="6" x2="20" y2="6" stroke-linecap="round" />
@@ -267,6 +315,15 @@
             <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
           </svg>
           <span>Contacts</span>
+        </button>
+        <button id="nav-empire" data-testid="empire-tab" class="vw-nav-btn vw-nav-accent" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+          </svg>
+          <span>Empire</span>
         </button>
         <button id="nav-ship" class="vw-nav-btn" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

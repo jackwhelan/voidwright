@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { escapeHtml } from '../src/client-view/empire-ui';
+import {
+  computeReconnectBackoffMs,
+  hydrateWireSnapshot,
+  interpolatePeers,
+  LocalSimTransport,
+} from '../src/client-view/transport';
+import type { RemotePeerState } from '../src/sim-core/types';
+
+describe('SimTransport & multiplayer helpers', () => {
+  it('LocalSimTransport starts in solo mode, steps deterministically, and ignores MP-only commands', () => {
+    const tr = new LocalSimTransport(42077);
+    expect(tr.mode).toBe('solo');
+    expect(tr.connectionState).toBe('local');
+    expect(tr.rttMs).toBeNull();
+
+    const before = tr.getSnapshot().simTime;
+    tr.step(0.05);
+    expect(tr.getSnapshot().simTime).toBeGreaterThan(before);
+
+    tr.dispatch({ type: 'SEND_CHAT', channel: 'global', text: 'hello' });
+    tr.dispatch({ type: 'PLACE_MARKET_ORDER', side: 'buy', resourceId: 'ferrite', price: 10, quantity: 1 });
+    tr.dispatch({ type: 'SCAN_DEEP_SPACE' });
+    expect(tr.getSnapshot().scanPulse).not.toBeNull();
+
+    const saved = tr.exportSaveData();
+    const restored = new LocalSimTransport(42077, saved);
+    expect(restored.getSnapshot().simTime).toBeGreaterThanOrEqual(tr.getSnapshot().simTime - 1e-6);
+    expect(restored.getSnapshot().simTime).toBeLessThan(tr.getSnapshot().simTime + 1);
+  });
+
+  it('hydrateWireSnapshot converts chartedSystemIds array into Set', () => {
+    const tr = new LocalSimTransport(42077);
+    const snap = tr.getSnapshot();
+    const wire = {
+      ...snap,
+      chartedSystemIds: Array.from(snap.chartedSystemIds),
+    };
+    const hydrated = hydrateWireSnapshot(wire as unknown as Record<string, unknown>);
+    expect(hydrated.chartedSystemIds instanceof Set).toBe(true);
+    expect(hydrated.chartedSystemIds.has('core-0')).toBe(true);
+  });
+
+  it('interpolatePeers blends short moves and snaps large teleports', () => {
+    const displayed = new Map<string, RemotePeerState>();
+    const p1: RemotePeerState = {
+      playerId: 'p1',
+      callsign: 'Vega',
+      hullId: 'vesper',
+      x: 100,
+      y: 100,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      shield: 95,
+      maxShield: 95,
+      hull: 120,
+      maxHull: 120,
+      dockedStationId: null,
+    };
+    interpolatePeers(displayed, [p1], 0.5);
+    expect(displayed.get('p1')?.x).toBe(100);
+
+    interpolatePeers(displayed, [{ ...p1, x: 140, y: 120 }], 0.5);
+    expect(displayed.get('p1')?.x).toBeCloseTo(120, 5);
+    expect(displayed.get('p1')?.y).toBeCloseTo(110, 5);
+
+    // Teleport > 250u snaps immediately
+    interpolatePeers(displayed, [{ ...p1, x: 600, y: 120 }], 0.2);
+    expect(displayed.get('p1')?.x).toBe(600);
+
+    // Disappearing peers pruned
+    interpolatePeers(displayed, [], 0.5);
+    expect(displayed.size).toBe(0);
+  });
+
+  it('computeReconnectBackoffMs grows exponentially and caps at 15s', () => {
+    expect(computeReconnectBackoffMs(0)).toBe(1000);
+    expect(computeReconnectBackoffMs(1)).toBeGreaterThan(1000);
+    expect(computeReconnectBackoffMs(20)).toBe(15_000);
+  });
+
+  it('escapeHtml neutralizes HTML/XSS payloads', () => {
+    const payload = `<img src=x onerror="alert('xss')">&`;
+    const escaped = escapeHtml(payload);
+    expect(escaped).not.toContain('<img');
+    expect(escaped).not.toContain('"');
+    expect(escaped).toBe('&lt;img src=x onerror=&quot;alert(&#39;xss&#39;)&quot;&gt;&amp;');
+  });
+});

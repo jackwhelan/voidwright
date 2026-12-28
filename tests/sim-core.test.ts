@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { applyMarketTradeImpact, getStorageUsed } from '../src/sim-core/empire';
+import {
+  canResizeStructureStorage,
+  computeGridUpgradeDeltaCost,
+  validateModularGrid,
+} from '../src/sim-core/modular';
+import {
+  createJumpRelayPresetGrid,
+  createStarterStationGrid,
+  getOutpostDeployCost,
+  getOutpostUpgradeCost,
+} from '../src/sim-core/phase1-catalog';
+import {
+  assessJumpFromSnapshot,
+  estimateMiningFromSnapshot,
+  quoteInsuranceFromSnapshot,
+} from '../src/sim-core/queries';
 import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
+import type { GridTileType, LocalMarketState, OutpostState, ResearchId } from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
 
 function advanceSim(sim: VoidwrightSim, seconds: number): void {
@@ -32,12 +50,10 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
       expect(starA.hazardLevel).toBe(starB.hazardLevel);
     }
 
-    // Verify outer cluster Vela Reach shifts angle on a different seed
     const velaA = a.clusters.find((cl) => cl.id === 'cluster-vela')!;
     const velaC = c.clusters.find((cl) => cl.id === 'cluster-vela')!;
     expect(velaA.centerX).not.toBe(velaC.centerX);
 
-    // Local hydration is deterministic too
     const star = a.stars.get('cluster-vela-0')!;
     const h1 = hydrateStarSystem(star);
     const h2 = hydrateStarSystem(star);
@@ -58,7 +74,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const afterMine = sim.getSnapshot();
     expect(afterMine.cargoUsed).toBeGreaterThan(0);
 
-    // Dock at Cradle Exchange & sell cargo
     const station = afterMine.activeSystem.stations[0];
     sim.dispatch({ type: 'DOCK', targetId: station.id });
     advanceSim(sim, 10);
@@ -78,15 +93,11 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const velaStar = snap0.knownStars.find((s) => s.clusterId === 'cluster-vela')!;
     expect(velaStar).toBeDefined();
 
-    // Gate 1: T1 Scanner at Cradle Prime cannot chart Vela Reach across the Void Gulf
     expect(snap0.chartedSystemIds.has(velaStar.id)).toBe(false);
     sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
     expect(sim.getSnapshot().chartedSystemIds.has(velaStar.id)).toBe(false);
-
-    // Gate 2: Jump blocked while uncharted
     expect(sim.getJumpAssessment(velaStar.id).canJump).toBe(false);
 
-    // Dock, grant test credits, upgrade Scanner T2 + Drive T2 + Tank T2 (keep Shield T1 to test hazard!)
     const station = snap0.activeSystem.stations[0];
     sim.dispatch({ type: 'DOCK', targetId: station.id });
     advanceSim(sim, 8);
@@ -97,7 +108,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'tank_t2' });
     sim.dispatch({ type: 'REFUEL' });
 
-    // Jump to closest Core edge star facing Vela Reach
     const coreEdgeStars = sim.getSnapshot().knownStars.filter((s) => s.security === 'CORE' && s.id !== 'core-0');
     coreEdgeStars.sort(
       (a, b) => Math.hypot(a.x - velaStar.x, a.y - velaStar.y) - Math.hypot(b.x - velaStar.x, b.y - velaStar.y),
@@ -107,7 +117,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     completeJump(sim, launchStar.id);
     expect(sim.getSnapshot().currentSystemId).toBe(launchStar.id);
 
-    // Run Deep-Space Ping with T2 Scanner -> should chart Vela Reach stars across the Gulf!
     sim.dispatch({ type: 'SCAN_DEEP_SPACE' });
     const afterPing = sim.getSnapshot();
     const chartedVela = afterPing.knownStars.find(
@@ -116,14 +125,12 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(chartedVela).toBeDefined();
     expect(afterPing.milestones.find((m) => m.id === 'm3')?.done).toBe(true);
 
-    // Cross the Void Gulf into Vela Reach!
     const jumpCheck = sim.getJumpAssessment(chartedVela!.id);
     expect(jumpCheck.canJump).toBe(true);
     expect(jumpCheck.isGulfCrossing).toBe(true);
     expect(jumpCheck.transitDurationSec).toBeGreaterThanOrEqual(20);
     const fuelBefore = sim.getSnapshot().player.fuel;
 
-    // Verify intermediate lightspeed transit state before arrival
     sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: chartedVela!.id });
     advanceSim(sim, 2.0);
     const midTransit = sim.getSnapshot();
@@ -131,14 +138,12 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(midTransit.player.jumpTransit?.targetSystemId).toBe(chartedVela!.id);
     expect(midTransit.player.fuel).toBeLessThan(fuelBefore);
 
-    // Complete transit
     advanceSim(sim, jumpCheck.transitDurationSec + 1);
     const arrived = sim.getSnapshot();
     expect(arrived.player.jumpTransit).toBeNull();
     expect(arrived.currentSystemId).toBe(chartedVela!.id);
     expect(arrived.milestones.find((m) => m.id === 'm4')?.done).toBe(true);
 
-    // Gate 3: Radiation hazard drains T1 Shield (hazardRating 0 < hazardLevel 1)
     const shieldBefore = arrived.player.shield;
     advanceSim(sim, 2);
     expect(sim.getSnapshot().player.hazardDamageRate).toBeGreaterThan(0);
@@ -152,7 +157,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     sim.dispatch({ type: 'DOCK', targetId: station.id });
     advanceSim(sim, 8);
 
-    // Give credits, buy Aegis hull + T2 modules + Deep Frontier Insurance
     const internalPlayer = (sim as unknown as { player: { credits: number; cargo: Record<string, number>; hull: number; shield: number } }).player;
     internalPlayer.credits = 50000;
     sim.dispatch({ type: 'BUY_HULL', hullId: 'aegis' });
@@ -166,7 +170,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     sim.dispatch({ type: 'BUY_INSURANCE', tierId: 'deep_frontier' });
     expect(sim.getSnapshot().player.insuranceTier).toBe('deep_frontier');
 
-    // Hop to Core edge -> scan -> jump to Vela Reach with valuable cargo
     const velaStar = sim.getSnapshot().knownStars.find((s) => s.clusterId === 'cluster-vela')!;
     const coreEdge = sim
       .getSnapshot()
@@ -183,21 +186,18 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     completeJump(sim, chartedVela.id);
     expect(sim.getSnapshot().currentSystemId).toBe(chartedVela.id);
 
-    // Put Helion-3 in cargo and let radiation destroy ship (shield T1 -> hazard drain!)
     internalPlayer.cargo.helion3 = 10;
     internalPlayer.shield = 0;
     internalPlayer.hull = 5;
     advanceSim(sim, 2);
 
-    // Should respawn docked at Cradle Exchange with Aegis hull preserved (insured!), cargo gone
     const afterDeath = sim.getSnapshot();
     expect(afterDeath.currentSystemId).toBe('core-0');
     expect(afterDeath.player.dockedStationId).toBe('station-cradle-exchange');
-    expect(afterDeath.player.hullId).toBe('aegis'); // Insurance reprinted Aegis!
-    expect(afterDeath.player.insuranceTier).toBe('none'); // Claim consumed
+    expect(afterDeath.player.hullId).toBe('aegis');
+    expect(afterDeath.player.insuranceTier).toBe('none');
     expect(afterDeath.cargoUsed).toBe(0);
 
-    // Verify persistent player wreck exists when jumping back to chartedVela!
     sim.dispatch({ type: 'REFUEL' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'shield_t2' });
     completeJump(sim, coreEdge.id);
@@ -276,7 +276,6 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const ast = sim.getSnapshot().activeSystem.asteroids[0];
     const initialEst = sim.getMiningEstimate(ast.id)!;
     expect(initialEst).not.toBeNull();
-    // 60 m³ / 0.65 u/s ≈ 92.3 seconds
     expect(initialEst.secondsToFull).toBeGreaterThan(85);
     expect(initialEst.secondsToFull).toBeLessThan(100);
 
@@ -288,17 +287,14 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
   });
 
   it('scales jump transit time from seconds on short hops to a couple minutes on max jumps', () => {
-    // Short Core link (6.4 LY) -> matter of seconds
     const shortSec = computeJumpDurationSec(6.4, false);
     expect(shortSec).toBeGreaterThanOrEqual(4);
     expect(shortSec).toBeLessThanOrEqual(10);
 
-    // Mid-range First Gulf crossing (20 LY) -> ~30-45s
     const gulfSec = computeJumpDurationSec(20, true);
     expect(gulfSec).toBeGreaterThanOrEqual(25);
     expect(gulfSec).toBeLessThanOrEqual(50);
 
-    // Biggest possible Meridian + T3 Drive jump (~52.8 LY) -> a couple of minutes (~2-3 min)
     const maxSec = computeJumpDurationSec(52.8, true);
     expect(maxSec).toBeGreaterThanOrEqual(120);
     expect(maxSec).toBeLessThanOrEqual(200);
@@ -318,8 +314,8 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     advanceSim(sim, 2.0);
     expect(sim.getSnapshot().player.jumpTransit).not.toBeNull();
 
-    // Simulate closing the mobile app and returning 60 seconds later
     const parsed = JSON.parse(sim.exportSaveData());
+    expect(parsed.version).toBe(2);
     parsed.savedAtMs = Date.now() - 60_000;
     const restored = VoidwrightSim.fromSaveData(JSON.stringify(parsed))!;
     expect(restored).not.toBeNull();
@@ -328,3 +324,358 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(restored.getSnapshot().cargoUsed).toBeGreaterThan(0);
   });
 });
+
+describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () => {
+  it('F1: hydrates planet resources deterministically without relic or duplicate resources', () => {
+    const uni = generateArchipelago(42077, 1);
+    for (const star of uni.stars.values()) {
+      const sys = hydrateStarSystem(star);
+      expect(sys.planets.length).toBeGreaterThanOrEqual(2);
+      for (const p of sys.planets) {
+        expect(p.primaryResource).not.toBe('relic');
+        expect(p.secondaryResource).not.toBe('relic');
+        expect(p.primaryResource).not.toBe(p.secondaryResource);
+        expect(p.richness).toBeGreaterThanOrEqual(0.85);
+        expect(p.richness).toBeLessThanOrEqual(1.45);
+      }
+    }
+  });
+
+  it('F6: validates 5x5 modular grids strictly, rejects key aliasing/floating tiles/power deficits, and guards vault shrinking', () => {
+    const starter = createStarterStationGrid();
+    expect(validateModularGrid(starter, []).valid).toBe(true);
+
+    // Floating tile rejected
+    const floating: Record<string, GridTileType> = { '2,2': 'core', '0,0': 'reactor' };
+    expect(validateModularGrid(floating, []).valid).toBe(false);
+
+    // Diagonal tile is NOT orthogonally connected
+    const diagonal: Record<string, GridTileType> = { '2,2': 'core', '3,3': 'reactor' };
+    expect(validateModularGrid(diagonal, []).valid).toBe(false);
+
+    // Power deficit rejected
+    const underpowered: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'turret', '2,3': 'shield' };
+    const uVal = validateModularGrid(underpowered, []);
+    expect(uVal.valid).toBe(false);
+    expect(uVal.netPower).toBeLessThan(0);
+
+    // Research gate on Jump Relay
+    const relayPreset = createJumpRelayPresetGrid();
+    expect(validateModularGrid(relayPreset, []).valid).toBe(false);
+    expect(validateModularGrid(relayPreset, ['jump_relay_tech']).valid).toBe(true);
+
+    // Non-canonical key aliasing rejected
+    const aliased: Record<string, GridTileType> = { '2,2': 'core', ' 2,1 ': 'reactor' };
+    expect(validateModularGrid(aliased, []).valid).toBe(false);
+    const extraSeg: Record<string, GridTileType> = { '2,2': 'core', '2,1,0': 'reactor' };
+    expect(validateModularGrid(extraSeg, []).valid).toBe(false);
+
+    // Delta cost charges added tiles only & never throws on unknown tiles
+    const delta = computeGridUpgradeDeltaCost(starter, { ...starter, '2,3': 'vault' });
+    expect(delta.credits).toBe(650);
+    expect(delta.ore.ferrite).toBe(16);
+    expect(() =>
+      computeGridUpgradeDeltaCost(starter, { ...starter, '2,3': 'unknown_mod' as GridTileType }),
+    ).not.toThrow();
+
+    // Vault shrink guard
+    expect(canResizeStructureStorage(validateModularGrid(starter, []), 200).ok).toBe(false);
+    expect(canResizeStructureStorage(validateModularGrid(starter, []), 100).ok).toBe(true);
+  });
+
+  it('F2–F5: runs full outpost deploy, upgrades, macro extraction, collect/refuel, and Living Colony evolution', () => {
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as { player: { credits: number; cargo: Record<string, number>; fuel: number } };
+    internal.player.credits = 60000;
+    internal.player.cargo.relic = 5;
+
+    const planet = sim.getSnapshot().activeSystem.planets[0];
+    // Blocked before research
+    sim.dispatch({ type: 'DEPLOY_OUTPOST', planetId: planet.id });
+    expect(sim.getSnapshot().outposts.length).toBe(0);
+
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    sim.dispatch({ type: 'DEPLOY_OUTPOST', planetId: planet.id });
+    expect(sim.getSnapshot().outposts.length).toBe(1);
+    expect(getOutpostDeployCost('CORE')).toBe(1600);
+    expect(getOutpostDeployCost('FRONTIER')).toBe(2320);
+    expect(getOutpostUpgradeCost('extractor', 1)).toBe(1100);
+
+    const op = sim.getSnapshot().outposts[0];
+    // Habitat blocked before colony evolution
+    sim.dispatch({ type: 'UPGRADE_OUTPOST', outpostId: op.id, upgrade: 'habitat' });
+    expect(sim.getSnapshot().outposts[0].habitatLevel).toBe(0);
+
+    sim.dispatch({ type: 'UPGRADE_OUTPOST', outpostId: op.id, upgrade: 'extractor' });
+    sim.dispatch({ type: 'UPGRADE_OUTPOST', outpostId: op.id, upgrade: 'refinery' });
+    sim.dispatch({ type: 'UPGRADE_OUTPOST', outpostId: op.id, upgrade: 'defense' });
+    expect(sim.getSnapshot().outposts[0].extractorLevel).toBe(2);
+    expect(sim.getSnapshot().outposts[0].refineryLevel).toBe(1);
+    expect(sim.getSnapshot().outposts[0].defenseLevel).toBe(1);
+
+    // Advance macro production & refinery fuel
+    advanceSim(sim, 35);
+    const produced = sim.getSnapshot().outposts[0];
+    expect(getStorageUsed(produced.storage)).toBeGreaterThan(0);
+    expect(produced.fuelStock).toBeGreaterThan(5);
+
+    // Collect ore & refuel from outpost depot
+    internal.player.fuel = 50;
+    const cargoBefore = sim.getSnapshot().cargoUsed;
+    sim.dispatch({ type: 'COLLECT_OUTPOST', outpostId: op.id });
+    sim.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: op.id });
+    expect(sim.getSnapshot().cargoUsed).toBeGreaterThan(cargoBefore);
+    expect(sim.getSnapshot().player.fuel).toBeGreaterThan(50);
+
+    // Evolve Core outpost into Living Colony
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'jump_relay_tech' });
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'colony_habitats' });
+    const baseMarketFer = sim.getSnapshot().activeMarketPrices.ferrite.multiplier;
+    sim.dispatch({ type: 'EVOLVE_COLONY', outpostId: op.id });
+    const colony = sim.getSnapshot().outposts[0];
+    expect(colony.tier).toBe('colony');
+    expect(sim.getSnapshot().activeMarketPrices.ferrite.multiplier).toBeGreaterThan(baseMarketFer);
+
+    const popBefore = colony.population;
+    const creditsBeforeTax = sim.getSnapshot().player.credits;
+    advanceSim(sim, 120);
+    expect(sim.getSnapshot().outposts[0].population).toBeGreaterThan(popBefore);
+    expect(sim.getSnapshot().player.credits).toBeGreaterThan(creditsBeforeTax);
+  });
+
+  it('F7–F9: builds modular structures with ore pooling, activates Jump Relay highway, and applies precursor_overdrive', () => {
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as {
+      player: { credits: number; cargo: Record<string, number>; fuel: number };
+      outposts: OutpostState[];
+      deltas: Map<string, { charted: boolean; firstChartedAt: number; asteroidAmounts: Record<string, number>; destroyedDroneIds: string[]; salvagedDerelictIds: string[]; wrecks: never[] }>;
+    };
+    internal.player.credits = 120000;
+    internal.player.cargo.relic = 10;
+
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'jump_relay_tech' });
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'fleet_ai' });
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'colony_habitats' });
+
+    const baseJumpRange = sim.getSnapshot().stats.jumpRangeLY;
+    const baseMiningYield = sim.getSnapshot().stats.miningYieldPerSec;
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'precursor_overdrive' });
+    expect(sim.getSnapshot().stats.jumpRangeLY).toBeGreaterThan(baseJumpRange);
+    expect(sim.getSnapshot().stats.miningYieldPerSec).toBeGreaterThan(baseMiningYield);
+
+    // Chart and visit a Frontier star via direct delta setup for fast test
+    const vela = sim.getSnapshot().knownStars.find((s) => s.clusterId === 'cluster-vela')!;
+    internal.deltas.set(vela.id, {
+      charted: true,
+      firstChartedAt: 1,
+      asteroidAmounts: {},
+      destroyedDroneIds: [],
+      salvagedDerelictIds: [],
+      wrecks: [],
+    });
+
+    // Build Jump Relay Citadel in Cradle Prime first isn't needed for relay link — build it in Vela!
+    const corePlanet = sim.getSnapshot().activeSystem.planets[0];
+    sim.dispatch({ type: 'DEPLOY_OUTPOST', planetId: corePlanet.id });
+    internal.outposts[0].storage = { ferrite: 50, silicate: 60, deuterium: 30 };
+
+    // Build a Market + Turret + Vault modular station in Core using pooled outpost ore (73 m³ exceeds Vesper 60 m³!)
+    const hubGrid: Record<string, GridTileType> = {
+      '2,2': 'core',
+      '2,1': 'reactor',
+      '2,3': 'reactor',
+      '3,2': 'market',
+      '1,2': 'vault',
+      '2,0': 'turret',
+    };
+    sim.dispatch({ type: 'BUILD_STRUCTURE', name: '  Aegis Hub  ', grid: hubGrid });
+    expect(sim.getSnapshot().structures.length).toBe(1);
+    expect(sim.getSnapshot().structures[0].name).toBe('Aegis Hub');
+    expect(sim.getSnapshot().structures[0].hasMarket).toBe(true);
+    expect(sim.getSnapshot().structures[0].turretDps).toBe(28);
+
+    // Verify vault shrink guard rejects removing vault once occupied
+    const st = sim.getSnapshot().structures[0];
+    st.storage.ferrite = 200;
+    const withoutVault = { ...hubGrid };
+    delete withoutVault['1,2'];
+    sim.dispatch({ type: 'UPDATE_STRUCTURE_GRID', structureId: st.id, grid: withoutVault });
+    expect(sim.getSnapshot().structures[0].grid['1,2']).toBe('vault');
+
+    // Simulate a Frontier Relay station in Vela -> activates Core Anchor Relay highway!
+    sim.getSnapshot().structures.push({
+      id: 'struct-relay-test',
+      name: 'Vela Gate',
+      systemId: vela.id,
+      x: 240,
+      y: 0,
+      grid: createJumpRelayPresetGrid(),
+      shield: 480,
+      maxShield: 480,
+      turretCooldown: 0,
+      hasJumpRelay: true,
+      hasMarket: false,
+      hasShipyard: false,
+      storageCapacity: 120,
+      turretDps: 0,
+      storage: {},
+    });
+
+    const normalAssess = assessJumpFromSnapshot(
+      { ...sim.getSnapshot(), structures: [], relayLinks: [] },
+      vela.id,
+    );
+    const relayAssess = sim.getJumpAssessment(vela.id);
+    expect(relayAssess.isRelayLinked).toBe(true);
+    expect(relayAssess.canJump).toBe(true); // Bypasses raw drive jump range!
+    expect(relayAssess.fuelCost).toBeLessThan(normalAssess.fuelCost * 0.4);
+    expect(relayAssess.transitDurationSec).toBeLessThan(normalAssess.transitDurationSec * 0.35);
+
+    // Verify non-flight research / upgrade commands work while in lightspeed transit
+    sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: vela.id });
+    advanceSim(sim, 2.0);
+    expect(sim.getSnapshot().player.jumpTransit?.isRelayJump).toBe(true);
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'deep_refining' });
+    expect(sim.getSnapshot().unlockedResearch.includes('deep_refining')).toBe(true);
+  });
+
+  it('F10 & F11: enforces dynamic market BUY_CARGO anti-exploits and AI fleet lifecycle (miner, hauler, escort)', () => {
+    const sim = new VoidwrightSim(42077);
+    const station = sim.getSnapshot().activeSystem.stations[0];
+    sim.dispatch({ type: 'DOCK', targetId: station.id });
+    advanceSim(sim, 8);
+
+    const internal = sim as unknown as {
+      player: { credits: number; cargo: Record<string, number> };
+      markets: Map<string, LocalMarketState>;
+    };
+    internal.player.credits = 50000;
+    internal.player.cargo.relic = 2;
+
+    // BUY_CARGO blocks relic and invalid quantities
+    sim.dispatch({ type: 'BUY_CARGO', resourceId: 'relic', units: 1 });
+    expect(sim.getSnapshot().player.cargo.relic).toBe(2);
+    sim.dispatch({ type: 'BUY_CARGO', resourceId: 'ferrite', units: -5 });
+    sim.dispatch({ type: 'BUY_CARGO', resourceId: 'ferrite', units: 1.5 });
+    expect(sim.getSnapshot().player.cargo.ferrite ?? 0).toBe(0);
+
+    // Same-system buy then sell loses credits (no arbitrage loop)
+    const crStart = sim.getSnapshot().player.credits;
+    sim.dispatch({ type: 'BUY_CARGO', resourceId: 'ferrite', units: 10 });
+    expect(sim.getSnapshot().player.cargo.ferrite).toBe(10);
+    sim.dispatch({ type: 'SELL_CARGO', resourceId: 'ferrite' });
+    expect(sim.getSnapshot().player.credits).toBeLessThan(crStart);
+
+    // Market impact clamps inside [0.65, 1.75]
+    const coreStar = sim.getSnapshot().activeSystem.star;
+    applyMarketTradeImpact(internal.markets, coreStar, 'ferrite', 100000);
+    expect(internal.markets.get(coreStar.id)!.multipliers.ferrite).toBe(0.65);
+    applyMarketTradeImpact(internal.markets, coreStar, 'ferrite', -100000);
+    expect(internal.markets.get(coreStar.id)!.multipliers.ferrite).toBe(1.75);
+
+    // AI Fleet commissioning + anti-relic/cross-tier guards
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'fleet_ai' });
+
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'miner',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+      resourceId: 'relic',
+    });
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'miner',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+      resourceId: 'aetherite',
+    });
+    expect(sim.getSnapshot().fleetShips.length).toBe(0);
+
+    // Valid miner, hauler, and escort
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'miner',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+      resourceId: 'ferrite',
+    });
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'hauler',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+      resourceId: 'ferrite',
+    });
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'escort',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+    });
+    expect(sim.getSnapshot().fleetShips.length).toBe(3);
+
+    const crBeforeFleet = sim.getSnapshot().player.credits;
+    advanceSim(sim, 30);
+    expect(sim.getSnapshot().player.credits).toBeGreaterThan(crBeforeFleet);
+
+    const escortId = sim.getSnapshot().fleetShips.find((s) => s.role === 'escort')!.id;
+    const crBeforeDecomm = sim.getSnapshot().player.credits;
+    sim.dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: escortId });
+    expect(sim.getSnapshot().fleetShips.length).toBe(2);
+    expect(sim.getSnapshot().player.credits).toBe(crBeforeDecomm + 2100);
+  });
+
+  it('F12–F13 & queries.ts: migrates v1 saves cleanly, catches up offline empire, and matches snapshot query helpers', () => {
+    const sim = new VoidwrightSim(42077);
+    const v1Raw = JSON.parse(sim.exportSaveData());
+    v1Raw.version = 1;
+    delete v1Raw.outposts;
+    delete v1Raw.structures;
+    delete v1Raw.fleetShips;
+    delete v1Raw.unlockedResearch;
+    delete v1Raw.markets;
+    delete v1Raw.nextWreckId;
+    v1Raw.player.credits = 9876;
+    v1Raw.deltas['core-0'].wrecks = [
+      { id: 'wreck-4', name: 'Old Wreck', origin: 'drone', x: 100, y: 100, cargo: { ferrite: 5 }, createdAt: 0 },
+    ];
+
+    const migrated = VoidwrightSim.fromSaveData(JSON.stringify(v1Raw))!;
+    expect(migrated).not.toBeNull();
+    expect(migrated.getSnapshot().player.credits).toBe(9876);
+    expect(migrated.getSnapshot().outposts).toEqual([]);
+    expect((migrated as unknown as { nextWreckId: number }).nextWreckId).toBeGreaterThanOrEqual(5);
+
+    // Offline catch-up test (10 min away)
+    const internal = migrated as unknown as { player: { credits: number; cargo: Record<string, number> } };
+    internal.player.credits = 50000;
+    migrated.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    migrated.dispatch({ type: 'DEPLOY_OUTPOST', planetId: migrated.getSnapshot().activeSystem.planets[0].id });
+
+    const saveV2 = JSON.parse(migrated.exportSaveData());
+    saveV2.savedAtMs = Date.now() - 600_000;
+    const afterOffline = VoidwrightSim.fromSaveData(JSON.stringify(saveV2))!;
+    expect(getStorageUsed(afterOffline.getSnapshot().outposts[0].storage)).toBeGreaterThan(0);
+
+    // Pure snapshot query parity
+    const snap = afterOffline.getSnapshot();
+    const core1 = snap.knownStars.find((s) => s.id === 'core-1')!;
+    expect(assessJumpFromSnapshot(snap, core1.id)).toEqual(afterOffline.getJumpAssessment(core1.id));
+    const ast = snap.activeSystem.asteroids[0];
+    expect(estimateMiningFromSnapshot(snap, ast.id)).toEqual(afterOffline.getMiningEstimate(ast.id));
+    expect(quoteInsuranceFromSnapshot(snap, 'deep_frontier')).toBe(afterOffline.getInsuranceQuote('deep_frontier'));
+
+    // NaN/Infinity input sanitization
+    afterOffline.dispatch({ type: 'MOVE_TO', x: Number.NaN, y: Number.POSITIVE_INFINITY });
+    afterOffline.dispatch({ type: 'MANUAL_THRUST', x: Number.NaN, y: 0 });
+    afterOffline.dispatch({ type: 'SET_TIME_SCALE', scale: Number.NaN });
+    expect(Number.isFinite(afterOffline.getSnapshot().player.x)).toBe(true);
+    expect(Number.isFinite(afterOffline.getSnapshot().timeScale)).toBe(true);
+  });
+});
+
+// Unused import guard check
+void (0 as unknown as ResearchId);

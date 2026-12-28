@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: voidwright
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voidwright_dev_pw}
+      POSTGRES_DB: voidwright
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voidwright"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  voidwright-server:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DB_DRIVER: postgres
+      DATABASE_URL: postgres://voidwright:${POSTGRES_PASSWORD:-voidwright_dev_pw}@postgres:5432/voidwright?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      WORLD_SEED: "42077"
+      TICK_HZ: "15"
+      SHARD_NAME: "Voidwright Shard 1"
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production-32-chars}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

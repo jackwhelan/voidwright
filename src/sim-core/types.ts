@@ -120,6 +120,9 @@ export interface PlanetBody {
   color: string;
   ringed: boolean;
   classification: string;
+  primaryResource: ResourceId;
+  secondaryResource: ResourceId;
+  richness: number; // 0.85 .. 1.45 extraction yield multiplier
 }
 
 export interface AsteroidNode {
@@ -259,6 +262,20 @@ export interface JumpTransitState {
   elapsed: number;
   duration: number;
   isGulfCrossing: boolean;
+  isRelayJump?: boolean;
+}
+
+export interface JumpAssessment {
+  canJump: boolean;
+  reason: string | null;
+  reasons: string[];
+  distanceLY: number;
+  fuelCost: number;
+  transitDurationSec: number;
+  durationSec: number;
+  hasReturnFuel: boolean;
+  isGulfCrossing: boolean;
+  isRelayLinked: boolean;
 }
 
 export interface MiningEstimate {
@@ -298,6 +315,7 @@ export interface PlayerState {
     duration: number;
     fuelCost: number;
     transitDuration: number;
+    isRelayJump?: boolean;
   } | null;
   jumpTransit: JumpTransitState | null;
   emergenceFlash: number;
@@ -311,6 +329,259 @@ export interface SystemDelta {
   destroyedDroneIds: string[];
   salvagedDerelictIds: string[];
   wrecks: WreckEntity[];
+}
+
+export type OutpostTier = 'outpost' | 'colony';
+export type OutpostUpgradeTrack = 'extractor' | 'refinery' | 'habitat' | 'defense';
+
+export interface OutpostState {
+  id: string;
+  planetId: string;
+  planetName: string;
+  systemId: string;
+  systemName: string;
+  tier: OutpostTier;
+  primaryResource: ResourceId;
+  secondaryResource: ResourceId;
+  richness: number;
+  extractorLevel: number; // 1..4
+  refineryLevel: number; // 0..3 (generates fuel depot & boosts extraction)
+  habitatLevel: number; // 0..4 (Living Colony population cap & tax income)
+  defenseLevel: number; // 0..3
+  population: number; // Grows in Living Colonies
+  fuelStock: number;
+  fuelCapacity: number;
+  storage: Partial<Record<ResourceId, number>>;
+  storageCapacity: number;
+  extractAccumPrimary: number;
+  extractAccumSecondary: number;
+  taxPoolCredits: number;
+}
+
+export type GridTileType =
+  | 'core'
+  | 'reactor'
+  | 'relay'
+  | 'vault'
+  | 'market'
+  | 'shield'
+  | 'turret'
+  | 'shipyard';
+
+export interface GridTileDef {
+  type: GridTileType;
+  name: string;
+  short: string;
+  color: string;
+  costCredits: number;
+  costOre: Partial<Record<ResourceId, number>>;
+  powerDelta: number; // + generates power, - draws power
+  storageBonus?: number;
+  shieldBonus?: number;
+  turretDps?: number;
+  requiresResearch?: ResearchId;
+  maxPerStructure?: number;
+  description: string;
+}
+
+export interface StructureValidation {
+  valid: boolean;
+  errors: string[];
+  tileCount: number;
+  powerGenerated: number;
+  powerDraw: number;
+  netPower: number;
+  hasJumpRelay: boolean;
+  hasMarket: boolean;
+  hasShipyard: boolean;
+  storageCapacity: number;
+  maxShield: number;
+  turretDps: number;
+  totalCreditCost: number;
+  totalOreCost: Partial<Record<ResourceId, number>>;
+}
+
+export interface ModularStructure {
+  id: string;
+  name: string;
+  systemId: string;
+  x: number;
+  y: number;
+  grid: Record<string, GridTileType>; // Keyed by "gx,gy" in [0..4, 0..4], center "2,2" is 'core'
+  shield: number;
+  maxShield: number;
+  turretCooldown: number;
+  hasJumpRelay: boolean;
+  hasMarket: boolean;
+  hasShipyard: boolean;
+  storageCapacity: number;
+  turretDps: number;
+  storage: Partial<Record<ResourceId, number>>;
+}
+
+export type ResearchId =
+  | 'outpost_automation'
+  | 'jump_relay_tech'
+  | 'fleet_ai'
+  | 'colony_habitats'
+  | 'deep_refining'
+  | 'precursor_overdrive';
+
+export interface ResearchDef {
+  id: ResearchId;
+  name: string;
+  costCredits: number;
+  costRelics: number;
+  prereq?: ResearchId;
+  summary: string;
+  effectLabel: string;
+}
+
+export type AutomatedShipRole = 'miner' | 'hauler' | 'escort';
+
+export interface AutomatedShipDef {
+  role: AutomatedShipRole;
+  name: string;
+  costCredits: number;
+  cargoCapacity: number;
+  speed: number;
+  weaponDps: number;
+  weaponRange: number;
+  description: string;
+}
+
+export interface AutomatedShip {
+  id: string;
+  name: string;
+  role: AutomatedShipRole;
+  homeSystemId: string;
+  targetSystemId: string;
+  resourceId: ResourceId;
+  state: 'mining' | 'loading' | 'transit_out' | 'unloading' | 'transit_back' | 'patrolling' | 'idle';
+  cycleProgress: number; // 0..1 within current macro phase
+  cycleDuration: number; // seconds for current phase
+  cargoCapacity: number;
+  cargo: Partial<Record<ResourceId, number>>;
+  totalCreditsGenerated: number;
+  totalUnitsMoved: number;
+  // Hydrated visual coordinates when inside active system
+  x: number;
+  y: number;
+  angle: number;
+  fireCooldown?: number;
+}
+
+export interface MarketQuote {
+  sellPrice: number;
+  buyPrice: number;
+  multiplier: number;
+}
+
+export interface LocalMarketState {
+  systemId: string;
+  /** Dynamic price multiplier per resource (0.65 .. 1.75), drifts back toward system baseline over time. */
+  multipliers: Record<ResourceId, number>;
+}
+
+export interface RelayLink {
+  fromSystemId: string;
+  toSystemId: string;
+  distanceLY: number;
+}
+
+export interface RemotePeerState {
+  playerId: string;
+  callsign: string;
+  hullId: HullId;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  shield: number;
+  maxShield: number;
+  hull: number;
+  maxHull: number;
+  dockedStationId: string | null;
+  factionId?: string;
+}
+
+export interface SharedModularStructure extends ModularStructure {
+  ownerId: string;
+  ownerCallsign: string;
+  accessMode: 'PUBLIC' | 'PRIVATE';
+  tollCredits: number;
+}
+
+export interface SystemDiscovery {
+  systemId: string;
+  firstChartedBy: string;
+  firstChartedAtMs: number;
+}
+
+export interface MarketOrder {
+  id: string;
+  systemId: string;
+  ownerId: string;
+  ownerCallsign: string;
+  side: 'buy' | 'sell';
+  resourceId: ResourceId;
+  price: number;
+  quantity: number;
+  remaining: number;
+  createdAtMs: number;
+}
+
+export interface ContractItem {
+  id: string;
+  kind: 'haul' | 'bounty' | 'chart' | 'escort';
+  issuerId: string;
+  issuerCallsign: string;
+  assigneeId: string | null;
+  assigneeCallsign: string | null;
+  originSystemId: string;
+  targetSystemId: string;
+  resourceId?: ResourceId;
+  quantity?: number;
+  rewardCredits: number;
+  collateralCredits: number;
+  status: 'open' | 'accepted' | 'completed' | 'cancelled';
+  title: string;
+  createdAtMs: number;
+}
+
+export interface BlueprintCopy {
+  id: string;
+  hash: string;
+  name: string;
+  creatorCallsign: string;
+  grid: Record<string, GridTileType>;
+  runsRemaining: number;
+  maxRuns: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  channel: 'system' | 'global';
+  systemId: string;
+  fromPlayerId: string;
+  fromCallsign: string;
+  text: string;
+  ts: number;
+}
+
+export interface MultiplayerSnapshotExt {
+  playerId: string;
+  callsign: string;
+  onlineCount: number;
+  serverTickHz: number;
+  peers: RemotePeerState[];
+  sharedStructures: SharedModularStructure[];
+  discoveries: Record<string, SystemDiscovery>;
+  marketOrders: MarketOrder[];
+  contracts: ContractItem[];
+  bpcs: BlueprintCopy[];
+  chat: ChatMessage[];
 }
 
 export interface ActiveSystemState {
@@ -352,6 +623,12 @@ export interface SimStateSnapshot {
   knownStars: StarSystemDef[];
   chartedSystemIds: Set<string>;
   clusters: ClusterSummary[];
+  outposts: OutpostState[];
+  structures: ModularStructure[];
+  relayLinks: RelayLink[];
+  fleetShips: AutomatedShip[];
+  unlockedResearch: ResearchId[];
+  activeMarketPrices: Record<ResourceId, MarketQuote>;
   scanPulse: ScanPulseEffect | null;
   events: TelemetryEvent[];
   milestones: MilestoneItem[];
@@ -362,6 +639,7 @@ export interface SimStateSnapshot {
     relicsRecovered: number;
     totalCreditsEarned: number;
   };
+  multiplayer?: MultiplayerSnapshotExt;
 }
 
 export type SimCommand =
@@ -379,6 +657,7 @@ export type SimCommand =
   | { type: 'JUMP_SYSTEM'; targetSystemId: string }
   | { type: 'CANCEL_JUMP' }
   | { type: 'SELL_CARGO'; resourceId?: ResourceId }
+  | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }
   | { type: 'REFINE_DEUTERIUM'; units?: number }
   | { type: 'REFUEL' }
   | { type: 'REPAIR_HULL' }
@@ -387,5 +666,39 @@ export type SimCommand =
   | { type: 'BUY_HULL'; hullId: HullId }
   | { type: 'EQUIP_HULL'; hullId: HullId }
   | { type: 'BUY_INSURANCE'; tierId: InsuranceTierId }
+  | { type: 'DEPLOY_OUTPOST'; planetId: string }
+  | { type: 'UPGRADE_OUTPOST'; outpostId: string; upgrade: OutpostUpgradeTrack }
+  | { type: 'EVOLVE_COLONY'; outpostId: string }
+  | { type: 'COLLECT_OUTPOST'; outpostId: string }
+  | { type: 'REFUEL_AT_OUTPOST'; outpostId: string }
+  | { type: 'BUILD_STRUCTURE'; name: string; grid: Record<string, GridTileType> }
+  | { type: 'UPDATE_STRUCTURE_GRID'; structureId: string; grid: Record<string, GridTileType> }
+  | { type: 'RESEARCH_BLUEPRINT'; researchId: ResearchId }
+  | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
+  | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
+  | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string }
   | { type: 'SET_TIME_SCALE'; scale: number }
   | { type: 'TOGGLE_PAUSE' };
+
+export type MultiplayerCommand =
+  | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
+  | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number }
+  | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
+  | { type: 'FILL_MARKET_ORDER'; orderId: string; quantity: number }
+  | { type: 'P2P_TRANSFER'; targetCallsign: string; credits?: number; resourceId?: ResourceId; quantity?: number }
+  | {
+      type: 'CREATE_CONTRACT';
+      kind: 'haul' | 'bounty' | 'chart' | 'escort';
+      targetSystemId: string;
+      rewardCredits: number;
+      collateralCredits?: number;
+      resourceId?: ResourceId;
+      quantity?: number;
+      title: string;
+    }
+  | { type: 'ACCEPT_CONTRACT'; contractId: string }
+  | { type: 'COMPLETE_CONTRACT'; contractId: string }
+  | { type: 'CANCEL_CONTRACT'; contractId: string }
+  | { type: 'MINT_BPC'; name: string; grid: Record<string, GridTileType>; runs?: number }
+  | { type: 'BUILD_FROM_BPC'; bpcId: string; name?: string }
+  | { type: 'SET_RELAY_ACCESS'; structureId: string; accessMode: 'PUBLIC' | 'PRIVATE'; tollCredits: number };
