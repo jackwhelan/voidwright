@@ -1473,11 +1473,17 @@ func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstanc
 		state = "patrolling"
 		dur = 45.0
 	}
+	spawnX, spawnY := 0.0, 0.0
+	if targetID == ps.CurrentSystemID || homeID == ps.CurrentSystemID {
+		spawnX = ps.Player.X + 48
+		spawnY = ps.Player.Y + 24
+	}
 	ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{
 		ID: fmt.Sprintf("ship-%d", idNum), Name: fmt.Sprintf("%s #%d", def.Name, idNum),
 		Role: role, HomeSystemID: homeID, TargetSystemID: targetID, ResourceID: resolvedRes,
 		State: state, CycleProgress: 0, CycleDuration: dur, CargoCapacity: def.CargoCapacity,
 		Cargo: make(map[catalog.ResourceID]int),
+		X: spawnX, Y: spawnY,
 	})
 	ps.MilestonesFlags["m10"] = true
 	w.recordLedger(context.Background(), "commission_fleet", []store.LedgerEntry{

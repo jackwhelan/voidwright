@@ -49,6 +49,7 @@ export interface EmpireUiState {
   fleetRole: AutomatedShipRole;
   fleetHomeId: string;
   fleetTargetId: string;
+  fleetTargetCustomized: boolean;
   fleetResource: ResourceId;
 }
 
@@ -63,6 +64,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
     fleetTargetId: currentSystemId,
+    fleetTargetCustomized: false,
     fleetResource: 'ferrite',
   };
 }
@@ -109,7 +111,10 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   ];
   const marketStars = charted.filter((s) => hasSystemMarket(s.id, snap.knownStars, allMarketStructures));
   const homeChoices = marketStars.length > 0 ? marketStars : charted;
-  const targetId = charted.some((s) => s.id === st.fleetTargetId) ? st.fleetTargetId : star.id;
+  const targetId =
+    st.fleetTargetCustomized && charted.some((s) => s.id === st.fleetTargetId)
+      ? st.fleetTargetId
+      : star.id;
   const homeId = homeChoices.some((s) => s.id === st.fleetHomeId) ? st.fleetHomeId : homeChoices[0].id;
   const targetStar = snap.knownStars.find((s) => s.id === targetId) ?? star;
   const validResources = RESOURCE_LIST.filter((r) =>
@@ -187,6 +192,7 @@ export function bindFleetCommissionEvents(
   });
   container.querySelector<HTMLSelectElement>('[data-fleet-target]')?.addEventListener('change', (e) => {
     st.fleetTargetId = (e.target as HTMLSelectElement).value;
+    st.fleetTargetCustomized = true;
     rerender();
   });
   container.querySelector<HTMLSelectElement>('[data-fleet-home]')?.addEventListener('change', (e) => {

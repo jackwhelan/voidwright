@@ -440,23 +440,37 @@ export class TacticalRenderer {
     for (const ship of snap.fleetShips) {
       if (getAutomatedShipVisibleSystemId(ship) !== sys.star.id) continue;
       if (ship.x === 0 && ship.y === 0) continue;
+      const selected = p.selectedTargetId === ship.id;
+      const col = ship.role === 'escort' ? '#4cc9c0' : ship.role === 'hauler' ? '#e5a445' : '#5bbd86';
       ctx.save();
       ctx.translate(ship.x, ship.y);
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 1.1 / cam.sysZoom;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
       ctx.rotate(ship.angle);
-      const col = ship.role === 'escort' ? '#4cc9c0' : ship.role === 'hauler' ? '#e5a445' : '#5bbd86';
       ctx.fillStyle = '#0f1822';
       ctx.strokeStyle = col;
-      ctx.lineWidth = 1.5 / cam.sysZoom;
+      ctx.lineWidth = (selected ? 2.2 : 1.7) / cam.sysZoom;
       ctx.beginPath();
-      ctx.moveTo(9, 0);
-      ctx.lineTo(-7, -5.5);
-      ctx.lineTo(-4, 0);
-      ctx.lineTo(-7, 5.5);
+      ctx.moveTo(11, 0);
+      ctx.lineTo(-8, -6.5);
+      ctx.lineTo(-4.5, 0);
+      ctx.lineTo(-8, 6.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      // Subtle thruster accent
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(-6, 0, 1.8, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
-      this.drawLabel(ship.x, ship.y + 13 / cam.sysZoom, ship.role.toUpperCase(), col, cam.sysZoom);
+      if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
+      this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
     }
 
     // Remote Multiplayer Peers
@@ -1219,6 +1233,10 @@ export class TacticalRenderer {
         y: Math.sin(pl.orbitAngle) * pl.orbitRadius,
       };
     }
+    const fl = snap.fleetShips.find(
+      (x) => x.id === id && getAutomatedShipVisibleSystemId(x) === s.star.id && (x.x !== 0 || x.y !== 0),
+    );
+    if (fl) return { x: fl.x, y: fl.y };
     return null;
   }
 
@@ -1230,6 +1248,11 @@ export class TacticalRenderer {
 
     for (const dr of s.drones) {
       if (Math.hypot(dr.x - wx, dr.y - wy) <= 20 + pad) return { id: dr.id, kind: 'drone' };
+    }
+    for (const ship of snap.fleetShips) {
+      if (getAutomatedShipVisibleSystemId(ship) !== s.star.id) continue;
+      if (ship.x === 0 && ship.y === 0) continue;
+      if (Math.hypot(ship.x - wx, ship.y - wy) <= 18 + pad) return { id: ship.id, kind: 'fleet' };
     }
     for (const wr of s.wrecks) {
       if (Math.hypot(wr.x - wx, wr.y - wy) <= 16 + pad) return { id: wr.id, kind: 'wreck' };

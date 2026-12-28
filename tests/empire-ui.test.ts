@@ -104,4 +104,25 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     expect(readyHtml).not.toContain('Dock at Shipyard');
     expect(readyHtml).toMatch(/data-fleet-commission="1"\s*>/);
   });
+
+  it('defaults Target System to active Frontier system when not customized', () => {
+    const sim = new VoidwrightSim(42077);
+    const base = sim.getSnapshot();
+    const frontierStar = base.knownStars.find((s) => s.security === 'FRONTIER')!;
+    const st = createInitialEmpireState('core-0');
+    const frontierSnap = {
+      ...base,
+      currentSystemId: frontierStar.id,
+      chartedSystemIds: new Set(['core-0', frontierStar.id]),
+      activeSystem: { ...base.activeSystem, star: frontierStar },
+    };
+    const html = renderFleetCommissionCardHtml(frontierSnap, st);
+    expect(html).toContain(`<option value="${frontierStar.id}" selected>Target: ${frontierStar.name}</option>`);
+
+    // When explicitly customized, honors chosen target
+    st.fleetTargetCustomized = true;
+    st.fleetTargetId = 'core-0';
+    const customHtml = renderFleetCommissionCardHtml(frontierSnap, st);
+    expect(customHtml).toContain(`<option value="core-0" selected>Target: Cradle Prime</option>`);
+  });
 });

@@ -736,6 +736,45 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     const totalRefundedOre = Object.values(after.player.cargo).reduce((a, b) => a + (b ?? 0), 0);
     expect(totalRefundedOre).toBeGreaterThan(0);
   });
+
+  it('replenishes partial and depleted asteroids every 30s and spawns AI miners immediately', () => {
+    const sim = new VoidwrightSim(42077);
+    const internal = sim as unknown as {
+      unlockedResearch: ResearchId[];
+      player: { credits: number; dockedStationId: string | null };
+      activeSystem: { asteroids: Array<{ id: string; amount: number; maxAmount: number }> };
+    };
+    const origCount = internal.activeSystem.asteroids.length;
+    expect(origCount).toBeGreaterThanOrEqual(2);
+    const depletedId = internal.activeSystem.asteroids[0].id;
+    const partialAst = internal.activeSystem.asteroids[1];
+    partialAst.amount = 10;
+    // Deplete first asteroid completely
+    internal.activeSystem.asteroids.splice(0, 1);
+    expect(sim.getSnapshot().activeSystem.asteroids.length).toBe(origCount - 1);
+
+    // Advance 35s while docked -> 1 replenishment cycle runs
+    internal.player.dockedStationId = 'station-cradle-exchange';
+    advanceSim(sim, 35);
+    const afterAsts = sim.getSnapshot().activeSystem.asteroids;
+    expect(afterAsts.length).toBe(origCount);
+    expect(afterAsts.find((a) => a.id === depletedId)?.amount).toBeGreaterThanOrEqual(12);
+    expect(afterAsts.find((a) => a.id === partialAst.id)?.amount).toBeGreaterThan(10);
+
+    // Commission AI miner in active system -> spawns at non-zero coords immediately
+    internal.unlockedResearch.push('fleet_ai');
+    internal.player.credits = 10000;
+    sim.dispatch({
+      type: 'COMMISSION_FLEET_SHIP',
+      role: 'miner',
+      homeSystemId: 'core-0',
+      targetSystemId: 'core-0',
+      resourceId: 'ferrite',
+    });
+    const ship = sim.getSnapshot().fleetShips[0];
+    expect(ship).toBeDefined();
+    expect(ship.x !== 0 || ship.y !== 0).toBe(true);
+  });
 });
 
 // Unused import guard check

@@ -11,7 +11,7 @@ import {
   SLOT_LABELS,
   SLOT_ORDER,
 } from '../sim-core/catalog';
-import { getStorageUsed } from '../sim-core/empire';
+import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import {
@@ -1495,8 +1495,11 @@ export class VoidwrightApp {
     const dr = sys.drones.find((x) => x.id === tid);
     const der = sys.derelicts.find((x) => x.id === tid);
     const wr = sys.wrecks.find((x) => x.id === tid);
+    const fl = snap.fleetShips.find(
+      (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
+    );
 
-    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !this.tappedPoint) {
+    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl && !this.tappedPoint) {
       bar.classList.add('hidden');
       setFabOffset(false);
       return;
@@ -1533,11 +1536,11 @@ export class VoidwrightApp {
 
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}`;
+    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -1678,6 +1681,24 @@ export class VoidwrightApp {
         <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button">Recover Cargo</button></div>
       `;
       bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
+    } else if (fl) {
+      const colCls = fl.role === 'escort' ? 'text-teal' : fl.role === 'hauler' ? 'text-amber' : 'text-success';
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div><div class="vw-tap-bar-title ${colCls}">${escapeHtml(fl.name)}</div><div class="vw-tap-bar-sub">AI ${fl.role.toUpperCase()} · ${escapeHtml(fl.state.toUpperCase())} · ${Math.round(fl.cycleProgress * 100)}% · ${dist} u</div></div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        <div class="vw-tap-actions">
+          <button id="tap-focus-fl" class="vw-btn vw-btn-accent" type="button">Focus Camera</button>
+          <button id="tap-manage-fl" class="vw-btn vw-btn-ghost" type="button">Manage Fleet</button>
+        </div>
+      `;
+      bar.querySelector('#tap-focus-fl')?.addEventListener('click', () => {
+        this.cameraFollow = false;
+        this.cam.sysX = fl.x;
+        this.cam.sysY = fl.y;
+      });
+      bar.querySelector('#tap-manage-fl')?.addEventListener('click', () => this.openEmpireModal('fleet'));
     }
 
     bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
@@ -1752,7 +1773,10 @@ export class VoidwrightApp {
       const localStructs = snap.multiplayer?.sharedStructures?.length
         ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
         : snap.structures.filter((s) => s.systemId === sys.star.id);
-      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}`;
+      const localFleet = snap.fleetShips.filter(
+        (sh) => getAutomatedShipVisibleSystemId(sh) === sys.star.id && (sh.x !== 0 || sh.y !== 0),
+      );
+      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${localFleet.map((f) => f.id).join(',')}`;
       if (!force && key === this.lastSheetKey) return;
       this.lastSheetKey = key;
 
@@ -1763,12 +1787,16 @@ export class VoidwrightApp {
         return;
       }
 
-      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit'; btnClass: string }> = [];
+      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus'; btnClass: string }> = [];
       for (const st of sys.stations) {
         items.push({ id: st.id, name: st.name, sub: `${Math.round(Math.hypot(st.x - p.x, st.y - p.y))} u · Core Hub`, color: '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
       }
       for (const ms of localStructs) {
         items.push({ id: ms.id, name: ms.name, sub: `${Math.round(Math.hypot(ms.x - p.x, ms.y - p.y))} u · ${ms.hasJumpRelay ? 'Relay Station' : 'Modular Station'}`, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
+      }
+      for (const sh of localFleet) {
+        const col = sh.role === 'escort' ? '#4cc9c0' : sh.role === 'hauler' ? '#e5a445' : '#5bbd86';
+        items.push({ id: sh.id, name: sh.name, sub: `${Math.round(Math.hypot(sh.x - p.x, sh.y - p.y))} u · AI ${sh.role.toUpperCase()} (${sh.state.toUpperCase()})`, color: col, actLabel: 'Focus', actType: 'focus', btnClass: 'vw-btn-ghost' });
       }
       for (const pl of sys.planets) {
         const op = snap.outposts.find((o) => o.planetId === pl.id);
@@ -1811,6 +1839,18 @@ export class VoidwrightApp {
         btn.addEventListener('click', () => {
           const id = btn.dataset.shId!;
           const act = btn.dataset.shAct!;
+          if (act === 'focus') {
+            const targetFl = localFleet.find((f) => f.id === id);
+            if (targetFl) {
+              this.cameraFollow = false;
+              this.cam.sysX = targetFl.x;
+              this.cam.sysY = targetFl.y;
+              this.dispatch({ type: 'SELECT_TARGET', targetId: id });
+              this.closeMobileSheet();
+              this.renderHud(this.transport.getSnapshot(), true);
+            }
+            return;
+          }
           this.cameraFollow = true;
           if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
           else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
@@ -1999,14 +2039,17 @@ export class VoidwrightApp {
     const dr = sys.drones.find((x) => x.id === tid);
     const der = sys.derelicts.find((x) => x.id === tid);
     const wr = sys.wrecks.find((x) => x.id === tid);
+    const fl = snap.fleetShips.find(
+      (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
+    );
 
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? Math.ceil(dr.hull) : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
@@ -2178,6 +2221,34 @@ export class VoidwrightApp {
         <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber">Recover Cargo</button></div>
       `;
       body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
+    } else if (fl) {
+      const dist = Math.hypot(fl.x - p.x, fl.y - p.y);
+      const homeName = snap.knownStars.find((x) => x.id === fl.homeSystemId)?.name ?? fl.homeSystemId;
+      const tgtName = snap.knownStars.find((x) => x.id === fl.targetSystemId)?.name ?? fl.targetSystemId;
+      const colCls = fl.role === 'escort' ? 'text-teal' : fl.role === 'hauler' ? 'text-amber' : 'text-success';
+      this.setText('inspector-sub', `AI ${fl.role.toUpperCase()}`);
+      body.innerHTML = `
+        <div class="vw-target-title ${colCls}">${escapeHtml(fl.name)}</div>
+        <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)}</div>
+        <div class="vw-kv-grid">
+          <div><div class="vw-kv-label">STATE</div>${escapeHtml(fl.state.toUpperCase())}</div>
+          <div><div class="vw-kv-label">CYCLE</div>${Math.round(fl.cycleProgress * 100)}%</div>
+          <div><div class="vw-kv-label">RESOURCE</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
+          <div><div class="vw-kv-label">EARNED</div>${fl.totalCreditsGenerated.toLocaleString()} cr</div>
+          <div><div class="vw-kv-label">MOVED</div>${fl.totalUnitsMoved}</div>
+          <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
+        </div>
+        <div class="vw-action-row">
+          <button id="act-focus-fl" class="vw-btn vw-btn-accent">Focus Camera</button>
+          <button id="act-manage-fl" class="vw-btn vw-btn-ghost">Manage Fleet</button>
+        </div>
+      `;
+      body.querySelector('#act-focus-fl')?.addEventListener('click', () => {
+        this.cameraFollow = false;
+        this.cam.sysX = fl.x;
+        this.cam.sysY = fl.y;
+      });
+      body.querySelector('#act-manage-fl')?.addEventListener('click', () => this.openEmpireModal('fleet'));
     } else {
       this.setText('inspector-sub', 'NONE');
       body.innerHTML = `<p class="vw-muted-note">Left-click a contact to inspect, or right-click space/objects to issue direct commands.</p>`;
@@ -2242,14 +2313,21 @@ export class VoidwrightApp {
     const localStructs = snap.multiplayer?.sharedStructures?.length
       ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
       : snap.structures.filter((s) => s.systemId === sys.star.id);
-    const key = `sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${snap.outposts.length}`;
+    const localFleet = snap.fleetShips.filter(
+      (sh) => getAutomatedShipVisibleSystemId(sh) === sys.star.id && (sh.x !== 0 || sh.y !== 0),
+    );
+    const key = `sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${snap.outposts.length}:${localFleet.map((f) => `${f.id}:${f.state}`).join(',')}`;
     if (!force && key === this.lastContactsKey) return;
     this.lastContactsKey = key;
 
     this.setText('contacts-heading', 'SYSTEM CONTACTS');
-    const rows: Array<{ id: string; name: string; color: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' }> = [];
+    const rows: Array<{ id: string; name: string; color: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus' }> = [];
     for (const st of sys.stations) rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
     for (const ms of localStructs) rows.push({ id: ms.id, name: ms.name, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', meta: ms.hasJumpRelay ? 'RELAY' : 'MOD', action: 'dock' });
+    for (const sh of localFleet) {
+      const col = sh.role === 'escort' ? '#4cc9c0' : sh.role === 'hauler' ? '#e5a445' : '#5bbd86';
+      rows.push({ id: sh.id, name: sh.name, color: col, meta: `AI ${sh.role.toUpperCase()}`, action: 'focus' });
+    }
     for (const pl of sys.planets) {
       const op = snap.outposts.find((o) => o.planetId === pl.id);
       rows.push({ id: pl.id, name: pl.name, color: op ? '#5bbd86' : pl.color, meta: op ? (op.tier === 'colony' ? 'COLONY' : 'OUTPST') : 'PLANET', action: 'orbit' });
@@ -2283,6 +2361,15 @@ export class VoidwrightApp {
       btn.addEventListener('dblclick', () => {
         const id = btn.dataset.cid!;
         const act = btn.dataset.act!;
+        if (act === 'focus') {
+          const targetFl = localFleet.find((f) => f.id === id);
+          if (targetFl) {
+            this.cameraFollow = false;
+            this.cam.sysX = targetFl.x;
+            this.cam.sysY = targetFl.y;
+          }
+          return;
+        }
         if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
         else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
         else if (act === 'attack') this.dispatch({ type: 'ATTACK', targetId: id });

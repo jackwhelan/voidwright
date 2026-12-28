@@ -562,24 +562,58 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 	}
 }
 
-// ReplenishCoreAsteroids tops up depleted Core belts gently in multiplayer shards so new pilots never soft-lock.
-func ReplenishCoreAsteroids(sys *catalog.ActiveSystemState) {
-	if sys.Star.Security != catalog.SecurityCore {
-		return
-	}
+// ReplenishSystemAsteroids tops up partial veins and respawns up to 2 depleted veins per cycle across all security zones.
+// Any asteroid ID present in activeMiningIDs is skipped so in-progress player mining ETAs remain steady.
+// Returns true when any asteroid was modified or respawned.
+func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs map[string]bool) bool {
+	changed := false
 	fresh := HydrateStarSystem(sys.Star, nil)
 	existing := make(map[string]bool, len(sys.Asteroids))
 	for i := range sys.Asteroids {
 		a := &sys.Asteroids[i]
 		existing[a.ID] = true
+		if activeMiningIDs != nil && activeMiningIDs[a.ID] {
+			continue
+		}
 		if a.Amount < a.MaxAmount {
-			a.Amount++
+			add := int(math.Round(float64(a.MaxAmount) * 0.10))
+			if add < 2 {
+				add = 2
+			}
+			a.Amount += add
+			if a.Amount > a.MaxAmount {
+				a.Amount = a.MaxAmount
+			}
+			changed = true
 		}
 	}
+	respawned := 0
 	for _, fa := range fresh.Asteroids {
-		if !existing[fa.ID] {
-			fa.Amount = int(math.Max(10, float64(fa.MaxAmount)*0.5))
-			sys.Asteroids = append(sys.Asteroids, fa)
+		if existing[fa.ID] {
+			continue
 		}
+		if respawned >= 2 {
+			break
+		}
+		amt := int(math.Round(float64(fa.MaxAmount) * 0.45))
+		if amt < 12 {
+			amt = 12
+		}
+		if amt > fa.MaxAmount {
+			amt = fa.MaxAmount
+		}
+		fa.Amount = amt
+		sys.Asteroids = append(sys.Asteroids, fa)
+		respawned++
+		changed = true
 	}
+	return changed
+}
+
+// ReplenishCoreAsteroids tops up depleted Core belts gently in multiplayer shards so new pilots never soft-lock.
+func ReplenishCoreAsteroids(sys *catalog.ActiveSystemState) {
+	if sys.Star.Security != catalog.SecurityCore {
+		return
+	}
+	ReplenishSystemAsteroids(sys, nil)
 }

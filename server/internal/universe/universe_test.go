@@ -56,3 +56,53 @@ func TestArchipelagoParityGolden(t *testing.T) {
 		t.Fatalf("expected depleted ast0 omitted, got %d asteroids", len(hDepleted.Asteroids))
 	}
 }
+
+func TestReplenishSystemAsteroidsFrontierAndSkipMining(t *testing.T) {
+	uni := GenerateArchipelago(42077, 1)
+	vela0 := uni.Stars["cluster-vela-0"]
+	h := HydrateStarSystem(vela0, nil)
+	if len(h.Asteroids) < 3 {
+		t.Fatalf("expected >= 3 asteroids in vela-0, got %d", len(h.Asteroids))
+	}
+
+	depletedID := h.Asteroids[0].ID
+	partialID := h.Asteroids[1].ID
+	minedID := h.Asteroids[2].ID
+	h.Asteroids[1].Amount = 10
+	h.Asteroids[2].Amount = 10
+	origLen := len(h.Asteroids)
+	// Remove depleted asteroid
+	h.Asteroids = h.Asteroids[1:]
+
+	changed := ReplenishSystemAsteroids(&h, map[string]bool{minedID: true})
+	if !changed {
+		t.Fatalf("expected ReplenishSystemAsteroids to report changed=true")
+	}
+	if len(h.Asteroids) != origLen {
+		t.Fatalf("expected depleted Frontier asteroid respawned, len=%d want=%d", len(h.Asteroids), origLen)
+	}
+	foundDepleted, foundPartial, foundMined := false, false, false
+	for _, a := range h.Asteroids {
+		if a.ID == depletedID {
+			foundDepleted = true
+			if a.Amount < 12 {
+				t.Fatalf("expected respawned amount >= 12, got %d", a.Amount)
+			}
+		}
+		if a.ID == partialID {
+			foundPartial = true
+			if a.Amount <= 10 {
+				t.Fatalf("expected partial vein topped up above 10, got %d", a.Amount)
+			}
+		}
+		if a.ID == minedID {
+			foundMined = true
+			if a.Amount != 10 {
+				t.Fatalf("expected actively mined vein skipped (still 10), got %d", a.Amount)
+			}
+		}
+	}
+	if !foundDepleted || !foundPartial || !foundMined {
+		t.Fatalf("missing asteroid flags: depleted=%v partial=%v mined=%v", foundDepleted, foundPartial, foundMined)
+	}
+}

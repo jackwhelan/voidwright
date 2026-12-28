@@ -153,6 +153,7 @@ export class VoidwrightSim {
   private activeSystem: ActiveSystemState;
   private player: PlayerState;
   private simTime = 0;
+  private replenishAccum = 0;
   private timeScale = 1;
   private paused = false;
   private scanPulse: ScanPulseEffect | null = null;
@@ -617,15 +618,46 @@ export class VoidwrightSim {
     );
   }
 
+  private replenishActiveAsteroids(): void {
+    const fresh = hydrateStarSystem(this.activeSystem.star);
+    const miningId =
+      !this.player.dockedStationId && !this.player.jumpTransit && this.player.order.type === 'MINE'
+        ? this.player.order.targetId
+        : null;
+    const existing = new Set<string>();
+    for (const ast of this.activeSystem.asteroids) {
+      existing.add(ast.id);
+      if (ast.id === miningId) continue;
+      if (ast.amount < ast.maxAmount) {
+        const add = Math.max(2, Math.round(ast.maxAmount * 0.1));
+        ast.amount = Math.min(ast.maxAmount, ast.amount + add);
+      }
+    }
+    let respawned = 0;
+    for (const fa of fresh.asteroids) {
+      if (existing.has(fa.id)) continue;
+      if (respawned >= 2) break;
+      const amt = Math.min(fa.maxAmount, Math.max(12, Math.round(fa.maxAmount * 0.45)));
+      this.activeSystem.asteroids.push({ ...fa, amount: amt });
+      respawned++;
+    }
+  }
+
   /** Advances the authoritative simulation by dt seconds (call at ~20 Hz). */
   step(rawDt: number): void {
     if (this.paused || !Number.isFinite(rawDt) || rawDt <= 0) return;
     const dt = Math.min(rawDt, 0.1) * this.timeScale;
     this.simTime += dt;
+    this.replenishAccum += dt;
     this.activeSystem.beams = [];
 
     // Tier-2 macro simulation runs unconditionally (even while docked or in lightspeed transit!)
     this.stepMacro(dt);
+
+    while (this.replenishAccum >= 30) {
+      this.replenishAccum -= 30;
+      this.replenishActiveAsteroids();
+    }
 
     // Advance planet orbits
     for (const p of this.activeSystem.planets) {
@@ -1845,6 +1877,7 @@ export class VoidwrightSim {
 
     this.player.credits -= def.costCredits;
     const idNum = this.nextFleetShipId++;
+    const inActive = targetSystemId === this.activeSystem.star.id || homeSystemId === this.activeSystem.star.id;
     const ship: AutomatedShip = {
       id: `ship-${idNum}`,
       name: `${def.name} #${idNum}`,
@@ -1859,8 +1892,8 @@ export class VoidwrightSim {
       cargo: {},
       totalCreditsGenerated: 0,
       totalUnitsMoved: 0,
-      x: 0,
-      y: 0,
+      x: inActive ? this.player.x + 48 : 0,
+      y: inActive ? this.player.y + 24 : 0,
       angle: 0,
     };
     this.fleetShips.push(ship);
@@ -2430,6 +2463,10 @@ export class VoidwrightSim {
             }
           }
           sim.stepMacro(chunk, true);
+        }
+        if (awaySec >= 30) {
+          const cycles = Math.min(10, Math.floor(awaySec / 30));
+          for (let i = 0; i < cycles; i++) sim.replenishActiveAsteroids();
         }
         if (awaySec >= 5 && hadEmpire) {
           const deltaCr = Math.floor(sim.player.credits - creditsBefore);

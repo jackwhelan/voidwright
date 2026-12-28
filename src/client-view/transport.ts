@@ -1,3 +1,4 @@
+import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { VoidwrightSim } from '../sim-core/simulation';
 import type {
   ChatMessage,
@@ -242,6 +243,7 @@ export class RemoteWsTransport implements SimTransport {
   private peerDisplay = new Map<string, RemotePeerState>();
   private playerDisplay: { systemId: string; x: number; y: number; angle: number } | null = null;
   private droneDisplay = new Map<string, MotionState>();
+  private fleetDisplay = new Map<string, MotionState>();
   private sinceSnapshotSec = 0;
   private seq = 1;
   private clientSeq = 1;
@@ -300,6 +302,21 @@ export class RemoteWsTransport implements SimTransport {
     }
     for (const key of Array.from(this.droneDisplay.keys())) {
       if (!aliveDrones.has(key)) this.droneDisplay.delete(key);
+    }
+
+    // Seed/snap visible AI fleet ships and prune hidden/decommissioned ones
+    const aliveFleet = new Set<string>();
+    for (const sh of snap.fleetShips) {
+      if (getAutomatedShipVisibleSystemId(sh) !== snap.currentSystemId) continue;
+      if (sh.x === 0 && sh.y === 0) continue;
+      aliveFleet.add(sh.id);
+      const prev = this.fleetDisplay.get(sh.id);
+      if (!prev || (prev.x === 0 && prev.y === 0) || Math.hypot(sh.x - prev.x, sh.y - prev.y) > SNAP_DISTANCE) {
+        this.fleetDisplay.set(sh.id, { x: sh.x, y: sh.y, angle: sh.angle });
+      }
+    }
+    for (const key of Array.from(this.fleetDisplay.keys())) {
+      if (!aliveFleet.has(key)) this.fleetDisplay.delete(key);
     }
   }
 
@@ -404,13 +421,24 @@ export class RemoteWsTransport implements SimTransport {
       x: pr.x + pr.vx * extrapT,
       y: pr.y + pr.vy * extrapT,
     }));
+    const fleetShips = latest.fleetShips.map((sh) => {
+      const fd = this.fleetDisplay.get(sh.id);
+      return fd ? { ...sh, x: fd.x, y: fd.y, angle: fd.angle } : sh;
+    });
     const beams =
-      pd && sys.beams.length > 0
-        ? sys.beams.map((bm) =>
-            Math.hypot(bm.x1 - lp.x, bm.y1 - lp.y) <= 14
-              ? { ...bm, x1: pd.x, y1: pd.y }
-              : bm,
-          )
+      sys.beams.length > 0
+        ? sys.beams.map((bm) => {
+            if (pd && Math.hypot(bm.x1 - lp.x, bm.y1 - lp.y) <= 14) {
+              return { ...bm, x1: pd.x, y1: pd.y };
+            }
+            for (const sh of latest.fleetShips) {
+              const fd = this.fleetDisplay.get(sh.id);
+              if (fd && Math.hypot(bm.x1 - sh.x, bm.y1 - sh.y) <= 8) {
+                return { ...bm, x1: fd.x, y1: fd.y };
+              }
+            }
+            return bm;
+          })
         : sys.beams;
 
     const scanPulse = latest.scanPulse
@@ -421,6 +449,7 @@ export class RemoteWsTransport implements SimTransport {
       ...latest,
       simTime: latest.simTime + clockT,
       player: smoothedPlayer,
+      fleetShips,
       scanPulse,
       activeSystem: {
         ...sys,
@@ -463,6 +492,13 @@ export class RemoteWsTransport implements SimTransport {
       const dd = this.droneDisplay.get(dr.id);
       if (dd) {
         stepMotionEstimate(dd, dr, this.sinceSnapshotSec, dt, 14, 16);
+      }
+    }
+
+    for (const sh of latest.fleetShips) {
+      const fd = this.fleetDisplay.get(sh.id);
+      if (fd) {
+        stepMotionEstimate(fd, { x: sh.x, y: sh.y, vx: 0, vy: 0, angle: sh.angle }, this.sinceSnapshotSec, dt, 12, 14);
       }
     }
 

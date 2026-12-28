@@ -280,3 +280,132 @@ func TestDecommissionSharedStructure(t *testing.T) {
 	}
 }
 
+func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "fleet.db")
+	st, err := store.OpenSQLite(dbPath)
+	if err != nil {
+		t.Fatalf("OpenSQLite: %v", err)
+	}
+	w, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatalf("NewWorld: %v", err)
+	}
+	ctx := context.Background()
+
+	js1, _ := w.RegisterNewPlayer("p1", "Alpha")
+	_ = st.CreatePlayer(ctx, store.PlayerRecord{ID: "p1", Callsign: "Alpha", CurrentSystemID: "cluster-vela-0", StateJSON: js1, UpdatedAtMs: 1})
+	w.SetPlayerOnline("p1", true)
+
+	w.mu.Lock()
+	ps := w.players["p1"]
+	ps.CurrentSystemID = "cluster-vela-0"
+	ps.Charted["cluster-vela-0"] = true
+	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchFleetAI)
+	ps.Player.Credits = 25000
+	ps.Player.Cargo[catalog.ResourceFerrite] = 60
+	ps.Player.Cargo[catalog.ResourceSilicate] = 40
+	inst := w.ensureSystem("cluster-vela-0")
+	if len(inst.State.Asteroids) < 2 {
+		w.mu.Unlock()
+		t.Fatalf("expected >= 2 asteroids in cluster-vela-0")
+	}
+	depletedID := inst.State.Asteroids[0].ID
+	origAstCount := len(inst.State.Asteroids)
+	// Deplete first asteroid completely
+	inst.State.Asteroids = inst.State.Asteroids[1:]
+	// Pick a resource mineable in FRONTIER (ferrite or helion3)
+	resChoice := catalog.ResourceFerrite
+	if !catalog.IsResourceMineableInSecurity(resChoice, inst.State.Star.Security) {
+		resChoice = catalog.ResourceHelion3
+	}
+	w.mu.Unlock()
+
+	buildCmd := `{"type":"BUILD_STRUCTURE","name":"Vela Yard","grid":{"2,2":"core","2,1":"reactor","2,3":"reactor","3,2":"shipyard","1,2":"market"}}`
+	if cerr := w.Dispatch("p1", json.RawMessage(buildCmd)); cerr != nil {
+		t.Fatalf("BUILD_STRUCTURE failed: %v", cerr)
+	}
+	w.mu.Lock()
+	structID := w.sharedStructures[0].ID
+	w.players["p1"].Player.DockedStationID = &structID
+	postBuildCr := w.players["p1"].Player.Credits
+	w.mu.Unlock()
+
+	commCmd := `{"type":"COMMISSION_FLEET_SHIP","role":"miner","homeSystemId":"cluster-vela-0","targetSystemId":"cluster-vela-0","resourceId":"` + string(resChoice) + `"}`
+	if cerr := w.Dispatch("p1", json.RawMessage(commCmd)); cerr != nil {
+		t.Fatalf("COMMISSION_FLEET_SHIP failed: %v", cerr)
+	}
+
+	w.mu.RLock()
+	if len(w.players["p1"].FleetShips) != 1 {
+		w.mu.RUnlock()
+		t.Fatalf("expected 1 fleet ship")
+	}
+	ship := w.players["p1"].FleetShips[0]
+	if ship.X == 0 && ship.Y == 0 {
+		w.mu.RUnlock()
+		t.Fatalf("expected newly commissioned AI miner to spawn at non-zero coords")
+	}
+	postCommCr := w.players["p1"].Player.Credits
+	if postCommCr >= postBuildCr {
+		w.mu.RUnlock()
+		t.Fatalf("expected commission cost deducted")
+	}
+	initX, initY := ship.X, ship.Y
+	w.mu.RUnlock()
+
+	// Step world 35s while player remains docked
+	for i := 0; i < 700; i++ {
+		w.Step(0.05)
+	}
+
+	w.mu.RLock()
+	shipAfter := w.players["p1"].FleetShips[0]
+	instAfter := w.systems["cluster-vela-0"]
+	vaultUnits := w.sharedStructures[0].Storage[resChoice]
+	foundRespawn := false
+	for _, a := range instAfter.State.Asteroids {
+		if a.ID == depletedID && a.Amount >= 12 {
+			foundRespawn = true
+			break
+		}
+	}
+	astCountAfter := len(instAfter.State.Asteroids)
+	w.mu.RUnlock()
+
+	if shipAfter.X == initX && shipAfter.Y == initY {
+		t.Fatalf("expected AI miner position to animate while docked, stayed at (%f,%f)", initX, initY)
+	}
+	if shipAfter.TotalUnitsMoved <= 0 || vaultUnits <= 0 {
+		t.Fatalf("expected AI miner to deposit ore into local station vault, moved=%d vault=%d state=%s prog=%f", shipAfter.TotalUnitsMoved, vaultUnits, shipAfter.State, shipAfter.CycleProgress)
+	}
+	if !foundRespawn || astCountAfter != origAstCount {
+		t.Fatalf("expected depleted Frontier asteroid %s to respawn (found=%v count=%d want=%d)", depletedID, foundRespawn, astCountAfter, origAstCount)
+	}
+
+	// Fill station vault capacity so next AI miner batch overflows to local market auto-sell
+	w.mu.Lock()
+	resDef := catalog.Resources[resChoice]
+	w.sharedStructures[0].Storage[resChoice] = int(w.sharedStructures[0].StorageCapacity/resDef.VolumePerUnit) + 10
+	w.mu.Unlock()
+	for i := 0; i < 500; i++ {
+		w.Step(0.05)
+	}
+	w.mu.RLock()
+	shipSold := w.players["p1"].FleetShips[0]
+	creditsAfter := w.players["p1"].Player.Credits
+	w.mu.RUnlock()
+	if shipSold.TotalCreditsGenerated <= 0 || creditsAfter <= postCommCr {
+		t.Fatalf("expected AI miner overflow to sell at local market and earn credits, gen=%d before=%d after=%d", shipSold.TotalCreditsGenerated, postCommCr, creditsAfter)
+	}
+
+	// Confirm asteroid delta persisted in SQLite
+	deltas, err := st.LoadAllSystemDeltas(ctx)
+	if err != nil {
+		t.Fatalf("LoadAllSystemDeltas: %v", err)
+	}
+	if deltas["cluster-vela-0"] == "" {
+		t.Fatalf("expected Frontier system delta persisted after asteroid respawn")
+	}
+	_ = st.Close()
+}
+

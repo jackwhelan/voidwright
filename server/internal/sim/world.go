@@ -638,6 +638,8 @@ func (w *World) Step(dt float64) {
 		w.stepSystemProjectiles(inst, sdt)
 	}
 
+	activeSystems := make(map[string]bool)
+	activeMiningBySys := make(map[string]map[string]bool)
 	for _, ps := range w.players {
 		if !ps.Online && ps.Player.JumpTransit == nil {
 			continue
@@ -660,6 +662,7 @@ func (w *World) Step(dt float64) {
 			}
 			continue
 		}
+		activeSystems[ps.CurrentSystemID] = true
 		if ps.Player.JumpSpool != nil {
 			ps.Player.JumpSpool.Remaining -= dt
 			if ps.Player.JumpSpool.Remaining <= 0 {
@@ -672,8 +675,20 @@ func (w *World) Step(dt float64) {
 			ps.Player.HazardDamageRate = 0
 			continue
 		}
+		if ps.Player.Order.Type == "MINE" && ps.Player.Order.TargetID != "" {
+			if activeMiningBySys[ps.CurrentSystemID] == nil {
+				activeMiningBySys[ps.CurrentSystemID] = make(map[string]bool)
+			}
+			activeMiningBySys[ps.CurrentSystemID][ps.Player.Order.TargetID] = true
+		}
 		inst := w.ensureSystem(ps.CurrentSystemID)
 		w.stepPlayerPhysicsLocked(ps, inst, stats, dt*inst.TimeScale)
+	}
+
+	// Tier-1 active-system AI fleet hydration & combat (runs even while player is docked)
+	for sysID := range activeSystems {
+		inst := w.ensureSystem(sysID)
+		w.stepActiveSystemFleetLocked(inst, dt*inst.TimeScale)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -683,12 +698,13 @@ func (w *World) Step(dt float64) {
 		w.stepMacroLocked(mdt)
 	}
 
-	// Periodic Core asteroid replenishment (every 60s)
-	if w.replenishAccum >= 60.0 {
+	// Periodic asteroid replenishment across all security zones (every 30s)
+	if w.replenishAccum >= 30.0 {
 		w.replenishAccum = 0
-		for _, inst := range w.systems {
-			if inst.State.Star.Security == catalog.SecurityCore {
-				universe.ReplenishCoreAsteroids(&inst.State)
+		ctx := context.Background()
+		for sysID, inst := range w.systems {
+			if universe.ReplenishSystemAsteroids(&inst.State, activeMiningBySys[sysID]) {
+				w.saveSystemDeltaLocked(ctx, sysID)
 			}
 		}
 	}
@@ -716,7 +732,7 @@ func (w *World) stepMacroLocked(dt float64) {
 			mm[rid] = catalog.ClampMarketMultiplier(cur + (base-cur)*math.Min(1, 0.006*dt))
 		}
 	}
-	// Player outposts
+	// Player outposts & AI fleet macro cycles
 	for _, ps := range w.players {
 		refineBonus := 1.0
 		if hasResearch(ps, catalog.ResearchDeepRefining) {
@@ -759,6 +775,7 @@ func (w *World) stepMacroLocked(dt float64) {
 				}
 			}
 		}
+		w.stepPlayerFleetMacroLocked(ps, dt, refineBonus)
 	}
 }
 
