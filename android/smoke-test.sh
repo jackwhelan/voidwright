@@ -12,9 +12,12 @@ shows() { # waits up to a minute for text on the screen
     grep -q "$1" "$OUT/ui.xml" 2>/dev/null && return 0
     sleep 3
   done
-  adb exec-out screencap -p > "$OUT/failed.png"
-  adb logcat -d > "$OUT/logcat.txt"
-  echo "Never showed: $1"
+  echo "Never showed: $1. On the screen instead:"
+  adb shell dumpsys window | grep mCurrentFocus || true
+  grep -o 'text="[^"]\+"' "$OUT/ui.xml" | head -20 || true
+  adb logcat -d > "$OUT/logcat.txt" || true
+  grep -E "ANR in|FATAL EXCEPTION|Process: com.voidwright.app|Capacitor/Console" "$OUT/logcat.txt" | tail -20 || true
+  adb exec-out screencap -p > "$OUT/failed.png" || true
   return 1
 }
 
@@ -26,6 +29,8 @@ tap() { # taps the middle of the element with this text
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
+# A slow emulator can cover the app with "System UI isn't responding".
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$APK"
 adb shell am start -W -n com.voidwright.app/.MainActivity
@@ -37,9 +42,11 @@ sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-adb shell pidof com.voidwright.app
+PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 adb logcat -d > "$OUT/logcat.txt"
-if grep -E "FATAL EXCEPTION|Uncaught" "$OUT/logcat.txt"; then
+# Android's own processes log errors too, so look only for crashes of the app and errors from its process.
+if grep "Process: com.voidwright.app" "$OUT/logcat.txt" ||
+  awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then
   echo "The app logged an error"
   exit 1
 fi
