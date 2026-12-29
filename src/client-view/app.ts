@@ -56,6 +56,8 @@ import {
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { PLANET_ORBIT, describePlanet, PlanetScreen } from './planet-ui';
+import { GraphicsSettings, graphicsSettingsHtml } from './graphics-settings';
+import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
@@ -179,6 +181,8 @@ export class VoidwrightApp {
   private confirmRecycleStructId: string | null = null;
   private confirmJumpStarId: string | null = null;
 
+  private graphics: GraphicsSettings;
+
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
     this.transport = this.loadSoloTransport(worldSeed);
@@ -187,7 +191,12 @@ export class VoidwrightApp {
 
     const canvas = document.getElementById('tactical-canvas') as HTMLCanvasElement;
     this.renderer = new TacticalRenderer(canvas);
-    this.renderer.resize();
+    this.graphics = new GraphicsSettings(
+      window.matchMedia('(pointer: coarse)').matches,
+      navigator.hardwareConcurrency || 4,
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+    this.applyGraphics();
 
     const snap = this.transport.getSnapshot();
     this.cam.sysX = snap.player.x;
@@ -221,6 +230,11 @@ export class VoidwrightApp {
     });
 
     requestAnimationFrame(this.loop);
+  }
+
+  private applyGraphics(): void {
+    this.renderer.setQuality(this.graphics.quality);
+    this.renderer.effects.calm = this.graphics.calm;
   }
 
   private loadSoloTransport(worldSeed: number): LocalSimTransport {
@@ -1317,6 +1331,7 @@ export class VoidwrightApp {
   }
 
   private loop = (now: number): void => {
+    if (this.graphics.frame(now, now - this.lastFrameTime)) this.applyGraphics();
     const dt = Math.min(0.08, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
 
@@ -1751,6 +1766,7 @@ export class VoidwrightApp {
       loadSession(),
       isNativeApp,
     );
+    body.insertAdjacentHTML('beforeend', graphicsSettingsHtml(this.graphics, this.renderer.art.works));
     if (this.start.updateUrl) {
       body.insertAdjacentHTML(
         'afterbegin',
@@ -1789,6 +1805,15 @@ export class VoidwrightApp {
       this.audio.toggleMute();
       this.renderMpModal(true);
     });
+    const quality = body.querySelector<HTMLSelectElement>('#graphics-quality');
+    const calm = body.querySelector<HTMLInputElement>('#graphics-calm');
+    for (const el of [quality, calm]) {
+      el?.addEventListener('change', () => {
+        this.graphics.choose(quality!.value as QualitySetting, calm!.checked);
+        this.applyGraphics();
+        this.renderMpModal(true);
+      });
+    }
     body.querySelector('#btn-install-pwa')?.addEventListener('click', async () => {
       if (!this.deferredInstallPrompt) return;
       await this.deferredInstallPrompt.prompt();

@@ -57,7 +57,7 @@ Each phase is playable by itself and can be released separately.
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
-| **4C. Graphical overhaul** (requested) | A new drawing engine, combat effects, detailed ships, stations, planets and space, with quality settings for phones. Suggested before 4B. | Large |
+| **4C. Graphical overhaul** (first four steps built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in. Next: the map, jumps and menu icons. | Large |
 | **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |

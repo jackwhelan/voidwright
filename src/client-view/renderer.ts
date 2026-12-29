@@ -4,6 +4,9 @@ import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
+import { Art, idNumber, type Quality } from './art/art';
+import { Effects } from './art/effects';
+import type { ObjectKind } from './art/shaders';
 import type { DistressCall, DroneEntity, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
@@ -46,6 +49,13 @@ const MAP_CULL_MARGIN_LY = 24;
 /** Planets and stars are drawn larger than the sizes the rules use. */
 const PLANET_DRAW_SCALE = 2.2;
 const STAR_DRAW_SCALE = 1.7;
+/** World units to one of the picture shaders', for ships and for a drone of radius 16. */
+const SHIP_UNIT = 19;
+const DRONE_UNIT = 15.5;
+/** Ships and drones are never drawn with a smaller unit than this on screen, so they can always be told apart. */
+const MIN_UNIT_PX = 12;
+/** Things that never turn are seen a little from the side. */
+const TILT = 0.5;
 
 /** Outlines, nose to the right, for a drone of radius 16. */
 const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
@@ -68,10 +78,15 @@ function systemReach(snap: SimStateSnapshot): number {
 export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  readonly art = new Art();
+  readonly effects = new Effects();
+  private skyId = '';
+  private skySince = 0;
   private bgStars: BgStar[] = [];
   private warpStreaks: WarpStreak[] = [];
   private width = 1280;
   private height = 720;
+  private dpr = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -106,12 +121,18 @@ export class TacticalRenderer {
 
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.art.rule.dpr);
+    this.dpr = dpr;
     this.width = Math.max(320, rect.width);
     this.height = Math.max(240, rect.height);
     this.canvas.width = Math.floor(this.width * dpr);
     this.canvas.height = Math.floor(this.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  setQuality(quality: Quality): void {
+    this.art.setQuality(quality);
+    this.resize();
   }
 
   getSize(): { width: number; height: number } {
@@ -137,6 +158,29 @@ export class TacticalRenderer {
     };
   }
 
+  /** Draws a thing as a finished picture. False means its plain shape has to do. */
+  private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0): boolean {
+    return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt);
+  }
+
+  private drawSky(star: StarSystemDef, cam: CameraState): void {
+    const sky = this.art.sky(star.id, star.security === 'CORE' ? 0 : star.security === 'FRONTIER' ? 1 : 2, this.width >= this.height);
+    if (!sky) return;
+    const now = performance.now();
+    if (this.skyId !== star.id) {
+      this.skyId = star.id;
+      this.skySince = now;
+    }
+    // Far away, so it hardly moves with the camera.
+    const scale = Math.max(this.width / sky.width, this.height / sky.height) * 1.16;
+    const w = sky.width * scale;
+    const h = sky.height * scale;
+    const shift = (v: number, room: number) => Math.max(-room, Math.min(room, v * 0.02));
+    this.ctx.globalAlpha = Math.min(1, (now - this.skySince) / 500);
+    this.ctx.drawImage(sky, (this.width - w) / 2 - shift(cam.sysX, (w - this.width) / 2), (this.height - h) / 2 - shift(cam.sysY, (h - this.height) / 2), w, h);
+    this.ctx.globalAlpha = 1;
+  }
+
   render(
     snap: SimStateSnapshot,
     mode: ViewMode,
@@ -148,6 +192,10 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
+    const now = performance.now();
+    this.effects.update(snap, now, this.art.works ? this.art.rule.sparks : 0);
+    this.art.work();
+
     // Full-screen Lightspeed / Hyperspace Tunnel when in transit in System view
     if (mode === 'system' && snap.player.jumpTransit) {
       this.renderLightspeedView(snap);
@@ -157,6 +205,8 @@ export class TacticalRenderer {
     // Deep obsidian void backdrop
     ctx.fillStyle = '#080c12';
     ctx.fillRect(0, 0, this.width, this.height);
+
+    if (mode === 'system') this.drawSky(snap.activeSystem.star, cam);
 
     // Subtle parallax background stars
     const px = mode === 'system' ? cam.sysX * 0.03 : cam.mapX * 1.4;
@@ -301,7 +351,8 @@ export class TacticalRenderer {
     ctx.save();
     ctx.translate(this.width * 0.5, this.height * 0.5);
     ctx.scale(cam.sysZoom, cam.sysZoom);
-    ctx.translate(-cam.sysX, -cam.sysY);
+    const knock = this.effects.offset(performance.now());
+    ctx.translate(-cam.sysX + knock.x, -cam.sysY + knock.y);
 
     const reach = systemReach(snap);
     // Subtle hazard tint across outer frontier space
@@ -331,19 +382,21 @@ export class TacticalRenderer {
 
     // Central Star & Corona
     const starR = sys.star.starRadius * STAR_DRAW_SCALE;
-    const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
-    starGlow.addColorStop(0, sys.star.starColor);
-    starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
-    starGlow.addColorStop(1, 'rgba(244, 213, 141, 0)');
-    ctx.fillStyle = starGlow;
-    ctx.beginPath();
-    ctx.arc(0, 0, starR * 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    if (!this.art.drawSun(ctx, sys.star.starColor, starR, snap.simTime, cam.sysZoom * this.dpr)) {
+      const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
+      starGlow.addColorStop(0, sys.star.starColor);
+      starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
+      starGlow.addColorStop(1, 'rgba(244, 213, 141, 0)');
+      ctx.fillStyle = starGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, starR * 4.5, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = sys.star.starColor;
-    ctx.beginPath();
-    ctx.arc(0, 0, starR, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = sys.star.starColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, starR, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Planets (with Outpost / Living Colony orbital indicator rings & selection)
     for (const pl of sys.planets) {
@@ -353,24 +406,26 @@ export class TacticalRenderer {
       const selected = p.selectedTargetId === pl.id;
       const op = snap.outposts.find((o) => o.planetId === pl.id);
 
-      // Lit from the star's side
-      const light = ctx.createRadialGradient(x - Math.cos(pl.orbitAngle) * r * 0.55, y - Math.sin(pl.orbitAngle) * r * 0.55, r * 0.1, x, y, r * 1.15);
-      light.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
-      light.addColorStop(0.45, 'rgba(0, 0, 0, 0)');
-      light.addColorStop(1, 'rgba(4, 7, 12, 0.72)');
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = pl.color;
-      ctx.fill();
-      ctx.fillStyle = light;
-      ctx.fill();
-
-      if (pl.ringed) {
-        ctx.strokeStyle = 'rgba(218, 205, 180, 0.38)';
-        ctx.lineWidth = 2 / cam.sysZoom;
+      if (!this.art.drawPlanet(ctx, pl.id, pl.classification, pl.ringed, x, y, r, snap.simTime, cam.sysZoom * this.dpr)) {
+        // Lit from the star's side
+        const light = ctx.createRadialGradient(x - Math.cos(pl.orbitAngle) * r * 0.55, y - Math.sin(pl.orbitAngle) * r * 0.55, r * 0.1, x, y, r * 1.15);
+        light.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        light.addColorStop(0.45, 'rgba(0, 0, 0, 0)');
+        light.addColorStop(1, 'rgba(4, 7, 12, 0.72)');
         ctx.beginPath();
-        ctx.ellipse(x, y, r * 1.75, r * 0.55, 0.4, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = pl.color;
+        ctx.fill();
+        ctx.fillStyle = light;
+        ctx.fill();
+
+        if (pl.ringed) {
+          ctx.strokeStyle = 'rgba(218, 205, 180, 0.38)';
+          ctx.lineWidth = 2 / cam.sysZoom;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 1.75, r * 0.55, 0.4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
@@ -402,25 +457,27 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
 
-      ctx.save();
-      ctx.translate(st.x, st.y);
-      ctx.rotate(snap.simTime * 0.14);
-      ctx.strokeStyle = '#4cc9c0';
-      ctx.fillStyle = '#142632';
-      ctx.lineWidth = 2 / cam.sysZoom;
-      this.drawPolygon(0, 0, 24, 8);
-      ctx.fill();
-      ctx.stroke();
+      if (!this.picture('station', st.x, st.y, 27, 0.26, '#4cc9c0', cam.sysZoom, TILT)) {
+        ctx.save();
+        ctx.translate(st.x, st.y);
+        ctx.rotate(snap.simTime * 0.14);
+        ctx.strokeStyle = '#4cc9c0';
+        ctx.fillStyle = '#142632';
+        ctx.lineWidth = 2 / cam.sysZoom;
+        this.drawPolygon(0, 0, 24, 8);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.strokeStyle = '#e5a445';
-      ctx.lineWidth = 1.4 / cam.sysZoom;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+        ctx.strokeStyle = '#e5a445';
+        ctx.lineWidth = 1.4 / cam.sysZoom;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       if (selected) this.drawSelectionBrackets(st.x, st.y, 34, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(st.x, st.y - 34 / cam.sysZoom, st.name.toUpperCase(), '#4cc9c0', cam.sysZoom);
+      this.drawLabel(st.x, st.y - (this.art.works ? 42 : 24) - 10 / cam.sysZoom, st.name.toUpperCase(), '#4cc9c0', cam.sysZoom);
     }
 
     // Player & Shared Modular 5x5 Structures
@@ -471,9 +528,16 @@ export class TacticalRenderer {
         const ty = ms.y + (gy - GRID_CENTER) * cellSz - cellSz * 0.5;
         ctx.fillStyle = def.color;
         ctx.fillRect(tx + 0.8, ty + 0.8, cellSz - 1.6, cellSz - 1.6);
-        ctx.strokeStyle = '#080c12';
-        ctx.lineWidth = 0.8 / cam.sysZoom;
-        ctx.strokeRect(tx + 0.8, ty + 0.8, cellSz - 1.6, cellSz - 1.6);
+        // Lit from the upper left, with a lamp in the middle.
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillRect(tx + 0.8, ty + 0.8, cellSz - 1.6, 1.3);
+        ctx.fillRect(tx + 0.8, ty + 0.8, 1.3, cellSz - 1.6);
+        ctx.fillStyle = 'rgba(4, 8, 14, 0.45)';
+        ctx.fillRect(tx + 0.8, ty + cellSz - 2.3, cellSz - 1.6, 1.5);
+        ctx.fillRect(tx + cellSz - 2.3, ty + 0.8, 1.5, cellSz - 1.6);
+        ctx.fillRect(tx + 3.6, ty + 3.6, cellSz - 7.2, cellSz - 7.2);
+        ctx.fillStyle = 'rgba(214, 250, 246, 0.85)';
+        ctx.fillRect(tx + 4.7, ty + 4.7, cellSz - 9.4, cellSz - 9.4);
       }
 
       if (selected) this.drawSelectionBrackets(ms.x, ms.y, 40, '#e5a445', cam.sysZoom);
@@ -498,7 +562,12 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.arc(0, 0, 14, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.restore();
+      if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
+      this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
+      if (this.picture(ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'hauler' : 'kestrel', ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
       ctx.rotate(ship.angle);
       ctx.fillStyle = '#0f1822';
       ctx.strokeStyle = col;
@@ -517,8 +586,6 @@ export class TacticalRenderer {
       ctx.arc(-6, 0, 1.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
-      this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
     }
 
     // Remote Multiplayer Peers
@@ -527,7 +594,7 @@ export class TacticalRenderer {
         if (peer.dockedStationId) continue;
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
-        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom);
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445');
         this.drawLabel(peer.x, peer.y - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
@@ -538,12 +605,14 @@ export class TacticalRenderer {
       const selected = p.selectedTargetId === ast.id;
       ctx.save();
       ctx.translate(ast.x, ast.y);
-      ctx.fillStyle = '#18212b';
-      ctx.strokeStyle = res.color;
-      ctx.lineWidth = (selected ? 2.2 : 1.4) / cam.sysZoom;
-      this.drawAsteroidPolygon(ast.radius, ast.id);
-      ctx.fill();
-      ctx.stroke();
+      if (!this.picture(ast.resourceId as ObjectKind, 0, 0, ast.radius * 1.12, idNumber(ast.id) * Math.PI * 2, res.color, cam.sysZoom, TILT)) {
+        ctx.fillStyle = '#18212b';
+        ctx.strokeStyle = res.color;
+        ctx.lineWidth = (selected ? 2.2 : 1.4) / cam.sysZoom;
+        this.drawAsteroidPolygon(ast.radius, ast.id);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // Remaining ore gauge arc
       const pct = ast.amount / ast.maxAmount;
@@ -574,16 +643,18 @@ export class TacticalRenderer {
       ctx.fillStyle = der.salvaged ? '#121820' : '#262119';
       ctx.lineWidth = 2 / cam.sysZoom;
 
-      // Fractured megastructure ring & spine
-      ctx.beginPath();
-      ctx.moveTo(-24, -10);
-      ctx.lineTo(14, -16);
-      ctx.lineTo(26, 4);
-      ctx.lineTo(6, 18);
-      ctx.lineTo(-18, 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      if (!this.picture('derelict', 0, 0, 30, idNumber(der.id) * Math.PI * 2, der.salvaged ? '#58697d' : '#f2cc8f', cam.sysZoom, TILT)) {
+        // Fractured megastructure ring & spine
+        ctx.beginPath();
+        ctx.moveTo(-24, -10);
+        ctx.lineTo(14, -16);
+        ctx.lineTo(26, 4);
+        ctx.lineTo(6, 18);
+        ctx.lineTo(-18, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
 
       if (!der.salvaged && der.salvageProgress > 0) {
         ctx.strokeStyle = '#f2cc8f';
@@ -608,15 +679,17 @@ export class TacticalRenderer {
     for (const wr of sys.wrecks) {
       const selected = p.selectedTargetId === wr.id;
       const col = wr.origin === 'player' ? '#4cc9c0' : '#e5a445';
-      ctx.save();
-      ctx.translate(wr.x, wr.y);
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = col;
-      ctx.fillStyle = 'rgba(22, 30, 40, 0.9)';
-      ctx.lineWidth = 1.6 / cam.sysZoom;
-      ctx.strokeRect(-8, -8, 16, 16);
-      ctx.fillRect(-8, -8, 16, 16);
-      ctx.restore();
+      if (!this.picture('wreck', wr.x, wr.y, 13, idNumber(wr.id) * Math.PI * 2, col, cam.sysZoom, TILT)) {
+        ctx.save();
+        ctx.translate(wr.x, wr.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = col;
+        ctx.fillStyle = 'rgba(22, 30, 40, 0.9)';
+        ctx.lineWidth = 1.6 / cam.sysZoom;
+        ctx.strokeRect(-8, -8, 16, 16);
+        ctx.fillRect(-8, -8, 16, 16);
+        ctx.restore();
+      }
 
       if (selected) this.drawSelectionBrackets(wr.x, wr.y, 18, col, cam.sysZoom);
       this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
@@ -628,6 +701,7 @@ export class TacticalRenderer {
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
+    if (this.art.works) this.effects.drawTrails(ctx, performance.now());
 
     // Rogue Drones
     for (const dr of sys.drones) {
@@ -643,28 +717,30 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      ctx.save();
-      ctx.translate(dr.x, dr.y);
-      ctx.rotate(dr.angle);
       const scale = DRONE_TYPES[dr.variant].radius / 16;
-      ctx.fillStyle = '#2c1417';
-      ctx.strokeStyle = '#e05a4f';
-      ctx.lineWidth = 1.8 / cam.sysZoom;
-      ctx.beginPath();
-      DRONE_SHAPES[dr.variant].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      if (dr.variant === 'mender') {
-        ctx.strokeStyle = '#8fd694';
+      if (!this.picture(dr.variant, dr.x, dr.y, Math.max(DRONE_UNIT * scale, (MIN_UNIT_PX * Math.min(1.2, scale)) / cam.sysZoom), dr.angle, '#e05a4f', cam.sysZoom)) {
+        ctx.save();
+        ctx.translate(dr.x, dr.y);
+        ctx.rotate(dr.angle);
+        ctx.fillStyle = '#2c1417';
+        ctx.strokeStyle = '#e05a4f';
+        ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
-        ctx.moveTo(-5, 0);
-        ctx.lineTo(5, 0);
-        ctx.moveTo(0, -5);
-        ctx.lineTo(0, 5);
+        DRONE_SHAPES[dr.variant].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
+        if (dr.variant === 'mender') {
+          ctx.strokeStyle = '#8fd694';
+          ctx.beginPath();
+          ctx.moveTo(-5, 0);
+          ctx.lineTo(5, 0);
+          ctx.moveTo(0, -5);
+          ctx.lineTo(0, 5);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       // Drone mini HP/Shield bar
       const big = Math.max(1, scale / 1.5);
@@ -687,19 +763,16 @@ export class TacticalRenderer {
       ctx.save();
       ctx.strokeStyle = beam.color;
       ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : beam.kind === 'lance' ? 4.5 : 2.8) / cam.sysZoom;
-      ctx.globalAlpha = 0.85;
       ctx.beginPath();
       ctx.moveTo(beam.x1, beam.y1);
       ctx.lineTo(beam.x2, beam.y2);
-      ctx.stroke();
+      this.strokeLight(beam.kind === 'lance' ? 7 : 4);
 
       // Impact glow pulse
-      const pulseR = 6 + Math.sin(snap.simTime * 18) * 2.5;
-      ctx.fillStyle = beam.color;
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.arc(beam.x2, beam.y2, pulseR, 0, Math.PI * 2);
-      ctx.fill();
+      const pulseR = (beam.kind === 'lance' ? 24 : 16) + Math.sin(snap.simTime * 18) * 4;
+      ctx.globalAlpha = 0.9;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(this.art.glow(beam.color), beam.x2 - pulseR, beam.y2 - pulseR, pulseR * 2, pulseR * 2);
       ctx.restore();
     }
 
@@ -720,8 +793,11 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.moveTo(proj.x, proj.y);
       ctx.lineTo(proj.x - proj.vx * tail, proj.y - proj.vy * tail);
-      ctx.stroke();
+      this.strokeLight(rail ? 9 : 6);
     }
+
+    // Explosions and hits, under the player's own ship
+    if (this.art.works) this.effects.drawSparks(ctx, this.art);
 
     // Local Scan Pulse ring
     if (snap.scanPulse) {
@@ -1133,7 +1209,7 @@ export class TacticalRenderer {
     ctx.strokeStyle = ctx.fillStyle = armed ? '#ff7a4a' : '#8a6a5c';
     ctx.beginPath();
     ctx.arc(mine.x, mine.y, 6, 0, Math.PI * 2);
-    ctx.fill();
+    if (!this.picture('mine', mine.x, mine.y, 9, 0, armed ? '#ff7a4a' : '#8a6a5c', zoom)) ctx.fill();
     ctx.globalAlpha *= armed ? 0.8 : 0.35;
     ctx.setLineDash([6 / zoom, 5 / zoom]);
     ctx.beginPath();
@@ -1193,7 +1269,11 @@ export class TacticalRenderer {
       ctx.lineWidth = 1.5;
       ctx.strokeRect(0, -width / 2, length, width);
     } else {
-      ctx.fillStyle = 'rgba(255, 214, 205, 0.9)';
+      const across = ctx.createLinearGradient(0, -width / 2, 0, width / 2);
+      for (const [at, color] of [[0, 'rgba(255, 70, 50, 0.55)'], [0.3, 'rgba(255, 120, 90, 0.9)'], [0.5, '#fff3ec'], [0.7, 'rgba(255, 120, 90, 0.9)'], [1, 'rgba(255, 70, 50, 0.55)']] as const) {
+        across.addColorStop(at, color);
+      }
+      ctx.fillStyle = across;
       ctx.fillRect(0, -width / 2, length, width);
     }
     ctx.restore();
@@ -1207,17 +1287,19 @@ export class TacticalRenderer {
     ctx.strokeStyle = '#f2cc8f';
     ctx.lineWidth = 1.8 / zoom;
     // A hauler with three containers.
-    ctx.beginPath();
-    for (const [i, [x, y]] of [[40, 0], [30, -9], [-36, -9], [-42, 0], [-36, 9], [30, 9]].entries()) {
-      if (i) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    for (const x of [-30, -9, 12]) {
-      ctx.fillRect(x, -15, 16, 30);
-      ctx.strokeRect(x, -15, 16, 30);
+    if (!this.picture('hauler', 0, 0, 34, 0, '#f2cc8f', zoom)) {
+      ctx.beginPath();
+      for (const [i, [x, y]] of [[40, 0], [30, -9], [-36, -9], [-42, 0], [-36, 9], [30, 9]].entries()) {
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      for (const x of [-30, -9, 12]) {
+        ctx.fillRect(x, -15, 16, 30);
+        ctx.strokeRect(x, -15, 16, 30);
+      }
     }
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillRect(-32, -28, 64, 5);
@@ -1236,10 +1318,18 @@ export class TacticalRenderer {
     ctx.translate(nest.x, nest.y);
     ctx.lineWidth = 2 / zoom;
     ctx.strokeStyle = awake ? '#ff8fc4' : '#e06fa8';
+    const solid = this.picture('nest', 0, 0, 86, 0, '#e06fa8', zoom);
     for (let c = 0; c < 7; c++) {
       const a = (c * Math.PI) / 3 + Math.PI / 6;
       const r = c === 6 ? 0 : cell * 1.78;
       const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 5 : 1.2) + c);
+      if (solid) {
+        const size = awake ? 44 : 30;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (awake ? 0.35 : 0.08) + glow * (awake ? 0.6 : 0.22);
+        ctx.drawImage(this.art.glow('#e06fa8'), Math.cos(a) * r - size, Math.sin(a) * r - size, size * 2, size * 2);
+        continue;
+      }
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const b = (i * Math.PI) / 3;
@@ -1380,10 +1470,33 @@ export class TacticalRenderer {
     speed: number,
     shieldPct: number,
     zoom: number,
+    color = '#4cc9c0',
   ): void {
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const lit = this.art.works;
+    if (lit && speed > 18) {
+      const r = 9 + Math.min(9, speed * 0.05);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(this.art.glow(color), -17 - r * 1.5, -r * 0.7, r * 3, r * 1.4);
+      ctx.restore();
+    }
+    ctx.rotate(-angle);
+    if (this.picture(hullId, 0, 0, Math.max(SHIP_UNIT, MIN_UNIT_PX / zoom), angle, color, zoom)) {
+      if (shieldPct > 0.02) {
+        ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
+        ctx.lineWidth = 1.2 / zoom;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.rotate(angle);
 
     // Thruster exhaust flame when moving
@@ -1473,6 +1586,22 @@ export class TacticalRenderer {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  /** Strokes the current path as light: a wide faint line under a bright one. */
+  private strokeLight(halo: number): void {
+    const ctx = this.ctx;
+    if (this.art.works) {
+      const core = ctx.lineWidth;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.28;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = core + halo;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.stroke();
   }
 
   private drawPolygon(cx: number, cy: number, r: number, sides: number): void {

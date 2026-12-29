@@ -1,6 +1,6 @@
 # Plan: a graphical overhaul
 
-A new phase, **4C**: a better-looking game at next to no cost to the server. Requested, not designed in detail yet.
+A new phase, **4C**: a better-looking game at next to no cost to the server. The first four steps are built.
 
 ## Why the server barely notices
 
@@ -33,32 +33,36 @@ Planet **surfaces** stay in phase 6, with [their own questions](colonisation.md#
 
 ## Technical approach
 
-**Recommendation: stay 2D, and draw with the graphics chip (WebGL).** It handles thousands of particles, glows and lighting, and works in current browsers and the Android app. Full 3D costs far more art and battery for a game played from above.
+**Built: the graphics chip draws each picture once, and the game copies it.** Every ship, drone, planet, station, rock and sky is a small WebGL program in `src/client-view/art/shaders.ts`. `art.ts` runs it when the thing is first seen, keeps the result, and the ordinary 2D canvas copies it each frame. There are no image files.
 
-- Keep the old renderer as a fallback for devices without WebGL.
-- **Three quality settings**: low, medium and high. The game starts on a guess and steps down if frames are slow.
-- **Reduced motion**: a switch for shake and flashes, on by default for players whose device asks for it.
-- Warnings, such as a Sentinel's red band, must stay the clearest thing on screen at every setting.
+- A ship is drawn in 12 to 36 directions, so that the light stays in place as it turns.
+- New pictures are limited per frame. Until one is ready, the thing keeps its plain shape or its nearest direction.
+- `effects.ts` compares two frames to find hits, shots and explosions, so the server sends nothing for them.
+- **Fallback**: devices without a graphics chip keep the plain shapes everywhere.
+- **Quality**: low, medium and high, or automatic, which steps down when frames average under 40 a second.
+- Warnings, such as a Sentinel's red band, are drawn over the background and stay the clearest thing on screen.
 
-Targets: 60 frames a second on a mid-range phone at medium, 30 on an old one at low, no more than 5 MB of extra download, and no increase in what the server sends.
+This was chosen over moving the whole view to WebGL because it keeps every overlay and label as it was. In a test on a computer without a graphics chip, with 24 drones and 40 shots, drawing a frame from finished pictures took 3.2 ms at high, against 2.6 ms for the plain shapes. **Real phones have not been measured yet.**
+
+Targets: 60 frames a second at medium on a phone about 5 years old, 30 on an older one at low, and no increase in what the server sends. The download grew by about 15 KB.
 
 ## Build steps
 
-Each can be released on its own.
-
-1. **Engine**: the new renderer with today's look, quality settings and a frame-rate test.
-2. **Combat effects**: the biggest gain for the least art.
-3. **Ships, drones and stations.**
-4. **Stars, planets and space.**
-5. **Map, jumps and menu icons.**
+1. **Engine** and quality settings: built.
+2. **Combat effects**: built. Flashes, sparks, shield hits, explosions, trails and shake.
+3. **Ships, drones and stations**: built. Player-built stations only got shaded tiles so far. Visible damage and weapon shapes are still to come.
+4. **Stars, planets and space**: built.
+5. **Map, jumps and menu icons** (next).
 
 ## When
 
 It depends on nothing, so it can move. The suggested place is after combat's new enemies and before the open galaxy: enemies are then drawn once in the new style, and the larger map is built on the new engine.
 
-## Questions to settle first
+## Decisions
 
-1. **Which style?** Clean and glowing like today but richer, realistic, or hand-painted?
-2. **Where does the art come from?** Drawn by code (free, consistent, limited detail), bought packs, or a commissioned artist?
-3. **How old a phone must run it well?**
-4. **Should ship looks become something to earn or buy** with in-game credits, such as paint and engine colours? It would be one more thing to spend on.
+| Question | Decision |
+|---|---|
+| Which style? | Clean and glowing, with planets and skies in realistic detail. "For now", so the style can still change. |
+| Where does the art come from? | All drawn by code. |
+| How old a phone must run it well? | About 5 years. |
+| Should ship looks be earned or bought? | Not now. |

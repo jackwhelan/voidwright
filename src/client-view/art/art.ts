@@ -1,0 +1,388 @@
+import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
+
+export type Quality = 'low' | 'medium' | 'high';
+export type QualitySetting = Quality | 'auto';
+
+interface QualityRule {
+  /** Screen pixels drawn for each layout pixel. */
+  dpr: number;
+  /** Directions a ship is drawn in. It is turned a little in between. */
+  headings: number;
+  /** Largest picture of one thing, in pixels. */
+  maxPx: number;
+  /** Seconds between redraws of a turning planet. 0 leaves planets still. */
+  spinSec: number;
+  sparks: number;
+  /** Most pixels worked out in one frame, unless a single picture is larger. */
+  framePx: number;
+  cacheMb: number;
+}
+
+export const QUALITY: Record<Quality, QualityRule> = {
+  low: { dpr: 1, headings: 12, maxPx: 256, spinSec: 0, sparks: 0.35, framePx: 30_000, cacheMb: 24 },
+  medium: { dpr: 1.5, headings: 24, maxPx: 384, spinSec: 0.25, sparks: 0.7, framePx: 90_000, cacheMb: 56 },
+  high: { dpr: 2, headings: 36, maxPx: 768, spinSec: 0.08, sparks: 1, framePx: 400_000, cacheMb: 128 },
+};
+
+type Rgb = [number, number, number];
+
+interface Program {
+  program: WebGLProgram;
+  ready: boolean;
+  uniforms: Record<string, WebGLUniformLocation | null>;
+}
+
+interface Job {
+  key: string;
+  shader: ShaderName;
+  kind: number;
+  ring?: boolean;
+  w: number;
+  h: number;
+  q: number;
+  c: Rgb;
+  v: [number, number];
+  t: number;
+  /** Nothing stands in for it yet but the plain shape. */
+  urgent?: boolean;
+}
+
+interface Picture {
+  canvas: HTMLCanvasElement;
+  usedAt: number;
+  drawnAt: number;
+}
+
+/** Pictures are drawn at most this long each frame, so that new ones do not stop the game. After a slow one the chip rests. */
+const BUDGET_MS = 5;
+/** How far a thing's picture reaches from its centre, in the shader's units. */
+const OBJECT_REACH = 1.55;
+
+const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
+
+export function hexToRgb(hex: string): Rgb {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+/** True when the processor does the graphics chip's work. Not every browser says so when asked for a context. */
+function isImitation(gl: WebGLRenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
+/** A steady number from 0 to 1 for an id, the same for every player. */
+export function idNumber(id: string, salt = 0): number {
+  let h = 2166136261 ^ salt;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+
+/**
+ * Draws the game's pictures with the graphics chip, once each, and keeps them.
+ * The game view then copies them, which is cheap. Asking for a picture that is not
+ * drawn yet returns null, and the caller draws the plain shape meanwhile.
+ */
+export class Art {
+  quality: Quality = 'medium';
+  private gl: WebGLRenderingContext | null = null;
+  private readonly surface = document.createElement('canvas');
+  private programs = new Map<string, Program | null>();
+  private pictures = new Map<string, Picture>();
+  private queue = new Map<string, Job>();
+  private glows = new Map<string, HTMLCanvasElement>();
+  private pixels = 0;
+  private parallel = false;
+  private restUntil = 0;
+
+  constructor() {
+    this.start();
+    this.surface.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.gl = null;
+      this.programs.clear();
+    });
+    this.surface.addEventListener('webglcontextrestored', () => this.start());
+  }
+
+  get rule(): QualityRule {
+    return QUALITY[this.quality];
+  }
+
+  /** False on devices without WebGL, which keep the plain shapes. */
+  get works(): boolean {
+    return this.gl !== null;
+  }
+
+  private start(): void {
+    // A browser that only imitates a graphics chip would freeze for each picture, so it gets the plain shapes.
+    const gl = this.surface.getContext('webgl', { failIfMajorPerformanceCaveat: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+    if (!gl || isImitation(gl)) return;
+    this.gl = gl;
+    this.parallel = gl.getExtension('KHR_parallel_shader_compile') !== null;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
+
+  /** Pictures at another quality have other sizes, so they all go. */
+  setQuality(quality: Quality): void {
+    if (quality === this.quality) return;
+    this.quality = quality;
+    this.pictures.clear();
+    this.queue.clear();
+    this.pixels = 0;
+  }
+
+  private sizeFor(px: number): number {
+    const want = Math.min(px, this.rule.maxPx);
+    return SIZES.find((s) => s >= want * 0.92) ?? this.rule.maxPx;
+  }
+
+  /**
+   * Draws a thing at x, y, `unit` world units to one of the shader's. Returns false if it has no picture yet.
+   * `heading` turns the thing under a fixed light.
+   */
+  drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0): boolean {
+    const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
+    const steps = this.rule.headings;
+    const turn = heading / (Math.PI * 2);
+    const step = ((Math.round(turn * steps) % steps) + steps) % steps;
+    const base = `${kind}|${color}|${tilt}|`;
+    const key = `${base}${size}|${step}`;
+    let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: 0 });
+    let shown = step;
+    // Until this heading is drawn, turn the nearest one that is, in any size.
+    for (let off = 1; !picture && off <= steps / 2; off++) {
+      for (const s of [(step + off) % steps, (step - off + steps) % steps]) {
+        for (const other of SIZES) picture ??= this.pictures.get(`${base}${other}|${s}`)?.canvas ?? null;
+        if (picture) {
+          shown = s;
+          break;
+        }
+      }
+    }
+    if (!picture) {
+      for (const other of SIZES) picture ??= this.pictures.get(`${base}${other}|${step}`)?.canvas ?? null;
+      if (!picture) return this.hurry(key);
+    }
+    const half = unit * OBJECT_REACH;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading - (shown / steps) * Math.PI * 2);
+    ctx.drawImage(picture, -half, -half, half * 2, half * 2);
+    ctx.restore();
+    return true;
+  }
+
+  /** A planet lit from its star, which is at 0, 0. */
+  drawPlanet(ctx: CanvasRenderingContext2D, id: string, classification: string, ringed: boolean, x: number, y: number, r: number, time: number, pxPerWorld: number): boolean {
+    const kind = Math.max(0, PLANET_KINDS.indexOf(classification));
+    const reach = ringed ? 2.1 : 1.34;
+    const size = this.sizeFor(r * reach * 2 * pxPerWorld);
+    const away = Math.hypot(x, y) || 1;
+    const spin = this.rule.spinSec;
+    const picture = this.get(
+      {
+        key: `planet|${id}|${size}`, shader: 'planet', kind, ring: ringed, w: size, h: size, q: reach,
+        c: [idNumber(id, 1) * 10, idNumber(id, 2) * 10, idNumber(id, 3) * 10],
+        v: [-x / away, y / away],
+        t: (spin ? time * 0.02 : 0) + idNumber(id, 4) * 6,
+      },
+      // Small ones turn too little to see.
+      spin && size > 72 ? spin * (size > 384 ? 3 : 1) : 0,
+    ) ?? this.anySize(`planet|${id}|`);
+    if (!picture) return this.hurry(`planet|${id}|${size}`);
+    ctx.drawImage(picture, x - r * reach, y - r * reach, r * reach * 2, r * reach * 2);
+    return true;
+  }
+
+  drawSun(ctx: CanvasRenderingContext2D, color: string, r: number, time: number, pxPerWorld: number): boolean {
+    const reach = 5;
+    const size = this.sizeFor(r * reach * 2 * pxPerWorld);
+    const spin = this.rule.spinSec;
+    const picture = this.get(
+      { key: `sun|${color}|${size}`, shader: 'sun', kind: 0, w: size, h: size, q: reach, c: hexToRgb(color), v: [0, 0], t: spin ? time : 0 },
+      spin * 4,
+    ) ?? this.anySize(`sun|${color}|`);
+    if (!picture) return false;
+    ctx.drawImage(picture, -r * reach, -r * reach, r * reach * 2, r * reach * 2);
+    return true;
+  }
+
+  private hurry(key: string): false {
+    const job = this.queue.get(key);
+    if (job) job.urgent = true;
+    return false;
+  }
+
+  /** The gas clouds of a system, soft enough to be stretched over the whole screen. */
+  sky(id: string, zone: number, wide: boolean): HTMLCanvasElement | null {
+    const h = this.quality === 'low' ? 180 : 360;
+    return this.get({
+      key: `sky|${id}|${wide}`, shader: 'sky', kind: 0, w: wide ? h * 2 : h, h: wide ? h : h * 2, q: 1,
+      c: [idNumber(id, 5) * 40, idNumber(id, 6) * 40, idNumber(id, 7) * 40], v: [zone, 0], t: 0,
+    });
+  }
+
+  /** A soft round light, for flashes and trails. */
+  glow(color: string): HTMLCanvasElement {
+    let c = this.glows.get(color);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d')!;
+    const [r, g, b] = hexToRgb(color).map((v) => Math.round(v * 255));
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, `rgba(${(r + 510) / 3}, ${(g + 510) / 3}, ${(b + 510) / 3}, 1)`);
+    grad.addColorStop(0.22, `rgba(${r}, ${g}, ${b}, 0.62)`);
+    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.16)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+    this.glows.set(color, c);
+    return c;
+  }
+
+  private anySize(prefix: string): HTMLCanvasElement | null {
+    for (const s of SIZES) {
+      const p = this.pictures.get(prefix + s);
+      if (p) return p.canvas;
+    }
+    return null;
+  }
+
+  private get(job: Job, redrawSec = 0): HTMLCanvasElement | null {
+    if (!this.gl) return this.pictures.get(job.key)?.canvas ?? null;
+    const now = performance.now();
+    const have = this.pictures.get(job.key);
+    if (!have) {
+      this.queue.set(job.key, job);
+      return null;
+    }
+    have.usedAt = now;
+    if (redrawSec && now - have.drawnAt > redrawSec * 1000) this.queue.set(job.key, job);
+    return have.canvas;
+  }
+
+  /** Draws what was asked for, within the frame's budget. Things still shown as plain shapes come first, and turning planets last. */
+  work(): void {
+    const gl = this.gl;
+    if (!gl || !this.queue.size) return;
+    const started = performance.now();
+    if (started < this.restUntil) {
+      this.queue.clear();
+      return;
+    }
+    let px = 0;
+    const rank = (j: Job) => (j.urgent ? 0 : this.pictures.has(j.key) ? 2 : 1);
+    const jobs = [...this.queue.values()].sort((a, b) => rank(a) - rank(b));
+    let compiled = 0;
+    let redrawn = 0;
+    for (const job of jobs) {
+      const again = this.pictures.has(job.key);
+      if (again && redrawn >= 1) continue;
+      const { program, isNew } = this.program(job);
+      if (isNew && ++compiled >= 2) break;
+      if (program === null) this.queue.delete(job.key);
+      if (!program?.ready) continue;
+      this.queue.delete(job.key);
+      this.paint(gl, program, job);
+      if (again) redrawn++;
+      px += job.w * job.h;
+      const spent = performance.now() - started;
+      if (spent > BUDGET_MS) this.restUntil = started + spent * 3;
+      if (spent > BUDGET_MS || px >= this.rule.framePx) break;
+    }
+    // Wishes from things no longer on screen are dropped; those still there ask again.
+    this.queue.clear();
+    this.trim();
+  }
+
+  private program(job: Job): { program: Program | null; isNew: boolean } {
+    const gl = this.gl!;
+    const id = `${job.shader}|${job.kind}|${job.ring ?? false}`;
+    const known = this.programs.get(id);
+    if (known !== undefined) {
+      if (known && !known.ready) {
+        // Asking for the result too soon would make the browser wait for it.
+        if (this.parallel && !gl.getProgramParameter(known.program, 0x91b1)) return { program: known, isNew: false };
+        if (!gl.getProgramParameter(known.program, gl.LINK_STATUS)) {
+          console.warn('Picture shader failed', id, gl.getProgramInfoLog(known.program));
+          this.programs.set(id, null);
+          return { program: null, isNew: false };
+        }
+        for (const n of 'RQTCV') known.uniforms[n] = gl.getUniformLocation(known.program, n);
+        known.ready = true;
+      }
+      return { program: known, isNew: false };
+    }
+    const program = gl.createProgram();
+    if (!program) return { program: null, isNew: false };
+    const sources: [number, string][] = [
+      [gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],
+      [gl.FRAGMENT_SHADER, shaderSource(job.shader, job.kind, job.ring)],
+    ];
+    for (const [type, source] of sources) {
+      const shader = gl.createShader(type);
+      if (!shader) return { program: null, isNew: false };
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.bindAttribLocation(program, 0, 'a');
+    gl.linkProgram(program);
+    const made: Program = { program, ready: false, uniforms: {} };
+    this.programs.set(id, made);
+    return { program: made, isNew: true };
+  }
+
+  private paint(gl: WebGLRenderingContext, { program, uniforms: u }: Program, job: Job): void {
+    // Drawn larger than kept, which smooths the edges.
+    const over = this.quality === 'low' || job.shader === 'sky' || Math.max(job.w, job.h) > 400 ? 1 : 1.5;
+    const w = Math.round(job.w * over);
+    const h = Math.round(job.h * over);
+    if (this.surface.width < w) this.surface.width = w;
+    if (this.surface.height < h) this.surface.height = h;
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(program);
+    gl.uniform2f(u.R, w, h);
+    gl.uniform1f(u.Q, job.q);
+    gl.uniform1f(u.T, job.t);
+    gl.uniform3f(u.C, ...job.c);
+    gl.uniform2f(u.V, ...job.v);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const now = performance.now();
+    let picture = this.pictures.get(job.key);
+    if (!picture) {
+      const canvas = document.createElement('canvas');
+      canvas.width = job.w;
+      canvas.height = job.h;
+      picture = { canvas, usedAt: now, drawnAt: now };
+      this.pictures.set(job.key, picture);
+      this.pixels += job.w * job.h;
+    }
+    picture.drawnAt = now;
+    const ctx = picture.canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, job.w, job.h);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.surface, 0, this.surface.height - h, w, h, 0, 0, job.w, job.h);
+  }
+
+  private trim(): void {
+    const limit = (this.rule.cacheMb * 1024 * 1024) / 4;
+    if (this.pixels <= limit) return;
+    for (const [key, p] of [...this.pictures].sort((a, b) => a[1].usedAt - b[1].usedAt)) {
+      this.pictures.delete(key);
+      this.pixels -= p.canvas.width * p.canvas.height;
+      if (this.pixels <= limit * 0.8) return;
+    }
+  }
+}
