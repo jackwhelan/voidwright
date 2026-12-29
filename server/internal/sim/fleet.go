@@ -677,7 +677,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 					ship.Angle = math.Atan2(dr.Y-ship.Y, dr.X-ship.X)
 
 					if dist <= escortDef.WeaponRange {
-						damageDrone(dr, escortDef.WeaponDPS*dt, 1, 1)
+						damageDrone(sys.Drones, dr, escortDef.WeaponDPS*dt, 1, 1, catalog.Rules.Combat.TurretPierce)
 						sys.Beams = append(sys.Beams, catalog.BeamEffect{
 							Kind:  "laser",
 							X1:    ship.X,

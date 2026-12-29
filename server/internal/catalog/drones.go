@@ -1,0 +1,161 @@
+package catalog
+
+import "fmt"
+
+// DroneMove is how a drone flies while it hunts a player.
+type DroneMove string
+
+const (
+	MoveCircle   DroneMove = "circle"   // keeps its distance and weaves
+	MoveSurround DroneMove = "surround" // takes its own place around the player
+	MoveSupport  DroneMove = "support"  // hides behind a Warden, or keeps its distance
+	MoveCircuit  DroneMove = "circuit"  // runs in a circle around the place it guards
+)
+
+// ShotMine is the kind of a mine, which is sent as a projectile that does not move.
+const ShotMine WeaponType = "mine"
+
+type DroneDef struct {
+	Variant      string    `json:"variant"`
+	Name         string    `json:"name"`
+	Label        string    `json:"label"`
+	Tip          string    `json:"tip"`
+	Hull         float64   `json:"hull"`
+	Shield       float64   `json:"shield"`
+	ShieldRegen  float64   `json:"shieldRegen"`
+	Armour       float64   `json:"armour"` // share of hull damage kept out, unless the weapon pierces it
+	Radius       float64   `json:"radius"`
+	Speed        float64   `json:"speed"`
+	AggroRange   float64   `json:"aggroRange"`
+	Move         DroneMove `json:"move"`
+	Standoff     float64   `json:"standoff"` // distance kept from the player, or from the guarded place on a circuit
+	DPS          float64   `json:"dps"`
+	FireInterval float64   `json:"fireInterval"`
+	ShotSpeed    float64   `json:"shotSpeed"`
+	WeaponRange  float64   `json:"weaponRange"`
+	Beam         *struct {
+		ChargeSec   float64 `json:"chargeSec"`
+		LockSec     float64 `json:"lockSec"` // it follows its target until this long before it fires
+		CooldownSec float64 `json:"cooldownSec"`
+		Damage      float64 `json:"damage"`
+		Length      float64 `json:"length"`
+		Width       float64 `json:"width"`
+	} `json:"beam"`
+	Ward *struct {
+		Radius float64 `json:"radius"`
+		Share  float64 `json:"share"` // of the damage to other drones, kept out while its shield holds
+	} `json:"ward"`
+	Repair *struct {
+		Range      float64 `json:"range"`
+		HullPerSec float64 `json:"hullPerSec"`
+	} `json:"repair"`
+	Mines *struct {
+		EverySec float64 `json:"everySec"`
+		ArmSec   float64 `json:"armSec"`
+		LifeSec  float64 `json:"lifeSec"`
+		Radius   float64 `json:"radius"`
+		Damage   float64 `json:"damage"`
+	} `json:"mines"`
+	PointDefence *struct {
+		Range    float64 `json:"range"`
+		EverySec float64 `json:"everySec"` // to shoot down one missile
+	} `json:"pointDefence"`
+	Data int `json:"data"` // combat data in its wreck
+	Loot []struct {
+		ID  ResourceID `json:"id"`
+		Min int        `json:"min"`
+		Max int        `json:"max"`
+	} `json:"loot"`
+}
+
+// DroneGroup is a set of drones that guard one place together.
+type DroneGroup struct {
+	Hazard int      `json:"hazard"`
+	Weight int      `json:"weight"`
+	Drones []string `json:"drones"`
+}
+
+type droneData struct {
+	WreckMergeRange float64      `json:"wreckMergeRange"` // a new wreck this close to another joins it
+	CoverDistance   float64      `json:"coverDistance"`   // how far behind a Warden supporters stay
+	Types           []DroneDef   `json:"types"`
+	Groups          []DroneGroup `json:"groups"`
+}
+
+const (
+	DroneScout    = "scout"
+	DroneSentinel = "sentinel"
+)
+
+var (
+	Drones     = mustLoad[droneData]("drones.json")
+	DroneTypes = index(Drones.Types, func(d DroneDef) string { return d.Variant })
+)
+
+// GuardGroups are the groups found at a hazard level.
+func GuardGroups(hazard int) []DroneGroup {
+	var out []DroneGroup
+	for _, g := range Drones.Groups {
+		if g.Hazard == hazard {
+			out = append(out, g)
+		}
+	}
+	return out
+}
+
+func validateDrones() error {
+	if Drones.WreckMergeRange <= 0 || Drones.CoverDistance <= 0 {
+		return fmt.Errorf("drones need a wreck merge range and a cover distance")
+	}
+	for id, d := range DroneTypes {
+		if d.Name == "" || d.Label == "" || d.Tip == "" || d.Hull <= 0 || d.Radius <= 0 || d.Speed <= 0 || d.AggroRange <= 0 ||
+			d.Standoff <= 0 || d.WeaponRange <= 0 || d.Data <= 0 || len(d.Loot) == 0 {
+			return fmt.Errorf("drone %q is incomplete", id)
+		}
+		if d.Armour < 0 || d.Armour >= 1 || (d.DPS > 0) != (d.FireInterval > 0) || (d.DPS > 0) != (d.ShotSpeed > 0) || (d.DPS <= 0 && d.Beam == nil) {
+			return fmt.Errorf("drone %q needs armour below 1 and a way to attack", id)
+		}
+		switch d.Move {
+		case MoveCircle, MoveSurround, MoveSupport, MoveCircuit:
+		default:
+			return fmt.Errorf("drone %q moves in an unknown way %q", id, d.Move)
+		}
+		for _, part := range []any{d.Beam, d.Ward, d.Repair, d.Mines, d.PointDefence} {
+			if err := requireNonZero(part); err != nil {
+				return fmt.Errorf("drone %q: %w", id, err)
+			}
+		}
+		if b := d.Beam; b != nil && (b.LockSec > b.ChargeSec || b.ChargeSec < 1.5) {
+			return fmt.Errorf("drone %q must warn for at least 1.5 seconds before its beam", id)
+		}
+		if m := d.Mines; m != nil && m.ArmSec >= m.LifeSec {
+			return fmt.Errorf("drone %q lays mines that never arm", id)
+		}
+		for _, l := range d.Loot {
+			if _, ok := Resources[l.ID]; !ok || l.Min <= 0 || l.Max < l.Min {
+				return fmt.Errorf("drone %q has bad loot %q", id, l.ID)
+			}
+		}
+	}
+	for hazard := 1; hazard <= 3; hazard++ {
+		groups := GuardGroups(hazard)
+		if len(groups) == 0 {
+			return fmt.Errorf("no drones guard hazard %d", hazard)
+		}
+		for _, g := range groups {
+			if g.Weight <= 0 || len(g.Drones) == 0 {
+				return fmt.Errorf("a drone group at hazard %d is incomplete", hazard)
+			}
+			for i, v := range g.Drones {
+				if _, ok := DroneTypes[v]; !ok {
+					return fmt.Errorf("a drone group names unknown drone %q", v)
+				}
+				// Relics are placed by a Sentinel's position in its system.
+				if (v == DroneSentinel) != (hazard > 1 && i == 0) {
+					return fmt.Errorf("groups above hazard 1 need one sentinel, in first place")
+				}
+			}
+		}
+	}
+	return nil
+}

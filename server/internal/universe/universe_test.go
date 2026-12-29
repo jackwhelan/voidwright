@@ -40,7 +40,7 @@ func TestArchipelagoParityGolden(t *testing.T) {
 	}
 
 	hVela := HydrateStarSystem(vela0, nil)
-	if len(hVela.Planets) != 4 || len(hVela.Derelicts) != 1 || len(hVela.Drones) != 3 {
+	if len(hVela.Planets) != 4 || len(hVela.Derelicts) != 1 || len(hVela.Drones) != 2 {
 		t.Fatalf("vela-0 counts wrong: p=%d der=%d drn=%d", len(hVela.Planets), len(hVela.Derelicts), len(hVela.Drones))
 	}
 	if hVela.Derelicts[0].Loot[catalog.ResourceRelic] != 1 {

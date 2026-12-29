@@ -268,6 +268,10 @@
     {"do": "duel", "name": "autocannon duel", "seconds": 8, "weapon": "autocannon_t2", "drones": [[220, 0]]},
     {"do": "duel", "name": "railgun wakes a far drone", "seconds": 6, "weapon": "railgun_t3", "drones": [[400, 0]]},
     {"do": "duel", "name": "lance focus", "seconds": 4, "weapon": "weapon_t3", "drones": [[180, 0], [230, 5]]},
-    {"do": "duel", "name": "missiles hit a group", "seconds": 7, "weapon": "missiles_t2", "drones": [[250, 40], [270, 70], [260, -200]]}
+    {"do": "duel", "name": "missiles hit a group", "seconds": 7, "weapon": "missiles_t2", "drones": [[250, 40], [270, 70], [260, -200]]},
+    {"do": "duel", "name": "swarm surrounds", "seconds": 10, "weapon": "missiles_t3", "drones": [[250, 0], [260, 60], [260, -60], [300, 30], [300, -30], [320, 0]], "group": ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"]},
+    {"do": "duel", "name": "warden covers a mender and a marksman", "seconds": 12, "weapon": "railgun_t3", "drones": [[250, 0], [330, 40], [330, -40]], "group": ["warden", "marksman", "mender"]},
+    {"do": "duel", "name": "minelayer runs its circuit", "seconds": 9, "weapon": "autocannon_t2", "drones": [[220, 0], [200, 60]], "group": ["minelayer", "scout"]},
+    {"do": "duel", "name": "sentinel shoots down missiles", "seconds": 12, "weapon": "missiles_t3", "drones": [[250, 0], [300, 60]], "group": ["sentinel", "mender"]}
   ]
 }

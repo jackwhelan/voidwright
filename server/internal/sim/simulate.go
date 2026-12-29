@@ -513,14 +513,18 @@ func (s *simulation) expedition(b *simPlayer) bool {
 			s.w.transferLootLocked(b.ps, stats, der.Loot)
 			der.Salvaged, der.Loot = true, map[catalog.ResourceID]int{}
 		}
+		fought := map[[2]float64]bool{}
 		inst.State.Drones = slices.DeleteFunc(inst.State.Drones, func(d catalog.DroneEntity) bool {
 			if d.Loot[catalog.ResourceRelic] == 0 && !drones {
 				return false
 			}
 			inst.bury(d)
-			b.spend(simApproachSec + simFightSec)
+			if at := [2]float64{d.AnchorX, d.AnchorY}; !fought[at] { // a group is one fight
+				fought[at] = true
+				b.spend(simApproachSec + simFightSec)
+			}
 			s.w.transferLootLocked(b.ps, stats, d.Loot)
-			s.w.addDataLocked(b.ps, catalog.ResourceDataCombat, droneData(d), "world:salvage")
+			s.w.addDataLocked(b.ps, catalog.ResourceDataCombat, catalog.DroneTypes[d.Variant].Data, "world:salvage")
 			return true
 		})
 	}

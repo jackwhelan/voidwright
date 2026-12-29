@@ -124,6 +124,7 @@ import {
   type SurveyFocus,
 } from './expedition';
 import { countLabs, holdSize, researchBonus, researchEffect, researchGoods, stepResearch, TUNINGS, upgradeResearch } from './research';
+import { damageDrone, DRONE_TYPES, DRONES, huntVelocity, MINES } from './drones';
 import { createProfile, createSurface, PLANET_RULES, planetSeed, type PlanetProfile, type PlanetSurface } from './planets';
 import { hashString } from './prng';
 
@@ -165,7 +166,7 @@ function extractTrailingNumber(id: string): number {
 }
 
 function droneHitRadius(drone: DroneEntity): number {
-  return drone.variant === 'sentinel' ? 22 : 16;
+  return DRONE_TYPES[drone.variant].radius;
 }
 
 function shotSpeed(type: WeaponType): number {
@@ -1148,7 +1149,7 @@ export class VoidwrightSim {
     }
     if (hit) {
       reach = Math.min(best, reach);
-      this.hitDrone(hit, stats.weaponDps * seconds, stats.shieldDamage, stats.hullDamage);
+      this.hitDrone(hit, stats.weaponType, stats.weaponDps * seconds, stats.shieldDamage, stats.hullDamage);
     }
     this.activeSystem.beams.push({
       kind: 'lance',
@@ -1161,17 +1162,12 @@ export class VoidwrightSim {
     return hit !== null;
   }
 
-  /** Damage from the player's weapon, which draws the drone's attention. */
-  private hitDrone(drone: DroneEntity, amount: number, shieldMult = 1, hullMult = 1): void {
-    drone.hitDelay = RULES.combat.hitDelaySec;
-    drone.alertLeft = RULES.combat.alertSec;
-    let rem = amount;
-    if (drone.shield > 0) {
-      const absorbed = Math.min(drone.shield, rem * shieldMult);
-      drone.shield -= absorbed;
-      rem -= absorbed / shieldMult;
+  /** Damage from the player's weapon, which draws the attention of the whole group. */
+  private hitDrone(drone: DroneEntity, weapon: WeaponType, amount: number, shieldMult = 1, hullMult = 1): void {
+    damageDrone(this.activeSystem.drones, drone, amount, shieldMult, hullMult, RULES.combat.pierce[weapon]);
+    for (const o of this.activeSystem.drones) {
+      if (o.anchorX === drone.anchorX && o.anchorY === drone.anchorY) o.alertLeft = RULES.combat.alertSec;
     }
-    if (rem > 0) drone.hull -= rem * hullMult;
     if (drone.hull <= 0) this.handleDroneDestroyed(drone, false);
   }
 
@@ -1343,13 +1339,17 @@ export class VoidwrightSim {
     const p = this.player;
 
     for (const drone of this.activeSystem.drones) {
+      const def = DRONE_TYPES[drone.variant];
       drone.fireCooldown = Math.max(0, drone.fireCooldown - dt);
       drone.hitDelay = Math.max(0, (drone.hitDelay ?? 0) - dt);
       drone.alertLeft = Math.max(0, (drone.alertLeft ?? 0) - dt);
       if (drone.hitDelay === 0) {
-        drone.shield = Math.min(drone.maxShield, drone.shield + (drone.variant === 'sentinel' ? 4 : 2) * dt);
+        drone.shield = Math.min(drone.maxShield, drone.shield + def.shieldRegen * dt);
       }
-      if (this.stepDroneBeam(drone, dt)) {
+      this.stepDroneSupport(drone, dt);
+      const distToPlayer = Math.hypot(p.x - drone.x, p.y - drone.y);
+      const canAggro = !p.dockedStationId && distToPlayer <= this.sightOf(drone);
+      if (this.stepDroneBeam(drone, canAggro, dt)) {
         const k = Math.min(1, 3.8 * dt);
         drone.vx -= drone.vx * k;
         drone.vy -= drone.vy * k;
@@ -1358,45 +1358,36 @@ export class VoidwrightSim {
         continue;
       }
 
-      const distToPlayer = Math.hypot(p.x - drone.x, p.y - drone.y);
-      const canAggro = !p.dockedStationId && distToPlayer <= this.sightOf(drone);
-
       if (canAggro) {
-        const dx = p.x - drone.x;
-        const dy = p.y - drone.y;
-        const d = Math.max(1, distToPlayer);
-        const ux = dx / d;
-        const uy = dy / d;
-        const desiredRange = drone.weaponRange * 0.68;
-
-        let dvx = 0;
-        let dvy = 0;
-        if (d > desiredRange + 26) {
-          dvx = ux * drone.speed;
-          dvy = uy * drone.speed;
-        } else if (d < desiredRange - 30) {
-          dvx = -ux * drone.speed * 0.65;
-          dvy = -uy * drone.speed * 0.65;
-        } else {
-          // Weave from side to side, so that shots have to be aimed.
-          const strafe = drone.speed * RULES.combat.droneStrafeShare * (Math.sin(this.simTime * 1.3 + drone.anchorX) < 0 ? -1 : 1);
-          dvx = -uy * strafe;
-          dvy = ux * strafe;
-        }
-
+        const [dvx, dvy] = huntVelocity(this.activeSystem.drones, drone, p, distToPlayer, this.simTime);
         drone.vx += (dvx - drone.vx) * Math.min(1, 3.8 * dt);
         drone.vy += (dvy - drone.vy) * Math.min(1, 3.8 * dt);
-        drone.angle = Math.atan2(dy, dx);
-
+        drone.angle = Math.atan2(p.y - drone.y, p.x - drone.x);
+        if (def.mines) {
+          drone.mineCooldown = Math.max(0, (drone.mineCooldown ?? 0) - dt);
+          if (drone.mineCooldown === 0) {
+            drone.mineCooldown = def.mines.everySec;
+            this.activeSystem.projectiles.push({
+              id: `proj-${this.nextProjectileId++}`,
+              kind: 'mine',
+              fromPlayer: false,
+              x: drone.x,
+              y: drone.y,
+              vx: 0,
+              vy: 0,
+              life: def.mines.lifeSec,
+              color: '#e05a4f',
+              damage: def.mines.damage,
+            });
+          }
+        }
         drone.beamCooldown = Math.max(0, (drone.beamCooldown ?? 0) - dt);
-        const beam = RULES.combat.beam;
-        if (drone.variant === 'sentinel' && drone.beamCooldown === 0 && distToPlayer <= beam.length * 0.9) {
-          // It strikes where the target is heading, so flying straight on is no escape.
-          drone.angle = Math.atan2(dy + p.vy * beam.chargeSec, dx + p.vx * beam.chargeSec);
-          drone.beam = { angle: drone.angle, secLeft: beam.chargeSec };
-        } else if (distToPlayer <= drone.weaponRange && drone.fireCooldown <= 0) {
-          drone.fireCooldown = drone.variant === 'sentinel' ? 0.65 : 0.85;
-          const speed = RULES.combat.droneShotSpeed;
+        if (def.beam && drone.beamCooldown === 0 && distToPlayer <= def.beam.length * 0.9) {
+          drone.angle = this.leadAngle(drone, def.beam.chargeSec);
+          drone.beam = { angle: drone.angle, secLeft: def.beam.chargeSec };
+        } else if (def.dps > 0 && distToPlayer <= drone.weaponRange && drone.fireCooldown <= 0) {
+          drone.fireCooldown = def.fireInterval;
+          const speed = def.shotSpeed;
           const angle = computeInterceptAngle(drone.x, drone.y, p.x, p.y, p.vx, p.vy, speed);
           this.activeSystem.projectiles.push({
             id: `proj-${this.nextProjectileId++}`,
@@ -1441,17 +1432,22 @@ export class VoidwrightSim {
 
       let hit = false;
       if (proj.fromPlayer) {
+        const weapon = proj.kind as WeaponType;
         for (const drone of this.activeSystem.drones) {
           if (segmentDistance(fromX, fromY, proj.x, proj.y, drone.x, drone.y) <= droneHitRadius(drone)) {
             hit = true;
             const struck =
-              proj.kind === 'missiles'
+              weapon === 'missiles'
                 ? this.activeSystem.drones.filter((o) => Math.hypot(o.x - drone.x, o.y - drone.y) <= RULES.combat.missile.blastRadius)
                 : [drone];
-            for (const o of struck) this.hitDrone(o, proj.damage * (o === drone ? 1 : RULES.combat.missile.blastShare), proj.shieldMult, proj.hullMult);
+            for (const o of struck) this.hitDrone(o, weapon, proj.damage * (o === drone ? 1 : RULES.combat.missile.blastShare), proj.shieldMult, proj.hullMult);
             break;
           }
         }
+      } else if (proj.kind === 'mine') {
+        // It goes off once it has armed, if the player is near.
+        hit = !p.dockedStationId && proj.life <= MINES.lifeSec - MINES.armSec && Math.hypot(p.x - proj.x, p.y - proj.y) <= MINES.radius;
+        if (hit) this.takeHit(proj.damage);
       } else if (!p.dockedStationId) {
         if (segmentDistance(fromX, fromY, proj.x, proj.y, p.x, p.y) <= 16) {
           hit = true;
@@ -1464,13 +1460,57 @@ export class VoidwrightSim {
     this.activeSystem.projectiles = remainingProj;
   }
 
-  /** Charges and fires a Sentinel's beam, and reports whether it is busy with one. */
-  private stepDroneBeam(drone: DroneEntity, dt: number): boolean {
+  /** Repairs the most damaged drone in reach, and shoots down a missile. */
+  private stepDroneSupport(drone: DroneEntity, dt: number): void {
+    const { repair, pointDefence } = DRONE_TYPES[drone.variant];
+    const sys = this.activeSystem;
+    if (repair) {
+      let worst: DroneEntity | null = null;
+      let share = 1;
+      for (const o of sys.drones) {
+        if (o !== drone && o.hull / o.maxHull < share && Math.hypot(o.x - drone.x, o.y - drone.y) <= repair.range) {
+          worst = o;
+          share = o.hull / o.maxHull;
+        }
+      }
+      if (worst) {
+        worst.hull = Math.min(worst.maxHull, worst.hull + repair.hullPerSec * dt);
+        sys.beams.push({ kind: 'repair', x1: drone.x, y1: drone.y, x2: worst.x, y2: worst.y, color: '#8fd694' });
+      }
+    }
+    if (pointDefence) {
+      drone.defenceCooldown = Math.max(0, (drone.defenceCooldown ?? 0) - dt);
+      if (drone.defenceCooldown > 0) return;
+      const at = sys.projectiles.findIndex(
+        (o) => o.fromPlayer && o.kind === 'missiles' && Math.hypot(o.x - drone.x, o.y - drone.y) <= pointDefence.range,
+      );
+      if (at < 0) return;
+      drone.defenceCooldown = pointDefence.everySec;
+      const [shot] = sys.projectiles.splice(at, 1);
+      sys.beams.push({ kind: 'laser', x1: drone.x, y1: drone.y, x2: shot.x, y2: shot.y, color: '#e05a4f' });
+    }
+  }
+
+  /** Points at where the player will be, so that flying straight on is no escape. */
+  private leadAngle(drone: DroneEntity, sec: number): number {
+    const p = this.player;
+    return Math.atan2(p.y - drone.y + p.vy * sec, p.x - drone.x + p.vx * sec);
+  }
+
+  /**
+   * Charges and fires a drone's beam, and reports whether it is busy with one. The beam follows
+   * the player, while the drone still sees them, until it locks.
+   */
+  private stepDroneBeam(drone: DroneEntity, seesPlayer: boolean, dt: number): boolean {
     if (!drone.beam) return false;
-    const r = RULES.combat.beam;
+    const r = DRONE_TYPES[drone.variant].beam!;
     const p = this.player;
     const before = drone.beam.secLeft;
     drone.beam.secLeft -= dt;
+    if (seesPlayer && drone.beam.secLeft >= r.lockSec) {
+      drone.angle = this.leadAngle(drone, drone.beam.secLeft);
+      drone.beam.angle = drone.angle;
+    }
     if (before > 0 && drone.beam.secLeft <= 0 && !p.dockedStationId) {
       const cos = Math.cos(drone.beam.angle);
       const sin = Math.sin(drone.beam.angle);
@@ -1495,19 +1535,24 @@ export class VoidwrightSim {
     this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.id !== drone.id);
     this.statsTracker.dronesDestroyed += 1;
 
-    const wreck: WreckEntity = {
-      id: `wreck-${this.nextWreckId++}`,
-      name: `${drone.name} Wreck`,
-      origin: 'drone',
-      x: drone.x,
-      y: drone.y,
-      cargo: {
-        ...drone.loot,
-        data_combat: drone.variant === 'sentinel' ? RULES.research.dataPerSentinel : RULES.research.dataPerDrone,
-      },
-      createdAt: this.simTime,
-    };
-    this.activeSystem.wrecks.push(wreck);
+    const wrecks = this.activeSystem.wrecks;
+    const loot: WreckEntity['cargo'] = { ...drone.loot, data_combat: DRONE_TYPES[drone.variant].data };
+    let wreck = wrecks.find((w) => w.origin === 'drone' && Math.hypot(w.x - drone.x, w.y - drone.y) <= DRONES.wreckMergeRange);
+    if (wreck) {
+      wreck.name = 'Drone Wreckage';
+      for (const [id, n] of Object.entries(loot) as [ResourceId, number][]) wreck.cargo[id] = (wreck.cargo[id] ?? 0) + n;
+    } else {
+      wreck = {
+        id: `wreck-${this.nextWreckId++}`,
+        name: `${drone.name} Wreck`,
+        origin: 'drone',
+        x: drone.x,
+        y: drone.y,
+        cargo: loot,
+        createdAt: this.simTime,
+      };
+      wrecks.push(wreck);
+    }
     if (this.player.selectedTargetId === drone.id) this.player.selectedTargetId = wreck.id;
 
     if (byDefenses) {

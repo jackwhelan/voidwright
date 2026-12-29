@@ -7,9 +7,9 @@ The map has **408 systems** in 82 clusters. Clusters are separated by empty stre
 | Zone | Systems | Distance from Cradle | Hazard | What is there |
 |---|---|---|---|---|
 | **Core** | 6 | 0–8 LY | None | Ferrite, Silicate, Deuterium. No drones. |
-| **Frontier** (Vela Reach, Kestrel Rim) | 10 | 22–34 LY | 1, radiation | Helion-3, a few relics, 1–3 drones a system |
-| **Deep Void**, near (Ashen Drift and parts of Cygnus Hollow) | 13 | 35–63 LY | 2, grav-shear | Aetherite, Helion-3, 2–4 drones a system |
-| **Deep Void**, far | 379 | Up to 317 LY | 3, ion storms | The same, further out |
+| **Frontier** (Vela Reach, Kestrel Rim) | 10 | 22–34 LY | 1, radiation | Helion-3, a few relics, 1–6 drones a system |
+| **Deep Void**, near (Ashen Drift and parts of Cygnus Hollow) | 13 | 35–63 LY | 2, grav-shear | Aetherite, Helion-3, a Sentinel and 1–6 others a system |
+| **Deep Void**, far | 379 | Up to 317 LY | 3, ion storms | The same, with stronger groups of drones |
 
 The six Core systems are Cradle Prime, Anvil Belt, Ochre Gate, Loom Reach, Skerry Watch and Meridian Edge. Only Cradle Prime has a station to begin with.
 

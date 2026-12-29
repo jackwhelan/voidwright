@@ -164,11 +164,13 @@ type GameRules struct {
 		AlertSec            float64 `json:"alertSec"`   // how long a drone hunts whoever shot it
 		AlertSight          float64 `json:"alertSight"` // how much further it notices them meanwhile
 		// Per weapon type. Heat is the share of the limit gained while firing by hand.
-		HeatPerSec map[WeaponType]float64 `json:"heatPerSec"`
-		ShotSpeed  map[WeaponType]float64 `json:"shotSpeed"` // a lance hits at once
-		ShieldMult map[WeaponType]float64 `json:"shieldMult"`
-		HullMult   map[WeaponType]float64 `json:"hullMult"`
-		Lance      struct {
+		HeatPerSec   map[WeaponType]float64 `json:"heatPerSec"`
+		ShotSpeed    map[WeaponType]float64 `json:"shotSpeed"` // a lance hits at once
+		ShieldMult   map[WeaponType]float64 `json:"shieldMult"`
+		HullMult     map[WeaponType]float64 `json:"hullMult"`
+		Pierce       map[WeaponType]float64 `json:"pierce"`       // share of armour ignored
+		TurretPierce float64                `json:"turretPierce"` // the same for turrets, batteries and escorts
+		Lance        struct {
 			FocusSec  float64 `json:"focusSec"`  // time on target until full damage
 			FocusMult float64 `json:"focusMult"` // damage at full focus
 			Width     float64 `json:"width"`
@@ -180,15 +182,7 @@ type GameRules struct {
 			BlastShare  float64 `json:"blastShare"` // damage to drones near the one it hits
 			ReloadSec   float64 `json:"reloadSec"`  // to rebuild one missile
 		} `json:"missile"`
-		DroneShotSpeed   float64 `json:"droneShotSpeed"`
 		DroneStrafeShare float64 `json:"droneStrafeShare"`
-		Beam             struct {
-			ChargeSec   float64 `json:"chargeSec"`
-			CooldownSec float64 `json:"cooldownSec"`
-			Damage      float64 `json:"damage"`
-			Length      float64 `json:"length"`
-			Width       float64 `json:"width"`
-		} `json:"beam"`
 	} `json:"combat"`
 	Structure struct {
 		DockRadius         float64 `json:"dockRadius"`
@@ -197,17 +191,15 @@ type GameRules struct {
 		TurretRange        float64 `json:"turretRange"`
 	} `json:"structure"`
 	Research struct {
-		QueueSize       int     `json:"queueSize"`
-		LabSpeed        float64 `json:"labSpeed"` // extra speed from each lab
-		MaxLabs         int     `json:"maxLabs"`
-		OrePerData      int     `json:"orePerData"` // units mined by hand for one industrial data
-		DataPerDrone    int     `json:"dataPerDrone"`
-		DataPerSentinel int     `json:"dataPerSentinel"`
-		DataPerChart    int     `json:"dataPerChart"`
-		DataPerRelic    int     `json:"dataPerRelic"`
-		HullPerFerrite  float64 `json:"hullPerFerrite"`
-		TuneCredits     int64   `json:"tuneCredits"`
-		RelicSignals    int     `json:"relicSignals"` // systems a ping names before research
+		QueueSize      int     `json:"queueSize"`
+		LabSpeed       float64 `json:"labSpeed"` // extra speed from each lab
+		MaxLabs        int     `json:"maxLabs"`
+		OrePerData     int     `json:"orePerData"` // units mined by hand for one industrial data
+		DataPerChart   int     `json:"dataPerChart"`
+		DataPerRelic   int     `json:"dataPerRelic"`
+		HullPerFerrite float64 `json:"hullPerFerrite"`
+		TuneCredits    int64   `json:"tuneCredits"`
+		RelicSignals   int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
 }
 
@@ -363,7 +355,7 @@ func validate() error {
 	}
 	for _, t := range []WeaponType{WeaponAutocannon, WeaponRailgun, WeaponLance, WeaponMissiles} {
 		c := Rules.Combat
-		if c.HeatPerSec[t] <= 0 || c.ShieldMult[t] <= 0 || c.HullMult[t] <= 0 || (t != WeaponLance && c.ShotSpeed[t] <= 0) {
+		if c.HeatPerSec[t] <= 0 || c.ShieldMult[t] <= 0 || c.HullMult[t] <= 0 || c.Pierce[t] <= 0 || c.Pierce[t] > 1 || (t != WeaponLance && c.ShotSpeed[t] <= 0) {
 			return fmt.Errorf("combat rules for %q are incomplete", t)
 		}
 		for tier := 1; tier <= 3; tier++ {
@@ -415,6 +407,9 @@ func validate() error {
 		}
 	}
 	if err := validatePlanets(); err != nil {
+		return err
+	}
+	if err := validateDrones(); err != nil {
 		return err
 	}
 	return requireNonZero(Rules)
@@ -479,7 +474,7 @@ func validateTunings() error {
 }
 
 // requireNonZero catches rules left out of the file. Maps are checked above, where zero can be valid.
-func requireNonZero(rules GameRules) error {
+func requireNonZero(rules any) error {
 	raw, _ := json.Marshal(rules)
 	var tree map[string]interface{}
 	_ = json.Unmarshal(raw, &tree)

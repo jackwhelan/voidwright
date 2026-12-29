@@ -136,11 +136,11 @@
     "shotSpeed": { "autocannon": 920, "railgun": 1800, "missiles": 400 },
     "shieldMult": { "autocannon": 1.2, "railgun": 0.8, "lance": 1, "missiles": 0.9 },
     "hullMult": { "autocannon": 0.85, "railgun": 1.3, "lance": 1, "missiles": 1 },
+    "pierce": { "autocannon": 0.1, "railgun": 1, "lance": 0.5, "missiles": 0.5 },
+    "turretPierce": 0.5,
     "lance": { "focusSec": 2.5, "focusMult": 2, "width": 10 },
-    "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 8 },
-    "droneShotSpeed": 440,
-    "droneStrafeShare": 0.45,
-    "beam": { "chargeSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 }
+    "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 5 },
+    "droneStrafeShare": 0.45
   },
   "structure": {
     "dockRadius": 88,
@@ -153,8 +153,6 @@
     "labSpeed": 0.1,
     "maxLabs": 5,
     "orePerData": 50,
-    "dataPerDrone": 5,
-    "dataPerSentinel": 10,
     "dataPerChart": 1,
     "dataPerRelic": 20,
     "hullPerFerrite": 2,

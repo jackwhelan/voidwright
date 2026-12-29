@@ -330,33 +330,36 @@ type AsteroidNode struct {
 }
 
 type DroneEntity struct {
-	ID           string             `json:"id"`
-	Name         string             `json:"name"`
-	Variant      string             `json:"variant"`
-	X            float64            `json:"x"`
-	Y            float64            `json:"y"`
-	VX           float64            `json:"vx"`
-	VY           float64            `json:"vy"`
-	Angle        float64            `json:"angle"`
-	AnchorX      float64            `json:"anchorX"`
-	AnchorY      float64            `json:"anchorY"`
-	PatrolRadius float64            `json:"patrolRadius"`
-	AggroRange   float64            `json:"aggroRange"`
-	Hull         float64            `json:"hull"`
-	MaxHull      float64            `json:"maxHull"`
-	Shield       float64            `json:"shield"`
-	MaxShield    float64            `json:"maxShield"`
-	DPS          float64            `json:"dps"`
-	WeaponRange  float64            `json:"weaponRange"`
-	FireCooldown float64            `json:"fireCooldown"`
-	Speed        float64            `json:"speed"`
-	Loot         map[ResourceID]int `json:"loot"`
-	Returned     bool               `json:"returned,omitempty"` // came back after being destroyed
-	Beam         *DroneBeam         `json:"beam,omitempty"`
-	BeamCooldown float64            `json:"-"`
-	HitDelay     float64            `json:"-"` // shields do not recharge until it runs out
-	AlertLeft    float64            `json:"-"` // hunts AlertedBy from further away until it runs out
-	AlertedBy    string             `json:"-"`
+	ID              string             `json:"id"`
+	Name            string             `json:"name"`
+	Variant         string             `json:"variant"`
+	X               float64            `json:"x"`
+	Y               float64            `json:"y"`
+	VX              float64            `json:"vx"`
+	VY              float64            `json:"vy"`
+	Angle           float64            `json:"angle"`
+	AnchorX         float64            `json:"anchorX"`
+	AnchorY         float64            `json:"anchorY"`
+	PatrolRadius    float64            `json:"patrolRadius"`
+	AggroRange      float64            `json:"aggroRange"`
+	Hull            float64            `json:"hull"`
+	MaxHull         float64            `json:"maxHull"`
+	Shield          float64            `json:"shield"`
+	MaxShield       float64            `json:"maxShield"`
+	DPS             float64            `json:"dps"`
+	WeaponRange     float64            `json:"weaponRange"`
+	FireCooldown    float64            `json:"fireCooldown"`
+	Speed           float64            `json:"speed"`
+	Loot            map[ResourceID]int `json:"loot"`
+	Returned        bool               `json:"returned,omitempty"` // came back after being destroyed
+	Beam            *DroneBeam         `json:"beam,omitempty"`
+	BeamCooldown    float64            `json:"-"`
+	Slot            int                `json:"slot"` // place in its group
+	MineCooldown    float64            `json:"-"`
+	DefenceCooldown float64            `json:"-"` // until it can shoot down another missile
+	HitDelay        float64            `json:"-"` // shields do not recharge until it runs out
+	AlertLeft       float64            `json:"-"` // hunts AlertedBy from further away until it runs out
+	AlertedBy       string             `json:"-"`
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -390,7 +393,7 @@ type WreckEntity struct {
 
 type ProjectileEntity struct {
 	ID         string     `json:"id"`
-	Kind       WeaponType `json:"kind,omitempty"` // player shots only
+	Kind       WeaponType `json:"kind,omitempty"` // the weapon type of a player shot, or a mine
 	FromPlayer bool       `json:"fromPlayer"`
 	OwnerID    string     `json:"-"` // player credited with kills
 	X          float64    `json:"x"`

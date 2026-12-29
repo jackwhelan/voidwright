@@ -3,6 +3,7 @@
  * Zero DOM dependencies — designed to run headlessly in browser, tests, or Node server workers.
  */
 
+import type { DroneVariant } from './drones';
 import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
 import type { VaultAction } from './planets';
 
@@ -173,7 +174,9 @@ export interface DroneBeam {
 export interface DroneEntity {
   id: string;
   name: string;
-  variant: 'scout' | 'sentinel';
+  variant: DroneVariant;
+  /** Place in its group. */
+  slot?: number;
   x: number;
   y: number;
   vx: number;
@@ -194,6 +197,9 @@ export interface DroneEntity {
   loot: Partial<Record<ResourceId, number>>;
   beam?: DroneBeam;
   beamCooldown?: number;
+  mineCooldown?: number;
+  /** Until it can shoot down another missile. */
+  defenceCooldown?: number;
   /** Shields do not recharge until it runs out. */
   hitDelay?: number;
   /** Hunts whoever shot it from further away until it runs out. */
@@ -225,8 +231,8 @@ export interface WreckEntity {
 
 export interface ProjectileEntity {
   id: string;
-  /** Player shots only. */
-  kind?: WeaponType;
+  /** The weapon type of a player shot, or a mine. */
+  kind?: WeaponType | 'mine';
   fromPlayer: boolean;
   x: number;
   y: number;
@@ -241,7 +247,7 @@ export interface ProjectileEntity {
 }
 
 export interface BeamEffect {
-  kind: 'mining' | 'salvage' | 'laser' | 'lance';
+  kind: 'mining' | 'salvage' | 'laser' | 'lance' | 'repair';
   x1: number;
   y1: number;
   x2: number;

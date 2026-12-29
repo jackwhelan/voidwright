@@ -21,10 +21,11 @@ import {
   getOutpostUpgradeMaxLevel,
   RESEARCH_LIST,
 } from '../src/sim-core/phase1-catalog';
+import { DRONE_TYPES, type DroneVariant } from '../src/sim-core/drones';
 import { createProfile, createSites, createSurface, createVault, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
-import type { GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
+import type { DroneEntity, GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
 import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
 import { Explorer, siteEpochMs } from './explorer';
 
@@ -37,7 +38,7 @@ type Step =
   | { do: 'setCredits'; credits: number }
   | { do: 'setHull'; hull: number }
   | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
-  | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][] }
+  | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][]; group?: DroneVariant[] }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -145,7 +146,7 @@ function playScenario(sc: Scenario) {
         const p = s.player;
         p.equipped.weapon = step.weapon;
         Object.assign(p, {
-          x: 2000, y: 0, vx: 0, vy: 0, hull: 1e6, weaponCooldown: 0, weaponHeat: 0, coolDelay: 0, lanceFocus: 0, overheated: false,
+          x: 2000, y: 0, vx: 0, vy: 0, hull: 1e6, shield: 0, weaponCooldown: 0, weaponHeat: 0, coolDelay: 0, lanceFocus: 0, overheated: false,
           manualThrust: { x: 0, y: 0 }, order: { type: 'IDLE' }, aim: { angle: 0, firing: true },
         });
         p.missiles = sim.getComputedStats().magazine;
@@ -153,8 +154,10 @@ function playScenario(sc: Scenario) {
         s.activeSystem.projectiles = [];
         s.activeSystem.wrecks = [];
         s.activeSystem.drones = step.drones.map(([x, y], i) => ({
-          id: `duel-${i}`, name: 'Drone', variant: 'scout', x: 2000 + x, y, vx: 0, vy: 0, angle: 0, anchorX: 2000 + x, anchorY: y, patrolRadius: 80,
-          aggroRange: 320, hull: 150, maxHull: 150, shield: 90, maxShield: 90, dps: 11, weaponRange: 240, fireCooldown: 0, speed: 155, loot: {},
+          ...droneOf(step.group?.[i] ?? 'scout'), id: `duel-${i}`, x: 2000 + x, y,
+          ...(step.group
+            ? { slot: i, anchorX: 2000 + step.drones[0][0], anchorY: step.drones[0][1] }
+            : { slot: 0, anchorX: 2000 + x, anchorY: y }),
         }));
         for (let i = 0; i < step.seconds * 20; i++) {
           s.stepPlayerFlightAndOrders(0.05, sim.getComputedStats());
@@ -163,7 +166,9 @@ function playScenario(sc: Scenario) {
         }
         out[step.name] = {
           drones: s.activeSystem.drones.map((d: any) => [d.x, d.y, d.hull, d.shield]),
-          wrecks: s.activeSystem.wrecks.length,
+          hits: 1e6 - p.hull,
+          shots: s.activeSystem.projectiles.length,
+          wrecks: s.activeSystem.wrecks.map((w: any) => w.cargo.data_combat),
           missiles: p.missiles,
           lanceFocus: p.lanceFocus,
           weaponHeat: p.weaponHeat,
@@ -175,6 +180,14 @@ function playScenario(sc: Scenario) {
     }
   }
   return out;
+}
+
+function droneOf(variant: DroneVariant): Omit<DroneEntity, 'id' | 'x' | 'y' | 'anchorX' | 'anchorY'> {
+  const d = DRONE_TYPES[variant];
+  return {
+    name: 'Drone', variant, vx: 0, vy: 0, angle: 0, patrolRadius: 80, aggroRange: d.aggroRange, hull: d.hull, maxHull: d.hull, shield: d.shield,
+    maxShield: d.shield, dps: d.dps, weaponRange: d.weaponRange, fireCooldown: 0, speed: d.speed, loot: {},
+  };
 }
 
 const ZONES: SecurityZone[] = ['CORE', 'FRONTIER', 'DEEP_VOID'];
@@ -228,7 +241,7 @@ function readTables(seed: number) {
       hazard: star.hazardLevel,
       planets: h.planets.map((p) => [p.primaryResource, p.secondaryResource, p.richness, p.orbitRadius]),
       asteroids: h.asteroids.map((a) => [a.resourceId, a.amount]),
-      drones: h.drones.map((d) => [d.variant, d.x, d.fireCooldown, d.maxHull, d.maxShield, d.loot]),
+      drones: h.drones.map((d) => [d.id, d.variant, d.slot, d.x, d.y, d.fireCooldown, d.maxHull, d.maxShield, d.loot]),
       loot: h.derelicts.map((d) => d.loot),
     };
   }

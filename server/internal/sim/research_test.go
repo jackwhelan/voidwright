@@ -80,8 +80,8 @@ func TestResearchRunsWhileOfflineAndLabsSpeedItUp(t *testing.T) {
 }
 
 func TestAmmunitionChangesDamage(t *testing.T) {
-	dr := catalog.DroneEntity{Shield: 30, Hull: 100}
-	damageDrone(&dr, 40, 1.5, 0.8) // 20 breaks the shield, 20 hit the hull
+	dr := catalog.DroneEntity{Variant: "scout", Shield: 30, Hull: 100}
+	damageDrone(nil, &dr, 40, 1.5, 0.8, 0) // 20 breaks the shield, 20 hit the hull
 	if dr.Shield != 0 || dr.Hull != 84 {
 		t.Fatalf("shield %v, hull %v", dr.Shield, dr.Hull)
 	}
