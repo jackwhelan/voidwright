@@ -1,9 +1,11 @@
 import { RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume, priceSale, pricePurchase } from '../sim-core/exchange';
+import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 
+const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse');
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
 
 function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
@@ -12,7 +14,7 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
   const stored = snap.warehouses[snap.currentSystemId]?.[res.id] ?? 0;
   const pct = Math.round((quote.multiplier - 1) * 100);
   const fits = Math.floor((snap.stats.cargoCapacity - snap.cargoUsed + 1e-6) / res.volumePerUnit);
-  const stockFull = goodsVolume(snap.warehouses[snap.currentSystemId]) + res.volumePerUnit > RULES.market.warehouseCapacity;
+  const stockFull = goodsVolume(snap.warehouses[snap.currentSystemId]) + res.volumePerUnit > warehouseSize(snap);
 
   const sellBtn = (label: string, from: 'hold' | 'warehouse', qty: number) => {
     if (qty <= 0) return '';
@@ -49,17 +51,17 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
 export function renderMarketTabHtml(snap: SimStateSnapshot): string {
   const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r));
   const used = goodsVolume(snap.warehouses[snap.currentSystemId]);
-  const { allowanceMax, allowancePerHour, warehouseCapacity } = RULES.market;
+  const { allowanceMax, allowancePerHour } = RULES.market;
   const elsewhere = Object.entries(snap.warehouses).filter(([id, goods]) => id !== snap.currentSystemId && goodsVolume(goods) > 0);
 
   return `
     <div class="vw-form-grid vw-pair" data-testid="market-limits">
       <div class="vw-kpi"><span class="vw-kpi-lbl">EXCHANGE WILL PAY</span><strong class="text-amber">${cr(snap.exchangeAllowance)}</strong></div>
-      <div class="vw-kpi"><span class="vw-kpi-lbl">WAREHOUSE HERE</span><strong>${Math.ceil(used)}/${warehouseCapacity} m³</strong></div>
+      <div class="vw-kpi"><span class="vw-kpi-lbl">WAREHOUSE HERE</span><strong>${Math.ceil(used)}/${warehouseSize(snap)} m³</strong></div>
     </div>
     <div class="vw-item-top" style="flex-wrap:wrap">
       <p class="vw-muted-note">The exchange buys up to ${cr(allowanceMax)} from you, refilling by ${cr(allowancePerHour)} an hour. Each unit sold lowers the price.${snap.multiplayer ? ' Other pilots often pay more: see Orders.' : ''}</p>
-      <button id="btn-sell-all" type="button" class="vw-btn vw-btn-amber" ${rows.some((r) => r.hold > 0 && r.res.id !== 'relic') && snap.exchangeAllowance > 0 ? '' : 'disabled'} title="Sells everything except relics">Sell Hold</button>
+      <button id="btn-sell-all" type="button" class="vw-btn vw-btn-amber" ${rows.some((r) => r.hold > 0 && !r.res.keep) && snap.exchangeAllowance > 0 ? '' : 'disabled'} title="Sells everything except relics and research data">Sell Hold</button>
     </div>
     <table class="vw-market-table vw-market-table-desktop">
       <thead><tr><th>COMMODITY</th><th>HOLD</th><th>STORED</th><th>PAYS</th><th>CHARGES</th><th>ACTIONS</th></tr></thead>

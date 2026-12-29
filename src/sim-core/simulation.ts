@@ -49,6 +49,7 @@ import {
   getOutpostUpgradeCost,
   getSettlementCost,
   getOutpostUpgradeMaxLevel,
+  FLEET_RESEARCH,
   RESEARCH_TREE,
   STRUCTURE_DOCK_RADIUS,
 } from './phase1-catalog';
@@ -81,6 +82,9 @@ import type {
   OutpostUpgradeTrack,
   PlayerState,
   ResearchId,
+  ResearchJob,
+  ResearchMultiplier,
+  TuningSlot,
   ResourceId,
   ScanPulseEffect,
   SimCommand,
@@ -117,6 +121,7 @@ import {
   type SurfaceView,
   type SurveyFocus,
 } from './expedition';
+import { countLabs, holdSize, researchBonus, researchEffect, researchGoods, stepResearch, TUNINGS, upgradeResearch } from './research';
 import { createProfile, createSurface, PLANET_RULES, planetSeed, type PlanetProfile, type PlanetSurface } from './planets';
 import { hashString } from './prng';
 
@@ -127,7 +132,9 @@ const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
   'TOGGLE_PAUSE',
   'REFINE_DEUTERIUM',
   'SELECT_TARGET',
-  'RESEARCH_BLUEPRINT',
+  'QUEUE_RESEARCH',
+  'CANCEL_RESEARCH',
+  'STUDY_RELIC',
   'UPGRADE_OUTPOST',
   'RESOLVE_COLONY_EVENT',
   'REASSIGN_FLEET_SHIP',
@@ -209,6 +216,7 @@ export class VoidwrightSim {
   private exchangeAllowance = RULES.market.allowanceMax;
   private upkeep: UpkeepState = { accum: 0, unpaid: false };
   private unlockedResearch: ResearchId[] = [];
+  private researchQueue: ResearchJob[] = [];
   private activeSystem: ActiveSystemState;
   private player: PlayerState;
   private simTime = 0;
@@ -240,6 +248,7 @@ export class VoidwrightSim {
     dronesDestroyed: 0,
     relicsRecovered: 0,
     totalCreditsEarned: 0,
+    oreMined: 0,
   };
 
   private milestonesFlags = {
@@ -289,6 +298,7 @@ export class VoidwrightSim {
       ownedHulls: ['vesper'],
       equipped: { ...STARTER_EQUIPPED },
       ownedModules: Object.values(STARTER_EQUIPPED),
+      tuning: {},
       hull: HULLS.vesper.maxHull,
       shield: MODULES.shield_t1.shieldMax!,
       fuel: MODULES.tank_t1.fuelCapacity!,
@@ -675,8 +685,24 @@ export class VoidwrightSim {
         this.decommissionStructure(cmd.structureId);
         break;
 
-      case 'RESEARCH_BLUEPRINT':
-        this.researchBlueprint(cmd.researchId);
+      case 'QUEUE_RESEARCH':
+        this.queueResearch(cmd.researchId);
+        break;
+
+      case 'CANCEL_RESEARCH':
+        this.cancelResearch(cmd.researchId);
+        break;
+
+      case 'STUDY_RELIC':
+        this.studyRelic();
+        break;
+
+      case 'TUNE_SHIP':
+        this.tuneShip(cmd.slot, cmd.tuningId);
+        break;
+
+      case 'FIELD_REPAIR':
+        this.fieldRepair();
         break;
 
       case 'COMMISSION_FLEET_SHIP':
@@ -710,6 +736,7 @@ export class VoidwrightSim {
   private stepMacro(dt: number, suppressEvents = false): void {
     const m = RULES.market;
     this.exchangeAllowance = Math.min(m.allowanceMax, this.exchangeAllowance + (m.allowancePerHour * dt) / 3600);
+    if (!suppressEvents) this.stepResearch(dt); // time away is counted once, on loading
     stepEmpireMacro(
       {
         outposts: this.outposts,
@@ -753,6 +780,18 @@ export class VoidwrightSim {
     delta.returnedDerelictIds = [...(delta.returnedDerelictIds ?? []), der];
   }
 
+  /** Destroyed drones come back to other systems in time, without the relics they once guarded. */
+  private returnDrones(sec: number, roll: () => number): void {
+    const chance = sec / (RULES.map.droneReturnHours * 3600);
+    for (const [id, delta] of this.deltas) {
+      if (id === this.activeSystem.star.id) continue;
+      const back = delta.destroyedDroneIds.filter(() => roll() < chance);
+      if (back.length === 0) continue;
+      delta.destroyedDroneIds = delta.destroyedDroneIds.filter((d) => !back.includes(d));
+      delta.returnedDroneIds = [...new Set([...(delta.returnedDroneIds ?? []), ...back])];
+    }
+  }
+
   /** Names the nearest systems in scan range that hold relics. */
   private reportRelicSignals(rangeLY: number): void {
     const here = this.activeSystem.star;
@@ -764,7 +803,7 @@ export class VoidwrightSim {
         return countRelics(sys) > 0;
       })
       .sort((a, b) => a.ly - b.ly)
-      .slice(0, 3)
+      .slice(0, RULES.research.relicSignals + researchBonus(this.unlockedResearch, 'relicSignals'))
       .map(({ star }) => star.name);
     if (names.length > 0) this.pushEvent('success', `Precursor signals: ${names.join(', ')}.`);
     else this.pushEvent('info', 'No Precursor signals in scan range.');
@@ -810,6 +849,7 @@ export class VoidwrightSim {
       this.replenishAccum -= 30;
       this.replenishActiveAsteroids();
       this.maybeReturnRelic(30, Math.random());
+      this.returnDrones(30, Math.random);
     }
 
     // Advance planet orbits
@@ -1023,6 +1063,10 @@ export class VoidwrightSim {
           if (extracted > 0) {
             ast.amount -= extracted;
             p.cargo[ast.resourceId] = (p.cargo[ast.resourceId] ?? 0) + extracted;
+            const before = this.statsTracker.oreMined;
+            const per = RULES.research.orePerData;
+            this.statsTracker.oreMined += extracted;
+            this.addData('data_industrial', Math.floor((before + extracted) / per) - Math.floor(before / per));
             if (ast.amount <= 0) {
               this.activeSystem.asteroids = this.activeSystem.asteroids.filter((a) => a.id !== ast.id);
               this.pushEvent('info', `Extracted final ${res.name} from ${ast.name}.`);
@@ -1059,6 +1103,8 @@ export class VoidwrightSim {
           life: (stats.weaponRange / speed) * 1.25,
           color: '#5de0d6',
           damage: damagePerShot,
+          shieldMult: stats.shieldDamage,
+          hullMult: stats.hullDamage,
         });
       }
       return;
@@ -1124,7 +1170,7 @@ export class VoidwrightSim {
       drone.shield = Math.min(drone.maxShield, drone.shield + (drone.variant === 'sentinel' ? 4 : 2) * dt);
 
       const distToPlayer = Math.hypot(p.x - drone.x, p.y - drone.y);
-      const canAggro = !p.dockedStationId && distToPlayer <= drone.aggroRange;
+      const canAggro = !p.dockedStationId && distToPlayer <= drone.aggroRange * this.effect('droneSight');
 
       if (canAggro) {
         const dx = p.x - drone.x;
@@ -1200,11 +1246,12 @@ export class VoidwrightSim {
             hit = true;
             let rem = proj.damage;
             if (drone.shield > 0) {
-              const absorbed = Math.min(drone.shield, rem);
+              const mult = proj.shieldMult ?? 1;
+              const absorbed = Math.min(drone.shield, rem * mult);
               drone.shield -= absorbed;
-              rem -= absorbed;
+              rem -= absorbed / mult;
             }
-            if (rem > 0) drone.hull -= rem;
+            if (rem > 0) drone.hull -= rem * (proj.hullMult ?? 1);
             if (drone.hull <= 0) this.handleDroneDestroyed(drone, false);
             break;
           }
@@ -1212,7 +1259,7 @@ export class VoidwrightSim {
       } else if (!p.dockedStationId) {
         if (Math.hypot(p.x - proj.x, p.y - proj.y) <= 16) {
           hit = true;
-          this.applyDamageToPlayer(proj.damage, 'Rogue Drone fire');
+          this.applyDamageToPlayer(proj.damage * this.effect('damageTaken'), 'Rogue Drone fire');
         }
       }
 
@@ -1232,7 +1279,10 @@ export class VoidwrightSim {
       origin: 'drone',
       x: drone.x,
       y: drone.y,
-      cargo: { ...drone.loot },
+      cargo: {
+        ...drone.loot,
+        data_combat: drone.variant === 'sentinel' ? RULES.research.dataPerSentinel : RULES.research.dataPerDrone,
+      },
       createdAt: this.simTime,
     };
     this.activeSystem.wrecks.push(wreck);
@@ -1300,6 +1350,7 @@ export class VoidwrightSim {
       p.ownedHulls = p.ownedHulls.filter((id) => id === 'vesper' || id !== lostHull);
       p.ownedModules = p.ownedModules.filter((id) => starterModules.has(id) || !lostModules.has(id));
       p.hullId = 'vesper';
+      p.tuning = {};
       p.equipped = { ...STARTER_EQUIPPED };
       this.pushEvent(
         'danger',
@@ -1370,6 +1421,7 @@ export class VoidwrightSim {
         `Ping complete (${stats.scanRangeLY.toFixed(0)} LY radius). No uncharted stars in range — move to Core edge or upgrade Deep Scanner.`,
       );
     }
+    this.addData('data', newlyCharted * RULES.research.dataPerChart);
     this.reportRelicSignals(stats.scanRangeLY);
   }
 
@@ -1528,8 +1580,8 @@ export class VoidwrightSim {
     let totalEarned = 0;
     let unsold = 0;
 
-    // Relics are too rare to sell without being asked to.
-    for (const id of resourceId ? [resourceId] : RESOURCE_IDS.filter((r) => r !== 'relic')) {
+    // Relics and research data are too useful to sell without being asked to.
+    for (const id of resourceId ? [resourceId] : RESOURCE_IDS.filter((r) => !RESOURCES[r].keep)) {
       const qty = goods[id] ?? 0;
       if (qty <= 0) continue;
       const sale = priceSale(id, market.multipliers[id], qty, this.exchangeAllowance);
@@ -1568,7 +1620,7 @@ export class VoidwrightSim {
     const want = Math.min(have, units ?? have);
     if (want <= 0) return;
     if (deposit) {
-      const n = fillWarehouse(this.warehouses, systemId, resourceId, want);
+      const n = fillWarehouse(this.warehouses, systemId, resourceId, want, this.effect('warehouse'));
       if (n > 0) takeGoods(this.player.cargo, resourceId, n);
       else this.pushEvent('warn', 'Your warehouse here is full.');
     } else if (this.withdraw(resourceId, want) === 0) {
@@ -1693,7 +1745,7 @@ export class VoidwrightSim {
       return;
     }
 
-    const cost = getOutpostUpgradeCost(upgrade, currentLevel, op.buildPercent);
+    const cost = getOutpostUpgradeCost(upgrade, currentLevel, op.buildPercent, this.effect('buildCost'));
     if (this.player.credits < cost) {
       this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to upgrade ${upgrade} to L${currentLevel + 1}.`);
       return;
@@ -1727,7 +1779,7 @@ export class VoidwrightSim {
     }
     const star = this.activeSystem.star;
     const moving = op.tier === 'colony';
-    const cost = moving ? 0 : getSettlementCost(op.buildPercent);
+    const cost = moving ? 0 : getSettlementCost(op.buildPercent, this.effect('buildCost'));
     if (!moving) {
       if (!this.unlockedResearch.includes('colony_habitats')) {
         this.pushEvent('warn', 'Research "Closed-Loop Colony Domes" to found colonies.');
@@ -1829,11 +1881,11 @@ export class VoidwrightSim {
       Math.cos(planet.orbitAngle) * planet.orbitRadius - this.player.x,
       Math.sin(planet.orbitAngle) * planet.orbitRadius - this.player.y,
     );
-    if (far > PLANET_RULES.rules.surveyRange) {
+    if (!this.unlockedResearch.includes('survey_probes') && far > PLANET_RULES.rules.surveyRange) {
       this.pushEvent('warn', `Fly closer to ${planet.name} to scan it.`);
       return;
     }
-    const r = survey(this.groundOf(planetId, true)!, focus, sector);
+    const r = survey(this.groundOf(planetId, true)!, focus, sector, researchBonus(this.unlockedResearch, 'scanPasses'));
     if (!r.error && focus) this.transferLootToPlayer({ data: PLANET_RULES.rules.surveyData });
     this.finishGround(r);
   }
@@ -1845,7 +1897,7 @@ export class VoidwrightSim {
       return;
     }
     const ground = this.groundOf(planetId, false);
-    const r = ground ? startExpedition(ground, hex) : { error: 'Scan the planet before landing.' };
+    const r = ground ? startExpedition(ground, hex, this.effect('roverStrain')) : { error: 'Scan the planet before landing.' };
     if ('expedition' in r && r.expedition) {
       this.expedition = r.expedition;
       this.player.jumpSpool = null;
@@ -2136,31 +2188,139 @@ export class VoidwrightSim {
     );
   }
 
-  private researchBlueprint(researchId: ResearchId): void {
+  private effect(key: ResearchMultiplier): number {
+    return researchEffect(this.unlockedResearch, key);
+  }
+
+  private queueResearch(researchId: ResearchId): void {
     const def = RESEARCH_TREE[researchId];
-    if (!def) return;
-    if (this.unlockedResearch.includes(researchId)) return;
-    if (def.prereq && !this.unlockedResearch.includes(def.prereq)) {
-      this.pushEvent('warn', `Requires prerequisite "${RESEARCH_TREE[def.prereq].name}".`);
+    const planned = (id: ResearchId) => this.unlockedResearch.includes(id) || this.researchQueue.some((j) => j.id === id);
+    if (!def || planned(researchId)) return;
+    const need = def.requires.find((id) => !planned(id));
+    if (need) {
+      this.pushEvent('warn', `Research ${RESEARCH_TREE[need].name} first.`);
+      return;
+    }
+    if (this.researchQueue.length >= RULES.research.queueSize) {
+      this.pushEvent('warn', `Your research queue is full (${RULES.research.queueSize} projects).`);
       return;
     }
     if (this.player.credits < def.costCredits) {
-      this.pushEvent('warn', `Need ${def.costCredits.toLocaleString()} cr to research ${def.name}.`);
+      this.pushEvent('warn', `${def.name} costs ${def.costCredits.toLocaleString()} cr.`);
       return;
     }
+    const goods = researchGoods(def);
     const allowLocal = this.player.jumpTransit === null;
-    const relicCost: Partial<Record<ResourceId, number>> = def.costRelics > 0 ? { relic: def.costRelics } : {};
-    const relicCheck = this.canAffordPooledResources(relicCost, allowLocal);
-    if (!relicCheck.ok) {
-      this.pushEvent('warn', `Missing ${relicCheck.missing.join(', ')} to reverse-engineer ${def.name}.`);
+    const check = this.canAffordPooledResources(goods, allowLocal);
+    if (!check.ok) {
+      this.pushEvent('warn', `${def.name} needs ${check.missing.join(', ')} more in your hold or stores here.`);
       return;
     }
-
     this.player.credits -= def.costCredits;
-    this.consumePooledResources(relicCost, allowLocal);
-    this.unlockedResearch.push(researchId);
-    this.milestonesFlags.researchedBlueprint = true;
-    this.pushEvent('success', `Researched ${def.name}: ${def.effectLabel}!`);
+    this.consumePooledResources(goods, allowLocal);
+    this.researchQueue.push({ id: researchId, secLeft: def.seconds });
+  }
+
+  /** Refunds everything a project cost. Time already spent on it is lost. */
+  private cancelResearch(researchId: ResearchId): void {
+    if (!this.researchQueue.some((j) => j.id === researchId)) return;
+    const dependent = this.researchQueue.find((j) => RESEARCH_TREE[j.id].requires.includes(researchId));
+    if (dependent) {
+      this.pushEvent('warn', `Cancel ${RESEARCH_TREE[dependent.id].name} first. It needs this project.`);
+      return;
+    }
+    const def = RESEARCH_TREE[researchId];
+    const goods = researchGoods(def);
+    if (this.getCargoUsed() + computeCargoUsed(goods) > this.getComputedStats().cargoCapacity + 1e-9) {
+      this.pushEvent('warn', 'Make room in your hold for the data you get back.');
+      return;
+    }
+    this.player.credits += def.costCredits;
+    for (const [id, n] of Object.entries(goods) as Array<[ResourceId, number]>) this.player.cargo[id] = (this.player.cargo[id] ?? 0) + n;
+    this.researchQueue = this.researchQueue.filter((j) => j.id !== researchId);
+  }
+
+  private stepResearch(dt: number): void {
+    for (const id of stepResearch(this.researchQueue, countLabs(this.structures), dt)) {
+      this.unlockedResearch.push(id);
+      this.milestonesFlags.researchedBlueprint = true;
+      this.pushEvent('success', `Research finished: ${RESEARCH_TREE[id].name}. ${RESEARCH_TREE[id].effectLabel}.`);
+    }
+  }
+
+  /** Puts research data in the hold, or as much of it as fits. */
+  private addData(id: ResourceId, n: number): void {
+    const free = this.getComputedStats().cargoCapacity - this.getCargoUsed();
+    const take = Math.min(n, Math.floor((free + 1e-9) / RESOURCES[id].volumePerUnit));
+    if (take > 0) this.player.cargo[id] = (this.player.cargo[id] ?? 0) + take;
+  }
+
+  private studyRelic(): void {
+    if ((this.player.cargo.relic ?? 0) < 1) {
+      this.pushEvent('warn', 'You need a relic in your hold.');
+      return;
+    }
+    takeGoods(this.player.cargo, 'relic', 1);
+    this.addData('data_precursor', RULES.research.dataPerRelic);
+    this.pushEvent('success', `You take the relic apart and record +${RULES.research.dataPerRelic} Precursor Data.`);
+  }
+
+  /** Sets up one slot of the ship, or clears it when there is no id. */
+  private tuneShip(slot: TuningSlot, id: string | null): void {
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) {
+      this.pushEvent('warn', 'Dock at an Exchange to tune your ship.');
+      return;
+    }
+    const p = this.player;
+    const def = id ? TUNINGS[id] : undefined;
+    const old = p.tuning[slot];
+    if ((id && def?.slot !== slot) || (old ?? null) === (id || null)) return;
+    if (def && !this.unlockedResearch.includes(def.requires)) {
+      this.pushEvent('warn', `Research ${RESEARCH_TREE[def.requires].name} first.`);
+      return;
+    }
+    const cost = def ? RULES.research.tuneCredits : 0;
+    if (p.credits < cost) {
+      this.pushEvent('warn', `Tuning costs ${cost} cr.`);
+      return;
+    }
+    if (def) p.tuning[slot] = def.id;
+    else delete p.tuning[slot];
+    const stats = this.getComputedStats();
+    if (this.getCargoUsed() > stats.cargoCapacity) {
+      if (old) p.tuning[slot] = old;
+      else delete p.tuning[slot];
+      this.pushEvent('warn', `Empty your hold to ${stats.cargoCapacity} m³ first.`);
+      return;
+    }
+    p.credits -= cost;
+    p.hull = Math.min(p.hull, stats.maxHull);
+    p.shield = Math.min(p.shield, stats.maxShield);
+    p.fuel = Math.min(p.fuel, stats.maxFuel);
+  }
+
+  /** Patches the hull with ferrite, away from any station. */
+  private fieldRepair(): void {
+    const p = this.player;
+    if (!this.unlockedResearch.includes('field_repairs')) {
+      this.pushEvent('warn', 'Research Field Repairs first.');
+      return;
+    }
+    if (p.hazardDamageRate > 0 || this.activeSystem.drones.some((d) => Math.hypot(d.x - p.x, d.y - p.y) <= d.aggroRange)) {
+      this.pushEvent('warn', 'Get clear of drones and hazards before making repairs.');
+      return;
+    }
+    const per = RULES.research.hullPerFerrite;
+    const { maxHull } = this.getComputedStats();
+    const n = Math.min(p.cargo.ferrite ?? 0, Math.ceil((maxHull - p.hull) / per));
+    if (n <= 0) {
+      this.pushEvent('warn', 'You need damage to repair, and Ferrite in your hold.');
+      return;
+    }
+    takeGoods(p.cargo, 'ferrite', n);
+    p.hull = Math.min(maxHull, p.hull + n * per);
+    this.pushEvent('success', `Patched the hull with ${n} Ferrite.`);
   }
 
   private validateFleetAssignment(
@@ -2206,8 +2366,9 @@ export class VoidwrightSim {
     targetSystemId: string,
     resourceId?: ResourceId,
   ): void {
-    if (!this.unlockedResearch.includes('fleet_ai')) {
-      this.pushEvent('warn', 'Research "Autonomous Fleet Cores" first to build AI ships.');
+    const need = FLEET_RESEARCH[role];
+    if (need && !this.unlockedResearch.includes(need)) {
+      this.pushEvent('warn', `Research ${RESEARCH_TREE[need].name} first.`);
       return;
     }
     const caps = this.getDockedCapabilities();
@@ -2419,8 +2580,9 @@ export class VoidwrightSim {
     const caps = this.getDockedCapabilities();
     if (!caps.docked || !caps.hasShipyard) return;
     if (!this.player.ownedHulls.includes(hullId)) return;
-    if (this.getCargoUsed() > HULLS[hullId].cargoCapacity) {
-      this.pushEvent('warn', `Sell cargo first: ${HULLS[hullId].name} only holds ${HULLS[hullId].cargoCapacity} m3.`);
+    const hold = holdSize(this.player.tuning, HULLS[hullId]);
+    if (this.getCargoUsed() > hold) {
+      this.pushEvent('warn', `Sell cargo first: ${HULLS[hullId].name} only holds ${hold} m³.`);
       return;
     }
     this.player.hullId = hullId;
@@ -2625,7 +2787,7 @@ export class VoidwrightSim {
       { id: 'm3', label: 'Run Deep-Space Ping to chart an Outer Cluster', done: this.milestonesFlags.scannedOuterCluster },
       { id: 'm4', label: 'Cross the Void Gulf into Frontier space', done: this.milestonesFlags.crossedVoidGulf },
       { id: 'm5', label: 'Return Frontier exotics or Relics to Cradle', done: this.milestonesFlags.returnedFrontierLoot },
-      { id: 'm6', label: 'Research a Blueprint in the Tech Tree', done: this.milestonesFlags.researchedBlueprint },
+      { id: 'm6', label: 'Finish a research project', done: this.milestonesFlags.researchedBlueprint },
       { id: 'm7', label: 'Deploy a Planetary Extraction Outpost', done: this.milestonesFlags.deployedOutpost },
       { id: 'm8', label: 'Construct a 5×5 Modular Orbital Station', done: this.milestonesFlags.builtStructure },
       { id: 'm9', label: 'Link a Jump Relay across a Void Gulf', done: this.milestonesFlags.builtJumpRelay },
@@ -2662,6 +2824,8 @@ export class VoidwrightSim {
       relayLinks: computeRelayLinks(this.structures, this.stars),
       fleetShips: this.fleetShips,
       unlockedResearch: [...this.unlockedResearch],
+      researchQueue: this.researchQueue,
+      labs: countLabs(this.structures),
       activeMarketPrices: getMarketQuotes(this.markets, this.activeSystem.star, this.outposts),
       scanPulse: this.scanPulse,
       events: this.events,
@@ -2699,7 +2863,7 @@ export class VoidwrightSim {
     for (const [id, m] of this.markets.entries()) marketsObj[id] = m;
 
     return JSON.stringify({
-      version: 2,
+      version: 3,
       savedAtMs: Date.now(),
       worldSeed: this.worldSeed,
       simTime: this.simTime,
@@ -2714,6 +2878,7 @@ export class VoidwrightSim {
       structures: this.structures,
       fleetShips: this.fleetShips,
       unlockedResearch: this.unlockedResearch,
+      researchQueue: this.researchQueue,
       markets: marketsObj,
       warehouses: this.warehouses,
       reserves: this.reserves,
@@ -2744,6 +2909,7 @@ export class VoidwrightSim {
         structures?: ModularStructure[];
         fleetShips?: AutomatedShip[];
         unlockedResearch?: ResearchId[];
+        researchQueue?: ResearchJob[];
         markets?: Record<string, LocalMarketState>;
         warehouses?: Warehouses;
         reserves?: Reserves;
@@ -2758,7 +2924,7 @@ export class VoidwrightSim {
         statsTracker?: Partial<VoidwrightSim['statsTracker']>;
         milestonesFlags?: Partial<VoidwrightSim['milestonesFlags']>;
       };
-      if ((data.version !== 1 && data.version !== 2) || typeof data.worldSeed !== 'number' || !Number.isFinite(data.worldSeed) || !data.player) {
+      if (![1, 2, 3].includes(data.version ?? 0) || typeof data.worldSeed !== 'number' || !Number.isFinite(data.worldSeed) || !data.player) {
         return null;
       }
 
@@ -2778,6 +2944,8 @@ export class VoidwrightSim {
       sim.unlockedResearch = Array.isArray(data.unlockedResearch)
         ? data.unlockedResearch.filter((id) => Boolean(RESEARCH_TREE[id]))
         : [];
+      if (data.researchQueue) sim.researchQueue = data.researchQueue.filter((j) => Boolean(RESEARCH_TREE[j.id]));
+      else sim.unlockedResearch = upgradeResearch(sim.unlockedResearch); // from before research took time
       sim.markets.clear();
       if (data.markets && typeof data.markets === 'object') {
         for (const [id, m] of Object.entries(data.markets)) {
@@ -2815,6 +2983,7 @@ export class VoidwrightSim {
         ...data.player,
         cargo: { ...(data.player.cargo ?? {}) },
         equipped: { ...sim.player.equipped, ...(data.player.equipped ?? {}) },
+        tuning: { ...(data.player.tuning ?? {}) },
         ownedHulls: Array.isArray(data.player.ownedHulls) ? [...data.player.ownedHulls] : ['vesper'],
         ownedModules: Array.isArray(data.player.ownedModules) ? [...data.player.ownedModules] : [...sim.player.ownedModules],
         manualThrust: { x: 0, y: 0 },
@@ -2854,6 +3023,9 @@ export class VoidwrightSim {
       sim.nextOutpostId = Math.max(1, typeof data.nextOutpostId === 'number' ? data.nextOutpostId : 1, maxOutpost + 1);
       sim.nextStructureId = Math.max(1, typeof data.nextStructureId === 'number' ? data.nextStructureId : 1, maxStruct + 1);
       sim.nextFleetShipId = Math.max(1, typeof data.nextFleetShipId === 'number' ? data.nextFleetShipId : 1, maxFleet + 1);
+
+      // Research never stops while the player is away.
+      if (Number.isFinite(data.savedAtMs)) sim.stepResearch(Math.max(0, (Date.now() - data.savedAtMs!) / 1000));
 
       // Chunked offline catch-up (<= 4s per step, capped at offlineHours)
       const awaySec =

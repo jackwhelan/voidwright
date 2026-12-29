@@ -45,7 +45,7 @@ func (w *World) purchaseCostLocked(sysID string, rid catalog.ResourceID, units i
 	return int64(math.Ceil(total)), mult
 }
 
-// sellToExchangeLocked sells one resource, or everything but relics when resID is empty, from the
+// sellToExchangeLocked sells one resource, or everything but relics and research data when resID is empty, from the
 // hold or from the player's warehouse here.
 func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, fromWarehouse bool) *CmdError {
 	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
@@ -64,7 +64,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 	entries := make([]store.LedgerEntry, 0)
 	for _, rid := range keys {
 		have := goods[rid]
-		if have <= 0 || (resID == "" && rid == catalog.ResourceRelic) {
+		if have <= 0 || (resID == "" && catalog.Resources[rid].Keep) {
 			continue
 		}
 		sold, paid, mult := w.saleValueLocked(ps.CurrentSystemID, rid, have, ps.ExchangeAllowance)
@@ -90,7 +90,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
 	}
 	if total == 0 && left == 0 {
-		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is nothing to sell. Relics must be sold on their own."}
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is nothing to sell. Relics and research data must be sold on their own."}
 	}
 	if left > 0 {
 		if total == 0 {
@@ -156,7 +156,7 @@ func (ps *PlayerSession) takeFromWarehouse(sysID string, rid catalog.ResourceID,
 // fillWarehouse stores what fits and returns how much that was. Only deposits are limited:
 // goods bought or returned from an order are always kept.
 func (ps *PlayerSession) fillWarehouse(sysID string, rid catalog.ResourceID, qty int) int {
-	free := catalog.Rules.Market.WarehouseCapacity - modular.ComputeStorageVolume(ps.Warehouses[sysID])
+	free := catalog.Rules.Market.WarehouseCapacity*ps.effect("warehouse") - modular.ComputeStorageVolume(ps.Warehouses[sysID])
 	fit := max(0, min(qty, int(math.Floor((free+1e-9)/catalog.Resources[rid].VolumePerUnit))))
 	ps.addToWarehouse(sysID, rid, fit)
 	return fit
@@ -282,11 +282,7 @@ func (w *World) fleetReservesLocked(ps *PlayerSession) map[string]map[catalog.Re
 }
 
 func fleetLimit(ps *PlayerSession) int {
-	n := catalog.Rules.Fleet.BaseLimit
-	for _, id := range ps.UnlockedResearch {
-		n += catalog.ResearchTree[id].FleetSlots
-	}
-	return n
+	return catalog.Rules.Fleet.BaseLimit + ps.bonus("fleetSlots")
 }
 
 // payFleetUpkeepLocked charges for the fleet at intervals and reports whether it may work.

@@ -63,10 +63,10 @@ func OutpostUpgradeMaxLevel(track OutpostUpgradeTrack) int {
 }
 
 // OutpostUpgradeCost is the price of going from currentLevel to the next.
-func OutpostUpgradeCost(track OutpostUpgradeTrack, currentLevel, buildPercent int) int64 {
+func OutpostUpgradeCost(track OutpostUpgradeTrack, currentLevel, buildPercent int, costMult float64) int64 {
 	u, r := Rules.Outpost.Upgrades[track], Rules.Outpost
 	step := math.Max(0, float64(currentLevel-u.StartLevel))
-	return int64(math.Round(u.BaseCredits*math.Pow(r.UpgradeCostGrowth, step)*float64(buildPercent)/100/r.UpgradeCostRounding) * r.UpgradeCostRounding)
+	return int64(math.Round(u.BaseCredits*math.Pow(r.UpgradeCostGrowth, step)*float64(buildPercent)*costMult/100/r.UpgradeCostRounding) * r.UpgradeCostRounding)
 }
 
 func ComputeJumpDurationSec(distanceLY float64, isGulfCrossing bool, relayLinked bool) int {
@@ -94,4 +94,24 @@ func JumpFuelCost(distanceLY, fuelPerLY float64, isGulfCrossing, relayLinked boo
 		return max(1, int(math.Ceil(float64(cost)*r.RelayFuelMult)))
 	}
 	return cost
+}
+
+// Effect multiplies together what finished research does to one thing.
+func Effect(done []ResearchID, key string) float64 {
+	m := 1.0
+	for _, id := range done {
+		if v, ok := ResearchTree[id].Effects[key]; ok {
+			m *= v
+		}
+	}
+	return m
+}
+
+// Bonus adds up what finished research allows more of.
+func Bonus(done []ResearchID, key string) int {
+	n := 0
+	for _, id := range done {
+		n += int(ResearchTree[id].Effects[key])
+	}
+	return n
 }

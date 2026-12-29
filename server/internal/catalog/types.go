@@ -9,7 +9,11 @@ const (
 	ResourceHelion3   ResourceID = "helion3"
 	ResourceAetherite ResourceID = "aetherite"
 	ResourceRelic     ResourceID = "relic"
-	ResourceData      ResourceID = "data"
+	ResourceData      ResourceID = "data" // survey data
+
+	ResourceDataIndustrial ResourceID = "data_industrial"
+	ResourceDataCombat     ResourceID = "data_combat"
+	ResourceDataPrecursor  ResourceID = "data_precursor"
 )
 
 type ModuleSlot string
@@ -85,6 +89,7 @@ const (
 	TileShield   GridTileType = "shield"
 	TileTurret   GridTileType = "turret"
 	TileShipyard GridTileType = "shipyard"
+	TileLab      GridTileType = "lab"
 )
 
 type ResearchID string
@@ -96,6 +101,10 @@ const (
 	ResearchColonyHabitats     ResearchID = "colony_habitats"
 	ResearchDeepRefining       ResearchID = "deep_refining"
 	ResearchPrecursorOverdrive ResearchID = "precursor_overdrive"
+	ResearchPatrolEscorts      ResearchID = "patrol_escorts"
+	ResearchAutomatedFreight   ResearchID = "automated_freight"
+	ResearchFieldRepairs       ResearchID = "field_repairs"
+	ResearchSurveyProbes       ResearchID = "survey_probes"
 )
 
 type AutomatedShipRole string
@@ -123,6 +132,7 @@ type ResourceDef struct {
 	Tier          int        `json:"tier"`
 	Description   string     `json:"description"`
 	Buyable       bool       `json:"buyable"`
+	Keep          bool       `json:"keep,omitempty"` // left out when selling everything
 	// MineableIn lists the zones where AI miners can work this resource.
 	MineableIn []SecurityZone `json:"mineableIn"`
 }
@@ -200,11 +210,32 @@ type ResearchDef struct {
 	Name        string     `json:"name"`
 	CostCredits int64      `json:"costCredits"`
 	CostRelics  int        `json:"costRelics"`
-	FleetSlots  int        `json:"fleetSlots,omitempty"`  // extra AI ships allowed
-	ColonySlots int        `json:"colonySlots,omitempty"` // extra colonies allowed
-	Prereq      ResearchID `json:"prereq,omitempty"`
-	Summary     string     `json:"summary"`
-	EffectLabel string     `json:"effectLabel"`
+	Branch      string     `json:"branch"`
+	Tier        int        `json:"tier"`
+	// Requires lists every project that must be finished or queued first.
+	Requires []ResearchID       `json:"requires"`
+	Seconds  float64            `json:"seconds"`
+	Data     map[ResourceID]int `json:"data"`
+	// Effects are read by Effect and Bonus.
+	Effects     map[string]float64 `json:"effects,omitempty"`
+	Summary     string             `json:"summary"`
+	EffectLabel string             `json:"effectLabel"`
+}
+
+// ResearchJob is a project in the queue, already paid for. Only the first one makes progress.
+type ResearchJob struct {
+	ID      ResearchID `json:"id"`
+	SecLeft float64    `json:"secLeft"`
+}
+
+// TuningDef is one way to set up a ship. Each slot takes one at a time.
+type TuningDef struct {
+	ID       string             `json:"id"`
+	Slot     string             `json:"slot"`
+	Requires ResearchID         `json:"requires"`
+	Name     string             `json:"name"`
+	Text     string             `json:"text"`
+	Effects  map[string]float64 `json:"effects"`
 }
 
 type FleetShipDef struct {
@@ -308,6 +339,7 @@ type DroneEntity struct {
 	FireCooldown float64            `json:"fireCooldown"`
 	Speed        float64            `json:"speed"`
 	Loot         map[ResourceID]int `json:"loot"`
+	Returned     bool               `json:"returned,omitempty"` // came back after being destroyed
 }
 
 type DerelictEntity struct {
@@ -343,6 +375,8 @@ type ProjectileEntity struct {
 	Life       float64 `json:"life"`
 	Color      string  `json:"color"`
 	Damage     float64 `json:"damage"`
+	ShieldMult float64 `json:"-"` // player shots only
+	HullMult   float64 `json:"-"`
 }
 
 type BeamEffect struct {
@@ -362,6 +396,7 @@ type SystemDelta struct {
 	SalvagedDerelictIDs []string       `json:"salvagedDerelictIds"`
 	ReturnedDerelictIDs []string       `json:"returnedDerelictIds,omitempty"`
 	OpenedVaultIDs      []string       `json:"openedVaultIds,omitempty"`
+	ReturnedDroneIDs    []string       `json:"returnedDroneIds,omitempty"` // came back once, so they carry no relic
 	Wrecks              []WreckEntity  `json:"wrecks"`
 }
 
@@ -441,6 +476,8 @@ type ComputedShipStats struct {
 	WeaponRange        float64 `json:"weaponRange"`
 	WeaponFireInterval float64 `json:"weaponFireInterval"`
 	FuelPerLY          float64 `json:"fuelPerLY"`
+	ShieldDamage       float64 `json:"shieldDamage"` // multiplies weapon damage to shields
+	HullDamage         float64 `json:"hullDamage"`
 	TotalAssetValue    int64   `json:"totalAssetValue"`
 }
 
@@ -454,6 +491,7 @@ type PlayerState struct {
 	OwnedHulls       []HullID              `json:"ownedHulls"`
 	Equipped         map[ModuleSlot]string `json:"equipped"`
 	OwnedModules     []string              `json:"ownedModules"`
+	Tuning           map[string]string     `json:"tuning"` // slot -> tuning ID
 	Hull             float64               `json:"hull"`
 	Shield           float64               `json:"shield"`
 	Fuel             float64               `json:"fuel"`
@@ -532,6 +570,16 @@ type ModularStructure struct {
 	MarketTaxPercent float64 `json:"marketTaxPercent,omitempty"`
 }
 
+// HasLab is true if any tile of the station is a research lab.
+func (s *ModularStructure) HasLab() bool {
+	for _, tile := range s.Grid {
+		if tile == TileLab {
+			return true
+		}
+	}
+	return false
+}
+
 type SharedModularStructure struct {
 	ModularStructure
 	OwnerID       string     `json:"ownerId"`
@@ -607,6 +655,7 @@ type StatsTracker struct {
 	DronesDestroyed    int   `json:"dronesDestroyed"`
 	RelicsRecovered    int   `json:"relicsRecovered"`
 	TotalCreditsEarned int64 `json:"totalCreditsEarned"`
+	OreMined           int   `json:"oreMined"` // by hand
 }
 
 type RemotePeerState struct {
@@ -727,6 +776,8 @@ type SimStateSnapshot struct {
 	RelayLinks           []RelayLink                          `json:"relayLinks"`
 	FleetShips           []AutomatedShip                      `json:"fleetShips"`
 	UnlockedResearch     []ResearchID                         `json:"unlockedResearch"`
+	ResearchQueue        []ResearchJob                        `json:"researchQueue"`
+	Labs                 int                                  `json:"labs"` // stations speeding up research
 	ActiveMarketPrices   map[ResourceID]MarketQuote           `json:"activeMarketPrices"`
 	ScanPulse            *ScanPulseEffect                     `json:"scanPulse"`
 	Events               []TelemetryEvent                     `json:"events"`

@@ -107,9 +107,10 @@ export function currentSites(profile: PlanetProfile, surface: PlanetSurface, rec
 }
 
 /** Without a focus this is the first rough scan. After that, each pass covers one thing in one third of the planet. */
-export function survey(g: Ground, focus?: SurveyFocus, sector = 0): GroundResult {
+export function survey(g: Ground, focus?: SurveyFocus, sector = 0, extraPasses = 0): GroundResult {
   const { record: rec, profile } = g;
-  const { surveyPasses, surveySectors } = PLANET_RULES.rules;
+  const { surveySectors } = PLANET_RULES.rules;
+  const surveyPasses = PLANET_RULES.rules.surveyPasses + extraPasses;
   const all = Array.from({ length: rec.known.length }, (_, i) => i);
   if (!focus) {
     if (knows(rec.known, 0, KNOW_ROUGH)) return { error: 'You already have a rough map of this planet.' };
@@ -129,14 +130,15 @@ export function survey(g: Ground, focus?: SurveyFocus, sector = 0): GroundResult
   return { message: `Detailed ${focus} pass complete. ${surveyPasses - rec.passes.length} left.`, severity: 'success' };
 }
 
-export function startExpedition(g: Ground, hex: number): GroundResult & { expedition?: Expedition } {
+/** strain is how much of the usual power radiation and storms cost. */
+export function startExpedition(g: Ground, hex: number, strain = 1): GroundResult & { expedition?: Expedition } {
   const { rover } = PLANET_RULES;
   const rec = g.record;
   if (!Number.isInteger(hex) || hex < 0 || hex >= rec.known.length) return { error: 'Pick a place to land.' };
   if (!knows(rec.known, hex, KNOW_ROUGH)) return { error: 'Scan the planet before landing.' };
   if (TERRAIN_BY_CHAR[g.surface.terrain[hex]].rough !== 'L') return { error: 'The lander needs flat, solid ground.' };
-  const maxPower =
-    rover.power - g.profile.radiation * rover.powerPerRadiation - (g.profile.traits.includes('magnetic_storms') ? rover.stormPower : 0);
+  const lost = g.profile.radiation * rover.powerPerRadiation + (g.profile.traits.includes('magnetic_storms') ? rover.stormPower : 0);
+  const maxPower = rover.power - Math.round(lost * strain);
   const e: Expedition = {
     planetId: g.planet.id, landing: hex, hex, power: maxPower, maxPower, hull: rover.hull,
     haul: {}, site: null, vault: null, log: 'The rover rolls off the ramp.',
@@ -372,10 +374,16 @@ export function scheduleColonyEvent(op: OutpostState, p: PlanetProfile): void {
   op.nextEventSec = Math.floor((minutes * 60 * (100 - p.risk)) / 100);
 }
 
+/** How much morale people lose each hour: less where life is comfortable. */
+export function moraleLoss(p: Pick<PlanetProfile, 'habitability'>): number {
+  const c = PLANET_RULES.colony;
+  return c.moraleLossPerHour - p.habitability * c.moraleKeptPerComfort;
+}
+
 /** Runs a colony's clock. Returns a message when something needs the player or was decided without them. */
 export function stepColony(op: OutpostState, p: PlanetProfile, planet: PlanetBody, dt: number): GroundResult {
   const c = PLANET_RULES.colony;
-  if (op.morale > c.moraleFloor) op.morale = Math.max(c.moraleFloor, op.morale - (c.moraleLossPerHour * dt) / 3600);
+  if (op.morale > c.moraleFloor) op.morale = Math.max(c.moraleFloor, op.morale - (moraleLoss(p) * dt) / 3600);
   op.boostSec = Math.max(0, op.boostSec - dt);
   if (op.event) {
     op.event.secLeft -= dt;

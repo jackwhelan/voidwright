@@ -176,7 +176,7 @@ func TestDecommissionSharedStructure(t *testing.T) {
 	w.SetPlayerOnline("p2", true)
 
 	w.mu.Lock()
-	w.players["p1"].UnlockedResearch = append(w.players["p1"].UnlockedResearch, catalog.ResearchFleetAI)
+	w.players["p1"].UnlockedResearch = append(w.players["p1"].UnlockedResearch, catalog.ResearchFleetAI, catalog.ResearchPatrolEscorts, catalog.ResearchAutomatedFreight)
 	w.players["p1"].Player.Credits = 20000
 	w.players["p1"].Player.Cargo[catalog.ResourceFerrite] = 40
 	w.players["p1"].Player.Cargo[catalog.ResourceSilicate] = 20
@@ -287,7 +287,7 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 	ps := w.players["p1"]
 	ps.CurrentSystemID = "cluster-vela-0"
 	ps.Charted["cluster-vela-0"] = true
-	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchFleetAI)
+	ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchFleetAI, catalog.ResearchPatrolEscorts, catalog.ResearchAutomatedFreight)
 	ps.Player.Credits = 25000
 	ps.Player.Cargo[catalog.ResourceFerrite] = 60
 	ps.Player.Cargo[catalog.ResourceSilicate] = 40

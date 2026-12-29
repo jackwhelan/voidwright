@@ -30,7 +30,7 @@ import type {
   SimStateSnapshot,
 } from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
-import { Explorer } from './explorer';
+import { Explorer, learn } from './explorer';
 
 function advanceSim(sim: VoidwrightSim, seconds: number): void {
   const stepSize = 0.05;
@@ -385,7 +385,7 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(sim.getSnapshot().player.jumpTransit).not.toBeNull();
 
     const parsed = JSON.parse(sim.exportSaveData());
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(3);
     parsed.savedAtMs = Date.now() - 60_000;
     const restored = VoidwrightSim.fromSaveData(JSON.stringify(parsed))!;
     expect(restored).not.toBeNull();
@@ -464,7 +464,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     sim.dispatch({ type: 'DEPLOY_OUTPOST', planetId: planet.id });
     expect(sim.getSnapshot().outposts.length).toBe(0);
 
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    learn(sim, 'outpost_automation');
     sim.dispatch({ type: 'DEPLOY_OUTPOST', planetId: planet.id });
     expect(sim.getSnapshot().outposts.length).toBe(1);
     expect(getOutpostDeployCost('CORE')).toBe(1600);
@@ -498,8 +498,8 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     expect(sim.getSnapshot().player.fuel).toBeGreaterThan(50);
 
     // Explore the planet and found a colony
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'jump_relay_tech' });
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'colony_habitats' });
+    learn(sim, 'jump_relay_tech');
+    learn(sim, 'colony_habitats');
     const baseMarketFer = sim.getSnapshot().activeMarketPrices.ferrite.multiplier;
     new Explorer(sim).settle(op.planetId, op.id);
     const colony = sim.getSnapshot().outposts[0];
@@ -522,14 +522,14 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     internal.player.credits = 120000;
     internal.player.cargo.relic = 10;
 
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'jump_relay_tech' });
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'fleet_ai' });
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'colony_habitats' });
+    learn(sim, 'outpost_automation');
+    learn(sim, 'jump_relay_tech');
+    learn(sim, 'fleet_ai');
+    learn(sim, 'colony_habitats');
 
     const baseJumpRange = sim.getSnapshot().stats.jumpRangeLY;
     const baseMiningYield = sim.getSnapshot().stats.miningYieldPerSec;
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'precursor_overdrive' });
+    learn(sim, 'precursor_overdrive');
     expect(sim.getSnapshot().stats.jumpRangeLY).toBeGreaterThan(baseJumpRange);
     expect(sim.getSnapshot().stats.miningYieldPerSec).toBeGreaterThan(baseMiningYield);
 
@@ -605,7 +605,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     sim.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: vela.id });
     advanceSim(sim, 2.0);
     expect(sim.getSnapshot().player.jumpTransit?.isRelayJump).toBe(true);
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'deep_refining' });
+    learn(sim, 'deep_refining');
     expect(sim.getSnapshot().unlockedResearch.includes('deep_refining')).toBe(true);
   });
 
@@ -675,8 +675,8 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     internal.player.cargo = { relic: 2 };
 
     // AI Fleet commissioning + anti-relic/cross-tier guards
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
-    sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'fleet_ai' });
+    learn(sim, 'outpost_automation');
+    learn(sim, 'fleet_ai', 'automated_freight', 'patrol_escorts');
 
     sim.dispatch({
       type: 'COMMISSION_FLEET_SHIP',
@@ -756,7 +756,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     // Offline catch-up test (10 min away)
     const internal = migrated as unknown as { player: { credits: number; cargo: Record<string, number> } };
     internal.player.credits = 50000;
-    migrated.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
+    learn(migrated, 'outpost_automation');
     migrated.dispatch({ type: 'DEPLOY_OUTPOST', planetId: migrated.getSnapshot().activeSystem.planets[0].id });
 
     const saveV2 = JSON.parse(migrated.exportSaveData());

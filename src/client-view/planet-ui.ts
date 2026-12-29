@@ -1,5 +1,6 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type SurfaceView } from '../sim-core/expedition';
+import { researchBonus, researchEffect } from '../sim-core/research';
 import { getColonyLimit, getSettlementCost } from '../sim-core/phase1-catalog';
 import {
   findPath,
@@ -268,7 +269,7 @@ export class PlanetScreen {
   }
 
   private surveyHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView): string {
-    if (!this.inRange(snap, planet)) {
+    if (!snap.unlockedResearch.includes('survey_probes') && !this.inRange(snap, planet)) {
       return `<div class="vw-card"><div class="vw-card-title">Out of scanning range</div><div class="vw-btn-row">${btn('approach', 'Fly closer', 'accent')}</div></div>`;
     }
     if (v.known[0] === '0') {
@@ -276,7 +277,7 @@ export class PlanetScreen {
         <p class="vw-muted-note">A rough scan shows where land and liquid lie, so you can pick a landing site.</p>
         <div class="vw-btn-row">${btn('scan', 'Scan the planet', 'accent')}</div></div>`;
     }
-    const left = PLANET_RULES.rules.surveyPasses - v.passes.length;
+    const left = PLANET_RULES.rules.surveyPasses + researchBonus(snap.unlockedResearch, 'scanPasses') - v.passes.length;
     const daysLeft = (v.epoch + 1) * PLANET_RULES.rules.siteDays - Date.now() / 86_400_000;
     const when = daysLeft >= 1 ? `${Math.floor(daysLeft)} d ${Math.floor((daysLeft % 1) * 24)} h` : `${Math.max(1, Math.ceil(daysLeft * 24))} h`;
     const rows = FOCUS.map(
@@ -286,7 +287,7 @@ export class PlanetScreen {
       }).join('')}</div></div>`,
     ).join('');
     return `<div class="vw-card"><div class="vw-card-title">Close scans: ${left} left</div>
-      <div class="vw-mono-dim">Each also gives 1 Survey Data. Sites move and scans refill in ${when}.</div>${rows}</div>`;
+      <div class="vw-mono-dim">Each also gives ${PLANET_RULES.rules.surveyData} Survey Data. Sites move and scans refill in ${when}.</div>${rows}</div>`;
   }
 
   private roverHtml(v: SurfaceView, e: Expedition): string {
@@ -383,7 +384,7 @@ export class PlanetScreen {
     const unknown = near.filter((h) => (bitsAt(v, h) & (KNOW_TERRAIN | KNOW_DEPOSITS)) !== (KNOW_TERRAIN | KNOW_DEPOSITS)).length;
     const worth = `Land around here: output ${bonus.output}%, growth ${bonus.growth}%${unknown ? ` · ${unknown} hexes not scanned` : ''}`;
     const moving = op?.tier === 'colony';
-    const cost = op && !moving ? getSettlementCost(op.buildPercent) : 0;
+    const cost = op && !moving ? getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost')) : 0;
     const t = TERRAIN_BY_CHAR[v.tiles[hex]];
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const limit = snap.colonyLimit ?? getColonyLimit(snap.unlockedResearch);

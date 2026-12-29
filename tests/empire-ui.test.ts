@@ -84,7 +84,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     expect(lockedHtml).toContain('AI Auto-Miner');
     expect(lockedHtml).toContain('AI Freighter Hauler');
     expect(lockedHtml).toContain('AI Patrol Escort');
-    expect(lockedHtml).toContain('Needs Fleet AI');
+    expect(lockedHtml).toContain('Research Autonomous Fleet Cores first.');
     expect(lockedHtml).toContain('Open Research Lab');
     expect(lockedHtml).toMatch(/data-fleet-commission="1"\s+disabled/);
 
@@ -101,7 +101,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
       player: { ...sim.getSnapshot().player, dockedStationId: yard.id },
     };
     const readyHtml = renderFleetCommissionCardHtml(readySnap, st, { showEmpireShortcuts: true });
-    expect(readyHtml).not.toContain('Needs Fleet AI');
+    expect(readyHtml).not.toContain('Research Autonomous Fleet Cores first.');
     expect(readyHtml).not.toContain('Dock at Shipyard');
     expect(readyHtml).toMatch(/data-fleet-commission="1"\s*>/);
   });

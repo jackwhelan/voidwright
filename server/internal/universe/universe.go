@@ -517,6 +517,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 				anchor = pt{ax, ay}
 			}
 
+			returned := delta != nil && containsString(delta.ReturnedDroneIDs, drID)
 			isSentinel := star.Security == catalog.SecurityDeepVoid && i == 0
 			angle := rng.Range(0, math.Pi*2)
 			variant := "scout"
@@ -534,7 +535,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			if isSentinel {
 				loot[catalog.ResourceRelic] = 1
 				loot[catalog.ResourceAetherite] = rng.Int(4, 7)
-				if !holdsRelics(star, i, relicSaltSentinel) {
+				if returned || !holdsRelics(star, i, relicSaltSentinel) {
 					delete(loot, catalog.ResourceRelic)
 				}
 			} else {
@@ -548,7 +549,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 				Angle: angle, AnchorX: anchor.x, AnchorY: anchor.y,
 				PatrolRadius: 135, AggroRange: aggro,
 				Hull: hull, MaxHull: hull, Shield: shield, MaxShield: shield,
-				DPS: dps, WeaponRange: wRange, FireCooldown: fc, Speed: speed, Loot: loot,
+				DPS: dps, WeaponRange: wRange, FireCooldown: fc, Speed: speed, Loot: loot, Returned: returned,
 			})
 		}
 	}

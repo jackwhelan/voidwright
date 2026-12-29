@@ -35,6 +35,7 @@ type Step =
   | { do: 'goto'; systemId: string; stationId: string | null }
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
   | { do: 'setCredits'; credits: number }
+  | { do: 'setHull'; hull: number }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -63,6 +64,10 @@ function readState(sim: VoidwrightSim) {
     equipped: p.equipped,
     insurance: p.insuranceTier,
     research: [...snap.unlockedResearch],
+    queue: snap.researchQueue,
+    tuning: p.tuning,
+    oreMined: snap.statsTracker.oreMined,
+    hullPoints: p.hull,
     stats: snap.stats,
     outposts: snap.outposts,
     planetInfo: snap.planetInfo,
@@ -114,6 +119,9 @@ function playScenario(sc: Scenario) {
         break;
       case 'setCredits':
         sim = edit(sim, (s) => (s.player.credits = step.credits));
+        break;
+      case 'setHull':
+        sim = edit(sim, (s) => (s.player.hull = step.hull));
         break;
       case 'check':
         out[step.name] = readState(sim);

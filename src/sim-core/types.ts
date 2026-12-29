@@ -13,7 +13,10 @@ export type ResourceId =
   | 'helion3'
   | 'aetherite'
   | 'relic'
-  | 'data';
+  | 'data'
+  | 'data_industrial'
+  | 'data_combat'
+  | 'data_precursor';
 
 export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
@@ -29,6 +32,8 @@ export interface ResourceDef {
   id: ResourceId;
   /** Whether an exchange sells it. */
   buyable: boolean;
+  /** Left out when selling everything. */
+  keep?: boolean;
   /** Zones where AI miners can work it. */
   mineableIn: SecurityZone[];
   name: string;
@@ -210,6 +215,9 @@ export interface ProjectileEntity {
   life: number;
   color: string;
   damage: number;
+  /** Player shots only. */
+  shieldMult?: number;
+  hullMult?: number;
 }
 
 export interface BeamEffect {
@@ -255,6 +263,9 @@ export interface ComputedShipStats {
   weaponRange: number;
   weaponFireInterval: number;
   fuelPerLY: number;
+  /** Multiply weapon damage. */
+  shieldDamage: number;
+  hullDamage: number;
   totalAssetValue: number;
 }
 
@@ -311,6 +322,7 @@ export interface PlayerState {
   ownedHulls: HullId[];
   equipped: Record<SlotType, string>;
   ownedModules: string[];
+  tuning: Partial<Record<TuningSlot, string>>;
   hull: number;
   shield: number;
   fuel: number;
@@ -343,6 +355,7 @@ export interface SystemDelta {
   destroyedDroneIds: string[];
   salvagedDerelictIds: string[];
   returnedDerelictIds?: string[];
+  returnedDroneIds?: string[]; // came back once, so they carry no relic
   openedVaultIds?: string[]; // planets whose vault has been emptied for good
   wrecks: WreckEntity[];
 }
@@ -392,7 +405,8 @@ export type GridTileType =
   | 'market'
   | 'shield'
   | 'turret'
-  | 'shipyard';
+  | 'shipyard'
+  | 'lab';
 
 export interface GridTileDef {
   type: GridTileType;
@@ -448,25 +462,70 @@ export interface ModularStructure {
 }
 
 export type ResearchId =
-  | 'outpost_automation'
-  | 'jump_relay_tech'
+  | 'deposit_analysis'
   | 'fleet_ai'
-  | 'colony_habitats'
   | 'deep_refining'
-  | 'precursor_overdrive';
+  | 'field_repairs'
+  | 'module_tuning'
+  | 'auxiliary_slot'
+  | 'signal_triangulation'
+  | 'survey_probes'
+  | 'quiet_running'
+  | 'precursor_overdrive'
+  | 'target_analysis'
+  | 'point_defence'
+  | 'patrol_escorts'
+  | 'damage_types'
+  | 'outpost_automation'
+  | 'surface_engineering'
+  | 'colony_habitats'
+  | 'hostile_suits'
+  | 'brokerage'
+  | 'jump_relay_tech'
+  | 'automated_freight';
+
+export type ResearchBranch = 'industry' | 'shipwright' | 'exploration' | 'defence' | 'planetary' | 'commerce';
+
+/** What research can multiply, and what it can allow more of. */
+export type ResearchMultiplier =
+  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain';
+export type ResearchBonus = 'fleetSlots' | 'colonySlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
 
 export interface ResearchDef {
   id: ResearchId;
   name: string;
   costCredits: number;
   costRelics: number;
-  /** Extra AI ships this allows. */
-  fleetSlots?: number;
-  /** Extra colonies this allows. */
-  colonySlots?: number;
-  prereq?: ResearchId;
+  branch: ResearchBranch;
+  tier: number;
+  /** Projects that must be finished or queued first. */
+  requires: ResearchId[];
+  seconds: number;
+  data: Partial<Record<ResourceId, number>>;
+  effects?: Partial<Record<ResearchMultiplier | ResearchBonus, number>>;
   summary: string;
   effectLabel: string;
+}
+
+/** A project in the queue, already paid for. Only the first one makes progress. */
+export interface ResearchJob {
+  id: ResearchId;
+  secLeft: number;
+}
+
+export type TuningSlot = 'drive' | 'shield' | 'mining' | 'weapon' | 'ammo' | 'auxiliary';
+export type TuningStat =
+  | 'jumpRange' | 'fuelPerLY' | 'maxShield' | 'shieldRegen' | 'miningYield' | 'miningRange' | 'weaponDps' | 'weaponRange'
+  | 'shieldDamage' | 'hullDamage' | 'cargo' | 'maxHull' | 'maxSpeed';
+
+/** One way to set up a ship. Each slot takes one at a time. */
+export interface TuningDef {
+  id: string;
+  slot: TuningSlot;
+  requires: ResearchId;
+  name: string;
+  text: string;
+  effects: Partial<Record<TuningStat, number>>;
 }
 
 export type AutomatedShipRole = 'miner' | 'hauler' | 'escort';
@@ -676,6 +735,9 @@ export interface SimStateSnapshot {
   relayLinks: RelayLink[];
   fleetShips: AutomatedShip[];
   unlockedResearch: ResearchId[];
+  researchQueue: ResearchJob[];
+  /** Stations speeding up research. */
+  labs: number;
   activeMarketPrices: Record<ResourceId, MarketQuote>;
   scanPulse: ScanPulseEffect | null;
   events: TelemetryEvent[];
@@ -686,6 +748,8 @@ export interface SimStateSnapshot {
     dronesDestroyed: number;
     relicsRecovered: number;
     totalCreditsEarned: number;
+    /** By hand. */
+    oreMined: number;
   };
   /** System id -> goods the player keeps there. */
   warehouses: Record<string, Partial<Record<ResourceId, number>>>;
@@ -747,7 +811,10 @@ export type SimCommand =
   | { type: 'BUILD_STRUCTURE'; name: string; grid: Record<string, GridTileType> }
   | { type: 'UPDATE_STRUCTURE_GRID'; structureId: string; grid: Record<string, GridTileType> }
   | { type: 'DECOMMISSION_STRUCTURE'; structureId: string }
-  | { type: 'RESEARCH_BLUEPRINT'; researchId: ResearchId }
+  | { type: 'QUEUE_RESEARCH' | 'CANCEL_RESEARCH'; researchId: ResearchId }
+  | { type: 'STUDY_RELIC' }
+  | { type: 'FIELD_REPAIR' }
+  | { type: 'TUNE_SHIP'; slot: TuningSlot; tuningId: string | null }
   | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string }

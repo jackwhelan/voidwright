@@ -1,3 +1,4 @@
+import { researchEffect } from './research';
 import { groundOutput, moraleMult, stepColony } from './expedition';
 import type { PlanetProfile } from './planets';
 import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES } from './catalog';
@@ -347,7 +348,7 @@ function pushThrottledEvent(
  */
 export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
-  const refineBonus = ctx.unlockedResearch.includes('deep_refining') ? RULES.research.deepRefiningOutputMult : 1.0;
+  const refineBonus = researchEffect(ctx.unlockedResearch, 'output');
 
   const escortsBySystem = new Map<string, number>();
   for (const ship of ctx.fleetShips) {
@@ -471,7 +472,7 @@ function unloadFleetShip(ctx: EmpireMacroContext, ship: AutomatedShip, systemId:
       ship.role === 'miner' || !market
         ? depositResourceIntoSystemDepots(systemId, rid, qty, ctx.outposts, ctx.structures)
         : 0;
-    if (market) moved += fillWarehouse(ctx.warehouses, systemId, rid, qty - moved);
+    if (market) moved += fillWarehouse(ctx.warehouses, systemId, rid, qty - moved, researchEffect(ctx.unlockedResearch, 'warehouse'));
     ship.totalUnitsMoved += moved;
     takeGoods(ship.cargo, rid, moved);
   }

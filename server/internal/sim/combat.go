@@ -3,6 +3,7 @@ package sim
 import (
 	"context"
 	"fmt"
+	"maps"
 	"math"
 	"strings"
 
@@ -68,13 +69,14 @@ func segmentDistance(ax, ay, bx, by, px, py float64) float64 {
 	return math.Hypot(ax+dx*t-px, ay+dy*t-py)
 }
 
-func damageDrone(dr *catalog.DroneEntity, amt float64) {
+// damageDrone applies damage that some ammunition multiplies against shields or hull.
+func damageDrone(dr *catalog.DroneEntity, amt, shieldMult, hullMult float64) {
 	if dr.Shield > 0 {
-		a := math.Min(dr.Shield, amt)
+		a := math.Min(dr.Shield, amt*shieldMult)
 		dr.Shield -= a
-		amt -= a
+		amt -= a / shieldMult
 	}
-	dr.Hull -= amt
+	dr.Hull -= amt * hullMult
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
@@ -87,15 +89,36 @@ func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
 	return best
 }
 
+// droneData is the combat data in a drone's flight recorder.
+func droneData(dr catalog.DroneEntity) int {
+	if dr.Variant == "sentinel" {
+		return catalog.Rules.Research.DataPerSentinel
+	}
+	return catalog.Rules.Research.DataPerDrone
+}
+
+// bury remembers a destroyed drone, as good as new, for returnDronesLocked.
+func (inst *SystemInstance) bury(d catalog.DroneEntity) {
+	d.X, d.Y, d.VX, d.VY = d.AnchorX+d.PatrolRadius, d.AnchorY, 0, 0
+	d.Hull, d.Shield = d.MaxHull, d.MaxShield
+	inst.dead = append(inst.dead, d)
+}
+
 // destroyDroneLocked replaces a drone with a salvageable wreck and credits the kill to killer (may be nil).
 func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *PlayerSession) {
 	dr := inst.State.Drones[idx]
 	inst.State.Drones = append(inst.State.Drones[:idx], inst.State.Drones[idx+1:]...)
+	inst.bury(dr)
+	loot := maps.Clone(dr.Loot)
+	if loot == nil {
+		loot = map[catalog.ResourceID]int{}
+	}
+	loot[catalog.ResourceDataCombat] += droneData(dr)
 	w.nextWreckID++
 	wreckID := fmt.Sprintf("wreck-%d", w.nextWreckID)
 	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
 		ID: wreckID, Name: dr.Name + " Wreck",
-		Origin: "drone", X: dr.X, Y: dr.Y, Cargo: dr.Loot, CreatedAt: w.simTime,
+		Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime,
 	})
 	for _, p := range w.players {
 		if p.Player.SelectedTargetID != nil && *p.Player.SelectedTargetID == dr.ID {
@@ -156,7 +179,7 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			if !combatTarget(ps, sys.Star.ID) {
 				continue
 			}
-			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist {
+			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist && d <= dr.AggroRange*ps.effect("droneSight") {
 				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}
@@ -234,7 +257,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 					continue
 				}
 				hit = true
-				damageDrone(dr, pr.Damage)
+				damageDrone(dr, pr.Damage, pr.ShieldMult, pr.HullMult)
 				if dr.Hull <= 0 {
 					killer := w.players[pr.OwnerID]
 					if killer != nil {
@@ -250,7 +273,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 					segmentDistance(ox, oy, pr.X, pr.Y, ps.Player.X, ps.Player.Y) <= playerHitRadius {
 					hit = true
 					ps.CombatLeft = combatTimeoutSec
-					w.damagePlayerLocked(ps, pr.Damage, "Rogue Drone fire")
+					w.damagePlayerLocked(ps, pr.Damage*ps.effect("damageTaken"), "Rogue Drone fire")
 					break
 				}
 			}
@@ -271,7 +294,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			return
 		}
 		dr := &sys.Drones[idx]
-		damageDrone(dr, dps*dt)
+		damageDrone(dr, dps*dt, 1, 1)
 		sys.Beams = append(sys.Beams, catalog.BeamEffect{Kind: "laser", X1: x, Y1: y, X2: dr.X, Y2: dr.Y, Color: color})
 		if dr.Hull > 0 {
 			return
@@ -387,6 +410,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 // hangared spares and the starter ship.
 func loseShip(p *catalog.PlayerState) {
 	starter := defaultEquipped()
+	p.Tuning = map[string]string{}
 	hulls := make([]catalog.HullID, 0, len(p.OwnedHulls))
 	for _, id := range p.OwnedHulls {
 		if id == catalog.HullVesper || id != p.HullID {

@@ -47,6 +47,7 @@ import {
   renderOrdersTabHtml,
 } from './mp-ui';
 import { describePlanet, PlanetScreen } from './planet-ui';
+import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { type CameraState, TacticalRenderer, type ViewMode, MIN_MAP_ZOOM } from './renderer';
 import {
@@ -1304,6 +1305,7 @@ export class VoidwrightApp {
       op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
+      rq: this.empireState.tab === 'research' ? researchKey(snap) : null,
       fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}`),
       sh: ownedShared.map((s) => `${s.id}:${s.accessMode}:${s.tollCredits}`),
       dock: snap.player.dockedStationId,
@@ -1960,6 +1962,8 @@ export class VoidwrightApp {
               const right =
                 id === 'deuterium'
                   ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-refine-deut" type="button">+18 Fuel</button>`
+                  : id === 'ferrite' && canFieldRepair(snap)
+                  ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-field-repair" type="button">Patch hull</button>`
                   : `<span class="vw-mono-dim">${(qty * (snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice)).toLocaleString()} cr</span>`;
               return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${right}</div>`;
             })
@@ -2001,6 +2005,10 @@ export class VoidwrightApp {
       </div>
     `;
 
+    body.querySelector('#sh-field-repair')?.addEventListener('click', () => {
+      this.dispatch({ type: 'FIELD_REPAIR' });
+      this.renderHud(this.transport.getSnapshot(), true);
+    });
     body.querySelector('#sh-refine-deut')?.addEventListener('click', () => {
       this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
       this.persistSave();
@@ -2464,7 +2472,7 @@ export class VoidwrightApp {
   }
 
   private renderCargoMini(snap: SimStateSnapshot, force: boolean): void {
-    const key = `${snap.cargoUsed}:${snap.stats.cargoCapacity}:${JSON.stringify(snap.player.cargo)}`;
+    const key = `${snap.cargoUsed}:${snap.stats.cargoCapacity}:${JSON.stringify(snap.player.cargo)}:${canFieldRepair(snap)}`;
     if (!force && key === this.lastCargoKey) return;
     this.lastCargoKey = key;
 
@@ -2483,10 +2491,13 @@ export class VoidwrightApp {
         const refineBtn =
           id === 'deuterium'
             ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="btn-refine-deut" type="button">+18 Fuel</button>`
+            : id === 'ferrite' && canFieldRepair(snap)
+            ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="btn-field-repair" type="button">Patch hull</button>`
             : `<span class="vw-mono-dim">${(qty * unitSell).toLocaleString()} cr</span>`;
         return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${refineBtn}</div>`;
       })
       .join('');
+    box.querySelector('#btn-field-repair')?.addEventListener('click', () => this.dispatch({ type: 'FIELD_REPAIR' }));
     box.querySelector('#btn-refine-deut')?.addEventListener('click', () => {
       this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
       this.renderHud(this.transport.getSnapshot(), true);
@@ -2523,6 +2534,7 @@ export class VoidwrightApp {
       hullId: snap.player.hullId,
       ownedHulls: snap.player.ownedHulls,
       equipped: snap.player.equipped,
+      tuning: snap.player.tuning,
       ownedModules: snap.player.ownedModules,
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
@@ -2616,7 +2628,11 @@ export class VoidwrightApp {
                 .join('')}
             </div>
           </div>`;
-      }).join('');
+      }).join('') + renderTuningHtml(snap);
+      bindTuningEvents(content, (cmd) => {
+        this.dispatch(cmd);
+        this.renderHud(this.transport.getSnapshot(), true);
+      });
       content.querySelectorAll<HTMLButtonElement>('[data-mod-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
           const id = btn.dataset.modId!;

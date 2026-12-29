@@ -3,10 +3,10 @@
 Three plans that are really one system:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
-- [Research](research.md): grows from 6 projects to 48, and pushes players to specialise.
+- [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 
-Phases 0 to 3 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 to 4 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
 ## How they fit together
 
@@ -51,7 +51,7 @@ Each phase is playable by itself and can be released separately.
 | **1. Foundations** (done) | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
-| **4. Research engine** | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
+| **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
@@ -66,21 +66,22 @@ Phase 1 matters because every rule currently exists twice, once in TypeScript fo
 
 ## The economy, simulated
 
-`voidwright-server simulate-economy` plays scripted players against the real rules. After 30 days, before phase 2 and after phase 3:
+`voidwright-server simulate-economy` plays scripted players against the real rules. After 30 days, before phase 2 and after phase 4:
 
 | Measure | 3 players | 20 players | 50 players | Target |
 |---|---|---|---|---|
-| Credits in the game | 2.0bn → 0.8m | 12.4bn → 4.0m | 25.5bn → 5.4m | |
-| Credits destroyed vs created | <1% → 66% | <1% → 69% | <1% → 76% | 70–100% |
-| Playing time to a tier 2 drive | 18 → 46 min | 27 → 69 min | 30 → 93 min | 45–90 min |
-| Held by richest 10% | n/a | 13% → 20% | 16% → 25% | under 50% |
-| Growth in credits, last week | 35% → 91% | 36% → 120% | 42% → 206% | under 5% |
+| Credits in the game | 2.0bn → 0.8m | 12.4bn → 5.0m | 25.5bn → 5.8m | |
+| Credits destroyed vs created | <1% → 64% | <1% → 69% | <1% → 79% | 70–100% |
+| Playing time to a tier 2 drive | 18 → 46 min | 27 → 70 min | 30 → 91 min | 45–90 min |
+| Held by richest 10% | n/a | 13% → 19% | 16% → 31% | under 50% |
+| Growth in credits, last week | 35% → 77% | 36% → 76% | 42% → 103% | under 5% |
 | Trade between players | n/a | <1% → <1% | <1% → <1% | over 60% |
-| Relics left outside vaults | 79 of 81 | 32 of 81 | 10 of 81 | |
+| Relics left outside vaults (81 at the start, and some return) | 79 | 104 | 79 | |
+| Projects finished per player | 9 of 21 | 14 of 21 | 14 of 21 | |
 
 Two targets are still missed, and cannot be met until there is more to make and spend on:
 
-- **Growth** is high because the total is now small. Income per player is capped, but once a player owns everything there is nothing left to buy. One scripted miner playing 2 hours a day owns every upgrade and project after 6 days.
+- **Growth** is high because the total is now small. Income per player is capped, but once a player owns everything there is nothing left to buy. One scripted miner playing 2 hours a day finishes 19 of the 21 projects in 12 days.
 - **Trade** is near zero because nobody needs another player's ore. Phase 5 (production) and phase 6 (colony supplies) create that demand.
 
 Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
@@ -103,6 +104,10 @@ Scripted players found colonies and answer their events, but never explore for l
 | 12 | What if a rover is wrecked or runs out of power? | **You lose its haul and pay 150 cr.** The map stays explored. |
 | 13 | Outposts or colonies? | **Both.** Outposts need no care but produce half. Colonies produce more and need decisions. |
 | 14 | Do players share a planet? | **Yes, several to a planet.** |
+| 15 | What is research data? | **Cargo.** It takes hold space, can be stored and sold, and is lost with the ship. |
+| 16 | Does research run while its owner is offline? | **Yes, for as long as it takes.** Only 3 projects fit in the queue, and all are paid for first. |
+| 17 | What do the first 6 projects cost now? | **The same as others of their tier.** Players who own them keep them. |
+| 18 | Does morale depend on the planet? | **Yes.** It falls by about 0.6 an hour on a garden world and up to 1.6 on the harshest. |
 
 ## Design notes for later phases
 

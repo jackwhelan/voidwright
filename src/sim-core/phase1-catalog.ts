@@ -29,6 +29,13 @@ export const FLEET_SHIP_DEFS = Object.fromEntries(ships.fleetShips.map((d) => [d
   AutomatedShipDef
 >;
 
+/** The project that allows each kind of AI ship. */
+export const FLEET_RESEARCH: Record<AutomatedShipRole, ResearchId> = {
+  miner: 'fleet_ai',
+  hauler: 'automated_freight',
+  escort: 'patrol_escorts',
+};
+
 export function getOutpostDeployCost(security: SecurityZone): number {
   const { deployCredits, deployFrontierMult } = RULES.outpost;
   return security === 'CORE' ? deployCredits : Math.round(deployCredits * deployFrontierMult);
@@ -39,11 +46,11 @@ export function getOutpostUpgradeMaxLevel(upgrade: OutpostUpgradeTrack): number 
 }
 
 /** Credit cost to upgrade an outpost/colony track from currentLevel to currentLevel + 1. */
-export function getOutpostUpgradeCost(upgrade: OutpostUpgradeTrack, currentLevel: number, buildPercent = 100): number {
+export function getOutpostUpgradeCost(upgrade: OutpostUpgradeTrack, currentLevel: number, buildPercent = 100, costMult = 1): number {
   const { startLevel, baseCredits } = RULES.outpost.upgrades[upgrade];
   const { upgradeCostGrowth, upgradeCostRounding } = RULES.outpost;
   const step = Math.max(0, currentLevel - startLevel);
-  return Math.round((baseCredits * Math.pow(upgradeCostGrowth, step) * buildPercent) / 100 / upgradeCostRounding) * upgradeCostRounding;
+  return Math.round((baseCredits * Math.pow(upgradeCostGrowth, step) * buildPercent * costMult) / 100 / upgradeCostRounding) * upgradeCostRounding;
 }
 
 /** Default starter 5x5 station template: Core + 1 Fusion Reactor. */
@@ -66,10 +73,10 @@ export function createJumpRelayPresetGrid(): Record<string, GridTileType> {
 }
 
 /** Founding a colony costs more where building is hard. */
-export function getSettlementCost(buildPercent: number): number {
-  return Math.round((RULES.colony.evolveCredits * buildPercent) / 100);
+export function getSettlementCost(buildPercent: number, costMult = 1): number {
+  return Math.round((RULES.colony.evolveCredits * buildPercent * costMult) / 100);
 }
 
 export function getColonyLimit(research: readonly ResearchId[]): number {
-  return RESEARCH_LIST.reduce((n, r) => n + (research.includes(r.id) ? (r.colonySlots ?? 0) : 0), PLANET_RULES.colony.baseLimit);
+  return RESEARCH_LIST.reduce((n, r) => n + (research.includes(r.id) ? (r.effects?.colonySlots ?? 0) : 0), PLANET_RULES.colony.baseLimit);
 }
