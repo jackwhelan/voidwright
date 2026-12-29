@@ -31,6 +31,8 @@ Ore can come from your hold, your warehouse, outposts and stations in that syste
 | **Automated Shipyard Bay** | SYD | Hulls and AI ships | 2,600 cr | 20 Ferrite, 12 Silicate | -3 | 1 | Autonomous Fleet Cores |
 | **Research Lab** | LAB | 10% faster research | 4,000 cr | 20 Silicate, 10 Deuterium | -3 | 1 | – |
 
+In space you see each tile as it is: turning guns on a turret, a glowing reactor, rings of light from a relay. All turrets of a station fire at the drone nearest to the station, up to 400 units away.
+
 Anyone may dock at a public station. **Fuel, repairs, fitting and trading all need a Market tile.** Hulls and AI ships need a Shipyard.
 
 ## Useful designs

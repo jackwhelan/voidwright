@@ -483,7 +483,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const paletteHtml = [
       ...GRID_TILE_LIST.filter((t) => t.type !== 'core').map((t) => {
         const locked = Boolean(t.requiresResearch && !snap.unlockedResearch.includes(t.requiresResearch));
-        return `<button type="button" class="vw-chip-btn ${st.selectedBrush === t.type ? 'active' : ''}" data-emp-brush="${t.type}" style="--chip-col:${t.color}" ${locked ? 'title="Research required"' : ''}>${t.short}${locked ? '🔒' : ''}</button>`;
+        return `<button type="button" class="vw-chip-btn ${st.selectedBrush === t.type ? 'active' : ''}" data-emp-brush="${t.type}" style="--chip-col:${t.color}" ${locked ? 'title="Research required"' : ''}>${icon(`st_${t.type}`)}${t.short}${locked ? '🔒' : ''}</button>`;
       }),
       `<button type="button" class="vw-chip-btn ${st.selectedBrush === 'erase' ? 'active' : ''}" data-emp-brush="erase" style="--chip-col:#e05a4f">ERASE</button>`,
     ].join('');
@@ -496,7 +496,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const def = tileType ? GRID_TILES[tileType] : null;
         const isCenter = gx === GRID_CENTER && gy === GRID_CENTER;
         gridCells += `<button type="button" class="vw-grid-cell ${def ? 'filled' : ''} ${isCenter ? 'center' : ''}" data-testid="grid-cell-${gx}-${gy}" data-emp-cell="${key}" style="${def ? `border-color:${def.color};color:${def.color};background:${def.color}22` : ''}">
-          <span>${def ? def.short : '+'}</span>
+          ${def ? `${icon(`st_${def.type}`, 'md')}<span>${def.short}</span>` : '<span>+</span>'}
         </button>`;
       }
     }

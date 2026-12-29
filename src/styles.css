@@ -1798,6 +1798,9 @@ body {
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .vw-chip-btn.active {
   color: var(--chip-col, var(--accent-teal));
@@ -1832,7 +1835,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .vw-grid-cell.filled {
+  flex-direction: column;
   border-style: solid;
+  font-size: 9px;
+  line-height: 1;
+}
+.vw-grid-cell .vw-ico {
+  width: 40px;
+  height: 40px;
 }
 .vw-grid-cell.center {
   border-width: 2px;

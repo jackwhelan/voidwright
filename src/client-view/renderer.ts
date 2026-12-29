@@ -3,11 +3,12 @@ import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-cor
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
+import { RULES } from '../sim-core/rules';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
-import { Art, idNumber, type Quality } from './art/art';
+import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import type { DistressCall, DroneEntity, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { DistressCall, DroneEntity, GridTileType, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -58,6 +59,8 @@ const MIN_UNIT_PX = 12;
 const TILT = 0.5;
 /** In a jump you look at the ship from behind and a little above, so that its nose points at the light ahead. */
 const CHASE_TILT = 1.12;
+/** How wide one tile of a player's station is, in world units. */
+const TILE_SIZE = 18;
 
 /** Colours of the three kinds of jump. */
 const JUMP_COLORS = { near: '#4cc9c0', gulf: '#e5a445', relay: '#7fa8ff' };
@@ -168,8 +171,8 @@ export class TacticalRenderer {
   }
 
   /** Draws a thing as a finished picture. False means its plain shape has to do. */
-  private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0): boolean {
-    return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt);
+  private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0, damage = 0): boolean {
+    return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage);
   }
 
   private drawSky(id: string, zone: number, camX: number, camY: number, alpha = 1): void {
@@ -395,7 +398,7 @@ export class TacticalRenderer {
     ctx.translate(shipX, shipY);
     ctx.scale(size, size);
 
-    if (this.drawChasedShip(p.hullId, color, snap.simTime, size)) {
+    if (this.drawChasedShip(p.hullId, color, snap.simTime, size, damageLevel(p.hull, snap.stats.maxHull))) {
       ctx.restore();
       this.flashOnEntry(now);
       return;
@@ -434,7 +437,7 @@ export class TacticalRenderer {
   }
 
   /** The player's ship seen from behind, flying away into the tunnel. False until its picture is drawn. */
-  private drawChasedShip(hullId: HullId, color: string, time: number, size: number): boolean {
+  private drawChasedShip(hullId: HullId, color: string, time: number, size: number, damage: number): boolean {
     const ctx = this.ctx;
     const glow = this.art.glow(color);
     const light = (x: number, y: number, rx: number, ry: number, alpha: number) => {
@@ -449,7 +452,7 @@ export class TacticalRenderer {
     light(0, -4, 44, 30, 0.35);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    const drawn = this.picture(hullId, 0, 0, SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT);
+    const drawn = this.picture(hullId, 0, 0, SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT, damage);
     if (drawn) {
       // The engines burn towards the viewer.
       ctx.globalCompositeOperation = 'lighter';
@@ -620,49 +623,13 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
 
-      if (ms.hasJumpRelay) {
-        ctx.save();
-        ctx.translate(ms.x, ms.y);
-        ctx.rotate(-snap.simTime * 0.4);
-        ctx.strokeStyle = 'rgba(93, 224, 214, 0.65)';
-        ctx.lineWidth = 1.6 / cam.sysZoom;
-        ctx.beginPath();
-        ctx.arc(0, 0, 38, 0, Math.PI * 1.4);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 38, Math.PI * 1.6, Math.PI * 2.0);
-        ctx.stroke();
-        ctx.restore();
-      }
+      const reach = this.drawStructure(ms, sys.drones, snap.simTime, cam.sysZoom);
 
-      const cellSz = 11;
-      for (const [k, tileType] of Object.entries(ms.grid)) {
-        const parsed = parseGridKey(k);
-        if (!parsed) continue;
-        const [gx, gy] = parsed;
-        const def = GRID_TILES[tileType];
-        if (!def) continue;
-        const tx = ms.x + (gx - GRID_CENTER) * cellSz - cellSz * 0.5;
-        const ty = ms.y + (gy - GRID_CENTER) * cellSz - cellSz * 0.5;
-        ctx.fillStyle = def.color;
-        ctx.fillRect(tx + 0.8, ty + 0.8, cellSz - 1.6, cellSz - 1.6);
-        // Lit from the upper left, with a lamp in the middle.
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.fillRect(tx + 0.8, ty + 0.8, cellSz - 1.6, 1.3);
-        ctx.fillRect(tx + 0.8, ty + 0.8, 1.3, cellSz - 1.6);
-        ctx.fillStyle = 'rgba(4, 8, 14, 0.45)';
-        ctx.fillRect(tx + 0.8, ty + cellSz - 2.3, cellSz - 1.6, 1.5);
-        ctx.fillRect(tx + cellSz - 2.3, ty + 0.8, 1.5, cellSz - 1.6);
-        ctx.fillRect(tx + 3.6, ty + 3.6, cellSz - 7.2, cellSz - 7.2);
-        ctx.fillStyle = 'rgba(214, 250, 246, 0.85)';
-        ctx.fillRect(tx + 4.7, ty + 4.7, cellSz - 9.4, cellSz - 9.4);
-      }
-
-      if (selected) this.drawSelectionBrackets(ms.x, ms.y, 40, '#e5a445', cam.sysZoom);
+      if (selected) this.drawSelectionBrackets(ms.x, ms.y, reach + 4, '#e5a445', cam.sysZoom);
       const tag = ms.hasJumpRelay ? `${ms.name} [RELAY]` : ms.name;
-      this.drawLabel(ms.x, ms.y - 44 / cam.sysZoom, tag.toUpperCase(), ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
+      this.drawLabel(ms.x, ms.y - reach - 8 - 8 / cam.sysZoom, tag.toUpperCase(), ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
       if (ms.ownerCallsign && ms.tollCredits && ms.tollCredits > 0) {
-        this.drawLabel(ms.x, ms.y + 44 / cam.sysZoom, `TOLL ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
+        this.drawLabel(ms.x, ms.y + reach + 8 + 8 / cam.sysZoom, `TOLL ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -712,7 +679,7 @@ export class TacticalRenderer {
         if (peer.dockedStationId) continue;
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
-        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445');
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull));
         this.drawLabel(peer.x, peer.y - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
@@ -882,8 +849,10 @@ export class TacticalRenderer {
       ctx.strokeStyle = beam.color;
       ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : beam.kind === 'lance' ? 4.5 : 2.8) / cam.sysZoom;
       ctx.beginPath();
-      ctx.moveTo(beam.x1, beam.y1);
-      ctx.lineTo(beam.x2, beam.y2);
+      for (const [x, y] of this.muzzles(beam, localStructures)) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(beam.x2, beam.y2);
+      }
       this.strokeLight(beam.kind === 'lance' ? 7 : 4);
 
       // Impact glow pulse
@@ -934,7 +903,7 @@ export class TacticalRenderer {
     if (!p.dockedStationId) {
       if (combatAim === null) this.drawOrderOverlay(snap, cam.sysZoom);
       else this.drawCombatOverlay(snap, combatAim, cam.sysZoom);
-      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom);
+      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom, undefined, damageLevel(p.hull, snap.stats.maxHull));
     }
 
     ctx.restore();
@@ -1638,6 +1607,107 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
+  /** A player's station, tile by tile, from the back row to the front. Returns how far it reaches from its middle. */
+  private drawStructure(ms: ModularStructure, drones: readonly DroneEntity[], time: number, zoom: number): number {
+    const ctx = this.ctx;
+    const tiles: { type: GridTileType; x: number; y: number }[] = [];
+    let reach = 0;
+    for (const [k, type] of Object.entries(ms.grid)) {
+      const at = parseGridKey(k);
+      if (!at || !GRID_TILES[type]) continue;
+      const x = ms.x + (at[0] - GRID_CENTER) * TILE_SIZE;
+      const y = ms.y + (at[1] - GRID_CENTER) * TILE_SIZE * Math.cos(TILT);
+      tiles.push({ type, x, y });
+      reach = Math.max(reach, Math.abs(x - ms.x) + TILE_SIZE / 2, Math.abs(y - ms.y) + TILE_SIZE / 2);
+    }
+    tiles.sort((a, b) => a.y - b.y || a.x - b.x);
+
+    const near = this.turretTarget(ms, drones);
+    const unit = TILE_SIZE / 2;
+    for (const { type, x, y } of tiles) {
+      const { color } = GRID_TILES[type];
+      if (!this.picture(`st_${type}`, x, y, unit, 0, color, zoom, TILT)) {
+        this.drawPlainTile(x, y, color);
+        continue;
+      }
+      // With nothing to shoot at, the guns look around.
+      if (type === 'turret') this.picture('st_gun', x, y - 1, unit, near ? Math.atan2(near.y - y, near.x - x) : time * 0.25 + x, color, zoom, TILT);
+    }
+
+    // Things that glow, over all tiles.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const { type, x, y } of tiles) {
+      if (type === 'reactor') {
+        const r = 13 + Math.sin(time * 2.6 + x) * 1.5;
+        ctx.globalAlpha = 0.5;
+        ctx.drawImage(this.art.glow(GRID_TILES.reactor.color), x - r, y - 2 - r, r * 2, r * 2);
+      } else if (type === 'relay') {
+        ctx.strokeStyle = GRID_TILES.relay.color;
+        for (let i = 0; i < 2; i++) {
+          const a = (time * 0.35 + i / 2) % 1;
+          ctx.globalAlpha = (1 - a) * Math.min(1, a * 5) * 0.7;
+          ctx.lineWidth = 1.4 / zoom;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 5 + a * 26, (5 + a * 26) * Math.cos(TILT), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    // A lamp blinks at the outer tiles, so that a station is seen from far off.
+    if (time % 2 < 0.25) {
+      ctx.globalAlpha = 0.9;
+      for (const t of [tiles[0], tiles[tiles.length - 1]]) if (t) ctx.drawImage(this.art.glow('#ff6a5a'), t.x - 5, t.y - 5, 10, 10);
+    }
+    ctx.restore();
+    return reach;
+  }
+
+  /** Where a beam starts. A station's fire is one beam from its middle in the game's data, and is drawn from each of its guns. */
+  private muzzles(beam: { x1: number; y1: number; x2: number; y2: number }, structures: readonly ModularStructure[]): [number, number][] {
+    const ms = structures.find((st) => st.x === beam.x1 && st.y === beam.y1);
+    const guns: [number, number][] = [];
+    for (const [k, type] of Object.entries(ms?.grid ?? {})) {
+      const at = parseGridKey(k);
+      if (!at || type !== 'turret') continue;
+      const x = beam.x1 + (at[0] - GRID_CENTER) * TILE_SIZE;
+      const y = beam.y1 + (at[1] - GRID_CENTER) * TILE_SIZE * Math.cos(TILT) - 3;
+      const a = Math.atan2(beam.y2 - y, beam.x2 - x);
+      guns.push([x + Math.cos(a) * 10, y + Math.sin(a) * 9]);
+    }
+    return guns.length ? guns : [[beam.x1, beam.y1]];
+  }
+
+  /** The drone that a station's turrets fire at, by the same rule as the game's. */
+  private turretTarget(ms: ModularStructure, drones: readonly DroneEntity[]): DroneEntity | null {
+    let target: DroneEntity | null = null;
+    let best = RULES.structure.turretRange;
+    for (const d of drones) {
+      const away = Math.hypot(d.x - ms.x, d.y - ms.y);
+      if (d.hull > 0 && away <= best) [target, best] = [d, away];
+    }
+    return target;
+  }
+
+  private drawPlainTile(x: number, y: number, color: string): void {
+    const ctx = this.ctx;
+    const w = TILE_SIZE - 2;
+    const h = w * Math.cos(TILT);
+    const box = (inset: number) => ctx.fillRect(x - w / 2 + inset, y - h / 2 + inset, w - inset * 2, h - inset * 2);
+    ctx.fillStyle = color;
+    box(0);
+    // Lit from the upper left, with a lamp in the middle.
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillRect(x - w / 2, y - h / 2, w, 1.5);
+    ctx.fillRect(x - w / 2, y - h / 2, 1.5, h);
+    ctx.fillStyle = 'rgba(4, 8, 14, 0.45)';
+    ctx.fillRect(x - w / 2, y + h / 2 - 2, w, 2);
+    ctx.fillRect(x + w / 2 - 2, y - h / 2, 2, h);
+    box(4);
+    ctx.fillStyle = 'rgba(214, 250, 246, 0.85)';
+    box(5.5);
+  }
+
   private drawPlayerShip(
     x: number,
     y: number,
@@ -1647,6 +1717,7 @@ export class TacticalRenderer {
     shieldPct: number,
     zoom: number,
     color = '#4cc9c0',
+    damage = 0,
   ): void {
     const ctx = this.ctx;
     ctx.save();
@@ -1662,7 +1733,7 @@ export class TacticalRenderer {
       ctx.restore();
     }
     ctx.rotate(-angle);
-    if (this.picture(hullId, 0, 0, Math.max(SHIP_UNIT, MIN_UNIT_PX / zoom), angle, color, zoom)) {
+    if (this.picture(hullId, 0, 0, Math.max(SHIP_UNIT, MIN_UNIT_PX / zoom), angle, color, zoom, 0, damage)) {
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
         ctx.lineWidth = 1.2 / zoom;
@@ -1898,7 +1969,7 @@ export class TacticalRenderer {
       ? snap.multiplayer.sharedStructures.filter((x) => x.systemId === s.star.id)
       : snap.structures.filter((x) => x.systemId === s.star.id);
     for (const ms of localStructs) {
-      if (Math.hypot(ms.x - wx, ms.y - wy) <= 40 + pad) return { id: ms.id, kind: 'structure' };
+      if (Math.hypot(ms.x - wx, ms.y - wy) <= 46 + pad) return { id: ms.id, kind: 'structure' };
     }
     for (const ast of s.asteroids) {
       if (Math.hypot(ast.x - wx, ast.y - wy) <= ast.radius + pad) return { id: ast.id, kind: 'asteroid' };

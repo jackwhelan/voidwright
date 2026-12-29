@@ -3,7 +3,7 @@ import type { SimStateSnapshot } from '../../sim-core/types';
 import type { Art } from './art';
 
 interface Spark {
-  kind: 'glow' | 'spark' | 'ring' | 'plate';
+  kind: 'glow' | 'spark' | 'ring' | 'plate' | 'smoke';
   x: number;
   y: number;
   vx: number;
@@ -99,6 +99,7 @@ export class Effects {
     const watch = (id: string, thing: Seen) => {
       const was = this.seen.get(id);
       next.set(id, thing);
+      this.burn(thing, dt, amount);
       if (!was || Math.hypot(thing.x - was.x, thing.y - was.y) > LEAP) return;
       const hull = was.hull - thing.hull;
       const shield = was.shield - thing.shield;
@@ -188,11 +189,15 @@ export class Effects {
     for (const s of this.sparks) {
       const a = s.age / s.life;
       const left = 1 - a;
-      ctx.globalCompositeOperation = s.kind === 'plate' ? 'source-over' : 'lighter';
+      ctx.globalCompositeOperation = s.kind === 'plate' || s.kind === 'smoke' ? 'source-over' : 'lighter';
       ctx.globalAlpha = s.kind === 'glow' ? left * left * (this.calm ? 0.6 : 1) : left;
       if (s.kind === 'glow') {
         const r = s.size * (0.7 + a * 0.6);
         ctx.drawImage(art.glow(s.color), s.x - r, s.y - r, r * 2, r * 2);
+      } else if (s.kind === 'smoke') {
+        const r = s.size * (0.5 + a * 1.3);
+        ctx.globalAlpha = Math.min(1, a * 6) * left * 0.7;
+        ctx.drawImage(art.smoke(), s.x - r, s.y - r, r * 2, r * 2);
       } else if (s.kind === 'ring') {
         ctx.strokeStyle = s.color;
         ctx.lineWidth = 0.6 + 3 * left;
@@ -257,6 +262,21 @@ export class Effects {
     const y = at.y + Math.sin(a) * at.radius * 0.5;
     this.add({ kind: 'glow', x, y, vx: 0, vy: 0, life: 0.16, size: 10 + 14 * force, color });
     this.spray(x, y, Math.round((2 + 5 * force) * amount), 130, color, 1.4, 0.35);
+  }
+
+  /** Anything below half its hull smokes, and below a quarter it burns. */
+  private burn(at: Seen, dt: number, amount: number): void {
+    const left = at.maxHull > 0 ? at.hull / at.maxHull : 1;
+    if (left >= 0.5 || at.hull <= 0) return;
+    const bad = left < 0.25;
+    const some = () => (Math.random() - 0.5) * at.radius;
+    if (Math.random() < dt * (bad ? 14 : 7) * amount) {
+      this.add({ kind: 'smoke', x: at.x + some(), y: at.y + some(), vx: some() * 0.8, vy: some() * 0.8, life: 0.9 + Math.random() * 0.8, size: at.radius * (bad ? 0.75 : 0.5), color: '' });
+    }
+    if (Math.random() < dt * (bad ? 5 : 1.2) * amount) this.spray(at.x + some(), at.y + some(), 3, 80, HULL, 1.2, 0.35);
+    if (bad && Math.random() < dt * 9 * amount) {
+      this.add({ kind: 'glow', x: at.x + some() * 0.7, y: at.y + some() * 0.7, vx: 0, vy: 0, life: 0.3, size: at.radius * 0.6, color: FIRE });
+    }
   }
 
   /** The shield lights up on the side of the nearest enemy, where the shot most likely came from. */

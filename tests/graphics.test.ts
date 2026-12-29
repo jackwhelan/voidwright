@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
-import { idNumber, QUALITY } from '../src/client-view/art/art';
+import { damageLevel, idNumber, QUALITY } from '../src/client-view/art/art';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
+import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
 import { DRONE_TYPES } from '../src/sim-core/drones';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 
@@ -33,9 +34,32 @@ describe('pictures', () => {
 });
 
 describe('icons', () => {
-  it('exist for all goods, ships and modules', () => {
+  it('exist for all goods, ships, modules and station tiles', () => {
+    for (const t of GRID_TILE_LIST) expect([hasIcon(`st_${t.type}`), OBJECT_KINDS.includes(`st_${t.type}`)], t.type).toEqual([true, true]);
     for (const name of [...RESOURCE_LIST.map((r) => r.id), ...Object.keys(HULLS), ...Object.values(FLEET_ICONS)]) expect(hasIcon(name), name).toBe(true);
     for (const m of MODULE_LIST) expect(hasIcon(/vw-ico-(\S+-\d)"/.exec(moduleIcon(m))![1]), m.id).toBe(true);
+  });
+});
+
+describe('ship damage', () => {
+  it('shows more the less hull is left', () => {
+    expect([100, 76, 75, 50, 25, 0].map((hull) => damageLevel(hull, 100))).toEqual([0, 0, 1, 2, 3, 3]);
+  });
+  it('makes ships smoke below half their hull', () => {
+    const snap = structuredClone(new VoidwrightSim(42077).getSnapshot());
+    snap.player.dockedStationId = null;
+    const smoke = (share: number) => {
+      const fx = new Effects();
+      snap.player.hull = snap.stats.maxHull * share;
+      let puffs = 0;
+      for (let now = 10_000; now < 20_000; now += 50) {
+        fx.update(snap, now, 1);
+        puffs += (fx as unknown as { sparks: { kind: string }[] }).sparks.filter((s) => s.kind === 'smoke').length;
+      }
+      return puffs;
+    };
+    expect(smoke(0.6)).toBe(0);
+    expect(smoke(0.4)).toBeGreaterThan(0);
   });
 });
 
