@@ -50,7 +50,7 @@ Each phase is playable by itself and can be released separately.
 | **0. Close the holes** (done) | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
 | **1. Foundations** | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
-| **3. Planets worth visiting** | Traits, surveying, landing regions, surface map and expeditions. | Large |
+| **3. Planets worth visiting** | Traits, surveying, hex surface maps, expeditions and founding settlements. | Large |
 | **4. Research engine** | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Surface building, supplies, crew, events. | Large |
@@ -58,13 +58,13 @@ Each phase is playable by itself and can be released separately.
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
 
-## Decisions for you
+## Decisions made
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
-| 1 | Reset player wallets when the new economy launches? | **Yes.** Existing balances come from the unlimited income above. Keep callsigns, ships, charts and research. |
-| 2 | How much should an empire earn while its owner is offline? | **Up to 8 hours, then it pauses.** Rewards checking in without punishing a night's sleep. |
-| 3 | Can one player learn everything? | **Almost.** Everyone can finish tiers 1–4, but may hold only 2 of the 6 tier 5 doctrines. |
-| 4 | Can players attack each other's colonies? | **Not at first.** Start with drone raids. Add player raids in phase 7, outside the core, with defender-chosen time windows. |
-| 5 | How hands-on should planet exploration be? | **Click-to-move on a tile map**, in line with how ships already work, rather than real-time driving. |
-| 6 | Should solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |
+| 1 | Reset player wallets when the new economy launches? | **No.** There are no active players yet. |
+| 2 | How much should an empire earn while its owner is offline? | **Up to 8 hours**, then it pauses. |
+| 3 | Can one player learn everything? | **Almost.** Tiers 1–4 are open to all, but each player holds only 2 of the 6 doctrines, to encourage different builds. |
+| 4 | Can players attack each other's colonies? | **Not at first.** Drone raids first. Player raids may come in phase 7. |
+| 5 | How does planet exploration work? | **A hex map**, in the style of Civilization, with settlements founded on hexes. |
+| 6 | Does solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |

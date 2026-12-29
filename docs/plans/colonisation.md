@@ -47,21 +47,25 @@ All of this comes from the planet's seed, like the rest of the map, so it needs 
 
 **Survey from orbit.** Fly into orbit and run a scan. You see a rough map and must choose where to focus three detailed passes: minerals, terrain or signals. You can't cover everything, so what you learn depends on your choices. Results can be sold as a survey report.
 
-**Choose a landing site.** Each planet has 1–4 regions depending on its size. Each has its own terrain, deposits and dangers. One region belongs to one player, so neighbours share a planet but not a plot.
+**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and large ones about 400. It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
 
-**Explore on the ground.** Landing opens a tile map, 16 × 12 to start, mostly hidden.
+**Explore on the ground.** The map starts mostly hidden, and each player uncovers it for themselves.
 
-- Click to send your rover. Each move uses power, and rough terrain costs more.
+- Click a hex to send your rover. Each step uses power, and rough terrain costs more. There are no turns to wait for.
 - Discover deposits, ruins, wreckage, caves and hazards.
 - Sites offer a choice. *A buried hatch: cut it open (fast, may destroy the contents), or spend 3 power to open it carefully?*
 - Return with samples, data and salvage, or push on and risk losing the haul.
 - An expedition takes about 3–6 minutes. New sites appear over time, so planets stay worth visiting.
 
-**Place the base.** Put your landing pad on the map you explored. Its position matters because everything builds outward from it.
+**Found a settlement.** Choose any free hex you have explored. This is the big decision: near rich deposits, water, vents or ruins, but rarely all of them.
+
+- The settlement claims every hex within 2 steps, 19 in total. Its borders grow by one step at the Town and City stages.
+- Borders never overlap. New settlements must be at least 6 hexes from another player's, so there is always room to grow.
+- Neighbours on one planet can trade by road, or race for the best remaining land.
 
 ## 3. Building on the surface
 
-Buildings go on tiles, and placement matters:
+Buildings go on hexes you own, one per hex. Each hex touches six others, so what you put next to what matters:
 
 | Building | Placement |
 |---|---|
@@ -74,7 +78,7 @@ Buildings go on tiles, and placement matters:
 | Warehouse, landing pad | Work faster when close together |
 | Shield, turret | Protect tiles within range |
 
-Power and roads must connect buildings. This extends the existing station builder, which already checks power and connections.
+Power and roads must connect buildings. The rules follow the existing station builder, which already checks power and connections, but on hexes instead of squares.
 
 Today's extractor, refinery, habitat and defence levels become these buildings.
 
@@ -116,19 +120,19 @@ Events wait up to 24 hours. After that the governor chooses the safe option, so 
 ## 6. Technical approach
 
 - **A third view** beside System and Map, using the same drawing code, pan, zoom and touch controls. No new graphics library.
-- **The server decides everything.** The client sends "move to tile" or "place building", and the server checks and replies. Hidden tiles aren't sent to the client, so they can't be revealed by cheating.
+- **The server decides everything.** The client sends "move to hex" or "place building", and the server checks and replies. Hidden hexes aren't sent to the client, so they can't be revealed by cheating.
 - **Little server load.** Expeditions are step based, so nothing runs 20 times a second. Colonies update once a second, as outposts do now.
-- **Storage.** Only changes are saved: explored tiles, buildings and used sites. New tables: `planet_regions`, `colony_buildings`, `expeditions`, `colony_events`.
-- **Commands.** `SURVEY_PLANET`, `CLAIM_REGION`, `START_EXPEDITION`, `MOVE_ROVER`, `RESOLVE_SITE`, `PLACE_BUILDING`, `ASSIGN_WORKERS`, `RESOLVE_EVENT`.
+- **Storage.** Only changes are saved: explored hexes, settlements, buildings and used sites. New tables: `settlements`, `colony_buildings`, `expeditions`, `colony_events`.
+- **Commands.** `SURVEY_PLANET`, `START_EXPEDITION`, `MOVE_ROVER`, `RESOLVE_SITE`, `FOUND_SETTLEMENT`, `PLACE_BUILDING`, `ASSIGN_WORKERS`, `RESOLVE_EVENT`.
 
-**Existing outposts** each get a region, oldest first. If a planet has more owners than regions, it gains extra regions so nobody loses anything. Upgrade levels become ready-placed buildings.
+**Existing outposts** each become a settlement on a good free hex, oldest first. Upgrade levels become ready-placed buildings.
 
 ## 7. Build steps
 
 1. **Different planets.** Types, conditions and traits, shown in the planet panel, with effects on current outposts.
-2. **Survey and regions.** Orbital scan, landing site choice and ownership.
-3. **Expeditions.** Surface map, rover and about 20 site encounters.
-4. **Surface building.** Tile placement replaces upgrade buttons.
+2. **Hex maps and surveying.** Terrain, deposits and the orbital scan.
+3. **Expeditions.** Rover, about 20 site encounters, and founding settlements.
+4. **Surface building.** Placing buildings on hexes replaces upgrade buttons.
 5. **Living colonies.** Supplies, jobs, stages and about 25 events.
 6. **Governors, raids and specialisation.**
 
