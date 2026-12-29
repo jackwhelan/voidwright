@@ -4,6 +4,7 @@ import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { icon } from './icons';
 
 const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse');
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
@@ -69,7 +70,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
         .map(
           (r) => `
         <tr>
-          <td><strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></td>
+          <td><span class="vw-with-ico">${icon(r.res.id)}<strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></span></td>
           <td>${r.hold}</td><td>${r.stored}</td><td>${r.pays}</td>
           <td>${r.charges || '<span class="vw-mono-dim">Not sold</span>'}</td>
           <td><div class="vw-btn-row">${r.actions}</div></td>
@@ -82,7 +83,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
         (r) => `
       <div class="vw-market-card">
         <div class="vw-market-card-top">
-          <strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong>
+          <span class="vw-with-ico">${icon(r.res.id)}<strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></span>
           <span class="vw-mono-dim">Hold ${r.hold} · Stored ${r.stored}</span>
         </div>
         <div class="vw-mono-dim">Pays ${r.pays}${r.charges ? ` · Charges ${r.charges}` : ''}</div>

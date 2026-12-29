@@ -270,8 +270,25 @@ float f=n3(vec3(cos(a)*2.2,sin(a)*2.2,T*.05))*.6+n3(vec3(cos(a)*7.,sin(a)*7.,T*.
 o+=mix(C,vec3(1.),.25*exp(-e*6.))*g*(1.-al);gl_FragColor=vec4(o,max(al,g*.25));}
 `;
 
-export type ShaderName = 'planet' | 'object' | 'sky' | 'sun';
-const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT, sky: SKY, sun: SUN };
+/** Gas and star dust around a cluster on the map, to be added as light. C is its colour, V.x its seed. */
+const CLOUD = `
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;float r=length(u);vec3 p=vec3(u*1.1+V.x*7.,V.x*3.);vec3 w=vec3(fd(p*1.6),fd(p*1.6+4.),0.);
+float a=atan(u.y,u.x)+r*2.6,n=fd(p*1.5+w*1.7),m=fd(p*2.6-w*1.4+7.),arm=.5+.5*cos(a*2.+V.x*5.+n*3.);
+float f=exp(-r*r*2.6)*smoothstep(1.,.55,r),d=f*(smoothstep(.34,.80,n)*.75+.16)*(.55+.45*arm);d*=1.-smoothstep(.50,.75,m)*.45;
+vec3 c=mix(C*C*1.2,C,n)*d+mix(C,vec3(1.),.45)*exp(-r*r*26.)*.20;
+vec2 g=floor(u*46.);float s=step(.965-.05*arm*f,h2(g+V.x*90.))*smoothstep(.5,.05,length(fract(u*46.)-.5));c+=mix(C,vec3(1.),.6)*s*f*.75;gl_FragColor=vec4(c,0.);}
+`;
+
+/** Streaks of light around the way ahead of a jump, drawn over itself at growing sizes. C is its colour. */
+const TUNNEL = `
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;float r=length(u),a=atan(u.y,u.x),l=log(max(r,.01));vec2 k=vec2(cos(a+l*.35),sin(a+l*.35));
+float n=fd(vec3(k*2.2,l*1.3)),s=fd(vec3(k*9.,l*.8+4.)),t=fd(vec3(k*24.,l*.5+9.));
+float f=smoothstep(.10,.42,r)*smoothstep(1.,.62,r);float d=smoothstep(.40,.80,n)*.55+smoothstep(.52,.80,s)*.65+smoothstep(.60,.82,t)*.45;
+gl_FragColor=vec4((mix(C*C,C,s)+vec3(1.)*smoothstep(.66,.86,t)*.35)*d*f,0.);}
+`;
+
+export type ShaderName = 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
+const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL };
 
 export function shaderSource(name: ShaderName, kind: number, ring = false): string {
   return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${BODY[name]}`;

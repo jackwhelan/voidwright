@@ -40,6 +40,7 @@ interface ShieldHit {
 const SHIELD = '#5de0d6';
 const HULL = '#ffb072';
 const FIRE = '#ff8a4a';
+const JUMP = '#8ff3ff';
 const DRONE_ENGINE = '#ff5a48';
 const TRAIL_SEC = 0.45;
 const SHIELD_SEC = 0.35;
@@ -57,6 +58,8 @@ export class Effects {
   private last = 0;
   private sparks: Spark[] = [];
   private seen = new Map<string, Seen>();
+  private pilots = new Set<string>();
+  private systemSince = 0;
   private shots = new Set<string>();
   private trails = new Map<string, Trail>();
   private shieldHits: ShieldHit[] = [];
@@ -69,6 +72,7 @@ export class Effects {
     const fresh = sys.star.id !== this.systemId;
     if (fresh) {
       this.systemId = sys.star.id;
+      this.systemSince = now;
       this.sparks = [];
       this.seen.clear();
       this.trails.clear();
@@ -117,6 +121,14 @@ export class Effects {
       watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 17 });
       this.follow(id, peer.x, peer.y, peer.vx, peer.vy, '#e5a445', 6, now);
     }
+
+    // Other pilots who come or go by jump. Those who dock stay in the list.
+    const pilots = new Set((snap.multiplayer?.peers ?? []).map((peer) => `peer:${peer.playerId}`));
+    if (now - this.systemSince > 1500) {
+      for (const id of pilots) if (!this.pilots.has(id) && next.has(id)) this.jump(next.get(id)!.x, next.get(id)!.y, amount);
+      for (const id of this.pilots) if (!pilots.has(id) && this.seen.has(id)) this.jump(this.seen.get(id)!.x, this.seen.get(id)!.y, amount);
+    }
+    this.pilots = pilots;
 
     // A drone that is gone was destroyed, unless it was unharmed and left nothing behind.
     if (!fresh) {
@@ -217,6 +229,13 @@ export class Effects {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  /** The burst of light where a ship leaves or enters a system by jump. */
+  jump(x: number, y: number, amount: number): void {
+    this.add({ kind: 'glow', x, y, vx: 0, vy: 0, life: 0.6, size: 90, color: JUMP });
+    this.add({ kind: 'ring', x, y, vx: 0, vy: 0, life: 0.7, size: 120, color: JUMP });
+    this.spray(x, y, Math.round(22 * amount), 320, JUMP, 1.4, 0.6);
   }
 
   private add(s: Omit<Spark, 'age' | 'turn'>): void {

@@ -4,6 +4,7 @@ import { researchGoods, researchSpeed, TUNING_LIST, TUNING_SLOTS } from '../sim-
 import { RULES } from '../sim-core/rules';
 import type { ResearchBranch, ResearchId, ResourceId, SimCommand, SimStateSnapshot, TuningSlot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
+import { icon } from './icons';
 
 const BRANCHES: Array<[ResearchBranch, string]> = [
   ['industry', 'Industry'],
@@ -80,7 +81,7 @@ export function renderResearchHtml(snap: SimStateSnapshot): string {
   const stock = `
     <div class="vw-card" data-testid="research-data">
       <div class="vw-card-title">Research data here</div>
-      ${DATA_KINDS.map(([id, source]) => `<div class="vw-list-row"><div><strong style="color:${RESOURCES[id].color}">${escapeHtml(RESOURCES[id].name)}</strong><div class="vw-mono-dim">From ${source}</div></div><strong>${have(id)}</strong></div>`).join('')}
+      ${DATA_KINDS.map(([id, source]) => `<div class="vw-list-row"><div><strong class="vw-with-ico" style="color:${RESOURCES[id].color}">${icon(id)}${escapeHtml(RESOURCES[id].name)}</strong><div class="vw-mono-dim">From ${source}</div></div><strong>${have(id)}</strong></div>`).join('')}
       <div class="vw-list-row"><div><strong style="color:${RESOURCES.relic.color}">Relics</strong><div class="vw-mono-dim">Study one from your hold for ${dataPerRelic} Precursor Data</div></div>
         <div class="vw-btn-row"><strong>${relics}</strong><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-research-study="1" ${(snap.player.cargo.relic ?? 0) > 0 ? '' : 'disabled'}>Study one</button></div></div>
       <p class="vw-muted-note">Data is cargo. You can store it, sell it to other pilots, or lose it with your ship.</p>

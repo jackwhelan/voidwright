@@ -1,6 +1,6 @@
 # Plan: a graphical overhaul
 
-A new phase, **4C**: a better-looking game at next to no cost to the server. The first four steps are built.
+A new phase, **4C**: a better-looking game at next to no cost to the server. All five steps are built, apart from the leftovers below.
 
 ## Why the server barely notices
 
@@ -42,7 +42,7 @@ Planet **surfaces** stay in phase 6, with [their own questions](colonisation.md#
 - **Quality**: low, medium and high, or automatic, which steps down when frames average under 40 a second.
 - Warnings, such as a Sentinel's red band, are drawn over the background and stay the clearest thing on screen.
 
-This was chosen over moving the whole view to WebGL because it keeps every overlay and label as it was. In a test on a computer without a graphics chip, with 24 drones and 40 shots, drawing a frame from finished pictures took 3.2 ms at high, against 2.6 ms for the plain shapes. **Real phones have not been measured yet.**
+This was chosen over moving the whole view to WebGL because it keeps every overlay and label as it was. In a test on a computer without a graphics chip, with 24 drones and 40 shots, drawing a frame from finished pictures took 3.2 ms at high, against 2.6 ms for the plain shapes. On a Galaxy S25 Ultra, version `android-30` (steps 1 to 4) ran on medium without stutter and got warm, but not excessively. **A phone of the target age has not been tried yet.**
 
 Targets: 60 frames a second at medium on a phone about 5 years old, 30 on an older one at low, and no increase in what the server sends. The download grew by about 15 KB.
 
@@ -52,7 +52,9 @@ Targets: 60 frames a second at medium on a phone about 5 years old, 30 on an old
 2. **Combat effects**: built. Flashes, sparks, shield hits, explosions, trails and shake.
 3. **Ships, drones and stations**: built. Player-built stations only got shaded tiles so far. Visible damage and weapon shapes are still to come.
 4. **Stars, planets and space**: built.
-5. **Map, jumps and menu icons** (next).
+5. **Map, jumps and menu icons**: built. The jump tunnel is one picture drawn over itself at growing sizes, so it costs no shader work while you travel. Menu icons live in `src/client-view/icons.ts`: line drawings, replaced by the pictures of ships and ore once those are drawn.
+
+Left over: visible ship damage, a shape for each weapon, better player-built stations, and icons for station tiles.
 
 ## When
 

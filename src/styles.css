@@ -825,6 +825,42 @@ body {
   flex-shrink: 0;
 }
 
+.vw-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background: center / contain no-repeat;
+}
+.vw-ico-sm {
+  width: 22px;
+  height: 22px;
+  margin: -2px 0;
+  /* Pictures lit for space look dark this small. */
+  filter: brightness(1.45);
+}
+.vw-ico-md {
+  width: 26px;
+  height: 26px;
+}
+.vw-ico-lg {
+  width: 84px;
+  height: 84px;
+}
+.vw-with-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.vw-hull-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.vw-hull-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .vw-contact-name {
   overflow: hidden;
   text-overflow: ellipsis;

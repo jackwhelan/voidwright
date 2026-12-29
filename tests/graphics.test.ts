@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
 import { idNumber, QUALITY } from '../src/client-view/art/art';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
+import { Effects } from '../src/client-view/art/effects';
+import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
-import { HULLS } from '../src/sim-core/catalog';
+import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { DRONE_TYPES } from '../src/sim-core/drones';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 
@@ -27,6 +29,35 @@ describe('pictures', () => {
     expect(idNumber('core-0', 1)).toBe(idNumber('core-0', 1));
     expect(idNumber('core-0', 1)).not.toBe(idNumber('core-0', 2));
     expect(QUALITY.low.maxPx).toBeLessThan(QUALITY.high.maxPx);
+  });
+});
+
+describe('icons', () => {
+  it('exist for all goods, ships and modules', () => {
+    for (const name of [...RESOURCE_LIST.map((r) => r.id), ...Object.keys(HULLS), ...Object.values(FLEET_ICONS)]) expect(hasIcon(name), name).toBe(true);
+    for (const m of MODULE_LIST) expect(hasIcon(/vw-ico-(\S+-\d)"/.exec(moduleIcon(m))![1]), m.id).toBe(true);
+  });
+});
+
+describe('effects', () => {
+  it('flash when another pilot jumps in or out, but not when they dock', () => {
+    const snap = structuredClone(new VoidwrightSim(42077).getSnapshot());
+    const fx = new Effects();
+    const lights = () => (fx as unknown as { sparks: { kind: string }[] }).sparks.filter((s) => s.kind === 'ring').length;
+    const peer = { playerId: 'a', callsign: 'A', hullId: 'vesper', x: 50, y: 0, vx: 0, vy: 0, angle: 0, shield: 9, maxShield: 9, hull: 9, maxHull: 9, dockedStationId: null as string | null };
+    let now = 10_000;
+    const step = (...peers: object[]) => {
+      snap.multiplayer = { peers } as unknown as typeof snap.multiplayer;
+      fx.update(snap, (now += 1000), 1);
+      return lights();
+    };
+    // Those already there when you arrive did not just jump in.
+    expect([step(peer), step(peer)]).toEqual([0, 0]);
+    expect(step({ ...peer, dockedStationId: 's' })).toBe(0);
+    expect(step(peer)).toBe(0);
+    expect(step()).toBe(1);
+    for (let i = 0; i < 12; i++) step();
+    expect(step(peer)).toBe(1);
   });
 });
 

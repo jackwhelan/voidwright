@@ -229,6 +229,23 @@ export class Art {
     });
   }
 
+  /** Gas around a cluster on the map. A few shapes serve them all. Add it as light. */
+  cloud(color: string, shape: number): HTMLCanvasElement | null {
+    const size = this.quality === 'low' ? 160 : 256;
+    return this.get({ key: `cloud|${color}|${shape}`, shader: 'cloud', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0.13 + shape * 0.37, 0], t: 0 });
+  }
+
+  /** One layer of the walls of a jump. Add it as light. */
+  tunnel(color: string): HTMLCanvasElement | null {
+    const size = this.quality === 'low' ? 256 : 512;
+    return this.get({ key: `tunnel|${color}`, shader: 'tunnel', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0, 0], t: 0 });
+  }
+
+  /** A thing on its own for the menus, or null until it is drawn. */
+  portrait(kind: ObjectKind, color: string, heading: number, tilt: number): HTMLCanvasElement | null {
+    return this.get({ key: `portrait|${kind}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: 160, h: 160, q: 1.4, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
+  }
+
   /** A soft round light, for flashes and trails. */
   glow(color: string): HTMLCanvasElement {
     let c = this.glows.get(color);

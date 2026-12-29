@@ -1,6 +1,6 @@
 # Space and travel
 
-The map has **408 systems** in 82 clusters. Clusters are separated by empty stretches called **Void Gulfs**.
+The map has **408 systems** in 82 clusters. Clusters are separated by empty stretches called **Void Gulfs**. On the map a cluster's glow is green in the Core, amber or red where you have charted a system, with red for the most dangerous, and grey-blue where you have not.
 
 ## Zones
 
@@ -52,6 +52,8 @@ Fuel use with a standard hull, and travel time:
 | 40 LY | n/a | 194 fuel, 100 s | 68 fuel, 30 s |
 
 Time grows much faster than distance, so several short jumps can be quicker than one long one.
+
+The colour of the tunnel shows the kind of jump: teal inside a cluster, amber across a Void Gulf and blue through a relay. A flash and a ring in space mean that another pilot has just jumped in or out.
 
 A server keeps your ship moving if you disconnect mid-jump.
 

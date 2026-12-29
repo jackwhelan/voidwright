@@ -3,6 +3,7 @@ import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL } from './native';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
@@ -123,7 +124,7 @@ function renderPriceHistoryHtml(snap: SimStateSnapshot): string {
         const date = new Date(d.dayMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
         return `${date}: <strong>${Math.round(d.value / d.units).toLocaleString()} cr</strong> ×${d.units.toLocaleString()}`;
       });
-    return `<div class="vw-list-row"><strong style="color:${r.color}">${escapeHtml(r.name)}</strong><span class="vw-mono-dim">${list.join(' · ')}</span></div>`;
+    return `<div class="vw-list-row"><strong class="vw-with-ico" style="color:${r.color}">${icon(r.id)}${escapeHtml(r.name)}</strong><span class="vw-mono-dim">${list.join(' · ')}</span></div>`;
   }).join('');
   return rows ? `<div class="vw-card" data-testid="price-history"><div class="vw-card-title">Average Price, Last 7 Days</div>${rows}</div>` : '';
 }
@@ -136,7 +137,7 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   const systemName = (id: string) => snap.knownStars.find((s) => s.id === id)?.name ?? id;
   const orderLine = (o: MarketOrder) =>
     `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side === 'buy' ? 'WANTED' : 'FOR SALE'}</strong>
-          ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
+          ${hasIcon(o.resourceId) ? icon(o.resourceId) : ''} ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
   const cancelBtn = (o: MarketOrder) =>
     `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
 
