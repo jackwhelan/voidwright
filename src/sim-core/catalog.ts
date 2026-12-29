@@ -1,3 +1,6 @@
+import resources from '../../server/internal/catalog/data/resources.json';
+import ships from '../../server/internal/catalog/data/ships.json';
+import { RULES } from './rules';
 import type {
   HullDef,
   HullId,
@@ -9,340 +12,19 @@ import type {
   SlotType,
 } from './types';
 
-export const RESOURCES: Record<ResourceId, ResourceDef> = {
-  ferrite: {
-    id: 'ferrite',
-    name: 'Ferrite Ore',
-    shortName: 'FER',
-    volumePerUnit: 1,
-    basePrice: 8,
-    color: '#c29b70',
-    tier: 1,
-    description: 'Structural iron-nickel ore abundant across the Cradle Core.',
-  },
-  silicate: {
-    id: 'silicate',
-    name: 'Silicate Crystal',
-    shortName: 'SIL',
-    volumePerUnit: 1,
-    basePrice: 14,
-    color: '#6ec4c7',
-    tier: 1,
-    description: 'High-purity optics substrate used in sensors and shield emitters.',
-  },
-  deuterium: {
-    id: 'deuterium',
-    name: 'Deuterium Ice',
-    shortName: 'DEU',
-    volumePerUnit: 1,
-    basePrice: 20,
-    color: '#79a8dc',
-    tier: 1,
-    description: 'Cryo-ice found in outer belts. Refines on-board into +18 jump fuel.',
-  },
-  helion3: {
-    id: 'helion3',
-    name: 'Helion-3 Isotope',
-    shortName: 'HE3',
-    volumePerUnit: 1.5,
-    basePrice: 72,
-    color: '#e5a445',
-    tier: 2,
-    description: 'Rare frontier fusion fuel harvested beyond the First Void Gulf.',
-  },
-  aetherite: {
-    id: 'aetherite',
-    name: 'Aetherite Alloy',
-    shortName: 'AET',
-    volumePerUnit: 2,
-    basePrice: 165,
-    color: '#e07a5f',
-    tier: 3,
-    description: 'Exotic grav-forged superalloy only forming in Deep Void clusters.',
-  },
-  relic: {
-    id: 'relic',
-    name: 'Precursor Relic',
-    shortName: 'REL',
-    volumePerUnit: 3,
-    basePrice: 580,
-    color: '#f2cc8f',
-    tier: 3,
-    description: 'Intact telemetry core salvaged from ancient derelict megastructures.',
-  },
-};
+function byId<K extends string, T extends { id: K }>(list: readonly T[]): Record<K, T> {
+  return Object.fromEntries(list.map((d) => [d.id, d])) as Record<K, T>;
+}
 
-export const RESOURCE_LIST: ResourceDef[] = Object.values(RESOURCES);
+export const RESOURCE_LIST = resources as ResourceDef[];
+export const RESOURCES: Record<ResourceId, ResourceDef> = byId(RESOURCE_LIST);
+export const RESOURCE_IDS: readonly ResourceId[] = RESOURCE_LIST.map((r) => r.id);
 
-export const HULLS: Record<HullId, HullDef> = {
-  vesper: {
-    id: 'vesper',
-    name: 'Vesper Mk.I',
-    role: 'Light Scout',
-    cost: 0,
-    maxHull: 120,
-    baseSpeed: 220,
-    turnRate: 4.5,
-    cargoCapacity: 60,
-    miningSpeedMult: 1.0,
-    weaponDamageMult: 1.0,
-    shieldRegenMult: 1.0,
-    jumpRangeMult: 1.0,
-    scanRangeMult: 1.15,
-    fuelEfficiencyMult: 1.0,
-    innateHazardRating: 0,
-    description: 'Agile Core scout chassis. Crisp sensors, light cargo hold.',
-  },
-  kestrel: {
-    id: 'kestrel',
-    name: 'Kestrel',
-    role: 'Industrial Miner',
-    cost: 4500,
-    maxHull: 210,
-    baseSpeed: 165,
-    turnRate: 3.1,
-    cargoCapacity: 150,
-    miningSpeedMult: 1.5,
-    weaponDamageMult: 0.9,
-    shieldRegenMult: 1.05,
-    jumpRangeMult: 1.0,
-    scanRangeMult: 1.0,
-    fuelEfficiencyMult: 0.85,
-    innateHazardRating: 0,
-    description: 'Expanded 150 m³ ore bays and +50% mining bore extraction rate.',
-  },
-  aegis: {
-    id: 'aegis',
-    name: 'Aegis',
-    role: 'Frontier Corvette',
-    cost: 14000,
-    maxHull: 340,
-    baseSpeed: 195,
-    turnRate: 3.8,
-    cargoCapacity: 95,
-    miningSpeedMult: 1.0,
-    weaponDamageMult: 1.4,
-    shieldRegenMult: 1.45,
-    jumpRangeMult: 1.05,
-    scanRangeMult: 1.0,
-    fuelEfficiencyMult: 1.0,
-    innateHazardRating: 0,
-    description: 'Armored escort hull built to clear rogue drone patrols and derelicts.',
-  },
-  meridian: {
-    id: 'meridian',
-    name: 'Meridian',
-    role: 'Deep-Gulf Explorer',
-    cost: 28000,
-    maxHull: 290,
-    baseSpeed: 205,
-    turnRate: 3.6,
-    cargoCapacity: 135,
-    miningSpeedMult: 1.15,
-    weaponDamageMult: 1.15,
-    shieldRegenMult: 1.25,
-    jumpRangeMult: 1.32,
-    scanRangeMult: 1.35,
-    fuelEfficiencyMult: 0.8,
-    innateHazardRating: 1,
-    description: 'Long-range Void Gulf explorer with +32% jump range and innate +1 hazard resistance.',
-  },
-};
+export const HULL_LIST = ships.hulls as HullDef[];
+export const HULLS: Record<HullId, HullDef> = byId(HULL_LIST);
 
-export const HULL_LIST: HullDef[] = Object.values(HULLS);
-
-export const MODULES: Record<string, ModuleDef> = {
-  // Jump Drives
-  drive_t1: {
-    id: 'drive_t1',
-    slot: 'drive',
-    tier: 1,
-    name: 'Pulse Jump Coil I',
-    cost: 0,
-    jumpRangeLY: 10.5,
-    description: '10.5 LY max jump. Covers Cradle Core links, cannot cross a Void Gulf.',
-  },
-  drive_t2: {
-    id: 'drive_t2',
-    slot: 'drive',
-    tier: 2,
-    name: 'Phase-Slip Drive II',
-    cost: 2400,
-    jumpRangeLY: 23,
-    description: '23 LY max jump. Bridges the First Void Gulf to outer star clusters.',
-  },
-  drive_t3: {
-    id: 'drive_t3',
-    slot: 'drive',
-    tier: 3,
-    name: 'Void-Fold Capacitor III',
-    cost: 12500,
-    jumpRangeLY: 40,
-    description: '40 LY max jump. Reaches Deep Void clusters and far archipelagos.',
-  },
-
-  // Fuel Tanks
-  tank_t1: {
-    id: 'tank_t1',
-    slot: 'tank',
-    tier: 1,
-    name: 'Standard Fuel Cell I',
-    cost: 0,
-    fuelCapacity: 110,
-    description: '110 fuel capacity. Short hops or risky one-way Gulf crossings.',
-  },
-  tank_t2: {
-    id: 'tank_t2',
-    slot: 'tank',
-    tier: 2,
-    name: 'Cryo-Pressurized Tank II',
-    cost: 1400,
-    fuelCapacity: 240,
-    description: '240 fuel capacity. Supports round-trip crossings of the First Gulf.',
-  },
-  tank_t3: {
-    id: 'tank_t3',
-    slot: 'tank',
-    tier: 3,
-    name: 'Zero-Boil Deep Reservoir III',
-    cost: 7500,
-    fuelCapacity: 420,
-    description: '420 fuel capacity for sustained multi-cluster deep expeditions.',
-  },
-
-  // Scanners
-  scanner_t1: {
-    id: 'scanner_t1',
-    slot: 'scanner',
-    tier: 1,
-    name: 'Short-Band Array I',
-    cost: 0,
-    scanRangeLY: 11,
-    description: '11 LY deep-space ping radius. Cannot resolve stars across the Void Gulf.',
-  },
-  scanner_t2: {
-    id: 'scanner_t2',
-    slot: 'scanner',
-    tier: 2,
-    name: 'Graviton Array II',
-    cost: 1800,
-    scanRangeLY: 27,
-    description: '27 LY deep-space ping radius. Resolves outer clusters across the Gulf.',
-  },
-  scanner_t3: {
-    id: 'scanner_t3',
-    slot: 'scanner',
-    tier: 3,
-    name: 'Void Interferometer III',
-    cost: 9000,
-    scanRangeLY: 52,
-    description: '52 LY ping radius. Reveals distant Deep Void archipelagos.',
-  },
-
-  // Shields & Hazard Plating
-  shield_t1: {
-    id: 'shield_t1',
-    slot: 'shield',
-    tier: 1,
-    name: 'Kinetic Deflector I',
-    cost: 0,
-    shieldMax: 95,
-    shieldRegen: 6.5,
-    hazardRating: 0,
-    description: '95 shield, Hazard Rating 0. No protection against Frontier radiation.',
-  },
-  shield_t2: {
-    id: 'shield_t2',
-    slot: 'shield',
-    tier: 2,
-    name: 'Rad-Hardened Aegis II',
-    cost: 2800,
-    shieldMax: 195,
-    shieldRegen: 11.5,
-    hazardRating: 1,
-    description: '195 shield, Hazard Rating 1. Nullifies Tier 1 Frontier Radiation.',
-  },
-  shield_t3: {
-    id: 'shield_t3',
-    slot: 'shield',
-    tier: 3,
-    name: 'Grav-Null Matrix III',
-    cost: 14500,
-    shieldMax: 360,
-    shieldRegen: 19,
-    hazardRating: 2,
-    description: '360 shield, Hazard Rating 2. Withstands Grav-Shear & Ion Storms.',
-  },
-
-  // Mining Lasers
-  mining_t1: {
-    id: 'mining_t1',
-    slot: 'mining',
-    tier: 1,
-    name: 'Thermal Bore Laser I',
-    cost: 0,
-    miningYieldPerSec: 0.65,
-    miningRange: 130,
-    description: '0.65 units/s extraction rate, 130u range.',
-  },
-  mining_t2: {
-    id: 'mining_t2',
-    slot: 'mining',
-    tier: 2,
-    name: 'Plasma Extractor II',
-    cost: 2000,
-    miningYieldPerSec: 1.35,
-    miningRange: 155,
-    description: '1.35 units/s extraction rate, 155u range.',
-  },
-  mining_t3: {
-    id: 'mining_t3',
-    slot: 'mining',
-    tier: 3,
-    name: 'Resonance Siphon III',
-    cost: 10500,
-    miningYieldPerSec: 2.4,
-    miningRange: 185,
-    description: '2.4 units/s rapid extraction, 185u range.',
-  },
-
-  // Weapons
-  weapon_t1: {
-    id: 'weapon_t1',
-    slot: 'weapon',
-    tier: 1,
-    name: 'PD Autocannon I',
-    cost: 0,
-    weaponDps: 18,
-    weaponRange: 250,
-    weaponFireInterval: 0.42,
-    description: '18 DPS, 250u range. Handles light rogue scouts.',
-  },
-  weapon_t2: {
-    id: 'weapon_t2',
-    slot: 'weapon',
-    tier: 2,
-    name: 'Rail-Pulse Turret II',
-    cost: 3200,
-    weaponDps: 36,
-    weaponRange: 310,
-    weaponFireInterval: 0.36,
-    description: '36 DPS, 310u range. Punches through Frontier Patrol Drones.',
-  },
-  weapon_t3: {
-    id: 'weapon_t3',
-    slot: 'weapon',
-    tier: 3,
-    name: 'Particle Lance III',
-    cost: 16000,
-    weaponDps: 66,
-    weaponRange: 380,
-    weaponFireInterval: 0.3,
-    description: '66 DPS, 380u range. Shreds Heavy Sentinel Drones guarding Derelicts.',
-  },
-};
-
-export const MODULE_LIST: ModuleDef[] = Object.values(MODULES);
+export const MODULE_LIST = ships.modules as ModuleDef[];
+export const MODULES: Record<string, ModuleDef> = byId(MODULE_LIST);
 
 export const SLOT_LABELS: Record<SlotType, string> = {
   drive: 'Jump Drive',
@@ -355,40 +37,14 @@ export const SLOT_LABELS: Record<SlotType, string> = {
 
 export const SLOT_ORDER: SlotType[] = ['drive', 'tank', 'scanner', 'shield', 'mining', 'weapon'];
 
-export const INSURANCE_POLICIES: Record<InsuranceTierId, InsurancePolicyDef> = {
-  none: {
-    id: 'none',
-    name: 'Core Emergency Tow Only',
-    maxDistanceLY: 12,
-    premiumRate: 0,
-    description: 'Free recovery inside Cradle Core (<= 12 LY). Full ship loss in Frontier/Deep Void.',
-  },
-  near_gulf: {
-    id: 'near_gulf',
-    name: 'Near-Gulf Underwriting',
-    maxDistanceLY: 28,
-    premiumRate: 0.12,
-    description: 'Covers hull & fitted modules up to 28 LY from Core (12% of ship value).',
-  },
-  deep_frontier: {
-    id: 'deep_frontier',
-    name: 'Deep Frontier Policy',
-    maxDistanceLY: 48,
-    premiumRate: 0.28,
-    description: 'Covers hull & fitted modules up to 48 LY from Core (28% of ship value).',
-  },
-  uncharted_void: {
-    id: 'uncharted_void',
-    name: 'Uncharted Void Syndicate Bond',
-    maxDistanceLY: Infinity,
-    premiumRate: 0.48,
-    description: 'Unlimited distance coverage across all Void Gulfs (48% of ship value).',
-  },
-};
+export const INSURANCE_LIST: InsurancePolicyDef[] = ships.insurance.map(({ unlimitedDistance, ...p }) => ({
+  ...p,
+  id: p.id as InsuranceTierId,
+  maxDistanceLY: unlimitedDistance ? Infinity : p.maxDistanceLY!,
+}));
+export const INSURANCE_POLICIES: Record<InsuranceTierId, InsurancePolicyDef> = byId(INSURANCE_LIST);
 
-export const INSURANCE_LIST: InsurancePolicyDef[] = Object.values(INSURANCE_POLICIES);
-
-export const FUEL_PRICE_PER_UNIT = 2.0;
-export const REPAIR_PRICE_PER_HP = 2.5;
-export const DEUTERIUM_FUEL_YIELD = 18;
-export const BASE_FUEL_PER_LY = 4.2;
+export const FUEL_PRICE_PER_UNIT = RULES.services.fuelPricePerUnit;
+export const REPAIR_PRICE_PER_HP = RULES.services.repairPricePerHP;
+export const DEUTERIUM_FUEL_YIELD = RULES.services.deuteriumFuelYield;
+export const BASE_FUEL_PER_LY = RULES.travel.baseFuelPerLY;

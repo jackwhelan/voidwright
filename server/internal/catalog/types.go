@@ -113,17 +113,17 @@ const (
 )
 
 type ResourceDef struct {
-	ID            ResourceID     `json:"id"`
-	Name          string         `json:"name"`
-	ShortName     string         `json:"shortName"`
-	VolumePerUnit float64        `json:"volumePerUnit"`
-	BasePrice     int64          `json:"basePrice"`
-	Color         string         `json:"color"`
-	Tier          int            `json:"tier"`
-	Description   string         `json:"description"`
-	Buyable       bool           `json:"-"`
-	AIMineable    bool           `json:"-"`
-	Securities    []SecurityZone `json:"-"`
+	ID            ResourceID `json:"id"`
+	Name          string     `json:"name"`
+	ShortName     string     `json:"shortName"`
+	VolumePerUnit float64    `json:"volumePerUnit"`
+	BasePrice     int64      `json:"basePrice"`
+	Color         string     `json:"color"`
+	Tier          int        `json:"tier"`
+	Description   string     `json:"description"`
+	Buyable       bool       `json:"buyable"`
+	// MineableIn lists the zones where AI miners can work this resource.
+	MineableIn []SecurityZone `json:"mineableIn"`
 }
 
 type HullDef struct {
@@ -168,7 +168,7 @@ type ModuleDef struct {
 type InsurancePolicyDef struct {
 	ID                InsuranceTierID `json:"id"`
 	Name              string          `json:"name"`
-	MaxDistanceLY     float64         `json:"maxDistanceLY"`
+	MaxDistanceLY     float64         `json:"maxDistanceLY,omitempty"`
 	UnlimitedDistance bool            `json:"unlimitedDistance,omitempty"`
 	PremiumRate       float64         `json:"premiumRate"`
 	Description       string          `json:"description"`

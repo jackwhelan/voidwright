@@ -304,7 +304,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if units > avail {
 			units = avail
 		}
-		add := math.Min(stats.MaxFuel-ps.Player.Fuel, float64(units)*catalog.DeuteriumFuelYield)
+		add := math.Min(stats.MaxFuel-ps.Player.Fuel, float64(units)*catalog.Rules.Services.DeuteriumFuelYield)
 		ps.Player.Cargo[catalog.ResourceDeuterium] -= units
 		if ps.Player.Cargo[catalog.ResourceDeuterium] <= 0 {
 			delete(ps.Player.Cargo, catalog.ResourceDeuterium)
@@ -315,7 +315,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to refuel."}
 		}
 		need := math.Max(0, stats.MaxFuel-ps.Player.Fuel)
-		cost := int64(math.Ceil(need * catalog.FuelPricePerUnit))
+		cost := int64(math.Ceil(need * catalog.Rules.Services.FuelPricePerUnit))
 		if cost > 0 && ps.Player.Credits >= cost {
 			ps.Player.Credits -= cost
 			ps.Player.Fuel = stats.MaxFuel
@@ -329,7 +329,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to repair."}
 		}
 		need := math.Max(0, stats.MaxHull-ps.Player.Hull)
-		cost := int64(math.Ceil(need * catalog.RepairPricePerHP))
+		cost := int64(math.Ceil(need * catalog.Rules.Services.RepairPricePerHP))
 		if cost > 0 && ps.Player.Credits >= cost {
 			ps.Player.Credits -= cost
 			ps.Player.Hull = stats.MaxHull
@@ -491,7 +491,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 				ps.Outposts = append(ps.Outposts, catalog.OutpostState{
 					ID: opID, PlanetID: pl.ID, PlanetName: pl.Name, SystemID: inst.State.Star.ID, SystemName: inst.State.Star.Name,
 					Tier: catalog.OutpostTierOutpost, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
-					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: 240,
+					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: catalog.Rules.Outpost.BaseStorage,
 				})
 				ps.MilestonesFlags["m7"] = true
 				w.recordLedger(context.Background(), "deploy_outpost", []store.LedgerEntry{
@@ -753,17 +753,9 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	if !relayLinked && dist > stats.JumpRangeLY {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Target out of jump range."}
 	}
-	mult := 0.85
-	if isGulf {
-		mult = 1.15
-	}
-	fuelCost := int(math.Ceil(dist * stats.FuelPerLY * mult))
+	fuelCost := catalog.JumpFuelCost(dist, stats.FuelPerLY, isGulf, relayLinked)
 	var toll int64
 	if relayLinked {
-		fuelCost = int(math.Ceil(float64(fuelCost) * catalog.RelayJumpFuelMult))
-		if fuelCost < 1 {
-			fuelCost = 1
-		}
 		toll = totalToll(w.relayTollsLocked(ps.ID, cur.ID, targetID))
 	}
 	if ps.Player.Fuel < float64(fuelCost) {
@@ -778,8 +770,8 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	ps.Player.DockedStationID = nil
 	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 	ps.Player.JumpSpool = &catalog.JumpSpoolState{
-		TargetSystemID: targetID, Remaining: catalog.JumpSpoolDurationSec,
-		Duration: catalog.JumpSpoolDurationSec, FuelCost: fuelCost,
+		TargetSystemID: targetID, Remaining: catalog.Rules.Travel.SpoolSec,
+		Duration: catalog.Rules.Travel.SpoolSec, FuelCost: fuelCost,
 		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked)),
 		IsRelayJump:     relayLinked, TollCredits: toll,
 	}
@@ -855,7 +847,7 @@ func (w *World) sellCargoLocked(ps *PlayerSession, resID catalog.ResourceID) *Cm
 		val := int64(qty) * quotes[rid].SellPrice
 		total += val
 		delete(ps.Player.Cargo, rid)
-		w.markets[ps.CurrentSystemID][rid] = catalog.ClampMarketMultiplier(w.markets[ps.CurrentSystemID][rid] - float64(qty)*0.0022)
+		w.applyMarketImpactLocked(ps.CurrentSystemID, rid, qty)
 		entries = append(entries,
 			store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(qty)},
 			store.LedgerEntry{Account: "npc:exchange", Asset: string(rid), Credit: int64(qty)},
@@ -895,7 +887,7 @@ func (w *World) buyCargoLocked(ps *PlayerSession, stats catalog.ComputedShipStat
 	}
 	ps.Player.Credits -= cost
 	ps.Player.Cargo[resID] += units
-	w.markets[ps.CurrentSystemID][resID] = catalog.ClampMarketMultiplier(w.markets[ps.CurrentSystemID][resID] + float64(units)*0.0022)
+	w.applyMarketImpactLocked(ps.CurrentSystemID, resID, -units)
 	w.recordLedger(context.Background(), "market_buy", []store.LedgerEntry{
 		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
 		{Account: "npc:exchange", Asset: "credits", Credit: cost},
@@ -1044,18 +1036,18 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to upgrade %s.", cost, track)}
 	}
 	ps.Player.Credits -= cost
+	op.StorageCapacity += catalog.Rules.Outpost.Upgrades[track].StoragePerLevel
 	switch track {
 	case catalog.UpgradeExtractor:
 		op.ExtractorLevel++
-		op.StorageCapacity += 120
 	case catalog.UpgradeRefinery:
 		op.RefineryLevel++
-		op.FuelCapacity = float64(op.RefineryLevel) * 120
+		op.FuelCapacity = float64(op.RefineryLevel) * catalog.Rules.Outpost.FuelCapacityPerRefineryLevel
 	case catalog.UpgradeDefense:
 		op.DefenseLevel++
 	case catalog.UpgradeHabitat:
 		op.HabitatLevel++
-		op.StorageCapacity += 80
+		w.nudgeMarketTowardDemandLocked(op.SystemID)
 	}
 	w.recordLedger(context.Background(), "upgrade_outpost", []store.LedgerEntry{
 		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
@@ -1084,7 +1076,7 @@ func (w *World) evolveColonyLocked(ps *PlayerSession, outpostID string) *CmdErro
 	if star.Security != catalog.SecurityCore && !relaySys[op.SystemID] {
 		return &CmdError{Code: "FORBIDDEN", Message: "Link system to Jump Relay Network before evolving a Frontier Colony."}
 	}
-	cost := catalog.EvolveColonyCredits
+	cost := catalog.Rules.Colony.EvolveCredits
 	if ps.Player.Credits < cost {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to evolve colony.", cost)}
 	}
@@ -1093,10 +1085,9 @@ func (w *World) evolveColonyLocked(ps *PlayerSession, outpostID string) *CmdErro
 	if op.HabitatLevel < 1 {
 		op.HabitatLevel = 1
 	}
-	if op.Population < 50 {
-		op.Population = 50
-	}
-	op.StorageCapacity += 160
+	op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)
+	op.StorageCapacity += catalog.Rules.Colony.StorageBonus
+	w.nudgeMarketTowardDemandLocked(op.SystemID)
 	ps.MilestonesFlags["m11"] = true
 	w.recordLedger(context.Background(), "evolve_colony", []store.LedgerEntry{
 		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
@@ -1482,13 +1473,13 @@ func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstanc
 	idNum := ps.NextFleetID
 	ps.NextFleetID++
 	state := "mining"
-	dur := 22.0
+	dur := minerCycleSec
 	if role == catalog.RoleHauler {
 		state = "loading"
-		dur = 4.0
+		dur = haulerLoadSec
 	} else if role == catalog.RoleEscort {
 		state = "patrolling"
-		dur = 45.0
+		dur = escortPatrolSec
 	}
 	spawnX, spawnY := 0.0, 0.0
 	if targetID == ps.CurrentSystemID || homeID == ps.CurrentSystemID {
@@ -1548,7 +1539,7 @@ func (w *World) decommissionFleetShipLocked(ps *PlayerSession, shipID string) *C
 			continue
 		}
 		ship := ps.FleetShips[i]
-		refund := int64(math.Round(float64(catalog.FleetShipDefs[ship.Role].CostCredits) * 0.5))
+		refund := int64(math.Round(float64(catalog.FleetShipDefs[ship.Role].CostCredits) * catalog.Rules.Fleet.DecommissionRefundShare))
 		ps.FleetShips = append(ps.FleetShips[:i], ps.FleetShips[i+1:]...)
 		ps.Player.Credits += refund
 		w.recordLedger(context.Background(), "decommission_fleet", []store.LedgerEntry{

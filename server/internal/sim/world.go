@@ -280,7 +280,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 			Hull:             catalog.Hulls[catalog.HullVesper].MaxHull,
 			Shield:           catalog.Modules["shield_t1"].ShieldMax,
 			Fuel:             catalog.Modules["tank_t1"].FuelCapacity,
-			Credits:          catalog.StarterCredits,
+			Credits:          catalog.Rules.Player.StarterCredits,
 			Cargo:            make(map[catalog.ResourceID]int),
 			Order:            catalog.ShipOrder{Type: "IDLE"},
 			SelectedTargetID: sel,
@@ -383,10 +383,11 @@ func (w *World) pushEvent(ps *PlayerSession, severity, msg string) {
 		Message:  msg,
 	}
 	ps.NextEventID++
-	ps.Events = append([]catalog.TelemetryEvent{ev}, ps.Events...)
-	if len(ps.Events) > 24 {
-		ps.Events = ps.Events[:24]
+	if len(ps.Events) < 24 {
+		ps.Events = append(ps.Events, ev)
 	}
+	copy(ps.Events[1:], ps.Events)
+	ps.Events[0] = ev
 }
 
 func (w *World) recordLedger(ctx context.Context, reason string, entries []store.LedgerEntry) {
@@ -511,7 +512,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	hasOverdrive := hasResearch(ps, catalog.ResearchPrecursorOverdrive)
 	jMult, mMult := 1.0, 1.0
 	if hasOverdrive {
-		jMult, mMult = 1.2, 1.25
+		jMult, mMult = catalog.Rules.Research.OverdriveJumpRangeMult, catalog.Rules.Research.OverdriveMiningMult
 	}
 
 	var modVal int64
@@ -519,8 +520,8 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		modVal += getMod(s).Cost
 	}
 	assetVal := hull.Cost + modVal
-	if assetVal < catalog.MinShipAssetValue {
-		assetVal = catalog.MinShipAssetValue
+	if assetVal < catalog.Rules.Player.MinShipAssetValue {
+		assetVal = catalog.Rules.Player.MinShipAssetValue
 	}
 
 	return catalog.ComputedShipStats{
@@ -539,7 +540,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult,
 		WeaponRange:        weapon.WeaponRange,
 		WeaponFireInterval: weapon.WeaponFireInterval,
-		FuelPerLY:          catalog.BaseFuelPerLY * hull.FuelEfficiencyMult,
+		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult,
 		TotalAssetValue:    assetVal,
 	}
 }
@@ -553,63 +554,65 @@ func hasResearch(ps *PlayerSession, id catalog.ResearchID) bool {
 	return false
 }
 
-func (w *World) marketBaseline(star catalog.StarSystemDef, resID catalog.ResourceID) float64 {
-	res := catalog.Resources[resID]
-	if star.Security == catalog.SecurityCore {
-		if res.Tier == 1 {
-			return 1.0
+// colonyDemandLocked returns how much each system's colonies lift local prices, before
+// each resource's weight. Colonies of every player count, since the market is shared.
+func (w *World) colonyDemandLocked() map[string]float64 {
+	d := catalog.Rules.Colony.Demand
+	out := make(map[string]float64)
+	for _, ps := range w.players {
+		for i := range ps.Outposts {
+			op := &ps.Outposts[i]
+			if op.Tier != catalog.OutpostTierColony {
+				continue
+			}
+			out[op.SystemID] += d.PerColony + float64(op.HabitatLevel)*d.PerHabitatLevel +
+				math.Min(1, op.Population/d.PopulationForMax)*d.MaxFromPopulation
 		}
-		if res.Tier == 2 {
-			return 1.18
+	}
+	return out
+}
+
+// marketBaseline is the price multiplier a market drifts back to.
+func marketBaseline(star catalog.StarSystemDef, resID catalog.ResourceID, colonyDemand float64) float64 {
+	d := catalog.Rules.Colony.Demand
+	return catalog.ClampMarketMultiplier(catalog.Rules.Market.Baselines[star.Security][resID] +
+		math.Min(d.MaxTotal, colonyDemand)*d.Weights[resID])
+}
+
+// nudgeMarketTowardDemandLocked raises prices partway at once when a colony grows.
+func (w *World) nudgeMarketTowardDemandLocked(sysID string) {
+	mm, demand := w.marketLocked(sysID), w.colonyDemandLocked()[sysID]
+	for _, rid := range catalog.ResourceOrder {
+		if base := marketBaseline(w.stars[sysID], rid, demand); base > mm[rid] {
+			mm[rid] = catalog.ClampMarketMultiplier(mm[rid] + (base-mm[rid])*catalog.Rules.Colony.Demand.GrowthNudge)
 		}
-		return 1.22
 	}
-	if star.Security == catalog.SecurityFrontier {
-		if resID == catalog.ResourceFerrite || resID == catalog.ResourceSilicate {
-			return 1.42
-		}
-		if resID == catalog.ResourceDeuterium {
-			return 1.25
-		}
-		if resID == catalog.ResourceHelion3 {
-			return 0.9
-		}
-		return 1.15
+}
+
+// marketLocked returns the system's live price multipliers, opening the market if needed.
+func (w *World) marketLocked(sysID string) map[catalog.ResourceID]float64 {
+	if mm, ok := w.markets[sysID]; ok {
+		return mm
 	}
-	if resID == catalog.ResourceFerrite || resID == catalog.ResourceSilicate {
-		return 1.6
+	mm, demand := make(map[catalog.ResourceID]float64), w.colonyDemandLocked()[sysID]
+	for _, rid := range catalog.ResourceOrder {
+		mm[rid] = marketBaseline(w.stars[sysID], rid, demand)
 	}
-	if resID == catalog.ResourceDeuterium {
-		return 1.45
-	}
-	if resID == catalog.ResourceAetherite {
-		return 0.88
-	}
-	return 1.05
+	w.markets[sysID] = mm
+	return mm
+}
+
+func (w *World) quoteLocked(sysID string, rid catalog.ResourceID) catalog.MarketQuote {
+	mult := catalog.ClampMarketMultiplier(w.marketLocked(sysID)[rid])
+	sell := max(1, int64(math.Round(float64(catalog.Resources[rid].BasePrice)*mult)))
+	buy := max(sell+catalog.Rules.Market.MinSpread, int64(math.Round(float64(sell)*catalog.Rules.Market.BuyMarkup)))
+	return catalog.MarketQuote{SellPrice: sell, BuyPrice: buy, Multiplier: math.Round(mult*100) / 100}
 }
 
 func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catalog.MarketQuote {
-	star := w.stars[sysID]
-	mm, ok := w.markets[sysID]
-	if !ok {
-		mm = make(map[catalog.ResourceID]float64)
-		for _, rid := range catalog.ResourceOrder {
-			mm[rid] = w.marketBaseline(star, rid)
-		}
-		w.markets[sysID] = mm
-	}
 	out := make(map[catalog.ResourceID]catalog.MarketQuote, len(catalog.ResourceOrder))
 	for _, rid := range catalog.ResourceOrder {
-		mult := catalog.ClampMarketMultiplier(mm[rid])
-		sell := int64(math.Round(float64(catalog.Resources[rid].BasePrice) * mult))
-		if sell < 1 {
-			sell = 1
-		}
-		buy := int64(math.Round(float64(sell) * 1.18))
-		if buy < sell+2 {
-			buy = sell + 2
-		}
-		out[rid] = catalog.MarketQuote{SellPrice: sell, BuyPrice: buy, Multiplier: math.Round(mult*100) / 100}
+		out[rid] = w.quoteLocked(sysID, rid)
 	}
 	return out
 }
@@ -773,49 +776,72 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 	}
 }
 
+func refineBonus(ps *PlayerSession) float64 {
+	if hasResearch(ps, catalog.ResearchDeepRefining) {
+		return catalog.Rules.Research.DeepRefiningOutputMult
+	}
+	return 1
+}
+
+// stepMacroLocked runs in the same order as solo's stepEmpireMacro: outposts, then
+// markets, then fleets.
 func (w *World) stepMacroLocked(dt float64) {
-	// Market mean reversion
+	for _, ps := range w.players {
+		w.stepPlayerOutpostsLocked(ps, dt)
+	}
+	demand := w.colonyDemandLocked()
 	for sysID, mm := range w.markets {
 		star := w.stars[sysID]
 		for _, rid := range catalog.ResourceOrder {
-			base := w.marketBaseline(star, rid)
-			cur := mm[rid]
-			mm[rid] = catalog.ClampMarketMultiplier(cur + (base-cur)*math.Min(1, 0.006*dt))
+			base := marketBaseline(star, rid, demand[sysID])
+			mm[rid] = catalog.ClampMarketMultiplier(mm[rid] + (base-mm[rid])*math.Min(1, catalog.Rules.Market.ReversionPerSec*dt))
 		}
 	}
-	// Player outposts & AI fleet macro cycles
 	for _, ps := range w.players {
-		refineBonus := 1.0
-		if hasResearch(ps, catalog.ResearchDeepRefining) {
-			refineBonus = 1.35
+		w.stepPlayerFleetMacroLocked(ps, dt, refineBonus(ps))
+	}
+}
+
+func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
+	if len(ps.Outposts) == 0 {
+		return
+	}
+	r, c, bonus := catalog.Rules.Outpost, catalog.Rules.Colony, refineBonus(ps)
+	escorts := make(map[string]int)
+	for i := range ps.FleetShips {
+		if ps.FleetShips[i].Role == catalog.RoleEscort {
+			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
-		for i := range ps.Outposts {
-			op := &ps.Outposts[i]
-			rate := (1 + float64(op.ExtractorLevel-1)*0.65) * (1 + float64(op.RefineryLevel)*0.2) * op.Richness * refineBonus
-			stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, 0.085*rate*dt)
-			stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, 0.035*rate*dt)
-			if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
-				op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*0.45*refineBonus*dt)
-			}
-			if op.Tier == catalog.OutpostTierColony {
-				popCap := 250.0 + float64(op.HabitatLevel)*350.0
-				if op.Population < popCap {
-					op.Population = math.Min(popCap, op.Population+(0.45+float64(op.HabitatLevel)*0.35)*dt)
-				}
-				op.TaxPoolCredits += (op.Population / 220.0) * (1 + float64(op.HabitatLevel)*0.25) * (1 + float64(op.DefenseLevel)*0.12) * dt
-				if op.TaxPoolCredits >= 25 {
-					payout := int64(math.Floor(op.TaxPoolCredits))
-					op.TaxPoolCredits -= float64(payout)
-					ps.Player.Credits += payout
-					ps.StatsTracker.TotalCreditsEarned += payout
-					w.recordLedger(context.Background(), "colony_tax", []store.LedgerEntry{
-						{Account: "npc:treasury", Asset: "credits", Debit: payout},
-						{Account: "player:" + ps.ID, Asset: "credits", Credit: payout},
-					})
-				}
-			}
+	}
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		// Radiation and storms cut output unless defense levels or escorts cover them.
+		exposed := max(0, w.stars[op.SystemID].HazardLevel-op.DefenseLevel-escorts[op.SystemID])
+		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) *
+			(1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) * op.Richness * bonus *
+			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard)
+		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, r.PrimaryPerSec*rate*dt)
+		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, r.SecondaryPerSec*rate*dt)
+		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
+			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*dt)
 		}
-		w.stepPlayerFleetMacroLocked(ps, dt, refineBonus)
+		if op.Tier != catalog.OutpostTierColony {
+			continue
+		}
+		hab := float64(op.HabitatLevel)
+		popCap := c.BasePopulation + hab*c.PopulationPerHabitatLevel
+		if op.Population < popCap {
+			op.Population = math.Min(popCap, op.Population+(c.GrowthPerSec+hab*c.GrowthPerHabitatLevelPerSec)*dt)
+		}
+		op.TaxPoolCredits += (op.Population / c.ResidentsPerCreditPerSec) * (1 + hab*c.TaxPerHabitatLevel) *
+			(1 + float64(op.DefenseLevel)*c.TaxPerDefenseLevel) * dt
+		if op.TaxPoolCredits >= c.TaxPayoutCredits {
+			payout := int64(math.Floor(op.TaxPoolCredits))
+			op.TaxPoolCredits -= float64(payout)
+			ps.Player.Credits += payout
+			ps.StatsTracker.TotalCreditsEarned += payout
+			w.recordLedger(context.Background(), "colony_tax", moveEntries("npc:treasury", "player:"+ps.ID, "credits", payout))
+		}
 	}
 }
 
@@ -905,14 +931,14 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					w.pushEvent(ps, "warn", "Docking denied: private station.")
 					return
 				}
-				if math.Hypot(st.X-p.X, st.Y-p.Y) <= catalog.StructureDockRadius {
+				if math.Hypot(st.X-p.X, st.Y-p.Y) <= catalog.Rules.Structure.DockRadius {
 					id := st.ID
 					p.DockedStationID = &id
 					p.X, p.Y, p.VX, p.VY = st.X, st.Y, 0, 0
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
 					w.pushEvent(ps, "success", "Docked at "+st.Name+".")
 				} else {
-					steerTowards(p, st.X, st.Y, catalog.StructureDockRadius*0.6, dt, stats)
+					steerTowards(p, st.X, st.Y, catalog.Rules.Structure.DockRadius*0.6, dt, stats)
 				}
 				return
 			}
@@ -940,25 +966,8 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				whole := int(math.Floor(p.MiningRemainder))
 				if whole >= 1 {
 					p.MiningRemainder -= float64(whole)
-					fit := int(math.Floor((free + 1e-9) / res.VolumePerUnit))
-					ext := whole
-					if ext > ast.Amount {
-						ext = ast.Amount
-					}
-					if ext > fit {
-						ext = fit
-					}
-					if ext > 0 {
-						ast.Amount -= ext
-						p.Cargo[ast.ResourceID] += ext
-						w.recordLedger(context.Background(), "mine", []store.LedgerEntry{
-							{Account: "world:belt", Asset: string(ast.ResourceID), Debit: int64(ext)},
-							{Account: "player:" + ps.ID, Asset: string(ast.ResourceID), Credit: int64(ext)},
-						})
-						if ast.Amount <= 0 {
-							inst.State.Asteroids = append(inst.State.Asteroids[:i], inst.State.Asteroids[i+1:]...)
-							p.Order = catalog.ShipOrder{Type: "IDLE"}
-						}
+					if w.mineAsteroidLocked(ps, inst, i, min(whole, w.cargoFitLocked(ps, ast.ResourceID))) {
+						p.Order = catalog.ShipOrder{Type: "IDLE"}
 					}
 				}
 			}
@@ -1027,6 +1036,24 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	}
+}
+
+// mineAsteroidLocked moves up to units of ore into the hold, and reports whether that
+// used the asteroid up.
+func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, units int) bool {
+	ast := &inst.State.Asteroids[i]
+	units = min(units, ast.Amount)
+	if units <= 0 {
+		return false
+	}
+	ast.Amount -= units
+	ps.Player.Cargo[ast.ResourceID] += units
+	w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(ast.ResourceID), int64(units)))
+	if ast.Amount > 0 {
+		return false
+	}
+	inst.State.Asteroids = append(inst.State.Asteroids[:i], inst.State.Asteroids[i+1:]...)
+	return true
 }
 
 func (w *World) transferLootLocked(ps *PlayerSession, stats catalog.ComputedShipStats, loot map[catalog.ResourceID]int) {

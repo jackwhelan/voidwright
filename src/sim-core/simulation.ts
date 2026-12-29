@@ -33,7 +33,6 @@ import {
   getOutpostDeployCost,
   getOutpostUpgradeCost,
   getOutpostUpgradeMaxLevel,
-  OUTPOST_ECONOMY,
   RESEARCH_TREE,
   STRUCTURE_DOCK_RADIUS,
 } from './phase1-catalog';
@@ -46,6 +45,7 @@ import {
   isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
+import { RULES } from './rules';
 import type {
   ActiveSystemState,
   AutomatedShip,
@@ -234,7 +234,7 @@ export class VoidwrightSim {
       hull: HULLS.vesper.maxHull,
       shield: MODULES.shield_t1.shieldMax!,
       fuel: MODULES.tank_t1.fuelCapacity!,
-      credits: 120,
+      credits: RULES.player.starterCredits,
       cargo: {},
       order: { type: 'IDLE' },
       manualThrust: { x: 0, y: 0 },
@@ -1089,7 +1089,7 @@ export class VoidwrightSim {
     if (this.player.selectedTargetId === drone.id) this.player.selectedTargetId = wreck.id;
 
     if (awardBounty) {
-      const bounty = drone.variant === 'sentinel' ? 180 : 75;
+      const bounty = RULES.bounties.defense[drone.variant];
       this.player.credits += bounty;
       this.statsTracker.totalCreditsEarned += bounty;
       this.pushEvent('success', `${drone.name} neutralized by orbital defense (+${bounty} cr)!`);
@@ -1231,8 +1231,8 @@ export class VoidwrightSim {
     this.player.order = { type: 'IDLE' };
     this.player.jumpSpool = {
       targetSystemId,
-      remaining: 1.2,
-      duration: 1.2,
+      remaining: RULES.travel.spoolSec,
+      duration: RULES.travel.spoolSec,
       fuelCost: assessment.fuelCost,
       transitDuration: assessment.transitDurationSec,
       isRelayJump: assessment.isRelayLinked,
@@ -1392,7 +1392,7 @@ export class VoidwrightSim {
     }
     const res = RESOURCES[resourceId];
     if (!res) return;
-    if (resourceId === 'relic') {
+    if (!RESOURCES[resourceId]?.buyable) {
       this.pushEvent('warn', 'Precursor Relics cannot be purchased — salvage Derelicts or Sentinels.');
       return;
     }
@@ -1457,7 +1457,7 @@ export class VoidwrightSim {
       fuelStock: 0,
       fuelCapacity: 0,
       storage: {},
-      storageCapacity: 240,
+      storageCapacity: RULES.outpost.baseStorage,
       extractAccumPrimary: 0,
       extractAccumSecondary: 0,
       taxPoolCredits: 0,
@@ -1497,17 +1497,16 @@ export class VoidwrightSim {
     }
 
     this.player.credits -= cost;
+    op.storageCapacity += RULES.outpost.upgrades[upgrade].storagePerLevel;
     if (upgrade === 'extractor') {
       op.extractorLevel += 1;
-      op.storageCapacity += 120;
     } else if (upgrade === 'refinery') {
       op.refineryLevel += 1;
-      op.fuelCapacity = op.refineryLevel * 120;
+      op.fuelCapacity = op.refineryLevel * RULES.outpost.fuelCapacityPerRefineryLevel;
     } else if (upgrade === 'defense') {
       op.defenseLevel += 1;
     } else {
       op.habitatLevel += 1;
-      op.storageCapacity += 80;
       const star = this.stars.get(op.systemId);
       if (star) nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
     }
@@ -1531,7 +1530,7 @@ export class VoidwrightSim {
       return;
     }
 
-    const cost = OUTPOST_ECONOMY.evolveColonyCredits;
+    const cost = RULES.colony.evolveCredits;
     if (this.player.credits < cost) {
       this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to evolve ${op.planetName} into a Living Colony.`);
       return;
@@ -1540,8 +1539,8 @@ export class VoidwrightSim {
     this.player.credits -= cost;
     op.tier = 'colony';
     op.habitatLevel = Math.max(1, op.habitatLevel);
-    op.population = Math.max(50, op.population);
-    op.storageCapacity += 160;
+    op.population = Math.max(RULES.colony.startPopulation, op.population);
+    op.storageCapacity += RULES.colony.storageBonus;
     this.milestonesFlags.evolvedColony = true;
     nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
     this.pushEvent('success', `${op.planetName} evolved into a Living Colony (-${cost.toLocaleString()} cr)!`);
@@ -1889,7 +1888,12 @@ export class VoidwrightSim {
       resourceId: check.resolvedResource,
       state: role === 'miner' ? 'mining' : role === 'hauler' ? 'loading' : 'patrolling',
       cycleProgress: 0,
-      cycleDuration: role === 'miner' ? 22 : role === 'hauler' ? 4 : 45,
+      cycleDuration: 
+        role === 'miner'
+          ? RULES.fleet.minerCycleSec
+          : role === 'hauler'
+            ? RULES.fleet.haulerLoadSec
+            : RULES.fleet.escortPatrolSec,
       cargoCapacity: def.cargoCapacity,
       cargo: {},
       totalCreditsGenerated: 0,
@@ -1932,7 +1936,7 @@ export class VoidwrightSim {
     const idx = this.fleetShips.findIndex((s) => s.id === shipId);
     if (idx < 0) return;
     const ship = this.fleetShips[idx];
-    const refund = Math.round(FLEET_SHIP_DEFS[ship.role].costCredits * 0.5);
+    const refund = Math.round(FLEET_SHIP_DEFS[ship.role].costCredits * RULES.fleet.decommissionRefundShare);
     this.fleetShips.splice(idx, 1);
     this.player.credits += refund;
     this.pushEvent('info', `Decommissioned ${ship.name} (+${refund.toLocaleString()} cr salvage).`);

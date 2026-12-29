@@ -13,10 +13,9 @@ import (
 // handlePlayerDestroyed, empire.ts stepActiveSystemDefenses). Keep them in step.
 
 const (
-	playerShotSpeed      = 920.0
-	droneShotSpeed       = 720.0
-	playerHitRadius      = 16.0
-	structureTurretRange = 400.0
+	playerShotSpeed = 920.0
+	droneShotSpeed  = 720.0
+	playerHitRadius = 16.0
 
 	combatTimeoutSec = 15.0 // since last being targeted, hit or firing
 	combatLingerSec  = 15.0 // how long a ship stays after its pilot disconnects mid-combat
@@ -278,10 +277,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			return
 		}
 		if owner != nil {
-			bounty := int64(75)
-			if dr.Variant == "sentinel" {
-				bounty = 180
-			}
+			bounty := catalog.Rules.Bounties.Defense.For(dr.Variant)
 			owner.Player.Credits += bounty
 			owner.StatsTracker.TotalCreditsEarned += bounty
 			w.recordLedger(context.Background(), "defense_bounty", moveEntries("npc:bounty", "player:"+owner.ID, "credits", bounty))
@@ -296,11 +292,11 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			if op.SystemID != sys.Star.ID || op.DefenseLevel <= 0 {
 				continue
 			}
-			lvl := math.Min(3, float64(op.DefenseLevel))
+			r, lvl := catalog.Rules.Outpost, float64(min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
 			for _, pl := range sys.Planets {
 				if pl.ID == op.PlanetID {
 					fire(math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius,
-						lvl*14, 300+lvl*35, "#4cc9c0", ps)
+						lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", ps)
 					break
 				}
 			}
@@ -312,10 +308,10 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			continue
 		}
 		if st.Shield < st.MaxShield {
-			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*0.04*dt)
+			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*catalog.Rules.Structure.ShieldRegenShare*dt)
 		}
 		if st.TurretDPS > 0 {
-			fire(st.X, st.Y, st.TurretDPS, structureTurretRange, "#e5a445", w.players[st.OwnerID])
+			fire(st.X, st.Y, st.TurretDPS, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID])
 		}
 	}
 }

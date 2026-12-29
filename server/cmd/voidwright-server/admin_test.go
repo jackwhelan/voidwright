@@ -45,6 +45,22 @@ func TestGiveCredits(t *testing.T) {
 			t.Errorf("%s: accepted: %s", name, out)
 		}
 	}
+	report := func(secret string, args ...string) (string, error) {
+		var out bytes.Buffer
+		err := runCommand(append([]string{"economy-report"}, args...), ts.URL, secret, &out)
+		return out.String(), err
+	}
+	if out, err := report(secret); err != nil || !strings.Contains(out, "Operator grants  5,000") {
+		t.Errorf("economy report = %q, %v", out, err)
+	}
+	for _, days := range []string{"0", "91", "x"} {
+		if out, err := report(secret, days); err == nil {
+			t.Errorf("report for %s days: %s", days, out)
+		}
+	}
+	if _, err := report("another-secret-0123456789"); err == nil {
+		t.Error("gave the economy report to a caller with the wrong secret")
+	}
 	if _, err := run("another-secret-0123456789", "Ace", "5"); err == nil {
 		t.Error("accepted a request signed with the wrong secret")
 	}
@@ -56,5 +72,12 @@ func TestGiveCredits(t *testing.T) {
 	}
 	if _, balance, err := w2.GrantCredits("Ace", 1); err != nil || balance != 5121 {
 		t.Fatalf("balance after restart = %d (%v), want 5121", balance, err)
+	}
+}
+
+func TestSimulateEconomyCommand(t *testing.T) {
+	var out bytes.Buffer
+	if err := runCommand([]string{"simulate-economy", "2", "1"}, "", "", &out); err != nil || !strings.Contains(out.String(), "2 players for 1 days") {
+		t.Fatalf("simulate = %q, %v", out.String(), err)
 	}
 }

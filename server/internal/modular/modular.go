@@ -210,7 +210,7 @@ func ComputeGridUpgradeDeltaCost(
 	return credits, ore
 }
 
-// ComputeStructureSalvageRefund returns the 50% salvage refund (rounded credits, floored ore) for decommissioning a modular station.
+// ComputeStructureSalvageRefund returns the salvage refund (rounded credits, floored ore) for decommissioning a modular station.
 func ComputeStructureSalvageRefund(grid map[string]catalog.GridTileType) (int64, map[catalog.ResourceID]int) {
 	var totalCredits int64
 	totalOre := make(map[catalog.ResourceID]int)
@@ -231,12 +231,12 @@ func ComputeStructureSalvageRefund(grid map[string]catalog.GridTileType) (int64,
 	}
 	ore := make(map[catalog.ResourceID]int)
 	for rid, amt := range totalOre {
-		half := amt / 2
-		if half > 0 {
-			ore[rid] = half
+		back := int(math.Floor(float64(amt) * catalog.Rules.Structure.SalvageRefundShare))
+		if back > 0 {
+			ore[rid] = back
 		}
 	}
-	return int64(math.Round(float64(totalCredits) * 0.5)), ore
+	return int64(math.Round(float64(totalCredits) * catalog.Rules.Structure.SalvageRefundShare)), ore
 }
 
 func ValidateStorageResize(currentStoredVolume, newStorageCapacity float64) error {

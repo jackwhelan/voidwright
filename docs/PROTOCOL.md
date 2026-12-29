@@ -14,6 +14,7 @@
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` guest upgrade) → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
+| `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
 
 ## WebSocket Envelope (v1)

@@ -6,7 +6,7 @@ Three plans that are really one system:
 - [Research](research.md): grows from 6 projects to 48, and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 
-Nothing here is built yet. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 and 1 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
 ## How they fit together
 
@@ -37,7 +37,7 @@ Measured by running the server code on the default map (seed 42077), or read fro
 | AI miners never use up the asteroids they mine (from the code). | Ore is unlimited. |
 | One fully upgraded colony earns 73,242 cr/hour, even with its owner offline. | It needs no supplies, so colonies buy nothing from players. |
 | The exchange pays its opening price for a whole sale, however large, and recovers half its price drop in about 2 minutes. | It is an unlimited buyer, so players have no reason to sell to each other. |
-| Only 188 relics exist, and looted ones never come back. The full tree costs 9. | After about 20 players finish research, nobody else can. |
+| Only 151 relics exist, and looted ones never come back. The full tree costs 9. | In the simulator, 20 players take all of them within a week. After that nobody can finish research. |
 | Two players can each build an outpost on the same planet. | Territory means nothing. |
 | ✅ Outposts on the server produce only their main resource. Solo produces both (from the code). | Server players get less than the planet panel promises. |
 
@@ -48,7 +48,7 @@ Each phase is playable by itself and can be released separately.
 | Phase | Contents | Size |
 |---|---|---|
 | **0. Close the holes** (done) | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
-| **1. Foundations** | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
+| **1. Foundations** (done) | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** | Traits, surveying, hex surface maps, expeditions and founding settlements. | Large |
 | **4. Research engine** | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
@@ -57,6 +57,30 @@ Each phase is playable by itself and can be released separately.
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
+
+## Where the rules live
+
+`server/internal/catalog/data/*.json` holds every item, price, rate and research project. The browser and the server both read it, and the server refuses to start if an id, prerequisite or rule is missing or misspelled. They sit under `server/` because the Docker image is built from that folder alone.
+
+`tests/parity.test.ts` plays `server/internal/sim/testdata/parity_scenario.json` in the browser's engine and records the result. `TestSoloParity` plays it on the server and must match. After changing a rule on purpose, record it again with `npx vitest run tests/parity.test.ts -u`.
+
+## Today's economy, simulated
+
+`voidwright-server simulate-economy` plays scripted players against the real rules. This is the baseline for later phases to beat, over 30 days:
+
+| Measure | 3 players | 20 players | 50 players | Target |
+|---|---|---|---|---|
+| Growth in credits, last week | 35% | 36% | 42% | under 5% |
+| Credits destroyed vs created | under 1% | under 1% | under 1% | 70–100% |
+| Trade between players | n/a | under 1% | under 1% | over 60% |
+| Held by richest 10% | n/a | 13% | 16% | under 50% |
+| Playing time to a tier 2 drive | 18 min | 27 min | 30 min | 45–90 min |
+| Credits in the game | 2.0bn | 12.4bn | 25.5bn | |
+| Relics left of 151 | 127 | 0 | 0 | |
+
+AI miners create 59–70% of the credits and colony taxes 26–41%.
+
+Scripted players never lose a fight, so repairs and losses are understated. They buy at most 20 AI ships each, though the game sets no limit. Results vary slightly between runs.
 
 ## Decisions made
 

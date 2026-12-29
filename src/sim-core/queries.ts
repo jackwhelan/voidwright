@@ -8,6 +8,7 @@ import {
 } from './catalog';
 import { isRelayLinked } from './empire';
 import { CORE_HOME_SYSTEM_ID } from './universe';
+import { RULES } from './rules';
 import type {
   ComputedShipStats,
   InsuranceTierId,
@@ -35,11 +36,16 @@ export function computeJumpDurationSec(
   isGulfCrossing: boolean,
   relayLinked = false,
 ): number {
+  const r = RULES.travel;
   const base = Math.max(
-    4,
-    Math.round(2.5 + 0.052 * Math.pow(Math.max(0, distanceLY), 2.02) + (isGulfCrossing ? 8 : 0)),
+    r.minDurationSec,
+    Math.round(
+      r.durationBaseSec +
+        r.durationPerLY * Math.pow(Math.max(0, distanceLY), r.durationExponent) +
+        (isGulfCrossing ? r.gulfExtraSec : 0),
+    ),
   );
-  return relayLinked ? Math.max(3, Math.round(base * 0.3)) : base;
+  return relayLinked ? Math.max(r.relayMinDurationSec, Math.round(base * r.relayDurationMult)) : base;
 }
 
 export function formatEta(seconds: number): string {
@@ -48,6 +54,11 @@ export function formatEta(seconds: number): string {
   const mins = Math.floor(s / 60);
   const rem = s % 60;
   return `${mins}m ${rem.toString().padStart(2, '0')}s`;
+}
+
+/** Matches the server; toFixed rounds some values the other way. */
+function roundTenth(v: number): number {
+  return Math.round(v * 10) / 10;
 }
 
 export function computeShipStats(
@@ -63,8 +74,8 @@ export function computeShipStats(
   const weapon = MODULES[player.equipped.weapon] ?? MODULES.weapon_t1;
 
   const hasOverdrive = unlockedResearch.includes('precursor_overdrive');
-  const overdriveJumpMult = hasOverdrive ? 1.2 : 1.0;
-  const overdriveMiningMult = hasOverdrive ? 1.25 : 1.0;
+  const overdriveJumpMult = hasOverdrive ? RULES.research.overdriveJumpRangeMult : 1.0;
+  const overdriveMiningMult = hasOverdrive ? RULES.research.overdriveMiningMult : 1.0;
 
   let modulesValue = 0;
   for (const slot of SLOT_ORDER) {
@@ -79,8 +90,8 @@ export function computeShipStats(
     turnRate: hull.turnRate,
     cargoCapacity: hull.cargoCapacity,
     maxFuel: tank.fuelCapacity ?? 100,
-    jumpRangeLY: Number(((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * overdriveJumpMult).toFixed(1)),
-    scanRangeLY: Number(((scanner.scanRangeLY ?? 12) * hull.scanRangeMult).toFixed(1)),
+    jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * overdriveJumpMult),
+    scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult),
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
     miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * overdriveMiningMult,
     miningRange: mining.miningRange ?? 160,
@@ -88,7 +99,7 @@ export function computeShipStats(
     weaponRange: weapon.weaponRange ?? 240,
     weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
     fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult,
-    totalAssetValue: Math.max(400, hull.cost + modulesValue),
+    totalAssetValue: Math.max(RULES.player.minShipAssetValue, hull.cost + modulesValue),
   };
 }
 
@@ -187,8 +198,8 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
     };
   }
 
-  const baseFuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? 1.15 : 0.85));
-  const fuelCost = relayLinked ? Math.max(1, Math.ceil(baseFuelCost * 0.35)) : baseFuelCost;
+  const baseFuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? RULES.travel.gulfFuelMult : RULES.travel.localFuelMult));
+  const fuelCost = relayLinked ? Math.max(1, Math.ceil(baseFuelCost * RULES.travel.relayFuelMult)) : baseFuelCost;
   const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing, relayLinked);
 
   const reasons: string[] = [];

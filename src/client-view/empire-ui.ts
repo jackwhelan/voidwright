@@ -24,10 +24,10 @@ import {
   GRID_SIZE,
   GRID_TILE_LIST,
   GRID_TILES,
-  OUTPOST_ECONOMY,
   RESEARCH_LIST,
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
+import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShipRole,
   GridTileType,
@@ -410,7 +410,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               ${upgBtn('habitat', 'Hab', op.habitatLevel)}
               ${
                 op.tier === 'outpost'
-                  ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-evolve="${escapeHtml(op.id)}" ${!canEvolve || snap.player.credits < OUTPOST_ECONOMY.evolveColonyCredits ? 'disabled' : ''}>Evolve (${OUTPOST_ECONOMY.evolveColonyCredits.toLocaleString()})</button>`
+                  ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-evolve="${escapeHtml(op.id)}" ${!canEvolve || snap.player.credits < RULES.colony.evolveCredits ? 'disabled' : ''}>Evolve (${RULES.colony.evolveCredits.toLocaleString()})</button>`
                   : ''
               }
             </div>

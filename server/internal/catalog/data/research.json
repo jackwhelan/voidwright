@@ -1,0 +1,55 @@
+[
+  {
+    "id": "outpost_automation",
+    "name": "Automated Extraction Rigs",
+    "costCredits": 1200,
+    "costRelics": 0,
+    "summary": "Unlocks deploying Automated Industrial Outposts on planetary bodies.",
+    "effectLabel": "Unlocks Planetary Outposts"
+  },
+  {
+    "id": "jump_relay_tech",
+    "name": "Phase-Fold Jump Relays",
+    "costCredits": 3200,
+    "costRelics": 1,
+    "prereq": "outpost_automation",
+    "summary": "Reverse-engineers a Precursor Relic to construct Jump Relay Apertures across Void Gulfs.",
+    "effectLabel": "Unlocks Jump Relay Grid Tile (-65% fuel, -70% ETA)"
+  },
+  {
+    "id": "fleet_ai",
+    "name": "Autonomous Fleet Cores",
+    "costCredits": 3800,
+    "costRelics": 1,
+    "prereq": "outpost_automation",
+    "summary": "Synthesizes autopilot nav-cores to manufacture AI Miners, AI Haulers, and AI Patrol Escorts.",
+    "effectLabel": "Unlocks AI Miners, Haulers, Escorts & Shipyard Bay"
+  },
+  {
+    "id": "colony_habitats",
+    "name": "Closed-Loop Colony Domes",
+    "costCredits": 4600,
+    "costRelics": 2,
+    "prereq": "jump_relay_tech",
+    "summary": "Evolves Core or Relay-linked Outposts into Living Colonies with growing population & tax credits.",
+    "effectLabel": "Unlocks Living Colonies & Local Demand"
+  },
+  {
+    "id": "deep_refining",
+    "name": "Cryo-Catalytic Refining",
+    "costCredits": 5200,
+    "costRelics": 2,
+    "prereq": "fleet_ai",
+    "summary": "Boosts planetary outpost extraction & refinery output by +35% across your entire empire.",
+    "effectLabel": "+35% Outpost & AI Miner Output"
+  },
+  {
+    "id": "precursor_overdrive",
+    "name": "Precursor Slipstream Matrix",
+    "costCredits": 9500,
+    "costRelics": 3,
+    "prereq": "colony_habitats",
+    "summary": "Integrates ancient telemetry crystals into your fleet for +20% jump range and +25% mining speed.",
+    "effectLabel": "+20% Jump Range & +25% Ship Mining"
+  }
+]

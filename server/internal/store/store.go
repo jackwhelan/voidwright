@@ -86,6 +86,22 @@ const (
 	SiegeBreachedWreck      SiegeState = "BreachedWreck"
 )
 
+// CreditFlow sums one reason's credit movements. "npc:" accounts are the game itself,
+// so what they pay out is new money and what they receive leaves circulation.
+type CreditFlow struct {
+	Reason    string
+	Created   int64
+	Destroyed int64
+	ToPlayers int64 // received by players, whoever paid
+}
+
+const creditFlowsSQL = `SELECT reason,
+	CAST(SUM(CASE WHEN account LIKE 'npc:%' THEN debit ELSE 0 END) AS BIGINT),
+	CAST(SUM(CASE WHEN account LIKE 'npc:%' THEN credit ELSE 0 END) AS BIGINT),
+	CAST(SUM(CASE WHEN account LIKE 'player:%' THEN credit ELSE 0 END) AS BIGINT)
+	FROM ledger_entries WHERE asset = 'credits' AND created_at_ms >= $1 AND created_at_ms < $2
+	GROUP BY reason ORDER BY reason`
+
 type Store interface {
 	Close() error
 
@@ -100,6 +116,8 @@ type Store interface {
 	// Double-entry ACID ledger
 	RecordLedgerTx(ctx context.Context, txID, reason string, entries []LedgerEntry, createdAtMs int64) error
 	LedgerCount(ctx context.Context) (int64, error)
+	// CreditFlows totals credit movements by reason for fromMs <= time < toMs.
+	CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error)
 
 	// Sparse deltas & shared archipelago discoveries
 	SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error
@@ -123,4 +141,22 @@ type Store interface {
 
 	AppendChat(ctx context.Context, m catalog.ChatMessage) error
 	LoadRecentChat(ctx context.Context, limit int) ([]catalog.ChatMessage, error)
+}
+
+type rowScanner interface {
+	Next() bool
+	Scan(dest ...any) error
+	Err() error
+}
+
+func scanCreditFlows(rows rowScanner) ([]CreditFlow, error) {
+	out := make([]CreditFlow, 0)
+	for rows.Next() {
+		var f CreditFlow
+		if err := rows.Scan(&f.Reason, &f.Created, &f.Destroyed, &f.ToPlayers); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, rows.Err()
 }
