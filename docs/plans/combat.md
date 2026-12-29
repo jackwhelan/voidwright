@@ -20,7 +20,7 @@ You press **Engage** and watch. Checked against the code and data:
 - **A decision every few seconds**, not fast reflexes. It must work with a thumb and a 200 ms delay.
 - **Skill beats numbers by about one tier.** A good pilot in tier 2 gear should match a careless one in tier 3.
 - **Enemies ask different questions**, so you change tactics or fittings.
-- **Autopilot still works**, but only safely against enemies below your level.
+- **Doing nothing loses.** Engage fires at the target, but moving, dodging and abilities are up to you.
 
 ## How a fight will work
 
@@ -109,7 +109,7 @@ Everyone who did at least 10% of the damage gets their own share of a boss's dat
 | Even fight | 9–12 s | 25–40 s |
 | Group or nest | n/a | 2–4 min |
 | Best shield recharge compared with a Sentinel's damage | 115% | 40% |
-| Autopilot win rate, same tier | About 100% against one | About 50% |
+| Win rate when you only press Engage, same tier | About 100% against one | Under 20% |
 | Skilled play, same tier | n/a | About 90% |
 
 Shield recharge will slow while you are being hit. Repairs and lost ships then become a real cost, which the economy needs.
@@ -119,9 +119,9 @@ Shield recharge will slow while you are being hit. Repairs and lost ships then b
 | # | Question | Recommendation | What it means |
 |---|---|---|---|
 | 1 | How hands-on should it be? | **Tactical**: stances, power and abilities | Works on phones and slow connections. Full manual aiming would suit computers better, and phone players would lose out. |
-| 2 | Should autopilot still fight? | **Yes, at reduced skill** | You can travel relaxed in easy space. Without it, every drone demands your attention. |
-| 3 | Should players fight each other? | **Not in this phase** | The system is designed so it can come later. Adding it now needs rules on safe zones, bounties and griefing, and would double the work. |
-| 4 | Do we change today's weapons? | **Yes, into three types** | Current weapons keep their tier and value but will feel different. |
+| 2 | Should autopilot still fight? | **Decided: it only fires back** | The ship shoots but never moves or uses abilities by itself. Every drone demands your attention, even while mining. |
+| 3 | Should players fight each other? | **Decided: not in this phase** | The system is designed so it can come later. Adding it now needs rules on safe zones, bounties and griefing, and would double the work. |
+| 4 | Do we change today's weapons? | **Decided: yes, four types** | Current weapons keep their tier and value but will feel different. |
 | 5 | How harsh should failure be? | **Keep today's rules** | Harder fights already mean more losses. Insurance and wrecks stay as they are. |
 
 ## Technical approach
