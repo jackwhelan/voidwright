@@ -4,7 +4,7 @@ import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
-import type { DroneEntity, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { DistressCall, DroneEntity, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -621,6 +621,9 @@ export class TacticalRenderer {
       this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
+    const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
+    if (convoy) this.drawConvoy(convoy, cam.sysZoom);
+
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
 
     // Rogue Drones
@@ -997,6 +1000,19 @@ export class TacticalRenderer {
       );
     }
 
+    // Distress calls stay visible however far out the map is.
+    for (const call of snap.distress ?? []) {
+      const star = starMap.get(call.systemId);
+      if (!star || !inView(star.x, star.y)) continue;
+      const beat = (snap.simTime * 0.7) % 1;
+      ctx.strokeStyle = `rgba(242, 140, 90, ${1 - beat})`;
+      ctx.lineWidth = 2 / cam.mapZoom;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, (8 + beat * 16) / cam.mapZoom, 0, Math.PI * 2);
+      ctx.stroke();
+      this.drawLabel(star.x, star.y - 14 / cam.mapZoom, 'DISTRESS CALL', '#f28c5a', cam.mapZoom);
+    }
+
     // Active Lightspeed Transit Route & Live Gliding Ship Blip
     const transit = snap.player.jumpTransit;
     if (transit) {
@@ -1159,6 +1175,34 @@ export class TacticalRenderer {
       ctx.fillRect(0, -width / 2, length, width);
     }
     ctx.restore();
+  }
+
+  private drawConvoy(call: DistressCall, zoom: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(call.x, call.y);
+    ctx.fillStyle = '#1d2a36';
+    ctx.strokeStyle = '#f2cc8f';
+    ctx.lineWidth = 1.8 / zoom;
+    // A hauler with three containers.
+    ctx.beginPath();
+    for (const [i, [x, y]] of [[40, 0], [30, -9], [-36, -9], [-42, 0], [-36, 9], [30, 9]].entries()) {
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    for (const x of [-30, -9, 12]) {
+      ctx.fillRect(x, -15, 16, 30);
+      ctx.strokeRect(x, -15, 16, 30);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(-32, -28, 64, 5);
+    ctx.fillStyle = '#e5a445';
+    ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
+    ctx.restore();
+    this.drawLabel(call.x, call.y + 32 / Math.min(1, zoom), `CONVOY ${call.name.toUpperCase()}`, '#f2cc8f', zoom);
   }
 
   private drawMissile(proj: ProjectileEntity, zoom: number): void {

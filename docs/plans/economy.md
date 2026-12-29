@@ -27,6 +27,7 @@ This is the most important change. Today every sale to the exchange creates new 
 |---|---|
 | Exchange buying ore | 24,000 cr per player, refilling 6,000 an hour |
 | Drone bounties | Drones return on a timer. Automated defences and patrols earn no bounty. |
+| Daily bounties and distress calls | At most 700 cr a day from bounties. A call pays 300 to 1,000 cr to each helper, about three times an hour. |
 | Colony wages | About 330 cr/hour for a full colony (73,000 before) until colonies need supplies in phase 6 |
 
 | Out | Amount |

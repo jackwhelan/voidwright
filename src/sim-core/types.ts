@@ -204,6 +204,55 @@ export interface DroneEntity {
   hitDelay?: number;
   /** Hunts whoever shot it from further away until it runs out. */
   alertLeft?: number;
+  hunting?: boolean;
+  /** Damage done by the pilot. */
+  hitByPlayer?: number;
+  /** Came for an encounter, and leaves instead of returning. */
+  visitor?: boolean;
+  /** For visitors with nobody to hunt. */
+  leaveIn?: number;
+  /** Attacks the convoy of this distress call. */
+  callId?: string;
+}
+
+/** A convoy under attack. */
+export interface DistressCall {
+  id: string;
+  /** Decides its drones. Solo only. */
+  number?: number;
+  name: string;
+  systemId: string;
+  hazard: number;
+  x: number;
+  y: number;
+  /** To answer. It stands still while a pilot is there. */
+  secLeft: number;
+  hull: number;
+  maxHull: number;
+  /** 0 until a pilot arrives. */
+  wave: number;
+  waves: number;
+  nextWaveIn: number;
+  credits: number;
+  /** By this player. Enough of it earns the reward. */
+  damageDone: number;
+  damageNeed: number;
+}
+
+/** A job from the game's own board. */
+export interface Bounty {
+  title: string;
+  zone: SecurityZone;
+  /** Any drone if absent. */
+  variants?: DroneVariant[];
+  count: number;
+  credits: number;
+  goods: Partial<Record<ResourceId, number>>;
+}
+
+export interface BountyBoard {
+  endsAtMs: number;
+  jobs: (Bounty & { kills: number })[];
 }
 
 export interface DerelictEntity {
@@ -387,6 +436,12 @@ export interface PlayerState {
   jumpTransit: JumpTransitState | null;
   emergenceFlash: number;
   hazardDamageRate: number;
+  /** Where the risk was built up. */
+  ambushSystemId: string;
+  /** 0 to 1. */
+  ambushRisk: number;
+  /** Seconds until drones arrive, 0 if none are coming. */
+  ambushIn: number;
 }
 
 export interface SystemDelta {
@@ -807,6 +862,9 @@ export interface SimStateSnapshot {
   expedition: Expedition | null;
   colonyLimit: number;
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
+  /** Calls the player can hear. */
+  distress: DistressCall[];
+  board: BountyBoard;
   multiplayer?: MultiplayerSnapshotExt;
 }
 

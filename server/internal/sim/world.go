@@ -49,6 +49,9 @@ type PlayerSession struct {
 	ViewedPlanet      string  // whose map the client has open
 	CombatLeft        float64 // seconds until the player counts as out of combat
 	LingerLeft        float64 // seconds a disconnected ship remains in the world
+	BoardDay          int64   // which day's bounties BoardKills counts for
+	BoardKills        []int
+	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
 type SystemInstance struct {
@@ -100,6 +103,8 @@ type World struct {
 	nextID           int64
 	nextProjID       int64
 	nextWreckID      int64
+	nextVisitID      int64
+	calls            []*distressCall
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
@@ -239,6 +244,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 					ps.PlanetRecords = saved.PlanetRecords
 				}
 				ps.Expedition = saved.Expedition
+				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -312,6 +318,8 @@ type persistedPlayerState struct {
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"`
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
+	BoardDay          int64                                 `json:"boardDay,omitempty"`
+	BoardKills        []int                                 `json:"boardKills,omitempty"`
 }
 
 func defaultEquipped() map[catalog.ModuleSlot]string {
@@ -511,6 +519,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		OfflineSec:        ps.OfflineSec,
 		PlanetRecords:     ps.PlanetRecords,
 		Expedition:        ps.Expedition,
+		BoardDay:          ps.BoardDay,
+		BoardKills:        ps.BoardKills,
 	}
 	b, _ := json.Marshal(st)
 	jt := ""
@@ -803,6 +813,7 @@ func (w *World) Step(dt float64) {
 			}
 		}
 		if ps.Player.JumpTransit != nil {
+			w.escapeAmbushLocked(ps)
 			ps.Player.JumpTransit.Elapsed += dt
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*0.5*dt)
 			if ps.Player.JumpTransit.Elapsed >= ps.Player.JumpTransit.Duration {
@@ -819,6 +830,7 @@ func (w *World) Step(dt float64) {
 			}
 		}
 		if ps.Player.DockedStationID != nil {
+			w.escapeAmbushLocked(ps)
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*4*dt)
 			ps.Player.HazardDamageRate = 0
 			ps.Player.Missiles = stats.Magazine
@@ -841,6 +853,8 @@ func (w *World) Step(dt float64) {
 		w.stepSystemDefensesLocked(inst, sdt)
 		w.stepActiveSystemFleetLocked(inst, sdt)
 		w.stepDronesLocked(inst, sdt)
+		stepVisitors(inst, sdt)
+		w.stepCallsLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -849,6 +863,8 @@ func (w *World) Step(dt float64) {
 		w.macroAccum = 0
 		w.stepMacroLocked(mdt)
 		w.refillBeltsLocked(activeMiningBySys)
+		w.expireCallsLocked(mdt)
+		w.placeCallsLocked(mdt)
 	}
 
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {
@@ -1107,6 +1123,7 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
+	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt
 	p.Y += p.VY * dt
@@ -1195,6 +1212,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					return
 				}
 				inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "mining", X1: p.X, Y1: p.Y, X2: ast.X, Y2: ast.Y, Color: res.Color})
+				w.raiseAmbushRiskLocked(ps, inst.State.Star, dt)
 				p.MiningRemainder += stats.MiningYieldPerSec * dt
 				whole := int(math.Floor(p.MiningRemainder))
 				if whole >= 1 {
@@ -1227,6 +1245,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 			steerOrbit(p, der.X, der.Y, der.Radius+34, dt, stats)
 			if math.Hypot(der.X-p.X, der.Y-p.Y) <= 135 {
 				inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "salvage", X1: p.X, Y1: p.Y, X2: der.X, Y2: der.Y, Color: "#f2cc8f"})
+				w.raiseAmbushRiskLocked(ps, inst.State.Star, dt)
 				der.SalvageProgress = math.Min(1, der.SalvageProgress+dt*0.16)
 				if der.SalvageProgress >= 1 {
 					w.transferLootLocked(ps, stats, der.Loot)

@@ -223,10 +223,12 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, stats catal
 // hitDroneLocked is damage from a player's weapon, which draws the attention of the whole group.
 func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weapon catalog.WeaponType, amt, shieldMult, hullMult float64) {
 	dr := &inst.State.Drones[idx]
+	before := dr.Hull + dr.Shield
 	damageDrone(inst.State.Drones, dr, amt, shieldMult, hullMult, catalog.Rules.Combat.Pierce[weapon])
+	w.recordHitLocked(dr, owner, before-math.Max(0, dr.Hull)-dr.Shield)
 	for i := range inst.State.Drones {
 		if o := &inst.State.Drones[i]; o.AnchorX == dr.AnchorX && o.AnchorY == dr.AnchorY {
-			o.AlertLeft, o.AlertedBy = catalog.Rules.Combat.AlertSec, owner
+			o.AlertLeft, o.AlertedBy = math.Max(o.AlertLeft, catalog.Rules.Combat.AlertSec), owner
 		}
 	}
 	if dr.Hull > 0 {
@@ -325,7 +327,7 @@ func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
 // bury remembers a destroyed drone, as good as new, for returnDronesLocked.
 func (inst *SystemInstance) bury(d catalog.DroneEntity) {
 	d.X, d.Y, d.VX, d.VY = d.AnchorX+d.PatrolRadius, d.AnchorY, 0, 0
-	d.Hull, d.Shield = d.MaxHull, d.MaxShield
+	d.Hull, d.Shield, d.HitBy = d.MaxHull, d.MaxShield, nil
 	d.Beam, d.BeamCooldown, d.HitDelay, d.AlertLeft, d.MineCooldown, d.DefenceCooldown = nil, 0, 0, 0, 0, 0
 	inst.dead = append(inst.dead, d)
 }
@@ -334,7 +336,10 @@ func (inst *SystemInstance) bury(d catalog.DroneEntity) {
 func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *PlayerSession) {
 	dr := inst.State.Drones[idx]
 	inst.State.Drones = append(inst.State.Drones[:idx], inst.State.Drones[idx+1:]...)
-	inst.bury(dr)
+	if !dr.Visitor {
+		inst.bury(dr)
+	}
+	w.creditDroneHitsLocked(&dr, inst.State.Star)
 	loot := maps.Clone(dr.Loot)
 	if loot == nil {
 		loot = map[catalog.ResourceID]int{}
@@ -423,6 +428,7 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}
+		dr.Hunting = target != nil
 		if target != nil {
 			targetPS.CombatLeft = combatTimeoutSec
 		}
@@ -754,7 +760,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, math.Max(p.Fuel, stats.MaxFuel*0.5)
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
-	p.EmergenceFlash, p.HazardDamageRate = 0, 0
+	p.EmergenceFlash, p.HazardDamageRate, p.AmbushRisk, p.AmbushIn = 0, 0, 0, 0
 	p.Aim, p.WeaponHeat, p.Overheated, p.HitDelay, p.LanceFocus = nil, 0, false, 0, 0
 	ps.CombatLeft = 0
 

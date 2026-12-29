@@ -21,7 +21,7 @@ Solo runs entirely on your device and needs no connection. It uses the same map,
 |---|---|---|
 | Internet | Not needed | Needed |
 | Pause and 2× speed | Yes | No |
-| Player orders, contracts, chat and tolls | No | Yes |
+| Player orders, contracts between players, chat and tolls | No | Yes |
 | Saved | On this device only | On the server |
 | What lies on each planet | Different | Different |
 

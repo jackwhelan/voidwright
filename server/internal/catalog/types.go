@@ -360,6 +360,11 @@ type DroneEntity struct {
 	HitDelay        float64            `json:"-"` // shields do not recharge until it runs out
 	AlertLeft       float64            `json:"-"` // hunts AlertedBy from further away until it runs out
 	AlertedBy       string             `json:"-"`
+	Hunting         bool               `json:"-"` // has a player to hunt
+	HitBy           map[string]float64 `json:"-"` // damage done by each pilot
+	Visitor         bool               `json:"-"` // came for an encounter, and leaves instead of returning
+	LeaveIn         float64            `json:"-"` // for visitors with nobody to hunt
+	CallID          string             `json:"-"` // attacks the convoy of this distress call
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -551,6 +556,39 @@ type PlayerState struct {
 	JumpTransit      *JumpTransitState     `json:"jumpTransit"`
 	EmergenceFlash   float64               `json:"emergenceFlash"`
 	HazardDamageRate float64               `json:"hazardDamageRate"`
+	AmbushSystemID   string                `json:"ambushSystemId"` // where the risk was built up
+	AmbushRisk       float64               `json:"ambushRisk"`     // 0 to 1
+	AmbushIn         float64               `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
+}
+
+// DistressCall is a convoy under attack.
+type DistressCall struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	SystemID   string  `json:"systemId"`
+	Hazard     int     `json:"hazard"`
+	X          float64 `json:"x"`
+	Y          float64 `json:"y"`
+	SecLeft    float64 `json:"secLeft"` // to answer; it stands still while a pilot is there
+	Hull       float64 `json:"hull"`
+	MaxHull    float64 `json:"maxHull"`
+	Wave       int     `json:"wave"` // 0 until a pilot arrives
+	Waves      int     `json:"waves"`
+	NextWaveIn float64 `json:"nextWaveIn"`
+	Credits    int64   `json:"credits"`
+	DamageDone float64 `json:"damageDone"` // by this player; enough of it earns the reward
+	DamageNeed float64 `json:"damageNeed"`
+}
+
+// BountyProgress is a job on the game's board as one player sees it.
+type BountyProgress struct {
+	Bounty
+	Kills int `json:"kills"`
+}
+
+type BountyBoard struct {
+	EndsAtMs int64            `json:"endsAtMs"`
+	Jobs     []BountyProgress `json:"jobs"`
 }
 
 // ColonyEvent is a decision a colony is waiting for.
@@ -835,5 +873,7 @@ type SimStateSnapshot struct {
 	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
 	Expedition  *Expedition             `json:"expedition"`
 	ColonyLimit int                     `json:"colonyLimit"`
+	Distress    []DistressCall          `json:"distress"` // calls the player can hear
+	Board       BountyBoard             `json:"board"`
 	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }

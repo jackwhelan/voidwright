@@ -272,6 +272,13 @@
     {"do": "duel", "name": "swarm surrounds", "seconds": 10, "weapon": "missiles_t3", "drones": [[250, 0], [260, 60], [260, -60], [300, 30], [300, -30], [320, 0]], "group": ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"]},
     {"do": "duel", "name": "warden covers a mender and a marksman", "seconds": 12, "weapon": "railgun_t3", "drones": [[250, 0], [330, 40], [330, -40]], "group": ["warden", "marksman", "mender"]},
     {"do": "duel", "name": "minelayer runs its circuit", "seconds": 9, "weapon": "autocannon_t2", "drones": [[220, 0], [200, 60]], "group": ["minelayer", "scout"]},
-    {"do": "duel", "name": "sentinel shoots down missiles", "seconds": 12, "weapon": "missiles_t3", "drones": [[250, 0], [300, 60]], "group": ["sentinel", "mender"]}
+    {"do": "duel", "name": "sentinel shoots down missiles", "seconds": 12, "weapon": "missiles_t3", "drones": [[250, 0], [300, 60]], "group": ["sentinel", "mender"]},
+    {"do": "goto", "systemId": "cluster-vela-1", "stationId": null},
+    {"do": "ambush", "name": "frontier ambush", "seconds": 26},
+    {"do": "convoy", "name": "frontier convoy", "seconds": 20},
+    {"do": "goto", "systemId": "cell_-4_-4-0", "stationId": null},
+    {"do": "ambush", "name": "deep void ambush", "seconds": 26},
+    {"do": "convoy", "name": "deep void convoy", "seconds": 20},
+    {"do": "check", "name": "after encounters"}
   ]
 }

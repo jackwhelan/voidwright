@@ -32,9 +32,13 @@ Several players can settle the same planet if they stay 6 hexes apart. Players c
 
 Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send Credits** when docked in the same system.
 
+## Fighting together
+
+[Distress calls](combat.md#distress-calls) reach every pilot within 60 light years. Everyone who helps gets a full reward of their own.
+
 ## Contracts
 
-Post and accept jobs in the **Contracts** tab. The reward is set aside when the job is posted, so the payment is certain.
+Post and accept jobs in the **Contracts** tab, below the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.
 
 | Kind | The job | Paid when |
 |---|---|---|

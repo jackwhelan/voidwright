@@ -33,6 +33,8 @@ Your speed is the mining laser's rate × your hull's bonus × research × tuning
 | Kestrel, laser II | 2.03 |
 | Kestrel, laser III | 3.6 |
 
+**Do not stay too long.** Outside the Core, mining and salvaging slowly raise the risk of an [ambush](combat.md#ambushes). Work in another system to reset it.
+
 **Asteroids grow back.** Every 30 seconds each one regains 30% of its full size, except the one you are mining. Used-up asteroids return within a minute or so.
 
 Core ore veins hold 45–75 units, Helion-3 veins 30–48 and Aetherite veins 22–36.
@@ -59,7 +61,7 @@ Data is cargo. You can store it, sell it to other players, or lose it with your 
 |---|---|
 | **Survey** | 1 for each system you chart, 3 for each close scan of a planet, and from planet sites |
 | **Industrial** | 1 for every 50 units you mine by hand |
-| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry) |
+| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry). [Distress calls](combat.md#distress-calls) and [daily bounties](combat.md#daily-bounties) pay more. |
 | **Precursor** | Study a relic (20), open a vault (12–18), or explore ruins |
 
 You collect data only if it fits in your hold. It takes 0.1 m³ a unit.

@@ -62,8 +62,12 @@ import {
   isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
+import { ambushers, boardJobs, boardMs, convoyDps, convoyWave, ENCOUNTERS, newCall } from './encounters';
 import { RULES } from './rules';
 import type {
+  Bounty,
+  BountyBoard,
+  DistressCall,
   ActiveSystemState,
   AutomatedShip,
   AutomatedShipRole,
@@ -124,7 +128,7 @@ import {
   type SurveyFocus,
 } from './expedition';
 import { countLabs, holdSize, researchBonus, researchEffect, researchGoods, stepResearch, TUNINGS, upgradeResearch } from './research';
-import { damageDrone, DRONE_TYPES, DRONES, huntVelocity, MINES } from './drones';
+import { damageDrone, DRONE_TYPES, DRONES, type DroneVariant, huntVelocity, MINES } from './drones';
 import { createProfile, createSurface, PLANET_RULES, planetSeed, type PlanetProfile, type PlanetSurface } from './planets';
 import { hashString } from './prng';
 
@@ -152,6 +156,8 @@ const STARTER_EQUIPPED: Readonly<PlayerState['equipped']> = {
   mining: 'mining_t1',
   weapon: 'weapon_t1',
 };
+
+const nextCallWait = () => ENCOUNTERS.distress.waitSec * (0.75 + Math.random() * 0.5);
 
 function normalizeAngle(a: number): number {
   let out = a;
@@ -277,6 +283,12 @@ export class VoidwrightSim {
 
   private planetRecords: Record<string, PlanetRecord> = {};
   private expedition: Expedition | null = null;
+  private calls: DistressCall[] = [];
+  /** Seconds outside the Core until a distress call goes out nearby. */
+  private callWait = nextCallWait();
+  private callAccum = 0;
+  private nextVisitId = 1;
+  private bounties: { day: number; kills: number[] } = { day: -1, kills: [] };
   private viewedPlanetId: string | null = null;
   private surfaceCache: { key: string; view: SurfaceView } | null = null;
   private planetCache = new Map<string, { star: StarSystemDef; planet: PlanetBody; profile: PlanetProfile; surface: PlanetSurface }>();
@@ -364,6 +376,9 @@ export class VoidwrightSim {
       jumpTransit: null,
       emergenceFlash: 0,
       hazardDamageRate: 0,
+      ambushSystemId: '',
+      ambushRisk: 0,
+      ambushIn: 0,
     };
 
     this.pushEvent('info', 'Voidwright telemetry online in Cradle Prime. Mine ore or dock at Cradle Exchange.');
@@ -904,6 +919,12 @@ export class VoidwrightSim {
     // Tier-2 macro simulation runs unconditionally (even while docked or in lightspeed transit!)
     this.stepMacro(dt);
 
+    this.callAccum += dt;
+    if (this.callAccum >= 1) {
+      this.stepCallsElsewhere(this.callAccum);
+      this.callAccum = 0;
+    }
+
     while (this.replenishAccum >= 30) {
       this.replenishAccum -= 30;
       this.replenishActiveAsteroids();
@@ -928,6 +949,7 @@ export class VoidwrightSim {
     }
 
     if (this.player.jumpTransit) {
+      this.escapeAmbush();
       this.player.jumpTransit.elapsed += dt;
       this.player.hazardDamageRate = 0;
       this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * 0.5 * dt);
@@ -948,6 +970,7 @@ export class VoidwrightSim {
     }
 
     if (this.player.dockedStationId) {
+      this.escapeAmbush();
       this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * 4 * dt);
       this.player.hazardDamageRate = 0;
       this.player.missiles = stats.magazine;
@@ -972,6 +995,9 @@ export class VoidwrightSim {
     this.stepPlayerFlightAndOrders(dt, stats);
     this.stepOrbitalDefensesAndFleet(dt);
     this.stepDronesAndProjectiles(dt);
+    if (this.player.dockedStationId) return;
+    this.stepVisitors(dt);
+    this.stepConvoy(dt);
   }
 
   private stepOrbitalDefensesAndFleet(dt: number): void {
@@ -1032,6 +1058,7 @@ export class VoidwrightSim {
     }
     if (p.aim) p.angle = p.aim.angle;
     this.stepWeapon(dt, stats);
+    this.stepAmbush(dt);
 
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -1164,9 +1191,14 @@ export class VoidwrightSim {
 
   /** Damage from the player's weapon, which draws the attention of the whole group. */
   private hitDrone(drone: DroneEntity, weapon: WeaponType, amount: number, shieldMult = 1, hullMult = 1): void {
+    const before = drone.hull + drone.shield;
     damageDrone(this.activeSystem.drones, drone, amount, shieldMult, hullMult, RULES.combat.pierce[weapon]);
+    const dealt = before - Math.max(0, drone.hull) - drone.shield;
+    drone.hitByPlayer = (drone.hitByPlayer ?? 0) + dealt;
+    const call = this.calls.find((c) => c.id === drone.callId);
+    if (call) call.damageDone += dealt;
     for (const o of this.activeSystem.drones) {
-      if (o.anchorX === drone.anchorX && o.anchorY === drone.anchorY) o.alertLeft = RULES.combat.alertSec;
+      if (o.anchorX === drone.anchorX && o.anchorY === drone.anchorY) o.alertLeft = Math.max(o.alertLeft ?? 0, RULES.combat.alertSec);
     }
     if (drone.hull <= 0) this.handleDroneDestroyed(drone, false);
   }
@@ -1248,6 +1280,7 @@ export class VoidwrightSim {
 
         this.activeSystem.beams.push({ kind: 'mining', x1: p.x, y1: p.y, x2: ast.x, y2: ast.y, color: res.color });
 
+        this.raiseAmbushRisk(dt);
         p.miningRemainder += stats.miningYieldPerSec * dt;
         const wholeUnits = Math.floor(p.miningRemainder);
         if (wholeUnits >= 1) {
@@ -1305,6 +1338,7 @@ export class VoidwrightSim {
             p.order = { type: 'IDLE' };
             return;
           }
+          this.raiseAmbushRisk(dt);
           derelict.salvageProgress = Math.min(1, derelict.salvageProgress + dt * 0.16);
           if (derelict.salvageProgress >= 1) {
             const transferred = this.transferLootToPlayer(derelict.loot);
@@ -1349,6 +1383,7 @@ export class VoidwrightSim {
       this.stepDroneSupport(drone, dt);
       const distToPlayer = Math.hypot(p.x - drone.x, p.y - drone.y);
       const canAggro = !p.dockedStationId && distToPlayer <= this.sightOf(drone);
+      drone.hunting = canAggro;
       if (this.stepDroneBeam(drone, canAggro, dt)) {
         const k = Math.min(1, 3.8 * dt);
         drone.vx -= drone.vx * k;
@@ -1534,6 +1569,7 @@ export class VoidwrightSim {
     if (!this.activeSystem.drones.some((d) => d.id === drone.id)) return;
     this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.id !== drone.id);
     this.statsTracker.dronesDestroyed += 1;
+    if ((drone.hitByPlayer ?? 0) >= (drone.maxHull + drone.maxShield) * ENCOUNTERS.board.killShare) this.countBounty(drone.variant);
 
     const wrecks = this.activeSystem.wrecks;
     const loot: WreckEntity['cargo'] = { ...drone.loot, data_combat: DRONE_TYPES[drone.variant].data };
@@ -1599,6 +1635,7 @@ export class VoidwrightSim {
       this.expedition = null;
       this.pushEvent('warn', 'Your rover and its haul were left behind.');
     }
+    this.leaveConvoy();
     this.persistCurrentSystemDelta();
 
     if (inCore) {
@@ -1643,11 +1680,192 @@ export class VoidwrightSim {
     p.emergenceFlash = 0;
     p.selectedTargetId = null;
     p.hazardDamageRate = 0;
+    p.ambushRisk = 0;
+    p.ambushIn = 0;
     p.aim = null;
     p.weaponHeat = 0;
     p.overheated = false;
     p.lanceFocus = 0;
     p.hitDelay = 0;
+  }
+
+  /**
+   * Called while the pilot mines or salvages. The risk belongs to one system: it waits there while
+   * they sell a load, and starts again when they work elsewhere.
+   */
+  private raiseAmbushRisk(dt: number): void {
+    const p = this.player;
+    const { star } = this.activeSystem;
+    const fill = ENCOUNTERS.ambush.fillSec[star.security];
+    if (!fill || p.ambushIn > 0) return;
+    if (p.ambushSystemId !== star.id) {
+      p.ambushSystemId = star.id;
+      p.ambushRisk = 0;
+    }
+    p.ambushRisk += dt / fill;
+    if (p.ambushRisk < 1) return;
+    p.ambushRisk = 1;
+    p.ambushIn = ENCOUNTERS.ambush.warnSec;
+    this.pushEvent('danger', `Drones are closing in on you! They arrive in ${p.ambushIn} seconds.`);
+  }
+
+  private stepAmbush(dt: number): void {
+    const p = this.player;
+    if (p.ambushIn <= 0) return;
+    p.ambushIn -= dt;
+    if (p.ambushIn > 0) return;
+    p.ambushIn = 0;
+    p.ambushRisk = 0;
+    this.activeSystem.drones.push(...ambushers(this.activeSystem.star, this.simTime, this.nextVisitId++, p.x, p.y));
+    this.pushEvent('danger', 'Ambush! Drones attack.');
+  }
+
+  /** For pilots who dock or jump before the drones arrive. */
+  private escapeAmbush(): void {
+    if (this.player.ambushIn <= 0) return;
+    this.player.ambushIn = 0;
+    this.player.ambushRisk = 0;
+    this.pushEvent('success', 'You got away before the drones arrived.');
+  }
+
+  /** Sends home visitors that have had nobody to hunt for a while. Drones at a convoy stay until its call ends. */
+  private stepVisitors(dt: number): void {
+    const sys = this.activeSystem;
+    if (!sys.drones.some((d) => d.visitor)) return;
+    sys.drones = sys.drones.filter((d) => !d.visitor || d.callId || d.leaveIn! > 0);
+    for (const d of sys.drones) if (d.visitor) d.leaveIn = d.hunting ? ENCOUNTERS.ambush.leaveSec : d.leaveIn! - dt;
+  }
+
+  /** Runs once a second: calls run out while nobody is there, and new ones go out near a pilot outside the Core. */
+  private stepCallsElsewhere(dt: number): void {
+    const p = this.player;
+    const here = this.activeSystem.star;
+    const away = Boolean(p.dockedStationId || p.jumpTransit);
+    this.calls = this.calls.filter((c) => {
+      if (c.systemId === here.id && !away) return true;
+      c.secLeft -= dt;
+      if (c.secLeft > 0) return true;
+      this.releaseCallDrones(c);
+      return false;
+    });
+    if (p.jumpTransit || here.security === 'CORE' || this.calls.length > 0) return;
+    this.callWait -= dt;
+    if (this.callWait > 0) return;
+    this.callWait = 60; // looks again if there is nowhere to put one
+    const near = Math.min(ENCOUNTERS.distress.nearLY, this.getComputedStats().jumpRangeLY);
+    const sites = [...this.stars.values()].filter(
+      (s) => s.id !== here.id && s.security === here.security && Math.hypot(s.x - here.x, s.y - here.y) <= near,
+    );
+    if (sites.length > 0) this.startCall(sites[Math.floor(Math.random() * sites.length)], Math.trunc(this.simTime));
+  }
+
+  private startCall(star: StarSystemDef, number: number): void {
+    const sys = star.id === this.activeSystem.star.id ? this.activeSystem : hydrateStarSystem(star, this.deltas.get(star.id));
+    const call = newCall(sys, number);
+    this.calls.push(call);
+    this.callWait = nextCallWait();
+    const known = this.deltas.get(star.id);
+    if (known) known.charted = true;
+    else {
+      this.deltas.set(star.id, {
+        charted: true,
+        firstChartedAt: this.simTime,
+        asteroidAmounts: {},
+        destroyedDroneIds: [],
+        salvagedDerelictIds: [],
+        wrecks: [],
+      });
+    }
+    this.pushEvent(
+      'warn',
+      `Distress call: convoy ${call.name} is under attack in ${star.name}. It can hold out for ${Math.round(call.secLeft / 60)} minutes.`,
+    );
+  }
+
+  private releaseCallDrones(call: DistressCall): void {
+    for (const d of this.activeSystem.drones) {
+      if (d.callId !== call.id) continue;
+      d.callId = undefined;
+      d.leaveIn = ENCOUNTERS.ambush.leaveSec;
+    }
+  }
+
+  /** Only the current system keeps its drones, so an unfinished attack starts again on return. */
+  private leaveConvoy(): void {
+    const call = this.calls.find((c) => c.systemId === this.activeSystem.star.id);
+    if (!call || !this.activeSystem.drones.some((d) => d.callId === call.id)) return;
+    call.wave--;
+    call.nextWaveIn = 0;
+  }
+
+  /** Runs the fight around a convoy while the pilot is in its system. */
+  private stepConvoy(dt: number): void {
+    const sys = this.activeSystem;
+    const call = this.calls.find((c) => c.systemId === sys.star.id);
+    if (!call) return;
+    const drones = sys.drones.filter((d) => d.callId === call.id);
+    for (const d of drones) {
+      // Drones shoot the convoy unless a pilot keeps them busy.
+      if (d.hunting || Math.hypot(d.x - call.x, d.y - call.y) > ENCOUNTERS.distress.attackRange) continue;
+      call.hull -= convoyDps(d) * dt;
+      if (Math.sin(this.simTime * 5 + (d.slot ?? 0) * 2) > 0.6) {
+        sys.beams.push({ kind: 'laser', x1: d.x, y1: d.y, x2: call.x, y2: call.y, color: '#e05a4f' });
+      }
+    }
+    const end = () => (this.calls = this.calls.filter((c) => c !== call));
+    if (call.hull <= 0) {
+      this.releaseCallDrones(call);
+      end();
+      this.pushEvent('danger', `Convoy ${call.name} was destroyed.`);
+      return;
+    }
+    if (drones.length > 0) return;
+    if (call.wave === call.waves) {
+      end();
+      const { credits, goods } = ENCOUNTERS.distress.levels[call.hazard - 1];
+      if (call.damageDone >= call.damageNeed) this.reward(credits, goods, `Convoy ${call.name} is safe`);
+      return;
+    }
+    call.nextWaveIn -= dt;
+    if (call.nextWaveIn > 0) return;
+    call.wave++;
+    call.nextWaveIn = ENCOUNTERS.distress.waveGapSec;
+    sys.drones.push(...convoyWave(sys.star, call, this.nextVisitId++));
+    this.pushEvent('warn', `Convoy ${call.name}: attack ${call.wave} of ${call.waves}.`);
+  }
+
+  /** Progress on each of today's bounties. */
+  private bountyKills(): number[] {
+    const day = Math.floor(VoidwrightSim.now() / boardMs);
+    if (this.bounties.day !== day) this.bounties = { day, kills: ENCOUNTERS.board.slots.map(() => 0) };
+    return this.bounties.kills;
+  }
+
+  private countBounty(variant: DroneVariant): void {
+    const kills = this.bountyKills();
+    boardJobs(this.worldSeed, this.bounties.day).forEach((job, i) => {
+      if (job.zone !== this.activeSystem.star.security || (job.variants && !job.variants.includes(variant)) || kills[i] >= job.count) return;
+      kills[i]++;
+      if (kills[i] === job.count) this.reward(job.credits, job.goods, `Bounty done: ${job.title}`);
+      else this.pushEvent('info', `Bounty: ${kills[i]} of ${job.count}. ${job.title}.`);
+    });
+  }
+
+  private board(): BountyBoard {
+    const kills = this.bountyKills();
+    return {
+      endsAtMs: (this.bounties.day + 1) * boardMs,
+      jobs: boardJobs(this.worldSeed, this.bounties.day).map((job, i) => ({ ...job, kills: kills[i] })),
+    };
+  }
+
+  /** Pays credits at once, and leaves goods in the warehouse at Cradle Prime. */
+  private reward(credits: number, goods: Bounty['goods'], what: string): void {
+    this.player.credits += credits;
+    this.statsTracker.totalCreditsEarned += credits;
+    const store = (this.warehouses[CORE_HOME_SYSTEM_ID] ??= {});
+    for (const [id, n] of Object.entries(goods) as [ResourceId, number][]) store[id] = (store[id] ?? 0) + n;
+    this.pushEvent('success', `${what}. +${credits.toLocaleString()} cr, and goods in your warehouse at Cradle Prime.`);
   }
 
   private runDeepSpaceScan(): void {
@@ -1738,6 +1956,7 @@ export class VoidwrightSim {
     if (!targetStar) return;
 
     this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
+    this.leaveConvoy();
     this.persistCurrentSystemDelta();
 
     const distanceLY = Math.hypot(targetStar.x - prevStar.x, targetStar.y - prevStar.y);
@@ -3105,6 +3324,8 @@ export class VoidwrightSim {
       surface: this.surfaceView(),
       expedition: this.expedition,
       colonyLimit: getColonyLimit(this.unlockedResearch),
+      distress: this.calls,
+      board: this.board(),
     };
   }
 
@@ -3150,6 +3371,7 @@ export class VoidwrightSim {
       upkeep: this.upkeep,
       planetRecords: this.planetRecords,
       expedition: this.expedition,
+      bounties: this.bounties,
       nextWreckId: this.nextWreckId,
       nextOutpostId: this.nextOutpostId,
       nextStructureId: this.nextStructureId,
@@ -3181,6 +3403,7 @@ export class VoidwrightSim {
         upkeep?: UpkeepState;
         planetRecords?: Record<string, PlanetRecord>;
         expedition?: Expedition | null;
+        bounties?: { day: number; kills: number[] };
         nextWreckId?: number;
         nextOutpostId?: number;
         nextStructureId?: number;
@@ -3230,6 +3453,7 @@ export class VoidwrightSim {
       sim.upkeep = data.upkeep ?? { accum: 0, unpaid: false };
       sim.planetRecords = data.planetRecords ?? {};
       sim.expedition = data.expedition ?? null;
+      sim.bounties = data.bounties ?? sim.bounties;
       // Outposts from before planets had surfaces.
       sim.outposts = sim.outposts
         .filter((o) => sim.planetData(o.planetId))

@@ -17,6 +17,10 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 
 The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
 
+## Alerts
+
+A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, and [distress calls](combat.md#distress-calls). Its button shows the call on the map, or flies you to the convoy.
+
 ## Mouse and keyboard
 
 | Input | Action |
@@ -46,7 +50,7 @@ Opens when you dock.
 | **Shipyard** | Buy hulls and AI ships | Shipyard |
 | **Service** | Fuel, repairs and insurance | Market |
 | **Orders** | Trade with other players | Market, multiplayer |
-| **Contracts** | Jobs for and from other players | Multiplayer |
+| **Contracts** | [Daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
 
 Cradle Exchange has everything. A player's station has only what its owner [built](stations.md).
 

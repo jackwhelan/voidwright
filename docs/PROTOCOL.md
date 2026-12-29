@@ -75,6 +75,13 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 
 `snapshot.player` carries `aim`, `weaponHeat` (0–1), `overheated`, `lanceFocus` (0–1), `missiles` (left in the rack, with the fraction of the one being rebuilt) and `hitDelay` (seconds until shields recharge normally). A drone with a `beam { angle, secLeft }` strikes everyone on that line when `secLeft` reaches 0. Until `secLeft` falls below its type's `lockSec`, the angle still follows the target. A drone's `variant` names its type in `drones.json`, which has its beam, cover, repair, mines and armour. A mine is a projectile of kind `mine` that does not move: it has armed once `life` is at most `lifeSec - armSec`. A Mender at work sends a `beams` entry of kind `repair`. `snapshot.stats` has the `weaponType` (`autocannon`, `railgun`, `lance` or `missiles`) and the `magazine`. Player shots carry it as `kind`; a lance sends no shots, only a `beams` entry of kind `lance` while it burns.
 
+#### Encounters
+There are no commands for these: the server decides from what pilots do. The numbers are in `encounters.json`.
+
+- `snapshot.player.ambushRisk` (0–1) belongs to the system in `ambushSystemId`. `ambushIn` is the seconds until the drones arrive, or 0.
+- `snapshot.distress` lists the calls the player can hear: `{ id, systemId, name, x, y, hazard, hull, maxHull, wave, waves, secLeft, damageDone, damageNeed }`. `damageDone` is the player's own, and at `damageNeed` they earn a share. `secLeft` stands still while a pilot is in the system. Calls end when the server restarts.
+- `snapshot.board` is `{ endsAtMs, jobs }`. Each job has `title`, `zone`, `variants` (absent for any drone), `count`, `credits`, `goods` and the player's `kills`.
+
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 ### Server → Client

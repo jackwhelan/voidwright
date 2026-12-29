@@ -555,36 +555,53 @@ func guards(star catalog.StarSystemDef, delta *catalog.SystemDelta, g, firstID i
 	if g == 0 {
 		hazard = min(max(star.HazardLevel, 1), 3)
 	}
-	groups, total := catalog.GuardGroups(hazard), 0
-	for _, gr := range groups {
-		total += gr.Weight
+	out := Crew(rng, PickGroup(rng, catalog.Drones.Groups, hazard), star.ID+"-drn", firstID, x, y, x, y)
+	for i := range out {
+		dr := &out[i]
+		dr.Returned = delta != nil && containsString(delta.ReturnedDroneIDs, dr.ID)
+		if dr.Variant == catalog.DroneSentinel && !dr.Returned && holdsRelics(star, firstID+i, relicSaltSentinel) {
+			dr.Loot[catalog.ResourceRelic] = 1
+		}
+	}
+	return out
+}
+
+// PickGroup draws one of the groups of a hazard level.
+func PickGroup(rng *prng.SeededRng, all []catalog.DroneGroup, hazard int) []string {
+	var groups []catalog.DroneGroup
+	total := 0
+	for _, gr := range all {
+		if gr.Hazard == hazard {
+			groups, total = append(groups, gr), total+gr.Weight
+		}
 	}
 	roll, pick := rng.Int(0, total-1), 0
 	for roll >= groups[pick].Weight {
 		roll -= groups[pick].Weight
 		pick++
 	}
+	return groups[pick].Drones
+}
+
+// Crew makes new drones in a ring around x, y that belong to the group anchored at ax, ay.
+func Crew(rng *prng.SeededRng, members []string, idPrefix string, firstID int, x, y, ax, ay float64) []catalog.DroneEntity {
 	var out []catalog.DroneEntity
-	members, turn := groups[pick].Drones, rng.Range(0, math.Pi*2)
+	turn := rng.Range(0, math.Pi*2)
 	for slot, variant := range members {
 		def, n := catalog.DroneTypes[variant], firstID+slot
-		id := fmt.Sprintf("%s-drn%d", star.ID, n)
+		id := fmt.Sprintf("%s%d", idPrefix, n)
 		angle := turn + float64(slot)/float64(len(members))*math.Pi*2
 		cooldown := rng.Range(0.2, 0.8)
 		loot := make(map[catalog.ResourceID]int)
 		for _, l := range def.Loot {
 			loot[l.ID] = rng.Int(l.Min, l.Max)
 		}
-		returned := delta != nil && containsString(delta.ReturnedDroneIDs, id)
-		if variant == catalog.DroneSentinel && !returned && holdsRelics(star, n, relicSaltSentinel) {
-			loot[catalog.ResourceRelic] = 1
-		}
 		out = append(out, catalog.DroneEntity{
 			ID: id, Name: fmt.Sprintf("%s %d", def.Name, n+1), Variant: variant, Slot: slot,
-			X: x + math.Cos(angle)*110, Y: y + math.Sin(angle)*110, Angle: angle, AnchorX: x, AnchorY: y,
+			X: x + math.Cos(angle)*110, Y: y + math.Sin(angle)*110, Angle: angle, AnchorX: ax, AnchorY: ay,
 			PatrolRadius: 135, AggroRange: def.AggroRange,
 			Hull: def.Hull, MaxHull: def.Hull, Shield: def.Shield, MaxShield: def.Shield,
-			DPS: def.DPS, WeaponRange: def.WeaponRange, FireCooldown: cooldown, Speed: def.Speed, Loot: loot, Returned: returned,
+			DPS: def.DPS, WeaponRange: def.WeaponRange, FireCooldown: cooldown, Speed: def.Speed, Loot: loot,
 		})
 	}
 	return out

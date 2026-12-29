@@ -18,7 +18,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
 | Prices, warehouses and player orders | [Trading](trading.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
-| Drones, wrecks and losing your ship | [Combat](combat.md) |
+| Drones, ambushes, distress calls, bounties, wrecks and losing your ship | [Combat](combat.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | Outposts, colonies and morale | [Outposts and colonies](colonies.md) |
 | Building stations and jump relays | [Stations](stations.md) |

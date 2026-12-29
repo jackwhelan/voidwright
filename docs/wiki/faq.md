@@ -11,6 +11,12 @@ The system is uncharted (Ping closer to it), out of range, or too far for your f
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some. If your hold is full, press **Dump** beside something you can spare to make room.
 
+**Why did drones attack me while I was mining?**
+You worked in one system for too long. See [Ambushes](combat.md#ambushes).
+
+**Where is my bounty or distress call reward?**
+The credits are yours at once. The goods are in your warehouse at Cradle Prime.
+
 **Why won't the exchange buy any more?**
 You have used your [allowance](trading.md#your-allowance). It refills by 6,000 cr an hour.
 
@@ -46,8 +52,9 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | Word | Meaning |
 |---|---|
 | **Allowance** | How much the exchange will still buy from you |
+| **Ambush risk** | How close drones are to finding you while you mine or salvage |
 | **Belt** | The asteroids in a system |
-| **Bounty** | A contract to destroy drones |
+| **Bounty** | A reward for destroying drones, from the game each day or from another player |
 | **BPC** | Blueprint copy: a station design you can build a few times |
 | **Charted** | On your map, so you can jump there |
 | **Colony** | An outpost with people living in it |
@@ -56,6 +63,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Core** | The six safe systems around Cradle Prime |
 | **cr** | Credits |
 | **Derelict** | An ancient wreck that may hold relics |
+| **Distress call** | A convoy under attack that you can save for a reward |
 | **DPS** | Damage a second |
 | **Exchange** | The game's own buyer and seller at a market |
 | **H0–H3** | Hazard rating of a ship, or hazard level of a system |

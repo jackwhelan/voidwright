@@ -81,4 +81,5 @@ export class TacticalAudio {
   playShot(): void { this.tone(760, 260, 0.06, 'square', 0.018); }
   playHit(): void { this.tone(150, 60, 0.14, 'sawtooth', 0.06); }
   playHazard(): void { this.tone(220, 180, 0.16, 'square', 0.03); }
+  playAlert(): void { this.tone(880, 440, 0.5, 'square', 0.05); }
 }

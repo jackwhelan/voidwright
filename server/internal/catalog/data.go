@@ -412,6 +412,9 @@ func validate() error {
 	if err := validateDrones(); err != nil {
 		return err
 	}
+	if err := validateEncounters(); err != nil {
+		return err
+	}
 	return requireNonZero(Rules)
 }
 
