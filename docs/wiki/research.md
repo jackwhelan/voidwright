@@ -1,0 +1,84 @@
+# Research
+
+Open **Empire → Tech**. There are 21 projects in 6 branches. You can finish all of them.
+
+## How it works
+
+- You pay credits and data when you queue a project. **Queue all** adds any missing projects it needs.
+- The queue holds **3** projects and works on one at a time.
+- It keeps running while you are offline, however long you are away.
+- Data can come from your hold, or from your warehouse, outposts and stations in the system you are in.
+- Cancelling refunds everything, but the time spent is lost.
+- Each station you own with a **Research Lab** makes research 10% faster, up to 5 stations.
+
+See [where to find each kind of data](mining.md#research-data).
+
+| Tier | Credits | Time |
+|---|---|---|
+| 1 | 1,000 | 5 min |
+| 2 | 4,000 | 30 min |
+| 3 | 14,000 | 2 h |
+| 4 | 45,000 and 1 relic | 8 h |
+
+## Projects
+
+### Industry
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Deposit Analysis** | 1 | +10% mining speed | 20 Industrial | – |
+| **Autonomous Fleet Cores** | 2 | AI Miners and the Shipyard Bay | 60 Industrial | Deposit Analysis |
+| **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 2 more colonies | 160 Industrial | Autonomous Fleet Cores |
+
+### Shipwright
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Field Repairs** | 1 | Repair in space with Ferrite | 20 Industrial | – |
+| **Module Tuning** | 1 | Tune drives, shields, lasers and weapons | 20 Industrial | – |
+| **Auxiliary Slot** | 2 | One extra fitting | 40 Industrial, 20 Combat | Module Tuning |
+
+### Exploration
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Signal Triangulation** | 1 | +15% ping range, and pings name 8 relic signals instead of 3 | 20 Survey | – |
+| **Survey Probes** | 2 | 2 more close scans per planet, from anywhere in the system | 60 Survey | Signal Triangulation |
+| **Quiet Running** | 2 | Drones notice you at 30% shorter range | 40 Survey, 20 Combat | Signal Triangulation |
+| **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 2 more colonies | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
+
+### Defence
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Target Analysis** | 1 | +10% weapon damage | 20 Combat | – |
+| **Point Defence** | 1 | 15% less damage from drones | 20 Combat | – |
+| **Patrol Escorts** | 2 | AI Patrol Escorts | 40 Combat, 20 Industrial | Target Analysis, Autonomous Fleet Cores |
+| **Damage Types** | 2 | Two kinds of ammunition | 60 Combat | Target Analysis |
+
+### Planetary
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Automated Extraction Rigs** | 1 | Planetary Outposts | 10 Industrial, 10 Survey | – |
+| **Surface Engineering** | 1 | Outpost upgrades and new colonies cost 15% less | 20 Survey | – |
+| **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs |
+| **Hostile Environment Suits** | 2 | Radiation and storms cost rovers half as much power | 60 Survey | Surface Engineering |
+
+### Commerce
+
+| Project | Tier | Gives | Data | Needs first |
+|---|---|---|---|---|
+| **Brokerage** | 1 | Warehouses hold 50% more, and 20 more market orders | 10 Industrial, 10 Survey | – |
+| **Phase-Fold Jump Relays** | 2 | Jump Relay station tile (-65% fuel, -70% travel time) | 40 Survey, 20 Industrial | Brokerage |
+| **Automated Freight** | 2 | AI Haulers | 60 Industrial | Brokerage, Autonomous Fleet Cores |
+
+## What to pick first
+
+| If you like… | Research |
+|---|---|
+| Mining | Deposit Analysis, then Autonomous Fleet Cores |
+| Building an empire | Automated Extraction Rigs, then Closed-Loop Colony Domes |
+| Exploring | Signal Triangulation, then Survey Probes |
+| Fighting | Target Analysis and Point Defence, then Damage Types |
+| Trading | Brokerage, then Phase-Fold Jump Relays |

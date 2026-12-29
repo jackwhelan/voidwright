@@ -1,0 +1,66 @@
+# Trading
+
+There are two ways to trade: with the **exchange**, which is run by the game, and with **other players**, who often pay more.
+
+## The exchange
+
+Dock at any station with a market and open the **Market** tab.
+
+- It buys Core ores at **40%** of the market price, and everything else at **50%**.
+- It sells only Ferrite, Silicate and Deuterium, at **double** the market price.
+- Each unit you sell lowers the price by 0.22 percentage points. Buying raises it by the same.
+- Prices drift back to normal within a few minutes.
+- Prices stay between 65% and 175% of the base price.
+
+**Sell Hold** sells everything except relics and research data, so you can't lose those by accident.
+
+### Your allowance
+
+The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it.
+
+### Where to sell
+
+Normal price as a share of the base price:
+
+| Good | Core | Frontier | Deep Void |
+|---|---|---|---|
+| Ferrite Ore | 100% | 142% | 160% |
+| Silicate Crystal | 100% | 142% | 160% |
+| Deuterium Ice | 100% | 125% | 145% |
+| Helion-3 Isotope | 118% | 90% | 105% |
+| Aetherite Alloy | 122% | 115% | 88% |
+| Precursor Relic | 122% | 115% | 105% |
+| Research data | 100% | 110% | 120% |
+
+So take Helion-3 and Aetherite back to the Core. Ferrite and Silicate fetch more further out, once someone has built a market there. [Colonies](colonies.md) raise ore prices in their system by up to 38 percentage points.
+
+## Warehouses
+
+You have a private warehouse in every system with a market. Each holds **2,000 m³** (3,000 with Brokerage).
+
+- **Store** moves goods in from your hold, and **Load** takes them out.
+- Goods stay where they are. To move them, carry them or use an [AI hauler](fleet.md).
+- Your warehouse is safe when you lose your ship.
+- If the market closes, you get your goods back when you next visit, as far as they fit in your hold.
+
+## Player orders (multiplayer)
+
+In the **Orders** tab, choose buy or sell, a price for each unit and a quantity.
+
+- It trades at once with the best matching orders, always at the price of the order that was already waiting.
+- Whatever is left waits for up to **7 days**, and works while you are offline.
+- Sold goods come from your warehouse first, then your hold. Bought goods go to your warehouse **in that system**.
+- You can have **20** open orders (40 with Brokerage).
+- You can cancel an order from anywhere and get everything back except the listing fee.
+
+| Fee | Who pays | How much |
+|---|---|---|
+| Listing fee | Whoever leaves an order waiting | 1% of its value |
+| Sale fee | The seller | 3% |
+| Station tax | The seller | 0–10%, set by the station's owner |
+
+**Example.** The exchange pays about 42 cr for Helion-3 in the Core. If another player buys at 60 cr, you keep about 58 cr after the sale fee.
+
+The tab also shows average prices over the last 7 days.
+
+To give credits to another pilot, dock in the same system and use **Send Credits** at the bottom of the tab.

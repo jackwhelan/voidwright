@@ -1,0 +1,73 @@
+# Common questions and glossary
+
+## Questions
+
+**Why does my ship keep taking damage?**
+The system's hazard is higher than your ship's rating. Leave, then fit a better shield. See [Hazards](travel.md#hazards).
+
+**Why can't I jump there?**
+The system is uncharted (Ping closer to it), out of range, or too far for your fuel. A rover on the ground also stops you.
+
+**I'm out of fuel. What now?**
+Mine Deuterium Ice and press **+18 Fuel**. Every zone has some.
+
+**Why won't the exchange buy any more?**
+You have used your [allowance](trading.md#your-allowance). It refills by 6,000 cr an hour.
+
+**Where did my bought goods go?**
+To your warehouse in the system where you placed the order.
+
+**My ship was destroyed. Is my cargo gone?**
+In the Core you keep it. Anywhere else it is in a wreck where you died, and anyone can take it.
+
+**Why has my outpost stopped?**
+Its storage is full, or you have been away for more than 8 hours.
+
+**Why has my fleet stopped?**
+You cannot pay its upkeep, its deposit is empty, or there is nowhere to put the goods.
+
+**Why can't I found a colony?**
+The [checklist is here](colonies.md#founding-a-colony). Most often the system has no relay, or the hex has not been explored by a rover.
+
+**How do I raise morale?**
+Answer colony events. Options that cost credits usually raise it.
+
+**Where do I find relics?**
+Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
+
+**Can other players attack me?**
+No.
+
+**What is the fastest way to earn credits early on?**
+Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the Frontier to Cradle.
+
+## Glossary
+
+| Word | Meaning |
+|---|---|
+| **Allowance** | How much the exchange will still buy from you |
+| **Belt** | The asteroids in a system |
+| **Bounty** | A contract to destroy drones |
+| **BPC** | Blueprint copy: a station design you can build a few times |
+| **Charted** | On your map, so you can jump there |
+| **Colony** | An outpost with people living in it |
+| **Comfort** | How pleasant a planet is to live on |
+| **Core** | The six safe systems around Cradle Prime |
+| **cr** | Credits |
+| **Derelict** | An ancient wreck that may hold relics |
+| **DPS** | Damage a second |
+| **Exchange** | The game's own buyer and seller at a market |
+| **H0–H3** | Hazard rating of a ship, or hazard level of a system |
+| **LY** | Light years |
+| **m³** | Cubic metres of cargo space |
+| **Outpost** | An unmanned mine on a planet |
+| **Ping** | A long-range scan that charts systems |
+| **Relay** | A station tile for cheap, fast jumps at any distance |
+| **Relic** | A rare Precursor object |
+| **Richness** | How much ore a planet's mines give |
+| **Sentinel** | A heavy drone in the Deep Void |
+| **Shard** | A multiplayer server |
+| **Tier** | The level of a module or project |
+| **Tuning** | A small trade-off applied to a module |
+| **Vault** | On a planet, a sealed puzzle with a reward. On a station, extra storage. |
+| **Void Gulf** | The empty space between clusters |

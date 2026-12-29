@@ -4,6 +4,8 @@ A mobile-first (installable PWA, Capacitor-ready, desktop-compatible) tactical s
 
 **Play:** https://voidwright.jackwhelan.dev
 
+**Learn the game:** [player wiki](docs/wiki/README.md)
+
 ## Architecture
 
 - [`src/sim-core/`](src/sim-core/) — **Zero-DOM authoritative simulation engine** (deterministic seeded Star-Cluster Archipelago generator, sparse system deltas, dynamic regional markets, Planetary Outposts & Living Colonies, 5×5 Modular Orbital Stations & Jump Relays, Tech Tree research, AI Fleet automation, lightspeed transit, and `v1 → v2` save migration with offline catch-up).

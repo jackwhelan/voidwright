@@ -1,0 +1,33 @@
+# Voidwright player wiki
+
+You start with a small ship and 120 credits. From there you mine, trade, explore, fight drones, settle planets, build stations and run a fleet of AI ships.
+
+**Play in a browser:** https://voidwright.jackwhelan.dev · **Android app:** [download the APK](https://github.com/jackwhelan/voidwright/releases/latest/download/voidwright.apk)
+
+## Start here
+
+1. [Getting started](getting-started.md): your first hour, step by step.
+2. [Controls and screens](controls.md): what every button and tab does.
+3. [Common questions and glossary](faq.md): quick answers and what the words mean.
+
+## Look something up
+
+| I want to know about… | Page |
+|---|---|
+| Zones, jumping, fuel, scanning and hazards | [Space and travel](travel.md) |
+| Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
+| Prices, warehouses and player orders | [Trading](trading.md) |
+| Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
+| Drones, wrecks and losing your ship | [Combat](combat.md) |
+| Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
+| Outposts, colonies and morale | [Outposts and colonies](colonies.md) |
+| Building stations and jump relays | [Stations](stations.md) |
+| AI miners, haulers and escorts | [AI fleet](fleet.md) |
+| All 21 projects, and how to get data | [Research](research.md) |
+| Accounts, chat, contracts and sharing | [Multiplayer](multiplayer.md) |
+| Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
+| Every choice at a site or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |
+
+Prices and rates on these pages are the base values. Research, hulls, tuning and where you are can change them, and the game always shows the final figure.
+
+The numbers come from the [game's data files](../../server/internal/catalog/data/). When you change a rule there, update the page that mentions it. For features still to come, see the [expansion plans](../plans/README.md).
