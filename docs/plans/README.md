@@ -113,6 +113,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 16 | Does research run while its owner is offline? | **Yes, for as long as it takes.** Only 3 projects fit in the queue, and all are paid for first. |
 | 17 | What do the first 6 projects cost now? | **The same as others of their tier.** Players who own them keep them. |
 | 18 | Does morale depend on the planet? | **Yes.** It falls by about 0.6 an hour on a garden world and up to 1.6 on the harshest. |
+| 19 | Can AI miners and outposts dig very rare ores? | **No, only by hand.** This covers Voidglass, Chronite and Neutronium. |
 
 ## Design notes for later phases
 
