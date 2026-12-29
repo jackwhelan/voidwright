@@ -14,7 +14,7 @@ import {
 } from '../src/sim-core/planets';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
-import { Explorer, findPath, siteEpochMs, solveVault } from './explorer';
+import { Explorer, findPath, learn, siteEpochMs, solveVault } from './explorer';
 
 const realNow = VoidwrightSim.now;
 beforeEach(() => (VoidwrightSim.now = () => 1000 * siteEpochMs));
@@ -29,7 +29,7 @@ function rich(): { sim: VoidwrightSim; bot: Explorer } {
   const sim = new VoidwrightSim(42077);
   (sim as any).player.credits = 500_000;
   (sim as any).player.cargo.relic = 10;
-  for (const researchId of ['outpost_automation', 'jump_relay_tech', 'colony_habitats'] as const) sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId });
+  learn(sim, 'outpost_automation', 'jump_relay_tech', 'colony_habitats');
   return { sim, bot: new Explorer(sim) };
 }
 
@@ -103,7 +103,7 @@ describe('expeditions', () => {
     sim.dispatch({ type: 'SURVEY_PLANET', planetId, focus: 'terrain', sector: 0 });
     const view = sim.getSnapshot().surface!;
     expect(view.passes).toHaveLength(3);
-    expect(sim.getSnapshot().player.cargo.data).toBe(3);
+    expect(sim.getSnapshot().player.cargo.data).toBe(3 * PLANET_RULES.rules.surveyData);
     const found = Object.values(view.features);
     expect(found.length).toBeGreaterThan(0);
     expect(found.every((f) => f.site === 'signal' && !f.deposit)).toBe(true); // what a site is stays hidden
@@ -177,7 +177,7 @@ describe('expeditions', () => {
     const e = bot.sim.getSnapshot().expedition!;
     expect(e.vault).toBeNull();
     expect(e.hull).toBe(PLANET_RULES.rover.hull);
-    expect(e.haul.data).toBeGreaterThan(0);
+    expect(e.haul.data_precursor).toBeGreaterThan(0);
     expect(findPath(surface.terrain, surface.width, surface.height, e.hex, e.landing).cost).toBeLessThanOrEqual(e.power);
 
     bot.drive(e.landing);

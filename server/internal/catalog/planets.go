@@ -1,6 +1,9 @@
 package catalog
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 type Terrain struct {
 	ID        string `json:"id"`
@@ -142,15 +145,17 @@ type PlanetData struct {
 	Colony struct {
 		BaseLimit         int     `json:"baseLimit"`
 		StartMorale       float64 `json:"startMorale"`
-		MoraleFloor       float64 `json:"moraleFloor"` // how far it falls by itself
-		MoraleLossPerHour float64 `json:"moraleLossPerHour"`
-		OutputAtZero      float64 `json:"outputAtZero"`
-		OutputPerMorale   float64 `json:"outputPerMorale"`
-		EventMinMinutes   int     `json:"eventMinMinutes"`
-		EventMaxMinutes   int     `json:"eventMaxMinutes"`
-		EventAnswerHours  float64 `json:"eventAnswerHours"`
-		IgnoredMorale     float64 `json:"ignoredMorale"`
-		ProbeOutputShare  float64 `json:"probeOutputShare"`
+		MoraleFloor       float64 `json:"moraleFloor"`       // how far it falls by itself
+		MoraleLossPerHour float64 `json:"moraleLossPerHour"` // on a planet with no comforts
+		// MoraleKeptPerComfort is how much less is lost for each point of habitability.
+		MoraleKeptPerComfort float64 `json:"moraleKeptPerComfort"`
+		OutputAtZero         float64 `json:"outputAtZero"`
+		OutputPerMorale      float64 `json:"outputPerMorale"`
+		EventMinMinutes      int     `json:"eventMinMinutes"`
+		EventMaxMinutes      int     `json:"eventMaxMinutes"`
+		EventAnswerHours     float64 `json:"eventAnswerHours"`
+		IgnoredMorale        float64 `json:"ignoredMorale"`
+		ProbeOutputShare     float64 `json:"probeOutputShare"`
 	} `json:"colony"`
 	Vault struct {
 		Width         int         `json:"width"`
@@ -182,8 +187,8 @@ var (
 )
 
 // SettlementCost is higher where building is hard.
-func SettlementCost(buildPercent int) int64 {
-	return roundDiv(Rules.Colony.EvolveCredits*int64(buildPercent), 100)
+func SettlementCost(buildPercent int, costMult float64) int64 {
+	return int64(math.Round(float64(Rules.Colony.EvolveCredits) * float64(buildPercent) * costMult / 100))
 }
 
 // roundDiv rounds halves up, as Math.round does in the browser. Neither number is negative.

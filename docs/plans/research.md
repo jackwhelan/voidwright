@@ -9,7 +9,28 @@
 3. Players specialise and need each other.
 4. Late players can still finish it.
 
-Today there are 6 projects, bought instantly for 27,500 cr and 9 relics in total.
+Before phase 4 there were 6 projects, bought instantly for 27,500 cr and 9 relics in total.
+
+## What is built
+
+Phase 4 built the queue, data, labs, ship tuning and **21 of the 48 projects**. Together they cost 108,000 cr, 1 relic (plus 3 to study) and about 16 hours of research time. The list is in `server/internal/catalog/data/research.json`.
+
+What differs from the plan below:
+
+- **Projects that need production wait for phase 5:** refining, component assembly, hull yards and freight handling.
+- **Data is ordinary cargo**, so there are no data cores. It can be stored, sold on the player market, or lost with the ship. "Sell Hold" leaves it alone.
+- **Labs go on stations only**, for now. Five labs give the most, 50% faster.
+- **A project can need more than one other project.**
+- **Three projects fit in the queue.** They are paid for when queued. Cancelling refunds everything except the time.
+- **Six ship slots can be tuned** at any Exchange for 250 cr each: drive, shield, mining laser, weapon, ammunition and one auxiliary fitting. Every choice gives up something, except the auxiliary ones, where you pick one of three.
+- **Destroyed drones return** after about 24 hours, without relics. Otherwise combat data would run out on a busy server.
+
+| Data | How to get it |
+|---|---|
+| Industrial | 1 for every 50 units mined by hand |
+| Survey | 1 for each system a ping charts, 3 for each close planet scan, and more from rover sites |
+| Combat | 5 from a drone's wreck, 10 from a sentinel's |
+| Precursor | Ruins and vaults, or 20 for studying a relic |
 
 ## How it works
 
@@ -142,14 +163,14 @@ A Grav-Forger needs aetherite from a miner, survey data from an explorer and fre
 ## Data changes
 
 - Research definitions move to the shared data file: branch, tier, requirements (more than one allowed), costs, time and unlocks.
-- Player save gains `researchQueue`, `data` and `doctrines`. Solo saves go from version 2 to 3.
-- New commands: `QUEUE_RESEARCH`, `CANCEL_RESEARCH`, `PACK_DATA`, `USE_DATA_CORE`.
-- Time is measured from start and finish timestamps, so it survives restarts.
+- Player save gains `researchQueue` and `tuning` (and later `doctrines`). Solo saves go from version 2 to 3.
+- New commands: `QUEUE_RESEARCH`, `CANCEL_RESEARCH`, `STUDY_RELIC`, `TUNE_SHIP`, `FIELD_REPAIR`.
+- The queue stores the work left and when it was saved, so time away and restarts both count.
 
 ## Build steps
 
-1. Engine: shared data file, queue, data types and save upgrade, with the six existing projects.
-2. Tiers 1–2 and the new tree screen.
+1. Engine: shared data file, queue, data types and save upgrade, with the six existing projects. Done.
+2. Tiers 1–2 and the new tree screen. Done.
 3. Tier 3, alongside manufacturing.
 4. Tiers 4–5, once relics reappear and stations can charge taxes.
 

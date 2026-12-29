@@ -48,21 +48,26 @@ Each player has a warehouse in every system with a market. Goods never move betw
 - Fees: 1% to list, 3% on each sale paid by the seller, plus the tax of the station the incoming player is docked at. `SET_MARKET_TAX` (`{ structureId, percent }`, 0 to 10) is for the station's owner.
 - `CANCEL_MARKET_ORDER` works from anywhere. Credits are refunded, and goods return to the warehouse in the order's system.
 - `DEPOSIT_GOODS` and `WITHDRAW_GOODS` (`{ resourceId, units? }`) move goods between hold and warehouse while docked at a market, or as much as fits without `units`. If the system no longer has a usable market, goods are handed over when the owner arrives.
-- `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics. The exchange pays each player at most `exchangeAllowance`.
+- `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics and research data. The exchange pays each player at most `exchangeAllowance`.
 - `marketOrders` lists open orders in your system plus your own orders everywhere. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 
 #### Planets
 Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server then sends `surface` after every change to it.
-- `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over sector 0–2. The ship must be near the planet.
+- `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over sector 0–2. The ship must be near the planet, unless its owner has researched Survey Probes.
 - `START_EXPEDITION { planetId, hex }`, `MOVE_ROVER { hex }` (one step), `END_EXPEDITION` (keeps the haul only at the landing hex)
 - `RESOLVE_SITE { choice }`: `-1` leaves the site alone. For a vault, `0` enters it.
 - `VAULT_ACTION { action, hex? }`: `move`, `power`, `wait` or `leave`
+- `QUEUE_RESEARCH { researchId }`: replaces `RESEARCH_BLUEPRINT`. Takes the credits, data and relics at once. What it requires must be finished or already queued.
+- `CANCEL_RESEARCH { researchId }`: refunds the full cost into the hold.
+- `STUDY_RELIC {}`: turns one relic in the hold into Precursor Data.
+- `TUNE_SHIP { slot, tuningId }`: needs an Exchange. A `tuningId` of `null` clears the slot.
+- `FIELD_REPAIR {}`: patches the hull with Ferrite from the hold, away from drones and hazards.
 - `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
 
-`snapshot` carries `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
+`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `player.tuning`, `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.

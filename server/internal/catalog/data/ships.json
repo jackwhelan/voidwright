@@ -313,5 +313,20 @@
       "weaponRange": 280,
       "description": "Autonomous combat escort that patrols an assigned system, engages rogue drones, and shields local operations."
     }
+  ],
+  "tunings": [
+    {"id": "drive_reach", "slot": "drive", "requires": "module_tuning", "name": "Long throw", "text": "Jumps 10% further and burns 15% more fuel.", "effects": {"jumpRange": 1.1, "fuelPerLY": 1.15}},
+    {"id": "drive_economy", "slot": "drive", "requires": "module_tuning", "name": "Lean burn", "text": "Burns 15% less fuel and jumps 7% less far.", "effects": {"jumpRange": 0.93, "fuelPerLY": 0.85}},
+    {"id": "shield_heavy", "slot": "shield", "requires": "module_tuning", "name": "Deep cells", "text": "20% more shield that recharges 25% slower.", "effects": {"maxShield": 1.2, "shieldRegen": 0.75}},
+    {"id": "shield_quick", "slot": "shield", "requires": "module_tuning", "name": "Fast cycle", "text": "Recharges 35% faster with 12% less shield.", "effects": {"maxShield": 0.88, "shieldRegen": 1.35}},
+    {"id": "mining_power", "slot": "mining", "requires": "module_tuning", "name": "Close focus", "text": "Mines 12% faster from 25% closer in.", "effects": {"miningYield": 1.12, "miningRange": 0.75}},
+    {"id": "mining_reach", "slot": "mining", "requires": "module_tuning", "name": "Wide focus", "text": "Reaches 35% further and mines 8% slower.", "effects": {"miningYield": 0.92, "miningRange": 1.35}},
+    {"id": "weapon_reach", "slot": "weapon", "requires": "module_tuning", "name": "Long barrel", "text": "20% more range for 10% less damage.", "effects": {"weaponDps": 0.9, "weaponRange": 1.2}},
+    {"id": "weapon_power", "slot": "weapon", "requires": "module_tuning", "name": "Hot chamber", "text": "12% more damage at 20% less range.", "effects": {"weaponDps": 1.12, "weaponRange": 0.8}},
+    {"id": "ammo_ion", "slot": "ammo", "requires": "damage_types", "name": "Ion rounds", "text": "50% more damage to shields, 20% less to hulls.", "effects": {"shieldDamage": 1.5, "hullDamage": 0.8}},
+    {"id": "ammo_breach", "slot": "ammo", "requires": "damage_types", "name": "Breaching rounds", "text": "25% more damage to hulls, 25% less to shields.", "effects": {"shieldDamage": 0.75, "hullDamage": 1.25}},
+    {"id": "aux_racks", "slot": "auxiliary", "requires": "auxiliary_slot", "name": "Cargo racks", "text": "Your hold is 15% bigger.", "effects": {"cargo": 1.15}},
+    {"id": "aux_plating", "slot": "auxiliary", "requires": "auxiliary_slot", "name": "Armour plate", "text": "Your hull takes 25% more punishment.", "effects": {"maxHull": 1.25}},
+    {"id": "aux_thrusters", "slot": "auxiliary", "requires": "auxiliary_slot", "name": "Side thrusters", "text": "You fly 15% faster.", "effects": {"maxSpeed": 1.15}}
   ]
 }

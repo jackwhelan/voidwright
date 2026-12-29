@@ -1,60 +1,23 @@
 [
-  {
-    "id": "outpost_automation",
-    "name": "Automated Extraction Rigs",
-    "costCredits": 1200,
-    "costRelics": 0,
-    "summary": "Unlocks deploying Automated Industrial Outposts on planetary bodies.",
-    "effectLabel": "Unlocks Planetary Outposts"
-  },
-  {
-    "id": "jump_relay_tech",
-    "name": "Phase-Fold Jump Relays",
-    "costCredits": 3200,
-    "costRelics": 1,
-    "prereq": "outpost_automation",
-    "summary": "Reverse-engineers a Precursor Relic to construct Jump Relay Apertures across Void Gulfs.",
-    "effectLabel": "Unlocks Jump Relay Grid Tile (-65% fuel, -70% ETA)"
-  },
-  {
-    "id": "fleet_ai",
-    "name": "Autonomous Fleet Cores",
-    "costCredits": 3800,
-    "costRelics": 1,
-    "prereq": "outpost_automation",
-    "summary": "Synthesizes autopilot nav-cores to manufacture AI Miners, AI Haulers, and AI Patrol Escorts.",
-    "effectLabel": "Unlocks AI Miners, Haulers, Escorts & Shipyard Bay"
-  },
-  {
-    "id": "colony_habitats",
-    "name": "Closed-Loop Colony Domes",
-    "costCredits": 4600,
-    "costRelics": 2,
-    "fleetSlots": 2,
-    "prereq": "jump_relay_tech",
-    "summary": "Lets you found colonies on explored ground, in the Core or on your relay network.",
-    "effectLabel": "Unlocks Colonies & Local Demand"
-  },
-  {
-    "id": "deep_refining",
-    "name": "Cryo-Catalytic Refining",
-    "costCredits": 5200,
-    "costRelics": 2,
-    "fleetSlots": 3,
-    "colonySlots": 2,
-    "prereq": "fleet_ai",
-    "summary": "Boosts planetary outpost extraction & refinery output by +35% across your entire empire.",
-    "effectLabel": "+35% Outpost & AI Miner Output, 2 More Colonies"
-  },
-  {
-    "id": "precursor_overdrive",
-    "name": "Precursor Slipstream Matrix",
-    "costCredits": 9500,
-    "costRelics": 3,
-    "fleetSlots": 4,
-    "colonySlots": 2,
-    "prereq": "colony_habitats",
-    "summary": "Integrates ancient telemetry crystals into your fleet for +20% jump range and +25% mining speed.",
-    "effectLabel": "+20% Jump Range, +25% Ship Mining & 2 More Colonies"
-  }
+  {"id": "deposit_analysis", "name": "Deposit Analysis", "branch": "industry", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_industrial": 20}, "effects": {"mining": 1.1}, "summary": "Read the grain of a rock before you cut it, and waste less of the laser.", "effectLabel": "+10% mining speed"},
+  {"id": "fleet_ai", "name": "Autonomous Fleet Cores", "branch": "industry", "tier": 2, "requires": ["deposit_analysis"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data_industrial": 60}, "summary": "Autopilot cores that can work a deposit alone. Also opens the Shipyard Bay station tile.", "effectLabel": "AI Miners and the Shipyard Bay"},
+  {"id": "deep_refining", "name": "Cryo-Catalytic Refining", "branch": "industry", "tier": 3, "requires": ["fleet_ai"], "costCredits": 14000, "costRelics": 0, "seconds": 7200, "data": {"data_industrial": 160}, "effects": {"output": 1.35, "fleetSlots": 3, "colonySlots": 2}, "summary": "Cold catalysts pull more from every tonne your outposts and AI miners dig.", "effectLabel": "+35% outpost and AI miner output, 3 more AI ships, 2 more colonies"},
+  {"id": "field_repairs", "name": "Field Repairs", "branch": "shipwright", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_industrial": 20}, "summary": "Patch your hull in open space with Ferrite from the hold, once nothing is hunting you.", "effectLabel": "Repair in space with Ferrite"},
+  {"id": "module_tuning", "name": "Module Tuning", "branch": "shipwright", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_industrial": 20}, "summary": "Trade one strength of a module for another, at any station with a market.", "effectLabel": "Tune drives, shields, lasers and weapons"},
+  {"id": "auxiliary_slot", "name": "Auxiliary Slot", "branch": "shipwright", "tier": 2, "requires": ["module_tuning"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data_industrial": 40, "data_combat": 20}, "summary": "Find room in the frame for one more fitting: cargo racks, armour plate or thrusters.", "effectLabel": "One extra fitting"},
+  {"id": "signal_triangulation", "name": "Signal Triangulation", "branch": "exploration", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data": 20}, "effects": {"scanRange": 1.15, "relicSignals": 5}, "summary": "Compare echoes from several pings to see further and place more signals.", "effectLabel": "+15% ping range, and pings name 8 relic signals instead of 3"},
+  {"id": "survey_probes", "name": "Survey Probes", "branch": "exploration", "tier": 2, "requires": ["signal_triangulation"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data": 60}, "effects": {"scanPasses": 2}, "summary": "Small probes scan a planet while you stay where you are.", "effectLabel": "2 more close scans per planet, from anywhere in the system"},
+  {"id": "quiet_running", "name": "Quiet Running", "branch": "exploration", "tier": 2, "requires": ["signal_triangulation"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data": 40, "data_combat": 20}, "effects": {"droneSight": 0.7}, "summary": "Mask the drive plume, so rogue drones notice you later.", "effectLabel": "Drones notice you at 30% shorter range"},
+  {"id": "precursor_overdrive", "name": "Precursor Slipstream Matrix", "branch": "exploration", "tier": 4, "requires": ["survey_probes", "quiet_running"], "costCredits": 45000, "costRelics": 1, "seconds": 28800, "data": {"data": 340, "data_precursor": 60}, "effects": {"jumpRange": 1.2, "mining": 1.25, "fleetSlots": 4, "colonySlots": 2}, "summary": "Wire Precursor telemetry crystals into everything you fly.", "effectLabel": "+20% jump range, +25% mining speed, 4 more AI ships, 2 more colonies"},
+  {"id": "target_analysis", "name": "Target Analysis", "branch": "defence", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_combat": 20}, "effects": {"weapon": 1.1}, "summary": "Learn where rogue drones are weakest from the wrecks of others.", "effectLabel": "+10% weapon damage"},
+  {"id": "point_defence", "name": "Point Defence", "branch": "defence", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_combat": 20}, "effects": {"damageTaken": 0.85}, "summary": "Small guns that shoot down part of what is fired at you.", "effectLabel": "15% less damage from drones"},
+  {"id": "patrol_escorts", "name": "Patrol Escorts", "branch": "defence", "tier": 2, "requires": ["target_analysis", "fleet_ai"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data_combat": 40, "data_industrial": 20}, "summary": "AI ships that hunt drones and shield your outposts from hazards.", "effectLabel": "AI Patrol Escorts"},
+  {"id": "damage_types", "name": "Damage Types", "branch": "defence", "tier": 2, "requires": ["target_analysis"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data_combat": 60}, "summary": "Load ion rounds to strip shields, or breaching rounds to crack hulls.", "effectLabel": "Two kinds of ammunition"},
+  {"id": "outpost_automation", "name": "Automated Extraction Rigs", "branch": "planetary", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_industrial": 10, "data": 10}, "summary": "Rigs that mine a planet without a crew.", "effectLabel": "Planetary Outposts"},
+  {"id": "surface_engineering", "name": "Surface Engineering", "branch": "planetary", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data": 20}, "effects": {"buildCost": 0.85}, "summary": "Prefabricated foundations that suit most ground.", "effectLabel": "Outpost upgrades and new colonies cost 15% less"},
+  {"id": "colony_habitats", "name": "Closed-Loop Colony Domes", "branch": "planetary", "tier": 2, "requires": ["outpost_automation"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data": 40, "data_industrial": 20}, "effects": {"fleetSlots": 2}, "summary": "Domes that recycle their own air and water, so people can live out there.", "effectLabel": "Colonies on explored ground, and 2 more AI ships"},
+  {"id": "hostile_suits", "name": "Hostile Environment Suits", "branch": "planetary", "tier": 2, "requires": ["surface_engineering"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data": 60}, "effects": {"roverStrain": 0.5}, "summary": "Shielding for rover crews on irradiated and storm-swept worlds.", "effectLabel": "Radiation and storms cost rovers half as much power"},
+  {"id": "brokerage", "name": "Brokerage", "branch": "commerce", "tier": 1, "requires": [], "costCredits": 1000, "costRelics": 0, "seconds": 300, "data": {"data_industrial": 10, "data": 10}, "effects": {"warehouse": 1.5, "marketOrders": 20}, "summary": "A licence for bigger warehouses and a longer order book.", "effectLabel": "Warehouses hold 50% more, and 20 more market orders"},
+  {"id": "jump_relay_tech", "name": "Phase-Fold Jump Relays", "branch": "commerce", "tier": 2, "requires": ["brokerage"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data": 40, "data_industrial": 20}, "summary": "Build relays that fold the space between two stations.", "effectLabel": "Jump Relay station tile (-65% fuel, -70% travel time)"},
+  {"id": "automated_freight", "name": "Automated Freight", "branch": "commerce", "tier": 2, "requires": ["brokerage", "fleet_ai"], "costCredits": 4000, "costRelics": 0, "seconds": 1800, "data": {"data_industrial": 60}, "summary": "AI ships that empty your outposts and sell at your markets.", "effectLabel": "AI Haulers"}
 ]

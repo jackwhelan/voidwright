@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"math/rand"
+	"slices"
 	"sync"
 	"time"
 
@@ -26,6 +28,7 @@ type PlayerSession struct {
 	Outposts          []catalog.OutpostState
 	FleetShips        []catalog.AutomatedShip
 	UnlockedResearch  []catalog.ResearchID
+	ResearchQueue     []catalog.ResearchJob
 	Events            []catalog.TelemetryEvent
 	StatsTracker      catalog.StatsTracker
 	MilestonesFlags   map[string]bool
@@ -50,9 +53,10 @@ type PlayerSession struct {
 
 type SystemInstance struct {
 	State      catalog.ActiveSystemState
-	TimeScale  float64 // Phase 4 TiDi hook (default 1.0)
-	nextRefill float64 // simTime at which its asteroids next grow back
-	beltFull   bool    // nothing to grow back until someone mines
+	TimeScale  float64               // Phase 4 TiDi hook (default 1.0)
+	nextRefill float64               // simTime at which its asteroids next grow back
+	beltFull   bool                  // nothing to grow back until someone mines
+	dead       []catalog.DroneEntity // destroyed drones, as they were when new
 }
 
 type CmdError struct {
@@ -170,7 +174,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		}
 		var d catalog.SystemDelta
 		if json.Unmarshal([]byte(js), &d) == nil {
-			w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0}
+			w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
 			for _, id := range d.OpenedVaultIDs {
 				w.openedVaults[id] = true
 			}
@@ -200,15 +204,20 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
 			if json.Unmarshal([]byte(r.StateJSON), &saved) == nil {
 				ps.CurrentSystemID = saved.CurrentSystemID
+				savedAt[r.ID] = saved.SavedAtMs
 				ps.Player = saved.Player
 				if ps.Player.Cargo == nil {
 					ps.Player.Cargo = make(map[catalog.ResourceID]int)
+				}
+				if ps.Player.Tuning == nil {
+					ps.Player.Tuning = map[string]string{}
 				}
 				if ps.Player.Equipped == nil {
 					ps.Player.Equipped = defaultEquipped()
@@ -235,6 +244,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				}
 				if saved.UnlockedResearch != nil {
 					ps.UnlockedResearch = saved.UnlockedResearch
+				}
+				if saved.ResearchQueue != nil {
+					ps.ResearchQueue = saved.ResearchQueue
+				} else { // from before research took time
+					ps.UnlockedResearch = upgradeResearch(ps.UnlockedResearch)
 				}
 				ps.StatsTracker = saved.StatsTracker
 				if saved.MilestonesFlags != nil {
@@ -270,6 +284,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.ensureSystem(ps.CurrentSystemID)
 		w.players[ps.ID] = ps
 	}
+	for id, ms := range savedAt {
+		w.catchUpResearchLocked(w.players[id], ms)
+	}
 	w.upgradeOrdersLocked(ctx)
 	return w.loadHistory(ctx)
 }
@@ -281,6 +298,8 @@ type persistedPlayerState struct {
 	Outposts          []catalog.OutpostState                `json:"outposts"`
 	FleetShips        []catalog.AutomatedShip               `json:"fleetShips"`
 	UnlockedResearch  []catalog.ResearchID                  `json:"unlockedResearch"`
+	ResearchQueue     []catalog.ResearchJob                 `json:"researchQueue"` // nil in saves from before research took time
+	SavedAtMs         int64                                 `json:"savedAtMs,omitempty"`
 	StatsTracker      catalog.StatsTracker                  `json:"statsTracker"`
 	MilestonesFlags   map[string]bool                       `json:"milestonesFlags"`
 	BountyKills       map[string]int                        `json:"bountyKills,omitempty"`
@@ -328,6 +347,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 			HullID:           catalog.HullVesper,
 			OwnedHulls:       []catalog.HullID{catalog.HullVesper},
 			Equipped:         defaultEquipped(),
+			Tuning:           map[string]string{},
 			OwnedModules:     []string{"drive_t1", "tank_t1", "scanner_t1", "shield_t1", "mining_t1", "weapon_t1"},
 			Hull:             catalog.Hulls[catalog.HullVesper].MaxHull,
 			Shield:           catalog.Modules["shield_t1"].ShieldMax,
@@ -342,6 +362,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		Outposts:          make([]catalog.OutpostState, 0),
 		FleetShips:        make([]catalog.AutomatedShip, 0),
 		UnlockedResearch:  make([]catalog.ResearchID, 0),
+		ResearchQueue:     make([]catalog.ResearchJob, 0),
 		Events:            make([]catalog.TelemetryEvent, 0),
 		MilestonesFlags:   make(map[string]bool),
 		BountyKills:       make(map[string]int),
@@ -464,6 +485,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		Outposts:          ps.Outposts,
 		FleetShips:        ps.FleetShips,
 		UnlockedResearch:  ps.UnlockedResearch,
+		ResearchQueue:     ps.ResearchQueue,
+		SavedAtMs:         w.now().UnixMilli(),
 		StatsTracker:      ps.StatsTracker,
 		MilestonesFlags:   ps.MilestonesFlags,
 		BountyKills:       ps.BountyKills,
@@ -512,14 +535,14 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	for _, fa := range fresh.Asteroids {
 		astAmounts[fa.ID] = curAst[fa.ID]
 	}
-	aliveDrones := make(map[string]bool, len(inst.State.Drones))
-	for _, d := range inst.State.Drones {
-		aliveDrones[d.ID] = true
-	}
 	destroyed := make([]string, 0)
-	for _, fd := range fresh.Drones {
-		if !aliveDrones[fd.ID] {
-			destroyed = append(destroyed, fd.ID)
+	for _, d := range inst.dead {
+		destroyed = append(destroyed, d.ID)
+	}
+	var returnedDrones []string
+	for _, d := range slices.Concat(inst.State.Drones, inst.dead) {
+		if d.Returned {
+			returnedDrones = append(returnedDrones, d.ID)
 		}
 	}
 	salvaged := make([]string, 0)
@@ -539,6 +562,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	}
 	delta := catalog.SystemDelta{
 		OpenedVaultIDs:      opened,
+		ReturnedDroneIDs:    returnedDrones,
 		Charted:             true,
 		AsteroidAmounts:     astAmounts,
 		DestroyedDroneIDs:   destroyed,
@@ -583,12 +607,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	mining := getMod(catalog.SlotMining)
 	weapon := getMod(catalog.SlotWeapon)
 
-	hasOverdrive := hasResearch(ps, catalog.ResearchPrecursorOverdrive)
-	jMult, mMult := 1.0, 1.0
-	if hasOverdrive {
-		jMult, mMult = catalog.Rules.Research.OverdriveJumpRangeMult, catalog.Rules.Research.OverdriveMiningMult
-	}
-
+	p := &ps.Player
 	var modVal int64
 	for _, s := range catalog.SlotOrder {
 		modVal += getMod(s).Cost
@@ -599,24 +618,31 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	}
 
 	return catalog.ComputedShipStats{
-		MaxHull:            hull.MaxHull,
-		MaxShield:          shield.ShieldMax,
-		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult,
-		MaxSpeed:           hull.BaseSpeed,
+		MaxHull:            hull.MaxHull * tune(p, "maxHull"),
+		MaxShield:          shield.ShieldMax * tune(p, "maxShield"),
+		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
+		MaxSpeed:           hull.BaseSpeed * tune(p, "maxSpeed"),
 		TurnRate:           hull.TurnRate,
-		CargoCapacity:      hull.CargoCapacity,
+		CargoCapacity:      holdSize(p, hull),
 		MaxFuel:            tank.FuelCapacity,
-		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*jMult*10) / 10,
-		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*10) / 10,
+		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
+		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,
 		HazardRating:       shield.HazardRating + hull.InnateHazardRating,
-		MiningYieldPerSec:  mining.MiningYieldPerSec * hull.MiningSpeedMult * mMult,
-		MiningRange:        mining.MiningRange,
-		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult,
-		WeaponRange:        weapon.WeaponRange,
+		MiningYieldPerSec:  mining.MiningYieldPerSec * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
+		MiningRange:        mining.MiningRange * tune(p, "miningRange"),
+		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult * ps.effect("weapon") * tune(p, "weaponDps"),
+		WeaponRange:        weapon.WeaponRange * tune(p, "weaponRange"),
 		WeaponFireInterval: weapon.WeaponFireInterval,
-		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult,
+		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
+		ShieldDamage:       tune(p, "shieldDamage"),
+		HullDamage:         tune(p, "hullDamage"),
 		TotalAssetValue:    assetVal,
 	}
+}
+
+// holdSize is what the ship holds in a given hull.
+func holdSize(p *catalog.PlayerState, hull catalog.HullDef) float64 {
+	return math.Round(hull.CargoCapacity * tune(p, "cargo"))
 }
 
 func hasResearch(ps *PlayerSession, id catalog.ResearchID) bool {
@@ -814,6 +840,7 @@ func (w *World) Step(dt float64) {
 		w.minuteAccum = 0
 		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
 		w.returnRelicLocked(60, rand.Float64())
+		w.returnDronesLocked(60, rand.Float64)
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
@@ -847,6 +874,45 @@ func (w *World) refillBeltsLocked(mining map[string]map[string]bool) {
 			w.saveSystemDeltaLocked(context.Background(), sysID)
 		} else {
 			inst.beltFull = len(mining[sysID]) == 0
+		}
+	}
+}
+
+// deadDrones are the drones a saved system is missing.
+func deadDrones(star catalog.StarSystemDef, delta catalog.SystemDelta) []catalog.DroneEntity {
+	all := delta
+	all.DestroyedDroneIDs = nil
+	return slices.DeleteFunc(universe.HydrateStarSystem(star, &all).Drones, func(d catalog.DroneEntity) bool {
+		return !slices.Contains(delta.DestroyedDroneIDs, d.ID)
+	})
+}
+
+// returnDronesLocked brings destroyed drones back to systems nobody is in, without the
+// relics they once guarded.
+func (w *World) returnDronesLocked(sec float64, roll func() float64) {
+	occupied := map[string]bool{}
+	for _, ps := range w.players {
+		if ps.Online {
+			occupied[ps.CurrentSystemID] = true
+		}
+	}
+	for id, inst := range w.systems {
+		if occupied[id] || len(inst.dead) == 0 {
+			continue
+		}
+		var still []catalog.DroneEntity
+		for _, d := range inst.dead {
+			if roll() >= sec/(catalog.Rules.Map.DroneReturnHours*3600) {
+				still = append(still, d)
+				continue
+			}
+			d.Returned, d.Loot = true, maps.Clone(d.Loot)
+			delete(d.Loot, catalog.ResourceRelic)
+			inst.State.Drones = append(inst.State.Drones, d)
+		}
+		if len(still) < len(inst.dead) {
+			inst.dead = still
+			w.saveSystemDeltaLocked(context.Background(), id)
 		}
 	}
 }
@@ -905,13 +971,6 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 	}
 }
 
-func refineBonus(ps *PlayerSession) float64 {
-	if hasResearch(ps, catalog.ResearchDeepRefining) {
-		return catalog.Rules.Research.DeepRefiningOutputMult
-	}
-	return 1
-}
-
 // stepMacroLocked runs in the same order as solo's stepEmpireMacro: outposts, then
 // markets, then fleets.
 func (w *World) stepMacroLocked(dt float64) {
@@ -922,6 +981,7 @@ func (w *World) stepMacroLocked(dt float64) {
 		if !ps.Online {
 			ps.OfflineSec += dt
 		}
+		w.stepResearchLocked(ps, dt)
 		if working[id] = ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600; working[id] {
 			w.stepPlayerOutpostsLocked(ps, dt)
 		}
@@ -937,7 +997,7 @@ func (w *World) stepMacroLocked(dt float64) {
 	w.refillReservesLocked(dt)
 	for id, ps := range w.players {
 		if working[id] && w.payFleetUpkeepLocked(ps, dt) {
-			w.stepPlayerFleetMacroLocked(ps, dt, refineBonus(ps))
+			w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"))
 		}
 	}
 }
@@ -946,7 +1006,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 	if len(ps.Outposts) == 0 {
 		return
 	}
-	r, c, bonus := catalog.Rules.Outpost, catalog.Rules.Colony, refineBonus(ps)
+	r, c, bonus := catalog.Rules.Outpost, catalog.Rules.Colony, ps.effect("output")
 	escorts := make(map[string]int)
 	for i := range ps.FleetShips {
 		if ps.FleetShips[i].Role == catalog.RoleEscort {
@@ -1139,7 +1199,8 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					X: p.X + math.Cos(ang)*14, Y: p.Y + math.Sin(ang)*14,
 					VX: math.Cos(ang) * speed, VY: math.Sin(ang) * speed,
 					Life: (stats.WeaponRange / speed) * 1.25, Color: "#5de0d6",
-					Damage: stats.WeaponDPS * stats.WeaponFireInterval,
+					Damage:     stats.WeaponDPS * stats.WeaponFireInterval,
+					ShieldMult: stats.ShieldDamage, HullMult: stats.HullDamage,
 				})
 			}
 			return
@@ -1196,6 +1257,9 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 	inst.beltFull = false
 	ps.Player.Cargo[ast.ResourceID] += units
 	w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(ast.ResourceID), int64(units)))
+	per, before := catalog.Rules.Research.OrePerData, ps.StatsTracker.OreMined
+	ps.StatsTracker.OreMined += units
+	w.addDataLocked(ps, catalog.ResourceDataIndustrial, (before+units)/per-before/per, "world:belt")
 	if ast.Amount > 0 {
 		return false
 	}

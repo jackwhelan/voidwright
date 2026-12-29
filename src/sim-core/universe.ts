@@ -661,7 +661,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
         fireCooldown: rng.range(0.2, 0.8),
         speed: isSentinel ? 125 : 155,
         loot: isSentinel
-          ? { ...(holdsRelics(star, i, RELIC_SALT_SENTINEL) ? { relic: 1 } : {}), aetherite: rng.int(4, 7) }
+          ? { ...(!delta?.returnedDroneIds?.includes(drId) && holdsRelics(star, i, RELIC_SALT_SENTINEL) ? { relic: 1 } : {}), aetherite: rng.int(4, 7) }
           : { helion3: rng.int(4, 8), deuterium: rng.int(3, 6) },
       });
     }

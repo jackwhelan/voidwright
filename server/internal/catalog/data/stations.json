@@ -89,5 +89,16 @@
     "requiresResearch": "fleet_ai",
     "maxPerStructure": 1,
     "description": "Unlocks commissioning AI Miners, Haulers & Escorts directly in this system."
+  },
+  {
+    "type": "lab",
+    "name": "Research Lab",
+    "short": "LAB",
+    "color": "#b79be8",
+    "costCredits": 4000,
+    "costOre": { "silicate": 20, "deuterium": 10 },
+    "powerDelta": -3,
+    "maxPerStructure": 1,
+    "description": "Speeds up your research by 10%, for up to 5 stations with a lab."
   }
 ]

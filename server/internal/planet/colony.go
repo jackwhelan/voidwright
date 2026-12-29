@@ -70,12 +70,18 @@ func ScheduleEvent(op *catalog.OutpostState, p *Profile) {
 	op.NextEventSec = float64(minutes * 60 * (100 - p.Risk) / 100)
 }
 
+// MoraleLoss is how much morale people lose each hour: less where life is comfortable.
+func MoraleLoss(p *Profile) float64 {
+	c := catalog.Planets.Colony
+	return c.MoraleLossPerHour - float64(p.Habitability)*c.MoraleKeptPerComfort
+}
+
 // StepColony runs a colony's clock. It returns a message when something needs the owner or was
 // decided without them.
 func StepColony(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, dt float64) string {
 	c := catalog.Planets.Colony
 	if op.Morale > c.MoraleFloor {
-		op.Morale = math.Max(c.MoraleFloor, op.Morale-c.MoraleLossPerHour*dt/3600)
+		op.Morale = math.Max(c.MoraleFloor, op.Morale-MoraleLoss(p)*dt/3600)
 	}
 	op.BoostSec = math.Max(0, op.BoostSec-dt)
 	if op.Event != nil {

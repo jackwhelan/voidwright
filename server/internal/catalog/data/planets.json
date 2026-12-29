@@ -8,7 +8,7 @@
     "surveyRange": 220,
     "surveyPasses": 3,
     "surveySectors": 3,
-    "surveyData": 1,
+    "surveyData": 3,
     "traitsKnownAfterHexes": 40
   },
   "rover": {"power": 30, "powerPerRadiation": 2, "stormPower": 4, "hull": 3, "capacity": 45, "repairFee": 150},
@@ -26,7 +26,8 @@
     "baseLimit": 2,
     "startMorale": 70,
     "moraleFloor": 40,
-    "moraleLossPerHour": 1,
+    "moraleLossPerHour": 1.6,
+    "moraleKeptPerComfort": 0.01,
     "outputAtZero": 0.5,
     "outputPerMorale": 0.007,
     "eventMinMinutes": 300,
@@ -43,7 +44,7 @@
     "entryPower": 4,
     "finalDoorCost": 2,
     "guardSight": 2,
-    "loot": [{"item": "data", "min": 5, "max": 8}],
+    "loot": [{"item": "data_precursor", "min": 12, "max": 18}],
     "coreLoot": [{"item": "deuterium", "min": 6, "max": 10}],
     "outerLoot": [{"item": "aetherite", "min": 3, "max": 6}, {"item": "relic", "min": 1, "max": 1}]
   },
@@ -386,7 +387,7 @@
           "label": "Pull the flight recorder",
           "power": 1,
           "outcomes": [
-            {"weight": 90, "text": "The recorder still holds its readings.", "loot": [{"item": "data", "min": 2, "max": 3}]},
+            {"weight": 90, "text": "The recorder still holds its readings.", "loot": [{"item": "data", "min": 4, "max": 6}]},
             {"weight": 10, "text": "The memory is blank."}
           ]
         },
@@ -413,7 +414,7 @@
             {
               "weight": 50,
               "text": "The walls glitter with crystal.",
-              "loot": [{"item": "secondary", "min": 8, "max": 14}, {"item": "data", "min": 1, "max": 1}]
+              "loot": [{"item": "secondary", "min": 8, "max": 14}, {"item": "data", "min": 2, "max": 2}]
             },
             {"weight": 30, "text": "It narrows to nothing after a few metres."},
             {"weight": 20, "text": "The roof comes down behind you.", "damage": 1, "power": 2}
@@ -423,7 +424,7 @@
           "label": "Send a probe",
           "power": 1,
           "outcomes": [
-            {"weight": 75, "text": "The probe maps the first chambers.", "loot": [{"item": "data", "min": 1, "max": 2}]},
+            {"weight": 75, "text": "The probe maps the first chambers.", "loot": [{"item": "data", "min": 2, "max": 4}]},
             {"weight": 25, "text": "The signal drops out and does not return."}
           ]
         }
@@ -451,7 +452,7 @@
         {
           "label": "Record it",
           "power": 0,
-          "outcomes": [{"weight": 100, "text": "The recording is worth something to a historian.", "loot": [{"item": "data", "min": 1, "max": 1}]}]
+          "outcomes": [{"weight": 100, "text": "The recording is worth something to a historian.", "loot": [{"item": "data", "min": 2, "max": 2}]}]
         }
       ]
     },
@@ -468,7 +469,7 @@
             {
               "weight": 75,
               "text": "Metal from somewhere far away.",
-              "loot": [{"item": "primary", "min": 4, "max": 8}, {"item": "data", "min": 1, "max": 1}]
+              "loot": [{"item": "primary", "min": 4, "max": 8}, {"item": "data", "min": 2, "max": 2}]
             },
             {"weight": 25, "text": "Only slag.", "loot": [{"item": "primary", "min": 1, "max": 3}]}
           ]
@@ -477,7 +478,7 @@
           "label": "Dig for the core",
           "power": 4,
           "outcomes": [
-            {"weight": 55, "text": "The core is whole.", "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "data", "min": 2, "max": 3}]},
+            {"weight": 55, "text": "The core is whole.", "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "data", "min": 4, "max": 6}]},
             {"weight": 45, "text": "It is still white hot.", "loot": [{"item": "primary", "min": 3, "max": 6}], "damage": 1}
           ]
         }
@@ -492,7 +493,7 @@
         {
           "label": "Measure them",
           "power": 1,
-          "outcomes": [{"weight": 100, "text": "The spacing is exact to the millimetre. Odd.", "loot": [{"item": "data", "min": 1, "max": 2}]}]
+          "outcomes": [{"weight": 100, "text": "The spacing is exact to the millimetre. Odd.", "loot": [{"item": "data", "min": 2, "max": 4}]}]
         },
         {
           "label": "Knock one down",
@@ -514,7 +515,7 @@
           "label": "Take samples",
           "power": 1,
           "outcomes": [
-            {"weight": 85, "text": "Each pool has a different chemistry.", "loot": [{"item": "data", "min": 1, "max": 2}]},
+            {"weight": 85, "text": "Each pool has a different chemistry.", "loot": [{"item": "data", "min": 2, "max": 4}]},
             {"weight": 15, "text": "The sampler dissolves."}
           ]
         },
@@ -586,7 +587,7 @@
         {
           "label": "Search the cockpit",
           "power": 1,
-          "outcomes": [{"weight": 80, "text": "A sealed map case.", "loot": [{"item": "data", "min": 1, "max": 3}]}, {"weight": 20, "text": "Nothing but dust."}]
+          "outcomes": [{"weight": 80, "text": "A sealed map case.", "loot": [{"item": "data", "min": 2, "max": 6}]}, {"weight": 20, "text": "Nothing but dust."}]
         },
         {
           "label": "Recover the frame",
@@ -604,7 +605,7 @@
         {
           "label": "Read their logs",
           "power": 1,
-          "outcomes": [{"weight": 100, "text": "They wrote down everything that went wrong.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+          "outcomes": [{"weight": 100, "text": "They wrote down everything that went wrong.", "loot": [{"item": "data", "min": 4, "max": 6}]}]
         },
         {
           "label": "Search the stores",
@@ -629,7 +630,7 @@
         {
           "label": "Copy the carvings",
           "power": 2,
-          "outcomes": [{"weight": 100, "text": "Hours of scanning, and worth it.", "loot": [{"item": "data", "min": 3, "max": 4}]}]
+          "outcomes": [{"weight": 100, "text": "Hours of scanning, and worth it.", "loot": [{"item": "data_precursor", "min": 6, "max": 8}]}]
         },
         {
           "label": "Take the capstone",
@@ -638,9 +639,9 @@
             {
               "weight": 55,
               "text": "It comes free. The metal inside is not from here.",
-              "loot": [{"item": "data", "min": 1, "max": 2}, {"item": "helion3", "min": 2, "max": 4}]
+              "loot": [{"item": "data_precursor", "min": 2, "max": 4}, {"item": "helion3", "min": 2, "max": 4}]
             },
-            {"weight": 45, "text": "The pillar answers with a jolt.", "loot": [{"item": "data", "min": 1, "max": 1}], "damage": 1}
+            {"weight": 45, "text": "The pillar answers with a jolt.", "loot": [{"item": "data_precursor", "min": 2, "max": 2}], "damage": 1}
           ]
         }
       ],
@@ -656,8 +657,8 @@
           "label": "Read what is left",
           "power": 3,
           "outcomes": [
-            {"weight": 80, "text": "A few plates still hold their charge.", "loot": [{"item": "data", "min": 3, "max": 5}]},
-            {"weight": 20, "text": "They crumble as you lift them.", "loot": [{"item": "data", "min": 1, "max": 1}]}
+            {"weight": 80, "text": "A few plates still hold their charge.", "loot": [{"item": "data_precursor", "min": 6, "max": 10}]},
+            {"weight": 20, "text": "They crumble as you lift them.", "loot": [{"item": "data_precursor", "min": 2, "max": 2}]}
           ]
         },
         {
@@ -680,13 +681,13 @@
         {
           "label": "Watch them",
           "power": 1,
-          "outcomes": [{"weight": 100, "text": "You learn more than you expected.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+          "outcomes": [{"weight": 100, "text": "You learn more than you expected.", "loot": [{"item": "data", "min": 4, "max": 6}]}]
         },
         {
           "label": "Drive through",
           "power": 0,
           "outcomes": [
-            {"weight": 60, "text": "They ignore you.", "loot": [{"item": "data", "min": 1, "max": 1}]},
+            {"weight": 60, "text": "They ignore you.", "loot": [{"item": "data", "min": 2, "max": 2}]},
             {"weight": 40, "text": "They do not ignore you.", "damage": 1}
           ]
         }
@@ -702,7 +703,7 @@
         {
           "label": "Scan from range",
           "power": 2,
-          "outcomes": [{"weight": 100, "text": "The scan is clear enough to publish.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+          "outcomes": [{"weight": 100, "text": "The scan is clear enough to publish.", "loot": [{"item": "data", "min": 4, "max": 6}]}]
         },
         {
           "label": "Break off a piece",
@@ -711,7 +712,7 @@
             {
               "weight": 45,
               "text": "The shell is almost pure mineral.",
-              "loot": [{"item": "secondary", "min": 9, "max": 14}, {"item": "data", "min": 1, "max": 2}]
+              "loot": [{"item": "secondary", "min": 9, "max": 14}, {"item": "data", "min": 2, "max": 4}]
             },
             {"weight": 55, "text": "They were home.", "damage": 1}
           ]
@@ -755,7 +756,7 @@
           "label": "Take its memory",
           "power": 1,
           "outcomes": [
-            {"weight": 90, "text": "Years of readings nobody ever collected.", "loot": [{"item": "data", "min": 2, "max": 3}]},
+            {"weight": 90, "text": "Years of readings nobody ever collected.", "loot": [{"item": "data", "min": 4, "max": 6}]},
             {"weight": 10, "text": "Burnt out."}
           ]
         },
@@ -803,7 +804,7 @@
         {
           "label": "Plant a sensor",
           "power": 2,
-          "outcomes": [{"weight": 100, "text": "The readings come in at once.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+          "outcomes": [{"weight": 100, "text": "The readings come in at once.", "loot": [{"item": "data", "min": 4, "max": 6}]}]
         }
       ],
       "trait": "unstable_crust"
@@ -841,7 +842,7 @@
         {
           "label": "Send the scientists",
           "outcomes": [
-            {"weight": 75, "text": "They come back with crates of notes.", "morale": 4, "loot": [{"item": "data", "min": 3, "max": 5}]},
+            {"weight": 75, "text": "They come back with crates of notes.", "morale": 4, "loot": [{"item": "data", "min": 6, "max": 10}]},
             {"weight": 25, "text": "They come back early and will not say why.", "morale": -6}
           ]
         },
@@ -965,7 +966,7 @@
         {
           "label": "Trade",
           "outcomes": [
-            {"weight": 75, "text": "The files are real.", "morale": 2, "loot": [{"item": "data", "min": 4, "max": 6}]},
+            {"weight": 75, "text": "The files are real.", "morale": 2, "loot": [{"item": "data", "min": 8, "max": 12}]},
             {"weight": 25, "text": "Blank pages.", "morale": -5}
           ],
           "ore": 60
@@ -1009,7 +1010,7 @@
         {
           "label": "Study it",
           "outcomes": [
-            {"weight": 70, "text": "It is harmless, and very interesting.", "morale": 5, "loot": [{"item": "data", "min": 3, "max": 5}]},
+            {"weight": 70, "text": "It is harmless, and very interesting.", "morale": 5, "loot": [{"item": "data", "min": 6, "max": 10}]},
             {"weight": 30, "text": "It is not harmless.", "morale": -9, "population": -5}
           ]
         },
@@ -1034,7 +1035,7 @@
         {
           "label": "Send a team to listen",
           "outcomes": [
-            {"weight": 65, "text": "They write all of it down.", "morale": -2, "loot": [{"item": "data", "min": 4, "max": 6}]},
+            {"weight": 65, "text": "They write all of it down.", "morale": -2, "loot": [{"item": "data", "min": 8, "max": 12}]},
             {"weight": 35, "text": "Two of them refuse to leave.", "morale": -9}
           ]
         },

@@ -1,5 +1,8 @@
-import { moraleMult } from '../sim-core/expedition';
-import { COLONY_EVENTS } from '../sim-core/planets';
+import { moraleLoss, moraleMult } from '../sim-core/expedition';
+import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
+import { researchEffect } from '../sim-core/research';
+import { hydrateStarSystem } from '../sim-core/universe';
+import { bindResearchEvents, renderResearchHtml } from './research-ui';
 import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import {
@@ -19,6 +22,7 @@ import {
 import {
   createJumpRelayPresetGrid,
   createStarterStationGrid,
+  FLEET_RESEARCH,
   FLEET_SHIP_DEFS,
   getOutpostDeployCost,
   getOutpostUpgradeCost,
@@ -84,7 +88,7 @@ export function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function pooledCount(snap: SimStateSnapshot, rid: ResourceId, allowLocal: boolean): number {
+export function pooledCount(snap: SimStateSnapshot, rid: ResourceId, allowLocal: boolean): number {
   let total = snap.player.cargo[rid] ?? 0;
   if (!allowLocal) return total;
   const sysId = snap.currentSystemId;
@@ -134,7 +138,21 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   return { charted, homeChoices, targetId, homeId, targetStar, validResources, resourceId };
 }
 
-const formatHours = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)} h ${Math.floor((sec % 3600) / 60)} m` : `${Math.max(1, Math.ceil(sec / 60))} m`);
+export const formatHours = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)} h ${Math.floor((sec % 3600) / 60)} m` : `${Math.max(1, Math.ceil(sec / 60))} m`);
+
+const moraleLossCache = new Map<string, number>();
+/** How fast morale falls on an outpost's planet, which never changes. */
+function moraleLossAt(snap: SimStateSnapshot, op: OutpostState): number {
+  let loss = moraleLossCache.get(op.planetId);
+  if (loss === undefined) {
+    const star = snap.knownStars.find((s) => s.id === op.systemId);
+    const planet = star && hydrateStarSystem(star).planets.find((p) => p.id === op.planetId);
+    if (!star || !planet) return 0;
+    loss = moraleLoss(createProfile(planetSeed(star.seed, planet.id), planet, star.security));
+    moraleLossCache.set(op.planetId, loss);
+  }
+  return loss;
+}
 
 /** Morale, and any decision the colony is waiting for. */
 function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
@@ -142,7 +160,7 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const work = Math.round(moraleMult(op) * 100);
   let html = `
     <div class="vw-bar-track"><div class="vw-bar-fill ${op.morale < 45 ? 'fill-red' : 'fill-teal'}" style="width:${op.morale}%"></div></div>
-    <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%) · site output ${op.siteOutput}%, growth ${op.siteGrowth}%${boost}</div>`;
+    <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%, falls ${moraleLossAt(snap, op).toFixed(1)} an hour) · site output ${op.siteOutput}%, growth ${op.siteGrowth}%${boost}</div>`;
   if (op.event) {
     const e = COLONY_EVENTS[op.event.id];
     const ore = RESOURCES[op.primaryResource];
@@ -168,11 +186,12 @@ export function renderFleetCommissionCardHtml(
   opts?: { showEmpireShortcuts?: boolean },
 ): string {
   const { charted, homeChoices, targetId, homeId, validResources, resourceId } = resolveFleetFormOptions(snap, st);
-  const hasFleetTech = snap.unlockedResearch.includes('fleet_ai');
+  const needs = FLEET_RESEARCH[st.fleetRole];
+  const hasFleetTech = snap.unlockedResearch.includes(needs);
   const canCommission = isDockedAtShipyard(snap);
   const def = FLEET_SHIP_DEFS[st.fleetRole];
   const badgeHtml = !hasFleetTech
-    ? '<span class="vw-tag tag-warn">Needs Fleet AI</span>'
+    ? '<span class="vw-tag tag-warn">Needs research</span>'
     : !canCommission
       ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>'
       : `<span class="vw-badge badge-safe">${snap.fleetShips.length}/${snap.fleetLimit} ships</span>`;
@@ -189,6 +208,7 @@ export function renderFleetCommissionCardHtml(
   return `
       <div class="vw-card">
         <div class="vw-card-title">Commission AI / Automated Ship ${badgeHtml}</div>
+        ${hasFleetTech ? '' : `<p class="vw-muted-note">Research ${escapeHtml(RESEARCH_TREE[needs].name)} first.</p>`}
         <p class="vw-muted-note">${escapeHtml(def.description)} Upkeep: ${RULES.fleet.upkeepPerShipHour} cr an hour per ship.</p>
         <div class="vw-form-grid">
           <select class="vw-input" data-fleet-role="1">
@@ -260,6 +280,7 @@ export function bindFleetCommissionEvents(
 
 export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const star = snap.activeSystem.star;
+  const buildCost = researchEffect(snap.unlockedResearch, 'buildCost');
   const hasMarketHere = hasSystemMarket(star.id, snap.knownStars, snap.structures);
   const hasShipyardHere = hasSystemShipyard(star.id, snap.knownStars, snap.structures);
 
@@ -268,7 +289,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       ['summary', 'Summary'],
       ['outposts', `Outposts (${snap.outposts.length})`],
       ['build', '5×5 Grid'],
-      ['research', `Tech (${snap.unlockedResearch.length}/6)`],
+      ['research', `Tech (${snap.unlockedResearch.length}/${RESEARCH_LIST.length})`],
       ['fleet', `Fleet (${snap.fleetShips.length})`],
     ] as Array<[EmpireTab, string]>
   )
@@ -417,7 +438,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
           const max = getOutpostUpgradeMaxLevel(track);
           if (lvl >= max) return `<span class="vw-tag tag-safe">${label} MAX</span>`;
           if (track === 'habitat' && op.tier !== 'colony') return '';
-          const c = getOutpostUpgradeCost(track, lvl, op.buildPercent);
+          const c = getOutpostUpgradeCost(track, lvl, op.buildPercent, buildCost);
           return `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-upg="${escapeHtml(op.id)}:${track}" ${snap.player.credits < c ? 'disabled' : ''}>${label} L${lvl + 1} (${c.toLocaleString()})</button>`;
         };
 
@@ -440,7 +461,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               ${upgBtn('refinery', 'Ref', op.refineryLevel)}
               ${upgBtn('defense', 'Def', op.defenseLevel)}
               ${upgBtn('habitat', 'Hab', op.habitatLevel)}
-              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent).toLocaleString()})`}</button>` : ''}
+              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent, buildCost).toLocaleString()})`}</button>` : ''}
             </div>
           </div>`;
       })
@@ -530,31 +551,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       </div>
     `;
   } else if (st.tab === 'research') {
-    const relics = pooledCount(snap, 'relic', snap.player.jumpTransit === null);
-    body = `
-      <div class="vw-mono-dim" style="margin-bottom:8px;">Available Precursor Relics (cargo + local depots): <strong class="text-amber">${relics}</strong></div>
-      <div class="vw-emp-grid">
-        ${RESEARCH_LIST.map((r) => {
-          const done = snap.unlockedResearch.includes(r.id);
-          const prereqOk = !r.prereq || snap.unlockedResearch.includes(r.prereq);
-          const canAfford = snap.player.credits >= r.costCredits && relics >= r.costRelics;
-          return `
-            <div class="vw-card ${done ? 'card-done' : ''}">
-              <div class="vw-card-title">${escapeHtml(r.name)} ${done ? '<span class="vw-badge badge-safe">DONE</span>' : ''}</div>
-              <p class="vw-muted-note">${escapeHtml(r.summary)}</p>
-              <div class="vw-mono-dim text-teal">${escapeHtml(r.effectLabel)}</div>
-              <div class="vw-list-row" style="margin-top:8px;">
-                <span class="vw-mono-dim">${r.costCredits.toLocaleString()} cr${r.costRelics > 0 ? ` · ${r.costRelics} Relic` : ''}${r.prereq && !prereqOk ? ` · Req: ${escapeHtml(RESEARCH_TREE[r.prereq].name)}` : ''}</span>
-                ${
-                  done
-                    ? ''
-                    : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-research="${r.id}" ${!prereqOk || !canAfford ? 'disabled' : ''}>Research</button>`
-                }
-              </div>
-            </div>`;
-        }).join('')}
-      </div>
-    `;
+    body = renderResearchHtml(snap);
   } else if (st.tab === 'fleet') {
     const shipsHtml = snap.fleetShips
       .map((s) => {
@@ -646,12 +643,7 @@ export function bindEmpireEvents(
     });
   });
 
-  container.querySelectorAll<HTMLButtonElement>('[data-emp-research]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: btn.dataset.empResearch as SimCommand extends never ? never : typeof RESEARCH_LIST[number]['id'] });
-      rerender();
-    });
-  });
+  bindResearchEvents(container, snap, dispatch, rerender);
 
   container.querySelectorAll<HTMLButtonElement>('[data-emp-brush]').forEach((btn) => {
     btn.addEventListener('click', () => {

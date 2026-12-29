@@ -133,6 +133,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		ActiveMiningEstimate: est, KnownStars: knownStars, ChartedSystemIDs: charted,
 		Clusters: clusters, Outposts: ps.Outposts, Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
+		ResearchQueue: slices.Clone(ps.ResearchQueue), Labs: w.labsLocked(ps.ID),
 		ActiveMarketPrices: w.getMarketQuotesLocked(ps.CurrentSystemID),
 		ScanPulse:          ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
@@ -156,7 +157,7 @@ func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
 		{ID: "m3", Label: "Run Deep-Space Ping to chart an Outer Cluster", Done: f["m3"]},
 		{ID: "m4", Label: "Cross the Void Gulf into Frontier space", Done: f["m4"]},
 		{ID: "m5", Label: "Return Frontier exotics or Relics to Cradle", Done: f["m5"]},
-		{ID: "m6", Label: "Research a Blueprint in the Tech Tree", Done: f["m6"]},
+		{ID: "m6", Label: "Finish a research project", Done: f["m6"]},
 		{ID: "m7", Label: "Deploy a Planetary Extraction Outpost", Done: f["m7"]},
 		{ID: "m8", Label: "Construct a 5x5 Modular Orbital Station", Done: f["m8"]},
 		{ID: "m9", Label: "Link a Jump Relay across a Void Gulf", Done: f["m9"]},
@@ -196,7 +197,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "RESEARCH_BLUEPRINT" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -208,6 +209,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if head.Type != "VIEW_PLANET" {
 			w.savePlayerLocked(context.Background(), ps)
 		}
+		return err
+	}
+
+	if handled, err := w.dispatchResearchLocked(ps, inst, stats, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
 		return err
 	}
 
@@ -427,8 +433,8 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 				{Account: "npc:exchange", Asset: "credits", Credit: h.Cost},
 			})
 		}
-		if modular.ComputeStorageVolume(ps.Player.Cargo) > h.CargoCapacity+1e-9 {
-			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, h.CargoCapacity)}
+		if modular.ComputeStorageVolume(ps.Player.Cargo) > holdSize(&ps.Player, h)+1e-9 {
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, holdSize(&ps.Player, h))}
 		}
 		ps.Player.HullID = h.ID
 		ns := w.computeStats(ps)
@@ -456,8 +462,8 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !owned {
 			return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
 		}
-		if modular.ComputeStorageVolume(ps.Player.Cargo) > h.CargoCapacity+1e-9 {
-			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, h.CargoCapacity)}
+		if modular.ComputeStorageVolume(ps.Player.Cargo) > holdSize(&ps.Player, h)+1e-9 {
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, holdSize(&ps.Player, h))}
 		}
 		ps.Player.HullID = h.ID
 		ns := w.computeStats(ps)
@@ -544,38 +550,6 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.refuelAtOutpostLocked(ps, stats, c.OutpostID); err != nil {
 			return err
 		}
-	case "RESEARCH_BLUEPRINT":
-		var c struct {
-			ResearchID catalog.ResearchID `json:"researchId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		def, ok := catalog.ResearchTree[c.ResearchID]
-		if !ok {
-			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown research blueprint."}
-		}
-		if hasResearch(ps, def.ID) {
-			return nil
-		}
-		if def.Prereq != "" && !hasResearch(ps, def.Prereq) {
-			return &CmdError{Code: "FORBIDDEN", Message: "Prerequisite research required."}
-		}
-		allowLocal := ps.Player.JumpTransit == nil
-		relicCost := map[catalog.ResourceID]int{}
-		if def.CostRelics > 0 {
-			relicCost[catalog.ResourceRelic] = def.CostRelics
-		}
-		if ps.Player.Credits < def.CostCredits || !w.canAffordPooledLocked(ps, relicCost, allowLocal) {
-			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits or Precursor Relics."}
-		}
-		ps.Player.Credits -= def.CostCredits
-		entries := []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: def.CostCredits},
-			{Account: "npc:research", Asset: "credits", Credit: def.CostCredits},
-		}
-		entries = append(entries, w.consumePooledLocked(ps, relicCost, allowLocal, "npc:research")...)
-		ps.UnlockedResearch = append(ps.UnlockedResearch, def.ID)
-		ps.MilestonesFlags["m6"] = true
-		w.recordLedger(context.Background(), "research", entries)
 	case "BUILD_STRUCTURE":
 		var c struct {
 			Name string                          `json:"name"`
@@ -741,6 +715,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 		}
 	}
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
+	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, stats.ScanRangeLY)
 }
 
@@ -773,7 +748,7 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 		return
 	}
 	names := make([]string, 0, 3)
-	for _, s := range found[:min(3, len(found))] {
+	for _, s := range found[:min(catalog.Rules.Research.RelicSignals+ps.bonus("relicSignals"), len(found))] {
 		names = append(names, s.name)
 	}
 	w.pushEvent(ps, "success", "Precursor signals: "+strings.Join(names, ", ")+".")
@@ -1014,7 +989,7 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 	if curLvl >= maxLvl {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s already at max level.", track)}
 	}
-	cost := catalog.OutpostUpgradeCost(track, curLvl, op.BuildPercent)
+	cost := catalog.OutpostUpgradeCost(track, curLvl, op.BuildPercent, ps.effect("buildCost"))
 	if ps.Player.Credits < cost {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to upgrade %s.", cost, track)}
 	}
@@ -1397,9 +1372,16 @@ func (w *World) validateFleetAssignmentLocked(ps *PlayerSession, role catalog.Au
 	return resID, nil
 }
 
+// roleResearch is the project that allows each kind of AI ship.
+var roleResearch = map[catalog.AutomatedShipRole]catalog.ResearchID{
+	catalog.RoleMiner:  catalog.ResearchFleetAI,
+	catalog.RoleHauler: catalog.ResearchAutomatedFreight,
+	catalog.RoleEscort: catalog.ResearchPatrolEscorts,
+}
+
 func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstance, role catalog.AutomatedShipRole, homeID, targetID string, resID catalog.ResourceID) *CmdError {
-	if !hasResearch(ps, catalog.ResearchFleetAI) {
-		return &CmdError{Code: "FORBIDDEN", Message: "Research Autonomous Fleet Cores first."}
+	if need := roleResearch[role]; need != "" && !hasResearch(ps, need) {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Research %s first.", catalog.ResearchTree[need].Name)}
 	}
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard to commission AI ships."}

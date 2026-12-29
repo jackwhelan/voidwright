@@ -73,8 +73,9 @@ func Refresh(rec *catalog.PlanetRecord, epoch int) {
 
 // Survey without a focus is the first rough scan. After that, each pass covers one thing in
 // one third of the planet.
-func Survey(g *Ground, focus string, sector int) Result {
+func Survey(g *Ground, focus string, sector, extraPasses int) Result {
 	rec, r := g.Record, catalog.Planets.Rules
+	r.SurveyPasses += extraPasses
 	hasRough := knows(rec, 0, knowRough)
 	if focus == "" {
 		if hasRough {
@@ -120,7 +121,8 @@ func (g *Ground) terrain(hex int) catalog.Terrain {
 	return catalog.TerrainByChar[g.Surface.Terrain[hex]]
 }
 
-func Start(g *Ground, hex int) (*catalog.Expedition, Result) {
+// Start lands the rover. strain is how much of the usual power radiation and storms cost.
+func Start(g *Ground, hex int, strain float64) (*catalog.Expedition, Result) {
 	r := catalog.Planets.Rover
 	if hex < 0 || hex >= len(g.Record.Known) {
 		return nil, refuse("Pick a place to land.")
@@ -131,10 +133,11 @@ func Start(g *Ground, hex int) (*catalog.Expedition, Result) {
 	if g.terrain(hex).Rough != "L" {
 		return nil, refuse("The lander needs flat, solid ground.")
 	}
-	power := r.Power - g.Profile.Radiation*r.PowerPerRadiation
+	lost := g.Profile.Radiation * r.PowerPerRadiation
 	if slices.Contains(g.Profile.Traits, "magnetic_storms") {
-		power -= r.StormPower
+		lost += r.StormPower
 	}
+	power := r.Power - int(math.Round(float64(lost)*strain))
 	e := &catalog.Expedition{PlanetID: g.Planet.ID, Landing: hex, Hex: hex, Power: power, MaxPower: power, Hull: r.Hull,
 		Haul: map[catalog.ResourceID]int{}, Log: "The rover rolls off the ramp."}
 	arrive(g, e)

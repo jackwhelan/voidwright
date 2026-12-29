@@ -12,7 +12,7 @@ func fleetWorld(t *testing.T, ships int) (*World, *PlayerSession) {
 	t.Helper()
 	w := marketWorld(t)
 	ps := w.players["worker"]
-	ps.UnlockedResearch = []catalog.ResearchID{catalog.ResearchOutpostAutomation, catalog.ResearchFleetAI}
+	ps.UnlockedResearch = []catalog.ResearchID{catalog.ResearchOutpostAutomation, catalog.ResearchFleetAI, catalog.ResearchPatrolEscorts}
 	ps.Player.Credits = 100_000
 	for range ships {
 		do(t, w, "worker", hireMiner)
@@ -129,5 +129,43 @@ func TestRelicsReturnSlowly(t *testing.T) {
 	w.returnRelicLocked(60, chance*0.99)
 	if d.Salvaged || d.Loot[catalog.ResourceRelic] != 1 {
 		t.Fatalf("not returned: %+v", d)
+	}
+}
+
+func TestDronesReturnWithoutRelics(t *testing.T) {
+	w := marketWorld(t)
+	var sysID string
+	for id := range w.stars {
+		if d := w.ensureSystem(id).State.Drones; len(d) > 0 && d[0].Loot[catalog.ResourceRelic] > 0 {
+			sysID = id
+			break
+		}
+	}
+	inst := w.systems[sysID]
+	id, before := inst.State.Drones[0].ID, len(inst.State.Drones)
+	w.SetPlayerOnline("worker", true)
+	w.players["worker"].CurrentSystemID = sysID
+	inst.State.Drones[0].Hull = -5
+	w.destroyDroneLocked(inst, 0, w.players["worker"])
+	always := func() float64 { return 0 }
+	w.returnDronesLocked(60, always)
+	if len(inst.State.Drones) != before-1 {
+		t.Fatal("a drone came back in front of a player")
+	}
+	w.players["worker"].CurrentSystemID = catalog.CoreHomeSystemID
+	w.returnDronesLocked(60, func() float64 { return 0.5 })
+	if len(inst.State.Drones) != before-1 {
+		t.Fatal("a drone came back too soon")
+	}
+	w.returnDronesLocked(60, always)
+	back := inst.State.Drones[len(inst.State.Drones)-1]
+	if len(inst.State.Drones) != before || back.ID != id || back.Hull != back.MaxHull || back.Loot[catalog.ResourceRelic] != 0 {
+		t.Fatalf("returned as %+v", back)
+	}
+	// Destroyed again and loaded from a save, it still has no relic to give.
+	w.destroyDroneLocked(inst, len(inst.State.Drones)-1, nil)
+	delta := catalog.SystemDelta{DestroyedDroneIDs: []string{id}, ReturnedDroneIDs: []string{id}}
+	if dead := deadDrones(w.stars[sysID], delta); len(dead) != 1 || dead[0].Loot[catalog.ResourceRelic] != 0 || !dead[0].Returned {
+		t.Fatalf("saved as %+v", dead)
 	}
 }

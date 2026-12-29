@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"regexp"
+	"slices"
 )
 
 // The files in data/ hold every price, stat and rate. The browser game imports the
@@ -21,6 +22,7 @@ type shipData struct {
 	Modules    []ModuleDef          `json:"modules"`
 	Insurance  []InsurancePolicyDef `json:"insurance"`
 	FleetShips []FleetShipDef       `json:"fleetShips"`
+	Tunings    []TuningDef          `json:"tunings"`
 }
 
 type UpgradeRules struct {
@@ -43,6 +45,7 @@ type GameRules struct {
 		CellRadius          int                      `json:"cellRadius"`
 		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
 		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
+		DroneReturnHours    float64                  `json:"droneReturnHours"`    // how long destroyed drones take to come back, on average
 		BeltRefillShare     float64                  `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
 	} `json:"map"`
 	Travel struct {
@@ -153,9 +156,17 @@ type GameRules struct {
 		TurretRange        float64 `json:"turretRange"`
 	} `json:"structure"`
 	Research struct {
-		DeepRefiningOutputMult float64 `json:"deepRefiningOutputMult"`
-		OverdriveJumpRangeMult float64 `json:"overdriveJumpRangeMult"`
-		OverdriveMiningMult    float64 `json:"overdriveMiningMult"`
+		QueueSize       int     `json:"queueSize"`
+		LabSpeed        float64 `json:"labSpeed"` // extra speed from each lab
+		MaxLabs         int     `json:"maxLabs"`
+		OrePerData      int     `json:"orePerData"` // units mined by hand for one industrial data
+		DataPerDrone    int     `json:"dataPerDrone"`
+		DataPerSentinel int     `json:"dataPerSentinel"`
+		DataPerChart    int     `json:"dataPerChart"`
+		DataPerRelic    int     `json:"dataPerRelic"`
+		HullPerFerrite  float64 `json:"hullPerFerrite"`
+		TuneCredits     int64   `json:"tuneCredits"`
+		RelicSignals    int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
 }
 
@@ -173,7 +184,19 @@ var (
 	InsurancePolicies = index(ships.Insurance, func(d InsurancePolicyDef) InsuranceTierID { return d.ID })
 	FleetShipDefs     = index(ships.FleetShips, func(d FleetShipDef) AutomatedShipRole { return d.Role })
 	GridTiles         = index(tileList, func(d GridTileDef) GridTileType { return d.Type })
+	Tunings           = index(ships.Tunings, func(d TuningDef) string { return d.ID })
 	ResearchTree      = index(researchList, func(d ResearchDef) ResearchID { return d.ID })
+
+	// TuningSlots are the slots in the order of ships.json, so results never depend on map order.
+	TuningSlots = func() []string {
+		var out []string
+		for _, t := range ships.Tunings {
+			if !slices.Contains(out, t.Slot) {
+				out = append(out, t.Slot)
+			}
+		}
+		return out
+	}()
 
 	// ResourceOrder is the order of resources.json.
 	ResourceOrder = func() []ResourceID {
@@ -235,7 +258,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -298,7 +321,7 @@ func validate() error {
 			return fmt.Errorf("fleet ship %q is missing or incomplete", role)
 		}
 	}
-	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard} {
+	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab} {
 		tile, ok := GridTiles[id]
 		if !ok {
 			return fmt.Errorf("station tile %q is missing", id)
@@ -312,12 +335,16 @@ func validate() error {
 			return fmt.Errorf("station tile %q requires unknown research %q", id, tile.RequiresResearch)
 		}
 	}
-	for _, id := range []ResearchID{ResearchOutpostAutomation, ResearchJumpRelayTech, ResearchFleetAI, ResearchColonyHabitats, ResearchDeepRefining, ResearchPrecursorOverdrive} {
+	for _, id := range []ResearchID{ResearchOutpostAutomation, ResearchJumpRelayTech, ResearchFleetAI, ResearchColonyHabitats, ResearchDeepRefining, ResearchPrecursorOverdrive,
+		ResearchPatrolEscorts, ResearchAutomatedFreight, ResearchFieldRepairs, ResearchSurveyProbes} {
 		if _, ok := ResearchTree[id]; !ok {
 			return fmt.Errorf("research %q is missing", id)
 		}
 	}
-	if err := validatePrereqs(ResearchTree); err != nil {
+	if err := validateResearch(ResearchTree); err != nil {
+		return err
+	}
+	if err := validateTunings(); err != nil {
 		return err
 	}
 	for _, track := range []OutpostUpgradeTrack{UpgradeExtractor, UpgradeRefinery, UpgradeDefense, UpgradeHabitat} {
@@ -331,18 +358,59 @@ func validate() error {
 	return requireNonZero(Rules)
 }
 
-func validatePrereqs(tree map[ResearchID]ResearchDef) error {
-	for id := range tree {
-		cur, steps := id, 0
-		for cur != "" {
-			def, ok := tree[cur]
-			if !ok {
-				return fmt.Errorf("research %q depends on unknown research %q", id, cur)
+// multipliers and bonuses are every effect research can have. Effect and Bonus read them.
+var (
+	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain"}
+	bonuses     = []string{"fleetSlots", "colonySlots", "scanPasses", "marketOrders", "relicSignals"}
+	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
+		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}
+	researchBranches = []string{"industry", "shipwright", "exploration", "defence", "planetary", "commerce"}
+)
+
+func validateResearch(tree map[ResearchID]ResearchDef) error {
+	for id, def := range tree {
+		if def.Name == "" || def.Tier < 1 || def.CostCredits <= 0 || def.Seconds <= 0 || len(def.Data) == 0 || !slices.Contains(researchBranches, def.Branch) {
+			return fmt.Errorf("research %q needs a name, branch, tier, price, time and data", id)
+		}
+		for rid, n := range def.Data {
+			if _, ok := Resources[rid]; !ok || n <= 0 {
+				return fmt.Errorf("research %q has a bad data cost in %q", id, rid)
 			}
-			if steps++; steps > len(tree) {
-				return fmt.Errorf("research %q depends on itself", id)
+		}
+		for key, v := range def.Effects {
+			if v <= 0 || !(slices.Contains(multipliers, key) || slices.Contains(bonuses, key) && v == math.Trunc(v)) {
+				return fmt.Errorf("research %q has a bad effect %q", id, key)
 			}
-			cur = def.Prereq
+		}
+		for _, need := range def.Requires {
+			if other, ok := tree[need]; !ok {
+				return fmt.Errorf("research %q depends on unknown research %q", id, need)
+			} else if other.Tier > def.Tier || requires(tree, need, id, 0) {
+				return fmt.Errorf("research %q depends on itself or on a higher tier through %q", id, need)
+			}
+		}
+	}
+	return nil
+}
+
+func requires(tree map[ResearchID]ResearchDef, id, target ResearchID, depth int) bool {
+	if depth > len(tree) {
+		return true
+	}
+	return slices.ContainsFunc(tree[id].Requires, func(need ResearchID) bool {
+		return need == target || requires(tree, need, target, depth+1)
+	})
+}
+
+func validateTunings() error {
+	for id, t := range Tunings {
+		if _, ok := ResearchTree[t.Requires]; !ok || t.Slot == "" || t.Name == "" || len(t.Effects) == 0 {
+			return fmt.Errorf("tuning %q needs a slot, a name, effects and known research", id)
+		}
+		for key, v := range t.Effects {
+			if v <= 0 || !slices.Contains(tuningStats, key) {
+				return fmt.Errorf("tuning %q has a bad effect %q", id, key)
+			}
 		}
 	}
 	return nil

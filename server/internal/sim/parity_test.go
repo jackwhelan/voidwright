@@ -32,6 +32,7 @@ type parityStep struct {
 	StationID *string                    `json:"stationId"`
 	Cargo     map[catalog.ResourceID]int `json:"cargo"`
 	Credits   int64                      `json:"credits"`
+	Hull      float64                    `json:"hull"`
 	Name      string                     `json:"name"`
 }
 
@@ -95,6 +96,8 @@ func TestSoloParity(t *testing.T) {
 			ps.Charted[step.SystemID] = true
 		case "setCargo":
 			ps.Player.Cargo = step.Cargo
+		case "setHull":
+			ps.Player.Hull = step.Hull
 		case "setCredits":
 			ps.Player.Credits = step.Credits
 		case "check":
@@ -127,6 +130,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
 		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
+		"queue": ps.ResearchQueue, "tuning": ps.Player.Tuning, "oreMined": ps.StatsTracker.OreMined, "hullPoints": ps.Player.Hull,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
 		"warehouses": ps.Warehouses, "allowance": ps.ExchangeAllowance, "fleetLimit": fleetLimit(ps),
@@ -171,7 +175,7 @@ func parityTables(seed uint32) object {
 	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
 		for lvl := range costs {
-			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl, 100)
+			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl, 100, 1)
 		}
 		upgrades[string(track)] = costs
 	}

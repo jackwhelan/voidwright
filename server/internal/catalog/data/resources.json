@@ -69,18 +69,59 @@
     "tier": 3,
     "description": "Intact telemetry core salvaged from ancient derelict megastructures.",
     "buyable": false,
+    "keep": true,
     "mineableIn": []
   },
   {
     "id": "data",
     "name": "Survey Data",
-    "shortName": "DAT",
-    "volumePerUnit": 0.5,
-    "basePrice": 90,
+    "shortName": "SVY",
+    "volumePerUnit": 0.1,
+    "basePrice": 40,
     "color": "#b79be8",
     "tier": 2,
-    "description": "Planet readings gathered by surveys and rovers. Research labs will want it.",
+    "description": "Readings from charting systems, scanning planets and exploring them. Research uses it.",
     "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
+    "id": "data_industrial",
+    "name": "Industrial Data",
+    "shortName": "IND",
+    "volumePerUnit": 0.1,
+    "basePrice": 40,
+    "color": "#d8a27a",
+    "tier": 2,
+    "description": "Yield logs from mining by hand. Research uses it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
+    "id": "data_combat",
+    "name": "Combat Data",
+    "shortName": "CMB",
+    "volumePerUnit": 0.1,
+    "basePrice": 40,
+    "color": "#e08a84",
+    "tier": 2,
+    "description": "Flight recorders from destroyed drones. Research uses it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
+    "id": "data_precursor",
+    "name": "Precursor Data",
+    "shortName": "PRE",
+    "volumePerUnit": 0.1,
+    "basePrice": 120,
+    "color": "#f0d9a0",
+    "tier": 2,
+    "description": "Readings from ruins and vaults, or from taking a relic apart. Research uses it.",
+    "buyable": false,
+    "keep": true,
     "mineableIn": []
   }
 ]

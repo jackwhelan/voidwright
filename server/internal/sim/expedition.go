@@ -181,10 +181,10 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 			return true, bad
 		}
 		pl := inst.State.Planets[here]
-		if math.Hypot(math.Cos(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.X, math.Sin(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.Y) > catalog.Planets.Rules.SurveyRange {
+		if !hasResearch(ps, catalog.ResearchSurveyProbes) && math.Hypot(math.Cos(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.X, math.Sin(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.Y) > catalog.Planets.Rules.SurveyRange {
 			return true, &CmdError{Code: "OUT_OF_RANGE", Message: "Fly closer to " + pl.Name + " to scan it."}
 		}
-		r := planet.Survey(w.groundLocked(ps, pl.ID, true), c.Focus, c.Sector)
+		r := planet.Survey(w.groundLocked(ps, pl.ID, true), c.Focus, c.Sector, ps.bonus("scanPasses"))
 		if r.Err == "" && c.Focus != "" {
 			w.transferLootLocked(ps, w.computeStats(ps), map[catalog.ResourceID]int{catalog.ResourceData: catalog.Planets.Rules.SurveyData})
 		}
@@ -200,7 +200,7 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 		if g == nil {
 			return true, &CmdError{Code: "FORBIDDEN", Message: "Scan the planet before landing."}
 		}
-		e, r := planet.Start(g, hex)
+		e, r := planet.Start(g, hex, ps.effect("roverStrain"))
 		if e != nil {
 			ps.Expedition = e
 			ps.Player.JumpSpool = nil
@@ -263,11 +263,7 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 }
 
 func colonyLimit(ps *PlayerSession) int {
-	n := catalog.Planets.Colony.BaseLimit
-	for _, id := range ps.UnlockedResearch {
-		n += catalog.ResearchTree[id].ColonySlots
-	}
-	return n
+	return catalog.Planets.Colony.BaseLimit + ps.bonus("colonySlots")
 }
 
 func (ps *PlayerSession) outpost(id string) *catalog.OutpostState {
@@ -291,7 +287,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	}
 	moving, cost := op.Tier == catalog.OutpostTierColony, int64(0)
 	if !moving {
-		cost = catalog.SettlementCost(op.BuildPercent)
+		cost = catalog.SettlementCost(op.BuildPercent, ps.effect("buildCost"))
 		if !hasResearch(ps, catalog.ResearchColonyHabitats) {
 			return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
 		}

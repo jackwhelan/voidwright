@@ -2,7 +2,7 @@
 import { EXPLORED } from '../src/sim-core/expedition';
 import { findPath as cheapestPath, hexDistance, hexNeighbors, PLANET_RULES, stepVault, TERRAIN_BY_CHAR, type VaultAction, type VaultState } from '../src/sim-core/planets';
 import { VoidwrightSim } from '../src/sim-core/simulation';
-import type { SimCommand } from '../src/sim-core/types';
+import type { ResearchId, SimCommand } from '../src/sim-core/types';
 
 export interface VaultMove {
   action: VaultAction;
@@ -48,6 +48,11 @@ type Inside = {
   planetData(id: string): { surface: { terrain: string; width: number; height: number; vaultHex: number }; profile: { traits: string[] } };
   planetRecords: Record<string, { known: string; used: number[] }>;
 };
+
+/** Finishes projects at once, with whatever they need. */
+export function learn(sim: VoidwrightSim, ...ids: ResearchId[]): void {
+  sim['unlockedResearch'].push(...ids);
+}
 
 export class Explorer {
   constructor(

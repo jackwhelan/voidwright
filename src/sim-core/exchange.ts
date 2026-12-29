@@ -66,8 +66,8 @@ export function takeFromWarehouse(all: Warehouses, systemId: string, resourceId:
 }
 
 /** Stores what fits and returns how much that was. */
-export function fillWarehouse(all: Warehouses, systemId: string, resourceId: ResourceId, qty: number): number {
-  const free = M.warehouseCapacity - goodsVolume(all[systemId]);
+export function fillWarehouse(all: Warehouses, systemId: string, resourceId: ResourceId, qty: number, capacityMult = 1): number {
+  const free = M.warehouseCapacity * capacityMult - goodsVolume(all[systemId]);
   const fit = Math.max(0, Math.min(qty, Math.floor((free + 1e-9) / RESOURCES[resourceId].volumePerUnit)));
   if (fit > 0) {
     const goods = (all[systemId] ??= {});
@@ -108,7 +108,7 @@ export function refillReserves(reserves: Reserves, dt: number): void {
 }
 
 export function getFleetLimit(research: readonly ResearchId[]): number {
-  return research.reduce((n, id) => n + (RESEARCH_TREE[id]?.fleetSlots ?? 0), F.baseLimit);
+  return research.reduce((n, id) => n + (RESEARCH_TREE[id]?.effects?.fleetSlots ?? 0), F.baseLimit);
 }
 
 export interface UpkeepState {

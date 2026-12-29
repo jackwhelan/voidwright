@@ -1,3 +1,4 @@
+import { holdSize, researchEffect, tune } from './research';
 import {
   BASE_FUEL_PER_LY,
   HULLS,
@@ -18,10 +19,12 @@ import type {
   PlayerState,
   RelayLink,
   ResearchId,
+  ResearchMultiplier,
   ResourceId,
   SharedModularStructure,
   SimStateSnapshot,
   StarSystemDef,
+  TuningStat,
 } from './types';
 
 /**
@@ -62,7 +65,7 @@ function roundTenth(v: number): number {
 }
 
 export function computeShipStats(
-  player: Pick<PlayerState, 'hullId' | 'equipped'>,
+  player: Pick<PlayerState, 'hullId' | 'equipped'> & Partial<Pick<PlayerState, 'tuning'>>,
   unlockedResearch: readonly ResearchId[] = [],
 ): ComputedShipStats {
   const hull = HULLS[player.hullId] ?? HULLS.vesper;
@@ -73,9 +76,8 @@ export function computeShipStats(
   const mining = MODULES[player.equipped.mining] ?? MODULES.mining_t1;
   const weapon = MODULES[player.equipped.weapon] ?? MODULES.weapon_t1;
 
-  const hasOverdrive = unlockedResearch.includes('precursor_overdrive');
-  const overdriveJumpMult = hasOverdrive ? RULES.research.overdriveJumpRangeMult : 1.0;
-  const overdriveMiningMult = hasOverdrive ? RULES.research.overdriveMiningMult : 1.0;
+  const effect = (key: ResearchMultiplier) => researchEffect(unlockedResearch, key);
+  const tuned = (stat: TuningStat) => tune(player.tuning, stat);
 
   let modulesValue = 0;
   for (const slot of SLOT_ORDER) {
@@ -83,22 +85,24 @@ export function computeShipStats(
   }
 
   return {
-    maxHull: hull.maxHull,
-    maxShield: shield.shieldMax ?? 80,
-    shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult,
-    maxSpeed: hull.baseSpeed,
+    maxHull: hull.maxHull * tuned('maxHull'),
+    maxShield: (shield.shieldMax ?? 80) * tuned('maxShield'),
+    shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult * tuned('shieldRegen'),
+    maxSpeed: hull.baseSpeed * tuned('maxSpeed'),
     turnRate: hull.turnRate,
-    cargoCapacity: hull.cargoCapacity,
+    cargoCapacity: holdSize(player.tuning, hull),
     maxFuel: tank.fuelCapacity ?? 100,
-    jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * overdriveJumpMult),
-    scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult),
+    jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
+    scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
-    miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * overdriveMiningMult,
-    miningRange: mining.miningRange ?? 160,
-    weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult,
-    weaponRange: weapon.weaponRange ?? 240,
+    miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
+    miningRange: (mining.miningRange ?? 160) * tuned('miningRange'),
+    weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'),
+    weaponRange: (weapon.weaponRange ?? 240) * tuned('weaponRange'),
     weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
-    fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult,
+    fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
+    shieldDamage: tuned('shieldDamage'),
+    hullDamage: tuned('hullDamage'),
     totalAssetValue: Math.max(RULES.player.minShipAssetValue, hull.cost + modulesValue),
   };
 }

@@ -126,7 +126,7 @@ func TestBountyPaysOnFinalKillAndSurvivesRestart(t *testing.T) {
 		d := inst.State.Drones[0]
 		n := len(inst.State.Drones)
 		inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
-			FromPlayer: true, OwnerID: owner, X: d.X, Y: d.Y, Life: 1, Damage: 1e6,
+			FromPlayer: true, OwnerID: owner, X: d.X, Y: d.Y, Life: 1, Damage: 1e6, ShieldMult: 1, HullMult: 1,
 		})
 		w.Step(0.05)
 		if len(inst.State.Drones) != n-1 {

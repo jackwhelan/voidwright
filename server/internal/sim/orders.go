@@ -95,8 +95,8 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 				open++
 			}
 		}
-		if open >= catalog.Rules.Market.MaxOpenOrders {
-			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d open orders. Cancel one first.", catalog.Rules.Market.MaxOpenOrders)}
+		if limit := catalog.Rules.Market.MaxOpenOrders + ps.bonus("marketOrders"); open >= limit {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d open orders. Cancel one first.", limit)}
 		}
 	}
 	fee := feeOn(price*int64(rest), catalog.Rules.Market.ListingFeeShare)
