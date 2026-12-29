@@ -30,8 +30,10 @@ func TestAuthTokensAndLimiter(t *testing.T) {
 	}
 
 	rl := NewTokenBucket(1, 2)
-	if !rl.Allow("a") || !rl.Allow("a") || rl.Allow("a") {
-		t.Fatalf("token bucket burst semantics broken")
+	for i, want := range []bool{true, true, false} {
+		if rl.Allow("a") != want {
+			t.Fatalf("attempt %d with a burst of 2: allowed = %v", i+1, !want)
+		}
 	}
 }
 

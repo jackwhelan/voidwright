@@ -84,7 +84,7 @@ func (w *World) saveNestsLocked(ctx context.Context) {
 		saved[i] = savedNest{Number: n.number, SystemID: n.SystemID, ReturnAt: n.returnAt}
 	}
 	js, _ := json.Marshal(saved)
-	_ = w.store.SaveWorldState(ctx, nestsStateKey, string(js))
+	w.saved("nests", w.store.SaveWorldState(ctx, nestsStateKey, string(js)))
 }
 
 // nestSiteLocked picks a system for a nest, away from every other nest and its own last place.

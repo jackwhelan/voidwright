@@ -2696,22 +2696,18 @@ export class VoidwrightSim {
 
     // Find clear orbital slot avoiding star and existing stations/structures
     const starR = this.activeSystem.star.starRadius;
-    let sx = Math.cos(0.9) * Math.max(starR + 185, 250);
-    let sy = Math.sin(0.9) * Math.max(starR + 185, 250);
-    for (let attempt = 0; attempt < 16; attempt++) {
+    let sx = 0;
+    let sy = 0;
+    for (let attempt = 0; attempt < 120; attempt++) {
       const a = 0.7 + attempt * 0.42;
-      const r = starR + 175 + (attempt % 3) * 85;
-      const cx = Math.cos(a) * r;
-      const cy = Math.sin(a) * r;
-      const hitsCore = this.activeSystem.stations.some((s) => Math.hypot(s.x - cx, s.y - cy) < 150);
+      const r = starR + 175 + (attempt % 3) * 85 + Math.floor(attempt / 15) * 170;
+      sx = Math.cos(a) * r;
+      sy = Math.sin(a) * r;
+      const hitsCore = this.activeSystem.stations.some((s) => Math.hypot(s.x - sx, s.y - sy) < 150);
       const hitsMod = this.structures.some(
-        (s) => s.systemId === this.activeSystem.star.id && Math.hypot(s.x - cx, s.y - cy) < 140,
+        (s) => s.systemId === this.activeSystem.star.id && Math.hypot(s.x - sx, s.y - sy) < 140,
       );
-      if (!hitsCore && !hitsMod) {
-        sx = cx;
-        sy = cy;
-        break;
-      }
+      if (!hitsCore && !hitsMod) break;
     }
 
     const st: ModularStructure = {
@@ -3279,26 +3275,37 @@ export class VoidwrightSim {
       this.pushEvent('warn', `Need ${hull.cost.toLocaleString()} cr for ${hull.name} chassis.`);
       return;
     }
-    this.player.credits -= hull.cost;
     this.player.ownedHulls.push(hullId);
-    this.equipHull(hullId);
+    if (!this.equipHull(hullId)) {
+      this.player.ownedHulls.pop(); // the cargo does not fit
+      return;
+    }
+    this.player.credits -= hull.cost;
+    this.player.hull = this.getComputedStats().maxHull;
     this.milestonesFlags.upgradedShip = true;
     this.pushEvent('success', `Commissioned ${hull.name} (${hull.role}) for -${hull.cost.toLocaleString()} cr!`);
   }
 
-  private equipHull(hullId: PlayerState['hullId']): void {
+  /**
+   * Moves the pilot into another hull. Damage goes with them, as a share of the whole, so that
+   * swapping ships is not a free repair.
+   */
+  private equipHull(hullId: PlayerState['hullId']): boolean {
     const caps = this.getDockedCapabilities();
-    if (!caps.docked || !caps.hasShipyard) return;
-    if (!this.player.ownedHulls.includes(hullId)) return;
+    if (!caps.docked || !caps.hasShipyard) return false;
+    if (!this.player.ownedHulls.includes(hullId)) return false;
     const hold = holdSize(this.player.tuning, HULLS[hullId]);
     if (this.getCargoUsed() > hold) {
       this.pushEvent('warn', `Sell cargo first: ${HULLS[hullId].name} only holds ${hold} m³.`);
-      return;
+      return false;
     }
+    if (hullId === this.player.hullId) return true;
+    const left = this.player.hull / this.getComputedStats().maxHull;
     this.player.hullId = hullId;
     const stats = this.getComputedStats();
-    this.player.hull = stats.maxHull;
+    this.player.hull = left * stats.maxHull;
     this.player.shield = stats.maxShield;
+    return true;
   }
 
   private buyInsurance(tierId: InsuranceTierId): void {

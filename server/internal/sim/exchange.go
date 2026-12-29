@@ -80,6 +80,9 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.marketLocked(ps.CurrentSystemID)[rid] = mult
 		ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(paid))
 		total += paid
+		if catalog.Resources[rid].Tier >= 2 {
+			ps.MilestonesFlags["m5"] = true
+		}
 		entries = append(entries, moveEntries("player:"+ps.ID, "npc:exchange", string(rid), int64(sold))...)
 	}
 	if total > 0 {

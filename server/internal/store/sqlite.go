@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"strings"
 
 	_ "modernc.org/sqlite"
@@ -367,6 +368,7 @@ func (s *SQLiteStore) LoadSharedStructures(ctx context.Context) ([]catalog.Share
 		}
 		var ms catalog.ModularStructure
 		if err := json.Unmarshal([]byte(js), &ms); err != nil {
+			slog.Error("a saved station cannot be read and is left out", "owner", ownerID, "err", err)
 			continue
 		}
 		out = append(out, catalog.SharedModularStructure{
@@ -431,7 +433,7 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 
 func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts`)
+		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -493,6 +495,11 @@ func (s *SQLiteStore) AppendChat(ctx context.Context, m catalog.ChatMessage) err
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
+	return err
+}
+
+func (s *SQLiteStore) PruneChat(ctx context.Context, beforeMs int64) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM chat_messages WHERE ts < ?`, beforeMs)
 	return err
 }
 

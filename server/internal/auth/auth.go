@@ -20,6 +20,7 @@ import (
 var (
 	ErrInvalidCallsign = errors.New("callsign must be 2-24 chars (letters, digits, _, -)")
 	ErrInvalidPassword = errors.New("password must be at least 6 characters")
+	ErrLongPassword    = errors.New("password is too long: use up to 72 characters")
 	ErrInvalidToken    = errors.New("invalid or expired session token")
 	callsignRe         = regexp.MustCompile(`^[A-Za-z0-9_-]{2,24}$`)
 )
@@ -68,6 +69,9 @@ func SanitizeCallsign(raw string) (string, error) {
 func HashPassword(pw string) (string, error) {
 	if len(pw) < 6 {
 		return "", ErrInvalidPassword
+	}
+	if len(pw) > 72 { // as much as bcrypt takes
+		return "", ErrLongPassword
 	}
 	b, err := bcrypt.GenerateFromPassword([]byte(pw), bcrypt.DefaultCost)
 	if err != nil {
@@ -125,6 +129,7 @@ type TokenBucket struct {
 	buckets map[string]*bucketState
 	rate    float64
 	burst   float64
+	swept   time.Time
 }
 
 type bucketState struct {
@@ -144,6 +149,14 @@ func (tb *TokenBucket) Allow(key string) bool {
 	now := time.Now()
 	tb.mu.Lock()
 	defer tb.mu.Unlock()
+	if full := time.Duration(tb.burst / tb.rate * float64(time.Second)); now.Sub(tb.swept) > max(full, time.Minute) {
+		tb.swept = now
+		for k, b := range tb.buckets {
+			if now.Sub(b.last) >= full { // the same as one never used
+				delete(tb.buckets, k)
+			}
+		}
+	}
 	b, ok := tb.buckets[key]
 	if !ok {
 		tb.buckets[key] = &bucketState{tokens: tb.burst - 1, last: now}

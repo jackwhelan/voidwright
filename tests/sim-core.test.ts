@@ -20,6 +20,7 @@ import {
   quoteInsuranceFromSnapshot,
 } from '../src/sim-core/queries';
 import { RULES } from '../src/sim-core/rules';
+import { RESOURCES } from '../src/sim-core/catalog';
 import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
 import type {
   GridTileType,
@@ -741,6 +742,53 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     sim.dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: escortId });
     expect(sim.getSnapshot().fleetShips.length).toBe(2);
     expect(sim.getSnapshot().player.credits).toBe(crBeforeDecomm + 2100);
+  });
+
+  it('changing ships is neither a repair nor a way to lose credits', () => {
+    const sim = new VoidwrightSim(42077);
+    sim.dispatch({ type: 'DOCK', targetId: sim.getSnapshot().activeSystem.stations[0].id });
+    advanceSim(sim, 8);
+    const p = (sim as unknown as { player: { credits: number; hull: number; cargo: Record<string, number> } }).player;
+    p.credits = 1_000_000;
+    p.cargo.ferrite = 5000;
+    sim.dispatch({ type: 'BUY_HULL', hullId: 'kestrel' });
+    expect(sim.getSnapshot().player).toMatchObject({ credits: 1_000_000, ownedHulls: ['vesper'], hullId: 'vesper' });
+    p.cargo = {};
+    p.hull = 30;
+    sim.dispatch({ type: 'EQUIP_HULL', hullId: 'vesper' });
+    expect(sim.getSnapshot().player.hull).toBe(30);
+    sim.dispatch({ type: 'BUY_HULL', hullId: 'kestrel' });
+    expect(sim.getSnapshot().player.hull).toBe(sim.getSnapshot().stats.maxHull);
+    p.hull /= 4;
+    sim.dispatch({ type: 'EQUIP_HULL', hullId: 'vesper' });
+    expect(sim.getSnapshot().player.hull).toBeCloseTo(30);
+  });
+
+  it('keeps stations clear of each other, and haulers away from goods worth keeping', () => {
+    const sim = new VoidwrightSim(42077);
+    sim.dispatch({ type: 'DOCK', targetId: sim.getSnapshot().activeSystem.stations[0].id });
+    advanceSim(sim, 8);
+    learn(sim, 'outpost_automation');
+    learn(sim, 'fleet_ai', 'automated_freight');
+    const inner = sim as unknown as { player: { credits: number; cargo: Record<string, number> }; warehouses: Record<string, Record<string, number>> };
+    for (let i = 0; i < 20; i++) {
+      inner.player.credits = 1_000_000;
+      inner.player.cargo = { ferrite: 500, silicate: 500 };
+      sim.dispatch({ type: 'BUILD_STRUCTURE', name: `S${i}`, grid: { '2,2': 'core', '2,1': 'reactor' } });
+    }
+    const built = sim.getSnapshot().structures;
+    expect(built).toHaveLength(20);
+    for (const a of built) for (const b of built) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(100);
+
+    built[0].storageCapacity = 5000;
+    const keep = Object.values(RESOURCES).filter((r) => r.keep).map((r) => r.id);
+    expect(keep.length).toBeGreaterThan(1);
+    built[0].storage = { silicate: 5, ...Object.fromEntries(keep.map((id) => [id, 5])) };
+    sim.dispatch({ type: 'COMMISSION_FLEET_SHIP', role: 'hauler', homeSystemId: 'core-0', targetSystemId: 'core-0', resourceId: 'ferrite' });
+    advanceSim(sim, 200);
+    const left = sim.getSnapshot().structures[0].storage;
+    expect(left.silicate ?? 0).toBe(0);
+    for (const id of keep) expect(left[id], id).toBe(5);
   });
 
   it('F12–F13 & queries.ts: migrates v1 saves cleanly, catches up offline empire, and matches snapshot query helpers', () => {

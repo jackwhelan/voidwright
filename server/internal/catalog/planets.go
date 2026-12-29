@@ -191,9 +191,6 @@ func SettlementCost(buildPercent int, costMult float64) int64 {
 	return int64(math.Round(float64(Rules.Colony.EvolveCredits) * float64(buildPercent) * costMult / 100))
 }
 
-// roundDiv rounds halves up, as Math.round does in the browser. Neither number is negative.
-func roundDiv(a, b int64) int64 { return (2*a + b) / (2 * b) }
-
 func validatePlanets() error {
 	d := Planets
 	if d.Rules.SiteDays <= 0 || d.Rules.HexesPerSite <= 0 || d.Rules.RareWorldOneIn <= 0 || d.Rules.SurveySectors <= 0 ||

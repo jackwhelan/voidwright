@@ -44,16 +44,18 @@ Post and accept jobs in the **Contracts** tab, below the game's own [daily bount
 
 | Kind | The job | Paid when |
 |---|---|---|
-| **Haul** | Bring goods to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer. |
+| **Haul** | Bring goods to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer's warehouse in that system. |
 | **Bounty** | Destroy a number of drones in a system | The last drone falls. Kills by your AI escorts count. |
 | **Chart** | Share the location of a system | You have charted it and press **Complete** |
 | **Escort** | Travel with the issuer to a system | You are both there and you press **Complete** |
+
+You can have 10 contracts posted at a time. A **collateral**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
 
 The issuer can cancel at any time for a refund. If you drop a job, it opens again for others.
 
 ## Blueprint copies
 
-The **Contracts** tab can also make a copy of the Starter station design, good for 3 builds. Building from it costs the same as usual.
+The **Contracts** tab can also make a copy of the Starter station design, good for 3 builds. You can keep 20 copies. Building from it costs the same as usual.
 
 ## Leaving
 

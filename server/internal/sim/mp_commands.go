@@ -3,12 +3,19 @@ package sim
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+)
+
+const (
+	maxStructureName   = 48
+	maxBlueprintCopies = 20
 )
 
 func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw json.RawMessage) (bool, *CmdError) {
@@ -25,7 +32,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid chat message."}
 		}
 		text := strings.TrimSpace(c.Text)
-		if len(text) == 0 || len(text) > 280 {
+		if text == "" || utf8.RuneCountInString(text) > 280 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Chat message must be 1-280 chars."}
 		}
 		ch := "system"
@@ -41,7 +48,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			w.chat = w.chat[len(w.chat)-100:]
 		}
 		if w.store != nil {
-			_ = w.store.AppendChat(ctx, msg)
+			w.saved("chat", w.store.AppendChat(ctx, msg))
 		}
 		if w.broadcastFn != nil {
 			var recipients map[string]bool
@@ -143,6 +150,12 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if !val.Valid {
 			return true, &CmdError{Code: "GRID_INVALID", Message: val.Errors[0]}
 		}
+		if utf8.RuneCountInString(strings.TrimSpace(c.Name)) > maxStructureName {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("Names are up to %d characters.", maxStructureName)}
+		}
+		if len(w.bpcs[ps.ID]) >= maxBlueprintCopies {
+			return true, &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can keep %d blueprint copies. Build from one first.", maxBlueprintCopies)}
+		}
 		runs := c.Runs
 		if runs <= 0 || runs > 10 {
 			runs = 3
@@ -158,7 +171,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		w.bpcs[ps.ID] = append(w.bpcs[ps.ID], bpc)
 		if w.store != nil {
 			js, _ := json.Marshal(bpc.Grid)
-			_ = w.store.SaveBPC(ctx, ps.ID, bpc, string(js), now)
+			w.saved("blueprint", w.store.SaveBPC(ctx, ps.ID, bpc, string(js), now))
 		}
 		return true, nil
 
@@ -183,7 +196,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			list[i].RunsRemaining--
 			if w.store != nil {
 				js, _ := json.Marshal(list[i].Grid)
-				_ = w.store.SaveBPC(ctx, ps.ID, list[i], string(js), now)
+				w.saved("blueprint", w.store.SaveBPC(ctx, ps.ID, list[i], string(js), now))
 			}
 			if list[i].RunsRemaining <= 0 {
 				w.bpcs[ps.ID] = append(list[:i], list[i+1:]...)
@@ -216,7 +229,7 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			st.TollCredits = int64(math.Round(c.TollCredits))
 			if w.store != nil {
 				js, _ := json.Marshal(st.ModularStructure)
-				_ = w.store.SaveSharedStructure(ctx, *st, string(js))
+				w.saved("station", w.store.SaveSharedStructure(ctx, *st, string(js)))
 			}
 			return true, nil
 		}
