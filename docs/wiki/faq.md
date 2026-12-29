@@ -9,7 +9,7 @@ The system's hazard is higher than your ship's rating. Leave, then fit a better 
 The system is uncharted (Ping closer to it), out of range, or too far for your fuel. A rover on the ground also stops you.
 
 **I'm out of fuel. What now?**
-Mine Deuterium Ice and press **+18 Fuel**. Every zone has some.
+Mine Deuterium Ice and press **+18 Fuel**. Every zone has some. If your hold is full, press **Dump** beside something you can spare to make room.
 
 **Why won't the exchange buy any more?**
 You have used your [allowance](trading.md#your-allowance). It refills by 6,000 cr an hour.

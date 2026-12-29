@@ -63,6 +63,7 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `CANCEL_RESEARCH { researchId }`: refunds the full cost into the hold.
 - `STUDY_RELIC {}`: turns one relic in the hold into Precursor Data.
 - `TUNE_SHIP { slot, tuningId }`: needs an Exchange. A `tuningId` of `null` clears the slot.
+- `DUMP_CARGO { resourceId, units }`: throws goods out of the hold for good, up to what is there. Not while docked or in transit.
 - `FIELD_REPAIR {}`: patches the hull with Ferrite from the hold, away from drones and hazards.
 - `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system

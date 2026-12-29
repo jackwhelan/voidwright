@@ -2106,29 +2106,15 @@ export class VoidwrightApp {
     }
 
     // Ship, Cargo, Objectives & Settings Sheet
-    const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${snap.paused}:${snap.events[0]?.id ?? 0}:${this.mpState.resetArmed}:${this.transport.mode}`;
+    const key = `sh-ship:${p.hullId}:${Math.floor(p.credits)}:${snap.cargoUsed}:${Math.floor(p.fuel)}:${snap.paused}:${snap.events[0]?.id ?? 0}:${this.mpState.resetArmed}:${this.transport.mode}:${p.dockedStationId}:${!!p.jumpTransit}`;
     if (!force && key === this.lastSheetKey) return;
     this.lastSheetKey = key;
 
     this.setText('sheet-title', `${HULLS[p.hullId].name} · ${HULLS[p.hullId].role}`);
     this.setText('sheet-subtitle', `${Math.floor(p.credits).toLocaleString()} CR · ${INSURANCE_POLICIES[p.insuranceTier].name.toUpperCase()}`);
 
-    const cargoEntries = Object.entries(p.cargo).filter(([, q]) => (q ?? 0) > 0) as Array<[ResourceId, number]>;
     const cargoHtml =
-      cargoEntries.length === 0
-        ? `<p class="vw-muted-note">Cargo hold empty (${stats.cargoCapacity} m³ available).</p>`
-        : cargoEntries
-            .map(([id, qty]) => {
-              const res = RESOURCES[id];
-              const right =
-                id === 'deuterium'
-                  ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-refine-deut" type="button">+18 Fuel</button>`
-                  : id === 'ferrite' && canFieldRepair(snap)
-                  ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="sh-field-repair" type="button">Patch hull</button>`
-                  : `<span class="vw-mono-dim">${(qty * (snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice)).toLocaleString()} cr</span>`;
-              return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${right}</div>`;
-            })
-            .join('');
+      this.cargoLines(snap) || `<p class="vw-muted-note">Cargo hold empty (${stats.cargoCapacity} m³ available).</p>`;
 
     body.innerHTML = `
       <div class="vw-sheet-section">
@@ -2166,15 +2152,7 @@ export class VoidwrightApp {
       </div>
     `;
 
-    body.querySelector('#sh-field-repair')?.addEventListener('click', () => {
-      this.dispatch({ type: 'FIELD_REPAIR' });
-      this.renderHud(this.transport.getSnapshot(), true);
-    });
-    body.querySelector('#sh-refine-deut')?.addEventListener('click', () => {
-      this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
-      this.persistSave();
-      this.renderHud(this.transport.getSnapshot(), true);
-    });
+    this.bindCargoLines(body);
     body.querySelector('#sh-open-comms')?.addEventListener('click', () => {
       this.closeMobileSheet();
       this.toggleCommsDrawer();
@@ -2632,37 +2610,79 @@ export class VoidwrightApp {
     });
   }
 
+  private dumpOpen: ResourceId | null = null;
+
+  /** Lines of the hold, each with a way to dump it once undocked. */
+  private cargoLines(snap: SimStateSnapshot): string {
+    const p = snap.player;
+    const canDump = !p.dockedStationId && !p.jumpTransit;
+    const button = (attrs: string, text: string, kind = 'ghost') =>
+      `<button class="vw-btn vw-btn-xs vw-btn-${kind}" ${attrs} type="button">${text}</button>`;
+    return (Object.entries(p.cargo) as Array<[ResourceId, number]>)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => {
+        const res = RESOURCES[id];
+        const line = (right: string) =>
+          `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span><span class="vw-cargo-actions">${right}</span></div>`;
+        if (canDump && this.dumpOpen === id) {
+          const half = Math.ceil(qty / 2);
+          return line(
+            (qty > 20 ? button(`data-dump="${id}" data-units="10"`, 'Dump 10') : '') +
+              (qty > 1 ? button(`data-dump="${id}" data-units="${half}"`, `Dump ${half}`) : '') +
+              button(`data-dump="${id}" data-units="${qty}"`, 'Dump all', 'danger') +
+              button('data-dump-open=""', 'Cancel'),
+          );
+        }
+        const value = qty * (snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice);
+        return line(
+          (id === 'deuterium'
+            ? button('data-cargo="refine"', '+18 Fuel', 'accent')
+            : id === 'ferrite' && canFieldRepair(snap)
+              ? button('data-cargo="repair"', 'Patch hull', 'accent')
+              : `<span class="vw-mono-dim">${value.toLocaleString()} cr</span>`) +
+            (canDump ? button(`data-dump-open="${id}" aria-label="Dump ${escapeHtml(res.name)}"`, 'Dump') : ''),
+        );
+      })
+      .join('');
+  }
+
+  private bindCargoLines(box: HTMLElement): void {
+    const refresh = () => this.renderHud(this.transport.getSnapshot(), true);
+    box.querySelector('[data-cargo="refine"]')?.addEventListener('click', () => {
+      this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
+      this.persistSave();
+      refresh();
+    });
+    box.querySelector('[data-cargo="repair"]')?.addEventListener('click', () => {
+      this.dispatch({ type: 'FIELD_REPAIR' });
+      refresh();
+    });
+    box.querySelectorAll<HTMLElement>('[data-dump-open]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.dumpOpen = (b.dataset.dumpOpen || null) as ResourceId | null;
+        refresh();
+      }),
+    );
+    box.querySelectorAll<HTMLElement>('[data-dump]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.dumpOpen = null;
+        this.dispatch({ type: 'DUMP_CARGO', resourceId: b.dataset.dump as ResourceId, units: Number(b.dataset.units) });
+        this.persistSave();
+        refresh();
+      }),
+    );
+  }
+
   private renderCargoMini(snap: SimStateSnapshot, force: boolean): void {
-    const key = `${snap.cargoUsed}:${snap.stats.cargoCapacity}:${JSON.stringify(snap.player.cargo)}:${canFieldRepair(snap)}`;
+    const key = `${snap.cargoUsed}:${snap.stats.cargoCapacity}:${JSON.stringify(snap.player.cargo)}:${canFieldRepair(snap)}:${snap.player.dockedStationId}:${!!snap.player.jumpTransit}`;
     if (!force && key === this.lastCargoKey) return;
     this.lastCargoKey = key;
 
     this.setText('cargo-mini-stat', `${snap.cargoUsed.toFixed(0)}/${snap.stats.cargoCapacity} m³`);
     const box = document.getElementById('cargo-mini-list');
     if (!box) return;
-    const entries = Object.entries(snap.player.cargo).filter(([, q]) => (q ?? 0) > 0) as Array<[ResourceId, number]>;
-    if (entries.length === 0) {
-      box.innerHTML = `<span class="vw-muted-note">Hold empty. Mine ore or salvage wrecks.</span>`;
-      return;
-    }
-    box.innerHTML = entries
-      .map(([id, qty]) => {
-        const res = RESOURCES[id];
-        const unitSell = snap.activeMarketPrices[id]?.sellPrice ?? res.basePrice;
-        const refineBtn =
-          id === 'deuterium'
-            ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="btn-refine-deut" type="button">+18 Fuel</button>`
-            : id === 'ferrite' && canFieldRepair(snap)
-            ? `<button class="vw-btn vw-btn-xs vw-btn-accent" id="btn-field-repair" type="button">Patch hull</button>`
-            : `<span class="vw-mono-dim">${(qty * unitSell).toLocaleString()} cr</span>`;
-        return `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span>${refineBtn}</div>`;
-      })
-      .join('');
-    box.querySelector('#btn-field-repair')?.addEventListener('click', () => this.dispatch({ type: 'FIELD_REPAIR' }));
-    box.querySelector('#btn-refine-deut')?.addEventListener('click', () => {
-      this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
-      this.renderHud(this.transport.getSnapshot(), true);
-    });
+    box.innerHTML = this.cargoLines(snap) || `<span class="vw-muted-note">Hold empty. Mine ore or salvage wrecks.</span>`;
+    this.bindCargoLines(box);
   }
 
   private renderStationModal(snap: SimStateSnapshot, force: boolean): void {

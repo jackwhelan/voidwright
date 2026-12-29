@@ -17,6 +17,10 @@
 
 Bulky goods fill your hold faster. Per cubic metre, Aetherite is still the best ore to carry.
 
+## Making room
+
+Press **Dump** beside any goods in your cargo list to throw some or all of them into space. They are gone for good, and nobody can pick them up. You must be undocked and not jumping.
+
 ## Mining by hand
 
 Select an asteroid and press **Mine**. Your ship orbits it until the hold is full or the asteroid is used up. The target panel shows how long each will take.
