@@ -36,6 +36,18 @@ tap() { # taps the middle of the element with this text
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
+save_log() { # reading the log fails when Android drops old lines at that moment, so try again
+  for _ in $(seq 1 5); do
+    adb logcat -d > "$OUT/logcat.txt" && return 0
+    sleep 2
+  done
+  echo "Could not read the log, so crashes cannot be ruled out. It ends with:"
+  tail -5 "$OUT/logcat.txt"
+  return 1
+}
+
+# Room for the whole test, so that no crash is dropped.
+adb logcat -G 16M || true
 adb logcat -c
 adb install -r "$APK"
 adb shell am start -W -n com.voidwright.app/.MainActivity
@@ -48,7 +60,7 @@ adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
-adb logcat -d > "$OUT/logcat.txt"
+save_log
 # Android's own processes log errors too, so look only for crashes of the app and errors from its process.
 if grep -E "Process: com.voidwright.app|ANR in com.voidwright.app" "$OUT/logcat.txt" ||
   awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then
