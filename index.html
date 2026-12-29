@@ -100,6 +100,13 @@
           <div class="vw-bar-track"><div id="jump-progress-fill" class="vw-bar-fill fill-teal"></div></div>
         </div>
 
+        <!-- Ambush risk and distress calls -->
+        <div id="encounter-bar" class="vw-encounter-bar hidden" role="status">
+          <span id="encounter-text"></span>
+          <button id="btn-encounter" class="vw-btn vw-btn-xs vw-btn-amber" type="button"></button>
+          <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this distress call">✕</button>
+        </div>
+
         <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
         <section id="transit-overlay" class="vw-transit-overlay hidden" aria-label="Lightspeed transit telemetry">
           <div class="vw-transit-top">
@@ -305,7 +312,7 @@
               <button class="vw-tab" data-tab="shipyard" type="button" role="tab">Shipyard</button>
               <button class="vw-tab" data-tab="service" type="button" role="tab">Service</button>
               <button class="vw-tab hidden" data-tab="orders" data-testid="orders-tab" type="button" role="tab">Orders</button>
-              <button class="vw-tab hidden" data-tab="contracts" data-testid="contracts-tab" type="button" role="tab">Contracts</button>
+              <button class="vw-tab" data-tab="contracts" data-testid="contracts-tab" type="button" role="tab">Contracts</button>
             </nav>
 
             <div class="vw-modal-stats" id="modal-ship-summary"></div>

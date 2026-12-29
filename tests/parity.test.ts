@@ -22,6 +22,7 @@ import {
   RESEARCH_LIST,
 } from '../src/sim-core/phase1-catalog';
 import { DRONE_TYPES, type DroneVariant } from '../src/sim-core/drones';
+import { boardJobs, newCall } from '../src/sim-core/encounters';
 import { createProfile, createSites, createSurface, createVault, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
@@ -39,6 +40,7 @@ type Step =
   | { do: 'setHull'; hull: number }
   | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
   | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][]; group?: DroneVariant[] }
+  | { do: 'ambush' | 'convoy'; name: string; seconds: number }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -175,11 +177,66 @@ function playScenario(sc: Scenario) {
         };
         break;
       }
+      case 'ambush': {
+        const s = sim as any;
+        const p = place(s, 2000);
+        p.ambushSystemId = s.activeSystem.star.id;
+        p.ambushRisk = 0.9998;
+        const risks = [];
+        for (let i = 0; i < step.seconds * 20; i++) {
+          if (i < 3) {
+            s.raiseAmbushRisk(0.05);
+            risks.push(p.ambushRisk, p.ambushIn);
+          }
+          s.stepPlayerFlightAndOrders(0.05, sim.getComputedStats());
+          s.stepDronesAndProjectiles(0.05);
+          s.stepVisitors(0.05);
+          s.simTime += 0.05;
+        }
+        out[step.name] = { risks, drones: s.activeSystem.drones.map((d: any) => [d.variant, d.x, d.y, d.hull, d.leaveIn]), hits: 1e6 - p.hull };
+        break;
+      }
+      case 'convoy': {
+        const s = sim as any;
+        place(s, 9000);
+        const call = newCall(s.activeSystem, 7);
+        s.calls = [call];
+        const run = (seconds: number) => {
+          for (let i = 0; i < seconds * 20; i++) {
+            s.stepDronesAndProjectiles(0.05);
+            s.stepVisitors(0.05);
+            s.stepConvoy(0.05);
+            s.simTime += 0.05;
+          }
+          return { hull: call.hull, wave: call.wave, drones: s.activeSystem.drones.map((d: any) => [d.variant, d.x, d.y]) };
+        };
+        const { number: _n, ...start } = structuredClone(call);
+        const waves = [];
+        for (let i = 0; i < call.waves; i++) {
+          waves.push(run(step.seconds));
+          s.activeSystem.drones = [];
+        }
+        call.damageDone = 100;
+        run(1);
+        out[step.name] = { start, waves, open: s.calls.length };
+        break;
+      }
       case 'check':
         out[step.name] = readState(sim);
     }
   }
   return out;
+}
+
+/** Puts the pilot far out with nothing else around. */
+function place(s: any, x: number) {
+  const p = Object.assign(s.player, {
+    x, y: 0, vx: 0, vy: 0, hull: 1e6, shield: 0, weaponCooldown: 0, weaponHeat: 0, coolDelay: 0, overheated: false,
+    manualThrust: { x: 0, y: 0 }, order: { type: 'IDLE' }, aim: null, dockedStationId: null,
+  });
+  s.simTime = 1000;
+  Object.assign(s.activeSystem, { projectiles: [], wrecks: [], drones: [] });
+  return p;
 }
 
 function droneOf(variant: DroneVariant): Omit<DroneEntity, 'id' | 'x' | 'y' | 'anchorX' | 'anchorY'> {
@@ -274,6 +331,7 @@ function readTables(seed: number) {
   }
   return {
     openMap,
+    boards: Array.from({ length: 12 }, (_, day) => boardJobs(seed, 20000 + day).map((j) => j.title)),
     jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8].map((ly) => [
       computeJumpDurationSec(ly, false),
       computeJumpDurationSec(ly, true),

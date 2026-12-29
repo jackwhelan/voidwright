@@ -164,6 +164,58 @@ func TestSoloParity(t *testing.T) {
 			}
 			got := object{"drones": left, "hits": 1e6 - p.Hull, "shots": len(inst.State.Projectiles), "wrecks": wrecks, "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+		case "ambush":
+			seen++
+			inst, p := parityPlace(w, ps, 2000)
+			p.AmbushSystemID, p.AmbushRisk = ps.CurrentSystemID, 0.9998
+			risks := []float64{}
+			for i := range step.Seconds * 20 {
+				if i < 3 {
+					w.raiseAmbushRiskLocked(ps, inst.State.Star, 0.05)
+					risks = append(risks, p.AmbushRisk, p.AmbushIn)
+				}
+				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
+				p.Shield = 0 // solo recharges it elsewhere, and applies the storm there
+				p.Hull += p.HazardDamageRate * 0.05
+				w.stepDronesLocked(inst, 0.05)
+				w.stepSystemProjectiles(inst, 0.05)
+				stepVisitors(inst, 0.05)
+				w.simTime += 0.05
+			}
+			drones := make([]interface{}, 0)
+			for _, d := range inst.State.Drones {
+				drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.LeaveIn})
+			}
+			got := object{"risks": risks, "drones": drones, "hits": 1e6 - p.Hull}
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+		case "convoy":
+			seen++
+			inst, _ := parityPlace(w, ps, 9000)
+			call := newCall(&inst.State, 7)
+			w.calls = []*distressCall{call}
+			run := func(seconds int) object {
+				for range seconds * 20 {
+					w.stepDronesLocked(inst, 0.05)
+					w.stepSystemProjectiles(inst, 0.05)
+					stepVisitors(inst, 0.05)
+					w.stepCallsLocked(inst, 0.05)
+					w.simTime += 0.05
+				}
+				drones := make([]interface{}, 0)
+				for _, d := range inst.State.Drones {
+					drones = append(drones, []interface{}{d.Variant, d.X, d.Y})
+				}
+				return object{"hull": call.Hull, "wave": call.Wave, "drones": drones}
+			}
+			start, waves := toJSON(call.DistressCall), []object{}
+			for range call.Waves {
+				waves = append(waves, run(step.Seconds))
+				inst.State.Drones = nil
+			}
+			call.damage[ps.ID] = 100
+			run(1)
+			got := object{"start": start, "waves": waves, "open": len(w.calls)}
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
 		case "check":
 			seen++
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
@@ -174,6 +226,17 @@ func TestSoloParity(t *testing.T) {
 	if seen != len(want.Checks) {
 		t.Fatalf("compared %d checks, %d recorded", seen, len(want.Checks))
 	}
+}
+
+// parityPlace puts the pilot far out with nothing else around.
+func parityPlace(w *World, ps *PlayerSession, x float64) (*SystemInstance, *catalog.PlayerState) {
+	inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
+	p.X, p.Y, p.VX, p.VY, p.Hull, p.Shield = x, 0, 0, 0, 1e6, 0
+	p.WeaponCooldown, p.WeaponHeat, p.CoolDelay, p.Overheated, p.Aim, p.DockedStationID = 0, 0, 0, false, nil, nil
+	p.ManualThrust, p.Order = catalog.ManualThrust{}, catalog.ShipOrder{Type: "IDLE"}
+	w.simTime = 1000
+	inst.State.Projectiles, inst.State.Wrecks, inst.State.Drones = nil, nil, nil
+	return inst, p
 }
 
 func parityState(w *World, ps *PlayerSession) object {
@@ -347,8 +410,16 @@ func parityTables(seed uint32) object {
 			catalog.ComputeJumpDurationSec(ly, true, true),
 		})
 	}
+	boards := [][]string{}
+	for day := range int64(12) {
+		titles := []string{}
+		for _, j := range boardJobs(seed, 20000+day) {
+			titles = append(titles, j.Title)
+		}
+		boards = append(boards, titles)
+	}
 	return object{
-		"jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
 	}
 }

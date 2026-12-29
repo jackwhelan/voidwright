@@ -265,9 +265,35 @@ export function describeContractTerms(c: ContractItem, stars: readonly StarSyste
   }
 }
 
+/** The game's own bounties, which change every day. */
+export function renderBountyBoardHtml(snap: SimStateSnapshot): string {
+  if (!snap.board) return ''; // from a server older than the board
+  const hours = Math.max(1, Math.ceil((snap.board.endsAtMs - Date.now()) / 3_600_000));
+  const rows = snap.board.jobs
+    .map((j) => {
+      const done = j.kills >= j.count;
+      const goods = Object.entries(j.goods).map(([id, n]) => `${n} ${RESOURCES[id as ResourceId].name}`);
+      return `
+      <div class="vw-list-row">
+        <div>
+          <strong>${escapeHtml(j.title)}</strong>
+          <div class="vw-mono-dim">${j.credits.toLocaleString()} cr · ${escapeHtml(goods.join(' · '))}</div>
+        </div>
+        <span class="vw-badge ${done ? 'badge-safe' : 'badge-warn'}">${done ? 'PAID' : `${j.kills} / ${j.count}`}</span>
+      </div>`;
+    })
+    .join('');
+  return `
+    <div class="vw-card" data-testid="bounty-board">
+      <div class="vw-card-title">Today's Bounties</div>
+      ${rows}
+      <p class="vw-muted-note">No need to accept them. You are paid at once, and the goods go to your warehouse at Cradle Prime. New bounties in ${hours} h.</p>
+    </div>`;
+}
+
 export function renderContractsTabHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
-  if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to browse Contracts &amp; Bounties.</p>';
+  if (!mp) return `${renderBountyBoardHtml(snap)}<p class="vw-muted-note">Contracts between players are part of multiplayer.</p>`;
 
   const list = mp.contracts
     .filter((c) => c.status !== 'cancelled')
@@ -290,6 +316,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
     .join('');
 
   return `
+    ${renderBountyBoardHtml(snap)}
     <div class="vw-card" data-testid="contracts-panel">
       <div class="vw-card-title">Create Contract / Bounty</div>
       <div class="vw-form-grid">

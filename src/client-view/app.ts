@@ -24,6 +24,7 @@ import {
   quoteInsuranceFromSnapshot,
 } from '../sim-core/queries';
 import type {
+  DistressCall,
   MultiplayerCommand,
   ResourceId,
   SharedModularStructure,
@@ -106,6 +107,9 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
+  private encounterAction: { kind: 'fly' | 'map'; call: DistressCall } | null = null;
+  private hiddenCalls = new Set<string>();
+  private ambushWarned = false;
   private zoomTarget: number | null = null;
   private combatCue = { cooldown: 0, health: 0, heat: 0, hum: 0 };
 
@@ -483,7 +487,7 @@ export class VoidwrightApp {
     if (this.blockLeavingCombat()) return;
     this.transport.disconnect?.();
     this.transport = this.loadSoloTransport(this.worldSeed);
-    if (this.stationTab === 'orders' || this.stationTab === 'contracts') {
+    if (this.stationTab === 'orders') {
       this.stationTab = 'market';
       this.syncStationTabActive();
     }
@@ -858,6 +862,11 @@ export class VoidwrightApp {
     });
 
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
+    document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
+    document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
+      if (this.encounterAction) this.hiddenCalls.add(this.encounterAction.call.id);
+      this.renderHud(this.transport.getSnapshot(), true);
+    });
     document.getElementById('combat-layer')?.addEventListener(
       'wheel',
       (e) => {
@@ -939,6 +948,68 @@ export class VoidwrightApp {
   private engage(droneId: string): void {
     this.closeMobileSheet();
     this.combat.enter(this.transport.getSnapshot(), droneId);
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** The most pressing of: drones on their way, a convoy here, a call elsewhere, the ambush risk. */
+  private renderEncounterBar(snap: SimStateSnapshot): void {
+    const p = snap.player;
+    const calls = (snap.distress ?? []).filter((c) => c.systemId === snap.currentSystemId || !this.hiddenCalls.has(c.id));
+    const call = calls.find((c) => c.systemId === snap.currentSystemId) ?? calls[0];
+    const here = call?.systemId === snap.currentSystemId;
+    const star = snap.activeSystem.star;
+    let text = '';
+    let action = '';
+    let danger = false;
+    if (p.jumpSpool || p.jumpTransit) {
+      // The jump has its own banner.
+    } else if (p.ambushIn > 0) {
+      danger = true;
+      text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
+    } else if (call && here) {
+      const hull = Math.max(0, Math.ceil((call.hull / call.maxHull) * 100));
+      const state = call.wave === 0 ? 'under attack' : `attack ${call.wave} of ${call.waves}`;
+      const helped = call.damageDone >= call.damageNeed ? 'You helped: reward secured if it survives' : 'Fight its attackers to earn a share';
+      text = `Convoy ${call.name} · hull ${hull}% · ${state}. ${helped}.`;
+      if (!p.dockedStationId && !this.combat.active && Math.hypot(call.x - p.x, call.y - p.y) > 350) action = 'Fly there';
+    } else if (call && !this.combat.active) {
+      const target = snap.knownStars.find((s) => s.id === call.systemId);
+      if (target) {
+        const ly = Math.hypot(target.x - star.x, target.y - star.y);
+        text = `Distress call · ${target.name} · ${ly.toFixed(0)} LY · hazard ${call.hazard} · ${formatEta(call.secLeft)} left`;
+        action = 'Show on map';
+      }
+    } else if (!p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25) {
+      text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
+    }
+    this.encounterAction = action && call ? { kind: here ? 'fly' : 'map', call } : null;
+    const bar = document.getElementById('encounter-bar');
+    bar?.classList.toggle('hidden', !text);
+    bar?.classList.toggle('danger', danger);
+    this.setText('encounter-text', text);
+    this.setText('btn-encounter', action);
+    document.getElementById('btn-encounter')?.classList.toggle('hidden', !action);
+    document.getElementById('btn-encounter-hide')?.classList.toggle('hidden', action !== 'Show on map');
+    if (danger && !this.ambushWarned) this.audio.playAlert();
+    this.ambushWarned = danger;
+  }
+
+  private followEncounter(): void {
+    const next = this.encounterAction;
+    if (!next) return;
+    if (next.kind === 'fly') {
+      this.setMode('system');
+      this.cameraFollow = true;
+      this.dispatch({ type: 'MOVE_TO', x: next.call.x + 90, y: next.call.y });
+    } else {
+      const snap = this.transport.getSnapshot();
+      const target = snap.knownStars.find((s) => s.id === next.call.systemId);
+      if (!target) return;
+      this.setMode('archipelago');
+      this.selectedStarId = target.id;
+      this.cam.mapX = (snap.activeSystem.star.x + target.x) / 2;
+      this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
+    }
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
@@ -1404,6 +1475,8 @@ export class VoidwrightApp {
         hazardBanner.classList.add('hidden');
       }
     }
+
+    this.renderEncounterBar(snap);
 
     const jumpBanner = document.getElementById('jump-banner');
     if (jumpBanner) {
@@ -2783,8 +2856,7 @@ export class VoidwrightApp {
 
     const isMp = this.transport.mode === 'multiplayer';
     document.querySelector('[data-tab="orders"]')?.classList.toggle('hidden', !isMp);
-    document.querySelector('[data-tab="contracts"]')?.classList.toggle('hidden', !isMp);
-    if (!isMp && (this.stationTab === 'orders' || this.stationTab === 'contracts')) {
+    if (!isMp && this.stationTab === 'orders') {
       this.stationTab = 'market';
       this.syncStationTabActive();
     }
@@ -2817,6 +2889,7 @@ export class VoidwrightApp {
       wh: snap.warehouses,
       allow: Math.floor(snap.exchangeAllowance / 50),
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
+      board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
       bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });

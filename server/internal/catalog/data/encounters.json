@@ -1,0 +1,82 @@
+{
+  "ambush": {
+    "fillSec": { "FRONTIER": 420, "DEEP_VOID": 300 },
+    "warnSec": 20,
+    "distance": 560,
+    "alertSec": 60,
+    "leaveSec": 45,
+    "groups": [
+      { "hazard": 1, "weight": 3, "drones": ["scout"] },
+      { "hazard": 1, "weight": 3, "drones": ["swarm", "swarm", "swarm", "swarm"] },
+      { "hazard": 1, "weight": 2, "drones": ["scout", "swarm", "swarm"] },
+      { "hazard": 1, "weight": 1, "drones": ["scout", "scout"] },
+      { "hazard": 2, "weight": 3, "drones": ["scout", "scout", "marksman"] },
+      { "hazard": 2, "weight": 3, "drones": ["scout", "minelayer", "mender"] },
+      { "hazard": 2, "weight": 2, "drones": ["warden", "swarm", "swarm", "swarm", "swarm"] },
+      { "hazard": 3, "weight": 3, "drones": ["warden", "marksman", "scout", "scout"] },
+      { "hazard": 3, "weight": 3, "drones": ["sentinel", "scout", "scout"] },
+      { "hazard": 3, "weight": 2, "drones": ["sentinel", "swarm", "swarm", "swarm", "swarm"] }
+    ]
+  },
+  "distress": {
+    "waitSec": 1200,
+    "rangeLY": 60,
+    "nearLY": 25,
+    "answerSec": 600,
+    "convoyHull": 1200,
+    "convoyDamageShare": 0.35,
+    "attackRange": 260,
+    "waveGapSec": 6,
+    "waveDistance": 420,
+    "minDamage": 100,
+    "extraDrone": "scout",
+    "maxExtra": 4,
+    "names": ["Brightwater", "Long Haul", "Second Dawn", "Copper Lantern", "Quiet Harbour", "Far Meridian", "Ninth Bell", "Patient Star"],
+    "levels": [
+      {
+        "hazard": 1, "credits": 300, "goods": { "data_combat": 15, "helion3": 12 },
+        "waves": [
+          [["scout", "scout"], ["swarm", "swarm", "swarm", "swarm"]],
+          [["scout", "marksman"], ["scout", "minelayer"], ["scout", "mender"]]
+        ]
+      },
+      {
+        "hazard": 2, "credits": 600, "goods": { "data_combat": 30, "helion3": 20 },
+        "waves": [
+          [["scout", "scout", "marksman"], ["warden", "swarm", "swarm", "swarm", "swarm"]],
+          [["sentinel", "scout"], ["sentinel", "mender"]]
+        ]
+      },
+      {
+        "hazard": 3, "credits": 1000, "goods": { "data_combat": 50, "aetherite": 15 },
+        "waves": [
+          [["warden", "marksman", "scout", "scout"], ["minelayer", "minelayer", "mender"]],
+          [["sentinel", "swarm", "swarm", "swarm", "swarm"], ["sentinel", "scout", "scout"]],
+          [["sentinel", "warden", "marksman"], ["sentinel", "warden", "mender"]]
+        ]
+      }
+    ]
+  },
+  "board": {
+    "hours": 24,
+    "killShare": 0.2,
+    "slots": [
+      [
+        { "title": "Destroy 4 drones of any kind in the Frontier", "zone": "FRONTIER", "count": 4, "credits": 100, "goods": { "data_combat": 10, "deuterium": 30 } },
+        { "title": "Destroy 3 Patrol drones in the Frontier", "zone": "FRONTIER", "variants": ["scout"], "count": 3, "credits": 100, "goods": { "data_combat": 10, "silicate": 30 } },
+        { "title": "Destroy 6 Swarm drones in the Frontier", "zone": "FRONTIER", "variants": ["swarm"], "count": 6, "credits": 100, "goods": { "data_combat": 10, "ferrite": 40 } }
+      ],
+      [
+        { "title": "Destroy 2 Marksmen, Minelayers or Menders in the Frontier", "zone": "FRONTIER", "variants": ["marksman", "minelayer", "mender"], "count": 2, "credits": 200, "goods": { "data_combat": 15, "helion3": 10 } },
+        { "title": "Destroy 6 Patrol drones in the Frontier", "zone": "FRONTIER", "variants": ["scout"], "count": 6, "credits": 200, "goods": { "data_combat": 15, "helion3": 10 } },
+        { "title": "Destroy 10 drones of any kind in the Frontier", "zone": "FRONTIER", "count": 10, "credits": 200, "goods": { "data_combat": 15, "helion3": 10 } }
+      ],
+      [
+        { "title": "Destroy 2 Sentinels in the Deep Void", "zone": "DEEP_VOID", "variants": ["sentinel"], "count": 2, "credits": 400, "goods": { "data_combat": 35, "aetherite": 8 } },
+        { "title": "Destroy 3 Wardens in the Deep Void", "zone": "DEEP_VOID", "variants": ["warden"], "count": 3, "credits": 400, "goods": { "data_combat": 40, "aetherite": 8 } },
+        { "title": "Destroy 2 Menders in the Deep Void", "zone": "DEEP_VOID", "variants": ["mender"], "count": 2, "credits": 400, "goods": { "data_combat": 35, "aetherite": 8 } },
+        { "title": "Destroy 10 drones of any kind in the Deep Void", "zone": "DEEP_VOID", "count": 10, "credits": 400, "goods": { "data_combat": 35, "aetherite": 8 } }
+      ]
+    ]
+  }
+}

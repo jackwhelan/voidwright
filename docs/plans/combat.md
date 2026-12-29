@@ -59,10 +59,18 @@ The **Hive carrier**, a boss that launches swarms in three stages and needs a gr
 
 ## Reasons to fight
 
-- **Ambushes** when you mine or salvage for long outside the Core, with a warning first.
-- **Distress calls**: help a convoy for credits, data and goods.
+[Ambushes, distress calls and daily bounties](../wiki/combat.md#ambushes) are built. What was decided:
+
+| Question | Decision |
+|---|---|
+| When does an ambush come? | Risk builds up while you work in one system, and working elsewhere resets it. |
+| Can AI miners and haulers be ambushed? | Not yet. It may come with raids in phase 7. |
+| Who hears a distress call? | Every pilot within a set distance, and each helper gets their own reward. |
+| What do bounties pay? | Mostly goods and data, few credits. |
+
+Still to come:
+
 - **Drone nests**: three waves and a boss, returning every few days. Rewards scale with how many pilots helped.
-- **Bounty board**: repeating targets from the game, next to player contracts.
 - **Salvage choices**: strip a wreck quickly, or take longer for a chance at a rare part.
 
 Everyone who did at least 10% of the damage gets their own share of a boss's data. Wrecks stay open to anyone, as now.
@@ -90,7 +98,7 @@ Each step can be released on its own.
 
 1. **Pilot in control**: built.
 2. **Weapon types and enemies**: built.
-3. **Encounters** (next): ambushes, distress calls and bounties.
-4. **Nests and the Hive carrier**: group fights, after the crowded-system work.
+3. **Encounters**: built.
+4. **Nests and the Hive carrier** (next): group fights, after the crowded-system work.
 
 The existing defence research keeps its effects. Missiles, nest scanners and stronger abilities become tier 3 projects.

@@ -1,6 +1,6 @@
 # Combat
 
-Drones guard derelicts in the Frontier and Deep Void, in groups that fight together. Players cannot attack each other.
+Drones guard derelicts in the Frontier and Deep Void, in groups that fight together. They also [ambush](#ambushes) pilots who work in one place for too long, and [attack convoys](#distress-calls). Players cannot attack each other.
 
 ## Fighting a drone
 
@@ -107,6 +107,54 @@ Fit **shield II** before you go looking for a fight, because Frontier radiation 
 - Ion rounds strip shields and breaching rounds crack hulls. You can load only one at a time.
 
 **To escape:** dock, jump, or fly out of range. Steering cancels a jump that is charging.
+
+## Ambushes
+
+Mining and salvaging outside the Core attract drones. **Ambush risk** rises only while your ship is actually doing one of the two, and shows at the top of the screen from 25%.
+
+| | Frontier | Deep Void |
+|---|---|---|
+| Work until drones come | 7 minutes | 5 minutes |
+| Who comes | 1 or 2 patrol drones, 4 swarm drones, or a mix | 3 to 5 drones, usually led by a Warden or Sentinel far from the Core |
+
+At 100% you get a **20-second warning**. Dock or jump before it ends and they never arrive. Otherwise they appear close by and hunt you.
+
+- The risk belongs to one system. Selling your load and coming back does not lower it.
+- Working in another system starts again from zero. So does an ambush, or escaping one.
+- Ambushers leave 45 seconds after they lose you. If you destroy them, they leave wrecks as usual.
+- Your AI miners and haulers are never ambushed.
+
+## Distress calls
+
+Convoys come under attack in the Frontier and Deep Void, about every 15 to 25 minutes while you are out there. In multiplayer, **every pilot within 60 light years gets the call**. It puts the system on your map, and shows the hazard and the time left.
+
+1. Press **Show on map**, then jump there. You have **10 minutes** before the convoy is lost. That clock stops while a pilot is in the system.
+2. Press **Fly there** to reach the convoy.
+3. Destroy 2 or 3 waves of drones. They shoot the convoy unless they are busy with you, so draw them away.
+
+The convoy has 1,200 hull and cannot be repaired. If it is destroyed, nobody is paid.
+
+| Hazard | Waves | Each helper gets |
+|---|---|---|
+| 1 | 2 | 300 cr, 15 Combat Data, 12 Helion-3 |
+| 2 | 2 | 600 cr, 30 Combat Data, 20 Helion-3 |
+| 3 | 3 | 1,000 cr, 50 Combat Data, 15 Aetherite |
+
+You count as a helper once you have done **100 damage** to the attackers. Shares are not split, so more pilots means more rewards. Each extra pilot also brings one more patrol drone in every wave, up to 4.
+
+Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **✕** to hide a call you do not want.
+
+## Daily bounties
+
+The **Contracts** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
+
+| | Credits | Goods |
+|---|---|---|
+| Easy, Frontier | 100 | 10 Combat Data and some common ore |
+| Hard, Frontier | 200 | 15 Combat Data, 10 Helion-3 |
+| Deep Void | 400 | 35–40 Combat Data, 8 Aetherite |
+
+There is nothing to accept or hand in. A drone counts if you did at least 20% of the damage it can take, so pilots who fight together all get credit. Ambushers and convoy attackers count too. Each bounty pays once a day, in the same way as a distress call.
 
 ## Wrecks
 

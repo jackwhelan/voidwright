@@ -97,7 +97,13 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 		if !isWholeInRange(c.Quantity, 1, maxContractQuantity) {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Bounties need a number of drones to destroy."}
 		}
-		if alive := len(w.ensureSystem(c.TargetSystemID).State.Drones); int(c.Quantity) > alive {
+		alive := 0
+		for _, dr := range w.ensureSystem(c.TargetSystemID).State.Drones {
+			if !dr.Visitor {
+				alive++
+			}
+		}
+		if int(c.Quantity) > alive {
 			return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("Only %d drone(s) remain in that system.", alive)}
 		}
 		c.ResourceID = ""

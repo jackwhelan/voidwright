@@ -65,23 +65,42 @@ export function guards(
 ): DroneEntity[] {
   const rng = new SeededRng(hashCoords(star.seed, g, 0, GUARD_SALT));
   const hazard = g === 0 ? Math.min(Math.max(star.hazardLevel, 1), 3) : 1;
-  const groups = DRONES.groups.filter((gr) => gr.hazard === hazard);
+  return crew(rng, pickGroup(rng, DRONES.groups, hazard), `${star.id}-drn`, firstId, x, y, x, y).map((dr, i) => {
+    if (dr.variant === 'sentinel' && !returnedIds.includes(dr.id) && holdsRelic(firstId + i)) dr.loot.relic = 1;
+    return dr;
+  });
+}
+
+/** Draws one of the groups of a hazard level. */
+export function pickGroup(rng: SeededRng, all: (typeof DRONES)['groups'], hazard: number): DroneVariant[] {
+  const groups = all.filter((gr) => gr.hazard === hazard);
   let roll = rng.int(0, groups.reduce((n, gr) => n + gr.weight, 0) - 1);
   let pick = 0;
   while (roll >= groups[pick].weight) roll -= groups[pick++].weight;
-  const members = groups[pick].drones;
+  return groups[pick].drones;
+}
+
+/** New drones in a ring around x, y that belong to the group anchored at ax, ay. */
+export function crew(
+  rng: SeededRng,
+  members: readonly DroneVariant[],
+  idPrefix: string,
+  firstId: number,
+  x: number,
+  y: number,
+  ax: number,
+  ay: number,
+): DroneEntity[] {
   const turn = rng.range(0, Math.PI * 2);
   return members.map((variant, slot) => {
     const def = DRONE_TYPES[variant];
     const n = firstId + slot;
-    const id = `${star.id}-drn${n}`;
     const angle = turn + (slot / members.length) * Math.PI * 2;
     const fireCooldown = rng.range(0.2, 0.8);
     const loot: DroneEntity['loot'] = {};
     for (const l of def.loot) loot[l.id] = rng.int(l.min, l.max);
-    if (variant === 'sentinel' && !returnedIds.includes(id) && holdsRelic(n)) loot.relic = 1;
     return {
-      id,
+      id: `${idPrefix}${n}`,
       name: `${def.name} ${n + 1}`,
       variant,
       slot,
@@ -90,8 +109,8 @@ export function guards(
       vx: 0,
       vy: 0,
       angle,
-      anchorX: x,
-      anchorY: y,
+      anchorX: ax,
+      anchorY: ay,
       patrolRadius: 135,
       aggroRange: def.aggroRange,
       hull: def.hull,
