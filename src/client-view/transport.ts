@@ -254,9 +254,18 @@ export class RemoteWsTransport implements SimTransport {
   private surface: SimStateSnapshot['surface'] = null;
   private viewedPlanetId: string | null = null;
 
-  constructor(wsUrl: string, token: string, fallbackSnapshot: SimStateSnapshot) {
+  /** Called when the server no longer accepts this login. */
+  onRejected: (() => void) | null = null;
+  /** Called each time the server has accepted a connection and sent the world. */
+  onWelcome: (() => void) | null = null;
+  private readonly compress: boolean;
+  private lastFrameAt = 0;
+  private suspended = false;
+
+  constructor(wsUrl: string, token: string, fallbackSnapshot: SimStateSnapshot, compress = false) {
     this.wsUrl = wsUrl;
     this.token = token;
+    this.compress = compress;
     this.latestSnapshot = fallbackSnapshot;
     if (fallbackSnapshot.knownStars.length > 0) this.cachedStars = fallbackSnapshot.knownStars;
     if (fallbackSnapshot.clusters.length > 0) this.cachedClusters = fallbackSnapshot.clusters;
@@ -327,22 +336,25 @@ export class RemoteWsTransport implements SimTransport {
     this.connectionState = this.reconnectAttempts > 0 ? 'reconnecting' : 'connecting';
     try {
       const sep = this.wsUrl.includes('?') ? '&' : '?';
-      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}`;
+      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}${this.compress ? '&z=1' : ''}`;
       const ws = new WebSocket(url);
       this.ws = ws;
 
       ws.onopen = () => {
         this.connectionState = 'connected';
         this.reconnectAttempts = 0;
+        this.lastFrameAt = Date.now();
         this.sendPing();
       };
 
       ws.onmessage = (ev) => {
+        this.lastFrameAt = Date.now();
         try {
           const env = JSON.parse(String(ev.data)) as { v: number; type: string; payload: Record<string, unknown> };
           if (!env || env.v !== 1) return;
           if ((env.type === 'welcome' || env.type === 'snapshot') && env.payload?.snapshot) {
             this.applyIncomingSnapshot(env.payload.snapshot as Record<string, unknown>);
+            if (env.type === 'welcome') this.onWelcome?.();
             // A new connection starts with no planet open on the server.
             if (env.type === 'welcome' && this.viewedPlanetId) this.dispatch({ type: 'VIEW_PLANET', planetId: this.viewedPlanetId });
           } else if (env.type === 'surface') {
@@ -360,9 +372,16 @@ export class RemoteWsTransport implements SimTransport {
         }
       };
 
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
+        if (this.ws !== ws) return; // already replaced by a newer connection
         this.ws = null;
-        if (this.manuallyClosed) {
+        if (ev.code === CLOSE_SIGN_IN_AGAIN) {
+          this.manuallyClosed = true;
+          this.connectionState = 'disconnected';
+          this.onRejected?.();
+          return;
+        }
+        if (this.manuallyClosed || this.suspended) {
           this.connectionState = 'disconnected';
           return;
         }
@@ -491,7 +510,33 @@ export class RemoteWsTransport implements SimTransport {
     );
   }
 
+  /** Drops the connection to save data and battery while the app is in the background. */
+  suspend(): void {
+    this.suspended = true;
+    this.dropSocket();
+    this.connectionState = 'disconnected';
+  }
+
+  /** Reconnects at once, instead of waiting out the retry delay. Does nothing while the connection works. */
+  resume(): void {
+    this.suspended = false;
+    if (this.manuallyClosed || (this.ws && Date.now() - this.lastFrameAt < SILENCE_MS)) return;
+    this.dropSocket();
+    this.reconnectAttempts = Math.max(1, this.reconnectAttempts);
+    this.connect();
+  }
+
+  private dropSocket(): void {
+    if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+    const ws = this.ws;
+    this.ws = null;
+    ws?.close();
+  }
+
   step(dt: number): void {
+    // Moving between Wi-Fi and mobile data can leave a connection that looks open but is dead.
+    if (this.connectionState === 'connected' && Date.now() - this.lastFrameAt > SILENCE_MS) this.resume();
     this.sinceSnapshotSec = Math.min(MAX_CLOCK_EXTRAP_SEC, this.sinceSnapshotSec + dt);
 
     const latest = this.latestSnapshot;
@@ -535,6 +580,39 @@ export class RemoteWsTransport implements SimTransport {
   }
 }
 
+/** WebSocket close code for a login the server no longer accepts. */
+const CLOSE_SIGN_IN_AGAIN = 4001;
+/** The server sends 20 updates a second, so this much silence means the connection is dead. */
+const SILENCE_MS = 6000;
+
+const SESSION_KEY = 'voidwright_mp_session';
+
+/** The login this device last used, so players stay signed in. */
+export interface SavedSession {
+  url: string;
+  callsign: string;
+  token: string;
+  guest: boolean;
+}
+
+export function loadSession(): SavedSession | null {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(SESSION_KEY) ?? 'null') as SavedSession | null;
+    return s && s.url && s.callsign && s.token ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(s: SavedSession | null): void {
+  try {
+    if (s) window.localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else window.localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /** Storage key for a guest's session token: the only proof of ownership for a passwordless callsign. */
 export function guestTokenKey(wsUrl: string, callsign: string): string {
   return `voidwright_mp_guest_token:${wsUrl.trim()}:${callsign.trim().toLowerCase()}`;
@@ -561,7 +639,7 @@ export async function authenticateServer(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...(action === 'guest' && guestToken ? { Authorization: `Bearer ${guestToken}` } : {}),
+      ...(action !== 'login' && guestToken ? { Authorization: `Bearer ${guestToken}` } : {}),
     },
     body: JSON.stringify(action === 'guest' ? { callsign } : { callsign, password }),
   });

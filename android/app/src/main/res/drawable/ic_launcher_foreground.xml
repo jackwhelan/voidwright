@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ship from the website's icon, sized for Android's icon shapes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.3"
+        android:scaleY="2.3"
+        android:translateX="16.5"
+        android:translateY="17.2">
+        <path
+            android:pathData="M26,16L8,7l4,9 -4,9 18,-9z"
+            android:fillColor="#152534"
+            android:strokeColor="#4cc9c0"
+            android:strokeWidth="1.6"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M17,16m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"
+            android:fillColor="#e5a445" />
+    </group>
+</vector>

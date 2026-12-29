@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Voidwright</string>
+    <string name="title_activity_main">Voidwright</string>
+    <string name="package_name">com.voidwright.app</string>
+    <string name="custom_url_scheme">com.voidwright.app</string>
+</resources>

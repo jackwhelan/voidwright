@@ -398,6 +398,14 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 // SetPlayerOnline records one connection opening or closing. A player may hold several
 // at once, and only leaves the world when the last closes; mid-combat the ship then
 // stays behind for combatLingerSec.
+// HasPlayer reports whether this world knows the player.
+func (w *World) HasPlayer(playerID string) bool {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	_, ok := w.players[playerID]
+	return ok
+}
+
 func (w *World) SetPlayerOnline(playerID string, online bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()

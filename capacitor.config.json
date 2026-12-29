@@ -2,11 +2,16 @@
   "appId": "com.voidwright.app",
   "appName": "Voidwright",
   "webDir": "dist",
-  "bundledWebRuntime": false,
+  "backgroundColor": "#080c12",
   "server": {
     "androidScheme": "https"
   },
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }

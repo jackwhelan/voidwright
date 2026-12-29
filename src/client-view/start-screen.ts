@@ -1,0 +1,60 @@
+import { escapeHtml } from './empire-ui';
+
+export type StartMode = 'guest' | 'login' | 'register';
+
+export interface StartState {
+  open: boolean;
+  mode: StartMode;
+  busy: boolean;
+  message: string;
+  updateUrl: string | null;
+}
+
+const COPY: Record<StartMode, { button: string; note: string }> = {
+  guest: { button: 'Play now', note: 'No password needed. Your pilot is tied to this device until you create an account.' },
+  login: { button: 'Sign in', note: 'Play the same pilot on your phone and in the browser.' },
+  register: { button: 'Create account', note: 'Choose a callsign and a password of at least 6 characters.' },
+};
+
+const TABS: [StartMode, string][] = [
+  ['guest', 'New pilot'],
+  ['login', 'Sign in'],
+  ['register', 'New account'],
+];
+
+/** The app's first screen: pick a pilot for the live server, or play offline. */
+export function renderStartHtml(st: StartState, callsign: string, serverUrl: string): string {
+  const update = st.updateUrl
+    ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
+    : '';
+  const message = st.message ? `<p class="vw-start-msg" role="status">${escapeHtml(st.message)}</p>` : '';
+  const offline = '<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>';
+  if (st.busy) {
+    return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Connecting…</div>${message}${offline}`;
+  }
+  return `
+    ${update}
+    <div class="vw-tabs vw-start-tabs" role="tablist">
+      ${TABS.map(([id, label]) => `<button type="button" role="tab" class="vw-tab ${st.mode === id ? 'active' : ''}" aria-selected="${st.mode === id}" data-start-mode="${id}">${label}</button>`).join('')}
+    </div>
+    <form id="start-form" class="vw-start-form" autocomplete="on">
+      <label>Callsign
+        <input id="start-callsign" class="vw-input" type="text" name="username" maxlength="24" autocapitalize="off" autocomplete="username" spellcheck="false" value="${escapeHtml(callsign)}" />
+      </label>
+      ${
+        st.mode === 'guest'
+          ? ''
+          : `<label>Password
+        <input id="start-password" class="vw-input" type="password" name="password" autocomplete="${st.mode === 'login' ? 'current-password' : 'new-password'}" />
+      </label>`
+      }
+      ${message}
+      <button class="vw-btn vw-btn-accent" type="submit">${COPY[st.mode].button}</button>
+      <p class="vw-muted-note">${COPY[st.mode].note}</p>
+      <details class="vw-start-server">
+        <summary>Server address</summary>
+        <input id="start-server" class="vw-input" type="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(serverUrl)}" aria-label="Server address" />
+      </details>
+    </form>
+    ${offline}`;
+}

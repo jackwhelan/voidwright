@@ -36,6 +36,7 @@ type Server struct {
 	corsOrigins string
 	startedAt   time.Time
 	upgrader    websocket.Upgrader
+	zipUpgrader websocket.Upgrader // compresses messages, for players on mobile data
 	mu          sync.RWMutex
 	clients     map[*wsClient]bool
 	seqCounter  atomic.Int64
@@ -73,6 +74,8 @@ func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, c
 			CheckOrigin:     func(r *http.Request) bool { return true },
 		},
 	}
+	s.zipUpgrader = s.upgrader
+	s.zipUpgrader.EnableCompression = true
 	w.SetBroadcast(s.HandleBroadcast)
 	return s
 }
@@ -91,6 +94,9 @@ func (s *Server) Handler() http.Handler {
 	return s.withCORS(mux)
 }
 
+// appOrigins are what the Android and iOS apps send as their origin. No website can use them.
+var appOrigins = []string{"https://localhost", "capacitor://localhost"}
+
 func (s *Server) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := s.corsOrigins
@@ -98,7 +104,7 @@ func (s *Server) withCORS(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", "*")
 		} else {
 			reqOrigin := r.Header.Get("Origin")
-			for _, allowed := range strings.Split(origin, ",") {
+			for _, allowed := range append(strings.Split(origin, ","), appOrigins...) {
 				if strings.TrimSpace(allowed) == reqOrigin {
 					w.Header().Set("Access-Control-Allow-Origin", reqOrigin)
 					break
@@ -222,9 +228,10 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Upgrade guest if Bearer token matches existing player
+	// Upgrade guest if Bearer token matches existing player. The callsign stays the one the guest already has.
 	if hdr := r.Header.Get("Authorization"); strings.HasPrefix(hdr, "Bearer ") {
-		if pid, _, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil {
+		if pid, current, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil && strings.EqualFold(current, cs) {
+			cs = current
 			tok := s.authSvc.IssueToken(pid, cs)
 			if err := s.store.UpdatePlayerAuth(r.Context(), pid, pwHash, auth.HashToken(tok)); err == nil {
 				writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
@@ -271,8 +278,20 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"playerId": rec.ID, "callsign": rec.Callsign, "token": tok})
 }
 
+// closeSignInAgain tells the client its saved login no longer works, so it should ask the player to sign in.
+const closeSignInAgain = 4001
+
+func rejectLogin(conn *websocket.Conn) {
+	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeSignInAgain, "sign in again"), time.Now().Add(time.Second))
+	_ = conn.Close()
+}
+
 func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
-	conn, err := s.upgrader.Upgrade(w, r, nil)
+	upgrader := &s.upgrader
+	if r.URL.Query().Get("z") == "1" {
+		upgrader = &s.zipUpgrader
+	}
+	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
@@ -282,8 +301,8 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	if token != "" {
 		pid, cs, verr := s.authSvc.VerifyToken(token)
-		if verr != nil {
-			_ = conn.Close()
+		if verr != nil || !s.world.HasPlayer(pid) {
+			rejectLogin(conn)
 			return
 		}
 		client.playerID = pid
@@ -306,8 +325,8 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = json.Unmarshal(env.Payload, &payload)
 		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
-		if verr != nil {
-			_ = conn.Close()
+		if verr != nil || !s.world.HasPlayer(pid) {
+			rejectLogin(conn)
 			return
 		}
 		client.playerID = pid

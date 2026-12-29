@@ -1,0 +1,46 @@
+#!/bin/bash
+# Installs the app on a running emulator and checks that its first screens work.
+set -euo pipefail
+APK="$1"
+OUT="${2:-smoke}"
+mkdir -p "$OUT"
+
+shows() { # waits up to a minute for text on the screen
+  for _ in $(seq 1 20); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 || true
+    grep -q "$1" "$OUT/ui.xml" 2>/dev/null && return 0
+    sleep 3
+  done
+  adb exec-out screencap -p > "$OUT/failed.png"
+  adb logcat -d > "$OUT/logcat.txt"
+  echo "Never showed: $1"
+  return 1
+}
+
+tap() { # taps the middle of the element with this text
+  local box
+  box=$(grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" "$OUT/ui.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr -c '0-9\n' ' ')
+  # shellcheck disable=SC2086
+  set -- $box
+  adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
+
+adb logcat -c
+adb install -r "$APK"
+adb shell am start -W -n com.voidwright.app/.MainActivity
+shows "Play offline"
+adb exec-out screencap -p > "$OUT/start.png"
+tap "Play offline"
+shows "Contacts"
+sleep 3
+adb exec-out screencap -p > "$OUT/game.png"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell pidof com.voidwright.app
+adb logcat -d > "$OUT/logcat.txt"
+if grep -E "FATAL EXCEPTION|Uncaught" "$OUT/logcat.txt"; then
+  echo "The app logged an error"
+  exit 1
+fi
+echo "The app starts and plays offline"
