@@ -37,9 +37,11 @@ sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-adb shell pidof com.voidwright.app
+PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 adb logcat -d > "$OUT/logcat.txt"
-if grep -E "FATAL EXCEPTION|Uncaught" "$OUT/logcat.txt"; then
+# Android's own processes log errors too, so look only for crashes of the app and errors from its process.
+if grep "Process: com.voidwright.app" "$OUT/logcat.txt" ||
+  awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then
   echo "The app logged an error"
   exit 1
 fi
