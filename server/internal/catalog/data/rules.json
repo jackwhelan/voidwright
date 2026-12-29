@@ -125,13 +125,19 @@
     "maxCyclesPerStep": 256
   },
   "combat": {
-    "returnFireShare": 0.3,
-    "heatPerSec": 0.16,
+    "returnFireShare": 0.22,
     "coolPerSec": 0.45,
     "coolDelaySec": 0.4,
     "hitDelaySec": 4,
     "hitShieldRegenShare": 0.25,
-    "playerShotSpeed": 920,
+    "alertSec": 6,
+    "alertSight": 2,
+    "heatPerSec": { "autocannon": 0.13, "railgun": 0.16, "lance": 0.2, "missiles": 0.05 },
+    "shotSpeed": { "autocannon": 920, "railgun": 1800, "missiles": 400 },
+    "shieldMult": { "autocannon": 1.2, "railgun": 0.8, "lance": 1, "missiles": 0.9 },
+    "hullMult": { "autocannon": 0.85, "railgun": 1.3, "lance": 1, "missiles": 1 },
+    "lance": { "focusSec": 2.5, "focusMult": 2, "width": 10 },
+    "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 8 },
     "droneShotSpeed": 440,
     "droneStrafeShare": 0.45,
     "beam": { "chargeSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 }

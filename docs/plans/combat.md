@@ -10,13 +10,13 @@ Measured with scripted pilots, who dodge without tiring and so do better than mo
 
 | Fight | Engage and do nothing | Fly it |
 |---|---|---|
-| Vesper with shield II, one patrol drone | Never wins, dead in 39 s | Always wins, in 35 s |
-| Vesper with shield II, two patrol drones | Never wins, dead in 17 s | Always wins, 61% left |
-| Vesper with shield II, three patrol drones | Never wins, dead in 11 s | Wins 15% |
-| Tier 2 Aegis, one Sentinel | Never wins, dead in 17 s | Always wins, in 19–28 s |
-| Tier 3 Aegis, one Sentinel | Wins with 12% left | Wins almost unhurt |
+| Vesper, shield II, tier 1 weapon, one patrol drone | Never wins, dead in 39 s | Always wins, in 24–44 s |
+| The same, two patrol drones | Never wins, dead in 17 s | Wins 88–100%, in 44–97 s |
+| The same, three patrol drones | Never wins, dead in 11 s | Autocannon 88%, lance 0%, railgun and missiles rarely finish within 2 minutes |
+| Tier 2 Aegis, one Sentinel | Never wins, dead in 17 s | Always wins, in 17–33 s |
+| Tier 3 Aegis, one Sentinel | Never wins, dead in 25 s | Always wins, in 7–19 s |
 
-The last row is too kind. New enemies should be built to threaten tier 3 ships.
+Tier 3 pilots win too easily. New enemies should be built to threaten them.
 
 ## Goals for the rest
 
@@ -24,9 +24,9 @@ The last row is too kind. New enemies should be built to threaten tier 3 ships.
 - **Skill beats numbers by about one tier.** A good pilot in tier 2 gear should match a careless one in tier 3.
 - **It works with thumbs and a 200 ms delay.** Every heavy attack warns for at least 1.5 seconds.
 
-## Weapons with a character
+## Built: weapons with a character
 
-Each type comes in all tiers, so you choose a style and then improve it.
+Four types in three tiers each, described in [the wiki](../wiki/combat.md#choosing-a-weapon). The numbers are in `ships.json` and `rules.json`.
 
 | Type | Strong | Weak |
 |---|---|---|
@@ -35,7 +35,7 @@ Each type comes in all tiers, so you choose a style and then improve it.
 | Lance | Damage grows the longer you hold it on target | Short range, heats quickly |
 | Missiles | Follow the target, hit groups | Limited ammunition, can be shot down |
 
-Today's weapons become the tier 1 autocannon, tier 2 railgun and tier 3 lance, so nobody loses anything.
+The earlier weapons became the tier 1 autocannon, tier 2 railgun and tier 3 lance. Two parts of the table wait for the new enemies: armour (for now a railgun simply does more to hulls), and enemies that shoot missiles down.
 
 ## Enemies
 
@@ -74,7 +74,7 @@ Everyone who did at least 10% of the damage gets their own share of a boss's dat
 
 ## Technical approach
 
-- **Data.** Enemies, attacks and weapon types go in a new `combat.json`, checked at start like the other data files.
+- **Data.** Enemies, attacks and weapon types go in the shared data files, checked at start like the rest.
 - **Solo.** The same rules in TypeScript, with each addition in the shared parity scenario.
 - **Load.** Groups mean more drones and shots, and crowded systems are already the weak spot ([issue 11](https://github.com/jackwhelan/voidwright/issues/11)). Fix that before nests, which are meant to draw crowds.
 - **Testing balance.** Keep measuring with scripted pilots, one idle and one active.
@@ -84,7 +84,7 @@ Everyone who did at least 10% of the damage gets their own share of a boss's dat
 Each step can be released on its own.
 
 1. **Pilot in control**: built.
-2. **Weapon types and enemies**: four weapon types and five new drones in mixed groups.
+2. **Weapon types and enemies**: the weapon types are built. Next, five new drones in mixed groups.
 3. **Encounters**: ambushes, distress calls and bounties.
 4. **Nests and the Hive carrier**: group fights, after the crowded-system work.
 

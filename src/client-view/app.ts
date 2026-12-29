@@ -6,6 +6,7 @@ import {
   INSURANCE_LIST,
   INSURANCE_POLICIES,
   MODULE_LIST,
+  MODULES,
   REPAIR_PRICE_PER_HP,
   RESOURCES,
   SLOT_LABELS,
@@ -28,6 +29,7 @@ import type {
   SimCommand,
   SimStateSnapshot,
 } from '../sim-core/types';
+import { weaponPower } from './weapon-text';
 import { TacticalAudio } from './audio';
 import {
   bindEmpireEvents,
@@ -104,7 +106,7 @@ export class VoidwrightApp {
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
   private zoomTarget: number | null = null;
-  private combatCue = { cooldown: 0, health: 0 };
+  private combatCue = { cooldown: 0, health: 0, heat: 0, hum: 0 };
 
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
@@ -946,7 +948,7 @@ export class VoidwrightApp {
   private fitCombatView(snap: SimStateSnapshot, k: number): void {
     if (this.combat.active && this.zoomBeforeCombat === null) {
       const { width, height } = this.renderer.getSize();
-      const fit = Math.min(width, height - 160) / 2 / (snap.stats.weaponRange + 40);
+      const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40);
       this.zoomBeforeCombat = this.cam.sysZoom;
       this.zoomTarget = Math.max(0.5, Math.min(this.cam.sysZoom, fit));
     } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
@@ -974,12 +976,18 @@ export class VoidwrightApp {
   /** Sounds for the ship's own shots and for hits it takes. */
   private playCombatCues(p: SimStateSnapshot['player']): void {
     const health = p.hull + p.shield;
-    if (this.combat.active && p.weaponCooldown > this.combatCue.cooldown + 0.01) this.audio.playShot();
+    // A lance burns without a pause, so it hums while it heats up.
+    const lance = p.weaponHeat > this.combatCue.heat && MODULES[p.equipped.weapon]?.weaponType === 'lance';
+    const now = performance.now();
+    if (this.combat.active && lance && now - this.combatCue.hum > 110) {
+      this.audio.playLance(p.lanceFocus);
+      this.combatCue.hum = now;
+    } else if (this.combat.active && p.weaponCooldown > this.combatCue.cooldown + 0.01) this.audio.playShot();
     if (p.hitDelay > 0 && health < this.combatCue.health - 2) {
       this.audio.playHit();
       this.buzz(15);
     }
-    this.combatCue = { cooldown: p.weaponCooldown, health };
+    this.combatCue = { ...this.combatCue, cooldown: p.weaponCooldown, health, heat: p.weaponHeat };
   }
 
   private syncManualThrust(): void {
@@ -2190,7 +2198,7 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">JUMP RANGE</div>${stats.jumpRangeLY.toFixed(1)} LY</div>
           <div><div class="vw-kv-label">DEEP SCAN</div>${stats.scanRangeLY.toFixed(0)} LY</div>
           <div><div class="vw-kv-label">HAZARD RATING</div>H${stats.hazardRating}</div>
-          <div><div class="vw-kv-label">WEAPON DPS</div>${Math.round(stats.weaponDps)} DPS</div>
+          <div><div class="vw-kv-label">WEAPON</div>${weaponPower(stats)}</div>
           <div><div class="vw-kv-label">MINING RATE</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
           <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
         </div>
@@ -2824,7 +2832,7 @@ export class VoidwrightApp {
         <span>SCAN: <strong>${stats.scanRangeLY.toFixed(0)} LY</strong></span>
         <span>HAZARD: <strong class="text-amber">H${stats.hazardRating}</strong></span>
         <span>FUEL: <strong>${Math.floor(p.fuel)}/${stats.maxFuel}</strong></span>
-        <span>DPS: <strong>${Math.round(stats.weaponDps)}</strong></span>
+        <span>WEAPON: <strong>${weaponPower(stats)}</strong></span>
         <span>CARGO: <strong>${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity} m³</strong></span>
       `;
     }
@@ -2862,6 +2870,7 @@ export class VoidwrightApp {
                     <div class="vw-item-card ${equipped ? 'equipped' : ''}">
                       <div>
                         <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
+                        ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
                         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
                       </div>
                       <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !canAfford) ? 'disabled' : ''}>

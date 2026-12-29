@@ -157,15 +157,32 @@ type GameRules struct {
 	} `json:"fleet"`
 	Combat struct {
 		ReturnFireShare     float64 `json:"returnFireShare"` // fire rate when the pilot does nothing
-		HeatPerSec          float64 `json:"heatPerSec"`      // share of the heat limit gained while firing by hand
 		CoolPerSec          float64 `json:"coolPerSec"`
 		CoolDelaySec        float64 `json:"coolDelaySec"`
 		HitDelaySec         float64 `json:"hitDelaySec"` // how long a hit holds back shield recharge
 		HitShieldRegenShare float64 `json:"hitShieldRegenShare"`
-		PlayerShotSpeed     float64 `json:"playerShotSpeed"`
-		DroneShotSpeed      float64 `json:"droneShotSpeed"`
-		DroneStrafeShare    float64 `json:"droneStrafeShare"`
-		Beam                struct {
+		AlertSec            float64 `json:"alertSec"`   // how long a drone hunts whoever shot it
+		AlertSight          float64 `json:"alertSight"` // how much further it notices them meanwhile
+		// Per weapon type. Heat is the share of the limit gained while firing by hand.
+		HeatPerSec map[WeaponType]float64 `json:"heatPerSec"`
+		ShotSpeed  map[WeaponType]float64 `json:"shotSpeed"` // a lance hits at once
+		ShieldMult map[WeaponType]float64 `json:"shieldMult"`
+		HullMult   map[WeaponType]float64 `json:"hullMult"`
+		Lance      struct {
+			FocusSec  float64 `json:"focusSec"`  // time on target until full damage
+			FocusMult float64 `json:"focusMult"` // damage at full focus
+			Width     float64 `json:"width"`
+		} `json:"lance"`
+		Missile struct {
+			TurnRate    float64 `json:"turnRate"`
+			SeekRange   float64 `json:"seekRange"`
+			BlastRadius float64 `json:"blastRadius"`
+			BlastShare  float64 `json:"blastShare"` // damage to drones near the one it hits
+			ReloadSec   float64 `json:"reloadSec"`  // to rebuild one missile
+		} `json:"missile"`
+		DroneShotSpeed   float64 `json:"droneShotSpeed"`
+		DroneStrafeShare float64 `json:"droneStrafeShare"`
+		Beam             struct {
 			ChargeSec   float64 `json:"chargeSec"`
 			CooldownSec float64 `json:"cooldownSec"`
 			Damage      float64 `json:"damage"`
@@ -329,9 +346,30 @@ func validate() error {
 			return fmt.Errorf("slot %q has no starter module", slot)
 		}
 	}
+	weapons := map[string]bool{}
 	for id, m := range Modules {
-		if id != fmt.Sprintf("%s_t%d", m.Slot, m.Tier) {
-			return fmt.Errorf("module %q must be named after its slot and tier", id)
+		if id != fmt.Sprintf("%s_t%d", m.Slot, m.Tier) && id != fmt.Sprintf("%s_t%d", m.WeaponType, m.Tier) {
+			return fmt.Errorf("module %q must be named after its slot or weapon type, and its tier", id)
+		}
+		if (m.Slot == SlotWeapon) != (m.WeaponType != "") || (m.WeaponType == WeaponMissiles) != (m.Magazine > 0) {
+			return fmt.Errorf("module %q needs a weapon type if it is a weapon, and a magazine if it fires missiles", id)
+		}
+		if m.Slot == SlotWeapon {
+			if m.WeaponDps <= 0 || m.WeaponRange <= 0 || m.WeaponFireInterval <= 0 {
+				return fmt.Errorf("weapon %q is incomplete", id)
+			}
+			weapons[fmt.Sprintf("%s %d", m.WeaponType, m.Tier)] = true
+		}
+	}
+	for _, t := range []WeaponType{WeaponAutocannon, WeaponRailgun, WeaponLance, WeaponMissiles} {
+		c := Rules.Combat
+		if c.HeatPerSec[t] <= 0 || c.ShieldMult[t] <= 0 || c.HullMult[t] <= 0 || (t != WeaponLance && c.ShotSpeed[t] <= 0) {
+			return fmt.Errorf("combat rules for %q are incomplete", t)
+		}
+		for tier := 1; tier <= 3; tier++ {
+			if !weapons[fmt.Sprintf("%s %d", t, tier)] {
+				return fmt.Errorf("there is no tier %d %s", tier, t)
+			}
 		}
 	}
 	for _, id := range []InsuranceTierID{InsuranceNone, InsuranceNearGulf, InsuranceDeepFrontier, InsuranceUnchartedVoid} {

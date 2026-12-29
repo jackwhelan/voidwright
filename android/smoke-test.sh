@@ -10,6 +10,13 @@ shows() { # waits up to a minute for text on the screen
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 || true
     grep -q "$1" "$OUT/ui.xml" 2>/dev/null && return 0
+    # On a slow emulator Android's own home screen can freeze, and the message about it covers the app.
+    local focus
+    focus=$(adb shell dumpsys window 2>/dev/null | grep mCurrentFocus || true)
+    if [[ "$focus" == *"Not Responding"* && "$focus" != *com.voidwright.app* ]] && grep -q 'text="Close app"' "$OUT/ui.xml"; then
+      echo "Closing a message that covers the app: $focus"
+      tap "Close app"
+    fi
     sleep 3
   done
   echo "Never showed: $1. On the screen instead:"
@@ -29,8 +36,6 @@ tap() { # taps the middle of the element with this text
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
-# A slow emulator can cover the app with "System UI isn't responding".
-adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$APK"
 adb shell am start -W -n com.voidwright.app/.MainActivity
@@ -45,7 +50,7 @@ sleep 2
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 adb logcat -d > "$OUT/logcat.txt"
 # Android's own processes log errors too, so look only for crashes of the app and errors from its process.
-if grep "Process: com.voidwright.app" "$OUT/logcat.txt" ||
+if grep -E "Process: com.voidwright.app|ANR in com.voidwright.app" "$OUT/logcat.txt" ||
   awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then
   echo "The app logged an error"
   exit 1

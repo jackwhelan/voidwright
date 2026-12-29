@@ -1,6 +1,6 @@
 # Expansion plans
 
-Six plans that are really one system:
+Seven plans that are really one system:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
 - [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
@@ -8,6 +8,7 @@ Six plans that are really one system:
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
 - [Open galaxy](galaxy.md): a disc of about 21,000 systems whose edge you never see.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
+- [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 
 Phases 0 to 4 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
@@ -55,7 +56,8 @@ Each phase is playable by itself and can be released separately.
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
-| **4A. Combat** (first step built) | Manual flying and aiming is in. Next: weapon types, new enemies, encounters and nests. | Large |
+| **4A. Combat** (first two steps partly built) | Manual flying, aiming and four weapon types are in. Next: new enemies, encounters and nests. | Large |
+| **4C. Graphical overhaul** (requested) | A new drawing engine, combat effects, detailed ships, stations, planets and space, with quality settings for phones. Suggested before 4B. | Large |
 | **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |

@@ -4,7 +4,7 @@ import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
-import type { HullId, ModularStructure, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -663,7 +663,7 @@ export class TacticalRenderer {
     for (const beam of sys.beams) {
       ctx.save();
       ctx.strokeStyle = beam.color;
-      ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : 2.8) / cam.sysZoom;
+      ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : beam.kind === 'lance' ? 4.5 : 2.8) / cam.sysZoom;
       ctx.globalAlpha = 0.85;
       ctx.beginPath();
       ctx.moveTo(beam.x1, beam.y1);
@@ -682,11 +682,17 @@ export class TacticalRenderer {
 
     // Projectiles
     for (const proj of sys.projectiles) {
-      ctx.strokeStyle = proj.color;
-      ctx.lineWidth = 2.4 / cam.sysZoom;
+      if (proj.kind === 'missiles') {
+        this.drawMissile(proj, cam.sysZoom);
+        continue;
+      }
+      const rail = proj.kind === 'railgun';
+      const tail = rail ? 0.05 : 0.025;
+      ctx.strokeStyle = rail ? '#e8fbf9' : proj.color;
+      ctx.lineWidth = (rail ? 4 : 2.4) / cam.sysZoom;
       ctx.beginPath();
       ctx.moveTo(proj.x, proj.y);
-      ctx.lineTo(proj.x - proj.vx * 0.025, proj.y - proj.vy * 0.025);
+      ctx.lineTo(proj.x - proj.vx * tail, proj.y - proj.vy * tail);
       ctx.stroke();
     }
 
@@ -1082,6 +1088,27 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
+  private drawMissile(proj: ProjectileEntity, zoom: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(proj.x, proj.y);
+    ctx.rotate(Math.atan2(proj.vy, proj.vx));
+    ctx.scale(1 / zoom, 1 / zoom);
+    ctx.strokeStyle = 'rgba(229, 164, 69, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.lineTo(-18, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#e8fbf9';
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(-6, -4);
+    ctx.lineTo(-6, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
   /** Weapon range, aim line, heat ring, and arrows to drones outside the screen. */
   private drawCombatOverlay(snap: SimStateSnapshot, aim: number, zoom: number): void {
     const ctx = this.ctx;
@@ -1112,6 +1139,13 @@ export class TacticalRenderer {
       ctx.arc(p.x, p.y, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
       ctx.stroke();
       if (p.overheated) this.drawLabel(p.x, p.y + 44, 'OVERHEATED', '#e05a4f', zoom);
+    }
+
+    if (snap.stats.magazine > 0) {
+      const left = Math.floor(p.missiles);
+      this.drawLabel(p.x, p.y + 44, `${left} / ${snap.stats.magazine} MISSILES`, left > 0 ? '#5de0d6' : '#e05a4f', zoom);
+    } else if (p.lanceFocus > 0 && !p.overheated) {
+      this.drawLabel(p.x, p.y + 44, `FOCUS ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6', zoom);
     }
 
     const halfW = this.width / 2 / zoom - 30 / zoom;

@@ -264,6 +264,10 @@
     {"do": "fly", "name": "aimed fire", "seconds": 3, "thrust": [1, 0], "aim": {"angle": 2, "firing": true}},
     {"do": "fly", "name": "weapon overheats", "seconds": 5, "thrust": [0, -1], "aim": {"angle": -7, "firing": true}},
     {"do": "fly", "name": "holds fire", "seconds": 1, "thrust": [0, 0], "aim": {"angle": 1, "firing": false}},
-    {"do": "fly", "name": "leaves combat mode", "seconds": 4, "thrust": [0, 0], "aim": {"angle": null, "firing": false}}
+    {"do": "fly", "name": "leaves combat mode", "seconds": 4, "thrust": [0, 0], "aim": {"angle": null, "firing": false}},
+    {"do": "duel", "name": "autocannon duel", "seconds": 8, "weapon": "autocannon_t2", "drones": [[220, 0]]},
+    {"do": "duel", "name": "railgun wakes a far drone", "seconds": 6, "weapon": "railgun_t3", "drones": [[400, 0]]},
+    {"do": "duel", "name": "lance focus", "seconds": 4, "weapon": "weapon_t3", "drones": [[180, 0], [230, 5]]},
+    {"do": "duel", "name": "missiles hit a group", "seconds": 7, "weapon": "missiles_t2", "drones": [[250, 40], [270, 70], [260, -200]]}
   ]
 }

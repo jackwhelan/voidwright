@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import scenario from '../server/internal/sim/testdata/parity_scenario.json';
-import { HULL_LIST, RESOURCE_IDS } from '../src/sim-core/catalog';
+import { HULL_LIST, MODULE_LIST, RESOURCE_IDS } from '../src/sim-core/catalog';
 import {
   computeGridUpgradeDeltaCost,
   computeStructureSalvageRefund,
@@ -37,6 +37,7 @@ type Step =
   | { do: 'setCredits'; credits: number }
   | { do: 'setHull'; hull: number }
   | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
+  | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][] }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -139,6 +140,36 @@ function playScenario(sc: Scenario) {
         };
         break;
       }
+      case 'duel': {
+        const s = sim as any;
+        const p = s.player;
+        p.equipped.weapon = step.weapon;
+        Object.assign(p, {
+          x: 2000, y: 0, vx: 0, vy: 0, hull: 1e6, weaponCooldown: 0, weaponHeat: 0, coolDelay: 0, lanceFocus: 0, overheated: false,
+          manualThrust: { x: 0, y: 0 }, order: { type: 'IDLE' }, aim: { angle: 0, firing: true },
+        });
+        p.missiles = sim.getComputedStats().magazine;
+        s.simTime = 1000;
+        s.activeSystem.projectiles = [];
+        s.activeSystem.wrecks = [];
+        s.activeSystem.drones = step.drones.map(([x, y], i) => ({
+          id: `duel-${i}`, name: 'Drone', variant: 'scout', x: 2000 + x, y, vx: 0, vy: 0, angle: 0, anchorX: 2000 + x, anchorY: y, patrolRadius: 80,
+          aggroRange: 320, hull: 150, maxHull: 150, shield: 90, maxShield: 90, dps: 11, weaponRange: 240, fireCooldown: 0, speed: 155, loot: {},
+        }));
+        for (let i = 0; i < step.seconds * 20; i++) {
+          s.stepPlayerFlightAndOrders(0.05, sim.getComputedStats());
+          s.stepDronesAndProjectiles(0.05);
+          s.simTime += 0.05;
+        }
+        out[step.name] = {
+          drones: s.activeSystem.drones.map((d: any) => [d.x, d.y, d.hull, d.shield]),
+          wrecks: s.activeSystem.wrecks.length,
+          missiles: p.missiles,
+          lanceFocus: p.lanceFocus,
+          weaponHeat: p.weaponHeat,
+        };
+        break;
+      }
       case 'check':
         out[step.name] = readState(sim);
     }
@@ -168,6 +199,10 @@ function readTables(seed: number) {
       stats[`${hull.id} t${tier}`] = computeShipStats({ hullId: hull.id, equipped }, []);
       stats[`${hull.id} t${tier} researched`] = computeShipStats({ hullId: hull.id, equipped }, all);
     }
+  }
+  for (const m of MODULE_LIST.filter((m) => m.slot === 'weapon')) {
+    const equipped = { ...Object.fromEntries(SLOTS.map((s) => [s, `${s}_t1`])), weapon: m.id } as Record<SlotType, string>;
+    stats[`weapon ${m.id}`] = computeShipStats({ hullId: 'vesper', equipped }, []);
   }
   const upgrades: Record<string, number[]> = {};
   for (const track of ['extractor', 'refinery', 'defense', 'habitat'] as const) {

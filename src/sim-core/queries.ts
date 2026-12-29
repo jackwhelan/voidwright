@@ -76,6 +76,7 @@ export function computeShipStats(
   const mining = MODULES[player.equipped.mining] ?? MODULES.mining_t1;
   const weapon = MODULES[player.equipped.weapon] ?? MODULES.weapon_t1;
 
+  const weaponType = weapon.weaponType ?? 'autocannon';
   const effect = (key: ResearchMultiplier) => researchEffect(unlockedResearch, key);
   const tuned = (stat: TuningStat) => tune(player.tuning, stat);
 
@@ -97,12 +98,14 @@ export function computeShipStats(
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
     miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
     miningRange: (mining.miningRange ?? 160) * tuned('miningRange'),
+    weaponType,
     weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'),
     weaponRange: (weapon.weaponRange ?? 240) * tuned('weaponRange'),
     weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
+    magazine: weapon.magazine ?? 0,
     fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
-    shieldDamage: tuned('shieldDamage'),
-    hullDamage: tuned('hullDamage'),
+    shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[weaponType],
+    hullDamage: tuned('hullDamage') * RULES.combat.hullMult[weaponType],
     totalAssetValue: Math.max(RULES.player.minShipAssetValue, hull.cost + modulesValue),
   };
 }

@@ -35,6 +35,8 @@ type parityStep struct {
 	Hull      float64                    `json:"hull"`
 	Name      string                     `json:"name"`
 	Thrust    [2]float64                 `json:"thrust"`
+	Weapon    string                     `json:"weapon"`
+	Drones    [][2]float64               `json:"drones"`
 	Aim       map[string]interface{}     `json:"aim"`
 }
 
@@ -123,6 +125,34 @@ func TestSoloParity(t *testing.T) {
 				got["lastShot"] = []float64{s.VX, s.VY, s.Damage, s.Life}
 			}
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+		case "duel":
+			seen++
+			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
+			p.Equipped[catalog.SlotWeapon] = step.Weapon
+			p.X, p.Y, p.VX, p.VY, p.Hull = 2000, 0, 0, 0, 1e6
+			p.WeaponCooldown, p.WeaponHeat, p.CoolDelay, p.LanceFocus, p.Overheated = 0, 0, 0, 0, false
+			p.ManualThrust, p.Order = catalog.ManualThrust{}, catalog.ShipOrder{Type: "IDLE"}
+			p.Missiles, w.simTime = w.computeStats(ps).Magazine, 1000
+			p.Aim = &catalog.AimState{Firing: true}
+			inst.State.Projectiles, inst.State.Drones, inst.State.Wrecks = nil, nil, nil
+			for i, at := range step.Drones {
+				inst.State.Drones = append(inst.State.Drones, catalog.DroneEntity{
+					ID: fmt.Sprintf("duel-%d", i), Name: "Drone", Variant: "scout", X: 2000 + at[0], Y: at[1], AnchorX: 2000 + at[0], AnchorY: at[1], PatrolRadius: 80,
+					AggroRange: 320, Hull: 150, MaxHull: 150, Shield: 90, MaxShield: 90, DPS: 11, WeaponRange: 240, Speed: 155,
+				})
+			}
+			for range step.Seconds * 20 {
+				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
+				w.stepDronesLocked(inst, 0.05)
+				w.stepSystemProjectiles(inst, 0.05)
+				w.simTime += 0.05
+			}
+			left := make([]interface{}, 0)
+			for _, d := range inst.State.Drones {
+				left = append(left, []float64{d.X, d.Y, d.Hull, d.Shield})
+			}
+			got := object{"drones": left, "wrecks": len(inst.State.Wrecks), "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
 		case "check":
 			seen++
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
@@ -194,6 +224,13 @@ func parityTables(seed uint32) object {
 			stats[fmt.Sprintf("%s t%d researched", id, tier)] = w.computeStats(ps)
 		}
 	}
+	for id, m := range catalog.Modules {
+		if m.Slot == catalog.SlotWeapon {
+			ps := &PlayerSession{Player: catalog.PlayerState{HullID: catalog.HullVesper, Equipped: map[catalog.ModuleSlot]string{catalog.SlotWeapon: id}}}
+			stats["weapon "+id] = w.computeStats(ps)
+		}
+	}
+
 	upgrades := object{}
 	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))

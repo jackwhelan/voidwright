@@ -50,8 +50,19 @@ Bought in the **Fitting** tab. You own a module for good unless you lose the shi
 | Mining | Plasma Extractor II | 2,000 cr | 1.35 units a second, range 155 |
 | Mining | Resonance Siphon III | 10,500 cr | 2.4 units a second, range 185 |
 | Weapon | PD Autocannon I | Free | 18 damage a second, range 250 |
-| Weapon | Rail-Pulse Turret II | 3,200 cr | 36 damage a second, range 310 |
-| Weapon | Particle Lance III | 16,000 cr | 66 damage a second, range 380 |
+| Weapon | Twin Autocannon II | 3,200 cr | 36 damage a second, range 280 |
+| Weapon | Storm Autocannon III | 16,000 cr | 66 damage a second, range 310 |
+| Weapon | Coil Railgun I | 900 cr | 25 damage a shot (18 a second), range 300 |
+| Weapon | Rail-Pulse Turret II | 3,200 cr | 47 damage a shot (36 a second), range 340 |
+| Weapon | Mass Driver III | 16,000 cr | 79 damage a shot (66 a second), range 380 |
+| Weapon | Cutting Lance I | 900 cr | 19 damage a second, up to 38 when focused, range 190 |
+| Weapon | Focused Lance II | 3,200 cr | 38 damage a second, up to 76 when focused, range 215 |
+| Weapon | Particle Lance III | 16,000 cr | 68 damage a second, up to 136 when focused, range 240 |
+| Weapon | Dart Rack I | 1,200 cr | 6 missiles of 28 damage, range 270 |
+| Weapon | Seeker Rack II | 3,800 cr | 7 missiles of 50 damage, range 300 |
+| Weapon | Swarm Rack III | 18,000 cr | 8 missiles of 83 damage, range 330 |
+
+The four kinds of weapon fight very differently. See [choosing a weapon](combat.md#choosing-a-weapon).
 
 ## Tuning
 

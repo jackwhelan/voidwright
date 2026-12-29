@@ -171,10 +171,22 @@ type ModuleDef struct {
 	HazardRating       int        `json:"hazardRating,omitempty"`
 	MiningYieldPerSec  float64    `json:"miningYieldPerSec,omitempty"`
 	MiningRange        float64    `json:"miningRange,omitempty"`
+	WeaponType         WeaponType `json:"weaponType,omitempty"`
 	WeaponDps          float64    `json:"weaponDps,omitempty"`
 	WeaponRange        float64    `json:"weaponRange,omitempty"`
 	WeaponFireInterval float64    `json:"weaponFireInterval,omitempty"`
+	Magazine           float64    `json:"magazine,omitempty"`
 }
+
+// WeaponType decides how a weapon behaves. Its tier decides how strong it is.
+type WeaponType string
+
+const (
+	WeaponAutocannon WeaponType = "autocannon"
+	WeaponRailgun    WeaponType = "railgun"
+	WeaponLance      WeaponType = "lance"
+	WeaponMissiles   WeaponType = "missiles"
+)
 
 type InsurancePolicyDef struct {
 	ID                InsuranceTierID `json:"id"`
@@ -343,6 +355,8 @@ type DroneEntity struct {
 	Beam         *DroneBeam         `json:"beam,omitempty"`
 	BeamCooldown float64            `json:"-"`
 	HitDelay     float64            `json:"-"` // shields do not recharge until it runs out
+	AlertLeft    float64            `json:"-"` // hunts AlertedBy from further away until it runs out
+	AlertedBy    string             `json:"-"`
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -375,18 +389,19 @@ type WreckEntity struct {
 }
 
 type ProjectileEntity struct {
-	ID         string  `json:"id"`
-	FromPlayer bool    `json:"fromPlayer"`
-	OwnerID    string  `json:"-"` // player credited with kills
-	X          float64 `json:"x"`
-	Y          float64 `json:"y"`
-	VX         float64 `json:"vx"`
-	VY         float64 `json:"vy"`
-	Life       float64 `json:"life"`
-	Color      string  `json:"color"`
-	Damage     float64 `json:"damage"`
-	ShieldMult float64 `json:"-"` // player shots only
-	HullMult   float64 `json:"-"`
+	ID         string     `json:"id"`
+	Kind       WeaponType `json:"kind,omitempty"` // player shots only
+	FromPlayer bool       `json:"fromPlayer"`
+	OwnerID    string     `json:"-"` // player credited with kills
+	X          float64    `json:"x"`
+	Y          float64    `json:"y"`
+	VX         float64    `json:"vx"`
+	VY         float64    `json:"vy"`
+	Life       float64    `json:"life"`
+	Color      string     `json:"color"`
+	Damage     float64    `json:"damage"`
+	ShieldMult float64    `json:"-"` // player shots only
+	HullMult   float64    `json:"-"`
 }
 
 type BeamEffect struct {
@@ -476,25 +491,27 @@ type JumpTransitState struct {
 }
 
 type ComputedShipStats struct {
-	MaxHull            float64 `json:"maxHull"`
-	MaxShield          float64 `json:"maxShield"`
-	ShieldRegen        float64 `json:"shieldRegen"`
-	MaxSpeed           float64 `json:"maxSpeed"`
-	TurnRate           float64 `json:"turnRate"`
-	CargoCapacity      float64 `json:"cargoCapacity"`
-	MaxFuel            float64 `json:"maxFuel"`
-	JumpRangeLY        float64 `json:"jumpRangeLY"`
-	ScanRangeLY        float64 `json:"scanRangeLY"`
-	HazardRating       int     `json:"hazardRating"`
-	MiningYieldPerSec  float64 `json:"miningYieldPerSec"`
-	MiningRange        float64 `json:"miningRange"`
-	WeaponDPS          float64 `json:"weaponDps"`
-	WeaponRange        float64 `json:"weaponRange"`
-	WeaponFireInterval float64 `json:"weaponFireInterval"`
-	FuelPerLY          float64 `json:"fuelPerLY"`
-	ShieldDamage       float64 `json:"shieldDamage"` // multiplies weapon damage to shields
-	HullDamage         float64 `json:"hullDamage"`
-	TotalAssetValue    int64   `json:"totalAssetValue"`
+	MaxHull            float64    `json:"maxHull"`
+	MaxShield          float64    `json:"maxShield"`
+	ShieldRegen        float64    `json:"shieldRegen"`
+	MaxSpeed           float64    `json:"maxSpeed"`
+	TurnRate           float64    `json:"turnRate"`
+	CargoCapacity      float64    `json:"cargoCapacity"`
+	MaxFuel            float64    `json:"maxFuel"`
+	JumpRangeLY        float64    `json:"jumpRangeLY"`
+	ScanRangeLY        float64    `json:"scanRangeLY"`
+	HazardRating       int        `json:"hazardRating"`
+	MiningYieldPerSec  float64    `json:"miningYieldPerSec"`
+	MiningRange        float64    `json:"miningRange"`
+	WeaponType         WeaponType `json:"weaponType"`
+	WeaponDPS          float64    `json:"weaponDps"`
+	WeaponRange        float64    `json:"weaponRange"`
+	WeaponFireInterval float64    `json:"weaponFireInterval"`
+	Magazine           float64    `json:"magazine"` // missiles only
+	FuelPerLY          float64    `json:"fuelPerLY"`
+	ShieldDamage       float64    `json:"shieldDamage"` // multiplies weapon damage to shields
+	HullDamage         float64    `json:"hullDamage"`
+	TotalAssetValue    int64      `json:"totalAssetValue"`
 }
 
 type PlayerState struct {
@@ -522,7 +539,9 @@ type PlayerState struct {
 	WeaponHeat       float64               `json:"weaponHeat"` // 0 to 1
 	Overheated       bool                  `json:"overheated"`
 	CoolDelay        float64               `json:"coolDelay"`
-	HitDelay         float64               `json:"hitDelay"` // shields recharge slowly until it runs out
+	LanceFocus       float64               `json:"lanceFocus"` // 0 to 1
+	Missiles         float64               `json:"missiles"`   // left in the rack, in part while one is rebuilt
+	HitDelay         float64               `json:"hitDelay"`   // shields recharge slowly until it runs out
 	MiningRemainder  float64               `json:"miningRemainder"`
 	InsuranceTier    InsuranceTierID       `json:"insuranceTier"`
 	JumpSpool        *JumpSpoolState       `json:"jumpSpool"`
