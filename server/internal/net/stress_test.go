@@ -1,6 +1,7 @@
 package net
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"github.com/gorilla/websocket"
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
@@ -62,7 +64,7 @@ func TestConcurrentSnapshotsCommandsAndDisconnects(t *testing.T) {
 			_ = json.NewDecoder(resp.Body).Decode(&body)
 			_ = resp.Body.Close()
 			for time.Now().Before(deadline) {
-				conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+body.Token, nil)
+				conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+body.Token+fmt.Sprintf("&d=%d&z=%d", i%2, i/2%2), nil)
 				if err != nil {
 					t.Errorf("dial: %v", err)
 					return
@@ -89,4 +91,37 @@ func TestConcurrentSnapshotsCommandsAndDisconnects(t *testing.T) {
 	clients.Wait()
 	close(stop)
 	ticker.Wait()
+}
+
+func TestGameTimeCatchesUpAfterADelay(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := sim.NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
+		t.Fatal(err)
+	}
+	srv := NewServer(w, st, auth.NewService("test-secret-0123456789"), "Test Shard", "*", nil)
+	simTime := func(hold time.Duration) (now float64) {
+		if err := w.WithSnapshot("p", false, func(s *catalog.SimStateSnapshot) {
+			now = s.SimTime
+			time.Sleep(hold) // the world cannot step meanwhile
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return now
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	srv.StartTickLoop(ctx)
+	time.Sleep(100 * time.Millisecond)
+	start, from := time.Now(), simTime(0)
+	for range 4 {
+		simTime(150 * time.Millisecond)
+		time.Sleep(250 * time.Millisecond)
+	}
+	if real, game := time.Since(start).Seconds(), simTime(0)-from; game < real-0.2 || game > real+0.2 {
+		t.Fatalf("%.2f seconds passed in the game in %.2f", game, real)
+	}
 }

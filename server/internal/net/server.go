@@ -52,6 +52,8 @@ type wsClient struct {
 	server   *Server
 	done     chan struct{} // closed on disconnect; send is never closed, as other goroutines may still enqueue
 	closed   atomic.Bool
+	feed     *sim.Feed   // for clients that ask for changes only; nil sends whole snapshots
+	ready    atomic.Bool // has been sent the welcome that changes build on
 }
 
 func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, corsOrigins string, logger *slog.Logger) *Server {
@@ -334,6 +336,9 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.SetReadDeadline(time.Time{})
 	}
 
+	if r.URL.Query().Get("d") == "1" {
+		client.feed = &sim.Feed{PlayerID: client.playerID}
+	}
 	s.world.SetPlayerOnline(client.playerID, true)
 	s.mu.Lock()
 	s.clients[client] = true
@@ -341,6 +346,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 
 	go client.writeLoop()
 	s.sendWelcome(client)
+	client.ready.Store(true)
 	client.readLoop()
 }
 
@@ -393,7 +399,25 @@ func (s *Server) BroadcastSnapshots() {
 
 	now := time.Now().UnixMilli()
 	tick := s.seqCounter.Load()
+	s.world.BeginFrame()
 	for _, c := range clients {
+		if !c.ready.Load() {
+			continue
+		}
+		if c.feed != nil {
+			frame := s.world.EncodeFrame(c.feed)
+			if frame == nil {
+				continue
+			}
+			// Written by hand: encoding an envelope checks and copies its payload again.
+			msg := make([]byte, 0, len(frame)+80)
+			msg = fmt.Appendf(msg, `{"v":1,"type":"delta","seq":%d,"ts":%d,"payload":`, s.seqCounter.Add(1), now)
+			msg = append(append(msg, frame...), '}')
+			if !c.enqueue(msg) {
+				c.feed.Reset()
+			}
+			continue
+		}
 		snap, err := s.snapshotJSON(c.playerID, false)
 		if err != nil {
 			continue
@@ -429,13 +453,16 @@ func (s *Server) removeClient(c *wsClient) {
 	s.world.SetPlayerOnline(c.playerID, false)
 }
 
-func (c *wsClient) enqueue(data []byte) {
+// enqueue reports whether the message will be sent. A client that falls behind misses some.
+func (c *wsClient) enqueue(data []byte) bool {
 	if c.closed.Load() {
-		return
+		return false
 	}
 	select {
 	case c.send <- data:
+		return true
 	default:
+		return false
 	}
 }
 
@@ -524,6 +551,9 @@ func (c *wsClient) readLoop() {
 	}
 }
 
+// maxCatchUp is the most steps the world takes between two updates to players.
+const maxCatchUp = 5
+
 func (s *Server) StartTickLoop(ctx context.Context) {
 	hz := s.world.GetTickHz()
 	interval := time.Second / time.Duration(hz)
@@ -531,12 +561,21 @@ func (s *Server) StartTickLoop(ctx context.Context) {
 	go func() {
 		defer ticker.Stop()
 		dt := interval.Seconds()
+		next := time.Now().Add(interval)
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				s.world.Step(dt)
+				// The ticker skips beats when the server is busy. Extra steps keep game time right,
+				// up to a limit that lets an overloaded server recover.
+				for n := 0; n < maxCatchUp && !time.Now().Before(next.Add(-interval/2)); n++ {
+					s.world.Step(dt)
+					next = next.Add(interval)
+				}
+				if behind := time.Since(next); behind > interval {
+					next = time.Now()
+				}
 				s.BroadcastSnapshots()
 			}
 		}

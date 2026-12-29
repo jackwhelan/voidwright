@@ -3,7 +3,9 @@ import { VoidwrightSim } from '../sim-core/simulation';
 import type {
   ChatMessage,
   ClusterSummary,
+  DroneEntity,
   MultiplayerCommand,
+  ProjectileEntity,
   RemotePeerState,
   SimCommand,
   SimStateSnapshot,
@@ -140,6 +142,15 @@ export class LocalSimTransport implements SimTransport {
   }
 }
 
+const chartedSets = new WeakMap<object, Set<string>>();
+
+/** The list rarely changes, so it is not turned into a set again for every update. */
+function chartedSetOf(list: unknown[]): Set<string> {
+  let set = chartedSets.get(list);
+  if (!set) chartedSets.set(list, (set = new Set(list.map(String))));
+  return set;
+}
+
 export function hydrateWireSnapshot(
   raw: Record<string, unknown>,
   fallbackStars?: StarSystemDef[],
@@ -150,7 +161,7 @@ export function hydrateWireSnapshot(
     chartedRaw instanceof Set
       ? chartedRaw
       : Array.isArray(chartedRaw)
-        ? new Set<string>(chartedRaw.map(String))
+        ? chartedSetOf(chartedRaw)
         : new Set<string>();
   const base = raw as unknown as SimStateSnapshot;
   const knownStars =
@@ -226,6 +237,90 @@ export function interpolatePeers(
   return out;
 }
 
+type Tree = Record<string, unknown>;
+/** Number of the ship, x, y, vx, vy, angle, shield and hull. */
+type PeerMotion = [number, number, number, number, number, number, number, number];
+
+/** What changed since the last frame. docs/PROTOCOL.md describes it. */
+export interface WireDelta {
+  simTime: number;
+  /** Replaces everything the client had. */
+  full: boolean;
+  sys: {
+    set: Tree;
+    peers: { join?: [PeerMotion, RemotePeerState][]; move?: PeerMotion[]; gone?: number[] };
+    /** Only the fields that changed; null removes one. */
+    drones: { set?: (Partial<DroneEntity> & { id: string })[]; gone?: string[] };
+    shots: { set?: ProjectileEntity[]; gone?: string[] };
+  };
+  own: Tree;
+}
+
+/** Keeps a snapshot up to date from the changes the server sends. */
+export class SnapshotMirror {
+  private tree: Tree;
+  private peers = new Map<number, RemotePeerState>();
+  private drones = new Map<string, DroneEntity>();
+  private shots = new Map<string, ProjectileEntity>();
+
+  constructor(welcome: Tree) {
+    this.tree = welcome;
+  }
+
+  apply(delta: WireDelta): Tree {
+    const dt = delta.simTime - Number(this.tree.simTime ?? 0);
+    const groups: Record<string, Tree> = {};
+    for (const key of ['player', 'activeSystem', 'multiplayer']) groups[key] = { ...(this.tree[key] as Tree | undefined) };
+    const next: Tree = { ...this.tree, ...groups, simTime: delta.simTime };
+    // The server leaves out what clients can work out: planets keep their orbit, ships their course.
+    if (!delta.full) {
+      const planets = groups.activeSystem.planets as SimStateSnapshot['activeSystem']['planets'];
+      groups.activeSystem.planets = planets.map((p) => ({ ...p, orbitAngle: p.orbitAngle + p.orbitSpeed * dt }));
+    }
+    for (const fields of [delta.sys.set, delta.own]) {
+      for (const [path, value] of Object.entries(fields)) {
+        const dot = path.indexOf('.');
+        if (dot < 0) next[path] = value;
+        else groups[path.slice(0, dot)][path.slice(dot + 1)] = value;
+      }
+    }
+
+    if (delta.full) for (const list of [this.peers, this.drones, this.shots]) list.clear();
+    for (const s of this.shots.values()) s.life -= dt;
+    for (const p of [...this.peers.values(), ...this.shots.values()]) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    const { join = [], move = [], gone = [] } = delta.sys.peers;
+    for (const [motion, info] of join) {
+      this.peers.set(motion[0], info);
+      this.place(motion);
+    }
+    for (const motion of move) this.place(motion);
+    for (const n of gone) this.peers.delete(n);
+    groups.multiplayer.peers = [...this.peers.values()].filter((p) => p.playerId !== groups.multiplayer.playerId);
+
+    const { drones, shots } = delta.sys;
+    for (const change of drones.set ?? []) {
+      const drone = { ...this.drones.get(change.id), ...change } as DroneEntity;
+      for (const [key, value] of Object.entries(change)) if (value === null) delete drone[key as keyof DroneEntity];
+      this.drones.set(change.id, drone);
+    }
+    for (const id of drones.gone ?? []) this.drones.delete(id);
+    for (const shot of shots.set ?? []) this.shots.set(shot.id, shot);
+    for (const id of shots.gone ?? []) this.shots.delete(id);
+    groups.activeSystem.drones = [...this.drones.values()];
+    groups.activeSystem.projectiles = [...this.shots.values()];
+    this.tree = next;
+    return next;
+  }
+
+  private place([n, x, y, vx, vy, angle, shield, hull]: PeerMotion): void {
+    const p = this.peers.get(n);
+    if (p) Object.assign(p, { x, y, vx, vy, angle, shield, hull });
+  }
+}
+
 export class RemoteWsTransport implements SimTransport {
   readonly mode: TransportMode = 'multiplayer';
   connectionState: ConnectionState = 'connecting';
@@ -237,6 +332,7 @@ export class RemoteWsTransport implements SimTransport {
   private token: string;
   private ws: WebSocket | null = null;
   private latestSnapshot: SimStateSnapshot;
+  private mirror: SnapshotMirror | null = null;
   private cachedStars: StarSystemDef[] = [];
   private cachedClusters: ClusterSummary[] = [];
   private peerTargets: RemotePeerState[] = [];
@@ -336,9 +432,10 @@ export class RemoteWsTransport implements SimTransport {
     this.connectionState = this.reconnectAttempts > 0 ? 'reconnecting' : 'connecting';
     try {
       const sep = this.wsUrl.includes('?') ? '&' : '?';
-      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}${this.compress ? '&z=1' : ''}`;
+      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1${this.compress ? '&z=1' : ''}`;
       const ws = new WebSocket(url);
       this.ws = ws;
+      this.mirror = null;
 
       ws.onopen = () => {
         this.connectionState = 'connected';
@@ -353,10 +450,14 @@ export class RemoteWsTransport implements SimTransport {
           const env = JSON.parse(String(ev.data)) as { v: number; type: string; payload: Record<string, unknown> };
           if (!env || env.v !== 1) return;
           if ((env.type === 'welcome' || env.type === 'snapshot') && env.payload?.snapshot) {
-            this.applyIncomingSnapshot(env.payload.snapshot as Record<string, unknown>);
+            const snapshot = env.payload.snapshot as Tree;
+            this.applyIncomingSnapshot(snapshot);
+            if (env.type === 'welcome') this.mirror = new SnapshotMirror(snapshot);
             if (env.type === 'welcome') this.onWelcome?.();
             // A new connection starts with no planet open on the server.
             if (env.type === 'welcome' && this.viewedPlanetId) this.dispatch({ type: 'VIEW_PLANET', planetId: this.viewedPlanetId });
+          } else if (env.type === 'delta' && this.mirror) {
+            this.applyIncomingSnapshot(this.mirror.apply(env.payload as unknown as WireDelta));
           } else if (env.type === 'surface') {
             this.surface = env.payload as unknown as SimStateSnapshot['surface'];
           } else if (env.type === 'pong') {

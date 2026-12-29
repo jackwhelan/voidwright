@@ -51,6 +51,7 @@ type PlayerSession struct {
 	LingerLeft        float64 // seconds a disconnected ship remains in the world
 	BoardDay          int64   // which day's bounties BoardKills counts for
 	BoardKills        []int
+	commands          int     // counts orders, whose results are sent without delay
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
@@ -101,6 +102,8 @@ type World struct {
 	bpcs             map[string][]catalog.BlueprintCopy
 	chat             []catalog.ChatMessage
 	nextID           int64
+	frameNo          int64                  // counts BeginFrame
+	sysFeeds         map[string]*systemFeed // systems someone is watching
 	nextProjID       int64
 	nextWreckID      int64
 	nextVisitID      int64
@@ -124,6 +127,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	}
 	w := &World{
 		worldSeed:        worldSeed,
+		sysFeeds:         make(map[string]*systemFeed),
 		tickHz:           tickHz,
 		store:            st,
 		stars:            uni.Stars,

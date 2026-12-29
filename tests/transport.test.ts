@@ -11,8 +11,10 @@ import {
   LocalSimTransport,
   normalizeAngle,
   RemoteWsTransport,
+  SnapshotMirror,
+  type WireDelta,
 } from '../src/client-view/transport';
-import type { RemotePeerState } from '../src/sim-core/types';
+import type { RemotePeerState, SimStateSnapshot } from '../src/sim-core/types';
 
 describe('SimTransport & multiplayer helpers', () => {
   it('LocalSimTransport starts in solo mode, steps deterministically, and ignores MP-only commands', () => {
@@ -119,6 +121,45 @@ describe('SimTransport & multiplayer helpers', () => {
     // Disappearing peers pruned
     interpolatePeers(displayed, [], 0.5);
     expect(displayed.size).toBe(0);
+  });
+
+  it('SnapshotMirror keeps a snapshot up to date from changes', () => {
+    const orbit = { id: 'pl', orbitAngle: 1, orbitSpeed: 0.5 };
+    const info = (playerId: string) => ({ playerId, callsign: playerId, hullId: 'vesper', maxHull: 120 }) as RemotePeerState;
+    const m = new SnapshotMirror({ simTime: 5, knownStars: ['kept'], player: { x: 0 } });
+    const frame = (d: Partial<WireDelta>): WireDelta => ({ simTime: 10, full: false, sys: { set: {}, peers: {}, drones: {}, shots: {} }, own: {}, ...d });
+
+    const first = m.apply(
+      frame({
+        full: true,
+        sys: {
+          set: { 'activeSystem.planets': [orbit], 'multiplayer.onlineCount': 2 },
+          peers: { join: [[[1, 0, 0, 0, 0, 0, 95, 120], info('me')], [[2, 100, 50, 20, -10, 0, 95, 120], info('other')]] },
+          drones: { set: [{ id: 'd', x: 3, hull: 9, beam: { angle: 1, secLeft: 1 } }] },
+          shots: { set: [{ id: 's', x: 0, y: 0, vx: 10, vy: 0, life: 9, damage: 1, fromPlayer: false, color: '#fff' }] },
+        },
+        own: { 'player.x': 7, 'player.credits': 120, 'multiplayer.playerId': 'me', scanPulse: null },
+      }),
+    ) as unknown as SimStateSnapshot;
+    expect(first.knownStars).toEqual(['kept']);
+    expect(first.player.credits).toBe(120);
+    expect(first.multiplayer!.peers.map((p) => p.playerId)).toEqual(['other']);
+
+    // Nothing about the other ship or the planet: both move on by themselves.
+    const second = m.apply(frame({ simTime: 12, own: { 'player.x': 9 } })) as unknown as SimStateSnapshot;
+    expect(second.player.x).toBe(9);
+    expect(second.player.credits).toBe(120);
+    expect(second.multiplayer!.peers[0]).toMatchObject({ x: 140, y: 30, callsign: 'other' });
+    expect(second.activeSystem.planets[0].orbitAngle).toBe(2);
+    expect(second.activeSystem.projectiles[0]).toMatchObject({ x: 20, life: 7 });
+    expect(first.player.x).toBe(7);
+
+    const third = m.apply(frame({ simTime: 13, sys: { set: {}, drones: {}, shots: {}, peers: { move: [[2, 0, 0, 0, 0, 1, 60, 80]] } } })) as unknown as SimStateSnapshot;
+    expect(third.multiplayer!.peers[0]).toMatchObject({ x: 0, vx: 0, shield: 60, hull: 80 });
+    const last = m.apply(frame({ simTime: 14, sys: { set: {}, shots: { gone: ['s'] }, drones: { set: [{ id: 'd', hull: 5, beam: null }] } as never, peers: { gone: [2] } } })) as unknown as SimStateSnapshot;
+    expect(last.multiplayer!.peers).toEqual([]);
+    expect(last.activeSystem.projectiles).toEqual([]);
+    expect(last.activeSystem.drones).toEqual([{ id: 'd', x: 3, hull: 5 }]);
   });
 
   it('computeReconnectBackoffMs grows exponentially and caps at 15s', () => {
