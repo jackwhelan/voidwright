@@ -11,3 +11,4 @@ server/bin/
 *.db-wal
 *.db-shm
 .env
+smoke/

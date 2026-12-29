@@ -1191,7 +1191,7 @@ body {
   .vw-topbar {
     height: auto;
     min-height: 46px;
-    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+    padding: calc(6px + var(--safe-area-inset-top, env(safe-area-inset-top))) 10px 6px;
     gap: 8px;
   }
   .vw-logo,
@@ -1441,7 +1441,7 @@ body {
     border-left: none;
     border-right: none;
     border-bottom: none;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
   }
   .vw-modal-header {
     padding: 12px 14px;
@@ -1482,7 +1482,7 @@ body {
     flex-shrink: 0;
     background: var(--bg-panel-solid);
     border-top: 1px solid var(--border-strong);
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    padding: 4px 4px calc(4px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
     z-index: 26;
   }
   .vw-nav-btn {
@@ -2096,5 +2096,104 @@ body {
   }
   .vw-rover-pill {
     top: 48px;
+  }
+}
+
+/* ---------- App start screen ---------- */
+.vw-start {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  overflow-y: auto;
+  padding: calc(24px + var(--safe-area-inset-top, env(safe-area-inset-top))) 20px calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  background: radial-gradient(ellipse at 50% 0%, #14212f 0%, var(--bg-void) 60%);
+}
+.vw-start.hidden {
+  display: none;
+}
+.vw-start-inner {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+}
+.vw-start-title {
+  margin-bottom: 28px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+#start-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#start-body .vw-btn {
+  min-height: 48px;
+  justify-content: center;
+  font-size: 15px;
+}
+.vw-start-tabs .vw-tab {
+  flex: 1;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+.vw-start-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.vw-start-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+/* 16px keeps phones from zooming in on a focused field. */
+.vw-start .vw-input {
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+}
+.vw-start-server summary {
+  padding: 8px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.vw-start-msg {
+  margin: 0;
+  color: var(--accent-amber);
+  font-size: 14px;
+}
+.vw-start-update {
+  padding: 12px;
+  border: 1px solid var(--accent-teal);
+  border-radius: 8px;
+  background: var(--accent-teal-dim);
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: center;
+}
+.vw-start-busy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 120px;
+  color: var(--text-secondary);
+}
+.vw-start-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-teal);
+  border-radius: 50%;
+  animation: vw-start-spin 0.9s linear infinite;
+}
+@keyframes vw-start-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -99,15 +99,46 @@ TEST_DATABASE_URL='postgres://user:password@127.0.0.1:5432/postgres?sslmode=disa
 
 ---
 
-## 3. Mobile App Packaging (Capacitor)
+## 3. Android App
 
-The repository includes `capacitor.config.json` (`com.voidwright.app`, `webDir: "dist"`, `androidScheme: "https"`). Service worker registration in `src/main.ts` automatically skips inside native Capacitor WebViews.
+The app is the same client in a native shell ([Capacitor](https://capacitorjs.com)), in `android/`. It opens on a sign-in screen for `wss://voidwright.jackwhelan.dev/ws`, or plays offline. It needs Android 8 or newer.
 
+`.github/workflows/android.yml` builds it on every change to the client and starts it on an emulator. On `main` it also publishes `voidwright.apk` as a GitHub release, once the signing key below exists. The newest version is always at:
+
+https://github.com/jackwhelan/voidwright/releases/latest/download/voidwright.apk
+
+Update the server whenever a new app is published, so both understand the same commands. The app tells players when a newer version is out.
+
+### Signing Key
+
+Android only installs an update signed with the same key as the version it replaces. **Keep the key and its password safe: without them, players have to uninstall the app before they can install a new version.** Anyone who has them can publish updates that look like yours.
+
+Make the key once, on any Linux machine:
+```bash
+mkdir -m 700 ~/app-key && cd ~/app-key
+openssl rand -hex 16 > password.txt
+openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj "/CN=Voidwright" -keyout key.pem -out cert.pem
+openssl pkcs12 -export -inkey key.pem -in cert.pem -name voidwright -passout file:password.txt -out voidwright.p12
+```
+On GitHub, open Settings → Secrets and variables → Actions, and add two repository secrets:
+
+| Name | Value |
+| :--- | :--- |
+| `ANDROID_KEYSTORE` | Output of `base64 -w0 voidwright.p12` |
+| `ANDROID_KEYSTORE_PASSWORD` | Contents of `password.txt` |
+
+Then copy `voidwright.p12` and `password.txt` somewhere safe and delete the folder.
+
+### Building It Yourself
+
+This needs the Android SDK and Java 21. The result is a debug app for testing:
 ```bash
 npm ci
-npm run build
-npm install -D @capacitor/cli @capacitor/core @capacitor/android @capacitor/ios
-npx cap add android   # or ios on macOS
-npx cap sync
-npx cap open android  # opens Android Studio for APK / AAB build
+npm run android
+cd android && ./gradlew assembleDebug
 ```
+Set `VITE_SERVER_URL` during `npm run android` to use another server.
+
+### iPhone
+
+Not built yet. It needs a Mac to build and a paid Apple developer account to share. Until then, iPhone players can open the website and use Share → Add to Home Screen.

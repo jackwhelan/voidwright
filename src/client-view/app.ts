@@ -46,16 +46,21 @@ import {
   renderMpSettingsHtml,
   renderOrdersTabHtml,
 } from './mp-ui';
+import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
+import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { type CameraState, TacticalRenderer, type ViewMode, MIN_MAP_ZOOM } from './renderer';
 import {
   authenticateServer,
   guestTokenKey,
+  loadSession,
   LocalSimTransport,
   RemoteWsTransport,
   SAVE_STORAGE_KEY,
+  type SavedSession,
+  saveSession,
   type SimTransport,
 } from './transport';
 
@@ -71,6 +76,20 @@ interface WakeLockSentinelLike {
   release(): Promise<void>;
 }
 
+const AUTH_ERRORS: Record<string, string> = {
+  'invalid credentials': 'Wrong callsign or password.',
+  'callsign unavailable': 'That callsign is taken. Try another one.',
+  'callsign already in use': 'That callsign is taken. Try another one.',
+  'callsign already registered': 'That callsign has an account. Sign in with its password.',
+};
+
+function explainAuthError(message: string): string {
+  return AUTH_ERRORS[message] ?? `Couldn't sign in: ${message}`;
+}
+
+/** How long the phone app stays online in the background. */
+const BACKGROUND_GRACE_MS = 20_000;
+
 export class VoidwrightApp {
   private worldSeed: number;
   private transport: SimTransport;
@@ -78,6 +97,8 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null };
+  private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
 
   private mode: ViewMode = 'system';
@@ -153,16 +174,20 @@ export class VoidwrightApp {
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
-    // Auto-connect to multiplayer ONLY when explicitly requested via ?server= query param
-    try {
-      const serverParam = new URLSearchParams(window.location.search).get('server');
-      if (serverParam) {
-        this.mpState.serverUrl = serverParam;
-        void this.connectMultiplayer('guest');
-      }
-    } catch {
-      // Ignore query-param errors
-    }
+    // The website goes online only when the address asks for a server. The app starts at its sign-in screen.
+    const serverParam = new URLSearchParams(window.location.search).get('server');
+    if (serverParam) this.mpState.serverUrl = serverParam;
+    const session = loadSession();
+    if (session && (isNativeApp || session.url === serverParam)) this.enterShard(session);
+    else if (serverParam) void this.connectMultiplayer('guest');
+    else if (isNativeApp) this.openStart();
+    void bindBackButton(() => this.goBack());
+    void findAppUpdate().then((url) => {
+      if (!url) return;
+      this.start.updateUrl = url;
+      if (this.start.open) this.renderStart();
+      else this.showToast('A new version of the app is ready. Open Shard / Settings to get it.', 'info');
+    });
 
     requestAnimationFrame(this.loop);
   }
@@ -258,20 +283,28 @@ export class VoidwrightApp {
     return true;
   }
 
-  private async connectMultiplayer(actionOverride?: 'guest' | 'register' | 'login', password?: string): Promise<void> {
+  private async connectMultiplayer(
+    actionOverride?: 'guest' | 'register' | 'login',
+    password?: string,
+    callsignOverride?: string,
+  ): Promise<void> {
     if (this.blockLeavingCombat()) return;
     const action = actionOverride ?? this.mpState.authMode;
     const url = this.mpState.serverUrl.trim();
-    const callsign = this.mpState.callsign.trim() || 'Pilot';
+    const callsign = (callsignOverride ?? this.mpState.callsign).trim() || 'Pilot';
     if (!/^wss?:\/\//i.test(url)) {
-      this.mpState.statusMsg = 'Server URL must start with ws:// or wss://';
-      this.renderMpModal(true);
+      this.reportConnection('Server URL must start with ws:// or wss://');
       return;
     }
 
-    this.mpState.statusMsg = 'Authenticating with shard...';
-    this.renderMpModal(true);
+    // Someone already signed in here goes straight back to their pilot.
+    const saved = loadSession();
+    if (action === 'guest' && saved?.url === url && saved.callsign.toLowerCase() === callsign.toLowerCase()) {
+      this.enterShard(saved);
+      return;
+    }
 
+    this.reportConnection('Authenticating with shard...', true);
     try {
       let guestToken: string | null = null;
       try {
@@ -280,40 +313,147 @@ export class VoidwrightApp {
         // Ignore storage errors
       }
       const auth = await authenticateServer(url, action, callsign, password, guestToken);
+      const session = { url, callsign: auth.callsign, token: auth.token, guest: action === 'guest' };
       try {
-        if (action === 'guest') window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
+        if (session.guest) window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
+        else window.localStorage.removeItem(guestTokenKey(url, auth.callsign));
         window.localStorage.setItem('voidwright_mp_url', url);
         window.localStorage.setItem('voidwright_mp_callsign', auth.callsign);
       } catch {
         // Ignore storage errors
       }
-      this.persistSave();
-      const fallback = this.transport.getSnapshot();
-      this.transport.disconnect?.();
-
-      const ws = new RemoteWsTransport(url, auth.token, fallback);
-      ws.onChat = () => {
-        if (this.commsOpen) this.renderCommsDrawer(this.transport.getSnapshot(), true);
-      };
-      ws.onError = (msg) => {
-        this.showToast(msg, 'warn');
-        this.mpState.statusMsg = msg;
-        if (this.mpModalOpen) this.renderMpModal(true);
-      };
-      this.transport = ws;
-      this.mpState.callsign = auth.callsign;
-      this.mpState.statusMsg = `Connected as ${auth.callsign}`;
-      this.lastModalKey = '';
-      this.lastInspectorKey = '';
-      this.lastContactsKey = '';
-      this.lastEmpireKey = '';
-      this.lastCommsKey = '';
-      this.renderHud(this.transport.getSnapshot(), true);
-      if (this.mpModalOpen) this.renderMpModal(true);
+      saveSession(session);
+      this.enterShard(session);
     } catch (err) {
-      this.mpState.statusMsg = `Auth failed: ${err instanceof Error ? err.message : String(err)}`;
+      const offline = err instanceof TypeError;
+      this.reportConnection(
+        offline
+          ? "Can't reach the server. Check your connection, or play offline."
+          : explainAuthError(err instanceof Error ? err.message : String(err)),
+      );
+    }
+  }
+
+  /** Shows how signing in is going, on whichever screen started it. */
+  private reportConnection(message: string, busy = false): void {
+    this.mpState.statusMsg = message;
+    if (this.start.open) {
+      this.start.busy = busy;
+      this.start.message = busy ? '' : message;
+      this.renderStart();
+    } else {
       this.renderMpModal(true);
     }
+  }
+
+  private enterShard(session: SavedSession): void {
+    this.persistSave();
+    const fallback = this.transport.getSnapshot();
+    this.transport.disconnect?.();
+
+    const ws = new RemoteWsTransport(session.url, session.token, fallback, isNativeApp);
+    ws.onChat = () => {
+      if (this.commsOpen) this.renderCommsDrawer(this.transport.getSnapshot(), true);
+    };
+    ws.onError = (msg) => {
+      this.mpState.statusMsg = msg;
+      if (this.start.open) {
+        this.start.message = "Can't reach the server. Trying again…";
+        this.renderStart();
+        return;
+      }
+      this.showToast(msg, 'warn');
+      if (this.mpModalOpen) this.renderMpModal(true);
+    };
+    ws.onWelcome = () => this.closeStart();
+    ws.onRejected = () => {
+      this.returnToSolo();
+      this.signOut('Your sign-in is no longer valid. Please sign in again.');
+    };
+    this.transport = ws;
+    this.mpState.serverUrl = session.url;
+    this.mpState.callsign = session.callsign;
+    this.mpState.statusMsg = `Connected as ${session.callsign}`;
+    this.lastModalKey = '';
+    this.lastInspectorKey = '';
+    this.lastContactsKey = '';
+    this.lastEmpireKey = '';
+    this.lastCommsKey = '';
+    this.renderHud(this.transport.getSnapshot(), true);
+    if (this.mpModalOpen) this.renderMpModal(true);
+    // Until the server answers, the app has nothing true to show.
+    if (isNativeApp) this.openStart('', true);
+  }
+
+  private signOut(message = ''): void {
+    if (this.blockLeavingCombat()) return;
+    saveSession(null);
+    if (this.transport.mode === 'multiplayer') this.returnToSolo();
+    this.mpState.statusMsg = message || 'Signed out.';
+    if (isNativeApp) {
+      this.closeMpModal();
+      this.openStart(message);
+    } else {
+      this.openMpModal();
+    }
+  }
+
+  private openStart(message = '', busy = false): void {
+    this.start.open = true;
+    this.start.busy = busy;
+    this.start.message = message;
+    document.getElementById('start-screen')?.classList.remove('hidden');
+    this.renderStart();
+  }
+
+  private closeStart(): void {
+    if (!this.start.open) return;
+    this.start.open = false;
+    this.start.busy = false;
+    document.getElementById('start-screen')?.classList.add('hidden');
+    this.lastToastEventId = this.transport.getSnapshot().events[0]?.id ?? 0;
+  }
+
+  private renderStart(): void {
+    const body = document.getElementById('start-body');
+    if (!body || !this.start.open) return;
+    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl);
+    const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
+    const server = body.querySelector<HTMLInputElement>('#start-server');
+    callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
+    server?.addEventListener('input', () => (this.mpState.serverUrl = server.value));
+    body.querySelectorAll<HTMLButtonElement>('[data-start-mode]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.start.mode = b.dataset.startMode as StartMode;
+        this.start.message = '';
+        this.renderStart();
+      }),
+    );
+    body.querySelector('#start-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
+    });
+    body.querySelector('#start-offline')?.addEventListener('click', () => {
+      if (this.transport.mode === 'multiplayer') this.returnToSolo();
+      this.closeStart();
+    });
+  }
+
+  /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
+  private goBack(): boolean {
+    if (this.start.open) return false;
+    if (this.commsOpen) this.toggleCommsDrawer();
+    else if (this.mpModalOpen) this.closeMpModal();
+    else if (this.mobileSheet) this.closeMobileSheet();
+    else if (this.empireModalOpen) this.closeEmpireModal();
+    else if (this.planetScreen.isOpen) this.planetScreen.close();
+    else if (this.mode === 'archipelago') this.setMode('system');
+    else return false;
+    return true;
+  }
+
+  private remote(): RemoteWsTransport | null {
+    return this.transport instanceof RemoteWsTransport ? this.transport : null;
   }
 
   private returnToSolo(): void {
@@ -371,10 +511,16 @@ export class VoidwrightApp {
       if (document.visibilityState === 'hidden') {
         this.persistSave();
         void this.updateWakeLock(false);
-      } else if (this.transport.getSnapshot().player.jumpTransit) {
-        void this.updateWakeLock(true);
+        // A quick look at another app keeps the connection. Longer than that would only use up data.
+        if (isNativeApp) this.suspendTimer = window.setTimeout(() => this.remote()?.suspend(), BACKGROUND_GRACE_MS);
+        return;
       }
+      if (this.suspendTimer !== null) window.clearTimeout(this.suspendTimer);
+      this.suspendTimer = null;
+      this.remote()?.resume();
+      if (this.transport.getSnapshot().player.jumpTransit) void this.updateWakeLock(true);
     });
+    window.addEventListener('online', () => this.remote()?.resume());
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -964,7 +1110,8 @@ export class VoidwrightApp {
     const dt = Math.min(0.08, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
 
-    this.transport.step(dt);
+    // Solo waits behind the start screen.
+    if (!this.start.open || this.transport.mode === 'multiplayer') this.transport.step(dt);
     const snap = this.transport.getSnapshot();
 
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
@@ -1384,7 +1531,15 @@ export class VoidwrightApp {
       this.audio.isMuted(),
       Boolean(this.deferredInstallPrompt),
       this.mpState,
+      loadSession(),
+      isNativeApp,
     );
+    if (this.start.updateUrl) {
+      body.insertAdjacentHTML(
+        'afterbegin',
+        `<a class="vw-start-update" style="display:block;margin-bottom:12px" href="${escapeHtml(this.start.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`,
+      );
+    }
 
     const urlEl = body.querySelector<HTMLInputElement>('#mp-server-url');
     const csEl = body.querySelector<HTMLInputElement>('#mp-callsign');
@@ -1404,6 +1559,12 @@ export class VoidwrightApp {
 
     body.querySelector('#btn-mp-connect')?.addEventListener('click', () => {
       void this.connectMultiplayer(this.mpState.authMode, pwEl?.value);
+    });
+    body.querySelector('#btn-mp-signout')?.addEventListener('click', () => this.signOut());
+    body.querySelector('#btn-mp-keep')?.addEventListener('click', () => {
+      const session = loadSession();
+      const password = body.querySelector<HTMLInputElement>('#mp-keep-password')?.value;
+      if (session) void this.connectMultiplayer('register', password, session.callsign);
     });
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {

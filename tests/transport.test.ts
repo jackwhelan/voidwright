@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { escapeHtml } from '../src/client-view/empire-ui';
+import { isNewerBuild } from '../src/client-view/native';
 import {
   authenticateServer,
   computeReconnectBackoffMs,
@@ -9,6 +10,7 @@ import {
   lerpAngle,
   LocalSimTransport,
   normalizeAngle,
+  RemoteWsTransport,
 } from '../src/client-view/transport';
 import type { RemotePeerState } from '../src/sim-core/types';
 
@@ -133,7 +135,7 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(escaped).toBe('&lt;img src=x onerror=&quot;alert(&#39;xss&#39;)&quot;&gt;&amp;');
   });
 
-  it('sends the saved guest token only for guest auth, and scopes it per server and callsign', async () => {
+  it('sends the saved guest token to resume or upgrade a guest, never to log in, and scopes it per server and callsign', async () => {
     const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
       new Response(JSON.stringify({ playerId: 'p1', callsign: 'Nav', token: 'new' }), { status: 201 }),
     );
@@ -141,13 +143,97 @@ describe('SimTransport & multiplayer helpers', () => {
     try {
       await authenticateServer('wss://a.example/ws', 'guest', 'Nav', undefined, 'saved');
       await authenticateServer('wss://a.example/ws', 'guest', 'Nav');
+      await authenticateServer('wss://a.example/ws', 'register', 'Nav', 'secret1', 'saved');
       await authenticateServer('wss://a.example/ws', 'login', 'Nav', 'secret1', 'saved');
     } finally {
       vi.unstubAllGlobals();
     }
     const auth = fetchMock.mock.calls.map(([, init]) => new Headers(init.headers).get('Authorization'));
-    expect(auth).toEqual(['Bearer saved', null, null]);
+    expect(auth).toEqual(['Bearer saved', null, 'Bearer saved', null]);
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).toBe(guestTokenKey('wss://a.example/ws', 'nav'));
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).not.toBe(guestTokenKey('wss://b.example/ws', 'Nav'));
+  });
+
+  describe('RemoteWsTransport connection', () => {
+    class FakeSocket {
+      static OPEN = 1;
+      static all: FakeSocket[] = [];
+      readyState = 1;
+      onopen: (() => void) | null = null;
+      onmessage: ((ev: { data: string }) => void) | null = null;
+      onclose: ((ev: { code: number }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(readonly url: string) {
+        FakeSocket.all.push(this);
+      }
+      send(): void {}
+      close(): void {
+        this.onclose?.({ code: 1005 });
+      }
+    }
+
+    beforeEach(() => {
+      FakeSocket.all = [];
+      vi.useFakeTimers();
+      vi.stubGlobal('WebSocket', FakeSocket);
+      vi.stubGlobal('window', { setTimeout });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    const open = (compress = false) => {
+      const t = new RemoteWsTransport('wss://a.example/ws', 'tok', new LocalSimTransport().getSnapshot(), compress);
+      FakeSocket.all[0].onopen?.();
+      return t;
+    };
+
+    it('asks for compression only when told to', () => {
+      open();
+      open(true);
+      expect(FakeSocket.all.map((s) => s.url.includes('z=1'))).toEqual([false, true]);
+    });
+
+    it('stays offline while suspended, and reconnects at once on resume', () => {
+      const t = open();
+      t.suspend();
+      vi.advanceTimersByTime(60_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(t.connectionState).toBe('disconnected');
+      t.resume();
+      expect(FakeSocket.all).toHaveLength(2);
+      FakeSocket.all[1].onopen?.();
+      expect(t.connectionState).toBe('connected');
+      t.resume();
+      expect(FakeSocket.all).toHaveLength(2);
+    });
+
+    it('replaces a connection that has gone silent', () => {
+      const t = open();
+      vi.advanceTimersByTime(5000);
+      t.step(0.05);
+      expect(FakeSocket.all).toHaveLength(1);
+      vi.advanceTimersByTime(2000);
+      t.step(0.05);
+      expect(FakeSocket.all).toHaveLength(2);
+    });
+
+    it('stops retrying when the server rejects the login', () => {
+      const t = open();
+      const rejected = vi.fn();
+      t.onRejected = rejected;
+      FakeSocket.all[0].onclose?.({ code: 4001 });
+      vi.advanceTimersByTime(60_000);
+      expect(rejected).toHaveBeenCalledOnce();
+      expect(FakeSocket.all).toHaveLength(1);
+    });
+  });
+
+  it('offers an app update only for a newer published build', () => {
+    expect(isNewerBuild('android-12', 11)).toBe(true);
+    expect(isNewerBuild('android-11', 11)).toBe(false);
+    expect(isNewerBuild('v99', 11)).toBe(false);
+    expect(isNewerBuild('android-12', 0)).toBe(false);
   });
 });

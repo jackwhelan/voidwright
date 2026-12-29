@@ -3,7 +3,8 @@ import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
-import type { ConnectionState, TransportMode } from './transport';
+import { DEFAULT_SERVER_URL } from './native';
+import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
 export interface MpUiState {
   serverUrl: string;
@@ -15,7 +16,7 @@ export interface MpUiState {
 }
 
 export function createInitialMpUiState(): MpUiState {
-  let savedUrl = 'ws://localhost:8080/ws';
+  let savedUrl = DEFAULT_SERVER_URL;
   let savedCallsign = 'Pilot-' + Math.floor(100 + Math.random() * 899);
   try {
     const params = new URLSearchParams(window.location.search);
@@ -42,6 +43,8 @@ export function renderMpSettingsHtml(
   muted: boolean,
   canInstallPwa: boolean,
   st: MpUiState,
+  session: SavedSession | null = null,
+  native = false,
 ): string {
   const connBadge =
     mode === 'solo'
@@ -70,9 +73,24 @@ export function renderMpSettingsHtml(
       ${st.statusMsg ? `<div class="vw-mono-dim text-amber" style="margin:6px 0;">${escapeHtml(st.statusMsg)}</div>` : ''}
       <div class="vw-btn-row" style="margin-top:8px;">
         <button id="btn-mp-connect" type="button" class="vw-btn vw-btn-xs vw-btn-accent">${mode === 'multiplayer' ? 'Reconnect' : 'Connect to Shard'}</button>
+        ${session ? '<button id="btn-mp-signout" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Sign Out</button>' : ''}
         ${mode === 'multiplayer' ? '<button id="btn-mp-solo" type="button" class="vw-btn vw-btn-xs vw-btn-amber">Return to Solo Offline</button>' : ''}
       </div>
     </div>
+    ${
+      mode === 'multiplayer' && session?.guest
+        ? `<div class="vw-card" data-testid="keep-pilot">
+      <div class="vw-card-title">Keep ${escapeHtml(session.callsign)}</div>
+      <p class="vw-muted-note">This pilot only exists on this device. Set a password to play it anywhere.</p>
+      <div class="vw-form-grid" style="margin-top:8px;">
+        <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password (6+ chars)" />
+      </div>
+      <div class="vw-btn-row" style="margin-top:8px;">
+        <button id="btn-mp-keep" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Create Account</button>
+      </div>
+    </div>`
+        : ''
+    }
     <div class="vw-card">
       <div class="vw-card-title">Audio, Mobile App &amp; Local Save</div>
       <div class="vw-btn-row">
@@ -80,7 +98,7 @@ export function renderMpSettingsHtml(
         ${canInstallPwa ? '<button id="btn-install-pwa" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Install Voidwright App</button>' : ''}
         <button id="btn-desktop-reset-save" type="button" class="vw-btn vw-btn-xs vw-btn-danger">${st.resetArmed ? 'Confirm Reset Save!' : 'Reset Local Save'}</button>
       </div>
-      ${!canInstallPwa ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
+      ${!canInstallPwa && !native ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
     </div>
   `;
 }

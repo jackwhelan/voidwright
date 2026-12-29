@@ -192,3 +192,76 @@ func TestGuestCallsignCannotBeTakenOver(t *testing.T) {
 		t.Fatalf("owner resume: got %d %v", code, body)
 	}
 }
+
+func TestAppsCanSignInAndCompress(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := sim.NewWorld(42077, 10, st)
+	if err != nil {
+		t.Fatalf("world: %v", err)
+	}
+	authSvc := auth.NewService("test-secret-0123456789")
+	ts := httptest.NewServer(NewServer(w, st, authSvc, "Test Shard", "https://site.example", nil).Handler())
+	defer ts.Close()
+
+	post := func(path, body, token, origin string) (*http.Response, map[string]string) {
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+path, strings.NewReader(body))
+		req.Header.Set("Origin", origin)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		out := map[string]string{}
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		return resp, out
+	}
+
+	resp, guest := post("/api/auth/guest", `{"callsign":"Phone"}`, "", "https://localhost")
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "https://localhost" {
+		t.Fatalf("the app is not allowed to sign in: %q", got)
+	}
+	if resp, _ := post("/api/auth/guest", `{"callsign":"Evil"}`, "", "https://evil.example"); resp.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatal("other websites must not be allowed")
+	}
+
+	// A guest keeps their pilot when creating an account, but only under their own callsign.
+	if _, out := post("/api/auth/register", `{"callsign":"Someone","password":"secret1"}`, guest["token"], ""); out["playerId"] == guest["playerId"] {
+		t.Fatal("a guest was upgraded under another callsign")
+	}
+	if _, out := post("/api/auth/register", `{"callsign":"phone","password":"secret1"}`, guest["token"], ""); out["playerId"] != guest["playerId"] || out["callsign"] != "Phone" {
+		t.Fatalf("guest upgrade: %v", out)
+	}
+	if _, out := post("/api/auth/login", `{"callsign":"Phone","password":"secret1"}`, "", ""); out["playerId"] != guest["playerId"] {
+		t.Fatalf("login after upgrade: %v", out)
+	}
+
+	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?token="
+	dialer := websocket.Dialer{EnableCompression: true}
+	for query, want := range map[string]bool{"": false, "&z=1": true} {
+		conn, resp, err := dialer.Dial(wsURL+guest["token"]+query, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(resp.Header.Get("Sec-WebSocket-Extensions"), "permessage-deflate"); got != want {
+			t.Fatalf("compression with %q: %v, want %v", query, got, want)
+		}
+		if _, data, err := conn.ReadMessage(); err != nil || !strings.Contains(string(data), `"type":"welcome"`) {
+			t.Fatalf("welcome with %q: %v", query, err)
+		}
+		_ = conn.Close()
+	}
+
+	for name, token := range map[string]string{"forged": "x.y", "unknown player": authSvc.IssueToken("p-gone", "Gone")} {
+		conn, _, err := dialer.Dial(wsURL+token, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := conn.ReadMessage(); !websocket.IsCloseError(err, closeSignInAgain) {
+			t.Fatalf("%s login: got %v, want close code %d", name, err, closeSignInAgain)
+		}
+		_ = conn.Close()
+	}
+}
