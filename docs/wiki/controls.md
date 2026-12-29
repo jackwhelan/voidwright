@@ -12,7 +12,7 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | Drag | Look around |
 | Pinch | Zoom |
 | **Ping** button | Scan for new systems |
-| Re-center button | Follow your ship again |
+| Round target button (map only) | Center the map on your ship |
 
 The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
 

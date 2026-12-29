@@ -606,15 +606,9 @@ export class VoidwrightApp {
 
     // Camera Re-Center button
     document.getElementById('btn-recenter')?.addEventListener('click', () => {
-      const snap = this.transport.getSnapshot();
-      this.cameraFollow = true;
-      if (this.mode === 'system') {
-        this.cam.sysX = snap.player.x;
-        this.cam.sysY = snap.player.y;
-      } else {
-        this.cam.mapX = snap.activeSystem.star.x;
-        this.cam.mapY = snap.activeSystem.star.y;
-      }
+      const { star } = this.transport.getSnapshot().activeSystem;
+      this.cam.mapX = star.x;
+      this.cam.mapY = star.y;
     });
 
     document.getElementById('btn-pause')?.addEventListener('click', () => {
@@ -1659,8 +1653,11 @@ export class VoidwrightApp {
       Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
 
     const setFabOffset = (up: boolean) => {
+      // The system view already follows the ship.
+      const onMap = this.mode === 'archipelago';
+      recenterBtn?.classList.toggle('hidden', !onMap);
       if (recenterBtn) recenterBtn.style.bottom = up ? '164px' : '54px';
-      if (pingFab) pingFab.style.bottom = up ? '210px' : '100px';
+      if (pingFab) pingFab.style.bottom = `${(up ? 164 : 54) + (onMap ? 46 : 0)}px`;
     };
 
     if (hideAll) {

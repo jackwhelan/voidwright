@@ -39,5 +39,5 @@ Or run via Docker Compose — see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Controls
 
-- **Mobile / Touch**: Tap to select, tap quick-action bar (`Mine`, `Dock`, `Deploy`, `Jump`), drag to pan, pinch to zoom, exact 5-tab bottom bar (`System`, `Map`, `Contacts`, `Empire`, `Ship`), floating `Ping` & `Re-center` buttons.
+- **Mobile / Touch**: Tap to select, tap empty space to fly there, tap quick-action bar (`Mine`, `Dock`, `Deploy`, `Jump`), drag to pan, pinch to zoom, exact 5-tab bottom bar (`System`, `Map`, `Contacts`, `Empire`, `Ship`), floating `Ping` button, and `Re-center` on the map.
 - **Desktop**: Left-click select, Right-click / Double-click direct command (`Move`, `Mine`, `Dock`, `Orbit`, `Engage`, `Salvage`, `Jump`), `WASD`/Arrows manual thrust, scroll wheel or `M` (System ↔ Archipelago Map), `E` (Empire Command), `P` (Deep-Space Ping), `X` (All Stop), `Space` (Pause/Resume in Solo).
