@@ -1,5 +1,6 @@
 import { RESOURCE_LIST } from '../sim-core/catalog';
-import type { ModuleDef } from '../sim-core/types';
+import { GRID_TILE_LIST } from '../sim-core/phase1-catalog';
+import type { GridTileType, ModuleDef } from '../sim-core/types';
 import type { Art } from './art/art';
 import type { ObjectKind } from './art/shaders';
 
@@ -8,7 +9,7 @@ const LINES: Record<string, string> = {
   drive: '<path d="M3 12h7M5 8h5M5 16h5"/><path d="M11 5l9 7-9 7 3-7z"/>',
   tank: '<rect x="7" y="4" width="10" height="16" rx="4"/><path d="M7 13h10M10 2h4M10 16.5h4"/>',
   scanner: '<path d="M4 20a16 16 0 0 1 16-16M8.5 20A11.5 11.5 0 0 1 20 8.5M13 20a7 7 0 0 1 7-7"/><circle cx="18.5" cy="18.5" r="1.6"/>',
-  shield: '<path d="M12 3l8 3v6c0 4.5-3.200 7.5-8 9-4.8-1.5-8-4.5-8-9V6z"/><path d="M12 7v10"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9V6z"/><path d="M12 7v10"/>',
   mining: '<path d="M3 5l7 3 2 4-4-2zM12 12l4 4"/><path d="M14 20l2-4 5 1-1 4zM17 11v2M12 17l1.5-.5"/>',
   autocannon: '<path d="M3 9h7v6H3zM10 10.5h11M10 13.5h11M5 15v4h3v-4"/>',
   railgun: '<path d="M3 8h18M3 16h18M6 8v8M11 8v8M16 8v8"/><path d="M3 12h18"/>',
@@ -40,6 +41,22 @@ for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon'
   for (let tier = 1; tier <= 4; tier++) DRAWN[`${kind}-${tier}`] = [LINES[kind], TIER_COLORS[tier]];
 }
 
+
+const TILE_LINES: Record<GridTileType, string> = {
+  core: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  reactor: '<circle cx="12" cy="12" r="8.5"/><path d="M13.5 5l-5 8h3.5l-1.5 6 5-8H12z"/>',
+  relay: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="1"/>',
+  vault: '<path d="M3 5h8v14H3zM13 5h8v14h-8zM3 9.5h8M3 14.5h8M13 9.5h8M13 14.5h8"/>',
+  market: '<path d="M4 10l2-6h12l2 6zM5 10v10h14V10M10 20v-6h4v6"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9V6z"/>',
+  turret: '<circle cx="12" cy="15" r="5.5"/><path d="M10.5 10V2M13.5 10V2"/>',
+  shipyard: '<path d="M3 4h18M3 20h18M7 4v16M17 4v16"/><path d="M12 7l3 9-3-1.5L9 16z"/>',
+  lab: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>',
+};
+for (const t of GRID_TILE_LIST) {
+  DRAWN[`st_${t.type}`] = [TILE_LINES[t.type], t.color];
+}
+
 export function hasIcon(name: string): boolean {
   return name in DRAWN;
 }
@@ -62,6 +79,8 @@ const rule = (name: string, url: string) => `.vw-ico-${name}{background-image:ur
 export class IconSheet {
   private readonly pictures = document.createElement('style');
   private waiting = Object.keys(PORTRAITS);
+  /** Drawn only once the station builder is open, as most sessions never need them. */
+  private tiles = [...GRID_TILE_LIST];
 
   constructor() {
     const lines = document.createElement('style');
@@ -75,11 +94,23 @@ export class IconSheet {
 
   /** Call every frame. It asks for one picture at a time, so the view of space comes first. */
   update(art: Art): void {
+    if (!art.works) return;
     const name = this.waiting[0];
-    if (!name || !art.works) return;
+    if (!name) return this.updateTiles(art);
     const picture = art.portrait(...PORTRAITS[name]);
     if (!picture) return;
     this.waiting.shift();
     this.pictures.append(rule(name, picture.toDataURL()), '\n');
+  }
+
+  private updateTiles(art: Art): void {
+    const tile = this.tiles[0];
+    if (!tile || !document.querySelector('.vw-builder-top')) return;
+    const picture = art.portrait(`st_${tile.type}`, tile.color, 0, 0.5, 1.12);
+    const gun = tile.type === 'turret' ? art.portrait('st_gun', tile.color, -0.7, 0.5, 1.12) : null;
+    if (!picture || (tile.type === 'turret' && !gun)) return;
+    this.tiles.shift();
+    if (gun) picture.getContext('2d')!.drawImage(gun, -8, 0);
+    this.pictures.append(rule(`st_${tile.type}`, picture.toDataURL()), '\n');
   }
 }

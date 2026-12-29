@@ -105,6 +105,8 @@ export const OBJECT_KINDS = [
   'scout', 'swarm', 'marksman', 'warden', 'mender', 'minelayer', 'sentinel', 'carrier',
   'station', 'hauler', 'derelict', 'wreck', 'mine', 'nest',
   'ferrite', 'silicate', 'deuterium', 'helion3', 'aetherite', 'relic', 'hive_core',
+  // The tiles of a player's station, two units wide, and the gun that turns on a turret tile.
+  'st_core', 'st_reactor', 'st_relay', 'st_vault', 'st_market', 'st_shield', 'st_turret', 'st_shipyard', 'st_lab', 'st_gun',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -127,6 +129,9 @@ float cry(vec3 p,vec3 b,vec3 d,float l,float r){d=normalize(d);p-=b;float t=dot(
 vec2 eng(vec3 p,vec3 o,float r){p-=o;vec2 m=vec2(max(cx(p,r,.13),-cx(p+vec3(.12,0,0),r*.72,.1)),1.);return U(m,vec2(cx(p+vec3(.02,0,0),r*.7,.03),3.));}
 vec2 eye(vec2 m,vec3 p,vec3 o,float r){return U(m,vec2(length(p-o)-r,8.));}
 vec2 map(vec3 p){vec2 m=vec2(9.,0.);
+#if K>=25&&K<34
+{vec2 q=abs(p.xy);float o=max(max(q.x,q.y)-.93,(q.x+q.y-1.62)*.707);m=vec2(ex(o,p.z+.34,.12)-.02,1.);m=U(m,vec2(ex(abs(o+.05)-.035,p.z+.20,.03),0.));}
+#endif
 #if K<12
 p.y=abs(p.y);
 #endif
@@ -223,6 +228,26 @@ m=vec2(poly((p+vec3(0,0,.2))*vec3(1,1,1.2),5.,.62)*.75,14.);for(int i=0;i<8;i++)
 vec3 q=p;q.yz=mat2(.878,.479,-.479,.878)*q.yz;m=vec2(length(max(abs(vec2(length(q.xy)-.86,q.z))-vec2(.035,.085),0.))-.02,6.);q=p;q.xz=mat2(.622,.783,-.783,.622)*q.xz;m=U(m,vec2(length(max(abs(vec2(length(q.xy)-.64,q.z))-vec2(.03,.065),0.))-.02,6.));q=abs(p);m=U(m,vec2((q.x+q.y+q.z*.62-.36)*.55,5.));
 #elif K==24
 m=vec2(length(p)-.62,5.);float c=9.;for(int i=0;i<20;i++){float f=float(i);float z=1.-(2.*f+1.)/20.,a=f*2.39996;c=min(c,length(p-vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z)*.86)-.25);}m=U(m,vec2(max(abs(length(p)-.74)-.10,-c)*.8,15.));
+#elif K==25
+m=U(m,vec2(cz(p-vec3(0,0,.08),.60,.30)-.03,0.));m=U(m,vec2(cz(p-vec3(0,0,.14),.655,.09),9.));m=U(m,vec2(cz(p-vec3(0,0,.44),.40,.10)-.02,1.));m=U(m,vec2(el(p-vec3(0,0,.52),vec3(.27,.27,.24)),2.));vec3 q=p;q.xy=abs(q.xy);if(q.y>q.x)q.xy=q.yx;m=U(m,vec2(bx(q-vec3(.80,0,-.06),vec3(.16,.17,.15),.03),0.));m=U(m,vec2(bx(q-vec3(.80,0,.10),vec3(.10,.05,.03),.01),2.));
+#elif K==26
+m=U(m,vec2(length(p-vec3(0,0,.20))-.42,2.));vec3 q=p-vec3(0,0,.20);m=U(m,vec2(length(vec2(length(q.xy)-.52,q.z))-.075,0.));q.xy=abs(q.xy);if(q.y>q.x)q.xy=q.yx;m=U(m,vec2(cap(q,vec3(.74,0,-.4),vec3(.50,0,.34),.10),1.));m=U(m,vec2(cap(q,vec3(.50,0,.34),vec3(.16,0,.50),.07),0.));
+#elif K==27
+vec3 q=p-vec3(0,0,.10);m=U(m,vec2(length(max(abs(vec2(length(q.xy)-.68,q.z))-vec2(.09,.13),0.))-.03,0.));m=U(m,vec2(length(vec2(length(q.xy)-.56,q.z-.08))-.05,2.));q.xy=abs(q.xy);if(q.y>q.x)q.xy=q.yx;m=U(m,vec2(bx(q-vec3(.70,0,.12),vec3(.15,.12,.14),.03),1.));m=U(m,vec2(bx(q-vec3(.70,0,.27),vec3(.08,.05,.03),.01),2.));m=U(m,vec2(cry(p,vec3(0,0,-.2),vec3(0,.01,1.),.62,.15),5.));
+#elif K==28
+vec3 q=p;float s=step(0.,p.x);q.x=abs(p.x)-.42;float rb=abs(fract(p.y*5.5)-.5);m=U(m,vec2(bx(q-vec3(0,0,.04),vec3(.34,.76,.24)-.018*smoothstep(.32,.42,rb),.03),s>.5?0.:12.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.40,p.z-.29),vec3(.20,.05,.02),.01),2.));if(p.x>0.)m=U(m,vec2(bx(q-vec3(0,-.34,.40),vec3(.27,.30,.13)-.014*smoothstep(.32,.42,rb),.03),12.));
+#elif K==29
+m=U(m,vec2(el(p-vec3(-.18,.16,-.05),vec3(.58,.58,.50)),0.));m=U(m,vec2(cz(p-vec3(-.18,.16,.02),.60,.08),9.));m=U(m,vec2(cz(p-vec3(-.18,.16,.46),.16,.05),2.));vec2 k=p.xy-vec2(.56,-.52);m=U(m,vec2(cz(p-vec3(.56,-.52,-.16),.32,.04),1.));m=U(m,vec2(length(vec2(length(k)-.25,p.z+.11))-.025,2.));m=U(m,vec2(bx(p-vec3(.60,.52,.02),vec3(.17,.30,.22),.03),0.));m=U(m,vec2(bx(p-vec3(.60,.52,.25),vec3(.09,.20,.02),.01),2.));m=U(m,vec2(bx(p-vec3(-.45,-.64,-.05),vec3(.30,.16,.14),.03),12.));
+#elif K==30
+float z=p.z+.2;m=U(m,vec2(max((length(p.xy)-(.46-.34*clamp(z,0.,.9)))*.85,abs(z-.36)-.36),0.));for(int i=0;i<3;i++){float f=float(i);m=U(m,vec2(length(vec2(length(p.xy)-(.60-.13*f),p.z+.04-.24*f))-.045,f==1.?1.:2.));}m=U(m,vec2(length(p-vec3(0,0,.68))-.19,5.));vec3 q=p;q.xy=abs(q.xy);m=U(m,vec2(bx(q-vec3(.64,.64,-.10),vec3(.11,.11,.12),.02),1.));
+#elif K==31
+m=U(m,vec2(cz(p-vec3(0,0,-.10),.70,.10)-.03,0.));m=U(m,vec2(cz(p-vec3(0,0,.02),.52,.07),1.));m=U(m,vec2(length(vec2(length(p.xy)-.60,p.z-.04))-.025,2.));
+#elif K==32
+vec3 q=p;q.y=abs(p.y)-.70;m=U(m,vec2(bx(q-vec3(0,0,.02),vec3(.86,.12,.22),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.25),vec3(.70,.03,.02),.01),2.));m=U(m,vec2(ex(q4(p.xy,vec2(.62,0.),vec2(-.45,.36),vec2(-.30,0.),vec2(-.45,-.36)),p.z+.02,.09)-.02,1.));m=U(m,vec2(el(p-vec3(.05,0,.10),vec3(.30,.11,.09)),7.));q=p;q.x=abs(p.x+.05)-.42;m=U(m,vec2(bx(q-vec3(0,0,.46),vec3(.055,.74,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.70,p.z-.32),vec3(.055,.05,.16),.01),6.));
+#elif K==33
+m=U(m,vec2(el(p-vec3(-.38,.34,-.12),vec3(.42,.42,.44)),7.));m=U(m,vec2(length(vec2(length(p.xy-vec2(-.38,.34))-.43,p.z+.12))-.06,0.));m=U(m,vec2(bx(p-vec3(.40,.36,.0),vec3(.34,.38,.20),.04),0.));m=U(m,vec2(bx(p-vec3(.40,.36,.22),vec3(.20,.05,.02),.01),2.));m=U(m,vec2(bx(p-vec3(-.42,-.52,-.04),vec3(.34,.24,.16),.03),12.));vec3 q=p-vec3(.38,-.44,.22);q.yz=mat2(.85,.53,-.53,.85)*q.yz;m=U(m,vec2(max(abs(length(q-vec3(0,0,.42))-.52)-.025,q.z-.10)*.9,0.));m=U(m,vec2(cap(q,vec3(0),vec3(0,0,.26),.03),2.));m=U(m,vec2(cap(p,vec3(.38,-.44,-.2),vec3(.38,-.44,.14),.08),1.));
+#elif K==34
+m=vec2(cz(p-vec3(0,0,.16),.30,.12)-.03,1.);m=U(m,vec2(bx(p-vec3(.02,0,.30),vec3(.34,.26,.14),.05),0.));m=U(m,vec2(bx(p-vec3(-.10,0,.45),vec3(.10,.10,.02),.01),2.));vec3 q=p;q.y=abs(p.y)-.15;m=U(m,vec2(cx(q-vec3(.68,0,.32),.055,.42),1.));m=U(m,vec2(cx(q-vec3(1.06,0,.32),.085,.07),0.));m=U(m,vec2(cx(q-vec3(1.14,0,.32),.05,.02),2.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
@@ -243,14 +268,18 @@ else if(id==4.){b=mix(vec3(.36,.33,.31),C,.16);rg=.95;}else if(id==5.){b=C;rg=.1
 else if(id==8.){b=vec3(.5,.08,.06);e=vec3(1.,.25,.18)*1.1;}else if(id==9.){b=vec3(.56,.60,.65);}else if(id==10.){b=vec3(.60,.20,.18);rg=.38;}else if(id==11.){b=vec3(.18,.13,.15);rg=.3;}
 else if(id==12.){b=C*1.05;rg=.28;}else if(id==13.){b=mix(C,vec3(.85,.95,1.),.45);rg=.08;}else if(id==14.){b=vec3(.24,.21,.22);rg=.4;}else{b=vec3(.33,.13,.25);rg=.3;}
 if(id==9.){float a=atan(p.y,p.x)*30.;vec2 w=vec2(fract(a),p.z*9.),g=vec2(floor(a),0.);if(length(p.xy)<.9){w=vec2(fract(p.x*14.),fract(p.y*14.)-.5);g=floor(p.xy*14.);}e=vec3(1.,.82,.5)*1.1*step(.35,h2(g+2.))*step(.3,w.x)*step(w.x,.7)*step(abs(w.y),.28);}
-float pl=0.;
-#if K<16
+float pl=0.,sc=0.;
+#if K<4
+// T is how damaged the hull is: soot spreads, lights go out, and the worst holes glow.
+if(T>0.){float w=fd(p*2.3+7.),k=mix(.66,.43,T);sc=smoothstep(k,k+.05,w);b=mix(b,vec3(.06,.05,.045),sc*.92);rg=mix(rg,.9,sc);e*=1.-sc;e+=mix(vec3(1.,.22,.03),vec3(1.,.72,.3),smoothstep(k+.20,k+.28,w))*smoothstep(k+.13,k+.21,w)*T*T*1.3;}
+#endif
+#if K<16||K>=25
 if(id==0.||id==1.||id==10.||id==9.){vec2 g=p.xy*vec2(3.2,4.4);g.x+=.37*floor(g.y);vec2 f=abs(fract(g)-.5);pl=smoothstep(0.,.02,max(f.x-.47,f.y-.465))*smoothstep(.06,.025,px);b*=1.+(h2(floor(g)+float(K))*.22-.11)*.6;if(id==0.&&h2(floor(g)+5.)>.86)b=mix(b,C*.55,.75);}
 #endif
 float spc=max(dot(n,normalize(L-rd)),0.),l=smoothstep(-.1,.9,d);vec3 dk=b*b*.62+vec3(.012,.03,.05);vec3 c=mix(dk*.55,b*.78+dk*.2,l*.75);c*=(.55+.45*ao)*(1.-pl*.35);c+=pow(spc,40.)*.45*(1.-rg);
 if(id==5.||id==13.)c=mix(b*.35,b*1.05,l)+b*pow(1.-nv,2.)*.9;
 vec3 ec=(id==4.||id==14.)?mix(C,vec3(1.),.15)*.85:id==10.||id==11.?vec3(1.,.42,.35):id==15.?C*1.1:vec3(.86,.96,1.);
-c=mix(c,ec,smoothstep(.5,1.35,cv)*.72)+ec*pow(1.-nv,3.)*.42+e*.95;gl_FragColor=vec4(c,1.);}
+c=mix(c,ec,smoothstep(.5,1.35,cv)*.72*(1.-sc*.85))+ec*pow(1.-nv,3.)*.42+e*.95;gl_FragColor=vec4(c,1.);}
 `;
 
 /** Gas clouds behind a system. V.x is 0 in the Core, 1 in the Frontier and 2 in the Deep Void. */

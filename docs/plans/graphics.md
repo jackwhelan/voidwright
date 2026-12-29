@@ -54,7 +54,12 @@ Targets: 60 frames a second at medium on a phone about 5 years old, 30 on an old
 4. **Stars, planets and space**: built.
 5. **Map, jumps and menu icons**: built. The jump tunnel is one picture drawn over itself at growing sizes, so it costs no shader work while you travel. Menu icons live in `src/client-view/icons.ts`: line drawings, replaced by the pictures of ships and ore once those are drawn.
 
-Left over: visible ship damage, a shape for each weapon, better player-built stations, and icons for station tiles.
+Built after that:
+
+- **Ship damage**: four looks for each hull, by the share of hull left. The shader spreads soot and glowing holes over the same model. Smoke and fire are effects, for drones too.
+- **Player-built stations**: a model for each tile. The guns turn towards the drone they fire at, and the builder shows the same pictures.
+
+Left over: a shape for each weapon.
 
 ## When
 

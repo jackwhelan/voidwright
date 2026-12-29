@@ -23,6 +23,7 @@ What matters in a fight:
 - **Aim ahead** of a moving drone. They weave from side to side.
 - **Watch your heat.** The ring around your ship fills while you fire. A full ring means the weapon has overheated and must cool completely, so fire in bursts.
 - **Break off to recover.** Shields absorb damage first, then your hull. For 4 seconds after a hit your shield recharges at a quarter of its speed. A drone's shield does not recharge at all in that time.
+- **Look at the ship.** Scorch marks appear at 75% hull and spread at 50% and 25%. Below 50% a ship smokes, and below 25% it burns. Drones smoke and burn too, so you can see which one is nearly done, and which friend needs help.
 - **A shot wakes the whole group.** For 6 seconds after you hit a drone, it and its group notice you from twice as far.
 - **Get out of the red band.** Heavy attacks always warn you first. A Sentinel marks the path of its beam 1.5 seconds before it fires, and stops moving while it charges, so it is also your best chance to hit it.
 - **Pick your target.** Some drones protect or repair the others. Deal with those first.

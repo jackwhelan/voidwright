@@ -58,6 +58,14 @@ const BUDGET_MS = 5;
 /** How far a thing's picture reaches from its centre, in the shader's units. */
 const OBJECT_REACH = 1.55;
 
+/** Looks of a player's ship, from scorched to burning. */
+export const DAMAGE_LEVELS = 3;
+
+export function damageLevel(hull: number, maxHull: number): number {
+  const left = maxHull > 0 ? hull / maxHull : 1;
+  return left > 0.75 ? 0 : left > 0.5 ? 1 : left > 0.25 ? 2 : 3;
+}
+
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
 
 export function hexToRgb(hex: string): Rgb {
@@ -145,31 +153,31 @@ export class Art {
 
   /**
    * Draws a thing at x, y, `unit` world units to one of the shader's. Returns false if it has no picture yet.
-   * `heading` turns the thing under a fixed light.
+   * `heading` turns the thing under a fixed light. `damage` is from 0 to DAMAGE_LEVELS, for ships of players.
    */
-  drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0): boolean {
+  drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0): boolean {
     const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
     const steps = this.rule.headings;
     const turn = heading / (Math.PI * 2);
     const step = ((Math.round(turn * steps) % steps) + steps) % steps;
-    const base = `${kind}|${color}|${tilt}|`;
+    const base = `${kind}|${color}|${tilt}|${damage}|`;
     const key = `${base}${size}|${step}`;
-    let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: 0 });
+    let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: damage / DAMAGE_LEVELS });
     let shown = step;
-    // Until this heading is drawn, turn the nearest one that is, in any size.
-    for (let off = 1; !picture && off <= steps / 2; off++) {
-      for (const s of [(step + off) % steps, (step - off + steps) % steps]) {
-        for (const other of SIZES) picture ??= this.pictures.get(`${base}${other}|${s}`)?.canvas ?? null;
-        if (picture) {
-          shown = s;
-          break;
+    // Until this one is drawn, turn the nearest heading that is, in any size. A ship that was just hit keeps its old look meanwhile.
+    for (let level = 0; !picture && level <= (damage ? DAMAGE_LEVELS : 0); level++) {
+      const stand = level ? `${kind}|${color}|${tilt}|${(damage + level) % (DAMAGE_LEVELS + 1)}|` : base;
+      for (let off = 0; !picture && off <= steps / 2; off++) {
+        for (const s of [(step + off) % steps, (step - off + steps) % steps]) {
+          for (const other of SIZES) picture ??= this.pictures.get(`${stand}${other}|${s}`)?.canvas ?? null;
+          if (picture) {
+            shown = s;
+            break;
+          }
         }
       }
     }
-    if (!picture) {
-      for (const other of SIZES) picture ??= this.pictures.get(`${base}${other}|${step}`)?.canvas ?? null;
-      if (!picture) return this.hurry(key);
-    }
+    if (!picture) return this.hurry(key);
     const half = unit * OBJECT_REACH;
     ctx.save();
     ctx.translate(x, y);
@@ -242,8 +250,8 @@ export class Art {
   }
 
   /** A thing on its own for the menus, or null until it is drawn. */
-  portrait(kind: ObjectKind, color: string, heading: number, tilt: number): HTMLCanvasElement | null {
-    return this.get({ key: `portrait|${kind}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: 160, h: 160, q: 1.4, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
+  portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4): HTMLCanvasElement | null {
+    return this.get({ key: `portrait|${kind}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: 160, h: 160, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
   }
 
   /** A soft round light, for flashes and trails. */
@@ -262,6 +270,23 @@ export class Art {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
     this.glows.set(color, c);
+    return c;
+  }
+
+  /** A soft dark puff. */
+  smoke(): HTMLCanvasElement {
+    let c = this.glows.get('smoke');
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d')!;
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(74, 78, 86, 0.8)');
+    grad.addColorStop(0.5, 'rgba(48, 52, 60, 0.4)');
+    grad.addColorStop(1, 'rgba(40, 44, 52, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+    this.glows.set('smoke', c);
     return c;
   }
 
