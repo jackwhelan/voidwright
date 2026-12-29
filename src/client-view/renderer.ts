@@ -56,6 +56,13 @@ const DRONE_UNIT = 15.5;
 const MIN_UNIT_PX = 12;
 /** Things that never turn are seen a little from the side. */
 const TILT = 0.5;
+/** In a jump you look at the ship from behind and a little above, so that its nose points at the light ahead. */
+const CHASE_TILT = 1.12;
+
+/** Colours of the three kinds of jump. */
+const JUMP_COLORS = { near: '#4cc9c0', gulf: '#e5a445', relay: '#7fa8ff' };
+const ENTER_MS = 500;
+const ARRIVE_MS = 800;
 
 /** Outlines, nose to the right, for a drone of radius 16. */
 const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
@@ -82,6 +89,8 @@ export class TacticalRenderer {
   readonly effects = new Effects();
   private skyId = '';
   private skySince = 0;
+  private inTransit: boolean | null = null;
+  private transitChangedAt = -1e9;
   private bgStars: BgStar[] = [];
   private warpStreaks: WarpStreak[] = [];
   private width = 1280;
@@ -163,12 +172,12 @@ export class TacticalRenderer {
     return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt);
   }
 
-  private drawSky(star: StarSystemDef, cam: CameraState): void {
-    const sky = this.art.sky(star.id, star.security === 'CORE' ? 0 : star.security === 'FRONTIER' ? 1 : 2, this.width >= this.height);
+  private drawSky(id: string, zone: number, camX: number, camY: number, alpha = 1): void {
+    const sky = this.art.sky(id, zone, this.width >= this.height);
     if (!sky) return;
     const now = performance.now();
-    if (this.skyId !== star.id) {
-      this.skyId = star.id;
+    if (this.skyId !== id) {
+      this.skyId = id;
       this.skySince = now;
     }
     // Far away, so it hardly moves with the camera.
@@ -176,8 +185,8 @@ export class TacticalRenderer {
     const w = sky.width * scale;
     const h = sky.height * scale;
     const shift = (v: number, room: number) => Math.max(-room, Math.min(room, v * 0.02));
-    this.ctx.globalAlpha = Math.min(1, (now - this.skySince) / 500);
-    this.ctx.drawImage(sky, (this.width - w) / 2 - shift(cam.sysX, (w - this.width) / 2), (this.height - h) / 2 - shift(cam.sysY, (h - this.height) / 2), w, h);
+    this.ctx.globalAlpha = alpha * Math.min(1, (now - this.skySince) / 500);
+    this.ctx.drawImage(sky, (this.width - w) / 2 - shift(camX, (w - this.width) / 2), (this.height - h) / 2 - shift(camY, (h - this.height) / 2), w, h);
     this.ctx.globalAlpha = 1;
   }
 
@@ -196,6 +205,16 @@ export class TacticalRenderer {
     this.effects.update(snap, now, this.art.works ? this.art.rule.sparks : 0);
     this.art.work();
 
+    const inTransit = Boolean(snap.player.jumpTransit);
+    if (inTransit !== this.inTransit) {
+      // Opening the game is not an arrival.
+      if (this.inTransit !== null) {
+        this.transitChangedAt = now;
+        if (!inTransit) this.effects.jump(snap.player.x, snap.player.y, this.art.works ? this.art.rule.sparks : 0);
+      }
+      this.inTransit = inTransit;
+    }
+
     // Full-screen Lightspeed / Hyperspace Tunnel when in transit in System view
     if (mode === 'system' && snap.player.jumpTransit) {
       this.renderLightspeedView(snap);
@@ -206,7 +225,9 @@ export class TacticalRenderer {
     ctx.fillStyle = '#080c12';
     ctx.fillRect(0, 0, this.width, this.height);
 
-    if (mode === 'system') this.drawSky(snap.activeSystem.star, cam);
+    const { star: home } = snap.activeSystem;
+    if (mode === 'system') this.drawSky(home.id, home.security === 'CORE' ? 0 : home.security === 'FRONTIER' ? 1 : 2, cam.sysX, cam.sysY);
+    else this.drawSky('map', 1, cam.mapX * 8, cam.mapY * 8, 0.8);
 
     // Subtle parallax background stars
     const px = mode === 'system' ? cam.sysX * 0.03 : cam.mapX * 1.4;
@@ -219,10 +240,28 @@ export class TacticalRenderer {
     }
 
     if (mode === 'system') {
+      // Coming out of a jump, the system rushes towards you as the light fades.
+      const since = (now - this.transitChangedAt) / ARRIVE_MS;
+      const arriving = !inTransit && since < 1;
+      ctx.save();
+      if (arriving && !this.effects.calm) {
+        const scale = 1 - 0.45 * (1 - since) ** 3;
+        ctx.translate(this.width / 2, this.height / 2);
+        ctx.scale(scale, scale);
+        ctx.translate(-this.width / 2, -this.height / 2);
+      }
       this.renderSystemView(snap, cam, combatAim);
+      ctx.restore();
+      if (arriving) this.flash((1 - since) ** 2);
     } else {
       this.renderArchipelagoView(snap, cam, selectedStarId, hoveredStarId);
     }
+  }
+
+  /** Covers the view with the light of a jump. */
+  private flash(strength: number): void {
+    this.ctx.fillStyle = `rgba(214, 248, 255, ${strength * (this.effects.calm ? 0.25 : 0.9)})`;
+    this.ctx.fillRect(0, 0, this.width, this.height);
   }
 
   private renderLightspeedView(snap: SimStateSnapshot): void {
@@ -240,6 +279,10 @@ export class TacticalRenderer {
     // Smooth acceleration & deceleration envelope at start/end of jump
     const speedFactor = 0.65 + Math.sin(Math.min(1, progress) * Math.PI) * 0.65;
 
+    const color = transit.isRelayJump ? JUMP_COLORS.relay : transit.isGulfCrossing ? JUMP_COLORS.gulf : JUMP_COLORS.near;
+    const lit = this.art.works;
+    const now = performance.now();
+
     // Deep slipspace radial backdrop
     const bgGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR);
     if (transit.isGulfCrossing) {
@@ -256,8 +299,26 @@ export class TacticalRenderer {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
+    // Walls of light. The same picture, larger and larger, seems to rush past without end.
+    const wall = this.art.tunnel(color);
+    if (wall) {
+      const layers = this.art.quality === 'low' ? 3 : 5;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < layers; i++) {
+        const z = (snap.simTime * (transit.isGulfCrossing ? 0.2 : 0.3) + i / layers) % 1;
+        const half = maxR * 0.12 * 14 ** z;
+        ctx.globalAlpha = Math.sin(z * Math.PI) * 0.6;
+        ctx.translate(cx, cy);
+        ctx.rotate(i * 2.1 + z * 0.5);
+        ctx.drawImage(wall, -half, -half, half * 2, half * 2);
+        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+      ctx.restore();
+    }
+
     // Expanding subtle slipspace corridor rings
-    const ringCount = 6;
+    const ringCount = wall ? 0 : 6;
     for (let i = 0; i < ringCount; i++) {
       const z = ((snap.simTime * 0.55 + i / ringCount) % 1);
       const r = 16 + Math.pow(z, 2.2) * maxR * 0.95;
@@ -272,6 +333,9 @@ export class TacticalRenderer {
     }
 
     // Radial starlight streaks flying outward from vanishing point
+    ctx.save();
+    if (lit) ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
     const tBase = snap.simTime * 1.45;
     for (const st of this.warpStreaks) {
       const zNow = (st.phase + tBase * st.speedMult) % 1;
@@ -297,6 +361,18 @@ export class TacticalRenderer {
       ctx.lineTo(x2, y2);
       ctx.stroke();
     }
+    ctx.restore();
+
+    // The light ahead, which grows to fill the view just before arrival
+    if (lit) {
+      const left = (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale);
+      const near = Math.max(0, 1 - left / 0.9);
+      const r = 150 + Math.sin(snap.simTime * 9) * 8 + near ** 3 * maxR * 1.6;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(this.art.glow(color), cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+    }
 
     // Bright focal horizon singularity ahead
     const focalGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 46);
@@ -312,11 +388,18 @@ export class TacticalRenderer {
     const vibX = Math.sin(snap.simTime * 29) * 0.9;
     const vibY = Math.cos(snap.simTime * 23) * 0.8;
     const shipX = cx + vibX;
-    const shipY = cy + 68 + vibY;
+    const size = lit ? 2.3 : 1.55;
+    const shipY = cy + (lit ? Math.min(150, this.height * 0.2) : 68) + vibY;
 
     ctx.save();
     ctx.translate(shipX, shipY);
-    ctx.scale(1.55, 1.55);
+    ctx.scale(size, size);
+
+    if (this.drawChasedShip(p.hullId, color, snap.simTime, size)) {
+      ctx.restore();
+      this.flashOnEntry(now);
+      return;
+    }
 
     // Slipstream bow shock arc hugging the nose
     ctx.strokeStyle = transit.isGulfCrossing ? 'rgba(229, 164, 69, 0.55)' : 'rgba(93, 224, 214, 0.65)';
@@ -339,8 +422,43 @@ export class TacticalRenderer {
     ctx.closePath();
     ctx.fill();
 
-    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, 1.55);
+    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size);
     ctx.restore();
+
+    this.flashOnEntry(now);
+  }
+
+  private flashOnEntry(now: number): void {
+    const entered = (now - this.transitChangedAt) / ENTER_MS;
+    if (entered < 1) this.flash((1 - entered) ** 2);
+  }
+
+  /** The player's ship seen from behind, flying away into the tunnel. False until its picture is drawn. */
+  private drawChasedShip(hullId: HullId, color: string, time: number, size: number): boolean {
+    const ctx = this.ctx;
+    const glow = this.art.glow(color);
+    const light = (x: number, y: number, rx: number, ry: number, alpha: number) => {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glow, x - rx, y - ry, rx * 2, ry * 2);
+    };
+    const closer = 1.35;
+    ctx.save();
+    ctx.scale(closer, closer);
+    if (!this.effects.calm) ctx.rotate(Math.sin(time * 0.9) * 0.07);
+    ctx.globalCompositeOperation = 'lighter';
+    light(0, -4, 44, 30, 0.35);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    const drawn = this.picture(hullId, 0, 0, SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT);
+    if (drawn) {
+      // The engines burn towards the viewer.
+      ctx.globalCompositeOperation = 'lighter';
+      const beat = 1 + Math.sin(time * 34) * 0.08;
+      light(0, 9, 17 * beat, 10 * beat, 0.9);
+      light(0, 22, 9, 30 * beat, 0.45);
+    }
+    ctx.restore();
+    return drawn;
   }
 
   private renderSystemView(snap: SimStateSnapshot, cam: CameraState, combatAim: number | null): void {
@@ -796,6 +914,8 @@ export class TacticalRenderer {
       this.strokeLight(rail ? 9 : 6);
     }
 
+    if (p.jumpSpool) this.drawSpool(p.x, p.y, p.angle, 1 - p.jumpSpool.remaining / p.jumpSpool.duration, p.jumpSpool.isRelayJump ? JUMP_COLORS.relay : JUMP_COLORS.near);
+
     // Explosions and hits, under the player's own ship
     if (this.art.works) this.effects.drawSparks(ctx, this.art);
 
@@ -909,6 +1029,18 @@ export class TacticalRenderer {
       if (!inView(cl.centerX, cl.centerY)) continue;
       const anyCharted = cl.starIds.some((id) => snap.chartedSystemIds.has(id));
       const haloRadius = cl.id === 'cluster-core' ? 10.2 : 8.2;
+      const tint = cl.security === 'CORE' ? '#5bbd86' : !anyCharted ? '#6f88a8' : cl.hazardLevel >= 2 ? '#e0584a' : '#e5a445';
+      const cloud = this.art.cloud(tint, Math.floor(idNumber(cl.id) * 4));
+      if (cloud) {
+        const half = haloRadius * 1.75;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = anyCharted ? 0.85 : 0.55;
+        ctx.translate(cl.centerX, cl.centerY);
+        ctx.rotate(idNumber(cl.id, 1) * Math.PI * 2);
+        ctx.drawImage(cloud, -half, -half, half * 2, half * 2);
+        ctx.restore();
+      }
       const grad = ctx.createRadialGradient(cl.centerX, cl.centerY, 1, cl.centerX, cl.centerY, haloRadius);
       if (cl.security === 'CORE') {
         grad.addColorStop(0, 'rgba(91, 189, 134, 0.14)');
@@ -920,10 +1052,12 @@ export class TacticalRenderer {
         grad.addColorStop(0, 'rgba(130, 155, 185, 0.11)');
         grad.addColorStop(1, 'rgba(130, 155, 185, 0)');
       }
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cl.centerX, cl.centerY, haloRadius, 0, Math.PI * 2);
-      ctx.fill();
+      if (!cloud) {
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cl.centerX, cl.centerY, haloRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       const label = anyCharted
         ? `${cl.name.toUpperCase()}${cl.hazardLevel > 0 ? ` · H${cl.hazardLevel}` : ''}`
@@ -969,15 +1103,13 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.stroke();
+      if (this.art.works) ctx.setLineDash([]);
+      this.strokeLight(7 / cam.mapZoom);
       ctx.setLineDash([]);
-      const pulseT = (snap.simTime * 0.28) % 1;
-      const px = a.x + (b.x - a.x) * pulseT;
-      const py = a.y + (b.y - a.y) * pulseT;
-      ctx.fillStyle = '#5de0d6';
-      ctx.beginPath();
-      ctx.arc(px, py, 2.6 / cam.mapZoom, 0, Math.PI * 2);
-      ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const pulseT = (snap.simTime * 0.14 + i / 3) % 1;
+        this.mapLight(a.x + (b.x - a.x) * pulseT, a.y + (b.y - a.y) * pulseT, 2.6, '#5de0d6', cam.mapZoom);
+      }
       ctx.restore();
     }
 
@@ -990,10 +1122,7 @@ export class TacticalRenderer {
       const t = Math.max(0, Math.min(1, ship.cycleProgress));
       const bx = from.x + (to.x - from.x) * t;
       const by = from.y + (to.y - from.y) * t;
-      ctx.fillStyle = '#e5a445';
-      ctx.beginPath();
-      ctx.arc(bx, by, 2.8 / cam.mapZoom, 0, Math.PI * 2);
-      ctx.fill();
+      this.mapLight(bx, by, 2.8, '#e5a445', cam.mapZoom);
     }
 
     // Draw Stars (Charted vs Uncharted Faint Signatures)
@@ -1014,10 +1143,7 @@ export class TacticalRenderer {
       }
 
       const r = (isCurrent ? 6.5 : star.hasCoreStation ? 5.6 : 4.5) / cam.mapZoom;
-      ctx.fillStyle = star.starColor;
-      ctx.beginPath();
-      ctx.arc(star.x, star.y, r, 0, Math.PI * 2);
-      ctx.fill();
+      this.mapLight(star.x, star.y, r * cam.mapZoom, star.starColor, cam.mapZoom, cam.mapZoom < MAP_CLUSTER_NAMES_ZOOM ? 2.4 : 4);
 
       if (star.hasCoreStation) {
         ctx.strokeStyle = '#4cc9c0';
@@ -1134,28 +1260,31 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.moveTo(transit.fromX, transit.fromY);
       ctx.lineTo(sx, sy);
-      ctx.stroke();
+      this.strokeLight(8 / cam.mapZoom);
       ctx.restore();
 
       const heading = Math.atan2(transit.targetY - transit.fromY, transit.targetX - transit.fromX);
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(heading);
-      ctx.scale(1 / cam.mapZoom, 1 / cam.mapZoom);
-      ctx.fillStyle = routeCol;
-      ctx.beginPath();
-      ctx.moveTo(8, 0);
-      ctx.lineTo(-6, -5);
-      ctx.lineTo(-3, 0);
-      ctx.lineTo(-6, 5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      if (this.art.works) this.mapLight(sx, sy, 0, routeCol, cam.mapZoom, 0, 30);
+      if (!this.picture(snap.player.hullId, sx, sy, 13 / cam.mapZoom, heading, '#4cc9c0', cam.mapZoom)) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(heading);
+        ctx.scale(1 / cam.mapZoom, 1 / cam.mapZoom);
+        ctx.fillStyle = routeCol;
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.lineTo(-6, -5);
+        ctx.lineTo(-3, 0);
+        ctx.lineTo(-6, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
 
       const etaLeft = Math.max(0, (transit.duration - transit.elapsed) / snap.timeScale);
       this.drawPillLabel(
         sx,
-        sy - 16 / cam.mapZoom,
+        sy - 26 / cam.mapZoom,
         `${transit.isRelayJump ? 'RELAY' : 'IN TRANSIT'} · ETA ${formatEta(etaLeft)}`,
         routeCol,
         cam.mapZoom,
@@ -1196,6 +1325,53 @@ export class TacticalRenderer {
       }
     }
 
+    ctx.restore();
+  }
+
+  /** A point of light on the map, `r` screen pixels wide, in a glow `reach` times as wide or of `halo` pixels. */
+  private mapLight(x: number, y: number, r: number, color: string, zoom: number, reach = 3.4, halo = r * reach): void {
+    const ctx = this.ctx;
+    const disc = (size: number, style: string) => {
+      ctx.fillStyle = style;
+      ctx.beginPath();
+      ctx.arc(x, y, size / zoom, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    if (!this.art.works) return disc(r, color);
+    const h = halo / zoom;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(this.art.glow(color), x - h, y - h, h * 2, h * 2);
+    ctx.restore();
+    if (r) {
+      disc(r * 0.72, color);
+      disc(r * 0.42, 'rgba(255, 252, 244, 0.92)');
+    }
+  }
+
+  /** The drive charging: light gathers on the ship, then shoots out ahead of it. */
+  private drawSpool(x: number, y: number, angle: number, charge: number, color: string): void {
+    const ctx = this.ctx;
+    const c = Math.max(0, Math.min(1, charge));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = this.art.glow(color);
+    const r = 30 + 60 * c * c;
+    ctx.globalAlpha = 0.35 + 0.6 * c;
+    ctx.drawImage(glow, -r, -r, r * 2, r * 2);
+    const ahead = 900 * c ** 4;
+    ctx.drawImage(glow, -20, -9, ahead + 40, 18);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const z = (c * 2.2 + i / 3) % 1;
+      ctx.globalAlpha = z * 0.7;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24 + 90 * (1 - z), 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 

@@ -2,6 +2,7 @@ import { moraleLoss, moraleMult } from '../sim-core/expedition';
 import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
 import { hydrateStarSystem } from '../sim-core/universe';
+import { FLEET_ICONS, icon } from './icons';
 import { bindResearchEvents, renderResearchHtml } from './research-ui';
 import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
@@ -564,7 +565,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
           <div class="vw-card">
             <div class="vw-card-head">
               <div>
-                <div class="vw-card-title">${escapeHtml(s.name)} <span class="vw-badge badge-safe">${s.role.toUpperCase()}</span></div>
+                <div class="vw-card-title">${icon(FLEET_ICONS[s.role], 'md')} ${escapeHtml(s.name)} <span class="vw-badge badge-safe">${s.role.toUpperCase()}</span></div>
                 <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)} · ${s.state.toUpperCase()} · ${RESOURCES[s.resourceId].shortName}</div>
               </div>
               <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}">Scrap</button>

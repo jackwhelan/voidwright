@@ -56,6 +56,7 @@ import {
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { PLANET_ORBIT, describePlanet, PlanetScreen } from './planet-ui';
+import { icon, IconSheet, moduleIcon } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
@@ -182,6 +183,7 @@ export class VoidwrightApp {
   private confirmJumpStarId: string | null = null;
 
   private graphics: GraphicsSettings;
+  private icons = new IconSheet();
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
@@ -1406,6 +1408,7 @@ export class VoidwrightApp {
 
     this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
+    this.icons.update(this.renderer.art);
     this.uiAccumulator += dt;
     if (this.uiAccumulator >= 0.12) {
       this.uiAccumulator = 0;
@@ -2020,7 +2023,7 @@ export class VoidwrightApp {
       const etaTxt = !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title" style="color:${res.color}">${escapeHtml(res.name)} <span class="vw-mono-dim">· ${ast.amount} left</span></div><div class="vw-tap-bar-sub">${dist} u · ${escapeHtml(etaTxt)}</div></div>
+          <div><div class="vw-tap-bar-title" style="color:${res.color}">${icon(ast.resourceId)} ${escapeHtml(res.name)} <span class="vw-mono-dim">· ${ast.amount} left</span></div><div class="vw-tap-bar-sub">${dist} u · ${escapeHtml(etaTxt)}</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
@@ -2259,7 +2262,7 @@ export class VoidwrightApp {
         return;
       }
 
-      const items: Array<{ id: string; name: string; sub: string; color: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus'; btnClass: string }> = [];
+      const items: Array<{ id: string; name: string; sub: string; color: string; icon?: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus'; btnClass: string }> = [];
       for (const st of sys.stations) {
         items.push({ id: st.id, name: st.name, sub: `${Math.round(Math.hypot(st.x - p.x, st.y - p.y))} u · Core Hub`, color: '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
       }
@@ -2285,7 +2288,7 @@ export class VoidwrightApp {
       }
       for (const ast of sys.asteroids) {
         const res = RESOURCES[ast.resourceId];
-        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
+        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, icon: ast.resourceId, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
       }
 
       body.innerHTML = items
@@ -2293,7 +2296,7 @@ export class VoidwrightApp {
           (it) => `
           <div class="vw-sheet-row ${p.selectedTargetId === it.id ? 'selected' : ''}">
             <button class="vw-sheet-row-main" data-sh-sel="${escapeHtml(it.id)}" type="button">
-              <span class="vw-dot" style="background:${it.color}"></span>
+              ${it.icon ? icon(it.icon) : `<span class="vw-dot" style="background:${it.color}"></span>`}
               <span><strong>${escapeHtml(it.name)}</strong><span class="vw-sheet-row-sub">${escapeHtml(it.sub)}</span></span>
             </button>
             <button class="vw-btn vw-btn-xs ${it.btnClass}" data-sh-act="${it.actType}" data-sh-id="${escapeHtml(it.id)}" type="button">${it.actLabel}</button>
@@ -2348,6 +2351,9 @@ export class VoidwrightApp {
       this.cargoLines(snap) || `<p class="vw-muted-note">Cargo hold empty (${stats.cargoCapacity} m³ available).</p>`;
 
     body.innerHTML = `
+      <div class="vw-sheet-section">
+        <div class="vw-hull-head">${icon(p.hullId, 'lg')}<p class="vw-item-desc">${escapeHtml(HULLS[p.hullId].description)}</p></div>
+      </div>
       <div class="vw-sheet-section">
         <div class="vw-section-label">CARGO HOLD (${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³)</div>
         ${cargoHtml}
@@ -2521,7 +2527,7 @@ export class VoidwrightApp {
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(ast.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">MINERAL</div><span style="color:${res.color}">${escapeHtml(res.name)}</span></div>
+          <div><div class="vw-kv-label">MINERAL</div><span class="vw-with-ico" style="color:${res.color}">${icon(ast.resourceId)}${escapeHtml(res.name)}</span></div>
           <div><div class="vw-kv-label">REMAINING</div>${ast.amount} / ${ast.maxAmount}</div>
           <div><div class="vw-kv-label">MARKET SELL</div>${snap.activeMarketPrices[ast.resourceId]?.sellPrice ?? res.basePrice} cr / u</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
@@ -2787,7 +2793,7 @@ export class VoidwrightApp {
     this.lastContactsKey = key;
 
     this.setText('contacts-heading', 'SYSTEM CONTACTS');
-    const rows: Array<{ id: string; name: string; color: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus' }> = [];
+    const rows: Array<{ id: string; name: string; color: string; icon?: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus' }> = [];
     for (const st of sys.stations) rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
     for (const ms of localStructs) rows.push({ id: ms.id, name: ms.name, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', meta: ms.hasJumpRelay ? 'RELAY' : 'MOD', action: 'dock' });
     for (const sh of localFleet) {
@@ -2803,7 +2809,7 @@ export class VoidwrightApp {
     for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
     for (const ast of sys.asteroids) {
       const res = RESOURCES[ast.resourceId];
-      rows.push({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, meta: res.shortName, action: 'mine' });
+      rows.push({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, icon: ast.resourceId, meta: res.shortName, action: 'mine' });
     }
 
     this.setText('contacts-count', `${rows.length}`);
@@ -2812,7 +2818,7 @@ export class VoidwrightApp {
         (r) => `
           <button class="vw-contact-row ${p.selectedTargetId === r.id ? 'selected' : ''}" data-cid="${escapeHtml(r.id)}" data-act="${r.action}" type="button">
             <span class="vw-contact-left">
-              <span class="vw-dot" style="background:${r.color}"></span>
+              ${r.icon ? icon(r.icon) : `<span class="vw-dot" style="background:${r.color}"></span>`}
               <span class="vw-contact-name">${escapeHtml(r.name)}</span>
             </span>
             <span class="vw-contact-meta">${r.meta}</span>
@@ -2859,7 +2865,7 @@ export class VoidwrightApp {
       .map(([id, qty]) => {
         const res = RESOURCES[id];
         const line = (right: string) =>
-          `<div class="vw-cargo-line"><span style="color:${res.color}">${escapeHtml(res.name)} ×${qty}</span><span class="vw-cargo-actions">${right}</span></div>`;
+          `<div class="vw-cargo-line"><span class="vw-with-ico" style="color:${res.color}">${icon(id)}${escapeHtml(res.name)} ×${qty}</span><span class="vw-cargo-actions">${right}</span></div>`;
         if (canDump && this.dumpOpen === id) {
           const half = Math.ceil(qty / 2);
           return line(
@@ -3036,7 +3042,7 @@ export class VoidwrightApp {
                   return `
                     <div class="vw-item-card ${equipped ? 'equipped' : ''}">
                       <div>
-                        <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
+                        <div class="vw-item-top"><span class="vw-with-ico vw-item-name">${moduleIcon(m)}${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
                         ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
                         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
                         ${from && !owned ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
@@ -3080,8 +3086,13 @@ export class VoidwrightApp {
             return `
               <div class="vw-item-card ${active ? 'equipped' : ''}">
                 <div>
-                  <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
-                  <p class="vw-item-desc">${escapeHtml(h.description)}</p>
+                  <div class="vw-hull-head">
+                    ${icon(h.id, 'lg')}
+                    <div>
+                      <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
+                      <p class="vw-item-desc">${escapeHtml(h.description)}</p>
+                    </div>
+                  </div>
                   <div class="vw-kv-grid" style="margin-top:8px">
                     <div><div class="vw-kv-label">HULL</div>${h.maxHull} HP</div>
                     <div><div class="vw-kv-label">CARGO</div>${h.cargoCapacity} m³</div>

@@ -54,6 +54,8 @@ Opens when you dock. **Close** puts it away so you can look around while you sta
 
 Cradle Exchange has everything. A player's station has only what its owner [built](stations.md).
 
+The colour of a module's icon shows its tier: grey for I, teal for II, amber for III and pink for IV.
+
 ## Empire screen
 
 | Tab | What it is for |
@@ -71,6 +73,6 @@ Press the **SOLO** or online label at the top to return to the main menu, change
 Under **Graphics** you can choose:
 
 - **Quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
-- **Less shaking and flashing**: no camera shake, and softer explosions. It starts switched on if your device asks for reduced motion.
+- **Less shaking and flashing**: no camera shake, and softer explosions and jumps. It starts switched on if your device asks for reduced motion.
 
 If your device cannot draw the detailed pictures, the game shows plain shapes instead. Everything else works the same.
