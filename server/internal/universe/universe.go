@@ -523,12 +523,12 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			variant := "scout"
 			name := fmt.Sprintf("Rogue Patrol Drone %d", i+1)
 			aggro := 320.0
-			hull, shield, dps, wRange, speed := 105.0, 60.0, 11.0, 240.0, 155.0
+			hull, shield, dps, wRange, speed := 150.0, 90.0, 11.0, 240.0, 155.0
 			if isSentinel {
 				variant = "sentinel"
 				name = fmt.Sprintf("Sentinel Enforcer %d", i+1)
 				aggro = 380.0
-				hull, shield, dps, wRange, speed = 260.0, 160.0, 24.0, 310.0, 125.0
+				hull, shield, dps, wRange, speed = 420.0, 240.0, 24.0, 310.0, 125.0
 			}
 			fc := rng.Range(0.2, 0.8)
 			loot := make(map[catalog.ResourceID]int)

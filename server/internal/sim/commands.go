@@ -196,6 +196,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return err
 	}
 
+	if head.Type == "AIM" {
+		return aimLocked(ps, raw)
+	}
+
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
 		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
@@ -825,7 +829,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	}
 	prev := w.stars[ps.CurrentSystemID]
 	target := w.stars[sp.TargetSystemID]
-	ps.Player.JumpSpool = nil
+	ps.Player.JumpSpool, ps.Player.Aim = nil, nil
 	if sp.IsRelayJump && !w.payRelayTollsLocked(ps, prev.ID, target.ID, sp.TollCredits) {
 		return
 	}

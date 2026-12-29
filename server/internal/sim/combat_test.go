@@ -35,6 +35,16 @@ func run(w *World, seconds, dt float64) {
 	}
 }
 
+// aimAt points the ship's weapon where the drone will be.
+func aimAt(t *testing.T, w *World, ps *PlayerSession, d catalog.DroneEntity, fire bool) {
+	t.Helper()
+	ang := interceptAngle(ps.Player.X, ps.Player.Y, d.X, d.Y, d.VX, d.VY, catalog.Rules.Combat.PlayerShotSpeed)
+	raw, _ := json.Marshal(map[string]interface{}{"type": "AIM", "angle": ang, "firing": fire})
+	if err := w.Dispatch(ps.ID, raw); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func vitality(ps *PlayerSession) float64 { return ps.Player.Hull + ps.Player.Shield }
 
 func TestDroneAggroRules(t *testing.T) {
@@ -86,7 +96,13 @@ func TestPlayerDestroysMovingDroneAtAnyTickRate(t *testing.T) {
 		if err := w.Dispatch("p", json.RawMessage(`{"type":"ATTACK","targetId":"`+id+`"}`)); err != nil {
 			t.Fatal(err)
 		}
-		run(w, 30, 1/hz)
+		for range int(30 * hz) {
+			if len(inst.State.Drones) == 0 {
+				break
+			}
+			aimAt(t, w, ps, inst.State.Drones[0], ps.Player.WeaponHeat < 0.8)
+			w.Step(1 / hz)
+		}
 		if len(inst.State.Drones) != 0 {
 			t.Fatalf("%v Hz: drone survived 30s with %.0f hull", hz, inst.State.Drones[0].Hull)
 		}
@@ -277,8 +293,9 @@ func TestLeavingOutOfCombatIsImmediate(t *testing.T) {
 }
 
 func TestReconnectAndSecondConnection(t *testing.T) {
-	w, ps, _ := duel(t, 200)
+	w, ps, inst := duel(t, 200)
 	ps.Player.Hull = 1e6
+	inst.State.Drones[0].Hull = 1e6 // it must outlast the ship's return fire
 	run(w, 1, 0.05)
 	w.SetPlayerOnline("p", false)
 	run(w, 5, 0.05)
@@ -296,5 +313,78 @@ func TestReconnectAndSecondConnection(t *testing.T) {
 	run(w, 3, 0.05)
 	if !ps.Online || vitality(ps) >= before {
 		t.Fatal("player with an open connection became untouchable")
+	}
+}
+
+func TestReturnFireIsSlowerThanAPilot(t *testing.T) {
+	shots := func(byHand bool) int {
+		w, ps, inst := duel(t, 200)
+		ps.Player.Hull = 1e6
+		inst.State.Drones[0].Hull = 1e6
+		n := 0
+		for range 5 * 20 {
+			if byHand {
+				aimAt(t, w, ps, inst.State.Drones[0], true)
+			}
+			before := ps.Player.WeaponCooldown
+			w.Step(0.05)
+			if ps.Player.WeaponCooldown > before {
+				n++
+			}
+		}
+		if ps.Player.VX != 0 && !byHand {
+			t.Fatal("the ship moved by itself")
+		}
+		return n
+	}
+	idle, hand := shots(false), shots(true)
+	if idle == 0 || hand < idle*3 {
+		t.Fatalf("%d shots when idle, %d by hand", idle, hand)
+	}
+}
+
+func TestSentinelBeamWarnsThenHitsItsLine(t *testing.T) {
+	for name, dodge := range map[string]bool{"stands still": false, "moves off the line": true} {
+		t.Run(name, func(t *testing.T) {
+			w, ps, inst := duel(t, 300)
+			d := &inst.State.Drones[0]
+			d.Variant, d.DPS, d.Hull = "sentinel", 0, 1e6
+			ps.Player.Hull = 1e6
+			w.Step(0.05)
+			if d.Beam == nil || d.Beam.SecLeft < 1.4 {
+				t.Fatalf("no warning: %+v", d.Beam)
+			}
+			before := vitality(ps)
+			if dodge {
+				ps.Player.Y += 80
+			}
+			run(w, 1.7, 0.05)
+			if hit := before-vitality(ps) > 50; hit == dodge {
+				t.Fatalf("hit = %v", hit)
+			}
+			if !dodge && ps.Player.HitDelay == 0 {
+				t.Fatal("a hit should hold back the shield")
+			}
+		})
+	}
+}
+
+func TestAimIsRefusedOrIgnoredWhenItMakesNoSense(t *testing.T) {
+	w, ps, _ := duel(t, 900)
+	for _, raw := range []string{`{"type":"AIM","angle":"x"}`, `{"type":"AIM","angle":1e999}`} {
+		if w.Dispatch("p", json.RawMessage(raw)) == nil {
+			t.Fatalf("%s accepted", raw)
+		}
+	}
+	dock := "somewhere"
+	ps.Player.DockedStationID = &dock
+	if err := w.Dispatch("p", json.RawMessage(`{"type":"AIM","angle":1,"firing":true}`)); err != nil || ps.Player.Aim != nil {
+		t.Fatalf("aimed while docked: %v %v", err, ps.Player.Aim)
+	}
+	ps.Player.DockedStationID = nil
+	_ = w.Dispatch("p", json.RawMessage(`{"type":"AIM","angle":1,"firing":true}`))
+	w.SetPlayerOnline("p", false)
+	if ps.Player.Aim != nil {
+		t.Fatal("a pilot who left keeps firing")
 	}
 }

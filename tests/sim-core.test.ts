@@ -303,7 +303,7 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(dist).toBeGreaterThan(25);
   });
 
-  it('lands hits reliably in standoff combat with predictive leading and spawns drone wreck', () => {
+  it('destroys a drone with aimed fire and leaves a wreck', () => {
     const sim = new VoidwrightSim(42077);
     const station = sim.getSnapshot().activeSystem.stations[0];
     sim.dispatch({ type: 'DOCK', targetId: station.id });
@@ -334,7 +334,18 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const drone = sim.getSnapshot().activeSystem.drones[0];
     expect(drone).toBeDefined();
     sim.dispatch({ type: 'ATTACK', targetId: drone.id });
-    advanceSim(sim, 16);
+    (sim as unknown as { player: { hull: number } }).player.hull = 1e6; // this pilot does not dodge
+    for (let i = 0; i < 20 * 25; i++) {
+      const { player, activeSystem } = sim.getSnapshot();
+      const d = activeSystem.drones.find((x) => x.id === drone.id);
+      if (!d) break;
+      const dist = Math.hypot(d.x - player.x, d.y - player.y);
+      const angle = Math.atan2(d.y + (d.vy * dist) / 920 - player.y, d.x + (d.vx * dist) / 920 - player.x);
+      const near = dist < 220;
+      sim.dispatch({ type: 'MANUAL_THRUST', x: near ? 0 : Math.cos(angle), y: near ? 0 : Math.sin(angle) });
+      sim.dispatch({ type: 'AIM', angle, firing: near });
+      sim.step(0.05);
+    }
 
     const afterCombat = sim.getSnapshot();
     expect(afterCombat.statsTracker.dronesDestroyed).toBeGreaterThanOrEqual(1);

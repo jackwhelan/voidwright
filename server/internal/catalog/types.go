@@ -340,6 +340,16 @@ type DroneEntity struct {
 	Speed        float64            `json:"speed"`
 	Loot         map[ResourceID]int `json:"loot"`
 	Returned     bool               `json:"returned,omitempty"` // came back after being destroyed
+	Beam         *DroneBeam         `json:"beam,omitempty"`
+	BeamCooldown float64            `json:"-"`
+	HitDelay     float64            `json:"-"` // shields do not recharge until it runs out
+}
+
+// DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
+// lingers briefly below zero so clients can show it.
+type DroneBeam struct {
+	Angle   float64 `json:"angle"`
+	SecLeft float64 `json:"secLeft"`
 }
 
 type DerelictEntity struct {
@@ -431,6 +441,12 @@ type ManualThrust struct {
 	Y float64 `json:"y"`
 }
 
+// AimState is present while a pilot flies in combat mode.
+type AimState struct {
+	Angle  float64 `json:"angle"`
+	Firing bool    `json:"firing"`
+}
+
 type JumpSpoolState struct {
 	TargetSystemID  string  `json:"targetSystemId"`
 	Remaining       float64 `json:"remaining"`
@@ -502,6 +518,11 @@ type PlayerState struct {
 	DockedStationID  *string               `json:"dockedStationId"`
 	SelectedTargetID *string               `json:"selectedTargetId"`
 	WeaponCooldown   float64               `json:"weaponCooldown"`
+	Aim              *AimState             `json:"aim"`
+	WeaponHeat       float64               `json:"weaponHeat"` // 0 to 1
+	Overheated       bool                  `json:"overheated"`
+	CoolDelay        float64               `json:"coolDelay"`
+	HitDelay         float64               `json:"hitDelay"` // shields recharge slowly until it runs out
 	MiningRemainder  float64               `json:"miningRemainder"`
 	InsuranceTier    InsuranceTierID       `json:"insuranceTier"`
 	JumpSpool        *JumpSpoolState       `json:"jumpSpool"`

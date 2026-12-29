@@ -1,3 +1,4 @@
+import { CombatControls } from './combat-controls';
 import {
   FUEL_PRICE_PER_UNIT,
   HULL_LIST,
@@ -100,6 +101,10 @@ export class VoidwrightApp {
   private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
+  private combat: CombatControls;
+  private zoomBeforeCombat: number | null = null;
+  private zoomTarget: number | null = null;
+  private combatCue = { cooldown: 0, health: 0 };
 
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
@@ -170,6 +175,13 @@ export class VoidwrightApp {
     this.lastToastEventId = snap.events[0]?.id ?? 0;
 
     this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd));
+    this.combat = new CombatControls(
+      (cmd) => this.dispatch(cmd),
+      (x, y) => {
+        const box = canvas.getBoundingClientRect();
+        return this.renderer.screenToSystem(x - box.left, y - box.top, this.cam);
+      },
+    );
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
@@ -441,7 +453,8 @@ export class VoidwrightApp {
   /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
   private goBack(): boolean {
     if (this.start.open) return false;
-    if (this.commsOpen) this.toggleCommsDrawer();
+    if (this.combat.active) this.combat.leave();
+    else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) this.closeEmpireModal();
@@ -732,6 +745,7 @@ export class VoidwrightApp {
             this.setMode('archipelago');
             return;
           }
+          this.zoomTarget = null;
           this.cam.sysZoom = Math.min(2.2, nextZoom);
         } else {
           const nextZoom = this.cam.mapZoom * factor;
@@ -832,6 +846,17 @@ export class VoidwrightApp {
       }
     });
 
+    document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
+    document.getElementById('combat-layer')?.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.zoomTarget = null;
+        this.cam.sysZoom = Math.max(0.5, Math.min(2.2, this.cam.sysZoom * (e.deltaY < 0 ? 1.14 : 0.87)));
+      },
+      { passive: false },
+    );
+
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
@@ -847,6 +872,10 @@ export class VoidwrightApp {
         this.toggleEmpireModal();
         return;
       }
+      if (k === 'f') {
+        this.toggleCombat();
+        return;
+      }
       if (k === 'p') {
         runPing();
         return;
@@ -856,6 +885,7 @@ export class VoidwrightApp {
         return;
       }
       if (k === 'escape') {
+        this.combat.leave();
         this.planetScreen.close();
         this.closeEmpireModal();
         this.closeMpModal();
@@ -894,6 +924,64 @@ export class VoidwrightApp {
     });
   }
 
+  /** Attacks a drone, with the pilot at the controls. */
+  private engage(droneId: string): void {
+    this.closeMobileSheet();
+    this.combat.enter(this.transport.getSnapshot(), droneId);
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  private toggleCombat(): void {
+    const snap = this.transport.getSnapshot();
+    if (this.combat.active) this.combat.leave();
+    else if (this.mode === 'system' && !snap.player.dockedStationId && !snap.player.jumpTransit) {
+      this.closeMobileSheet();
+      this.closeEmpireModal();
+      this.combat.enter(snap);
+    }
+    this.renderHud(snap, true);
+  }
+
+  /** Zooms out so weapon range fits the screen on entering combat, and back again after. */
+  private fitCombatView(snap: SimStateSnapshot, k: number): void {
+    if (this.combat.active && this.zoomBeforeCombat === null) {
+      const { width, height } = this.renderer.getSize();
+      const fit = Math.min(width, height - 160) / 2 / (snap.stats.weaponRange + 40);
+      this.zoomBeforeCombat = this.cam.sysZoom;
+      this.zoomTarget = Math.max(0.5, Math.min(this.cam.sysZoom, fit));
+    } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
+      this.zoomTarget = this.zoomBeforeCombat;
+      this.zoomBeforeCombat = null;
+    }
+    if (this.zoomTarget === null) return;
+    this.cam.sysZoom += (this.zoomTarget - this.cam.sysZoom) * k;
+    if (Math.abs(this.cam.sysZoom - this.zoomTarget) < 0.005) this.zoomTarget = null;
+  }
+
+  private renderCombatButton(snap: SimStateSnapshot): void {
+    const btn = document.getElementById('btn-combat');
+    if (!btn) return;
+    const p = snap.player;
+    const drones = snap.activeSystem.drones;
+    const usable = this.mode === 'system' && !p.dockedStationId && !p.jumpTransit && !this.mobileSheet && !this.empireModalOpen;
+    btn.classList.toggle('hidden', !this.combat.active && !(usable && drones.length > 0));
+    const hunted = drones.some((d) => Math.hypot(d.x - p.x, d.y - p.y) <= d.aggroRange);
+    btn.classList.toggle('alert', !this.combat.active && (hunted || p.hitDelay > 0));
+    const key = window.matchMedia('(pointer: coarse)').matches ? '' : ' [F]';
+    btn.textContent = `${this.combat.active ? 'Leave combat' : 'Combat'}${key}`;
+  }
+
+  /** Sounds for the ship's own shots and for hits it takes. */
+  private playCombatCues(p: SimStateSnapshot['player']): void {
+    const health = p.hull + p.shield;
+    if (this.combat.active && p.weaponCooldown > this.combatCue.cooldown + 0.01) this.audio.playShot();
+    if (p.hitDelay > 0 && health < this.combatCue.health - 2) {
+      this.audio.playHit();
+      this.buzz(15);
+    }
+    this.combatCue = { cooldown: p.weaponCooldown, health };
+  }
+
   private syncManualThrust(): void {
     let x = 0;
     let y = 0;
@@ -907,6 +995,7 @@ export class VoidwrightApp {
   }
 
   private openEmpireModal(tab?: EmpireUiState['tab']): void {
+    this.combat.leave();
     if (tab) this.empireState.tab = tab;
     this.confirmRecycleStructId = null;
     this.empireModalOpen = true;
@@ -936,6 +1025,7 @@ export class VoidwrightApp {
   }
 
   private openMpModal(): void {
+    this.combat.leave();
     this.mpModalOpen = true;
     this.mpState.resetArmed = false;
     document.getElementById('mp-modal')?.classList.remove('hidden');
@@ -986,6 +1076,7 @@ export class VoidwrightApp {
   }
 
   private setMode(next: ViewMode): void {
+    if (next !== 'system') this.combat.leave();
     this.mode = next;
     const snap = this.transport.getSnapshot();
     document.getElementById('btn-view-system')?.classList.toggle('active', next === 'system');
@@ -1042,7 +1133,7 @@ export class VoidwrightApp {
     } else if (hit.kind === 'station' || hit.kind === 'structure') {
       this.dispatch({ type: 'DOCK', targetId: hit.id });
     } else if (hit.kind === 'drone') {
-      this.dispatch({ type: 'ATTACK', targetId: hit.id });
+      this.engage(hit.id);
     } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
       this.dispatch({ type: 'SALVAGE', targetId: hit.id });
     } else if (hit.kind === 'planet') {
@@ -1103,11 +1194,16 @@ export class VoidwrightApp {
     // Solo waits behind the start screen.
     if (!this.start.open || this.transport.mode === 'multiplayer') this.transport.step(dt);
     const snap = this.transport.getSnapshot();
+    this.combat.update(snap, now);
+    this.playCombatCues(snap.player);
 
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
       const followK = 1 - Math.exp(-6.5 * dt);
+      this.fitCombatView(snap, followK);
+      // In combat on a touch screen the ship sits higher, clear of the thumbsticks.
+      const lift = this.combat.active && window.matchMedia('(pointer: coarse)').matches ? 70 / this.cam.sysZoom : 0;
       this.cam.sysX += (snap.player.x - this.cam.sysX) * followK;
-      this.cam.sysY += (snap.player.y - this.cam.sysY) * followK;
+      this.cam.sysY += (snap.player.y + lift - this.cam.sysY) * followK;
     }
 
     // Dock transition cue
@@ -1153,7 +1249,7 @@ export class VoidwrightApp {
       this.persistSave();
     }
 
-    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId);
+    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.uiAccumulator += dt;
     if (this.uiAccumulator >= 0.12) {
@@ -1371,6 +1467,7 @@ export class VoidwrightApp {
       hullBar.className = `vw-bar-fill ${hpPct < 35 ? 'fill-danger' : 'fill-amber'}`;
     }
 
+    this.renderCombatButton(snap);
     document.getElementById('btn-open-station')?.classList.toggle('hidden', !p.dockedStationId);
     const showStop = !p.dockedStationId && !transit && (p.order.type !== 'IDLE' || !isNarrow);
     document.getElementById('btn-stop-ship')?.classList.toggle('hidden', !showStop);
@@ -1656,6 +1753,8 @@ export class VoidwrightApp {
       // The system view already follows the ship.
       const onMap = this.mode === 'archipelago';
       recenterBtn?.classList.toggle('hidden', !onMap);
+      const combatBtn = document.getElementById('btn-combat');
+      if (combatBtn) combatBtn.style.bottom = up && window.innerWidth <= 900 ? '164px' : '';
       if (recenterBtn) recenterBtn.style.bottom = up ? '164px' : '54px';
       if (pingFab) pingFab.style.bottom = `${(up ? 164 : 54) + (onMap ? 46 : 0)}px`;
     };
@@ -1867,7 +1966,7 @@ export class VoidwrightApp {
           <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
         </div>
       `;
-      bar.querySelector('#tap-attack')?.addEventListener('click', () => this.dispatch({ type: 'ATTACK', targetId: dr.id }));
+      bar.querySelector('#tap-attack')?.addEventListener('click', () => this.engage(dr.id));
       bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
     } else if (der) {
       bar.innerHTML = `
@@ -2059,7 +2158,7 @@ export class VoidwrightApp {
           this.cameraFollow = true;
           if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
           else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
-          else if (act === 'attack') this.dispatch({ type: 'ATTACK', targetId: id });
+          else if (act === 'attack') this.engage(id);
           else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
           else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
           this.closeMobileSheet();
@@ -2385,7 +2484,7 @@ export class VoidwrightApp {
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
-      body.querySelector('#act-attack')?.addEventListener('click', () => this.dispatch({ type: 'ATTACK', targetId: dr.id }));
+      body.querySelector('#act-attack')?.addEventListener('click', () => this.engage(dr.id));
       body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
     } else if (der) {
       const dist = Math.hypot(der.x - p.x, der.y - p.y);
@@ -2566,7 +2665,7 @@ export class VoidwrightApp {
         }
         if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
         else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
-        else if (act === 'attack') this.dispatch({ type: 'ATTACK', targetId: id });
+        else if (act === 'attack') this.engage(id);
         else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
         else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
         this.renderHud(this.transport.getSnapshot(), true);

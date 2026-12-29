@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"math"
@@ -11,11 +12,9 @@ import (
 )
 
 // Combat rules mirror src/sim-core (simulation.ts stepDronesAndProjectiles and
-// handlePlayerDestroyed, empire.ts stepActiveSystemDefenses). Keep them in step.
+// handlePlayerDestroyed, combat.ts, empire.ts stepActiveSystemDefenses). Keep them in step.
 
 const (
-	playerShotSpeed = 920.0
-	droneShotSpeed  = 720.0
 	playerHitRadius = 16.0
 
 	combatTimeoutSec = 15.0 // since last being targeted, hit or firing
@@ -71,12 +70,120 @@ func segmentDistance(ax, ay, bx, by, px, py float64) float64 {
 
 // damageDrone applies damage that some ammunition multiplies against shields or hull.
 func damageDrone(dr *catalog.DroneEntity, amt, shieldMult, hullMult float64) {
+	dr.HitDelay = catalog.Rules.Combat.HitDelaySec
 	if dr.Shield > 0 {
 		a := math.Min(dr.Shield, amt*shieldMult)
 		dr.Shield -= a
 		amt -= a / shieldMult
 	}
 	dr.Hull -= amt * hullMult
+}
+
+// stepWeaponLocked fires the player's weapon: by hand while they hold fire, otherwise back at
+// whatever hunts them, slowly and only once the weapon has cooled.
+func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, dt float64) {
+	p, r := &ps.Player, catalog.Rules.Combat
+	p.WeaponCooldown = math.Max(0, p.WeaponCooldown-dt)
+	p.CoolDelay = math.Max(0, p.CoolDelay-dt)
+	if p.CoolDelay == 0 {
+		p.WeaponHeat = math.Max(0, p.WeaponHeat-r.CoolPerSec*dt)
+		if p.WeaponHeat == 0 {
+			p.Overheated = false
+		}
+	}
+	if p.WeaponCooldown > 0 || p.Overheated {
+		return
+	}
+	if p.Aim != nil && p.Aim.Firing {
+		p.WeaponCooldown = stats.WeaponFireInterval
+		p.CoolDelay = stats.WeaponFireInterval + r.CoolDelaySec
+		p.WeaponHeat = math.Min(1, p.WeaponHeat+r.HeatPerSec*stats.WeaponFireInterval)
+		p.Overheated = p.WeaponHeat >= 1
+		w.shootLocked(ps, inst, stats, p.Aim.Angle)
+		return
+	}
+	if p.WeaponHeat > 0 {
+		return
+	}
+	var target *catalog.DroneEntity
+	best := stats.WeaponRange
+	for i := range inst.State.Drones {
+		dr := &inst.State.Drones[i]
+		d := math.Hypot(dr.X-p.X, dr.Y-p.Y)
+		if d > stats.WeaponRange {
+			continue
+		}
+		if p.Order.Type == "ATTACK" && p.Order.TargetID == dr.ID {
+			target = dr
+			break
+		}
+		if d <= best && d <= dr.AggroRange*ps.effect("droneSight") {
+			target, best = dr, d
+		}
+	}
+	if target != nil {
+		p.WeaponCooldown = stats.WeaponFireInterval / r.ReturnFireShare
+		w.shootLocked(ps, inst, stats, interceptAngle(p.X, p.Y, target.X, target.Y, target.VX, target.VY, r.PlayerShotSpeed))
+	}
+}
+
+func (w *World) shootLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, ang float64) {
+	p, speed := &ps.Player, catalog.Rules.Combat.PlayerShotSpeed
+	ps.CombatLeft = combatTimeoutSec
+	w.nextProjID++
+	inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
+		ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true, OwnerID: ps.ID,
+		X: p.X + math.Cos(ang)*14, Y: p.Y + math.Sin(ang)*14,
+		VX: math.Cos(ang) * speed, VY: math.Sin(ang) * speed,
+		Life: (stats.WeaponRange / speed) * 1.25, Color: "#5de0d6",
+		Damage:     stats.WeaponDPS * stats.WeaponFireInterval,
+		ShieldMult: stats.ShieldDamage, HullMult: stats.HullDamage,
+	})
+}
+
+// aimLocked enters combat mode, aims and fires, or leaves it when angle is null. It does nothing
+// while docked or in transit, where a late message is no mistake of the player's.
+func aimLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
+	var c struct {
+		Angle  *float64 `json:"angle"`
+		Firing bool     `json:"firing"`
+	}
+	if json.Unmarshal(raw, &c) != nil || (c.Angle != nil && !isFinite(*c.Angle)) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid aim."}
+	}
+	ps.Player.Aim = nil
+	if c.Angle != nil && ps.Player.DockedStationID == nil && ps.Player.JumpTransit == nil {
+		ps.Player.Aim = &catalog.AimState{Angle: math.Remainder(*c.Angle, 2*math.Pi), Firing: c.Firing}
+	}
+	return nil
+}
+
+// stepDroneBeamLocked charges and fires a Sentinel's beam, and reports whether it is busy with one.
+func (w *World) stepDroneBeamLocked(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, dt float64) bool {
+	if dr.Beam == nil {
+		return false
+	}
+	r, before := catalog.Rules.Combat.Beam, dr.Beam.SecLeft
+	dr.Beam.SecLeft -= dt
+	if before > 0 && dr.Beam.SecLeft <= 0 {
+		ex, ey := dr.X+math.Cos(dr.Beam.Angle)*r.Length, dr.Y+math.Sin(dr.Beam.Angle)*r.Length
+		for _, ps := range w.players {
+			if combatTarget(ps, sys.Star.ID) && segmentDistance(dr.X, dr.Y, ex, ey, ps.Player.X, ps.Player.Y) <= r.Width/2 {
+				w.hitPlayerLocked(ps, r.Damage)
+			}
+		}
+	}
+	if dr.Beam.SecLeft <= -0.25 {
+		dr.Beam, dr.BeamCooldown = nil, r.CooldownSec
+	}
+	return true
+}
+
+// hitPlayerLocked is damage from a drone, which also holds back shield recharge.
+func (w *World) hitPlayerLocked(ps *PlayerSession, damage float64) {
+	ps.CombatLeft = combatTimeoutSec
+	ps.Player.HitDelay = catalog.Rules.Combat.HitDelaySec
+	w.damagePlayerLocked(ps, damage*ps.effect("damageTaken"), "Rogue Drone fire")
 }
 
 func nearestDrone(sys *catalog.ActiveSystemState, x, y, maxRange float64) int {
@@ -101,6 +208,7 @@ func droneData(dr catalog.DroneEntity) int {
 func (inst *SystemInstance) bury(d catalog.DroneEntity) {
 	d.X, d.Y, d.VX, d.VY = d.AnchorX+d.PatrolRadius, d.AnchorY, 0, 0
 	d.Hull, d.Shield = d.MaxHull, d.MaxShield
+	d.Beam, d.BeamCooldown, d.HitDelay = nil, 0, 0
 	inst.dead = append(inst.dead, d)
 }
 
@@ -170,7 +278,18 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 		if dr.Variant == "sentinel" {
 			regen = 4
 		}
-		dr.Shield = math.Min(dr.MaxShield, dr.Shield+regen*dt)
+		dr.HitDelay = math.Max(0, dr.HitDelay-dt)
+		if dr.HitDelay == 0 {
+			dr.Shield = math.Min(dr.MaxShield, dr.Shield+regen*dt)
+		}
+		if w.stepDroneBeamLocked(sys, dr, dt) {
+			k := math.Min(1, 3.8*dt)
+			dr.VX -= dr.VX * k
+			dr.VY -= dr.VY * k
+			dr.X += dr.VX * dt
+			dr.Y += dr.VY * dt
+			continue
+		}
 
 		var target *catalog.PlayerState
 		var targetPS *PlayerSession
@@ -190,7 +309,12 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			d := math.Max(1, dist)
 			ux, uy := dx/d, dy/d
 			desired := dr.WeaponRange * 0.68
-			dvx, dvy := -uy*22, ux*22
+			// Weave from side to side, so that shots have to be aimed.
+			strafe := dr.Speed * catalog.Rules.Combat.DroneStrafeShare
+			if math.Sin(w.simTime*1.3+dr.AnchorX) < 0 {
+				strafe = -strafe
+			}
+			dvx, dvy := -uy*strafe, ux*strafe
 			if d > desired+26 {
 				dvx, dvy = ux*dr.Speed, uy*dr.Speed
 			} else if d < desired-30 {
@@ -201,7 +325,13 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			dr.VY += (dvy - dr.VY) * k
 			dr.Angle = math.Atan2(dy, dx)
 
-			if dist <= dr.WeaponRange && dr.FireCooldown <= 0 {
+			dr.BeamCooldown = math.Max(0, dr.BeamCooldown-dt)
+			if beam := catalog.Rules.Combat.Beam; dr.Variant == "sentinel" && dr.BeamCooldown == 0 && dist <= beam.Length*0.9 {
+				// It strikes where the target is heading, so flying straight on is no escape.
+				ang := math.Atan2(dy+target.VY*beam.ChargeSec, dx+target.VX*beam.ChargeSec)
+				dr.Beam, dr.Angle = &catalog.DroneBeam{Angle: ang, SecLeft: beam.ChargeSec}, ang
+			} else if dist <= dr.WeaponRange && dr.FireCooldown <= 0 {
+				droneShotSpeed := catalog.Rules.Combat.DroneShotSpeed
 				dr.FireCooldown = 0.85
 				if dr.Variant == "sentinel" {
 					dr.FireCooldown = 0.65
@@ -272,8 +402,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 				if combatTarget(ps, inst.State.Star.ID) &&
 					segmentDistance(ox, oy, pr.X, pr.Y, ps.Player.X, ps.Player.Y) <= playerHitRadius {
 					hit = true
-					ps.CombatLeft = combatTimeoutSec
-					w.damagePlayerLocked(ps, pr.Damage*ps.effect("damageTaken"), "Rogue Drone fire")
+					w.hitPlayerLocked(ps, pr.Damage)
 					break
 				}
 			}
@@ -399,6 +528,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
 	p.EmergenceFlash, p.HazardDamageRate = 0, 0
+	p.Aim, p.WeaponHeat, p.Overheated, p.HitDelay = nil, 0, false, 0
 	ps.CombatLeft = 0
 
 	// Persist both sides together so a restart cannot duplicate or lose the cargo.

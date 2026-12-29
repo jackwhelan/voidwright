@@ -36,6 +36,7 @@ type Step =
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
   | { do: 'setCredits'; credits: number }
   | { do: 'setHull'; hull: number }
+  | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -123,6 +124,21 @@ function playScenario(sc: Scenario) {
       case 'setHull':
         sim = edit(sim, (s) => (s.player.hull = step.hull));
         break;
+      case 'fly': {
+        const s = sim as any;
+        sim.dispatch({ type: 'MANUAL_THRUST', x: step.thrust[0], y: step.thrust[1] });
+        sim.dispatch({ type: 'AIM', ...step.aim });
+        s.activeSystem.projectiles = [];
+        for (let i = 0; i < step.seconds * 20; i++) s.stepPlayerFlightAndOrders(0.05, sim.getComputedStats());
+        const { vx, vy, angle, weaponCooldown, weaponHeat, overheated, coolDelay, hitDelay } = s.player;
+        const shots = s.activeSystem.projectiles;
+        out[step.name] = {
+          vx, vy, angle, weaponCooldown, weaponHeat, overheated, coolDelay, hitDelay,
+          shots: shots.length,
+          lastShot: shots.length ? [shots.at(-1).vx, shots.at(-1).vy, shots.at(-1).damage, shots.at(-1).life] : null,
+        };
+        break;
+      }
       case 'check':
         out[step.name] = readState(sim);
     }
@@ -177,7 +193,7 @@ function readTables(seed: number) {
       hazard: star.hazardLevel,
       planets: h.planets.map((p) => [p.primaryResource, p.secondaryResource, p.richness]),
       asteroids: h.asteroids.map((a) => [a.resourceId, a.amount]),
-      drones: h.drones.map((d) => [d.variant, d.x, d.fireCooldown, d.loot]),
+      drones: h.drones.map((d) => [d.variant, d.x, d.fireCooldown, d.maxHull, d.maxShield, d.loot]),
       loot: h.derelicts.map((d) => d.loot),
     };
   }

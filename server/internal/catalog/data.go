@@ -149,6 +149,24 @@ type GameRules struct {
 		CycleEpsilon            float64 `json:"cycleEpsilon"`
 		MaxCyclesPerStep        int     `json:"maxCyclesPerStep"`
 	} `json:"fleet"`
+	Combat struct {
+		ReturnFireShare     float64 `json:"returnFireShare"` // fire rate when the pilot does nothing
+		HeatPerSec          float64 `json:"heatPerSec"`      // share of the heat limit gained while firing by hand
+		CoolPerSec          float64 `json:"coolPerSec"`
+		CoolDelaySec        float64 `json:"coolDelaySec"`
+		HitDelaySec         float64 `json:"hitDelaySec"` // how long a hit holds back shield recharge
+		HitShieldRegenShare float64 `json:"hitShieldRegenShare"`
+		PlayerShotSpeed     float64 `json:"playerShotSpeed"`
+		DroneShotSpeed      float64 `json:"droneShotSpeed"`
+		DroneStrafeShare    float64 `json:"droneStrafeShare"`
+		Beam                struct {
+			ChargeSec   float64 `json:"chargeSec"`
+			CooldownSec float64 `json:"cooldownSec"`
+			Damage      float64 `json:"damage"`
+			Length      float64 `json:"length"`
+			Width       float64 `json:"width"`
+		} `json:"beam"`
+	} `json:"combat"`
 	Structure struct {
 		DockRadius         float64 `json:"dockRadius"`
 		SalvageRefundShare float64 `json:"salvageRefundShare"`

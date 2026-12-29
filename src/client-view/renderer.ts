@@ -1,3 +1,4 @@
+import { RULES } from '../sim-core/rules';
 import { RESOURCES } from '../sim-core/catalog';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
@@ -115,6 +116,7 @@ export class TacticalRenderer {
     cam: CameraState,
     selectedStarId: string | null,
     hoveredStarId: string | null,
+    combatAim: number | null = null,
   ): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
@@ -140,7 +142,7 @@ export class TacticalRenderer {
     }
 
     if (mode === 'system') {
-      this.renderSystemView(snap, cam);
+      this.renderSystemView(snap, cam, combatAim);
     } else {
       this.renderArchipelagoView(snap, cam, selectedStarId, hoveredStarId);
     }
@@ -264,7 +266,7 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
-  private renderSystemView(snap: SimStateSnapshot, cam: CameraState): void {
+  private renderSystemView(snap: SimStateSnapshot, cam: CameraState, combatAim: number | null): void {
     const ctx = this.ctx;
     const sys = snap.activeSystem;
     const p = snap.player;
@@ -583,6 +585,8 @@ export class TacticalRenderer {
       this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
+    for (const dr of sys.drones) if (dr.beam) this.drawDroneBeam(dr.x, dr.y, dr.beam);
+
     // Rogue Drones
     for (const dr of sys.drones) {
       const selected = p.selectedTargetId === dr.id;
@@ -674,8 +678,9 @@ export class TacticalRenderer {
 
     // Player Active Order Telemetry Vector
     if (!p.dockedStationId) {
-      this.drawOrderOverlay(snap, cam.sysZoom);
-      this.drawPlayerShip(p.x, p.y, p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom);
+      if (combatAim === null) this.drawOrderOverlay(snap, cam.sysZoom);
+      else this.drawCombatOverlay(snap, combatAim, cam.sysZoom);
+      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom);
     }
 
     ctx.restore();
@@ -1026,6 +1031,83 @@ export class TacticalRenderer {
       }
     }
 
+    ctx.restore();
+  }
+
+  /** The area a Sentinel's beam is about to strike, filling up until it fires. */
+  private drawDroneBeam(x: number, y: number, beam: { angle: number; secLeft: number }): void {
+    const ctx = this.ctx;
+    const { chargeSec, length, width } = RULES.combat.beam;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(beam.angle);
+    if (beam.secLeft > 0) {
+      const done = 1 - beam.secLeft / chargeSec;
+      ctx.fillStyle = 'rgba(224, 90, 79, 0.14)';
+      ctx.fillRect(0, -width / 2, length, width);
+      ctx.fillStyle = 'rgba(224, 90, 79, 0.3)';
+      ctx.fillRect(0, (-width / 2) * done, length, width * done);
+      ctx.strokeStyle = 'rgba(224, 90, 79, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, -width / 2, length, width);
+    } else {
+      ctx.fillStyle = 'rgba(255, 214, 205, 0.9)';
+      ctx.fillRect(0, -width / 2, length, width);
+    }
+    ctx.restore();
+  }
+
+  /** Weapon range, aim line, heat ring, and arrows to drones outside the screen. */
+  private drawCombatOverlay(snap: SimStateSnapshot, aim: number, zoom: number): void {
+    const ctx = this.ctx;
+    const p = snap.player;
+    const range = snap.stats.weaponRange;
+    ctx.save();
+    ctx.lineWidth = 1 / zoom;
+    ctx.strokeStyle = 'rgba(76, 201, 192, 0.22)';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, range, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const color = p.overheated ? '#e05a4f' : '#5de0d6';
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([6 / zoom, 6 / zoom]);
+    ctx.beginPath();
+    ctx.moveTo(p.x + Math.cos(aim) * 26, p.y + Math.sin(aim) * 26);
+    ctx.lineTo(p.x + Math.cos(aim) * range, p.y + Math.sin(aim) * range);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    if (p.weaponHeat > 0) {
+      ctx.strokeStyle = p.overheated || p.weaponHeat > 0.75 ? '#e05a4f' : '#e5a445';
+      ctx.lineWidth = 4 / zoom;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
+      ctx.stroke();
+      if (p.overheated) this.drawLabel(p.x, p.y + 44, 'OVERHEATED', '#e05a4f', zoom);
+    }
+
+    const halfW = this.width / 2 / zoom - 30 / zoom;
+    const halfH = this.height / 2 / zoom - 70 / zoom;
+    for (const dr of snap.activeSystem.drones) {
+      const dx = dr.x - p.x;
+      const dy = dr.y - p.y;
+      const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
+      if (scale >= 1) continue;
+      ctx.save();
+      ctx.translate(p.x + dx * scale, p.y + dy * scale);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.fillStyle = '#e05a4f';
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -7);
+      ctx.lineTo(-6, 7);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 

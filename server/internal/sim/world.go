@@ -414,6 +414,9 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 		return
 	}
 	if online {
+		if ps.Connections == 0 {
+			ps.Player.Aim = nil
+		}
 		ps.Connections++
 		ps.Online = true
 		ps.LingerLeft = 0
@@ -424,6 +427,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	if ps.Connections > 0 {
 		return
 	}
+	ps.Player.Aim = nil
 	if ps.inCombat() {
 		ps.LingerLeft = combatLingerSec
 		w.pushEvent(ps, "warn", fmt.Sprintf("Connection lost in combat. Your ship stayed in space, open to attack, for up to %.0fs.", combatLingerSec))
@@ -1061,7 +1065,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 
 func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, dt float64) {
 	p := &ps.Player
-	p.WeaponCooldown = math.Max(0, p.WeaponCooldown-dt)
+	p.HitDelay = math.Max(0, p.HitDelay-dt)
 
 	// Hazard drain
 	gap := inst.State.Star.HazardLevel - stats.HazardRating
@@ -1072,7 +1076,11 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		}
 	} else {
 		p.HazardDamageRate = 0
-		p.Shield = math.Min(stats.MaxShield, p.Shield+stats.ShieldRegen*dt)
+		regen := stats.ShieldRegen
+		if p.HitDelay > 0 {
+			regen *= catalog.Rules.Combat.HitShieldRegenShare
+		}
+		p.Shield = math.Min(stats.MaxShield, p.Shield+regen*dt)
 	}
 
 	mag := math.Hypot(p.ManualThrust.X, p.ManualThrust.Y)
@@ -1088,6 +1096,14 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 	} else {
 		w.execOrderLocked(ps, inst, stats, dt)
 	}
+	if p.DockedStationID != nil {
+		p.Aim = nil
+		return
+	}
+	if p.Aim != nil {
+		p.Angle = p.Aim.Angle
+	}
+	w.stepWeaponLocked(ps, inst, stats, dt)
 
 	p.X += p.VX * dt
 	p.Y += p.VY * dt
@@ -1190,27 +1206,12 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	case "ATTACK":
 		for i := range inst.State.Drones {
-			dr := &inst.State.Drones[i]
-			if dr.ID != p.Order.TargetID {
+			if inst.State.Drones[i].ID != p.Order.TargetID {
 				continue
 			}
-			standoff := math.Max(125, stats.WeaponRange*0.65)
-			steerHoldRange(p, dr.X, dr.Y, standoff, dt, stats)
-			if math.Hypot(dr.X-p.X, dr.Y-p.Y) <= stats.WeaponRange && p.WeaponCooldown <= 0 {
-				p.WeaponCooldown = stats.WeaponFireInterval
-				const speed = playerShotSpeed
-				ang := interceptAngle(p.X, p.Y, dr.X, dr.Y, dr.VX, dr.VY, speed)
-				ps.CombatLeft = combatTimeoutSec
-				w.nextProjID++
-				inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
-					ID: fmt.Sprintf("proj-%d", w.nextProjID), FromPlayer: true, OwnerID: ps.ID,
-					X: p.X + math.Cos(ang)*14, Y: p.Y + math.Sin(ang)*14,
-					VX: math.Cos(ang) * speed, VY: math.Sin(ang) * speed,
-					Life: (stats.WeaponRange / speed) * 1.25, Color: "#5de0d6",
-					Damage:     stats.WeaponDPS * stats.WeaponFireInterval,
-					ShieldMult: stats.ShieldDamage, HullMult: stats.HullDamage,
-				})
-			}
+			// The pilot does the flying. The ship only slows down and fires back.
+			p.VX *= math.Pow(0.12, dt)
+			p.VY *= math.Pow(0.12, dt)
 			return
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
@@ -1366,24 +1367,6 @@ func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catal
 	p.VX += ((dx/dist)*sp - p.VX) * math.Min(1, 3.4*dt)
 	p.VY += ((dy/dist)*sp - p.VY) * math.Min(1, 3.4*dt)
 	return false
-}
-
-func steerHoldRange(p *catalog.PlayerState, tx, ty, desiredR, dt float64, stats catalog.ComputedShipStats) {
-	dx, dy := tx-p.X, ty-p.Y
-	dist := math.Max(1, math.Hypot(dx, dy))
-	ux, uy := dx/dist, dy/dist
-	faceAngle := math.Atan2(dy, dx)
-	p.Angle = normalizeAngle(p.Angle + normalizeAngle(faceAngle-p.Angle)*math.Min(1, stats.TurnRate*1.4*dt))
-	dvx, dvy := 0.0, 0.0
-	if dist > desiredR+24 {
-		sp := math.Min(stats.MaxSpeed, math.Max(55, (dist-desiredR)*2.2))
-		dvx, dvy = ux*sp, uy*sp
-	} else if dist < desiredR-28 {
-		sp := math.Min(stats.MaxSpeed*0.55, math.Max(35, (desiredR-dist)*1.6))
-		dvx, dvy = -ux*sp, -uy*sp
-	}
-	p.VX += (dvx - p.VX) * math.Min(1, 4.5*dt)
-	p.VY += (dvy - p.VY) * math.Min(1, 4.5*dt)
 }
 
 func steerOrbit(p *catalog.PlayerState, tx, ty, orbitR, dt float64, stats catalog.ComputedShipStats) {

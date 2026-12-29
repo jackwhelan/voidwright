@@ -158,6 +158,12 @@ export interface StationEntity {
   role: string;
 }
 
+/** A heavy attack along a fixed line. It strikes at zero and lingers briefly below it, to be seen. */
+export interface DroneBeam {
+  angle: number;
+  secLeft: number;
+}
+
 export interface DroneEntity {
   id: string;
   name: string;
@@ -180,6 +186,10 @@ export interface DroneEntity {
   fireCooldown: number;
   speed: number;
   loot: Partial<Record<ResourceId, number>>;
+  beam?: DroneBeam;
+  beamCooldown?: number;
+  /** Shields do not recharge until it runs out. */
+  hitDelay?: number;
 }
 
 export interface DerelictEntity {
@@ -333,6 +343,14 @@ export interface PlayerState {
   dockedStationId: string | null;
   selectedTargetId: string | null;
   weaponCooldown: number;
+  /** Set while flying in combat mode. */
+  aim: { angle: number; firing: boolean } | null;
+  /** 0 to 1. */
+  weaponHeat: number;
+  overheated: boolean;
+  coolDelay: number;
+  /** Shields recharge slowly until it runs out. */
+  hitDelay: number;
   miningRemainder: number;
   insuranceTier: InsuranceTierId;
   jumpSpool: {
@@ -780,6 +798,8 @@ export type SimCommand =
   | { type: 'UNDOCK' }
   | { type: 'STOP' }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
+  /** Aims and fires by hand. A null angle leaves combat mode. */
+  | { type: 'AIM'; angle: number | null; firing: boolean }
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number }
   | { type: 'CANCEL_JUMP' }
