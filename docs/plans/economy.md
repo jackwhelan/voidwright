@@ -107,14 +107,15 @@ Manufacturing runs as timed jobs at a refinery or factory. A player can start wi
 
 ## 6. AI fleets
 
-- Start with 3 ships. Research raises the limit to 12.
+- A hard limit as well as upkeep: start with 3 ships, and research raises the limit to 12.
 - Miners use up real deposits, which refill slowly. Crowded systems yield less, so players spread out.
 - Ore goes to a warehouse, not straight into credits.
 - Later, haulers become real targets that need escorts.
 
 ## 7. Relics
 
-- Derelicts reappear in random deep void systems. Target: about 2 relics per active player per week across the server.
+- Derelicts reappear in random deep void systems. They return very slowly. Starting target: about 1 relic per active player per week across the server.
+- The server sets the total number of relics. A bigger map spreads them out instead of adding more: at today's rate, a map of 408 systems would hold about 1,500.
 - Relics also come from precursor planet sites.
 - Relics can be traded. Only research tiers 4–5 use them.
 

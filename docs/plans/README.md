@@ -92,3 +92,21 @@ Scripted players never lose a fight, so repairs and losses are understated. They
 | 4 | Can players attack each other's colonies? | **Not at first.** Drone raids first. Player raids may come in phase 7. |
 | 5 | How does planet exploration work? | **A hex map**, in the style of Civilization, with settlements founded on hexes. |
 | 6 | Does solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |
+| 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
+| 8 | Do relics come back? | **Yes, very slowly.** |
+| 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
+| 10 | How big is the map? | **Far bigger than today's 53 systems.** Size not settled; 408 is suggested. |
+
+## Map size
+
+Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
+
+| Systems | Average step, all explored | Longest step | Map sent at login, compressed |
+|---|---|---|---|
+| 53 (today) | 0.003 ms | 0.5 ms | 7 KB |
+| 133 | 0.006 ms | 1.0 ms | 14 KB |
+| 408 | 0.019 ms | 3.0 ms | 38 KB |
+| 1,120 | 0.056 ms | 10 ms | 101 KB |
+| 2,202 | 0.13 ms | 20 ms | 198 KB |
+
+The longest step is the 30-second asteroid refill, which handles every loaded system at once. Spreading it out and unloading empty systems would remove most of it. New systems are added around the edge, so existing ones keep their place. Outer rings suit the higher tiers of gear.
