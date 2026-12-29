@@ -116,6 +116,9 @@ func TestStoreRoundTrip(t *testing.T) {
 	must(st.SaveMarketOrder(ctx, order, "open"))
 	order.Remaining = 4
 	must(st.SaveMarketOrder(ctx, order, "open"))
+	pickup := order
+	pickup.ID, pickup.Remaining, pickup.Uncollected = "o3", 0, 5
+	must(st.SaveMarketOrder(ctx, pickup, "open"))
 	gone := order
 	gone.ID = "o2"
 	must(st.SaveMarketOrder(ctx, gone, "cancelled"))
@@ -150,7 +153,7 @@ func TestStoreRoundTrip(t *testing.T) {
 	if d, err := st.LoadAllSystemDeltas(ctx); err != nil || d["core-0"] != "new" {
 		t.Fatalf("deltas = %v (%v)", d, err)
 	}
-	if o, err := st.LoadOpenMarketOrders(ctx); err != nil || len(o) != 1 || o[0] != order {
+	if o, err := st.LoadOpenMarketOrders(ctx); err != nil || len(o) != 2 || o[0] != order || o[1] != pickup {
 		t.Fatalf("orders = %+v (%v)", o, err)
 	}
 	cs, err := st.LoadContracts(ctx)

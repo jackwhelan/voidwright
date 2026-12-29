@@ -391,6 +391,8 @@ type JumpSpoolState struct {
 	FuelCost        int     `json:"fuelCost"`
 	TransitDuration float64 `json:"transitDuration"`
 	IsRelayJump     bool    `json:"isRelayJump,omitempty"`
+	// TollCredits is the most this jump may charge; it is only paid on departure.
+	TollCredits int64 `json:"tollCredits,omitempty"`
 }
 
 type JumpTransitState struct {
@@ -611,6 +613,8 @@ type MarketOrder struct {
 	Quantity      int        `json:"quantity"`
 	Remaining     int        `json:"remaining"`
 	CreatedAtMs   int64      `json:"createdAtMs"`
+	// Uncollected is goods the owner has bought, or got back from a cancelled sale, waiting in SystemID.
+	Uncollected int `json:"uncollected,omitempty"`
 }
 
 type ContractItem struct {

@@ -117,6 +117,7 @@ export class LocalSimTransport implements SimTransport {
       cmd.type === 'PLACE_MARKET_ORDER' ||
       cmd.type === 'CANCEL_MARKET_ORDER' ||
       cmd.type === 'FILL_MARKET_ORDER' ||
+      cmd.type === 'COLLECT_MARKET_ORDER' ||
       cmd.type === 'P2P_TRANSFER' ||
       cmd.type === 'CREATE_CONTRACT' ||
       cmd.type === 'ACCEPT_CONTRACT' ||

@@ -756,6 +756,23 @@ func (w *World) Step(dt float64) {
 	}
 }
 
+// stepOutpostExtraction adds mined units to storage. Like solo, output pauses while storage is full.
+func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, accum *float64, mined float64) {
+	res, ok := catalog.Resources[rid]
+	if !ok {
+		return
+	}
+	fit := int(math.Floor((op.StorageCapacity - modular.ComputeStorageVolume(op.Storage) + 1e-9) / res.VolumePerUnit))
+	if fit < 1 {
+		return
+	}
+	*accum += mined
+	if whole := int(math.Floor(*accum)); whole >= 1 {
+		*accum -= float64(whole)
+		op.Storage[rid] += min(whole, fit)
+	}
+}
+
 func (w *World) stepMacroLocked(dt float64) {
 	// Market mean reversion
 	for sysID, mm := range w.markets {
@@ -775,19 +792,8 @@ func (w *World) stepMacroLocked(dt float64) {
 		for i := range ps.Outposts {
 			op := &ps.Outposts[i]
 			rate := (1 + float64(op.ExtractorLevel-1)*0.65) * (1 + float64(op.RefineryLevel)*0.2) * op.Richness * refineBonus
-			op.ExtractAccumPrimary += 0.085 * rate * dt
-			if whole := int(math.Floor(op.ExtractAccumPrimary)); whole >= 1 {
-				op.ExtractAccumPrimary -= float64(whole)
-				free := op.StorageCapacity - modular.ComputeStorageVolume(op.Storage)
-				fit := int(math.Floor(free / catalog.Resources[op.PrimaryResource].VolumePerUnit))
-				if fit > 0 {
-					add := whole
-					if add > fit {
-						add = fit
-					}
-					op.Storage[op.PrimaryResource] += add
-				}
-			}
+			stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, 0.085*rate*dt)
+			stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, 0.035*rate*dt)
 			if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
 				op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*0.45*refineBonus*dt)
 			}

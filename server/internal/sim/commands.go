@@ -73,7 +73,11 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	relayLinks, _ := w.relayLinksLocked(playerID)
 	orders := make([]catalog.MarketOrder, 0)
 	for _, o := range w.orders {
-		if o.SystemID == ps.CurrentSystemID && o.Remaining > 0 {
+		mine := o.OwnerID == ps.ID
+		if !mine {
+			o.Uncollected = 0
+		}
+		if mine || (o.SystemID == ps.CurrentSystemID && o.Remaining > 0) {
 			orders = append(orders, o)
 		}
 	}
@@ -255,9 +259,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	case "JUMP_SYSTEM":
 		var c struct {
 			TargetSystemID string `json:"targetSystemId"`
+			MaxTollCredits *int64 `json:"maxTollCredits"`
 		}
-		_ = json.Unmarshal(raw, &c)
-		if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID); err != nil {
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump command."}
+		}
+		if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID, c.MaxTollCredits); err != nil {
 			return err
 		}
 	case "CANCEL_JUMP":
@@ -728,7 +735,9 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
 }
 
-func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShipStats, targetID string) *CmdError {
+// initiateJumpLocked starts charging the drive. maxToll is the relay toll the player was
+// shown, if the client sent one; tolls themselves are only charged on departure.
+func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShipStats, targetID string, maxToll *int64) *CmdError {
 	target, ok := w.stars[targetID]
 	cur := w.stars[ps.CurrentSystemID]
 	if !ok || target.ID == cur.ID {
@@ -749,38 +758,22 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 		mult = 1.15
 	}
 	fuelCost := int(math.Ceil(dist * stats.FuelPerLY * mult))
-	var tollOwner string
-	var tollAmount int64
+	var toll int64
 	if relayLinked {
 		fuelCost = int(math.Ceil(float64(fuelCost) * catalog.RelayJumpFuelMult))
 		if fuelCost < 1 {
 			fuelCost = 1
 		}
-		for _, st := range w.sharedStructures {
-			if st.HasJumpRelay && st.AccessMode == catalog.AccessPublic && st.OwnerID != ps.ID &&
-				(st.SystemID == targetID || st.SystemID == cur.ID) && st.TollCredits > 0 {
-				tollOwner = st.OwnerID
-				tollAmount = st.TollCredits
-				break
-			}
-		}
+		toll = totalToll(w.relayTollsLocked(ps.ID, cur.ID, targetID))
 	}
 	if ps.Player.Fuel < float64(fuelCost) {
 		return &CmdError{Code: "INSUFFICIENT_FUEL", Message: "Insufficient jump fuel."}
 	}
-	if tollAmount > 0 && ps.Player.Credits < tollAmount {
-		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for Jump Relay toll.", tollAmount)}
+	if maxToll != nil && toll > *maxToll {
+		return &CmdError{Code: "CONFLICT", Message: fmt.Sprintf("Jump Relay toll is now %d cr. Check the route and jump again.", toll)}
 	}
-	if tollAmount > 0 {
-		ps.Player.Credits -= tollAmount
-		if owner, exists := w.players[tollOwner]; exists {
-			owner.Player.Credits += tollAmount
-			w.savePlayerLocked(context.Background(), owner)
-		}
-		w.recordLedger(context.Background(), "relay_toll", []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: tollAmount},
-			{Account: "player:" + tollOwner, Asset: "credits", Credit: tollAmount},
-		})
+	if ps.Player.Credits < toll {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for Jump Relay toll.", toll)}
 	}
 	ps.Player.DockedStationID = nil
 	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
@@ -788,7 +781,7 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 		TargetSystemID: targetID, Remaining: catalog.JumpSpoolDurationSec,
 		Duration: catalog.JumpSpoolDurationSec, FuelCost: fuelCost,
 		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked)),
-		IsRelayJump:     relayLinked,
+		IsRelayJump:     relayLinked, TollCredits: toll,
 	}
 	return nil
 }
@@ -801,6 +794,9 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	prev := w.stars[ps.CurrentSystemID]
 	target := w.stars[sp.TargetSystemID]
 	ps.Player.JumpSpool = nil
+	if sp.IsRelayJump && !w.payRelayTollsLocked(ps, prev.ID, target.ID, sp.TollCredits) {
+		return
+	}
 	ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
 	ps.Player.JumpTransit = &catalog.JumpTransitState{
 		FromSystemID: prev.ID, FromSystemName: prev.Name, FromX: prev.X, FromY: prev.Y,
@@ -835,6 +831,7 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 		}
 	}
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
+	w.collectStrandedGoodsLocked(ps)
 	w.savePlayerLocked(context.Background(), ps)
 }
 

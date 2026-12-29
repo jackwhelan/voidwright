@@ -91,7 +91,8 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			quantity INTEGER NOT NULL,
 			remaining INTEGER NOT NULL,
 			status TEXT NOT NULL,
-			created_at_ms INTEGER NOT NULL
+			created_at_ms INTEGER NOT NULL,
+			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
@@ -163,6 +164,16 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 	}
 	for _, stmt := range stmts {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			return err
+		}
+	}
+	// Databases created before orders could hold uncollected goods.
+	var hasColumn bool
+	if err := s.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('market_orders') WHERE name = 'uncollected')`).Scan(&hasColumn); err != nil {
+		return err
+	}
+	if !hasColumn {
+		if _, err := s.db.ExecContext(ctx, `ALTER TABLE market_orders ADD COLUMN uncollected INTEGER NOT NULL DEFAULT 0`); err != nil {
 			return err
 		}
 	}
@@ -361,17 +372,17 @@ func (s *SQLiteStore) DeleteSharedStructure(ctx context.Context, id string) erro
 
 func (s *SQLiteStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
 	_, err := s.db.ExecContext(ctx,
-		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET remaining=excluded.remaining, status=excluded.status`,
-		o.ID, o.SystemID, o.OwnerID, o.OwnerCallsign, o.Side, string(o.ResourceID), o.Price, o.Quantity, o.Remaining, status, o.CreatedAtMs,
+		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms, uncollected)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		 ON CONFLICT(id) DO UPDATE SET remaining=excluded.remaining, uncollected=excluded.uncollected, status=excluded.status`,
+		o.ID, o.SystemID, o.OwnerID, o.OwnerCallsign, o.Side, string(o.ResourceID), o.Price, o.Quantity, o.Remaining, status, o.CreatedAtMs, o.Uncollected,
 	)
 	return err
 }
 
 func (s *SQLiteStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms FROM market_orders WHERE status = 'open' AND remaining > 0`)
+		`SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms, uncollected FROM market_orders WHERE status = 'open' AND (remaining > 0 OR uncollected > 0)`)
 	if err != nil {
 		return nil, err
 	}
@@ -380,7 +391,7 @@ func (s *SQLiteStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.Marke
 	for rows.Next() {
 		var o catalog.MarketOrder
 		var rid string
-		if err := rows.Scan(&o.ID, &o.SystemID, &o.OwnerID, &o.OwnerCallsign, &o.Side, &rid, &o.Price, &o.Quantity, &o.Remaining, &o.CreatedAtMs); err != nil {
+		if err := rows.Scan(&o.ID, &o.SystemID, &o.OwnerID, &o.OwnerCallsign, &o.Side, &rid, &o.Price, &o.Quantity, &o.Remaining, &o.CreatedAtMs, &o.Uncollected); err != nil {
 			return nil, err
 		}
 		o.ResourceID = catalog.ResourceID(rid)

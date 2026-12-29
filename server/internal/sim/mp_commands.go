@@ -9,7 +9,6 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw json.RawMessage) (bool, *CmdError) {
@@ -59,168 +58,13 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		return true, nil
 
 	case "PLACE_MARKET_ORDER":
-		var c struct {
-			Side       string             `json:"side"`
-			ResourceID catalog.ResourceID `json:"resourceId"`
-			Price      float64            `json:"price"`
-			Quantity   float64            `json:"quantity"`
-		}
-		if json.Unmarshal(raw, &c) != nil || (c.Side != "buy" && c.Side != "sell") ||
-			!isFinite(c.Price) || c.Price <= 0 || math.Floor(c.Price) != c.Price ||
-			!isFinite(c.Quantity) || c.Quantity <= 0 || math.Floor(c.Quantity) != c.Quantity {
-			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid order parameters."}
-		}
-		if _, ok := catalog.Resources[c.ResourceID]; !ok {
-			return true, &CmdError{Code: "INVALID_INPUT", Message: "Unknown resource."}
-		}
-		inst := w.ensureSystem(ps.CurrentSystemID)
-		if !w.hasDockedMarket(ps, inst) {
-			return true, &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to place orders."}
-		}
-		price, qty := int64(c.Price), int(c.Quantity)
-		escrowCr := price * int64(qty)
-		if c.Side == "buy" {
-			if ps.Player.Credits < escrowCr {
-				return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for buy escrow."}
-			}
-			ps.Player.Credits -= escrowCr
-			w.recordLedger(ctx, "order_escrow_buy", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: "credits", Debit: escrowCr},
-				{Account: "escrow:orders", Asset: "credits", Credit: escrowCr},
-			})
-		} else {
-			if ps.Player.Cargo[c.ResourceID] < qty {
-				return true, &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient cargo for sell escrow."}
-			}
-			ps.Player.Cargo[c.ResourceID] -= qty
-			if ps.Player.Cargo[c.ResourceID] <= 0 {
-				delete(ps.Player.Cargo, c.ResourceID)
-			}
-			w.recordLedger(ctx, "order_escrow_sell", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: string(c.ResourceID), Debit: int64(qty)},
-				{Account: "escrow:orders", Asset: string(c.ResourceID), Credit: int64(qty)},
-			})
-		}
-		ord := catalog.MarketOrder{
-			ID: w.genID("ord"), SystemID: ps.CurrentSystemID,
-			OwnerID: ps.ID, OwnerCallsign: ps.Callsign, Side: c.Side,
-			ResourceID: c.ResourceID, Price: price, Quantity: qty, Remaining: qty, CreatedAtMs: now,
-		}
-		w.orders = append(w.orders, ord)
-		if w.store != nil {
-			_ = w.store.SaveMarketOrder(ctx, ord, "open")
-		}
-		return true, nil
-
+		return true, w.placeMarketOrderLocked(ctx, ps, raw, now)
 	case "CANCEL_MARKET_ORDER":
-		var c struct {
-			OrderID string `json:"orderId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		for i := range w.orders {
-			o := &w.orders[i]
-			if o.ID != c.OrderID {
-				continue
-			}
-			if o.OwnerID != ps.ID {
-				return true, &CmdError{Code: "FORBIDDEN", Message: "You do not own this order."}
-			}
-			rem := o.Remaining
-			o.Remaining = 0
-			if o.Side == "buy" {
-				refund := o.Price * int64(rem)
-				ps.Player.Credits += refund
-				w.recordLedger(ctx, "order_cancel_buy", []store.LedgerEntry{
-					{Account: "escrow:orders", Asset: "credits", Debit: refund},
-					{Account: "player:" + ps.ID, Asset: "credits", Credit: refund},
-				})
-			} else {
-				ps.Player.Cargo[o.ResourceID] += rem
-				w.recordLedger(ctx, "order_cancel_sell", []store.LedgerEntry{
-					{Account: "escrow:orders", Asset: string(o.ResourceID), Debit: int64(rem)},
-					{Account: "player:" + ps.ID, Asset: string(o.ResourceID), Credit: int64(rem)},
-				})
-			}
-			if w.store != nil {
-				_ = w.store.SaveMarketOrder(ctx, *o, "cancelled")
-			}
-			w.orders = append(w.orders[:i], w.orders[i+1:]...)
-			return true, nil
-		}
-		return true, &CmdError{Code: "NOT_FOUND", Message: "Order not found."}
-
+		return true, w.cancelMarketOrderLocked(ctx, ps, raw)
 	case "FILL_MARKET_ORDER":
-		var c struct {
-			OrderID  string  `json:"orderId"`
-			Quantity float64 `json:"quantity"`
-		}
-		if json.Unmarshal(raw, &c) != nil || !isFinite(c.Quantity) || c.Quantity <= 0 || math.Floor(c.Quantity) != c.Quantity {
-			return true, &CmdError{Code: "INVALID_INPUT", Message: "Quantity must be a positive integer."}
-		}
-		for i := range w.orders {
-			o := &w.orders[i]
-			if o.ID != c.OrderID || o.Remaining <= 0 {
-				continue
-			}
-			if o.SystemID != ps.CurrentSystemID {
-				return true, &CmdError{Code: "FORBIDDEN", Message: "Must be in same system to fill order."}
-			}
-			fill := int(c.Quantity)
-			if fill > o.Remaining {
-				fill = o.Remaining
-			}
-			totalCr := o.Price * int64(fill)
-			owner := w.players[o.OwnerID]
-			if o.Side == "sell" {
-				if ps.Player.Credits < totalCr {
-					return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-				}
-				ps.Player.Credits -= totalCr
-				ps.Player.Cargo[o.ResourceID] += fill
-				if owner != nil {
-					owner.Player.Credits += totalCr
-					w.savePlayerLocked(ctx, owner)
-				}
-				w.recordLedger(ctx, "order_fill_sell", []store.LedgerEntry{
-					{Account: "player:" + ps.ID, Asset: "credits", Debit: totalCr},
-					{Account: "player:" + o.OwnerID, Asset: "credits", Credit: totalCr},
-					{Account: "escrow:orders", Asset: string(o.ResourceID), Debit: int64(fill)},
-					{Account: "player:" + ps.ID, Asset: string(o.ResourceID), Credit: int64(fill)},
-				})
-			} else {
-				if ps.Player.Cargo[o.ResourceID] < fill {
-					return true, &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient cargo to fill buy order."}
-				}
-				ps.Player.Cargo[o.ResourceID] -= fill
-				if ps.Player.Cargo[o.ResourceID] <= 0 {
-					delete(ps.Player.Cargo, o.ResourceID)
-				}
-				ps.Player.Credits += totalCr
-				if owner != nil {
-					owner.Player.Cargo[o.ResourceID] += fill
-					w.savePlayerLocked(ctx, owner)
-				}
-				w.recordLedger(ctx, "order_fill_buy", []store.LedgerEntry{
-					{Account: "escrow:orders", Asset: "credits", Debit: totalCr},
-					{Account: "player:" + ps.ID, Asset: "credits", Credit: totalCr},
-					{Account: "player:" + ps.ID, Asset: string(o.ResourceID), Debit: int64(fill)},
-					{Account: "player:" + o.OwnerID, Asset: string(o.ResourceID), Credit: int64(fill)},
-				})
-			}
-			o.Remaining -= fill
-			status := "open"
-			if o.Remaining <= 0 {
-				status = "filled"
-			}
-			if w.store != nil {
-				_ = w.store.SaveMarketOrder(ctx, *o, status)
-			}
-			if o.Remaining <= 0 {
-				w.orders = append(w.orders[:i], w.orders[i+1:]...)
-			}
-			return true, nil
-		}
-		return true, &CmdError{Code: "NOT_FOUND", Message: "Order not found."}
+		return true, w.fillMarketOrderLocked(ctx, ps, raw)
+	case "COLLECT_MARKET_ORDER":
+		return true, w.collectMarketOrderLocked(ctx, ps, raw)
 
 	case "P2P_TRANSFER":
 		var c struct {
@@ -245,37 +89,32 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if ps.CurrentSystemID != target.CurrentSystemID || ps.Player.DockedStationID == nil || target.Player.DockedStationID == nil {
 			return true, &CmdError{Code: "NOT_DOCKED", Message: "Both pilots must be docked in the same system."}
 		}
-		entries := make([]store.LedgerEntry, 0)
-		if c.Credits > 0 && isFinite(c.Credits) && math.Floor(c.Credits) == c.Credits {
-			amt := int64(c.Credits)
-			if ps.Player.Credits < amt {
-				return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-			}
-			ps.Player.Credits -= amt
-			target.Player.Credits += amt
-			entries = append(entries,
-				store.LedgerEntry{Account: "player:" + ps.ID, Asset: "credits", Debit: amt},
-				store.LedgerEntry{Account: "player:" + target.ID, Asset: "credits", Credit: amt},
-			)
+		if !isWholeInRange(c.Credits, 0, maxTradeCredits) || !isWholeInRange(c.Quantity, 0, maxOrderQuantity) {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid transfer amount."}
 		}
-		if c.Quantity > 0 && isFinite(c.Quantity) && math.Floor(c.Quantity) == c.Quantity && c.ResourceID != "" {
-			q := int(c.Quantity)
+		amt, q := int64(c.Credits), int(c.Quantity)
+		if amt == 0 && q == 0 {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "Nothing to transfer."}
+		}
+		if ps.Player.Credits < amt {
+			return true, &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+		}
+		if q > 0 {
 			if ps.Player.Cargo[c.ResourceID] < q {
 				return true, &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient cargo."}
 			}
-			ps.Player.Cargo[c.ResourceID] -= q
-			if ps.Player.Cargo[c.ResourceID] <= 0 {
-				delete(ps.Player.Cargo, c.ResourceID)
+			if w.cargoFitLocked(target, c.ResourceID) < q {
+				return true, &CmdError{Code: "CARGO_FULL", Message: target.Callsign + " doesn't have enough cargo space."}
 			}
+			removeCargo(ps, c.ResourceID, q)
 			target.Player.Cargo[c.ResourceID] += q
-			entries = append(entries,
-				store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(c.ResourceID), Debit: int64(q)},
-				store.LedgerEntry{Account: "player:" + target.ID, Asset: string(c.ResourceID), Credit: int64(q)},
-			)
 		}
-		if len(entries) == 0 {
-			return true, &CmdError{Code: "INVALID_INPUT", Message: "Nothing to transfer."}
-		}
+		ps.Player.Credits -= amt
+		target.Player.Credits += amt
+		entries := append(
+			moveEntries("player:"+ps.ID, "player:"+target.ID, "credits", amt),
+			moveEntries("player:"+ps.ID, "player:"+target.ID, string(c.ResourceID), int64(q))...,
+		)
 		w.recordLedger(ctx, "p2p_transfer", entries)
 		w.savePlayerLocked(ctx, target)
 		return true, nil

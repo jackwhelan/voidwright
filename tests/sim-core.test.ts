@@ -14,12 +14,20 @@ import {
 } from '../src/sim-core/phase1-catalog';
 import {
   assessJumpFromSnapshot,
+  getRelayToll,
   estimateMiningFromSnapshot,
   getInsuranceWarning,
   quoteInsuranceFromSnapshot,
 } from '../src/sim-core/queries';
 import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
-import type { GridTileType, LocalMarketState, OutpostState, ResearchId } from '../src/sim-core/types';
+import type {
+  GridTileType,
+  LocalMarketState,
+  OutpostState,
+  ResearchId,
+  SharedModularStructure,
+  SimStateSnapshot,
+} from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
 
 function advanceSim(sim: VoidwrightSim, seconds: number): void {
@@ -598,6 +606,32 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     expect(sim.getSnapshot().player.jumpTransit?.isRelayJump).toBe(true);
     sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'deep_refining' });
     expect(sim.getSnapshot().unlockedResearch.includes('deep_refining')).toBe(true);
+  });
+
+  it('quotes relay tolls at both ends, skipping own relays and preferring the cheapest', () => {
+    const sim = new VoidwrightSim(42077);
+    const base = sim.getSnapshot();
+    const from = base.activeSystem.star; // Cradle Prime: the free anchor
+    const [a, b] = base.knownStars.filter((s) => s.id !== from.id);
+    const relay = (id: string, systemId: string, ownerCallsign: string, tollCredits: number) =>
+      ({ id, systemId, ownerCallsign, tollCredits, ownerId: ownerCallsign, accessMode: 'PUBLIC', hasJumpRelay: true }) as SharedModularStructure;
+    const snapWith = (sharedStructures: SharedModularStructure[], over: Partial<SimStateSnapshot> = {}) =>
+      ({ ...base, ...over, multiplayer: { sharedStructures } }) as SimStateSnapshot;
+    const shared = [relay('1', a.id, 'Ann', 100), relay('2', a.id, 'Bo', 60), relay('3', b.id, 'Cy', 40)];
+
+    expect(getRelayToll(snapWith(shared), a.id, b.id)).toEqual({ credits: 100, owners: ['Bo', 'Cy'] });
+    expect(getRelayToll(snapWith([...shared, relay('4', from.id, 'Di', 500)]), from.id, b.id).credits).toBe(40);
+    const own = [{ systemId: a.id, hasJumpRelay: true }] as SimStateSnapshot['structures'];
+    expect(getRelayToll(snapWith(shared, { structures: own }), a.id, b.id)).toEqual({ credits: 40, owners: ['Cy'] });
+
+    const linked = {
+      chartedSystemIds: new Set([from.id, a.id]),
+      relayLinks: [{ fromSystemId: from.id, toSystemId: a.id, distanceLY: 1 }],
+    };
+    const poor = snapWith(shared, { ...linked, player: { ...base.player, credits: 59 } });
+    expect(assessJumpFromSnapshot(poor, a.id)).toMatchObject({ canJump: false, tollCredits: 60 });
+    const rich = snapWith(shared, { ...linked, player: { ...base.player, credits: 60 } });
+    expect(assessJumpFromSnapshot(rich, a.id)).toMatchObject({ canJump: true, tollCredits: 60, tollOwners: ['Bo'] });
   });
 
   it('F10 & F11: enforces dynamic market BUY_CARGO anti-exploits and AI fleet lifecycle (miner, hauler, escort)', () => {

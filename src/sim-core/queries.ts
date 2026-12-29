@@ -7,6 +7,7 @@ import {
   SLOT_ORDER,
 } from './catalog';
 import { isRelayLinked } from './empire';
+import { CORE_HOME_SYSTEM_ID } from './universe';
 import type {
   ComputedShipStats,
   InsuranceTierId,
@@ -17,6 +18,7 @@ import type {
   RelayLink,
   ResearchId,
   ResourceId,
+  SharedModularStructure,
   SimStateSnapshot,
   StarSystemDef,
 } from './types';
@@ -104,15 +106,21 @@ export function computeCargoUsed(cargo: Partial<Record<ResourceId, number>>): nu
 export interface JumpAssessmentInput {
   currentStar: StarSystemDef;
   targetStar: StarSystemDef | undefined;
-  player: Pick<PlayerState, 'fuel' | 'jumpTransit'>;
+  player: Pick<PlayerState, 'fuel' | 'jumpTransit' | 'credits'>;
   stats: Pick<ComputedShipStats, 'fuelPerLY' | 'jumpRangeLY'>;
   charted: boolean;
   structures: readonly ModularStructure[];
   relayLinks?: readonly RelayLink[];
+  toll?: RelayToll;
+}
+
+export interface RelayToll {
+  credits: number;
+  owners: string[];
 }
 
 export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
-  const { currentStar, targetStar, player, stats, charted, structures, relayLinks } = input;
+  const { currentStar, targetStar, player, stats, charted, structures, relayLinks, toll } = input;
   if (!targetStar) {
     return {
       canJump: false,
@@ -125,6 +133,8 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: false,
       isGulfCrossing: false,
       isRelayLinked: false,
+      tollCredits: 0,
+      tollOwners: [],
     };
   }
 
@@ -154,6 +164,8 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: false,
       isGulfCrossing,
       isRelayLinked: relayLinked,
+      tollCredits: 0,
+      tollOwners: [],
     };
   }
 
@@ -170,6 +182,8 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: true,
       isGulfCrossing: false,
       isRelayLinked: false,
+      tollCredits: 0,
+      tollOwners: [],
     };
   }
 
@@ -187,6 +201,10 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
   if (player.fuel < fuelCost) {
     reasons.push(`Insufficient fuel (need ${fuelCost}, have ${Math.floor(player.fuel)})`);
   }
+  const tollCredits = relayLinked ? (toll?.credits ?? 0) : 0;
+  if (player.credits < tollCredits) {
+    reasons.push(`Cannot afford relay toll (need ${tollCredits.toLocaleString()} cr)`);
+  }
 
   const canJump = reasons.length === 0;
   return {
@@ -200,7 +218,33 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
     hasReturnFuel: canJump ? player.fuel >= fuelCost * 2 : false,
     isGulfCrossing,
     isRelayLinked: relayLinked,
+    tollCredits,
+    tollOwners: relayLinked ? (toll?.owners ?? []) : [],
   };
+}
+
+/**
+ * Tolls due for a relay jump, one per end of the link. An end is free when you own a relay there
+ * or it is the Cradle Prime anchor; otherwise the cheapest public relay in that system is used.
+ * Mirrors relayTollsLocked in server/internal/sim/tolls.go.
+ */
+export function getRelayToll(
+  snap: Pick<SimStateSnapshot, 'structures' | 'multiplayer'>,
+  fromSystemId: string,
+  toSystemId: string,
+): RelayToll {
+  const toll: RelayToll = { credits: 0, owners: [] };
+  for (const sysId of [fromSystemId, toSystemId]) {
+    if (sysId === CORE_HOME_SYSTEM_ID) continue;
+    if (snap.structures.some((s) => s.systemId === sysId && s.hasJumpRelay)) continue;
+    const cheapest = (snap.multiplayer?.sharedStructures ?? [])
+      .filter((s) => s.systemId === sysId && s.hasJumpRelay && s.accessMode === 'PUBLIC')
+      .reduce<SharedModularStructure | null>((best, s) => (!best || s.tollCredits < best.tollCredits ? s : best), null);
+    if (!cheapest || cheapest.tollCredits <= 0) continue;
+    toll.credits += cheapest.tollCredits;
+    if (!toll.owners.includes(cheapest.ownerCallsign)) toll.owners.push(cheapest.ownerCallsign);
+  }
+  return toll;
 }
 
 export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: string): JumpAssessment {
@@ -213,6 +257,7 @@ export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: s
     charted: snap.chartedSystemIds.has(targetSystemId),
     structures: snap.structures,
     relayLinks: snap.relayLinks,
+    toll: getRelayToll(snap, snap.activeSystem.star.id, targetSystemId),
   });
 }
 

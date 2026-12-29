@@ -39,6 +39,14 @@ The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward
 
 Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract.
 
+#### Market Orders
+Goods never move between systems by themselves. Goods bought by a buy order, or left over from a cancelled sale, wait in the order's system as `uncollected` until the owner docks at a market there and sends `COLLECT_MARKET_ORDER` (`{ orderId }`), which takes as much as fits. If the owner is already docked there, they are delivered at once. If the system no longer has a usable market, they are handed over when the owner arrives.
+
+- `marketOrders` lists open orders in your system plus your own orders everywhere. Only the owner sees `uncollected`.
+- `CANCEL_MARKET_ORDER` works from anywhere and refunds escrowed credits at once.
+- `FILL_MARKET_ORDER` requires being docked at a market in that system, with hold space when buying.
+- Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
+
 #### Combat and Disconnecting
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 

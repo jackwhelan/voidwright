@@ -276,6 +276,10 @@ export interface JumpAssessment {
   hasReturnFuel: boolean;
   isGulfCrossing: boolean;
   isRelayLinked: boolean;
+  /** Total toll owed to other players' Jump Relays on this route (always 0 in solo). */
+  tollCredits: number;
+  /** Callsigns the toll is paid to. */
+  tollOwners: string[];
 }
 
 export interface MiningEstimate {
@@ -530,6 +534,8 @@ export interface MarketOrder {
   quantity: number;
   remaining: number;
   createdAtMs: number;
+  /** Goods waiting for the owner to collect in this system (only sent to the owner). */
+  uncollected?: number;
 }
 
 export interface ContractItem {
@@ -656,7 +662,7 @@ export type SimCommand =
   | { type: 'STOP' }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   | { type: 'SCAN_DEEP_SPACE' }
-  | { type: 'JUMP_SYSTEM'; targetSystemId: string }
+  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number }
   | { type: 'CANCEL_JUMP' }
   | { type: 'SELL_CARGO'; resourceId?: ResourceId }
   | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }
@@ -688,6 +694,7 @@ export type MultiplayerCommand =
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
   | { type: 'FILL_MARKET_ORDER'; orderId: string; quantity: number }
+  | { type: 'COLLECT_MARKET_ORDER'; orderId: string }
   | { type: 'P2P_TRANSFER'; targetCallsign: string; credits?: number; resourceId?: ResourceId; quantity?: number }
   | {
       type: 'CREATE_CONTRACT';
