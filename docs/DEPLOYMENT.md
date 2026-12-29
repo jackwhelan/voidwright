@@ -2,19 +2,21 @@
 
 Voidwright ships in three modes from the same repository:
 
-1. **Solo Offline PWA (GitHub Pages)** — default, zero backend required.
+1. **Website** — static files, playable solo with no server.
 2. **Persistent Multiplayer Shard (Go 1.24 Server + Docker Compose)** — optional authoritative MMO backend with PostgreSQL (Compose) or SQLite (standalone binary).
 3. **Native Mobile Packaging (Capacitor iOS / Android)** — wraps `./dist` using `capacitor.config.json`.
 
 ---
 
-## 1. GitHub Pages (Solo Offline + Optional Shard URL)
+## 1. Website
 
-Pushes to `main` automatically run `.github/workflows/deploy-pages.yml` (`npm ci`, `npm test`, `npm run build`) and publish `./dist` to GitHub Pages.
+`npm run build` puts the website in `./dist`. Any web server can host it as static files, over HTTPS.
 
-- Launches in **Solo Offline** by default with local persistence (`localStorage`).
-- Players can tap **SOLO** in the top bar to open **Shard & Settings** and connect to any `wss://` Voidwright server, or launch directly with `?server=wss://shard.example.com/ws`.
-- Because GitHub Pages serves over HTTPS, browsers require `wss://` (TLS) for live WebSocket shards.
+- It opens in solo mode, which saves in the player's browser.
+- Add `?server=wss://shard.example.com/ws` to the address to open straight into multiplayer. Players can also tap **SOLO** in the top bar and connect there.
+- A site on HTTPS can only connect to a `wss://` server.
+
+https://voidwright.jackwhelan.dev is served by the same machine as the game server: Caddy sends `/ws`, `/healthz`, `/api/status` and `/api/auth/*` to port `8080`, serves `dist` for everything else, and redirects `/` to the multiplayer address. Running `voidwright-update` on that machine updates both.
 
 ---
 
@@ -39,7 +41,7 @@ Pushes to `main` automatically run `.github/workflows/deploy-pages.yml` (`npm ci
    ```
 4. Terminate TLS in front of port `8080` (Caddy, Nginx, or Cloudflare Tunnel) so WebSocket clients can connect via `wss://your-domain/ws`.
    - Ensure the reverse proxy forwards `Upgrade` and `Connection: upgrade` headers for `/ws`.
-   - Set `CORS_ORIGINS` to your Pages origin (e.g. `https://jackwhelan.github.io`) in production.
+   - Set `CORS_ORIGINS` to your website's address (e.g. `https://voidwright.jackwhelan.dev`) in production.
 
 ### Updating
 
