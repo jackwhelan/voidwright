@@ -291,7 +291,7 @@
       "speed": 130,
       "weaponDps": 0,
       "weaponRange": 0,
-      "description": "Autonomously mines eligible veins in an assigned system and deposits ore into local depots/vaults or sells at local hubs."
+      "description": "Autonomously mines eligible veins in an assigned system and stores the ore in outposts, vaults or your warehouse there."
     },
     {
       "role": "hauler",

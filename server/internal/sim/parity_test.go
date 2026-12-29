@@ -25,6 +25,7 @@ type parityStep struct {
 	SystemID  string                     `json:"systemId"`
 	StationID *string                    `json:"stationId"`
 	Cargo     map[catalog.ResourceID]int `json:"cargo"`
+	Credits   int64                      `json:"credits"`
 	Name      string                     `json:"name"`
 }
 
@@ -79,6 +80,8 @@ func TestSoloParity(t *testing.T) {
 			ps.Charted[step.SystemID] = true
 		case "setCargo":
 			ps.Player.Cargo = step.Cargo
+		case "setCredits":
+			ps.Player.Credits = step.Credits
 		case "check":
 			seen++
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
@@ -108,6 +111,8 @@ func parityState(w *World, ps *PlayerSession) object {
 		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
+		"warehouses": ps.Warehouses, "allowance": ps.ExchangeAllowance, "fleetLimit": fleetLimit(ps),
+		"fleetUnpaid": ps.FleetUnpaid, "reserves": w.fleetReservesLocked(ps),
 	}
 }
 
@@ -188,6 +193,15 @@ func parityTables(seed uint32) object {
 			"planets": planets, "asteroids": asteroids, "drones": drones, "loot": loot,
 		}
 	}
+	openMap := map[catalog.SecurityZone]map[string]int{}
+	for _, star := range universe.GenerateArchipelago(seed, catalog.Rules.Map.CellRadius).Stars {
+		if openMap[star.Security] == nil {
+			openMap[star.Security] = map[string]int{}
+		}
+		h := universe.HydrateStarSystem(star, nil)
+		openMap[star.Security]["systems"]++
+		openMap[star.Security]["relics"] += universe.RelicsIn(&h)
+	}
 	zones := []catalog.SecurityZone{"CORE", "FRONTIER", "DEEP_VOID"}
 	mineable, deploy := object{}, []int64{}
 	for _, z := range zones {
@@ -210,7 +224,7 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
-		"stats": stats, "grids": grids, "systems": systems,
+		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap,
 	}
 }
 

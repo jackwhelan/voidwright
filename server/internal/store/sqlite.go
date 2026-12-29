@@ -95,6 +95,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			created_at_ms INTEGER NOT NULL,
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
+		tradeDaysTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -516,4 +517,18 @@ func (s *SQLiteStore) LoadRecentChat(ctx context.Context, limit int) ([]catalog.
 		rev[i], rev[j] = rev[j], rev[i]
 	}
 	return rev, rows.Err()
+}
+
+func (s *SQLiteStore) SaveTradeDay(ctx context.Context, r TradeDayRow) error {
+	_, err := s.db.ExecContext(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
+	return err
+}
+
+func (s *SQLiteStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error) {
+	rows, err := s.db.QueryContext(ctx, loadTradeDaysSQL, sinceMs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanTradeDays(rows)
 }

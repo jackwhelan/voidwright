@@ -41,11 +41,15 @@ The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward
 Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract.
 
 #### Market Orders
-Goods never move between systems by themselves. Goods bought by a buy order, or left over from a cancelled sale, wait in the order's system as `uncollected` until the owner docks at a market there and sends `COLLECT_MARKET_ORDER` (`{ orderId }`), which takes as much as fits. If the owner is already docked there, they are delivered at once. If the system no longer has a usable market, they are handed over when the owner arrives.
+Each player has a warehouse in every system with a market. Goods never move between systems by themselves.
 
-- `marketOrders` lists open orders in your system plus your own orders everywhere. Only the owner sees `uncollected`.
-- `CANCEL_MARKET_ORDER` works from anywhere and refunds escrowed credits at once.
-- `FILL_MARKET_ORDER` requires being docked at a market in that system, with hold space when buying.
+- `PLACE_MARKET_ORDER` (`{ side, resourceId, price, quantity, immediate? }`) requires being docked at a market. It trades at once with the best matching orders, oldest first, at the waiting order's price. The rest is listed for 7 days, unless `immediate` is true.
+- Goods for sale come from the warehouse here, then the hold. Bought goods go to the buyer's warehouse in that system.
+- Fees: 1% to list, 3% on each sale paid by the seller, plus the tax of the station the incoming player is docked at. `SET_MARKET_TAX` (`{ structureId, percent }`, 0 to 10) is for the station's owner.
+- `CANCEL_MARKET_ORDER` works from anywhere. Credits are refunded, and goods return to the warehouse in the order's system.
+- `DEPOSIT_GOODS` and `WITHDRAW_GOODS` (`{ resourceId, units? }`) move goods between hold and warehouse while docked at a market, or as much as fits without `units`. If the system no longer has a usable market, goods are handed over when the owner arrives.
+- `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics. The exchange pays each player at most `exchangeAllowance`.
+- `marketOrders` lists open orders in your system plus your own orders everywhere. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 
 #### Combat and Disconnecting

@@ -30,24 +30,21 @@ type UpgradeRules struct {
 	StoragePerLevel float64 `json:"storagePerLevel"`
 }
 
-// BountyRules pays by drone variant.
-type BountyRules struct {
-	Scout    int64 `json:"scout"`
-	Sentinel int64 `json:"sentinel"`
-}
-
-func (b BountyRules) For(variant string) int64 {
-	if variant == "sentinel" {
-		return b.Sentinel
-	}
-	return b.Scout
-}
-
 type GameRules struct {
 	Player struct {
-		StarterCredits    int64 `json:"starterCredits"`
-		MinShipAssetValue int64 `json:"minShipAssetValue"`
+		StarterCredits    int64   `json:"starterCredits"`
+		MinShipAssetValue int64   `json:"minShipAssetValue"`
+		OfflineHours      float64 `json:"offlineHours"`
 	} `json:"player"`
+	Map struct {
+		// CellRadius is how many rings of clusters are open: 4 is 408 systems, 7 is 1,120. Opening
+		// a ring adds systems without changing existing ones. Lower RelicChance to match, so
+		// that relics spread out instead of growing in number.
+		CellRadius          int                      `json:"cellRadius"`
+		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
+		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
+		BeltRefillShare     float64                  `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
+	} `json:"map"`
 	Travel struct {
 		BaseFuelPerLY       float64 `json:"baseFuelPerLY"`
 		LocalFuelMult       float64 `json:"localFuelMult"`
@@ -68,13 +65,23 @@ type GameRules struct {
 		DeuteriumFuelYield float64 `json:"deuteriumFuelYield"`
 	} `json:"services"`
 	Market struct {
-		MultiplierMin   float64                                 `json:"multiplierMin"`
-		MultiplierMax   float64                                 `json:"multiplierMax"`
-		BuyMarkup       float64                                 `json:"buyMarkup"`
-		MinSpread       int64                                   `json:"minSpread"`
-		ImpactPerUnit   float64                                 `json:"impactPerUnit"`
-		ReversionPerSec float64                                 `json:"reversionPerSec"`
-		Baselines       map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
+		MultiplierMin float64 `json:"multiplierMin"`
+		MultiplierMax float64 `json:"multiplierMax"`
+		// The exchange buys at a share of base price and sells at a multiple of it, both before
+		// the local price multiplier.
+		ExchangeBuys      map[ResourceID]float64                  `json:"exchangeBuys"`
+		ExchangeSells     float64                                 `json:"exchangeSells"`
+		AllowancePerHour  float64                                 `json:"allowancePerHour"` // credits the exchange will pay each player
+		AllowanceMax      float64                                 `json:"allowanceMax"`
+		WarehouseCapacity float64                                 `json:"warehouseCapacity"`
+		ListingFeeShare   float64                                 `json:"listingFeeShare"`
+		SaleFeeShare      float64                                 `json:"saleFeeShare"`
+		MaxTaxPercent     float64                                 `json:"maxTaxPercent"`
+		OrderDays         int64                                   `json:"orderDays"`
+		MaxOpenOrders     int                                     `json:"maxOpenOrders"`
+		ImpactPerUnit     float64                                 `json:"impactPerUnit"`
+		ReversionPerSec   float64                                 `json:"reversionPerSec"`
+		Baselines         map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
 	} `json:"market"`
 	Outpost struct {
 		DeployCredits                int64                                `json:"deployCredits"`
@@ -118,29 +125,27 @@ type GameRules struct {
 		} `json:"demand"`
 	} `json:"colony"`
 	Fleet struct {
-		MinerCycleSec           float64                `json:"minerCycleSec"`
-		MinerRetrySec           float64                `json:"minerRetrySec"`
-		MinerBatchShare         float64                `json:"minerBatchShare"`
-		MinerMinBatchUnits      int                    `json:"minerMinBatchUnits"`
-		MinerSaleShare          float64                `json:"minerSaleShare"`
-		HaulerLoadSec           float64                `json:"haulerLoadSec"`
-		HaulerUnloadSec         float64                `json:"haulerUnloadSec"`
-		HaulerRetrySec          float64                `json:"haulerRetrySec"`
-		HaulerLegBaseSec        float64                `json:"haulerLegBaseSec"`
-		HaulerLegPerLYSec       float64                `json:"haulerLegPerLYSec"`
-		HaulerLegMinSec         float64                `json:"haulerLegMinSec"`
-		HaulerRelayMult         float64                `json:"haulerRelayMult"`
-		EscortPatrolSec         float64                `json:"escortPatrolSec"`
-		EscortPatrolCredits     map[SecurityZone]int64 `json:"escortPatrolCredits"`
-		DecommissionRefundShare float64                `json:"decommissionRefundShare"`
-		JumpRingRadius          float64                `json:"jumpRingRadius"`
-		CycleEpsilon            float64                `json:"cycleEpsilon"`
-		MaxCyclesPerStep        int                    `json:"maxCyclesPerStep"`
+		BaseLimit               int     `json:"baseLimit"` // AI ships before research adds more
+		UpkeepPerShipHour       float64 `json:"upkeepPerShipHour"`
+		UpkeepIntervalSec       float64 `json:"upkeepIntervalSec"`
+		ReservePerBeltUnit      float64 `json:"reservePerBeltUnit"`
+		ReserveRefillPerHour    float64 `json:"reserveRefillPerHour"`
+		MinerCycleSec           float64 `json:"minerCycleSec"`
+		MinerRetrySec           float64 `json:"minerRetrySec"`
+		MinerBatchShare         float64 `json:"minerBatchShare"`
+		HaulerLoadSec           float64 `json:"haulerLoadSec"`
+		HaulerUnloadSec         float64 `json:"haulerUnloadSec"`
+		HaulerRetrySec          float64 `json:"haulerRetrySec"`
+		HaulerLegBaseSec        float64 `json:"haulerLegBaseSec"`
+		HaulerLegPerLYSec       float64 `json:"haulerLegPerLYSec"`
+		HaulerLegMinSec         float64 `json:"haulerLegMinSec"`
+		HaulerRelayMult         float64 `json:"haulerRelayMult"`
+		EscortPatrolSec         float64 `json:"escortPatrolSec"`
+		DecommissionRefundShare float64 `json:"decommissionRefundShare"`
+		JumpRingRadius          float64 `json:"jumpRingRadius"`
+		CycleEpsilon            float64 `json:"cycleEpsilon"`
+		MaxCyclesPerStep        int     `json:"maxCyclesPerStep"`
 	} `json:"fleet"`
-	Bounties struct {
-		Defense BountyRules `json:"defense"`
-		Escort  BountyRules `json:"escort"`
-	} `json:"bounties"`
 	Structure struct {
 		DockRadius         float64 `json:"dockRadius"`
 		SalvageRefundShare float64 `json:"salvageRefundShare"`
@@ -244,9 +249,15 @@ func validate() error {
 				return fmt.Errorf("resource %q is mineable in unknown zone %q", id, zone)
 			}
 		}
+		if p := Rules.Market.ExchangeBuys[id]; p <= 0 || p >= Rules.Market.ExchangeSells {
+			return fmt.Errorf("the exchange must buy %q for less than it sells it for", id)
+		}
 		if _, ok := Rules.Colony.Demand.Weights[id]; !ok {
 			return fmt.Errorf("resource %q has no colony demand weight", id)
 		}
+	}
+	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
+		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")
 	}
 	for _, zone := range securityZones {
 		for id := range Resources {
@@ -254,9 +265,6 @@ func validate() error {
 			if m < Rules.Market.MultiplierMin || m > Rules.Market.MultiplierMax {
 				return fmt.Errorf("market baseline for %q in %s is missing or out of range", id, zone)
 			}
-		}
-		if _, ok := Rules.Fleet.EscortPatrolCredits[zone]; !ok {
-			return fmt.Errorf("no escort patrol pay for %s", zone)
 		}
 	}
 	for zone := range Rules.Market.Baselines {
@@ -351,7 +359,7 @@ func requireNonZero(rules GameRules) error {
 					return fmt.Errorf("rule %s%s is missing or not positive", path, k)
 				}
 			case map[string]interface{}:
-				if k == "upgrades" || k == "weights" || k == "baselines" || k == "escortPatrolCredits" {
+				if k == "upgrades" || k == "weights" || k == "baselines" {
 					continue
 				}
 				if err := walk(path+k+".", x); err != nil {

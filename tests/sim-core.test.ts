@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMarketTradeImpact, getStorageUsed } from '../src/sim-core/empire';
+import { getStorageUsed } from '../src/sim-core/empire';
 import {
   canResizeStructureStorage,
   computeGridUpgradeDeltaCost,
@@ -19,6 +19,7 @@ import {
   getInsuranceWarning,
   quoteInsuranceFromSnapshot,
 } from '../src/sim-core/queries';
+import { RULES } from '../src/sim-core/rules';
 import { computeJumpDurationSec, formatEta, VoidwrightSim } from '../src/sim-core/simulation';
 import type {
   GridTileType,
@@ -505,10 +506,9 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     expect(sim.getSnapshot().activeMarketPrices.ferrite.multiplier).toBeGreaterThan(baseMarketFer);
 
     const popBefore = colony.population;
-    const creditsBeforeTax = sim.getSnapshot().player.credits;
     advanceSim(sim, 120);
     expect(sim.getSnapshot().outposts[0].population).toBeGreaterThan(popBefore);
-    expect(sim.getSnapshot().player.credits).toBeGreaterThan(creditsBeforeTax);
+    expect(sim.getSnapshot().outposts[0].taxPoolCredits).toBeGreaterThan(0);
   });
 
   it('F7–F9: builds modular structures with ore pooling, activates Jump Relay highway, and applies precursor_overdrive', () => {
@@ -661,12 +661,17 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     sim.dispatch({ type: 'SELL_CARGO', resourceId: 'ferrite' });
     expect(sim.getSnapshot().player.credits).toBeLessThan(crStart);
 
-    // Market impact clamps inside [0.65, 1.75]
-    const coreStar = sim.getSnapshot().activeSystem.star;
-    applyMarketTradeImpact(internal.markets, coreStar, 'ferrite', 100000);
-    expect(internal.markets.get(coreStar.id)!.multipliers.ferrite).toBe(0.65);
-    applyMarketTradeImpact(internal.markets, coreStar, 'ferrite', -100000);
-    expect(internal.markets.get(coreStar.id)!.multipliers.ferrite).toBe(1.75);
+    // A huge sale stops at the exchange's allowance and the lowest price
+    internal.player.cargo.ferrite = 1_000_000;
+    sim.dispatch({ type: 'SELL_CARGO', resourceId: 'ferrite' });
+    expect(internal.markets.get('core-0')!.multipliers.ferrite).toBe(RULES.market.multiplierMin);
+    expect(sim.getSnapshot().exchangeAllowance).toBeLessThan(5);
+    expect(sim.getSnapshot().player.credits).toBeLessThanOrEqual(crStart + RULES.market.allowanceMax);
+    sim.dispatch({ type: 'SELL_CARGO' }); // rounding can leave room for one more unit
+    const crAtLimit = sim.getSnapshot().player.credits;
+    sim.dispatch({ type: 'SELL_CARGO' });
+    expect(sim.getSnapshot().player.credits).toBe(crAtLimit);
+    internal.player.cargo = { relic: 2 };
 
     // AI Fleet commissioning + anti-relic/cross-tier guards
     sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'outpost_automation' });
@@ -711,9 +716,13 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     });
     expect(sim.getSnapshot().fleetShips.length).toBe(3);
 
+    // A fourth is over the starting limit, and miners fill the warehouse rather than pay out
+    sim.dispatch({ type: 'COMMISSION_FLEET_SHIP', role: 'escort', homeSystemId: 'core-0', targetSystemId: 'core-0' });
+    expect(sim.getSnapshot().fleetShips.length).toBe(3);
     const crBeforeFleet = sim.getSnapshot().player.credits;
-    advanceSim(sim, 30);
-    expect(sim.getSnapshot().player.credits).toBeGreaterThan(crBeforeFleet);
+    advanceSim(sim, 200);
+    expect(sim.getSnapshot().warehouses['core-0'].ferrite).toBeGreaterThan(0);
+    expect(sim.getSnapshot().player.credits).toBe(crBeforeFleet);
 
     const escortId = sim.getSnapshot().fleetShips.find((s) => s.role === 'escort')!.id;
     const crBeforeDecomm = sim.getSnapshot().player.credits;
@@ -816,7 +825,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
 
     // Empty vault + docked + selected -> safely undocks, clears target, refunds 50% credits & ore
     delete internal.structures[0].storage.ferrite;
-    internal.player.cargo = {};
+    internal.player.cargo = { relic: 2 };
     internal.player.dockedStationId = st.id;
     internal.player.selectedTargetId = st.id;
 

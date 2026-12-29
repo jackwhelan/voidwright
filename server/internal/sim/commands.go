@@ -2,16 +2,19 @@ package sim
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 // WithSnapshot calls fn with the player's current snapshot while holding the
@@ -73,11 +76,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	relayLinks, _ := w.relayLinksLocked(playerID)
 	orders := make([]catalog.MarketOrder, 0)
 	for _, o := range w.orders {
-		mine := o.OwnerID == ps.ID
-		if !mine {
-			o.Uncollected = 0
-		}
-		if mine || (o.SystemID == ps.CurrentSystemID && o.Remaining > 0) {
+		if o.OwnerID == ps.ID || o.SystemID == ps.CurrentSystemID {
 			orders = append(orders, o)
 		}
 	}
@@ -136,11 +135,13 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		ActiveMarketPrices: w.getMarketQuotesLocked(ps.CurrentSystemID),
 		ScanPulse:          ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
+		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance),
+		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft,
-			Peers: peers, SharedStructures: shared, Discoveries: w.discoveries,
-			MarketOrders: orders, Contracts: w.contracts, BPCs: bpcs, Chat: chat,
+			Peers:             peers, SharedStructures: shared, Discoveries: w.discoveries,
+			MarketOrders: orders, Contracts: w.contracts, MarketHistory: w.history[ps.CurrentSystemID], BPCs: bpcs, Chat: chat,
 		},
 	}, nil
 }
@@ -272,9 +273,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	case "SELL_CARGO":
 		var c struct {
 			ResourceID catalog.ResourceID `json:"resourceId"`
+			From       string             `json:"from"`
 		}
 		_ = json.Unmarshal(raw, &c)
-		if err := w.sellCargoLocked(ps, c.ResourceID); err != nil {
+		if err := w.sellToExchangeLocked(ps, c.ResourceID, c.From == "warehouse"); err != nil {
 			return err
 		}
 	case "BUY_CARGO":
@@ -285,7 +287,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if json.Unmarshal(raw, &c) != nil || !isFinite(c.Units) || math.Floor(c.Units) != c.Units || c.Units <= 0 {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a positive integer."}
 		}
-		if err := w.buyCargoLocked(ps, stats, c.ResourceID, int(c.Units)); err != nil {
+		if err := w.buyFromExchangeLocked(ps, c.ResourceID, int(min(c.Units, maxOrderQuantity))); err != nil {
+			return err
+		}
+	case "DEPOSIT_GOODS", "WITHDRAW_GOODS":
+		if err := w.moveWarehouseGoodsLocked(ps, raw, head.Type == "DEPOSIT_GOODS"); err != nil {
 			return err
 		}
 	case "REFINE_DEUTERIUM":
@@ -733,6 +739,42 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 		}
 	}
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
+	w.reportRelicSignalsLocked(ps, cur, stats.ScanRangeLY)
+}
+
+// reportRelicSignalsLocked names the nearest systems in scan range that hold relics.
+func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSystemDef, rangeLY float64) {
+	type signal struct {
+		name string
+		ly   float64
+	}
+	var found []signal
+	for _, star := range w.starList {
+		ly := math.Hypot(star.X-cur.X, star.Y-cur.Y)
+		if ly > rangeLY || star.Security == catalog.SecurityCore {
+			continue
+		}
+		relics := 0
+		if inst, ok := w.systems[star.ID]; ok {
+			relics = universe.RelicsIn(&inst.State)
+		} else {
+			fresh := universe.HydrateStarSystem(star, nil)
+			relics = universe.RelicsIn(&fresh)
+		}
+		if relics > 0 {
+			found = append(found, signal{star.Name, ly})
+		}
+	}
+	slices.SortFunc(found, func(a, b signal) int { return cmp.Compare(a.ly, b.ly) })
+	if len(found) == 0 {
+		w.pushEvent(ps, "info", "No Precursor signals in scan range.")
+		return
+	}
+	names := make([]string, 0, 3)
+	for _, s := range found[:min(3, len(found))] {
+		names = append(names, s.name)
+	}
+	w.pushEvent(ps, "success", "Precursor signals: "+strings.Join(names, ", ")+".")
 }
 
 // initiateJumpLocked starts charging the drive. maxToll is the relay toll the player was
@@ -827,76 +869,6 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	w.savePlayerLocked(context.Background(), ps)
 }
 
-func (w *World) sellCargoLocked(ps *PlayerSession, resID catalog.ResourceID) *CmdError {
-	inst := w.ensureSystem(ps.CurrentSystemID)
-	if !w.hasDockedMarket(ps, inst) {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to sell cargo."}
-	}
-	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
-	var total int64
-	entries := make([]store.LedgerEntry, 0)
-	keys := catalog.ResourceOrder
-	if resID != "" {
-		keys = []catalog.ResourceID{resID}
-	}
-	for _, rid := range keys {
-		qty := ps.Player.Cargo[rid]
-		if qty <= 0 {
-			continue
-		}
-		val := int64(qty) * quotes[rid].SellPrice
-		total += val
-		delete(ps.Player.Cargo, rid)
-		w.applyMarketImpactLocked(ps.CurrentSystemID, rid, qty)
-		entries = append(entries,
-			store.LedgerEntry{Account: "player:" + ps.ID, Asset: string(rid), Debit: int64(qty)},
-			store.LedgerEntry{Account: "npc:exchange", Asset: string(rid), Credit: int64(qty)},
-		)
-	}
-	if total > 0 {
-		ps.Player.Credits += total
-		ps.StatsTracker.TotalCreditsEarned += total
-		ps.MilestonesFlags["m1"] = true
-		entries = append(entries,
-			store.LedgerEntry{Account: "npc:exchange", Asset: "credits", Debit: total},
-			store.LedgerEntry{Account: "player:" + ps.ID, Asset: "credits", Credit: total},
-		)
-		w.recordLedger(context.Background(), "market_sell", entries)
-		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
-	}
-	return nil
-}
-
-func (w *World) buyCargoLocked(ps *PlayerSession, stats catalog.ComputedShipStats, resID catalog.ResourceID, units int) *CmdError {
-	inst := w.ensureSystem(ps.CurrentSystemID)
-	if !w.hasDockedMarket(ps, inst) {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy cargo."}
-	}
-	res, ok := catalog.Resources[resID]
-	if !ok || !res.Buyable {
-		return &CmdError{Code: "INVALID_INPUT", Message: "This commodity cannot be purchased from NPC markets."}
-	}
-	free := stats.CargoCapacity - modular.ComputeStorageVolume(ps.Player.Cargo)
-	if float64(units)*res.VolumePerUnit > free+1e-6 {
-		return &CmdError{Code: "CARGO_FULL", Message: "Insufficient cargo capacity."}
-	}
-	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
-	cost := int64(units) * quotes[resID].BuyPrice
-	if ps.Player.Credits < cost {
-		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-	}
-	ps.Player.Credits -= cost
-	ps.Player.Cargo[resID] += units
-	w.applyMarketImpactLocked(ps.CurrentSystemID, resID, -units)
-	w.recordLedger(context.Background(), "market_buy", []store.LedgerEntry{
-		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
-		{Account: "npc:exchange", Asset: "credits", Credit: cost},
-		{Account: "npc:exchange", Asset: string(resID), Debit: int64(units)},
-		{Account: "player:" + ps.ID, Asset: string(resID), Credit: int64(units)},
-	})
-	return nil
-}
-
 func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool) bool {
 	sysID := ps.CurrentSystemID
 	for rid, req := range cost {
@@ -905,6 +877,7 @@ func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.Resour
 		}
 		have := ps.Player.Cargo[rid]
 		if allowLocal {
+			have += ps.Warehouses[sysID][rid]
 			for _, op := range ps.Outposts {
 				if op.SystemID == sysID {
 					have += op.Storage[rid]
@@ -948,6 +921,11 @@ func (w *World) consumePooledLocked(ps *PlayerSession, cost map[catalog.Resource
 		}
 		if !allowLocal || rem <= 0 {
 			continue
+		}
+		if take := min(rem, ps.Warehouses[sysID][rid]); take > 0 {
+			ps.takeFromWarehouse(sysID, rid, take)
+			rem -= take
+			entries = append(entries, moveEntries("player:"+ps.ID, counterAccount, string(rid), int64(take))...)
 		}
 		for i := range ps.Outposts {
 			op := &ps.Outposts[i]
@@ -1437,6 +1415,9 @@ func (w *World) validateFleetAssignmentLocked(ps *PlayerSession, role catalog.Au
 		if !catalog.IsResourceMineableInSecurity(resID, target.Security) {
 			return resID, &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s cannot be mined by AI in %s.", resID, target.Security)}
 		}
+		if w.reserveLocked(targetID, resID) == nil {
+			return resID, &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("There is no %s in %s.", catalog.Resources[resID].Name, target.Name)}
+		}
 		return resID, nil
 	}
 	if role == catalog.RoleHauler {
@@ -1461,6 +1442,9 @@ func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstanc
 	def, ok := catalog.FleetShipDefs[role]
 	if !ok {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown fleet role."}
+	}
+	if limit := fleetLimit(ps); len(ps.FleetShips) >= limit {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can run %d AI ships. Research raises the limit.", limit)}
 	}
 	resolvedRes, err := w.validateFleetAssignmentLocked(ps, role, homeID, targetID, resID)
 	if err != nil {
@@ -1491,7 +1475,7 @@ func (w *World) commissionFleetShipLocked(ps *PlayerSession, inst *SystemInstanc
 		Role: role, HomeSystemID: homeID, TargetSystemID: targetID, ResourceID: resolvedRes,
 		State: state, CycleProgress: 0, CycleDuration: dur, CargoCapacity: def.CargoCapacity,
 		Cargo: make(map[catalog.ResourceID]int),
-		X: spawnX, Y: spawnY,
+		X:     spawnX, Y: spawnY,
 	})
 	ps.MilestonesFlags["m10"] = true
 	w.recordLedger(context.Background(), "commission_fleet", []store.LedgerEntry{

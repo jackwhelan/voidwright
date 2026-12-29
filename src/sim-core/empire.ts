@@ -1,5 +1,16 @@
 import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES } from './catalog';
 import { FLEET_SHIP_DEFS, getOutpostUpgradeMaxLevel } from './phase1-catalog';
+import {
+  clampMarketMultiplier,
+  fillWarehouse,
+  getReserve,
+  payFleetUpkeep,
+  refillReserves,
+  takeGoods,
+  type Reserves,
+  type UpkeepState,
+  type Warehouses,
+} from './exchange';
 import { getBaselineMultiplier, RULES } from './rules';
 import { hashString } from './prng';
 import type {
@@ -16,6 +27,8 @@ import type {
   StarSystemDef,
 } from './types';
 import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity } from './universe';
+
+export { clampMarketMultiplier };
 
 export const MARKET_MULT_MIN = RULES.market.multiplierMin;
 export const MARKET_MULT_MAX = RULES.market.multiplierMax;
@@ -37,11 +50,6 @@ function normalizeAngle(a: number): number {
   while (out > Math.PI) out -= Math.PI * 2;
   while (out < -Math.PI) out += Math.PI * 2;
   return out;
-}
-
-export function clampMarketMultiplier(mult: number): number {
-  if (!Number.isFinite(mult)) return 1.0;
-  return Math.max(MARKET_MULT_MIN, Math.min(MARKET_MULT_MAX, mult));
 }
 
 export function getActiveRelaySystemIds(structures: readonly ModularStructure[]): Set<string> {
@@ -190,29 +198,12 @@ export function getMarketQuotes(
     const mult = clampMarketMultiplier(
       market.multipliers[id] ?? getBaselineMarketMultiplier(star, id, outposts),
     );
-    const sellPrice = Math.max(1, Math.round(RESOURCES[id].basePrice * mult));
-    const buyPrice = Math.max(sellPrice + RULES.market.minSpread, Math.round(sellPrice * RULES.market.buyMarkup));
+    const base = RESOURCES[id].basePrice * mult;
+    const sellPrice = Math.max(1, Math.floor(base * RULES.market.exchangeBuys[id]));
+    const buyPrice = Math.ceil(base * RULES.market.exchangeSells);
     out[id] = { sellPrice, buyPrice, multiplier: Number(mult.toFixed(2)) };
   }
   return out;
-}
-
-/**
- * Applies supply/demand pressure when players or AI haulers trade volume at a local hub.
- * Positive unitsSoldByPlayer lowers multiplier; negative (buying) raises multiplier.
- */
-export function applyMarketTradeImpact(
-  markets: Map<string, LocalMarketState>,
-  star: StarSystemDef,
-  resourceId: ResourceId,
-  unitsSoldByPlayer: number,
-  outposts: readonly OutpostState[] = [],
-): void {
-  if (!Number.isFinite(unitsSoldByPlayer)) return;
-  const market = getOrCreateMarket(markets, star, outposts);
-  const current = market.multipliers[resourceId] ?? getBaselineMarketMultiplier(star, resourceId, outposts);
-  const delta = -unitsSoldByPlayer * RULES.market.impactPerUnit;
-  market.multipliers[resourceId] = clampMarketMultiplier(current + delta);
 }
 
 /** Immediately shifts local market multipliers partway upward when a colony evolves or upgrades habitats. */
@@ -309,7 +300,12 @@ export interface EmpireMacroContext {
   markets: Map<string, LocalMarketState>;
   stars: ReadonlyMap<string, StarSystemDef>;
   unlockedResearch: readonly ResearchId[];
+  warehouses: Warehouses;
+  reserves: Reserves;
+  upkeep: UpkeepState;
+  credits: () => number;
   addPlayerCredits: (amount: number, reason?: string) => void;
+  payCredits: (amount: number) => void;
   pushEvent: (severity: 'info' | 'success' | 'warn' | 'danger', message: string) => void;
   simTime?: number;
   eventCooldowns?: Map<string, number>;
@@ -427,12 +423,38 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
     }
   }
 
+  refillReserves(ctx.reserves, dt);
+  const working = payFleetUpkeep(ctx.upkeep, ctx.fleetShips, dt, ctx.credits(), ctx.payCredits, (fee) =>
+    pushThrottledEvent(ctx, 'upkeep', 60, 'warn', `Your AI fleet has stopped: ${fee.toLocaleString()} cr of upkeep is due.`),
+  );
+  if (!working) return;
+
   // 3. Automated AI Fleet in deterministic passes (miner -> hauler -> escort)
   for (const role of ['miner', 'hauler', 'escort'] as const) {
     for (const ship of ctx.fleetShips) {
       if (ship.role === role) stepAutomatedShip(ctx, ship, dt, refineBonus);
     }
   }
+}
+
+/**
+ * Puts cargo in the warehouse if the system has a market, after filling any depots at a
+ * miner's own site. What does not fit stays aboard.
+ */
+function unloadFleetShip(ctx: EmpireMacroContext, ship: AutomatedShip, systemId: string): void {
+  const market = hasSystemMarket(systemId, ctx.stars, ctx.structures);
+  for (const rid of ALL_RESOURCES) {
+    const qty = ship.cargo[rid] ?? 0;
+    if (qty <= 0) continue;
+    let moved =
+      ship.role === 'miner' || !market
+        ? depositResourceIntoSystemDepots(systemId, rid, qty, ctx.outposts, ctx.structures)
+        : 0;
+    if (market) moved += fillWarehouse(ctx.warehouses, systemId, rid, qty - moved);
+    ship.totalUnitsMoved += moved;
+    takeGoods(ship.cargo, rid, moved);
+  }
+  if (!ship.cargo[ship.resourceId]) delete ship.cargo[ship.resourceId];
 }
 
 function stepAutomatedShip(
@@ -485,57 +507,26 @@ function stepAutomatedShip(
         ship.cycleProgress = 0;
 
         const res = RESOURCES[ship.resourceId];
-        const batchUnits = Math.max(
-          RULES.fleet.minerMinBatchUnits,
-          Math.floor((ship.cargoCapacity * RULES.fleet.minerBatchShare) / res.volumePerUnit),
+        const free = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
+        const reserve = getReserve(ctx.reserves, starB, ship.resourceId);
+        const units = Math.min(
+          Math.max(1, Math.floor((ship.cargoCapacity * RULES.fleet.minerBatchShare) / res.volumePerUnit)),
+          Math.floor((free + 1e-9) / res.volumePerUnit),
+          Math.floor(reserve?.left ?? 0),
         );
-        const held = ship.cargo[ship.resourceId] ?? 0;
-        delete ship.cargo[ship.resourceId];
-        const totalUnits = held + batchUnits;
-
-        const deposited = depositResourceIntoSystemDepots(
-          starB.id,
-          ship.resourceId,
-          totalUnits,
-          ctx.outposts,
-          ctx.structures,
-        );
-        ship.totalUnitsMoved += deposited;
-        let leftover = totalUnits - deposited;
-
-        if (leftover > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
-          const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
-          const revenue = Math.round(leftover * quotes[ship.resourceId].sellPrice * RULES.fleet.minerSaleShare);
-          ship.totalUnitsMoved += leftover;
-          ship.totalCreditsGenerated += revenue;
-          ctx.addPlayerCredits(revenue, 'miner_autosell');
-          applyMarketTradeImpact(ctx.markets, starB, ship.resourceId, leftover, ctx.outposts);
+        if (reserve) reserve.left -= units;
+        ship.cargo[ship.resourceId] = (ship.cargo[ship.resourceId] ?? 0) + units;
+        unloadFleetShip(ctx, ship, starB.id);
+        if (ship.cargoCapacity - getStorageUsed(ship.cargo) < res.volumePerUnit) {
+          ship.state = 'unloading';
+          ship.cycleDuration = MINER_RETRY_SEC;
           pushThrottledEvent(
             ctx,
-            `mine-sell:${ship.id}`,
-            60,
-            'info',
-            `${ship.name} sold ${leftover} ${res.shortName} in ${starB.name} (+${revenue.toLocaleString()} cr).`,
+            `mine-hold:${ship.id}`,
+            90,
+            'warn',
+            `${ship.name} hold full in ${starB.name}: no room in an outpost, vault or warehouse.`,
           );
-          leftover = 0;
-        }
-
-        if (leftover > 0) {
-          const freeHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
-          const keep = Math.min(leftover, Math.floor((freeHold + 1e-9) / res.volumePerUnit));
-          if (keep > 0) ship.cargo[ship.resourceId] = keep;
-          const remainingHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
-          if (keep < leftover || remainingHold < res.volumePerUnit) {
-            ship.state = 'unloading';
-            ship.cycleDuration = MINER_RETRY_SEC;
-            pushThrottledEvent(
-              ctx,
-              `mine-hold:${ship.id}`,
-              90,
-              'warn',
-              `${ship.name} hold full in ${starB.name} — no free outpost, vault, or local market.`,
-            );
-          }
         }
       } else {
         const phaseSec = Math.max(
@@ -551,24 +542,7 @@ function stepAutomatedShip(
         remainingDt = Math.max(0, remainingDt - timeToFinish);
         ship.cycleProgress = 0;
 
-        for (const [k, qty] of Object.entries(ship.cargo)) {
-          const rid = k as ResourceId;
-          if (!qty || qty <= 0) continue;
-          const deposited = depositResourceIntoSystemDepots(starB.id, rid, qty, ctx.outposts, ctx.structures);
-          ship.totalUnitsMoved += deposited;
-          let left = qty - deposited;
-          if (left > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
-            const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
-            const revenue = Math.round(left * quotes[rid].sellPrice * RULES.fleet.minerSaleShare);
-            ship.totalUnitsMoved += left;
-            ship.totalCreditsGenerated += revenue;
-            ctx.addPlayerCredits(revenue, 'miner_autosell');
-            applyMarketTradeImpact(ctx.markets, starB, rid, left, ctx.outposts);
-            left = 0;
-          }
-          if (left > 0) ship.cargo[rid] = left;
-          else delete ship.cargo[rid];
-        }
+        unloadFleetShip(ctx, ship, starB.id);
 
         const res = RESOURCES[ship.resourceId];
         const freeHold = Math.max(0, ship.cargoCapacity - getStorageUsed(ship.cargo));
@@ -630,7 +604,7 @@ function stepAutomatedShip(
         const pullFromStorage = (storage: Partial<Record<ResourceId, number>>) => {
           const keys: ResourceId[] = [];
           if (ship.resourceId !== 'relic') keys.push(ship.resourceId);
-          for (const k of Object.keys(storage) as ResourceId[]) {
+          for (const k of ALL_RESOURCES) {
             if (k !== ship.resourceId && k !== 'relic') keys.push(k);
           }
           for (const rid of keys) {
@@ -654,6 +628,12 @@ function stepAutomatedShip(
           if (st.systemId === starB.id && st.storageCapacity > 0) pullFromStorage(st.storage);
         }
 
+        const stored = ctx.warehouses[starB.id];
+        if (starA.id !== starB.id && stored) {
+          pullFromStorage(stored);
+          if (Object.keys(stored).length === 0) delete ctx.warehouses[starB.id];
+        }
+
         if (getStorageUsed(ship.cargo) > 0) {
           ship.state = 'transit_back';
           ship.cycleDuration = legSeconds;
@@ -668,61 +648,25 @@ function stepAutomatedShip(
         ship.state = 'unloading';
         ship.cycleDuration = HAULER_UNLOAD_SEC;
       } else if (ship.state === 'unloading') {
-        if (hasSystemMarket(starA.id, ctx.stars, ctx.structures)) {
-          const quotes = getMarketQuotes(ctx.markets, starA, ctx.outposts);
-          let earned = 0;
-          let units = 0;
-          for (const [k, qty] of Object.entries(ship.cargo)) {
-            const rid = k as ResourceId;
-            if (!qty || qty <= 0 || rid === 'relic') continue;
-            earned += qty * quotes[rid].sellPrice;
-            units += qty;
-            applyMarketTradeImpact(ctx.markets, starA, rid, qty, ctx.outposts);
-            delete ship.cargo[rid];
-          }
-          if (earned > 0) {
-            ship.totalCreditsGenerated += earned;
-            ship.totalUnitsMoved += units;
-            ctx.addPlayerCredits(earned, 'hauler_trade');
-            pushThrottledEvent(
-              ctx,
-              `haul:${ship.id}`,
-              25,
-              'success',
-              `${ship.name} delivered ${units} cargo to ${starA.name} (+${earned.toLocaleString()} cr).`,
-            );
-          }
+        if (starA.id !== starB.id || hasSystemMarket(starA.id, ctx.stars, ctx.structures)) {
+          unloadFleetShip(ctx, ship, starA.id);
+        }
+        if (getStorageUsed(ship.cargo) <= 0) {
           ship.state = 'transit_out';
           ship.cycleDuration = legSeconds;
         } else {
-          if (starA.id !== starB.id) {
-            for (const [k, qty] of Object.entries(ship.cargo)) {
-              const rid = k as ResourceId;
-              if (!qty || qty <= 0) continue;
-              const deposited = depositResourceIntoSystemDepots(starA.id, rid, qty, ctx.outposts, ctx.structures);
-              ship.totalUnitsMoved += deposited;
-              const left = qty - deposited;
-              if (left > 0) ship.cargo[rid] = left;
-              else delete ship.cargo[rid];
-            }
-          }
-          if (getStorageUsed(ship.cargo) <= 0) {
-            ship.state = 'transit_out';
-            ship.cycleDuration = legSeconds;
-          } else {
-            ship.state = 'unloading';
-            ship.cycleDuration = HAULER_RETRY_SEC;
-            pushThrottledEvent(
-              ctx,
-              `haul-hold:${ship.id}`,
-              90,
-              'warn',
-              `${ship.name} holding cargo at ${starA.name} — build a Trade Exchange or Cargo Vault.`,
-            );
-            ship.cycleProgress = (remainingDt % HAULER_RETRY_SEC) / HAULER_RETRY_SEC;
-            remainingDt = 0;
-            break;
-          }
+          ship.state = 'unloading';
+          ship.cycleDuration = HAULER_RETRY_SEC;
+          pushThrottledEvent(
+            ctx,
+            `haul-hold:${ship.id}`,
+            90,
+            'warn',
+            `${ship.name} is holding cargo at ${starA.name}: no room in a warehouse, outpost or vault.`,
+          );
+          ship.cycleProgress = (remainingDt % HAULER_RETRY_SEC) / HAULER_RETRY_SEC;
+          remainingDt = 0;
+          break;
         }
       } else if (ship.state === 'transit_out') {
         ship.state = 'loading';
@@ -753,19 +697,6 @@ function stepAutomatedShip(
     remainingDt = Math.max(0, remainingDt - timeToFinish);
     ship.cycleProgress = 0;
 
-    const bounty = RULES.fleet.escortPatrolCredits[starB.security];
-    if (bounty > 0) {
-      ship.totalCreditsGenerated += bounty;
-      ship.totalUnitsMoved += 1;
-      ctx.addPlayerCredits(bounty, 'escort_patrol');
-      pushThrottledEvent(
-        ctx,
-        `escort-patrol:${ship.id}`,
-        90,
-        'info',
-        `${ship.name} cleared sector raiders in ${starB.name} (+${bounty} cr).`,
-      );
-    }
   }
 }
 
@@ -1052,11 +983,8 @@ export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number)
         applyDamage(targetDrone, escortDef.weaponDps * dt);
         sys.beams.push({ kind: 'laser', x1: ship.x, y1: ship.y, x2: targetDrone.x, y2: targetDrone.y, color: '#4cc9c0' });
         if (targetDrone.hull <= 0) {
-          const bounty = RULES.bounties.escort[targetDrone.variant];
-          ship.totalCreditsGenerated += bounty;
           ship.totalUnitsMoved += 1;
-          ctx.addPlayerCredits(bounty, 'escort_bounty');
-          ctx.pushEvent('success', `${ship.name} neutralized ${targetDrone.name} (+${bounty} cr security bounty).`);
+          ctx.pushEvent('success', `${ship.name} neutralized ${targetDrone.name}.`);
           ctx.onDroneDestroyed(targetDrone);
         }
       }

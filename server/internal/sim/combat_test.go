@@ -199,8 +199,8 @@ func TestStationAndOutpostDefenses(t *testing.T) {
 			if len(inst.State.Drones) != 0 {
 				t.Fatalf("drone survived with %.0f hull", inst.State.Drones[0].Hull)
 			}
-			if got := ps.Player.Credits - credits; got != 75 {
-				t.Fatalf("bounty = %d, want 75", got)
+			if ps.Player.Credits != credits {
+				t.Fatalf("turrets paid their owner %d cr", ps.Player.Credits-credits)
 			}
 			for _, st := range w.sharedStructures {
 				if st.Shield != st.MaxShield {

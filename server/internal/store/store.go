@@ -69,11 +69,11 @@ const (
 type FactionPermission uint64
 
 const (
-	PermAccessHangarT1  FactionPermission = 1 << 0
-	PermPilotCapitals   FactionPermission = 1 << 1
-	PermSetRelayTolls   FactionPermission = 1 << 2
-	PermDeclareWar      FactionPermission = 1 << 3
-	PermManageRaidWin   FactionPermission = 1 << 4
+	PermAccessHangarT1 FactionPermission = 1 << 0
+	PermPilotCapitals  FactionPermission = 1 << 1
+	PermSetRelayTolls  FactionPermission = 1 << 2
+	PermDeclareWar     FactionPermission = 1 << 3
+	PermManageRaidWin  FactionPermission = 1 << 4
 )
 
 type SiegeState string
@@ -133,6 +133,10 @@ type Store interface {
 	SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error
 	LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error)
 
+	// Daily totals of trade between players, for price history.
+	SaveTradeDay(ctx context.Context, r TradeDayRow) error
+	LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error)
+
 	SaveContract(ctx context.Context, c catalog.ContractItem) error
 	LoadContracts(ctx context.Context) ([]catalog.ContractItem, error)
 
@@ -141,6 +145,38 @@ type Store interface {
 
 	AppendChat(ctx context.Context, m catalog.ChatMessage) error
 	LoadRecentChat(ctx context.Context, limit int) ([]catalog.ChatMessage, error)
+}
+
+type TradeDayRow struct {
+	SystemID   string
+	ResourceID string
+	catalog.TradeDay
+}
+
+const (
+	tradeDaysTable = `CREATE TABLE IF NOT EXISTS market_days (
+		system_id TEXT NOT NULL,
+		resource_id TEXT NOT NULL,
+		day_ms BIGINT NOT NULL,
+		units BIGINT NOT NULL,
+		value BIGINT NOT NULL,
+		PRIMARY KEY (system_id, resource_id, day_ms)
+	)`
+	saveTradeDaySQL = `INSERT INTO market_days (system_id, resource_id, day_ms, units, value) VALUES ($1, $2, $3, $4, $5)
+		ON CONFLICT (system_id, resource_id, day_ms) DO UPDATE SET units = excluded.units, value = excluded.value`
+	loadTradeDaysSQL = `SELECT system_id, resource_id, day_ms, units, value FROM market_days WHERE day_ms >= $1 ORDER BY day_ms`
+)
+
+func scanTradeDays(rows rowScanner) ([]TradeDayRow, error) {
+	var out []TradeDayRow
+	for rows.Next() {
+		var r TradeDayRow
+		if err := rows.Scan(&r.SystemID, &r.ResourceID, &r.DayMs, &r.Units, &r.Value); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }
 
 type rowScanner interface {

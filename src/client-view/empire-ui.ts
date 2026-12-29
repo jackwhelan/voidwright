@@ -1,3 +1,4 @@
+import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import {
   getOutpostDefenseModifiers,
@@ -83,6 +84,7 @@ function pooledCount(snap: SimStateSnapshot, rid: ResourceId, allowLocal: boolea
   let total = snap.player.cargo[rid] ?? 0;
   if (!allowLocal) return total;
   const sysId = snap.currentSystemId;
+  total += snap.warehouses[sysId]?.[rid] ?? 0;
   for (const op of snap.outposts) {
     if (op.systemId === sysId) total += op.storage[rid] ?? 0;
   }
@@ -118,7 +120,9 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   const homeId = homeChoices.some((s) => s.id === st.fleetHomeId) ? st.fleetHomeId : homeChoices[0].id;
   const targetStar = snap.knownStars.find((s) => s.id === targetId) ?? star;
   const validResources = RESOURCE_LIST.filter((r) =>
-    st.fleetRole === 'miner' ? isResourceMineableInSystem(r.id, targetStar) : r.id !== 'relic',
+    st.fleetRole === 'miner'
+      ? isResourceMineableInSystem(r.id, targetStar) && (getReserveMax(targetStar)[r.id] ?? 0) > 0
+      : r.id !== 'relic',
   );
   const resourceId = validResources.some((r) => r.id === st.fleetResource)
     ? st.fleetResource
@@ -139,7 +143,8 @@ export function renderFleetCommissionCardHtml(
     ? '<span class="vw-tag tag-warn">Needs Fleet AI</span>'
     : !canCommission
       ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>'
-      : `<span class="vw-badge badge-safe">Active: ${snap.fleetShips.length}</span>`;
+      : `<span class="vw-badge badge-safe">${snap.fleetShips.length}/${snap.fleetLimit} ships</span>`;
+  const atLimit = snap.fleetShips.length >= snap.fleetLimit;
   const shortcutsHtml = opts?.showEmpireShortcuts
     ? !hasFleetTech || snap.fleetShips.length > 0
       ? `<div class="vw-btn-row" style="margin-top:8px;">
@@ -152,7 +157,7 @@ export function renderFleetCommissionCardHtml(
   return `
       <div class="vw-card">
         <div class="vw-card-title">Commission AI / Automated Ship ${badgeHtml}</div>
-        <p class="vw-muted-note">${escapeHtml(def.description)}</p>
+        <p class="vw-muted-note">${escapeHtml(def.description)} Upkeep: ${RULES.fleet.upkeepPerShipHour} cr an hour per ship.</p>
         <div class="vw-form-grid">
           <select class="vw-input" data-fleet-role="1">
             <option value="miner" ${st.fleetRole === 'miner' ? 'selected' : ''}>AI Auto-Miner (${FLEET_SHIP_DEFS.miner.costCredits} cr)</option>
@@ -171,8 +176,8 @@ export function renderFleetCommissionCardHtml(
               : ''
           }
         </div>
-        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-fleet-commission="1" ${!hasFleetTech || !canCommission || snap.player.credits < def.costCredits ? 'disabled' : ''}>
-          Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)
+        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-fleet-commission="1" ${!hasFleetTech || !canCommission || atLimit || snap.player.credits < def.costCredits ? 'disabled' : ''}>
+          ${atLimit ? `Fleet limit reached (${snap.fleetLimit}): research raises it` : `Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)`}
         </button>
         ${shortcutsHtml}
       </div>`;
@@ -267,7 +272,6 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
   if (st.tab === 'summary') {
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const totalPop = Math.round(snap.outposts.reduce((a, o) => a + o.population, 0));
-    const totalFleetCr = snap.fleetShips.reduce((a, s) => a + s.totalCreditsGenerated, 0);
     const localStructures = snap.structures.filter((s) => s.systemId === star.id);
     const otherStructures = snap.structures.filter((s) => s.systemId !== star.id);
 
@@ -288,7 +292,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
           ${hasShipyardHere ? '<span class="text-amber">Shipyard Online</span>' : 'No Shipyard'} ·
           ${isSystemInRelayNetwork(star.id, snap.structures) ? '<span class="text-teal">Relay Linked</span>' : 'Unlinked'}
         </p>
-        <p class="vw-muted-note">Total AI fleet revenue earned: <strong class="text-amber">${totalFleetCr.toLocaleString()} cr</strong> · Precursor Relics in system pool: <strong>${pooledCount(snap, 'relic', true)}</strong></p>
+        <p class="vw-muted-note">Precursor Relics in system pool: <strong>${pooledCount(snap, 'relic', true)}</strong></p>
         <div class="vw-btn-row">
           <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-tab="outposts">Manage Outposts</button>
           <button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-tab="build">Open 5×5 Builder</button>
@@ -531,6 +535,8 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const homeName = snap.knownStars.find((x) => x.id === s.homeSystemId)?.name ?? s.homeSystemId;
         const tgtName = snap.knownStars.find((x) => x.id === s.targetSystemId)?.name ?? s.targetSystemId;
         const pct = Math.min(100, Math.round(s.cycleProgress * 100));
+        const reserve = s.role === 'miner' ? snap.oreReserves[s.targetSystemId]?.[s.resourceId] : undefined;
+        const reserveText = reserve ? ` · Deposit: ${Math.round((100 * reserve.left) / reserve.max)}% left` : '';
         return `
           <div class="vw-card">
             <div class="vw-card-head">
@@ -541,12 +547,15 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}">Scrap</button>
             </div>
             <div class="vw-bar-track"><div class="vw-bar-fill fill-amber" style="width:${pct}%"></div></div>
-            <div class="vw-mono-dim">Earned: ${s.totalCreditsGenerated.toLocaleString()} cr · Moved: ${s.totalUnitsMoved}</div>
+            <div class="vw-mono-dim">Moved: ${s.totalUnitsMoved} units${reserveText}</div>
           </div>`;
       })
       .join('');
 
+    const upkeep = snap.fleetShips.length * RULES.fleet.upkeepPerShipHour;
     body = `
+      ${snap.fleetUnpaid ? '<div class="vw-card"><strong class="text-danger">Fleet stopped: upkeep is unpaid. It resumes as soon as you can cover it.</strong></div>' : ''}
+      ${upkeep > 0 ? `<p class="vw-muted-note">Fleet upkeep: <strong>${upkeep.toLocaleString()} cr an hour</strong>. Miners fill outposts and vaults first, then your warehouse.</p>` : ''}
       ${renderFleetCommissionCardHtml(snap, st)}
       ${shipsHtml || '<p class="vw-muted-note">No automated fleet ships commissioned yet.</p>'}
     `;

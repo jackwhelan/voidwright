@@ -1,3 +1,4 @@
+import { RULES } from './rules';
 import { RESOURCES } from './catalog';
 import { hashCoords, hashString, SeededRng } from './prng';
 import type {
@@ -152,7 +153,7 @@ export interface GeneratedUniverse {
  * Surrounding rings generate distinct star clusters separated by wide, hazardous Void Gulfs.
  * Any additional distant macro-cell (cx, cy) can be generated deterministically on demand.
  */
-export function generateArchipelago(worldSeed: number, cellRadius = 1): GeneratedUniverse {
+export function generateArchipelago(worldSeed: number, cellRadius = RULES.map.cellRadius): GeneratedUniverse {
   const stars = new Map<string, StarSystemDef>();
   const clusters: ClusterSummary[] = [];
 
@@ -472,6 +473,23 @@ function connectClusterStars(stars: StarSystemDef[]): void {
 /**
  * Deterministically hydrates a Star System's local tactical space from its seed + sparse delta.
  */
+const RELIC_SALT_DERELICT = 7717;
+const RELIC_SALT_SENTINEL = 7718;
+
+/**
+ * Uses its own hash rather than the system's random sequence, so changing the chance
+ * moves nothing else on the map.
+ */
+function holdsRelics(star: StarSystemDef, i: number, salt: number): boolean {
+  const chance = (RULES.map.relicChance as Partial<Record<SecurityZone, number>>)[star.security] ?? 0;
+  return hashCoords(star.seed, i, 0, salt) / 4294967296 < chance;
+}
+
+/** Relics left to find in a system. */
+export function countRelics(sys: Pick<ActiveSystemState, 'derelicts' | 'drones'>): number {
+  return [...sys.derelicts, ...sys.drones].reduce((n, d) => n + (d.loot.relic ?? 0), 0);
+}
+
 export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): ActiveSystemState {
   const rng = new SeededRng(star.seed);
   const planets: PlanetBody[] = [];
@@ -586,11 +604,14 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
       const dy = Math.sin(angle) * dist;
       derelictAnchors.push({ x: dx, y: dy });
 
-      const alreadySalvaged = delta?.salvagedDerelictIds.includes(did) ?? false;
+      const alreadySalvaged =
+        (delta?.salvagedDerelictIds.includes(did) ?? false) && !delta?.returnedDerelictIds?.includes(did);
       const loot: Partial<Record<ResourceId, number>> =
         star.security === 'DEEP_VOID'
           ? { relic: rng.int(2, 3), aetherite: rng.int(6, 12) }
           : { relic: 1, helion3: rng.int(8, 14) };
+      if (!holdsRelics(star, i, RELIC_SALT_DERELICT)) delete loot.relic;
+      const returned = delta?.returnedDerelictIds?.includes(did) ?? false;
 
       derelicts.push({
         id: did,
@@ -600,7 +621,8 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
         radius: 26,
         salvaged: alreadySalvaged,
         salvageProgress: alreadySalvaged ? 1 : 0,
-        loot: alreadySalvaged ? {} : loot,
+        loot: returned ? { relic: 1 } : alreadySalvaged ? {} : loot,
+        ...(returned ? { returned } : {}),
       });
     }
 
@@ -639,7 +661,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
         fireCooldown: rng.range(0.2, 0.8),
         speed: isSentinel ? 125 : 155,
         loot: isSentinel
-          ? { relic: 1, aetherite: rng.int(4, 7) }
+          ? { ...(holdsRelics(star, i, RELIC_SALT_SENTINEL) ? { relic: 1 } : {}), aetherite: rng.int(4, 7) }
           : { helion3: rng.int(4, 8), deuterium: rng.int(3, 6) },
       });
     }

@@ -106,3 +106,41 @@ func TestReplenishSystemAsteroidsFrontierAndSkipMining(t *testing.T) {
 		t.Fatalf("missing asteroid flags: depleted=%v partial=%v mined=%v", foundDepleted, foundPartial, foundMined)
 	}
 }
+
+// Every open system must be reachable, and relics must be few enough to stay valuable.
+func TestOpenMap(t *testing.T) {
+	uni := GenerateArchipelago(42077, catalog.Rules.Map.CellRadius)
+	relics, frontier := 0, 0
+	for _, star := range uni.Stars {
+		h := HydrateStarSystem(star, nil)
+		n := RelicsIn(&h)
+		relics += n
+		switch star.Security {
+		case catalog.SecurityCore:
+			if n > 0 {
+				t.Errorf("%s: relics in core space", star.ID)
+			}
+		case catalog.SecurityFrontier:
+			frontier += n
+		}
+	}
+	if len(uni.Stars) != 408 || relics < 100 || relics > 200 || frontier == 0 {
+		t.Errorf("%d systems with %d relics, %d in the frontier", len(uni.Stars), relics, frontier)
+	}
+
+	const bestRangeLY = 63 // Meridian, tier 3 drive and all research
+	seen, queue := map[string]bool{catalog.CoreHomeSystemID: true}, []string{catalog.CoreHomeSystemID}
+	for len(queue) > 0 {
+		here := uni.Stars[queue[0]]
+		queue = queue[1:]
+		for id, star := range uni.Stars {
+			if !seen[id] && math.Hypot(star.X-here.X, star.Y-here.Y) <= bestRangeLY {
+				seen[id] = true
+				queue = append(queue, id)
+			}
+		}
+	}
+	if len(seen) != len(uni.Stars) {
+		t.Errorf("only %d of %d systems can be reached", len(seen), len(uni.Stars))
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/rand"
 	"sync"
 	"time"
 
@@ -15,32 +16,39 @@ import (
 )
 
 type PlayerSession struct {
-	ID               string
-	Callsign         string
-	Online           bool
-	CurrentSystemID  string
-	Player           catalog.PlayerState
-	Charted          map[string]bool
-	Outposts         []catalog.OutpostState
-	FleetShips       []catalog.AutomatedShip
-	UnlockedResearch []catalog.ResearchID
-	Events           []catalog.TelemetryEvent
-	StatsTracker     catalog.StatsTracker
-	MilestonesFlags  map[string]bool
-	BountyKills      map[string]int // accepted bounty contract ID -> kills so far
-	ScanPulse        *catalog.ScanPulseEffect
-	NextEventID      int
-	NextOutpostID    int
-	NextFleetID      int
-	Dirty            bool
-	Connections      int     // open sockets
-	CombatLeft       float64 // seconds until the player counts as out of combat
-	LingerLeft       float64 // seconds a disconnected ship remains in the world
+	ID                string
+	Callsign          string
+	Online            bool
+	CurrentSystemID   string
+	Player            catalog.PlayerState
+	Charted           map[string]bool
+	Outposts          []catalog.OutpostState
+	FleetShips        []catalog.AutomatedShip
+	UnlockedResearch  []catalog.ResearchID
+	Events            []catalog.TelemetryEvent
+	StatsTracker      catalog.StatsTracker
+	MilestonesFlags   map[string]bool
+	BountyKills       map[string]int // accepted bounty contract ID -> kills so far
+	ScanPulse         *catalog.ScanPulseEffect
+	NextEventID       int
+	NextOutpostID     int
+	NextFleetID       int
+	Dirty             bool
+	Warehouses        map[string]map[catalog.ResourceID]int // system ID -> goods
+	ExchangeAllowance float64                               // credits the exchange will still pay this player
+	UpkeepAccum       float64                               // seconds since AI ships were last paid for
+	FleetUnpaid       bool
+	OfflineSec        float64 // time away; production stops after Rules.Player.OfflineHours
+	Connections       int     // open sockets
+	CombatLeft        float64 // seconds until the player counts as out of combat
+	LingerLeft        float64 // seconds a disconnected ship remains in the world
 }
 
 type SystemInstance struct {
-	State     catalog.ActiveSystemState
-	TimeScale float64 // Phase 4 TiDi hook (default 1.0)
+	State      catalog.ActiveSystemState
+	TimeScale  float64 // Phase 4 TiDi hook (default 1.0)
+	nextRefill float64 // simTime at which its asteroids next grow back
+	beltFull   bool    // nothing to grow back until someone mines
 }
 
 type CmdError struct {
@@ -64,7 +72,6 @@ type World struct {
 	tickHz           int
 	simTime          float64
 	macroAccum       float64
-	replenishAccum   float64
 	flushAccum       float64
 	store            store.Store
 	stars            map[string]catalog.StarSystemDef
@@ -73,9 +80,12 @@ type World struct {
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
 	markets          map[string]map[catalog.ResourceID]float64
+	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery
 	sharedStructures []catalog.SharedModularStructure
 	orders           []catalog.MarketOrder
+	history          map[string]map[catalog.ResourceID][]catalog.TradeDay // system ID -> recent days
+	minuteAccum      float64
 	contracts        []catalog.ContractItem
 	bpcs             map[string][]catalog.BlueprintCopy
 	chat             []catalog.ChatMessage
@@ -90,7 +100,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if tickHz <= 0 {
 		tickHz = 20
 	}
-	uni := universe.GenerateArchipelago(worldSeed, 1)
+	uni := universe.GenerateArchipelago(worldSeed, catalog.Rules.Map.CellRadius)
 	starList := make([]catalog.StarSystemDef, 0, len(uni.Stars))
 	for _, s := range uni.Stars {
 		starList = append(starList, s)
@@ -105,9 +115,11 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		systems:          make(map[string]*SystemInstance),
 		players:          make(map[string]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
+		reserves:         make(map[string]map[catalog.ResourceID]*catalog.OreReserve),
 		discoveries:      make(map[string]catalog.SystemDiscovery),
 		sharedStructures: make([]catalog.SharedModularStructure, 0),
 		orders:           make([]catalog.MarketOrder, 0),
+		history:          make(map[string]map[catalog.ResourceID][]catalog.TradeDay),
 		contracts:        make([]catalog.ContractItem, 0),
 		bpcs:             make(map[string][]catalog.BlueprintCopy),
 		chat:             make([]catalog.ChatMessage, 0),
@@ -212,6 +224,13 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.NextFleetID > 0 {
 					ps.NextFleetID = saved.NextFleetID
 				}
+				if saved.Warehouses != nil {
+					ps.Warehouses = saved.Warehouses
+				}
+				if saved.ExchangeAllowance != nil {
+					ps.ExchangeAllowance = *saved.ExchangeAllowance
+				}
+				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 			}
 		}
 		if r.InTransitJSON != "" {
@@ -226,21 +245,27 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.ensureSystem(ps.CurrentSystemID)
 		w.players[ps.ID] = ps
 	}
-	return nil
+	w.upgradeOrdersLocked(ctx)
+	return w.loadHistory(ctx)
 }
 
 type persistedPlayerState struct {
-	CurrentSystemID  string                    `json:"currentSystemId"`
-	Player           catalog.PlayerState       `json:"player"`
-	Charted          map[string]bool           `json:"charted"`
-	Outposts         []catalog.OutpostState    `json:"outposts"`
-	FleetShips       []catalog.AutomatedShip   `json:"fleetShips"`
-	UnlockedResearch []catalog.ResearchID      `json:"unlockedResearch"`
-	StatsTracker     catalog.StatsTracker      `json:"statsTracker"`
-	MilestonesFlags  map[string]bool           `json:"milestonesFlags"`
-	BountyKills      map[string]int            `json:"bountyKills,omitempty"`
-	NextOutpostID    int                       `json:"nextOutpostId"`
-	NextFleetID      int                       `json:"nextFleetId"`
+	CurrentSystemID   string                                `json:"currentSystemId"`
+	Player            catalog.PlayerState                   `json:"player"`
+	Charted           map[string]bool                       `json:"charted"`
+	Outposts          []catalog.OutpostState                `json:"outposts"`
+	FleetShips        []catalog.AutomatedShip               `json:"fleetShips"`
+	UnlockedResearch  []catalog.ResearchID                  `json:"unlockedResearch"`
+	StatsTracker      catalog.StatsTracker                  `json:"statsTracker"`
+	MilestonesFlags   map[string]bool                       `json:"milestonesFlags"`
+	BountyKills       map[string]int                        `json:"bountyKills,omitempty"`
+	NextOutpostID     int                                   `json:"nextOutpostId"`
+	NextFleetID       int                                   `json:"nextFleetId"`
+	Warehouses        map[string]map[catalog.ResourceID]int `json:"warehouses,omitempty"`
+	ExchangeAllowance *float64                              `json:"exchangeAllowance,omitempty"` // nil in saves from before allowances
+	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
+	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
+	OfflineSec        float64                               `json:"offlineSec,omitempty"`
 }
 
 func defaultEquipped() map[catalog.ModuleSlot]string {
@@ -286,16 +311,18 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 			SelectedTargetID: sel,
 			InsuranceTier:    catalog.InsuranceNone,
 		},
-		Charted:          charted,
-		Outposts:         make([]catalog.OutpostState, 0),
-		FleetShips:       make([]catalog.AutomatedShip, 0),
-		UnlockedResearch: make([]catalog.ResearchID, 0),
-		Events:           make([]catalog.TelemetryEvent, 0),
-		MilestonesFlags:  make(map[string]bool),
-		BountyKills:      make(map[string]int),
-		NextEventID:      1,
-		NextOutpostID:    1,
-		NextFleetID:      1,
+		Charted:           charted,
+		Outposts:          make([]catalog.OutpostState, 0),
+		FleetShips:        make([]catalog.AutomatedShip, 0),
+		UnlockedResearch:  make([]catalog.ResearchID, 0),
+		Events:            make([]catalog.TelemetryEvent, 0),
+		MilestonesFlags:   make(map[string]bool),
+		BountyKills:       make(map[string]int),
+		NextEventID:       1,
+		NextOutpostID:     1,
+		NextFleetID:       1,
+		Warehouses:        make(map[string]map[catalog.ResourceID]int),
+		ExchangeAllowance: newAllowance(),
 	}
 }
 
@@ -333,6 +360,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 		ps.Connections++
 		ps.Online = true
 		ps.LingerLeft = 0
+		ps.OfflineSec = 0
 		return
 	}
 	ps.Connections = max(0, ps.Connections-1)
@@ -372,7 +400,7 @@ func (w *World) GetLedgerTxTotal() int64 {
 	return w.ledgerTxTotal
 }
 
-func (w *World) GetTickHz() int { return w.tickHz }
+func (w *World) GetTickHz() int  { return w.tickHz }
 func (w *World) GetSeed() uint32 { return w.worldSeed }
 
 func (w *World) pushEvent(ps *PlayerSession, severity, msg string) {
@@ -402,17 +430,22 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 
 func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 	st := persistedPlayerState{
-		CurrentSystemID:  ps.CurrentSystemID,
-		Player:           ps.Player,
-		Charted:          ps.Charted,
-		Outposts:         ps.Outposts,
-		FleetShips:       ps.FleetShips,
-		UnlockedResearch: ps.UnlockedResearch,
-		StatsTracker:     ps.StatsTracker,
-		MilestonesFlags:  ps.MilestonesFlags,
-		BountyKills:      ps.BountyKills,
-		NextOutpostID:    ps.NextOutpostID,
-		NextFleetID:      ps.NextFleetID,
+		CurrentSystemID:   ps.CurrentSystemID,
+		Player:            ps.Player,
+		Charted:           ps.Charted,
+		Outposts:          ps.Outposts,
+		FleetShips:        ps.FleetShips,
+		UnlockedResearch:  ps.UnlockedResearch,
+		StatsTracker:      ps.StatsTracker,
+		MilestonesFlags:   ps.MilestonesFlags,
+		BountyKills:       ps.BountyKills,
+		NextOutpostID:     ps.NextOutpostID,
+		NextFleetID:       ps.NextFleetID,
+		Warehouses:        ps.Warehouses,
+		ExchangeAllowance: &ps.ExchangeAllowance,
+		UpkeepAccum:       ps.UpkeepAccum,
+		FleetUnpaid:       ps.FleetUnpaid,
+		OfflineSec:        ps.OfflineSec,
 	}
 	b, _ := json.Marshal(st)
 	jt := ""
@@ -460,9 +493,12 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		}
 	}
 	salvaged := make([]string, 0)
+	var returned []string
 	for _, d := range inst.State.Derelicts {
 		if d.Salvaged {
 			salvaged = append(salvaged, d.ID)
+		} else if d.Returned {
+			returned = append(returned, d.ID)
 		}
 	}
 	delta := catalog.SystemDelta{
@@ -470,6 +506,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		AsteroidAmounts:     astAmounts,
 		DestroyedDroneIDs:   destroyed,
 		SalvagedDerelictIDs: salvaged,
+		ReturnedDerelictIDs: returned,
 		Wrecks:              inst.State.Wrecks,
 	}
 	if delta.Wrecks == nil {
@@ -604,8 +641,9 @@ func (w *World) marketLocked(sysID string) map[catalog.ResourceID]float64 {
 
 func (w *World) quoteLocked(sysID string, rid catalog.ResourceID) catalog.MarketQuote {
 	mult := catalog.ClampMarketMultiplier(w.marketLocked(sysID)[rid])
-	sell := max(1, int64(math.Round(float64(catalog.Resources[rid].BasePrice)*mult)))
-	buy := max(sell+catalog.Rules.Market.MinSpread, int64(math.Round(float64(sell)*catalog.Rules.Market.BuyMarkup)))
+	base := float64(catalog.Resources[rid].BasePrice) * mult
+	sell := max(1, int64(math.Floor(base*catalog.Rules.Market.ExchangeBuys[rid])))
+	buy := int64(math.Ceil(base * catalog.Rules.Market.ExchangeSells))
 	return catalog.MarketQuote{SellPrice: sell, BuyPrice: buy, Multiplier: math.Round(mult*100) / 100}
 }
 
@@ -660,7 +698,6 @@ func (w *World) Step(dt float64) {
 	defer w.mu.Unlock()
 	w.simTime += dt
 	w.macroAccum += dt
-	w.replenishAccum += dt
 
 	for _, inst := range w.systems {
 		sdt := dt * inst.TimeScale
@@ -733,17 +770,13 @@ func (w *World) Step(dt float64) {
 		mdt := w.macroAccum
 		w.macroAccum = 0
 		w.stepMacroLocked(mdt)
+		w.refillBeltsLocked(activeMiningBySys)
 	}
 
-	// Periodic asteroid replenishment across all security zones (every 30s)
-	if w.replenishAccum >= 30.0 {
-		w.replenishAccum = 0
-		ctx := context.Background()
-		for sysID, inst := range w.systems {
-			if universe.ReplenishSystemAsteroids(&inst.State, activeMiningBySys[sysID]) {
-				w.saveSystemDeltaLocked(ctx, sysID)
-			}
-		}
+	if w.minuteAccum += dt; w.minuteAccum >= 60 {
+		w.minuteAccum = 0
+		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
+		w.returnRelicLocked(60, rand.Float64())
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
@@ -757,6 +790,65 @@ func (w *World) Step(dt float64) {
 			}
 		}
 	}
+}
+
+const beltRefillSec = 30
+
+// refillBeltsLocked grows asteroids back every 30 seconds in each system. Systems take
+// turns, so a large explored map costs a little each second instead of a lot at once.
+func (w *World) refillBeltsLocked(mining map[string]map[string]bool) {
+	for sysID, inst := range w.systems {
+		if inst.beltFull || w.simTime < inst.nextRefill {
+			continue
+		}
+		if inst.nextRefill == 0 {
+			inst.nextRefill = w.simTime + float64(hashShipID(sysID)%beltRefillSec)
+			continue
+		}
+		inst.nextRefill = w.simTime + beltRefillSec
+		if universe.ReplenishSystemAsteroids(&inst.State, mining[sysID]) {
+			w.saveSystemDeltaLocked(context.Background(), sysID)
+		} else {
+			inst.beltFull = len(mining[sysID]) == 0
+		}
+	}
+}
+
+// returnRelicLocked sometimes puts a relic back in a looted deep void derelict, so that over
+// time each active player's share comes to Rules.Map.RelicsPerPlayerWeek.
+func (w *World) returnRelicLocked(sec, roll float64) {
+	occupied, active := map[string]bool{}, 0
+	for _, ps := range w.players {
+		if ps.Online {
+			occupied[ps.CurrentSystemID] = true
+		}
+		if ps.Online || ps.OfflineSec < 24*3600 {
+			active++
+		}
+	}
+	if roll >= float64(active)*catalog.Rules.Map.RelicsPerPlayerWeek*sec/(7*24*3600) {
+		return
+	}
+	var looted []*catalog.DerelictEntity
+	var where []string
+	for id, inst := range w.systems {
+		if occupied[id] || inst.State.Star.Security != catalog.SecurityDeepVoid {
+			continue
+		}
+		for i := range inst.State.Derelicts {
+			if d := &inst.State.Derelicts[i]; d.Salvaged {
+				looted, where = append(looted, d), append(where, id)
+			}
+		}
+	}
+	if len(looted) == 0 {
+		return
+	}
+	i := rand.Intn(len(looted))
+	d := looted[i]
+	d.Salvaged, d.Returned, d.SalvageProgress = false, true, 0
+	d.Loot = map[catalog.ResourceID]int{catalog.ResourceRelic: 1}
+	w.saveSystemDeltaLocked(context.Background(), where[i])
 }
 
 // stepOutpostExtraction adds mined units to storage. Like solo, output pauses while storage is full.
@@ -786,8 +878,16 @@ func refineBonus(ps *PlayerSession) float64 {
 // stepMacroLocked runs in the same order as solo's stepEmpireMacro: outposts, then
 // markets, then fleets.
 func (w *World) stepMacroLocked(dt float64) {
-	for _, ps := range w.players {
-		w.stepPlayerOutpostsLocked(ps, dt)
+	m := catalog.Rules.Market
+	working := make(map[string]bool, len(w.players))
+	for id, ps := range w.players {
+		ps.ExchangeAllowance = math.Min(m.AllowanceMax, ps.ExchangeAllowance+m.AllowancePerHour*dt/3600)
+		if !ps.Online {
+			ps.OfflineSec += dt
+		}
+		if working[id] = ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600; working[id] {
+			w.stepPlayerOutpostsLocked(ps, dt)
+		}
 	}
 	demand := w.colonyDemandLocked()
 	for sysID, mm := range w.markets {
@@ -797,8 +897,11 @@ func (w *World) stepMacroLocked(dt float64) {
 			mm[rid] = catalog.ClampMarketMultiplier(mm[rid] + (base-mm[rid])*math.Min(1, catalog.Rules.Market.ReversionPerSec*dt))
 		}
 	}
-	for _, ps := range w.players {
-		w.stepPlayerFleetMacroLocked(ps, dt, refineBonus(ps))
+	w.refillReservesLocked(dt)
+	for id, ps := range w.players {
+		if working[id] && w.payFleetUpkeepLocked(ps, dt) {
+			w.stepPlayerFleetMacroLocked(ps, dt, refineBonus(ps))
+		}
 	}
 }
 
@@ -1011,7 +1114,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				der.SalvageProgress = math.Min(1, der.SalvageProgress+dt*0.16)
 				if der.SalvageProgress >= 1 {
 					w.transferLootLocked(ps, stats, der.Loot)
-					der.Salvaged = true
+					der.Salvaged, der.Returned = true, false
 					der.Loot = make(map[catalog.ResourceID]int)
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
 					w.pushEvent(ps, "success", "Salvaged "+der.Name+"!")
@@ -1047,6 +1150,7 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 		return false
 	}
 	ast.Amount -= units
+	inst.beltFull = false
 	ps.Player.Cargo[ast.ResourceID] += units
 	w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(ast.ResourceID), int64(units)))
 	if ast.Amount > 0 {

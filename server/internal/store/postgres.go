@@ -97,6 +97,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			created_at_ms BIGINT NOT NULL,
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
+		tradeDaysTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -484,4 +485,18 @@ func (s *PostgresStore) LoadRecentChat(ctx context.Context, limit int) ([]catalo
 		rev[i], rev[j] = rev[j], rev[i]
 	}
 	return rev, rows.Err()
+}
+
+func (s *PostgresStore) SaveTradeDay(ctx context.Context, r TradeDayRow) error {
+	_, err := s.pool.Exec(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
+	return err
+}
+
+func (s *PostgresStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error) {
+	rows, err := s.pool.Query(ctx, loadTradeDaysSQL, sinceMs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanTradeDays(rows)
 }
