@@ -1,10 +1,13 @@
 # Expansion plans
 
-Three plans that are really one system:
+Six plans that are really one system:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
 - [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
+- [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
+- [Open galaxy](galaxy.md): a disc of about 21,000 systems whose edge you never see.
+- [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 
 Phases 0 to 4 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
@@ -52,8 +55,10 @@ Each phase is playable by itself and can be released separately.
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
+| **4A. Combat** (proposed) | Stances, power, abilities, weapon types, new enemies, encounters and nests. | Large |
+| **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
-| **6. Living colonies** | Surface building, supplies, crew, more events. | Large |
+| **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
@@ -99,7 +104,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
 | 8 | Do relics come back? | **Yes, very slowly.** |
 | 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
-| 10 | How big is the map? | **1,120 systems, opened in stages.** 408 are open now. Outer rings open as higher tiers of gear arrive. |
+| 10 | How big is the map? | **1,120 systems, opened in stages.** 408 are open now. Outer rings open as higher tiers of gear arrive. The [open galaxy](galaxy.md) plan proposes replacing this. |
 | 11 | How do vaults work? | **A turn-based puzzle with guards**, emptied once for everyone. |
 | 12 | What if a rover is wrecked or runs out of power? | **You lose its haul and pay 150 cr.** The map stays explored. |
 | 13 | Outposts or colonies? | **Both.** Outposts need no care but produce half. Colonies produce more and need decisions. |

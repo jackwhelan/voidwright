@@ -59,7 +59,7 @@ export function renderMpSettingsHtml(
         <div class="vw-card-title">Universe Mode</div>
         ${connBadge}
       </div>
-      <p class="vw-muted-note">Voidwright runs 100% offline in Solo mode on GitHub Pages. Connect to a Voidwright Go shard (<code>wss://</code> on HTTPS) for persistent multiplayer.</p>
+      <p class="vw-muted-note">Solo mode runs entirely on this device and works offline. Connect to a server to play with others.</p>
       <div class="vw-form-grid" style="margin-top:8px;">
         <input id="mp-server-url" class="vw-input" type="text" value="${escapeHtml(st.serverUrl)}" placeholder="wss://your-shard.example/ws" />
         <input id="mp-callsign" class="vw-input" type="text" maxlength="24" value="${escapeHtml(st.callsign)}" placeholder="Callsign (2-24 chars)" />

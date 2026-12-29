@@ -251,6 +251,14 @@
     {"do": "command", "command": {"type": "RESOLVE_COLONY_EVENT", "outpostId": "outpost-1", "choice": 0}},
     {"do": "wait", "seconds": 90000},
     {"do": "check", "name": "nobody answered"},
-    {"do": "check", "name": "end"}
+    {"do": "check", "name": "end"},
+    {"do": "goto", "systemId": "core-3", "stationId": null},
+    {"do": "setCargo", "cargo": {"ferrite": 40, "helion3": 5}},
+    {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "ferrite", "units": 15}},
+    {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "helion3", "units": 99}},
+    {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "helion3", "units": 1}, "refused": true},
+    {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
+    {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "ferrite", "units": 5}, "refused": true},
+    {"do": "check", "name": "cargo dumped"}
   ]
 }

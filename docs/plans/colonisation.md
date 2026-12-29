@@ -126,6 +126,18 @@ Events wait up to 24 hours. After that the governor chooses the safe option, so 
 
 **Raids.** Drones attack rich colonies outside the core. You get a warning, your buildings defend, and you can fly in to help. Damage needs repair, but buildings aren't lost.
 
+## More impressive planets (requested, not designed yet)
+
+Planets are too basic as they stand and must become a lot more impressive in phase 6. **Settle these questions before starting the phase:**
+
+1. **What matters most?** How planets look, what there is to do on them, or how grand a colony can become?
+2. **How should the surface look?** A richer hex map with drawn terrain, buildings, weather and day and night, or a 3D globe you can turn? 3D needs a graphics library and more from phones, and section 6 currently rules one out.
+3. **How big should a planet be?** Maps now have 160, 260 or 416 hexes. Bigger maps leave room for regions and more players, but also need more to find.
+4. **Should there be life?** Creatures and native peoples could react to you, trade or fight back. This adds the most character and the most writing.
+5. **How deep should exploring go?** Today it is one rover trip of a few minutes. It could become expeditions with a crew, equipment and underground levels.
+6. **Should each world have a landmark?** One big sight or mystery per planet makes it memorable, but needs many hand-made pieces to avoid repeats.
+7. **Should the planet change visibly?** Cities, roads, lights and pollution could be seen by everyone, from orbit too.
+
 ## 5. Keeping it manageable
 
 - The Empire screen stays as a summary, and shows which colonies need attention.

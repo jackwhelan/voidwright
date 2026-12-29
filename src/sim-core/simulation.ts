@@ -586,6 +586,10 @@ export class VoidwrightSim {
         break;
       }
 
+      case 'DUMP_CARGO':
+        this.dumpCargo(cmd.resourceId, cmd.units);
+        break;
+
       case 'REFUEL':
         this.refuelAtStation();
         break;
@@ -2478,6 +2482,22 @@ export class VoidwrightSim {
     if (this.player.cargo.deuterium <= 0) delete this.player.cargo.deuterium;
     this.player.fuel += added;
     this.pushEvent('success', `Synthesized ${toUse} Deuterium Ice → +${Math.round(added)} jump fuel.`);
+  }
+
+  /** Throws goods out of the hold for good, to make room when there is nowhere to sell them. */
+  private dumpCargo(resourceId: ResourceId, units: number): void {
+    if (!Number.isInteger(units) || units <= 0) return;
+    if (this.player.dockedStationId) {
+      this.pushEvent('warn', 'Undock before dumping cargo.');
+      return;
+    }
+    const n = Math.min(units, this.player.cargo[resourceId] ?? 0);
+    if (n <= 0) {
+      this.pushEvent('warn', 'You have none of that to dump.');
+      return;
+    }
+    takeGoods(this.player.cargo, resourceId, n);
+    this.pushEvent('info', `Dumped ${n} ${RESOURCES[resourceId].name} into space.`);
   }
 
   private refuelAtStation(): void {

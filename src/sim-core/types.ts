@@ -788,6 +788,7 @@ export type SimCommand =
   | { type: 'WITHDRAW_GOODS'; resourceId: ResourceId; units?: number }
   | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }
   | { type: 'REFINE_DEUTERIUM'; units?: number }
+  | { type: 'DUMP_CARGO'; resourceId: ResourceId; units: number }
   | { type: 'REFUEL' }
   | { type: 'REPAIR_HULL' }
   | { type: 'BUY_MODULE'; moduleId: string }

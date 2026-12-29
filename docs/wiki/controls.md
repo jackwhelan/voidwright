@@ -1,0 +1,63 @@
+# Controls and screens
+
+You give orders and the ship flies itself. You can also steer by hand on a keyboard.
+
+## Touch
+
+| Do this | To |
+|---|---|
+| Tap something | Select it and see its actions |
+| Tap an action (**Mine**, **Dock**, **Engage**, **Jump**…) | Give the order |
+| Tap empty space, then **Fly Here** | Move there |
+| Drag | Look around |
+| Pinch | Zoom |
+| **Ping** button | Scan for new systems |
+| Re-center button | Follow your ship again |
+
+The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
+
+## Mouse and keyboard
+
+| Input | Action |
+|---|---|
+| Left-click | Select |
+| Right-click or double-click | Order: move, mine, dock, engage, salvage or jump |
+| `W` `A` `S` `D` or arrow keys | Steer by hand |
+| Scroll wheel | Zoom |
+| `M` | Switch between the system and the map |
+| `E` | Empire screen |
+| `P` | Ping |
+| `X` | Stop, and cancel a jump that is charging |
+| `Esc` | Close what is open |
+| `Space` | Pause (solo only) |
+
+Steering by hand undocks you and cancels a jump that is charging.
+
+## Station screen
+
+Opens when you dock.
+
+| Tab | What it is for | Needs |
+|---|---|---|
+| **Market** | Buy, sell and store goods | Market |
+| **Fitting** | Buy, swap and tune modules | Market |
+| **Shipyard** | Buy hulls and AI ships | Shipyard |
+| **Service** | Fuel, repairs and insurance | Market |
+| **Orders** | Trade with other players | Market, multiplayer |
+| **Contracts** | Jobs for and from other players | Multiplayer |
+
+Cradle Exchange has everything. A player's station has only what its owner [built](stations.md).
+
+## Empire screen
+
+| Tab | What it is for |
+|---|---|
+| **Summary** | Totals, your stations, objectives, and who may use your stations |
+| **Outposts** | Deploy, upgrade and collect, and answer colony events |
+| **5×5 Grid** | Design and build stations |
+| **Tech** | Research |
+| **Fleet** | Your AI ships |
+
+## Settings
+
+Press the **SOLO** or online label at the top to change server, sign in or out, mute the sound, or erase your solo save.

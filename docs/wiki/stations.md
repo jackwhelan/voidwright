@@ -1,0 +1,66 @@
+# Stations
+
+Build your own station in any system, on a 5×5 grid of tiles. Use **Empire → 5×5 Grid**.
+
+## How to build
+
+1. Fly to the system.
+2. Pick tiles, or start from **Starter** or **Relay Citadel**.
+3. Check that the panel says the structure is valid.
+4. Press **Construct**.
+
+The rules:
+
+- The **Core Hub** sits in the middle.
+- Every tile connects to it, side to side.
+- Power must not go below zero.
+
+Ore can come from your hold, your warehouse, outposts and stations in that system. Later you can press **Edit Grid** and pay only for tiles you add. Removing tiles refunds nothing.
+
+## Tiles
+
+| Tile | Short | Gives | Price | Ore | Power | Most | Research |
+|---|---|---|---|---|---|---|---|
+| **Station Core Hub** | CORE | Docking, 120 m³ storage | 1,800 cr | 20 Ferrite | +2 | 1 | – |
+| **Fusion Reactor** | PWR | Power | 900 cr | 8 Silicate | +4 | Any | – |
+| **Jump Relay Aperture** | RLY | Jump relay | 3,200 cr | 15 Silicate, 10 Deuterium | -3 | 1 | Phase-Fold Jump Relays |
+| **Orbital Cargo Vault** | VLT | 220 m³ storage | 650 cr | 16 Ferrite | -1 | Any | – |
+| **Trade Exchange Core** | MKT | Trading, fuel, repairs, fitting, warehouse | 1,600 cr | 10 Silicate | -2 | 1 | – |
+| **Aegis Shield Pylon** | SHD | 280 shield | 1,100 cr | 12 Silicate | -2 | Any | – |
+| **Defense Turret Array** | TUR | 28 damage a second to drones | 1,350 cr | 14 Ferrite | -2 | Any | – |
+| **Automated Shipyard Bay** | SYD | Hulls and AI ships | 2,600 cr | 20 Ferrite, 12 Silicate | -3 | 1 | Autonomous Fleet Cores |
+| **Research Lab** | LAB | 10% faster research | 4,000 cr | 20 Silicate, 10 Deuterium | -3 | 1 | – |
+
+Anyone may dock at a public station. **Fuel, repairs, fitting and trading all need a Market tile.** Hulls and AI ships need a Shipyard.
+
+## Useful designs
+
+| Purpose | Tiles | Cost |
+|---|---|---|
+| Market | Core, Market | 3,400 cr, 20 Ferrite, 10 Silicate |
+| Relay | Core, Reactor, Relay | 5,900 cr, 20 Ferrite, 23 Silicate, 10 Deuterium |
+| Relay and market | Core, Reactor, Relay, Market | 7,500 cr, 20 Ferrite, 33 Silicate, 10 Deuterium |
+| Research lab | Core, Reactor, Lab | 6,700 cr, 20 Ferrite, 28 Silicate, 10 Deuterium |
+
+## Jump relays
+
+Needs **Phase-Fold Jump Relays** research. One relay is enough: it links straight to Cradle Prime at any distance, and to every other relay you can use. See [how relay jumps work](travel.md#jump-relays).
+
+A relay in the system also lets you found [colonies](colonies.md) outside the Core.
+
+## Access, tolls and tax (multiplayer)
+
+New stations are **public** and free. In **Empire → Summary** you can:
+
+- Set a station to **private**. Others can no longer dock there or use its relay.
+- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount, then press the access button. That button also switches between public and private, so press it twice to change only the toll.
+
+If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline.
+
+## Recycling
+
+**Recycle** returns 50% of the credits and ore. Empty the station's vault first. Ore that does not fit in your hold, or in your outposts and other stations in that system, is lost.
+
+## Defence
+
+Turrets shoot drones within 400 units. Nothing attacks stations yet, so shields have no use for now.

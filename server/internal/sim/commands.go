@@ -331,6 +331,24 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			delete(ps.Player.Cargo, catalog.ResourceDeuterium)
 		}
 		ps.Player.Fuel += add
+	case "DUMP_CARGO":
+		var c struct {
+			ResourceID catalog.ResourceID `json:"resourceId"`
+			Units      float64            `json:"units"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isFinite(c.Units) || math.Floor(c.Units) != c.Units || c.Units <= 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a positive integer."}
+		}
+		if ps.Player.DockedStationID != nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Undock before dumping cargo."}
+		}
+		n := int(min(c.Units, float64(ps.Player.Cargo[c.ResourceID])))
+		if n <= 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "You have none of that to dump."}
+		}
+		takeGoods(ps.Player.Cargo, c.ResourceID, n)
+		w.recordLedger(context.Background(), "dump_cargo", moveEntries("player:"+ps.ID, "world:void", string(c.ResourceID), int64(n)))
+		w.pushEvent(ps, "info", fmt.Sprintf("Dumped %d %s into space.", n, catalog.Resources[c.ResourceID].Name))
 	case "REFUEL":
 		if !w.hasDockedMarket(ps, inst) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to refuel."}

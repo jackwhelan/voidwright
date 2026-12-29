@@ -2,7 +2,9 @@
 
 A mobile-first (installable PWA, Capacitor-ready, desktop-compatible) tactical space exploration, economy, colony automation, and persistent multiplayer MMO simulator.
 
-**Live Solo Edition (GitHub Pages):** `https://jackwhelan.github.io/voidwright/`
+**Play:** https://voidwright.jackwhelan.dev
+
+**Learn the game:** [player wiki](docs/wiki/README.md)
 
 ## Architecture
 
