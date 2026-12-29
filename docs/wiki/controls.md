@@ -41,7 +41,7 @@ Steering by hand undocks you and cancels a jump that is charging.
 
 ## Station screen
 
-Opens when you dock.
+Opens when you dock. **Close** puts it away so you can look around while you stay docked, and Android's back button does the same. Tap the station again to reopen it. **Undock** flies you out.
 
 | Tab | What it is for | Needs |
 |---|---|---|

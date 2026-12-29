@@ -502,9 +502,20 @@ export class VoidwrightApp {
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) this.closeEmpireModal();
     else if (this.planetScreen.isOpen) this.planetScreen.close();
+    else if (this.isStationOpen()) this.closeStationModal();
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
     return true;
+  }
+
+  private isStationOpen(): boolean {
+    return !document.getElementById('station-modal')?.classList.contains('hidden');
+  }
+
+  /** The ship stays docked. */
+  private closeStationModal(): void {
+    this.stationModalManuallyClosed = true;
+    this.renderHud(this.transport.getSnapshot(), true);
   }
 
   private remote(): RemoteWsTransport | null {
@@ -725,10 +736,10 @@ export class VoidwrightApp {
     // Click backdrop to inspect space while staying docked
     document.getElementById('station-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) {
-        this.stationModalManuallyClosed = true;
-        document.getElementById('station-modal')?.classList.add('hidden');
+        this.closeStationModal();
       }
     });
+    document.getElementById('btn-close-station')?.addEventListener('click', () => this.closeStationModal());
 
     // Canvas Mouse & Wheel interactions
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
