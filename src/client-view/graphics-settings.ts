@@ -1,0 +1,89 @@
+import type { Quality, QualitySetting } from './art/art';
+
+const KEY = 'voidwright_graphics';
+const ORDER: Quality[] = ['low', 'medium', 'high'];
+/** Frames slower than this on average feel rough: 40 a second. */
+const SLOW_MS = 25;
+/** Loading a system draws many new pictures, so frames are not judged until it has settled. */
+const SETTLE_MS = 6000;
+const JUDGED_FRAMES = 150;
+
+/** The player's choice of picture quality. "Automatic" starts on a guess and steps down when frames are slow. */
+export class GraphicsSettings {
+  setting: QualitySetting = 'auto';
+  calm: boolean;
+  private guess: Quality;
+  private settledAt = 0;
+  private frames = 0;
+  private spent = 0;
+
+  constructor(touch: boolean, cores: number, prefersCalm: boolean) {
+    this.guess = cores <= 2 ? 'low' : touch ? 'medium' : 'high';
+    this.calm = prefersCalm;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as { quality?: string; calm?: boolean };
+      if (saved.quality === 'auto' || ORDER.includes(saved.quality as Quality)) this.setting = saved.quality as QualitySetting;
+      if (typeof saved.calm === 'boolean') this.calm = saved.calm;
+    } catch {
+      // Blocked or damaged storage: keep the defaults.
+    }
+  }
+
+  get quality(): Quality {
+    return this.setting === 'auto' ? this.guess : this.setting;
+  }
+
+  choose(setting: QualitySetting, calm: boolean): void {
+    this.setting = setting;
+    this.calm = calm;
+    this.settledAt = 0;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify({ quality: setting, calm }));
+    } catch {
+      // The choice then lasts until the page closes.
+    }
+  }
+
+  /** Judges one frame. Returns true when the quality has just stepped down. */
+  frame(now: number, ms: number): boolean {
+    // A long gap means the game was in the background.
+    if (this.setting !== 'auto' || this.guess === 'low' || ms > 1000) {
+      this.settledAt = 0;
+      return false;
+    }
+    if (!this.settledAt) this.settledAt = now + SETTLE_MS;
+    if (now < this.settledAt) {
+      this.frames = this.spent = 0;
+      return false;
+    }
+    this.frames++;
+    this.spent += ms;
+    if (this.frames < JUDGED_FRAMES) return false;
+    const slow = this.spent / this.frames > SLOW_MS;
+    this.frames = this.spent = 0;
+    if (!slow) return false;
+    this.guess = ORDER[ORDER.indexOf(this.guess) - 1];
+    this.settledAt = 0;
+    return true;
+  }
+}
+
+export function graphicsSettingsHtml(g: GraphicsSettings, works: boolean): string {
+  const options: [QualitySetting, string][] = [
+    ['auto', `Automatic (${g.setting === 'auto' ? g.quality : 'picks for this device'})`],
+    ['low', 'Low'],
+    ['medium', 'Medium'],
+    ['high', 'High'],
+  ];
+  return `
+    <div class="vw-card vw-graphics">
+      <div class="vw-card-title">Graphics</div>
+      <label><span>Quality</span>
+        <select id="graphics-quality" class="vw-input">
+          ${options.map(([id, name]) => `<option value="${id}" ${g.setting === id ? 'selected' : ''}>${name}</option>`).join('')}
+        </select>
+      </label>
+      <label><input id="graphics-calm" type="checkbox" ${g.calm ? 'checked' : ''}> Less shaking and flashing</label>
+      ${works ? '' : '<p class="vw-muted-note">This device cannot draw the detailed pictures, so the game shows plain shapes.</p>'}
+    </div>`;
+}

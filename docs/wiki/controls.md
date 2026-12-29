@@ -67,3 +67,10 @@ Cradle Exchange has everything. A player's station has only what its owner [buil
 ## Settings
 
 Press the **SOLO** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
+
+Under **Graphics** you can choose:
+
+- **Quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
+- **Less shaking and flashing**: no camera shake, and softer explosions. It starts switched on if your device asks for reduced motion.
+
+If your device cannot draw the detailed pictures, the game shows plain shapes instead. Everything else works the same.
