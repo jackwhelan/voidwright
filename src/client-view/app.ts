@@ -112,7 +112,6 @@ export class VoidwrightApp {
   private wasInTransit = false;
   private selectedStarId: string | null = null;
   private hoveredStarId: string | null = null;
-  private tappedPoint: { x: number; y: number } | null = null;
   private cameraFollow = true;
   private deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
   private wakeLockSentinel: WakeLockSentinelLike | null = null;
@@ -626,7 +625,6 @@ export class VoidwrightApp {
 
     document.getElementById('btn-stop-ship')?.addEventListener('click', () => {
       this.dispatch({ type: 'STOP' });
-      this.tappedPoint = null;
       this.renderHud(this.transport.getSnapshot(), true);
     });
 
@@ -829,7 +827,7 @@ export class VoidwrightApp {
           this.handleDoubleClick(canvas, synthetic);
           this.lastTouchTapTime = 0;
         } else {
-          this.handleLeftClick(canvas, synthetic);
+          this.handleLeftClick(canvas, synthetic, true);
           this.lastTouchTapTime = now;
           this.lastTouchPos = { x: t.clientX, y: t.clientY };
         }
@@ -995,7 +993,6 @@ export class VoidwrightApp {
 
   private setMode(next: ViewMode): void {
     this.mode = next;
-    this.tappedPoint = null;
     const snap = this.transport.getSnapshot();
     document.getElementById('btn-view-system')?.classList.toggle('active', next === 'system');
     document.getElementById('btn-view-map')?.classList.toggle('active', next === 'archipelago');
@@ -1016,7 +1013,7 @@ export class VoidwrightApp {
     this.renderHud(snap, true);
   }
 
-  private handleLeftClick(canvas: HTMLCanvasElement, e: MouseEvent): void {
+  private handleLeftClick(canvas: HTMLCanvasElement, e: MouseEvent, touch = false): void {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -1027,11 +1024,11 @@ export class VoidwrightApp {
       const world = this.renderer.screenToSystem(sx, sy, this.cam);
       const hit = this.renderer.hitTestSystem(world.x, world.y, snap, this.cam);
       if (hit) {
-        this.tappedPoint = null;
         this.dispatch({ type: 'SELECT_TARGET', targetId: hit.id });
       } else {
         this.dispatch({ type: 'SELECT_TARGET', targetId: null });
-        this.tappedPoint = window.innerWidth <= 900 ? { x: world.x, y: world.y } : null;
+        // A stray tap must not undock the ship or cancel a jump that is charging.
+        if (touch && !snap.player.dockedStationId && !snap.player.jumpSpool) this.issueContextOrder(null, world.x, world.y);
       }
       this.renderHud(this.transport.getSnapshot(), true);
     } else {
@@ -1043,7 +1040,6 @@ export class VoidwrightApp {
   }
 
   private issueContextOrder(hit: { id: string; kind: string } | null, wx: number, wy: number): void {
-    this.tappedPoint = null;
     this.cameraFollow = true;
     if (!hit) {
       this.dispatch({ type: 'MOVE_TO', x: wx, y: wy });
@@ -1124,7 +1120,6 @@ export class VoidwrightApp {
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
       this.stationModalManuallyClosed = false;
-      this.tappedPoint = null;
       this.closeMobileSheet();
       this.closeEmpireModal();
       this.lastModalKey = '';
@@ -1630,7 +1625,6 @@ export class VoidwrightApp {
     this.transport = new LocalSimTransport(this.worldSeed);
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
     this.mpState.resetArmed = false;
-    this.tappedPoint = null;
     this.cameraFollow = true;
     const fresh = this.transport.getSnapshot();
     this.cam.sysX = fresh.player.x;
@@ -1738,7 +1732,7 @@ export class VoidwrightApp {
       (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
     );
 
-    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl && !this.tappedPoint) {
+    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl) {
       bar.classList.add('hidden');
       setFabOffset(false);
       return;
@@ -1746,32 +1740,6 @@ export class VoidwrightApp {
 
     bar.classList.remove('hidden');
     setFabOffset(true);
-
-    if (this.tappedPoint && !tid) {
-      const dist = Math.round(Math.hypot(this.tappedPoint.x - p.x, this.tappedPoint.y - p.y));
-      const key = `tap-pt:${Math.round(this.tappedPoint.x / 10)}:${Math.round(this.tappedPoint.y / 10)}:${Math.round(dist / 20)}`;
-      if (!force && key === this.lastTapBarKey) return;
-      this.lastTapBarKey = key;
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title">Open Space Waypoint</div><div class="vw-tap-bar-sub">${dist} u from ship</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions"><button id="tap-fly" class="vw-btn vw-btn-accent" type="button">Fly Here</button></div>
-      `;
-      bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
-        this.tappedPoint = null;
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      bar.querySelector('#tap-fly')?.addEventListener('click', () => {
-        if (!this.tappedPoint) return;
-        this.dispatch({ type: 'MOVE_TO', x: this.tappedPoint.x, y: this.tappedPoint.y });
-        this.tappedPoint = null;
-        this.cameraFollow = true;
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      return;
-    }
 
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
@@ -1944,7 +1912,6 @@ export class VoidwrightApp {
 
     bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
       this.dispatch({ type: 'SELECT_TARGET', targetId: null });
-      this.tappedPoint = null;
       this.renderHud(this.transport.getSnapshot(), true);
     });
   }

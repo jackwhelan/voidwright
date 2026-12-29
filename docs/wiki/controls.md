@@ -8,7 +8,7 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 |---|---|
 | Tap something | Select it and see its actions |
 | Tap an action (**Mine**, **Dock**, **Engage**, **Jump**…) | Give the order |
-| Tap empty space, then **Fly Here** | Move there |
+| Tap empty space | Fly there (not while docked or charging a jump) |
 | Drag | Look around |
 | Pinch | Zoom |
 | **Ping** button | Scan for new systems |
