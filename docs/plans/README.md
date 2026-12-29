@@ -57,7 +57,7 @@ Each phase is playable by itself and can be released separately.
 | **4A. Combat** (proposed) | Stances, power, abilities, weapon types, new enemies, encounters and nests. | Large |
 | **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
-| **6. Living colonies** | Surface building, supplies, crew, more events. | Large |
+| **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
