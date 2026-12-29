@@ -38,7 +38,7 @@ func run(w *World, seconds, dt float64) {
 // aimAt points the ship's weapon where the drone will be.
 func aimAt(t *testing.T, w *World, ps *PlayerSession, d catalog.DroneEntity, fire bool) {
 	t.Helper()
-	ang := interceptAngle(ps.Player.X, ps.Player.Y, d.X, d.Y, d.VX, d.VY, catalog.Rules.Combat.PlayerShotSpeed)
+	ang := interceptAngle(ps.Player.X, ps.Player.Y, d.X, d.Y, d.VX, d.VY, catalog.Rules.Combat.ShotSpeed[w.computeStats(ps).WeaponType])
 	raw, _ := json.Marshal(map[string]interface{}{"type": "AIM", "angle": ang, "firing": fire})
 	if err := w.Dispatch(ps.ID, raw); err != nil {
 		t.Fatal(err)
@@ -96,7 +96,7 @@ func TestPlayerDestroysMovingDroneAtAnyTickRate(t *testing.T) {
 		if err := w.Dispatch("p", json.RawMessage(`{"type":"ATTACK","targetId":"`+id+`"}`)); err != nil {
 			t.Fatal(err)
 		}
-		for range int(30 * hz) {
+		for range int(40 * hz) {
 			if len(inst.State.Drones) == 0 {
 				break
 			}
@@ -104,7 +104,7 @@ func TestPlayerDestroysMovingDroneAtAnyTickRate(t *testing.T) {
 			w.Step(1 / hz)
 		}
 		if len(inst.State.Drones) != 0 {
-			t.Fatalf("%v Hz: drone survived 30s with %.0f hull", hz, inst.State.Drones[0].Hull)
+			t.Fatalf("%v Hz: drone survived 40s with %.0f hull", hz, inst.State.Drones[0].Hull)
 		}
 		if ps.StatsTracker.DronesDestroyed != 1 || len(inst.State.Wrecks) != 1 {
 			t.Fatalf("%v Hz: kills=%d wrecks=%d, want 1 and 1", hz, ps.StatsTracker.DronesDestroyed, len(inst.State.Wrecks))
@@ -386,5 +386,93 @@ func TestAimIsRefusedOrIgnoredWhenItMakesNoSense(t *testing.T) {
 	w.SetPlayerOnline("p", false)
 	if ps.Player.Aim != nil {
 		t.Fatal("a pilot who left keeps firing")
+	}
+}
+
+// arm fits a weapon with a full rack.
+func arm(w *World, ps *PlayerSession, id string) {
+	ps.Player.Equipped[catalog.SlotWeapon] = id
+	ps.Player.Missiles = w.computeStats(ps).Magazine
+}
+
+func TestAShotDrawsTheDroneToTheShooterOnly(t *testing.T) {
+	w, ps, inst := duel(t, -370)
+	arm(w, ps, "railgun_t3")
+	_, _ = w.RegisterNewPlayer("miner", "Miner")
+	w.SetPlayerOnline("miner", true)
+	miner := w.players["miner"]
+	miner.CurrentSystemID = frontierSys
+	miner.Player.X, miner.Player.Y = inst.State.Drones[0].X+350, 0 // nearer, but out of its sight
+	inst.State.Drones[0].Hull = 1e6
+	aimAt(t, w, ps, inst.State.Drones[0], true)
+	run(w, 1, 0.05)
+	d := inst.State.Drones[0]
+	if d.AlertLeft == 0 || d.VX >= 0 {
+		t.Fatalf("the drone should fly at the shooter: alert %v, vx %v", d.AlertLeft, d.VX)
+	}
+	if miner.CombatLeft != 0 {
+		t.Fatal("a bystander was drawn into the fight")
+	}
+}
+
+func TestLanceFocusGrowsOnTargetAndFades(t *testing.T) {
+	w, ps, inst := duel(t, 150)
+	arm(w, ps, "lance_t1")
+	ps.Player.Hull, inst.State.Drones[0].Hull = 1e6, 1e6
+	for range 40 {
+		aimAt(t, w, ps, inst.State.Drones[0], true)
+		w.Step(0.05)
+	}
+	held := ps.Player.LanceFocus
+	if held < 0.6 {
+		t.Fatalf("focus %.2f after 2 s on target", held)
+	}
+	_ = w.Dispatch("p", json.RawMessage(`{"type":"AIM","angle":0,"firing":true}`)) // away from the drone
+	run(w, 0.5, 0.05)
+	if ps.Player.LanceFocus >= held {
+		t.Fatalf("focus %.2f after missing", ps.Player.LanceFocus)
+	}
+}
+
+func TestMissilesFollowHitAGroupAndRunOut(t *testing.T) {
+	w, ps, inst := duel(t, -200)
+	arm(w, ps, "missiles_t1")
+	ps.Player.Hull = 1e6
+	second := inst.State.Drones[0]
+	second.ID, second.Y = "second", 40
+	inst.State.Drones = append(inst.State.Drones, second)
+	for i := range inst.State.Drones {
+		inst.State.Drones[i].Shield, inst.State.Drones[i].Hull, inst.State.Drones[i].Speed = 0, 1, 0
+	}
+	// Aimed well to the side of both.
+	_ = w.Dispatch("p", json.RawMessage(`{"type":"AIM","angle":-0.5,"firing":true}`))
+	run(w, 2, 0.05)
+	if ps.StatsTracker.DronesDestroyed != 2 || len(inst.State.Wrecks) != 2 {
+		t.Fatalf("%d kills and %d wrecks, want 2 of each", ps.StatsTracker.DronesDestroyed, len(inst.State.Wrecks))
+	}
+	run(w, 12, 0.05)
+	if ps.Player.Missiles >= 1 {
+		t.Fatalf("%.1f missiles left after 14 s of fire", ps.Player.Missiles)
+	}
+	dock := inst.State.Star.ID + "-dock"
+	ps.Player.DockedStationID = &dock
+	w.Step(0.05)
+	if ps.Player.Missiles != w.computeStats(ps).Magazine {
+		t.Fatalf("docking should fill the rack, got %.1f", ps.Player.Missiles)
+	}
+}
+
+func TestTakingOverAfterReturnFireDoesNotWait(t *testing.T) {
+	w, ps, inst := duel(t, 200)
+	arm(w, ps, "railgun_t1")
+	inst.State.Drones[0].Hull = 1e6
+	w.Step(0.05)
+	if ps.Player.WeaponCooldown < 3 {
+		t.Fatalf("return fire should be slow, cooldown %.1f", ps.Player.WeaponCooldown)
+	}
+	aimAt(t, w, ps, inst.State.Drones[0], true)
+	w.Step(0.05)
+	if ps.Player.WeaponCooldown > 1.4 {
+		t.Fatalf("%.1f s until the pilot can fire", ps.Player.WeaponCooldown)
 	}
 }

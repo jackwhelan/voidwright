@@ -642,12 +642,14 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		HazardRating:       shield.HazardRating + hull.InnateHazardRating,
 		MiningYieldPerSec:  mining.MiningYieldPerSec * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
 		MiningRange:        mining.MiningRange * tune(p, "miningRange"),
+		WeaponType:         weapon.WeaponType,
 		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult * ps.effect("weapon") * tune(p, "weaponDps"),
 		WeaponRange:        weapon.WeaponRange * tune(p, "weaponRange"),
 		WeaponFireInterval: weapon.WeaponFireInterval,
+		Magazine:           weapon.Magazine,
 		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
-		ShieldDamage:       tune(p, "shieldDamage"),
-		HullDamage:         tune(p, "hullDamage"),
+		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[weapon.WeaponType],
+		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[weapon.WeaponType],
 		TotalAssetValue:    assetVal,
 	}
 }
@@ -819,6 +821,7 @@ func (w *World) Step(dt float64) {
 		if ps.Player.DockedStationID != nil {
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*4*dt)
 			ps.Player.HazardDamageRate = 0
+			ps.Player.Missiles = stats.Magazine
 			continue
 		}
 		if ps.Player.Order.Type == "MINE" && ps.Player.Order.TargetID != "" {

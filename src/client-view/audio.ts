@@ -77,6 +77,7 @@ export class TacticalAudio {
   playDock(): void { this.tone(240, 380, 0.22, 'triangle', 0.06); }
   playJumpSpool(): void { this.tone(110, 440, 0.55, 'sawtooth', 0.04); }
   playJumpArrive(): void { this.tone(360, 90, 0.4, 'sine', 0.08); }
+  playLance(focus: number): void { this.tone(300 + focus * 260, 320 + focus * 280, 0.13, 'sawtooth', 0.01); }
   playShot(): void { this.tone(760, 260, 0.06, 'square', 0.018); }
   playHit(): void { this.tone(150, 60, 0.14, 'sawtooth', 0.06); }
   playHazard(): void { this.tone(220, 180, 0.16, 'square', 0.03); }

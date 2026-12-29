@@ -72,9 +72,10 @@ describe('research', () => {
     sim.dispatch({ type: 'TUNE_SHIP', slot: 'ammo', tuningId: 'ammo_ion' });
     expect(p.tuning).toEqual({ ammo: 'ammo_ion' });
     const { stats } = sim.getSnapshot();
-    expect([stats.shieldDamage, stats.hullDamage]).toEqual([1.5, 0.8]);
+    const own = [RULES.combat.shieldMult.autocannon, RULES.combat.hullMult.autocannon];
+    expect([stats.shieldDamage, stats.hullDamage]).toEqual([1.5 * own[0], 0.8 * own[1]]);
     sim.dispatch({ type: 'TUNE_SHIP', slot: 'ammo', tuningId: null });
-    expect(sim.getSnapshot().stats.shieldDamage).toBe(1);
+    expect(sim.getSnapshot().stats.shieldDamage).toBe(own[0]);
   });
 
   it('destroyed drones come back elsewhere without their relic', () => {

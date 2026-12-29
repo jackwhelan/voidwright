@@ -79,10 +79,16 @@ export interface ModuleDef {
   hazardRating?: number;
   miningYieldPerSec?: number;
   miningRange?: number;
+  weaponType?: WeaponType;
   weaponDps?: number;
   weaponRange?: number;
   weaponFireInterval?: number;
+  /** Missiles only. */
+  magazine?: number;
 }
+
+/** Decides how a weapon behaves. Its tier decides how strong it is. */
+export type WeaponType = 'autocannon' | 'railgun' | 'lance' | 'missiles';
 
 export interface InsurancePolicyDef {
   id: InsuranceTierId;
@@ -190,6 +196,8 @@ export interface DroneEntity {
   beamCooldown?: number;
   /** Shields do not recharge until it runs out. */
   hitDelay?: number;
+  /** Hunts whoever shot it from further away until it runs out. */
+  alertLeft?: number;
 }
 
 export interface DerelictEntity {
@@ -217,6 +225,8 @@ export interface WreckEntity {
 
 export interface ProjectileEntity {
   id: string;
+  /** Player shots only. */
+  kind?: WeaponType;
   fromPlayer: boolean;
   x: number;
   y: number;
@@ -231,7 +241,7 @@ export interface ProjectileEntity {
 }
 
 export interface BeamEffect {
-  kind: 'mining' | 'salvage' | 'laser';
+  kind: 'mining' | 'salvage' | 'laser' | 'lance';
   x1: number;
   y1: number;
   x2: number;
@@ -269,9 +279,12 @@ export interface ComputedShipStats {
   hazardRating: number;
   miningYieldPerSec: number;
   miningRange: number;
+  weaponType: WeaponType;
   weaponDps: number;
   weaponRange: number;
   weaponFireInterval: number;
+  /** Missiles only, otherwise 0. */
+  magazine: number;
   fuelPerLY: number;
   /** Multiply weapon damage. */
   shieldDamage: number;
@@ -349,6 +362,10 @@ export interface PlayerState {
   weaponHeat: number;
   overheated: boolean;
   coolDelay: number;
+  /** 0 to 1. A lance does more damage the longer it stays on target. */
+  lanceFocus: number;
+  /** Left in the rack, in part while one is rebuilt. */
+  missiles: number;
   /** Shields recharge slowly until it runs out. */
   hitDelay: number;
   miningRemainder: number;

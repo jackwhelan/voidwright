@@ -55,7 +55,7 @@ Each phase is playable by itself and can be released separately.
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
-| **4A. Combat** (first step built) | Manual flying and aiming is in. Next: weapon types, new enemies, encounters and nests. | Large |
+| **4A. Combat** (first two steps partly built) | Manual flying, aiming and four weapon types are in. Next: new enemies, encounters and nests. | Large |
 | **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
