@@ -276,9 +276,19 @@
     {"do": "goto", "systemId": "cluster-vela-1", "stationId": null},
     {"do": "ambush", "name": "frontier ambush", "seconds": 26},
     {"do": "convoy", "name": "frontier convoy", "seconds": 20},
+    {"do": "nest", "name": "frontier nest", "seconds": 12, "slot": 0},
     {"do": "goto", "systemId": "cell_-4_-4-0", "stationId": null},
     {"do": "ambush", "name": "deep void ambush", "seconds": 26},
     {"do": "convoy", "name": "deep void convoy", "seconds": 20},
-    {"do": "check", "name": "after encounters"}
+    {"do": "nest", "name": "deep void nest", "seconds": 12, "slot": 1},
+    {"do": "check", "name": "after encounters"},
+    {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
+    {"do": "setCredits", "credits": 60000},
+    {"do": "setCargo", "cargo": {"hive_core": 9}},
+    {"do": "command", "command": {"type": "BUY_MODULE", "moduleId": "railgun_t4"}, "refused": true},
+    {"do": "command", "command": {"type": "BUY_MODULE", "moduleId": "railgun_t3"}},
+    {"do": "command", "command": {"type": "BUY_MODULE", "moduleId": "railgun_t4"}},
+    {"do": "command", "command": {"type": "BUY_MODULE", "moduleId": "shield_t4"}, "refused": true},
+    {"do": "check", "name": "after a Hive module"}
   ]
 }

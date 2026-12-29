@@ -76,7 +76,7 @@ func (w *World) escapeAmbushLocked(ps *PlayerSession) {
 }
 
 // addVisitorsLocked brings in drones that never return once destroyed, and leave when they
-// have nobody to hunt.
+// have nobody to hunt. Those with a callID stay until that call or nest fight ends.
 func (w *World) addVisitorsLocked(inst *SystemInstance, rng *prng.SeededRng, group []string, x, y, ax, ay float64, callID string) []*catalog.DroneEntity {
 	w.nextVisitID++
 	crew := universe.Crew(rng, group, fmt.Sprintf("visit-%d-", w.nextVisitID), 0, x, y, ax, ay)
@@ -232,6 +232,9 @@ func (w *World) callSiteLocked(ps *PlayerSession) string {
 	for _, c := range w.calls {
 		busy[c.SystemID] = true
 	}
+	for _, n := range w.nests {
+		busy[n.SystemID] = true
+	}
 	var sites []string
 	for _, s := range w.starList {
 		if !busy[s.ID] && s.Security == here.Security && math.Hypot(s.X-here.X, s.Y-here.Y) <= near {
@@ -253,17 +256,7 @@ func newCall(sys *catalog.ActiveSystemState, number int32) *distressCall {
 		ID: fmt.Sprintf("call-%s-%d", star.ID, number), Name: d.Names[rng.Int(0, len(d.Names)-1)], SystemID: star.ID, Hazard: level.Hazard,
 		SecLeft: d.AnswerSec, Hull: d.ConvoyHull, MaxHull: d.ConvoyHull, Waves: len(level.Waves), Credits: level.Credits, DamageNeed: d.MinDamage,
 	}}
-	best, turn, r := -1.0, rng.Range(0, math.Pi*2), catalog.Rules.Map.ArrivalRadius*1.4*universe.SystemScale(star)
-	for i := range 8 {
-		a := turn + float64(i)*math.Pi/4
-		x, y, clear := math.Cos(a)*r, math.Sin(a)*r, math.Inf(1)
-		for _, der := range sys.Derelicts {
-			clear = math.Min(clear, math.Hypot(der.X-x, der.Y-y))
-		}
-		if clear > best+1e-6 {
-			best, c.X, c.Y = clear, x, y
-		}
-	}
+	c.X, c.Y = openSpot(sys, rng.Range(0, math.Pi*2))
 	return c
 }
 
@@ -408,6 +401,11 @@ func (w *World) recordHitLocked(dr *catalog.DroneEntity, owner string, dealt flo
 	for _, c := range w.calls {
 		if dr.CallID == c.ID {
 			c.damage[owner] += dealt
+		}
+	}
+	for _, n := range w.nests {
+		if dr.CallID == n.ID {
+			n.damage[owner] += dealt
 		}
 	}
 }

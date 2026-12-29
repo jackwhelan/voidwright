@@ -29,7 +29,7 @@ What matters in a fight:
 
 ## Choosing a weapon
 
-There are four kinds, each in three tiers. The kind decides how you fight, and the tier how hard you hit. [Prices and numbers](ships.md#modules) are with the other modules.
+There are four kinds, each in three tiers, and a fourth tier made with [Hive cores](#hive-cores). The kind decides how you fight, and the tier how hard you hit. [Prices and numbers](ships.md#modules) are with the other modules.
 
 | | Autocannon | Railgun | Lance | Missiles |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ Drones attack when you come close enough, and lose interest when you leave. Sele
 | **Mender** | Repairs the most damaged drone near it by 9 hull a second | Destroy it early. It cannot repair itself. |
 | **Minelayer** | Runs in a wide circle and drops a mine every 1.6 seconds | Do not follow it. Cut across the circle. |
 | **Sentinel** | Strong gun, armour, and a wide beam | Leave the red band, and shoot while it stands still |
+| **Hive carrier** | The boss of a [Hive nest](#hive-nests). Launches more drones the weaker it gets. | Bring friends |
 
 A Marksman or Mender hides behind a Warden if its group has one.
 
@@ -76,6 +77,7 @@ A Marksman or Mender hides behind a Warden if its group has one.
 | Mender | 110 | 60 | – | 4 | – | 320 | 140 | 360 |
 | Minelayer | 140 | 90 | – | 7 | 55 a mine | 280 | 185 | 380 |
 | Sentinel | 420 | 240 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
+| Hive carrier | 11,000 or 15,000 | 1,500 or 2,500 | 30% | 30 | 140 | 420 (beam 700) | 55 | 800 |
 
 **Armour** keeps out that share of damage to the hull. It does nothing for shields.
 
@@ -95,6 +97,7 @@ A Marksman or Mender hides behind a Warden if its group has one.
 | Mender | 4–8 Helion-3, 4–8 Silicate | 6 |
 | Minelayer | 5–9 Deuterium, 6–12 Ferrite | 6 |
 | Sentinel | 4–7 Aetherite, rarely a relic | 10 |
+| Hive carrier | 8–14 Aetherite | 40 |
 
 Fit **shield II** before you go looking for a fight, because Frontier radiation strips a starter shield anyway. With it, and a starter weapon, you can beat one or two patrol drones or a swarm if you keep dodging. Two patrol drones with a Mender are likely to kill you. Leave Sentinels until you have better gear.
 
@@ -155,6 +158,50 @@ The **Contracts** tab of any station lists three bounties from the game, two in 
 | Deep Void | 400 | 35–40 Combat Data, 8 Aetherite |
 
 There is nothing to accept or hand in. A drone counts if you did at least 20% of the damage it can take, so pilots who fight together all get credit. Ambushers and convoy attackers count too. Each bounty pays once a day, in the same way as a distress call.
+
+## Hive nests
+
+The hardest fights in the game, and the only source of **Hive cores**. There are three nests at a time, each asleep in a system of its own:
+
+| Nest | Where | You need |
+|---|---|---|
+| Frontier | Any Frontier system | Tier II weapons and shields |
+| Deep | 30–100 LY from the centre of the Core | A Meridian with shield III, and tier III weapons |
+| Far | 100–180 LY from the centre of the Core | The same |
+
+Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
+
+### Finding and waking one
+
+1. **Ping** near it, or fly into its system. It then stays on your map.
+2. Press **Fly there**, then **Wake the nest** once you are close.
+3. **Every pilot online is called**, wherever they are, and has **5 minutes** to get there. If you are the only one online, or playing solo, it wakes after 10 seconds.
+
+### The fight
+
+- **Three waves** of up to 13 drones. The next comes about 8 seconds after you clear one.
+- **The Hive carrier.** It is slow, but its beam reaches 700. It launches swarm drones every 30 seconds. At two thirds and at one third of its hull it launches more, faster, with a Mender and later a Marksman among them. No more than 14 are around it at once.
+- What it launches leaves no wrecks and counts for no bounty, so go for the carrier.
+- The carrier shoots down a missile every 8 seconds.
+
+If no pilot is in space there for 2 minutes, the nest goes back to sleep at full strength, and nobody can wake it for another 2 minutes. In solo it does so as soon as you leave or die.
+
+### What you earn
+
+Everyone who has done **500 damage** to the nest's drones gets a full share, wherever they are when the carrier falls:
+
+| Nest | Hive cores | Credits | Goods |
+|---|---|---|---|
+| Frontier | 1 | 1,500 cr | 40 Combat Data, 40 Helion-3 |
+| Deep and far | 2 | 3,000 cr | 80 Combat Data, 25 Aetherite |
+
+Cores and goods go to your warehouse at Cradle Prime. The carrier's wreck is open to anyone.
+
+A beaten nest returns after **3 days**, in another system. It has to be found again.
+
+### Hive cores
+
+Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the best there is. You can trade them with other players.
 
 ## Wrecks
 

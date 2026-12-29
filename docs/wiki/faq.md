@@ -14,8 +14,11 @@ Mine Deuterium Ice and press **+18 Fuel**. Every zone has some. If your hold is 
 **Why did drones attack me while I was mining?**
 You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 
-**Where is my bounty or distress call reward?**
+**Where is my bounty, distress call or nest reward?**
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
+
+**How do I get tier IV modules?**
+With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](ships.md#tier-iv-modules).
 
 **Why won't the exchange buy any more?**
 You have used your [allowance](trading.md#your-allowance). It refills by 6,000 cr an hour.

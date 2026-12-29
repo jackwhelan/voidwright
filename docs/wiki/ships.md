@@ -64,6 +64,22 @@ Bought in the **Fitting** tab. You own a module for good unless you lose the shi
 
 The four kinds of weapon fight very differently. See [choosing a weapon](combat.md#choosing-a-weapon).
 
+### Tier IV modules
+
+Made in the **Fitting** tab from a tier III module you own, credits and [Hive cores](combat.md#hive-nests). The old module is used up. Bring the cores in your hold, or keep them in your stores in that system.
+
+| Module | Made from | Hive cores | Credits | What it does |
+|---|---|---|---|---|
+| Hive Fold Drive IV | Void-Fold Capacitor III | 10 | 30,000 cr | Jumps 46 LY |
+| Hive Lattice IV | Grav-Null Matrix III | 8 | 25,000 cr | 440 shield, 23 a second, hazard rating 2 |
+| Hive Siphon IV | Resonance Siphon III | 6 | 20,000 cr | 2.9 units a second, range 195 |
+| Hive Autocannon IV | Storm Autocannon III | 8 | 25,000 cr | 80 damage a second, range 320 |
+| Hive Driver IV | Mass Driver III | 8 | 25,000 cr | 96 damage a shot (80 a second), range 395 |
+| Hive Lance IV | Particle Lance III | 8 | 25,000 cr | 82 damage a second, up to 164 when focused, range 250 |
+| Hive Rack IV | Swarm Rack III | 8 | 25,000 cr | 9 missiles of 100 damage, range 345 |
+
+You lose them like any other module if you are destroyed [without cover](#insurance), cores and all.
+
 ## Tuning
 
 Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab. Each slot takes one tuning at a time, and removing it is free.

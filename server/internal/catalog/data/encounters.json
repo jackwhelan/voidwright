@@ -78,5 +78,53 @@
         { "title": "Destroy 10 drones of any kind in the Deep Void", "zone": "DEEP_VOID", "count": 10, "credits": 400, "goods": { "data_combat": 35, "aetherite": 8 } }
       ]
     ]
+  },
+  "nest": {
+    "returnHours": 72,
+    "gatherSec": 300,
+    "aloneSec": 10,
+    "emptySec": 120,
+    "restSec": 120,
+    "wakeRange": 500,
+    "waveGapSec": 8,
+    "waveDistance": 420,
+    "pilots": 3,
+    "maxPilots": 15,
+    "extraDrones": 2,
+    "bossGrowth": 0.45,
+    "minDamage": 500,
+    "boss": "carrier",
+    "maxLaunched": 14,
+    "names": ["Ashen Comb", "Hollow Spire", "Black Orchard", "Glass Warren", "Sunken Choir", "Pale Reach", "Iron Brood", "Silent Loom"],
+    "slots": [
+      { "zone": "FRONTIER", "minLY": 0, "maxLY": 60, "level": 1 },
+      { "zone": "DEEP_VOID", "minLY": 30, "maxLY": 100, "level": 2 },
+      { "zone": "DEEP_VOID", "minLY": 100, "maxLY": 180, "level": 2 }
+    ],
+    "levels": [
+      {
+        "bossHull": 11000, "bossShield": 1500, "cores": 1, "credits": 1500, "goods": { "data_combat": 40, "helion3": 40 },
+        "extra": ["scout", "swarm", "swarm"],
+        "waves": [
+          ["scout", "scout", "scout", "scout", "mender"],
+          ["warden", "marksman", "marksman", "scout", "scout"],
+          ["sentinel", "warden", "mender", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"]
+        ]
+      },
+      {
+        "bossHull": 15000, "bossShield": 2500, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
+        "extra": ["scout", "marksman", "swarm", "swarm"],
+        "waves": [
+          ["sentinel", "mender", "scout", "scout", "scout", "minelayer"],
+          ["sentinel", "sentinel", "warden", "marksman", "marksman", "mender"],
+          ["sentinel", "sentinel", "warden", "mender", "minelayer", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"]
+        ]
+      }
+    ],
+    "stages": [
+      { "at": 1, "everySec": 30, "launch": ["swarm", "swarm", "swarm", "swarm"] },
+      { "at": 0.66, "everySec": 26, "launch": ["swarm", "swarm", "swarm", "swarm", "mender"] },
+      { "at": 0.33, "everySec": 22, "launch": ["swarm", "swarm", "swarm", "swarm", "swarm", "marksman"] }
+    ]
   }
 }

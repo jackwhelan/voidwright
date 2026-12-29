@@ -14,6 +14,8 @@ const (
 	ResourceDataIndustrial ResourceID = "data_industrial"
 	ResourceDataCombat     ResourceID = "data_combat"
 	ResourceDataPrecursor  ResourceID = "data_precursor"
+
+	ResourceHiveCore ResourceID = "hive_core"
 )
 
 type ModuleSlot string
@@ -176,6 +178,8 @@ type ModuleDef struct {
 	WeaponRange        float64    `json:"weaponRange,omitempty"`
 	WeaponFireInterval float64    `json:"weaponFireInterval,omitempty"`
 	Magazine           float64    `json:"magazine,omitempty"`
+	From               string     `json:"from,omitempty"`  // module it is made from, which is used up
+	Cores              int        `json:"cores,omitempty"` // Hive cores it takes
 }
 
 // WeaponType decides how a weapon behaves. Its tier decides how strong it is.
@@ -364,7 +368,8 @@ type DroneEntity struct {
 	HitBy           map[string]float64 `json:"-"` // damage done by each pilot
 	Visitor         bool               `json:"-"` // came for an encounter, and leaves instead of returning
 	LeaveIn         float64            `json:"-"` // for visitors with nobody to hunt
-	CallID          string             `json:"-"` // attacks the convoy of this distress call
+	CallID          string             `json:"-"` // belongs to this distress call or nest, and stays until it ends
+	Launched        bool               `json:"-"` // by a Hive carrier; there is nothing to salvage
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -578,6 +583,39 @@ type DistressCall struct {
 	Credits    int64   `json:"credits"`
 	DamageDone float64 `json:"damageDone"` // by this player; enough of it earns the reward
 	DamageNeed float64 `json:"damageNeed"`
+}
+
+// NestState is what a Hive nest is doing.
+type NestState string
+
+const (
+	NestAsleep    NestState = "asleep"
+	NestWaking    NestState = "waking" // pilots gather
+	NestWaves     NestState = "waves"
+	NestBoss      NestState = "boss"
+	NestReturning NestState = "returning" // beaten, and not back yet; players never see it
+)
+
+// HiveNest is a nest as one player sees it.
+type HiveNest struct {
+	ID         string    `json:"id"`
+	Name       string    `json:"name"`
+	SystemID   string    `json:"systemId"`
+	Level      int       `json:"level"`
+	X          float64   `json:"x"`
+	Y          float64   `json:"y"`
+	State      NestState `json:"state"`
+	SecLeft    float64   `json:"secLeft"` // until it wakes, or until a sleeping one can be woken
+	Wave       int       `json:"wave"`
+	Waves      int       `json:"waves"`
+	NextWaveIn float64   `json:"nextWaveIn"`
+	Stage      int       `json:"stage"` // of the carrier, from 1
+	Stages     int       `json:"stages"`
+	Hull       float64   `json:"hull"` // of the carrier
+	MaxHull    float64   `json:"maxHull"`
+	Helpers    int       `json:"helpers"` // pilots who have earned a share
+	DamageDone float64   `json:"damageDone"`
+	DamageNeed float64   `json:"damageNeed"`
 }
 
 // BountyProgress is a job on the game's board as one player sees it.
@@ -874,6 +912,7 @@ type SimStateSnapshot struct {
 	Expedition  *Expedition             `json:"expedition"`
 	ColonyLimit int                     `json:"colonyLimit"`
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
+	Nests       []HiveNest              `json:"nests"`
 	Board       BountyBoard             `json:"board"`
 	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }

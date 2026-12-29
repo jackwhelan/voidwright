@@ -17,7 +17,8 @@ export type ResourceId =
   | 'data'
   | 'data_industrial'
   | 'data_combat'
-  | 'data_precursor';
+  | 'data_precursor'
+  | 'hive_core';
 
 export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
@@ -68,9 +69,13 @@ export interface HullDef {
 export interface ModuleDef {
   id: string;
   slot: SlotType;
-  tier: 1 | 2 | 3;
+  tier: 1 | 2 | 3 | 4;
   name: string;
   cost: number;
+  /** Module it is made from, which is used up. */
+  from?: string;
+  /** Hive cores it takes. */
+  cores?: number;
   description: string;
   jumpRangeLY?: number;
   fuelCapacity?: number;
@@ -211,8 +216,37 @@ export interface DroneEntity {
   visitor?: boolean;
   /** For visitors with nobody to hunt. */
   leaveIn?: number;
-  /** Attacks the convoy of this distress call. */
+  /** Belongs to this distress call or nest, and stays until it ends. */
   callId?: string;
+  /** By a Hive carrier. There is nothing to salvage. */
+  launched?: boolean;
+}
+
+/** A Hive nest as the player sees it. */
+export interface HiveNest {
+  id: string;
+  name: string;
+  systemId: string;
+  level: number;
+  x: number;
+  y: number;
+  /** While it is waking, pilots gather. */
+  state: 'asleep' | 'waking' | 'waves' | 'boss';
+  /** Until it wakes, or until a sleeping one can be woken. */
+  secLeft: number;
+  wave: number;
+  waves: number;
+  nextWaveIn: number;
+  /** Of the carrier, from 1. */
+  stage: number;
+  stages: number;
+  /** The carrier's. */
+  hull: number;
+  maxHull: number;
+  /** Pilots who have earned a share. */
+  helpers: number;
+  damageDone: number;
+  damageNeed: number;
 }
 
 /** A convoy under attack. */
@@ -864,6 +898,8 @@ export interface SimStateSnapshot {
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
   /** Calls the player can hear. */
   distress: DistressCall[];
+  /** Those the player has found, and any that are awake. */
+  nests: HiveNest[];
   board: BountyBoard;
   multiplayer?: MultiplayerSnapshotExt;
 }
@@ -878,6 +914,8 @@ export type SimCommand =
   | { type: 'DOCK'; targetId: string }
   | { type: 'UNDOCK' }
   | { type: 'STOP' }
+  /** Starts the fight at the nest nearby. */
+  | { type: 'WAKE_NEST' }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean }

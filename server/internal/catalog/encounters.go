@@ -44,6 +44,44 @@ type encounterData struct {
 		Names             []string        `json:"names"`
 		Levels            []DistressLevel `json:"levels"`
 	} `json:"distress"`
+	Nest struct {
+		ReturnHours  float64  `json:"returnHours"`
+		GatherSec    float64  `json:"gatherSec"`
+		AloneSec     float64  `json:"aloneSec"` // the same with nobody else to wait for
+		EmptySec     float64  `json:"emptySec"` // it goes back to sleep after this long without pilots
+		RestSec      float64  `json:"restSec"`  // then nobody can wake it for this long
+		WakeRange    float64  `json:"wakeRange"`
+		WaveGapSec   float64  `json:"waveGapSec"`
+		WaveDistance float64  `json:"waveDistance"`
+		Pilots       int      `json:"pilots"` // it is built for this many, and grows with more
+		MaxPilots    int      `json:"maxPilots"`
+		ExtraDrones  int      `json:"extraDrones"` // in each wave, for every pilot above Pilots
+		BossGrowth   float64  `json:"bossGrowth"`  // share of its hull it gains for each
+		MinDamage    float64  `json:"minDamage"`   // to earn a share
+		Boss         string   `json:"boss"`
+		MaxLaunched  int      `json:"maxLaunched"` // drones around the boss at once
+		Names        []string `json:"names"`
+		Slots        []struct {
+			Zone  SecurityZone `json:"zone"`
+			MinLY float64      `json:"minLY"` // from the centre of the Core
+			MaxLY float64      `json:"maxLY"`
+			Level int          `json:"level"`
+		} `json:"slots"`
+		Levels []struct {
+			BossHull   float64            `json:"bossHull"`
+			BossShield float64            `json:"bossShield"`
+			Cores      int                `json:"cores"` // for every pilot who helped, as are the rest
+			Credits    int64              `json:"credits"`
+			Goods      map[ResourceID]int `json:"goods"`
+			Extra      []string           `json:"extra"` // join each wave when more pilots come, in turn
+			Waves      [][]string         `json:"waves"`
+		} `json:"levels"`
+		Stages []struct {
+			At       float64  `json:"at"` // share of the boss's hull at which it begins
+			EverySec float64  `json:"everySec"`
+			Launch   []string `json:"launch"`
+		} `json:"stages"`
+	} `json:"nest"`
 	Board struct {
 		Hours     int        `json:"hours"`
 		KillShare float64    `json:"killShare"` // of a drone's strength a pilot must take for it to count
@@ -119,6 +157,39 @@ func validateEncounters() error {
 					return err
 				}
 			}
+		}
+	}
+	n := Encounters.Nest
+	if err := requireNonZero(n); err != nil {
+		return fmt.Errorf("nest: %w", err)
+	}
+	if boss, ok := DroneTypes[n.Boss]; !ok || boss.PointDefence == nil || boss.Beam == nil || n.MaxPilots < n.Pilots || n.Stages[0].At != 1 {
+		return fmt.Errorf("nests need a boss with a beam and point defence, and a first stage")
+	}
+	for i, s := range n.Slots {
+		if s.Level < 1 || s.Level > len(n.Levels) || s.MaxLY <= s.MinLY || a.FillSec[s.Zone] == 0 {
+			return fmt.Errorf("nest slot %d is incomplete", i)
+		}
+	}
+	for i, l := range n.Levels {
+		if l.BossHull <= 0 || l.BossShield <= 0 || l.Cores <= 0 || len(l.Waves) == 0 {
+			return fmt.Errorf("nest level %d is incomplete", i+1)
+		}
+		if err := goods("nest", l.Credits, l.Goods); err != nil {
+			return err
+		}
+		for _, g := range append([][]string{l.Extra}, l.Waves...) {
+			if err := drones("nest", g); err != nil {
+				return err
+			}
+		}
+	}
+	for i, s := range n.Stages {
+		if s.EverySec <= 0 || s.At <= 0 || (i > 0 && s.At >= n.Stages[i-1].At) || len(s.Launch) > n.MaxLaunched {
+			return fmt.Errorf("nest stage %d is out of order or incomplete", i+1)
+		}
+		if err := drones("nest", s.Launch); err != nil {
+			return err
 		}
 	}
 	if b.Hours <= 0 || b.KillShare <= 0 || b.KillShare > 1 || len(b.Slots) == 0 {

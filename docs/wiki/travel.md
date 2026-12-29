@@ -35,6 +35,7 @@ You are safe from hazards while docked.
 
 - Each new system gives 1 Survey Data.
 - A ping also names the 3 nearest systems in range that hold relics (8 with Signal Triangulation).
+- It also finds any [Hive nest](combat.md#hive-nests) in range.
 - On a server, the first pilot to chart a system outside the Core is announced to everyone.
 
 ## Jumping

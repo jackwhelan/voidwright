@@ -22,7 +22,8 @@ import {
   RESEARCH_LIST,
 } from '../src/sim-core/phase1-catalog';
 import { DRONE_TYPES, type DroneVariant } from '../src/sim-core/drones';
-import { boardJobs, newCall } from '../src/sim-core/encounters';
+import { boardJobs, ENCOUNTERS, newCall } from '../src/sim-core/encounters';
+import { newNest, nestSite } from '../src/sim-core/nests';
 import { createProfile, createSites, createSurface, createVault, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
@@ -41,6 +42,7 @@ type Step =
   | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
   | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][]; group?: DroneVariant[] }
   | { do: 'ambush' | 'convoy'; name: string; seconds: number }
+  | { do: 'nest'; name: string; seconds: number; slot: number }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -221,6 +223,42 @@ function playScenario(sc: Scenario) {
         out[step.name] = { start, waves, open: s.calls.length };
         break;
       }
+      case 'nest': {
+        const s = sim as any;
+        const p = place(s, 9000);
+        const nest = newNest(s.activeSystem, step.slot, 3);
+        const start = structuredClone(nest);
+        s.nests = [{ place: { number: 3, systemId: nest.systemId, returnAt: 0 }, nest, empty: 0, launchIn: 0 }];
+        nest.state = 'waves';
+        p.x = nest.x + 260;
+        p.y = nest.y;
+        const run = (seconds: number) => {
+          for (let i = 0; i < seconds * 20; i++) {
+            p.shield = 0;
+            s.stepDronesAndProjectiles(0.05);
+            s.stepVisitors(0.05);
+            s.stepNest(0.05);
+            s.simTime += 0.05;
+          }
+          const drones = s.activeSystem.drones.map((d: any) => [d.variant, d.name, d.x, d.y, d.hull]);
+          return { state: nest.state, wave: nest.wave, stage: nest.stage, hull: nest.hull, hits: 1e6 - p.hull, drones };
+        };
+        const runs = [];
+        for (let i = 0; i < nest.waves; i++) {
+          runs.push(run(step.seconds));
+          s.activeSystem.drones = [];
+        }
+        runs.push(run(step.seconds * 2));
+        for (const share of [0.6, 0.3]) {
+          s.activeSystem.drones[0].hull = s.activeSystem.drones[0].maxHull * share;
+          runs.push(run(step.seconds));
+        }
+        nest.damageDone = nest.damageNeed;
+        s.activeSystem.drones.shift();
+        run(1);
+        out[step.name] = { start, runs, left: s.activeSystem.drones.length, beaten: s.nests[0].nest === null };
+        break;
+      }
       case 'check':
         out[step.name] = readState(sim);
     }
@@ -331,6 +369,9 @@ function readTables(seed: number) {
   }
   return {
     openMap,
+    nests: ENCOUNTERS.nest.slots.map((_, slot) =>
+      Array.from({ length: 6 }, (_, n) => nestSite(seed, slot, n, generateArchipelago(seed).stars.values(), [])),
+    ),
     boards: Array.from({ length: 12 }, (_, day) => boardJobs(seed, 20000 + day).map((j) => j.title)),
     jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8].map((ly) => [
       computeJumpDurationSec(ly, false),

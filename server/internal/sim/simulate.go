@@ -1017,7 +1017,9 @@ func (s *simStore) LoadSharedStructures(context.Context) ([]catalog.SharedModula
 func (s *simStore) LoadOpenMarketOrders(context.Context) ([]catalog.MarketOrder, error) {
 	return nil, nil
 }
-func (s *simStore) SaveTradeDay(context.Context, store.TradeDayRow) error { return nil }
+func (s *simStore) SaveWorldState(context.Context, string, string) error   { return nil }
+func (s *simStore) LoadWorldState(context.Context, string) (string, error) { return "", nil }
+func (s *simStore) SaveTradeDay(context.Context, store.TradeDayRow) error  { return nil }
 func (s *simStore) LoadTradeDays(context.Context, int64) ([]store.TradeDayRow, error) {
 	return nil, nil
 }

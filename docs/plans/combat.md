@@ -53,13 +53,9 @@ Four types in three tiers each, described in [the wiki](../wiki/combat.md#choosi
 
 The earlier weapons became the tier 1 autocannon, tier 2 railgun and tier 3 lance. Wardens and Sentinels shoot missiles down.
 
-## Enemy still to come
-
-The **Hive carrier**, a boss that launches swarms in three stages and needs a group of pilots.
-
 ## Reasons to fight
 
-[Ambushes, distress calls and daily bounties](../wiki/combat.md#ambushes) are built. What was decided:
+[Ambushes, distress calls, daily bounties](../wiki/combat.md#ambushes) and [Hive nests](../wiki/combat.md#hive-nests) are built. What was decided:
 
 | Question | Decision |
 |---|---|
@@ -67,13 +63,27 @@ The **Hive carrier**, a boss that launches swarms in three stages and needs a gr
 | Can AI miners and haulers be ambushed? | Not yet. It may come with raids in phase 7. |
 | Who hears a distress call? | Every pilot within a set distance, and each helper gets their own reward. |
 | What do bounties pay? | Mostly goods and data, few credits. |
+| How many pilots does a nest need? | Built for 3, and stronger with more. |
+| How many nests, and how often? | 3, each back 3 days after it falls, in a new system. |
+| How is one found? | By ping. Waking it calls everyone online. |
+| What is the prize? | Hive cores, which can be traded and make tier IV modules. |
 
 Still to come:
 
-- **Drone nests**: three waves and a boss, returning every few days. Rewards scale with how many pilots helped.
 - **Salvage choices**: strip a wreck quickly, or take longer for a chance at a rare part.
 
-Everyone who did at least 10% of the damage gets their own share of a boss's data. Wrecks stay open to anyone, as now.
+### How hard nests are
+
+Measured with scripted pilots of mixed weapons, 4 fights each. They aim well, so real pilots will find it harder.
+
+| Pilots | Frontier, tier II | Frontier, tier III | Deep, Meridian, tier III |
+|---|---|---|---|
+| 1 | Never won | 2 of 4, 8 minutes | Never won |
+| 2 | 2 of 4, 7 minutes | All, 5 minutes | 3 of 4, 7 minutes |
+| 3 | All, 5 minutes | All, 3 minutes | All, 5 minutes |
+| 10 | All, 4 minutes | All, 2 minutes | All, 4 minutes |
+
+Pilots who only circled and shot, without dodging beams or falling back, never won with 3 tier II ships, and won 2 of 4 with tier III. In the deep nests, tier II shields never won: the hazard there strips them.
 
 ## Decisions
 
@@ -99,6 +109,6 @@ Each step can be released on its own.
 1. **Pilot in control**: built.
 2. **Weapon types and enemies**: built.
 3. **Encounters**: built.
-4. **Nests and the Hive carrier** (next): group fights.
+4. **Nests and the Hive carrier**: built.
 
 The existing defence research keeps its effects. Missiles, nest scanners and stronger abilities become tier 3 projects.

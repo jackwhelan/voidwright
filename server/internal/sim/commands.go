@@ -166,7 +166,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance),
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, ColonyLimit: colonyLimit(ps),
-		Distress: w.callsHeardLocked(ps), Board: w.boardLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft,
@@ -304,6 +304,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			ps.Player.JumpSpool = nil
 		}
 		ps.Player.ManualThrust = catalog.ManualThrust{X: clamp(c.X, -1, 1), Y: clamp(c.Y, -1, 1)}
+	case "WAKE_NEST":
+		if err := w.wakeNestLocked(ps); err != nil {
+			return err
+		}
 	case "SCAN_DEEP_SPACE":
 		w.runScanLocked(ps, stats)
 	case "JUMP_SYSTEM":
@@ -427,12 +431,18 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			if ps.Player.Credits < m.Cost {
 				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 			}
+			cores := map[catalog.ResourceID]int{catalog.ResourceHiveCore: m.Cores}
+			if m.From != "" && !containsStr(ps.Player.OwnedModules, m.From) {
+				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You need a %s to make this from.", catalog.Modules[m.From].Name)}
+			}
+			if !w.canAffordPooledLocked(ps, cores, true) {
+				return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("You need %d Hive cores in your hold or stores here.", m.Cores)}
+			}
 			ps.Player.Credits -= m.Cost
+			entries := append(moveEntries("player:"+ps.ID, "npc:exchange", "credits", m.Cost), w.consumePooledLocked(ps, cores, true, "npc:exchange")...)
+			ps.Player.OwnedModules = slices.DeleteFunc(ps.Player.OwnedModules, func(id string) bool { return m.From != "" && id == m.From })
 			ps.Player.OwnedModules = append(ps.Player.OwnedModules, m.ID)
-			w.recordLedger(context.Background(), "buy_module", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: "credits", Debit: m.Cost},
-				{Account: "npc:exchange", Asset: "credits", Credit: m.Cost},
-			})
+			w.recordLedger(context.Background(), "buy_module", entries)
 		}
 		ps.Player.Equipped[m.Slot] = m.ID
 		ns := w.computeStats(ps)
@@ -769,6 +779,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, stats.ScanRangeLY)
+	w.scanForNestsLocked(ps, cur, stats.ScanRangeLY)
 }
 
 // reportRelicSignalsLocked names the nearest systems in scan range that hold relics.
