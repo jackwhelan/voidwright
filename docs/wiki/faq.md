@@ -51,6 +51,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **BPC** | Blueprint copy: a station design you can build a few times |
 | **Charted** | On your map, so you can jump there |
 | **Colony** | An outpost with people living in it |
+| **Combat mode** | Steering, aiming and firing by hand, on the **Combat** button or `F` |
 | **Comfort** | How pleasant a planet is to live on |
 | **Core** | The six safe systems around Cradle Prime |
 | **cr** | Credits |

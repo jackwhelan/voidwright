@@ -85,7 +85,7 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 | # | Question | Recommendation | What it means |
 |---|---|---|---|
 | 1 | Is 8 new ores right? | **Yes, 13 in total** | Fewer is simpler to learn. More would need uses that don't exist yet. |
-| 2 | Can AI miners and outposts dig very rare ores? | **No, only by hand** | Exploring in person stays worthwhile. Allowing it would let the first finder automate the supply. |
+| 2 | Can AI miners and outposts dig very rare ores? | **Decided: only by hand** | Exploring in person stays worthwhile. AI miners and outposts can still dig every ore up to rare. |
 | 3 | Should very rare finds be shared by everyone? | **Yes** | The first to arrive wins, as with vaults. Private veins would be fairer but put far more ore into the game. |
 | 4 | What about existing outposts on Aetherite planets? | **Keep what they dig** | Nobody loses income. Early players hold an advantage, but only new outposts follow the new rules. |
 | 5 | When should the new ores appear? | **With the things that use them** | The new spread of today's ores comes with the open galaxy. New ores arrive alongside production, so none is useless on day one. |

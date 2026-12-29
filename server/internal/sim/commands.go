@@ -196,6 +196,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return err
 	}
 
+	if head.Type == "AIM" {
+		return aimLocked(ps, raw)
+	}
+
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
 		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
@@ -825,7 +829,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	}
 	prev := w.stars[ps.CurrentSystemID]
 	target := w.stars[sp.TargetSystemID]
-	ps.Player.JumpSpool = nil
+	ps.Player.JumpSpool, ps.Player.Aim = nil, nil
 	if sp.IsRelayJump && !w.payRelayTollsLocked(ps, prev.ID, target.ID, sp.TollCredits) {
 		return
 	}
@@ -852,7 +856,8 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	target := w.stars[jt.TargetSystemID]
 	w.ensureSystem(target.ID)
 	ang := math.Atan2(jt.FromY-target.Y, jt.FromX-target.X)
-	ps.Player.X, ps.Player.Y = math.Cos(ang)*430, math.Sin(ang)*430
+	arrival := catalog.Rules.Map.ArrivalRadius * universe.SystemScale(target)
+	ps.Player.X, ps.Player.Y = math.Cos(ang)*arrival, math.Sin(ang)*arrival
 	ps.Player.VX, ps.Player.VY = -math.Cos(ang)*65, -math.Sin(ang)*65
 	ps.Player.Angle = ang + math.Pi
 	ps.Player.EmergenceFlash = 1.0

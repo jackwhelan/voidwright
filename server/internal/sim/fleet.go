@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 var (
@@ -576,8 +577,8 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 					if otherStar, ok := w.stars[otherID]; ok && (otherStar.X != activeStar.X || otherStar.Y != activeStar.Y) {
 						ringAngle = math.Atan2(otherStar.Y-activeStar.Y, otherStar.X-activeStar.X)
 					}
-					rx := math.Cos(ringAngle) * jumpRingRadius
-					ry := math.Sin(ringAngle) * jumpRingRadius
+					rx := math.Cos(ringAngle) * jumpRingRadius * universe.SystemScale(activeStar)
+					ry := math.Sin(ringAngle) * jumpRingRadius * universe.SystemScale(activeStar)
 					if inTarget {
 						switch ship.State {
 						case "loading":

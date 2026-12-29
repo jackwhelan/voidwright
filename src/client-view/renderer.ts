@@ -1,3 +1,4 @@
+import { RULES } from '../sim-core/rules';
 import { RESOURCES } from '../sim-core/catalog';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
@@ -41,6 +42,16 @@ const MAP_NAMES_ZOOM = 3.4;
 const MAP_CLUSTER_NAMES_ZOOM = 2.6;
 /** Room for the halo and labels of a cluster just off screen. */
 const MAP_CULL_MARGIN_LY = 24;
+
+/** Planets and stars are drawn larger than the sizes the rules use. */
+const PLANET_DRAW_SCALE = 2.2;
+const STAR_DRAW_SCALE = 1.7;
+
+/** Distance from the star to the furthest planet or asteroid. */
+function systemReach(snap: SimStateSnapshot): number {
+  const { planets, asteroids } = snap.activeSystem;
+  return Math.max(600, ...planets.map((pl) => pl.orbitRadius + 60), ...asteroids.map((a) => Math.hypot(a.x, a.y) + 40));
+}
 
 export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
@@ -95,6 +106,11 @@ export class TacticalRenderer {
     return { width: this.width, height: this.height };
   }
 
+  /** Zooming out further than this opens the map. It leaves room for the whole system. */
+  minSystemZoom(snap: SimStateSnapshot): number {
+    return Math.min(0.34, (Math.min(this.width, this.height) * 0.48) / systemReach(snap));
+  }
+
   screenToSystem(sx: number, sy: number, cam: CameraState): { x: number; y: number } {
     return {
       x: (sx - this.width * 0.5) / cam.sysZoom + cam.sysX,
@@ -115,6 +131,7 @@ export class TacticalRenderer {
     cam: CameraState,
     selectedStarId: string | null,
     hoveredStarId: string | null,
+    combatAim: number | null = null,
   ): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
@@ -140,7 +157,7 @@ export class TacticalRenderer {
     }
 
     if (mode === 'system') {
-      this.renderSystemView(snap, cam);
+      this.renderSystemView(snap, cam, combatAim);
     } else {
       this.renderArchipelagoView(snap, cam, selectedStarId, hoveredStarId);
     }
@@ -264,7 +281,7 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
-  private renderSystemView(snap: SimStateSnapshot, cam: CameraState): void {
+  private renderSystemView(snap: SimStateSnapshot, cam: CameraState, combatAim: number | null): void {
     const ctx = this.ctx;
     const sys = snap.activeSystem;
     const p = snap.player;
@@ -274,9 +291,10 @@ export class TacticalRenderer {
     ctx.scale(cam.sysZoom, cam.sysZoom);
     ctx.translate(-cam.sysX, -cam.sysY);
 
+    const reach = systemReach(snap);
     // Subtle hazard tint across outer frontier space
     if (sys.star.hazardLevel > 0) {
-      const grad = ctx.createRadialGradient(0, 0, 80, 0, 0, 1100);
+      const grad = ctx.createRadialGradient(0, 0, 80, 0, 0, reach);
       if (sys.star.hazardLevel === 1) {
         grad.addColorStop(0, 'rgba(229, 164, 69, 0.08)');
         grad.addColorStop(1, 'rgba(229, 164, 69, 0)');
@@ -286,7 +304,7 @@ export class TacticalRenderer {
       }
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, 1100, 0, Math.PI * 2);
+      ctx.arc(0, 0, reach, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -300,55 +318,64 @@ export class TacticalRenderer {
     }
 
     // Central Star & Corona
-    const starGlow = ctx.createRadialGradient(0, 0, sys.star.starRadius * 0.4, 0, 0, sys.star.starRadius * 4.5);
+    const starR = sys.star.starRadius * STAR_DRAW_SCALE;
+    const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
     starGlow.addColorStop(0, sys.star.starColor);
     starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
     starGlow.addColorStop(1, 'rgba(244, 213, 141, 0)');
     ctx.fillStyle = starGlow;
     ctx.beginPath();
-    ctx.arc(0, 0, sys.star.starRadius * 4.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, starR * 4.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = sys.star.starColor;
     ctx.beginPath();
-    ctx.arc(0, 0, sys.star.starRadius, 0, Math.PI * 2);
+    ctx.arc(0, 0, starR, 0, Math.PI * 2);
     ctx.fill();
 
     // Planets (with Outpost / Living Colony orbital indicator rings & selection)
     for (const pl of sys.planets) {
       const x = Math.cos(pl.orbitAngle) * pl.orbitRadius;
       const y = Math.sin(pl.orbitAngle) * pl.orbitRadius;
+      const r = pl.radius * PLANET_DRAW_SCALE;
       const selected = p.selectedTargetId === pl.id;
       const op = snap.outposts.find((o) => o.planetId === pl.id);
 
-      ctx.fillStyle = pl.color;
+      // Lit from the star's side
+      const light = ctx.createRadialGradient(x - Math.cos(pl.orbitAngle) * r * 0.55, y - Math.sin(pl.orbitAngle) * r * 0.55, r * 0.1, x, y, r * 1.15);
+      light.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      light.addColorStop(0.45, 'rgba(0, 0, 0, 0)');
+      light.addColorStop(1, 'rgba(4, 7, 12, 0.72)');
       ctx.beginPath();
-      ctx.arc(x, y, pl.radius, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = pl.color;
+      ctx.fill();
+      ctx.fillStyle = light;
       ctx.fill();
 
       if (pl.ringed) {
         ctx.strokeStyle = 'rgba(218, 205, 180, 0.38)';
         ctx.lineWidth = 2 / cam.sysZoom;
         ctx.beginPath();
-        ctx.ellipse(x, y, pl.radius * 1.75, pl.radius * 0.55, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(x, y, r * 1.75, r * 0.55, 0.4, 0, Math.PI * 2);
         ctx.stroke();
       }
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
         ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
-        ctx.arc(x, y, pl.radius + 7, 0, Math.PI * 2);
+        ctx.arc(x, y, r + 7, 0, Math.PI * 2);
         ctx.stroke();
         this.drawLabel(
           x,
-          y - pl.radius - 13 / cam.sysZoom,
+          y - r - 13 / cam.sysZoom,
           op.tier === 'colony' ? `COLONY · ${Math.floor(op.population)}` : `OUTPOST L${op.extractorLevel}`,
           op.tier === 'colony' ? '#5bbd86' : '#e5a445',
           cam.sysZoom,
         );
       }
-      if (selected) this.drawSelectionBrackets(x, y, pl.radius + 10, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(x, y + pl.radius + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
+      if (selected) this.drawSelectionBrackets(x, y, r + 10, '#4cc9c0', cam.sysZoom);
+      this.drawLabel(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
     }
 
     // Stations (Cradle Exchange)
@@ -583,6 +610,8 @@ export class TacticalRenderer {
       this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
+    for (const dr of sys.drones) if (dr.beam) this.drawDroneBeam(dr.x, dr.y, dr.beam);
+
     // Rogue Drones
     for (const dr of sys.drones) {
       const selected = p.selectedTargetId === dr.id;
@@ -674,8 +703,9 @@ export class TacticalRenderer {
 
     // Player Active Order Telemetry Vector
     if (!p.dockedStationId) {
-      this.drawOrderOverlay(snap, cam.sysZoom);
-      this.drawPlayerShip(p.x, p.y, p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom);
+      if (combatAim === null) this.drawOrderOverlay(snap, cam.sysZoom);
+      else this.drawCombatOverlay(snap, combatAim, cam.sysZoom);
+      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom);
     }
 
     ctx.restore();
@@ -1029,6 +1059,83 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
+  /** The area a Sentinel's beam is about to strike, filling up until it fires. */
+  private drawDroneBeam(x: number, y: number, beam: { angle: number; secLeft: number }): void {
+    const ctx = this.ctx;
+    const { chargeSec, length, width } = RULES.combat.beam;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(beam.angle);
+    if (beam.secLeft > 0) {
+      const done = 1 - beam.secLeft / chargeSec;
+      ctx.fillStyle = 'rgba(224, 90, 79, 0.14)';
+      ctx.fillRect(0, -width / 2, length, width);
+      ctx.fillStyle = 'rgba(224, 90, 79, 0.3)';
+      ctx.fillRect(0, (-width / 2) * done, length, width * done);
+      ctx.strokeStyle = 'rgba(224, 90, 79, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, -width / 2, length, width);
+    } else {
+      ctx.fillStyle = 'rgba(255, 214, 205, 0.9)';
+      ctx.fillRect(0, -width / 2, length, width);
+    }
+    ctx.restore();
+  }
+
+  /** Weapon range, aim line, heat ring, and arrows to drones outside the screen. */
+  private drawCombatOverlay(snap: SimStateSnapshot, aim: number, zoom: number): void {
+    const ctx = this.ctx;
+    const p = snap.player;
+    const range = snap.stats.weaponRange;
+    ctx.save();
+    ctx.lineWidth = 1 / zoom;
+    ctx.strokeStyle = 'rgba(76, 201, 192, 0.22)';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, range, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const color = p.overheated ? '#e05a4f' : '#5de0d6';
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([6 / zoom, 6 / zoom]);
+    ctx.beginPath();
+    ctx.moveTo(p.x + Math.cos(aim) * 26, p.y + Math.sin(aim) * 26);
+    ctx.lineTo(p.x + Math.cos(aim) * range, p.y + Math.sin(aim) * range);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    if (p.weaponHeat > 0) {
+      ctx.strokeStyle = p.overheated || p.weaponHeat > 0.75 ? '#e05a4f' : '#e5a445';
+      ctx.lineWidth = 4 / zoom;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
+      ctx.stroke();
+      if (p.overheated) this.drawLabel(p.x, p.y + 44, 'OVERHEATED', '#e05a4f', zoom);
+    }
+
+    const halfW = this.width / 2 / zoom - 30 / zoom;
+    const halfH = this.height / 2 / zoom - 70 / zoom;
+    for (const dr of snap.activeSystem.drones) {
+      const dx = dr.x - p.x;
+      const dy = dr.y - p.y;
+      const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
+      if (scale >= 1) continue;
+      ctx.save();
+      ctx.translate(p.x + dx * scale, p.y + dy * scale);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.fillStyle = '#e05a4f';
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -7);
+      ctx.lineTo(-6, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   private drawOrderOverlay(snap: SimStateSnapshot, zoom: number): void {
     const ctx = this.ctx;
     const p = snap.player;
@@ -1292,7 +1399,7 @@ export class TacticalRenderer {
     for (const pl of s.planets) {
       const px = Math.cos(pl.orbitAngle) * pl.orbitRadius;
       const py = Math.sin(pl.orbitAngle) * pl.orbitRadius;
-      if (Math.hypot(px - wx, py - wy) <= pl.radius + pad) return { id: pl.id, kind: 'planet' };
+      if (Math.hypot(px - wx, py - wy) <= pl.radius * PLANET_DRAW_SCALE + pad) return { id: pl.id, kind: 'planet' };
     }
     return null;
   }

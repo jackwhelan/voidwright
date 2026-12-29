@@ -259,6 +259,11 @@
     {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "helion3", "units": 1}, "refused": true},
     {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
     {"do": "command", "command": {"type": "DUMP_CARGO", "resourceId": "ferrite", "units": 5}, "refused": true},
-    {"do": "check", "name": "cargo dumped"}
+    {"do": "check", "name": "cargo dumped"},
+    {"do": "goto", "systemId": "core-3", "stationId": null},
+    {"do": "fly", "name": "aimed fire", "seconds": 3, "thrust": [1, 0], "aim": {"angle": 2, "firing": true}},
+    {"do": "fly", "name": "weapon overheats", "seconds": 5, "thrust": [0, -1], "aim": {"angle": -7, "firing": true}},
+    {"do": "fly", "name": "holds fire", "seconds": 1, "thrust": [0, 0], "aim": {"angle": 1, "firing": false}},
+    {"do": "fly", "name": "leaves combat mode", "seconds": 4, "thrust": [0, 0], "aim": {"angle": null, "firing": false}}
   ]
 }

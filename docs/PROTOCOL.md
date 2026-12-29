@@ -71,6 +71,10 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 `snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `player.tuning`, `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
+`AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.
+
+`snapshot.player` carries `aim`, `weaponHeat` (0–1), `overheated` and `hitDelay` (seconds until shields recharge normally). A drone with a `beam { angle, secLeft }` strikes everyone on that line when `secLeft` reaches 0; its size is `combat.beam` in `rules.json`.
+
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 ### Server → Client

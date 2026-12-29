@@ -2205,3 +2205,107 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Combat mode */
+.vw-combat-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vw-stick {
+  display: none;
+  position: absolute;
+  bottom: 84px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(76, 201, 192, 0.5);
+  background: rgba(76, 201, 192, 0.07);
+  pointer-events: none;
+}
+.vw-stick-steer { left: 24px; }
+.vw-stick-aim {
+  right: 24px;
+  border-color: rgba(224, 90, 79, 0.6);
+  background: rgba(224, 90, 79, 0.08);
+}
+.vw-stick span {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(76, 201, 192, 0.55);
+}
+.vw-stick-aim span { background: rgba(224, 90, 79, 0.65); }
+.vw-stick small {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+@media (pointer: coarse) {
+  .vw-stick { display: block; }
+}
+.vw-combat-btn {
+  position: absolute;
+  left: 292px;
+  right: 306px;
+  bottom: 84px;
+  width: fit-content;
+  margin: 0 auto;
+  z-index: 13;
+}
+.vw-combat-btn.alert { animation: vw-combat-alert 0.9s ease-in-out infinite; }
+@keyframes vw-combat-alert {
+  50% { box-shadow: 0 0 0 5px rgba(224, 90, 79, 0.35); background: rgba(224, 90, 79, 0.45); }
+}
+.combat-mode .vw-combat-btn {
+  left: 0;
+  right: 0;
+  top: 12px;
+  bottom: auto !important;
+}
+.combat-mode .vw-milestones,
+.combat-mode .vw-telemetry,
+.combat-mode .vw-inspector,
+.combat-mode .vw-fab-ping,
+.combat-mode .vw-tap-bar,
+.combat-mode .vw-comms-drawer,
+.combat-mode .vw-vitals-actions,
+.combat-mode .vw-rover-pill {
+  display: none;
+}
+.combat-mode .vw-alert-banner,
+.combat-mode .vw-jump-banner {
+  top: 62px;
+}
+.combat-mode .vw-vitals {
+  left: 12px;
+  right: 12px;
+}
+@media (max-width: 900px) {
+  .vw-combat-btn {
+    left: 10px;
+    right: auto;
+    bottom: 54px;
+    margin: 0;
+    min-height: 40px;
+  }
+  .combat-mode .vw-combat-btn { margin: 0 auto; }
+  .combat-mode .vw-bottom-nav { display: none; }
+  .combat-mode .vw-mobile-toast { top: 60px; }
+  .combat-mode .vw-vitals {
+    left: 0;
+    right: 0;
+    padding-bottom: calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  }
+}

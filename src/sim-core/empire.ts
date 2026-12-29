@@ -30,7 +30,7 @@ import type {
   ResourceId,
   StarSystemDef,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity } from './universe';
+import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity, systemScale } from './universe';
 
 export { clampMarketMultiplier };
 
@@ -933,7 +933,8 @@ export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number)
           otherStar && (otherStar.x !== activeStar.x || otherStar.y !== activeStar.y)
             ? Math.atan2(otherStar.y - activeStar.y, otherStar.x - activeStar.x)
             : basePhase;
-        const ringPos = { x: Math.cos(ringAngle) * JUMP_RING_RADIUS, y: Math.sin(ringAngle) * JUMP_RING_RADIUS };
+        const ringR = JUMP_RING_RADIUS * systemScale(ctx.activeSystem.star);
+        const ringPos = { x: Math.cos(ringAngle) * ringR, y: Math.sin(ringAngle) * ringR };
 
         if (inTarget) {
           if (ship.state === 'loading') orbitAt(depotPos, 48);

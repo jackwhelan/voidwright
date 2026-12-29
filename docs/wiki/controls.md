@@ -1,6 +1,6 @@
 # Controls and screens
 
-You give orders and the ship flies itself. You can also steer by hand on a keyboard.
+You give orders and the ship flies itself. You can also steer by hand on a keyboard. In a fight you take the controls: see [combat mode](combat.md#fighting-a-drone).
 
 ## Touch
 
@@ -11,8 +11,9 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | Tap empty space | Fly there (not while docked or charging a jump) |
 | Drag | Look around |
 | Pinch | Zoom |
+| **Combat** button (when drones are in the system) | Steer, aim and fire with two thumbsticks |
 | **Ping** button | Scan for new systems |
-| Re-center button | Follow your ship again |
+| Round target button (map only) | Center the map on your ship |
 
 The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
 
@@ -27,6 +28,7 @@ The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everythi
 | `M` | Switch between the system and the map |
 | `E` | Empire screen |
 | `P` | Ping |
+| `F` | Enter or leave combat mode |
 | `X` | Stop, and cancel a jump that is charging |
 | `Esc` | Close what is open |
 | `Space` | Pause (solo only) |

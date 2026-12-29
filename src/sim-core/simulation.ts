@@ -94,7 +94,7 @@ import type {
   TelemetryEvent,
   WreckEntity,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics } from './universe';
+import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics, systemScale } from './universe';
 
 import {
   answerColonyEvent,
@@ -160,6 +160,15 @@ function normalizeAngle(a: number): number {
 function extractTrailingNumber(id: string): number {
   const m = /-(\d+)$/.exec(id);
   return m ? Number(m[1]) : 0;
+}
+
+/** How close a point is to the line from a to b, so that a fast shot cannot step over its target. */
+function segmentDistance(ax: number, ay: number, bx: number, by: number, px: number, py: number): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+  return Math.hypot(ax + dx * t - px, ay + dy * t - py);
 }
 
 /**
@@ -309,6 +318,11 @@ export class VoidwrightSim {
       dockedStationId: null,
       selectedTargetId: this.activeSystem.asteroids[0]?.id ?? null,
       weaponCooldown: 0,
+      aim: null,
+      weaponHeat: 0,
+      overheated: false,
+      coolDelay: 0,
+      hitDelay: 0,
       miningRemainder: 0,
       insuranceTier: 'none',
       jumpSpool: null,
@@ -549,6 +563,12 @@ export class VoidwrightSim {
             this.player.order = { type: 'IDLE' };
           }
         }
+        break;
+
+      case 'AIM':
+        if (cmd.angle !== null && !Number.isFinite(cmd.angle)) return;
+        this.player.aim =
+          cmd.angle === null || this.player.dockedStationId ? null : { angle: normalizeAngle(cmd.angle % (Math.PI * 2)), firing: cmd.firing };
         break;
 
       case 'SCAN_DEEP_SPACE':
@@ -907,7 +927,8 @@ export class VoidwrightSim {
       this.applyDamageToPlayer(drain * dt, `${this.activeSystem.star.hazardType.replace('_', ' ')} hazard`);
     } else {
       this.player.hazardDamageRate = 0;
-      this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * dt);
+      const regen = stats.shieldRegen * (this.player.hitDelay > 0 ? RULES.combat.hitShieldRegenShare : 1);
+      this.player.shield = Math.min(stats.maxShield, this.player.shield + regen * dt);
     }
 
     if (this.player.hull <= 0) return;
@@ -950,7 +971,7 @@ export class VoidwrightSim {
 
   private stepPlayerFlightAndOrders(dt: number, stats: ComputedShipStats): void {
     const p = this.player;
-    p.weaponCooldown = Math.max(0, p.weaponCooldown - dt);
+    p.hitDelay = Math.max(0, p.hitDelay - dt);
 
     const manualMag = Math.hypot(p.manualThrust.x, p.manualThrust.y);
     if (manualMag > 0.01) {
@@ -969,6 +990,12 @@ export class VoidwrightSim {
     } else {
       this.executeOrder(dt, stats);
     }
+    if (p.dockedStationId) {
+      p.aim = null;
+      return;
+    }
+    if (p.aim) p.angle = p.aim.angle;
+    this.stepWeapon(dt, stats);
 
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -979,6 +1006,69 @@ export class VoidwrightSim {
       p.x = (p.x / starDist) * minStarDist;
       p.y = (p.y / starDist) * minStarDist;
     }
+  }
+
+  /**
+   * Fires the player's weapon: by hand while they hold fire, otherwise back at whatever hunts
+   * them, slowly and only once the weapon has cooled.
+   */
+  private stepWeapon(dt: number, stats: ComputedShipStats): void {
+    const p = this.player;
+    const r = RULES.combat;
+    p.weaponCooldown = Math.max(0, p.weaponCooldown - dt);
+    p.coolDelay = Math.max(0, p.coolDelay - dt);
+    if (p.coolDelay === 0) {
+      p.weaponHeat = Math.max(0, p.weaponHeat - r.coolPerSec * dt);
+      if (p.weaponHeat === 0) p.overheated = false;
+    }
+    if (p.weaponCooldown > 0 || p.overheated) return;
+
+    if (p.aim?.firing) {
+      p.weaponCooldown = stats.weaponFireInterval;
+      p.coolDelay = stats.weaponFireInterval + r.coolDelaySec;
+      p.weaponHeat = Math.min(1, p.weaponHeat + r.heatPerSec * stats.weaponFireInterval);
+      p.overheated = p.weaponHeat >= 1;
+      this.shoot(p.aim.angle, stats);
+      return;
+    }
+    if (p.weaponHeat > 0) return;
+
+    let target: DroneEntity | null = null;
+    let best = stats.weaponRange;
+    for (const drone of this.activeSystem.drones) {
+      const d = Math.hypot(drone.x - p.x, drone.y - p.y);
+      if (d > stats.weaponRange) continue;
+      if (p.order.type === 'ATTACK' && p.order.targetId === drone.id) {
+        target = drone;
+        break;
+      }
+      if (d <= best && d <= drone.aggroRange * this.effect('droneSight')) {
+        target = drone;
+        best = d;
+      }
+    }
+    if (target) {
+      p.weaponCooldown = stats.weaponFireInterval / r.returnFireShare;
+      this.shoot(computeInterceptAngle(p.x, p.y, target.x, target.y, target.vx, target.vy, r.playerShotSpeed), stats);
+    }
+  }
+
+  private shoot(angle: number, stats: ComputedShipStats): void {
+    const p = this.player;
+    const speed = RULES.combat.playerShotSpeed;
+    this.activeSystem.projectiles.push({
+      id: `proj-${this.nextProjectileId++}`,
+      fromPlayer: true,
+      x: p.x + Math.cos(angle) * 14,
+      y: p.y + Math.sin(angle) * 14,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: (stats.weaponRange / speed) * 1.25,
+      color: '#5de0d6',
+      damage: stats.weaponDps * stats.weaponFireInterval,
+      shieldMult: stats.shieldDamage,
+      hullMult: stats.hullDamage,
+    });
   }
 
   private executeOrder(dt: number, stats: ComputedShipStats): void {
@@ -1083,34 +1173,13 @@ export class VoidwrightSim {
     }
 
     if (order.type === 'ATTACK') {
-      const drone = this.activeSystem.drones.find((d) => d.id === order.targetId);
-      if (!drone) {
+      if (!this.activeSystem.drones.some((d) => d.id === order.targetId)) {
         p.order = { type: 'IDLE' };
         return;
       }
-      const standoffRange = Math.max(125, stats.weaponRange * 0.65);
-      this.steerHoldRange(drone.x, drone.y, standoffRange, dt, stats);
-
-      const dist = Math.hypot(drone.x - p.x, drone.y - p.y);
-      if (dist <= stats.weaponRange && p.weaponCooldown <= 0) {
-        p.weaponCooldown = stats.weaponFireInterval;
-        const damagePerShot = stats.weaponDps * stats.weaponFireInterval;
-        const speed = 920;
-        const angle = computeInterceptAngle(p.x, p.y, drone.x, drone.y, drone.vx, drone.vy, speed);
-        this.activeSystem.projectiles.push({
-          id: `proj-${this.nextProjectileId++}`,
-          fromPlayer: true,
-          x: p.x + Math.cos(angle) * 14,
-          y: p.y + Math.sin(angle) * 14,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: (stats.weaponRange / speed) * 1.25,
-          color: '#5de0d6',
-          damage: damagePerShot,
-          shieldMult: stats.shieldDamage,
-          hullMult: stats.hullDamage,
-        });
-      }
+      // The pilot does the flying. The ship only slows down and fires back.
+      p.vx *= Math.pow(0.12, dt);
+      p.vy *= Math.pow(0.12, dt);
       return;
     }
 
@@ -1171,7 +1240,18 @@ export class VoidwrightSim {
 
     for (const drone of this.activeSystem.drones) {
       drone.fireCooldown = Math.max(0, drone.fireCooldown - dt);
-      drone.shield = Math.min(drone.maxShield, drone.shield + (drone.variant === 'sentinel' ? 4 : 2) * dt);
+      drone.hitDelay = Math.max(0, (drone.hitDelay ?? 0) - dt);
+      if (drone.hitDelay === 0) {
+        drone.shield = Math.min(drone.maxShield, drone.shield + (drone.variant === 'sentinel' ? 4 : 2) * dt);
+      }
+      if (this.stepDroneBeam(drone, dt)) {
+        const k = Math.min(1, 3.8 * dt);
+        drone.vx -= drone.vx * k;
+        drone.vy -= drone.vy * k;
+        drone.x += drone.vx * dt;
+        drone.y += drone.vy * dt;
+        continue;
+      }
 
       const distToPlayer = Math.hypot(p.x - drone.x, p.y - drone.y);
       const canAggro = !p.dockedStationId && distToPlayer <= drone.aggroRange * this.effect('droneSight');
@@ -1193,17 +1273,25 @@ export class VoidwrightSim {
           dvx = -ux * drone.speed * 0.65;
           dvy = -uy * drone.speed * 0.65;
         } else {
-          dvx = -uy * 22;
-          dvy = ux * 22;
+          // Weave from side to side, so that shots have to be aimed.
+          const strafe = drone.speed * RULES.combat.droneStrafeShare * (Math.sin(this.simTime * 1.3 + drone.anchorX) < 0 ? -1 : 1);
+          dvx = -uy * strafe;
+          dvy = ux * strafe;
         }
 
         drone.vx += (dvx - drone.vx) * Math.min(1, 3.8 * dt);
         drone.vy += (dvy - drone.vy) * Math.min(1, 3.8 * dt);
         drone.angle = Math.atan2(dy, dx);
 
-        if (distToPlayer <= drone.weaponRange && drone.fireCooldown <= 0) {
+        drone.beamCooldown = Math.max(0, (drone.beamCooldown ?? 0) - dt);
+        const beam = RULES.combat.beam;
+        if (drone.variant === 'sentinel' && drone.beamCooldown === 0 && distToPlayer <= beam.length * 0.9) {
+          // It strikes where the target is heading, so flying straight on is no escape.
+          drone.angle = Math.atan2(dy + p.vy * beam.chargeSec, dx + p.vx * beam.chargeSec);
+          drone.beam = { angle: drone.angle, secLeft: beam.chargeSec };
+        } else if (distToPlayer <= drone.weaponRange && drone.fireCooldown <= 0) {
           drone.fireCooldown = drone.variant === 'sentinel' ? 0.65 : 0.85;
-          const speed = 720;
+          const speed = RULES.combat.droneShotSpeed;
           const angle = computeInterceptAngle(drone.x, drone.y, p.x, p.y, p.vx, p.vy, speed);
           this.activeSystem.projectiles.push({
             id: `proj-${this.nextProjectileId++}`,
@@ -1238,6 +1326,8 @@ export class VoidwrightSim {
 
     const remainingProj = [];
     for (const proj of this.activeSystem.projectiles) {
+      const fromX = proj.x;
+      const fromY = proj.y;
       proj.x += proj.vx * dt;
       proj.y += proj.vy * dt;
       proj.life -= dt;
@@ -1246,8 +1336,9 @@ export class VoidwrightSim {
       let hit = false;
       if (proj.fromPlayer) {
         for (const drone of this.activeSystem.drones) {
-          if (Math.hypot(drone.x - proj.x, drone.y - proj.y) <= (drone.variant === 'sentinel' ? 22 : 16)) {
+          if (segmentDistance(fromX, fromY, proj.x, proj.y, drone.x, drone.y) <= (drone.variant === 'sentinel' ? 22 : 16)) {
             hit = true;
+            drone.hitDelay = RULES.combat.hitDelaySec;
             let rem = proj.damage;
             if (drone.shield > 0) {
               const mult = proj.shieldMult ?? 1;
@@ -1261,15 +1352,41 @@ export class VoidwrightSim {
           }
         }
       } else if (!p.dockedStationId) {
-        if (Math.hypot(p.x - proj.x, p.y - proj.y) <= 16) {
+        if (segmentDistance(fromX, fromY, proj.x, proj.y, p.x, p.y) <= 16) {
           hit = true;
-          this.applyDamageToPlayer(proj.damage * this.effect('damageTaken'), 'Rogue Drone fire');
+          this.takeHit(proj.damage);
         }
       }
 
       if (!hit) remainingProj.push(proj);
     }
     this.activeSystem.projectiles = remainingProj;
+  }
+
+  /** Charges and fires a Sentinel's beam, and reports whether it is busy with one. */
+  private stepDroneBeam(drone: DroneEntity, dt: number): boolean {
+    if (!drone.beam) return false;
+    const r = RULES.combat.beam;
+    const p = this.player;
+    const before = drone.beam.secLeft;
+    drone.beam.secLeft -= dt;
+    if (before > 0 && drone.beam.secLeft <= 0 && !p.dockedStationId) {
+      const cos = Math.cos(drone.beam.angle);
+      const sin = Math.sin(drone.beam.angle);
+      const off = segmentDistance(drone.x, drone.y, drone.x + cos * r.length, drone.y + sin * r.length, p.x, p.y);
+      if (off <= r.width / 2) this.takeHit(r.damage);
+    }
+    if (drone.beam.secLeft <= -0.25) {
+      delete drone.beam;
+      drone.beamCooldown = r.cooldownSec;
+    }
+    return true;
+  }
+
+  /** Damage from a drone, which also holds back shield recharge. */
+  private takeHit(damage: number): void {
+    this.player.hitDelay = RULES.combat.hitDelaySec;
+    this.applyDamageToPlayer(damage * this.effect('damageTaken'), 'Rogue Drone fire');
   }
 
   private handleDroneDestroyed(drone: DroneEntity, byDefenses: boolean): void {
@@ -1380,6 +1497,10 @@ export class VoidwrightSim {
     p.emergenceFlash = 0;
     p.selectedTargetId = null;
     p.hazardDamageRate = 0;
+    p.aim = null;
+    p.weaponHeat = 0;
+    p.overheated = false;
+    p.hitDelay = 0;
   }
 
   private runDeepSpaceScan(): void {
@@ -1466,6 +1587,7 @@ export class VoidwrightSim {
     const prevStar = this.activeSystem.star;
     const targetStar = this.stars.get(spool.targetSystemId);
     this.player.jumpSpool = null;
+    this.player.aim = null;
     if (!targetStar) return;
 
     this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
@@ -1507,8 +1629,9 @@ export class VoidwrightSim {
 
     this.activeSystem = hydrateStarSystem(targetStar, this.deltas.get(targetStar.id));
     const entryAngle = Math.atan2(transit.fromY - targetStar.y, transit.fromX - targetStar.x);
-    this.player.x = Math.cos(entryAngle) * 430;
-    this.player.y = Math.sin(entryAngle) * 430;
+    const arrival = RULES.map.arrivalRadius * systemScale(targetStar);
+    this.player.x = Math.cos(entryAngle) * arrival;
+    this.player.y = Math.sin(entryAngle) * arrival;
     this.player.vx = -Math.cos(entryAngle) * 65;
     this.player.vy = -Math.sin(entryAngle) * 65;
     this.player.angle = entryAngle + Math.PI;
@@ -2711,33 +2834,6 @@ export class VoidwrightSim {
     return false;
   }
 
-  private steerHoldRange(tx: number, ty: number, desiredRange: number, dt: number, stats: ComputedShipStats): void {
-    const p = this.player;
-    const dx = tx - p.x;
-    const dy = ty - p.y;
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const ux = dx / dist;
-    const uy = dy / dist;
-
-    const faceAngle = Math.atan2(dy, dx);
-    p.angle = normalizeAngle(p.angle + normalizeAngle(faceAngle - p.angle) * Math.min(1, stats.turnRate * 1.4 * dt));
-
-    let dvx = 0;
-    let dvy = 0;
-    if (dist > desiredRange + 24) {
-      const closeSpeed = Math.min(stats.maxSpeed, Math.max(55, (dist - desiredRange) * 2.2));
-      dvx = ux * closeSpeed;
-      dvy = uy * closeSpeed;
-    } else if (dist < desiredRange - 28) {
-      const backSpeed = Math.min(stats.maxSpeed * 0.55, Math.max(35, (desiredRange - dist) * 1.6));
-      dvx = -ux * backSpeed;
-      dvy = -uy * backSpeed;
-    }
-
-    p.vx += (dvx - p.vx) * Math.min(1, 4.5 * dt);
-    p.vy += (dvy - p.vy) * Math.min(1, 4.5 * dt);
-  }
-
   private steerOrbit(tx: number, ty: number, orbitRadius: number, dt: number, stats: ComputedShipStats): void {
     const p = this.player;
     const dx = tx - p.x;
@@ -2891,6 +2987,7 @@ export class VoidwrightSim {
       player: {
         ...this.player,
         manualThrust: { x: 0, y: 0 },
+        aim: null,
         jumpSpool: null,
       },
       deltas: deltasObj,
@@ -3007,6 +3104,7 @@ export class VoidwrightSim {
         ownedHulls: Array.isArray(data.player.ownedHulls) ? [...data.player.ownedHulls] : ['vesper'],
         ownedModules: Array.isArray(data.player.ownedModules) ? [...data.player.ownedModules] : [...sim.player.ownedModules],
         manualThrust: { x: 0, y: 0 },
+        aim: null,
         jumpSpool: null,
         emergenceFlash: 0,
         jumpTransit: data.player.jumpTransit

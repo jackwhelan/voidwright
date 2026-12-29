@@ -42,7 +42,13 @@ type GameRules struct {
 		// CellRadius is how many rings of clusters are open: 4 is 408 systems, 7 is 1,120. Opening
 		// a ring adds systems without changing existing ones. Lower RelicChance to match, so
 		// that relics spread out instead of growing in number.
-		CellRadius          int                      `json:"cellRadius"`
+		CellRadius int `json:"cellRadius"`
+		// Distances inside a system are multiplied by a scale between these two, fixed for each system.
+		MinSystemScale      float64                  `json:"minSystemScale"`
+		MaxSystemScale      float64                  `json:"maxSystemScale"`
+		FirstOrbit          float64                  `json:"firstOrbit"`
+		OrbitStep           float64                  `json:"orbitStep"`
+		ArrivalRadius       float64                  `json:"arrivalRadius"`       // where ships drop out of a jump
 		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
 		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
 		DroneReturnHours    float64                  `json:"droneReturnHours"`    // how long destroyed drones take to come back, on average
@@ -149,6 +155,24 @@ type GameRules struct {
 		CycleEpsilon            float64 `json:"cycleEpsilon"`
 		MaxCyclesPerStep        int     `json:"maxCyclesPerStep"`
 	} `json:"fleet"`
+	Combat struct {
+		ReturnFireShare     float64 `json:"returnFireShare"` // fire rate when the pilot does nothing
+		HeatPerSec          float64 `json:"heatPerSec"`      // share of the heat limit gained while firing by hand
+		CoolPerSec          float64 `json:"coolPerSec"`
+		CoolDelaySec        float64 `json:"coolDelaySec"`
+		HitDelaySec         float64 `json:"hitDelaySec"` // how long a hit holds back shield recharge
+		HitShieldRegenShare float64 `json:"hitShieldRegenShare"`
+		PlayerShotSpeed     float64 `json:"playerShotSpeed"`
+		DroneShotSpeed      float64 `json:"droneShotSpeed"`
+		DroneStrafeShare    float64 `json:"droneStrafeShare"`
+		Beam                struct {
+			ChargeSec   float64 `json:"chargeSec"`
+			CooldownSec float64 `json:"cooldownSec"`
+			Damage      float64 `json:"damage"`
+			Length      float64 `json:"length"`
+			Width       float64 `json:"width"`
+		} `json:"beam"`
+	} `json:"combat"`
 	Structure struct {
 		DockRadius         float64 `json:"dockRadius"`
 		SalvageRefundShare float64 `json:"salvageRefundShare"`

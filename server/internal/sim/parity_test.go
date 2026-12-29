@@ -34,6 +34,8 @@ type parityStep struct {
 	Credits   int64                      `json:"credits"`
 	Hull      float64                    `json:"hull"`
 	Name      string                     `json:"name"`
+	Thrust    [2]float64                 `json:"thrust"`
+	Aim       map[string]interface{}     `json:"aim"`
 }
 
 type parityScenario struct {
@@ -100,6 +102,27 @@ func TestSoloParity(t *testing.T) {
 			ps.Player.Hull = step.Hull
 		case "setCredits":
 			ps.Player.Credits = step.Credits
+		case "fly":
+			seen++
+			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
+			step.Aim["type"] = "AIM"
+			for _, c := range []object{{"type": "MANUAL_THRUST", "x": step.Thrust[0], "y": step.Thrust[1]}, step.Aim} {
+				raw, _ := json.Marshal(c)
+				if err := w.Dispatch(ps.ID, raw); err != nil {
+					t.Fatalf("%s: %v", raw, err)
+				}
+			}
+			inst.State.Projectiles = nil
+			for range step.Seconds * 20 {
+				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
+			}
+			got := object{"vx": p.VX, "vy": p.VY, "angle": p.Angle, "weaponCooldown": p.WeaponCooldown, "weaponHeat": p.WeaponHeat,
+				"overheated": p.Overheated, "coolDelay": p.CoolDelay, "hitDelay": p.HitDelay, "shots": len(inst.State.Projectiles), "lastShot": nil}
+			if n := len(inst.State.Projectiles); n > 0 {
+				s := inst.State.Projectiles[n-1]
+				got["lastShot"] = []float64{s.VX, s.VY, s.Damage, s.Life}
+			}
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
 		case "check":
 			seen++
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
@@ -199,13 +222,13 @@ func parityTables(seed uint32) object {
 		h := universe.HydrateStarSystem(star, nil)
 		planets, asteroids, drones, loot := []interface{}{}, []interface{}{}, []interface{}{}, []interface{}{}
 		for _, p := range h.Planets {
-			planets = append(planets, []interface{}{p.PrimaryResource, p.SecondaryResource, p.Richness})
+			planets = append(planets, []interface{}{p.PrimaryResource, p.SecondaryResource, p.Richness, p.OrbitRadius})
 		}
 		for _, a := range h.Asteroids {
 			asteroids = append(asteroids, []interface{}{a.ResourceID, a.Amount})
 		}
 		for _, d := range h.Drones {
-			drones = append(drones, []interface{}{d.Variant, d.X, d.FireCooldown, d.Loot})
+			drones = append(drones, []interface{}{d.Variant, d.X, d.FireCooldown, d.MaxHull, d.MaxShield, d.Loot})
 		}
 		for _, d := range h.Derelicts {
 			loot = append(loot, d.Loot)

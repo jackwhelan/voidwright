@@ -128,9 +128,16 @@
             <path d="M3.8 12a8.2 8.2 0 0 1 1.6-4.9M20.2 12a8.2 8.2 0 0 1-1.6 4.9" stroke-linecap="round" />
           </svg>
         </button>
-        <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center camera on ship" aria-label="Center camera on ship">
+        <button id="btn-recenter" class="vw-recenter-btn" type="button" title="Center map on your ship" aria-label="Center map on your ship">
           ⌖
         </button>
+
+        <!-- Combat mode: takes all pointer input over the view -->
+        <div id="combat-layer" class="vw-combat-layer hidden">
+          <div id="stick-steer" class="vw-stick vw-stick-steer"><span></span><small>Steer</small></div>
+          <div id="stick-aim" class="vw-stick vw-stick-aim"><span></span><small>Aim and fire</small></div>
+        </div>
+        <button id="btn-combat" class="vw-btn vw-btn-danger vw-combat-btn hidden" type="button" title="Steer, aim and fire by hand [F]">Combat [F]</button>
 
         <!-- Tap-First Floating Action Bar (mobile & tablet thumb zone) -->
         <section id="tap-action-bar" class="vw-tap-bar hidden" aria-label="Selected target quick actions"></section>

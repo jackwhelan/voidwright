@@ -6,6 +6,11 @@
   },
   "map": {
     "cellRadius": 4,
+    "minSystemScale": 0.9,
+    "maxSystemScale": 2.2,
+    "firstOrbit": 400,
+    "orbitStep": 200,
+    "arrivalRadius": 430,
     "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.04 },
     "relicsPerPlayerWeek": 1,
     "droneReturnHours": 24,
@@ -118,6 +123,18 @@
     "jumpRingRadius": 430,
     "cycleEpsilon": 1e-9,
     "maxCyclesPerStep": 256
+  },
+  "combat": {
+    "returnFireShare": 0.3,
+    "heatPerSec": 0.16,
+    "coolPerSec": 0.45,
+    "coolDelaySec": 0.4,
+    "hitDelaySec": 4,
+    "hitShieldRegenShare": 0.25,
+    "playerShotSpeed": 920,
+    "droneShotSpeed": 440,
+    "droneStrafeShare": 0.45,
+    "beam": { "chargeSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 }
   },
   "structure": {
     "dockRadius": 88,

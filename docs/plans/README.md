@@ -55,7 +55,7 @@ Each phase is playable by itself and can be released separately.
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
-| **4A. Combat** (proposed) | Stances, power, abilities, weapon types, new enemies, encounters and nests. | Large |
+| **4A. Combat** (first step built) | Manual flying and aiming is in. Next: weapon types, new enemies, encounters and nests. | Large |
 | **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
@@ -113,6 +113,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 16 | Does research run while its owner is offline? | **Yes, for as long as it takes.** Only 3 projects fit in the queue, and all are paid for first. |
 | 17 | What do the first 6 projects cost now? | **The same as others of their tier.** Players who own them keep them. |
 | 18 | Does morale depend on the planet? | **Yes.** It falls by about 0.6 an hour on a garden world and up to 1.6 on the harshest. |
+| 19 | Can AI miners and outposts dig very rare ores? | **No, only by hand.** This covers Voidglass, Chronite and Neutronium. |
 
 ## Design notes for later phases
 
