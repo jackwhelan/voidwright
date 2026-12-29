@@ -19,7 +19,7 @@ The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everythi
 
 ## Alerts
 
-A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, and [distress calls](combat.md#distress-calls). Its button shows the call on the map, or flies you to the convoy.
+A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls) and [Hive nests](combat.md#hive-nests). Its button shows the place on the map, flies you there, or wakes a nest you are close to.
 
 ## Mouse and keyboard
 

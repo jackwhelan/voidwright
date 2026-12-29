@@ -14,6 +14,7 @@
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
 | **Combat Data** | 40 cr | 0.1 m³ | Not mined |
 | **Precursor Data** | 120 cr | 0.1 m³ | Not mined |
+| **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
 
 Bulky goods fill your hold faster. Per cubic metre, Aetherite is still the best ore to carry.
 
@@ -61,7 +62,7 @@ Data is cargo. You can store it, sell it to other players, or lose it with your 
 |---|---|
 | **Survey** | 1 for each system you chart, 3 for each close scan of a planet, and from planet sites |
 | **Industrial** | 1 for every 50 units you mine by hand |
-| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry). [Distress calls](combat.md#distress-calls) and [daily bounties](combat.md#daily-bounties) pay more. |
+| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry). [Distress calls](combat.md#distress-calls) and [daily bounties](combat.md#daily-bounties) pay more, and [Hive nests](combat.md#hive-nests) the most. |
 | **Precursor** | Study a relic (20), open a vault (12–18), or explore ruins |
 
 You collect data only if it fits in your hold. It takes 0.1 m³ a unit.

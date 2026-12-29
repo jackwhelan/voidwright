@@ -123,5 +123,18 @@
     "buyable": false,
     "keep": true,
     "mineableIn": []
+  },
+  {
+    "id": "hive_core",
+    "name": "Hive Core",
+    "shortName": "HIV",
+    "volumePerUnit": 1,
+    "basePrice": 1500,
+    "color": "#e06fa8",
+    "tier": 3,
+    "description": "The mind of a Hive carrier. Turns a tier III module into a tier IV one.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
   }
 ]

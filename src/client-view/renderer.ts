@@ -4,7 +4,7 @@ import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
-import type { DistressCall, DroneEntity, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { DistressCall, DroneEntity, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -56,6 +56,7 @@ const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
   mender: [[12, -5], [12, 5], [0, 12], [-12, 5], [-12, -5], [0, -12]],
   minelayer: [[13, 0], [2, -8], [-12, -11], [-8, 0], [-12, 11], [2, 8]],
   sentinel: [[15, 0], [2, -6], [-7, -13], [-12, -9], [-7, 0], [-12, 9], [-7, 13], [2, 6]],
+  carrier: [[16, -3], [16, 3], [9, 5], [6, 13], [-1, 9], [-6, 15], [-14, 11], [-10, 4], [-15, 0], [-10, -4], [-14, -11], [-6, -15], [-1, -9], [6, -13], [9, -5]],
 };
 
 /** Distance from the star to the furthest planet or asteroid. */
@@ -623,6 +624,8 @@ export class TacticalRenderer {
 
     const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
+    const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
+    if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
 
@@ -664,9 +667,10 @@ export class TacticalRenderer {
       ctx.restore();
 
       // Drone mini HP/Shield bar
-      const bw = 28;
+      const big = Math.max(1, scale / 1.5);
+      const bw = 28 * big;
       const bx = dr.x - bw / 2;
-      const by = dr.y - 24;
+      const by = dr.y - (big > 1 ? DRONE_TYPES[dr.variant].radius + 10 : 24);
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(bx, by, bw, 5);
       ctx.fillStyle = '#4cc9c0';
@@ -674,8 +678,8 @@ export class TacticalRenderer {
       ctx.fillStyle = '#e05a4f';
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
-      if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24, '#e05a4f', cam.sysZoom);
-      if (dr.variant !== 'swarm' || selected) this.drawLabel(dr.x, dr.y + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
+      if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24 * big, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawLabel(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -1013,6 +1017,24 @@ export class TacticalRenderer {
       this.drawLabel(star.x, star.y - 14 / cam.mapZoom, 'DISTRESS CALL', '#f28c5a', cam.mapZoom);
     }
 
+    for (const nest of snap.nests ?? []) {
+      const star = starMap.get(nest.systemId);
+      if (!star || !inView(star.x, star.y)) continue;
+      const awake = nest.state !== 'asleep';
+      const beat = awake ? (snap.simTime * 0.9) % 1 : 0.35;
+      ctx.strokeStyle = `rgba(224, 111, 168, ${1 - beat})`;
+      ctx.lineWidth = 2 / cam.mapZoom;
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i++) {
+        const r = (8 + beat * 16) / cam.mapZoom;
+        const a = (i * Math.PI) / 3;
+        if (i) ctx.lineTo(star.x + Math.cos(a) * r, star.y + Math.sin(a) * r);
+        else ctx.moveTo(star.x + r, star.y);
+      }
+      ctx.stroke();
+      this.drawLabel(star.x, star.y - 26 / cam.mapZoom, awake ? 'HIVE NEST AWAKE' : 'HIVE NEST', '#e06fa8', cam.mapZoom);
+    }
+
     // Active Lightspeed Transit Route & Live Gliding Ship Blip
     const transit = snap.player.jumpTransit;
     if (transit) {
@@ -1203,6 +1225,35 @@ export class TacticalRenderer {
     ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
     ctx.restore();
     this.drawLabel(call.x, call.y + 32 / Math.min(1, zoom), `CONVOY ${call.name.toUpperCase()}`, '#f2cc8f', zoom);
+  }
+
+  /** Seven cells that glow while the nest sleeps, and burn once it is awake. */
+  private drawNest(nest: HiveNest, simTime: number, zoom: number): void {
+    const ctx = this.ctx;
+    const awake = nest.state !== 'asleep';
+    const cell = 34;
+    ctx.save();
+    ctx.translate(nest.x, nest.y);
+    ctx.lineWidth = 2 / zoom;
+    ctx.strokeStyle = awake ? '#ff8fc4' : '#e06fa8';
+    for (let c = 0; c < 7; c++) {
+      const a = (c * Math.PI) / 3 + Math.PI / 6;
+      const r = c === 6 ? 0 : cell * 1.78;
+      const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 5 : 1.2) + c);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const b = (i * Math.PI) / 3;
+        ctx.lineTo(Math.cos(a) * r + Math.cos(b) * cell, Math.sin(a) * r + Math.sin(b) * cell);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
+      ctx.fill();
+      ctx.fillStyle = `rgba(224, 111, 168, ${(awake ? 0.12 : 0.04) + glow * (awake ? 0.28 : 0.1)})`;
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    this.drawLabel(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `HIVE NEST ${nest.name.toUpperCase()}`, '#e06fa8', zoom);
   }
 
   private drawMissile(proj: ProjectileEntity, zoom: number): void {

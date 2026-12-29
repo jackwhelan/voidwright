@@ -96,6 +96,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		tradeDaysTable,
+		worldStateTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -531,4 +532,18 @@ func (s *SQLiteStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]Trade
 	}
 	defer rows.Close()
 	return scanTradeDays(rows)
+}
+
+func (s *SQLiteStore) SaveWorldState(ctx context.Context, key, valueJSON string) error {
+	_, err := s.db.ExecContext(ctx, saveWorldStateSQL, key, valueJSON)
+	return err
+}
+
+func (s *SQLiteStore) LoadWorldState(ctx context.Context, key string) (string, error) {
+	var v string
+	err := s.db.QueryRowContext(ctx, loadWorldStateSQL, key).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return v, err
 }

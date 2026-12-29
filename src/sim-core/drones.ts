@@ -3,7 +3,7 @@ import { hashCoords, SeededRng } from './prng';
 import { RULES } from './rules';
 import type { DroneEntity, ResourceId, StarSystemDef } from './types';
 
-export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel';
+export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel' | 'carrier';
 
 export interface DroneDef {
   variant: DroneVariant;

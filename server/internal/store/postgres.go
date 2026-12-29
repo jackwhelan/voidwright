@@ -98,6 +98,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		tradeDaysTable,
+		worldStateTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -499,4 +500,18 @@ func (s *PostgresStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]Tra
 	}
 	defer rows.Close()
 	return scanTradeDays(rows)
+}
+
+func (s *PostgresStore) SaveWorldState(ctx context.Context, key, valueJSON string) error {
+	_, err := s.pool.Exec(ctx, saveWorldStateSQL, key, valueJSON)
+	return err
+}
+
+func (s *PostgresStore) LoadWorldState(ctx context.Context, key string) (string, error) {
+	var v string
+	err := s.pool.QueryRow(ctx, loadWorldStateSQL, key).Scan(&v)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return v, err
 }

@@ -36,6 +36,8 @@ Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send 
 
 [Distress calls](combat.md#distress-calls) reach every pilot within 60 light years. Everyone who helps gets a full reward of their own.
 
+[Hive nests](combat.md#hive-nests) need a group. When someone wakes one, every pilot online is called and has 5 minutes to join.
+
 ## Contracts
 
 Post and accept jobs in the **Contracts** tab, below the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.

@@ -13,6 +13,7 @@ import {
   SLOT_ORDER,
 } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
+import { ENCOUNTERS } from '../sim-core/encounters';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
@@ -25,6 +26,7 @@ import {
 } from '../sim-core/queries';
 import type {
   DistressCall,
+  HiveNest,
   MultiplayerCommand,
   ResourceId,
   SharedModularStructure,
@@ -41,6 +43,7 @@ import {
   escapeHtml,
   renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
+  pooledCount,
 } from './empire-ui';
 import {
   bindMpStationEvents,
@@ -95,6 +98,17 @@ function explainAuthError(message: string): string {
 /** How long the phone app stays online in the background. */
 const BACKGROUND_GRACE_MS = 20_000;
 
+/** What a Hive nest is doing, in a line. */
+function nestText(n: HiveNest, here: boolean): string {
+  const share = !here ? '' : n.damageDone >= n.damageNeed ? 'Your share is secured if it falls.' : 'Do your part to earn a share.';
+  if (n.state === 'asleep') {
+    return `Hive nest ${n.name} · asleep. ${n.secLeft > 0 ? `It can be woken in ${formatEta(n.secLeft)}.` : 'Bring 3 or more well-equipped pilots.'}`;
+  }
+  if (n.state === 'waking') return `Hive nest ${n.name} · wakes in ${formatEta(n.secLeft)}. ${here ? 'Get ready.' : 'Gather there.'}`;
+  if (n.state === 'waves') return `Hive nest ${n.name} · wave ${Math.max(1, n.wave)} of ${n.waves}. ${share}`;
+  return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
+}
+
 export class VoidwrightApp {
   private worldSeed: number;
   private transport: SimTransport;
@@ -107,7 +121,7 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
-  private encounterAction: { kind: 'fly' | 'map'; call: DistressCall } | null = null;
+  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | null = null;
   private hiddenCalls = new Set<string>();
   private ambushWarned = false;
   private zoomTarget: number | null = null;
@@ -864,7 +878,7 @@ export class VoidwrightApp {
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
-      if (this.encounterAction) this.hiddenCalls.add(this.encounterAction.call.id);
+      if (this.encounterAction) this.hiddenCalls.add(this.encounterAction.to.id);
       this.renderHud(this.transport.getSnapshot(), true);
     });
     document.getElementById('combat-layer')?.addEventListener(
@@ -951,13 +965,17 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
-  /** The most pressing of: drones on their way, a convoy here, a call elsewhere, the ambush risk. */
+  /** The most pressing of: drones on their way, a nest or convoy here, a fight elsewhere, the ambush risk. */
   private renderEncounterBar(snap: SimStateSnapshot): void {
     const p = snap.player;
     const calls = (snap.distress ?? []).filter((c) => c.systemId === snap.currentSystemId || !this.hiddenCalls.has(c.id));
     const call = calls.find((c) => c.systemId === snap.currentSystemId) ?? calls[0];
+    const nests = snap.nests ?? [];
+    const nestHere = nests.find((n) => n.systemId === snap.currentSystemId);
+    const nestAway = nests.find((n) => n.state !== 'asleep' && n !== nestHere && !this.hiddenCalls.has(n.id));
     const here = call?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
+    let next: typeof this.encounterAction = null;
     let text = '';
     let action = '';
     let danger = false;
@@ -966,6 +984,27 @@ export class VoidwrightApp {
     } else if (p.ambushIn > 0) {
       danger = true;
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
+    } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
+      const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
+      danger = nestHere.state !== 'asleep';
+      text = nestText(nestHere, true);
+      if (!p.dockedStationId && !this.combat.active) {
+        if (dist > ENCOUNTERS.nest.wakeRange * 0.8) {
+          action = 'Fly there';
+          next = { kind: 'fly', to: nestHere };
+        } else if (nestHere.state === 'asleep' && nestHere.secLeft <= 0) {
+          action = 'Wake the nest';
+          next = { kind: 'wake', to: nestHere };
+        }
+      }
+    } else if (nestAway && !here && !this.combat.active) {
+      const target = snap.knownStars.find((s) => s.id === nestAway.systemId);
+      if (target) {
+        const ly = Math.hypot(target.x - star.x, target.y - star.y);
+        text = `${nestText(nestAway, false)} ${target.name} · ${ly.toFixed(0)} LY`;
+        action = 'Show on map';
+        next = { kind: 'map', to: nestAway };
+      }
     } else if (call && here) {
       const hull = Math.max(0, Math.ceil((call.hull / call.maxHull) * 100));
       const state = call.wave === 0 ? 'under attack' : `attack ${call.wave} of ${call.waves}`;
@@ -982,7 +1021,7 @@ export class VoidwrightApp {
     } else if (!p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25) {
       text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
     }
-    this.encounterAction = action && call ? { kind: here ? 'fly' : 'map', call } : null;
+    this.encounterAction = next ?? (action && call ? { kind: here ? 'fly' : 'map', to: call } : null);
     const bar = document.getElementById('encounter-bar');
     bar?.classList.toggle('hidden', !text);
     bar?.classList.toggle('danger', danger);
@@ -997,13 +1036,15 @@ export class VoidwrightApp {
   private followEncounter(): void {
     const next = this.encounterAction;
     if (!next) return;
-    if (next.kind === 'fly') {
+    if (next.kind === 'wake') {
+      this.dispatch({ type: 'WAKE_NEST' });
+    } else if (next.kind === 'fly') {
       this.setMode('system');
       this.cameraFollow = true;
-      this.dispatch({ type: 'MOVE_TO', x: next.call.x + 90, y: next.call.y });
+      this.dispatch({ type: 'MOVE_TO', x: next.to.x + ('level' in next.to ? 260 : 90), y: next.to.y });
     } else {
       const snap = this.transport.getSnapshot();
-      const target = snap.knownStars.find((s) => s.id === next.call.systemId);
+      const target = snap.knownStars.find((s) => s.id === next.to.systemId);
       if (!target) return;
       this.setMode('archipelago');
       this.selectedStarId = target.id;
@@ -2953,16 +2994,19 @@ export class VoidwrightApp {
                 .map((m) => {
                   const owned = p.ownedModules.includes(m.id);
                   const equipped = p.equipped[slot] === m.id;
-                  const canAfford = p.credits >= m.cost;
+                  const from = m.from ? MODULES[m.from] : null;
+                  const canAfford =
+                    p.credits >= m.cost && (!from || (p.ownedModules.includes(from.id) && pooledCount(snap, 'hive_core', true) >= m.cores!));
                   return `
                     <div class="vw-item-card ${equipped ? 'equipped' : ''}">
                       <div>
                         <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
                         ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
                         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
+                        ${from && !owned ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
                       </div>
                       <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !canAfford) ? 'disabled' : ''}>
-                        ${equipped ? 'Fitted' : owned ? 'Equip' : `Buy & Fit · ${m.cost.toLocaleString()} cr`}
+                        ${equipped ? 'Fitted' : owned ? 'Equip' : `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`}
                       </button>
                     </div>`;
                 })

@@ -51,8 +51,9 @@ type PlayerSession struct {
 	LingerLeft        float64 // seconds a disconnected ship remains in the world
 	BoardDay          int64   // which day's bounties BoardKills counts for
 	BoardKills        []int
-	commands          int     // counts orders, whose results are sent without delay
-	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
+	FoundNests        map[string]bool // IDs of nests they know of
+	commands          int             // counts orders, whose results are sent without delay
+	CallWait          float64         // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
 type SystemInstance struct {
@@ -108,6 +109,7 @@ type World struct {
 	nextWreckID      int64
 	nextVisitID      int64
 	calls            []*distressCall
+	nests            []*hiveNest
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
@@ -152,6 +154,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		nextWreckID:      1,
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadNestsLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	return w, nil
@@ -249,6 +254,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				}
 				ps.Expedition = saved.Expedition
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
+				ps.FoundNests = saved.FoundNests
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -324,6 +330,7 @@ type persistedPlayerState struct {
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
+	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
 }
 
 func defaultEquipped() map[catalog.ModuleSlot]string {
@@ -525,6 +532,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		Expedition:        ps.Expedition,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
+		FoundNests:        ps.FoundNests,
 	}
 	b, _ := json.Marshal(st)
 	jt := ""
@@ -859,6 +867,7 @@ func (w *World) Step(dt float64) {
 		w.stepDronesLocked(inst, sdt)
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
+		w.stepNestLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -869,6 +878,7 @@ func (w *World) Step(dt float64) {
 		w.refillBeltsLocked(activeMiningBySys)
 		w.expireCallsLocked(mdt)
 		w.placeCallsLocked(mdt)
+		w.stepNestsElsewhereLocked(mdt)
 	}
 
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {

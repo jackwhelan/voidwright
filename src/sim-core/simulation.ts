@@ -62,12 +62,14 @@ import {
   isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
+import { asleep, nestBoss, nestLaunch, type NestPlace, nestSite, nestWave, newNest } from './nests';
 import { ambushers, boardJobs, boardMs, convoyDps, convoyWave, ENCOUNTERS, newCall } from './encounters';
 import { RULES } from './rules';
 import type {
   Bounty,
   BountyBoard,
   DistressCall,
+  HiveNest,
   ActiveSystemState,
   AutomatedShip,
   AutomatedShipRole,
@@ -288,6 +290,9 @@ export class VoidwrightSim {
   private callWait = nextCallWait();
   private callAccum = 0;
   private nextVisitId = 1;
+  /** One in each slot. `nest` is null while it is beaten and not back yet. */
+  private nests: { place: NestPlace; nest: HiveNest | null; empty: number; launchIn: number }[] = [];
+  private foundNests = new Set<string>();
   private bounties: { day: number; kills: number[] } = { day: -1, kills: [] };
   private viewedPlanetId: string | null = null;
   private surfaceCache: { key: string; view: SurfaceView } | null = null;
@@ -340,6 +345,7 @@ export class VoidwrightSim {
 
     const homeStar = this.stars.get(CORE_HOME_SYSTEM_ID)!;
     this.activeSystem = hydrateStarSystem(homeStar, this.deltas.get(homeStar.id));
+    this.placeNests([]);
 
     const station = this.activeSystem.stations[0];
     this.player = {
@@ -619,6 +625,10 @@ export class VoidwrightSim {
         if (cmd.angle !== null && !Number.isFinite(cmd.angle)) return;
         this.player.aim =
           cmd.angle === null || this.player.dockedStationId ? null : { angle: normalizeAngle(cmd.angle % (Math.PI * 2)), firing: cmd.firing };
+        break;
+
+      case 'WAKE_NEST':
+        this.wakeNest();
         break;
 
       case 'SCAN_DEEP_SPACE':
@@ -922,6 +932,7 @@ export class VoidwrightSim {
     this.callAccum += dt;
     if (this.callAccum >= 1) {
       this.stepCallsElsewhere(this.callAccum);
+      this.stepNestsElsewhere(this.callAccum);
       this.callAccum = 0;
     }
 
@@ -998,6 +1009,7 @@ export class VoidwrightSim {
     if (this.player.dockedStationId) return;
     this.stepVisitors(dt);
     this.stepConvoy(dt);
+    this.stepNest(dt);
   }
 
   private stepOrbitalDefensesAndFleet(dt: number): void {
@@ -1197,6 +1209,8 @@ export class VoidwrightSim {
     drone.hitByPlayer = (drone.hitByPlayer ?? 0) + dealt;
     const call = this.calls.find((c) => c.id === drone.callId);
     if (call) call.damageDone += dealt;
+    const nest = this.nests.find((n) => n.nest && n.nest.id === drone.callId)?.nest;
+    if (nest) nest.damageDone += dealt;
     for (const o of this.activeSystem.drones) {
       if (o.anchorX === drone.anchorX && o.anchorY === drone.anchorY) o.alertLeft = Math.max(o.alertLeft ?? 0, RULES.combat.alertSec);
     }
@@ -1569,6 +1583,12 @@ export class VoidwrightSim {
     if (!this.activeSystem.drones.some((d) => d.id === drone.id)) return;
     this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.id !== drone.id);
     this.statsTracker.dronesDestroyed += 1;
+    if (drone.launched) {
+      // A carrier makes them without end, so they are worth nothing.
+      if (this.player.selectedTargetId === drone.id) this.player.selectedTargetId = null;
+      this.pushEvent('success', `${drone.name} neutralized!`);
+      return;
+    }
     if ((drone.hitByPlayer ?? 0) >= (drone.maxHull + drone.maxShield) * ENCOUNTERS.board.killShare) this.countBounty(drone.variant);
 
     const wrecks = this.activeSystem.wrecks;
@@ -1754,7 +1774,11 @@ export class VoidwrightSim {
     this.callWait = 60; // looks again if there is nowhere to put one
     const near = Math.min(ENCOUNTERS.distress.nearLY, this.getComputedStats().jumpRangeLY);
     const sites = [...this.stars.values()].filter(
-      (s) => s.id !== here.id && s.security === here.security && Math.hypot(s.x - here.x, s.y - here.y) <= near,
+      (s) =>
+        s.id !== here.id &&
+        s.security === here.security &&
+        !this.nests.some((n) => n.place.systemId === s.id) &&
+        Math.hypot(s.x - here.x, s.y - here.y) <= near,
     );
     if (sites.length > 0) this.startCall(sites[Math.floor(Math.random() * sites.length)], Math.trunc(this.simTime));
   }
@@ -1764,6 +1788,14 @@ export class VoidwrightSim {
     const call = newCall(sys, number);
     this.calls.push(call);
     this.callWait = nextCallWait();
+    this.chart(star);
+    this.pushEvent(
+      'warn',
+      `Distress call: convoy ${call.name} is under attack in ${star.name}. It can hold out for ${Math.round(call.secLeft / 60)} minutes.`,
+    );
+  }
+
+  private chart(star: StarSystemDef): void {
     const known = this.deltas.get(star.id);
     if (known) known.charted = true;
     else {
@@ -1776,10 +1808,6 @@ export class VoidwrightSim {
         wrecks: [],
       });
     }
-    this.pushEvent(
-      'warn',
-      `Distress call: convoy ${call.name} is under attack in ${star.name}. It can hold out for ${Math.round(call.secLeft / 60)} minutes.`,
-    );
   }
 
   private releaseCallDrones(call: DistressCall): void {
@@ -1792,6 +1820,8 @@ export class VoidwrightSim {
 
   /** Only the current system keeps its drones, so an unfinished attack starts again on return. */
   private leaveConvoy(): void {
+    const nest = this.nests.find((n) => n.nest?.systemId === this.activeSystem.star.id);
+    if (nest && (nest.nest!.state === 'waves' || nest.nest!.state === 'boss')) this.settleNest(nest);
     const call = this.calls.find((c) => c.systemId === this.activeSystem.star.id);
     if (!call || !this.activeSystem.drones.some((d) => d.callId === call.id)) return;
     call.wave--;
@@ -1832,6 +1862,163 @@ export class VoidwrightSim {
     call.nextWaveIn = ENCOUNTERS.distress.waveGapSec;
     sys.drones.push(...convoyWave(sys.star, call, this.nextVisitId++));
     this.pushEvent('warn', `Convoy ${call.name}: attack ${call.wave} of ${call.waves}.`);
+  }
+
+  /** Restores the nests, or places the first ones. */
+  private placeNests(saved: readonly NestPlace[]): void {
+    this.nests = [];
+    ENCOUNTERS.nest.slots.forEach((_, slot) => {
+      const place = saved[slot] ?? { number: 0, systemId: '', returnAt: 0 };
+      if (!this.stars.has(place.systemId)) place.systemId = this.nestSite(slot, place.number);
+      this.nests.push({ place, nest: place.returnAt > 0 ? null : this.newNest(slot, place), empty: 0, launchIn: 0 });
+    });
+  }
+
+  private nestSite(slot: number, number: number): string {
+    return nestSite(this.worldSeed, slot, number, this.stars.values(), this.nests.map((n) => n.place.systemId));
+  }
+
+  private newNest(slot: number, place: NestPlace): HiveNest {
+    return newNest(hydrateStarSystem(this.stars.get(place.systemId)!, this.deltas.get(place.systemId)), slot, place.number);
+  }
+
+  /** Makes a nest as good as new. */
+  private settleNest(n: (typeof this.nests)[number]): void {
+    this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.callId !== n.nest!.id);
+    Object.assign(n.nest!, asleep(ENCOUNTERS.nest.restSec));
+    n.empty = 0;
+    n.launchIn = 0;
+    this.pushEvent('danger', `The Hive nest ${n.nest!.name} went back to sleep.`);
+  }
+
+  private findNest(nest: HiveNest): void {
+    if (this.foundNests.has(nest.id)) return;
+    this.foundNests.add(nest.id);
+    const star = this.stars.get(nest.systemId)!;
+    this.chart(star);
+    this.pushEvent('warn', `You found a Hive nest: ${nest.name} sleeps in ${star.name}.`);
+  }
+
+  /** Starts the countdown to a fight. */
+  private wakeNest(): void {
+    const p = this.player;
+    const nest = this.nests.find((n) => n.nest?.systemId === this.activeSystem.star.id)?.nest;
+    if (!nest || p.jumpTransit || p.dockedStationId || Math.hypot(p.x - nest.x, p.y - nest.y) > ENCOUNTERS.nest.wakeRange) {
+      this.pushEvent('warn', 'Fly close to a Hive nest to wake it.');
+      return;
+    }
+    if (nest.state !== 'asleep') return;
+    if (nest.secLeft > 0) {
+      this.pushEvent('warn', `The nest is still settling. Wait ${Math.ceil(nest.secLeft)} seconds.`);
+      return;
+    }
+    this.findNest(nest);
+    nest.state = 'waking';
+    nest.secLeft = ENCOUNTERS.nest.aloneSec;
+    this.pushEvent('warn', `The Hive nest ${nest.name} wakes in ${nest.secLeft} seconds!`);
+  }
+
+  /** Runs once a second for what does not need the pilot nearby. */
+  private stepNestsElsewhere(dt: number): void {
+    const p = this.player;
+    this.nests.forEach((n, slot) => {
+      const nest = n.nest;
+      if (!nest) {
+        if (VoidwrightSim.now() < n.place.returnAt) return;
+        n.place.returnAt = 0;
+        n.nest = this.newNest(slot, n.place);
+        return;
+      }
+      const here = nest.systemId === this.activeSystem.star.id && !p.jumpTransit;
+      if (nest.state === 'asleep') nest.secLeft = Math.max(0, nest.secLeft - dt);
+      else if (nest.state === 'waking') {
+        nest.secLeft -= dt;
+        if (nest.secLeft <= 0) {
+          nest.state = 'waves';
+          nest.secLeft = 0;
+        }
+      } else if (here && !p.dockedStationId) n.empty = 0;
+      else {
+        n.empty += dt;
+        if (n.empty >= ENCOUNTERS.nest.emptySec) this.settleNest(n);
+      }
+      if (here) this.findNest(nest);
+    });
+  }
+
+  /** Runs the fight at a nest while the pilot is in its system. */
+  private stepNest(dt: number): void {
+    const sys = this.activeSystem;
+    const n = this.nests.find((o) => o.nest?.systemId === sys.star.id);
+    const nest = n?.nest;
+    if (!n || !nest || (nest.state !== 'waves' && nest.state !== 'boss')) return;
+    const { number } = n.place;
+    const drones = sys.drones.filter((d) => d.callId === nest.id);
+    if (nest.state === 'waves') {
+      if (drones.length > 0) return;
+      nest.nextWaveIn -= dt;
+      if (nest.nextWaveIn > 0) return;
+      nest.nextWaveIn = ENCOUNTERS.nest.waveGapSec;
+      if (nest.wave < nest.waves) {
+        nest.wave++;
+        sys.drones.push(...nestWave(sys.star, nest, number, this.nextVisitId++));
+        this.pushEvent('warn', `Nest ${nest.name}: wave ${nest.wave} of ${nest.waves}.`);
+        return;
+      }
+      const boss = nestBoss(sys.star, nest, number, this.nextVisitId++);
+      sys.drones.push(boss);
+      Object.assign(nest, { state: 'boss', stage: 1, hull: boss.hull, maxHull: boss.maxHull });
+      n.launchIn = 0;
+      this.pushEvent('danger', 'The Hive carrier wakes!');
+      return;
+    }
+    const boss = drones.find((d) => d.variant === ENCOUNTERS.nest.boss);
+    if (!boss) {
+      this.beatNest(n, nest);
+      return;
+    }
+    nest.hull = boss.hull;
+    const { stages, maxLaunched } = ENCOUNTERS.nest;
+    while (nest.stage < stages.length && boss.hull <= boss.maxHull * stages[nest.stage].at) {
+      nest.stage++;
+      n.launchIn = 0;
+      this.pushEvent('danger', 'The Hive carrier is damaged, and launches more drones!');
+    }
+    if (!boss.hunting) return;
+    const stage = stages[nest.stage - 1];
+    n.launchIn -= dt;
+    if (n.launchIn > 0 || drones.length - 1 + stage.launch.length > maxLaunched) return;
+    n.launchIn = stage.everySec;
+    sys.drones.push(...nestLaunch(sys.star, nest, number, this.simTime, this.nextVisitId++, boss));
+  }
+
+  /** Pays the pilot, and sends the nest to its next place. */
+  private beatNest(n: (typeof this.nests)[number], nest: HiveNest): void {
+    this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.callId !== nest.id);
+    const { cores, credits, goods } = ENCOUNTERS.nest.levels[nest.level - 1];
+    if (nest.damageDone >= nest.damageNeed) {
+      this.reward(credits, { ...goods, hive_core: cores }, `The Hive carrier is destroyed! You earn ${cores} Hive core${cores === 1 ? '' : 's'}`);
+    }
+    this.foundNests.delete(nest.id);
+    const slot = this.nests.indexOf(n);
+    const number = n.place.number + 1;
+    n.place = { number, systemId: this.nestSite(slot, number), returnAt: VoidwrightSim.now() + ENCOUNTERS.nest.returnHours * 3_600_000 };
+    n.nest = null;
+  }
+
+  private nestsKnown(): HiveNest[] {
+    return this.nests.flatMap(({ nest }) =>
+      nest && (nest.state !== 'asleep' || this.foundNests.has(nest.id))
+        ? [{
+            ...nest,
+            secLeft: Math.ceil(nest.secLeft),
+            nextWaveIn: Math.ceil(nest.nextWaveIn),
+            hull: Math.ceil(nest.hull),
+            helpers: nest.damageDone >= nest.damageNeed ? 1 : 0,
+            damageDone: Math.floor(nest.damageDone),
+          }]
+        : [],
+    );
   }
 
   /** Progress on each of today's bounties. */
@@ -1913,6 +2100,10 @@ export class VoidwrightSim {
     }
     this.addData('data', newlyCharted * RULES.research.dataPerChart);
     this.reportRelicSignals(stats.scanRangeLY);
+    for (const { nest } of this.nests) {
+      const star = nest && this.stars.get(nest.systemId)!;
+      if (star && Math.hypot(star.x - current.x, star.y - current.y) <= stats.scanRangeLY) this.findNest(nest);
+    }
   }
 
   private initiateJump(targetSystemId: string): void {
@@ -3044,8 +3235,18 @@ export class VoidwrightSim {
       this.pushEvent('warn', `Need ${mod.cost.toLocaleString()} cr for ${mod.name}.`);
       return;
     }
+    if (mod.from && !this.player.ownedModules.includes(mod.from)) {
+      this.pushEvent('warn', `You need a ${MODULES[mod.from].name} to make this from.`);
+      return;
+    }
+    const cores = { hive_core: mod.cores ?? 0 };
+    if (!this.canAffordPooledResources(cores, true).ok) {
+      this.pushEvent('warn', `You need ${mod.cores} Hive cores in your hold or stores here.`);
+      return;
+    }
     this.player.credits -= mod.cost;
-    this.player.ownedModules.push(moduleId);
+    this.consumePooledResources(cores, true);
+    this.player.ownedModules = [...this.player.ownedModules.filter((id) => id !== mod.from), moduleId];
     this.equipModule(moduleId);
     if (mod.tier >= 2) this.milestonesFlags.upgradedShip = true;
     this.pushEvent('success', `Purchased & fitted ${mod.name} (-${mod.cost.toLocaleString()} cr).`);
@@ -3325,6 +3526,7 @@ export class VoidwrightSim {
       expedition: this.expedition,
       colonyLimit: getColonyLimit(this.unlockedResearch),
       distress: this.calls,
+      nests: this.nestsKnown(),
       board: this.board(),
     };
   }
@@ -3372,6 +3574,8 @@ export class VoidwrightSim {
       planetRecords: this.planetRecords,
       expedition: this.expedition,
       bounties: this.bounties,
+      nests: this.nests.map((n) => n.place),
+      foundNests: [...this.foundNests],
       nextWreckId: this.nextWreckId,
       nextOutpostId: this.nextOutpostId,
       nextStructureId: this.nextStructureId,
@@ -3404,6 +3608,8 @@ export class VoidwrightSim {
         planetRecords?: Record<string, PlanetRecord>;
         expedition?: Expedition | null;
         bounties?: { day: number; kills: number[] };
+        nests?: NestPlace[];
+        foundNests?: string[];
         nextWreckId?: number;
         nextOutpostId?: number;
         nextStructureId?: number;
@@ -3454,6 +3660,8 @@ export class VoidwrightSim {
       sim.planetRecords = data.planetRecords ?? {};
       sim.expedition = data.expedition ?? null;
       sim.bounties = data.bounties ?? sim.bounties;
+      if (Array.isArray(data.nests)) sim.placeNests(data.nests);
+      sim.foundNests = new Set(data.foundNests ?? []);
       // Outposts from before planets had surfaces.
       sim.outposts = sim.outposts
         .filter((o) => sim.planetData(o.planetId))

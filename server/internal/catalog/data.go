@@ -291,7 +291,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -345,6 +345,10 @@ func validate() error {
 		}
 		if (m.Slot == SlotWeapon) != (m.WeaponType != "") || (m.WeaponType == WeaponMissiles) != (m.Magazine > 0) {
 			return fmt.Errorf("module %q needs a weapon type if it is a weapon, and a magazine if it fires missiles", id)
+		}
+		if from := Modules[m.From]; (m.Tier > 3) != (m.From != "") || (m.From != "") != (m.Cores > 0) ||
+			(m.From != "" && (from.Slot != m.Slot || from.WeaponType != m.WeaponType || from.Tier != m.Tier-1)) {
+			return fmt.Errorf("module %q above tier 3 needs Hive cores and the module it is made from", id)
 		}
 		if m.Slot == SlotWeapon {
 			if m.WeaponDps <= 0 || m.WeaponRange <= 0 || m.WeaponFireInterval <= 0 {

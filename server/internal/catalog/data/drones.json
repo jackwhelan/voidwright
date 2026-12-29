@@ -50,6 +50,14 @@
       "beam": { "chargeSec": 1.5, "lockSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 },
       "pointDefence": { "range": 150, "everySec": 25 },
       "data": 10, "loot": [{ "id": "aetherite", "min": 4, "max": 7 }]
+    },
+    {
+      "variant": "carrier", "name": "Hive Carrier", "label": "Hive carrier", "tip": "Slow and armoured. It launches more drones the weaker it gets, and marks the path of its beam before it fires.",
+      "hull": 9000, "shield": 1500, "shieldRegen": 8, "armour": 0.3, "radius": 48, "speed": 55, "aggroRange": 800,
+      "move": "circle", "standoff": 280, "dps": 30, "fireInterval": 0.5, "shotSpeed": 520, "weaponRange": 420,
+      "beam": { "chargeSec": 2.2, "lockSec": 1.1, "cooldownSec": 6, "damage": 140, "length": 700, "width": 80 },
+      "pointDefence": { "range": 200, "everySec": 8 },
+      "data": 40, "loot": [{ "id": "aetherite", "min": 8, "max": 14 }]
     }
   ],
   "groups": [

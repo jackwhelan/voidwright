@@ -125,6 +125,10 @@ type Store interface {
 	RecordDiscovery(ctx context.Context, d catalog.SystemDiscovery) (bool, error)
 	LoadDiscoveries(ctx context.Context) (map[string]catalog.SystemDiscovery, error)
 
+	// SaveWorldState keeps one value for the whole world. LoadWorldState returns "" if there is none.
+	SaveWorldState(ctx context.Context, key, valueJSON string) error
+	LoadWorldState(ctx context.Context, key string) (string, error)
+
 	// Shared structures, order books, contracts, BPCs, chat
 	SaveSharedStructure(ctx context.Context, s catalog.SharedModularStructure, stateJSON string) error
 	LoadSharedStructures(ctx context.Context) ([]catalog.SharedModularStructure, error)
@@ -165,6 +169,16 @@ const (
 	saveTradeDaySQL = `INSERT INTO market_days (system_id, resource_id, day_ms, units, value) VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (system_id, resource_id, day_ms) DO UPDATE SET units = excluded.units, value = excluded.value`
 	loadTradeDaysSQL = `SELECT system_id, resource_id, day_ms, units, value FROM market_days WHERE day_ms >= $1 ORDER BY day_ms`
+)
+
+const (
+	worldStateTable = `CREATE TABLE IF NOT EXISTS world_state (
+		key TEXT PRIMARY KEY,
+		value_json TEXT NOT NULL
+	)`
+	saveWorldStateSQL = `INSERT INTO world_state (key, value_json) VALUES ($1, $2)
+		ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`
+	loadWorldStateSQL = `SELECT value_json FROM world_state WHERE key = $1`
 )
 
 func scanTradeDays(rows rowScanner) ([]TradeDayRow, error) {

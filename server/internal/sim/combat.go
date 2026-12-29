@@ -236,7 +236,11 @@ func (w *World) hitDroneLocked(inst *SystemInstance, idx int, owner string, weap
 	}
 	killer := w.players[owner]
 	if killer != nil {
-		w.pushEvent(killer, "success", dr.Name+" neutralized! Salvageable wreck drifting nearby.")
+		if dr.Launched {
+			w.pushEvent(killer, "success", dr.Name+" neutralized!")
+		} else {
+			w.pushEvent(killer, "success", dr.Name+" neutralized! Salvageable wreck drifting nearby.")
+		}
 	}
 	w.destroyDroneLocked(inst, idx, killer)
 }
@@ -338,6 +342,14 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 	inst.State.Drones = append(inst.State.Drones[:idx], inst.State.Drones[idx+1:]...)
 	if !dr.Visitor {
 		inst.bury(dr)
+	}
+	if dr.Launched { // a carrier makes them without end, so they are worth nothing
+		for _, p := range w.players {
+			if p.Player.SelectedTargetID != nil && *p.Player.SelectedTargetID == dr.ID {
+				p.Player.SelectedTargetID = nil
+			}
+		}
+		return
 	}
 	w.creditDroneHitsLocked(&dr, inst.State.Star)
 	loot := maps.Clone(dr.Loot)

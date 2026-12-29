@@ -36,6 +36,7 @@ type parityStep struct {
 	Name      string                     `json:"name"`
 	Thrust    [2]float64                 `json:"thrust"`
 	Weapon    string                     `json:"weapon"`
+	Slot      int                        `json:"slot"`
 	Drones    [][2]float64               `json:"drones"`
 	Group     []string                   `json:"group"` // variants that fight as one group; patrol drones on their own if empty
 	Aim       map[string]interface{}     `json:"aim"`
@@ -215,6 +216,43 @@ func TestSoloParity(t *testing.T) {
 			call.damage[ps.ID] = 100
 			run(1)
 			got := object{"start": start, "waves": waves, "open": len(w.calls)}
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+		case "nest":
+			seen++
+			inst, p := parityPlace(w, ps, 9000)
+			n := newNest(&inst.State, step.Slot, 3)
+			w.nests = []*hiveNest{n}
+			start := toJSON(n.HiveNest)
+			p.X, p.Y, n.State = n.X+260, n.Y, catalog.NestWaves
+			run := func(seconds int) object {
+				for range seconds * 20 {
+					p.Shield = 0
+					w.stepDronesLocked(inst, 0.05)
+					w.stepSystemProjectiles(inst, 0.05)
+					stepVisitors(inst, 0.05)
+					w.stepNestLocked(inst, 0.05)
+					w.simTime += 0.05
+				}
+				drones := make([]interface{}, 0)
+				for _, d := range inst.State.Drones {
+					drones = append(drones, []interface{}{d.Variant, d.Name, d.X, d.Y, d.Hull})
+				}
+				return object{"state": n.State, "wave": n.Wave, "stage": n.Stage, "hull": n.Hull, "hits": 1e6 - p.Hull, "drones": drones}
+			}
+			runs := []object{}
+			for range n.Waves {
+				runs = append(runs, run(step.Seconds))
+				inst.State.Drones = nil
+			}
+			runs = append(runs, run(step.Seconds*2))
+			for _, share := range []float64{0.6, 0.3} {
+				inst.State.Drones[0].Hull = inst.State.Drones[0].MaxHull * share
+				runs = append(runs, run(step.Seconds))
+			}
+			n.damage[ps.ID] = n.DamageNeed
+			inst.State.Drones = inst.State.Drones[1:]
+			run(1)
+			got := object{"start": start, "runs": runs, "left": len(inst.State.Drones), "beaten": n.State == catalog.NestReturning}
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
 		case "check":
 			seen++
@@ -418,8 +456,18 @@ func parityTables(seed uint32) object {
 		}
 		boards = append(boards, titles)
 	}
+	galaxy := &World{worldSeed: seed}
+	for _, s := range universe.GenerateArchipelago(seed, catalog.Rules.Map.CellRadius).Stars {
+		galaxy.starList = append(galaxy.starList, s)
+	}
+	nests := make([][]string, len(catalog.Encounters.Nest.Slots))
+	for slot := range nests {
+		for number := range int32(6) {
+			nests[slot] = append(nests[slot], galaxy.nestSiteLocked(slot, number))
+		}
+	}
 	return object{
-		"boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"nests": nests, "boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
 	}
 }

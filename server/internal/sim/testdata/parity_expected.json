@@ -14,6 +14,32 @@
     "relics": 79
    }
   },
+  "nests": [
+   [
+    "cluster-vela-2",
+    "cluster-vela-3",
+    "cluster-vela-2",
+    "cluster-kestrel-4",
+    "cluster-kestrel-4",
+    "cluster-kestrel-3"
+   ],
+   [
+    "cell_1_-1-0",
+    "cell_-1_0-0",
+    "cell_-1_1-1",
+    "cluster-ashen-1",
+    "cell_-1_-1-3",
+    "cell_-1_0-0"
+   ],
+   [
+    "cell_1_-2-3",
+    "cell_2_-2-2",
+    "cell_0_2-1",
+    "cell_-3_1-3",
+    "cell_0_3-3",
+    "cell_-3_1-3"
+   ]
+  ],
   "boards": [
    [
     "Destroy 4 drones of any kind in the Frontier",
@@ -992,6 +1018,98 @@
     "shieldDamage": 0.9,
     "hullDamage": 1,
     "totalAssetValue": 18000
+   },
+   "weapon autocannon_t4": {
+    "maxHull": 120,
+    "maxShield": 95,
+    "shieldRegen": 6.5,
+    "maxSpeed": 220,
+    "turnRate": 4.5,
+    "cargoCapacity": 60,
+    "maxFuel": 110,
+    "jumpRangeLY": 10.5,
+    "scanRangeLY": 12.6,
+    "hazardRating": 0,
+    "miningYieldPerSec": 0.65,
+    "miningRange": 130,
+    "weaponType": "autocannon",
+    "weaponDps": 80,
+    "weaponRange": 320,
+    "weaponFireInterval": 0.2,
+    "magazine": 0,
+    "fuelPerLY": 4.2,
+    "shieldDamage": 1.2,
+    "hullDamage": 0.85,
+    "totalAssetValue": 25000
+   },
+   "weapon railgun_t4": {
+    "maxHull": 120,
+    "maxShield": 95,
+    "shieldRegen": 6.5,
+    "maxSpeed": 220,
+    "turnRate": 4.5,
+    "cargoCapacity": 60,
+    "maxFuel": 110,
+    "jumpRangeLY": 10.5,
+    "scanRangeLY": 12.6,
+    "hazardRating": 0,
+    "miningYieldPerSec": 0.65,
+    "miningRange": 130,
+    "weaponType": "railgun",
+    "weaponDps": 80,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 4.2,
+    "shieldDamage": 0.8,
+    "hullDamage": 1.3,
+    "totalAssetValue": 25000
+   },
+   "weapon lance_t4": {
+    "maxHull": 120,
+    "maxShield": 95,
+    "shieldRegen": 6.5,
+    "maxSpeed": 220,
+    "turnRate": 4.5,
+    "cargoCapacity": 60,
+    "maxFuel": 110,
+    "jumpRangeLY": 10.5,
+    "scanRangeLY": 12.6,
+    "hazardRating": 0,
+    "miningYieldPerSec": 0.65,
+    "miningRange": 130,
+    "weaponType": "lance",
+    "weaponDps": 82,
+    "weaponRange": 250,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 4.2,
+    "shieldDamage": 1,
+    "hullDamage": 1,
+    "totalAssetValue": 25000
+   },
+   "weapon missiles_t4": {
+    "maxHull": 120,
+    "maxShield": 95,
+    "shieldRegen": 6.5,
+    "maxSpeed": 220,
+    "turnRate": 4.5,
+    "cargoCapacity": 60,
+    "maxFuel": 110,
+    "jumpRangeLY": 10.5,
+    "scanRangeLY": 12.6,
+    "hazardRating": 0,
+    "miningYieldPerSec": 0.65,
+    "miningRange": 130,
+    "weaponType": "missiles",
+    "weaponDps": 80,
+    "weaponRange": 345,
+    "weaponFireInterval": 1.25,
+    "magazine": 9,
+    "fuelPerLY": 4.2,
+    "shieldDamage": 0.9,
+    "hullDamage": 1,
+    "totalAssetValue": 25000
    }
   },
   "grids": {
@@ -9103,6 +9221,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -9125,7 +9248,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -9259,6 +9383,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {},
@@ -9277,7 +9406,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -9413,6 +9543,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {},
@@ -9431,7 +9566,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -9567,6 +9703,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -9589,7 +9730,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -9725,6 +9867,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -9747,7 +9894,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -9883,6 +10031,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -9905,7 +10058,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -10054,6 +10208,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -10076,7 +10235,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -10220,6 +10380,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -10242,7 +10407,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -10415,6 +10581,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -10437,7 +10608,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -10623,6 +10795,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -10645,7 +10822,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -10853,6 +11031,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -10875,7 +11058,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -11083,6 +11267,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -11105,7 +11294,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -11346,6 +11536,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -11382,7 +11577,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -11720,6 +11916,11 @@
      "sellPrice": 66,
      "buyPrice": 264,
      "multiplier": 1.1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -11756,7 +11957,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.42,
@@ -11768,7 +11970,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -12139,6 +12342,11 @@
      "sellPrice": 66,
      "buyPrice": 264,
      "multiplier": 1.1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -12175,7 +12383,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.49675,
@@ -12187,7 +12396,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -12577,6 +12787,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -12621,7 +12836,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.546379,
@@ -12633,7 +12849,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -13025,6 +13242,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -13069,7 +13291,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -13081,7 +13304,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -13506,6 +13730,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -13550,7 +13779,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -13562,7 +13792,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -13987,6 +14218,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -14031,7 +14267,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -14043,7 +14280,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -14468,6 +14706,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -14512,7 +14755,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -14524,7 +14768,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -14962,6 +15207,11 @@
      "sellPrice": 66,
      "buyPrice": 264,
      "multiplier": 1.1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -15011,7 +15261,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -15023,7 +15274,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -15035,7 +15287,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     }
    }
   },
@@ -15498,6 +15751,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -15541,7 +15799,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -15553,7 +15812,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -15565,7 +15825,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -15577,7 +15838,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -16040,6 +16302,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -16083,7 +16350,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -16095,7 +16363,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -16107,7 +16376,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -16119,7 +16389,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -16608,6 +16879,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -16651,7 +16927,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -16663,7 +16940,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -16675,7 +16953,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -16687,7 +16966,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -16699,7 +16979,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -17169,6 +17450,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -17212,7 +17498,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -17224,7 +17511,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -17236,7 +17524,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -17248,7 +17537,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -17260,7 +17550,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -17717,6 +18008,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -17760,7 +18056,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -17772,7 +18069,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -17784,7 +18082,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -17796,7 +18095,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -17808,7 +18108,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -18267,6 +18568,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -18310,7 +18616,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -18322,7 +18629,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -18334,7 +18642,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -18346,7 +18655,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -18358,7 +18668,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -18817,6 +19128,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -18860,7 +19176,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -18872,7 +19189,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -18884,7 +19202,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -18896,7 +19215,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -18908,7 +19228,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -19350,6 +19671,11 @@
      "sellPrice": 60,
      "buyPrice": 240,
      "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -19393,7 +19719,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -19405,7 +19732,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -19417,7 +19745,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -19429,7 +19758,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -19441,7 +19771,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     }
    }
   },
@@ -19738,6 +20069,394 @@
    ],
    "open": 0
   },
+  "frontier nest": {
+   "start": {
+    "id": "nest-0-3",
+    "name": "Glass Warren",
+    "systemId": "cluster-vela-1",
+    "level": 1,
+    "x": 1025.116893,
+    "y": 586.427796,
+    "state": "asleep",
+    "secLeft": 0,
+    "wave": 0,
+    "nextWaveIn": 0,
+    "stage": 0,
+    "hull": 0,
+    "maxHull": 0,
+    "damageDone": 0,
+    "waves": 3,
+    "stages": 3,
+    "helpers": 0,
+    "damageNeed": 500
+   },
+   "runs": [
+    {
+     "state": "waves",
+     "wave": 1,
+     "stage": 0,
+     "hull": 0,
+     "hits": 235.05,
+     "drones": [
+      [
+       "scout",
+       "Rogue Patrol Drone 1",
+       1160.32177,
+       728.668888,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 2",
+       1114.761205,
+       643.320772,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 3",
+       1134.587515,
+       505.338835,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 4",
+       1149.704727,
+       693.499528,
+       150
+      ],
+      [
+       "mender",
+       "Mender 5",
+       1045.887636,
+       667.217251,
+       110
+      ]
+     ]
+    },
+    {
+     "state": "waves",
+     "wave": 2,
+     "stage": 0,
+     "hull": 0,
+     "hits": 267.1,
+     "drones": [
+      [
+       "warden",
+       "Warden 1",
+       805.327517,
+       523.392337,
+       220
+      ],
+      [
+       "marksman",
+       "Marksman 2",
+       870.304364,
+       585.027936,
+       130
+      ],
+      [
+       "marksman",
+       "Marksman 3",
+       800.680658,
+       634.638984,
+       130
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 4",
+       742.154136,
+       621.960131,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 5",
+       729.515705,
+       546.020277,
+       150
+      ]
+     ]
+    },
+    {
+     "state": "waves",
+     "wave": 3,
+     "stage": 0,
+     "hull": 0,
+     "hits": 509.9,
+     "drones": [
+      [
+       "sentinel",
+       "Sentinel Enforcer 1",
+       1298.623841,
+       805.52731,
+       420
+      ],
+      [
+       "warden",
+       "Warden 2",
+       1282.840823,
+       784.933133,
+       220
+      ],
+      [
+       "mender",
+       "Mender 3",
+       1282.445808,
+       838.365681,
+       110
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1208.200977,
+       643.491244,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 5",
+       1197.197172,
+       548.341963,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 6",
+       1274.553114,
+       491.624058,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 7",
+       1362.369226,
+       528.712225,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 8",
+       1373.414822,
+       622.012588,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 9",
+       1295.978568,
+       682.100838,
+       38
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 1,
+     "hull": 11000,
+     "hits": 1340.3,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       1028.6416,
+       636.906043,
+       11000
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       1320.247906,
+       675.53904,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       1225.509799,
+       661.407768,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       1190.378786,
+       572.296524,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1249.98588,
+       497.316552,
+       38
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 2,
+     "hull": 6707.55,
+     "hits": 2208.1,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       1029.11499,
+       653.473553,
+       6707.55
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       1235.76416,
+       668.521094,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       1189.345645,
+       584.733725,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       1238.698378,
+       502.640427,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1334.469626,
+       504.334498,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       1235.76416,
+       668.521094,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       1189.345645,
+       584.733725,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       1238.698378,
+       502.640427,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1334.469625,
+       504.334498,
+       38
+      ],
+      [
+       "mender",
+       "Mender 5",
+       1046.363953,
+       666.972345,
+       110
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 3,
+     "hull": 3408,
+     "hits": 3027.1,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       1035.367474,
+       684.95125,
+       3408
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       1189.938281,
+       597.199684,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       1228.198858,
+       509.386644,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       1323.377471,
+       498.614756,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1380.295506,
+       575.655908,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       1189.938281,
+       597.199684,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       1228.198858,
+       509.386644,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       1323.377471,
+       498.614756,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       1380.295506,
+       575.655908,
+       38
+      ],
+      [
+       "mender",
+       "Mender 5",
+       1045.990439,
+       667.177042,
+       110
+      ]
+     ]
+    }
+   ],
+   "left": 0,
+   "beaten": true
+  },
   "deep void ambush": {
    "risks": [
     0.999967,
@@ -19864,9 +20583,439 @@
    ],
    "open": 0
   },
+  "deep void nest": {
+   "start": {
+    "id": "nest-1-3",
+    "name": "Hollow Spire",
+    "systemId": "cell_-4_-4-0",
+    "level": 2,
+    "x": -352.540098,
+    "y": 648.801735,
+    "state": "asleep",
+    "secLeft": 0,
+    "wave": 0,
+    "nextWaveIn": 0,
+    "stage": 0,
+    "hull": 0,
+    "maxHull": 0,
+    "damageDone": 0,
+    "waves": 3,
+    "stages": 3,
+    "helpers": 0,
+    "damageNeed": 500
+   },
+   "runs": [
+    {
+     "state": "waves",
+     "wave": 1,
+     "stage": 0,
+     "hull": 0,
+     "hits": 368.1,
+     "drones": [
+      [
+       "sentinel",
+       "Sentinel Enforcer 1",
+       -305.16135,
+       712.435261,
+       420
+      ],
+      [
+       "mender",
+       "Mender 2",
+       -332.575504,
+       729.819914,
+       110
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 3",
+       -241.774103,
+       576.444373,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 4",
+       -244.131588,
+       704.990366,
+       150
+      ],
+      [
+       "scout",
+       "Rogue Patrol Drone 5",
+       -173.121336,
+       798.073175,
+       150
+      ],
+      [
+       "minelayer",
+       "Minelayer 6",
+       -438.908104,
+       656.603764,
+       140
+      ]
+     ]
+    },
+    {
+     "state": "waves",
+     "wave": 2,
+     "stage": 0,
+     "hull": 0,
+     "hits": 858.45,
+     "drones": [
+      [
+       "sentinel",
+       "Sentinel Enforcer 1",
+       80.791917,
+       520.133879,
+       420
+      ],
+      [
+       "sentinel",
+       "Sentinel Enforcer 2",
+       123.054103,
+       615.145048,
+       420
+      ],
+      [
+       "warden",
+       "Warden 3",
+       112.373529,
+       668.716466,
+       220
+      ],
+      [
+       "marksman",
+       "Marksman 4",
+       143.389384,
+       670.818149,
+       130
+      ],
+      [
+       "marksman",
+       "Marksman 5",
+       55.477665,
+       653.611822,
+       130
+      ],
+      [
+       "mender",
+       "Mender 6",
+       156.760424,
+       679.947503,
+       110
+      ]
+     ]
+    },
+    {
+     "state": "waves",
+     "wave": 3,
+     "stage": 0,
+     "hull": 0,
+     "hits": 869.45,
+     "drones": [
+      [
+       "sentinel",
+       "Sentinel Enforcer 1",
+       -445.784095,
+       476.733705,
+       420
+      ],
+      [
+       "sentinel",
+       "Sentinel Enforcer 2",
+       -461.517232,
+       426.016608,
+       420
+      ],
+      [
+       "warden",
+       "Warden 3",
+       -461.850208,
+       381.042467,
+       220
+      ],
+      [
+       "mender",
+       "Mender 4",
+       -447.177385,
+       352.830233,
+       110
+      ],
+      [
+       "minelayer",
+       "Minelayer 5",
+       -432.271479,
+       395.718449,
+       140
+      ],
+      [
+       "swarm",
+       "Swarm Drone 6",
+       -413.467672,
+       421.330543,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 7",
+       -394.013466,
+       438.773306,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 8",
+       -384.028931,
+       475.68259,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 9",
+       -384.453095,
+       525.959973,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 10",
+       -397.491083,
+       578.32492,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 11",
+       -428.405638,
+       613.631547,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 12",
+       -437.939896,
+       638.184002,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 13",
+       -433.509064,
+       633.389685,
+       38
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 1,
+     "hull": 15000,
+     "hits": 1689.45,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       -331.73323,
+       753.843362,
+       15000
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       -57.409085,
+       737.912979,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       -152.147193,
+       723.781707,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       -187.278205,
+       634.670463,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       -127.671111,
+       559.690491,
+       38
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 2,
+     "hull": 9107.55,
+     "hits": 2558.85,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       -312.413942,
+       795.872665,
+       9107.55
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       -141.892831,
+       730.895033,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       -188.311346,
+       647.107664,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       -138.958613,
+       565.014366,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       -43.187365,
+       566.708437,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       -141.892831,
+       730.895033,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       -188.311347,
+       647.107664,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       -138.958613,
+       565.014366,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       -43.187365,
+       566.708437,
+       38
+      ],
+      [
+       "mender",
+       "Mender 5",
+       -331.951599,
+       729.584284,
+       110
+      ]
+     ]
+    },
+    {
+     "state": "boss",
+     "wave": 3,
+     "stage": 3,
+     "hull": 4608,
+     "hits": 3381.85,
+     "drones": [
+      [
+       "carrier",
+       "Hive Carrier",
+       -346.454726,
+       735.85609,
+       4608
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       -187.718711,
+       659.573623,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       -149.458133,
+       571.760583,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       -54.27952,
+       560.988695,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       2.638515,
+       638.029847,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 1",
+       -187.718711,
+       659.573623,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 2",
+       -149.458133,
+       571.760583,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 3",
+       -54.27952,
+       560.988695,
+       38
+      ],
+      [
+       "swarm",
+       "Swarm Drone 4",
+       2.638515,
+       638.029847,
+       38
+      ],
+      [
+       "mender",
+       "Mender 5",
+       -331.377555,
+       729.462678,
+       110
+      ]
+     ]
+    }
+   ],
+   "left": 0,
+   "beaten": true
+  },
   "after encounters": {
-   "credits": 161250,
-   "earned": 34300,
+   "credits": 165750,
+   "earned": 38800,
    "cargo": {
     "ferrite": 25
    },
@@ -19908,7 +21057,7 @@
     "auxiliary": "aux_racks"
    },
    "oreMined": 0,
-   "hullPoints": 1000000,
+   "hullPoints": 996586.35,
    "stats": {
     "maxHull": 290,
     "maxShield": 195,
@@ -20316,6 +21465,11 @@
      "sellPrice": 72,
      "buyPrice": 288,
      "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
     }
    },
    "warehouses": {
@@ -20323,9 +21477,10 @@
      "relic": 27,
      "deuterium": 1650,
      "silicate": 604,
-     "helion3": 455,
-     "data_combat": 65,
-     "aetherite": 15
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
     },
     "cluster-vela-1": {
      "silicate": 133,
@@ -20361,7 +21516,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cluster-vela-0": {
      "ferrite": 1.58776,
@@ -20373,7 +21529,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "cluster-vela-1": {
      "ferrite": 1.42,
@@ -20385,7 +21542,8 @@
      "data": 1.1,
      "data_industrial": 1.1,
      "data_combat": 1.1,
-     "data_precursor": 1.1
+     "data_precursor": 1.1,
+     "hive_core": 1
     },
     "core-2": {
      "ferrite": 1,
@@ -20397,7 +21555,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "core-3": {
      "ferrite": 1,
@@ -20409,7 +21568,8 @@
      "data": 1,
      "data_industrial": 1,
      "data_combat": 1,
-     "data_precursor": 1
+     "data_precursor": 1,
+     "hive_core": 1
     },
     "cell_-4_-4-0": {
      "ferrite": 1.6,
@@ -20421,7 +21581,567 @@
      "data": 1.2,
      "data_industrial": 1.2,
      "data_combat": 1.2,
-     "data_precursor": 1.2
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "after a Hive module": {
+   "credits": 19000,
+   "earned": 38800,
+   "cargo": {
+    "hive_core": 1
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 996586.35,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 248,
+      "deuterium": 108
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.243849,
+     "extractAccumSecondary": 0.100582,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "silicate",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 124,
+      "silicate": 51,
+      "deuterium": 3
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.03387,
+     "extractAccumSecondary": 0.447963,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "core-0-p0": {
+     "world": "Cryo-Crust",
+     "gravity": 115,
+     "temperature": -108,
+     "water": 69,
+     "atmosphere": "none",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 25,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": true
+    },
+    "core-0-p1": {
+     "world": "Silicate Rim",
+     "gravity": 79,
+     "temperature": 28,
+     "water": 7,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 1,
+     "habitability": 39,
+     "traits": [
+      "native_life"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.493827,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 346
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0.625,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 16
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 3016
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.135802,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 861
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     }
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 3,
+     "buyPrice": 20,
+     "multiplier": 1.22
+    },
+    "silicate": {
+     "sellPrice": 6,
+     "buyPrice": 35,
+     "multiplier": 1.22
+    },
+    "deuterium": {
+     "sellPrice": 9,
+     "buyPrice": 49,
+     "multiplier": 1.22
+    },
+    "helion3": {
+     "sellPrice": 47,
+     "buyPrice": 191,
+     "multiplier": 1.32
+    },
+    "aetherite": {
+     "sellPrice": 107,
+     "buyPrice": 429,
+     "multiplier": 1.3
+    },
+    "relic": {
+     "sellPrice": 353,
+     "buyPrice": 1416,
+     "multiplier": 1.22
+    },
+    "data": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_industrial": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_combat": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_precursor": {
+     "sellPrice": 60,
+     "buyPrice": 240,
+     "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1650,
+     "silicate": 604,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "silicate": 133,
+     "deuterium": 878,
+     "helion3": 1326
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 284,
+      "max": 284
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 248,
+      "max": 248
+     }
+    }
+   },
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
     }
    }
   }

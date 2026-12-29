@@ -36,13 +36,42 @@ export const ENCOUNTERS = encounters as unknown as {
     names: string[];
     levels: { hazard: number; credits: number; goods: Partial<Record<ResourceId, number>>; waves: DroneVariant[][][] }[];
   };
+  nest: {
+    returnHours: number;
+    gatherSec: number;
+    /** The same with nobody else to wait for. */
+    aloneSec: number;
+    /** It goes back to sleep after this long without pilots. */
+    emptySec: number;
+    /** Then it cannot be woken for this long. */
+    restSec: number;
+    wakeRange: number;
+    waveGapSec: number;
+    waveDistance: number;
+    /** It is built for this many, and grows with more. */
+    pilots: number;
+    minDamage: number;
+    boss: DroneVariant;
+    maxLaunched: number;
+    names: string[];
+    slots: { zone: SecurityZone; minLY: number; maxLY: number; level: number }[];
+    levels: {
+      bossHull: number;
+      bossShield: number;
+      cores: number;
+      credits: number;
+      goods: Partial<Record<ResourceId, number>>;
+      waves: DroneVariant[][];
+    }[];
+    stages: { at: number; everySec: number; launch: DroneVariant[] }[];
+  };
   board: { hours: number; killShare: number; slots: Bounty[][] };
 };
 
 const hazardOf = (star: StarSystemDef) => Math.min(Math.max(star.hazardLevel, 1), 3);
 
-/** Marks drones that leave instead of returning, and the convoy they attack. */
-function visitors(drones: DroneEntity[], callId?: string): DroneEntity[] {
+/** Marks drones that leave instead of returning. Those with a callId stay until that call or nest fight ends. */
+export function visitors(drones: DroneEntity[], callId?: string): DroneEntity[] {
   return drones.map((d) => ({ ...d, visitor: true, leaveIn: ENCOUNTERS.ambush.leaveSec, callId }));
 }
 
@@ -63,15 +92,9 @@ export function boardJobs(worldSeed: number, day: number): Bounty[] {
 
 export const boardMs = ENCOUNTERS.board.hours * 3_600_000;
 
-/** Sets out a convoy, clear of the places drones guard. */
-export function newCall(sys: ActiveSystemState, number: number): DistressCall {
-  const d = ENCOUNTERS.distress;
-  const star = sys.star;
-  const level = d.levels[hazardOf(star) - 1];
-  const rng = new SeededRng(hashCoords(star.seed, number, 0, DISTRESS_SALT));
-  const name = d.names[rng.int(0, d.names.length - 1)];
-  const turn = rng.range(0, Math.PI * 2);
-  const r = RULES.map.arrivalRadius * 1.4 * systemScale(star);
+/** The clearest of eight places around the star, away from what drones guard. */
+export function openSpot(sys: ActiveSystemState, turn: number): { x: number; y: number } {
+  const r = RULES.map.arrivalRadius * 1.4 * systemScale(sys.star);
   let best = -1;
   let at = { x: 0, y: 0 };
   for (let i = 0; i < 8; i++) {
@@ -84,6 +107,17 @@ export function newCall(sys: ActiveSystemState, number: number): DistressCall {
       at = { x, y };
     }
   }
+  return at;
+}
+
+/** Sets out a convoy, clear of the places drones guard. */
+export function newCall(sys: ActiveSystemState, number: number): DistressCall {
+  const d = ENCOUNTERS.distress;
+  const star = sys.star;
+  const level = d.levels[hazardOf(star) - 1];
+  const rng = new SeededRng(hashCoords(star.seed, number, 0, DISTRESS_SALT));
+  const name = d.names[rng.int(0, d.names.length - 1)];
+  const at = openSpot(sys, rng.range(0, Math.PI * 2));
   return {
     id: `call-${star.id}-${number}`,
     number,
