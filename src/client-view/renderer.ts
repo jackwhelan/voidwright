@@ -35,8 +35,10 @@ interface WarpStreak {
 
 /** The furthest the map zooms out: enough to see every open ring on a desktop screen. */
 export const MIN_MAP_ZOOM = 1.6;
-/** Below this zoom only clusters the player knows and the selected star are named. */
+/** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 3.4;
+/** Below this zoom even cluster names would overlap. */
+const MAP_CLUSTER_NAMES_ZOOM = 2.6;
 /** Room for the halo and labels of a cluster just off screen. */
 const MAP_CULL_MARGIN_LY = 24;
 
@@ -787,7 +789,7 @@ export class TacticalRenderer {
       const label = anyCharted
         ? `${cl.name.toUpperCase()}${cl.hazardLevel > 0 ? ` · H${cl.hazardLevel}` : ''}`
         : `UNCHARTED · ${cl.distanceLY.toFixed(0)} LY`;
-      if (!showNames && !anyCharted) continue;
+      if (cam.mapZoom < (anyCharted ? MAP_CLUSTER_NAMES_ZOOM : MAP_NAMES_ZOOM)) continue;
       this.drawLabel(
         cl.centerX,
         cl.centerY - haloRadius - 1.8,

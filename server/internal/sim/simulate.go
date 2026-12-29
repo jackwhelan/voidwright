@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"math/rand"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
@@ -113,7 +115,8 @@ type simPlayer struct {
 	playedSec    float64
 	driveMinutes float64
 	goal         int
-	noneInReach  bool // no relics left that this ship can get to
+	noneInReach  bool    // no relics left that this ship can get to
+	searchAgain  float64 // when to look for relics again after finding none
 	scanned      map[string]bool
 }
 
@@ -124,6 +127,7 @@ type simulation struct {
 	now      float64
 	players  []*simPlayer
 	refilled map[string]int // the last 30-second refill each system has had
+	rng      *rand.Rand
 }
 
 // Simulate runs the whole period and reports on it.
@@ -142,7 +146,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}}
+	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed)))}
 	for i := range opts.Players {
 		id := fmt.Sprintf("p%03d", i+1)
 		if _, err := w.RegisterNewPlayer(id, id); err != nil {
@@ -180,10 +184,15 @@ func (s *simulation) step(day, sec int) {
 	s.now = float64(day*simDaySec + sec)
 	s.w.simTime = s.now
 	s.w.stepMacroLocked(simStepSec)
+	if sec%60 == 0 {
+		s.w.returnRelicLocked(60, s.rng.Float64())
+	}
 	for _, b := range s.players {
-		if sec < b.startSec || float64(sec) >= float64(b.startSec)+b.kind.hoursPerDay*3600 {
+		b.ps.Online = sec >= b.startSec && float64(sec) < float64(b.startSec)+b.kind.hoursPerDay*3600
+		if !b.ps.Online {
 			continue
 		}
+		b.ps.OfflineSec = 0
 		b.playedSec += simStepSec
 		for i := 0; b.busyUntil <= s.now && i < 50; i++ {
 			s.act(b)
@@ -204,12 +213,13 @@ func (s *simulation) act(b *simPlayer) {
 		return
 	}
 	// Without fuel money an expedition cannot leave, so go and earn some.
-	if s.wantsRelics(b) && b.ps.Player.Fuel >= 0.95*s.w.computeStats(b.ps).MaxFuel {
+	if s.now >= b.searchAgain && s.wantsRelics(b) && b.ps.Player.Fuel >= 0.95*s.w.computeStats(b.ps).MaxFuel {
 		found := s.expedition(b)
 		b.noneInReach = !found
 		if found {
 			return
 		}
+		b.searchAgain = s.now + 3600
 	}
 	if s.canInvest(b) {
 		if b.kind.invest(s, b) {
@@ -217,7 +227,17 @@ func (s *simulation) act(b *simPlayer) {
 			return
 		}
 	}
+	if s.fullOfOre(b) {
+		b.spend(60) // more ore could not be sold or stored
+		return
+	}
 	s.mineTrip(b)
+}
+
+// fullOfOre is true when the exchange has reached its limit for this player and their
+// warehouse already holds more than it will buy for hours.
+func (s *simulation) fullOfOre(b *simPlayer) bool {
+	return modular.ComputeStorageVolume(b.ps.Warehouses[b.ps.CurrentSystemID]) > catalog.Rules.Market.WarehouseCapacity/2
 }
 
 func (b *simPlayer) spend(sec float64) { b.busyUntil += sec }
@@ -237,35 +257,26 @@ func (s *simulation) do(b *simPlayer, kind string, fields map[string]any) bool {
 	return s.w.Dispatch(b.ps.ID, raw) == nil
 }
 
+// unload sells what the exchange will take, stores the rest, and services the ship.
 func (s *simulation) unload(b *simPlayer) {
-	for _, rid := range catalog.ResourceOrder {
-		if b.ps.Player.Cargo[rid] <= 0 {
-			continue
-		}
+	s.do(b, "WITHDRAW_GOODS", map[string]any{"resourceId": catalog.ResourceRelic})
+	s.offerRelics(b)
+	for _, rid := range slices.Backward(catalog.ResourceOrder) { // the most valuable first
 		if rid == catalog.ResourceRelic {
-			s.offerRelics(b)
 			continue
 		}
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
+		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid, "from": "warehouse"})
+		s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 	}
 	s.do(b, "REFUEL", nil)
 	s.do(b, "REPAIR_HULL", nil)
 }
 
-// offerRelics sells relics this player's own research does not need, to other players first.
+// offerRelics offers relics this player's own research does not need to other players.
 func (s *simulation) offerRelics(b *simPlayer) {
-	spare := b.ps.Player.Cargo[catalog.ResourceRelic] - s.relicsNeeded(b)
-	for spare > 0 {
-		i := slices.IndexFunc(s.w.orders, func(o catalog.MarketOrder) bool {
-			return o.Side == "buy" && o.ResourceID == catalog.ResourceRelic && o.OwnerID != b.ps.ID && o.Remaining > 0
-		})
-		if i < 0 || !s.do(b, "FILL_MARKET_ORDER", map[string]any{"orderId": s.w.orders[i].ID, "quantity": 1}) {
-			break
-		}
-		spare--
-	}
-	if spare > 0 && s.relicsNeeded(b) == 0 {
-		s.do(b, "SELL_CARGO", map[string]any{"resourceId": catalog.ResourceRelic})
+	if spare := b.ps.Player.Cargo[catalog.ResourceRelic] - s.relicsNeeded(b); spare > 0 {
+		s.do(b, "PLACE_MARKET_ORDER", map[string]any{"side": "sell", "resourceId": catalog.ResourceRelic, "price": simRelicPrice, "quantity": spare})
 	}
 }
 
@@ -317,17 +328,12 @@ func (s *simulation) owns(b *simPlayer, g simGoal) bool {
 	return hasResearch(b.ps, g.research)
 }
 
-// orderRelics posts one buy order for players who cannot fetch relics themselves.
+// orderRelics keeps one buy order open for players who cannot fetch relics themselves.
 func (s *simulation) orderRelics(b *simPlayer, need int) {
-	for i := range s.w.orders {
-		if o := &s.w.orders[i]; o.OwnerID == b.ps.ID && o.ResourceID == catalog.ResourceRelic {
-			if o.Uncollected > 0 {
-				s.do(b, "COLLECT_MARKET_ORDER", map[string]any{"orderId": o.ID})
-			}
-			return
-		}
-	}
-	if b.noneInReach || !s.canExplore(b) {
+	open := slices.ContainsFunc(s.w.orders, func(o catalog.MarketOrder) bool {
+		return o.OwnerID == b.ps.ID && o.ResourceID == catalog.ResourceRelic
+	})
+	if !open && (b.noneInReach || !s.canExplore(b)) {
 		s.do(b, "PLACE_MARKET_ORDER", map[string]any{"side": "buy", "resourceId": catalog.ResourceRelic, "price": simRelicPrice,
 			"quantity": need - b.ps.Player.Cargo[catalog.ResourceRelic]})
 	}
@@ -405,6 +411,14 @@ func (s *simulation) expedition(b *simPlayer) bool {
 			s.w.transferLootLocked(b.ps, stats, der.Loot)
 			der.Salvaged, der.Loot = true, map[catalog.ResourceID]int{}
 		}
+		inst.State.Drones = slices.DeleteFunc(inst.State.Drones, func(d catalog.DroneEntity) bool {
+			if d.Loot[catalog.ResourceRelic] == 0 {
+				return false
+			}
+			b.spend(simApproachSec + simFightSec)
+			s.w.transferLootLocked(b.ps, stats, d.Loot)
+			return true
+		})
 	}
 	for i := len(route) - 2; i >= 0; i-- {
 		if !s.jump(b, route[i]) {
@@ -495,11 +509,7 @@ func (s *simulation) refuelFromIce(b *simPlayer, stats catalog.ComputedShipStats
 func starDist(a, b catalog.StarSystemDef) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
 
 func (s *simulation) relicsIn(sysID string) int {
-	n := 0
-	for _, d := range s.w.ensureSystem(sysID).State.Derelicts {
-		n += d.Loot[catalog.ResourceRelic]
-	}
-	return n
+	return universe.RelicsIn(&s.w.ensureSystem(sysID).State)
 }
 
 func (s *simulation) relicsLeft() int {
@@ -613,9 +623,27 @@ func (s *simulation) commission(b *simPlayer, role catalog.AutomatedShipRole, ta
 		"role": role, "homeSystemId": catalog.CoreHomeSystemID, "targetSystemId": target, "resourceId": rid})
 }
 
-// buyMiner puts another AI miner on whatever pays best in the home system.
+// buyMiner puts another AI miner on the home system's deposit with the most value per miner.
 func (s *simulation) buyMiner(b *simPlayer) bool {
-	return s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, catalog.ResourceDeuterium)
+	best, value := catalog.ResourceID(""), 0.0
+	for _, rid := range catalog.ResourceOrder {
+		r := s.w.reserveLocked(catalog.CoreHomeSystemID, rid)
+		if r == nil {
+			continue
+		}
+		miners := 1
+		for _, other := range s.players {
+			for _, f := range other.ps.FleetShips {
+				if f.Role == catalog.RoleMiner && f.ResourceID == rid {
+					miners++
+				}
+			}
+		}
+		if v := r.Max * s.homePrice(rid) / float64(miners); v > value {
+			best, value = rid, v
+		}
+	}
+	return best != "" && s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, best)
 }
 
 // growColonies builds outposts across the core, then upgrades and settles them.

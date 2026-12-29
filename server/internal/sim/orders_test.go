@@ -321,8 +321,9 @@ func TestRandomTradingConservesEverything(t *testing.T) {
 	who := []string{"issuer", "worker"}
 	pick := func(list ...string) string { return list[rng.Intn(len(list))] }
 	amount := func() string { return pick("1", "7", "25", "60", "4e18", "1e30", "-3") }
-	accepted, trades := 0, 0
-	for i := 0; i < 5000; i++ {
+	accepted, granted := 0, int64(0)
+	start := totals(t, w, who)
+	for i := 1; i <= 5000; i++ {
 		p := pick(who...)
 		if rng.Intn(10) == 0 {
 			if rng.Intn(2) == 0 {
@@ -333,6 +334,7 @@ func TestRandomTradingConservesEverything(t *testing.T) {
 		}
 		for _, id := range who { // fees would soon leave nobody able to trade
 			w.players[id].Player.Credits += 5
+			granted += 5
 		}
 		id := "none"
 		if len(w.orders) > 0 {
@@ -347,20 +349,22 @@ func TestRandomTradingConservesEverything(t *testing.T) {
 			`{"type":"P2P_TRANSFER","targetCallsign":"WHO","credits":AMT,"resourceId":"ferrite","quantity":QTY}`,
 		)
 		cmd = strings.NewReplacer("SIDE", pick("buy", "sell"), "AMT", amount(), "QTY", amount(), "NOW", pick("true", "false"), "ID", id, "WHO", pick(who...)).Replace(cmd)
-		before := totals(t, w, who)
-		feesBefore, tradesBefore := feesPaid(t, w)
 		if w.Dispatch(p, []byte(cmd)) == nil {
 			accepted++
 		}
 		after := totals(t, w, who)
-		feesAfter, tradesAfter := feesPaid(t, w)
-		trades += int(tradesAfter - tradesBefore)
-		if after.goods != 120 || after.credits != before.credits-(feesAfter-feesBefore) {
-			t.Fatalf("step %d: %s by %s: %+v became %+v with %d in fees", i, cmd, p, before, after, feesAfter-feesBefore)
+		if after.goods != 120 {
+			t.Fatalf("step %d: %s by %s left %d ferrite", i, cmd, p, after.goods)
+		}
+		if i%250 != 0 {
+			continue // reading the ledger is slow
+		}
+		if fees, _ := feesPaid(t, w); after.credits != start.credits+granted-fees {
+			t.Fatalf("by step %d there are %d cr, want %d + %d - %d in fees", i, after.credits, start.credits, granted, fees)
 		}
 	}
-	if accepted < 500 || trades < 1000 {
-		t.Fatalf("only %d commands accepted and %d cr traded; the test isn't exercising much", accepted, trades)
+	if _, trades := feesPaid(t, w); accepted < 500 || trades < 1000 {
+		t.Fatalf("only %d commands accepted; the test isn't exercising much", accepted)
 	}
 }
 

@@ -701,7 +701,7 @@ export class VoidwrightSim {
       existing.add(ast.id);
       if (ast.id === miningId) continue;
       if (ast.amount < ast.maxAmount) {
-        const add = Math.max(2, Math.round(ast.maxAmount * 0.1));
+        const add = Math.max(2, Math.round(ast.maxAmount * RULES.map.beltRefillShare));
         ast.amount = Math.min(ast.maxAmount, ast.amount + add);
       }
     }
@@ -1440,7 +1440,8 @@ export class VoidwrightSim {
     let totalEarned = 0;
     let unsold = 0;
 
-    for (const id of resourceId ? [resourceId] : RESOURCE_IDS) {
+    // Relics are too rare to sell without being asked to.
+    for (const id of resourceId ? [resourceId] : RESOURCE_IDS.filter((r) => r !== 'relic')) {
       const qty = goods[id] ?? 0;
       if (qty <= 0) continue;
       const sale = priceSale(id, market.multipliers[id], qty, this.exchangeAllowance);

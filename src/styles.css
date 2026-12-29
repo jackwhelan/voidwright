@@ -920,6 +920,7 @@ body {
 .vw-tabs {
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
   padding: 8px 18px 0;
   border-bottom: 1px solid var(--border-hairline);
   background: rgba(0, 0, 0, 0.16);
@@ -1967,3 +1968,9 @@ body {
   }
 }
 
+
+/* Two short tiles that stay side by side on phones. */
+.vw-form-grid.vw-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+}

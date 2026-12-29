@@ -5137,17 +5137,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 18,
      "multiplier": 1.07
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5188,8 +5188,8 @@
    }
   },
   "sold": {
-   "credits": 399649,
-   "earned": 145,
+   "credits": 399598,
+   "earned": 94,
    "cargo": {},
    "hull": "vesper",
    "equipped": {
@@ -5226,17 +5226,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
+     "sellPrice": 3,
      "buyPrice": 16,
-     "multiplier": 0.98
+     "multiplier": 0.96
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5257,13 +5257,13 @@
     }
    },
    "warehouses": {},
-   "allowance": 23855,
+   "allowance": 23906,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.984342,
+     "ferrite": 0.96059,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
@@ -5273,10 +5273,10 @@
    }
   },
   "exchange limit reached": {
-   "credits": 423293,
-   "earned": 23789,
+   "credits": 423404,
+   "earned": 23900,
    "cargo": {
-    "relic": 30
+    "relic": 29
    },
    "hull": "vesper",
    "equipped": {
@@ -5313,17 +5313,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 3,
-     "buyPrice": 13,
-     "multiplier": 0.76
+     "sellPrice": 2,
+     "buyPrice": 12,
+     "multiplier": 0.74
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5338,30 +5338,30 @@
      "multiplier": 1.22
     },
     "relic": {
-     "sellPrice": 309,
-     "buyPrice": 1237,
-     "multiplier": 1.07
+     "sellPrice": 308,
+     "buyPrice": 1235,
+     "multiplier": 1.06
     }
    },
    "warehouses": {},
-   "allowance": 211,
+   "allowance": 100,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.764342,
+     "ferrite": 0.74059,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
      "aetherite": 1.22,
-     "relic": 1.066
+     "relic": 1.0638
     }
    }
   },
   "price recovering": {
-   "credits": 423293,
-   "earned": 23789,
+   "credits": 423404,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5400,17 +5400,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
-     "buyPrice": 14,
-     "multiplier": 0.86
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5425,34 +5425,34 @@
      "multiplier": 1.22
     },
     "relic": {
-     "sellPrice": 327,
-     "buyPrice": 1312,
-     "multiplier": 1.13
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
     }
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 361,
+   "allowance": 250,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.862894,
+     "ferrite": 0.957895,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
      "aetherite": 1.22,
-     "relic": 1.130403
+     "relic": 1.194647
     }
    }
   },
   "kestrel": {
-   "credits": 410189,
-   "earned": 23789,
+   "credits": 410300,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5491,17 +5491,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
-     "buyPrice": 14,
-     "multiplier": 0.86
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5516,34 +5516,34 @@
      "multiplier": 1.22
     },
     "relic": {
-     "sellPrice": 327,
-     "buyPrice": 1312,
-     "multiplier": 1.13
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
     }
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 361,
+   "allowance": 250,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.862894,
+     "ferrite": 0.957895,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
      "aetherite": 1.22,
-     "relic": 1.130403
+     "relic": 1.194647
     }
    }
   },
   "meridian": {
-   "credits": 299845,
-   "earned": 23789,
+   "credits": 299956,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5582,17 +5582,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
-     "buyPrice": 14,
-     "multiplier": 0.86
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5607,34 +5607,34 @@
      "multiplier": 1.22
     },
     "relic": {
-     "sellPrice": 327,
-     "buyPrice": 1312,
-     "multiplier": 1.13
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
     }
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 361,
+   "allowance": 250,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.862894,
+     "ferrite": 0.957895,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
      "aetherite": 1.22,
-     "relic": 1.130403
+     "relic": 1.194647
     }
    }
   },
   "outpost": {
-   "credits": 297045,
-   "earned": 23789,
+   "credits": 297156,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5702,17 +5702,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
-     "buyPrice": 15,
-     "multiplier": 0.93
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 1
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -5727,34 +5727,34 @@
      "multiplier": 1.22
     },
     "relic": {
-     "sellPrice": 341,
-     "buyPrice": 1365,
-     "multiplier": 1.18
+     "sellPrice": 353,
+     "buyPrice": 1413,
+     "multiplier": 1.22
     }
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 561,
+   "allowance": 450,
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 0.933408,
+     "ferrite": 0.996272,
      "silicate": 1,
      "deuterium": 1,
      "helion3": 1.18,
      "aetherite": 1.22,
-     "relic": 1.176483
+     "relic": 1.217755
     }
    }
   },
   "colony founded": {
-   "credits": 276145,
-   "earned": 23789,
+   "credits": 276256,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5825,17 +5825,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
+     "sellPrice": 3,
      "buyPrice": 17,
-     "multiplier": 1.01
+     "multiplier": 1.04
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 30,
      "multiplier": 1.04
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 42,
      "multiplier": 1.04
     },
@@ -5850,34 +5850,34 @@
      "multiplier": 1.23
     },
     "relic": {
-     "sellPrice": 347,
-     "buyPrice": 1390,
-     "multiplier": 1.2
+     "sellPrice": 353,
+     "buyPrice": 1414,
+     "multiplier": 1.22
     }
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 561,
+   "allowance": 450,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 1.006204,
+     "ferrite": 1.037636,
      "silicate": 1.0395,
      "deuterium": 1.0395,
      "helion3": 1.205675,
      "aetherite": 1.233825,
-     "relic": 1.198241
+     "relic": 1.218878
     }
    }
   },
   "colony grown": {
-   "credits": 267020,
-   "earned": 23814,
+   "credits": 267106,
+   "earned": 23900,
    "cargo": {
     "relic": 2
    },
@@ -5931,7 +5931,7 @@
      "refineryLevel": 1,
      "habitatLevel": 3,
      "defenseLevel": 1,
-     "population": 950,
+     "population": 920,
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
@@ -5941,35 +5941,35 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.1328,
      "extractAccumSecondary": 0.3488,
-     "taxPoolCredits": 11.350741
+     "taxPoolCredits": 11.753346
     }
    ],
    "fleet": [],
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
-     "multiplier": 1.2
+     "multiplier": 1.21
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 34,
-     "multiplier": 1.2
+     "multiplier": 1.21
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 49,
-     "multiplier": 1.2
+     "multiplier": 1.21
     },
     "helion3": {
      "sellPrice": 47,
-     "buyPrice": 189,
-     "multiplier": 1.31
+     "buyPrice": 190,
+     "multiplier": 1.32
     },
     "aetherite": {
      "sellPrice": 106,
-     "buyPrice": 426,
+     "buyPrice": 428,
      "multiplier": 1.29
     },
     "relic": {
@@ -5980,27 +5980,27 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 1561,
+   "allowance": 1450,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {},
    "markets": {
     "core-0": {
-     "ferrite": 1.200456,
-     "silicate": 1.200681,
-     "deuterium": 1.200681,
-     "helion3": 1.310443,
-     "aetherite": 1.290238,
-     "relic": 1.219853
+     "ferrite": 1.212916,
+     "silicate": 1.212916,
+     "deuterium": 1.212916,
+     "helion3": 1.318395,
+     "aetherite": 1.294521,
+     "relic": 1.22
     }
    }
   },
   "miners": {
-   "credits": 261870,
-   "earned": 23864,
+   "credits": 261931,
+   "earned": 23925,
    "cargo": {
     "relic": 2
    },
@@ -6064,7 +6064,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.1812,
      "extractAccumSecondary": 0.5452,
-     "taxPoolCredits": 3.616749
+     "taxPoolCredits": 0.481284
     }
    ],
    "fleet": [
@@ -6104,29 +6104,29 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
-     "multiplier": 1.24
+     "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
-     "multiplier": 1.24
+     "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
-     "multiplier": 1.24
+     "multiplier": 1.25
     },
     "helion3": {
-     "sellPrice": 47,
-     "buyPrice": 192,
-     "multiplier": 1.33
+     "sellPrice": 48,
+     "buyPrice": 193,
+     "multiplier": 1.34
     },
     "aetherite": {
      "sellPrice": 107,
-     "buyPrice": 430,
-     "multiplier": 1.3
+     "buyPrice": 432,
+     "multiplier": 1.31
     },
     "relic": {
      "sellPrice": 353,
@@ -6136,10 +6136,10 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 2061,
+   "allowance": 1950,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {
@@ -6158,18 +6158,18 @@
    },
    "markets": {
     "core-0": {
-     "ferrite": 1.235581,
-     "silicate": 1.235618,
-     "deuterium": 1.235618,
-     "helion3": 1.333152,
-     "aetherite": 1.302466,
-     "relic": 1.219976
+     "ferrite": 1.246358,
+     "silicate": 1.246358,
+     "deuterium": 1.246358,
+     "helion3": 1.340133,
+     "aetherite": 1.306225,
+     "relic": 1.22
     }
    }
   },
   "frontier in radiation": {
-   "credits": 257230,
-   "earned": 23914,
+   "credits": 257241,
+   "earned": 23925,
    "cargo": {
     "relic": 2
    },
@@ -6233,7 +6233,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.9124,
      "extractAccumSecondary": 0.1404,
-     "taxPoolCredits": 16.53033
+     "taxPoolCredits": 21.452478
     },
     {
      "id": "outpost-2",
@@ -6325,17 +6325,17 @@
    "structures": [],
    "quotes": {
     "ferrite": {
-     "sellPrice": 6,
+     "sellPrice": 4,
      "buyPrice": 23,
      "multiplier": 1.42
     },
     "silicate": {
-     "sellPrice": 11,
+     "sellPrice": 7,
      "buyPrice": 40,
      "multiplier": 1.42
     },
     "deuterium": {
-     "sellPrice": 15,
+     "sellPrice": 10,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -6357,10 +6357,10 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 2727.666667,
+   "allowance": 2616.666667,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {
@@ -6379,12 +6379,12 @@
    },
    "markets": {
     "core-0": {
-     "ferrite": 1.247791,
-     "silicate": 1.247795,
-     "deuterium": 1.247795,
-     "helion3": 1.341067,
-     "aetherite": 1.306728,
-     "relic": 1.219998
+     "ferrite": 1.248999,
+     "silicate": 1.248999,
+     "deuterium": 1.248999,
+     "helion3": 1.341849,
+     "aetherite": 1.30715,
+     "relic": 1.22
     },
     "cluster-vela-0": {
      "ferrite": 1.42,
@@ -6397,8 +6397,8 @@
    }
   },
   "relay station": {
-   "credits": 241080,
-   "earned": 23914,
+   "credits": 241091,
+   "earned": 23925,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -6460,7 +6460,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.9124,
      "extractAccumSecondary": 0.1404,
-     "taxPoolCredits": 16.53033
+     "taxPoolCredits": 21.452478
     },
     {
      "id": "outpost-2",
@@ -6571,17 +6571,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 7,
+     "sellPrice": 4,
      "buyPrice": 24,
      "multiplier": 1.5
     },
     "silicate": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 42,
      "multiplier": 1.5
     },
     "deuterium": {
-     "sellPrice": 15,
+     "sellPrice": 10,
      "buyPrice": 54,
      "multiplier": 1.33
     },
@@ -6603,10 +6603,10 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28
+     "relic": 27
     }
    },
-   "allowance": 2727.666667,
+   "allowance": 2616.666667,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {
@@ -6625,12 +6625,12 @@
    },
    "markets": {
     "core-0": {
-     "ferrite": 1.247791,
-     "silicate": 1.247795,
-     "deuterium": 1.247795,
-     "helion3": 1.341067,
-     "aetherite": 1.306728,
-     "relic": 1.219998
+     "ferrite": 1.248999,
+     "silicate": 1.248999,
+     "deuterium": 1.248999,
+     "helion3": 1.341849,
+     "aetherite": 1.30715,
+     "relic": 1.22
     },
     "cluster-vela-0": {
      "ferrite": 1.49675,
@@ -6643,8 +6643,8 @@
    }
   },
   "hauling": {
-   "credits": 231330,
-   "earned": 23964,
+   "credits": 231316,
+   "earned": 23950,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -6706,7 +6706,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.9608,
      "extractAccumSecondary": 0.3368,
-     "taxPoolCredits": 13.715515
+     "taxPoolCredits": 12.180873
     },
     {
      "id": "outpost-2",
@@ -6722,7 +6722,7 @@
      "refineryLevel": 1,
      "habitatLevel": 2,
      "defenseLevel": 0,
-     "population": 395,
+     "population": 380,
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
@@ -6731,7 +6731,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.4231,
      "extractAccumSecondary": 0.8801,
-     "taxPoolCredits": 6.196528
+     "taxPoolCredits": 1.995833
     },
     {
      "id": "outpost-3",
@@ -6864,17 +6864,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
      "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
      "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -6896,13 +6896,13 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 208,
      "deuterium": 524,
      "helion3": 131
     }
    },
-   "allowance": 3227.666667,
+   "allowance": 3116.666667,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {
@@ -6927,26 +6927,26 @@
    },
    "markets": {
     "core-0": {
-     "ferrite": 1.248801,
-     "silicate": 1.248802,
-     "deuterium": 1.248802,
-     "helion3": 1.341721,
-     "aetherite": 1.307081,
+     "ferrite": 1.249,
+     "silicate": 1.249,
+     "deuterium": 1.249,
+     "helion3": 1.34185,
+     "aetherite": 1.30715,
      "relic": 1.22
     },
     "cluster-vela-0": {
-     "ferrite": 1.54274,
-     "silicate": 1.54274,
-     "deuterium": 1.37274,
-     "helion3": 0.979781,
-     "aetherite": 1.192959,
+     "ferrite": 1.556011,
+     "silicate": 1.556011,
+     "deuterium": 1.386011,
+     "helion3": 0.988407,
+     "aetherite": 1.197604,
      "relic": 1.15
     }
    }
   },
   "fleet at its limit": {
-   "credits": 231380,
-   "earned": 24389,
+   "credits": 231091,
+   "earned": 24100,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -7008,7 +7008,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.2512,
      "extractAccumSecondary": 0.5152,
-     "taxPoolCredits": 21.826626
+     "taxPoolCredits": 6.551243
     },
     {
      "id": "outpost-2",
@@ -7034,7 +7034,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.4677,
      "extractAccumSecondary": 0.4867,
-     "taxPoolCredits": 2.155181
+     "taxPoolCredits": 0.224324
     },
     {
      "id": "outpost-3",
@@ -7127,10 +7127,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -7170,17 +7170,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
      "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
      "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -7202,13 +7202,13 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     }
    },
-   "allowance": 6227.666667,
+   "allowance": 6116.666667,
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {
@@ -7241,18 +7241,18 @@
      "relic": 1.22
     },
     "cluster-vela-0": {
-     "ferrite": 1.605994,
-     "silicate": 1.605994,
-     "deuterium": 1.435994,
-     "helion3": 1.020896,
-     "aetherite": 1.215098,
+     "ferrite": 1.606,
+     "silicate": 1.606,
+     "deuterium": 1.436,
+     "helion3": 1.0209,
+     "aetherite": 1.2151,
      "relic": 1.15
     }
    }
   },
   "all researched": {
-   "credits": 212480,
-   "earned": 24539,
+   "credits": 212066,
+   "earned": 24125,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -7316,7 +7316,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.48188,
      "extractAccumSecondary": 0.84548,
-     "taxPoolCredits": 16.196996
+     "taxPoolCredits": 13.008033
     },
     {
      "id": "outpost-2",
@@ -7342,7 +7342,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.9619,
      "extractAccumSecondary": 0.4549,
-     "taxPoolCredits": 4.932958
+     "taxPoolCredits": 17.816917
     },
     {
      "id": "outpost-3",
@@ -7435,10 +7435,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -7493,17 +7493,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
      "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
      "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -7525,13 +7525,13 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     }
    },
-   "allowance": 7227.666667,
+   "allowance": 7116.666667,
    "fleetLimit": 12,
    "fleetUnpaid": false,
    "reserves": {
@@ -7574,8 +7574,8 @@
    }
   },
   "upkeep unpaid": {
-   "credits": 28,
-   "earned": 24714,
+   "credits": 53,
+   "earned": 24175,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -7639,7 +7639,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.18441,
      "extractAccumSecondary": 0.392638,
-     "taxPoolCredits": 1.295762
+     "taxPoolCredits": 24.707622
     },
     {
      "id": "outpost-2",
@@ -7665,7 +7665,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.028849,
      "extractAccumSecondary": 0.011879,
-     "taxPoolCredits": 16.507032
+     "taxPoolCredits": 13.341608
     },
     {
      "id": "outpost-3",
@@ -7703,12 +7703,10 @@
      "targetSystemId": "core-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.616111,
+     "cycleProgress": 0.096111,
      "cycleDuration": 90,
      "cargoCapacity": 45,
-     "cargo": {
-      "deuterium": 8
-     },
+     "cargo": {},
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 172
     },
@@ -7760,10 +7758,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -7773,12 +7771,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.838333,
+     "cycleProgress": 0.318333,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 148
+     "totalUnitsMoved": 140
     },
     {
      "id": "ship-6",
@@ -7788,7 +7786,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.488889,
+     "cycleProgress": 0.755556,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -7814,23 +7812,23 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 16
+      "deuterium": 8
      }
     }
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
      "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
      "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -7852,19 +7850,19 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     }
    },
-   "allowance": 8394.333333,
+   "allowance": 8283.333333,
    "fleetLimit": 12,
-   "fleetUnpaid": false,
+   "fleetUnpaid": true,
    "reserves": {
     "core-0": {
      "deuterium": {
-      "left": 129.307556,
+      "left": 137.307556,
       "max": 284
      }
     },
@@ -7876,7 +7874,7 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 118.241778,
+      "left": 126.241778,
       "max": 248
      }
     }
@@ -7901,8 +7899,8 @@
    }
   },
   "upkeep paid again": {
-   "credits": 200025,
-   "earned": 24889,
+   "credits": 199775,
+   "earned": 24250,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -7966,7 +7964,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.18441,
      "extractAccumSecondary": 0.392638,
-     "taxPoolCredits": 11.394527
+     "taxPoolCredits": 11.40721
     },
     {
      "id": "outpost-2",
@@ -7992,7 +7990,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.028849,
      "extractAccumSecondary": 0.011879,
-     "taxPoolCredits": 3.081106
+     "taxPoolCredits": 8.866299
     },
     {
      "id": "outpost-3",
@@ -8029,12 +8027,12 @@
      "homeSystemId": "core-0",
      "targetSystemId": "core-0",
      "resourceId": "deuterium",
-     "state": "unloading",
-     "cycleProgress": 0.401235,
-     "cycleDuration": 6,
+     "state": "mining",
+     "cycleProgress": 0.596111,
+     "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {
-      "deuterium": 45
+      "deuterium": 40
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 172
@@ -8087,10 +8085,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -8100,12 +8098,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.338333,
+     "cycleProgress": 0.818333,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 192
+     "totalUnitsMoved": 180
     },
     {
      "id": "ship-6",
@@ -8115,7 +8113,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.044444,
+     "cycleProgress": 0.311111,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -8141,23 +8139,23 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 60
+      "deuterium": 48
      }
     }
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 5,
+     "sellPrice": 3,
      "buyPrice": 20,
      "multiplier": 1.25
     },
     "silicate": {
-     "sellPrice": 10,
+     "sellPrice": 6,
      "buyPrice": 35,
      "multiplier": 1.25
     },
     "deuterium": {
-     "sellPrice": 14,
+     "sellPrice": 9,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -8179,19 +8177,19 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     }
    },
-   "allowance": 9561,
+   "allowance": 9450,
    "fleetLimit": 12,
    "fleetUnpaid": false,
    "reserves": {
     "core-0": {
      "deuterium": {
-      "left": 96.725333,
+      "left": 101.725333,
       "max": 284
      }
     },
@@ -8203,7 +8201,7 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 78.099556,
+      "left": 90.099556,
       "max": 248
      }
     }
@@ -8228,8 +8226,8 @@
    }
   },
   "frontier market": {
-   "credits": 190675,
-   "earned": 25189,
+   "credits": 190200,
+   "earned": 24325,
    "cargo": {
     "silicate": 8
    },
@@ -8295,7 +8293,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.18441,
      "extractAccumSecondary": 0.392638,
-     "taxPoolCredits": 0.135268
+     "taxPoolCredits": 24.320791
     },
     {
      "id": "outpost-2",
@@ -8316,12 +8314,12 @@
      "fuelCapacity": 120,
      "storage": {
       "helion3": 7,
-      "deuterium": 7
+      "deuterium": 3
      },
      "storageCapacity": 480,
      "extractAccumPrimary": 0.610068,
      "extractAccumSecondary": 0.310028,
-     "taxPoolCredits": 8.636662
+     "taxPoolCredits": 19.051485
     },
     {
      "id": "outpost-3",
@@ -8396,7 +8394,7 @@
      "cargoCapacity": 90,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1770
+     "totalUnitsMoved": 1762
     },
     {
      "id": "ship-4",
@@ -8410,10 +8408,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -8423,12 +8421,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.338333,
+     "cycleProgress": 0.818333,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 264
+     "totalUnitsMoved": 252
     },
     {
      "id": "ship-6",
@@ -8438,7 +8436,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.711111,
+     "cycleProgress": 0.977778,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -8491,17 +8489,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 6,
+     "sellPrice": 4,
      "buyPrice": 23,
      "multiplier": 1.42
     },
     "silicate": {
-     "sellPrice": 11,
+     "sellPrice": 7,
      "buyPrice": 40,
      "multiplier": 1.42
     },
     "deuterium": {
-     "sellPrice": 15,
+     "sellPrice": 10,
      "buyPrice": 50,
      "multiplier": 1.25
     },
@@ -8523,18 +8521,18 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     },
     "cluster-vela-1": {
      "silicate": 108,
-     "deuterium": 380,
+     "deuterium": 372,
      "helion3": 698
     }
    },
-   "allowance": 11561,
+   "allowance": 11450,
    "fleetLimit": 12,
    "fleetUnpaid": false,
    "reserves": {
@@ -8552,7 +8550,7 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 12.712889,
+      "left": 24.712889,
       "max": 248
      }
     }
@@ -8585,8 +8583,8 @@
    }
   },
   "refit": {
-   "credits": 185275,
-   "earned": 25189,
+   "credits": 184800,
+   "earned": 24325,
    "cargo": {
     "ferrite": 24,
     "silicate": 12
@@ -8653,7 +8651,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.18441,
      "extractAccumSecondary": 0.392638,
-     "taxPoolCredits": 0.135268
+     "taxPoolCredits": 24.320791
     },
     {
      "id": "outpost-2",
@@ -8674,12 +8672,12 @@
      "fuelCapacity": 120,
      "storage": {
       "helion3": 7,
-      "deuterium": 7
+      "deuterium": 3
      },
      "storageCapacity": 480,
      "extractAccumPrimary": 0.610068,
      "extractAccumSecondary": 0.310028,
-     "taxPoolCredits": 8.636662
+     "taxPoolCredits": 19.051485
     },
     {
      "id": "outpost-3",
@@ -8737,7 +8735,7 @@
      "cargoCapacity": 90,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1770
+     "totalUnitsMoved": 1762
     },
     {
      "id": "ship-4",
@@ -8751,10 +8749,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -8764,12 +8762,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.338333,
+     "cycleProgress": 0.818333,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 264
+     "totalUnitsMoved": 252
     },
     {
      "id": "ship-6",
@@ -8779,7 +8777,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.711111,
+     "cycleProgress": 0.977778,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -8851,17 +8849,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
+     "sellPrice": 3,
      "buyPrice": 16,
      "multiplier": 1
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -8883,18 +8881,18 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     },
     "cluster-vela-1": {
      "silicate": 108,
-     "deuterium": 380,
+     "deuterium": 372,
      "helion3": 698
     }
    },
-   "allowance": 11561,
+   "allowance": 11450,
    "fleetLimit": 12,
    "fleetUnpaid": false,
    "reserves": {
@@ -8906,7 +8904,7 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 12.712889,
+      "left": 24.712889,
       "max": 248
      }
     }
@@ -8947,8 +8945,8 @@
    }
   },
   "end": {
-   "credits": 188750,
-   "earned": 26064,
+   "credits": 187700,
+   "earned": 24625,
    "cargo": {
     "ferrite": 25,
     "silicate": 14
@@ -9015,7 +9013,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.18441,
      "extractAccumSecondary": 0.392638,
-     "taxPoolCredits": 16.35749
+     "taxPoolCredits": 13.061531
     },
     {
      "id": "outpost-2",
@@ -9041,7 +9039,7 @@
      "storageCapacity": 480,
      "extractAccumPrimary": 0.303863,
      "extractAccumSecondary": 0.007473,
-     "taxPoolCredits": 0.303329
+     "taxPoolCredits": 24.60704
     },
     {
      "id": "outpost-3",
@@ -9117,10 +9115,10 @@
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "deuterium": 10
+      "deuterium": 7
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1146
+     "totalUnitsMoved": 1149
     },
     {
      "id": "ship-5",
@@ -9130,7 +9128,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.338333,
+     "cycleProgress": 0.818333,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
@@ -9145,7 +9143,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.711111,
+     "cycleProgress": 0.977778,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -9200,17 +9198,17 @@
    ],
    "quotes": {
     "ferrite": {
-     "sellPrice": 4,
+     "sellPrice": 3,
      "buyPrice": 16,
      "multiplier": 1
     },
     "silicate": {
-     "sellPrice": 8,
+     "sellPrice": 5,
      "buyPrice": 28,
      "multiplier": 1
     },
     "deuterium": {
-     "sellPrice": 12,
+     "sellPrice": 8,
      "buyPrice": 40,
      "multiplier": 1
     },
@@ -9232,9 +9230,9 @@
    },
    "warehouses": {
     "core-0": {
-     "relic": 28,
+     "relic": 27,
      "silicate": 377,
-     "deuterium": 981,
+     "deuterium": 984,
      "helion3": 372
     },
     "cluster-vela-1": {
@@ -9243,7 +9241,7 @@
      "helion3": 928
     }
    },
-   "allowance": 17561,
+   "allowance": 17450,
    "fleetLimit": 12,
    "fleetUnpaid": false,
    "reserves": {

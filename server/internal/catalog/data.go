@@ -43,6 +43,7 @@ type GameRules struct {
 		CellRadius          int                      `json:"cellRadius"`
 		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
 		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
+		BeltRefillShare     float64                  `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
 	} `json:"map"`
 	Travel struct {
 		BaseFuelPerLY       float64 `json:"baseFuelPerLY"`

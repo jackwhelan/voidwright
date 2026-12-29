@@ -45,7 +45,7 @@ func (w *World) purchaseCostLocked(sysID string, rid catalog.ResourceID, units i
 	return int64(math.Ceil(total)), mult
 }
 
-// sellToExchangeLocked sells one resource, or everything when resID is empty, from the
+// sellToExchangeLocked sells one resource, or everything but relics when resID is empty, from the
 // hold or from the player's warehouse here.
 func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, fromWarehouse bool) *CmdError {
 	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
@@ -64,7 +64,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 	entries := make([]store.LedgerEntry, 0)
 	for _, rid := range keys {
 		have := goods[rid]
-		if have <= 0 {
+		if have <= 0 || (resID == "" && rid == catalog.ResourceRelic) {
 			continue
 		}
 		sold, paid, mult := w.saleValueLocked(ps.CurrentSystemID, rid, have, ps.ExchangeAllowance)
@@ -88,6 +88,9 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		ps.MilestonesFlags["m1"] = true
 		w.recordLedger(context.Background(), "market_sell", append(entries, moveEntries("npc:exchange", "player:"+ps.ID, "credits", total)...))
 		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
+	}
+	if total == 0 && left == 0 {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is nothing to sell. Relics must be sold on their own."}
 	}
 	if left > 0 {
 		if total == 0 {

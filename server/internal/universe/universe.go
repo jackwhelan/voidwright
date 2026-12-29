@@ -611,7 +611,7 @@ func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs ma
 			continue
 		}
 		if a.Amount < a.MaxAmount {
-			add := int(math.Round(float64(a.MaxAmount) * 0.10))
+			add := int(math.Round(float64(a.MaxAmount) * catalog.Rules.Map.BeltRefillShare))
 			if add < 2 {
 				add = 2
 			}
@@ -643,12 +643,4 @@ func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs ma
 		changed = true
 	}
 	return changed
-}
-
-// ReplenishCoreAsteroids tops up depleted Core belts gently in multiplayer shards so new pilots never soft-lock.
-func ReplenishCoreAsteroids(sys *catalog.ActiveSystemState) {
-	if sys.Star.Security != catalog.SecurityCore {
-		return
-	}
-	ReplenishSystemAsteroids(sys, nil)
 }

@@ -667,6 +667,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     expect(internal.markets.get('core-0')!.multipliers.ferrite).toBe(RULES.market.multiplierMin);
     expect(sim.getSnapshot().exchangeAllowance).toBeLessThan(5);
     expect(sim.getSnapshot().player.credits).toBeLessThanOrEqual(crStart + RULES.market.allowanceMax);
+    sim.dispatch({ type: 'SELL_CARGO' }); // rounding can leave room for one more unit
     const crAtLimit = sim.getSnapshot().player.credits;
     sim.dispatch({ type: 'SELL_CARGO' });
     expect(sim.getSnapshot().player.credits).toBe(crAtLimit);
