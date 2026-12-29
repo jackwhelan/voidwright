@@ -1,7 +1,13 @@
 {
   "player": {
     "starterCredits": 120,
-    "minShipAssetValue": 400
+    "minShipAssetValue": 400,
+    "offlineHours": 8
+  },
+  "map": {
+    "cellRadius": 4,
+    "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.08 },
+    "relicsPerPlayerWeek": 1
   },
   "travel": {
     "baseFuelPerLY": 4.2,
@@ -25,8 +31,16 @@
   "market": {
     "multiplierMin": 0.65,
     "multiplierMax": 1.75,
-    "buyMarkup": 1.18,
-    "minSpread": 2,
+    "exchangeBuys": { "ferrite": 0.6, "silicate": 0.6, "deuterium": 0.6, "helion3": 0.5, "aetherite": 0.5, "relic": 0.5 },
+    "exchangeSells": 2,
+    "allowancePerHour": 6000,
+    "allowanceMax": 24000,
+    "warehouseCapacity": 2000,
+    "listingFeeShare": 0.01,
+    "saleFeeShare": 0.03,
+    "maxTaxPercent": 10,
+    "orderDays": 7,
+    "maxOpenOrders": 20,
     "impactPerUnit": 0.0022,
     "reversionPerSec": 0.006,
     "baselines": {
@@ -67,7 +81,7 @@
     "populationPerHabitatLevel": 350,
     "growthPerSec": 0.45,
     "growthPerHabitatLevelPerSec": 0.35,
-    "residentsPerCreditPerSec": 220,
+    "residentsPerCreditPerSec": 16200,
     "taxPerHabitatLevel": 0.25,
     "taxPerDefenseLevel": 0.12,
     "taxPayoutCredits": 25,
@@ -82,11 +96,14 @@
     }
   },
   "fleet": {
-    "minerCycleSec": 22,
+    "baseLimit": 3,
+    "upkeepPerShipHour": 150,
+    "upkeepIntervalSec": 600,
+    "reservePerBeltUnit": 4,
+    "reserveRefillPerHour": 0.08,
+    "minerCycleSec": 90,
     "minerRetrySec": 6,
-    "minerBatchShare": 0.45,
-    "minerMinBatchUnits": 4,
-    "minerSaleShare": 0.85,
+    "minerBatchShare": 0.1,
     "haulerLoadSec": 4,
     "haulerUnloadSec": 3,
     "haulerRetrySec": 8,
@@ -95,15 +112,10 @@
     "haulerLegMinSec": 10,
     "haulerRelayMult": 0.35,
     "escortPatrolSec": 45,
-    "escortPatrolCredits": { "CORE": 0, "FRONTIER": 65, "DEEP_VOID": 120 },
     "decommissionRefundShare": 0.5,
     "jumpRingRadius": 430,
     "cycleEpsilon": 1e-9,
     "maxCyclesPerStep": 256
-  },
-  "bounties": {
-    "defense": { "scout": 75, "sentinel": 180 },
-    "escort": { "scout": 180, "sentinel": 450 }
   },
   "structure": {
     "dockRadius": 88,

@@ -1,13 +1,17 @@
 package sim
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 // Limits on player-supplied amounts. They keep price*quantity far from overflowing int64.
@@ -16,13 +20,12 @@ const (
 	maxOrderPrice    = 1e9
 	maxOrderQuantity = 100_000
 	orderEscrow      = "escrow:orders"
+	historyDays      = 7
+	dayMs            = 24 * 60 * 60 * 1000
 )
 
 func removeCargo(ps *PlayerSession, rid catalog.ResourceID, qty int) {
-	ps.Player.Cargo[rid] -= qty
-	if ps.Player.Cargo[rid] <= 0 {
-		delete(ps.Player.Cargo, rid)
-	}
+	takeGoods(ps.Player.Cargo, rid, qty)
 }
 
 // cargoFitLocked is how many more units of rid the player's hold can take.
@@ -35,12 +38,23 @@ func (w *World) cargoFitLocked(ps *PlayerSession, rid catalog.ResourceID) int {
 	return max(0, int(math.Floor((free+1e-9)/res.VolumePerUnit)))
 }
 
+// feeOn rounds up, so splitting a trade into tiny ones can't avoid the fee.
+func feeOn(value int64, share float64) int64 {
+	return int64(math.Ceil(float64(value)*share - 1e-9))
+}
+
+type orderFill struct{ index, units int }
+
+// placeMarketOrderLocked trades at once with the best orders on the other side, oldest
+// first, always at the waiting order's price. What is left waits in the book, unless the
+// player asked for an immediate trade only.
 func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage, now int64) *CmdError {
 	var c struct {
 		Side       string             `json:"side"`
 		ResourceID catalog.ResourceID `json:"resourceId"`
 		Price      float64            `json:"price"`
 		Quantity   float64            `json:"quantity"`
+		Immediate  bool               `json:"immediate"`
 	}
 	if json.Unmarshal(raw, &c) != nil || (c.Side != "buy" && c.Side != "sell") {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid order parameters."}
@@ -51,224 +65,353 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 	if _, ok := catalog.Resources[c.ResourceID]; !ok {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown resource."}
 	}
-	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
+	sysID := ps.CurrentSystemID
+	if !w.hasDockedMarket(ps, w.ensureSystem(sysID)) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to place orders."}
 	}
 	price, qty := int64(c.Price), int(c.Quantity)
-	if c.Side == "buy" {
-		escrow := price * int64(qty)
-		if ps.Player.Credits < escrow {
-			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for buy escrow."}
+	fills, err := w.matchOrderLocked(ps, c.Side, c.ResourceID, price, qty)
+	if err != nil {
+		return err
+	}
+	rest := qty
+	var traded, received int64
+	for _, f := range fills {
+		value := w.orders[f.index].Price * int64(f.units)
+		rest -= f.units
+		traded += value
+		received += value - feeOn(value, catalog.Rules.Market.SaleFeeShare) - w.marketTaxLocked(ps, value)
+	}
+	if c.Immediate {
+		if len(fills) == 0 {
+			return &CmdError{Code: "NOT_FOUND", Message: "That offer is gone."}
 		}
+		rest = 0
+	}
+	if rest > 0 {
+		open := 0
+		for _, o := range w.orders {
+			if o.OwnerID == ps.ID {
+				open++
+			}
+		}
+		if open >= catalog.Rules.Market.MaxOpenOrders {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d open orders. Cancel one first.", catalog.Rules.Market.MaxOpenOrders)}
+		}
+	}
+	fee := feeOn(price*int64(rest), catalog.Rules.Market.ListingFeeShare)
+	escrow := price * int64(rest)
+	if c.Side == "buy" {
+		if ps.Player.Credits < traded+escrow+fee {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("This needs %d cr, including a %d cr listing fee.", traded+escrow+fee, fee)}
+		}
+	} else {
+		if ps.Player.Cargo[c.ResourceID]+ps.Warehouses[sysID][c.ResourceID] < qtySum(fills)+rest {
+			return &CmdError{Code: "INSUFFICIENT_ORE", Message: "You don't have that many in your hold and warehouse here."}
+		}
+		if ps.Player.Credits+received < fee {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("The listing fee is %d cr.", fee)}
+		}
+	}
+
+	for _, f := range fills {
+		w.tradeLocked(ctx, ps, &w.orders[f.index], f.units, now)
+	}
+	w.dropFinishedOrdersLocked(ctx, fills)
+	if rest == 0 {
+		return nil
+	}
+	if c.Side == "buy" {
 		ps.Player.Credits -= escrow
 		w.recordLedger(ctx, "order_escrow_buy", moveEntries("player:"+ps.ID, orderEscrow, "credits", escrow))
 	} else {
-		if ps.Player.Cargo[c.ResourceID] < qty {
-			return &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient cargo for sell escrow."}
-		}
-		removeCargo(ps, c.ResourceID, qty)
-		w.recordLedger(ctx, "order_escrow_sell", moveEntries("player:"+ps.ID, orderEscrow, string(c.ResourceID), int64(qty)))
+		w.takeForSaleLocked(ps, c.ResourceID, rest)
+		w.recordLedger(ctx, "order_escrow_sell", moveEntries("player:"+ps.ID, orderEscrow, string(c.ResourceID), int64(rest)))
 	}
-	w.orders = append(w.orders, catalog.MarketOrder{
-		ID: w.genID("ord"), SystemID: ps.CurrentSystemID,
-		OwnerID: ps.ID, OwnerCallsign: ps.Callsign, Side: c.Side,
-		ResourceID: c.ResourceID, Price: price, Quantity: qty, Remaining: qty, CreatedAtMs: now,
+	ps.Player.Credits -= fee
+	w.recordLedger(ctx, "listing_fee", moveEntries("player:"+ps.ID, "npc:market_fee", "credits", fee))
+	o := catalog.MarketOrder{
+		ID: w.genID("ord"), SystemID: sysID, OwnerID: ps.ID, OwnerCallsign: ps.Callsign, Side: c.Side,
+		ResourceID: c.ResourceID, Price: price, Quantity: rest, Remaining: rest, CreatedAtMs: now,
+	}
+	w.orders = append(w.orders, o)
+	w.saveOrderLocked(ctx, o, "open")
+	return nil
+}
+
+func qtySum(fills []orderFill) int {
+	n := 0
+	for _, f := range fills {
+		n += f.units
+	}
+	return n
+}
+
+// matchOrderLocked picks the orders a new one trades with. It refuses a new order that
+// would meet the player's own.
+func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int) ([]orderFill, *CmdError) {
+	var book []int
+	for i, o := range w.orders {
+		if o.SystemID != ps.CurrentSystemID || o.ResourceID != rid || o.Side == side || o.Remaining <= 0 ||
+			(side == "buy" && o.Price > price) || (side == "sell" && o.Price < price) {
+			continue
+		}
+		if o.OwnerID == ps.ID {
+			return nil, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first."}
+		}
+		book = append(book, i)
+	}
+	slices.SortStableFunc(book, func(a, b int) int {
+		x, y := &w.orders[a], &w.orders[b]
+		best := cmp.Compare(x.Price, y.Price)
+		if side == "sell" {
+			best = -best
+		}
+		return cmp.Or(best, cmp.Compare(x.CreatedAtMs, y.CreatedAtMs))
 	})
-	w.settleOrderLocked(ctx, len(w.orders)-1)
-	return nil
+	var fills []orderFill
+	for _, i := range book {
+		if qty == 0 {
+			break
+		}
+		n := min(qty, w.orders[i].Remaining)
+		fills = append(fills, orderFill{i, n})
+		qty -= n
+	}
+	return fills, nil
 }
 
-// cancelMarketOrderLocked works from anywhere: credits are refunded at once, while goods
-// stay in the order's system until the owner collects them there.
-func (w *World) cancelMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
-	i, err := w.findOrderLocked(raw)
-	if err != nil {
-		return err
-	}
-	o := &w.orders[i]
-	if o.OwnerID != ps.ID {
-		return &CmdError{Code: "FORBIDDEN", Message: "You do not own this order."}
-	}
-	if o.Side == "buy" {
-		refund := o.Price * int64(o.Remaining)
-		ps.Player.Credits += refund
-		w.recordLedger(ctx, "order_cancel_buy", moveEntries(orderEscrow, "player:"+ps.ID, "credits", refund))
-	} else {
-		o.Uncollected += o.Remaining
-	}
-	o.Remaining = 0
-	if w.canCollectLocked(ps, o.SystemID) {
-		w.takeOrderGoodsLocked(ctx, ps, o)
-	}
-	if o.Uncollected > 0 {
-		w.pushEvent(ps, "info", fmt.Sprintf("%d %s waiting for you in %s.", o.Uncollected, catalog.Resources[o.ResourceID].Name, w.stars[o.SystemID].Name))
-	}
-	w.settleOrderLocked(ctx, i)
-	return nil
-}
-
-func (w *World) fillMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
-	var c struct {
-		Quantity float64 `json:"quantity"`
-	}
-	if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.Quantity, 1, maxOrderQuantity) {
-		return &CmdError{Code: "INVALID_INPUT", Message: "Quantity must be a whole number from 1 to 100,000."}
-	}
-	i, err := w.findOrderLocked(raw)
-	if err != nil {
-		return err
-	}
-	o := &w.orders[i]
-	if o.Remaining <= 0 {
-		return &CmdError{Code: "NOT_FOUND", Message: "Order not found."}
-	}
-	if o.OwnerID == ps.ID {
-		return &CmdError{Code: "FORBIDDEN", Message: "This is your own order. Cancel it instead."}
-	}
-	if o.SystemID != ps.CurrentSystemID {
-		return &CmdError{Code: "FORBIDDEN", Message: "Must be in same system to fill order."}
-	}
-	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to trade."}
-	}
-	if o.Price > maxOrderPrice || o.Quantity > maxOrderQuantity {
-		// Placed before the limits existed, so its escrow may never have been paid.
-		return &CmdError{Code: "FORBIDDEN", Message: "This order is above the trading limits and can only be cancelled."}
-	}
-	fill := min(int(c.Quantity), o.Remaining)
-	total := o.Price * int64(fill)
+// tradeLocked trades units between ps and a waiting order. The seller pays the sale fee and
+// any tax set by the owner of the station ps is docked at. Goods go to the buyer's warehouse.
+func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.MarketOrder, units int, now int64) {
+	value := o.Price * int64(units)
 	owner := w.players[o.OwnerID]
-	res := string(o.ResourceID)
-	me, them := "player:"+ps.ID, "player:"+o.OwnerID
-	if o.Side == "sell" {
-		if ps.Player.Credits < total {
-			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-		}
-		if w.cargoFitLocked(ps, o.ResourceID) < fill {
-			return &CmdError{Code: "CARGO_FULL", Message: "Insufficient cargo capacity."}
-		}
-		ps.Player.Credits -= total
-		ps.Player.Cargo[o.ResourceID] += fill
-		if owner != nil {
-			owner.Player.Credits += total
-		}
-		w.recordLedger(ctx, "order_fill_sell", append(
-			moveEntries(me, them, "credits", total),
-			moveEntries(orderEscrow, me, res, int64(fill))...))
+	buyer, seller := ps, owner
+	pays, gives := "player:"+ps.ID, orderEscrow
+	if o.Side == "buy" {
+		buyer, seller = owner, ps
+		pays, gives = orderEscrow, "player:"+ps.ID
+		w.takeForSaleLocked(ps, o.ResourceID, units)
 	} else {
-		if ps.Player.Cargo[o.ResourceID] < fill {
-			return &CmdError{Code: "INSUFFICIENT_ORE", Message: "Insufficient cargo to fill buy order."}
-		}
-		removeCargo(ps, o.ResourceID, fill)
-		ps.Player.Credits += total
-		o.Uncollected += fill
-		w.recordLedger(ctx, "order_fill_buy", append(
-			moveEntries(orderEscrow, me, "credits", total),
-			moveEntries(me, orderEscrow, res, int64(fill))...))
+		ps.Player.Credits -= value
 	}
-	o.Remaining -= fill
+	fee, tax := feeOn(value, catalog.Rules.Market.SaleFeeShare), w.marketTaxLocked(ps, value)
+	entries := moveEntries(pays, "npc:market_fee", "credits", fee)
+	if tax > 0 {
+		st := w.dockedMarketStationLocked(ps)
+		landlord := w.players[st.OwnerID]
+		landlord.Player.Credits += tax
+		landlord.StatsTracker.TotalCreditsEarned += tax
+		landlord.Dirty = true
+		entries = append(entries, moveEntries(pays, "player:"+landlord.ID, "credits", tax)...)
+	}
+	sellerID, buyerID := o.OwnerID, ps.ID
+	if o.Side == "buy" {
+		sellerID, buyerID = ps.ID, o.OwnerID
+	}
+	entries = append(entries, moveEntries(pays, "player:"+sellerID, "credits", value-fee-tax)...)
+	entries = append(entries, moveEntries(gives, "player:"+buyerID, string(o.ResourceID), int64(units))...)
+	w.recordLedger(ctx, "order_trade", entries)
+	name := catalog.Resources[o.ResourceID].Name
+	if seller != nil {
+		seller.Player.Credits += value - fee - tax
+		seller.StatsTracker.TotalCreditsEarned += value - fee - tax
+		w.pushEvent(seller, "success", fmt.Sprintf("Sold %d %s at %d cr each (+%d cr after fees).", units, name, o.Price, value-fee-tax))
+	}
+	if buyer != nil {
+		buyer.addToWarehouse(o.SystemID, o.ResourceID, units)
+		w.pushEvent(buyer, "success", fmt.Sprintf("Bought %d %s at %d cr each. They are in your warehouse in %s.", units, name, o.Price, w.stars[o.SystemID].Name))
+	}
+	o.Remaining -= units
+	w.recordTradeLocked(ctx, o.SystemID, o.ResourceID, units, value, now)
 	if owner != nil {
-		if o.Side == "sell" {
-			w.pushEvent(owner, "success", fmt.Sprintf("%s bought %d %s from you (+%d cr).", ps.Callsign, fill, catalog.Resources[o.ResourceID].Name, total))
-		} else {
-			if w.canCollectLocked(owner, o.SystemID) {
-				w.takeOrderGoodsLocked(ctx, owner, o)
-			}
-			where := "They are in your hold."
-			if o.Uncollected > 0 {
-				where = "Collect them in " + w.stars[o.SystemID].Name + "."
-			}
-			w.pushEvent(owner, "success", fmt.Sprintf("%s sold you %d %s. %s", ps.Callsign, fill, catalog.Resources[o.ResourceID].Name, where))
-		}
 		w.savePlayerLocked(ctx, owner)
 	}
-	w.settleOrderLocked(ctx, i)
+}
+
+// takeForSaleLocked takes goods from the warehouse here first, then the hold.
+func (w *World) takeForSaleLocked(ps *PlayerSession, rid catalog.ResourceID, qty int) {
+	n := min(qty, ps.Warehouses[ps.CurrentSystemID][rid])
+	if n > 0 {
+		ps.takeFromWarehouse(ps.CurrentSystemID, rid, n)
+	}
+	if qty > n {
+		removeCargo(ps, rid, qty-n)
+	}
+}
+
+func (w *World) dockedMarketStationLocked(ps *PlayerSession) *catalog.SharedModularStructure {
+	if ps.Player.DockedStationID == nil {
+		return nil
+	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.ID == *ps.Player.DockedStationID && st.HasMarket {
+			return st
+		}
+	}
 	return nil
 }
 
-func (w *World) collectMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
-	i, err := w.findOrderLocked(raw)
-	if err != nil {
-		return err
+func (w *World) marketTaxLocked(ps *PlayerSession, value int64) int64 {
+	st := w.dockedMarketStationLocked(ps)
+	if st == nil || w.players[st.OwnerID] == nil {
+		return 0
 	}
-	o := &w.orders[i]
-	if o.OwnerID != ps.ID {
-		return &CmdError{Code: "FORBIDDEN", Message: "You do not own this order."}
-	}
-	if o.Uncollected <= 0 {
-		return &CmdError{Code: "NOT_FOUND", Message: "Nothing to collect from this order."}
-	}
-	if !w.canCollectLocked(ps, o.SystemID) {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange in " + w.stars[o.SystemID].Name + " to collect these goods."}
-	}
-	if w.takeOrderGoodsLocked(ctx, ps, o) == 0 {
-		return &CmdError{Code: "CARGO_FULL", Message: "Insufficient cargo capacity."}
-	}
-	w.settleOrderLocked(ctx, i)
-	return nil
+	return int64(math.Floor(float64(value) * st.MarketTaxPercent / 100))
 }
 
-func (w *World) findOrderLocked(raw json.RawMessage) (int, *CmdError) {
+func (w *World) setMarketTaxLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
+	var c struct {
+		StructureID string  `json:"structureId"`
+		Percent     float64 `json:"percent"`
+	}
+	if limit := catalog.Rules.Market.MaxTaxPercent; json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.Percent, 0, limit) {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("Tax must be a whole number from 0 to %.0f%%.", limit)}
+	}
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.ID != c.StructureID {
+			continue
+		}
+		if st.OwnerID != ps.ID {
+			return &CmdError{Code: "FORBIDDEN", Message: "Only the owner may set a station's tax."}
+		}
+		if !st.HasMarket {
+			return &CmdError{Code: "INVALID_INPUT", Message: "This station has no market."}
+		}
+		st.MarketTaxPercent = c.Percent
+		if w.store != nil {
+			js, _ := json.Marshal(st.ModularStructure)
+			_ = w.store.SaveSharedStructure(ctx, *st, string(js))
+		}
+		return nil
+	}
+	return &CmdError{Code: "NOT_FOUND", Message: "Structure not found."}
+}
+
+func (w *World) cancelMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
 	var c struct {
 		OrderID string `json:"orderId"`
 	}
 	_ = json.Unmarshal(raw, &c)
-	for i := range w.orders {
-		if w.orders[i].ID == c.OrderID {
-			return i, nil
+	i := slices.IndexFunc(w.orders, func(o catalog.MarketOrder) bool { return o.ID == c.OrderID })
+	if i < 0 {
+		return &CmdError{Code: "NOT_FOUND", Message: "Order not found."}
+	}
+	if w.orders[i].OwnerID != ps.ID {
+		return &CmdError{Code: "FORBIDDEN", Message: "You do not own this order."}
+	}
+	w.closeOrderLocked(ctx, i)
+	return nil
+}
+
+// closeOrderLocked refunds credits to the owner's wallet and goods to their warehouse. It
+// works wherever they are.
+func (w *World) closeOrderLocked(ctx context.Context, i int) {
+	o := w.orders[i]
+	if ps := w.players[o.OwnerID]; ps != nil {
+		if o.Side == "buy" {
+			refund := o.Price * int64(o.Remaining)
+			ps.Player.Credits += refund
+			w.recordLedger(ctx, "order_cancel_buy", moveEntries(orderEscrow, "player:"+ps.ID, "credits", refund))
+		} else {
+			ps.addToWarehouse(o.SystemID, o.ResourceID, o.Remaining)
+			w.recordLedger(ctx, "order_cancel_sell", moveEntries(orderEscrow, "player:"+ps.ID, string(o.ResourceID), int64(o.Remaining)))
+			w.pushEvent(ps, "info", fmt.Sprintf("%d %s returned to your warehouse in %s.", o.Remaining, catalog.Resources[o.ResourceID].Name, w.stars[o.SystemID].Name))
 		}
+		w.savePlayerLocked(ctx, ps)
 	}
-	return 0, &CmdError{Code: "NOT_FOUND", Message: "Order not found."}
+	o.Remaining = 0
+	w.orders = slices.Delete(w.orders, i, i+1)
+	w.saveOrderLocked(ctx, o, "closed")
 }
 
-// canCollectLocked needs the player docked at a market in the system, or merely present when it
-// no longer has a market they can use, so closing a station can't strand their goods.
-func (w *World) canCollectLocked(ps *PlayerSession, sysID string) bool {
-	if ps.CurrentSystemID != sysID || ps.Player.JumpTransit != nil {
-		return false
-	}
-	return w.hasDockedMarket(ps, w.ensureSystem(sysID)) || !w.hasSystemMarket(ps, sysID)
-}
-
-// takeOrderGoodsLocked moves as many waiting goods as fit into the owner's hold.
-func (w *World) takeOrderGoodsLocked(ctx context.Context, ps *PlayerSession, o *catalog.MarketOrder) int {
-	take := min(o.Uncollected, w.cargoFitLocked(ps, o.ResourceID))
-	if take <= 0 {
-		return 0
-	}
-	o.Uncollected -= take
-	ps.Player.Cargo[o.ResourceID] += take
-	w.recordLedger(ctx, "order_collect", moveEntries(orderEscrow, "player:"+ps.ID, string(o.ResourceID), int64(take)))
-	return take
-}
-
-// collectStrandedGoodsLocked hands over goods on arrival where there is no market left to dock at.
-func (w *World) collectStrandedGoodsLocked(ps *PlayerSession) {
-	if w.hasSystemMarket(ps, ps.CurrentSystemID) {
-		return
-	}
-	ctx := context.Background()
+func (w *World) expireOrdersLocked(ctx context.Context, now int64) {
 	for i := len(w.orders) - 1; i >= 0; i-- {
-		o := &w.orders[i]
-		if o.OwnerID != ps.ID || o.SystemID != ps.CurrentSystemID || o.Uncollected <= 0 {
+		o := w.orders[i]
+		if now-o.CreatedAtMs < catalog.Rules.Market.OrderDays*dayMs {
 			continue
 		}
-		if n := w.takeOrderGoodsLocked(ctx, ps, o); n > 0 {
-			w.pushEvent(ps, "success", fmt.Sprintf("Recovered %d %s left here by a closed market.", n, catalog.Resources[o.ResourceID].Name))
-			w.settleOrderLocked(ctx, i)
+		if ps := w.players[o.OwnerID]; ps != nil {
+			w.pushEvent(ps, "info", fmt.Sprintf("Your order to %s %d %s expired.", o.Side, o.Remaining, catalog.Resources[o.ResourceID].Name))
 		}
+		w.closeOrderLocked(ctx, i)
 	}
 }
 
-// settleOrderLocked saves order i, and drops it once nothing is left to trade or collect.
-func (w *World) settleOrderLocked(ctx context.Context, i int) {
-	o := w.orders[i]
-	status := "open"
-	if o.Remaining <= 0 && o.Uncollected <= 0 {
-		status = "closed"
-		w.orders = append(w.orders[:i], w.orders[i+1:]...)
+func (w *World) dropFinishedOrdersLocked(ctx context.Context, touched []orderFill) {
+	for _, f := range touched {
+		status := "open"
+		if w.orders[f.index].Remaining <= 0 {
+			status = "closed"
+		}
+		w.saveOrderLocked(ctx, w.orders[f.index], status)
 	}
+	w.orders = slices.DeleteFunc(w.orders, func(o catalog.MarketOrder) bool { return o.Remaining <= 0 })
+}
+
+func (w *World) saveOrderLocked(ctx context.Context, o catalog.MarketOrder, status string) {
 	if w.store != nil {
 		_ = w.store.SaveMarketOrder(ctx, o, status)
 	}
+}
+
+// upgradeOrdersLocked moves goods that used to wait on orders into warehouses, and drops
+// orders placed before amounts were limited, whose escrow may never have been paid.
+func (w *World) upgradeOrdersLocked(ctx context.Context) {
+	keep := w.orders[:0]
+	for _, o := range w.orders {
+		if o.Price > maxOrderPrice || o.Quantity > maxOrderQuantity {
+			if o.Side == "sell" {
+				o.Uncollected += o.Remaining
+			}
+			o.Remaining = 0
+		}
+		if ps := w.players[o.OwnerID]; ps != nil && o.Uncollected > 0 {
+			ps.addToWarehouse(o.SystemID, o.ResourceID, o.Uncollected)
+			w.recordLedger(ctx, "order_collect", moveEntries(orderEscrow, "player:"+ps.ID, string(o.ResourceID), int64(o.Uncollected)))
+			w.savePlayerLocked(ctx, ps)
+			o.Uncollected = 0
+			status := "open"
+			if o.Remaining <= 0 {
+				status = "closed"
+			}
+			w.saveOrderLocked(ctx, o, status)
+		}
+		if o.Remaining > 0 {
+			keep = append(keep, o)
+		}
+	}
+	w.orders = keep
+}
+
+// recordTradeLocked adds a trade to the day's total for the price history.
+func (w *World) recordTradeLocked(ctx context.Context, sysID string, rid catalog.ResourceID, units int, value, now int64) {
+	if w.history[sysID] == nil {
+		w.history[sysID] = map[catalog.ResourceID][]catalog.TradeDay{}
+	}
+	days, day := w.history[sysID][rid], now-now%dayMs
+	if len(days) == 0 || days[len(days)-1].DayMs != day {
+		days = append(days, catalog.TradeDay{DayMs: day})
+		days = days[max(0, len(days)-historyDays):]
+	}
+	d := &days[len(days)-1]
+	d.Units += int64(units)
+	d.Value += value
+	w.history[sysID][rid] = days
+	if w.store != nil {
+		_ = w.store.SaveTradeDay(ctx, store.TradeDayRow{SystemID: sysID, ResourceID: string(rid), TradeDay: *d})
+	}
+}
+
+func (w *World) loadHistory(ctx context.Context) error {
+	rows, err := w.store.LoadTradeDays(ctx, time.Now().UnixMilli()-historyDays*dayMs)
+	for _, r := range rows {
+		if w.history[r.SystemID] == nil {
+			w.history[r.SystemID] = map[catalog.ResourceID][]catalog.TradeDay{}
+		}
+		rid := catalog.ResourceID(r.ResourceID)
+		w.history[r.SystemID][rid] = append(w.history[r.SystemID][rid], r.TradeDay)
+	}
+	return err
 }

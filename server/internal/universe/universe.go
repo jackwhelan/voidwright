@@ -475,6 +475,13 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			if star.Security == catalog.SecurityDeepVoid {
 				dName = fmt.Sprintf("Precursor Vault %d", i+1)
 			}
+			if !holdsRelics(star, i, relicSaltDerelict) {
+				delete(loot, catalog.ResourceRelic)
+			}
+			returned := delta != nil && containsString(delta.ReturnedDerelictIDs, did)
+			if returned {
+				alreadySalvaged, loot = false, map[catalog.ResourceID]int{catalog.ResourceRelic: 1}
+			}
 			if alreadySalvaged {
 				loot = make(map[catalog.ResourceID]int)
 			}
@@ -484,7 +491,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			}
 			derelicts = append(derelicts, catalog.DerelictEntity{
 				ID: did, Name: dName, X: dx, Y: dy, Radius: 26,
-				Salvaged: alreadySalvaged, SalvageProgress: salvProg, Loot: loot,
+				Salvaged: alreadySalvaged, SalvageProgress: salvProg, Loot: loot, Returned: returned,
 			})
 		}
 
@@ -527,6 +534,9 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			if isSentinel {
 				loot[catalog.ResourceRelic] = 1
 				loot[catalog.ResourceAetherite] = rng.Int(4, 7)
+				if !holdsRelics(star, i, relicSaltSentinel) {
+					delete(loot, catalog.ResourceRelic)
+				}
 			} else {
 				loot[catalog.ResourceHelion3] = rng.Int(4, 8)
 				loot[catalog.ResourceDeuterium] = rng.Int(3, 6)
@@ -562,6 +572,29 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		Projectiles: make([]catalog.ProjectileEntity, 0),
 		Beams:       make([]catalog.BeamEffect, 0),
 	}
+}
+
+const (
+	relicSaltDerelict = 7717
+	relicSaltSentinel = 7718
+)
+
+// holdsRelics uses its own hash rather than the system's random sequence, so changing the
+// chance moves nothing else on the map.
+func holdsRelics(star catalog.StarSystemDef, i int, salt int32) bool {
+	return float64(prng.HashCoords(star.Seed, int32(i), 0, salt))/4294967296 < catalog.Rules.Map.RelicChance[star.Security]
+}
+
+// RelicsIn counts the relics left to find in a system.
+func RelicsIn(sys *catalog.ActiveSystemState) int {
+	n := 0
+	for _, d := range sys.Derelicts {
+		n += d.Loot[catalog.ResourceRelic]
+	}
+	for _, d := range sys.Drones {
+		n += d.Loot[catalog.ResourceRelic]
+	}
+	return n
 }
 
 // ReplenishSystemAsteroids tops up partial veins and respawns up to 2 depleted veins per cycle across all security zones.

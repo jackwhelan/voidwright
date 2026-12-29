@@ -182,6 +182,8 @@ export interface DerelictEntity {
   salvaged: boolean;
   salvageProgress: number; // 0..1
   loot: Partial<Record<ResourceId, number>>;
+  /** Refilled with a relic since it was looted. */
+  returned?: boolean;
 }
 
 export interface WreckEntity {
@@ -336,6 +338,7 @@ export interface SystemDelta {
   asteroidAmounts: Record<string, number>;
   destroyedDroneIds: string[];
   salvagedDerelictIds: string[];
+  returnedDerelictIds?: string[];
   wrecks: WreckEntity[];
 }
 
@@ -425,6 +428,8 @@ export interface ModularStructure {
   storageCapacity: number;
   turretDps: number;
   storage: Partial<Record<ResourceId, number>>;
+  /** What the owner takes from sales between players here (multiplayer). */
+  marketTaxPercent?: number;
 }
 
 export type ResearchId =
@@ -440,6 +445,8 @@ export interface ResearchDef {
   name: string;
   costCredits: number;
   costRelics: number;
+  /** Extra AI ships this allows. */
+  fleetSlots?: number;
   prereq?: ResearchId;
   summary: string;
   effectLabel: string;
@@ -477,6 +484,12 @@ export interface AutomatedShip {
   y: number;
   angle: number;
   fireCooldown?: number;
+}
+
+/** The deep deposit of one resource in one system, worked by AI miners. */
+export interface OreReserve {
+  left: number;
+  max: number;
 }
 
 export interface MarketQuote {
@@ -538,8 +551,13 @@ export interface MarketOrder {
   quantity: number;
   remaining: number;
   createdAtMs: number;
-  /** Goods waiting for the owner to collect in this system (only sent to the owner). */
-  uncollected?: number;
+}
+
+/** Trades between players in one resource and system on one UTC day. */
+export interface TradeDay {
+  dayMs: number;
+  units: number;
+  value: number;
 }
 
 export interface ContractItem {
@@ -592,6 +610,7 @@ export interface MultiplayerSnapshotExt {
   discoveries: Record<string, SystemDiscovery>;
   marketOrders: MarketOrder[];
   contracts: ContractItem[];
+  marketHistory?: Partial<Record<ResourceId, TradeDay[]>>;
   bpcs: BlueprintCopy[];
   chat: ChatMessage[];
 }
@@ -651,6 +670,15 @@ export interface SimStateSnapshot {
     relicsRecovered: number;
     totalCreditsEarned: number;
   };
+  /** System id -> goods the player keeps there. */
+  warehouses: Record<string, Partial<Record<ResourceId, number>>>;
+  /** Credits the exchange will still pay this player for now. */
+  exchangeAllowance: number;
+  fleetLimit: number;
+  /** AI ships have stopped because upkeep could not be paid. */
+  fleetUnpaid: boolean;
+  /** Deposits the player's AI miners are working. */
+  oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
   multiplayer?: MultiplayerSnapshotExt;
 }
 
@@ -668,7 +696,9 @@ export type SimCommand =
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number }
   | { type: 'CANCEL_JUMP' }
-  | { type: 'SELL_CARGO'; resourceId?: ResourceId }
+  | { type: 'SELL_CARGO'; resourceId?: ResourceId; from?: 'hold' | 'warehouse' }
+  | { type: 'DEPOSIT_GOODS'; resourceId: ResourceId; units?: number }
+  | { type: 'WITHDRAW_GOODS'; resourceId: ResourceId; units?: number }
   | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }
   | { type: 'REFINE_DEUTERIUM'; units?: number }
   | { type: 'REFUEL' }
@@ -695,10 +725,9 @@ export type SimCommand =
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
-  | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number }
+  | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number; /** Trade now or not at all. */ immediate?: boolean }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
-  | { type: 'FILL_MARKET_ORDER'; orderId: string; quantity: number }
-  | { type: 'COLLECT_MARKET_ORDER'; orderId: string }
+  | { type: 'SET_MARKET_TAX'; structureId: string; percent: number }
   | { type: 'P2P_TRANSFER'; targetCallsign: string; credits?: number; resourceId?: ResourceId; quantity?: number }
   | {
       type: 'CREATE_CONTRACT';

@@ -5,14 +5,15 @@ import {
   INSURANCE_POLICIES,
   MODULES,
   REPAIR_PRICE_PER_HP,
+  RESOURCE_IDS,
   RESOURCE_LIST,
   RESOURCES,
 } from './catalog';
 import {
-  applyMarketTradeImpact,
   clampMarketMultiplier,
   computeRelayLinks,
   getMarketQuotes,
+  getOrCreateMarket,
   getStorageUsed,
   hasSystemMarket,
   isResourceMineableInSystem,
@@ -22,6 +23,18 @@ import {
   stepActiveSystemFleet,
   stepEmpireMacro,
 } from './empire';
+import {
+  fillWarehouse,
+  getFleetLimit,
+  getReserve,
+  pricePurchase,
+  priceSale,
+  takeFromWarehouse,
+  takeGoods,
+  type Reserves,
+  type UpkeepState,
+  type Warehouses,
+} from './exchange';
 import {
   canResizeStructureStorage,
   computeGridUpgradeDeltaCost,
@@ -73,7 +86,7 @@ import type {
   TelemetryEvent,
   WreckEntity,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem } from './universe';
+import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics } from './universe';
 
 export { computeJumpDurationSec, formatEta } from './queries';
 
@@ -159,6 +172,10 @@ export class VoidwrightSim {
   private structures: ModularStructure[] = [];
   private fleetShips: AutomatedShip[] = [];
   private markets: Map<string, LocalMarketState> = new Map();
+  private warehouses: Warehouses = {};
+  private reserves: Reserves = {};
+  private exchangeAllowance = RULES.market.allowanceMax;
+  private upkeep: UpkeepState = { accum: 0, unpaid: false };
   private unlockedResearch: ResearchId[] = [];
   private activeSystem: ActiveSystemState;
   private player: PlayerState;
@@ -200,7 +217,7 @@ export class VoidwrightSim {
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
-    const generated = generateArchipelago(worldSeed, 1);
+    const generated = generateArchipelago(worldSeed);
     this.stars = generated.stars;
     this.clusters = generated.clusters;
 
@@ -338,6 +355,7 @@ export class VoidwrightSim {
       if (req <= 0) continue;
       let have = this.player.cargo[rid] ?? 0;
       if (allowLocalDepots) {
+        have += this.warehouses[sysId]?.[rid] ?? 0;
         for (const op of this.outposts) {
           if (op.systemId === sysId) have += op.storage[rid] ?? 0;
         }
@@ -370,6 +388,12 @@ export class VoidwrightSim {
         rem -= fromCargo;
       }
       if (!allowLocalDepots || rem <= 0) continue;
+
+      const fromWarehouse = Math.min(rem, this.warehouses[sysId]?.[rid] ?? 0);
+      if (fromWarehouse > 0) {
+        takeFromWarehouse(this.warehouses, sysId, rid, fromWarehouse);
+        rem -= fromWarehouse;
+      }
 
       for (const op of this.outposts) {
         if (op.systemId !== sysId || rem <= 0) continue;
@@ -492,7 +516,12 @@ export class VoidwrightSim {
         break;
 
       case 'SELL_CARGO':
-        this.sellCargo(cmd.resourceId);
+        this.sellCargo(cmd.resourceId, cmd.from);
+        break;
+
+      case 'DEPOSIT_GOODS':
+      case 'WITHDRAW_GOODS':
+        this.moveWarehouseGoods(cmd.resourceId, cmd.units, cmd.type === 'DEPOSIT_GOODS');
         break;
 
       case 'BUY_CARGO':
@@ -600,6 +629,8 @@ export class VoidwrightSim {
   }
 
   private stepMacro(dt: number, suppressEvents = false): void {
+    const m = RULES.market;
+    this.exchangeAllowance = Math.min(m.allowanceMax, this.exchangeAllowance + (m.allowancePerHour * dt) / 3600);
     stepEmpireMacro(
       {
         outposts: this.outposts,
@@ -608,6 +639,13 @@ export class VoidwrightSim {
         markets: this.markets,
         stars: this.stars,
         unlockedResearch: this.unlockedResearch,
+        warehouses: this.warehouses,
+        reserves: this.reserves,
+        upkeep: this.upkeep,
+        credits: () => this.player.credits,
+        payCredits: (amount) => {
+          this.player.credits -= amount;
+        },
         addPlayerCredits: (amount) => {
           this.player.credits += amount;
           this.statsTracker.totalCreditsEarned += amount;
@@ -619,6 +657,37 @@ export class VoidwrightSim {
       },
       dt,
     );
+  }
+
+  /** Now and then a looted deep void derelict elsewhere holds a relic again. */
+  private maybeReturnRelic(sec: number, roll: number): void {
+    if (roll >= (RULES.map.relicsPerPlayerWeek * sec) / (7 * 24 * 3600)) return;
+    const looted: Array<[SystemDelta, string]> = [];
+    for (const [id, delta] of this.deltas) {
+      if (id === this.activeSystem.star.id || this.stars.get(id)?.security !== 'DEEP_VOID') continue;
+      for (const der of delta.salvagedDerelictIds) looted.push([delta, der]);
+    }
+    if (looted.length === 0) return;
+    const [delta, der] = looted[Math.floor(Math.random() * looted.length)];
+    delta.salvagedDerelictIds = delta.salvagedDerelictIds.filter((d) => d !== der);
+    delta.returnedDerelictIds = [...(delta.returnedDerelictIds ?? []), der];
+  }
+
+  /** Names the nearest systems in scan range that hold relics. */
+  private reportRelicSignals(rangeLY: number): void {
+    const here = this.activeSystem.star;
+    const names = Array.from(this.stars.values())
+      .map((star) => ({ star, ly: Math.hypot(star.x - here.x, star.y - here.y) }))
+      .filter(({ star, ly }) => {
+        if (ly > rangeLY || star.security === 'CORE') return false;
+        const sys = star.id === here.id ? this.activeSystem : hydrateStarSystem(star, this.deltas.get(star.id));
+        return countRelics(sys) > 0;
+      })
+      .sort((a, b) => a.ly - b.ly)
+      .slice(0, 3)
+      .map(({ star }) => star.name);
+    if (names.length > 0) this.pushEvent('success', `Precursor signals: ${names.join(', ')}.`);
+    else this.pushEvent('info', 'No Precursor signals in scan range.');
   }
 
   private replenishActiveAsteroids(): void {
@@ -660,6 +729,7 @@ export class VoidwrightSim {
     while (this.replenishAccum >= 30) {
       this.replenishAccum -= 30;
       this.replenishActiveAsteroids();
+      this.maybeReturnRelic(30, Math.random());
     }
 
     // Advance planet orbits
@@ -1071,7 +1141,7 @@ export class VoidwrightSim {
     this.activeSystem.projectiles = remainingProj;
   }
 
-  private handleDroneDestroyed(drone: DroneEntity, awardBounty: boolean): void {
+  private handleDroneDestroyed(drone: DroneEntity, byDefenses: boolean): void {
     if (!this.activeSystem.drones.some((d) => d.id === drone.id)) return;
     this.activeSystem.drones = this.activeSystem.drones.filter((d) => d.id !== drone.id);
     this.statsTracker.dronesDestroyed += 1;
@@ -1088,11 +1158,8 @@ export class VoidwrightSim {
     this.activeSystem.wrecks.push(wreck);
     if (this.player.selectedTargetId === drone.id) this.player.selectedTargetId = wreck.id;
 
-    if (awardBounty) {
-      const bounty = RULES.bounties.defense[drone.variant];
-      this.player.credits += bounty;
-      this.statsTracker.totalCreditsEarned += bounty;
-      this.pushEvent('success', `${drone.name} neutralized by orbital defense (+${bounty} cr)!`);
+    if (byDefenses) {
+      this.pushEvent('success', `${drone.name} neutralized by orbital defense!`);
     } else {
       this.pushEvent('success', `${drone.name} neutralized! Salvageable wreck drifting nearby.`);
     }
@@ -1219,6 +1286,7 @@ export class VoidwrightSim {
         `Ping complete (${stats.scanRangeLY.toFixed(0)} LY radius). No uncharted stars in range — move to Core edge or upgrade Deep Scanner.`,
       );
     }
+    this.reportRelicSignals(stats.scanRangeLY);
   }
 
   private initiateJump(targetSystemId: string): void {
@@ -1321,6 +1389,13 @@ export class VoidwrightSim {
       this.pushEvent('info', `Arrived in ${targetStar.name}.`);
     }
 
+    if (!hasSystemMarket(targetStar.id, this.stars, this.structures)) {
+      for (const id of RESOURCE_IDS) {
+        const n = this.withdraw(id, this.warehouses[targetStar.id]?.[id] ?? 0);
+        if (n > 0) this.pushEvent('success', `Recovered ${n} ${RESOURCES[id].name} left here by a closed market.`);
+      }
+    }
+
     const stats = this.getComputedStats();
     if (targetStar.hazardLevel > stats.hazardRating) {
       this.pushEvent(
@@ -1351,7 +1426,7 @@ export class VoidwrightSim {
     this.pushEvent('info', `Undocked from ${caps.name || 'station'}.`);
   }
 
-  private sellCargo(resourceId?: ResourceId): void {
+  private sellCargo(resourceId?: ResourceId, from?: 'hold' | 'warehouse'): void {
     const caps = this.getDockedCapabilities();
     if (!caps.docked || !caps.hasMarket) {
       this.pushEvent('warn', 'Dock at Cradle Exchange or a Trade Exchange station to sell cargo.');
@@ -1359,29 +1434,67 @@ export class VoidwrightSim {
     }
     if (resourceId && !RESOURCES[resourceId]) return;
 
-    const quotes = getMarketQuotes(this.markets, this.activeSystem.star, this.outposts);
-    const keys: ResourceId[] = resourceId
-      ? [resourceId]
-      : (Object.keys(this.player.cargo) as ResourceId[]);
+    const systemId = this.activeSystem.star.id;
+    const goods = (from === 'warehouse' ? this.warehouses[systemId] : this.player.cargo) ?? {};
+    const market = getOrCreateMarket(this.markets, this.activeSystem.star, this.outposts);
     let totalEarned = 0;
-    let soldFrontier = false;
+    let unsold = 0;
 
-    for (const id of keys) {
-      const qty = this.player.cargo[id] ?? 0;
+    for (const id of resourceId ? [resourceId] : RESOURCE_IDS) {
+      const qty = goods[id] ?? 0;
       if (qty <= 0) continue;
-      totalEarned += qty * quotes[id].sellPrice;
-      if (RESOURCES[id].tier >= 2) soldFrontier = true;
-      delete this.player.cargo[id];
-      applyMarketTradeImpact(this.markets, this.activeSystem.star, id, qty, this.outposts);
+      const sale = priceSale(id, market.multipliers[id], qty, this.exchangeAllowance);
+      unsold += qty - sale.sold;
+      if (sale.sold === 0) continue;
+      if (from === 'warehouse') takeFromWarehouse(this.warehouses, systemId, id, sale.sold);
+      else takeGoods(this.player.cargo, id, sale.sold);
+      market.multipliers[id] = sale.multiplier;
+      this.exchangeAllowance = Math.max(0, this.exchangeAllowance - sale.credits);
+      totalEarned += sale.credits;
+      if (RESOURCES[id].tier >= 2) this.milestonesFlags.returnedFrontierLoot = true;
     }
 
     if (totalEarned > 0) {
       this.player.credits += totalEarned;
       this.statsTracker.totalCreditsEarned += totalEarned;
       this.milestonesFlags.minedAndSold = true;
-      if (soldFrontier) this.milestonesFlags.returnedFrontierLoot = true;
       this.pushEvent('success', `Sold cargo for +${totalEarned.toLocaleString()} cr.`);
     }
+    if (unsold > 0) {
+      this.pushEvent('warn', `The exchange has reached its limit for you: ${unsold} units unsold. Come back later.`);
+    }
+  }
+
+  /** Moves goods between the hold and the warehouse here; everything that fits if units is absent. */
+  private moveWarehouseGoods(resourceId: ResourceId, units: number | undefined, deposit: boolean): void {
+    if (!RESOURCES[resourceId] || (units !== undefined && (!Number.isInteger(units) || units <= 0))) return;
+    const systemId = this.activeSystem.star.id;
+    const caps = this.getDockedCapabilities();
+    const stranded = !deposit && !hasSystemMarket(systemId, this.stars, this.structures);
+    if (!(caps.docked && caps.hasMarket) && !stranded) {
+      this.pushEvent('warn', 'Dock at an Exchange to use its warehouse.');
+      return;
+    }
+    const have = (deposit ? this.player.cargo : this.warehouses[systemId])?.[resourceId] ?? 0;
+    const want = Math.min(have, units ?? have);
+    if (want <= 0) return;
+    if (deposit) {
+      const n = fillWarehouse(this.warehouses, systemId, resourceId, want);
+      if (n > 0) takeGoods(this.player.cargo, resourceId, n);
+      else this.pushEvent('warn', 'Your warehouse here is full.');
+    } else if (this.withdraw(resourceId, want) === 0) {
+      this.pushEvent('warn', 'Insufficient cargo capacity.');
+    }
+  }
+
+  private withdraw(resourceId: ResourceId, want: number): number {
+    const free = this.getComputedStats().cargoCapacity - this.getCargoUsed();
+    const n = Math.max(0, Math.min(want, Math.floor((free + 1e-9) / RESOURCES[resourceId].volumePerUnit)));
+    if (n > 0) {
+      takeFromWarehouse(this.warehouses, this.activeSystem.star.id, resourceId, n);
+      this.player.cargo[resourceId] = (this.player.cargo[resourceId] ?? 0) + n;
+    }
+    return n;
   }
 
   private buyCargo(resourceId: ResourceId, units: number): void {
@@ -1393,7 +1506,7 @@ export class VoidwrightSim {
     const res = RESOURCES[resourceId];
     if (!res) return;
     if (!RESOURCES[resourceId]?.buyable) {
-      this.pushEvent('warn', 'Precursor Relics cannot be purchased — salvage Derelicts or Sentinels.');
+      this.pushEvent('warn', `The exchange does not sell ${res.name}.`);
       return;
     }
     if (!Number.isFinite(units) || !Number.isInteger(units) || units <= 0) return;
@@ -1405,8 +1518,8 @@ export class VoidwrightSim {
       return;
     }
 
-    const quotes = getMarketQuotes(this.markets, this.activeSystem.star, this.outposts);
-    const totalCost = quotes[resourceId].buyPrice * units;
+    const market = getOrCreateMarket(this.markets, this.activeSystem.star, this.outposts);
+    const { credits: totalCost, multiplier } = pricePurchase(resourceId, market.multipliers[resourceId], units);
     if (this.player.credits < totalCost) {
       this.pushEvent('warn', `Need ${totalCost.toLocaleString()} cr to buy ${units} ${res.shortName}.`);
       return;
@@ -1414,7 +1527,7 @@ export class VoidwrightSim {
 
     this.player.credits -= totalCost;
     this.player.cargo[resourceId] = (this.player.cargo[resourceId] ?? 0) + units;
-    applyMarketTradeImpact(this.markets, this.activeSystem.star, resourceId, -units, this.outposts);
+    market.multipliers[resourceId] = multiplier;
     this.pushEvent('success', `Bought ${units} ${res.name} (-${totalCost.toLocaleString()} cr).`);
   }
 
@@ -1836,6 +1949,9 @@ export class VoidwrightSim {
       if (!RESOURCES[rid] || !isResourceMineableInSystem(rid, target)) {
         return { ok: false, error: `${rid} cannot be mined by AI in ${target.name} (${target.security}).`, resolvedResource: rid };
       }
+      if (!getReserve(this.reserves, target, rid)) {
+        return { ok: false, error: `There is no ${RESOURCES[rid].name} in ${target.name}.`, resolvedResource: rid };
+      }
       return { ok: true, resolvedResource: rid };
     }
     if (role === 'hauler') {
@@ -1865,6 +1981,11 @@ export class VoidwrightSim {
     }
     const def = FLEET_SHIP_DEFS[role];
     if (!def) return;
+    const limit = getFleetLimit(this.unlockedResearch);
+    if (this.fleetShips.length >= limit) {
+      this.pushEvent('warn', `You can run ${limit} AI ships. Research raises the limit.`);
+      return;
+    }
 
     const check = this.validateFleetAssignment(role, homeSystemId, targetSystemId, resourceId);
     if (!check.ok) {
@@ -2116,6 +2237,7 @@ export class VoidwrightSim {
     const aliveDrones = new Set(this.activeSystem.drones.map((d) => d.id));
     existing.destroyedDroneIds = fresh.drones.filter((d) => !aliveDrones.has(d.id)).map((d) => d.id);
     existing.salvagedDerelictIds = this.activeSystem.derelicts.filter((d) => d.salvaged).map((d) => d.id);
+    existing.returnedDerelictIds = this.activeSystem.derelicts.filter((d) => d.returned && !d.salvaged).map((d) => d.id);
     existing.wrecks = this.activeSystem.wrecks.map((w) => ({ ...w, cargo: { ...w.cargo } }));
 
     this.deltas.set(star.id, existing);
@@ -2309,7 +2431,22 @@ export class VoidwrightSim {
       events: this.events,
       milestones: this.getMilestones(),
       statsTracker: { ...this.statsTracker },
+      warehouses: this.warehouses,
+      exchangeAllowance: Math.floor(this.exchangeAllowance),
+      fleetLimit: getFleetLimit(this.unlockedResearch),
+      fleetUnpaid: this.upkeep.unpaid,
+      oreReserves: this.getFleetReserves(),
     };
+  }
+
+  private getFleetReserves(): Reserves {
+    const out: Reserves = {};
+    for (const ship of this.fleetShips) {
+      const star = this.stars.get(ship.targetSystemId);
+      const reserve = ship.role === 'miner' && star ? getReserve(this.reserves, star, ship.resourceId) : undefined;
+      if (reserve) (out[ship.targetSystemId] ??= {})[ship.resourceId] = reserve;
+    }
+    return out;
   }
 
   exportSaveData(): string {
@@ -2336,6 +2473,10 @@ export class VoidwrightSim {
       fleetShips: this.fleetShips,
       unlockedResearch: this.unlockedResearch,
       markets: marketsObj,
+      warehouses: this.warehouses,
+      reserves: this.reserves,
+      exchangeAllowance: this.exchangeAllowance,
+      upkeep: this.upkeep,
       nextWreckId: this.nextWreckId,
       nextOutpostId: this.nextOutpostId,
       nextStructureId: this.nextStructureId,
@@ -2360,6 +2501,10 @@ export class VoidwrightSim {
         fleetShips?: AutomatedShip[];
         unlockedResearch?: ResearchId[];
         markets?: Record<string, LocalMarketState>;
+        warehouses?: Warehouses;
+        reserves?: Reserves;
+        exchangeAllowance?: number;
+        upkeep?: UpkeepState;
         nextWreckId?: number;
         nextOutpostId?: number;
         nextStructureId?: number;
@@ -2400,6 +2545,11 @@ export class VoidwrightSim {
           sim.markets.set(id, { systemId: id, multipliers: clamped });
         }
       }
+
+      sim.warehouses = data.warehouses ?? {};
+      sim.reserves = data.reserves ?? {};
+      sim.exchangeAllowance = data.exchangeAllowance ?? RULES.market.allowanceMax;
+      sim.upkeep = data.upkeep ?? { accum: 0, unpaid: false };
 
       const targetStar =
         sim.stars.get(data.currentSystemId ?? CORE_HOME_SYSTEM_ID) ?? sim.stars.get(CORE_HOME_SYSTEM_ID)!;
@@ -2449,10 +2599,10 @@ export class VoidwrightSim {
       sim.nextStructureId = Math.max(1, typeof data.nextStructureId === 'number' ? data.nextStructureId : 1, maxStruct + 1);
       sim.nextFleetShipId = Math.max(1, typeof data.nextFleetShipId === 'number' ? data.nextFleetShipId : 1, maxFleet + 1);
 
-      // Chunked offline catch-up (<= 4s per step, capped at 3600s)
+      // Chunked offline catch-up (<= 4s per step, capped at offlineHours)
       const awaySec =
         typeof data.savedAtMs === 'number' && Number.isFinite(data.savedAtMs)
-          ? Math.max(0, Math.min(3600, (Date.now() - data.savedAtMs) / 1000))
+          ? Math.max(0, Math.min(RULES.player.offlineHours * 3600, (Date.now() - data.savedAtMs) / 1000))
           : 0;
       if (awaySec > 0) {
         const creditsBefore = sim.player.credits;

@@ -19,9 +19,9 @@ const maxReportDays = 90
 
 var ErrInvalidReportDays = fmt.Errorf("days must be between 1 and %d", maxReportDays)
 
-// Reasons that make up trade. Fleet sales go to the exchange, never to players.
+// Reasons that make up trade, including those only found in older ledgers.
 var (
-	playerTradeReasons = []string{"order_fill_buy", "order_fill_sell", "relay_toll", "contract_payout"}
+	playerTradeReasons = []string{"order_trade", "order_fill_buy", "order_fill_sell", "relay_toll", "contract_payout"}
 	npcTradeReasons    = []string{"market_sell", "market_buy", "fleet_miner_sell", "fleet_hauler_sell"}
 )
 
@@ -207,7 +207,8 @@ func (r EconomyReport) Print(out io.Writer) {
 
 var reasonNames = map[string]string{
 	"fleet_miner_sell": "AI miner sales", "fleet_hauler_sell": "AI hauler sales", "fleet_escort_patrol": "AI escort patrols",
-	"fleet_escort_bounty": "AI escort kills", "colony_tax": "Colony taxes", "market_sell": "Sold to exchange",
+	"fleet_escort_bounty": "AI escort kills", "fleet_upkeep": "AI ship upkeep", "listing_fee": "Market listing fees", "order_trade": "Market sale fees",
+	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange",
 	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
 	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "build_structure": "Stations",

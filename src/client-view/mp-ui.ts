@@ -1,6 +1,6 @@
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
-import { computeCargoUsed } from '../sim-core/queries';
+import { RULES } from '../sim-core/rules';
 import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import type { ConnectionState, TransportMode } from './transport';
@@ -85,12 +85,28 @@ export function renderMpSettingsHtml(
   `;
 }
 
-/** How much of another player's order you can trade right now: limited by your cargo, or your hold and credits. */
+/** How much of another player's order you can trade right now: limited by your goods here, or your credits. */
 export function getFillableUnits(snap: SimStateSnapshot, o: MarketOrder): number {
-  if (o.side === 'buy') return Math.min(o.remaining, snap.player.cargo[o.resourceId] ?? 0);
-  const free = snap.stats.cargoCapacity - computeCargoUsed(snap.player.cargo);
-  const fits = Math.floor((free + 1e-9) / RESOURCES[o.resourceId].volumePerUnit);
-  return Math.max(0, Math.min(o.remaining, fits, Math.floor(snap.player.credits / o.price)));
+  if (o.side === 'sell') return Math.max(0, Math.min(o.remaining, Math.floor(snap.player.credits / o.price)));
+  const stored = snap.warehouses[snap.currentSystemId]?.[o.resourceId] ?? 0;
+  return Math.min(o.remaining, stored + (snap.player.cargo[o.resourceId] ?? 0));
+}
+
+function renderPriceHistoryHtml(snap: SimStateSnapshot): string {
+  const history = snap.multiplayer?.marketHistory ?? {};
+  const rows = RESOURCE_LIST.map((r) => {
+    const days = history[r.id] ?? [];
+    if (days.length === 0) return '';
+    const list = days
+      .slice()
+      .reverse()
+      .map((d) => {
+        const date = new Date(d.dayMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        return `${date}: <strong>${Math.round(d.value / d.units).toLocaleString()} cr</strong> ×${d.units.toLocaleString()}`;
+      });
+    return `<div class="vw-list-row"><strong style="color:${r.color}">${escapeHtml(r.name)}</strong><span class="vw-mono-dim">${list.join(' · ')}</span></div>`;
+  }).join('');
+  return rows ? `<div class="vw-card" data-testid="price-history"><div class="vw-card-title">Average Price, Last 7 Days</div>${rows}</div>` : '';
 }
 
 export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
@@ -99,22 +115,27 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
 
   const here = snap.currentSystemId;
   const systemName = (id: string) => snap.knownStars.find((s) => s.id === id)?.name ?? id;
-  const resName = (o: MarketOrder) => RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId);
   const orderLine = (o: MarketOrder) =>
-    `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side.toUpperCase()}</strong>
-          ${o.remaining}/${o.quantity} ${resName(o)} @ <strong>${o.price} cr</strong>`;
+    `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side === 'buy' ? 'WANTED' : 'FOR SALE'}</strong>
+          ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
   const cancelBtn = (o: MarketOrder) =>
     `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
 
-  const local = mp.marketOrders.filter((o) => o.systemId === here && o.remaining > 0);
-  const remote = mp.marketOrders.filter((o) => o.systemId !== here && o.remaining > 0);
-  const pickups = mp.marketOrders.filter((o) => (o.uncollected ?? 0) > 0);
+  // Best offers first: the cheapest goods for sale, and the highest price wanted.
+  const local = mp.marketOrders
+    .filter((o) => o.systemId === here)
+    .sort(
+      (a, b) =>
+        RESOURCE_LIST.findIndex((r) => r.id === a.resourceId) - RESOURCE_LIST.findIndex((r) => r.id === b.resourceId) ||
+        a.side.localeCompare(b.side) ||
+        (a.side === 'sell' ? a.price - b.price : b.price - a.price),
+    );
+  const remote = mp.marketOrders.filter((o) => o.systemId !== here);
 
   const rows = local
     .map((o) => {
-      const verb = o.side === 'sell' ? 'Buy' : 'Sell';
       const units = getFillableUnits(snap, o);
-      const blocked = o.side === 'buy' ? 'None to sell' : snap.player.credits < o.price ? 'Not enough cr' : 'Hold full';
+      const blocked = o.side === 'buy' ? 'None to sell' : 'Not enough cr';
       return `
       <div class="vw-list-row">
         <div>
@@ -124,20 +145,10 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
         ${
           o.ownerId === mp.playerId
             ? cancelBtn(o)
-            : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}:${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${verb} ${units}` : blocked}</button>`
+            : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}" data-units="${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${o.side === 'sell' ? 'Buy' : 'Sell'} ${units}` : blocked}</button>`
         }
       </div>`;
     })
-    .join('');
-
-  const pickupRows = pickups
-    .map(
-      (o) => `
-      <div class="vw-list-row">
-        <div><strong>${o.uncollected} ${resName(o)}</strong><div class="vw-mono-dim">in ${escapeHtml(systemName(o.systemId))}</div></div>
-        ${o.systemId === here ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-collect-ord="${escapeHtml(o.id)}">Collect</button>` : '<span class="vw-mono-dim">Dock there to collect</span>'}
-      </div>`,
-    )
     .join('');
 
   const remoteRows = remote
@@ -150,10 +161,14 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
     )
     .join('');
 
+  const m = RULES.market;
+  const station = mp.sharedStructures?.find((s) => s.id === snap.player.dockedStationId);
+  const tax = station?.marketTaxPercent ?? 0;
+  const isOwner = station?.hasMarket && station.ownerId === mp.playerId;
+
   return `
-    ${pickupRows ? `<div class="vw-card" data-testid="order-pickups"><div class="vw-card-title">Goods to Collect</div>${pickupRows}</div>` : ''}
     <div class="vw-card" data-testid="orders-panel">
-      <div class="vw-card-title">Post Station Order</div>
+      <div class="vw-card-title">Place an Order</div>
       <div class="vw-form-grid">
         <select id="mp-ord-side" class="vw-input"><option value="buy">Buy</option><option value="sell">Sell</option></select>
         <select id="mp-ord-res" class="vw-input">${RESOURCE_LIST.map((r) => `<option value="${r.id}">${escapeHtml(r.shortName)}</option>`).join('')}</select>
@@ -161,12 +176,23 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
         <input id="mp-ord-qty" class="vw-input" type="number" min="1" value="10" placeholder="Qty" />
       </div>
       <button id="btn-mp-place-order" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Submit Order</button>
+      <p class="vw-muted-note" style="margin-top:6px;">Trades at once with the best matching offers; the rest waits up to ${m.orderDays} days. Goods go to and from your warehouse here. Listing costs ${m.listingFeeShare * 100}%, and sellers pay ${m.saleFeeShare * 100}%${tax > 0 ? ` plus ${tax}% station tax` : ''} on each sale.</p>
     </div>
     <div class="vw-card">
       <div class="vw-card-title">Open Orders in ${escapeHtml(snap.activeSystem.star.name)} (${local.length})</div>
       ${rows || '<p class="vw-muted-note">No open player orders here.</p>'}
     </div>
     ${remoteRows ? `<div class="vw-card"><div class="vw-card-title">Your Orders Elsewhere</div>${remoteRows}</div>` : ''}
+    ${renderPriceHistoryHtml(snap)}
+    ${
+      isOwner
+        ? `<div class="vw-card"><div class="vw-card-title">Your Station's Market Tax</div>
+      <div class="vw-btn-row">
+        <input id="mp-market-tax" class="vw-input" type="number" min="0" max="${m.maxTaxPercent}" step="1" value="${tax}" aria-label="Market tax percent" />
+        <button id="btn-mp-market-tax" type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-structure="${escapeHtml(station!.id)}">Set %</button>
+      </div></div>`
+        : ''
+    }
     <div class="vw-card">
       <div class="vw-card-title">Direct P2P Transfer (Same Dock)</div>
       <div class="vw-form-grid">
@@ -312,15 +338,24 @@ export function bindMpStationEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-mp-cancel-ord]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'CANCEL_MARKET_ORDER', orderId: b.dataset.mpCancelOrd! })),
   );
-  container.querySelectorAll<HTMLButtonElement>('[data-mp-collect-ord]').forEach((b) =>
-    b.addEventListener('click', () => dispatch({ type: 'COLLECT_MARKET_ORDER', orderId: b.dataset.mpCollectOrd! })),
-  );
   container.querySelectorAll<HTMLButtonElement>('[data-mp-fill-ord]').forEach((b) =>
     b.addEventListener('click', () => {
-      const [orderId, qty] = b.dataset.mpFillOrd!.split(':');
-      dispatch({ type: 'FILL_MARKET_ORDER', orderId, quantity: Number(qty) });
+      const o = snap.multiplayer?.marketOrders.find((x) => x.id === b.dataset.mpFillOrd);
+      if (!o) return;
+      dispatch({
+        type: 'PLACE_MARKET_ORDER',
+        side: o.side === 'sell' ? 'buy' : 'sell',
+        resourceId: o.resourceId,
+        price: o.price,
+        quantity: Number(b.dataset.units),
+        immediate: true,
+      });
     }),
   );
+  container.querySelector<HTMLButtonElement>('#btn-mp-market-tax')?.addEventListener('click', (e) => {
+    const percent = Number(container.querySelector<HTMLInputElement>('#mp-market-tax')?.value || 0);
+    dispatch({ type: 'SET_MARKET_TAX', structureId: (e.currentTarget as HTMLElement).dataset.structure!, percent });
+  });
   container.querySelector('#btn-mp-p2p')?.addEventListener('click', () => {
     const targetCallsign = (container.querySelector('#mp-p2p-target') as HTMLInputElement)?.value ?? '';
     const credits = Number((container.querySelector('#mp-p2p-cr') as HTMLInputElement)?.value || 0);

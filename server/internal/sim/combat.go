@@ -277,11 +277,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			return
 		}
 		if owner != nil {
-			bounty := catalog.Rules.Bounties.Defense.For(dr.Variant)
-			owner.Player.Credits += bounty
-			owner.StatsTracker.TotalCreditsEarned += bounty
-			w.recordLedger(context.Background(), "defense_bounty", moveEntries("npc:bounty", "player:"+owner.ID, "credits", bounty))
-			w.pushEvent(owner, "success", fmt.Sprintf("%s neutralized by orbital defense (+%d cr)!", dr.Name, bounty))
+			w.pushEvent(owner, "success", dr.Name+" neutralized by orbital defense!")
 		}
 		w.destroyDroneLocked(inst, idx, owner)
 	}

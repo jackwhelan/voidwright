@@ -199,6 +199,7 @@ type ResearchDef struct {
 	Name        string     `json:"name"`
 	CostCredits int64      `json:"costCredits"`
 	CostRelics  int        `json:"costRelics"`
+	FleetSlots  int        `json:"fleetSlots,omitempty"` // extra AI ships allowed
 	Prereq      ResearchID `json:"prereq,omitempty"`
 	Summary     string     `json:"summary"`
 	EffectLabel string     `json:"effectLabel"`
@@ -316,6 +317,7 @@ type DerelictEntity struct {
 	Salvaged        bool               `json:"salvaged"`
 	SalvageProgress float64            `json:"salvageProgress"`
 	Loot            map[ResourceID]int `json:"loot"`
+	Returned        bool               `json:"returned,omitempty"` // refilled with a relic since it was looted
 }
 
 type WreckEntity struct {
@@ -356,7 +358,14 @@ type SystemDelta struct {
 	AsteroidAmounts     map[string]int `json:"asteroidAmounts"`
 	DestroyedDroneIDs   []string       `json:"destroyedDroneIds"`
 	SalvagedDerelictIDs []string       `json:"salvagedDerelictIds"`
+	ReturnedDerelictIDs []string       `json:"returnedDerelictIds,omitempty"`
 	Wrecks              []WreckEntity  `json:"wrecks"`
+}
+
+// OreReserve is the deep deposit of one resource in one system, worked by AI miners.
+type OreReserve struct {
+	Left float64 `json:"left"`
+	Max  float64 `json:"max"`
 }
 
 type ActiveSystemState struct {
@@ -500,6 +509,8 @@ type ModularStructure struct {
 	StorageCapacity float64                 `json:"storageCapacity"`
 	TurretDPS       float64                 `json:"turretDps"`
 	Storage         map[ResourceID]int      `json:"storage"`
+	// MarketTaxPercent is what the owner takes from sales between players here.
+	MarketTaxPercent float64 `json:"marketTaxPercent,omitempty"`
 }
 
 type SharedModularStructure struct {
@@ -613,8 +624,15 @@ type MarketOrder struct {
 	Quantity      int        `json:"quantity"`
 	Remaining     int        `json:"remaining"`
 	CreatedAtMs   int64      `json:"createdAtMs"`
-	// Uncollected is goods the owner has bought, or got back from a cancelled sale, waiting in SystemID.
-	Uncollected int `json:"uncollected,omitempty"`
+	// Uncollected is only set on orders saved before warehouses, which held goods themselves.
+	Uncollected int `json:"-"`
+}
+
+// TradeDay totals the trades between players in one resource in one system on one UTC day.
+type TradeDay struct {
+	DayMs int64 `json:"dayMs"`
+	Units int64 `json:"units"`
+	Value int64 `json:"value"`
 }
 
 type ContractItem struct {
@@ -667,32 +685,38 @@ type MultiplayerSnapshotExt struct {
 	MarketOrders      []MarketOrder              `json:"marketOrders"`
 	Contracts         []ContractItem             `json:"contracts"`
 	BPCs              []BlueprintCopy            `json:"bpcs"`
+	MarketHistory     map[ResourceID][]TradeDay  `json:"marketHistory"` // this system
 	Chat              []ChatMessage              `json:"chat"`
 }
 
 type SimStateSnapshot struct {
-	WorldSeed            uint32                     `json:"worldSeed"`
-	SimTime              float64                    `json:"simTime"`
-	TimeScale            float64                    `json:"timeScale"`
-	Paused               bool                       `json:"paused"`
-	CurrentSystemID      string                     `json:"currentSystemId"`
-	ActiveSystem         ActiveSystemState          `json:"activeSystem"`
-	Player               PlayerState                `json:"player"`
-	Stats                ComputedShipStats          `json:"stats"`
-	CargoUsed            float64                    `json:"cargoUsed"`
-	ActiveMiningEstimate *MiningEstimate            `json:"activeMiningEstimate"`
-	KnownStars           []StarSystemDef            `json:"knownStars,omitempty"`
-	ChartedSystemIDs     []string                   `json:"chartedSystemIds"`
-	Clusters             []ClusterSummary           `json:"clusters,omitempty"`
-	Outposts             []OutpostState             `json:"outposts"`
-	Structures           []ModularStructure         `json:"structures"`
-	RelayLinks           []RelayLink                `json:"relayLinks"`
-	FleetShips           []AutomatedShip            `json:"fleetShips"`
-	UnlockedResearch     []ResearchID               `json:"unlockedResearch"`
-	ActiveMarketPrices   map[ResourceID]MarketQuote `json:"activeMarketPrices"`
-	ScanPulse            *ScanPulseEffect           `json:"scanPulse"`
-	Events               []TelemetryEvent           `json:"events"`
-	Milestones           []MilestoneItem            `json:"milestones"`
-	StatsTracker         StatsTracker               `json:"statsTracker"`
-	Multiplayer          *MultiplayerSnapshotExt    `json:"multiplayer,omitempty"`
+	WorldSeed            uint32                               `json:"worldSeed"`
+	SimTime              float64                              `json:"simTime"`
+	TimeScale            float64                              `json:"timeScale"`
+	Paused               bool                                 `json:"paused"`
+	CurrentSystemID      string                               `json:"currentSystemId"`
+	ActiveSystem         ActiveSystemState                    `json:"activeSystem"`
+	Player               PlayerState                          `json:"player"`
+	Stats                ComputedShipStats                    `json:"stats"`
+	CargoUsed            float64                              `json:"cargoUsed"`
+	ActiveMiningEstimate *MiningEstimate                      `json:"activeMiningEstimate"`
+	KnownStars           []StarSystemDef                      `json:"knownStars,omitempty"`
+	ChartedSystemIDs     []string                             `json:"chartedSystemIds"`
+	Clusters             []ClusterSummary                     `json:"clusters,omitempty"`
+	Outposts             []OutpostState                       `json:"outposts"`
+	Structures           []ModularStructure                   `json:"structures"`
+	RelayLinks           []RelayLink                          `json:"relayLinks"`
+	FleetShips           []AutomatedShip                      `json:"fleetShips"`
+	UnlockedResearch     []ResearchID                         `json:"unlockedResearch"`
+	ActiveMarketPrices   map[ResourceID]MarketQuote           `json:"activeMarketPrices"`
+	ScanPulse            *ScanPulseEffect                     `json:"scanPulse"`
+	Events               []TelemetryEvent                     `json:"events"`
+	Milestones           []MilestoneItem                      `json:"milestones"`
+	StatsTracker         StatsTracker                         `json:"statsTracker"`
+	Warehouses           map[string]map[ResourceID]int        `json:"warehouses"`
+	ExchangeAllowance    float64                              `json:"exchangeAllowance"`
+	FleetLimit           int                                  `json:"fleetLimit"`
+	FleetUnpaid          bool                                 `json:"fleetUnpaid"`
+	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work
+	Multiplayer          *MultiplayerSnapshotExt              `json:"multiplayer,omitempty"`
 }

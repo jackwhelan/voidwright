@@ -30,6 +30,7 @@
     "name": "Closed-Loop Colony Domes",
     "costCredits": 4600,
     "costRelics": 2,
+    "fleetSlots": 2,
     "prereq": "jump_relay_tech",
     "summary": "Evolves Core or Relay-linked Outposts into Living Colonies with growing population & tax credits.",
     "effectLabel": "Unlocks Living Colonies & Local Demand"
@@ -39,6 +40,7 @@
     "name": "Cryo-Catalytic Refining",
     "costCredits": 5200,
     "costRelics": 2,
+    "fleetSlots": 3,
     "prereq": "fleet_ai",
     "summary": "Boosts planetary outpost extraction & refinery output by +35% across your entire empire.",
     "effectLabel": "+35% Outpost & AI Miner Output"
@@ -48,6 +50,7 @@
     "name": "Precursor Slipstream Matrix",
     "costCredits": 9500,
     "costRelics": 3,
+    "fleetSlots": 4,
     "prereq": "colony_habitats",
     "summary": "Integrates ancient telemetry crystals into your fleet for +20% jump range and +25% mining speed.",
     "effectLabel": "+20% Jump Range & +25% Ship Mining"

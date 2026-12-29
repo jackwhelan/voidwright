@@ -827,6 +827,10 @@ func (s *simStore) LoadSharedStructures(context.Context) ([]catalog.SharedModula
 func (s *simStore) LoadOpenMarketOrders(context.Context) ([]catalog.MarketOrder, error) {
 	return nil, nil
 }
+func (s *simStore) SaveTradeDay(context.Context, store.TradeDayRow) error { return nil }
+func (s *simStore) LoadTradeDays(context.Context, int64) ([]store.TradeDayRow, error) {
+	return nil, nil
+}
 func (s *simStore) LoadContracts(context.Context) ([]catalog.ContractItem, error) { return nil, nil }
 func (s *simStore) LoadBPCs(context.Context) (map[string][]catalog.BlueprintCopy, error) {
 	return map[string][]catalog.BlueprintCopy{}, nil

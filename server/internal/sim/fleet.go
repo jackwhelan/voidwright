@@ -8,7 +8,6 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 var (
@@ -121,10 +120,28 @@ func (w *World) depositToPlayerDepotsLocked(ps *PlayerSession, sysID string, rid
 	return units - remaining
 }
 
-// applyMarketImpactLocked lowers the price after a sale; negative units (a purchase) raise it.
-func (w *World) applyMarketImpactLocked(sysID string, rid catalog.ResourceID, soldUnits int) {
-	mm := w.marketLocked(sysID)
-	mm[rid] = catalog.ClampMarketMultiplier(mm[rid] - float64(soldUnits)*catalog.Rules.Market.ImpactPerUnit)
+// unloadFleetShipLocked puts cargo in the player's warehouse if the system has a market,
+// after filling any depots at a miner's own site. What does not fit stays aboard.
+func (w *World) unloadFleetShipLocked(ps *PlayerSession, ship *catalog.AutomatedShip, sysID string) {
+	market := w.hasSystemMarket(ps, sysID)
+	for _, rid := range catalog.ResourceOrder {
+		qty := ship.Cargo[rid]
+		if qty <= 0 {
+			continue
+		}
+		moved := 0
+		if ship.Role == catalog.RoleMiner || !market {
+			moved = w.depositToPlayerDepotsLocked(ps, sysID, rid, qty)
+		}
+		if market {
+			moved += ps.fillWarehouse(sysID, rid, qty-moved)
+		}
+		ship.TotalUnitsMoved += moved
+		takeGoods(ship.Cargo, rid, moved)
+	}
+	if ship.Cargo[ship.ResourceID] <= 0 {
+		delete(ship.Cargo, ship.ResourceID)
+	}
 }
 
 func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
@@ -207,47 +224,20 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				if res.VolumePerUnit <= 0 {
 					break
 				}
-				batchUnits := int(math.Floor((ship.CargoCapacity * catalog.Rules.Fleet.MinerBatchShare) / res.VolumePerUnit))
-				batchUnits = max(batchUnits, catalog.Rules.Fleet.MinerMinBatchUnits)
-				held := ship.Cargo[ship.ResourceID]
-				delete(ship.Cargo, ship.ResourceID)
-				totalUnits := held + batchUnits
-
-				deposited := w.depositToPlayerDepotsLocked(ps, starB.ID, ship.ResourceID, totalUnits)
-				ship.TotalUnitsMoved += deposited
-				leftover := totalUnits - deposited
-
-				if leftover > 0 && w.hasSystemMarket(ps, starB.ID) {
-					revenue := int64(math.Round(float64(leftover) * float64(w.quoteLocked(starB.ID, ship.ResourceID).SellPrice) * catalog.Rules.Fleet.MinerSaleShare))
-					ship.TotalUnitsMoved += leftover
-					ship.TotalCreditsGenerated += revenue
-					ps.Player.Credits += revenue
-					ps.StatsTracker.TotalCreditsEarned += revenue
-					if revenue > 0 {
-						w.recordLedger(context.Background(), "fleet_miner_sell", []store.LedgerEntry{
-							{Account: "npc:exchange", Asset: "credits", Debit: revenue},
-							{Account: "player:" + ps.ID, Asset: "credits", Credit: revenue},
-						})
-					}
-					w.applyMarketImpactLocked(starB.ID, ship.ResourceID, leftover)
-					w.pushEvent(ps, "info", fmt.Sprintf("%s sold %d %s in %s (+%d cr).", ship.Name, leftover, res.ShortName, starB.Name, revenue))
-					leftover = 0
+				free := math.Max(0, ship.CargoCapacity-modular.ComputeStorageVolume(ship.Cargo))
+				units := min(max(1, int(math.Floor(ship.CargoCapacity*catalog.Rules.Fleet.MinerBatchShare/res.VolumePerUnit))),
+					int(math.Floor((free+1e-9)/res.VolumePerUnit)))
+				if reserve := w.reserveLocked(starB.ID, ship.ResourceID); reserve != nil {
+					units = min(units, int(math.Floor(reserve.Left)))
+					reserve.Left -= float64(units)
+				} else {
+					units = 0
 				}
-
-				if leftover > 0 {
-					freeHold := math.Max(0, ship.CargoCapacity-modular.ComputeStorageVolume(ship.Cargo))
-					keep := int(math.Floor((freeHold + 1e-9) / res.VolumePerUnit))
-					if keep > leftover {
-						keep = leftover
-					}
-					if keep > 0 {
-						ship.Cargo[ship.ResourceID] = keep
-					}
-					remainingHold := math.Max(0, ship.CargoCapacity-modular.ComputeStorageVolume(ship.Cargo))
-					if keep < leftover || remainingHold < res.VolumePerUnit {
-						ship.State = "unloading"
-						ship.CycleDuration = minerRetrySec
-					}
+				ship.Cargo[ship.ResourceID] += units
+				w.unloadFleetShipLocked(ps, ship, starB.ID)
+				if ship.CargoCapacity-modular.ComputeStorageVolume(ship.Cargo) < res.VolumePerUnit {
+					ship.State = "unloading"
+					ship.CycleDuration = minerRetrySec
 				}
 			} else {
 				phaseSec := ship.CycleDuration
@@ -263,36 +253,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				remainingDt = math.Max(0, remainingDt-timeToFinish)
 				ship.CycleProgress = 0
 
-				for _, rid := range catalog.ResourceOrder {
-					qty := ship.Cargo[rid]
-					if qty <= 0 {
-						continue
-					}
-					deposited := w.depositToPlayerDepotsLocked(ps, starB.ID, rid, qty)
-					ship.TotalUnitsMoved += deposited
-					left := qty - deposited
-					if left > 0 && w.hasSystemMarket(ps, starB.ID) {
-						revenue := int64(math.Round(float64(left) * float64(w.quoteLocked(starB.ID, rid).SellPrice) * catalog.Rules.Fleet.MinerSaleShare))
-						ship.TotalUnitsMoved += left
-						ship.TotalCreditsGenerated += revenue
-						ps.Player.Credits += revenue
-						ps.StatsTracker.TotalCreditsEarned += revenue
-						if revenue > 0 {
-							w.recordLedger(context.Background(), "fleet_miner_sell", []store.LedgerEntry{
-								{Account: "npc:exchange", Asset: "credits", Debit: revenue},
-								{Account: "player:" + ps.ID, Asset: "credits", Credit: revenue},
-							})
-						}
-						w.applyMarketImpactLocked(starB.ID, rid, left)
-						left = 0
-					}
-					if left > 0 {
-						ship.Cargo[rid] = left
-					} else {
-						delete(ship.Cargo, rid)
-					}
-				}
-
+				w.unloadFleetShipLocked(ps, ship, starB.ID)
 				res := catalog.Resources[ship.ResourceID]
 				freeHold := math.Max(0, ship.CargoCapacity-modular.ComputeStorageVolume(ship.Cargo))
 				if res.VolumePerUnit > 0 && freeHold >= res.VolumePerUnit {
@@ -402,6 +363,10 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 					}
 				}
 
+				if starA.ID != starB.ID && len(ps.Warehouses[starB.ID]) > 0 && pullFromStorage(ps.Warehouses[starB.ID]) && len(ps.Warehouses[starB.ID]) == 0 {
+					delete(ps.Warehouses, starB.ID)
+				}
+
 				if modular.ComputeStorageVolume(ship.Cargo) > 0 {
 					ship.State = "transit_back"
 					ship.CycleDuration = legSeconds
@@ -416,60 +381,18 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				ship.State = "unloading"
 				ship.CycleDuration = haulerUnloadSec
 			case "unloading":
-				if w.hasSystemMarket(ps, starA.ID) {
-					quotes := w.getMarketQuotesLocked(starA.ID)
-					var earned int64
-					units := 0
-					for _, rid := range catalog.ResourceOrder {
-						qty := ship.Cargo[rid]
-						if qty <= 0 || rid == catalog.ResourceRelic {
-							continue
-						}
-						earned += int64(qty) * quotes[rid].SellPrice
-						units += qty
-						w.applyMarketImpactLocked(starA.ID, rid, qty)
-						delete(ship.Cargo, rid)
-					}
-					if earned > 0 {
-						ship.TotalCreditsGenerated += earned
-						ship.TotalUnitsMoved += units
-						ps.Player.Credits += earned
-						ps.StatsTracker.TotalCreditsEarned += earned
-						w.recordLedger(context.Background(), "fleet_hauler_sell", []store.LedgerEntry{
-							{Account: "npc:exchange", Asset: "credits", Debit: earned},
-							{Account: "player:" + ps.ID, Asset: "credits", Credit: earned},
-						})
-						w.pushEvent(ps, "success", fmt.Sprintf("%s delivered %d cargo to %s (+%d cr).", ship.Name, units, starA.Name, earned))
-					}
+				if starA.ID != starB.ID || w.hasSystemMarket(ps, starA.ID) {
+					w.unloadFleetShipLocked(ps, ship, starA.ID)
+				}
+				if modular.ComputeStorageVolume(ship.Cargo) <= 0 {
 					ship.State = "transit_out"
 					ship.CycleDuration = legSeconds
 				} else {
-					if starA.ID != starB.ID {
-						for _, rid := range catalog.ResourceOrder {
-							qty := ship.Cargo[rid]
-							if qty <= 0 {
-								continue
-							}
-							deposited := w.depositToPlayerDepotsLocked(ps, starA.ID, rid, qty)
-							ship.TotalUnitsMoved += deposited
-							left := qty - deposited
-							if left > 0 {
-								ship.Cargo[rid] = left
-							} else {
-								delete(ship.Cargo, rid)
-							}
-						}
-					}
-					if modular.ComputeStorageVolume(ship.Cargo) <= 0 {
-						ship.State = "transit_out"
-						ship.CycleDuration = legSeconds
-					} else {
-						ship.State = "unloading"
-						ship.CycleDuration = haulerRetrySec
-						ship.CycleProgress = math.Mod(remainingDt, haulerRetrySec) / haulerRetrySec
-						remainingDt = 0
-						break
-					}
+					ship.State = "unloading"
+					ship.CycleDuration = haulerRetrySec
+					ship.CycleProgress = math.Mod(remainingDt, haulerRetrySec) / haulerRetrySec
+					remainingDt = 0
+					break
 				}
 			case "transit_out":
 				ship.State = "loading"
@@ -497,19 +420,6 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 			}
 			remainingDt = math.Max(0, remainingDt-timeToFinish)
 			ship.CycleProgress = 0
-
-			bounty := catalog.Rules.Fleet.EscortPatrolCredits[starB.Security]
-			if bounty > 0 {
-				ship.TotalCreditsGenerated += bounty
-				ship.TotalUnitsMoved++
-				ps.Player.Credits += bounty
-				ps.StatsTracker.TotalCreditsEarned += bounty
-				w.recordLedger(context.Background(), "fleet_escort_patrol", []store.LedgerEntry{
-					{Account: "npc:bounty", Asset: "credits", Debit: bounty},
-					{Account: "player:" + ps.ID, Asset: "credits", Credit: bounty},
-				})
-				w.pushEvent(ps, "info", fmt.Sprintf("%s cleared sector raiders in %s (+%d cr).", ship.Name, starB.Name, bounty))
-			}
 		}
 	}
 }
@@ -776,17 +686,9 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 							Color: "#4cc9c0",
 						})
 						if dr.Hull <= 0 {
-							bounty := catalog.Rules.Bounties.Escort.For(dr.Variant)
-							ship.TotalCreditsGenerated += bounty
 							ship.TotalUnitsMoved++
-							ps.Player.Credits += bounty
-							ps.StatsTracker.TotalCreditsEarned += bounty
 							ps.Dirty = true
-							w.recordLedger(context.Background(), "fleet_escort_bounty", []store.LedgerEntry{
-								{Account: "npc:bounty", Asset: "credits", Debit: bounty},
-								{Account: "player:" + ps.ID, Asset: "credits", Credit: bounty},
-							})
-							w.pushEvent(ps, "success", fmt.Sprintf("%s neutralized %s (+%d cr security bounty).", ship.Name, dr.Name, bounty))
+							w.pushEvent(ps, "success", fmt.Sprintf("%s neutralized %s.", ship.Name, dr.Name))
 							w.destroyDroneLocked(inst, targetIdx, ps)
 						}
 					}

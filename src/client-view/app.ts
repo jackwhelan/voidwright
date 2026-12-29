@@ -6,7 +6,6 @@ import {
   INSURANCE_POLICIES,
   MODULE_LIST,
   REPAIR_PRICE_PER_HP,
-  RESOURCE_LIST,
   RESOURCES,
   SLOT_LABELS,
   SLOT_ORDER,
@@ -14,7 +13,6 @@ import {
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
-import { RULES } from '../sim-core/rules';
 import {
   assessJumpFromSnapshot,
   estimateMiningFromSnapshot,
@@ -48,7 +46,8 @@ import {
   renderMpSettingsHtml,
   renderOrdersTabHtml,
 } from './mp-ui';
-import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
+import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
+import { type CameraState, TacticalRenderer, type ViewMode, MIN_MAP_ZOOM } from './renderer';
 import {
   authenticateServer,
   guestTokenKey,
@@ -594,7 +593,7 @@ export class VoidwrightApp {
             this.setMode('system');
             return;
           }
-          this.cam.mapZoom = Math.max(3.8, nextZoom);
+          this.cam.mapZoom = Math.max(MIN_MAP_ZOOM, nextZoom);
         }
       },
       { passive: false },
@@ -659,7 +658,7 @@ export class VoidwrightApp {
               this.setMode('system');
               return;
             }
-            this.cam.mapZoom = Math.max(3.8, nextZoom);
+            this.cam.mapZoom = Math.max(MIN_MAP_ZOOM, nextZoom);
           }
         }
       },
@@ -2513,7 +2512,9 @@ export class VoidwrightApp {
       fTgt: this.empireState.fleetTargetId,
       fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
-      ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}:${o.uncollected ?? 0}`) ?? [],
+      wh: snap.warehouses,
+      allow: Math.floor(snap.exchangeAllowance / 50),
+      ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
       bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });
@@ -2557,88 +2558,11 @@ export class VoidwrightApp {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">This station does not have a Trade Exchange Core installed. Add an <strong>MKT</strong> tile in the 5×5 Grid Builder to trade here.</p></div>`;
         return;
       }
-      const entries = RESOURCE_LIST.map((r) => {
-        const q = snap.activeMarketPrices[r.id] ?? { sellPrice: r.basePrice, buyPrice: Math.max(r.basePrice + RULES.market.minSpread, Math.round(r.basePrice * RULES.market.buyMarkup)), multiplier: 1 };
-        const pct = Math.round((q.multiplier - 1) * 100);
-        return { res: r, qty: p.cargo[r.id] ?? 0, quote: q, deltaLabel: `${pct >= 0 ? '+' : ''}${pct}%`, deltaClass: pct >= 0 ? 'vw-delta-up' : 'vw-delta-down' };
-      });
-      const totalVal = entries.reduce((sum, item) => sum + item.qty * item.quote.sellPrice, 0);
-      const freeVol = Math.max(0, stats.cargoCapacity - snap.cargoUsed);
-
-      const desktopRows = entries
-        .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
-          const buyable = res.buyable;
-          const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
-          const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
-          return `
-            <tr>
-              <td><strong style="color:${res.color}">${escapeHtml(res.name)}</strong></td>
-              <td>${qty}</td>
-              <td>${quote.sellPrice} cr <span class="${deltaClass}">${deltaLabel}</span></td>
-              <td>${buyable ? `${quote.buyPrice} cr` : '<span class="vw-mono-dim">SALVAGE ONLY</span>'}</td>
-              <td>
-                <div class="vw-btn-row">
-                  ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="1" ${canBuy1 ? '' : 'disabled'}>+1</button>` : ''}
-                  ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="10" ${canBuy10 ? '' : 'disabled'}>+10</button>` : ''}
-                  <button class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" ${qty <= 0 ? 'disabled' : ''}>Sell (${(qty * quote.sellPrice).toLocaleString()})</button>
-                </div>
-              </td>
-            </tr>`;
-        })
-        .join('');
-
-      const mobileCards = entries
-        .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
-          const buyable = res.buyable;
-          const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
-          const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
-          return `
-            <div class="vw-market-card">
-              <div class="vw-market-card-top">
-                <strong style="color:${res.color}">${escapeHtml(res.name)} <span class="vw-mono-dim">×${qty}</span></strong>
-                <span class="vw-mono-dim">Sell ${quote.sellPrice} cr <span class="${deltaClass}">${deltaLabel}</span>${buyable ? ` · Buy ${quote.buyPrice}` : ''}</span>
-              </div>
-              <div class="vw-market-card-actions">
-                ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="1" ${canBuy1 ? '' : 'disabled'}>Buy 1</button>` : ''}
-                ${buyable ? `<button class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="10" ${canBuy10 ? '' : 'disabled'}>Buy 10</button>` : ''}
-                <button class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" ${qty <= 0 ? 'disabled' : ''}>Sell All (${(qty * quote.sellPrice).toLocaleString()})</button>
-              </div>
-            </div>`;
-        })
-        .join('');
-
-      content.innerHTML = `
-        <div class="vw-item-top" style="flex-wrap:wrap">
-          <p class="vw-muted-note">Dynamic regional pricing reflects zone scarcity, living colony demand, and recent trade volume.</p>
-          <button id="btn-sell-all" class="vw-btn vw-btn-amber" ${totalVal <= 0 ? 'disabled' : ''}>Sell All (+${totalVal.toLocaleString()} cr)</button>
-        </div>
-        <table class="vw-market-table vw-market-table-desktop">
-          <thead><tr><th>COMMODITY</th><th>HOLD</th><th>SELL (DEMAND)</th><th>BUY</th><th>ACTIONS</th></tr></thead>
-          <tbody>${desktopRows}</tbody>
-        </table>
-        <div class="vw-market-cards vw-market-cards-mobile">${mobileCards}</div>
-      `;
-
-      content.querySelector('#btn-sell-all')?.addEventListener('click', () => {
-        this.dispatch({ type: 'SELL_CARGO' });
+      content.innerHTML = renderMarketTabHtml(snap);
+      bindMarketTabEvents(content, (cmd) => {
+        this.dispatch(cmd);
         this.renderHud(this.transport.getSnapshot(), true);
       });
-      content.querySelectorAll<HTMLButtonElement>('[data-sell-res]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          this.dispatch({ type: 'SELL_CARGO', resourceId: btn.dataset.sellRes as ResourceId });
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
-      content.querySelectorAll<HTMLButtonElement>('[data-buy-res]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          this.dispatch({
-            type: 'BUY_CARGO',
-            resourceId: btn.dataset.buyRes as ResourceId,
-            units: Number(btn.dataset.buyQty || 1),
-          });
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
     } else if (this.stationTab === 'fitting') {
       if (!docked.hasMarket) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Module fitting requires a Trade Exchange Core (MKT) at this station.</p></div>`;

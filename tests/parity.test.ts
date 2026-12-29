@@ -24,13 +24,14 @@ import {
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import type { GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
-import { generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
+import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
 
 type Step =
   | { do: 'command'; command: Record<string, unknown> & { type: string }; refused?: boolean }
   | { do: 'wait'; seconds: number }
   | { do: 'goto'; systemId: string; stationId: string | null }
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
+  | { do: 'setCredits'; credits: number }
   | { do: 'check'; name: string };
 
 interface Scenario {
@@ -64,6 +65,11 @@ function readState(sim: VoidwrightSim) {
     fleet: snap.fleetShips.map(({ x: _x, y: _y, angle: _a, ...ship }) => ship),
     structures: snap.structures.map(({ id: _i, x: _x, y: _y, shield: _s, turretCooldown: _t, ...st }) => st),
     quotes: snap.activeMarketPrices,
+    warehouses: snap.warehouses,
+    allowance: save.exchangeAllowance,
+    fleetLimit: snap.fleetLimit,
+    fleetUnpaid: snap.fleetUnpaid,
+    reserves: snap.oreReserves,
     markets: Object.fromEntries(Object.entries(save.markets as any).map(([id, m]: any) => [id, m.multipliers])),
   };
 }
@@ -94,6 +100,9 @@ function playScenario(sc: Scenario) {
         break;
       case 'setCargo':
         sim = edit(sim, (s) => (s.player.cargo = step.cargo));
+        break;
+      case 'setCredits':
+        sim = edit(sim, (s) => (s.player.credits = step.credits));
         break;
       case 'check':
         out[step.name] = readState(sim);
@@ -153,7 +162,15 @@ function readTables(seed: number) {
       loot: h.derelicts.map((d) => d.loot),
     };
   }
+  // The whole open map is too big to record system by system.
+  const openMap: Record<string, { systems: number; relics: number }> = {};
+  for (const star of generateArchipelago(seed).stars.values()) {
+    const zone = (openMap[star.security] ??= { systems: 0, relics: 0 });
+    zone.systems++;
+    zone.relics += countRelics(hydrateStarSystem(star));
+  }
   return {
+    openMap,
     jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8].map((ly) => [
       computeJumpDurationSec(ly, false),
       computeJumpDurationSec(ly, true),

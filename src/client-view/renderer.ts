@@ -33,6 +33,13 @@ interface WarpStreak {
   warm: boolean;
 }
 
+/** The furthest the map zooms out: enough to see every open ring on a desktop screen. */
+export const MIN_MAP_ZOOM = 1.6;
+/** Below this zoom only clusters the player knows and the selected star are named. */
+const MAP_NAMES_ZOOM = 3.4;
+/** Room for the halo and labels of a cluster just off screen. */
+const MAP_CULL_MARGIN_LY = 24;
+
 export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
@@ -751,9 +758,14 @@ export class TacticalRenderer {
     }
 
     // Cluster Halos & Uncharted Signatures
+    const halfW = this.width / 2 / cam.mapZoom + MAP_CULL_MARGIN_LY;
+    const halfH = this.height / 2 / cam.mapZoom + MAP_CULL_MARGIN_LY;
+    const inView = (x: number, y: number) => Math.abs(x - cam.mapX) <= halfW && Math.abs(y - cam.mapY) <= halfH;
+    const showNames = cam.mapZoom >= MAP_NAMES_ZOOM;
     const starMap = new Map(snap.knownStars.map((s) => [s.id, s]));
     const clusterCenterMap = new Map(snap.clusters.map((c) => [c.id, c]));
     for (const cl of snap.clusters) {
+      if (!inView(cl.centerX, cl.centerY)) continue;
       const anyCharted = cl.starIds.some((id) => snap.chartedSystemIds.has(id));
       const haloRadius = cl.id === 'cluster-core' ? 10.2 : 8.2;
       const grad = ctx.createRadialGradient(cl.centerX, cl.centerY, 1, cl.centerX, cl.centerY, haloRadius);
@@ -775,6 +787,7 @@ export class TacticalRenderer {
       const label = anyCharted
         ? `${cl.name.toUpperCase()}${cl.hazardLevel > 0 ? ` · H${cl.hazardLevel}` : ''}`
         : `UNCHARTED · ${cl.distanceLY.toFixed(0)} LY`;
+      if (!showNames && !anyCharted) continue;
       this.drawLabel(
         cl.centerX,
         cl.centerY - haloRadius - 1.8,
@@ -788,7 +801,7 @@ export class TacticalRenderer {
     ctx.strokeStyle = 'rgba(148, 175, 204, 0.24)';
     ctx.lineWidth = 1.2 / cam.mapZoom;
     for (const star of snap.knownStars) {
-      if (!snap.chartedSystemIds.has(star.id)) continue;
+      if (!snap.chartedSystemIds.has(star.id) || !inView(star.x, star.y)) continue;
       for (const nId of star.neighbors) {
         if (nId < star.id || !snap.chartedSystemIds.has(nId)) continue;
         const n = starMap.get(nId);
@@ -844,13 +857,14 @@ export class TacticalRenderer {
 
     // Draw Stars (Charted vs Uncharted Faint Signatures)
     for (const star of snap.knownStars) {
+      if (!inView(star.x, star.y)) continue;
       const charted = snap.chartedSystemIds.has(star.id);
       const isCurrent = star.id === currentStar.id;
       const isSelected = star.id === selectedStarId;
       const isHovered = star.id === hoveredStarId;
 
       if (!charted) {
-        if (star.distanceLY > 58) continue;
+        if (Math.hypot(star.x - currentStar.x, star.y - currentStar.y) > 58) continue;
         ctx.fillStyle = 'rgba(124, 146, 172, 0.38)';
         ctx.beginPath();
         ctx.arc(star.x, star.y, 2.8 / cam.mapZoom, 0, Math.PI * 2);
@@ -904,6 +918,7 @@ export class TacticalRenderer {
         this.drawSelectionBrackets(star.x, star.y, 12 / cam.mapZoom, isSelected ? '#e5a445' : '#4cc9c0', cam.mapZoom);
       }
 
+      if (!showNames && !isCurrent && !isSelected && !isHovered) continue;
       const cl = clusterCenterMap.get(star.clusterId);
       const relX = cl ? star.x - cl.centerX : 0;
       const relY = cl ? star.y - cl.centerY : 0;

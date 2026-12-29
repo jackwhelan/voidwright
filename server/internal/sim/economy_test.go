@@ -14,11 +14,14 @@ func TestEconomyReport(t *testing.T) {
 	w := marketWorld(t) // two players with 1,000 cr each
 	now := time.Now()
 	setCargo(w, "worker", 50)
-	do(t, w, "worker", `{"type":"SELL_CARGO","resourceId":"ferrite"}`) // 50 at 8 cr
-	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2"}`)   // 1,400 cr
+	do(t, w, "worker", `{"type":"SELL_CARGO","resourceId":"ferrite"}`)
+	sold := w.players["worker"].Player.Credits - 1000
+	w.players["worker"].Player.Credits += 400                        // set-up, not in the ledger
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2"}`) // 1,400 cr
 	setCargo(w, "worker", 5)
 	do(t, w, "issuer", `{"type":"PLACE_MARKET_ORDER","side":"buy","resourceId":"ferrite","price":20,"quantity":10}`)
-	do(t, w, "worker", orderCmd("FILL_MARKET_ORDER", w, `,"quantity":5`))
+	do(t, w, "worker", order("sell", 20, 5, ""))
+	const fees = 2 + 3 // listing 200 cr, then selling 100 cr
 	// Last week's sale must not appear in a one-day report.
 	old := now.AddDate(0, 0, -5).UnixMilli()
 	if err := w.store.RecordLedgerTx(t.Context(), "old", "market_sell", moveEntries("npc:exchange", "player:worker", "credits", 7), old); err != nil {
@@ -29,15 +32,15 @@ func TestEconomyReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.TotalCreated() != 400 || r.TotalDestroyed() != 1400 || r.PlayerTrade != 100 || r.NPCTrade != 400 {
+	if r.TotalCreated() != sold || r.TotalDestroyed() != 1400+fees || r.PlayerTrade != 100-3 || r.NPCTrade != sold {
 		t.Errorf("created %d destroyed %d player trade %d npc trade %d", r.TotalCreated(), r.TotalDestroyed(), r.PlayerTrade, r.NPCTrade)
 	}
-	// 2,000 at the start, +400 -1,400. 100 of it is still held for the open order.
-	if r.Players != 2 || r.Supply != 1000 || r.Escrow != 100 || r.MedianWallet != 800 {
+	// 2,400 at the start. 100 of it is still held for the open order.
+	if r.Players != 2 || r.Supply != 1000+sold-fees || r.Escrow != 100 || r.MedianWallet != 798 {
 		t.Errorf("supply: %+v", r)
 	}
 	week, err := w.EconomyReport(t.Context(), 7, now)
-	if err != nil || week.TotalCreated() != 407 || len(week.Days) != 7 || week.Days[1].Created != 7 {
+	if err != nil || week.TotalCreated() != sold+7 || len(week.Days) != 7 || week.Days[1].Created != 7 {
 		t.Errorf("week: %+v, %v", week.Days, err)
 	}
 	var out bytes.Buffer

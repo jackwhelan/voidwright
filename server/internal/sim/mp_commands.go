@@ -61,10 +61,8 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		return true, w.placeMarketOrderLocked(ctx, ps, raw, now)
 	case "CANCEL_MARKET_ORDER":
 		return true, w.cancelMarketOrderLocked(ctx, ps, raw)
-	case "FILL_MARKET_ORDER":
-		return true, w.fillMarketOrderLocked(ctx, ps, raw)
-	case "COLLECT_MARKET_ORDER":
-		return true, w.collectMarketOrderLocked(ctx, ps, raw)
+	case "SET_MARKET_TAX":
+		return true, w.setMarketTaxLocked(ctx, ps, raw)
 
 	case "P2P_TRANSFER":
 		var c struct {

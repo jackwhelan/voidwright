@@ -44,7 +44,7 @@
     "color": "#e5a445",
     "tier": 2,
     "description": "Rare frontier fusion fuel harvested beyond the First Void Gulf.",
-    "buyable": true,
+    "buyable": false,
     "mineableIn": ["FRONTIER", "DEEP_VOID"]
   },
   {
@@ -56,7 +56,7 @@
     "color": "#e07a5f",
     "tier": 3,
     "description": "Exotic grav-forged superalloy only forming in Deep Void clusters.",
-    "buyable": true,
+    "buyable": false,
     "mineableIn": ["DEEP_VOID"]
   },
   {

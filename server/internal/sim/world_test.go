@@ -57,9 +57,11 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 	if len(snap2.Multiplayer.MarketOrders) != 1 {
 		t.Fatalf("expected 1 open order")
 	}
-	oid := snap2.Multiplayer.MarketOrders[0].ID
-	if err := w.Dispatch("p2", json.RawMessage(`{"type":"FILL_MARKET_ORDER","orderId":"`+oid+`","quantity":10}`)); err != nil {
-		t.Fatalf("fill order: %v", err)
+	if err := w.Dispatch("p2", json.RawMessage(`{"type":"PLACE_MARKET_ORDER","side":"buy","resourceId":"ferrite","price":12,"quantity":10}`)); err != nil {
+		t.Fatalf("buy: %v", err)
+	}
+	if err := w.Dispatch("p2", json.RawMessage(`{"type":"WITHDRAW_GOODS","resourceId":"ferrite"}`)); err != nil {
+		t.Fatalf("collect: %v", err)
 	}
 
 	// Contract create -> accept -> complete
@@ -338,8 +340,8 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 	initX, initY := ship.X, ship.Y
 	w.mu.RUnlock()
 
-	// Step world 35s while player remains docked
-	for i := 0; i < 700; i++ {
+	// Step past one mining cycle while player remains docked
+	for i := 0; i < 2000; i++ {
 		w.Step(0.05)
 	}
 
@@ -367,20 +369,20 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 		t.Fatalf("expected depleted Frontier asteroid %s to respawn (found=%v count=%d want=%d)", depletedID, foundRespawn, astCountAfter, origAstCount)
 	}
 
-	// Fill station vault capacity so next AI miner batch overflows to local market auto-sell
+	// With the vault full, the next batch goes to the owner's warehouse. It earns nothing by itself.
 	w.mu.Lock()
 	resDef := catalog.Resources[resChoice]
 	w.sharedStructures[0].Storage[resChoice] = int(w.sharedStructures[0].StorageCapacity/resDef.VolumePerUnit) + 10
 	w.mu.Unlock()
-	for i := 0; i < 500; i++ {
+	for i := 0; i < 2000; i++ {
 		w.Step(0.05)
 	}
 	w.mu.RLock()
-	shipSold := w.players["p1"].FleetShips[0]
+	stored := w.players["p1"].Warehouses["cluster-vela-0"][resChoice]
 	creditsAfter := w.players["p1"].Player.Credits
 	w.mu.RUnlock()
-	if shipSold.TotalCreditsGenerated <= 0 || creditsAfter <= postCommCr {
-		t.Fatalf("expected AI miner overflow to sell at local market and earn credits, gen=%d before=%d after=%d", shipSold.TotalCreditsGenerated, postCommCr, creditsAfter)
+	if stored <= 0 || creditsAfter > postCommCr {
+		t.Fatalf("expected ore in the warehouse and no income, stored=%d before=%d after=%d", stored, postCommCr, creditsAfter)
 	}
 
 	// Confirm asteroid delta persisted in SQLite
@@ -393,7 +395,6 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 	}
 	_ = st.Close()
 }
-
 
 func TestChatBroadcastRecipients(t *testing.T) {
 	w, err := NewWorld(42077, 20, nil)

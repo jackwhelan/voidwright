@@ -134,34 +134,34 @@ describe('market orders tab', () => {
     id, systemId: base.currentSystemId, ownerId: 'other', ownerCallsign: 'Ann', side: 'sell',
     resourceId: 'ferrite', price: 10, quantity: 50, remaining: 50, createdAtMs: 0, ...over,
   });
-  const snapWith = (credits: number, ferrite: number, marketOrders: MarketOrder[] = []) =>
+  const snapWith = (credits: number, ferrite: number, marketOrders: MarketOrder[] = [], stored = 0) =>
     ({
       ...base,
       player: { ...base.player, credits, cargo: { ferrite } },
+      warehouses: { [base.currentSystemId]: { ferrite: stored } },
       multiplayer: { playerId: 'me', marketOrders },
     }) as unknown as SimStateSnapshot;
 
   it('offers only what you can trade right now', () => {
-    expect(getFillableUnits(snapWith(10_000, 25), order('a', {}))).toBe(35); // 60 m³ hold
+    expect(getFillableUnits(snapWith(10_000, 60), order('a', {}))).toBe(50); // a full hold is no obstacle
     expect(getFillableUnits(snapWith(95, 0), order('a', {}))).toBe(9);
     expect(getFillableUnits(snapWith(0, 60), order('a', {}))).toBe(0);
-    expect(getFillableUnits(snapWith(0, 12), order('a', { side: 'buy' }))).toBe(12);
+    expect(getFillableUnits(snapWith(0, 12, [], 9), order('a', { side: 'buy' }))).toBe(21);
     expect(getFillableUnits(snapWith(0, 60), order('a', { side: 'buy', remaining: 5 }))).toBe(5);
   });
 
-  it('shows goods to collect here, and keeps remote orders apart', () => {
+  it('lists the best offers here first, and keeps remote orders apart', () => {
     const far = base.knownStars.find((s) => s.id !== base.currentSystemId)!.id;
     const html = renderOrdersTabHtml(
       snapWith(500, 0, [
-        order('here', { ownerId: 'me', remaining: 0, uncollected: 7 }),
-        order('there', { ownerId: 'me', systemId: far, remaining: 3, uncollected: 4 }),
+        order('there', { ownerId: 'me', systemId: far, remaining: 3 }),
+        order('dear', { price: 11 }),
         order('sale', {}),
       ]),
     );
-    expect(html).toContain('data-mp-collect-ord="here"');
-    expect(html).not.toContain('data-mp-collect-ord="there"');
     expect(html).toContain('data-mp-cancel-ord="there"');
-    expect(html).toContain('data-mp-fill-ord="sale:50"');
-    expect(html).toContain('(1)');
+    expect(html).toContain('data-mp-fill-ord="sale" data-units="50"');
+    expect(html.indexOf('"sale"')).toBeLessThan(html.indexOf('"dear"'));
+    expect(html).toContain('(2)');
   });
 });
