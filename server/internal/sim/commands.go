@@ -39,6 +39,62 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	if !ok {
 		return nil, fmt.Errorf("unknown player")
 	}
+	snap := w.ownSnapshotLocked(ps)
+	sysID, mp := ps.CurrentSystemID, snap.Multiplayer
+	snap.ActiveSystem = w.ensureSystem(sysID).State
+	snap.ActiveMarketPrices = w.getMarketQuotesLocked(sysID)
+	if includeStatic {
+		snap.KnownStars, snap.Clusters = w.starList, w.clusters
+	}
+	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveries, w.contracts
+	mp.MarketHistory, mp.Chat = w.history[sysID], w.chatLocked(sysID)
+	mp.Peers = make([]catalog.RemotePeerState, 0)
+	for _, other := range w.players {
+		if other != ps && other.visibleIn(sysID) {
+			mp.Peers = append(mp.Peers, w.peerLocked(other))
+		}
+	}
+	return snap, nil
+}
+
+// visibleIn reports whether others in a system can see this pilot's ship.
+func (ps *PlayerSession) visibleIn(sysID string) bool {
+	return ps.Online && ps.CurrentSystemID == sysID && ps.Player.JumpTransit == nil
+}
+
+func (w *World) peerLocked(ps *PlayerSession) catalog.RemotePeerState {
+	p, stats := &ps.Player, w.computeStats(ps)
+	return catalog.RemotePeerState{
+		PlayerID: ps.ID, Callsign: ps.Callsign, HullID: p.HullID, X: p.X, Y: p.Y, VX: p.VX, VY: p.VY, Angle: p.Angle,
+		Shield: p.Shield, MaxShield: stats.MaxShield, Hull: p.Hull, MaxHull: stats.MaxHull, DockedStationID: p.DockedStationID,
+	}
+}
+
+func (w *World) onlineLocked() int {
+	n := 0
+	for _, ps := range w.players {
+		if ps.Online {
+			n++
+		}
+	}
+	return n
+}
+
+// chatLocked is what everyone in a system can read.
+func (w *World) chatLocked(sysID string) []catalog.ChatMessage {
+	chat := make([]catalog.ChatMessage, 0, len(w.chat))
+	for _, m := range w.chat {
+		if m.Channel == "global" || m.SystemID == sysID {
+			chat = append(chat, m)
+		}
+	}
+	return chat
+}
+
+// ownSnapshotLocked is the part of a snapshot that differs between players in the same system.
+// See frames.go for the rest, which they share.
+func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
+	playerID := ps.ID
 	inst := w.ensureSystem(ps.CurrentSystemID)
 	stats := w.computeStats(ps)
 	charted := make([]string, 0, len(ps.Charted))
@@ -47,6 +103,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 			charted = append(charted, id)
 		}
 	}
+	slices.Sort(charted) // in the same order each time, so that it only differs when it changed
 	ownStructs := make([]catalog.ModularStructure, 0)
 	shared := make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
 	for _, st := range w.sharedStructures {
@@ -56,23 +113,6 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 				ownStructs = append(ownStructs, st.ModularStructure)
 			}
 		}
-	}
-	peers := make([]catalog.RemotePeerState, 0)
-	onlineCount := 0
-	for _, other := range w.players {
-		if other.Online {
-			onlineCount++
-		}
-		if other.ID == playerID || !other.Online || other.CurrentSystemID != ps.CurrentSystemID || other.Player.JumpTransit != nil {
-			continue
-		}
-		os := w.computeStats(other)
-		peers = append(peers, catalog.RemotePeerState{
-			PlayerID: other.ID, Callsign: other.Callsign, HullID: other.Player.HullID,
-			X: other.Player.X, Y: other.Player.Y, VX: other.Player.VX, VY: other.Player.VY,
-			Angle: other.Player.Angle, Shield: other.Player.Shield, MaxShield: os.MaxShield,
-			Hull: other.Player.Hull, MaxHull: os.MaxHull, DockedStationID: other.Player.DockedStationID,
-		})
 	}
 	relayLinks, _ := w.relayLinksLocked(playerID)
 	orders := make([]catalog.MarketOrder, 0)
@@ -84,12 +124,6 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	bpcs := make([]catalog.BlueprintCopy, 0)
 	if list, ok := w.bpcs[playerID]; ok {
 		bpcs = append(bpcs, list...)
-	}
-	chat := make([]catalog.ChatMessage, 0, len(w.chat))
-	for _, m := range w.chat {
-		if m.Channel == "global" || m.SystemID == ps.CurrentSystemID {
-			chat = append(chat, m)
-		}
 	}
 	var est *catalog.MiningEstimate
 	if ps.Player.Order.Type == "MINE" {
@@ -115,39 +149,31 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	unlocked := make([]catalog.ResearchID, len(ps.UnlockedResearch))
 	copy(unlocked, ps.UnlockedResearch)
 
-	var knownStars []catalog.StarSystemDef
-	var clusters []catalog.ClusterSummary
-	if includeStatic {
-		knownStars = w.starList
-		clusters = w.clusters
-	}
-
 	combatLeft := 0.0
 	if ps.inCombat() {
 		combatLeft = ps.CombatLeft
 	}
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
-		CurrentSystemID: ps.CurrentSystemID, ActiveSystem: inst.State, Player: ps.Player,
+		CurrentSystemID: ps.CurrentSystemID, Player: ps.Player,
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
-		ActiveMiningEstimate: est, KnownStars: knownStars, ChartedSystemIDs: charted,
-		Clusters: clusters, Outposts: ps.Outposts, Structures: ownStructs,
+		ActiveMiningEstimate: est, ChartedSystemIDs: charted,
+		Outposts: ps.Outposts, Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Labs: w.labsLocked(ps.ID),
-		ActiveMarketPrices: w.getMarketQuotesLocked(ps.CurrentSystemID),
-		ScanPulse:          ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
+		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance),
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, ColonyLimit: colonyLimit(ps),
 		Distress: w.callsHeardLocked(ps), Board: w.boardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
-			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
+			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft,
-			Peers:             peers, SharedStructures: shared, Discoveries: w.discoveries,
-			MarketOrders: orders, Contracts: w.contracts, MarketHistory: w.history[ps.CurrentSystemID], BPCs: bpcs, Chat: chat,
+			SharedStructures:  shared,
+			MarketOrders:      orders, BPCs: bpcs,
 		},
-	}, nil
+	}
 }
 
 func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
@@ -184,6 +210,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	ps, ok := w.players[playerID]
 	if !ok {
 		return &CmdError{Code: "FORBIDDEN", Message: "Player session not found."}
+	}
+	if head.Type != "AIM" && head.Type != "MANUAL_THRUST" {
+		ps.commands++
 	}
 
 	// Authoritative server disables client pause / timeScale acceleration

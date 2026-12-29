@@ -1,0 +1,351 @@
+package sim
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"math/rand"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// frameClient rebuilds snapshots from frames, as src/client-view/transport.ts does.
+type frameClient struct {
+	feed          Feed
+	time          float64
+	tree          map[string]any
+	peers         map[float64]map[string]any
+	drones, shots map[string]map[string]any
+}
+
+type frame struct {
+	SimTime float64
+	Full    bool
+	Sys     struct {
+		Set   map[string]any
+		Peers struct {
+			Join [][2]any
+			Move [][]float64
+			Gone []float64
+		}
+		Drones, Shots struct {
+			Set  []map[string]any
+			Gone []string
+		}
+	}
+	Own map[string]any
+}
+
+func (c *frameClient) apply(t *testing.T, raw []byte) frame {
+	t.Helper()
+	var f frame
+	if err := json.Unmarshal(raw, &f); err != nil {
+		t.Fatalf("bad frame: %v\n%s", err, raw)
+	}
+	dt := f.SimTime - c.time
+	c.time = f.SimTime
+	if f.Full {
+		c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}}
+		c.peers = map[float64]map[string]any{}
+		c.drones, c.shots = map[string]map[string]any{}, map[string]map[string]any{}
+	} else {
+		for _, p := range c.tree["activeSystem"].(map[string]any)["planets"].([]any) {
+			pl := p.(map[string]any)
+			pl["orbitAngle"] = pl["orbitAngle"].(float64) + pl["orbitSpeed"].(float64)*dt
+		}
+	}
+	for _, set := range []map[string]any{f.Sys.Set, f.Own} {
+		for path, v := range set {
+			if group, field, ok := strings.Cut(path, "."); ok {
+				c.tree[group].(map[string]any)[field] = v
+			} else {
+				c.tree[path] = v
+			}
+		}
+	}
+	for _, p := range c.peers {
+		p["x"] = p["x"].(float64) + p["vx"].(float64)*dt
+		p["y"] = p["y"].(float64) + p["vy"].(float64)*dt
+	}
+	move := func(m []float64) {
+		for i, key := range []string{"x", "y", "vx", "vy", "angle", "shield", "hull"} {
+			c.peers[m[0]][key] = m[i+1]
+		}
+	}
+	for _, j := range f.Sys.Peers.Join {
+		var m []float64
+		for _, v := range j[0].([]any) {
+			m = append(m, v.(float64))
+		}
+		c.peers[m[0]] = j[1].(map[string]any)
+		move(m)
+	}
+	for _, m := range f.Sys.Peers.Move {
+		move(m)
+	}
+	for _, n := range f.Sys.Peers.Gone {
+		delete(c.peers, n)
+	}
+	for _, s := range c.shots {
+		s["x"] = s["x"].(float64) + s["vx"].(float64)*dt
+		s["y"] = s["y"].(float64) + s["vy"].(float64)*dt
+	}
+	for _, s := range f.Sys.Shots.Set {
+		c.shots[s["id"].(string)] = s
+	}
+	for _, id := range f.Sys.Shots.Gone {
+		delete(c.shots, id)
+	}
+	for _, d := range f.Sys.Drones.Set {
+		id := d["id"].(string)
+		if c.drones[id] == nil {
+			c.drones[id] = map[string]any{}
+		}
+		for key, v := range d {
+			if c.drones[id][key] = v; v == nil {
+				delete(c.drones[id], key)
+			}
+		}
+	}
+	for _, id := range f.Sys.Drones.Gone {
+		delete(c.drones, id)
+	}
+	return f
+}
+
+// sameEntities compares lists by ID. Numbers may differ by a little, and positions by more.
+func sameEntities(t *testing.T, kind string, want []any, got map[string]map[string]any, off float64) {
+	t.Helper()
+	if len(want) != len(got) {
+		t.Fatalf("client has %d %s, want %d", len(got), kind, len(want))
+	}
+	for _, e := range want {
+		w := e.(map[string]any)
+		g := got[w["id"].(string)]
+		if len(g) != len(w) {
+			t.Fatalf("%s: client has %v, want %v", kind, g, w)
+		}
+		for key, v := range w {
+			n, isNum := v.(float64)
+			if !isNum {
+				if !reflect.DeepEqual(v, g[key]) {
+					t.Fatalf("%s: %s is %v, want %v", kind, key, g[key], v)
+				}
+				continue
+			}
+			tolerance := 0.06
+			if kind == "shots" && (key == "x" || key == "y") {
+				tolerance = off
+			}
+			if h, ok := g[key].(float64); key != "life" && kind+key != "shotsvx" && kind+key != "shotsvy" && (!ok || math.Abs(h-n) > tolerance) {
+				t.Fatalf("%s: %s is %v, want %v", kind, key, g[key], n)
+			}
+		}
+	}
+}
+
+// check compares what the client worked out with the snapshot an older client would get.
+func (c *frameClient) check(t *testing.T, w *World) {
+	t.Helper()
+	snap, err := w.buildSnapshotLocked(c.feed.PlayerID, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want map[string]any
+	_ = json.Unmarshal(encode(snap), &want)
+	delete(want, "simTime")
+	mp := want["multiplayer"].(map[string]any)
+	peers := mp["peers"].([]any)
+	delete(mp, "peers")
+	sys := want["activeSystem"].(map[string]any)
+	sameEntities(t, "drones", sys["drones"].([]any), c.drones, 0)
+	sameEntities(t, "shots", sys["projectiles"].([]any), c.shots, shotMaxDrift+0.1)
+	delete(sys, "drones")
+	delete(sys, "projectiles")
+	planets := func(tree map[string]any) (out []float64) {
+		for _, p := range tree["activeSystem"].(map[string]any)["planets"].([]any) {
+			out = append(out, p.(map[string]any)["orbitAngle"].(float64))
+		}
+		return out
+	}
+	was, is := planets(want), planets(c.tree)
+	for i := range was {
+		if math.Abs(was[i]-is[i]) > 1e-6 {
+			t.Fatalf("planet %d is at %v, want %v", i, is[i], was[i])
+		}
+	}
+	for group, v := range want {
+		fields, ok := v.(map[string]any)
+		if !ok || (group != "player" && group != "multiplayer" && group != "activeSystem") {
+			if !reflect.DeepEqual(v, c.tree[group]) {
+				t.Fatalf("%s: client has %v, want %v", group, c.tree[group], v)
+			}
+			continue
+		}
+		for field, v := range fields {
+			if got := c.tree[group].(map[string]any)[field]; field != "planets" && !reflect.DeepEqual(v, got) {
+				t.Fatalf("%s.%s: client has %v, want %v", group, field, got, v)
+			}
+		}
+	}
+	if len(c.peers) != len(peers)+1 && snap.Player.JumpTransit == nil {
+		t.Fatalf("client sees %d ships and itself, want %d", len(c.peers)-1, len(peers))
+	}
+	for _, p := range peers {
+		peer, found := p.(map[string]any), false
+		for _, got := range c.peers {
+			if got["playerId"] != peer["playerId"] {
+				continue
+			}
+			found = true
+			for _, key := range []string{"callsign", "hullId", "maxShield", "maxHull", "dockedStationId"} {
+				if !reflect.DeepEqual(got[key], peer[key]) {
+					t.Fatalf("ship %v has %s %v, want %v", peer["playerId"], key, got[key], peer[key])
+				}
+			}
+			if off := math.Hypot(got["x"].(float64)-peer["x"].(float64), got["y"].(float64)-peer["y"].(float64)); off > 12 {
+				t.Fatalf("ship %v is shown %.1f from where it is", peer["playerId"], off)
+			}
+		}
+		if !found {
+			t.Fatalf("ship %v is missing", peer["playerId"])
+		}
+	}
+}
+
+func crowd(tb testing.TB, n int) *World {
+	w := newContractWorld(tb)
+	for i := range n {
+		id := fmt.Sprintf("pilot-%d", i)
+		if _, err := w.RegisterNewPlayer(id, fmt.Sprintf("Pilot_%d", i)); err != nil {
+			tb.Fatal(err)
+		}
+		w.SetPlayerOnline(id, true)
+		ps := w.players[id]
+		ps.Player.DockedStationID = nil
+	}
+	return w
+}
+
+func flyAbout(w *World, rng *rand.Rand, n int) {
+	for i := range n {
+		if rng.Intn(60) == 0 {
+			_ = w.Dispatch(fmt.Sprintf("pilot-%d", i), fmt.Appendf(nil, `{"type":"MOVE_TO","x":%d,"y":%d}`, rng.Intn(1600)-800, rng.Intn(1600)-800))
+		}
+	}
+}
+
+func TestFramesRebuildTheSnapshot(t *testing.T) {
+	const n = 8
+	w, rng := crowd(t, n), rand.New(rand.NewSource(1))
+	clients := make([]*frameClient, n)
+	for i := range clients {
+		clients[i] = &frameClient{feed: Feed{PlayerID: fmt.Sprintf("pilot-%d", i)}}
+	}
+	do := func(i int, format string, args ...any) {
+		if err := w.Dispatch(clients[i].feed.PlayerID, fmt.Appendf(nil, format, args...)); err != nil {
+			t.Fatalf("%s: %v", format, err)
+		}
+	}
+	fulls := 0
+	for step := range 1500 {
+		flyAbout(w, rng, n)
+		switch step {
+		case 100:
+			do(1, `{"type":"SEND_CHAT","channel":"system","text":"hi"}`)
+			do(2, `{"type":"DOCK","targetId":"station-cradle-exchange"}`)
+			do(3, `{"type":"MINE","targetId":"core-0-ast0"}`)
+			do(4, `{"type":"SCAN_DEEP_SPACE"}`)
+		case 300:
+			w.players["pilot-5"].Charted["core-1"] = true
+			do(5, `{"type":"JUMP_SYSTEM","targetSystemId":"core-1"}`)
+		case 500:
+			w.SetPlayerOnline("pilot-6", false)
+		case 700:
+			w.SetPlayerOnline("pilot-6", true)
+			clients[7].feed.Reset() // it missed a message
+		case 900:
+			// A fight, with drones, shots and a wreck.
+			ps := w.players["pilot-1"]
+			sys := w.ensureSystem("cluster-vela-1")
+			ps.CurrentSystemID, ps.Player.Hull = "cluster-vela-1", 1e6
+			if len(sys.State.Drones) > 0 {
+				ps.Player.X, ps.Player.Y = sys.State.Drones[0].X+60, sys.State.Drones[0].Y
+			}
+			ps.commands++
+			ps.Player.Equipped[catalog.SlotWeapon], ps.Player.Missiles = "missiles_t1", 8
+		}
+		if step > 900 && step%20 == 0 {
+			if d := w.ensureSystem("cluster-vela-1").State.Drones; len(d) > 0 {
+				p := w.players["pilot-1"].Player
+				do(1, `{"type":"AIM","angle":%f,"firing":true}`, math.Atan2(d[0].Y-p.Y, d[0].X-p.X)+0.4)
+			}
+		}
+		w.Step(0.05)
+		w.BeginFrame()
+		compare := w.frameNo%slowEvery == 0
+		for i, c := range clients {
+			if compare {
+				w.players[c.feed.PlayerID].commands++ // sends everything of the player's own
+			}
+			if f := c.apply(t, w.EncodeFrame(&c.feed)); f.Full {
+				fulls++
+			}
+			if compare && !(i == 6 && step >= 500 && step < 700) {
+				c.check(t, w)
+			}
+		}
+	}
+	// One each at the start, one for the missed message, and one for each move between systems.
+	if fulls > n+4 {
+		t.Fatalf("%d complete frames were sent", fulls)
+	}
+}
+
+func TestOrdersShowInTheNextFrame(t *testing.T) {
+	w := crowd(t, 1)
+	c := &frameClient{feed: Feed{PlayerID: "pilot-0"}}
+	w.players["pilot-0"].Player.Credits = 5000
+	id := "station-cradle-exchange"
+	w.players["pilot-0"].Player.DockedStationID = &id
+	next := func() frame {
+		w.BeginFrame()
+		return c.apply(t, w.EncodeFrame(&c.feed))
+	}
+	next()
+	if f := next(); f.Own["stats"] != nil || f.Own["player.credits"] != nil {
+		t.Fatal("sent something that did not change")
+	}
+	if err := w.Dispatch("pilot-0", []byte(`{"type":"BUY_MODULE","moduleId":"tank_t2"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if f := next(); f.Own["stats"] == nil || f.Own["player.credits"] == nil {
+		t.Fatal("the result of an order was not sent at once")
+	}
+}
+
+func BenchmarkCrowd(b *testing.B) {
+	for _, n := range []int{10, 100, 200} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			w, rng := crowd(b, n), rand.New(rand.NewSource(1))
+			feeds := make([]Feed, n)
+			for i := range feeds {
+				feeds[i].PlayerID = fmt.Sprintf("pilot-%d", i)
+			}
+			sent := 0
+			b.ResetTimer()
+			for range b.N {
+				flyAbout(w, rng, n)
+				w.Step(0.05)
+				w.BeginFrame()
+				for i := range feeds {
+					sent += len(w.EncodeFrame(&feeds[i]))
+				}
+			}
+			b.ReportMetric(float64(sent)/float64(b.N*n), "bytes/frame")
+		})
+	}
+}

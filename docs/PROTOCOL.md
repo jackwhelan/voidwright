@@ -2,7 +2,7 @@
 
 ## Transport Overview
 - **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
-- **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
+- **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
 - **Frame Limit:** 64 KB max per WS message; server-side token-bucket rate limiter (30/s sustained, burst 60).
 
 ## HTTP Endpoints
@@ -86,13 +86,32 @@ Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
-- `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`)
+- `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`). Only for clients that connected without `d=1`
+- `delta`: what changed since the last one (see [Deltas](#deltas))
 - `surface`: the open planet as this player knows it: `{ planetId, width, height, known, tiles, features, passes, epoch, settlements }`
 - `event`: `{ id, category, message, ts }` (e.g., global first-chart discovery broadcast)
 - `chat`: `{ id, channel, systemId, fromPlayerId, fromCallsign, text, ts }`
 - `query_result`: `{ topic, data }`
 - `cmd_error`: `{ clientSeq, code, message }`
 - `pong`: `{ clientTimeMs, serverTimeMs }`
+
+### Deltas
+Clients that connect with `d=1` keep their own copy of the snapshot from `welcome` and apply a `delta` to it 20 times a second. This is what keeps crowded systems running: what everyone in a system sees is encoded once and shared.
+
+```json
+{ "simTime": 812.35, "full": false,
+  "sys": { "set": {}, "peers": {}, "drones": {}, "shots": {} },
+  "own": { "player.x": 104.2, "player.credits": 480 } }
+```
+
+- `sys.set` and `own` hold whole new values by path, such as `scanPulse` or `activeSystem.asteroids`. Everything left out is unchanged. What changes rarely is checked 4 times a second, or at once after one of the player's own commands.
+- First move the copy forward by the change in `simTime`: planets by `orbitSpeed`, and other ships and shots by `vx` and `vy`. The server does the same sum and only sends a correction when the result is off.
+- `sys.peers` has `join: [[motion, info]]`, `move: [motion]` and `gone: [number]`. `motion` is `[number, x, y, vx, vy, angle, shield, hull]`, and the number stands for that ship while it is in the system. The list includes the player's own ship.
+- `sys.drones` has `set`, with the `id` and changed fields of each drone (`null` removes a field), and `gone` with IDs.
+- `sys.shots` has `set`, with new or corrected shots, and `gone` with IDs.
+- `full: true` replaces all of the copy except `knownStars` and `clusters`. It comes first, after a jump, and when the client missed a message.
+
+If the server falls behind, it takes up to 5 steps between two messages so that game time keeps pace with real time.
 
 ## Error Codes
 `INVALID_INPUT`, `FORBIDDEN`, `NOT_DOCKED`, `NOT_FOUND`, `INSUFFICIENT_FUNDS`, `INSUFFICIENT_ORE`, `INSUFFICIENT_FUEL`, `OUT_OF_RANGE`, `CARGO_FULL`, `GRID_INVALID`, `IN_TRANSIT`, `RATE_LIMITED`.

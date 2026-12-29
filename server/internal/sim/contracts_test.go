@@ -12,7 +12,7 @@ import (
 
 const frontierSys = "cluster-vela-0"
 
-func newContractWorld(t *testing.T) *World {
+func newContractWorld(t testing.TB) *World {
 	t.Helper()
 	st := storetest.Open(t)
 	w, err := NewWorld(42077, 20, st)

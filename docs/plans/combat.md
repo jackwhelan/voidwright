@@ -89,7 +89,7 @@ Everyone who did at least 10% of the damage gets their own share of a boss's dat
 
 - **Data.** Enemies, attacks and weapon types go in the shared data files, checked at start like the rest.
 - **Solo.** The same rules in TypeScript, with each addition in the shared parity scenario.
-- **Load.** Groups mean more drones and shots, and crowded systems are already the weak spot ([issue 11](https://github.com/jackwhelan/voidwright/issues/11)). Fix that before nests, which are meant to draw crowds.
+- **Load.** Groups mean more drones and shots. [Deltas](../PROTOCOL.md#deltas) made room for that: in a test with 40 pilots shooting at 20 drones, a full update took about 4 of the 50 ms available.
 - **Testing balance.** Keep measuring with scripted pilots, one idle and one active.
 
 ## Build steps
@@ -99,6 +99,6 @@ Each step can be released on its own.
 1. **Pilot in control**: built.
 2. **Weapon types and enemies**: built.
 3. **Encounters**: built.
-4. **Nests and the Hive carrier** (next): group fights, after the crowded-system work.
+4. **Nests and the Hive carrier** (next): group fights.
 
 The existing defence research keeps its effects. Missiles, nest scanners and stronger abilities become tier 3 projects.
