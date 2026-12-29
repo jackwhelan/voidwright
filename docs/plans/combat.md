@@ -80,8 +80,8 @@ Measured with scripted pilots of mixed weapons, 4 fights each. They aim well, so
 |---|---|---|---|
 | 1 | Never won | 2 of 4, 8 minutes | Never won |
 | 2 | 2 of 4, 7 minutes | All, 5 minutes | 3 of 4, 7 minutes |
-| 3 | All, 5 minutes | All, 3 minutes | All, 5 minutes |
-| 10 | All, 4 minutes | All, 2 minutes | All, 4 minutes |
+| 3 | All, 5 minutes | All, 3 minutes | All, 4 minutes |
+| 10 | All, 4 minutes | All, 2 minutes | All, 3 minutes |
 
 Pilots who only circled and shot, without dodging beams or falling back, never won with 3 tier II ships, and won 2 of 4 with tier III. In the deep nests, tier II shields never won: the hazard there strips them.
 
