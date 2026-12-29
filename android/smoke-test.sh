@@ -12,9 +12,12 @@ shows() { # waits up to a minute for text on the screen
     grep -q "$1" "$OUT/ui.xml" 2>/dev/null && return 0
     sleep 3
   done
-  adb exec-out screencap -p > "$OUT/failed.png"
-  adb logcat -d > "$OUT/logcat.txt"
-  echo "Never showed: $1"
+  echo "Never showed: $1. On the screen instead:"
+  adb shell dumpsys window | grep mCurrentFocus || true
+  grep -o 'text="[^"]\+"' "$OUT/ui.xml" | head -20 || true
+  adb logcat -d > "$OUT/logcat.txt" || true
+  grep -E "ANR in|FATAL EXCEPTION|Process: com.voidwright.app|Capacitor/Console" "$OUT/logcat.txt" | tail -20 || true
+  adb exec-out screencap -p > "$OUT/failed.png" || true
   return 1
 }
 
@@ -26,6 +29,8 @@ tap() { # taps the middle of the element with this text
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
+# A slow emulator can cover the app with "System UI isn't responding".
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$APK"
 adb shell am start -W -n com.voidwright.app/.MainActivity
