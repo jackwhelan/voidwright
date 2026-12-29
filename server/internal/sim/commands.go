@@ -73,7 +73,11 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	relayLinks, _ := w.relayLinksLocked(playerID)
 	orders := make([]catalog.MarketOrder, 0)
 	for _, o := range w.orders {
-		if o.SystemID == ps.CurrentSystemID && o.Remaining > 0 {
+		mine := o.OwnerID == ps.ID
+		if !mine {
+			o.Uncollected = 0
+		}
+		if mine || (o.SystemID == ps.CurrentSystemID && o.Remaining > 0) {
 			orders = append(orders, o)
 		}
 	}
@@ -827,6 +831,7 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 		}
 	}
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
+	w.collectStrandedGoodsLocked(ps)
 	w.savePlayerLocked(context.Background(), ps)
 }
 

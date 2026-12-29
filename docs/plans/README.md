@@ -24,20 +24,22 @@ No planet has everything and no player can research everything, so players need 
 
 ## What the game does today
 
+Rows marked ✅ were fixed in phase 0.
+
 Measured by running the server code on the default map (seed 42077), or read from the code where marked.
 
 | Finding | Why it matters |
 |---|---|
-| **A buy order with a huge price overflows and gives away credits.** One order took a pilot from 1,000 cr to 6,446,744,073,709,552,616 cr. | Any player can break the live economy today. Fix first. |
-| Cancelling a sell order from another system puts the goods straight in your hold. | Free, instant, safe cargo transport. |
-| Filling a buy order puts goods in the buyer's ship wherever it is, and neither side's hold size is checked (from the code). | Same problem, and it overfills ships. |
+| ✅ **A buy order with a huge price overflows and gives away credits.** One order took a pilot from 1,000 cr to 6,446,744,073,709,552,616 cr. | Any player could break the live economy. |
+| ✅ Cancelling a sell order from another system puts the goods straight in your hold. | Free, instant, safe cargo transport. |
+| ✅ Filling a buy order puts goods in the buyer's ship wherever it is, and neither side's hold size is checked (from the code). | Same problem, and it overfills ships. |
 | One AI miner on deuterium in the starter system earns 39,355 cr/hour. Twenty earn 723,690. There is no fleet limit. | Income has no ceiling and needs no play. A miner costs 2,600 cr plus materials. |
 | AI miners never use up the asteroids they mine (from the code). | Ore is unlimited. |
 | One fully upgraded colony earns 73,242 cr/hour, even with its owner offline. | It needs no supplies, so colonies buy nothing from players. |
 | The exchange pays its opening price for a whole sale, however large, and recovers half its price drop in about 2 minutes. | It is an unlimited buyer, so players have no reason to sell to each other. |
 | Only 188 relics exist, and looted ones never come back. The full tree costs 9. | After about 20 players finish research, nobody else can. |
 | Two players can each build an outpost on the same planet. | Territory means nothing. |
-| Outposts on the server produce only their main resource. Solo produces both (from the code). | Server players get less than the planet panel promises. |
+| ✅ Outposts on the server produce only their main resource. Solo produces both (from the code). | Server players get less than the planet panel promises. |
 
 ## Build order
 
@@ -45,7 +47,7 @@ Each phase is playable by itself and can be released separately.
 
 | Phase | Contents | Size |
 |---|---|---|
-| **0. Close the holes** | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
+| **0. Close the holes** (done) | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
 | **1. Foundations** | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
 | **3. Planets worth visiting** | Traits, surveying, landing regions, surface map and expeditions. | Large |

@@ -2512,7 +2512,7 @@ export class VoidwrightApp {
       fTgt: this.empireState.fleetTargetId,
       fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
-      ords: snap.multiplayer?.marketOrders?.length ?? 0,
+      ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}:${o.uncollected ?? 0}`) ?? [],
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
       bpcs: snap.multiplayer?.bpcs?.length ?? 0,
     });

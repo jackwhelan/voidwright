@@ -534,6 +534,8 @@ export interface MarketOrder {
   quantity: number;
   remaining: number;
   createdAtMs: number;
+  /** Goods waiting for the owner to collect in this system (only sent to the owner). */
+  uncollected?: number;
 }
 
 export interface ContractItem {
@@ -692,6 +694,7 @@ export type MultiplayerCommand =
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
   | { type: 'FILL_MARKET_ORDER'; orderId: string; quantity: number }
+  | { type: 'COLLECT_MARKET_ORDER'; orderId: string }
   | { type: 'P2P_TRANSFER'; targetCallsign: string; credits?: number; resourceId?: ResourceId; quantity?: number }
   | {
       type: 'CREATE_CONTRACT';

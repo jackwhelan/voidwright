@@ -93,7 +93,8 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			quantity INT NOT NULL,
 			remaining INT NOT NULL,
 			status TEXT NOT NULL,
-			created_at_ms BIGINT NOT NULL
+			created_at_ms BIGINT NOT NULL,
+			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
@@ -161,6 +162,8 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			vulnerability_at_ms BIGINT,
 			updated_at_ms BIGINT NOT NULL
 		)`,
+		// Databases created before orders could hold uncollected goods.
+		`ALTER TABLE market_orders ADD COLUMN IF NOT EXISTS uncollected INTEGER NOT NULL DEFAULT 0`,
 	}
 	for _, stmt := range stmts {
 		if _, err := s.pool.Exec(ctx, stmt); err != nil {
@@ -356,16 +359,16 @@ func (s *PostgresStore) DeleteSharedStructure(ctx context.Context, id string) er
 
 func (s *PostgresStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
 	_, err := s.pool.Exec(ctx,
-		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-		 ON CONFLICT(id) DO UPDATE SET remaining=EXCLUDED.remaining, status=EXCLUDED.status`,
-		o.ID, o.SystemID, o.OwnerID, o.OwnerCallsign, o.Side, string(o.ResourceID), o.Price, o.Quantity, o.Remaining, status, o.CreatedAtMs,
+		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms, uncollected)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+		 ON CONFLICT(id) DO UPDATE SET remaining=EXCLUDED.remaining, uncollected=EXCLUDED.uncollected, status=EXCLUDED.status`,
+		o.ID, o.SystemID, o.OwnerID, o.OwnerCallsign, o.Side, string(o.ResourceID), o.Price, o.Quantity, o.Remaining, status, o.CreatedAtMs, o.Uncollected,
 	)
 	return err
 }
 
 func (s *PostgresStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms FROM market_orders WHERE status='open' AND remaining > 0`)
+	rows, err := s.pool.Query(ctx, `SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms, uncollected FROM market_orders WHERE status='open' AND (remaining > 0 OR uncollected > 0)`)
 	if err != nil {
 		return nil, err
 	}
@@ -374,7 +377,7 @@ func (s *PostgresStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.Mar
 	for rows.Next() {
 		var o catalog.MarketOrder
 		var rid string
-		if err := rows.Scan(&o.ID, &o.SystemID, &o.OwnerID, &o.OwnerCallsign, &o.Side, &rid, &o.Price, &o.Quantity, &o.Remaining, &o.CreatedAtMs); err != nil {
+		if err := rows.Scan(&o.ID, &o.SystemID, &o.OwnerID, &o.OwnerCallsign, &o.Side, &rid, &o.Price, &o.Quantity, &o.Remaining, &o.CreatedAtMs, &o.Uncollected); err != nil {
 			return nil, err
 		}
 		o.ResourceID = catalog.ResourceID(rid)

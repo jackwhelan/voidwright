@@ -613,6 +613,8 @@ type MarketOrder struct {
 	Quantity      int        `json:"quantity"`
 	Remaining     int        `json:"remaining"`
 	CreatedAtMs   int64      `json:"createdAtMs"`
+	// Uncollected is goods the owner has bought, or got back from a cancelled sale, waiting in SystemID.
+	Uncollected int `json:"uncollected,omitempty"`
 }
 
 type ContractItem struct {

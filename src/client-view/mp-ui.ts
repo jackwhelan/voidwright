@@ -1,6 +1,7 @@
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
-import type { ContractItem, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import { computeCargoUsed } from '../sim-core/queries';
+import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import type { ConnectionState, TransportMode } from './transport';
 
@@ -84,29 +85,73 @@ export function renderMpSettingsHtml(
   `;
 }
 
+/** How much of another player's order you can trade right now: limited by your cargo, or your hold and credits. */
+export function getFillableUnits(snap: SimStateSnapshot, o: MarketOrder): number {
+  if (o.side === 'buy') return Math.min(o.remaining, snap.player.cargo[o.resourceId] ?? 0);
+  const free = snap.stats.cargoCapacity - computeCargoUsed(snap.player.cargo);
+  const fits = Math.floor((free + 1e-9) / RESOURCES[o.resourceId].volumePerUnit);
+  return Math.max(0, Math.min(o.remaining, fits, Math.floor(snap.player.credits / o.price)));
+}
+
 export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
   if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to trade on player order books.</p>';
 
-  const rows = mp.marketOrders
-    .map(
-      (o) => `
+  const here = snap.currentSystemId;
+  const systemName = (id: string) => snap.knownStars.find((s) => s.id === id)?.name ?? id;
+  const resName = (o: MarketOrder) => RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId);
+  const orderLine = (o: MarketOrder) =>
+    `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side.toUpperCase()}</strong>
+          ${o.remaining}/${o.quantity} ${resName(o)} @ <strong>${o.price} cr</strong>`;
+  const cancelBtn = (o: MarketOrder) =>
+    `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
+
+  const local = mp.marketOrders.filter((o) => o.systemId === here && o.remaining > 0);
+  const remote = mp.marketOrders.filter((o) => o.systemId !== here && o.remaining > 0);
+  const pickups = mp.marketOrders.filter((o) => (o.uncollected ?? 0) > 0);
+
+  const rows = local
+    .map((o) => {
+      const verb = o.side === 'sell' ? 'Buy' : 'Sell';
+      const units = getFillableUnits(snap, o);
+      const blocked = o.side === 'buy' ? 'None to sell' : snap.player.credits < o.price ? 'Not enough cr' : 'Hold full';
+      return `
       <div class="vw-list-row">
         <div>
-          <strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side.toUpperCase()}</strong>
-          ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>
+          ${orderLine(o)}
           <div class="vw-mono-dim">by ${escapeHtml(o.ownerCallsign)}</div>
         </div>
         ${
           o.ownerId === mp.playerId
-            ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`
-            : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}:${o.remaining}">Fill All</button>`
+            ? cancelBtn(o)
+            : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}:${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${verb} ${units}` : blocked}</button>`
         }
+      </div>`;
+    })
+    .join('');
+
+  const pickupRows = pickups
+    .map(
+      (o) => `
+      <div class="vw-list-row">
+        <div><strong>${o.uncollected} ${resName(o)}</strong><div class="vw-mono-dim">in ${escapeHtml(systemName(o.systemId))}</div></div>
+        ${o.systemId === here ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-collect-ord="${escapeHtml(o.id)}">Collect</button>` : '<span class="vw-mono-dim">Dock there to collect</span>'}
+      </div>`,
+    )
+    .join('');
+
+  const remoteRows = remote
+    .map(
+      (o) => `
+      <div class="vw-list-row">
+        <div>${orderLine(o)}<div class="vw-mono-dim">in ${escapeHtml(systemName(o.systemId))}</div></div>
+        ${cancelBtn(o)}
       </div>`,
     )
     .join('');
 
   return `
+    ${pickupRows ? `<div class="vw-card" data-testid="order-pickups"><div class="vw-card-title">Goods to Collect</div>${pickupRows}</div>` : ''}
     <div class="vw-card" data-testid="orders-panel">
       <div class="vw-card-title">Post Station Order</div>
       <div class="vw-form-grid">
@@ -118,9 +163,10 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
       <button id="btn-mp-place-order" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Submit Order</button>
     </div>
     <div class="vw-card">
-      <div class="vw-card-title">Open Orders in ${escapeHtml(snap.activeSystem.star.name)} (${mp.marketOrders.length})</div>
+      <div class="vw-card-title">Open Orders in ${escapeHtml(snap.activeSystem.star.name)} (${local.length})</div>
       ${rows || '<p class="vw-muted-note">No open player orders here.</p>'}
     </div>
+    ${remoteRows ? `<div class="vw-card"><div class="vw-card-title">Your Orders Elsewhere</div>${remoteRows}</div>` : ''}
     <div class="vw-card">
       <div class="vw-card-title">Direct P2P Transfer (Same Dock)</div>
       <div class="vw-form-grid">
@@ -265,6 +311,9 @@ export function bindMpStationEvents(
   });
   container.querySelectorAll<HTMLButtonElement>('[data-mp-cancel-ord]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'CANCEL_MARKET_ORDER', orderId: b.dataset.mpCancelOrd! })),
+  );
+  container.querySelectorAll<HTMLButtonElement>('[data-mp-collect-ord]').forEach((b) =>
+    b.addEventListener('click', () => dispatch({ type: 'COLLECT_MARKET_ORDER', orderId: b.dataset.mpCollectOrd! })),
   );
   container.querySelectorAll<HTMLButtonElement>('[data-mp-fill-ord]').forEach((b) =>
     b.addEventListener('click', () => {
