@@ -2107,7 +2107,7 @@ body {
   }
 }
 
-/* ---------- App start screen ---------- */
+/* ---------- Main menu ---------- */
 .vw-start {
   position: fixed;
   inset: 0;
@@ -2181,6 +2181,12 @@ body {
   border-radius: 8px;
   background: var(--accent-teal-dim);
   color: var(--text-primary);
+  font-size: 14px;
+  text-align: center;
+}
+.vw-start-link {
+  padding: 8px 0;
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: center;
 }

@@ -188,13 +188,12 @@ export class VoidwrightApp {
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
-    // The website goes online only when the address asks for a server. The app starts at its sign-in screen.
+    // Someone already signed in goes straight to their pilot, unless the address asks for another server.
     const serverParam = new URLSearchParams(window.location.search).get('server');
     if (serverParam) this.mpState.serverUrl = serverParam;
     const session = loadSession();
-    if (session && (isNativeApp || session.url === serverParam)) this.enterShard(session);
-    else if (serverParam) void this.connectMultiplayer('guest');
-    else if (isNativeApp) this.openStart();
+    if (session && (!serverParam || session.url === serverParam)) this.enterShard(session);
+    else this.openStart();
     void bindBackButton(() => this.goBack());
     void findAppUpdate().then((url) => {
       if (!url) return;
@@ -395,8 +394,8 @@ export class VoidwrightApp {
     this.lastCommsKey = '';
     this.renderHud(this.transport.getSnapshot(), true);
     if (this.mpModalOpen) this.renderMpModal(true);
-    // Until the server answers, the app has nothing true to show.
-    if (isNativeApp) this.openStart('', true);
+    // Until the server answers, there is nothing true to show.
+    this.openStart('', true);
   }
 
   private signOut(message = ''): void {
@@ -404,12 +403,17 @@ export class VoidwrightApp {
     saveSession(null);
     if (this.transport.mode === 'multiplayer') this.returnToSolo();
     this.mpState.statusMsg = message || 'Signed out.';
-    if (isNativeApp) {
-      this.closeMpModal();
-      this.openStart(message);
-    } else {
-      this.openMpModal();
-    }
+    this.openMenu(message);
+  }
+
+  /** Leaves the current game for the main menu. Being signed in lasts. */
+  private openMenu(message = ''): void {
+    if (this.blockLeavingCombat()) return;
+    this.persistSave();
+    if (this.transport.mode === 'multiplayer') this.returnToSolo();
+    if (this.combat.active) this.combat.leave();
+    this.closeMpModal();
+    this.openStart(message);
   }
 
   private openStart(message = '', busy = false): void {
@@ -431,7 +435,11 @@ export class VoidwrightApp {
   private renderStart(): void {
     const body = document.getElementById('start-body');
     if (!body || !this.start.open) return;
-    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl);
+    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp);
+    body.querySelector('#start-continue')?.addEventListener('click', () => {
+      const session = loadSession();
+      if (session) this.enterShard(session);
+    });
     const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
     const server = body.querySelector<HTMLInputElement>('#start-server');
     callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
@@ -865,7 +873,7 @@ export class VoidwrightApp {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
-      if (e.repeat) return;
+      if (e.repeat || this.start.open) return;
       const k = e.key.toLowerCase();
       if (k === 'm') {
         this.setMode(this.mode === 'system' ? 'archipelago' : 'system');
@@ -1661,6 +1669,7 @@ export class VoidwrightApp {
       const password = body.querySelector<HTMLInputElement>('#mp-keep-password')?.value;
       if (session) void this.connectMultiplayer('register', password, session.callsign);
     });
+    body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
       this.audio.toggleMute();

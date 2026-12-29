@@ -2,6 +2,8 @@
 
 This is one good route through your first hours. Nothing forces you to follow it.
 
+In the [main menu](solo-and-app.md#the-main-menu), pick a callsign and press **Play now** to play online, or press **Play offline**.
+
 ## 1. Mine your first load
 
 You begin in **Cradle Prime**, in the safe Core, next to a station called **Cradle Exchange**.

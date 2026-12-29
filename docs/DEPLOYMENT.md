@@ -12,11 +12,11 @@ Voidwright ships in three modes from the same repository:
 
 `npm run build` puts the website in `./dist`. Any web server can host it as static files, over HTTPS.
 
-- It opens in solo mode, which saves in the player's browser.
-- Add `?server=wss://shard.example.com/ws` to the address to open straight into multiplayer. Players can also tap **SOLO** in the top bar and connect there.
+- It opens on the main menu, where players sign in to a server or play offline. Solo games save in the player's browser.
+- Add `?server=wss://shard.example.com/ws` to the address to fill in the server. Without it, the menu offers `wss://voidwright.jackwhelan.dev/ws`, unless you build with `VITE_SERVER_URL`.
 - A site on HTTPS can only connect to a `wss://` server.
 
-https://voidwright.jackwhelan.dev is served by the same machine as the game server: Caddy sends `/ws`, `/healthz`, `/api/status` and `/api/auth/*` to port `8080`, serves `dist` for everything else, and redirects `/` to the multiplayer address. Running `voidwright-update` on that machine updates both.
+https://voidwright.jackwhelan.dev is served by the same machine as the game server: Caddy sends `/ws`, `/healthz`, `/api/status` and `/api/auth/*` to port `8080`, serves `dist` for everything else, and redirects `/` to the address with this server filled in. Running `voidwright-update` on that machine updates both.
 
 ---
 
@@ -103,7 +103,7 @@ TEST_DATABASE_URL='postgres://user:password@127.0.0.1:5432/postgres?sslmode=disa
 
 ## 3. Android App
 
-The app is the same client in a native shell ([Capacitor](https://capacitorjs.com)), in `android/`. It opens on a sign-in screen for `wss://voidwright.jackwhelan.dev/ws`, or plays offline. It needs Android 8 or newer.
+The app is the same client in a native shell ([Capacitor](https://capacitorjs.com)), in `android/`. It opens on the same main menu, for `wss://voidwright.jackwhelan.dev/ws`, or plays offline. It needs Android 8 or newer.
 
 `.github/workflows/android.yml` builds it on every change to the client and starts it on an emulator. On `main` it also publishes `voidwright.apk` as a GitHub release, once the signing key below exists. The newest version is always at:
 

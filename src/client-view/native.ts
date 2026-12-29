@@ -12,6 +12,7 @@ export const DEFAULT_SERVER_URL: string =
 /** Counts up with every published app. 0 when the app was not built for release. */
 const APP_BUILD = Number(import.meta.env.VITE_APP_BUILD ?? 0) || 0;
 const RELEASES = 'jackwhelan/voidwright';
+export const APP_DOWNLOAD_URL = `https://github.com/${RELEASES}/releases/latest/download/voidwright.apk`;
 const APP_TAG = /^android-(\d+)$/;
 
 /** Runs `onBack` for Android's back button. It returns false when there was nothing left to close. */
