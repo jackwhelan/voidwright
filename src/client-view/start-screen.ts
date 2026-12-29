@@ -1,4 +1,5 @@
 import { escapeHtml } from './empire-ui';
+import { APP_DOWNLOAD_URL } from './native';
 
 export type StartMode = 'guest' | 'login' | 'register';
 
@@ -22,8 +23,8 @@ const TABS: [StartMode, string][] = [
   ['register', 'New account'],
 ];
 
-/** The app's first screen: pick a pilot for the live server, or play offline. */
-export function renderStartHtml(st: StartState, callsign: string, serverUrl: string): string {
+/** The main menu: pick a pilot for the live server, or play offline. */
+export function renderStartHtml(st: StartState, callsign: string, serverUrl: string, signedInAs: string | null, native: boolean): string {
   const update = st.updateUrl
     ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
     : '';
@@ -32,8 +33,12 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
   if (st.busy) {
     return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Connecting…</div>${message}${offline}`;
   }
+  const back = signedInAs
+    ? `<button id="start-continue" class="vw-btn vw-btn-accent" type="button">Continue as ${escapeHtml(signedInAs)}</button>`
+    : '';
   return `
     ${update}
+    ${back}
     <div class="vw-tabs vw-start-tabs" role="tablist">
       ${TABS.map(([id, label]) => `<button type="button" role="tab" class="vw-tab ${st.mode === id ? 'active' : ''}" aria-selected="${st.mode === id}" data-start-mode="${id}">${label}</button>`).join('')}
     </div>
@@ -49,12 +54,13 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
       </label>`
       }
       ${message}
-      <button class="vw-btn vw-btn-accent" type="submit">${COPY[st.mode].button}</button>
+      <button class="vw-btn ${signedInAs ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="submit">${COPY[st.mode].button}</button>
       <p class="vw-muted-note">${COPY[st.mode].note}</p>
       <details class="vw-start-server">
         <summary>Server address</summary>
         <input id="start-server" class="vw-input" type="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(serverUrl)}" aria-label="Server address" />
       </details>
     </form>
-    ${offline}`;
+    ${offline}
+    ${native ? '' : `<a class="vw-start-link" href="${APP_DOWNLOAD_URL}">Download the Android app</a>`}`;
 }

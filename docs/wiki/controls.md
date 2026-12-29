@@ -62,4 +62,4 @@ Cradle Exchange has everything. A player's station has only what its owner [buil
 
 ## Settings
 
-Press the **SOLO** or online label at the top to change server, sign in or out, mute the sound, or erase your solo save.
+Press the **SOLO** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.

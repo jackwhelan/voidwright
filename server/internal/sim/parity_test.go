@@ -37,6 +37,7 @@ type parityStep struct {
 	Thrust    [2]float64                 `json:"thrust"`
 	Weapon    string                     `json:"weapon"`
 	Drones    [][2]float64               `json:"drones"`
+	Group     []string                   `json:"group"` // variants that fight as one group; patrol drones on their own if empty
 	Aim       map[string]interface{}     `json:"aim"`
 }
 
@@ -136,13 +137,19 @@ func TestSoloParity(t *testing.T) {
 			p.Aim = &catalog.AimState{Firing: true}
 			inst.State.Projectiles, inst.State.Drones, inst.State.Wrecks = nil, nil, nil
 			for i, at := range step.Drones {
+				d := catalog.DroneTypes["scout"]
+				slot, anchor := 0, at
+				if step.Group != nil {
+					d, slot, anchor = catalog.DroneTypes[step.Group[i]], i, step.Drones[0]
+				}
 				inst.State.Drones = append(inst.State.Drones, catalog.DroneEntity{
-					ID: fmt.Sprintf("duel-%d", i), Name: "Drone", Variant: "scout", X: 2000 + at[0], Y: at[1], AnchorX: 2000 + at[0], AnchorY: at[1], PatrolRadius: 80,
-					AggroRange: 320, Hull: 150, MaxHull: 150, Shield: 90, MaxShield: 90, DPS: 11, WeaponRange: 240, Speed: 155,
+					ID: fmt.Sprintf("duel-%d", i), Name: "Drone", Variant: d.Variant, Slot: slot, X: 2000 + at[0], Y: at[1], AnchorX: 2000 + anchor[0], AnchorY: anchor[1], PatrolRadius: 80,
+					AggroRange: d.AggroRange, Hull: d.Hull, MaxHull: d.Hull, Shield: d.Shield, MaxShield: d.Shield, DPS: d.DPS, WeaponRange: d.WeaponRange, Speed: d.Speed,
 				})
 			}
 			for range step.Seconds * 20 {
 				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
+				p.Shield = 0 // solo recharges it elsewhere
 				w.stepDronesLocked(inst, 0.05)
 				w.stepSystemProjectiles(inst, 0.05)
 				w.simTime += 0.05
@@ -151,7 +158,11 @@ func TestSoloParity(t *testing.T) {
 			for _, d := range inst.State.Drones {
 				left = append(left, []float64{d.X, d.Y, d.Hull, d.Shield})
 			}
-			got := object{"drones": left, "wrecks": len(inst.State.Wrecks), "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
+			wrecks := make([]int, 0)
+			for _, wr := range inst.State.Wrecks {
+				wrecks = append(wrecks, wr.Cargo[catalog.ResourceDataCombat])
+			}
+			got := object{"drones": left, "hits": 1e6 - p.Hull, "shots": len(inst.State.Projectiles), "wrecks": wrecks, "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
 			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
 		case "check":
 			seen++
@@ -265,7 +276,7 @@ func parityTables(seed uint32) object {
 			asteroids = append(asteroids, []interface{}{a.ResourceID, a.Amount})
 		}
 		for _, d := range h.Drones {
-			drones = append(drones, []interface{}{d.Variant, d.X, d.FireCooldown, d.MaxHull, d.MaxShield, d.Loot})
+			drones = append(drones, []interface{}{d.ID, d.Variant, d.Slot, d.X, d.Y, d.FireCooldown, d.MaxHull, d.MaxShield, d.Loot})
 		}
 		for _, d := range h.Derelicts {
 			loot = append(loot, d.Loot)

@@ -1,3 +1,4 @@
+import { damageDrone } from './drones';
 import { researchEffect } from './research';
 import { groundOutput, moraleMult, stepColony } from './expedition';
 import type { PlanetProfile } from './planets';
@@ -774,7 +775,7 @@ export function stepActiveSystemDefenses(ctx: ActiveSystemDefenseContext, dt: nu
       }
     }
     if (target) {
-      applyDamage(target, orbitalTurretDps * dt);
+      damageDrone(sys.drones, target, orbitalTurretDps * dt);
       sys.beams.push({ kind: 'laser', x1: px, y1: py, x2: target.x, y2: target.y, color: '#4cc9c0' });
       if (target.hull <= 0) ctx.onDroneDestroyed(target);
     }
@@ -799,7 +800,7 @@ export function stepActiveSystemDefenses(ctx: ActiveSystemDefenseContext, dt: nu
       }
     }
     if (target) {
-      applyDamage(target, st.turretDps * dt);
+      damageDrone(sys.drones, target, st.turretDps * dt);
       sys.beams.push({ kind: 'laser', x1: st.x, y1: st.y, x2: target.x, y2: target.y, color: '#e5a445' });
       if (target.hull <= 0) ctx.onDroneDestroyed(target);
     }
@@ -819,15 +820,6 @@ export interface ActiveSystemFleetContext {
   pushEvent: (severity: 'info' | 'success' | 'warn' | 'danger', message: string) => void;
 }
 
-function applyDamage(drone: DroneEntity, amount: number): void {
-  let rem = amount;
-  if (drone.shield > 0) {
-    const abs = Math.min(drone.shield, rem);
-    drone.shield -= abs;
-    rem -= abs;
-  }
-  if (rem > 0) drone.hull -= rem;
-}
 
 /** Updates hydrated coordinates, mining beams, and active AI Escort combat inside activeSystem. */
 export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number): void {
@@ -1003,7 +995,7 @@ export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number)
       ship.angle = Math.atan2(targetDrone.y - ship.y, targetDrone.x - ship.x);
 
       if (dist <= escortDef.weaponRange) {
-        applyDamage(targetDrone, escortDef.weaponDps * dt);
+        damageDrone(sys.drones, targetDrone, escortDef.weaponDps * dt);
         sys.beams.push({ kind: 'laser', x1: ship.x, y1: ship.y, x2: targetDrone.x, y2: targetDrone.y, color: '#4cc9c0' });
         if (targetDrone.hull <= 0) {
           ship.totalUnitsMoved += 1;

@@ -12,6 +12,7 @@ import {
   SLOT_LABELS,
   SLOT_ORDER,
 } from '../sim-core/catalog';
+import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
@@ -187,13 +188,12 @@ export class VoidwrightApp {
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
-    // The website goes online only when the address asks for a server. The app starts at its sign-in screen.
+    // Someone already signed in goes straight to their pilot, unless the address asks for another server.
     const serverParam = new URLSearchParams(window.location.search).get('server');
     if (serverParam) this.mpState.serverUrl = serverParam;
     const session = loadSession();
-    if (session && (isNativeApp || session.url === serverParam)) this.enterShard(session);
-    else if (serverParam) void this.connectMultiplayer('guest');
-    else if (isNativeApp) this.openStart();
+    if (session && (!serverParam || session.url === serverParam)) this.enterShard(session);
+    else this.openStart();
     void bindBackButton(() => this.goBack());
     void findAppUpdate().then((url) => {
       if (!url) return;
@@ -394,8 +394,8 @@ export class VoidwrightApp {
     this.lastCommsKey = '';
     this.renderHud(this.transport.getSnapshot(), true);
     if (this.mpModalOpen) this.renderMpModal(true);
-    // Until the server answers, the app has nothing true to show.
-    if (isNativeApp) this.openStart('', true);
+    // Until the server answers, there is nothing true to show.
+    this.openStart('', true);
   }
 
   private signOut(message = ''): void {
@@ -403,12 +403,17 @@ export class VoidwrightApp {
     saveSession(null);
     if (this.transport.mode === 'multiplayer') this.returnToSolo();
     this.mpState.statusMsg = message || 'Signed out.';
-    if (isNativeApp) {
-      this.closeMpModal();
-      this.openStart(message);
-    } else {
-      this.openMpModal();
-    }
+    this.openMenu(message);
+  }
+
+  /** Leaves the current game for the main menu. Being signed in lasts. */
+  private openMenu(message = ''): void {
+    if (this.blockLeavingCombat()) return;
+    this.persistSave();
+    if (this.transport.mode === 'multiplayer') this.returnToSolo();
+    if (this.combat.active) this.combat.leave();
+    this.closeMpModal();
+    this.openStart(message);
   }
 
   private openStart(message = '', busy = false): void {
@@ -430,7 +435,11 @@ export class VoidwrightApp {
   private renderStart(): void {
     const body = document.getElementById('start-body');
     if (!body || !this.start.open) return;
-    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl);
+    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp);
+    body.querySelector('#start-continue')?.addEventListener('click', () => {
+      const session = loadSession();
+      if (session) this.enterShard(session);
+    });
     const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
     const server = body.querySelector<HTMLInputElement>('#start-server');
     callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
@@ -864,7 +873,7 @@ export class VoidwrightApp {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
-      if (e.repeat) return;
+      if (e.repeat || this.start.open) return;
       const k = e.key.toLowerCase();
       if (k === 'm') {
         this.setMode(this.mode === 'system' ? 'archipelago' : 'system');
@@ -1660,6 +1669,7 @@ export class VoidwrightApp {
       const password = body.querySelector<HTMLInputElement>('#mp-keep-password')?.value;
       if (session) void this.connectMultiplayer('register', password, session.callsign);
     });
+    body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
       this.audio.toggleMute();
@@ -2478,15 +2488,20 @@ export class VoidwrightApp {
       body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: PLANET_ORBIT }));
     } else if (dr) {
       const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
-      this.setText('inspector-sub', dr.variant === 'sentinel' ? 'HEAVY HOSTILE' : 'ROGUE DRONE');
+      const def = DRONE_TYPES[dr.variant];
+      const covered = wardenOver(sys.drones, dr) !== undefined;
+      this.setText('inspector-sub', def.label.toUpperCase());
       body.innerHTML = `
         <div class="vw-target-title text-danger">${escapeHtml(dr.name)}</div>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">SHIELD</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
           <div><div class="vw-kv-label">HULL</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
-          <div><div class="vw-kv-label">THREAT DPS</div>${dr.dps} DPS</div>
+          <div><div class="vw-kv-label">DAMAGE</div>${[def.dps ? `${def.dps} DPS` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ')}</div>
+          <div><div class="vw-kv-label">ARMOUR</div>${def.armour ? `${Math.round(def.armour * 100)}%` : 'None'}</div>
+          <div><div class="vw-kv-label">COVER</div>${covered ? 'By a Warden' : 'None'}</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
         </div>
+        <p class="vw-item-desc">${def.tip}</p>
         <div class="vw-action-row">
           <button id="act-attack" class="vw-btn vw-btn-danger">Engage Target</button>
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
@@ -2633,7 +2648,7 @@ export class VoidwrightApp {
       const op = snap.outposts.find((o) => o.planetId === pl.id);
       rows.push({ id: pl.id, name: pl.name, color: op ? '#5bbd86' : pl.color, meta: op ? (op.tier === 'colony' ? 'COLONY' : 'OUTPST') : 'PLANET', action: 'orbit' });
     }
-    for (const dr of sys.drones) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: dr.variant === 'sentinel' ? 'HEAVY' : 'HOSTILE', action: 'attack' });
+    for (const dr of sys.drones) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: DRONE_TYPES[dr.variant].label.toUpperCase(), action: 'attack' });
     for (const der of sys.derelicts) rows.push({ id: der.id, name: der.name, color: der.salvaged ? '#64768c' : '#f2cc8f', meta: der.salvaged ? 'EMPTY' : 'RELIC', action: 'salvage' });
     for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
     for (const ast of sys.asteroids) {

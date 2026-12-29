@@ -1,0 +1,75 @@
+{
+  "wreckMergeRange": 150,
+  "coverDistance": 75,
+  "types": [
+    {
+      "variant": "scout", "name": "Rogue Patrol Drone", "label": "Patrol drone", "tip": "Circles you and shoots.",
+      "hull": 150, "shield": 90, "shieldRegen": 2, "armour": 0, "radius": 16, "speed": 155, "aggroRange": 320,
+      "move": "circle", "standoff": 163.2, "dps": 11, "fireInterval": 0.85, "shotSpeed": 440, "weaponRange": 240,
+      "data": 5, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "deuterium", "min": 3, "max": 6 }]
+    },
+    {
+      "variant": "swarm", "name": "Swarm Drone", "label": "Swarm drone", "tip": "Weak alone. The pack surrounds you, so keep moving and hit several at once.",
+      "hull": 38, "shield": 0, "shieldRegen": 0, "armour": 0, "radius": 13, "speed": 205, "aggroRange": 340,
+      "move": "surround", "standoff": 95, "dps": 4, "fireInterval": 0.8, "shotSpeed": 440, "weaponRange": 150,
+      "data": 1, "loot": [{ "id": "deuterium", "min": 1, "max": 2 }]
+    },
+    {
+      "variant": "marksman", "name": "Marksman", "label": "Marksman", "tip": "Follows you with its sight, then locks and fires one heavy shot. Dodge when the line turns solid, or get close.",
+      "hull": 130, "shield": 80, "shieldRegen": 2, "armour": 0.15, "radius": 16, "speed": 110, "aggroRange": 480,
+      "move": "support", "standoff": 400, "dps": 0, "fireInterval": 0, "shotSpeed": 0, "weaponRange": 470,
+      "beam": { "chargeSec": 2, "lockSec": 0.7, "cooldownSec": 2.5, "damage": 65, "length": 560, "width": 34 },
+      "data": 6, "loot": [{ "id": "helion3", "min": 5, "max": 9 }, { "id": "silicate", "min": 4, "max": 8 }]
+    },
+    {
+      "variant": "warden", "name": "Warden", "label": "Warden", "tip": "Covers drones near it. Break its shield first, or draw the others out of its circle.",
+      "hull": 220, "shield": 160, "shieldRegen": 6, "armour": 0.3, "radius": 19, "speed": 130, "aggroRange": 360,
+      "move": "circle", "standoff": 190, "dps": 7, "fireInterval": 1, "shotSpeed": 540, "weaponRange": 250,
+      "ward": { "radius": 170, "share": 0.7 },
+      "pointDefence": { "range": 150, "everySec": 20 },
+      "data": 8, "loot": [{ "id": "helion3", "min": 6, "max": 10 }, { "id": "ferrite", "min": 6, "max": 12 }]
+    },
+    {
+      "variant": "mender", "name": "Mender", "label": "Mender", "tip": "Repairs the most damaged drone near it, but not itself. Destroy it early.",
+      "hull": 110, "shield": 60, "shieldRegen": 2, "armour": 0, "radius": 15, "speed": 140, "aggroRange": 360,
+      "move": "support", "standoff": 300, "dps": 4, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 320,
+      "repair": { "range": 260, "hullPerSec": 9 },
+      "data": 6, "loot": [{ "id": "helion3", "min": 4, "max": 8 }, { "id": "silicate", "min": 4, "max": 8 }]
+    },
+    {
+      "variant": "minelayer", "name": "Minelayer", "label": "Minelayer", "tip": "Runs in a wide circle and leaves mines behind. Cut it off instead of chasing it.",
+      "hull": 140, "shield": 90, "shieldRegen": 2, "armour": 0, "radius": 16, "speed": 185, "aggroRange": 380,
+      "move": "circuit", "standoff": 220, "dps": 7, "fireInterval": 0.9, "shotSpeed": 440, "weaponRange": 280,
+      "mines": { "everySec": 1.6, "armSec": 1.5, "lifeSec": 16, "radius": 55, "damage": 55 },
+      "data": 6, "loot": [{ "id": "deuterium", "min": 5, "max": 9 }, { "id": "ferrite", "min": 6, "max": 12 }]
+    },
+    {
+      "variant": "sentinel", "name": "Sentinel Enforcer", "label": "Sentinel", "tip": "Marks the path of its beam before it fires. Leave the red band, and shoot it while it stands still.",
+      "hull": 420, "shield": 240, "shieldRegen": 4, "armour": 0.35, "radius": 22, "speed": 125, "aggroRange": 380,
+      "move": "circle", "standoff": 210.8, "dps": 24, "fireInterval": 0.65, "shotSpeed": 640, "weaponRange": 310,
+      "beam": { "chargeSec": 1.5, "lockSec": 1.5, "cooldownSec": 6, "damage": 120, "length": 420, "width": 52 },
+      "pointDefence": { "range": 150, "everySec": 25 },
+      "data": 10, "loot": [{ "id": "aetherite", "min": 4, "max": 7 }]
+    }
+  ],
+  "groups": [
+    { "hazard": 1, "weight": 3, "drones": ["scout"] },
+    { "hazard": 1, "weight": 4, "drones": ["scout", "scout"] },
+    { "hazard": 1, "weight": 2, "drones": ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
+    { "hazard": 1, "weight": 2, "drones": ["scout", "minelayer"] },
+    { "hazard": 1, "weight": 2, "drones": ["scout", "marksman"] },
+    { "hazard": 1, "weight": 1, "drones": ["scout", "scout", "mender"] },
+    { "hazard": 2, "weight": 2, "drones": ["sentinel", "scout", "scout"] },
+    { "hazard": 2, "weight": 2, "drones": ["sentinel", "warden"] },
+    { "hazard": 2, "weight": 2, "drones": ["sentinel", "mender", "scout"] },
+    { "hazard": 2, "weight": 2, "drones": ["sentinel", "marksman"] },
+    { "hazard": 2, "weight": 2, "drones": ["sentinel", "swarm", "swarm", "swarm", "swarm"] },
+    { "hazard": 2, "weight": 1, "drones": ["sentinel", "minelayer", "scout"] },
+    { "hazard": 3, "weight": 2, "drones": ["sentinel", "warden", "marksman", "scout"] },
+    { "hazard": 3, "weight": 2, "drones": ["sentinel", "warden", "mender", "scout", "scout"] },
+    { "hazard": 3, "weight": 2, "drones": ["sentinel", "marksman", "marksman", "minelayer"] },
+    { "hazard": 3, "weight": 2, "drones": ["sentinel", "mender", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
+    { "hazard": 3, "weight": 2, "drones": ["sentinel", "warden", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
+    { "hazard": 3, "weight": 1, "drones": ["sentinel", "minelayer", "minelayer", "mender", "marksman"] }
+  ]
+}

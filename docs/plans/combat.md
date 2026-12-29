@@ -16,7 +16,23 @@ Measured with scripted pilots, who dodge without tiring and so do better than mo
 | Tier 2 Aegis, one Sentinel | Never wins, dead in 17 s | Always wins, in 17–33 s |
 | Tier 3 Aegis, one Sentinel | Never wins, dead in 25 s | Always wins, in 7–19 s |
 
-Tier 3 pilots win too easily. New enemies should be built to threaten them.
+The last three rows predate armour and the groups below.
+
+## Built: enemies in groups
+
+Seven drones, [described in the wiki](../wiki/combat.md#drones). Their numbers and groups are in `drones.json`. Each derelict is guarded by one group, picked by the system's hazard level. The same scripted pilots, flying, who also know which drone to shoot first:
+
+| Fight | Autocannon | Railgun | Lance | Missiles |
+|---|---|---|---|---|
+| Tier 1 Vesper, shield II, swarm of 6 | 100%, 26 s | 100%, 38 s | 100%, 16 s | 100%, 20 s |
+| The same, patrol drone and Marksman | 100%, 76 s | 58%, slow | 100%, 54 s | 100%, 66 s |
+| The same, patrol drone and Minelayer | 100%, 85 s | 75%, slow | 100%, 73 s | 100%, 76 s |
+| The same, 2 patrol drones and a Mender | 58% | 17% | 17% | 50% |
+| Tier 2 Aegis, shield III, Sentinel and Warden | 100%, 54 s | 100%, 51 s | 100%, 30 s | 100%, 90 s |
+| Tier 3 Aegis, Sentinel, Warden, Mender, 2 patrol drones | 100%, 45 s | 100%, 72 s | 100%, 31 s | 0% in 2 minutes |
+| Tier 3 Aegis, Sentinel, Mender, swarm of 6 | 100%, 31 s | 100%, 39 s | 100%, 21 s | 100%, 61 s |
+
+Doing nothing still never wins. Tier 3 fights now last 20–70 seconds instead of 7–19, and cost up to half of the ship's shield and hull. A script that never tires still always wins them, so watch how real players fare before making them harder.
 
 ## Goals for the rest
 
@@ -35,22 +51,11 @@ Four types in three tiers each, described in [the wiki](../wiki/combat.md#choosi
 | Lance | Damage grows the longer you hold it on target | Short range, heats quickly |
 | Missiles | Follow the target, hit groups | Limited ammunition, can be shot down |
 
-The earlier weapons became the tier 1 autocannon, tier 2 railgun and tier 3 lance. Two parts of the table wait for the new enemies: armour (for now a railgun simply does more to hulls), and enemies that shoot missiles down.
+The earlier weapons became the tier 1 autocannon, tier 2 railgun and tier 3 lance. Wardens and Sentinels shoot missiles down.
 
-## Enemies
+## Enemy still to come
 
-| Enemy | What it does | What it teaches |
-|---|---|---|
-| **Scout** | Circles and shoots | The basics |
-| **Swarm** | Six weak drones that surround you | Area damage and movement |
-| **Marksman** | Slow, heavy shot from far away | Closing in, or bracing |
-| **Warden** | Shields its allies | Choosing the right target first |
-| **Mender** | Repairs its allies | The same, under pressure |
-| **Minelayer** | Leaves mines as it runs | Not chasing blindly |
-| **Sentinel** | Beams, blasts and weak points | Everything together |
-| **Hive carrier** | A boss that launches swarms, in three stages | Fighting as a group |
-
-Drones will fight in mixed groups and use simple plans, such as a Marksman staying behind a Warden.
+The **Hive carrier**, a boss that launches swarms in three stages and needs a group of pilots.
 
 ## Reasons to fight
 
@@ -84,8 +89,8 @@ Everyone who did at least 10% of the damage gets their own share of a boss's dat
 Each step can be released on its own.
 
 1. **Pilot in control**: built.
-2. **Weapon types and enemies**: the weapon types are built. Next, five new drones in mixed groups.
-3. **Encounters**: ambushes, distress calls and bounties.
+2. **Weapon types and enemies**: built.
+3. **Encounters** (next): ambushes, distress calls and bounties.
 4. **Nests and the Hive carrier**: group fights, after the crowded-system work.
 
 The existing defence research keeps its effects. Missiles, nest scanners and stronger abilities become tier 3 projects.

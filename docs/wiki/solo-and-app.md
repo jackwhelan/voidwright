@@ -1,5 +1,18 @@
 # Solo play and the app
 
+## The main menu
+
+The game opens on the same menu in a browser and in the app:
+
+| Choose | To |
+|---|---|
+| **New pilot** | Start playing online straight away, without a password |
+| **Sign in** | Continue with your account |
+| **New account** | Make a pilot you can play anywhere |
+| **Play offline** | Play [solo](#solo) |
+
+Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, press the **SOLO** or online label at the top, then **Main Menu**. You stay signed in, and **Continue as** your callsign takes you back. You cannot leave during combat.
+
 ## Solo
 
 Solo runs entirely on your device and needs no connection. It uses the same map, prices and rules as multiplayer, with these differences:
@@ -22,9 +35,9 @@ When you come back, the game catches up on up to 8 hours of work by your outpost
 
 1. On your phone, open the [download link](https://github.com/jackwhelan/voidwright/releases/latest/download/voidwright.apk).
 2. Allow your browser to install apps if Android asks.
-3. Open Voidwright and pick **New pilot**, **Sign in** or **New account**. **Play offline** starts solo.
+3. Open Voidwright and choose from the [main menu](#the-main-menu).
 
-It needs Android 8 or newer. When there is a new version, the start screen says so and links to the download. Installing it over the old one keeps your save.
+It needs Android 8 or newer. When there is a new version, the main menu says so and links to the download. Installing it over the old one keeps your save.
 
 To play the same pilot on your phone and computer, use an account rather than a guest.
 

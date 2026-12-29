@@ -3,6 +3,7 @@ package universe
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -507,63 +508,16 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			})
 		}
 
-		// Draw exactly once: an extra draw would shift everything after it away from solo's map.
-		minDrones, maxDrones := 1, 3
-		if star.Security == catalog.SecurityDeepVoid {
-			minDrones, maxDrones = 2, 4
+		if len(derelictAnchors) == 0 {
+			ang, dist := rng.Range(0, math.Pi*2), rng.Range(420, 620)*scale
+			derelictAnchors = append(derelictAnchors, pt{math.Cos(ang) * dist, math.Sin(ang) * dist})
 		}
-		droneCount := rng.Int(minDrones, maxDrones)
-		for i := 0; i < droneCount; i++ {
-			drID := fmt.Sprintf("%s-drn%d", star.ID, i)
-			if delta != nil && containsString(delta.DestroyedDroneIDs, drID) {
-				continue
-			}
-
-			var anchor pt
-			if len(derelictAnchors) > 0 {
-				anchor = derelictAnchors[i%len(derelictAnchors)]
-			} else {
-				// Preserve exact 4-draw TS evaluation order (x first, then y!)
-				ax := math.Cos(rng.Range(0, math.Pi*2)) * rng.Range(360, 620) * scale
-				ay := math.Sin(rng.Range(0, math.Pi*2)) * rng.Range(360, 620) * scale
-				anchor = pt{ax, ay}
-			}
-
-			returned := delta != nil && containsString(delta.ReturnedDroneIDs, drID)
-			isSentinel := star.Security == catalog.SecurityDeepVoid && i == 0
-			angle := rng.Range(0, math.Pi*2)
-			variant := "scout"
-			name := fmt.Sprintf("Rogue Patrol Drone %d", i+1)
-			aggro := 320.0
-			hull, shield, dps, wRange, speed := 150.0, 90.0, 11.0, 240.0, 155.0
-			if isSentinel {
-				variant = "sentinel"
-				name = fmt.Sprintf("Sentinel Enforcer %d", i+1)
-				aggro = 380.0
-				hull, shield, dps, wRange, speed = 420.0, 240.0, 24.0, 310.0, 125.0
-			}
-			fc := rng.Range(0.2, 0.8)
-			loot := make(map[catalog.ResourceID]int)
-			if isSentinel {
-				loot[catalog.ResourceRelic] = 1
-				loot[catalog.ResourceAetherite] = rng.Int(4, 7)
-				if returned || !holdsRelics(star, i, relicSaltSentinel) {
-					delete(loot, catalog.ResourceRelic)
-				}
-			} else {
-				loot[catalog.ResourceHelion3] = rng.Int(4, 8)
-				loot[catalog.ResourceDeuterium] = rng.Int(3, 6)
-			}
-
-			drones = append(drones, catalog.DroneEntity{
-				ID: drID, Name: name, Variant: variant,
-				X: anchor.x + math.Cos(angle)*110, Y: anchor.y + math.Sin(angle)*110,
-				Angle: angle, AnchorX: anchor.x, AnchorY: anchor.y,
-				PatrolRadius: 135, AggroRange: aggro,
-				Hull: hull, MaxHull: hull, Shield: shield, MaxShield: shield,
-				DPS: dps, WeaponRange: wRange, FireCooldown: fc, Speed: speed, Loot: loot, Returned: returned,
-			})
+		for g, anchor := range derelictAnchors {
+			drones = append(drones, guards(star, delta, g, len(drones), anchor.x, anchor.y)...)
 		}
+		drones = slices.DeleteFunc(drones, func(d catalog.DroneEntity) bool {
+			return delta != nil && containsString(delta.DestroyedDroneIDs, d.ID)
+		})
 	}
 
 	wrecks := make([]catalog.WreckEntity, 0)
@@ -590,7 +544,51 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 const (
 	relicSaltDerelict = 7717
 	relicSaltSentinel = 7718
+	guardSalt         = 11055
 )
+
+// guards are the drones around the g-th derelict: the worst of the system at the first, and
+// a Frontier patrol at any other. Destroyed ones are included, so that the rest never change.
+func guards(star catalog.StarSystemDef, delta *catalog.SystemDelta, g, firstID int, x, y float64) []catalog.DroneEntity {
+	rng := prng.NewSeededRng(prng.HashCoords(star.Seed, int32(g), 0, guardSalt))
+	hazard := 1
+	if g == 0 {
+		hazard = min(max(star.HazardLevel, 1), 3)
+	}
+	groups, total := catalog.GuardGroups(hazard), 0
+	for _, gr := range groups {
+		total += gr.Weight
+	}
+	roll, pick := rng.Int(0, total-1), 0
+	for roll >= groups[pick].Weight {
+		roll -= groups[pick].Weight
+		pick++
+	}
+	var out []catalog.DroneEntity
+	members, turn := groups[pick].Drones, rng.Range(0, math.Pi*2)
+	for slot, variant := range members {
+		def, n := catalog.DroneTypes[variant], firstID+slot
+		id := fmt.Sprintf("%s-drn%d", star.ID, n)
+		angle := turn + float64(slot)/float64(len(members))*math.Pi*2
+		cooldown := rng.Range(0.2, 0.8)
+		loot := make(map[catalog.ResourceID]int)
+		for _, l := range def.Loot {
+			loot[l.ID] = rng.Int(l.Min, l.Max)
+		}
+		returned := delta != nil && containsString(delta.ReturnedDroneIDs, id)
+		if variant == catalog.DroneSentinel && !returned && holdsRelics(star, n, relicSaltSentinel) {
+			loot[catalog.ResourceRelic] = 1
+		}
+		out = append(out, catalog.DroneEntity{
+			ID: id, Name: fmt.Sprintf("%s %d", def.Name, n+1), Variant: variant, Slot: slot,
+			X: x + math.Cos(angle)*110, Y: y + math.Sin(angle)*110, Angle: angle, AnchorX: x, AnchorY: y,
+			PatrolRadius: 135, AggroRange: def.AggroRange,
+			Hull: def.Hull, MaxHull: def.Hull, Shield: def.Shield, MaxShield: def.Shield,
+			DPS: def.DPS, WeaponRange: def.WeaponRange, FireCooldown: cooldown, Speed: def.Speed, Loot: loot, Returned: returned,
+		})
+	}
+	return out
+}
 
 // holdsRelics uses its own hash rather than the system's random sequence, so changing the
 // chance moves nothing else on the map.

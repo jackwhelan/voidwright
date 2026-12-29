@@ -447,8 +447,8 @@ func TestMissilesFollowHitAGroupAndRunOut(t *testing.T) {
 	// Aimed well to the side of both.
 	_ = w.Dispatch("p", json.RawMessage(`{"type":"AIM","angle":-0.5,"firing":true}`))
 	run(w, 2, 0.05)
-	if ps.StatsTracker.DronesDestroyed != 2 || len(inst.State.Wrecks) != 2 {
-		t.Fatalf("%d kills and %d wrecks, want 2 of each", ps.StatsTracker.DronesDestroyed, len(inst.State.Wrecks))
+	if ps.StatsTracker.DronesDestroyed != 2 || len(inst.State.Wrecks) != 1 {
+		t.Fatalf("%d kills and %d wrecks, want 2 in one wreck", ps.StatsTracker.DronesDestroyed, len(inst.State.Wrecks))
 	}
 	run(w, 12, 0.05)
 	if ps.Player.Missiles >= 1 {
@@ -474,5 +474,132 @@ func TestTakingOverAfterReturnFireDoesNotWait(t *testing.T) {
 	w.Step(0.05)
 	if ps.Player.WeaponCooldown > 1.4 {
 		t.Fatalf("%.1f s until the pilot can fire", ps.Player.WeaponCooldown)
+	}
+}
+
+// pack puts a group of drones 250 from the player, who sits still with plenty of hull.
+func pack(t *testing.T, variants ...string) (*World, *PlayerSession, *SystemInstance) {
+	t.Helper()
+	w, ps, inst := duel(t, -250)
+	ps.Player.Hull = 1e6
+	first := inst.State.Drones[0]
+	inst.State.Drones = nil
+	for i, v := range variants {
+		def, d := catalog.DroneTypes[v], first
+		d.ID, d.Variant, d.Slot, d.Y = v, v, i, float64(i)*40
+		d.Hull, d.MaxHull, d.Shield, d.MaxShield = def.Hull, def.Hull, def.Shield, def.Shield
+		d.AggroRange, d.DPS, d.WeaponRange, d.Speed = def.AggroRange, def.DPS, def.WeaponRange, def.Speed
+		inst.State.Drones = append(inst.State.Drones, d)
+	}
+	return w, ps, inst
+}
+
+func TestWardenCoversOthersWhileItsShieldHolds(t *testing.T) {
+	_, _, inst := pack(t, "warden", "scout")
+	warden, scout := &inst.State.Drones[0], &inst.State.Drones[1]
+	hit := func(dr *catalog.DroneEntity) float64 {
+		before := dr.Shield + dr.Hull
+		damageDrone(inst.State.Drones, dr, 10, 1, 1, 1)
+		return before - dr.Shield - dr.Hull
+	}
+	if got := hit(scout); math.Abs(got-3) > 1e-9 {
+		t.Fatalf("a covered drone took %v of 10", got)
+	}
+	if got := hit(warden); got != 10 {
+		t.Fatalf("the Warden took %v of 10", got)
+	}
+	warden.Shield = 0
+	if got := hit(scout); got != 10 {
+		t.Fatalf("a drone took %v of 10 after the Warden's shield broke", got)
+	}
+	warden.Shield, scout.X = 100, warden.X+catalog.DroneTypes["warden"].Ward.Radius+1
+	if got := hit(scout); got != 10 {
+		t.Fatalf("a drone out of the circle took %v of 10", got)
+	}
+}
+
+func TestArmourKeepsOutHullDamageUnlessPierced(t *testing.T) {
+	d := catalog.DroneEntity{Variant: "sentinel", Hull: 100}
+	damageDrone(nil, &d, 10, 1, 1, 0)
+	blunt := 100 - d.Hull
+	d.Hull = 100
+	damageDrone(nil, &d, 10, 1, 1, 1)
+	if pierced := 100 - d.Hull; pierced != 10 || math.Abs(blunt-10*(1-catalog.DroneTypes["sentinel"].Armour)) > 1e-9 {
+		t.Fatalf("blunt %v, pierced %v", blunt, pierced)
+	}
+}
+
+func TestMenderRepairsOthersOnly(t *testing.T) {
+	w, _, inst := pack(t, "mender", "scout")
+	inst.State.Drones[0].Hull, inst.State.Drones[1].Hull = 50, 50
+	run(w, 2, 0.05)
+	if m, s := inst.State.Drones[0].Hull, inst.State.Drones[1].Hull; m > 50 || s < 60 {
+		t.Fatalf("mender %.0f, scout %.0f", m, s)
+	}
+}
+
+func TestMarksmanFollowsThenLocks(t *testing.T) {
+	w, ps, inst := pack(t, "marksman")
+	r := catalog.DroneTypes["marksman"].Beam
+	w.Step(0.05)
+	d := &inst.State.Drones[0]
+	if d.Beam == nil {
+		t.Fatal("no aim")
+	}
+	ps.Player.Y = 100
+	run(w, 0.5, 0.05)
+	followed := d.Beam.Angle
+	if math.Abs(normalizeAngle(followed-math.Atan2(ps.Player.Y-d.Y, ps.Player.X-d.X))) > 0.05 {
+		t.Fatal("the sight does not follow")
+	}
+	for d.Beam.SecLeft > r.LockSec {
+		w.Step(0.05)
+	}
+	ps.Player.Y, ps.Player.HitDelay = -200, 0 // out of the way after it locked
+	run(w, r.LockSec+0.1, 0.05)
+	if ps.Player.HitDelay != 0 {
+		t.Fatal("it hit a ship that dodged")
+	}
+}
+
+func TestMinesArmThenGoOffOnce(t *testing.T) {
+	w, ps, inst := pack(t, "minelayer")
+	run(w, 2, 0.05)
+	mines := func() (n int) {
+		for _, p := range inst.State.Projectiles {
+			if p.Kind == catalog.ShotMine {
+				n++
+			}
+		}
+		return n
+	}
+	if mines() < 2 {
+		t.Fatalf("%d mines after 2 seconds", mines())
+	}
+	mine := inst.State.Projectiles[slices.IndexFunc(inst.State.Projectiles, func(p catalog.ProjectileEntity) bool { return p.Kind == catalog.ShotMine })]
+	inst.State.Drones, inst.State.Projectiles = nil, []catalog.ProjectileEntity{mine, mine}
+	inst.State.Projectiles[1].Life = catalog.DroneTypes["minelayer"].Mines.LifeSec // only just laid
+	ps.Player.X, ps.Player.Y, ps.Player.Shield = mine.X, mine.Y, 0
+	before := vitality(ps)
+	w.Step(0.05)
+	if lost := before - vitality(ps); mines() != 1 || lost < mine.Damage-2 || lost > mine.Damage {
+		t.Fatalf("%d mines left, lost %.1f", mines(), lost)
+	}
+}
+
+func TestPointDefenceShootsDownMissiles(t *testing.T) {
+	w, ps, inst := pack(t, "sentinel")
+	missile := catalog.ProjectileEntity{ID: "m", Kind: catalog.WeaponMissiles, FromPlayer: true, OwnerID: ps.ID, X: 2900, Life: 5, Damage: 1}
+	inst.State.Projectiles = []catalog.ProjectileEntity{missile, missile}
+	w.stepDronesLocked(inst, 0.05)
+	w.stepDronesLocked(inst, 0.05)
+	left := 0
+	for _, p := range inst.State.Projectiles {
+		if p.FromPlayer {
+			left++
+		}
+	}
+	if left != 1 {
+		t.Fatalf("%d missiles left, want 1: it needs time between shots", left)
 	}
 }

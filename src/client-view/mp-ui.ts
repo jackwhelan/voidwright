@@ -73,6 +73,7 @@ export function renderMpSettingsHtml(
       ${st.statusMsg ? `<div class="vw-mono-dim text-amber" style="margin:6px 0;">${escapeHtml(st.statusMsg)}</div>` : ''}
       <div class="vw-btn-row" style="margin-top:8px;">
         <button id="btn-mp-connect" type="button" class="vw-btn vw-btn-xs vw-btn-accent">${mode === 'multiplayer' ? 'Reconnect' : 'Connect to Shard'}</button>
+        <button id="btn-main-menu" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Main Menu</button>
         ${session ? '<button id="btn-mp-signout" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Sign Out</button>' : ''}
         ${mode === 'multiplayer' ? '<button id="btn-mp-solo" type="button" class="vw-btn vw-btn-xs vw-btn-amber">Return to Solo Offline</button>' : ''}
       </div>

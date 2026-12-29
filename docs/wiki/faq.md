@@ -66,7 +66,8 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Relay** | A station tile for cheap, fast jumps at any distance |
 | **Relic** | A rare Precursor object |
 | **Richness** | How much ore a planet's mines give |
-| **Sentinel** | A heavy drone in the Deep Void |
+| **Sentinel** | A heavy drone that leads each group in the Deep Void |
+| **Warden** | A drone that shields the others in its group |
 | **Shard** | A multiplayer server |
 | **Tier** | The level of a module or project |
 | **Tuning** | A small trade-off applied to a module |

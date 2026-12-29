@@ -1,5 +1,6 @@
 import { RULES } from './rules';
 import { RESOURCES } from './catalog';
+import { guards } from './drones';
 import { hashCoords, hashString, SeededRng } from './prng';
 import type {
   ActiveSystemState,
@@ -636,45 +637,14 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
       });
     }
 
-    const droneCount = star.security === 'DEEP_VOID' ? rng.int(2, 4) : rng.int(1, 3);
-    for (let i = 0; i < droneCount; i++) {
-      const drId = `${star.id}-drn${i}`;
-      if (delta?.destroyedDroneIds.includes(drId)) continue;
-
-      const anchor =
-        derelictAnchors[i % Math.max(1, derelictAnchors.length)] ?? {
-          x: Math.cos(rng.range(0, Math.PI * 2)) * rng.range(360, 620) * scale,
-          y: Math.sin(rng.range(0, Math.PI * 2)) * rng.range(360, 620) * scale,
-        };
-      const isSentinel = star.security === 'DEEP_VOID' && i === 0;
+    if (derelictAnchors.length === 0) {
       const angle = rng.range(0, Math.PI * 2);
-
-      drones.push({
-        id: drId,
-        name: isSentinel ? `Sentinel Enforcer ${i + 1}` : `Rogue Patrol Drone ${i + 1}`,
-        variant: isSentinel ? 'sentinel' : 'scout',
-        x: anchor.x + Math.cos(angle) * 110,
-        y: anchor.y + Math.sin(angle) * 110,
-        vx: 0,
-        vy: 0,
-        angle,
-        anchorX: anchor.x,
-        anchorY: anchor.y,
-        patrolRadius: 135,
-        aggroRange: isSentinel ? 380 : 320,
-        hull: isSentinel ? 420 : 150,
-        maxHull: isSentinel ? 420 : 150,
-        shield: isSentinel ? 240 : 90,
-        maxShield: isSentinel ? 240 : 90,
-        dps: isSentinel ? 24 : 11,
-        weaponRange: isSentinel ? 310 : 240,
-        fireCooldown: rng.range(0.2, 0.8),
-        speed: isSentinel ? 125 : 155,
-        loot: isSentinel
-          ? { ...(!delta?.returnedDroneIds?.includes(drId) && holdsRelics(star, i, RELIC_SALT_SENTINEL) ? { relic: 1 } : {}), aetherite: rng.int(4, 7) }
-          : { helion3: rng.int(4, 8), deuterium: rng.int(3, 6) },
-      });
+      const dist = rng.range(420, 620) * scale;
+      derelictAnchors.push({ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist });
     }
+    derelictAnchors.forEach((at, g) => {
+      drones.push(...guards(star, g, drones.length, at.x, at.y, (n) => holdsRelics(star, n, RELIC_SALT_SENTINEL), delta?.returnedDroneIds));
+    });
   }
 
   return {
@@ -682,7 +652,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
     planets,
     stations,
     asteroids,
-    drones,
+    drones: drones.filter((d) => !delta?.destroyedDroneIds.includes(d.id)),
     derelicts,
     wrecks: delta ? delta.wrecks.map((w) => ({ ...w, cargo: { ...w.cargo } })) : [],
     projectiles: [],

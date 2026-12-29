@@ -1,6 +1,6 @@
 # Combat
 
-Drones guard derelicts in the Frontier and Deep Void. Players cannot attack each other.
+Drones guard derelicts in the Frontier and Deep Void, in groups that fight together. Players cannot attack each other.
 
 ## Fighting a drone
 
@@ -23,8 +23,9 @@ What matters in a fight:
 - **Aim ahead** of a moving drone. They weave from side to side.
 - **Watch your heat.** The ring around your ship fills while you fire. A full ring means the weapon has overheated and must cool completely, so fire in bursts.
 - **Break off to recover.** Shields absorb damage first, then your hull. For 4 seconds after a hit your shield recharges at a quarter of its speed. A drone's shield does not recharge at all in that time.
-- **A shot wakes the drone up.** For 6 seconds after you hit it, a drone notices you from twice as far.
-- **Get out of the red band.** A Sentinel marks the path of its beam 1.5 seconds before it fires. It deals 120 damage to anyone inside. The Sentinel stops moving while it charges, so it is also your best chance to hit it.
+- **A shot wakes the whole group.** For 6 seconds after you hit a drone, it and its group notice you from twice as far.
+- **Get out of the red band.** Heavy attacks always warn you first. A Sentinel marks the path of its beam 1.5 seconds before it fires, and stops moving while it charges, so it is also your best chance to hit it.
+- **Pick your target.** Some drones protect or repair the others. Deal with those first.
 
 ## Choosing a weapon
 
@@ -36,12 +37,13 @@ There are four kinds, each in three tiers. The kind decides how you fight, and t
 | Range | Medium | Long | Short | Medium |
 | Against shields | +20% | -20% | – | -10% |
 | Against hulls | -15% | +30% | – | – |
+| Ignores armour | 10% | All of it | Half | Half |
 | Overheats after | 8 seconds | 6 seconds | 5 seconds | Never, but the rack runs out |
 
 - **Autocannon**: forgiving. A miss costs you little.
 - **Railgun**: stay out of reach and make each shot count. Safe, but slow.
 - **Lance**: the most damage, if you dare to get close. Damage doubles over 2.5 seconds on target, shown as **Focus**, and fades when you slip off. Dodge while holding the beam steady.
-- **Missiles**: they turn towards the nearest drone ahead of them, so rough aim is enough. A hit does half damage to other drones close by. The rack rebuilds one missile every 8 seconds and is filled when you dock, so it empties quickly in a long fight.
+- **Missiles**: they turn towards the nearest drone ahead of them, so rough aim is enough. A hit does half damage to other drones close by. The rack rebuilds one missile every 5 seconds and is filled when you dock. Wardens and Sentinels shoot some of them down.
 
 You can own several weapons and swap them in the **Fitting** tab of a station with a market.
 
@@ -49,26 +51,58 @@ You can own several weapons and swap them in the **Fitting** tab of a station wi
 
 Red arrows at the edge of the screen point to drones you cannot see.
 
-Drones attack when you come close enough, and lose interest when you leave.
+Drones attack when you come close enough, and lose interest when you leave. Select one to see its armour, its attacks and a tip.
 
-| | Patrol drone | Sentinel |
+| Drone | What it does | How to beat it |
 |---|---|---|
-| Found in | Frontier and Deep Void | Deep Void, one in each system |
-| Hull | 150 | 420 |
-| Shield | 90 | 240 |
-| Damage a second | 11 | 24, plus its beam |
-| Weapon range | 240 | 310 (beam 420) |
-| Speed | 155 | 125 |
-| Notices you at | 320 | 380 |
-| Drops | 4–8 Helion-3, 3–6 Deuterium, 5 Combat Data | 4–7 Aetherite, 10 Combat Data, rarely a relic |
+| **Patrol drone** | Circles you and shoots | Keep moving and lead your shots |
+| **Swarm drone** | Weak, but 4 to 6 of them surround you | Never stand still. Missiles hit several at once. |
+| **Marksman** | A dashed line follows you for 1.3 seconds, then turns into a solid band and fires 0.7 seconds later | Change direction when the band turns solid, or get close: it is slow |
+| **Warden** | Drones inside its blue circle take 70% less damage | Break its shield, which ends the cover, or draw the others out |
+| **Mender** | Repairs the most damaged drone near it by 9 hull a second | Destroy it early. It cannot repair itself. |
+| **Minelayer** | Runs in a wide circle and drops a mine every 1.6 seconds | Do not follow it. Cut across the circle. |
+| **Sentinel** | Strong gun, armour, and a wide beam | Leave the red band, and shoot while it stands still |
 
-Several drones can attack at once. Fit **shield II** before you go looking for them, because Frontier radiation strips a starter shield anyway. With it, and a starter weapon, you can beat one or two patrol drones if you keep dodging. Three can kill you. Leave Sentinels until you have better gear.
+A Marksman or Mender hides behind a Warden if its group has one.
+
+**Mines** arm after 1.5 seconds and turn orange. Coming within the dashed circle sets one off. They vanish after 16 seconds.
+
+| | Hull | Shield | Armour | Damage a second | Heavy hit | Weapon range | Speed | Notices you at |
+|---|---|---|---|---|---|---|---|---|
+| Patrol drone | 150 | 90 | – | 11 | – | 240 | 155 | 320 |
+| Swarm drone | 38 | – | – | 4 | – | 150 | 205 | 340 |
+| Marksman | 130 | 80 | 15% | – | 65 | 504 | 110 | 480 |
+| Warden | 220 | 160 | 30% | 7 | – | 250 | 130 | 360 |
+| Mender | 110 | 60 | – | 4 | – | 320 | 140 | 360 |
+| Minelayer | 140 | 90 | – | 7 | 55 a mine | 280 | 185 | 380 |
+| Sentinel | 420 | 240 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
+
+**Armour** keeps out that share of damage to the hull. It does nothing for shields.
+
+### Where they are
+
+- **Frontier**: one group a system. Most are 1 or 2 patrol drones, sometimes with a Mender, Marksman or Minelayer. One kind of group is a swarm of 6.
+- **Deep Void**: a Sentinel leads the group at the first derelict. Near the Frontier it has 1 to 4 others with it, and further out 3 to 7. A second derelict has a Frontier group.
+
+### What they carry
+
+| Drone | Goods | Combat Data |
+|---|---|---|
+| Patrol drone | 4–8 Helion-3, 3–6 Deuterium | 5 |
+| Swarm drone | 1–2 Deuterium | 1 |
+| Marksman | 5–9 Helion-3, 4–8 Silicate | 6 |
+| Warden | 6–10 Helion-3, 6–12 Ferrite | 8 |
+| Mender | 4–8 Helion-3, 4–8 Silicate | 6 |
+| Minelayer | 5–9 Deuterium, 6–12 Ferrite | 6 |
+| Sentinel | 4–7 Aetherite, rarely a relic | 10 |
+
+Fit **shield II** before you go looking for a fight, because Frontier radiation strips a starter shield anyway. With it, and a starter weapon, you can beat one or two patrol drones or a swarm if you keep dodging. Two patrol drones with a Mender are likely to kill you. Leave Sentinels until you have better gear.
 
 **To do better:**
 
 - Fit a **tier II weapon** for twice the damage. A tier I weapon of another kind costs little, so try one first.
 - Fly an **Aegis** for 40% more damage.
-- Pull drones away one at a time by approaching from the side.
+- Carry a railgun or lance against armour.
 - Use [research](research.md): Target Analysis, Point Defence, Quiet Running and Damage Types.
 - Ion rounds strip shields and breaching rounds crack hulls. You can load only one at a time.
 
@@ -76,7 +110,7 @@ Several drones can attack at once. Fit **shield II** before you go looking for t
 
 ## Wrecks
 
-A destroyed drone leaves a wreck. Press **Recover Cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
+A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Recover Cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
 
 ## Repairs
 

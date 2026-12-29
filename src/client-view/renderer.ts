@@ -1,10 +1,10 @@
-import { RULES } from '../sim-core/rules';
 import { RESOURCES } from '../sim-core/catalog';
+import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
-import type { HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { DroneEntity, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -46,6 +46,17 @@ const MAP_CULL_MARGIN_LY = 24;
 /** Planets and stars are drawn larger than the sizes the rules use. */
 const PLANET_DRAW_SCALE = 2.2;
 const STAR_DRAW_SCALE = 1.7;
+
+/** Outlines, nose to the right, for a drone of radius 16. */
+const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
+  scout: [[14, 0], [-9, -10], [-5, 0], [-9, 10]],
+  swarm: [[13, 0], [-8, -7], [-8, 7]],
+  marksman: [[24, -2], [24, 2], [4, 4], [-6, 9], [-11, 5], [-11, -5], [-6, -9], [4, -4]],
+  warden: [[13, -5], [13, 5], [5, 13], [-5, 13], [-13, 5], [-13, -5], [-5, -13], [5, -13]],
+  mender: [[12, -5], [12, 5], [0, 12], [-12, 5], [-12, -5], [0, -12]],
+  minelayer: [[13, 0], [2, -8], [-12, -11], [-8, 0], [-12, 11], [2, 8]],
+  sentinel: [[15, 0], [2, -6], [-7, -13], [-12, -9], [-7, 0], [-12, 9], [-7, 13], [2, 6]],
+};
 
 /** Distance from the star to the furthest planet or asteroid. */
 function systemReach(snap: SimStateSnapshot): number {
@@ -610,7 +621,7 @@ export class TacticalRenderer {
       this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
-    for (const dr of sys.drones) if (dr.beam) this.drawDroneBeam(dr.x, dr.y, dr.beam);
+    for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
 
     // Rogue Drones
     for (const dr of sys.drones) {
@@ -629,19 +640,24 @@ export class TacticalRenderer {
       ctx.save();
       ctx.translate(dr.x, dr.y);
       ctx.rotate(dr.angle);
-      const scale = dr.variant === 'sentinel' ? 1.45 : 1.0;
-      ctx.scale(scale, scale);
+      const scale = DRONE_TYPES[dr.variant].radius / 16;
       ctx.fillStyle = '#2c1417';
       ctx.strokeStyle = '#e05a4f';
-      ctx.lineWidth = 1.8 / (cam.sysZoom * scale);
+      ctx.lineWidth = 1.8 / cam.sysZoom;
       ctx.beginPath();
-      ctx.moveTo(14, 0);
-      ctx.lineTo(-9, -10);
-      ctx.lineTo(-5, 0);
-      ctx.lineTo(-9, 10);
+      DRONE_SHAPES[dr.variant].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      if (dr.variant === 'mender') {
+        ctx.strokeStyle = '#8fd694';
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.lineTo(5, 0);
+        ctx.moveTo(0, -5);
+        ctx.lineTo(0, 5);
+        ctx.stroke();
+      }
       ctx.restore();
 
       // Drone mini HP/Shield bar
@@ -651,12 +667,12 @@ export class TacticalRenderer {
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(bx, by, bw, 5);
       ctx.fillStyle = '#4cc9c0';
-      ctx.fillRect(bx, by, bw * (dr.shield / dr.maxShield), 2);
+      ctx.fillRect(bx, by, bw * (dr.shield / (dr.maxShield || 1)), 2);
       ctx.fillStyle = '#e05a4f';
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
       if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24, '#e05a4f', cam.sysZoom);
-      this.drawLabel(dr.x, dr.y + 22 / cam.sysZoom, dr.name, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawLabel(dr.x, dr.y + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -684,6 +700,10 @@ export class TacticalRenderer {
     for (const proj of sys.projectiles) {
       if (proj.kind === 'missiles') {
         this.drawMissile(proj, cam.sysZoom);
+        continue;
+      }
+      if (proj.kind === 'mine') {
+        this.drawMine(proj, cam.sysZoom);
         continue;
       }
       const rail = proj.kind === 'railgun';
@@ -1065,15 +1085,68 @@ export class TacticalRenderer {
     ctx.restore();
   }
 
-  /** The area a Sentinel's beam is about to strike, filling up until it fires. */
-  private drawDroneBeam(x: number, y: number, beam: { angle: number; secLeft: number }): void {
+  /** A mine and, once it has armed, how close is too close. */
+  private drawMine(mine: ProjectileEntity, zoom: number): void {
     const ctx = this.ctx;
-    const { chargeSec, length, width } = RULES.combat.beam;
+    const armed = mine.life <= MINES.lifeSec - MINES.armSec;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, mine.life / 2);
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.strokeStyle = ctx.fillStyle = armed ? '#ff7a4a' : '#8a6a5c';
+    ctx.beginPath();
+    ctx.arc(mine.x, mine.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha *= armed ? 0.8 : 0.35;
+    ctx.setLineDash([6 / zoom, 5 / zoom]);
+    ctx.beginPath();
+    ctx.arc(mine.x, mine.y, MINES.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    if (armed) {
+      ctx.globalAlpha *= 0.12;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /** What a drone does beyond itself: a Warden's cover and the path of a beam. */
+  private drawDroneAura(dr: DroneEntity, player: { x: number; y: number }, zoom: number): void {
+    const { ward, beam } = DRONE_TYPES[dr.variant];
+    const ctx = this.ctx;
+    if (ward && dr.shield > 0 && Math.hypot(player.x - dr.x, player.y - dr.y) < 1200) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(120, 170, 255, 0.6)';
+      ctx.fillStyle = 'rgba(120, 170, 255, 0.07)';
+      ctx.lineWidth = 1.5 / zoom;
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, ward.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (dr.beam && beam) this.drawDroneBeam(dr.x, dr.y, dr.beam, beam);
+  }
+
+  /** The area a drone's beam is about to strike, filling up until it fires. While it still follows its target it is only a thin line. */
+  private drawDroneBeam(x: number, y: number, beam: { angle: number; secLeft: number }, rule: NonNullable<DroneDef['beam']>): void {
+    const ctx = this.ctx;
+    const { chargeSec, lockSec, length, width } = rule;
+    if (beam.secLeft > lockSec) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224, 90, 79, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 8]);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(beam.angle) * length, y + Math.sin(beam.angle) * length);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(beam.angle);
     if (beam.secLeft > 0) {
-      const done = 1 - beam.secLeft / chargeSec;
+      const done = 1 - beam.secLeft / Math.min(chargeSec, lockSec);
       ctx.fillStyle = 'rgba(224, 90, 79, 0.14)';
       ctx.fillRect(0, -width / 2, length, width);
       ctx.fillStyle = 'rgba(224, 90, 79, 0.3)';

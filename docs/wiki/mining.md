@@ -59,7 +59,7 @@ Data is cargo. You can store it, sell it to other players, or lose it with your 
 |---|---|
 | **Survey** | 1 for each system you chart, 3 for each close scan of a planet, and from planet sites |
 | **Industrial** | 1 for every 50 units you mine by hand |
-| **Combat** | Salvage destroyed drones: 5 each, or 10 from a Sentinel |
+| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry) |
 | **Precursor** | Study a relic (20), open a vault (12–18), or explore ruins |
 
 You collect data only if it fits in your hold. It takes 0.1 m³ a unit.
