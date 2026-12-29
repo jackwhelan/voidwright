@@ -63,6 +63,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			reason TEXT NOT NULL,
 			created_at_ms BIGINT NOT NULL
 		)`,
+		`CREATE INDEX IF NOT EXISTS idx_ledger_time ON ledger_entries(created_at_ms)`,
 		`CREATE TABLE IF NOT EXISTS system_deltas (
 			system_id TEXT PRIMARY KEY,
 			delta_json TEXT NOT NULL,
@@ -262,6 +263,15 @@ func (s *PostgresStore) LedgerCount(ctx context.Context) (int64, error) {
 	var c int64
 	err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&c)
 	return c, err
+}
+
+func (s *PostgresStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error) {
+	rows, err := s.pool.Query(ctx, creditFlowsSQL, fromMs, toMs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanCreditFlows(rows)
 }
 
 func (s *PostgresStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {

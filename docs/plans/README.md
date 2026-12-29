@@ -6,7 +6,7 @@ Three plans that are really one system:
 - [Research](research.md): grows from 6 projects to 48, and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 
-Nothing here is built yet. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 and 1 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
 ## How they fit together
 
@@ -37,7 +37,7 @@ Measured by running the server code on the default map (seed 42077), or read fro
 | AI miners never use up the asteroids they mine (from the code). | Ore is unlimited. |
 | One fully upgraded colony earns 73,242 cr/hour, even with its owner offline. | It needs no supplies, so colonies buy nothing from players. |
 | The exchange pays its opening price for a whole sale, however large, and recovers half its price drop in about 2 minutes. | It is an unlimited buyer, so players have no reason to sell to each other. |
-| Only 188 relics exist, and looted ones never come back. The full tree costs 9. | After about 20 players finish research, nobody else can. |
+| Only 151 relics exist, and looted ones never come back. The full tree costs 9. | In the simulator, 20 players take all of them within a week. After that nobody can finish research. |
 | Two players can each build an outpost on the same planet. | Territory means nothing. |
 | ✅ Outposts on the server produce only their main resource. Solo produces both (from the code). | Server players get less than the planet panel promises. |
 
@@ -48,9 +48,9 @@ Each phase is playable by itself and can be released separately.
 | Phase | Contents | Size |
 |---|---|---|
 | **0. Close the holes** (done) | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
-| **1. Foundations** | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
+| **1. Foundations** (done) | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
-| **3. Planets worth visiting** | Traits, surveying, landing regions, surface map and expeditions. | Large |
+| **3. Planets worth visiting** | Traits, surveying, hex surface maps, expeditions and founding settlements. | Large |
 | **4. Research engine** | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Surface building, supplies, crew, events. | Large |
@@ -58,13 +58,55 @@ Each phase is playable by itself and can be released separately.
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
 
-## Decisions for you
+## Where the rules live
 
-| # | Question | Recommendation |
+`server/internal/catalog/data/*.json` holds every item, price, rate and research project. The browser and the server both read it, and the server refuses to start if an id, prerequisite or rule is missing or misspelled. They sit under `server/` because the Docker image is built from that folder alone.
+
+`tests/parity.test.ts` plays `server/internal/sim/testdata/parity_scenario.json` in the browser's engine and records the result. `TestSoloParity` plays it on the server and must match. After changing a rule on purpose, record it again with `npx vitest run tests/parity.test.ts -u`.
+
+## Today's economy, simulated
+
+`voidwright-server simulate-economy` plays scripted players against the real rules. This is the baseline for later phases to beat, over 30 days:
+
+| Measure | 3 players | 20 players | 50 players | Target |
+|---|---|---|---|---|
+| Growth in credits, last week | 35% | 36% | 42% | under 5% |
+| Credits destroyed vs created | under 1% | under 1% | under 1% | 70–100% |
+| Trade between players | n/a | under 1% | under 1% | over 60% |
+| Held by richest 10% | n/a | 13% | 16% | under 50% |
+| Playing time to a tier 2 drive | 18 min | 27 min | 30 min | 45–90 min |
+| Credits in the game | 2.0bn | 12.4bn | 25.5bn | |
+| Relics left of 151 | 127 | 0 | 0 | |
+
+AI miners create 59–70% of the credits and colony taxes 26–41%.
+
+Scripted players never lose a fight, so repairs and losses are understated. They buy at most 20 AI ships each, though the game sets no limit. Results vary slightly between runs.
+
+## Decisions made
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | Reset player wallets when the new economy launches? | **Yes.** Existing balances come from the unlimited income above. Keep callsigns, ships, charts and research. |
-| 2 | How much should an empire earn while its owner is offline? | **Up to 8 hours, then it pauses.** Rewards checking in without punishing a night's sleep. |
-| 3 | Can one player learn everything? | **Almost.** Everyone can finish tiers 1–4, but may hold only 2 of the 6 tier 5 doctrines. |
-| 4 | Can players attack each other's colonies? | **Not at first.** Start with drone raids. Add player raids in phase 7, outside the core, with defender-chosen time windows. |
-| 5 | How hands-on should planet exploration be? | **Click-to-move on a tile map**, in line with how ships already work, rather than real-time driving. |
-| 6 | Should solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |
+| 1 | Reset player wallets when the new economy launches? | **No.** There are no active players yet. |
+| 2 | How much should an empire earn while its owner is offline? | **Up to 8 hours**, then it pauses. |
+| 3 | Can one player learn everything? | **Almost.** Tiers 1–4 are open to all, but each player holds only 2 of the 6 doctrines, to encourage different builds. |
+| 4 | Can players attack each other's colonies? | **Not at first.** Drone raids first. Player raids may come in phase 7. |
+| 5 | How does planet exploration work? | **A hex map**, in the style of Civilization, with settlements founded on hexes. |
+| 6 | Does solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |
+| 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
+| 8 | Do relics come back? | **Yes, very slowly.** |
+| 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
+| 10 | How big is the map? | **Far bigger than today's 53 systems.** Size not settled; 408 is suggested. |
+
+## Map size
+
+Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
+
+| Systems | Average step, all explored | Longest step | Map sent at login, compressed |
+|---|---|---|---|
+| 53 (today) | 0.003 ms | 0.5 ms | 7 KB |
+| 133 | 0.006 ms | 1.0 ms | 14 KB |
+| 408 | 0.019 ms | 3.0 ms | 38 KB |
+| 1,120 | 0.056 ms | 10 ms | 101 KB |
+| 2,202 | 0.13 ms | 20 ms | 198 KB |
+
+The longest step is the 30-second asteroid refill, which handles every loaded system at once. Spreading it out and unloading empty systems would remove most of it. New systems are added around the edge, so existing ones keep their place. Outer rings suit the higher tiers of gear.

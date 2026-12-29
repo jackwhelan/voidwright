@@ -1,0 +1,119 @@
+{
+  "player": {
+    "starterCredits": 120,
+    "minShipAssetValue": 400
+  },
+  "travel": {
+    "baseFuelPerLY": 4.2,
+    "localFuelMult": 0.85,
+    "gulfFuelMult": 1.15,
+    "relayFuelMult": 0.35,
+    "spoolSec": 1.2,
+    "durationBaseSec": 2.5,
+    "durationPerLY": 0.052,
+    "durationExponent": 2.02,
+    "gulfExtraSec": 8,
+    "minDurationSec": 4,
+    "relayDurationMult": 0.3,
+    "relayMinDurationSec": 3
+  },
+  "services": {
+    "fuelPricePerUnit": 2,
+    "repairPricePerHP": 2.5,
+    "deuteriumFuelYield": 18
+  },
+  "market": {
+    "multiplierMin": 0.65,
+    "multiplierMax": 1.75,
+    "buyMarkup": 1.18,
+    "minSpread": 2,
+    "impactPerUnit": 0.0022,
+    "reversionPerSec": 0.006,
+    "baselines": {
+      "CORE": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 1.18, "aetherite": 1.22, "relic": 1.22 },
+      "FRONTIER": { "ferrite": 1.42, "silicate": 1.42, "deuterium": 1.25, "helion3": 0.9, "aetherite": 1.15, "relic": 1.15 },
+      "DEEP_VOID": { "ferrite": 1.6, "silicate": 1.6, "deuterium": 1.45, "helion3": 1.05, "aetherite": 0.88, "relic": 1.05 }
+    }
+  },
+  "outpost": {
+    "deployCredits": 1600,
+    "deployFrontierMult": 1.45,
+    "baseStorage": 240,
+    "primaryPerSec": 0.085,
+    "secondaryPerSec": 0.035,
+    "outputPerExtractorLevel": 0.65,
+    "outputPerRefineryLevel": 0.2,
+    "fuelPerRefineryLevelPerSec": 0.45,
+    "fuelCapacityPerRefineryLevel": 120,
+    "outputLossPerHazard": 0.15,
+    "minHazardOutput": 0.55,
+    "turretDpsPerDefenseLevel": 14,
+    "turretBaseRange": 300,
+    "turretRangePerDefenseLevel": 35,
+    "upgradeCostGrowth": 1.6,
+    "upgradeCostRounding": 50,
+    "upgrades": {
+      "extractor": { "startLevel": 1, "maxLevel": 4, "baseCredits": 1100, "storagePerLevel": 120 },
+      "refinery": { "startLevel": 0, "maxLevel": 3, "baseCredits": 1400, "storagePerLevel": 0 },
+      "defense": { "startLevel": 0, "maxLevel": 3, "baseCredits": 1250, "storagePerLevel": 0 },
+      "habitat": { "startLevel": 0, "maxLevel": 4, "baseCredits": 2200, "storagePerLevel": 80 }
+    }
+  },
+  "colony": {
+    "evolveCredits": 3800,
+    "startPopulation": 50,
+    "storageBonus": 160,
+    "basePopulation": 250,
+    "populationPerHabitatLevel": 350,
+    "growthPerSec": 0.45,
+    "growthPerHabitatLevelPerSec": 0.35,
+    "residentsPerCreditPerSec": 220,
+    "taxPerHabitatLevel": 0.25,
+    "taxPerDefenseLevel": 0.12,
+    "taxPayoutCredits": 25,
+    "demand": {
+      "weights": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 0.65, "aetherite": 0.35, "relic": 0 },
+      "perColony": 0.04,
+      "perHabitatLevel": 0.035,
+      "maxFromPopulation": 0.12,
+      "populationForMax": 1500,
+      "maxTotal": 0.38,
+      "growthNudge": 0.5
+    }
+  },
+  "fleet": {
+    "minerCycleSec": 22,
+    "minerRetrySec": 6,
+    "minerBatchShare": 0.45,
+    "minerMinBatchUnits": 4,
+    "minerSaleShare": 0.85,
+    "haulerLoadSec": 4,
+    "haulerUnloadSec": 3,
+    "haulerRetrySec": 8,
+    "haulerLegBaseSec": 8,
+    "haulerLegPerLYSec": 1.15,
+    "haulerLegMinSec": 10,
+    "haulerRelayMult": 0.35,
+    "escortPatrolSec": 45,
+    "escortPatrolCredits": { "CORE": 0, "FRONTIER": 65, "DEEP_VOID": 120 },
+    "decommissionRefundShare": 0.5,
+    "jumpRingRadius": 430,
+    "cycleEpsilon": 1e-9,
+    "maxCyclesPerStep": 256
+  },
+  "bounties": {
+    "defense": { "scout": 75, "sentinel": 180 },
+    "escort": { "scout": 180, "sentinel": 450 }
+  },
+  "structure": {
+    "dockRadius": 88,
+    "salvageRefundShare": 0.5,
+    "shieldRegenShare": 0.04,
+    "turretRange": 400
+  },
+  "research": {
+    "deepRefiningOutputMult": 1.35,
+    "overdriveJumpRangeMult": 1.2,
+    "overdriveMiningMult": 1.25
+  }
+}

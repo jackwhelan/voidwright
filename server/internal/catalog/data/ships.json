@@ -1,0 +1,317 @@
+{
+  "hulls": [
+    {
+      "id": "vesper",
+      "name": "Vesper Mk.I",
+      "role": "Light Scout",
+      "cost": 0,
+      "maxHull": 120,
+      "baseSpeed": 220,
+      "turnRate": 4.5,
+      "cargoCapacity": 60,
+      "miningSpeedMult": 1,
+      "weaponDamageMult": 1,
+      "shieldRegenMult": 1,
+      "jumpRangeMult": 1,
+      "scanRangeMult": 1.15,
+      "fuelEfficiencyMult": 1,
+      "innateHazardRating": 0,
+      "description": "Agile Core scout chassis. Crisp sensors, light cargo hold."
+    },
+    {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "role": "Industrial Miner",
+      "cost": 4500,
+      "maxHull": 210,
+      "baseSpeed": 165,
+      "turnRate": 3.1,
+      "cargoCapacity": 150,
+      "miningSpeedMult": 1.5,
+      "weaponDamageMult": 0.9,
+      "shieldRegenMult": 1.05,
+      "jumpRangeMult": 1,
+      "scanRangeMult": 1,
+      "fuelEfficiencyMult": 0.85,
+      "innateHazardRating": 0,
+      "description": "Expanded 150 m³ ore bays and +50% mining bore extraction rate."
+    },
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "role": "Frontier Corvette",
+      "cost": 14000,
+      "maxHull": 340,
+      "baseSpeed": 195,
+      "turnRate": 3.8,
+      "cargoCapacity": 95,
+      "miningSpeedMult": 1,
+      "weaponDamageMult": 1.4,
+      "shieldRegenMult": 1.45,
+      "jumpRangeMult": 1.05,
+      "scanRangeMult": 1,
+      "fuelEfficiencyMult": 1,
+      "innateHazardRating": 0,
+      "description": "Armored escort hull built to clear rogue drone patrols and derelicts."
+    },
+    {
+      "id": "meridian",
+      "name": "Meridian",
+      "role": "Deep-Gulf Explorer",
+      "cost": 28000,
+      "maxHull": 290,
+      "baseSpeed": 205,
+      "turnRate": 3.6,
+      "cargoCapacity": 135,
+      "miningSpeedMult": 1.15,
+      "weaponDamageMult": 1.15,
+      "shieldRegenMult": 1.25,
+      "jumpRangeMult": 1.32,
+      "scanRangeMult": 1.35,
+      "fuelEfficiencyMult": 0.8,
+      "innateHazardRating": 1,
+      "description": "Long-range Void Gulf explorer with +32% jump range and innate +1 hazard resistance."
+    }
+  ],
+  "modules": [
+    {
+      "id": "drive_t1",
+      "slot": "drive",
+      "tier": 1,
+      "name": "Pulse Jump Coil I",
+      "cost": 0,
+      "jumpRangeLY": 10.5,
+      "description": "10.5 LY max jump. Covers Cradle Core links, cannot cross a Void Gulf."
+    },
+    {
+      "id": "drive_t2",
+      "slot": "drive",
+      "tier": 2,
+      "name": "Phase-Slip Drive II",
+      "cost": 2400,
+      "jumpRangeLY": 23,
+      "description": "23 LY max jump. Bridges the First Void Gulf to outer star clusters."
+    },
+    {
+      "id": "drive_t3",
+      "slot": "drive",
+      "tier": 3,
+      "name": "Void-Fold Capacitor III",
+      "cost": 12500,
+      "jumpRangeLY": 40,
+      "description": "40 LY max jump. Reaches Deep Void clusters and far archipelagos."
+    },
+    {
+      "id": "tank_t1",
+      "slot": "tank",
+      "tier": 1,
+      "name": "Standard Fuel Cell I",
+      "cost": 0,
+      "fuelCapacity": 110,
+      "description": "110 fuel capacity. Short hops or risky one-way Gulf crossings."
+    },
+    {
+      "id": "tank_t2",
+      "slot": "tank",
+      "tier": 2,
+      "name": "Cryo-Pressurized Tank II",
+      "cost": 1400,
+      "fuelCapacity": 240,
+      "description": "240 fuel capacity. Supports round-trip crossings of the First Gulf."
+    },
+    {
+      "id": "tank_t3",
+      "slot": "tank",
+      "tier": 3,
+      "name": "Zero-Boil Deep Reservoir III",
+      "cost": 7500,
+      "fuelCapacity": 420,
+      "description": "420 fuel capacity for sustained multi-cluster deep expeditions."
+    },
+    {
+      "id": "scanner_t1",
+      "slot": "scanner",
+      "tier": 1,
+      "name": "Short-Band Array I",
+      "cost": 0,
+      "scanRangeLY": 11,
+      "description": "11 LY deep-space ping radius. Cannot resolve stars across the Void Gulf."
+    },
+    {
+      "id": "scanner_t2",
+      "slot": "scanner",
+      "tier": 2,
+      "name": "Graviton Array II",
+      "cost": 1800,
+      "scanRangeLY": 27,
+      "description": "27 LY deep-space ping radius. Resolves outer clusters across the Gulf."
+    },
+    {
+      "id": "scanner_t3",
+      "slot": "scanner",
+      "tier": 3,
+      "name": "Void Interferometer III",
+      "cost": 9000,
+      "scanRangeLY": 52,
+      "description": "52 LY ping radius. Reveals distant Deep Void archipelagos."
+    },
+    {
+      "id": "shield_t1",
+      "slot": "shield",
+      "tier": 1,
+      "name": "Kinetic Deflector I",
+      "cost": 0,
+      "shieldMax": 95,
+      "shieldRegen": 6.5,
+      "hazardRating": 0,
+      "description": "95 shield, Hazard Rating 0. No protection against Frontier radiation."
+    },
+    {
+      "id": "shield_t2",
+      "slot": "shield",
+      "tier": 2,
+      "name": "Rad-Hardened Aegis II",
+      "cost": 2800,
+      "shieldMax": 195,
+      "shieldRegen": 11.5,
+      "hazardRating": 1,
+      "description": "195 shield, Hazard Rating 1. Nullifies Tier 1 Frontier Radiation."
+    },
+    {
+      "id": "shield_t3",
+      "slot": "shield",
+      "tier": 3,
+      "name": "Grav-Null Matrix III",
+      "cost": 14500,
+      "shieldMax": 360,
+      "shieldRegen": 19,
+      "hazardRating": 2,
+      "description": "360 shield, Hazard Rating 2. Withstands Grav-Shear & Ion Storms."
+    },
+    {
+      "id": "mining_t1",
+      "slot": "mining",
+      "tier": 1,
+      "name": "Thermal Bore Laser I",
+      "cost": 0,
+      "miningYieldPerSec": 0.65,
+      "miningRange": 130,
+      "description": "0.65 units/s extraction rate, 130u range."
+    },
+    {
+      "id": "mining_t2",
+      "slot": "mining",
+      "tier": 2,
+      "name": "Plasma Extractor II",
+      "cost": 2000,
+      "miningYieldPerSec": 1.35,
+      "miningRange": 155,
+      "description": "1.35 units/s extraction rate, 155u range."
+    },
+    {
+      "id": "mining_t3",
+      "slot": "mining",
+      "tier": 3,
+      "name": "Resonance Siphon III",
+      "cost": 10500,
+      "miningYieldPerSec": 2.4,
+      "miningRange": 185,
+      "description": "2.4 units/s rapid extraction, 185u range."
+    },
+    {
+      "id": "weapon_t1",
+      "slot": "weapon",
+      "tier": 1,
+      "name": "PD Autocannon I",
+      "cost": 0,
+      "weaponDps": 18,
+      "weaponRange": 250,
+      "weaponFireInterval": 0.42,
+      "description": "18 DPS, 250u range. Handles light rogue scouts."
+    },
+    {
+      "id": "weapon_t2",
+      "slot": "weapon",
+      "tier": 2,
+      "name": "Rail-Pulse Turret II",
+      "cost": 3200,
+      "weaponDps": 36,
+      "weaponRange": 310,
+      "weaponFireInterval": 0.36,
+      "description": "36 DPS, 310u range. Punches through Frontier Patrol Drones."
+    },
+    {
+      "id": "weapon_t3",
+      "slot": "weapon",
+      "tier": 3,
+      "name": "Particle Lance III",
+      "cost": 16000,
+      "weaponDps": 66,
+      "weaponRange": 380,
+      "weaponFireInterval": 0.3,
+      "description": "66 DPS, 380u range. Shreds Heavy Sentinel Drones guarding Derelicts."
+    }
+  ],
+  "insurance": [
+    {
+      "id": "none",
+      "name": "Core Emergency Tow Only",
+      "maxDistanceLY": 12,
+      "premiumRate": 0,
+      "description": "Free recovery inside Cradle Core (<= 12 LY). Full ship loss in Frontier/Deep Void."
+    },
+    {
+      "id": "near_gulf",
+      "name": "Near-Gulf Underwriting",
+      "maxDistanceLY": 28,
+      "premiumRate": 0.12,
+      "description": "Covers hull & fitted modules up to 28 LY from Core (12% of ship value)."
+    },
+    {
+      "id": "deep_frontier",
+      "name": "Deep Frontier Policy",
+      "maxDistanceLY": 48,
+      "premiumRate": 0.28,
+      "description": "Covers hull & fitted modules up to 48 LY from Core (28% of ship value)."
+    },
+    {
+      "id": "uncharted_void",
+      "name": "Uncharted Void Syndicate Bond",
+      "unlimitedDistance": true,
+      "premiumRate": 0.48,
+      "description": "Unlimited distance coverage across all Void Gulfs (48% of ship value)."
+    }
+  ],
+  "fleetShips": [
+    {
+      "role": "miner",
+      "name": "AI Auto-Miner",
+      "costCredits": 2600,
+      "cargoCapacity": 45,
+      "speed": 130,
+      "weaponDps": 0,
+      "weaponRange": 0,
+      "description": "Autonomously mines eligible veins in an assigned system and deposits ore into local depots/vaults or sells at local hubs."
+    },
+    {
+      "role": "hauler",
+      "name": "AI Freighter Hauler",
+      "costCredits": 3600,
+      "cargoCapacity": 90,
+      "speed": 115,
+      "weaponDps": 0,
+      "weaponRange": 0,
+      "description": "Hauls stockpiled ore from Outposts and Orbital Vaults back to a home Exchange market automatically."
+    },
+    {
+      "role": "escort",
+      "name": "AI Patrol Escort",
+      "costCredits": 4200,
+      "cargoCapacity": 20,
+      "speed": 185,
+      "weaponDps": 24,
+      "weaponRange": 280,
+      "description": "Autonomous combat escort that patrols an assigned system, engages rogue drones, and shields local operations."
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import {
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
+import { RULES } from '../sim-core/rules';
 import {
   assessJumpFromSnapshot,
   estimateMiningFromSnapshot,
@@ -2557,7 +2558,7 @@ export class VoidwrightApp {
         return;
       }
       const entries = RESOURCE_LIST.map((r) => {
-        const q = snap.activeMarketPrices[r.id] ?? { sellPrice: r.basePrice, buyPrice: Math.max(r.basePrice + 2, Math.round(r.basePrice * 1.18)), multiplier: 1 };
+        const q = snap.activeMarketPrices[r.id] ?? { sellPrice: r.basePrice, buyPrice: Math.max(r.basePrice + RULES.market.minSpread, Math.round(r.basePrice * RULES.market.buyMarkup)), multiplier: 1 };
         const pct = Math.round((q.multiplier - 1) * 100);
         return { res: r, qty: p.cargo[r.id] ?? 0, quote: q, deltaLabel: `${pct >= 0 ? '+' : ''}${pct}%`, deltaClass: pct >= 0 ? 'vw-delta-up' : 'vw-delta-down' };
       });
@@ -2566,7 +2567,7 @@ export class VoidwrightApp {
 
       const desktopRows = entries
         .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
-          const buyable = res.id !== 'relic';
+          const buyable = res.buyable;
           const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
           const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
           return `
@@ -2588,7 +2589,7 @@ export class VoidwrightApp {
 
       const mobileCards = entries
         .map(({ res, qty, quote, deltaLabel, deltaClass }) => {
-          const buyable = res.id !== 'relic';
+          const buyable = res.buyable;
           const canBuy1 = buyable && freeVol + 1e-6 >= res.volumePerUnit && p.credits >= quote.buyPrice;
           const canBuy10 = buyable && freeVol + 1e-6 >= res.volumePerUnit * 10 && p.credits >= quote.buyPrice * 10;
           return `

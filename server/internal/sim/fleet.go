@@ -11,16 +11,16 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
-const (
-	minerCycleSec     = 22.0
-	minerRetrySec     = 8.0
-	haulerLoadSec     = 4.0
-	haulerUnloadSec   = 4.0
-	haulerRetrySec    = 8.0
-	escortPatrolSec   = 45.0
-	jumpRingRadius    = 900.0
-	cycleEps          = 1e-6
-	maxShipCycleIters = 16
+var (
+	minerCycleSec     = catalog.Rules.Fleet.MinerCycleSec
+	minerRetrySec     = catalog.Rules.Fleet.MinerRetrySec
+	haulerLoadSec     = catalog.Rules.Fleet.HaulerLoadSec
+	haulerUnloadSec   = catalog.Rules.Fleet.HaulerUnloadSec
+	haulerRetrySec    = catalog.Rules.Fleet.HaulerRetrySec
+	escortPatrolSec   = catalog.Rules.Fleet.EscortPatrolSec
+	jumpRingRadius    = catalog.Rules.Fleet.JumpRingRadius
+	cycleEps          = catalog.Rules.Fleet.CycleEpsilon
+	maxShipCycleIters = catalog.Rules.Fleet.MaxCyclesPerStep
 )
 
 func hashShipID(s string) uint32 {
@@ -121,14 +121,10 @@ func (w *World) depositToPlayerDepotsLocked(ps *PlayerSession, sysID string, rid
 	return units - remaining
 }
 
+// applyMarketImpactLocked lowers the price after a sale; negative units (a purchase) raise it.
 func (w *World) applyMarketImpactLocked(sysID string, rid catalog.ResourceID, soldUnits int) {
-	if soldUnits <= 0 {
-		return
-	}
-	_ = w.getMarketQuotesLocked(sysID)
-	mm := w.markets[sysID]
-	drop := math.Min(0.18, float64(soldUnits)*0.0025)
-	mm[rid] = catalog.ClampMarketMultiplier(mm[rid] - drop)
+	mm := w.marketLocked(sysID)
+	mm[rid] = catalog.ClampMarketMultiplier(mm[rid] - float64(soldUnits)*catalog.Rules.Market.ImpactPerUnit)
 }
 
 func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
@@ -211,10 +207,8 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				if res.VolumePerUnit <= 0 {
 					break
 				}
-				batchUnits := int(math.Floor((ship.CargoCapacity * 0.45) / res.VolumePerUnit))
-				if batchUnits < 4 {
-					batchUnits = 4
-				}
+				batchUnits := int(math.Floor((ship.CargoCapacity * catalog.Rules.Fleet.MinerBatchShare) / res.VolumePerUnit))
+				batchUnits = max(batchUnits, catalog.Rules.Fleet.MinerMinBatchUnits)
 				held := ship.Cargo[ship.ResourceID]
 				delete(ship.Cargo, ship.ResourceID)
 				totalUnits := held + batchUnits
@@ -224,8 +218,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				leftover := totalUnits - deposited
 
 				if leftover > 0 && w.hasSystemMarket(ps, starB.ID) {
-					quotes := w.getMarketQuotesLocked(starB.ID)
-					revenue := int64(math.Round(float64(leftover) * float64(quotes[ship.ResourceID].SellPrice) * 0.85))
+					revenue := int64(math.Round(float64(leftover) * float64(w.quoteLocked(starB.ID, ship.ResourceID).SellPrice) * catalog.Rules.Fleet.MinerSaleShare))
 					ship.TotalUnitsMoved += leftover
 					ship.TotalCreditsGenerated += revenue
 					ps.Player.Credits += revenue
@@ -279,8 +272,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 					ship.TotalUnitsMoved += deposited
 					left := qty - deposited
 					if left > 0 && w.hasSystemMarket(ps, starB.ID) {
-						quotes := w.getMarketQuotesLocked(starB.ID)
-						revenue := int64(math.Round(float64(left) * float64(quotes[rid].SellPrice) * 0.85))
+						revenue := int64(math.Round(float64(left) * float64(w.quoteLocked(starB.ID, rid).SellPrice) * catalog.Rules.Fleet.MinerSaleShare))
 						ship.TotalUnitsMoved += left
 						ship.TotalCreditsGenerated += revenue
 						ps.Player.Credits += revenue
@@ -319,9 +311,10 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 		distLY := math.Hypot(starA.X-starB.X, starA.Y-starB.Y)
 		relayMult := 1.0
 		if w.isRelayLinkedLocked(ps.ID, starA.ID, starB.ID) {
-			relayMult = 0.35
+			relayMult = catalog.Rules.Fleet.HaulerRelayMult
 		}
-		legSeconds := math.Max(10, math.Round((8+distLY*1.15)*relayMult))
+		legSeconds := math.Max(catalog.Rules.Fleet.HaulerLegMinSec,
+			math.Round((catalog.Rules.Fleet.HaulerLegBaseSec+distLY*catalog.Rules.Fleet.HaulerLegPerLYSec)*relayMult))
 
 		if ship.State == "idle" || ship.State == "mining" || ship.State == "patrolling" {
 			ship.State = "loading"
@@ -333,7 +326,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 			iters++
 			minDur := 3.0
 			if ship.State == "transit_back" || ship.State == "transit_out" {
-				minDur = 10.0
+				minDur = catalog.Rules.Fleet.HaulerLegMinSec
 			}
 			phaseSec := ship.CycleDuration
 			if phaseSec < minDur || math.IsNaN(phaseSec) || math.IsInf(phaseSec, 0) {
@@ -505,12 +498,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 			remainingDt = math.Max(0, remainingDt-timeToFinish)
 			ship.CycleProgress = 0
 
-			var bounty int64
-			if starB.Security == catalog.SecurityFrontier {
-				bounty = 65
-			} else if starB.Security == catalog.SecurityDeepVoid {
-				bounty = 120
-			}
+			bounty := catalog.Rules.Fleet.EscortPatrolCredits[starB.Security]
 			if bounty > 0 {
 				ship.TotalCreditsGenerated += bounty
 				ship.TotalUnitsMoved++
@@ -788,10 +776,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 							Color: "#4cc9c0",
 						})
 						if dr.Hull <= 0 {
-							bounty := int64(180)
-							if dr.Variant == "sentinel" {
-								bounty = 450
-							}
+							bounty := catalog.Rules.Bounties.Escort.For(dr.Variant)
 							ship.TotalCreditsGenerated += bounty
 							ship.TotalUnitsMoved++
 							ps.Player.Credits += bounty

@@ -1,0 +1,94 @@
+package sim
+
+import (
+	"bytes"
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+func TestEconomyReport(t *testing.T) {
+	w := marketWorld(t) // two players with 1,000 cr each
+	now := time.Now()
+	setCargo(w, "worker", 50)
+	do(t, w, "worker", `{"type":"SELL_CARGO","resourceId":"ferrite"}`) // 50 at 8 cr
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2"}`)   // 1,400 cr
+	setCargo(w, "worker", 5)
+	do(t, w, "issuer", `{"type":"PLACE_MARKET_ORDER","side":"buy","resourceId":"ferrite","price":20,"quantity":10}`)
+	do(t, w, "worker", orderCmd("FILL_MARKET_ORDER", w, `,"quantity":5`))
+	// Last week's sale must not appear in a one-day report.
+	old := now.AddDate(0, 0, -5).UnixMilli()
+	if err := w.store.RecordLedgerTx(t.Context(), "old", "market_sell", moveEntries("npc:exchange", "player:worker", "credits", 7), old); err != nil {
+		t.Fatal(err)
+	}
+
+	r, err := w.EconomyReport(t.Context(), 1, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.TotalCreated() != 400 || r.TotalDestroyed() != 1400 || r.PlayerTrade != 100 || r.NPCTrade != 400 {
+		t.Errorf("created %d destroyed %d player trade %d npc trade %d", r.TotalCreated(), r.TotalDestroyed(), r.PlayerTrade, r.NPCTrade)
+	}
+	// 2,000 at the start, +400 -1,400. 100 of it is still held for the open order.
+	if r.Players != 2 || r.Supply != 1000 || r.Escrow != 100 || r.MedianWallet != 800 {
+		t.Errorf("supply: %+v", r)
+	}
+	week, err := w.EconomyReport(t.Context(), 7, now)
+	if err != nil || week.TotalCreated() != 407 || len(week.Days) != 7 || week.Days[1].Created != 7 {
+		t.Errorf("week: %+v, %v", week.Days, err)
+	}
+	var out bytes.Buffer
+	week.Print(&out)
+	if !strings.Contains(out.String(), "Sold to exchange") {
+		t.Errorf("report:\n%s", out.String())
+	}
+	for _, days := range []int{0, -1, maxReportDays + 1} {
+		if _, err := w.EconomyReport(t.Context(), days, now); !errors.Is(err, ErrInvalidReportDays) {
+			t.Errorf("%d days: %v", days, err)
+		}
+	}
+}
+
+func TestContractCollateralIsNotTrade(t *testing.T) {
+	w := newContractWorld(t)
+	cmd := post(t, w, `"kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":10,"collateralCredits":100`)
+	if got := w.contractEscrowLocked(); got != 500 {
+		t.Fatalf("escrow = %d, want 400 reward + 100 collateral", got)
+	}
+	dockAt(w, "worker", "core-0", cradleDock)
+	setCargo(w, "worker", 10)
+	do(t, w, "worker", cmd("COMPLETE_CONTRACT"))
+	r, err := w.EconomyReport(t.Context(), 1, time.Now())
+	if err != nil || r.PlayerTrade != 400 || r.Escrow != 0 || r.Supply != 2000 {
+		t.Fatalf("report %+v, %v", r, err)
+	}
+}
+
+// Every credit in a simulated game must be explained by the ledger.
+func TestSimulationAccountsForEveryCredit(t *testing.T) {
+	for _, players := range []int{1, 5} {
+		r, err := Simulate(SimulateOptions{Players: players, Days: 3, Seed: 42077, FleetSize: 5})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Unexplained != 0 {
+			t.Errorf("%d players: %d credits unexplained", players, r.Unexplained)
+		}
+		if r.Days[2].FleetShips == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 3 {
+			t.Errorf("%d players did not play: %+v", players, r)
+		}
+		if players == 5 && (r.Report.PlayerTrade == 0 || r.RelicsLeft >= r.RelicsAtStart) {
+			t.Errorf("nobody traded or explored: %+v", r)
+		}
+	}
+	for _, opts := range []SimulateOptions{{Players: 0, Days: 1}, {Players: 1, Days: 0}, {Players: 201, Days: 1}, {Players: 1, Days: 91}, {Players: 1, Days: 1, FleetSize: -1}} {
+		if _, err := Simulate(opts); err == nil {
+			t.Errorf("accepted %+v", opts)
+		}
+	}
+}
+
+var _ store.Store = (*simStore)(nil)

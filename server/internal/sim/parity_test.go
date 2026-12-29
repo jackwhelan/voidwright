@@ -1,0 +1,264 @@
+package sim
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
+)
+
+// The solo engine plays the same scenario in tests/parity.test.ts and records the
+// results this test must match. After changing a rule on purpose, record new ones with
+//
+//	npx vitest run tests/parity.test.ts -u
+
+type parityStep struct {
+	Do        string                     `json:"do"`
+	Command   map[string]interface{}     `json:"command"`
+	Refused   bool                       `json:"refused"`
+	Seconds   int                        `json:"seconds"`
+	SystemID  string                     `json:"systemId"`
+	StationID *string                    `json:"stationId"`
+	Cargo     map[catalog.ResourceID]int `json:"cargo"`
+	Name      string                     `json:"name"`
+}
+
+type parityScenario struct {
+	Seed    uint32       `json:"seed"`
+	Credits int64        `json:"credits"`
+	Steps   []parityStep `json:"steps"`
+}
+
+type object = map[string]interface{}
+
+func readTestdata(t *testing.T, name string, into interface{}) {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, into); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+}
+
+func TestSoloParity(t *testing.T) {
+	var sc parityScenario
+	var want struct{ Tables, Checks object }
+	readTestdata(t, "parity_scenario.json", &sc)
+	readTestdata(t, "parity_expected.json", &want)
+
+	t.Run("tables", func(t *testing.T) { diffJSON(t, "", toJSON(parityTables(sc.Seed)), want.Tables) })
+
+	w := newContractWorld(t)
+	delete(w.players, "issuer")
+	ps := w.players["worker"]
+	ps.Player.Credits = sc.Credits
+	seen := 0
+	for _, step := range sc.Steps {
+		switch step.Do {
+		case "command":
+			if step.Command["structureId"] == "$last" {
+				step.Command["structureId"] = w.sharedStructures[len(w.sharedStructures)-1].ID
+			}
+			raw, _ := json.Marshal(step.Command)
+			if err := w.Dispatch(ps.ID, raw); (err != nil) != step.Refused {
+				t.Fatalf("%s: refused = %v (%v), want %v", raw, err != nil, err, step.Refused)
+			}
+		case "wait":
+			for range step.Seconds {
+				w.stepMacroLocked(1)
+			}
+		case "goto":
+			ps.CurrentSystemID, ps.Player.DockedStationID = step.SystemID, step.StationID
+			ps.Charted[step.SystemID] = true
+		case "setCargo":
+			ps.Player.Cargo = step.Cargo
+		case "check":
+			seen++
+			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
+		default:
+			t.Fatalf("unknown step %q", step.Do)
+		}
+	}
+	if seen != len(want.Checks) {
+		t.Fatalf("compared %d checks, %d recorded", seen, len(want.Checks))
+	}
+}
+
+func parityState(w *World, ps *PlayerSession) object {
+	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
+	fleet := toJSON(ps.FleetShips).([]interface{})
+	for _, f := range fleet {
+		drop(f, "x", "y", "angle")
+	}
+	structures := make([]interface{}, 0)
+	for _, st := range w.sharedStructures {
+		s := toJSON(st.ModularStructure)
+		drop(s, "id", "x", "y", "shield", "turretCooldown")
+		structures = append(structures, s)
+	}
+	return object{
+		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
+		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
+		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
+		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
+	}
+}
+
+func drop(v interface{}, keys ...string) {
+	for _, k := range keys {
+		delete(v.(object), k)
+	}
+}
+
+var parityGrids = map[string]map[string]catalog.GridTileType{
+	"starter":    catalog.StarterStationGrid(),
+	"relay":      catalog.JumpRelayPresetGrid(),
+	"noPower":    {"2,2": "core", "2,1": "shipyard", "1,2": "turret"},
+	"detached":   {"2,2": "core", "0,0": "reactor"},
+	"noCore":     {"2,1": "reactor"},
+	"twoMarkets": {"2,2": "core", "2,1": "reactor", "1,1": "reactor", "1,2": "market", "3,2": "market"},
+}
+
+func parityTables(seed uint32) object {
+	all, unlocked := make([]catalog.ResearchID, 0), make(map[catalog.ResearchID]bool)
+	for id := range catalog.ResearchTree {
+		all, unlocked[id] = append(all, id), true
+	}
+	w := &World{}
+	stats := object{}
+	for id := range catalog.Hulls {
+		for tier := 1; tier <= 3; tier++ {
+			ps := &PlayerSession{Player: catalog.PlayerState{HullID: id, Equipped: map[catalog.ModuleSlot]string{}}}
+			for _, slot := range catalog.SlotOrder {
+				ps.Player.Equipped[slot] = fmt.Sprintf("%s_t%d", slot, tier)
+			}
+			stats[fmt.Sprintf("%s t%d", id, tier)] = w.computeStats(ps)
+			ps.UnlockedResearch = all
+			stats[fmt.Sprintf("%s t%d researched", id, tier)] = w.computeStats(ps)
+		}
+	}
+	upgrades := object{}
+	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
+		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
+		for lvl := range costs {
+			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl)
+		}
+		upgrades[string(track)] = costs
+	}
+	grids := object{}
+	for name, grid := range parityGrids {
+		v := modular.ValidateModularGrid(grid, unlocked)
+		credits, ore := modular.ComputeGridUpgradeDeltaCost(catalog.StarterStationGrid(), grid)
+		refund, refundOre := modular.ComputeStructureSalvageRefund(grid)
+		grids[name] = object{
+			"stats": object{
+				"valid": v.Valid, "storageCapacity": v.StorageCapacity, "maxShield": v.MaxShield, "turretDps": v.TurretDPS,
+				"hasJumpRelay": v.HasJumpRelay, "hasMarket": v.HasMarket, "hasShipyard": v.HasShipyard,
+			},
+			"validWithoutResearch": modular.ValidateModularGrid(grid, nil).Valid,
+			"upgradeFromStarter":   object{"credits": credits, "ore": ore},
+			"refund":               object{"credits": refund, "ore": refundOre},
+		}
+	}
+	systems := object{}
+	for id, star := range universe.GenerateArchipelago(seed, 1).Stars {
+		h := universe.HydrateStarSystem(star, nil)
+		planets, asteroids, drones, loot := []interface{}{}, []interface{}{}, []interface{}{}, []interface{}{}
+		for _, p := range h.Planets {
+			planets = append(planets, []interface{}{p.PrimaryResource, p.SecondaryResource, p.Richness})
+		}
+		for _, a := range h.Asteroids {
+			asteroids = append(asteroids, []interface{}{a.ResourceID, a.Amount})
+		}
+		for _, d := range h.Drones {
+			drones = append(drones, []interface{}{d.Variant, d.X, d.FireCooldown, d.Loot})
+		}
+		for _, d := range h.Derelicts {
+			loot = append(loot, d.Loot)
+		}
+		systems[id] = object{
+			"at": []float64{star.X, star.Y}, "zone": star.Security, "hazard": star.HazardLevel,
+			"planets": planets, "asteroids": asteroids, "drones": drones, "loot": loot,
+		}
+	}
+	zones := []catalog.SecurityZone{"CORE", "FRONTIER", "DEEP_VOID"}
+	mineable, deploy := object{}, []int64{}
+	for _, z := range zones {
+		ids := []catalog.ResourceID{}
+		for _, r := range catalog.ResourceOrder {
+			if catalog.IsResourceMineableInSecurity(r, z) {
+				ids = append(ids, r)
+			}
+		}
+		mineable[string(z)] = ids
+		deploy = append(deploy, catalog.OutpostDeployCost(z))
+	}
+	jumps := [][3]int{}
+	for _, ly := range []float64{0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8} {
+		jumps = append(jumps, [3]int{
+			catalog.ComputeJumpDurationSec(ly, false, false),
+			catalog.ComputeJumpDurationSec(ly, true, false),
+			catalog.ComputeJumpDurationSec(ly, true, true),
+		})
+	}
+	return object{
+		"jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"stats": stats, "grids": grids, "systems": systems,
+	}
+}
+
+func toJSON(v interface{}) interface{} {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	var out interface{}
+	_ = json.Unmarshal(raw, &out)
+	return out
+}
+
+// diffJSON reports every difference, allowing for the six decimals results are recorded with.
+func diffJSON(t *testing.T, at string, got, want interface{}) {
+	t.Helper()
+	switch g := got.(type) {
+	case float64:
+		if x, ok := want.(float64); ok && math.Abs(g-x) <= 2e-6 {
+			return
+		}
+	case object:
+		x, ok := want.(object)
+		if !ok {
+			break
+		}
+		for k := range g {
+			diffJSON(t, at+"/"+k, g[k], x[k])
+		}
+		for k := range x {
+			if _, ok := g[k]; !ok {
+				t.Errorf("%s/%s: missing on the server, solo has %v", at, k, x[k])
+			}
+		}
+		return
+	case []interface{}:
+		x, ok := want.([]interface{})
+		if !ok || len(g) != len(x) {
+			break
+		}
+		for i := range g {
+			diffJSON(t, fmt.Sprintf("%s/%d", at, i), g[i], x[i])
+		}
+		return
+	default:
+		if got == want {
+			return
+		}
+	}
+	t.Errorf("%s: server %v, solo %v", at, got, want)
+}

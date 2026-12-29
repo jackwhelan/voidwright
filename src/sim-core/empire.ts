@@ -1,5 +1,6 @@
-import { RESOURCES } from './catalog';
-import { FLEET_SHIP_DEFS } from './phase1-catalog';
+import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES } from './catalog';
+import { FLEET_SHIP_DEFS, getOutpostUpgradeMaxLevel } from './phase1-catalog';
+import { getBaselineMultiplier, RULES } from './rules';
 import { hashString } from './prng';
 import type {
   ActiveSystemState,
@@ -16,29 +17,20 @@ import type {
 } from './types';
 import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity } from './universe';
 
-const ALL_RESOURCES: ResourceId[] = ['ferrite', 'silicate', 'deuterium', 'helion3', 'aetherite', 'relic'];
+export const MARKET_MULT_MIN = RULES.market.multiplierMin;
+export const MARKET_MULT_MAX = RULES.market.multiplierMax;
 
-export const MARKET_MULT_MIN = 0.65;
-export const MARKET_MULT_MAX = 1.75;
-
-const MAX_SHIP_CYCLE_ITERS = 256;
-const CYCLE_EPS = 1e-9;
-const MINER_CYCLE_SEC = 22;
-const MINER_RETRY_SEC = 6;
-const HAULER_LOAD_SEC = 4;
-const HAULER_UNLOAD_SEC = 3;
-const HAULER_RETRY_SEC = 8;
-const ESCORT_PATROL_SEC = 45;
-const JUMP_RING_RADIUS = 430;
-
-const COLONY_DEMAND_WEIGHT: Record<ResourceId, number> = {
-  ferrite: 1.0,
-  silicate: 1.0,
-  deuterium: 1.0,
-  helion3: 0.65,
-  aetherite: 0.35,
-  relic: 0.0,
-};
+const {
+  maxCyclesPerStep: MAX_SHIP_CYCLE_ITERS,
+  cycleEpsilon: CYCLE_EPS,
+  minerCycleSec: MINER_CYCLE_SEC,
+  minerRetrySec: MINER_RETRY_SEC,
+  haulerLoadSec: HAULER_LOAD_SEC,
+  haulerUnloadSec: HAULER_UNLOAD_SEC,
+  haulerRetrySec: HAULER_RETRY_SEC,
+  escortPatrolSec: ESCORT_PATROL_SEC,
+  jumpRingRadius: JUMP_RING_RADIUS,
+} = RULES.fleet;
 
 function normalizeAngle(a: number): number {
   let out = a;
@@ -147,18 +139,17 @@ export function getColonyDemandBoost(
   resourceId: ResourceId,
   outposts: readonly OutpostState[] = [],
 ): number {
-  const weight = COLONY_DEMAND_WEIGHT[resourceId] ?? 0;
+  const d = RULES.colony.demand;
+  const weight = d.weights[resourceId] ?? 0;
   if (weight <= 0 || outposts.length === 0) return 0;
 
   let intensity = 0;
   for (const op of outposts) {
     if (op.systemId !== star.id || op.tier !== 'colony') continue;
-    const basePresence = 0.04;
-    const habTerm = Math.max(0, op.habitatLevel) * 0.035;
-    const popTerm = Math.min(0.12, (Math.max(0, op.population) / 1500) * 0.12);
-    intensity += basePresence + habTerm + popTerm;
+    const popShare = Math.min(1, Math.max(0, op.population) / d.populationForMax);
+    intensity += d.perColony + Math.max(0, op.habitatLevel) * d.perHabitatLevel + popShare * d.maxFromPopulation;
   }
-  return Math.min(0.38, intensity) * weight;
+  return Math.min(d.maxTotal, intensity) * weight;
 }
 
 /** Baseline regional price multiplier for a resource in a given star system. */
@@ -167,23 +158,7 @@ export function getBaselineMarketMultiplier(
   resourceId: ResourceId,
   outposts: readonly OutpostState[] = [],
 ): number {
-  const res = RESOURCES[resourceId];
-  let base: number;
-  if (star.security === 'CORE') {
-    if (res.tier === 1) base = 1.0;
-    else if (res.tier === 2) base = 1.18;
-    else base = 1.22;
-  } else if (star.security === 'FRONTIER') {
-    if (resourceId === 'ferrite' || resourceId === 'silicate') base = 1.42;
-    else if (resourceId === 'deuterium') base = 1.25;
-    else if (resourceId === 'helion3') base = 0.9;
-    else base = 1.15;
-  } else {
-    if (resourceId === 'ferrite' || resourceId === 'silicate') base = 1.6;
-    else if (resourceId === 'deuterium') base = 1.45;
-    else if (resourceId === 'aetherite') base = 0.88;
-    else base = 1.05;
-  }
+  const base = getBaselineMultiplier(star.security, resourceId);
   return clampMarketMultiplier(base + getColonyDemandBoost(star, resourceId, outposts));
 }
 
@@ -216,7 +191,7 @@ export function getMarketQuotes(
       market.multipliers[id] ?? getBaselineMarketMultiplier(star, id, outposts),
     );
     const sellPrice = Math.max(1, Math.round(RESOURCES[id].basePrice * mult));
-    const buyPrice = Math.max(sellPrice + 2, Math.round(sellPrice * 1.18));
+    const buyPrice = Math.max(sellPrice + RULES.market.minSpread, Math.round(sellPrice * RULES.market.buyMarkup));
     out[id] = { sellPrice, buyPrice, multiplier: Number(mult.toFixed(2)) };
   }
   return out;
@@ -236,7 +211,7 @@ export function applyMarketTradeImpact(
   if (!Number.isFinite(unitsSoldByPlayer)) return;
   const market = getOrCreateMarket(markets, star, outposts);
   const current = market.multipliers[resourceId] ?? getBaselineMarketMultiplier(star, resourceId, outposts);
-  const delta = -unitsSoldByPlayer * 0.0022;
+  const delta = -unitsSoldByPlayer * RULES.market.impactPerUnit;
   market.multipliers[resourceId] = clampMarketMultiplier(current + delta);
 }
 
@@ -245,7 +220,7 @@ export function nudgeMarketTowardColonyDemand(
   markets: Map<string, LocalMarketState>,
   star: StarSystemDef,
   outposts: readonly OutpostState[],
-  factor = 0.5,
+  factor = RULES.colony.demand.growthNudge,
 ): void {
   const market = getOrCreateMarket(markets, star, outposts);
   for (const id of ALL_RESOURCES) {
@@ -315,14 +290,15 @@ export function getOutpostDefenseModifiers(
   star: StarSystemDef | undefined,
   escortCount = 0,
 ): OutpostDefenseModifiers {
-  const defLvl = Math.max(0, Math.min(3, Math.floor(outpost.defenseLevel)));
+  const r = RULES.outpost;
+  const defLvl = Math.max(0, Math.min(getOutpostUpgradeMaxLevel('defense'), Math.floor(outpost.defenseLevel)));
   const hazardLevel = star?.hazardLevel ?? 0;
   const unmitigatedHazard = Math.max(0, hazardLevel - defLvl - Math.max(0, escortCount));
   return {
-    hazardMitigationMult: Math.max(0.55, 1 - unmitigatedHazard * 0.15),
-    taxEfficiencyMult: 1 + defLvl * 0.12,
-    orbitalTurretDps: defLvl * 14,
-    orbitalTurretRange: defLvl > 0 ? 300 + defLvl * 35 : 0,
+    hazardMitigationMult: Math.max(r.minHazardOutput, 1 - unmitigatedHazard * r.outputLossPerHazard),
+    taxEfficiencyMult: 1 + defLvl * RULES.colony.taxPerDefenseLevel,
+    orbitalTurretDps: defLvl * r.turretDpsPerDefenseLevel,
+    orbitalTurretRange: defLvl > 0 ? r.turretBaseRange + defLvl * r.turretRangePerDefenseLevel : 0,
   };
 }
 
@@ -362,7 +338,7 @@ function pushThrottledEvent(
  */
 export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
-  const refineBonus = ctx.unlockedResearch.includes('deep_refining') ? 1.35 : 1.0;
+  const refineBonus = ctx.unlockedResearch.includes('deep_refining') ? RULES.research.deepRefiningOutputMult : 1.0;
 
   const escortsBySystem = new Map<string, number>();
   for (const ship of ctx.fleetShips) {
@@ -371,18 +347,20 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
     }
   }
 
+  const { outpost: r, colony: c } = RULES;
+
   // 1. Planetary Outposts & Living Colonies
   for (const op of ctx.outposts) {
     const opStar = ctx.stars.get(op.systemId);
     const defMods = getOutpostDefenseModifiers(op, opStar, escortsBySystem.get(op.systemId) ?? 0);
     const rateMult =
-      (1 + (op.extractorLevel - 1) * 0.65) *
-      (1 + op.refineryLevel * 0.2) *
+      (1 + (op.extractorLevel - 1) * r.outputPerExtractorLevel) *
+      (1 + op.refineryLevel * r.outputPerRefineryLevel) *
       op.richness *
       refineBonus *
       defMods.hazardMitigationMult;
-    const primaryRatePerSec = 0.085 * rateMult;
-    const secondaryRatePerSec = 0.035 * rateMult;
+    const primaryRatePerSec = r.primaryPerSec * rateMult;
+    const secondaryRatePerSec = r.secondaryPerSec * rateMult;
 
     const freeVol = Math.max(0, op.storageCapacity - getStorageUsed(op.storage));
     if (freeVol >= RESOURCES[op.primaryResource].volumePerUnit) {
@@ -409,18 +387,21 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
     }
 
     if (op.refineryLevel > 0 && op.fuelStock < op.fuelCapacity) {
-      op.fuelStock = Math.min(op.fuelCapacity, op.fuelStock + op.refineryLevel * 0.45 * refineBonus * dt);
+      op.fuelStock = Math.min(op.fuelCapacity, op.fuelStock + op.refineryLevel * r.fuelPerRefineryLevelPerSec * refineBonus * dt);
     }
 
     if (op.tier === 'colony') {
-      const popCap = 250 + op.habitatLevel * 350;
+      const popCap = c.basePopulation + op.habitatLevel * c.populationPerHabitatLevel;
       if (op.population < popCap) {
-        const growthRate = (0.45 + op.habitatLevel * 0.35) * dt;
+        const growthRate = (c.growthPerSec + op.habitatLevel * c.growthPerHabitatLevelPerSec) * dt;
         op.population = Math.min(popCap, op.population + growthRate);
       }
-      const taxPerSec = (op.population / 220) * (1 + op.habitatLevel * 0.25) * defMods.taxEfficiencyMult;
+      const taxPerSec = 
+        (op.population / c.residentsPerCreditPerSec) *
+        (1 + op.habitatLevel * c.taxPerHabitatLevel) *
+        defMods.taxEfficiencyMult;
       op.taxPoolCredits += taxPerSec * dt;
-      if (op.taxPoolCredits >= 25) {
+      if (op.taxPoolCredits >= c.taxPayoutCredits) {
         const payout = Math.floor(op.taxPoolCredits);
         op.taxPoolCredits -= payout;
         ctx.addPlayerCredits(payout, 'colony_tax');
@@ -442,7 +423,7 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
     for (const id of ALL_RESOURCES) {
       const base = getBaselineMarketMultiplier(star, id, ctx.outposts);
       const cur = market.multipliers[id] ?? base;
-      market.multipliers[id] = clampMarketMultiplier(cur + (base - cur) * Math.min(1, 0.006 * dt));
+      market.multipliers[id] = clampMarketMultiplier(cur + (base - cur) * Math.min(1, RULES.market.reversionPerSec * dt));
     }
   }
 
@@ -504,7 +485,10 @@ function stepAutomatedShip(
         ship.cycleProgress = 0;
 
         const res = RESOURCES[ship.resourceId];
-        const batchUnits = Math.max(4, Math.floor((ship.cargoCapacity * 0.45) / res.volumePerUnit));
+        const batchUnits = Math.max(
+          RULES.fleet.minerMinBatchUnits,
+          Math.floor((ship.cargoCapacity * RULES.fleet.minerBatchShare) / res.volumePerUnit),
+        );
         const held = ship.cargo[ship.resourceId] ?? 0;
         delete ship.cargo[ship.resourceId];
         const totalUnits = held + batchUnits;
@@ -521,7 +505,7 @@ function stepAutomatedShip(
 
         if (leftover > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
           const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
-          const revenue = Math.round(leftover * quotes[ship.resourceId].sellPrice * 0.85);
+          const revenue = Math.round(leftover * quotes[ship.resourceId].sellPrice * RULES.fleet.minerSaleShare);
           ship.totalUnitsMoved += leftover;
           ship.totalCreditsGenerated += revenue;
           ctx.addPlayerCredits(revenue, 'miner_autosell');
@@ -575,7 +559,7 @@ function stepAutomatedShip(
           let left = qty - deposited;
           if (left > 0 && hasSystemMarket(starB.id, ctx.stars, ctx.structures)) {
             const quotes = getMarketQuotes(ctx.markets, starB, ctx.outposts);
-            const revenue = Math.round(left * quotes[rid].sellPrice * 0.85);
+            const revenue = Math.round(left * quotes[rid].sellPrice * RULES.fleet.minerSaleShare);
             ship.totalUnitsMoved += left;
             ship.totalCreditsGenerated += revenue;
             ctx.addPlayerCredits(revenue, 'miner_autosell');
@@ -605,7 +589,13 @@ function stepAutomatedShip(
   if (ship.role === 'hauler') {
     const distLY = Math.hypot(starA.x - starB.x, starA.y - starB.y);
     const relayBoost = isRelayLinked(starA.id, starB.id, ctx.structures);
-    const legSeconds = Math.max(10, Math.round((8 + distLY * 1.15) * (relayBoost ? 0.35 : 1.0)));
+    const legSeconds = Math.max(
+      RULES.fleet.haulerLegMinSec,
+      Math.round(
+        (RULES.fleet.haulerLegBaseSec + distLY * RULES.fleet.haulerLegPerLYSec) *
+          (relayBoost ? RULES.fleet.haulerRelayMult : 1.0),
+      ),
+    );
 
     if (ship.state === 'idle' || ship.state === 'mining' || ship.state === 'patrolling') {
       ship.state = 'loading';
@@ -615,7 +605,7 @@ function stepAutomatedShip(
 
     while (remainingDt > CYCLE_EPS && iters < MAX_SHIP_CYCLE_ITERS) {
       iters++;
-      const minDur = ship.state === 'transit_back' || ship.state === 'transit_out' ? 10 : 3;
+      const minDur = ship.state === 'transit_back' || ship.state === 'transit_out' ? RULES.fleet.haulerLegMinSec : 3;
       const phaseSec = Math.max(
         minDur,
         Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : minDur,
@@ -763,7 +753,7 @@ function stepAutomatedShip(
     remainingDt = Math.max(0, remainingDt - timeToFinish);
     ship.cycleProgress = 0;
 
-    const bounty = starB.security === 'CORE' ? 0 : starB.security === 'FRONTIER' ? 65 : 120;
+    const bounty = RULES.fleet.escortPatrolCredits[starB.security];
     if (bounty > 0) {
       ship.totalCreditsGenerated += bounty;
       ship.totalUnitsMoved += 1;
@@ -840,13 +830,13 @@ export function stepActiveSystemDefenses(ctx: ActiveSystemDefenseContext, dt: nu
   for (const st of ctx.structures) {
     if (st.systemId !== sys.star.id) continue;
     if (st.maxShield > 0 && st.shield < st.maxShield) {
-      st.shield = Math.min(st.maxShield, st.shield + st.maxShield * 0.04 * dt);
+      st.shield = Math.min(st.maxShield, st.shield + st.maxShield * RULES.structure.shieldRegenShare * dt);
     }
     if (st.turretDps <= 0) continue;
     st.turretCooldown = Math.max(0, st.turretCooldown - dt);
 
     let target: DroneEntity | null = null;
-    let bestDist = 400;
+    let bestDist = RULES.structure.turretRange;
     for (const drone of sys.drones) {
       if (drone.hull <= 0) continue;
       const d = Math.hypot(drone.x - st.x, drone.y - st.y);
@@ -1062,7 +1052,7 @@ export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number)
         applyDamage(targetDrone, escortDef.weaponDps * dt);
         sys.beams.push({ kind: 'laser', x1: ship.x, y1: ship.y, x2: targetDrone.x, y2: targetDrone.y, color: '#4cc9c0' });
         if (targetDrone.hull <= 0) {
-          const bounty = targetDrone.variant === 'sentinel' ? 450 : 180;
+          const bounty = RULES.bounties.escort[targetDrone.variant];
           ship.totalCreditsGenerated += bounty;
           ship.totalUnitsMoved += 1;
           ctx.addPlayerCredits(bounty, 'escort_bounty');

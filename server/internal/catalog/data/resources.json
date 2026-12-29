@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ferrite",
+    "name": "Ferrite Ore",
+    "shortName": "FER",
+    "volumePerUnit": 1,
+    "basePrice": 8,
+    "color": "#c29b70",
+    "tier": 1,
+    "description": "Structural iron-nickel ore abundant across the Cradle Core.",
+    "buyable": true,
+    "mineableIn": ["CORE"]
+  },
+  {
+    "id": "silicate",
+    "name": "Silicate Crystal",
+    "shortName": "SIL",
+    "volumePerUnit": 1,
+    "basePrice": 14,
+    "color": "#6ec4c7",
+    "tier": 1,
+    "description": "High-purity optics substrate used in sensors and shield emitters.",
+    "buyable": true,
+    "mineableIn": ["CORE", "FRONTIER"]
+  },
+  {
+    "id": "deuterium",
+    "name": "Deuterium Ice",
+    "shortName": "DEU",
+    "volumePerUnit": 1,
+    "basePrice": 20,
+    "color": "#79a8dc",
+    "tier": 1,
+    "description": "Cryo-ice found in outer belts. Refines on-board into +18 jump fuel.",
+    "buyable": true,
+    "mineableIn": ["CORE", "FRONTIER", "DEEP_VOID"]
+  },
+  {
+    "id": "helion3",
+    "name": "Helion-3 Isotope",
+    "shortName": "HE3",
+    "volumePerUnit": 1.5,
+    "basePrice": 72,
+    "color": "#e5a445",
+    "tier": 2,
+    "description": "Rare frontier fusion fuel harvested beyond the First Void Gulf.",
+    "buyable": true,
+    "mineableIn": ["FRONTIER", "DEEP_VOID"]
+  },
+  {
+    "id": "aetherite",
+    "name": "Aetherite Alloy",
+    "shortName": "AET",
+    "volumePerUnit": 2,
+    "basePrice": 165,
+    "color": "#e07a5f",
+    "tier": 3,
+    "description": "Exotic grav-forged superalloy only forming in Deep Void clusters.",
+    "buyable": true,
+    "mineableIn": ["DEEP_VOID"]
+  },
+  {
+    "id": "relic",
+    "name": "Precursor Relic",
+    "shortName": "REL",
+    "volumePerUnit": 3,
+    "basePrice": 580,
+    "color": "#f2cc8f",
+    "tier": 3,
+    "description": "Intact telemetry core salvaged from ancient derelict megastructures.",
+    "buyable": false,
+    "mineableIn": []
+  }
+]

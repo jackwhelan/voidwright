@@ -488,10 +488,12 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			})
 		}
 
-		droneCount := rng.Int(1, 3)
+		// Draw exactly once: an extra draw would shift everything after it away from solo's map.
+		minDrones, maxDrones := 1, 3
 		if star.Security == catalog.SecurityDeepVoid {
-			droneCount = rng.Int(2, 4)
+			minDrones, maxDrones = 2, 4
 		}
+		droneCount := rng.Int(minDrones, maxDrones)
 		for i := 0; i < droneCount; i++ {
 			drID := fmt.Sprintf("%s-drn%d", star.ID, i)
 			if delta != nil && containsString(delta.DestroyedDroneIDs, drID) {

@@ -1,4 +1,5 @@
 import { GRID_CENTER, GRID_SIZE, GRID_TILES } from './phase1-catalog';
+import { RULES } from './rules';
 import type { GridTileType, ResearchId, ResourceId, StructureValidation } from './types';
 
 const CANONICAL_GRID_KEY_RE = /^[0-4],[0-4]$/;
@@ -237,11 +238,11 @@ export function computeStructureSalvageRefund(
   }
   const ore: Partial<Record<ResourceId, number>> = {};
   for (const [rid, amt] of Object.entries(totalOre)) {
-    const half = Math.floor((amt ?? 0) * 0.5);
+    const half = Math.floor((amt ?? 0) * RULES.structure.salvageRefundShare);
     if (half > 0) ore[rid as ResourceId] = half;
   }
   return {
-    credits: Math.round(totalCredits * 0.5),
+    credits: Math.round(totalCredits * RULES.structure.salvageRefundShare),
     ore,
   };
 }

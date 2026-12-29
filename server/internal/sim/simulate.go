@@ -1,0 +1,836 @@
+package sim
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
+)
+
+// The economy simulator plays scripted players against the real rules. Prices, AI fleets,
+// colonies, orders and research are the server's own code, reached through the commands a
+// client sends. Flying, mining and fighting take the time they would take instead of being
+// flown, and pilots never lose a fight, so repair and loss costs are understated.
+
+const (
+	simStepSec     = 10
+	simDaySec      = 24 * 3600
+	simPlayDelay   = 4  // seconds a player spends on each menu action
+	simApproachSec = 20 // flying to an asteroid, a station or a wreck
+	simFightSec    = 90 // clearing the drones around a derelict
+	simRelicPrice  = 1500
+	simHomeDock    = "station-cradle-exchange"
+)
+
+type SimulateOptions struct {
+	Players int
+	Days    int
+	Seed    uint32
+	// FleetSize is how many AI ships a player buys before they stop bothering.
+	FleetSize int
+}
+
+type SimulateResult struct {
+	Options SimulateOptions
+	Report  EconomyReport
+	Days    []SimDay
+	// DriveMinutes is each player's playing time before owning a tier 2 drive, for those who got one.
+	DriveMinutes  []float64
+	RelicsLeft    int
+	RelicsAtStart int
+	// Unexplained is any change in credits that the ledger does not account for. It must be 0.
+	Unexplained int64
+	Wealth      []SimWealth
+}
+
+// SimDay is the state of the game at the end of a day.
+type SimDay struct {
+	Supply     int64 `json:"supply"` // every credit in the game
+	FleetShips int   `json:"fleetShips"`
+	Colonies   int   `json:"colonies"`
+}
+
+type SimWealth struct {
+	Kind          string
+	Players       int
+	MedianCredits int64
+}
+
+type simKind struct {
+	name        string
+	hoursPerDay float64
+	plan        []simGoal
+	invest      func(s *simulation, b *simPlayer) bool
+}
+
+// simGoal is one thing a player saves up for.
+type simGoal struct {
+	module   string
+	hull     catalog.HullID
+	research catalog.ResearchID
+}
+
+func mod(id string) simGoal                 { return simGoal{module: id} }
+func hull(id catalog.HullID) simGoal        { return simGoal{hull: id} }
+func project(id catalog.ResearchID) simGoal { return simGoal{research: id} }
+
+var (
+	expeditionKit = []simGoal{mod("drive_t2"), mod("tank_t2"), mod("scanner_t2"), mod("shield_t2")}
+	lateUpgrades  = []simGoal{
+		mod("mining_t3"), hull(catalog.HullMeridian), mod("drive_t3"), mod("tank_t3"), mod("scanner_t3"), mod("shield_t3"),
+		project(catalog.ResearchDeepRefining), project(catalog.ResearchJumpRelayTech), project(catalog.ResearchColonyHabitats),
+		project(catalog.ResearchPrecursorOverdrive), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
+	}
+	fleetFirst = []simGoal{project(catalog.ResearchOutpostAutomation), project(catalog.ResearchFleetAI)}
+
+	simKinds = map[string]simKind{
+		"miner": {"miner", 2, slices.Concat(
+			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, lateUpgrades), (*simulation).buyMiner},
+		"builder": {"builder", 1.5, slices.Concat(
+			[]simGoal{mod("mining_t2")}, expeditionKit,
+			[]simGoal{project(catalog.ResearchOutpostAutomation), project(catalog.ResearchJumpRelayTech), project(catalog.ResearchColonyHabitats)}), (*simulation).growColonies},
+		"hauler": {"hauler", 2, slices.Concat(
+			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, lateUpgrades), (*simulation).buyHaulRoute},
+		"idle": {"idle owner", 0.33, slices.Concat([]simGoal{mod("mining_t2")}, fleetFirst), (*simulation).buyMiner},
+	}
+	// simRoster repeats to fill the player count: 40% miners and 20% each of the rest.
+	simRoster = []string{"miner", "builder", "idle", "hauler", "miner"}
+)
+
+type simPlayer struct {
+	kind         simKind
+	ps           *PlayerSession
+	startSec     int // when in the day they sit down to play
+	busyUntil    float64
+	playedSec    float64
+	driveMinutes float64
+	goal         int
+	noneInReach  bool // no relics left that this ship can get to
+	scanned      map[string]bool
+}
+
+type simulation struct {
+	w        *World
+	ledger   *simStore
+	opts     SimulateOptions
+	now      float64
+	players  []*simPlayer
+	refilled map[string]int // the last 30-second refill each system has had
+}
+
+// Simulate runs the whole period and reports on it.
+func Simulate(opts SimulateOptions) (*SimulateResult, error) {
+	if opts.Players < 1 || opts.Players > 200 || opts.Days < 1 || opts.Days > maxReportDays {
+		return nil, fmt.Errorf("simulate 1-200 players for 1-%d days", maxReportDays)
+	}
+	if opts.FleetSize < 0 {
+		return nil, errors.New("fleet size cannot be negative")
+	}
+	ledger := &simStore{days: make([]map[string]*store.CreditFlow, opts.Days)}
+	for i := range ledger.days {
+		ledger.days[i] = map[string]*store.CreditFlow{}
+	}
+	w, err := NewWorld(opts.Seed, 20, ledger)
+	if err != nil {
+		return nil, err
+	}
+	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}}
+	for i := range opts.Players {
+		id := fmt.Sprintf("p%03d", i+1)
+		if _, err := w.RegisterNewPlayer(id, id); err != nil {
+			return nil, err
+		}
+		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{}}
+		b.startSec = (i * 7919 * 60) % (simDaySec - int(b.kind.hoursPerDay*3600)) // spread over the day
+		b.dock()
+		s.players = append(s.players, b)
+	}
+	res := &SimulateResult{Options: opts, RelicsAtStart: s.relicsLeft()}
+	for day := range opts.Days {
+		ledger.day = day
+		for sec := 0; sec < simDaySec; sec += simStepSec {
+			s.step(day, sec)
+		}
+		var r EconomyReport
+		w.addWalletsLocked(&r)
+		end := SimDay{Supply: r.Supply}
+		for _, b := range s.players {
+			end.FleetShips += len(b.ps.FleetShips)
+			for _, op := range b.ps.Outposts {
+				if op.Tier == catalog.OutpostTierColony {
+					end.Colonies++
+				}
+			}
+		}
+		res.Days = append(res.Days, end)
+	}
+	s.finish(res)
+	return res, nil
+}
+
+func (s *simulation) step(day, sec int) {
+	s.now = float64(day*simDaySec + sec)
+	s.w.simTime = s.now
+	s.w.stepMacroLocked(simStepSec)
+	for _, b := range s.players {
+		if sec < b.startSec || float64(sec) >= float64(b.startSec)+b.kind.hoursPerDay*3600 {
+			continue
+		}
+		b.playedSec += simStepSec
+		for i := 0; b.busyUntil <= s.now && i < 50; i++ {
+			s.act(b)
+		}
+	}
+}
+
+// act does the next thing this player would do.
+func (s *simulation) act(b *simPlayer) {
+	b.busyUntil = math.Max(b.busyUntil, s.now)
+	if !b.docked() {
+		s.goHome(b)
+		return
+	}
+	s.unload(b)
+	if s.shop(b) {
+		b.spend(simPlayDelay)
+		return
+	}
+	// Without fuel money an expedition cannot leave, so go and earn some.
+	if s.wantsRelics(b) && b.ps.Player.Fuel >= 0.95*s.w.computeStats(b.ps).MaxFuel {
+		found := s.expedition(b)
+		b.noneInReach = !found
+		if found {
+			return
+		}
+	}
+	if s.canInvest(b) {
+		if b.kind.invest(s, b) {
+			b.spend(simPlayDelay)
+			return
+		}
+	}
+	s.mineTrip(b)
+}
+
+func (b *simPlayer) spend(sec float64) { b.busyUntil += sec }
+func (b *simPlayer) docked() bool      { return b.ps.Player.DockedStationID != nil }
+func (b *simPlayer) dock() {
+	id := simHomeDock
+	b.ps.Player.DockedStationID = &id
+}
+
+// do sends a command and reports whether the server accepted it.
+func (s *simulation) do(b *simPlayer, kind string, fields map[string]any) bool {
+	if fields == nil {
+		fields = map[string]any{}
+	}
+	fields["type"] = kind
+	raw, _ := json.Marshal(fields)
+	return s.w.Dispatch(b.ps.ID, raw) == nil
+}
+
+func (s *simulation) unload(b *simPlayer) {
+	for _, rid := range catalog.ResourceOrder {
+		if b.ps.Player.Cargo[rid] <= 0 {
+			continue
+		}
+		if rid == catalog.ResourceRelic {
+			s.offerRelics(b)
+			continue
+		}
+		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
+	}
+	s.do(b, "REFUEL", nil)
+	s.do(b, "REPAIR_HULL", nil)
+}
+
+// offerRelics sells relics this player's own research does not need, to other players first.
+func (s *simulation) offerRelics(b *simPlayer) {
+	spare := b.ps.Player.Cargo[catalog.ResourceRelic] - s.relicsNeeded(b)
+	for spare > 0 {
+		i := slices.IndexFunc(s.w.orders, func(o catalog.MarketOrder) bool {
+			return o.Side == "buy" && o.ResourceID == catalog.ResourceRelic && o.OwnerID != b.ps.ID && o.Remaining > 0
+		})
+		if i < 0 || !s.do(b, "FILL_MARKET_ORDER", map[string]any{"orderId": s.w.orders[i].ID, "quantity": 1}) {
+			break
+		}
+		spare--
+	}
+	if spare > 0 && s.relicsNeeded(b) == 0 {
+		s.do(b, "SELL_CARGO", map[string]any{"resourceId": catalog.ResourceRelic})
+	}
+}
+
+// shop buys the next goal if it can be afforded.
+func (s *simulation) shop(b *simPlayer) bool {
+	for b.goal < len(b.kind.plan) && s.owns(b, b.kind.plan[b.goal]) {
+		b.goal++
+	}
+	for i := b.goal; i < len(b.kind.plan); i++ {
+		g := b.kind.plan[i]
+		if s.owns(b, g) {
+			continue
+		}
+		switch {
+		case g.module != "":
+			if s.do(b, "BUY_MODULE", map[string]any{"moduleId": g.module}) {
+				if g.module == "drive_t2" {
+					b.driveMinutes = b.playedSec / 60
+				}
+				return true
+			}
+		case g.hull != "":
+			if s.do(b, "BUY_HULL", map[string]any{"hullId": g.hull}) {
+				return true
+			}
+		case g.research != "":
+			if s.do(b, "RESEARCH_BLUEPRINT", map[string]any{"researchId": g.research}) {
+				return true
+			}
+			// Short of relics rather than credits: buy other things meanwhile.
+			def := catalog.ResearchTree[g.research]
+			if b.ps.Player.Credits >= def.CostCredits && b.ps.Player.Cargo[catalog.ResourceRelic] < def.CostRelics {
+				s.orderRelics(b, def.CostRelics)
+				continue
+			}
+		}
+		return false // saving up for this one
+	}
+	return false
+}
+
+func (s *simulation) owns(b *simPlayer, g simGoal) bool {
+	switch {
+	case g.module != "":
+		return slices.Contains(b.ps.Player.OwnedModules, g.module)
+	case g.hull != "":
+		return slices.Contains(b.ps.Player.OwnedHulls, g.hull)
+	}
+	return hasResearch(b.ps, g.research)
+}
+
+// orderRelics posts one buy order for players who cannot fetch relics themselves.
+func (s *simulation) orderRelics(b *simPlayer, need int) {
+	for i := range s.w.orders {
+		if o := &s.w.orders[i]; o.OwnerID == b.ps.ID && o.ResourceID == catalog.ResourceRelic {
+			if o.Uncollected > 0 {
+				s.do(b, "COLLECT_MARKET_ORDER", map[string]any{"orderId": o.ID})
+			}
+			return
+		}
+	}
+	if b.noneInReach || !s.canExplore(b) {
+		s.do(b, "PLACE_MARKET_ORDER", map[string]any{"side": "buy", "resourceId": catalog.ResourceRelic, "price": simRelicPrice,
+			"quantity": need - b.ps.Player.Cargo[catalog.ResourceRelic]})
+	}
+}
+
+func (s *simulation) relicsNeeded(b *simPlayer) int {
+	n := 0
+	for _, g := range b.kind.plan {
+		if g.research != "" && !s.owns(b, g) {
+			n += catalog.ResearchTree[g.research].CostRelics
+		}
+	}
+	return n
+}
+
+// canInvest is true once the plan is finished, or while only relics hold it up and there
+// is enough set aside to pay for them and the project.
+func (s *simulation) canInvest(b *simPlayer) bool {
+	if b.goal >= len(b.kind.plan) {
+		return true
+	}
+	def, ok := catalog.ResearchTree[b.kind.plan[b.goal].research]
+	missing := def.CostRelics - b.ps.Player.Cargo[catalog.ResourceRelic]
+	return ok && missing > 0 && b.ps.Player.Credits > 2*(def.CostCredits+int64(missing)*simRelicPrice)
+}
+
+func (s *simulation) waitingForRelics(b *simPlayer) bool {
+	return s.relicsNeeded(b) > b.ps.Player.Cargo[catalog.ResourceRelic]
+}
+
+func (s *simulation) canExplore(b *simPlayer) bool {
+	return !slices.ContainsFunc(expeditionKit, func(g simGoal) bool { return !s.owns(b, g) })
+}
+
+// wantsRelics is true for explorers short of relics, or with a buyer waiting.
+func (s *simulation) wantsRelics(b *simPlayer) bool {
+	if !s.canExplore(b) {
+		return false
+	}
+	return s.waitingForRelics(b) || slices.ContainsFunc(s.w.orders, func(o catalog.MarketOrder) bool {
+		return o.Side == "buy" && o.ResourceID == catalog.ResourceRelic && o.OwnerID != b.ps.ID && o.Remaining > 0
+	})
+}
+
+// expedition finds a derelict worth opening, or scans somewhere new to look for one.
+// It hops between systems, topping up on ice, and comes home the way it went.
+func (s *simulation) expedition(b *simPlayer) bool {
+	s.scan(b)
+	stats := s.w.computeStats(b.ps)
+	route := s.routeTo(b, stats, func(id string) bool {
+		return s.w.stars[id].Security != catalog.SecurityCore && s.relicsIn(id) > 0
+	})
+	if route == nil {
+		route = s.routeTo(b, stats, func(id string) bool { return !b.scanned[id] })
+	}
+	if route == nil {
+		return false
+	}
+	for i, id := range route {
+		if !s.jump(b, id) {
+			route = route[:i]
+			break
+		}
+		s.scan(b)
+		s.refuelFromIce(b, stats)
+	}
+	if len(route) > 0 {
+		inst := s.w.ensureSystem(b.ps.CurrentSystemID)
+		for i := range inst.State.Derelicts {
+			der := &inst.State.Derelicts[i]
+			if der.Salvaged {
+				continue
+			}
+			b.spend(simApproachSec + simFightSec)
+			s.w.transferLootLocked(b.ps, stats, der.Loot)
+			der.Salvaged, der.Loot = true, map[catalog.ResourceID]int{}
+		}
+	}
+	for i := len(route) - 2; i >= 0; i-- {
+		if !s.jump(b, route[i]) {
+			break
+		}
+		s.refuelFromIce(b, stats)
+	}
+	s.goHome(b)
+	return true
+}
+
+func (s *simulation) scan(b *simPlayer) {
+	s.do(b, "SCAN_DEEP_SPACE", nil)
+	b.scanned[b.ps.CurrentSystemID] = true
+}
+
+// routeTo is the shortest chain of jumps from home to a charted system that is wanted and
+// survivable, through systems where the tank can be filled. It is nil if there is none.
+func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, wanted func(id string) bool) []string {
+	dist, from, done := map[string]float64{catalog.CoreHomeSystemID: 0}, map[string]string{}, map[string]bool{}
+	for {
+		at := ""
+		for _, st := range s.w.starList {
+			if d, ok := dist[st.ID]; ok && !done[st.ID] && (at == "" || d < dist[at]) {
+				at = st.ID
+			}
+		}
+		if at == "" {
+			return nil
+		}
+		if at != catalog.CoreHomeSystemID && wanted(at) {
+			var route []string
+			for id := at; id != catalog.CoreHomeSystemID; id = from[id] {
+				route = append(route, id)
+			}
+			slices.Reverse(route)
+			return route
+		}
+		done[at] = true
+		here := s.w.stars[at]
+		for _, st := range s.w.starList {
+			leg := starDist(here, st)
+			if done[st.ID] || !b.ps.Charted[st.ID] || leg > stats.JumpRangeLY || st.HazardLevel > stats.HazardRating+1 || s.iceIn(st.ID) < 0 ||
+				float64(catalog.JumpFuelCost(leg, stats.FuelPerLY, here.ClusterID != st.ClusterID, false)) > stats.MaxFuel {
+				continue
+			}
+			if d, ok := dist[st.ID]; !ok || dist[at]+leg < d {
+				dist[st.ID], from[st.ID] = dist[at]+leg, at
+			}
+		}
+	}
+}
+
+// system catches a belt up with the refill the server gives every system each 30 seconds.
+func (s *simulation) system(id string) *SystemInstance {
+	inst, cycle := s.w.ensureSystem(id), int(s.now/30)
+	for i := s.refilled[id]; i < cycle && universe.ReplenishSystemAsteroids(&inst.State, nil); i++ {
+	}
+	s.refilled[id] = cycle
+	return inst
+}
+
+// iceIn is the index of a deuterium asteroid in the system, or -1.
+func (s *simulation) iceIn(sysID string) int {
+	return slices.IndexFunc(s.system(sysID).State.Asteroids, func(a catalog.AsteroidNode) bool {
+		return a.ResourceID == catalog.ResourceDeuterium
+	})
+}
+
+// refuelFromIce mines and refines ice where there is no station, to be sure of getting home.
+func (s *simulation) refuelFromIce(b *simPlayer, stats catalog.ComputedShipStats) {
+	need := int(math.Ceil((stats.MaxFuel - b.ps.Player.Fuel) / catalog.Rules.Services.DeuteriumFuelYield))
+	for need > 0 {
+		i := s.iceIn(b.ps.CurrentSystemID)
+		units := min(need, s.w.cargoFitLocked(b.ps, catalog.ResourceDeuterium))
+		if i < 0 || units <= 0 {
+			return
+		}
+		inst := s.system(b.ps.CurrentSystemID)
+		units = min(units, inst.State.Asteroids[i].Amount)
+		b.spend(simApproachSec + float64(units)/stats.MiningYieldPerSec)
+		s.w.mineAsteroidLocked(b.ps, inst, i, units)
+		s.do(b, "REFINE_DEUTERIUM", map[string]any{"units": units})
+		need -= units
+	}
+}
+
+func starDist(a, b catalog.StarSystemDef) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
+
+func (s *simulation) relicsIn(sysID string) int {
+	n := 0
+	for _, d := range s.w.ensureSystem(sysID).State.Derelicts {
+		n += d.Loot[catalog.ResourceRelic]
+	}
+	return n
+}
+
+func (s *simulation) relicsLeft() int {
+	n := 0
+	for id := range s.w.stars {
+		n += s.relicsIn(id)
+	}
+	return n
+}
+
+func (s *simulation) jump(b *simPlayer, to string) bool {
+	if b.docked() {
+		s.do(b, "UNDOCK", nil)
+	}
+	if !s.do(b, "JUMP_SYSTEM", map[string]any{"targetSystemId": to}) {
+		return false
+	}
+	s.w.enterJumpTransitLocked(b.ps)
+	if b.ps.Player.JumpTransit == nil {
+		return false
+	}
+	b.spend(catalog.Rules.Travel.SpoolSec + b.ps.Player.JumpTransit.Duration)
+	s.w.completeTransitArrivalLocked(b.ps)
+	return true
+}
+
+func (s *simulation) goHome(b *simPlayer) {
+	if b.ps.CurrentSystemID != catalog.CoreHomeSystemID && !s.jump(b, catalog.CoreHomeSystemID) {
+		// Out of fuel: refine any ice aboard, or wait for a tow.
+		if !s.do(b, "REFINE_DEUTERIUM", map[string]any{"units": 100}) {
+			b.spend(600)
+			b.ps.CurrentSystemID = catalog.CoreHomeSystemID
+		}
+		return
+	}
+	b.spend(simApproachSec)
+	b.dock()
+}
+
+// mineTrip fills the hold from the best belt in reach and brings it home.
+func (s *simulation) mineTrip(b *simPlayer) {
+	sys := s.bestBelt(b)
+	if sys == "" {
+		b.spend(30)
+		return
+	}
+	if sys != b.ps.CurrentSystemID && !s.jump(b, sys) {
+		b.spend(30)
+		return
+	}
+	if b.docked() {
+		s.do(b, "UNDOCK", nil)
+	}
+	stats := s.w.computeStats(b.ps)
+	inst := s.system(sys)
+	for {
+		best, value := -1, 0.0
+		for i, a := range inst.State.Asteroids {
+			units := min(a.Amount, s.w.cargoFitLocked(b.ps, a.ResourceID))
+			v := s.homePrice(a.ResourceID) * float64(units) / (simApproachSec + float64(units)/stats.MiningYieldPerSec)
+			if units > 0 && v > value {
+				best, value = i, v
+			}
+		}
+		if best < 0 {
+			break
+		}
+		a := inst.State.Asteroids[best]
+		units := min(a.Amount, s.w.cargoFitLocked(b.ps, a.ResourceID))
+		b.spend(simApproachSec + float64(units)/stats.MiningYieldPerSec)
+		s.w.mineAsteroidLocked(b.ps, inst, best, units)
+	}
+	s.goHome(b)
+}
+
+func (s *simulation) homePrice(rid catalog.ResourceID) float64 {
+	return float64(s.w.quoteLocked(catalog.CoreHomeSystemID, rid).SellPrice)
+}
+
+// bestBelt is the core system whose ore is worth most per hold, preferring home.
+func (s *simulation) bestBelt(b *simPlayer) string {
+	stats := s.w.computeStats(b.ps)
+	home := s.w.stars[catalog.CoreHomeSystemID]
+	best, value := "", 0.0
+	for _, star := range s.w.starList {
+		if star.Security != catalog.SecurityCore || starDist(home, star) > stats.JumpRangeLY {
+			continue
+		}
+		total, ore := 0.0, 0.0
+		for _, a := range s.system(star.ID).State.Asteroids {
+			total += float64(a.Amount) * s.homePrice(a.ResourceID)
+			ore += float64(a.Amount)
+		}
+		if ore == 0 {
+			continue
+		}
+		hold := math.Min(ore, stats.CargoCapacity)
+		sec := hold/stats.MiningYieldPerSec + 3*simApproachSec
+		if star.ID != home.ID {
+			sec += 2 * (catalog.Rules.Travel.SpoolSec + float64(catalog.ComputeJumpDurationSec(starDist(home, star), false, false)))
+		}
+		if v := hold * total / ore / sec; v > value || (v == value && star.ID < best) {
+			best, value = star.ID, v
+		}
+	}
+	return best
+}
+
+func (s *simulation) commission(b *simPlayer, role catalog.AutomatedShipRole, target string, rid catalog.ResourceID) bool {
+	return len(b.ps.FleetShips) < s.opts.FleetSize && s.do(b, "COMMISSION_FLEET_SHIP", map[string]any{
+		"role": role, "homeSystemId": catalog.CoreHomeSystemID, "targetSystemId": target, "resourceId": rid})
+}
+
+// buyMiner puts another AI miner on whatever pays best in the home system.
+func (s *simulation) buyMiner(b *simPlayer) bool {
+	return s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, catalog.ResourceDeuterium)
+}
+
+// growColonies builds outposts across the core, then upgrades and settles them.
+func (s *simulation) growColonies(b *simPlayer) bool {
+	for i := range b.ps.Outposts {
+		op := b.ps.Outposts[i]
+		if op.Tier != catalog.OutpostTierColony && hasResearch(b.ps, catalog.ResearchColonyHabitats) {
+			if s.do(b, "EVOLVE_COLONY", map[string]any{"outpostId": op.ID}) {
+				return true
+			}
+		}
+		for _, track := range []catalog.OutpostUpgradeTrack{catalog.UpgradeHabitat, catalog.UpgradeExtractor, catalog.UpgradeDefense, catalog.UpgradeRefinery} {
+			if s.do(b, "UPGRADE_OUTPOST", map[string]any{"outpostId": op.ID, "upgrade": track}) {
+				return true
+			}
+		}
+	}
+	return s.deployOutpost(b)
+}
+
+// deployOutpost flies to the nearest core planet this player has not built on.
+func (s *simulation) deployOutpost(b *simPlayer) bool {
+	if !hasResearch(b.ps, catalog.ResearchOutpostAutomation) || b.ps.Player.Credits < catalog.OutpostDeployCost(catalog.SecurityCore) {
+		return false
+	}
+	home := s.w.stars[catalog.CoreHomeSystemID]
+	stars := slices.DeleteFunc(slices.Clone(s.w.starList), func(st catalog.StarSystemDef) bool { return st.Security != catalog.SecurityCore })
+	slices.SortFunc(stars, func(x, y catalog.StarSystemDef) int {
+		return cmp.Or(cmp.Compare(starDist(home, x), starDist(home, y)), cmp.Compare(x.ID, y.ID))
+	})
+	for _, star := range stars {
+		for _, pl := range s.w.ensureSystem(star.ID).State.Planets {
+			if slices.ContainsFunc(b.ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID }) {
+				continue
+			}
+			if star.ID != b.ps.CurrentSystemID && !s.jump(b, star.ID) {
+				return false
+			}
+			ok := s.do(b, "DEPLOY_OUTPOST", map[string]any{"planetId": pl.ID})
+			if star.ID != catalog.CoreHomeSystemID {
+				s.goHome(b)
+			}
+			return ok
+		}
+	}
+	return false
+}
+
+// buyHaulRoute pairs an outpost with a hauler to empty it, then falls back to miners.
+func (s *simulation) buyHaulRoute(b *simPlayer) bool {
+	served := map[string]bool{}
+	for _, f := range b.ps.FleetShips {
+		if f.Role == catalog.RoleHauler {
+			served[f.TargetSystemID] = true
+		}
+	}
+	for _, op := range b.ps.Outposts {
+		if !served[op.SystemID] {
+			return s.commission(b, catalog.RoleHauler, op.SystemID, op.PrimaryResource)
+		}
+	}
+	if len(b.ps.Outposts) < 6 {
+		return s.deployOutpost(b)
+	}
+	return s.buyMiner(b)
+}
+
+func (s *simulation) finish(res *SimulateResult) {
+	dates := make([]string, len(s.ledger.days))
+	flows := make([][]store.CreditFlow, len(s.ledger.days))
+	for i, day := range s.ledger.days {
+		dates[i] = fmt.Sprintf("Day %d", i+1)
+		for _, f := range day {
+			flows[i] = append(flows[i], *f)
+		}
+	}
+	res.Report = sumFlows(dates, flows)
+	s.w.addWalletsLocked(&res.Report)
+	starting := catalog.Rules.Player.StarterCredits * int64(len(s.players))
+	res.Unexplained = res.Report.Supply - starting - res.Report.TotalCreated() + res.Report.TotalDestroyed()
+	res.RelicsLeft = s.relicsLeft()
+	wallets := map[string][]int64{}
+	for _, b := range s.players {
+		if b.driveMinutes > 0 {
+			res.DriveMinutes = append(res.DriveMinutes, b.driveMinutes)
+		}
+		wallets[b.kind.name] = append(wallets[b.kind.name], b.ps.Player.Credits)
+	}
+	slices.Sort(res.DriveMinutes)
+	for kind, list := range wallets {
+		slices.Sort(list)
+		res.Wealth = append(res.Wealth, SimWealth{kind, len(list), list[len(list)/2]})
+	}
+	slices.SortFunc(res.Wealth, func(a, b SimWealth) int { return cmp.Compare(b.MedianCredits, a.MedianCredits) })
+}
+
+// WeeklyGrowth is how much credits grew over the last week, or 0 before there are two weeks.
+func (r *SimulateResult) WeeklyGrowth() (float64, bool) {
+	n := len(r.Days)
+	if n < 14 {
+		return 0, false
+	}
+	before := r.Days[n-8].Supply
+	return float64(r.Days[n-1].Supply-before) / math.Max(1, float64(before)), true
+}
+
+// Print compares the outcome with the targets in docs/plans/economy.md.
+func (r *SimulateResult) Print(out io.Writer) {
+	rep := r.Report
+	fmt.Fprintf(out, "%d players for %d days, up to %d AI ships each\n\n", r.Options.Players, r.Options.Days, r.Options.FleetSize)
+	table(out, func(p func(cells ...string)) {
+		p("Measure", "Result", "Target", "")
+		row := func(name, got, target string, ok bool) {
+			verdict := "MISS"
+			if ok {
+				verdict = "ok"
+			}
+			p(name, got, target, verdict)
+		}
+		if g, ok := r.WeeklyGrowth(); ok {
+			row("Growth in credits, last week", percent(g), "under 5%", g < 0.05)
+		}
+		sunk := share(rep.TotalDestroyed(), rep.TotalCreated())
+		row("Credits destroyed vs created", percent(sunk), "70-100%", sunk >= 0.7 && sunk <= 1)
+		if r.Options.Players >= 20 {
+			row("Trade between players", percent(rep.PlayerTradeShare()), "over 60%", rep.PlayerTradeShare() > 0.6)
+		}
+		if r.Options.Players >= 10 {
+			row("Held by richest 10%", percent(rep.TopTenth), "under 50%", rep.TopTenth < 0.5)
+		}
+		if n := len(r.DriveMinutes); n > 0 {
+			m := r.DriveMinutes[n/2]
+			row("Playing time to a tier 2 drive", fmt.Sprintf("%.0f min", m), "45-90 min", m >= 45 && m <= 90)
+		} else {
+			row("Playing time to a tier 2 drive", "never", "45-90 min", false)
+		}
+	})
+	fmt.Fprintln(out)
+	table(out, func(p func(cells ...string)) {
+		end := r.Days[len(r.Days)-1]
+		p("Credits in the game", commas(rep.Supply))
+		p("Relics left to find", fmt.Sprintf("%d of %d", r.RelicsLeft, r.RelicsAtStart))
+		p("AI ships / colonies", fmt.Sprintf("%d / %d", end.FleetShips, end.Colonies))
+		for _, w := range r.Wealth {
+			p("Median "+w.Kind, commas(w.MedianCredits)+" cr", fmt.Sprintf("(%d)", w.Players))
+		}
+		for i, t := range rep.Created {
+			if i == 5 {
+				break
+			}
+			p("From "+reasonName(t.Reason), commas(t.Credits), percent(share(t.Credits, rep.TotalCreated())))
+		}
+	})
+	if r.Unexplained != 0 {
+		fmt.Fprintf(out, "\nWARNING: %s credits changed hands without a ledger entry.\n", commas(r.Unexplained))
+	}
+}
+
+// simStore keeps the ledger totals and discards everything else.
+type simStore struct {
+	store.Store
+	day  int
+	days []map[string]*store.CreditFlow
+}
+
+func (s *simStore) RecordLedgerTx(_ context.Context, _, reason string, entries []store.LedgerEntry, _ int64) error {
+	if err := store.ValidateLedgerBatch(entries); err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if e.Asset != "credits" {
+			continue
+		}
+		f := s.days[s.day][reason]
+		if f == nil {
+			f = &store.CreditFlow{Reason: reason}
+			s.days[s.day][reason] = f
+		}
+		switch {
+		case len(e.Account) > 4 && e.Account[:4] == "npc:":
+			f.Created += e.Debit
+			f.Destroyed += e.Credit
+		case len(e.Account) > 7 && e.Account[:7] == "player:":
+			f.ToPlayers += e.Credit
+		}
+	}
+	return nil
+}
+
+func (s *simStore) SavePlayerState(context.Context, string, string, string, string, int64) error {
+	return nil
+}
+func (s *simStore) SaveSystemDelta(context.Context, string, string, int64) error       { return nil }
+func (s *simStore) SaveMarketOrder(context.Context, catalog.MarketOrder, string) error { return nil }
+func (s *simStore) SaveSharedStructure(context.Context, catalog.SharedModularStructure, string) error {
+	return nil
+}
+func (s *simStore) RecordDiscovery(context.Context, catalog.SystemDiscovery) (bool, error) {
+	return true, nil
+}
+func (s *simStore) ListPlayers(context.Context) ([]store.PlayerRecord, error)      { return nil, nil }
+func (s *simStore) LoadAllSystemDeltas(context.Context) (map[string]string, error) { return nil, nil }
+func (s *simStore) LoadDiscoveries(context.Context) (map[string]catalog.SystemDiscovery, error) {
+	return map[string]catalog.SystemDiscovery{}, nil
+}
+func (s *simStore) LoadSharedStructures(context.Context) ([]catalog.SharedModularStructure, error) {
+	return nil, nil
+}
+func (s *simStore) LoadOpenMarketOrders(context.Context) ([]catalog.MarketOrder, error) {
+	return nil, nil
+}
+func (s *simStore) LoadContracts(context.Context) ([]catalog.ContractItem, error) { return nil, nil }
+func (s *simStore) LoadBPCs(context.Context) (map[string][]catalog.BlueprintCopy, error) {
+	return map[string][]catalog.BlueprintCopy{}, nil
+}
+func (s *simStore) LoadRecentChat(context.Context, int) ([]catalog.ChatMessage, error) {
+	return nil, nil
+}

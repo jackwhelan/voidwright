@@ -61,6 +61,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			created_at_ms INTEGER NOT NULL
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_ledger_tx ON ledger_entries(tx_id)`,
+		`CREATE INDEX IF NOT EXISTS idx_ledger_time ON ledger_entries(created_at_ms)`,
 		`CREATE TABLE IF NOT EXISTS system_deltas (
 			system_id TEXT PRIMARY KEY,
 			delta_json TEXT NOT NULL,
@@ -273,6 +274,15 @@ func (s *SQLiteStore) LedgerCount(ctx context.Context) (int64, error) {
 	var count int64
 	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&count)
 	return count, err
+}
+
+func (s *SQLiteStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error) {
+	rows, err := s.db.QueryContext(ctx, creditFlowsSQL, fromMs, toMs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanCreditFlows(rows)
 }
 
 func (s *SQLiteStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {

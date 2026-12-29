@@ -1,0 +1,93 @@
+[
+  {
+    "type": "core",
+    "name": "Station Core Hub",
+    "short": "CORE",
+    "color": "#4cc9c0",
+    "costCredits": 1800,
+    "costOre": { "ferrite": 20 },
+    "powerDelta": 2,
+    "storageBonus": 120,
+    "shieldBonus": 200,
+    "maxPerStructure": 1,
+    "description": "Central structural anchor (+2 Power, 120 m³ vault, docking collar)."
+  },
+  {
+    "type": "reactor",
+    "name": "Fusion Reactor",
+    "short": "PWR",
+    "color": "#e5a445",
+    "costCredits": 900,
+    "costOre": { "silicate": 8 },
+    "powerDelta": 4,
+    "description": "Generates +4 Power to drive Jump Apertures, turrets, and shipyards."
+  },
+  {
+    "type": "relay",
+    "name": "Jump Relay Aperture",
+    "short": "RLY",
+    "color": "#5de0d6",
+    "costCredits": 3200,
+    "costOre": { "silicate": 15, "deuterium": 10 },
+    "powerDelta": -3,
+    "requiresResearch": "jump_relay_tech",
+    "maxPerStructure": 1,
+    "description": "Links this star across Void Gulfs to your Relay Network (-65% jump fuel, -70% transit time)."
+  },
+  {
+    "type": "vault",
+    "name": "Orbital Cargo Vault",
+    "short": "VLT",
+    "color": "#9bb3cc",
+    "costCredits": 650,
+    "costOre": { "ferrite": 16 },
+    "powerDelta": -1,
+    "storageBonus": 220,
+    "description": "Adds +220 m³ orbital storage capacity for haulers and outpost depots."
+  },
+  {
+    "type": "market",
+    "name": "Trade Exchange Core",
+    "short": "MKT",
+    "color": "#5bbd86",
+    "costCredits": 1600,
+    "costOre": { "silicate": 10 },
+    "powerDelta": -2,
+    "maxPerStructure": 1,
+    "description": "Enables docking, hull refits, and localized dynamic commodity trading in this system."
+  },
+  {
+    "type": "shield",
+    "name": "Aegis Shield Pylon",
+    "short": "SHD",
+    "color": "#6ec4c7",
+    "costCredits": 1100,
+    "costOre": { "silicate": 12 },
+    "powerDelta": -2,
+    "shieldBonus": 280,
+    "description": "Reinforces orbital station integrity with +280 shield capacity."
+  },
+  {
+    "type": "turret",
+    "name": "Defense Turret Array",
+    "short": "TUR",
+    "color": "#e05a4f",
+    "costCredits": 1350,
+    "costOre": { "ferrite": 14 },
+    "powerDelta": -2,
+    "turretDps": 28,
+    "description": "Automated orbital defense battery (+28 DPS against rogue drones in range)."
+  },
+  {
+    "type": "shipyard",
+    "name": "Automated Shipyard Bay",
+    "short": "SYD",
+    "color": "#f2cc8f",
+    "costCredits": 2600,
+    "costOre": { "ferrite": 20, "silicate": 12 },
+    "powerDelta": -3,
+    "requiresResearch": "fleet_ai",
+    "maxPerStructure": 1,
+    "description": "Unlocks commissioning AI Miners, Haulers & Escorts directly in this system."
+  }
+]

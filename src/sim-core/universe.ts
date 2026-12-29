@@ -1,3 +1,4 @@
+import { RESOURCES } from './catalog';
 import { hashCoords, hashString, SeededRng } from './prng';
 import type {
   ActiveSystemState,
@@ -47,19 +48,11 @@ const PLANET_CLASSES = ['Rocky Barren', 'Silicate Rim', 'Cryo-Crust', 'Gas Dwarf
 
 export const CORE_HOME_SYSTEM_ID = 'core-0';
 
-export const SECURITY_MINEABLE_RESOURCES: Record<SecurityZone, readonly ResourceId[]> = {
-  CORE: ['ferrite', 'silicate', 'deuterium'],
-  FRONTIER: ['helion3', 'deuterium', 'silicate'],
-  DEEP_VOID: ['aetherite', 'helion3', 'deuterium'],
-};
-
 /**
  * Single source of truth for resources legally mineable in a given security zone.
- * Strictly forbids 'relic' (Precursor salvage only).
  */
 export function isResourceMineableInSecurity(resourceId: ResourceId, security: SecurityZone): boolean {
-  if (resourceId === 'relic') return false;
-  return SECURITY_MINEABLE_RESOURCES[security].includes(resourceId);
+  return RESOURCES[resourceId]?.mineableIn.includes(security) ?? false;
 }
 
 function derivePlanetResources(

@@ -137,6 +137,20 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	return nil
 }
 
+// contractEscrowLocked is every credit held for contracts that are not settled yet.
+func (w *World) contractEscrowLocked() int64 {
+	var n int64
+	for _, ct := range w.contracts {
+		switch ct.Status {
+		case "open":
+			n += ct.RewardCredits
+		case "accepted":
+			n += ct.RewardCredits + ct.CollateralCredits
+		}
+	}
+	return n
+}
+
 func (w *World) acceptContractLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage) *CmdError {
 	ct, cerr := w.findContractLocked(raw)
 	if cerr != nil {
@@ -217,7 +231,8 @@ func (w *World) settleContractLocked(ctx context.Context, ct *catalog.ContractIt
 	payout := ct.RewardCredits + ct.CollateralCredits
 	ps.Player.Credits += payout
 	delete(ps.BountyKills, ct.ID)
-	w.recordLedger(ctx, "contract_payout", append(goods, moveEntries(contractEscrow, "player:"+ps.ID, "credits", payout)...))
+	w.recordLedger(ctx, "contract_payout", append(goods, moveEntries(contractEscrow, "player:"+ps.ID, "credits", ct.RewardCredits)...))
+	w.recordLedger(ctx, "contract_collateral_return", moveEntries(contractEscrow, "player:"+ps.ID, "credits", ct.CollateralCredits))
 	w.saveContractLocked(ctx, ct)
 	w.pushEvent(ps, "success", fmt.Sprintf("Contract complete: %s (+%d cr).", ct.Title, ct.RewardCredits))
 	w.savePlayerLocked(ctx, ps)

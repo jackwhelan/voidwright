@@ -23,6 +23,10 @@ export type InsuranceTierId = 'none' | 'near_gulf' | 'deep_frontier' | 'uncharte
 
 export interface ResourceDef {
   id: ResourceId;
+  /** Whether an exchange sells it. */
+  buyable: boolean;
+  /** Zones where AI miners can work it. */
+  mineableIn: SecurityZone[];
   name: string;
   shortName: string;
   volumePerUnit: number;

@@ -57,6 +57,19 @@ docker compose exec voidwright-server /app/voidwright-server give-credits <calls
 ```
 Without Docker, run `voidwright-server give-credits <callsign> <amount>` with the same `AUTH_SECRET` and `PORT` as the server. Grants are recorded in the ledger as `admin_grant`.
 
+### Checking the Economy
+
+See where credits came from and went, by day and by reason, on the running server (last 7 days unless you give another number, up to 90):
+```bash
+docker compose exec voidwright-server /app/voidwright-server economy-report
+```
+
+Test the game's prices and costs with scripted players. This never touches the live game or its database. It runs 3, 20 and 50 players for 30 days, which takes a few minutes and up to three CPU cores, so prefer your own machine over a busy server:
+```bash
+docker compose exec voidwright-server /app/voidwright-server simulate-economy
+```
+Add a player count and a number of days for one quicker run, such as `simulate-economy 20 14`.
+
 ### Without Docker
 
 The server stores data in SQLite unless told otherwise:
