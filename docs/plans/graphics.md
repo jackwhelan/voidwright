@@ -12,9 +12,9 @@ The server sends positions, health and events. Every pixel is drawn on the playe
 
 The real limit is **phones**: frame rate, heat and battery.
 
-## Where it stands
+## Where it started
 
-Space is drawn in about 1,450 lines with the browser's basic 2D canvas: outlined ships, shaded circles for planets, plain lines for shots, and no explosions. That canvas gets slow with glows, particles and many layers.
+Space was drawn in about 1,450 lines with the browser's basic 2D canvas: outlined ships, shaded circles for planets, plain lines for shots, and no explosions. That canvas gets slow with glows, particles and many layers.
 
 ## What would change
 
