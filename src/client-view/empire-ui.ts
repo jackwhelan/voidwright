@@ -1,3 +1,5 @@
+import { moraleMult } from '../sim-core/expedition';
+import { COLONY_EVENTS } from '../sim-core/planets';
 import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import {
@@ -21,6 +23,7 @@ import {
   getOutpostDeployCost,
   getOutpostUpgradeCost,
   getOutpostUpgradeMaxLevel,
+  getSettlementCost,
   GRID_CENTER,
   GRID_SIZE,
   GRID_TILE_LIST,
@@ -32,6 +35,7 @@ import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShipRole,
   GridTileType,
+  OutpostState,
   OutpostUpgradeTrack,
   ResourceId,
   SimCommand,
@@ -128,6 +132,34 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
     ? st.fleetResource
     : (validResources[0]?.id ?? 'ferrite');
   return { charted, homeChoices, targetId, homeId, targetStar, validResources, resourceId };
+}
+
+const formatHours = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)} h ${Math.floor((sec % 3600) / 60)} m` : `${Math.max(1, Math.ceil(sec / 60))} m`);
+
+/** Morale, and any decision the colony is waiting for. */
+function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
+  const boost = op.boostSec > 0 ? ` · output ${op.boostPercent > 0 ? '+' : ''}${op.boostPercent}% for ${formatHours(op.boostSec)}` : '';
+  const work = Math.round(moraleMult(op) * 100);
+  let html = `
+    <div class="vw-bar-track"><div class="vw-bar-fill ${op.morale < 45 ? 'fill-red' : 'fill-teal'}" style="width:${op.morale}%"></div></div>
+    <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%) · site output ${op.siteOutput}%, growth ${op.siteGrowth}%${boost}</div>`;
+  if (op.event) {
+    const e = COLONY_EVENTS[op.event.id];
+    const ore = RESOURCES[op.primaryResource];
+    html += `
+      <div class="vw-colony-event" data-testid="colony-event">
+        <div class="vw-card-title">${escapeHtml(e.name)} <span class="vw-mono-dim">${formatHours(op.event.secLeft)} to answer</span></div>
+        <p>${escapeHtml(e.text)}</p>
+        <div class="vw-btn-row">${e.choices
+          .map((c, i) => {
+            const cost = [c.credits && `${c.credits.toLocaleString()} cr`, c.ore && `${c.ore} ${ore.shortName}`].filter(Boolean).join(', ');
+            const short = snap.player.credits < (c.credits ?? 0) || (op.storage[op.primaryResource] ?? 0) < (c.ore ?? 0);
+            return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-event="${escapeHtml(op.id)}" data-choice="${i}" ${short ? 'disabled' : ''}>${escapeHtml(c.label)}${cost ? ` (${cost})` : ''}</button>`;
+          })
+          .join('')}</div>
+      </div>`;
+  }
+  return html;
 }
 
 export function renderFleetCommissionCardHtml(
@@ -381,16 +413,11 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const used = getStorageUsed(op.storage);
         const pct = Math.min(100, Math.round((used / Math.max(1, op.storageCapacity)) * 100));
         const defMods = getOutpostDefenseModifiers(op, opStar);
-        const canEvolve =
-          op.tier === 'outpost' &&
-          snap.unlockedResearch.includes('colony_habitats') &&
-          (opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.structures));
-
         const upgBtn = (track: OutpostUpgradeTrack, label: string, lvl: number) => {
           const max = getOutpostUpgradeMaxLevel(track);
           if (lvl >= max) return `<span class="vw-tag tag-safe">${label} MAX</span>`;
           if (track === 'habitat' && op.tier !== 'colony') return '';
-          const c = getOutpostUpgradeCost(track, lvl);
+          const c = getOutpostUpgradeCost(track, lvl, op.buildPercent);
           return `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-upg="${escapeHtml(op.id)}:${track}" ${snap.player.credits < c ? 'disabled' : ''}>${label} L${lvl + 1} (${c.toLocaleString()})</button>`;
         };
 
@@ -405,6 +432,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             </div>
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³ · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}</div>
+            ${op.tier === 'colony' ? renderColonyHtml(snap, op) : ''}
             <div class="vw-btn-row">
               ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
               ${inSystem && op.refineryLevel > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-refuel="${escapeHtml(op.id)}">Refuel</button>` : ''}
@@ -412,17 +440,15 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               ${upgBtn('refinery', 'Ref', op.refineryLevel)}
               ${upgBtn('defense', 'Def', op.defenseLevel)}
               ${upgBtn('habitat', 'Hab', op.habitatLevel)}
-              ${
-                op.tier === 'outpost'
-                  ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-evolve="${escapeHtml(op.id)}" ${!canEvolve || snap.player.credits < RULES.colony.evolveCredits ? 'disabled' : ''}>Evolve (${RULES.colony.evolveCredits.toLocaleString()})</button>`
-                  : ''
-              }
+              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent).toLocaleString()})`}</button>` : ''}
             </div>
           </div>`;
       })
       .join('');
 
-    body = deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
+    const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
+    const limits = `<p class="vw-muted-note">Colonies: ${colonies} of ${snap.colonyLimit}. Outposts look after themselves but produce half as much. A colony makes far more, as long as you answer when its people ask.</p>`;
+    body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId
       ? snap.structures.find((s) => s.id === st.editingStructureId && s.systemId === star.id) ?? null
@@ -570,6 +596,7 @@ export function bindEmpireEvents(
   st: EmpireUiState,
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
+  openPlanet: (planetId: string) => void,
 ): void {
   container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -608,9 +635,13 @@ export function bindEmpireEvents(
     });
   });
 
-  container.querySelectorAll<HTMLButtonElement>('[data-emp-evolve]').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-planet]').forEach((btn) => {
+    btn.addEventListener('click', () => openPlanet(btn.dataset.empPlanet!));
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-event]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      dispatch({ type: 'EVOLVE_COLONY', outpostId: btn.dataset.empEvolve! });
+      dispatch({ type: 'RESOLVE_COLONY_EVENT', outpostId: btn.dataset.empEvent!, choice: Number(btn.dataset.choice) });
       rerender();
     });
   });

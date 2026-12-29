@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
@@ -23,13 +24,14 @@ import (
 // flown, and pilots never lose a fight, so repair and loss costs are understated.
 
 const (
-	simStepSec     = 10
-	simDaySec      = 24 * 3600
-	simPlayDelay   = 4  // seconds a player spends on each menu action
-	simApproachSec = 20 // flying to an asteroid, a station or a wreck
-	simFightSec    = 90 // clearing the drones around a derelict
-	simRelicPrice  = 1500
-	simHomeDock    = "station-cradle-exchange"
+	simStepSec       = 10
+	simDaySec        = 24 * 3600
+	simPlayDelay     = 4   // seconds a player spends on each menu action
+	simExpeditionSec = 240 // driving a rover around and back
+	simApproachSec   = 20  // flying to an asteroid, a station or a wreck
+	simFightSec      = 90  // clearing the drones around a derelict
+	simRelicPrice    = 1500
+	simHomeDock      = "station-cradle-exchange"
 )
 
 type SimulateOptions struct {
@@ -112,6 +114,7 @@ type simPlayer struct {
 	ps           *PlayerSession
 	startSec     int // when in the day they sit down to play
 	busyUntil    float64
+	settled      int // colonies founded
 	playedSec    float64
 	driveMinutes float64
 	goal         int
@@ -646,14 +649,19 @@ func (s *simulation) buyMiner(b *simPlayer) bool {
 	return best != "" && s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, best)
 }
 
-// growColonies builds outposts across the core, then upgrades and settles them.
+// growColonies builds outposts across the core, settles and upgrades them, and answers what
+// their people ask.
 func (s *simulation) growColonies(b *simPlayer) bool {
 	for i := range b.ps.Outposts {
-		op := b.ps.Outposts[i]
-		if op.Tier != catalog.OutpostTierColony && hasResearch(b.ps, catalog.ResearchColonyHabitats) {
-			if s.do(b, "EVOLVE_COLONY", map[string]any{"outpostId": op.ID}) {
-				return true
+		op := &b.ps.Outposts[i]
+		if op.Event != nil {
+			b.spend(20)
+			if !s.do(b, "RESOLVE_COLONY_EVENT", map[string]any{"outpostId": op.ID, "choice": 0}) {
+				s.do(b, "RESOLVE_COLONY_EVENT", map[string]any{"outpostId": op.ID, "choice": catalog.ColonyEvents[op.Event.ID].Safe})
 			}
+		}
+		if op.Tier != catalog.OutpostTierColony && s.settle(b, op) {
+			return true
 		}
 		for _, track := range []catalog.OutpostUpgradeTrack{catalog.UpgradeHabitat, catalog.UpgradeExtractor, catalog.UpgradeDefense, catalog.UpgradeRefinery} {
 			if s.do(b, "UPGRADE_OUTPOST", map[string]any{"outpostId": op.ID, "upgrade": track}) {
@@ -662,6 +670,48 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 		}
 	}
 	return s.deployOutpost(b)
+}
+
+// settle scans an outpost's planet, explores part of it and founds a colony on the best spot found.
+func (s *simulation) settle(b *simPlayer, op *catalog.OutpostState) bool {
+	if !hasResearch(b.ps, catalog.ResearchColonyHabitats) || b.ps.Player.Credits < catalog.SettlementCost(op.BuildPercent) ||
+		b.settled >= colonyLimit(b.ps) {
+		return false
+	}
+	if op.SystemID != b.ps.CurrentSystemID && !s.jump(b, op.SystemID) {
+		return false
+	}
+	defer func() {
+		if op.SystemID != catalog.CoreHomeSystemID {
+			s.goHome(b)
+		}
+	}()
+	for _, pl := range s.w.ensureSystem(op.SystemID).State.Planets {
+		if pl.ID == op.PlanetID {
+			b.ps.Player.X, b.ps.Player.Y = math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
+		}
+	}
+	s.do(b, "SURVEY_PLANET", map[string]any{"planetId": op.PlanetID})
+	d := s.w.planetLocked(op.PlanetID)
+	for range 6 { // a few landings before giving up on a crowded planet
+		hex := s.rng.Intn(len(d.surface.Terrain))
+		if !s.do(b, "START_EXPEDITION", map[string]any{"planetId": op.PlanetID, "hex": hex}) {
+			continue
+		}
+		b.spend(simExpeditionSec)
+		s.do(b, "END_EXPEDITION", nil)
+		best, value := -1, 0
+		for _, h := range planet.Within(hex, 1, d.surface.Width, d.surface.Height) {
+			if out, growth := planet.GroundBonus(d.surface, h); out+growth > value {
+				best, value = h, out+growth
+			}
+		}
+		if s.do(b, "FOUND_SETTLEMENT", map[string]any{"outpostId": op.ID, "hex": best}) {
+			b.settled++
+			return true
+		}
+	}
+	return false
 }
 
 // deployOutpost flies to the nearest core planet this player has not built on.

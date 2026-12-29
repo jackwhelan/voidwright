@@ -3,12 +3,17 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"os"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
@@ -23,6 +28,7 @@ type parityStep struct {
 	Refused   bool                       `json:"refused"`
 	Seconds   int                        `json:"seconds"`
 	SystemID  string                     `json:"systemId"`
+	PlanetID  string                     `json:"planetId"`
 	StationID *string                    `json:"stationId"`
 	Cargo     map[catalog.ResourceID]int `json:"cargo"`
 	Credits   int64                      `json:"credits"`
@@ -60,6 +66,9 @@ func TestSoloParity(t *testing.T) {
 	delete(w.players, "issuer")
 	ps := w.players["worker"]
 	ps.Player.Credits = sc.Credits
+	ps.Online = true // work stops for players who stay away
+	epochMs := int64(catalog.Planets.Rules.SiteDays) * 86_400_000
+	w.now = func() time.Time { return time.UnixMilli(1000 * epochMs) }
 	seen := 0
 	for _, step := range sc.Steps {
 		switch step.Do {
@@ -74,6 +83,12 @@ func TestSoloParity(t *testing.T) {
 		case "wait":
 			for range step.Seconds {
 				w.stepMacroLocked(1)
+			}
+		case "orbit":
+			for _, p := range w.ensureSystem(ps.CurrentSystemID).State.Planets {
+				if p.ID == step.PlanetID {
+					ps.Player.X, ps.Player.Y = math.Cos(p.OrbitAngle)*p.OrbitRadius, math.Sin(p.OrbitAngle)*p.OrbitRadius
+				}
 			}
 		case "goto":
 			ps.CurrentSystemID, ps.Player.DockedStationID = step.SystemID, step.StationID
@@ -106,7 +121,10 @@ func parityState(w *World, ps *PlayerSession) object {
 		drop(s, "id", "x", "y", "shield", "turretCooldown")
 		structures = append(structures, s)
 	}
+	vaults := slices.Sorted(maps.Keys(w.openedVaults))
 	return object{
+		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
+		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
 		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
@@ -153,7 +171,7 @@ func parityTables(seed uint32) object {
 	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
 		for lvl := range costs {
-			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl)
+			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl, 100)
 		}
 		upgrades[string(track)] = costs
 	}
@@ -193,6 +211,38 @@ func parityTables(seed uint32) object {
 			"planets": planets, "asteroids": asteroids, "drones": drones, "loot": loot,
 		}
 	}
+	ground := object{}
+	for _, star := range universe.GenerateArchipelago(seed, 1).Stars {
+		if star.Security != catalog.SecurityCore {
+			continue
+		}
+		for _, pl := range universe.HydrateStarSystem(star, nil).Planets {
+			p := planet.NewProfile(planet.Seed(star.Seed, pl.ID), pl, star.Security)
+			s := planet.NewSurface(p, pl, star.Security)
+			var deposits, vents, fertile []string
+			for h := range len(s.Terrain) {
+				if d, ok := s.Deposits[h]; ok {
+					deposits = append(deposits, fmt.Sprintf("%d:%s:%d", h, d.ResourceID, d.Size))
+				}
+				if s.Vents[h] {
+					vents = append(vents, fmt.Sprint(h))
+				}
+				if s.Fertile[h] {
+					fertile = append(fertile, fmt.Sprint(h))
+				}
+			}
+			ground[pl.ID] = object{
+				"climate": []interface{}{p.World, p.Gravity, p.Temperature, p.Water, p.Atmosphere, p.Radiation, p.Stability, p.Habitability, p.Width, p.Height, p.Risk},
+				"traits":  p.Traits, "effects": p.Effects, "terrain": s.Terrain, "deposits": strings.Join(deposits, ","),
+				"vents": strings.Join(vents, ","), "fertile": strings.Join(fertile, ","), "vault": s.VaultHex,
+				"sites": planet.Sites(p, s, 1000),
+			}
+		}
+	}
+	vaults := []*catalog.VaultState{}
+	for s := range uint32(6) {
+		vaults = append(vaults, planet.NewVault(s+1))
+	}
 	openMap := map[catalog.SecurityZone]map[string]int{}
 	for _, star := range universe.GenerateArchipelago(seed, catalog.Rules.Map.CellRadius).Stars {
 		if openMap[star.Security] == nil {
@@ -224,7 +274,7 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
-		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap,
+		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
 	}
 }
 

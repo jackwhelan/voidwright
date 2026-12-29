@@ -348,6 +348,10 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		p.Cargo = make(map[catalog.ResourceID]int)
 	}
 
+	if ps.Expedition != nil {
+		ps.Expedition = nil
+		w.pushEvent(ps, "warn", "Your rover and its haul were left behind.")
+	}
 	home := w.stars[catalog.CoreHomeSystemID]
 	station := w.ensureSystem(home.ID).State.Stations[0]
 	switch {

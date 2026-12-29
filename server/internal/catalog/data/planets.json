@@ -1,0 +1,1068 @@
+{
+  "rules": {
+    "rareWorldOneIn": 12,
+    "siteDays": 3,
+    "hexesPerSite": 11,
+    "depositPercent": 9,
+    "sizes": [{"maxRadius": 18, "width": 16, "height": 10}, {"maxRadius": 23, "width": 20, "height": 13}, {"maxRadius": 99, "width": 26, "height": 16}],
+    "surveyRange": 220,
+    "surveyPasses": 3,
+    "surveySectors": 3,
+    "surveyData": 1,
+    "traitsKnownAfterHexes": 40
+  },
+  "rover": {"power": 30, "powerPerRadiation": 2, "stormPower": 4, "hull": 3, "capacity": 45, "repairFee": 150},
+  "settlement": {
+    "minDistance": 6,
+    "borderRadius": 2,
+    "depositOutput": 6,
+    "ventOutput": 8,
+    "waterGrowth": 6,
+    "fertileGrowth": 12,
+    "maxOutput": 160,
+    "maxGrowth": 160
+  },
+  "colony": {
+    "baseLimit": 2,
+    "startMorale": 70,
+    "moraleFloor": 40,
+    "moraleLossPerHour": 1,
+    "outputAtZero": 0.5,
+    "outputPerMorale": 0.007,
+    "eventMinMinutes": 300,
+    "eventMaxMinutes": 600,
+    "eventAnswerHours": 12,
+    "ignoredMorale": -10,
+    "probeOutputShare": 0.5
+  },
+  "vault": {
+    "width": 13,
+    "height": 7,
+    "wallPercent": 18,
+    "turns": 60,
+    "entryPower": 4,
+    "finalDoorCost": 2,
+    "guardSight": 2,
+    "loot": [{"item": "data", "min": 5, "max": 8}],
+    "coreLoot": [{"item": "deuterium", "min": 6, "max": 10}],
+    "outerLoot": [{"item": "aetherite", "min": 3, "max": 6}, {"item": "relic", "min": 1, "max": 1}]
+  },
+  "terrain": [
+    {"id": "plains", "char": "p", "name": "Plains", "color": "#5d6b4c", "rough": "L", "cost": 1, "buildable": true},
+    {"id": "barrens", "char": "b", "name": "Barrens", "color": "#6f6257", "rough": "L", "cost": 1, "buildable": true},
+    {"id": "dunes", "char": "d", "name": "Dunes", "color": "#a08455", "rough": "L", "cost": 2, "buildable": true},
+    {"id": "ice", "char": "i", "name": "Ice field", "color": "#86a9bd", "rough": "L", "cost": 1, "buildable": true},
+    {"id": "forest", "char": "f", "name": "Fungal forest", "color": "#3f6f58", "rough": "L", "cost": 2, "buildable": true},
+    {"id": "hills", "char": "h", "name": "Hills", "color": "#7d7258", "rough": "H", "cost": 2, "buildable": true},
+    {"id": "mountains", "char": "m", "name": "Mountains", "color": "#8b8d94", "rough": "H", "cost": 4, "buildable": false},
+    {"id": "water", "char": "w", "name": "Liquid", "color": "#2c5f86", "rough": "W", "cost": 3, "buildable": false},
+    {"id": "lava", "char": "v", "name": "Lava", "color": "#a8432a", "rough": "W", "cost": 4, "buildable": false},
+    {"id": "cloud", "char": "c", "name": "Calm cloud", "color": "#8f86a8", "rough": "L", "cost": 1, "buildable": true},
+    {"id": "storm", "char": "s", "name": "Storm wall", "color": "#54497a", "rough": "H", "cost": 3, "buildable": false}
+  ],
+  "worlds": [
+    {
+      "name": "Rocky Barren",
+      "note": "Cheap to build on, but few people want to live here.",
+      "rare": false,
+      "shares": [{"terrain": "barrens", "share": 55}, {"terrain": "hills", "share": 30}, {"terrain": "mountains", "share": 15}],
+      "gravity": [40, 110],
+      "temperature": [-60, 60],
+      "water": [0, 15],
+      "atmosphere": ["none", "thin"],
+      "effects": {"output": 100, "growth": 80, "build": 80, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 1
+    },
+    {
+      "name": "Silicate Rim",
+      "note": "Bright glass plains. Sandstorms stop work.",
+      "rare": false,
+      "shares": [
+        {"terrain": "dunes", "share": 45},
+        {"terrain": "barrens", "share": 30},
+        {"terrain": "hills", "share": 18},
+        {"terrain": "mountains", "share": 7}
+      ],
+      "gravity": [60, 120],
+      "temperature": [-10, 70],
+      "water": [0, 20],
+      "atmosphere": ["thin", "toxic"],
+      "effects": {"output": 110, "growth": 95, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 2
+    },
+    {
+      "name": "Cryo-Crust",
+      "note": "Plenty of ice, and a constant need for heat.",
+      "rare": false,
+      "shares": [{"terrain": "water", "share": 10}, {"terrain": "ice", "share": 60}, {"terrain": "hills", "share": 20}, {"terrain": "mountains", "share": 10}],
+      "gravity": [50, 120],
+      "temperature": [-140, -30],
+      "water": [40, 90],
+      "atmosphere": ["none", "thin"],
+      "effects": {"output": 110, "growth": 85, "build": 110, "wages": 100},
+      "ventPercent": 2,
+      "fertilePercent": 1
+    },
+    {
+      "name": "Gas Dwarf",
+      "note": "No ground. Colonies float in the calm layers.",
+      "rare": false,
+      "shares": [{"terrain": "cloud", "share": 60}, {"terrain": "storm", "share": 40}],
+      "gravity": [90, 160],
+      "temperature": [-120, 40],
+      "water": [0, 30],
+      "atmosphere": ["toxic"],
+      "effects": {"output": 125, "growth": 75, "build": 125, "wages": 110},
+      "ventPercent": 0,
+      "fertilePercent": 0
+    },
+    {
+      "name": "Iron Core",
+      "note": "Rich metal under crushing gravity.",
+      "rare": false,
+      "shares": [{"terrain": "barrens", "share": 40}, {"terrain": "hills", "share": 30}, {"terrain": "mountains", "share": 25}, {"terrain": "lava", "share": 5}],
+      "gravity": [150, 240],
+      "temperature": [-20, 120],
+      "water": [0, 10],
+      "atmosphere": ["none", "toxic"],
+      "effects": {"output": 120, "growth": 80, "build": 100, "wages": 100},
+      "ventPercent": 4,
+      "fertilePercent": 0
+    },
+    {
+      "name": "Tidal Arid",
+      "note": "Only the strip between day and night is comfortable.",
+      "rare": false,
+      "shares": [{"terrain": "dunes", "share": 40}, {"terrain": "plains", "share": 25}, {"terrain": "barrens", "share": 20}, {"terrain": "hills", "share": 15}],
+      "gravity": [70, 130],
+      "temperature": [-5, 55],
+      "water": [5, 35],
+      "atmosphere": ["thin", "breathable"],
+      "effects": {"output": 100, "growth": 105, "build": 100, "wages": 105},
+      "ventPercent": 0,
+      "fertilePercent": 5
+    },
+    {
+      "name": "Garden World",
+      "note": "Mild air, open water and soil that grows things.",
+      "rare": true,
+      "shares": [
+        {"terrain": "water", "share": 25},
+        {"terrain": "plains", "share": 35},
+        {"terrain": "forest", "share": 25},
+        {"terrain": "hills", "share": 10},
+        {"terrain": "mountains", "share": 5}
+      ],
+      "gravity": [80, 110],
+      "temperature": [8, 24],
+      "water": [40, 70],
+      "atmosphere": ["breathable"],
+      "effects": {"output": 90, "growth": 140, "build": 95, "wages": 120},
+      "ventPercent": 0,
+      "fertilePercent": 14
+    },
+    {
+      "name": "Volcanic World",
+      "note": "Rich and restless. The ground does not stay still.",
+      "rare": true,
+      "shares": [
+        {"terrain": "lava", "share": 18},
+        {"terrain": "barrens", "share": 37},
+        {"terrain": "hills", "share": 25},
+        {"terrain": "mountains", "share": 20}
+      ],
+      "gravity": [90, 150],
+      "temperature": [60, 160],
+      "water": [0, 5],
+      "atmosphere": ["toxic"],
+      "effects": {"output": 145, "growth": 65, "build": 125, "wages": 110},
+      "ventPercent": 10,
+      "fertilePercent": 0
+    },
+    {
+      "name": "Ocean World",
+      "note": "Islands in an endless sea.",
+      "rare": true,
+      "shares": [{"terrain": "water", "share": 62}, {"terrain": "plains", "share": 20}, {"terrain": "forest", "share": 12}, {"terrain": "hills", "share": 6}],
+      "gravity": [80, 120],
+      "temperature": [0, 30],
+      "water": [85, 100],
+      "atmosphere": ["breathable", "thin"],
+      "effects": {"output": 85, "growth": 125, "build": 110, "wages": 115},
+      "ventPercent": 2,
+      "fertilePercent": 12
+    },
+    {
+      "name": "Precursor World",
+      "note": "Someone lived here long before us.",
+      "rare": true,
+      "shares": [
+        {"terrain": "barrens", "share": 35},
+        {"terrain": "plains", "share": 25},
+        {"terrain": "hills", "share": 25},
+        {"terrain": "mountains", "share": 15}
+      ],
+      "gravity": [70, 120],
+      "temperature": [-20, 40],
+      "water": [10, 40],
+      "atmosphere": ["thin", "breathable"],
+      "effects": {"output": 105, "growth": 100, "build": 105, "wages": 115},
+      "ventPercent": 2,
+      "fertilePercent": 4
+    }
+  ],
+  "traits": [
+    {
+      "id": "rich_veins",
+      "name": "Rich veins",
+      "text": "Mines produce 25% more.",
+      "weight": 14,
+      "effects": {"output": 125, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "geothermal",
+      "name": "Geothermal vents",
+      "text": "Heat vents dot the surface. A colony next to one refines more.",
+      "weight": 12,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 7,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "fertile_basins",
+      "name": "Fertile basins",
+      "text": "Good soil. A colony next to it grows faster.",
+      "weight": 12,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 9,
+      "risk": 0
+    },
+    {
+      "id": "magnetic_storms",
+      "name": "Magnetic storms",
+      "text": "Rovers carry 4 less power. More colony events.",
+      "weight": 10,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 15
+    },
+    {
+      "id": "unstable_crust",
+      "name": "Unstable crust",
+      "text": "Mines produce 15% more, with more colony events.",
+      "weight": 10,
+      "effects": {"output": 115, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 20
+    },
+    {
+      "id": "ruins",
+      "name": "Ancient ruins",
+      "text": "Precursor sites, and somewhere a sealed vault.",
+      "weight": 3,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 105},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "native_life",
+      "name": "Native organisms",
+      "text": "Odd things to find. Settlers are paid extra to study them.",
+      "weight": 10,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 112},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "debris",
+      "name": "Low orbit debris",
+      "text": "Wreckage to salvage on the ground.",
+      "weight": 12,
+      "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "thin_seams",
+      "name": "Scattered seams",
+      "text": "Mines produce 10% less, but building is cheap.",
+      "weight": 10,
+      "effects": {"output": 90, "growth": 100, "build": 85, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": 0
+    },
+    {
+      "id": "calm_skies",
+      "name": "Calm skies",
+      "text": "Fewer colony events, and people like it here.",
+      "weight": 9,
+      "effects": {"output": 100, "growth": 110, "build": 100, "wages": 100},
+      "ventPercent": 0,
+      "fertilePercent": 0,
+      "risk": -20
+    }
+  ],
+  "sites": [
+    {
+      "id": "hatch",
+      "name": "Buried hatch",
+      "text": "A pressure hatch sticks out of the ground, still sealed.",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "Cut it open",
+          "power": 0,
+          "outcomes": [
+            {
+              "weight": 55,
+              "text": "The cutter goes straight through. The stores inside are intact.",
+              "loot": [{"item": "primary", "min": 8, "max": 14}, {"item": "secondary", "min": 3, "max": 6}]
+            },
+            {"weight": 45, "text": "Sparks catch something inside. Most of it burns.", "loot": [{"item": "primary", "min": 1, "max": 4}], "damage": 1}
+          ]
+        },
+        {
+          "label": "Open it carefully",
+          "power": 3,
+          "outcomes": [
+            {
+              "weight": 85,
+              "text": "The seal gives with a hiss. Everything is where it was left.",
+              "loot": [{"item": "primary", "min": 9, "max": 15}, {"item": "secondary", "min": 4, "max": 8}]
+            },
+            {"weight": 15, "text": "It takes an age, and the stores are empty."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outcrop",
+      "name": "Exposed outcrop",
+      "text": "Bright ore shows where the rock has split.",
+      "weight": 16,
+      "choices": [
+        {
+          "label": "Fill the sample bins",
+          "power": 1,
+          "outcomes": [
+            {"weight": 80, "text": "Clean ore, easy to load.", "loot": [{"item": "primary", "min": 7, "max": 12}]},
+            {"weight": 20, "text": "The good part was only skin deep.", "loot": [{"item": "primary", "min": 2, "max": 4}]}
+          ]
+        },
+        {
+          "label": "Drill deeper",
+          "power": 4,
+          "outcomes": [
+            {
+              "weight": 65,
+              "text": "The seam widens as you go down.",
+              "loot": [{"item": "primary", "min": 14, "max": 22}, {"item": "secondary", "min": 3, "max": 6}]
+            },
+            {"weight": 35, "text": "The drill jams and kicks the rover over.", "loot": [{"item": "primary", "min": 4, "max": 8}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lander",
+      "name": "Crashed lander",
+      "text": "An old survey lander lies on its side, one light still blinking.",
+      "weight": 11,
+      "choices": [
+        {
+          "label": "Pull the flight recorder",
+          "power": 1,
+          "outcomes": [
+            {"weight": 90, "text": "The recorder still holds its readings.", "loot": [{"item": "data", "min": 2, "max": 3}]},
+            {"weight": 10, "text": "The memory is blank."}
+          ]
+        },
+        {
+          "label": "Strip it for parts",
+          "power": 3,
+          "outcomes": [
+            {"weight": 70, "text": "Its cells still hold a charge.", "loot": [{"item": "secondary", "min": 4, "max": 8}], "power": 4},
+            {"weight": 30, "text": "A fuel line bursts.", "loot": [{"item": "secondary", "min": 2, "max": 4}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cave",
+      "name": "Cave mouth",
+      "text": "Warm air drifts out of a gap in the rock.",
+      "weight": 12,
+      "choices": [
+        {
+          "label": "Drive in",
+          "power": 2,
+          "outcomes": [
+            {
+              "weight": 50,
+              "text": "The walls glitter with crystal.",
+              "loot": [{"item": "secondary", "min": 8, "max": 14}, {"item": "data", "min": 1, "max": 1}]
+            },
+            {"weight": 30, "text": "It narrows to nothing after a few metres."},
+            {"weight": 20, "text": "The roof comes down behind you.", "damage": 1, "power": 2}
+          ]
+        },
+        {
+          "label": "Send a probe",
+          "power": 1,
+          "outcomes": [
+            {"weight": 75, "text": "The probe maps the first chambers.", "loot": [{"item": "data", "min": 1, "max": 2}]},
+            {"weight": 25, "text": "The signal drops out and does not return."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beacon",
+      "name": "Weak beacon",
+      "text": "A distress beacon repeats one word, over and over.",
+      "weight": 8,
+      "choices": [
+        {
+          "label": "Follow it",
+          "power": 3,
+          "outcomes": [
+            {
+              "weight": 60,
+              "text": "A supply cache, left for someone who never came.",
+              "loot": [{"item": "primary", "min": 6, "max": 10}, {"item": "secondary", "min": 4, "max": 8}],
+              "power": 3
+            },
+            {"weight": 40, "text": "It is bait. Something heavy lands on the rover.", "damage": 1}
+          ]
+        },
+        {
+          "label": "Record it",
+          "power": 0,
+          "outcomes": [{"weight": 100, "text": "The recording is worth something to a historian.", "loot": [{"item": "data", "min": 1, "max": 1}]}]
+        }
+      ]
+    },
+    {
+      "id": "crater",
+      "name": "Fresh crater",
+      "text": "The ground still smokes around a new impact.",
+      "weight": 10,
+      "choices": [
+        {
+          "label": "Collect fragments",
+          "power": 1,
+          "outcomes": [
+            {
+              "weight": 75,
+              "text": "Metal from somewhere far away.",
+              "loot": [{"item": "primary", "min": 4, "max": 8}, {"item": "data", "min": 1, "max": 1}]
+            },
+            {"weight": 25, "text": "Only slag.", "loot": [{"item": "primary", "min": 1, "max": 3}]}
+          ]
+        },
+        {
+          "label": "Dig for the core",
+          "power": 4,
+          "outcomes": [
+            {"weight": 55, "text": "The core is whole.", "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "data", "min": 2, "max": 3}]},
+            {"weight": 45, "text": "It is still white hot.", "loot": [{"item": "primary", "min": 3, "max": 6}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "towers",
+      "name": "Salt towers",
+      "text": "Columns of mineral stand in a perfect line.",
+      "weight": 8,
+      "choices": [
+        {
+          "label": "Measure them",
+          "power": 1,
+          "outcomes": [{"weight": 100, "text": "The spacing is exact to the millimetre. Odd.", "loot": [{"item": "data", "min": 1, "max": 2}]}]
+        },
+        {
+          "label": "Knock one down",
+          "power": 2,
+          "outcomes": [
+            {"weight": 65, "text": "It breaks into clean blocks.", "loot": [{"item": "secondary", "min": 8, "max": 13}]},
+            {"weight": 35, "text": "It falls the wrong way.", "loot": [{"item": "secondary", "min": 3, "max": 6}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pools",
+      "name": "Mineral pools",
+      "text": "Coloured pools steam in the hollow.",
+      "weight": 8,
+      "choices": [
+        {
+          "label": "Take samples",
+          "power": 1,
+          "outcomes": [
+            {"weight": 85, "text": "Each pool has a different chemistry.", "loot": [{"item": "data", "min": 1, "max": 2}]},
+            {"weight": 15, "text": "The sampler dissolves."}
+          ]
+        },
+        {
+          "label": "Filter the water",
+          "power": 3,
+          "outcomes": [
+            {"weight": 75, "text": "Useful solids settle out.", "loot": [{"item": "secondary", "min": 7, "max": 12}]},
+            {"weight": 25, "text": "Acid eats at the tracks.", "loot": [{"item": "secondary", "min": 3, "max": 5}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "depot",
+      "name": "Abandoned depot",
+      "text": "A row of tanks and a locked shed. The company went bust years ago.",
+      "weight": 7,
+      "choices": [
+        {
+          "label": "Force the shed",
+          "power": 2,
+          "outcomes": [
+            {"weight": 60, "text": "Spare cells and packed ore.", "loot": [{"item": "primary", "min": 8, "max": 12}], "power": 5},
+            {"weight": 40, "text": "The alarm still works. So does the turret.", "loot": [{"item": "primary", "min": 3, "max": 5}], "damage": 1}
+          ]
+        },
+        {
+          "label": "Drain the tanks",
+          "power": 1,
+          "outcomes": [{"weight": 70, "text": "Enough left to top up the rover.", "power": 5}, {"weight": 30, "text": "Bone dry."}]
+        }
+      ]
+    },
+    {
+      "id": "fissure",
+      "name": "Deep fissure",
+      "text": "A crack in the ground, too deep for the lights.",
+      "weight": 8,
+      "choices": [
+        {
+          "label": "Lower a line",
+          "power": 2,
+          "outcomes": [
+            {"weight": 70, "text": "The line comes back with crystals.", "loot": [{"item": "secondary", "min": 6, "max": 11}]},
+            {"weight": 30, "text": "It snags. You cut it loose."}
+          ]
+        },
+        {
+          "label": "Climb down",
+          "power": 4,
+          "outcomes": [
+            {
+              "weight": 50,
+              "text": "A ledge full of clean ore.",
+              "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "secondary", "min": 5, "max": 9}]
+            },
+            {"weight": 50, "text": "The ledge gives way.", "loot": [{"item": "secondary", "min": 2, "max": 5}], "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glider",
+      "name": "Wrecked glider",
+      "text": "A one-person glider, folded into the ground.",
+      "weight": 7,
+      "choices": [
+        {
+          "label": "Search the cockpit",
+          "power": 1,
+          "outcomes": [{"weight": 80, "text": "A sealed map case.", "loot": [{"item": "data", "min": 1, "max": 3}]}, {"weight": 20, "text": "Nothing but dust."}]
+        },
+        {
+          "label": "Recover the frame",
+          "power": 3,
+          "outcomes": [{"weight": 100, "text": "Light alloy, easily cut.", "loot": [{"item": "primary", "min": 7, "max": 12}]}]
+        }
+      ]
+    },
+    {
+      "id": "dome",
+      "name": "Collapsed dome",
+      "text": "Someone tried to settle here. It did not last.",
+      "weight": 7,
+      "choices": [
+        {
+          "label": "Read their logs",
+          "power": 1,
+          "outcomes": [{"weight": 100, "text": "They wrote down everything that went wrong.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+        },
+        {
+          "label": "Search the stores",
+          "power": 2,
+          "outcomes": [
+            {
+              "weight": 65,
+              "text": "Untouched crates under the rubble.",
+              "loot": [{"item": "primary", "min": 6, "max": 10}, {"item": "secondary", "min": 5, "max": 9}]
+            },
+            {"weight": 35, "text": "The floor was the last thing holding.", "damage": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pillar",
+      "name": "Carved pillar",
+      "text": "Lines run across the stone in no language you know.",
+      "weight": 14,
+      "choices": [
+        {
+          "label": "Copy the carvings",
+          "power": 2,
+          "outcomes": [{"weight": 100, "text": "Hours of scanning, and worth it.", "loot": [{"item": "data", "min": 3, "max": 4}]}]
+        },
+        {
+          "label": "Take the capstone",
+          "power": 3,
+          "outcomes": [
+            {
+              "weight": 55,
+              "text": "It comes free. The metal inside is not from here.",
+              "loot": [{"item": "data", "min": 1, "max": 2}, {"item": "helion3", "min": 2, "max": 4}]
+            },
+            {"weight": 45, "text": "The pillar answers with a jolt.", "loot": [{"item": "data", "min": 1, "max": 1}], "damage": 1}
+          ]
+        }
+      ],
+      "trait": "ruins"
+    },
+    {
+      "id": "archive",
+      "name": "Buried archive",
+      "text": "Rows of slots, most of them empty.",
+      "weight": 12,
+      "choices": [
+        {
+          "label": "Read what is left",
+          "power": 3,
+          "outcomes": [
+            {"weight": 80, "text": "A few plates still hold their charge.", "loot": [{"item": "data", "min": 3, "max": 5}]},
+            {"weight": 20, "text": "They crumble as you lift them.", "loot": [{"item": "data", "min": 1, "max": 1}]}
+          ]
+        },
+        {
+          "label": "Take the power core",
+          "power": 2,
+          "outcomes": [
+            {"weight": 60, "text": "It fits the rover better than it should.", "power": 8},
+            {"weight": 40, "text": "It does not like being moved.", "damage": 1}
+          ]
+        }
+      ],
+      "trait": "ruins"
+    },
+    {
+      "id": "grazers",
+      "name": "Slow grazers",
+      "text": "A herd of something flat and armoured crosses your path.",
+      "weight": 14,
+      "choices": [
+        {
+          "label": "Watch them",
+          "power": 1,
+          "outcomes": [{"weight": 100, "text": "You learn more than you expected.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+        },
+        {
+          "label": "Drive through",
+          "power": 0,
+          "outcomes": [
+            {"weight": 60, "text": "They ignore you.", "loot": [{"item": "data", "min": 1, "max": 1}]},
+            {"weight": 40, "text": "They do not ignore you.", "damage": 1}
+          ]
+        }
+      ],
+      "trait": "native_life"
+    },
+    {
+      "id": "nest",
+      "name": "Humming nest",
+      "text": "The mound vibrates as the rover gets close.",
+      "weight": 11,
+      "choices": [
+        {
+          "label": "Scan from range",
+          "power": 2,
+          "outcomes": [{"weight": 100, "text": "The scan is clear enough to publish.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+        },
+        {
+          "label": "Break off a piece",
+          "power": 1,
+          "outcomes": [
+            {
+              "weight": 45,
+              "text": "The shell is almost pure mineral.",
+              "loot": [{"item": "secondary", "min": 9, "max": 14}, {"item": "data", "min": 1, "max": 2}]
+            },
+            {"weight": 55, "text": "They were home.", "damage": 1}
+          ]
+        }
+      ],
+      "trait": "native_life"
+    },
+    {
+      "id": "hull",
+      "name": "Fallen hull section",
+      "text": "Half a freighter came down here in one piece.",
+      "weight": 16,
+      "choices": [
+        {
+          "label": "Search the hold",
+          "power": 2,
+          "outcomes": [
+            {
+              "weight": 65,
+              "text": "Some of the cargo made it.",
+              "loot": [{"item": "primary", "min": 8, "max": 14}, {"item": "secondary", "min": 5, "max": 9}]
+            },
+            {"weight": 35, "text": "The deck folds under the rover.", "loot": [{"item": "primary", "min": 3, "max": 6}], "damage": 1}
+          ]
+        },
+        {
+          "label": "Cut the plating",
+          "power": 3,
+          "outcomes": [{"weight": 100, "text": "Good metal, slow work.", "loot": [{"item": "primary", "min": 9, "max": 14}]}]
+        }
+      ],
+      "trait": "debris"
+    },
+    {
+      "id": "satellite",
+      "name": "Dead satellite",
+      "text": "It is half buried, with its panels still open.",
+      "weight": 14,
+      "choices": [
+        {
+          "label": "Take its memory",
+          "power": 1,
+          "outcomes": [
+            {"weight": 90, "text": "Years of readings nobody ever collected.", "loot": [{"item": "data", "min": 2, "max": 3}]},
+            {"weight": 10, "text": "Burnt out."}
+          ]
+        },
+        {
+          "label": "Take its cells",
+          "power": 1,
+          "outcomes": [{"weight": 75, "text": "They still hold power.", "power": 6}, {"weight": 25, "text": "One of them vents.", "damage": 1}]
+        }
+      ],
+      "trait": "debris"
+    },
+    {
+      "id": "geyser",
+      "name": "Steam geyser",
+      "text": "It goes off every few minutes, taller each time.",
+      "weight": 14,
+      "choices": [
+        {
+          "label": "Tap the vent",
+          "power": 1,
+          "outcomes": [{"weight": 70, "text": "The rover drinks its fill.", "power": 8}, {"weight": 30, "text": "Bad timing.", "damage": 1}]
+        },
+        {
+          "label": "Collect the crust",
+          "power": 2,
+          "outcomes": [{"weight": 100, "text": "Minerals flake off in sheets.", "loot": [{"item": "secondary", "min": 7, "max": 12}]}]
+        }
+      ],
+      "trait": "geothermal"
+    },
+    {
+      "id": "faultline",
+      "name": "Open fault",
+      "text": "Yesterday this was one piece of ground.",
+      "weight": 14,
+      "choices": [
+        {
+          "label": "Mine the edge",
+          "power": 2,
+          "outcomes": [
+            {"weight": 70, "text": "Ore that has never seen daylight.", "loot": [{"item": "primary", "min": 12, "max": 18}]},
+            {"weight": 30, "text": "It moves again.", "loot": [{"item": "primary", "min": 3, "max": 6}], "damage": 1}
+          ]
+        },
+        {
+          "label": "Plant a sensor",
+          "power": 2,
+          "outcomes": [{"weight": 100, "text": "The readings come in at once.", "loot": [{"item": "data", "min": 2, "max": 3}]}]
+        }
+      ],
+      "trait": "unstable_crust"
+    }
+  ],
+  "events": [
+    {
+      "id": "storm",
+      "name": "Storm warning",
+      "text": "A storm front reaches the colony within the hour.",
+      "weight": 12,
+      "safe": 0,
+      "choices": [
+        {
+          "label": "Shut the mines down",
+          "outcomes": [{"weight": 100, "text": "Everyone waits it out indoors.", "morale": 2, "boostPercent": -50, "boostHours": 3}]
+        },
+        {
+          "label": "Work through it",
+          "outcomes": [
+            {"weight": 55, "text": "The crews hold on, and they are proud of it.", "morale": 8, "boostPercent": 25, "boostHours": 3},
+            {"weight": 45, "text": "Equipment is torn loose and people are hurt.", "morale": -12, "storage": -20}
+          ]
+        },
+        {"label": "Pay for shelters", "outcomes": [{"weight": 100, "text": "New shelters stand by the time it hits.", "morale": 10}], "credits": 400}
+      ]
+    },
+    {
+      "id": "chamber",
+      "name": "Sealed chamber",
+      "text": "Miners broke through into a chamber that was sealed from the inside.",
+      "weight": 8,
+      "safe": 2,
+      "choices": [
+        {
+          "label": "Send the scientists",
+          "outcomes": [
+            {"weight": 75, "text": "They come back with crates of notes.", "morale": 4, "loot": [{"item": "data", "min": 3, "max": 5}]},
+            {"weight": 25, "text": "They come back early and will not say why.", "morale": -6}
+          ]
+        },
+        {
+          "label": "Mine around it",
+          "outcomes": [{"weight": 100, "text": "The rock there is unusually rich.", "morale": 2, "boostPercent": 30, "boostHours": 4}]
+        },
+        {"label": "Seal it again", "outcomes": [{"weight": 100, "text": "People sleep better.", "morale": 3}]}
+      ]
+    },
+    {
+      "id": "wages",
+      "name": "Pay dispute",
+      "text": "The dock crews want a bonus before they load another crate.",
+      "weight": 12,
+      "safe": 1,
+      "choices": [
+        {"label": "Pay the bonus", "outcomes": [{"weight": 100, "text": "Work starts again within minutes.", "morale": 11}], "credits": 350},
+        {
+          "label": "Refuse",
+          "outcomes": [
+            {"weight": 40, "text": "They grumble, but they load.", "morale": -3},
+            {"weight": 60, "text": "They walk out for the day.", "morale": -10, "boostPercent": -40, "boostHours": 4}
+          ]
+        },
+        {
+          "label": "Hand out ore shares",
+          "outcomes": [{"weight": 100, "text": "They sell it among themselves and call it fair.", "morale": 9}],
+          "ore": 40
+        }
+      ]
+    },
+    {
+      "id": "newcomers",
+      "name": "Settler ship",
+      "text": "A ship full of families asks for permission to land.",
+      "weight": 10,
+      "safe": 1,
+      "choices": [
+        {
+          "label": "Welcome them",
+          "outcomes": [
+            {"weight": 70, "text": "They settle in quickly.", "morale": 5, "population": 15},
+            {"weight": 30, "text": "There are not enough beds.", "morale": -7, "population": 12}
+          ]
+        },
+        {"label": "Turn them away", "outcomes": [{"weight": 100, "text": "The ship moves on. Some people watch it go.", "morale": -3}]},
+        {
+          "label": "Build homes first",
+          "outcomes": [{"weight": 100, "text": "Everyone has a door to close.", "morale": 9, "population": 18}],
+          "credits": 600
+        }
+      ]
+    },
+    {
+      "id": "illness",
+      "name": "Cough in the ducts",
+      "text": "Half a shift is off sick, and the numbers are rising.",
+      "weight": 10,
+      "safe": 0,
+      "choices": [
+        {
+          "label": "Close the workshops",
+          "outcomes": [{"weight": 100, "text": "It burns out within the day.", "morale": 1, "boostPercent": -40, "boostHours": 4}]
+        },
+        {
+          "label": "Keep going",
+          "outcomes": [{"weight": 35, "text": "It passes by itself.", "morale": 2}, {"weight": 65, "text": "It spreads.", "morale": -10, "population": -10}]
+        },
+        {"label": "Buy medicine", "outcomes": [{"weight": 100, "text": "Everyone is back at work by morning.", "morale": 8}], "credits": 450}
+      ]
+    },
+    {
+      "id": "festival",
+      "name": "Founding day",
+      "text": "People want to mark the day the colony was founded.",
+      "weight": 9,
+      "safe": 1,
+      "choices": [
+        {"label": "Throw a festival", "outcomes": [{"weight": 100, "text": "They will talk about it for weeks.", "morale": 16}], "credits": 500},
+        {"label": "A quiet evening", "outcomes": [{"weight": 100, "text": "A few songs, an early night.", "morale": 3}]},
+        {
+          "label": "Open the stores",
+          "outcomes": [
+            {"weight": 85, "text": "The best party anyone remembers.", "morale": 13},
+            {"weight": 15, "text": "The fire was put out quickly.", "morale": 2, "storage": -15}
+          ],
+          "ore": 50
+        }
+      ]
+    },
+    {
+      "id": "vein",
+      "name": "New vein",
+      "text": "Survey drills found a second vein under the east side.",
+      "weight": 10,
+      "safe": 1,
+      "choices": [
+        {
+          "label": "Work double shifts",
+          "outcomes": [
+            {"weight": 65, "text": "Ore piles up faster than it can be moved.", "morale": -4, "boostPercent": 60, "boostHours": 5},
+            {"weight": 35, "text": "Tired people make mistakes.", "morale": -11, "boostPercent": 20, "boostHours": 3}
+          ]
+        },
+        {"label": "Steady pace", "outcomes": [{"weight": 100, "text": "A good few days of work.", "morale": 4, "boostPercent": 20, "boostHours": 5}]},
+        {
+          "label": "Hire specialists",
+          "outcomes": [{"weight": 100, "text": "They know exactly where to dig.", "morale": 3, "boostPercent": 70, "boostHours": 6}],
+          "credits": 500
+        }
+      ]
+    },
+    {
+      "id": "broker",
+      "name": "Travelling broker",
+      "text": "A broker offers sealed survey files in return for ore. No questions.",
+      "weight": 7,
+      "safe": 1,
+      "choices": [
+        {
+          "label": "Trade",
+          "outcomes": [
+            {"weight": 75, "text": "The files are real.", "morale": 2, "loot": [{"item": "data", "min": 4, "max": 6}]},
+            {"weight": 25, "text": "Blank pages.", "morale": -5}
+          ],
+          "ore": 60
+        },
+        {"label": "Decline", "outcomes": [{"weight": 100, "text": "The broker shrugs and leaves.", "morale": 1}]}
+      ]
+    },
+    {
+      "id": "quake",
+      "name": "Ground tremors",
+      "text": "Small quakes, closer together every hour.",
+      "weight": 14,
+      "safe": 0,
+      "choices": [
+        {
+          "label": "Evacuate the mines",
+          "outcomes": [{"weight": 100, "text": "The big one comes at noon. Nobody is below.", "morale": 4, "boostPercent": -60, "boostHours": 3}]
+        },
+        {
+          "label": "Shore up the tunnels",
+          "outcomes": [{"weight": 90, "text": "The props hold.", "morale": 9}, {"weight": 10, "text": "Most of the props hold.", "morale": -2, "storage": -10}],
+          "credits": 450
+        },
+        {
+          "label": "Ignore them",
+          "outcomes": [
+            {"weight": 45, "text": "They stop. The cracks show fresh ore.", "morale": 2, "boostPercent": 35, "boostHours": 4},
+            {"weight": 55, "text": "They do not stop.", "morale": -14, "population": -6, "storage": -25}
+          ]
+        }
+      ],
+      "trait": "unstable_crust"
+    },
+    {
+      "id": "spores",
+      "name": "Drifting spores",
+      "text": "Something from outside is growing on the greenhouse glass.",
+      "weight": 14,
+      "safe": 1,
+      "choices": [
+        {
+          "label": "Study it",
+          "outcomes": [
+            {"weight": 70, "text": "It is harmless, and very interesting.", "morale": 5, "loot": [{"item": "data", "min": 3, "max": 5}]},
+            {"weight": 30, "text": "It is not harmless.", "morale": -9, "population": -5}
+          ]
+        },
+        {"label": "Scrub it off", "outcomes": [{"weight": 100, "text": "A long, dull day.", "morale": 1}]},
+        {
+          "label": "Let it grow",
+          "outcomes": [
+            {"weight": 55, "text": "It cleans the air. People love it.", "morale": 12, "population": 6},
+            {"weight": 45, "text": "It blocks the vents.", "morale": -8}
+          ]
+        }
+      ],
+      "trait": "native_life"
+    },
+    {
+      "id": "whispers",
+      "name": "Voices in the ruins",
+      "text": "Night crews report hearing speech from the old walls.",
+      "weight": 14,
+      "safe": 1,
+      "choices": [
+        {
+          "label": "Send a team to listen",
+          "outcomes": [
+            {"weight": 65, "text": "They write all of it down.", "morale": -2, "loot": [{"item": "data", "min": 4, "max": 6}]},
+            {"weight": 35, "text": "Two of them refuse to leave.", "morale": -9}
+          ]
+        },
+        {
+          "label": "Move the night shift",
+          "outcomes": [{"weight": 100, "text": "Quieter, if a little slower.", "morale": 3, "boostPercent": -15, "boostHours": 4}]
+        },
+        {"label": "Hold a vigil", "outcomes": [{"weight": 100, "text": "Whatever it was, it stops.", "morale": 8}], "credits": 250}
+      ],
+      "trait": "ruins"
+    },
+    {
+      "id": "blackout",
+      "name": "Power cut",
+      "text": "The main line failed. There is enough left for homes or for mines.",
+      "weight": 10,
+      "safe": 0,
+      "choices": [
+        {
+          "label": "Power the homes",
+          "outcomes": [{"weight": 100, "text": "Warm, bright and idle.", "morale": 5, "boostPercent": -60, "boostHours": 2}]
+        },
+        {
+          "label": "Power the mines",
+          "outcomes": [{"weight": 100, "text": "The drills never stop. The heating does.", "morale": -9, "boostPercent": 15, "boostHours": 3}]
+        },
+        {"label": "Rent a generator", "outcomes": [{"weight": 100, "text": "Both, for a price.", "morale": 7}], "credits": 300}
+      ]
+    }
+  ]
+}

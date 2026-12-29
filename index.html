@@ -236,6 +236,25 @@
           </div>
         </div>
 
+        <button id="btn-rover" class="vw-btn vw-btn-amber vw-rover-pill hidden" type="button">Rover on the ground</button>
+
+        <!-- One planet from above: scans, rover and settling -->
+        <div id="planet-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="planet-title">
+          <div class="vw-modal vw-planet-modal">
+            <div class="vw-modal-header">
+              <div>
+                <h2 id="planet-title" class="vw-modal-title">PLANET</h2>
+                <p id="planet-sub" class="vw-modal-sub"></p>
+              </div>
+              <button id="btn-close-planet" class="vw-btn vw-btn-ghost" type="button">Close</button>
+            </div>
+            <div class="vw-planet-body">
+              <canvas id="planet-canvas" aria-label="Map of the planet's surface"></canvas>
+              <div id="planet-panel" class="vw-planet-panel"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Multiplayer Mode & Settings Modal -->
         <div id="mp-modal" data-testid="mp-modal" class="vw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mp-modal-title">
           <div class="vw-modal vw-modal-narrow">

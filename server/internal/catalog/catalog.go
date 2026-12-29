@@ -63,10 +63,10 @@ func OutpostUpgradeMaxLevel(track OutpostUpgradeTrack) int {
 }
 
 // OutpostUpgradeCost is the price of going from currentLevel to the next.
-func OutpostUpgradeCost(track OutpostUpgradeTrack, currentLevel int) int64 {
+func OutpostUpgradeCost(track OutpostUpgradeTrack, currentLevel, buildPercent int) int64 {
 	u, r := Rules.Outpost.Upgrades[track], Rules.Outpost
 	step := math.Max(0, float64(currentLevel-u.StartLevel))
-	return int64(math.Round(u.BaseCredits*math.Pow(r.UpgradeCostGrowth, step)/r.UpgradeCostRounding) * r.UpgradeCostRounding)
+	return int64(math.Round(u.BaseCredits*math.Pow(r.UpgradeCostGrowth, step)*float64(buildPercent)/100/r.UpgradeCostRounding) * r.UpgradeCostRounding)
 }
 
 func ComputeJumpDurationSec(distanceLY float64, isGulfCrossing bool, relayLinked bool) int {

@@ -21,14 +21,17 @@ import {
   getOutpostUpgradeMaxLevel,
   RESEARCH_LIST,
 } from '../src/sim-core/phase1-catalog';
+import { createProfile, createSites, createSurface, createVault, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import type { GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
 import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
+import { Explorer, siteEpochMs } from './explorer';
 
 type Step =
   | { do: 'command'; command: Record<string, unknown> & { type: string }; refused?: boolean }
   | { do: 'wait'; seconds: number }
+  | { do: 'orbit'; planetId: string }
   | { do: 'goto'; systemId: string; stationId: string | null }
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
   | { do: 'setCredits'; credits: number }
@@ -62,6 +65,10 @@ function readState(sim: VoidwrightSim) {
     research: [...snap.unlockedResearch],
     stats: snap.stats,
     outposts: snap.outposts,
+    planetInfo: snap.planetInfo,
+    expedition: snap.expedition,
+    planetRecords: save.planetRecords,
+    vaults: Object.values(save.deltas as any).flatMap((d: any) => d.openedVaultIds ?? []),
     fleet: snap.fleetShips.map(({ x: _x, y: _y, angle: _a, ...ship }) => ship),
     structures: snap.structures.map(({ id: _i, x: _x, y: _y, shield: _s, turretCooldown: _t, ...st }) => st),
     quotes: snap.activeMarketPrices,
@@ -75,6 +82,7 @@ function readState(sim: VoidwrightSim) {
 }
 
 function playScenario(sc: Scenario) {
+  VoidwrightSim.now = () => 1000 * siteEpochMs;
   let sim = edit(new VoidwrightSim(sc.seed), (s) => (s.player.credits = sc.credits));
   const out: Record<string, unknown> = {};
   for (const step of sc.steps) {
@@ -90,6 +98,9 @@ function playScenario(sc: Scenario) {
       }
       case 'wait':
         for (let i = 0; i < step.seconds; i++) sim['stepMacro'](1);
+        break;
+      case 'orbit':
+        new Explorer(sim).place(step.planetId);
         break;
       case 'goto':
         sim = edit(sim, (s) => {
@@ -162,6 +173,26 @@ function readTables(seed: number) {
       loot: h.derelicts.map((d) => d.loot),
     };
   }
+  const ground: Record<string, unknown> = {};
+  for (const star of generateArchipelago(seed, 1).stars.values()) {
+    if (star.security !== 'CORE') continue;
+    for (const planet of hydrateStarSystem(star).planets) {
+      const p = createProfile(planetSeed(star.seed, planet.id), planet, star.security);
+      const s = createSurface(p, planet, star.security);
+      const numbers = (m: Iterable<number>) => [...m].sort((a, b) => a - b).join();
+      ground[planet.id] = {
+        climate: [p.world, p.gravity, p.temperature, p.water, p.atmosphere, p.radiation, p.stability, p.habitability, p.width, p.height, p.risk],
+        traits: p.traits,
+        effects: p.effects,
+        terrain: s.terrain,
+        deposits: [...s.deposits].sort((a, b) => a[0] - b[0]).map(([h, d]) => `${h}:${d.resourceId}:${d.size}`).join(),
+        vents: numbers(s.vents),
+        fertile: numbers(s.fertile),
+        vault: s.vaultHex ?? -1,
+        sites: Object.fromEntries(createSites(p, s, 1000)),
+      };
+    }
+  }
   // The whole open map is too big to record system by system.
   const openMap: Record<string, { systems: number; relics: number }> = {};
   for (const star of generateArchipelago(seed).stars.values()) {
@@ -182,6 +213,8 @@ function readTables(seed: number) {
     stats,
     grids,
     systems,
+    ground,
+    vaults: [1, 2, 3, 4, 5, 6].map(createVault),
   };
 }
 

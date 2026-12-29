@@ -235,7 +235,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -324,6 +324,9 @@ func validate() error {
 		if u := Rules.Outpost.Upgrades[track]; u.MaxLevel <= u.StartLevel || u.BaseCredits <= 0 {
 			return fmt.Errorf("outpost upgrade %q is missing or incomplete", track)
 		}
+	}
+	if err := validatePlanets(); err != nil {
+		return err
 	}
 	return requireNonZero(Rules)
 }

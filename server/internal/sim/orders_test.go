@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
@@ -411,19 +412,20 @@ func TestOutpostProducesBothResources(t *testing.T) {
 	w := marketWorld(t)
 	ps := w.players["worker"]
 	ps.Outposts = []catalog.OutpostState{{
-		SystemID: catalog.CoreHomeSystemID, PrimaryResource: ferrite, SecondaryResource: catalog.ResourceSilicate,
+		SystemID: catalog.CoreHomeSystemID, PlanetID: "core-0-p0", PrimaryResource: ferrite, SecondaryResource: catalog.ResourceSilicate,
 		Richness: 1, ExtractorLevel: 1, StorageCapacity: 100, Storage: map[catalog.ResourceID]int{},
 	}}
 	op := &ps.Outposts[0]
+	ground := planet.Output(op, w.planetLocked(op.PlanetID).profile)
 	for i := 0; i < 600; i++ {
 		w.stepMacroLocked(1)
 	}
 	for rid, rate := range map[catalog.ResourceID]float64{ferrite: 0.085, catalog.ResourceSilicate: 0.035} {
-		if got := float64(op.Storage[rid]); math.Abs(got-rate*600) > 1.01 {
-			t.Fatalf("%s after 10 min = %v, want about %v", rid, got, rate*600)
+		if got := float64(op.Storage[rid]); math.Abs(got-rate*ground*600) > 1.01 {
+			t.Fatalf("%s after 10 min = %v, want about %v", rid, got, rate*ground*600)
 		}
 	}
-	for i := 0; i < 3600; i++ {
+	for i := 0; i < 7200; i++ {
 		w.stepMacroLocked(1)
 	}
 	if total := op.Storage[ferrite] + op.Storage[catalog.ResourceSilicate]; total != 100 {

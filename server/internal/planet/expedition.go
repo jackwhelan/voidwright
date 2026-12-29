@@ -1,0 +1,355 @@
+package planet
+
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/prng"
+)
+
+// What a player knows about a hex, as bits added to '0' and kept as one char for each hex.
+const (
+	knowRough = 1 << iota
+	knowTerrain
+	knowDeposits
+	knowSites // until sites move
+	explored
+)
+
+// passCovers is what each kind of detailed scan shows.
+var passCovers = map[string]byte{"minerals": knowDeposits, "terrain": knowTerrain, "signals": knowSites}
+
+// Ground is one planet as one player finds it.
+type Ground struct {
+	Planet  catalog.PlanetBody
+	Profile *Profile
+	Surface *Surface
+	Sites   map[int]string
+	Record  *catalog.PlanetRecord
+	Luck    func(what string) uint32 // seeds what choices lead to, and differs for each player
+}
+
+// Result of an action. Ended is "home", or "lost" when the haul stays behind.
+type Result struct {
+	Err         string
+	Message     string
+	Severity    string
+	Ended       string
+	VaultOpened bool
+}
+
+func refuse(format string, args ...any) Result { return Result{Err: fmt.Sprintf(format, args...)} }
+
+func knows(rec *catalog.PlanetRecord, hex int, bit byte) bool { return (rec.Known[hex]-'0')&bit != 0 }
+
+func learn(rec *catalog.PlanetRecord, hexes []int, bits byte) {
+	known := []byte(rec.Known)
+	for _, h := range hexes {
+		known[h] = '0' + ((known[h] - '0') | bits)
+	}
+	rec.Known = string(known)
+}
+
+func NewRecord(p *Profile, epoch int) *catalog.PlanetRecord {
+	return &catalog.PlanetRecord{Known: strings.Repeat("0", p.Width*p.Height), Epoch: epoch, Passes: []string{}, Used: []int{}, TraitsKnown: 1}
+}
+
+// Refresh clears what was known about sites once they have moved, and allows new scans.
+func Refresh(rec *catalog.PlanetRecord, epoch int) {
+	if rec.Epoch == epoch {
+		return
+	}
+	rec.Epoch, rec.Passes, rec.Used = epoch, []string{}, []int{}
+	known := []byte(rec.Known)
+	for i := range known {
+		known[i] = '0' + ((known[i] - '0') &^ knowSites)
+	}
+	rec.Known = string(known)
+}
+
+// Survey without a focus is the first rough scan. After that, each pass covers one thing in
+// one third of the planet.
+func Survey(g *Ground, focus string, sector int) Result {
+	rec, r := g.Record, catalog.Planets.Rules
+	hasRough := knows(rec, 0, knowRough)
+	if focus == "" {
+		if hasRough {
+			return refuse("You already have a rough map of this planet.")
+		}
+		all := make([]int, len(rec.Known))
+		for i := range all {
+			all[i] = i
+		}
+		learn(rec, all, knowRough)
+		return Result{Message: "Rough map of " + g.Planet.Name + " complete. Choose what to look at closely.", Severity: "success"}
+	}
+	covers, ok := passCovers[focus]
+	if !ok || sector < 0 || sector >= r.SurveySectors {
+		return refuse("Unknown survey pass.")
+	}
+	if !hasRough {
+		return refuse("Make a rough scan first.")
+	}
+	if len(rec.Passes) >= r.SurveyPasses {
+		return refuse("No detailed passes left until the sites change.")
+	}
+	key := fmt.Sprintf("%s:%d", focus, sector)
+	if slices.Contains(rec.Passes, key) {
+		return refuse("You have already scanned that.")
+	}
+	rec.Passes = append(rec.Passes, key)
+	from, to := sector*g.Profile.Width/r.SurveySectors, (sector+1)*g.Profile.Width/r.SurveySectors
+	var hexes []int
+	for i := range len(rec.Known) {
+		if col := i % g.Profile.Width; col >= from && col < to {
+			hexes = append(hexes, i)
+		}
+	}
+	learn(rec, hexes, covers)
+	if focus == "terrain" {
+		rec.TraitsKnown = min(len(g.Profile.Traits), rec.TraitsKnown+1)
+	}
+	return Result{Message: fmt.Sprintf("Detailed %s pass complete. %d left.", focus, r.SurveyPasses-len(rec.Passes)), Severity: "success"}
+}
+
+func (g *Ground) terrain(hex int) catalog.Terrain {
+	return catalog.TerrainByChar[g.Surface.Terrain[hex]]
+}
+
+func Start(g *Ground, hex int) (*catalog.Expedition, Result) {
+	r := catalog.Planets.Rover
+	if hex < 0 || hex >= len(g.Record.Known) {
+		return nil, refuse("Pick a place to land.")
+	}
+	if !knows(g.Record, hex, knowRough) {
+		return nil, refuse("Scan the planet before landing.")
+	}
+	if g.terrain(hex).Rough != "L" {
+		return nil, refuse("The lander needs flat, solid ground.")
+	}
+	power := r.Power - g.Profile.Radiation*r.PowerPerRadiation
+	if slices.Contains(g.Profile.Traits, "magnetic_storms") {
+		power -= r.StormPower
+	}
+	e := &catalog.Expedition{PlanetID: g.Planet.ID, Landing: hex, Hex: hex, Power: power, MaxPower: power, Hull: r.Hull,
+		Haul: map[catalog.ResourceID]int{}, Log: "The rover rolls off the ramp."}
+	arrive(g, e)
+	return e, Result{Message: "Rover landed on " + g.Planet.Name + ".", Severity: "info"}
+}
+
+func arrive(g *Ground, e *catalog.Expedition) {
+	radius := 1
+	if g.terrain(e.Hex).Rough == "H" {
+		radius = 2
+	}
+	learn(g.Record, Within(e.Hex, radius, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|knowSites|explored)
+	seen := 0
+	for i := range len(g.Record.Known) {
+		if knows(g.Record, i, explored) {
+			seen++
+		}
+	}
+	if seen >= catalog.Planets.Rules.TraitsKnownAfterHexes {
+		g.Record.TraitsKnown = len(g.Profile.Traits)
+	}
+	e.Site = nil
+	if site, ok := g.Sites[e.Hex]; ok && !slices.Contains(g.Record.Used, e.Hex) {
+		e.Site = &site
+	}
+}
+
+// checkRover ends the expedition if the rover is wrecked, or out of power away from the lander.
+func checkRover(g *Ground, e *catalog.Expedition) Result {
+	if e.Hull <= 0 {
+		return Result{Ended: "lost", Severity: "danger", Message: "The rover is wrecked. A recovery drone brings back the shell, not the haul."}
+	}
+	if e.Hex == e.Landing || e.Site != nil || e.Vault != nil {
+		return Result{}
+	}
+	for _, h := range Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true) {
+		if e.Power >= g.terrain(h).Cost {
+			return Result{}
+		}
+	}
+	return Result{Ended: "lost", Severity: "danger", Message: "The rover is out of power. A recovery drone lifts it out, but the haul stays behind."}
+}
+
+func Move(g *Ground, e *catalog.Expedition, hex int) Result {
+	if e.Vault != nil {
+		return refuse("The rover is inside a vault.")
+	}
+	if !slices.Contains(Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true), hex) {
+		return refuse("The rover moves one hex at a time.")
+	}
+	t := g.terrain(hex)
+	if e.Power < t.Cost {
+		return refuse("Not enough power to cross %s.", strings.ToLower(t.Name))
+	}
+	e.Power -= t.Cost
+	e.Hex, e.Log = hex, ""
+	arrive(g, e)
+	return checkRover(g, e)
+}
+
+// load takes what fits and returns what that was, in words.
+func load(e *catalog.Expedition, loot []goods) string {
+	var got []string
+	for _, l := range loot {
+		res := catalog.Resources[l.id]
+		free := catalog.Planets.Rover.Capacity - modular.ComputeStorageVolume(e.Haul)
+		take := min(l.n, int(math.Floor((free+1e-9)/res.VolumePerUnit)))
+		if take <= 0 {
+			continue
+		}
+		e.Haul[l.id] += take
+		got = append(got, fmt.Sprintf("%d %s", take, res.Name))
+	}
+	switch {
+	case len(got) > 0:
+		return " Loaded " + strings.Join(got, ", ") + "."
+	case len(loot) > 0:
+		return " The rover is full."
+	}
+	return ""
+}
+
+// ResolveSite acts on the site the rover stands at. Choice -1 leaves it alone.
+func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) Result {
+	if e.Site == nil || e.Vault != nil {
+		return refuse("There is nothing to decide here.")
+	}
+	if choice == -1 {
+		e.Site, e.Log = nil, "You leave it alone."
+		return checkRover(g, e)
+	}
+	if *e.Site == "vault" {
+		if choice != 0 {
+			return refuse("Unknown choice.")
+		}
+		if vaultOpen {
+			return refuse("This vault has already been emptied.")
+		}
+		if e.Power < catalog.Planets.Vault.EntryPower {
+			return refuse("Not enough power to open the outer door.")
+		}
+		e.Power -= catalog.Planets.Vault.EntryPower
+		e.Vault = NewVault(g.Luck("vault"))
+		e.Log = "The outer door grinds shut behind the rover."
+		return Result{}
+	}
+	choices := catalog.Sites[*e.Site].Choices
+	if choice < 0 || choice >= len(choices) {
+		return refuse("Unknown choice.")
+	}
+	option := choices[choice]
+	if e.Power < option.Power {
+		return refuse("That takes %d power.", option.Power)
+	}
+	rng := prng.NewSeededRng(g.Luck(fmt.Sprintf("site:%d:%d:%d", g.Record.Epoch, e.Hex, choice)))
+	out := pickWeighted(rng, option.Outcomes, func(o catalog.SiteOutcome) int { return o.Weight })
+	e.Power = min(e.MaxPower, e.Power-option.Power+out.Power)
+	e.Hull -= out.Damage
+	e.Log = out.Text + load(e, rollLoot(rng, out.Loot, g.Planet))
+	g.Record.Used = append(g.Record.Used, e.Hex)
+	e.Site = nil
+	return checkRover(g, e)
+}
+
+func PlayVault(g *Ground, e *catalog.Expedition, action string, hex int, vaultOpen, inCore bool) Result {
+	if e.Vault == nil {
+		return refuse("The rover is not in a vault.")
+	}
+	if action == "leave" {
+		e.Vault, e.Log = nil, "You back out. The vault resets itself."
+		return checkRover(g, e)
+	}
+	if action != "move" && action != "power" && action != "wait" {
+		return refuse("Unknown action.")
+	}
+	r := stepVault(e.Vault, action, hex)
+	if r.err != "" {
+		return Result{Err: r.err}
+	}
+	if r.won {
+		e.Vault, e.Site = nil, nil
+		if vaultOpen {
+			e.Log = "Someone reached the core before you. It is empty."
+			return checkRover(g, e)
+		}
+		d := catalog.Planets.Vault
+		loot := d.OuterLoot
+		if inCore {
+			loot = d.CoreLoot
+		}
+		e.Log = "The core opens." + load(e, rollLoot(prng.NewSeededRng(g.Luck("vault-loot")), slices.Concat(loot, d.Loot), g.Planet))
+		res := checkRover(g, e)
+		res.VaultOpened = true
+		return res
+	}
+	e.Log = ""
+	if r.hits > 0 {
+		e.Log = "A guard strikes the rover."
+	}
+	if e.Hull -= r.hits; e.Hull > 0 && r.closed {
+		e.Vault, e.Site = nil, nil
+		e.Log = "Out of time. The vault pushes the rover out and locks itself."
+	}
+	return checkRover(g, e)
+}
+
+// Info is what a player knows about a planet. rec is nil if they have never scanned it.
+func Info(p *Profile, rec *catalog.PlanetRecord) catalog.PlanetInfo {
+	known := 1
+	if rec != nil {
+		known = min(len(p.Traits), rec.TraitsKnown)
+	}
+	return catalog.PlanetInfo{
+		World: p.World, Gravity: p.Gravity, Temperature: p.Temperature, Water: p.Water, Atmosphere: p.Atmosphere,
+		Radiation: p.Radiation, Stability: p.Stability, Habitability: p.Habitability,
+		Traits: p.Traits[:known], HiddenTraits: len(p.Traits) - known, Surveyed: rec != nil && knows(rec, 0, knowRough),
+	}
+}
+
+// View leaves out ground the player has not seen, so a modified client cannot show it.
+func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *catalog.SurfaceView {
+	s, rec := g.Surface, g.Record
+	tiles := make([]byte, len(rec.Known))
+	features := map[int]catalog.SurfaceFeature{}
+	for i := range tiles {
+		switch {
+		case knows(rec, i, knowTerrain):
+			tiles[i] = s.Terrain[i]
+		case knows(rec, i, knowRough):
+			tiles[i] = g.terrain(i).Rough[0]
+		default:
+			tiles[i] = '?'
+		}
+		var f catalog.SurfaceFeature
+		if d, ok := s.Deposits[i]; ok && knows(rec, i, knowDeposits) {
+			f.Deposit = &d
+		}
+		f.Vent = s.Vents[i] && knows(rec, i, knowTerrain)
+		f.Fertile = s.Fertile[i] && knows(rec, i, knowTerrain)
+		if site, ok := g.Sites[i]; ok && knows(rec, i, knowSites) {
+			f.Site = "signal"
+			if knows(rec, i, explored) {
+				f.Site = site
+			}
+			f.Used = slices.Contains(rec.Used, i) || (site == "vault" && vaultOpen)
+		}
+		if f != (catalog.SurfaceFeature{}) {
+			features[i] = f
+		}
+	}
+	return &catalog.SurfaceView{PlanetID: g.Planet.ID, Width: s.Width, Height: s.Height, Known: rec.Known, Tiles: string(tiles),
+		Features: features, Passes: rec.Passes, Epoch: rec.Epoch, Settlements: settlements}
+}
+
+// HashLuck seeds an outcome from the planet alone, as solo does.
+func HashLuck(seed uint32, what string) uint32 {
+	return prng.HashString(fmt.Sprintf("%d:%s", seed, what))
+}

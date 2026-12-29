@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
@@ -137,6 +138,7 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance),
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
+		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, ColonyLimit: colonyLimit(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, OnlineCount: onlineCount, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft,
@@ -159,7 +161,7 @@ func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
 		{ID: "m8", Label: "Construct a 5x5 Modular Orbital Station", Done: f["m8"]},
 		{ID: "m9", Label: "Link a Jump Relay across a Void Gulf", Done: f["m9"]},
 		{ID: "m10", Label: "Commission an Automated AI Fleet Ship", Done: f["m10"]},
-		{ID: "m11", Label: "Evolve an Outpost into a Living Colony", Done: f["m11"]},
+		{ID: "m11", Label: "Explore a planet and found a colony", Done: f["m11"]},
 	}
 }
 
@@ -194,13 +196,20 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "RESEARCH_BLUEPRINT" && head.Type != "UPGRADE_OUTPOST" && head.Type != "EVOLVE_COLONY" &&
+		head.Type != "RESEARCH_BLUEPRINT" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
 
 	inst := w.ensureSystem(ps.CurrentSystemID)
 	stats := w.computeStats(ps)
+
+	if handled, err := w.dispatchPlanetLocked(ps, inst, head.Type, raw); handled {
+		if head.Type != "VIEW_PLANET" {
+			w.savePlayerLocked(context.Background(), ps)
+		}
+		return err
+	}
 
 	switch head.Type {
 	case "SELECT_TARGET":
@@ -499,6 +508,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 					Tier: catalog.OutpostTierOutpost, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
 					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: catalog.Rules.Outpost.BaseStorage,
 				})
+				planet.InitOutpost(&ps.Outposts[len(ps.Outposts)-1], w.planetLocked(pl.ID).profile)
 				ps.MilestonesFlags["m7"] = true
 				w.recordLedger(context.Background(), "deploy_outpost", []store.LedgerEntry{
 					{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
@@ -516,14 +526,6 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		}
 		_ = json.Unmarshal(raw, &c)
 		if err := w.upgradeOutpostLocked(ps, c.OutpostID, c.Upgrade); err != nil {
-			return err
-		}
-	case "EVOLVE_COLONY":
-		var c struct {
-			OutpostID string `json:"outpostId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		if err := w.evolveColonyLocked(ps, c.OutpostID); err != nil {
 			return err
 		}
 	case "COLLECT_OUTPOST":
@@ -780,6 +782,9 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 // initiateJumpLocked starts charging the drive. maxToll is the relay toll the player was
 // shown, if the client sent one; tolls themselves are only charged on departure.
 func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShipStats, targetID string, maxToll *int64) *CmdError {
+	if ps.Expedition != nil {
+		return &CmdError{Code: "CONFLICT", Message: "Bring your rover back aboard before jumping."}
+	}
 	target, ok := w.stars[targetID]
 	cur := w.stars[ps.CurrentSystemID]
 	if !ok || target.ID == cur.ID {
@@ -1009,7 +1014,7 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 	if curLvl >= maxLvl {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s already at max level.", track)}
 	}
-	cost := catalog.OutpostUpgradeCost(track, curLvl)
+	cost := catalog.OutpostUpgradeCost(track, curLvl, op.BuildPercent)
 	if ps.Player.Credits < cost {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to upgrade %s.", cost, track)}
 	}
@@ -1032,46 +1037,6 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 		{Account: "npc:treasury", Asset: "credits", Credit: cost},
 	})
 	w.pushEvent(ps, "success", fmt.Sprintf("Upgraded %s %s to L%d.", op.PlanetName, track, curLvl+1))
-	return nil
-}
-
-func (w *World) evolveColonyLocked(ps *PlayerSession, outpostID string) *CmdError {
-	if !hasResearch(ps, catalog.ResearchColonyHabitats) {
-		return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
-	}
-	var op *catalog.OutpostState
-	for i := range ps.Outposts {
-		if ps.Outposts[i].ID == outpostID {
-			op = &ps.Outposts[i]
-			break
-		}
-	}
-	if op == nil || op.Tier == catalog.OutpostTierColony {
-		return &CmdError{Code: "INVALID_INPUT", Message: "Outpost cannot be evolved."}
-	}
-	star := w.stars[op.SystemID]
-	_, relaySys := w.relayLinksLocked(ps.ID)
-	if star.Security != catalog.SecurityCore && !relaySys[op.SystemID] {
-		return &CmdError{Code: "FORBIDDEN", Message: "Link system to Jump Relay Network before evolving a Frontier Colony."}
-	}
-	cost := catalog.Rules.Colony.EvolveCredits
-	if ps.Player.Credits < cost {
-		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to evolve colony.", cost)}
-	}
-	ps.Player.Credits -= cost
-	op.Tier = catalog.OutpostTierColony
-	if op.HabitatLevel < 1 {
-		op.HabitatLevel = 1
-	}
-	op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)
-	op.StorageCapacity += catalog.Rules.Colony.StorageBonus
-	w.nudgeMarketTowardDemandLocked(op.SystemID)
-	ps.MilestonesFlags["m11"] = true
-	w.recordLedger(context.Background(), "evolve_colony", []store.LedgerEntry{
-		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
-		{Account: "npc:treasury", Asset: "credits", Credit: cost},
-	})
-	w.pushEvent(ps, "success", op.PlanetName+" evolved into a Living Colony!")
 	return nil
 }
 

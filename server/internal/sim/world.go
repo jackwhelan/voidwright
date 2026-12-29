@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
@@ -40,6 +41,9 @@ type PlayerSession struct {
 	FleetUnpaid       bool
 	OfflineSec        float64 // time away; production stops after Rules.Player.OfflineHours
 	Connections       int     // open sockets
+	PlanetRecords     map[string]*catalog.PlanetRecord
+	Expedition        *catalog.Expedition
+	ViewedPlanet      string  // whose map the client has open
 	CombatLeft        float64 // seconds until the player counts as out of combat
 	LingerLeft        float64 // seconds a disconnected ship remains in the world
 }
@@ -94,6 +98,10 @@ type World struct {
 	nextWreckID      int64
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
+	surfaceSecret    string
+	planets          map[string]*planetData // worked out when first needed
+	openedVaults     map[string]bool        // planet ID -> emptied for good
+	now              func() time.Time
 }
 
 func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
@@ -115,6 +123,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		systems:          make(map[string]*SystemInstance),
 		players:          make(map[string]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
+		planets:          make(map[string]*planetData),
+		openedVaults:     make(map[string]bool),
+		now:              time.Now,
 		reserves:         make(map[string]map[catalog.ResourceID]*catalog.OreReserve),
 		discoveries:      make(map[string]catalog.SystemDiscovery),
 		sharedStructures: make([]catalog.SharedModularStructure, 0),
@@ -160,6 +171,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		var d catalog.SystemDelta
 		if json.Unmarshal([]byte(js), &d) == nil {
 			w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0}
+			for _, id := range d.OpenedVaultIDs {
+				w.openedVaults[id] = true
+			}
 		}
 	}
 	if disc, err := w.store.LoadDiscoveries(ctx); err == nil {
@@ -205,6 +219,17 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.Outposts != nil {
 					ps.Outposts = saved.Outposts
 				}
+				for i := range ps.Outposts {
+					if op := &ps.Outposts[i]; op.BuildPercent == 0 { // from before planets had surfaces
+						if d := w.planetLocked(op.PlanetID); d != nil {
+							planet.InitOutpost(op, d.profile)
+						}
+					}
+				}
+				if saved.PlanetRecords != nil {
+					ps.PlanetRecords = saved.PlanetRecords
+				}
+				ps.Expedition = saved.Expedition
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -266,6 +291,8 @@ type persistedPlayerState struct {
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
+	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"`
+	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
 }
 
 func defaultEquipped() map[catalog.ModuleSlot]string {
@@ -321,6 +348,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		NextEventID:       1,
 		NextOutpostID:     1,
 		NextFleetID:       1,
+		PlanetRecords:     make(map[string]*catalog.PlanetRecord),
 		Warehouses:        make(map[string]map[catalog.ResourceID]int),
 		ExchangeAllowance: newAllowance(),
 	}
@@ -446,6 +474,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
 		OfflineSec:        ps.OfflineSec,
+		PlanetRecords:     ps.PlanetRecords,
+		Expedition:        ps.Expedition,
 	}
 	b, _ := json.Marshal(st)
 	jt := ""
@@ -501,7 +531,14 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 			returned = append(returned, d.ID)
 		}
 	}
+	var opened []string
+	for _, pl := range inst.State.Planets {
+		if w.openedVaults[pl.ID] {
+			opened = append(opened, pl.ID)
+		}
+	}
 	delta := catalog.SystemDelta{
+		OpenedVaultIDs:      opened,
 		Charted:             true,
 		AsteroidAmounts:     astAmounts,
 		DestroyedDroneIDs:   destroyed,
@@ -918,11 +955,17 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 	}
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
+		d := w.planetLocked(op.PlanetID)
+		if op.Tier == catalog.OutpostTierColony {
+			if msg := planet.StepColony(op, d.profile, d.body, dt); msg != "" {
+				w.pushEvent(ps, "warn", msg)
+			}
+		}
 		// Radiation and storms cut output unless defense levels or escorts cover them.
 		exposed := max(0, w.stars[op.SystemID].HazardLevel-op.DefenseLevel-escorts[op.SystemID])
 		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) *
 			(1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) * op.Richness * bonus *
-			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard)
+			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard) * planet.Output(op, d.profile)
 		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, r.PrimaryPerSec*rate*dt)
 		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, r.SecondaryPerSec*rate*dt)
 		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
@@ -932,12 +975,12 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 			continue
 		}
 		hab := float64(op.HabitatLevel)
-		popCap := c.BasePopulation + hab*c.PopulationPerHabitatLevel
+		popCap := planet.PopulationCap(op, d.profile)
 		if op.Population < popCap {
-			op.Population = math.Min(popCap, op.Population+(c.GrowthPerSec+hab*c.GrowthPerHabitatLevelPerSec)*dt)
+			op.Population = math.Min(popCap, op.Population+(c.GrowthPerSec+hab*c.GrowthPerHabitatLevelPerSec)*float64(d.profile.Effects.Growth)/100*float64(op.SiteGrowth)/100*planet.MoraleMult(op)*dt)
 		}
 		op.TaxPoolCredits += (op.Population / c.ResidentsPerCreditPerSec) * (1 + hab*c.TaxPerHabitatLevel) *
-			(1 + float64(op.DefenseLevel)*c.TaxPerDefenseLevel) * dt
+			(1 + float64(op.DefenseLevel)*c.TaxPerDefenseLevel) * float64(d.profile.Effects.Wages) / 100 * planet.MoraleMult(op) * dt
 		if op.TaxPoolCredits >= c.TaxPayoutCredits {
 			payout := int64(math.Floor(op.TaxPoolCredits))
 			op.TaxPoolCredits -= float64(payout)

@@ -11,6 +11,7 @@ import {
 } from './catalog';
 import {
   clampMarketMultiplier,
+  createMarketMultipliers,
   computeRelayLinks,
   getMarketQuotes,
   getOrCreateMarket,
@@ -44,7 +45,9 @@ import {
 import {
   FLEET_SHIP_DEFS,
   getOutpostDeployCost,
+  getColonyLimit,
   getOutpostUpgradeCost,
+  getSettlementCost,
   getOutpostUpgradeMaxLevel,
   RESEARCH_TREE,
   STRUCTURE_DOCK_RADIUS,
@@ -74,6 +77,7 @@ import type {
   MiningEstimate,
   ModularStructure,
   OutpostState,
+  PlanetBody,
   OutpostUpgradeTrack,
   PlayerState,
   ResearchId,
@@ -88,6 +92,34 @@ import type {
 } from './types';
 import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics } from './universe';
 
+import {
+  answerColonyEvent,
+  checkSettlementHex,
+  currentSites,
+  getEventChoice,
+  groundBonus,
+  haulVolume,
+  moveRover,
+  newOutpostGround,
+  newRecord,
+  planetInfo,
+  playVault,
+  refreshRecord,
+  resolveSite,
+  scheduleColonyEvent,
+  startExpedition,
+  survey,
+  surfaceView,
+  type Expedition,
+  type Ground,
+  type GroundResult,
+  type PlanetRecord,
+  type SurfaceView,
+  type SurveyFocus,
+} from './expedition';
+import { createProfile, createSurface, PLANET_RULES, planetSeed, type PlanetProfile, type PlanetSurface } from './planets';
+import { hashString } from './prng';
+
 export { computeJumpDurationSec, formatEta } from './queries';
 
 const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
@@ -97,7 +129,7 @@ const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
   'SELECT_TARGET',
   'RESEARCH_BLUEPRINT',
   'UPGRADE_OUTPOST',
-  'EVOLVE_COLONY',
+  'RESOLVE_COLONY_EVENT',
   'REASSIGN_FLEET_SHIP',
   'DECOMMISSION_FLEET_SHIP',
 ]);
@@ -192,6 +224,15 @@ export class VoidwrightSim {
   private nextOutpostId = 1;
   private nextStructureId = 1;
   private nextFleetShipId = 1;
+
+  private planetRecords: Record<string, PlanetRecord> = {};
+  private expedition: Expedition | null = null;
+  private viewedPlanetId: string | null = null;
+  private surfaceCache: { key: string; view: SurfaceView } | null = null;
+  private planetCache = new Map<string, { star: StarSystemDef; planet: PlanetBody; profile: PlanetProfile; surface: PlanetSurface }>();
+
+  /** The clock that decides when sites on planets move. */
+  static now: () => number = Date.now;
 
   private statsTracker = {
     systemsCharted: 0,
@@ -572,8 +613,46 @@ export class VoidwrightSim {
         this.upgradeOutpost(cmd.outpostId, cmd.upgrade);
         break;
 
-      case 'EVOLVE_COLONY':
-        this.evolveColony(cmd.outpostId);
+      case 'FOUND_SETTLEMENT':
+        this.foundSettlement(cmd.outpostId, cmd.hex);
+        break;
+
+      case 'RESOLVE_COLONY_EVENT':
+        this.resolveColonyEvent(cmd.outpostId, cmd.choice);
+        break;
+
+      case 'VIEW_PLANET':
+        this.viewedPlanetId = cmd.planetId;
+        break;
+
+      case 'SURVEY_PLANET':
+        this.surveyPlanet(cmd.planetId, cmd.focus, cmd.sector);
+        break;
+
+      case 'START_EXPEDITION':
+        this.startExpedition(cmd.planetId, cmd.hex);
+        break;
+
+      case 'MOVE_ROVER':
+        this.driveRover((g, e) => moveRover(g, e, cmd.hex));
+        break;
+
+      case 'RESOLVE_SITE':
+        this.driveRover((g, e) => resolveSite(g, e, cmd.choice, this.isVaultOpen(e.planetId)));
+        break;
+
+      case 'VAULT_ACTION':
+        this.driveRover((g, e) =>
+          playVault(g, e, cmd.action, cmd.hex ?? -1, this.isVaultOpen(e.planetId), this.activeSystem.star.security === 'CORE'),
+        );
+        break;
+
+      case 'END_EXPEDITION':
+        this.driveRover((_g, e) =>
+          e.hex === e.landing && !e.vault
+            ? { ended: 'home' }
+            : { ended: 'lost', message: 'The rover is lifted out in a hurry. Its haul stays behind.', severity: 'warn' },
+        );
         break;
 
       case 'COLLECT_OUTPOST':
@@ -651,6 +730,7 @@ export class VoidwrightSim {
           this.statsTracker.totalCreditsEarned += amount;
         },
         pushEvent: (severity, message) => this.pushEvent(severity, message),
+        planetOf: (op) => this.planetData(op.planetId)!,
         simTime: this.simTime,
         eventCooldowns: this.eventCooldowns,
         suppressEvents,
@@ -1198,6 +1278,10 @@ export class VoidwrightSim {
       p.cargo = {};
     }
 
+    if (this.expedition) {
+      this.expedition = null;
+      this.pushEvent('warn', 'Your rover and its haul were left behind.');
+    }
     this.persistCurrentSystemDelta();
 
     if (inCore) {
@@ -1290,6 +1374,10 @@ export class VoidwrightSim {
   }
 
   private initiateJump(targetSystemId: string): void {
+    if (this.expedition) {
+      this.pushEvent('warn', 'Bring your rover back aboard before jumping.');
+      return;
+    }
     const assessment = this.getJumpAssessment(targetSystemId);
     if (!assessment.canJump) {
       this.pushEvent('warn', `Jump blocked: ${assessment.reason}`);
@@ -1575,6 +1663,7 @@ export class VoidwrightSim {
       extractAccumPrimary: 0,
       extractAccumSecondary: 0,
       taxPoolCredits: 0,
+      ...newOutpostGround(this.planetData(planet.id)!.profile),
     };
     this.outposts.push(op);
     this.milestonesFlags.deployedOutpost = true;
@@ -1586,7 +1675,7 @@ export class VoidwrightSim {
     if (!op) return;
     if (!['extractor', 'refinery', 'habitat', 'defense'].includes(upgrade)) return;
     if (upgrade === 'habitat' && op.tier !== 'colony') {
-      this.pushEvent('warn', 'Evolve this outpost into a Living Colony before expanding Habitats.');
+      this.pushEvent('warn', 'Found a colony here before expanding Habitats.');
       return;
     }
 
@@ -1604,7 +1693,7 @@ export class VoidwrightSim {
       return;
     }
 
-    const cost = getOutpostUpgradeCost(upgrade, currentLevel);
+    const cost = getOutpostUpgradeCost(upgrade, currentLevel, op.buildPercent);
     if (this.player.credits < cost) {
       this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to upgrade ${upgrade} to L${currentLevel + 1}.`);
       return;
@@ -1628,36 +1717,182 @@ export class VoidwrightSim {
     this.pushEvent('success', `Upgraded ${op.planetName} ${upgrade} to L${currentLevel + 1} (-${cost.toLocaleString()} cr).`);
   }
 
-  private evolveColony(outpostId: string): void {
-    if (!this.unlockedResearch.includes('colony_habitats')) {
-      this.pushEvent('warn', 'Research "Closed-Loop Colony Domes" to evolve Living Colonies.');
-      return;
-    }
+  /** Settles an outpost's people on a hex the player has explored. Colonies from before there were maps move in for free. */
+  private foundSettlement(outpostId: string, hex: number): void {
     const op = this.outposts.find((o) => o.id === outpostId);
-    if (!op || op.tier === 'colony') return;
-    const star = this.stars.get(op.systemId);
-    if (!star) return;
-
-    const linked = star.security === 'CORE' || isSystemInRelayNetwork(op.systemId, this.structures);
-    if (!linked) {
-      this.pushEvent('warn', `Link ${star.name} to your Jump Relay Network before evolving a Frontier Colony.`);
+    if (!op || op.hex !== undefined) return;
+    if (op.systemId !== this.activeSystem.star.id) {
+      this.pushEvent('warn', `Fly to ${op.systemName} to found a colony there.`);
       return;
     }
-
-    const cost = RULES.colony.evolveCredits;
+    const star = this.activeSystem.star;
+    const moving = op.tier === 'colony';
+    const cost = moving ? 0 : getSettlementCost(op.buildPercent);
+    if (!moving) {
+      if (!this.unlockedResearch.includes('colony_habitats')) {
+        this.pushEvent('warn', 'Research "Closed-Loop Colony Domes" to found colonies.');
+        return;
+      }
+      if (star.security !== 'CORE' && !isSystemInRelayNetwork(op.systemId, this.structures)) {
+        this.pushEvent('warn', `Link ${star.name} to your Jump Relay Network before founding a colony here.`);
+        return;
+      }
+      const limit = getColonyLimit(this.unlockedResearch);
+      if (this.outposts.filter((o) => o.tier === 'colony').length >= limit) {
+        this.pushEvent('warn', `You can run ${limit} colonies. Research allows more.`);
+        return;
+      }
+    }
+    const ground = this.groundOf(op.planetId, false);
+    const refusal = ground ? checkSettlementHex(ground, hex, []) : 'Explore the ground with a rover before settling on it.';
+    if (!ground || refusal) {
+      this.pushEvent('warn', refusal!);
+      return;
+    }
     if (this.player.credits < cost) {
-      this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to evolve ${op.planetName} into a Living Colony.`);
+      this.pushEvent('warn', `Need ${cost.toLocaleString()} cr to found a colony on ${op.planetName}.`);
       return;
     }
 
     this.player.credits -= cost;
-    op.tier = 'colony';
-    op.habitatLevel = Math.max(1, op.habitatLevel);
-    op.population = Math.max(RULES.colony.startPopulation, op.population);
-    op.storageCapacity += RULES.colony.storageBonus;
-    this.milestonesFlags.evolvedColony = true;
-    nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
-    this.pushEvent('success', `${op.planetName} evolved into a Living Colony (-${cost.toLocaleString()} cr)!`);
+    const bonus = groundBonus(ground.surface, hex);
+    op.hex = hex;
+    op.siteOutput = bonus.output;
+    op.siteGrowth = bonus.growth;
+    if (!moving) {
+      op.tier = 'colony';
+      op.habitatLevel = Math.max(1, op.habitatLevel);
+      op.population = Math.max(RULES.colony.startPopulation, op.population);
+      op.storageCapacity += RULES.colony.storageBonus;
+      scheduleColonyEvent(op, ground.profile);
+      this.milestonesFlags.evolvedColony = true;
+      nudgeMarketTowardColonyDemand(this.markets, star, this.outposts);
+    }
+    this.pushEvent('success', `Colony founded on ${op.planetName}${cost > 0 ? ` (-${cost.toLocaleString()} cr)` : ''}!`);
+  }
+
+  private resolveColonyEvent(outpostId: string, choice: number): void {
+    const op = this.outposts.find((o) => o.id === outpostId);
+    const option = op && getEventChoice(op, choice);
+    if (!op || !option) return;
+    const cost = option.credits ?? 0;
+    if (this.player.credits < cost) {
+      this.pushEvent('warn', `That costs ${cost.toLocaleString()} cr.`);
+      return;
+    }
+    const { planet, profile } = this.planetData(op.planetId)!;
+    const r = answerColonyEvent(op, profile, planet, choice);
+    if (!r.error) this.player.credits -= cost;
+    this.pushEvent(r.severity ?? 'warn', r.error ?? `${op.planetName}: ${r.message}`);
+  }
+
+  // ---- Planets and expeditions
+
+  private planetData(planetId: string) {
+    const cached = this.planetCache.get(planetId);
+    if (cached) return cached;
+    const star = this.stars.get(planetId.replace(/-p\d+$/, ''));
+    const planet = star && hydrateStarSystem(star).planets.find((p) => p.id === planetId);
+    if (!star || !planet) return undefined;
+    const profile = createProfile(planetSeed(star.seed, planetId), planet, star.security);
+    const made = { star, planet, profile, surface: createSurface(profile, planet, star.security) };
+    this.planetCache.set(planetId, made);
+    return made;
+  }
+
+  /** A planet with what the player knows of it. Without `create`, only if they have been here before. */
+  private groundOf(planetId: string, create: boolean): Ground | null {
+    const data = this.planetData(planetId);
+    if (!data) return null;
+    const epoch = Math.floor(VoidwrightSim.now() / (PLANET_RULES.rules.siteDays * 86_400_000));
+    let record = this.planetRecords[planetId];
+    if (!record) {
+      if (!create) return null;
+      record = this.planetRecords[planetId] = newRecord(data.profile, epoch);
+    }
+    // Nothing moves while a rover is down there.
+    if (this.expedition?.planetId !== planetId) refreshRecord(record, epoch);
+    const { planet, profile, surface } = data;
+    const luck = (what: string) => hashString(`${profile.seed}:${what}`);
+    return { planet, profile, surface, record, sites: currentSites(profile, surface, record), luck };
+  }
+
+  private isVaultOpen(planetId: string): boolean {
+    const star = this.planetData(planetId)!.star;
+    return this.deltas.get(star.id)?.openedVaultIds?.includes(planetId) ?? false;
+  }
+
+  private surveyPlanet(planetId: string, focus?: SurveyFocus, sector?: number): void {
+    const planet = this.activeSystem.planets.find((p) => p.id === planetId);
+    if (!planet) return;
+    const far = Math.hypot(
+      Math.cos(planet.orbitAngle) * planet.orbitRadius - this.player.x,
+      Math.sin(planet.orbitAngle) * planet.orbitRadius - this.player.y,
+    );
+    if (far > PLANET_RULES.rules.surveyRange) {
+      this.pushEvent('warn', `Fly closer to ${planet.name} to scan it.`);
+      return;
+    }
+    const r = survey(this.groundOf(planetId, true)!, focus, sector);
+    if (!r.error && focus) this.transferLootToPlayer({ data: PLANET_RULES.rules.surveyData });
+    this.finishGround(r);
+  }
+
+  private startExpedition(planetId: string, hex: number): void {
+    if (!this.activeSystem.planets.some((p) => p.id === planetId)) return;
+    if (this.expedition) {
+      this.pushEvent('warn', 'Your rover is already on the ground.');
+      return;
+    }
+    const ground = this.groundOf(planetId, false);
+    const r = ground ? startExpedition(ground, hex) : { error: 'Scan the planet before landing.' };
+    if ('expedition' in r && r.expedition) {
+      this.expedition = r.expedition;
+      this.player.jumpSpool = null;
+    }
+    this.finishGround(r);
+  }
+
+  private driveRover(act: (g: Ground, e: Expedition) => GroundResult): void {
+    const e = this.expedition;
+    if (!e) return;
+    this.finishGround(act(this.groundOf(e.planetId, true)!, e));
+  }
+
+  private finishGround(r: GroundResult): void {
+    const e = this.expedition;
+    if (r.vaultOpened && e) {
+      const delta = this.deltas.get(this.activeSystem.star.id)!;
+      delta.openedVaultIds = [...(delta.openedVaultIds ?? []), e.planetId];
+    }
+    if (r.error || r.message) this.pushEvent(r.severity ?? 'warn', (r.error ?? r.message)!);
+    if (!r.ended || !e) return;
+    this.expedition = null;
+    if (r.ended === 'lost') {
+      const fee = Math.min(this.player.credits, PLANET_RULES.rover.repairFee);
+      this.player.credits -= fee;
+      if (fee > 0) this.pushEvent('warn', `Rover recovery and repairs: -${fee} cr.`);
+      return;
+    }
+    const { summary, relics } = this.transferLootToPlayer(e.haul);
+    this.statsTracker.relicsRecovered += relics;
+    this.pushEvent('success', summary ? `Rover back aboard with ${summary}.` : 'Rover back aboard.');
+    if (haulVolume(e.haul) > 0) this.pushEvent('warn', 'Your hold is full. What did not fit was left on the ground.');
+  }
+
+  private surfaceView(): SurfaceView | null {
+    const planetId = this.viewedPlanetId;
+    if (!planetId || !this.activeSystem.planets.some((p) => p.id === planetId)) return null;
+    const ground = this.groundOf(planetId, true)!;
+    const { record } = ground;
+    const settled = this.outposts.filter((o) => o.planetId === planetId && o.hex !== undefined);
+    const vaultOpen = this.isVaultOpen(planetId);
+    const key = [planetId, record.epoch, record.passes.length, record.used.length, vaultOpen, settled.length, record.known].join('|');
+    if (this.surfaceCache?.key !== key) {
+      const view = surfaceView(ground, vaultOpen, settled.map((o) => ({ hex: o.hex!, owner: 'You', mine: true })));
+      this.surfaceCache = { key, view };
+    }
+    return this.surfaceCache.view;
   }
 
   private collectOutpost(outpostId: string): void {
@@ -2395,7 +2630,7 @@ export class VoidwrightSim {
       { id: 'm8', label: 'Construct a 5×5 Modular Orbital Station', done: this.milestonesFlags.builtStructure },
       { id: 'm9', label: 'Link a Jump Relay across a Void Gulf', done: this.milestonesFlags.builtJumpRelay },
       { id: 'm10', label: 'Commission an Automated AI Fleet Ship', done: this.milestonesFlags.commissionedFleet },
-      { id: 'm11', label: 'Evolve an Outpost into a Living Colony', done: this.milestonesFlags.evolvedColony },
+      { id: 'm11', label: 'Explore a planet and found a colony', done: this.milestonesFlags.evolvedColony },
     ];
   }
 
@@ -2437,6 +2672,12 @@ export class VoidwrightSim {
       fleetLimit: getFleetLimit(this.unlockedResearch),
       fleetUnpaid: this.upkeep.unpaid,
       oreReserves: this.getFleetReserves(),
+      planetInfo: Object.fromEntries(
+        this.activeSystem.planets.map((p) => [p.id, planetInfo(this.planetData(p.id)!.profile, this.planetRecords[p.id])]),
+      ),
+      surface: this.surfaceView(),
+      expedition: this.expedition,
+      colonyLimit: getColonyLimit(this.unlockedResearch),
     };
   }
 
@@ -2478,6 +2719,8 @@ export class VoidwrightSim {
       reserves: this.reserves,
       exchangeAllowance: this.exchangeAllowance,
       upkeep: this.upkeep,
+      planetRecords: this.planetRecords,
+      expedition: this.expedition,
       nextWreckId: this.nextWreckId,
       nextOutpostId: this.nextOutpostId,
       nextStructureId: this.nextStructureId,
@@ -2506,6 +2749,8 @@ export class VoidwrightSim {
         reserves?: Reserves;
         exchangeAllowance?: number;
         upkeep?: UpkeepState;
+        planetRecords?: Record<string, PlanetRecord>;
+        expedition?: Expedition | null;
         nextWreckId?: number;
         nextOutpostId?: number;
         nextStructureId?: number;
@@ -2551,6 +2796,16 @@ export class VoidwrightSim {
       sim.reserves = data.reserves ?? {};
       sim.exchangeAllowance = data.exchangeAllowance ?? RULES.market.allowanceMax;
       sim.upkeep = data.upkeep ?? { accum: 0, unpaid: false };
+      sim.planetRecords = data.planetRecords ?? {};
+      sim.expedition = data.expedition ?? null;
+      // Outposts from before planets had surfaces.
+      sim.outposts = sim.outposts
+        .filter((o) => sim.planetData(o.planetId))
+        .map((o) => ({ ...newOutpostGround(sim.planetData(o.planetId)!.profile), ...o }));
+      for (const m of sim.markets.values()) {
+        const star = sim.stars.get(m.systemId);
+        if (star) m.multipliers = { ...createMarketMultipliers(star, sim.outposts), ...m.multipliers };
+      }
 
       const targetStar =
         sim.stars.get(data.currentSystemId ?? CORE_HOME_SYSTEM_ID) ?? sim.stars.get(CORE_HOME_SYSTEM_ID)!;

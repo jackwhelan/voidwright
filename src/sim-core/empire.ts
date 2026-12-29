@@ -1,3 +1,5 @@
+import { groundOutput, moraleMult, stepColony } from './expedition';
+import type { PlanetProfile } from './planets';
 import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES } from './catalog';
 import { FLEET_SHIP_DEFS, getOutpostUpgradeMaxLevel } from './phase1-catalog';
 import {
@@ -21,6 +23,7 @@ import type {
   MarketQuote,
   ModularStructure,
   OutpostState,
+  PlanetBody,
   RelayLink,
   ResearchId,
   ResourceId,
@@ -170,6 +173,12 @@ export function getBaselineMarketMultiplier(
   return clampMarketMultiplier(base + getColonyDemandBoost(star, resourceId, outposts));
 }
 
+export function createMarketMultipliers(star: StarSystemDef, outposts: readonly OutpostState[]): Record<ResourceId, number> {
+  const multipliers = {} as Record<ResourceId, number>;
+  for (const id of ALL_RESOURCES) multipliers[id] = getBaselineMarketMultiplier(star, id, outposts);
+  return multipliers;
+}
+
 export function getOrCreateMarket(
   markets: Map<string, LocalMarketState>,
   star: StarSystemDef,
@@ -177,11 +186,7 @@ export function getOrCreateMarket(
 ): LocalMarketState {
   let m = markets.get(star.id);
   if (!m) {
-    const multipliers = {} as Record<ResourceId, number>;
-    for (const id of ALL_RESOURCES) {
-      multipliers[id] = getBaselineMarketMultiplier(star, id, outposts);
-    }
-    m = { systemId: star.id, multipliers };
+    m = { systemId: star.id, multipliers: createMarketMultipliers(star, outposts) };
     markets.set(star.id, m);
   }
   return m;
@@ -293,6 +298,12 @@ export function getOutpostDefenseModifiers(
   };
 }
 
+/** People come where the air is good. */
+export function getPopulationCap(op: OutpostState, profile: { habitability: number }): number {
+  const c = RULES.colony;
+  return Math.round(((c.basePopulation + op.habitatLevel * c.populationPerHabitatLevel) * (50 + profile.habitability)) / 100);
+}
+
 export interface EmpireMacroContext {
   outposts: OutpostState[];
   structures: ModularStructure[];
@@ -307,6 +318,8 @@ export interface EmpireMacroContext {
   addPlayerCredits: (amount: number, reason?: string) => void;
   payCredits: (amount: number) => void;
   pushEvent: (severity: 'info' | 'success' | 'warn' | 'danger', message: string) => void;
+  /** The planet an outpost stands on. */
+  planetOf: (op: OutpostState) => { planet: PlanetBody; profile: PlanetProfile };
   simTime?: number;
   eventCooldowns?: Map<string, number>;
   suppressEvents?: boolean;
@@ -347,6 +360,11 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
 
   // 1. Planetary Outposts & Living Colonies
   for (const op of ctx.outposts) {
+    const { planet, profile } = ctx.planetOf(op);
+    if (op.tier === 'colony') {
+      const { message, severity } = stepColony(op, profile, planet, dt);
+      if (message && !ctx.suppressEvents) ctx.pushEvent(severity!, message);
+    }
     const opStar = ctx.stars.get(op.systemId);
     const defMods = getOutpostDefenseModifiers(op, opStar, escortsBySystem.get(op.systemId) ?? 0);
     const rateMult =
@@ -354,7 +372,8 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
       (1 + op.refineryLevel * r.outputPerRefineryLevel) *
       op.richness *
       refineBonus *
-      defMods.hazardMitigationMult;
+      defMods.hazardMitigationMult *
+      groundOutput(op, profile);
     const primaryRatePerSec = r.primaryPerSec * rateMult;
     const secondaryRatePerSec = r.secondaryPerSec * rateMult;
 
@@ -387,15 +406,17 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
     }
 
     if (op.tier === 'colony') {
-      const popCap = c.basePopulation + op.habitatLevel * c.populationPerHabitatLevel;
+      const popCap = getPopulationCap(op, profile);
       if (op.population < popCap) {
-        const growthRate = (c.growthPerSec + op.habitatLevel * c.growthPerHabitatLevelPerSec) * dt;
+        const growthRate = (c.growthPerSec + op.habitatLevel * c.growthPerHabitatLevelPerSec) * (profile.effects.growth / 100) * (op.siteGrowth / 100) * moraleMult(op) * dt;
         op.population = Math.min(popCap, op.population + growthRate);
       }
       const taxPerSec = 
         (op.population / c.residentsPerCreditPerSec) *
         (1 + op.habitatLevel * c.taxPerHabitatLevel) *
-        defMods.taxEfficiencyMult;
+        defMods.taxEfficiencyMult *
+        (profile.effects.wages / 100) *
+        moraleMult(op);
       op.taxPoolCredits += taxPerSec * dt;
       if (op.taxPoolCredits >= c.taxPayoutCredits) {
         const payout = Math.floor(op.taxPoolCredits);

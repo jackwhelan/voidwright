@@ -3,13 +3,17 @@
  * Zero DOM dependencies — designed to run headlessly in browser, tests, or Node server workers.
  */
 
+import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
+import type { VaultAction } from './planets';
+
 export type ResourceId =
   | 'ferrite'
   | 'silicate'
   | 'deuterium'
   | 'helion3'
   | 'aetherite'
-  | 'relic';
+  | 'relic'
+  | 'data';
 
 export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
@@ -339,6 +343,7 @@ export interface SystemDelta {
   destroyedDroneIds: string[];
   salvagedDerelictIds: string[];
   returnedDerelictIds?: string[];
+  openedVaultIds?: string[]; // planets whose vault has been emptied for good
   wrecks: WreckEntity[];
 }
 
@@ -367,6 +372,16 @@ export interface OutpostState {
   extractAccumPrimary: number;
   extractAccumSecondary: number;
   taxPoolCredits: number;
+  buildPercent: number; // what building costs here
+  hex?: number; // where a colony was founded
+  siteOutput: number; // percent, from the ground inside its borders
+  siteGrowth: number;
+  morale: number; // 0..100
+  boostPercent: number; // a temporary change in output
+  boostSec: number;
+  eventCount: number;
+  nextEventSec: number;
+  event?: { id: string; secLeft: number }; // waiting for the owner's decision
 }
 
 export type GridTileType =
@@ -447,6 +462,8 @@ export interface ResearchDef {
   costRelics: number;
   /** Extra AI ships this allows. */
   fleetSlots?: number;
+  /** Extra colonies this allows. */
+  colonySlots?: number;
   prereq?: ResearchId;
   summary: string;
   effectLabel: string;
@@ -678,6 +695,12 @@ export interface SimStateSnapshot {
   /** AI ships have stopped because upkeep could not be paid. */
   fleetUnpaid: boolean;
   /** Deposits the player's AI miners are working. */
+  /** What is known of the planets in the current system, by planet id. */
+  planetInfo: Record<string, PlanetInfo>;
+  /** The planet map last asked for with VIEW_PLANET. */
+  surface: SurfaceView | null;
+  expedition: Expedition | null;
+  colonyLimit: number;
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
   multiplayer?: MultiplayerSnapshotExt;
 }
@@ -710,7 +733,15 @@ export type SimCommand =
   | { type: 'BUY_INSURANCE'; tierId: InsuranceTierId }
   | { type: 'DEPLOY_OUTPOST'; planetId: string }
   | { type: 'UPGRADE_OUTPOST'; outpostId: string; upgrade: OutpostUpgradeTrack }
-  | { type: 'EVOLVE_COLONY'; outpostId: string }
+  | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
+  | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }
+  | { type: 'VIEW_PLANET'; planetId: string | null }
+  | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
+  | { type: 'START_EXPEDITION'; planetId: string; hex: number }
+  | { type: 'MOVE_ROVER'; hex: number }
+  | { type: 'RESOLVE_SITE'; choice: number }
+  | { type: 'VAULT_ACTION'; action: VaultAction | 'leave'; hex?: number }
+  | { type: 'END_EXPEDITION' }
   | { type: 'COLLECT_OUTPOST'; outpostId: string }
   | { type: 'REFUEL_AT_OUTPOST'; outpostId: string }
   | { type: 'BUILD_STRUCTURE'; name: string; grid: Record<string, GridTileType> }

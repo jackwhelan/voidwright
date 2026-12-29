@@ -251,6 +251,8 @@ export class RemoteWsTransport implements SimTransport {
   private reconnectAttempts = 0;
   private reconnectTimer: number | null = null;
   private manuallyClosed = false;
+  private surface: SimStateSnapshot['surface'] = null;
+  private viewedPlanetId: string | null = null;
 
   constructor(wsUrl: string, token: string, fallbackSnapshot: SimStateSnapshot) {
     this.wsUrl = wsUrl;
@@ -341,6 +343,10 @@ export class RemoteWsTransport implements SimTransport {
           if (!env || env.v !== 1) return;
           if ((env.type === 'welcome' || env.type === 'snapshot') && env.payload?.snapshot) {
             this.applyIncomingSnapshot(env.payload.snapshot as Record<string, unknown>);
+            // A new connection starts with no planet open on the server.
+            if (env.type === 'welcome' && this.viewedPlanetId) this.dispatch({ type: 'VIEW_PLANET', planetId: this.viewedPlanetId });
+          } else if (env.type === 'surface') {
+            this.surface = env.payload as unknown as SimStateSnapshot['surface'];
           } else if (env.type === 'pong') {
             const sent = Number(env.payload?.clientTimeMs ?? 0);
             if (sent > 0) this.rttMs = Math.max(0, Date.now() - sent);
@@ -447,6 +453,7 @@ export class RemoteWsTransport implements SimTransport {
 
     return {
       ...latest,
+      surface: this.surface,
       simTime: latest.simTime + clockT,
       player: smoothedPlayer,
       fleetShips,
@@ -468,6 +475,10 @@ export class RemoteWsTransport implements SimTransport {
   }
 
   dispatch(cmd: SimCommand | MultiplayerCommand): void {
+    if (cmd.type === 'VIEW_PLANET') {
+      this.viewedPlanetId = cmd.planetId;
+      this.surface = null;
+    }
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
     this.ws.send(
       JSON.stringify({

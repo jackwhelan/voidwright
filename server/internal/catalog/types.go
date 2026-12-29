@@ -9,6 +9,7 @@ const (
 	ResourceHelion3   ResourceID = "helion3"
 	ResourceAetherite ResourceID = "aetherite"
 	ResourceRelic     ResourceID = "relic"
+	ResourceData      ResourceID = "data"
 )
 
 type ModuleSlot string
@@ -199,7 +200,8 @@ type ResearchDef struct {
 	Name        string     `json:"name"`
 	CostCredits int64      `json:"costCredits"`
 	CostRelics  int        `json:"costRelics"`
-	FleetSlots  int        `json:"fleetSlots,omitempty"` // extra AI ships allowed
+	FleetSlots  int        `json:"fleetSlots,omitempty"`  // extra AI ships allowed
+	ColonySlots int        `json:"colonySlots,omitempty"` // extra colonies allowed
 	Prereq      ResearchID `json:"prereq,omitempty"`
 	Summary     string     `json:"summary"`
 	EffectLabel string     `json:"effectLabel"`
@@ -359,6 +361,7 @@ type SystemDelta struct {
 	DestroyedDroneIDs   []string       `json:"destroyedDroneIds"`
 	SalvagedDerelictIDs []string       `json:"salvagedDerelictIds"`
 	ReturnedDerelictIDs []string       `json:"returnedDerelictIds,omitempty"`
+	OpenedVaultIDs      []string       `json:"openedVaultIds,omitempty"`
 	Wrecks              []WreckEntity  `json:"wrecks"`
 }
 
@@ -469,6 +472,12 @@ type PlayerState struct {
 	HazardDamageRate float64               `json:"hazardDamageRate"`
 }
 
+// ColonyEvent is a decision a colony is waiting for.
+type ColonyEvent struct {
+	ID      string  `json:"id"`
+	SecLeft float64 `json:"secLeft"`
+}
+
 type OutpostState struct {
 	ID                    string             `json:"id"`
 	PlanetID              string             `json:"planetId"`
@@ -491,6 +500,16 @@ type OutpostState struct {
 	ExtractAccumPrimary   float64            `json:"extractAccumPrimary"`
 	ExtractAccumSecondary float64            `json:"extractAccumSecondary"`
 	TaxPoolCredits        float64            `json:"taxPoolCredits"`
+	BuildPercent          int                `json:"buildPercent"`  // what building costs here
+	Hex                   *int               `json:"hex,omitempty"` // where a colony was founded
+	SiteOutput            int                `json:"siteOutput"`    // percent, from the ground inside its borders
+	SiteGrowth            int                `json:"siteGrowth"`
+	Morale                float64            `json:"morale"`       // 0..100
+	BoostPercent          int                `json:"boostPercent"` // a temporary change in output
+	BoostSec              float64            `json:"boostSec"`
+	EventCount            int                `json:"eventCount"`
+	NextEventSec          float64            `json:"nextEventSec"`
+	Event                 *ColonyEvent       `json:"event,omitempty"` // waiting for the owner's decision
 }
 
 type ModularStructure struct {
@@ -718,5 +737,9 @@ type SimStateSnapshot struct {
 	FleetLimit           int                                  `json:"fleetLimit"`
 	FleetUnpaid          bool                                 `json:"fleetUnpaid"`
 	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work
-	Multiplayer          *MultiplayerSnapshotExt              `json:"multiplayer,omitempty"`
+	// Planets in the current system, and the player's rover, as the player knows them.
+	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
+	Expedition  *Expedition             `json:"expedition"`
+	ColonyLimit int                     `json:"colonyLimit"`
+	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }
