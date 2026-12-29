@@ -48,7 +48,7 @@ import {
   renderOrdersTabHtml,
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
-import { describePlanet, PlanetScreen } from './planet-ui';
+import { PLANET_ORBIT, describePlanet, PlanetScreen } from './planet-ui';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
@@ -741,7 +741,7 @@ export class VoidwrightApp {
         const factor = e.deltaY < 0 ? 1.14 : 0.87;
         if (this.mode === 'system') {
           const nextZoom = this.cam.sysZoom * factor;
-          if (nextZoom < 0.34) {
+          if (nextZoom < this.renderer.minSystemZoom(this.transport.getSnapshot())) {
             this.setMode('archipelago');
             return;
           }
@@ -807,7 +807,7 @@ export class VoidwrightApp {
           this.pinchDist = nextDist;
           if (this.mode === 'system') {
             const nextZoom = this.cam.sysZoom * factor;
-            if (nextZoom < 0.34) {
+            if (nextZoom < this.renderer.minSystemZoom(this.transport.getSnapshot())) {
               this.setMode('archipelago');
               return;
             }
@@ -1137,7 +1137,7 @@ export class VoidwrightApp {
     } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
       this.dispatch({ type: 'SALVAGE', targetId: hit.id });
     } else if (hit.kind === 'planet') {
-      this.dispatch({ type: 'ORBIT', targetId: hit.id, radius: 64 });
+      this.dispatch({ type: 'ORBIT', targetId: hit.id, radius: PLANET_ORBIT });
     }
   }
 
@@ -1954,7 +1954,7 @@ export class VoidwrightApp {
         if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
       });
       bar.querySelector('#tap-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: 64 }));
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: PLANET_ORBIT }));
     } else if (dr) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
@@ -2160,7 +2160,7 @@ export class VoidwrightApp {
           else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
           else if (act === 'attack') this.engage(id);
           else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-          else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
+          else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
           this.closeMobileSheet();
           this.renderHud(this.transport.getSnapshot(), true);
         }),
@@ -2467,7 +2467,7 @@ export class VoidwrightApp {
       body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: 64 }));
+      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: PLANET_ORBIT }));
     } else if (dr) {
       const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
       this.setText('inspector-sub', dr.variant === 'sentinel' ? 'HEAVY HOSTILE' : 'ROGUE DRONE');
@@ -2667,7 +2667,7 @@ export class VoidwrightApp {
         else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
         else if (act === 'attack') this.engage(id);
         else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-        else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
+        else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
         this.renderHud(this.transport.getSnapshot(), true);
       });
     });

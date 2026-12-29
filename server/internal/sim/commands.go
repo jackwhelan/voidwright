@@ -856,7 +856,8 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	target := w.stars[jt.TargetSystemID]
 	w.ensureSystem(target.ID)
 	ang := math.Atan2(jt.FromY-target.Y, jt.FromX-target.X)
-	ps.Player.X, ps.Player.Y = math.Cos(ang)*430, math.Sin(ang)*430
+	arrival := catalog.Rules.Map.ArrivalRadius * universe.SystemScale(target)
+	ps.Player.X, ps.Player.Y = math.Cos(ang)*arrival, math.Sin(ang)*arrival
 	ps.Player.VX, ps.Player.VY = -math.Cos(ang)*65, -math.Sin(ang)*65
 	ps.Player.Angle = ang + math.Pi
 	ps.Player.EmergenceFlash = 1.0

@@ -191,7 +191,7 @@ function readTables(seed: number) {
       at: [star.x, star.y],
       zone: star.security,
       hazard: star.hazardLevel,
-      planets: h.planets.map((p) => [p.primaryResource, p.secondaryResource, p.richness]),
+      planets: h.planets.map((p) => [p.primaryResource, p.secondaryResource, p.richness, p.orbitRadius]),
       asteroids: h.asteroids.map((a) => [a.resourceId, a.amount]),
       drones: h.drones.map((d) => [d.variant, d.x, d.fireCooldown, d.maxHull, d.maxShield, d.loot]),
       loot: h.derelicts.map((d) => d.loot),

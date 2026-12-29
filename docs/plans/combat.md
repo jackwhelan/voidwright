@@ -10,8 +10,9 @@ Measured with scripted pilots, who dodge without tiring and so do better than mo
 
 | Fight | Engage and do nothing | Fly it |
 |---|---|---|
-| Starter ship, one patrol drone | Never wins, dead in 23 s | Always wins, in 27–36 s |
-| Starter ship, two patrol drones | Never wins | Wins 10–55% |
+| Vesper with shield II, one patrol drone | Never wins, dead in 39 s | Always wins, in 35 s |
+| Vesper with shield II, two patrol drones | Never wins, dead in 17 s | Always wins, 61% left |
+| Vesper with shield II, three patrol drones | Never wins, dead in 11 s | Wins 15% |
 | Tier 2 Aegis, one Sentinel | Never wins, dead in 17 s | Always wins, in 19–28 s |
 | Tier 3 Aegis, one Sentinel | Wins with 12% left | Wins almost unhurt |
 

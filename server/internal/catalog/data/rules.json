@@ -6,6 +6,11 @@
   },
   "map": {
     "cellRadius": 4,
+    "minSystemScale": 0.9,
+    "maxSystemScale": 2.2,
+    "firstOrbit": 400,
+    "orbitStep": 200,
+    "arrivalRadius": 430,
     "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.04 },
     "relicsPerPlayerWeek": 1,
     "droneReturnHours": 24,

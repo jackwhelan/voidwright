@@ -59,6 +59,9 @@ export function describePlanet(snap: SimStateSnapshot, planetId: string): string
     <div class="vw-btn-row">${traits} ${hidden}</div>`;
 }
 
+/** How far out a ship circles a planet: clear of the largest one as drawn. */
+export const PLANET_ORBIT = 100;
+
 /** One planet from above: scans, the rover, vaults and settling. */
 export class PlanetScreen {
   private planetId: string | null = null;
@@ -190,7 +193,7 @@ export class PlanetScreen {
     if (act !== 'recall') this.confirmRecall = false;
     switch (act) {
       case 'approach':
-        this.dispatch({ type: 'ORBIT', targetId: id, radius: 64 });
+        this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
         break;
       case 'scan':
         this.dispatch({ type: 'SURVEY_PLANET', planetId: id });

@@ -222,7 +222,7 @@ func parityTables(seed uint32) object {
 		h := universe.HydrateStarSystem(star, nil)
 		planets, asteroids, drones, loot := []interface{}{}, []interface{}{}, []interface{}{}, []interface{}{}
 		for _, p := range h.Planets {
-			planets = append(planets, []interface{}{p.PrimaryResource, p.SecondaryResource, p.Richness})
+			planets = append(planets, []interface{}{p.PrimaryResource, p.SecondaryResource, p.Richness, p.OrbitRadius})
 		}
 		for _, a := range h.Asteroids {
 			asteroids = append(asteroids, []interface{}{a.ResourceID, a.Amount})

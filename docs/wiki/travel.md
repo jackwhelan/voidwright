@@ -13,6 +13,10 @@ The map has **408 systems** in 82 clusters. Clusters are separated by empty stre
 
 The six Core systems are Cradle Prime, Anvil Belt, Ochre Gate, Loom Reach, Skerry Watch and Meridian Edge. Only Cradle Prime has a station to begin with.
 
+## Inside a system
+
+Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Zoom out to see the whole system. Zoom out further and the map opens.
+
 ## Hazards
 
 Your ship has a **hazard rating**, shown as H0 to H3. If a system's hazard is higher, you take **15 damage a second for each level you are short**, and your shield stops recharging. A starter ship lasts about 14 seconds in the Frontier.

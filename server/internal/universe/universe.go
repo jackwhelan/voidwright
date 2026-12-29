@@ -344,6 +344,17 @@ func derivePlanetResources(
 
 var romanNumerals = []string{"I", "II", "III", "IV", "V"}
 
+const systemScaleSalt int32 = 7719
+
+// SystemScale says how far apart things are in a system. Cradle Prime stays at 1.
+func SystemScale(star catalog.StarSystemDef) float64 {
+	if star.HasCoreStation {
+		return 1
+	}
+	m := catalog.Rules.Map
+	return m.MinSystemScale + (m.MaxSystemScale-m.MinSystemScale)*float64(prng.HashCoords(star.Seed, 0, 0, systemScaleSalt))/4294967296
+}
+
 // HydrateStarSystem matches src/sim-core/universe.ts hydrateStarSystem bit-for-bit.
 func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) catalog.ActiveSystemState {
 	rng := prng.NewSeededRng(star.Seed)
@@ -353,9 +364,10 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 	drones := make([]catalog.DroneEntity, 0)
 	derelicts := make([]catalog.DerelictEntity, 0)
 
+	scale := SystemScale(star)
 	planetCount := rng.Int(2, 4)
 	for i := 0; i < planetCount; i++ {
-		orbitRadius := 210 + float64(i)*185 + rng.Range(-25, 25)
+		orbitRadius := (catalog.Rules.Map.FirstOrbit + float64(i)*catalog.Rules.Map.OrbitStep + rng.Range(-25, 25)) * scale
 		orbitAngle := rng.Range(0, math.Pi*2)
 		orbitSpeed := rng.Range(0.012, 0.032) / float64(i+1)
 		radius := rng.Range(14, 28)
@@ -413,7 +425,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 			beltRadius = rng.Range(360, 480)
 			angle = -0.45 + float64(i-1)*0.42
 		} else {
-			beltRadius = rng.Range(260, 760)
+			beltRadius = rng.Range(260, 760) * scale
 			angle = (float64(i)/float64(asteroidCount))*math.Pi*2 + rng.Range(-0.3, 0.3)
 		}
 
@@ -457,7 +469,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		for i := 0; i < derelictCount; i++ {
 			did := fmt.Sprintf("%s-der%d", star.ID, i)
 			angle := rng.Range(0, math.Pi*2)
-			dist := rng.Range(420, 680)
+			dist := rng.Range(420, 680) * scale
 			dx := math.Cos(angle) * dist
 			dy := math.Sin(angle) * dist
 			derelictAnchors = append(derelictAnchors, pt{dx, dy})
@@ -512,8 +524,8 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 				anchor = derelictAnchors[i%len(derelictAnchors)]
 			} else {
 				// Preserve exact 4-draw TS evaluation order (x first, then y!)
-				ax := math.Cos(rng.Range(0, math.Pi*2)) * rng.Range(360, 620)
-				ay := math.Sin(rng.Range(0, math.Pi*2)) * rng.Range(360, 620)
+				ax := math.Cos(rng.Range(0, math.Pi*2)) * rng.Range(360, 620) * scale
+				ay := math.Sin(rng.Range(0, math.Pi*2)) * rng.Range(360, 620) * scale
 				anchor = pt{ax, ay}
 			}
 

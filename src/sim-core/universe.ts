@@ -490,6 +490,15 @@ export function countRelics(sys: Pick<ActiveSystemState, 'derelicts' | 'drones'>
   return [...sys.derelicts, ...sys.drones].reduce((n, d) => n + (d.loot.relic ?? 0), 0);
 }
 
+const SYSTEM_SCALE_SALT = 7719;
+
+/** How far apart things are in a system. Cradle Prime stays at 1. */
+export function systemScale(star: StarSystemDef): number {
+  if (star.hasCoreStation) return 1;
+  const { minSystemScale, maxSystemScale } = RULES.map;
+  return minSystemScale + ((maxSystemScale - minSystemScale) * hashCoords(star.seed, 0, 0, SYSTEM_SCALE_SALT)) / 4294967296;
+}
+
 export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): ActiveSystemState {
   const rng = new SeededRng(star.seed);
   const planets: PlanetBody[] = [];
@@ -499,9 +508,10 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
   const derelicts: DerelictEntity[] = [];
 
   // Planets on distinct orbital bands (preserve exact 7-draw Phase 0 RNG order!)
+  const scale = systemScale(star);
   const planetCount = rng.int(2, 4);
   for (let i = 0; i < planetCount; i++) {
-    const orbitRadius = 210 + i * 185 + rng.range(-25, 25);
+    const orbitRadius = (RULES.map.firstOrbit + i * RULES.map.orbitStep + rng.range(-25, 25)) * scale;
     const orbitAngle = rng.range(0, Math.PI * 2);
     const orbitSpeed = rng.range(0.012, 0.032) / (i + 1);
     const radius = rng.range(14, 28);
@@ -561,7 +571,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
     const beltRadius =
       star.hasCoreStation && i < 3
         ? rng.range(360, 480)
-        : rng.range(260, 760);
+        : rng.range(260, 760) * scale;
     const angle =
       star.hasCoreStation && i < 3
         ? -0.45 + (i - 1) * 0.42
@@ -599,7 +609,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
     for (let i = 0; i < derelictCount; i++) {
       const did = `${star.id}-der${i}`;
       const angle = rng.range(0, Math.PI * 2);
-      const dist = rng.range(420, 680);
+      const dist = rng.range(420, 680) * scale;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist;
       derelictAnchors.push({ x: dx, y: dy });
@@ -633,8 +643,8 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
 
       const anchor =
         derelictAnchors[i % Math.max(1, derelictAnchors.length)] ?? {
-          x: Math.cos(rng.range(0, Math.PI * 2)) * rng.range(360, 620),
-          y: Math.sin(rng.range(0, Math.PI * 2)) * rng.range(360, 620),
+          x: Math.cos(rng.range(0, Math.PI * 2)) * rng.range(360, 620) * scale,
+          y: Math.sin(rng.range(0, Math.PI * 2)) * rng.range(360, 620) * scale,
         };
       const isSentinel = star.security === 'DEEP_VOID' && i === 0;
       const angle = rng.range(0, Math.PI * 2);

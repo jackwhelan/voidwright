@@ -42,7 +42,13 @@ type GameRules struct {
 		// CellRadius is how many rings of clusters are open: 4 is 408 systems, 7 is 1,120. Opening
 		// a ring adds systems without changing existing ones. Lower RelicChance to match, so
 		// that relics spread out instead of growing in number.
-		CellRadius          int                      `json:"cellRadius"`
+		CellRadius int `json:"cellRadius"`
+		// Distances inside a system are multiplied by a scale between these two, fixed for each system.
+		MinSystemScale      float64                  `json:"minSystemScale"`
+		MaxSystemScale      float64                  `json:"maxSystemScale"`
+		FirstOrbit          float64                  `json:"firstOrbit"`
+		OrbitStep           float64                  `json:"orbitStep"`
+		ArrivalRadius       float64                  `json:"arrivalRadius"`       // where ships drop out of a jump
 		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
 		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
 		DroneReturnHours    float64                  `json:"droneReturnHours"`    // how long destroyed drones take to come back, on average

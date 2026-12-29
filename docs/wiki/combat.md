@@ -40,7 +40,7 @@ Drones attack when you come close enough, and lose interest when you leave.
 | Notices you at | 320 | 380 |
 | Drops | 4–8 Helion-3, 3–6 Deuterium, 5 Combat Data | 4–7 Aetherite, 10 Combat Data, rarely a relic |
 
-Several drones can attack at once. In a starter ship, one patrol drone is a fair fight and two are dangerous. Leave Sentinels until you have better gear.
+Several drones can attack at once. Fit **shield II** before you go looking for them, because Frontier radiation strips a starter shield anyway. With it, and a starter weapon, you can beat one or two patrol drones if you keep dodging. Three will probably kill you. Leave Sentinels until you have better gear.
 
 **To do better:**
 

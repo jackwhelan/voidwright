@@ -94,7 +94,7 @@ import type {
   TelemetryEvent,
   WreckEntity,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics } from './universe';
+import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics, systemScale } from './universe';
 
 import {
   answerColonyEvent,
@@ -1629,8 +1629,9 @@ export class VoidwrightSim {
 
     this.activeSystem = hydrateStarSystem(targetStar, this.deltas.get(targetStar.id));
     const entryAngle = Math.atan2(transit.fromY - targetStar.y, transit.fromX - targetStar.x);
-    this.player.x = Math.cos(entryAngle) * 430;
-    this.player.y = Math.sin(entryAngle) * 430;
+    const arrival = RULES.map.arrivalRadius * systemScale(targetStar);
+    this.player.x = Math.cos(entryAngle) * arrival;
+    this.player.y = Math.sin(entryAngle) * arrival;
     this.player.vx = -Math.cos(entryAngle) * 65;
     this.player.vy = -Math.sin(entryAngle) * 65;
     this.player.angle = entryAngle + Math.PI;
