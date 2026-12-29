@@ -41,6 +41,8 @@ Today 379 of 408 systems share one hazard level and the same goods. More of the 
 | Far reaches | 1,000–1,900 LY | Hazard 5, nests, rarest worlds | Tier 5 |
 | The rim | 1,900–2,000 LY | The end of the Precursor story | A real expedition |
 
+What ores each ring holds is set out in the [resources plan](resources.md).
+
 **Regions** about 150 LY wide give each area a name and character: ore-rich, drone-held, full of ruins, stormy or unusually calm. The map shows a region's traits once you chart a system in it.
 
 New landmarks break up the travel: black holes that fling you further, nebulae that shorten scans and hide you, dead relays that can be repaired, and lone traders.

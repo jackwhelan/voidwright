@@ -1,0 +1,6 @@
+# Working on Voidwright
+
+- **Keep the player wiki up to date.** Any change to what players can see or do must update the matching pages in `docs/wiki/` in the same commit: new features, changed numbers, renamed buttons and removed limits. Write it for a new player, and describe only what is in the game now. Plans belong in `docs/plans/`.
+- The rules exist twice: solo in `src/sim-core/` and the server in `server/internal/sim/`. Change both, and extend the shared scenario in `server/internal/sim/testdata/`.
+- Commands and messages between client and server are described in `docs/PROTOCOL.md`.
+- Checks: `npm test` and `npm run build`, then `go vet ./...` and `go test ./...` in `server/`.

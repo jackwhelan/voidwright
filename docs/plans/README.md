@@ -1,12 +1,13 @@
 # Expansion plans
 
-Five plans that are really one system:
+Six plans that are really one system:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
 - [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
 - [Open galaxy](galaxy.md): a disc of about 21,000 systems whose edge you never see.
+- [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 
 Phases 0 to 4 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
