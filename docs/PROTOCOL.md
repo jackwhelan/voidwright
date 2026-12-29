@@ -52,12 +52,25 @@ Each player has a warehouse in every system with a market. Goods never move betw
 - `marketOrders` lists open orders in your system plus your own orders everywhere. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 
+#### Planets
+Hexes are numbered row by row. Ground the player has not seen is never sent.
+- `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server then sends `surface` after every change to it.
+- `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over sector 0–2. The ship must be near the planet.
+- `START_EXPEDITION { planetId, hex }`, `MOVE_ROVER { hex }` (one step), `END_EXPEDITION` (keeps the haul only at the landing hex)
+- `RESOLVE_SITE { choice }`: `-1` leaves the site alone. For a vault, `0` enters it.
+- `VAULT_ACTION { action, hex? }`: `move`, `power`, `wait` or `leave`
+- `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
+- `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
+
+`snapshot` carries `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
+
 #### Combat and Disconnecting
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`)
+- `surface`: the open planet as this player knows it: `{ planetId, width, height, known, tiles, features, passes, epoch, settlements }`
 - `event`: `{ id, category, message, ts }` (e.g., global first-chart discovery broadcast)
 - `chat`: `{ id, channel, systemId, fromPlayerId, fromCallsign, text, ts }`
 - `query_result`: `{ topic, data }`

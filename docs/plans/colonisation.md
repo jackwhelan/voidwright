@@ -9,7 +9,22 @@
 3. Running a colony means making choices, not waiting for a number to rise.
 4. A session can last 5 minutes, and a colony never needs constant babysitting.
 
-Today a planet has a type, two resources and a richness figure from 0.85–1.45. You press Deploy, then buy upgrades from a list.
+Steps 1–3 below are built, along with morale and a first set of 12 colony events. The rest is still a plan.
+
+## What is built
+
+The numbers are in `server/internal/catalog/data/planets.json`.
+
+- **Planets.** 6 types, 4 rare worlds, 6 conditions and 10 traits. The first trait is visible and the others must be found. Maps have 160, 260 or 416 hexes.
+- **Scans.** One rough scan, then 3 close passes, each on one third of the planet. Sites move and passes refill every 3 days.
+- **Rover.** 30 power (less in radiation and magnetic storms), 3 hull and a 45 m³ haul. It must drive back to its lander to keep the haul. Your ship can't jump while it is out, and losing the ship loses the rover.
+- **Sites.** 20 kinds, each with choices. They give ore and Survey Data, which phase 4 research will use.
+- **Vaults.** Four rooms behind powered doors, two guards and 60 turns. Power cells can be taken back out of doors. The first player to reach the core empties the vault for everyone. Outside the core each holds one relic.
+- **Colonies.** Found one on an explored hex, on a planet where you have an outpost. The land within 2 hexes sets its output and growth. You can run 2, and research raises that to 6.
+- **Morale.** It falls slowly by itself and changes output, growth and wages. An event comes every 5–10 hours. You have 12 hours to answer, from anywhere. If nobody does, the colony takes the safe option and loses 10 morale. All of this pauses once you've been offline for 8 hours.
+- **Secrecy.** The server works out the ground from `AUTH_SECRET`, because players know the map's seed. It never sends ground a player hasn't seen.
+
+Different from the plan below: colonies are kept with the player's record instead of in new tables, borders don't grow yet, and older colonies choose their own site for free instead of being placed automatically.
 
 ## 1. What makes planets different
 

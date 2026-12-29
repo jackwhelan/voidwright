@@ -1,0 +1,374 @@
+package sim
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
+)
+
+type planetData struct {
+	star    catalog.StarSystemDef
+	body    catalog.PlanetBody
+	profile *planet.Profile
+	surface *planet.Surface
+}
+
+// SetSurfaceSecret decides what lies on every planet. Players know the world seed, so without
+// a secret they could work out hidden ground for themselves. Changing it redraws every planet.
+func (w *World) SetSurfaceSecret(secret string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.surfaceSecret = secret
+	w.planets = make(map[string]*planetData)
+}
+
+// surfaceSeed falls back to solo's seed when there is no secret.
+func (w *World) surfaceSeed(plain uint32, what string) uint32 {
+	if w.surfaceSecret == "" {
+		return plain
+	}
+	mac := hmac.New(sha256.New, []byte(w.surfaceSecret))
+	mac.Write([]byte("planet-surface:" + what))
+	return binary.LittleEndian.Uint32(mac.Sum(nil))
+}
+
+func (w *World) planetLocked(planetID string) *planetData {
+	if d, ok := w.planets[planetID]; ok {
+		return d
+	}
+	cut := strings.LastIndex(planetID, "-p")
+	if cut < 0 {
+		return nil
+	}
+	star, ok := w.stars[planetID[:cut]]
+	if !ok {
+		return nil
+	}
+	for _, pl := range universe.HydrateStarSystem(star, nil).Planets {
+		if pl.ID != planetID {
+			continue
+		}
+		p := planet.NewProfile(w.surfaceSeed(planet.Seed(star.Seed, planetID), planetID), pl, star.Security)
+		d := &planetData{star: star, body: pl, profile: p, surface: planet.NewSurface(p, pl, star.Security)}
+		w.planets[planetID] = d
+		return d
+	}
+	return nil
+}
+
+func (w *World) siteEpoch() int {
+	return int(w.now().UnixMilli() / (int64(catalog.Planets.Rules.SiteDays) * 86_400_000))
+}
+
+// groundLocked is a planet with what the player knows of it, or nil if they have never been
+// there and create is not set.
+func (w *World) groundLocked(ps *PlayerSession, planetID string, create bool) *planet.Ground {
+	d := w.planetLocked(planetID)
+	if d == nil {
+		return nil
+	}
+	rec := ps.PlanetRecords[planetID]
+	if rec == nil {
+		if !create {
+			return nil
+		}
+		rec = planet.NewRecord(d.profile, w.siteEpoch())
+		ps.PlanetRecords[planetID] = rec
+	}
+	// Nothing moves while a rover is down there.
+	if ps.Expedition == nil || ps.Expedition.PlanetID != planetID {
+		planet.Refresh(rec, w.siteEpoch())
+	}
+	seed := d.profile.Seed
+	return &planet.Ground{
+		Planet: d.body, Profile: d.profile, Surface: d.surface, Record: rec, Sites: planet.Sites(d.profile, d.surface, rec.Epoch),
+		Luck: func(what string) uint32 {
+			return w.surfaceSeed(planet.HashLuck(seed, what), ps.ID+":"+planetID+":"+what)
+		},
+	}
+}
+
+func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
+	out := make([]catalog.SurfaceSettlement, 0)
+	for _, other := range w.players {
+		for i := range other.Outposts {
+			if op := &other.Outposts[i]; op.PlanetID == planetID && op.Hex != nil {
+				out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: other.Callsign})
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b catalog.SurfaceSettlement) int { return a.Hex - b.Hex })
+	return out
+}
+
+// sendSurfaceLocked sends the planet a player has open. It is too big to go in every snapshot.
+func (w *World) sendSurfaceLocked(ps *PlayerSession) {
+	if ps.ViewedPlanet == "" || w.broadcastFn == nil {
+		return
+	}
+	g := w.groundLocked(ps, ps.ViewedPlanet, true)
+	settled := w.settlementsLocked(ps.ViewedPlanet)
+	for i := range settled {
+		settled[i].Mine = settled[i].Owner == ps.Callsign
+	}
+	w.broadcastFn(BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true},
+		Payload: planet.View(g, w.openedVaults[ps.ViewedPlanet], settled)})
+}
+
+func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
+	out := make(map[string]catalog.PlanetInfo, len(inst.State.Planets))
+	for _, pl := range inst.State.Planets {
+		out[pl.ID] = planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
+	}
+	return out
+}
+
+// dispatchPlanetLocked handles commands about planets, and reports whether head was one.
+func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, head string, raw json.RawMessage) (bool, *CmdError) {
+	var c struct {
+		PlanetID  string `json:"planetId"`
+		OutpostID string `json:"outpostId"`
+		Focus     string `json:"focus"`
+		Sector    int    `json:"sector"`
+		Hex       *int   `json:"hex"`
+		Choice    *int   `json:"choice"`
+		Action    string `json:"action"`
+	}
+	switch head {
+	case "VIEW_PLANET", "SURVEY_PLANET", "START_EXPEDITION", "MOVE_ROVER", "RESOLVE_SITE", "VAULT_ACTION",
+		"END_EXPEDITION", "FOUND_SETTLEMENT", "RESOLVE_COLONY_EVENT":
+	default:
+		return false, nil
+	}
+	bad := &CmdError{Code: "INVALID_INPUT", Message: "Invalid planet command."}
+	if json.Unmarshal(raw, &c) != nil {
+		return true, bad
+	}
+	hex, choice := -1, -2
+	if c.Hex != nil {
+		hex = *c.Hex
+	}
+	if c.Choice != nil {
+		choice = *c.Choice
+	}
+	here := slices.IndexFunc(inst.State.Planets, func(p catalog.PlanetBody) bool { return p.ID == c.PlanetID })
+
+	switch head {
+	case "RESOLVE_COLONY_EVENT":
+		return true, w.resolveColonyEventLocked(ps, c.OutpostID, choice)
+	case "FOUND_SETTLEMENT":
+		return true, w.foundSettlementLocked(ps, c.OutpostID, hex)
+	case "VIEW_PLANET":
+		ps.ViewedPlanet = ""
+		if here >= 0 {
+			ps.ViewedPlanet = c.PlanetID
+		}
+		w.sendSurfaceLocked(ps)
+		return true, nil
+	case "SURVEY_PLANET":
+		if here < 0 {
+			return true, bad
+		}
+		pl := inst.State.Planets[here]
+		if math.Hypot(math.Cos(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.X, math.Sin(pl.OrbitAngle)*pl.OrbitRadius-ps.Player.Y) > catalog.Planets.Rules.SurveyRange {
+			return true, &CmdError{Code: "OUT_OF_RANGE", Message: "Fly closer to " + pl.Name + " to scan it."}
+		}
+		r := planet.Survey(w.groundLocked(ps, pl.ID, true), c.Focus, c.Sector)
+		if r.Err == "" && c.Focus != "" {
+			w.transferLootLocked(ps, w.computeStats(ps), map[catalog.ResourceID]int{catalog.ResourceData: catalog.Planets.Rules.SurveyData})
+		}
+		return true, w.finishGroundLocked(ps, r)
+	case "START_EXPEDITION":
+		if here < 0 {
+			return true, bad
+		}
+		if ps.Expedition != nil {
+			return true, &CmdError{Code: "CONFLICT", Message: "Your rover is already on the ground."}
+		}
+		g := w.groundLocked(ps, c.PlanetID, false)
+		if g == nil {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "Scan the planet before landing."}
+		}
+		e, r := planet.Start(g, hex)
+		if e != nil {
+			ps.Expedition = e
+			ps.Player.JumpSpool = nil
+		}
+		return true, w.finishGroundLocked(ps, r)
+	}
+
+	e := ps.Expedition
+	if e == nil {
+		return true, &CmdError{Code: "INVALID_INPUT", Message: "You have no rover on the ground."}
+	}
+	g, open := w.groundLocked(ps, e.PlanetID, true), w.openedVaults[e.PlanetID]
+	var r planet.Result
+	switch head {
+	case "MOVE_ROVER":
+		r = planet.Move(g, e, hex)
+	case "RESOLVE_SITE":
+		r = planet.ResolveSite(g, e, choice, open)
+	case "VAULT_ACTION":
+		r = planet.PlayVault(g, e, c.Action, hex, open, inst.State.Star.Security == catalog.SecurityCore)
+	case "END_EXPEDITION":
+		r = planet.Result{Ended: "lost", Severity: "warn", Message: "The rover is lifted out in a hurry. Its haul stays behind."}
+		if e.Hex == e.Landing && e.Vault == nil {
+			r = planet.Result{Ended: "home"}
+		}
+	}
+	return true, w.finishGroundLocked(ps, r)
+}
+
+func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError {
+	if r.Err != "" {
+		return &CmdError{Code: "FORBIDDEN", Message: r.Err}
+	}
+	defer w.sendSurfaceLocked(ps)
+	e := ps.Expedition
+	if r.VaultOpened {
+		w.openedVaults[e.PlanetID] = true
+		w.saveSystemDeltaLocked(context.Background(), ps.CurrentSystemID)
+	}
+	if r.Message != "" {
+		w.pushEvent(ps, r.Severity, r.Message)
+	}
+	switch r.Ended {
+	case "lost":
+		ps.Expedition = nil
+		if fee := min(ps.Player.Credits, catalog.Planets.Rover.RepairFee); fee > 0 {
+			ps.Player.Credits -= fee
+			w.recordLedger(context.Background(), "rover_repair", moveEntries("player:"+ps.ID, "npc:treasury", "credits", fee))
+			w.pushEvent(ps, "warn", fmt.Sprintf("Rover recovery and repairs: -%d cr.", fee))
+		}
+	case "home":
+		ps.Expedition = nil
+		w.transferLootLocked(ps, w.computeStats(ps), e.Haul)
+		w.pushEvent(ps, "success", "Rover back aboard.")
+		if len(e.Haul) > 0 {
+			w.pushEvent(ps, "warn", "Your hold is full. What did not fit was left on the ground.")
+		}
+	}
+	return nil
+}
+
+func colonyLimit(ps *PlayerSession) int {
+	n := catalog.Planets.Colony.BaseLimit
+	for _, id := range ps.UnlockedResearch {
+		n += catalog.ResearchTree[id].ColonySlots
+	}
+	return n
+}
+
+func (ps *PlayerSession) outpost(id string) *catalog.OutpostState {
+	for i := range ps.Outposts {
+		if ps.Outposts[i].ID == id {
+			return &ps.Outposts[i]
+		}
+	}
+	return nil
+}
+
+// foundSettlementLocked settles an outpost's people on a hex the player has explored. Colonies
+// from before there were maps move in for free.
+func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex int) *CmdError {
+	op := ps.outpost(outpostID)
+	if op == nil || op.Hex != nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "There is no outpost here to settle."}
+	}
+	if op.SystemID != ps.CurrentSystemID {
+		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + op.SystemName + " to found a colony there."}
+	}
+	moving, cost := op.Tier == catalog.OutpostTierColony, int64(0)
+	if !moving {
+		cost = catalog.SettlementCost(op.BuildPercent)
+		if !hasResearch(ps, catalog.ResearchColonyHabitats) {
+			return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
+		}
+		if _, relaySys := w.relayLinksLocked(ps.ID); w.stars[op.SystemID].Security != catalog.SecurityCore && !relaySys[op.SystemID] {
+			return &CmdError{Code: "FORBIDDEN", Message: "Link this system to your Jump Relay Network before founding a colony here."}
+		}
+		colonies := 0
+		for i := range ps.Outposts {
+			if ps.Outposts[i].Tier == catalog.OutpostTierColony {
+				colonies++
+			}
+		}
+		if limit := colonyLimit(ps); colonies >= limit {
+			return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can run %d colonies. Research allows more.", limit)}
+		}
+	}
+	g := w.groundLocked(ps, op.PlanetID, false)
+	if g == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Explore the ground with a rover before settling on it."}
+	}
+	var taken []int
+	for _, s := range w.settlementsLocked(op.PlanetID) {
+		taken = append(taken, s.Hex)
+	}
+	if why := planet.CheckSettlement(g, hex, taken); why != "" {
+		return &CmdError{Code: "FORBIDDEN", Message: why}
+	}
+	if ps.Player.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to found a colony.", cost)}
+	}
+
+	ps.Player.Credits -= cost
+	op.Hex = &hex
+	op.SiteOutput, op.SiteGrowth = planet.GroundBonus(g.Surface, hex)
+	if !moving {
+		op.Tier = catalog.OutpostTierColony
+		op.HabitatLevel = max(1, op.HabitatLevel)
+		op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)
+		op.StorageCapacity += catalog.Rules.Colony.StorageBonus
+		planet.ScheduleEvent(op, g.Profile)
+		w.nudgeMarketTowardDemandLocked(op.SystemID)
+		ps.MilestonesFlags["m11"] = true
+		w.recordLedger(context.Background(), "found_colony", []store.LedgerEntry{
+			{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
+			{Account: "npc:treasury", Asset: "credits", Credit: cost},
+		})
+	}
+	w.pushEvent(ps, "success", "Colony founded on "+op.PlanetName+"!")
+	for _, other := range w.players {
+		if other.ViewedPlanet == op.PlanetID {
+			w.sendSurfaceLocked(other)
+		}
+	}
+	return nil
+}
+
+func (w *World) resolveColonyEventLocked(ps *PlayerSession, outpostID string, choice int) *CmdError {
+	op := ps.outpost(outpostID)
+	if op == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found."}
+	}
+	option := planet.EventChoice(op, choice)
+	if option == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "There is nothing to decide."}
+	}
+	if ps.Player.Credits < option.Credits {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("That costs %d cr.", option.Credits)}
+	}
+	d := w.planetLocked(op.PlanetID)
+	r := planet.AnswerEvent(op, d.profile, d.body, choice)
+	if r.Err != "" {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: r.Err}
+	}
+	if option.Credits > 0 {
+		ps.Player.Credits -= option.Credits
+		w.recordLedger(context.Background(), "colony_event", moveEntries("player:"+ps.ID, "npc:treasury", "credits", option.Credits))
+	}
+	w.pushEvent(ps, r.Severity, op.PlanetName+": "+r.Message)
+	return nil
+}

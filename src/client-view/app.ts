@@ -46,6 +46,7 @@ import {
   renderMpSettingsHtml,
   renderOrdersTabHtml,
 } from './mp-ui';
+import { describePlanet, PlanetScreen } from './planet-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { type CameraState, TacticalRenderer, type ViewMode, MIN_MAP_ZOOM } from './renderer';
 import {
@@ -76,6 +77,7 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
+  private planetScreen: PlanetScreen;
 
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
@@ -146,6 +148,7 @@ export class VoidwrightApp {
     this.selectedStarId = snap.currentSystemId;
     this.lastToastEventId = snap.events[0]?.id ?? 0;
 
+    this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd));
     this.bindEvents(canvas);
     this.renderHud(snap, true);
 
@@ -411,6 +414,10 @@ export class VoidwrightApp {
     document.getElementById('btn-close-empire')?.addEventListener('click', () => this.closeEmpireModal());
     document.getElementById('empire-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) this.closeEmpireModal();
+    });
+    document.getElementById('btn-rover')?.addEventListener('click', () => {
+      const id = this.transport.getSnapshot().expedition?.planetId;
+      if (id) this.openPlanet(id);
     });
     document.getElementById('btn-close-mp')?.addEventListener('click', () => this.closeMpModal());
     document.getElementById('mp-modal')?.addEventListener('click', (e) => {
@@ -710,6 +717,7 @@ export class VoidwrightApp {
         return;
       }
       if (k === 'escape') {
+        this.planetScreen.close();
         this.closeEmpireModal();
         this.closeMpModal();
         this.closeMobileSheet();
@@ -780,6 +788,12 @@ export class VoidwrightApp {
     this.empireModalOpen = false;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
+  }
+
+  private openPlanet(planetId: string): void {
+    this.closeEmpireModal();
+    this.closeMobileSheet();
+    this.planetScreen.open(planetId);
   }
 
   private openMpModal(): void {
@@ -1265,6 +1279,10 @@ export class VoidwrightApp {
     if (this.mobileSheet) this.renderMobileSheet(snap, forceLists);
     if (this.empireModalOpen) this.renderEmpireModal(snap, forceLists);
     if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
+    this.planetScreen.update(snap);
+    document.getElementById('btn-rover')?.classList.toggle('hidden', !snap.expedition || this.planetScreen.isOpen);
+    const waiting = snap.outposts.some((o) => o.event);
+    for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     this.renderStationModal(snap, forceLists);
   }
 
@@ -1283,7 +1301,7 @@ export class VoidwrightApp {
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
-      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Object.values(o.storage).join(',')}`),
+      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}`),
@@ -1336,6 +1354,7 @@ export class VoidwrightApp {
         this.renderEmpireModal(this.transport.getSnapshot(), true);
         this.renderHud(this.transport.getSnapshot(), true);
       },
+      (planetId) => this.openPlanet(planetId),
     );
 
     body.querySelectorAll<HTMLButtonElement>('[data-mp-access-toggle]').forEach((btn) => {
@@ -1689,7 +1708,7 @@ export class VoidwrightApp {
       const canDeploy = !outpostOnPl && snap.unlockedResearch.includes('outpost_automation') && p.credits >= deployCost;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title">${escapeHtml(pl.name)}</div><div class="vw-tap-bar-sub">${escapeHtml(pl.classification)} · ${RESOURCES[pl.primaryResource].shortName}/${RESOURCES[pl.secondaryResource].shortName} · ${outpostOnPl ? outpostOnPl.tier.toUpperCase() : 'Unclaimed'}</div></div>
+          <div><div class="vw-tap-bar-title">${escapeHtml(pl.name)}</div><div class="vw-tap-bar-sub">${escapeHtml(snap.planetInfo?.[pl.id]?.world ?? pl.classification)} · ${RESOURCES[pl.primaryResource].shortName}/${RESOURCES[pl.secondaryResource].shortName} · ${outpostOnPl ? outpostOnPl.tier.toUpperCase() : 'Unclaimed'}</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
@@ -1698,9 +1717,11 @@ export class VoidwrightApp {
               ? '<button id="tap-manage-pl" class="vw-btn vw-btn-accent" type="button">Manage</button><button id="tap-collect-pl" class="vw-btn vw-btn-amber" type="button">Collect</button>'
               : `<button id="tap-deploy-pl" class="vw-btn vw-btn-amber" type="button" ${canDeploy ? '' : 'disabled'}>Deploy (${deployCost} cr)</button>`
           }
+          <button id="tap-explore-pl" class="vw-btn vw-btn-accent" type="button">Explore</button>
           <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
         </div>
       `;
+      bar.querySelector('#tap-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
       bar.querySelector('#tap-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
       bar.querySelector('#tap-collect-pl')?.addEventListener('click', () => {
         if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
@@ -1857,7 +1878,7 @@ export class VoidwrightApp {
       }
       for (const pl of sys.planets) {
         const op = snap.outposts.find((o) => o.planetId === pl.id);
-        items.push({ id: pl.id, name: pl.name, sub: `${pl.classification} · ${op ? op.tier.toUpperCase() : RESOURCES[pl.primaryResource].shortName}`, color: op ? '#5bbd86' : pl.color, actLabel: 'Orbit', actType: 'orbit', btnClass: 'vw-btn-ghost' });
+        items.push({ id: pl.id, name: pl.name, sub: `${snap.planetInfo?.[pl.id]?.world ?? pl.classification} · ${op ? op.tier.toUpperCase() : RESOURCES[pl.primaryResource].shortName}`, color: op ? '#5bbd86' : pl.color, actLabel: 'Orbit', actType: 'orbit', btnClass: 'vw-btn-ghost' });
       }
       for (const dr of sys.drones) {
         items.push({ id: dr.id, name: dr.name, sub: `${Math.round(Math.hypot(dr.x - p.x, dr.y - p.y))} u · HP ${Math.ceil(dr.hull)}`, color: '#e05a4f', actLabel: 'Engage', actType: 'attack', btnClass: 'vw-btn-danger' });
@@ -2109,7 +2130,7 @@ export class VoidwrightApp {
       : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
@@ -2214,11 +2235,11 @@ export class VoidwrightApp {
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(pl.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">CLASS</div>${escapeHtml(pl.classification)}</div>
           <div><div class="vw-kv-label">RICHNESS</div>${Math.round(pl.richness * 100)}%</div>
           <div><div class="vw-kv-label">PRIMARY</div>${escapeHtml(RESOURCES[pl.primaryResource].shortName)}</div>
           <div><div class="vw-kv-label">SECONDARY</div>${escapeHtml(RESOURCES[pl.secondaryResource].shortName)}</div>
         </div>
+        ${describePlanet(snap, pl.id)}
         <div class="vw-action-row">
           ${
             opOnPl
@@ -2227,9 +2248,11 @@ export class VoidwrightApp {
                  ${opOnPl.refineryLevel > 0 ? '<button id="act-refuel-pl" class="vw-btn vw-btn-ghost">Refuel</button>' : ''}`
               : `<button id="act-deploy-pl" class="vw-btn vw-btn-amber" ${canDeploy ? '' : 'disabled'}>Deploy Outpost (${deployCost.toLocaleString()} cr)</button>`
           }
+          <button id="act-explore-pl" class="vw-btn vw-btn-accent">Explore</button>
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;
+      body.querySelector('#act-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
       body.querySelector('#act-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
       body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));

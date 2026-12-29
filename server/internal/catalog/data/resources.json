@@ -70,5 +70,17 @@
     "description": "Intact telemetry core salvaged from ancient derelict megastructures.",
     "buyable": false,
     "mineableIn": []
+  },
+  {
+    "id": "data",
+    "name": "Survey Data",
+    "shortName": "DAT",
+    "volumePerUnit": 0.5,
+    "basePrice": 90,
+    "color": "#b79be8",
+    "tier": 2,
+    "description": "Planet readings gathered by surveys and rovers. Research labs will want it.",
+    "buyable": false,
+    "mineableIn": []
   }
 ]

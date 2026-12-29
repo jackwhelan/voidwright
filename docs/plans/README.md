@@ -6,7 +6,7 @@ Three plans that are really one system:
 - [Research](research.md): grows from 6 projects to 48, and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 
-Phases 0 to 2 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 to 3 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
 ## How they fit together
 
@@ -38,7 +38,7 @@ Measured by running the server code on the default map (seed 42077), or read fro
 | ✅ One fully upgraded colony earns 73,242 cr/hour, even with its owner offline. | It needs no supplies, so colonies buy nothing from players. |
 | ✅ The exchange pays its opening price for a whole sale, however large, and recovers half its price drop in about 2 minutes. | It is an unlimited buyer, so players have no reason to sell to each other. |
 | ✅ Only 151 relics exist, and looted ones never come back. The full tree costs 9. | In the simulator, 20 players take all of them within a week. After that nobody can finish research. |
-| Two players can each build an outpost on the same planet. | Territory means nothing. |
+| ✅ Two players can each build an outpost on the same planet. | Territory means nothing. Colonies now claim a place on the map, at least 6 hexes apart. |
 | ✅ Outposts on the server produce only their main resource. Solo produces both (from the code). | Server players get less than the planet panel promises. |
 
 ## Build order
@@ -50,10 +50,10 @@ Each phase is playable by itself and can be released separately.
 | **0. Close the holes** (done) | Fix the order overflow, remote cancel, remote delivery, hold checks and missing secondary resource. | Small |
 | **1. Foundations** (done) | One shared data file for items, recipes and research, used by both the browser and server. Economy report and simulator. | Medium |
 | **2. Real markets** (done) | Station warehouses, automatic order matching, limited NPC buying, AI fleet upkeep. | Large |
-| **3. Planets worth visiting** | Traits, surveying, hex surface maps, expeditions and founding settlements. | Large |
+| **3. Planets worth visiting** (done) | Traits, surveying, hex surface maps, expeditions, vaults, founding settlements, and colony morale and events. | Large |
 | **4. Research engine** | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
-| **6. Living colonies** | Surface building, supplies, crew, events. | Large |
+| **6. Living colonies** | Surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
@@ -66,24 +66,24 @@ Phase 1 matters because every rule currently exists twice, once in TypeScript fo
 
 ## The economy, simulated
 
-`voidwright-server simulate-economy` plays scripted players against the real rules. After 30 days, before and after phase 2:
+`voidwright-server simulate-economy` plays scripted players against the real rules. After 30 days, before phase 2 and after phase 3:
 
 | Measure | 3 players | 20 players | 50 players | Target |
 |---|---|---|---|---|
-| Credits in the game | 2.0bn → 0.9m | 12.4bn → 5.6m | 25.5bn → 6.4m | |
-| Credits destroyed vs created | <1% → 66% | <1% → 67% | <1% → 79% | 70–100% |
+| Credits in the game | 2.0bn → 0.8m | 12.4bn → 4.0m | 25.5bn → 5.4m | |
+| Credits destroyed vs created | <1% → 66% | <1% → 69% | <1% → 76% | 70–100% |
 | Playing time to a tier 2 drive | 18 → 46 min | 27 → 69 min | 30 → 93 min | 45–90 min |
-| Held by richest 10% | n/a | 13% → 22% | 16% → 25% | under 50% |
-| Growth in credits, last week | 35% → 170% | 36% → 141% | 42% → 180% | under 5% |
+| Held by richest 10% | n/a | 13% → 20% | 16% → 25% | under 50% |
+| Growth in credits, last week | 35% → 91% | 36% → 120% | 42% → 206% | under 5% |
 | Trade between players | n/a | <1% → <1% | <1% → <1% | over 60% |
-| Relics left | 138 of 140 | 89 of 140 | 15 of 140 | |
+| Relics left outside vaults | 79 of 81 | 32 of 81 | 10 of 81 | |
 
 Two targets are still missed, and cannot be met until there is more to make and spend on:
 
 - **Growth** is high because the total is now small. Income per player is capped, but once a player owns everything there is nothing left to buy. One scripted miner playing 2 hours a day owns every upgrade and project after 6 days.
 - **Trade** is near zero because nobody needs another player's ore. Phase 5 (production) and phase 6 (colony supplies) create that demand.
 
-Scripted players never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
+Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
 
 ## Decisions made
 
@@ -99,10 +99,14 @@ Scripted players never lose a fight, so repairs and losses are understated. Resu
 | 8 | Do relics come back? | **Yes, very slowly.** |
 | 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
 | 10 | How big is the map? | **1,120 systems, opened in stages.** 408 are open now. Outer rings open as higher tiers of gear arrive. |
+| 11 | How do vaults work? | **A turn-based puzzle with guards**, emptied once for everyone. |
+| 12 | What if a rover is wrecked or runs out of power? | **You lose its haul and pay 150 cr.** The map stays explored. |
+| 13 | Outposts or colonies? | **Both.** Outposts need no care but produce half. Colonies produce more and need decisions. |
+| 14 | Do players share a planet? | **Yes, several to a planet.** |
 
 ## Design notes for later phases
 
-- **Precursor vaults are played through, not just looted.** This could be a combat encounter, a puzzle, or both. Still open: settle it before building the expeditions in phase 3.
+- **Planetary conflict comes later.** Players share planets peacefully for now. Fighting over them fits with raids in phase 7.
 - **AI miners spread out.** Miners working the same resource in the same system each take their own asteroid. They double up only when there are more miners than asteroids of that resource. This is visual only: all miners keep drawing on one shared deposit per resource, by decision.
 
 ## Map size

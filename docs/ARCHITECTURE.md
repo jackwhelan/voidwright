@@ -207,7 +207,7 @@ Build in strict vertical slices so **every single phase is fun to play on its ow
 ### Phase 1: Voidwrighting, Colonies & Automation (Full Solo Sandbox)
 * **Goal:** Turn the exploration loop into a self-sustaining space empire sim.
 * **Build:**
-  * Planetary settlement loop: deploy **Automated Industrial Outposts** (extractors, refineries, fuel depots) → evolve relay-linked worlds into **Living Colonies** (population, habitats, local market demand).
+  * Planetary settlement loop: deploy **Automated Industrial Outposts** (extractors, refineries, fuel depots) → explore the surface and found **Living Colonies** on relay-linked worlds (population, habitats, local market demand).
   * **Modular Grid Builder (v1):** Construct player-built **Jump Relays** (bridging Void Gulfs permanently!) and modular orbital stations/shipyards.
   * Blueprint research, relic reverse-engineering, localized dynamic system markets, distance-scaled ship insurance, and salvageable wrecks.
   * Automated AI haulers/miners/escorts + **Tier-2 unobserved system macro simulation**.

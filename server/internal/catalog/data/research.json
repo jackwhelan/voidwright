@@ -32,8 +32,8 @@
     "costRelics": 2,
     "fleetSlots": 2,
     "prereq": "jump_relay_tech",
-    "summary": "Evolves Core or Relay-linked Outposts into Living Colonies with growing population & tax credits.",
-    "effectLabel": "Unlocks Living Colonies & Local Demand"
+    "summary": "Lets you found colonies on explored ground, in the Core or on your relay network.",
+    "effectLabel": "Unlocks Colonies & Local Demand"
   },
   {
     "id": "deep_refining",
@@ -41,9 +41,10 @@
     "costCredits": 5200,
     "costRelics": 2,
     "fleetSlots": 3,
+    "colonySlots": 2,
     "prereq": "fleet_ai",
     "summary": "Boosts planetary outpost extraction & refinery output by +35% across your entire empire.",
-    "effectLabel": "+35% Outpost & AI Miner Output"
+    "effectLabel": "+35% Outpost & AI Miner Output, 2 More Colonies"
   },
   {
     "id": "precursor_overdrive",
@@ -51,8 +52,9 @@
     "costCredits": 9500,
     "costRelics": 3,
     "fleetSlots": 4,
+    "colonySlots": 2,
     "prereq": "colony_habitats",
     "summary": "Integrates ancient telemetry crystals into your fleet for +20% jump range and +25% mining speed.",
-    "effectLabel": "+20% Jump Range & +25% Ship Mining"
+    "effectLabel": "+20% Jump Range, +25% Ship Mining & 2 More Colonies"
   }
 ]

@@ -6,7 +6,7 @@
   },
   "map": {
     "cellRadius": 4,
-    "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.08 },
+    "relicChance": { "FRONTIER": 0.4, "DEEP_VOID": 0.04 },
     "relicsPerPlayerWeek": 1,
     "beltRefillShare": 0.3
   },
@@ -32,7 +32,7 @@
   "market": {
     "multiplierMin": 0.65,
     "multiplierMax": 1.75,
-    "exchangeBuys": { "ferrite": 0.4, "silicate": 0.4, "deuterium": 0.4, "helion3": 0.5, "aetherite": 0.5, "relic": 0.5 },
+    "exchangeBuys": { "ferrite": 0.4, "silicate": 0.4, "deuterium": 0.4, "helion3": 0.5, "aetherite": 0.5, "relic": 0.5, "data": 0.5 },
     "exchangeSells": 2,
     "allowancePerHour": 6000,
     "allowanceMax": 24000,
@@ -45,9 +45,9 @@
     "impactPerUnit": 0.0022,
     "reversionPerSec": 0.02,
     "baselines": {
-      "CORE": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 1.18, "aetherite": 1.22, "relic": 1.22 },
-      "FRONTIER": { "ferrite": 1.42, "silicate": 1.42, "deuterium": 1.25, "helion3": 0.9, "aetherite": 1.15, "relic": 1.15 },
-      "DEEP_VOID": { "ferrite": 1.6, "silicate": 1.6, "deuterium": 1.45, "helion3": 1.05, "aetherite": 0.88, "relic": 1.05 }
+      "CORE": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 1.18, "aetherite": 1.22, "relic": 1.22, "data": 1 },
+      "FRONTIER": { "ferrite": 1.42, "silicate": 1.42, "deuterium": 1.25, "helion3": 0.9, "aetherite": 1.15, "relic": 1.15, "data": 1.1 },
+      "DEEP_VOID": { "ferrite": 1.6, "silicate": 1.6, "deuterium": 1.45, "helion3": 1.05, "aetherite": 0.88, "relic": 1.05, "data": 1.2 }
     }
   },
   "outpost": {
@@ -87,7 +87,7 @@
     "taxPerDefenseLevel": 0.12,
     "taxPayoutCredits": 25,
     "demand": {
-      "weights": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 0.65, "aetherite": 0.35, "relic": 0 },
+      "weights": { "ferrite": 1, "silicate": 1, "deuterium": 1, "helion3": 0.65, "aetherite": 0.35, "relic": 0, "data": 0 },
       "perColony": 0.04,
       "perHabitatLevel": 0.035,
       "maxFromPopulation": 0.12,

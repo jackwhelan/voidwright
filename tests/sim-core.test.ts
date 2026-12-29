@@ -30,6 +30,7 @@ import type {
   SimStateSnapshot,
 } from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem } from '../src/sim-core/universe';
+import { Explorer } from './explorer';
 
 function advanceSim(sim: VoidwrightSim, seconds: number): void {
   const stepSize = 0.05;
@@ -496,11 +497,11 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     expect(sim.getSnapshot().cargoUsed).toBeGreaterThan(cargoBefore);
     expect(sim.getSnapshot().player.fuel).toBeGreaterThan(50);
 
-    // Evolve Core outpost into Living Colony
+    // Explore the planet and found a colony
     sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'jump_relay_tech' });
     sim.dispatch({ type: 'RESEARCH_BLUEPRINT', researchId: 'colony_habitats' });
     const baseMarketFer = sim.getSnapshot().activeMarketPrices.ferrite.multiplier;
-    sim.dispatch({ type: 'EVOLVE_COLONY', outpostId: op.id });
+    new Explorer(sim).settle(op.planetId, op.id);
     const colony = sim.getSnapshot().outposts[0];
     expect(colony.tier).toBe('colony');
     expect(sim.getSnapshot().activeMarketPrices.ferrite.multiplier).toBeGreaterThan(baseMarketFer);

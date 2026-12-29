@@ -124,7 +124,7 @@ func TestOpenMap(t *testing.T) {
 			frontier += n
 		}
 	}
-	if len(uni.Stars) != 408 || relics < 100 || relics > 200 || frontier == 0 {
+	if len(uni.Stars) != 408 || relics < 60 || relics > 140 || frontier == 0 {
 		t.Errorf("%d systems with %d relics, %d in the frontier", len(uni.Stars), relics, frontier)
 	}
 

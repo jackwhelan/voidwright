@@ -1,6 +1,7 @@
 import research from '../../server/internal/catalog/data/research.json';
 import ships from '../../server/internal/catalog/data/ships.json';
 import stations from '../../server/internal/catalog/data/stations.json';
+import { PLANET_RULES } from './planets';
 import { RULES } from './rules';
 import type {
   AutomatedShipDef,
@@ -38,11 +39,11 @@ export function getOutpostUpgradeMaxLevel(upgrade: OutpostUpgradeTrack): number 
 }
 
 /** Credit cost to upgrade an outpost/colony track from currentLevel to currentLevel + 1. */
-export function getOutpostUpgradeCost(upgrade: OutpostUpgradeTrack, currentLevel: number): number {
+export function getOutpostUpgradeCost(upgrade: OutpostUpgradeTrack, currentLevel: number, buildPercent = 100): number {
   const { startLevel, baseCredits } = RULES.outpost.upgrades[upgrade];
   const { upgradeCostGrowth, upgradeCostRounding } = RULES.outpost;
   const step = Math.max(0, currentLevel - startLevel);
-  return Math.round((baseCredits * Math.pow(upgradeCostGrowth, step)) / upgradeCostRounding) * upgradeCostRounding;
+  return Math.round((baseCredits * Math.pow(upgradeCostGrowth, step) * buildPercent) / 100 / upgradeCostRounding) * upgradeCostRounding;
 }
 
 /** Default starter 5x5 station template: Core + 1 Fusion Reactor. */
@@ -62,4 +63,13 @@ export function createJumpRelayPresetGrid(): Record<string, GridTileType> {
     '3,2': 'relay',
     '1,2': 'shield',
   };
+}
+
+/** Founding a colony costs more where building is hard. */
+export function getSettlementCost(buildPercent: number): number {
+  return Math.round((RULES.colony.evolveCredits * buildPercent) / 100);
+}
+
+export function getColonyLimit(research: readonly ResearchId[]): number {
+  return RESEARCH_LIST.reduce((n, r) => n + (research.includes(r.id) ? (r.colonySlots ?? 0) : 0), PLANET_RULES.colony.baseLimit);
 }
