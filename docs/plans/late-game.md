@@ -22,17 +22,10 @@ This page also owns two things the other plans share: [the shape of the research
 | Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
 | Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
 | **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
+| **At most 3 raids while you are away.** Each can take up to 25% of the ore stored, and the holding works slower until repaired. | 2026-12-30 |
 | **The biggest ships are for destroying Hive strongholds**, which send the raids | 2026-12-30 |
 | An empire works for up to 8 hours without its owner | Overview, 2 |
 | A colony takes about two weeks to become a city | 2026-12-30, in the colonies plan |
-
-### Open: waiting for Jack
-
-The plan is written for the recommended answer.
-
-| # | Question | Recommended | If the answer is different |
-|---|---|---|---|
-| 1 | What can a raid cost you while you are offline? | **A little stored ore**, and slower work until repaired | "Nothing" removes offline raids and changes one rule. "Upgrades and tiles" needs insurance for holdings and rebuilding. |
 
 ### Proposed defaults
 
@@ -245,21 +238,49 @@ A warning arrives: Hive drones will reach your mining colony in 20 minutes. You 
 | **Services** | Nothing | Docking, markets and relays keep working for everyone |
 | **You** | The usual risks, if you choose to fly there | Credits, your ship while you are away |
 
-**While you are offline:**
+### While you are offline
 
-- **At most one raid for each time you leave**, and only one that you were warned about while playing.
-- A raid that becomes due while you are away waits until you are back.
-- If you log off after a warning, your defences fight alone. Strong enough defences lose nothing.
-- A basic outpost fills its stores in about an hour, so 25% is about 15 minutes of digging.
+Jack's rule is at most 3 raids for each absence. Everything else here is a proposal.
+
+**How far apart.** The raid clock runs at a quarter of its speed while you are away, so raids are **4 days apart**. The first comes when the clock was already due, somewhere in the first 4 days. After the third, nothing more happens until you log in.
+
+| Away for | Raids |
+|---|---|
+| A night, or a day | Usually none, never more than 1 |
+| A weekend | 0 or 1 |
+| A week | 1 or 2 |
+| 12 days or more | 3, and then no more |
+
+**What they take.** Each takes a share of what is left. The worst case is all three on the same holding:
+
+| Your defence points against each raid | One raid | Three raids, same holding |
+|---|---|---|
+| Less than half | 25% | **58%** |
+| At least half | 10% | 27% |
+| Enough | Nothing | **Nothing** |
+
+- For a basic outpost, which fills its stores in a little over an hour, 58% is about 40 minutes of digging. One raid takes about 17 minutes.
+- With several holdings the raids spread out, because the same one is not hit twice in a row.
+- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough.
+
+**Slower work does not add up.** After several raids the holding has the worst slowdown of them, 50% at most. A new raid starts the 24 working hours of repair again, and one **Repair now** fixes everything at the price of one repair. A holding pauses after 8 hours without you, so damage from later raids costs no output until you are back.
+
+**What warning you get.**
+
+- **Before you leave:** the Empire screen always shows when the next raid would come if you stay away, such as "next raid in about 3 days, defence 5 of 8". You can empty the stores or add a turret first.
+- **While away:** nothing in the game can reach you. If the app gets notifications and you allow them, one arrives 20 minutes before each raid. You can then log in and fight it.
+- **When you return:** one report lists every raid, what it took and what to repair. No new warning starts in the first 10 minutes.
+
+If you log off during a warning, that raid still comes, and counts as the first of the three.
 
 ### When they come
 
 | Rule | Number |
 |---|---|
-| Each pilot has a raid clock | Due after 12 hours on the clock |
+| Each pilot has a raid clock | A raid every 24 hours on the clock |
 | While you play | The clock runs at full speed |
-| While you are away | A quarter of the speed, for the first 8 hours only |
-| Result | Every 3 days at 2 hours a day, every 5 at 20 minutes a day |
+| While you are away | A quarter of the speed, until 3 raids have come |
+| Result | About every 3 days at 2 hours a day, and every 4 at 20 minutes a day |
 | Clock starts | With your first holding outside the Core |
 | After a login | No warning in the first 10 minutes |
 | At one time | One raid for each pilot, and one in each system |
@@ -431,13 +452,13 @@ A phone notification for a raid warning would help, but only if the player turns
 
 A 2-hour player sells for about 122,000 cr a week at the lowest allowance. So even both strongholds add no more than an eighth, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
 
-**Casual players** meet about one raid in 5 days. The first is free, a basic outpost loses about 15 minutes of digging, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
+**Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses about 17 minutes of digging to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 
 ## Solo and server
 
 | | Server | Solo |
 |---|---|---|
-| Raids | As above | The same. Time with the game closed counts like time away on a server. |
+| Raids | As above | The same. Raids that came while the game was closed are worked out when you open it. |
 | Help | Pilots within 60 LY | Nobody, so defence points count 25% more |
 | Strongholds | Shared by everyone | Your own. Pilots are counted as 1, and hull is 60%. |
 | Relay passes | Yes | Not shown, as nobody else uses your relays |
@@ -457,7 +478,7 @@ The rules live in both engines, with numbers in `server/internal/catalog/data/`.
 
 | What | Where |
 |---|---|
-| Raid clock, raid under way, last target, day of the last payment | With the player |
+| Raid clock, raids since the last login, raid under way, last target, day of the last payment | With the player |
 | Damage and working hours left | On the outpost, colony or station |
 | Doctrines | With the player, as finished projects with a flag |
 | Passes and friends | With the owner's player record |
@@ -472,7 +493,7 @@ The rules live in both engines, with numbers in `server/internal/catalog/data/`.
 **Bringing it to a live world**
 
 - No system moves and no goods change, so there is **no new map and no restart**. Missing fields mean no damage, no doctrine and a raid clock at zero.
-- Raids start 7 days after the update, with the defence marks shown from the first day. By then there are real players with undefended holdings, unlike now.
+- Raids start 7 days after the update, and for each pilot only once they have logged in after it, with the defence marks shown from the first day. By then there are real players with undefended holdings, unlike now.
 - Finished projects stay finished, even if a new need is missing.
 - Every step has a switch in `rules.json`, so an operator can turn raids or strongholds off without a rollback.
 
@@ -512,7 +533,7 @@ The ship line follows the ship plan's own steps.
 |---|---|
 | Both engines agree | The shared scenario gets a raid that is driven off, one that is lost, a repair, a doctrine and each salvage choice |
 | Nothing is lost that should not be | A test raids every kind of holding thousands of times and checks the table of what can never be lost |
-| Offline promise | A test logs a pilot out for a month at every point of a raid, and allows one raid at most |
+| Offline promise | A test logs a pilot out for a month at every point of the clock and of a raid. It allows 3 raids at most, 4 days apart, and no holding may lose more than 58% of its ore. |
 | Defences match the NPC plan | A test checks each row of NPC defences against the raid of that hazard |
 | Tree | Every project except the doctrines can be reached with no doctrine at all, there are no circles, and the ship line stays within its budget |
 | Fights | Scripted pilots, as with nests: 1, 2, 4 and 8 pilots, tier III and each ship class |
@@ -525,7 +546,7 @@ The ship line follows the ship plan's own steps.
 | Risk | Answer |
 |---|---|
 | Raids feel like a chore | Good defences end them for good at that hazard. Watch how many warnings are ignored, and slow the clock if it is most. |
-| Raids are too weak to matter | Raise strength before raising losses. The promise about offline losses stays. |
+| Raids are too weak to matter | Raise strength before raising losses. The limits while offline stay. |
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
