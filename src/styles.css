@@ -1446,6 +1446,7 @@ body {
     flex-shrink: 0;
   }
   .vw-tap-actions {
+  flex-wrap: wrap;
     display: flex;
     gap: 8px;
   }

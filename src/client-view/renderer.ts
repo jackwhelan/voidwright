@@ -110,6 +110,8 @@ export class TacticalRenderer {
   readonly effects = new Effects();
   /** The planned way to the selected system, from the current one. */
   route: readonly StarSystemDef[] = [];
+  /** Relays the pilot chose to pass, which the map rings. */
+  via: readonly string[] = [];
   bookmarks: ReadonlySet<string> = new Set();
   private skyId = '';
   private skySince = 0;
@@ -407,7 +409,7 @@ export class TacticalRenderer {
     // The light ahead, which grows to fill the view just before arrival
     if (lit) {
       const left = (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale);
-      const near = Math.max(0, 1 - left / 0.9);
+      const near = transit.stops?.length ? 0 : Math.max(0, 1 - left / 0.9);
       const r = 150 + Math.sin(snap.simTime * 9) * 8 + near ** 3 * maxR * 1.6;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -1211,9 +1213,19 @@ export class TacticalRenderer {
       ctx.lineWidth = 2 / cam.mapZoom;
       ctx.setLineDash([7 / cam.mapZoom, 5 / cam.mapZoom]);
       ctx.beginPath();
-      ctx.moveTo(currentStar.x, currentStar.y);
+      const { jumpTransit } = snap.player;
+      if (jumpTransit) ctx.moveTo(jumpTransit.targetX, jumpTransit.targetY);
+      else ctx.moveTo(currentStar.x, currentStar.y);
       for (const s of this.route) ctx.lineTo(s.x, s.y);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#e5a445';
+      for (const s of this.route) {
+        if (!this.via.includes(s.id)) continue;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 11 / cam.mapZoom, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 

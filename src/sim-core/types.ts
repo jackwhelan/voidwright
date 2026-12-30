@@ -435,6 +435,12 @@ export interface ComputedShipStats {
   totalAssetValue: number;
 }
 
+/** A relay a ship travels on to without stopping at the ones before it. */
+export interface RelayStop {
+  systemId: string;
+  tollCredits?: number;
+}
+
 export interface JumpTransitState {
   fromSystemId: string;
   fromSystemName: string;
@@ -450,6 +456,8 @@ export interface JumpTransitState {
   duration: number;
   isGulfCrossing: boolean;
   isRelayJump?: boolean;
+  /** The relays still to travel on to after this jump. */
+  stops?: RelayStop[];
 }
 
 export interface JumpAssessment {
@@ -524,6 +532,8 @@ export interface PlayerState {
     isRelayJump?: boolean;
     /** What a fling by a black hole takes from the hull on departure. */
     hullCost?: number;
+    /** The relays to travel on to after the first jump. */
+    stops?: RelayStop[];
   } | null;
   jumpTransit: JumpTransitState | null;
   emergenceFlash: number;
@@ -995,7 +1005,7 @@ export type SimCommand =
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean }
   | { type: 'SCAN_DEEP_SPACE' }
-  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number }
+  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[] }
   | { type: 'CANCEL_JUMP' }
   | { type: 'SELL_CARGO'; resourceId?: ResourceId; from?: 'hold' | 'warehouse' }
   | { type: 'DEPOSIT_GOODS'; resourceId: ResourceId; units?: number }

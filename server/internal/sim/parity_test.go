@@ -92,6 +92,15 @@ func TestSoloParity(t *testing.T) {
 			for range step.Seconds {
 				w.stepMacroLocked(1)
 			}
+		case "travel":
+			w.enterJumpTransitLocked(ps)
+			for range step.Seconds {
+				if jt := ps.Player.JumpTransit; jt != nil {
+					if jt.Elapsed++; jt.Elapsed >= jt.Duration && !w.passRelayLocked(ps, w.computeStats(ps)) {
+						w.completeTransitArrivalLocked(ps)
+					}
+				}
+			}
 		case "orbit":
 			for _, p := range w.ensureSystem(ps.CurrentSystemID).State.Planets {
 				if p.ID == step.PlanetID {
@@ -281,6 +290,16 @@ func parityPlace(w *World, ps *PlayerSession, x float64) (*SystemInstance, *cata
 	return inst, p
 }
 
+func addStops(o object, stops []catalog.RelayStop) {
+	ids := []string{}
+	for _, s := range stops {
+		ids = append(ids, s.SystemID)
+	}
+	if len(ids) > 0 {
+		o["stops"] = ids
+	}
+}
+
 func parityState(w *World, ps *PlayerSession) object {
 	quotes := w.getMarketQuotesLocked(ps.CurrentSystemID)
 	fleet := toJSON(ps.FleetShips).([]interface{})
@@ -297,13 +316,19 @@ func parityState(w *World, ps *PlayerSession) object {
 	var spool interface{}
 	if sp := ps.Player.JumpSpool; sp != nil {
 		spool = object{"target": sp.TargetSystemID, "fuel": sp.FuelCost, "hull": sp.HullCost, "seconds": sp.TransitDuration}
+		addStops(spool.(object), sp.Stops)
+	}
+	var transit interface{}
+	if jt := ps.Player.JumpTransit; jt != nil {
+		transit = object{"from": jt.FromSystemID, "to": jt.TargetSystemID, "elapsed": jt.Elapsed, "seconds": jt.Duration}
+		addStops(transit.(object), jt.Stops)
 	}
 	landmark := toJSON(w.landmarkViewLocked(ps.CurrentSystemID))
 	if landmark != nil {
 		drop(landmark, "helpers")
 	}
 	return object{
-		"fuel": ps.Player.Fuel, "spool": spool, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
+		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
 		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
 		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),

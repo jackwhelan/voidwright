@@ -36,6 +36,7 @@ import { Explorer, siteEpochMs } from './explorer';
 type Step =
   | { do: 'command'; command: Record<string, unknown> & { type: string }; refused?: boolean }
   | { do: 'wait'; seconds: number }
+  | { do: 'travel'; seconds: number }
   | { do: 'orbit'; planetId: string }
   | { do: 'visit'; distance: number }
   | { do: 'goto'; systemId: string; stationId: string | null }
@@ -93,7 +94,8 @@ function readState(sim: VoidwrightSim) {
     fleetUnpaid: snap.fleetUnpaid,
     reserves: snap.oreReserves,
     fuel: p.fuel,
-    spool: p.jumpSpool && { target: p.jumpSpool.targetSystemId, fuel: p.jumpSpool.fuelCost, hull: p.jumpSpool.hullCost ?? 0, seconds: p.jumpSpool.transitDuration },
+    spool: p.jumpSpool && { target: p.jumpSpool.targetSystemId, fuel: p.jumpSpool.fuelCost, hull: p.jumpSpool.hullCost ?? 0, seconds: p.jumpSpool.transitDuration, stops: p.jumpSpool.stops?.map((s) => s.systemId) },
+    transit: p.jumpTransit && { from: p.jumpTransit.fromSystemId, to: p.jumpTransit.targetSystemId, elapsed: p.jumpTransit.elapsed, seconds: p.jumpTransit.duration, stops: p.jumpTransit.stops?.map((s) => s.systemId) },
     systemsCharted: snap.statsTracker.systemsCharted,
     landmark: snap.landmark && { ...snap.landmark, helpers: undefined, repaired: snap.landmark.repaired || undefined, given: Object.keys(snap.landmark.given ?? {}).length ? snap.landmark.given : undefined },
     relays: snap.relayLinks,
@@ -119,6 +121,13 @@ function playScenario(sc: Scenario) {
       }
       case 'wait':
         for (let i = 0; i < step.seconds; i++) sim['stepMacro'](1);
+        break;
+      case 'travel':
+        sim['enterJumpTransit']();
+        for (let i = 0; i < step.seconds; i++) {
+          const jt = sim.getSnapshot().player.jumpTransit;
+          if (jt && (jt.elapsed += 1) >= jt.duration && !sim['passRelay']()) sim['completeTransitArrival']();
+        }
         break;
       case 'orbit':
         new Explorer(sim).place(step.planetId);

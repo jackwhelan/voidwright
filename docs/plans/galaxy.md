@@ -109,13 +109,15 @@ This replaces the earlier decision to grow the map to 1,120 systems.
 4. **Things to find**: regional traits are done. Landmarks (black holes, nebulae, dead relays, lone traders) are done.
 5. **Outer rings**: hazards 4 and 5 and their drones are in. New ores and the gear that protects you there come with production.
 
-## Relay roads in one go (requested, not built yet)
+## Relay roads in one go (built)
 
-Pick a far system on the map and travel a whole chain of linked relays with one order, instead of pressing **Next** for each jump. It gives builders a reason to link their relays up. Build it as a small follow-up to this phase, before production.
+Pick a far system on the map and travel a whole chain of linked relays with one order, instead of pressing **Next** for each jump. It gives builders a reason to link their relays up.
 
-| Rule | Proposal |
+**Open question:** the biggest tank covers only about 310 LY of relays, so long roads still need stops for fuel. Deuterium in the hold could count as fuel for the trip.
+
+| Rule | How it works |
 |---|---|
-| Route | The quickest chain of relays you can use, each within reach of the next. The map already finds it. Tapping a relay on the way picks another path. |
+| Route | The quickest chain of relays you can use, each within reach of the next. The map already finds it. **Change path** lets you pick relays to pass on the way. |
 | Cost | The fuel and toll of every jump, shown as one total before you leave. Nothing is cheaper than jumping by hand. |
 | Fuel | You need enough for the whole chain at the start, or the route ends at the last relay you can reach. |
 | Time | The jump times added up. You only save the stops in between. |

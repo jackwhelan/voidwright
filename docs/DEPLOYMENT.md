@@ -99,6 +99,66 @@ List every ID, or search for one. This works at any time:
 docker compose exec voidwright-server /app/voidwright-server list-items [search]
 ```
 
+Every item ID:
+
+| Goods | ID |
+|---|---|
+| Aetherite Alloy | `aetherite` |
+| Survey Data | `data` |
+| Combat Data | `data_combat` |
+| Industrial Data | `data_industrial` |
+| Precursor Data | `data_precursor` |
+| Deuterium Ice | `deuterium` |
+| Ferrite Ore | `ferrite` |
+| Helion-3 Isotope | `helion3` |
+| Hive Core | `hive_core` |
+| Precursor Relic | `relic` |
+| Silicate Crystal | `silicate` |
+
+| Modules | ID |
+|---|---|
+| Twin Autocannon II | `autocannon_t2` |
+| Storm Autocannon III | `autocannon_t3` |
+| Hive Autocannon IV | `autocannon_t4` |
+| Pulse Jump Coil I | `drive_t1` |
+| Phase-Slip Drive II | `drive_t2` |
+| Void-Fold Capacitor III | `drive_t3` |
+| Hive Fold Drive IV | `drive_t4` |
+| Cutting Lance I | `lance_t1` |
+| Focused Lance II | `lance_t2` |
+| Hive Lance IV | `lance_t4` |
+| Thermal Bore Laser I | `mining_t1` |
+| Plasma Extractor II | `mining_t2` |
+| Resonance Siphon III | `mining_t3` |
+| Hive Siphon IV | `mining_t4` |
+| Dart Rack I | `missiles_t1` |
+| Seeker Rack II | `missiles_t2` |
+| Swarm Rack III | `missiles_t3` |
+| Hive Rack IV | `missiles_t4` |
+| Coil Railgun I | `railgun_t1` |
+| Mass Driver III | `railgun_t3` |
+| Hive Driver IV | `railgun_t4` |
+| Short-Band Array I | `scanner_t1` |
+| Graviton Array II | `scanner_t2` |
+| Void Interferometer III | `scanner_t3` |
+| Kinetic Deflector I | `shield_t1` |
+| Rad-Hardened Aegis II | `shield_t2` |
+| Grav-Null Matrix III | `shield_t3` |
+| Hive Lattice IV | `shield_t4` |
+| Standard Fuel Cell I | `tank_t1` |
+| Cryo-Pressurized Tank II | `tank_t2` |
+| Zero-Boil Deep Reservoir III | `tank_t3` |
+| PD Autocannon I | `weapon_t1` |
+| Rail-Pulse Turret II | `weapon_t2` |
+| Particle Lance III | `weapon_t3` |
+
+| Ships | ID |
+|---|---|
+| Aegis | `aegis` |
+| Kestrel | `kestrel` |
+| Meridian | `meridian` |
+| Vesper Mk.I | `vesper` |
+
 ### Testing Travel
 
 Both are saved with the player and stay on until you turn them off with `off`. The player needs a game version that knows them, so update the website and app too.

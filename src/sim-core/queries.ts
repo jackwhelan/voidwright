@@ -62,6 +62,13 @@ export function jumpFuelCost(distanceLY: number, fuelPerLY: number, isGulfCrossi
   return relayLinked ? Math.max(1, Math.ceil(cost * r.relayFuelMult)) : cost;
 }
 
+/** What one relay jump burns and how long it takes. */
+export function relayLeg(from: StarSystemDef, to: StarSystemDef, fuelPerLY: number): { fuel: number; seconds: number } {
+  const ly = Math.hypot(to.x - from.x, to.y - from.y);
+  const gulf = from.clusterId !== to.clusterId;
+  return { fuel: jumpFuelCost(ly, fuelPerLY, gulf, true), seconds: computeJumpDurationSec(ly, gulf, true) };
+}
+
 export function formatEta(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds));
   if (s < 60) return `${s}s`;

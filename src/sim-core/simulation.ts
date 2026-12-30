@@ -13,6 +13,7 @@ import {
   clampMarketMultiplier,
   createMarketMultipliers,
   computeRelayLinks,
+  isRelayLinked,
   type RelayEnd,
   getAutomatedShipVisibleSystemId,
   getMarketQuotes,
@@ -66,6 +67,7 @@ import {
   formatEta,
   isInsuredAt,
   quoteInsuranceFromSnapshot,
+  relayLeg,
 } from './queries';
 import { landmarkSpot, LANDMARKS, type Landmarks, landmarksOf, type LandmarkState, relayGoods, traderName, traderOffers } from './landmarks';
 import { asleep, nestBoss, nestLaunch, type NestPlace, nestSite, nestWave, newNest } from './nests';
@@ -90,6 +92,8 @@ import type {
   GridTileType,
   InsuranceTierId,
   JumpAssessment,
+  JumpTransitState,
+  RelayStop,
   LocalMarketState,
   MilestoneItem,
   MiningEstimate,
@@ -149,6 +153,7 @@ export { computeJumpDurationSec, formatEta } from './queries';
 const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
   'SET_TIME_SCALE',
   'TOGGLE_PAUSE',
+  'CANCEL_JUMP',
   'REFINE_DEUTERIUM',
   'SELECT_TARGET',
   'QUEUE_RESEARCH',
@@ -270,6 +275,26 @@ export function isOldMapSave(raw: string): boolean {
   } catch {
     return false;
   }
+}
+
+function newTransit(from: StarSystemDef, to: StarSystemDef, duration: number, isRelayJump: boolean, stops?: RelayStop[]): JumpTransitState {
+  return {
+    fromSystemId: from.id,
+    fromSystemName: from.name,
+    fromX: from.x,
+    fromY: from.y,
+    targetSystemId: to.id,
+    targetSystemName: to.name,
+    targetClusterName: to.clusterName,
+    targetX: to.x,
+    targetY: to.y,
+    distanceLY: Math.hypot(to.x - from.x, to.y - from.y),
+    elapsed: 0,
+    duration,
+    isGulfCrossing: from.clusterId !== to.clusterId,
+    isRelayJump,
+    ...(stops?.length && { stops }),
+  };
 }
 
 export class VoidwrightSim {
@@ -689,13 +714,17 @@ export class VoidwrightSim {
         break;
 
       case 'JUMP_SYSTEM':
-        this.initiateJump(cmd.targetSystemId);
+        if (cmd.via?.length) this.startRelayRoad([...cmd.via, cmd.targetSystemId]);
+        else this.initiateJump(cmd.targetSystemId);
         break;
 
       case 'CANCEL_JUMP':
         if (this.player.jumpSpool) {
           this.player.jumpSpool = null;
           this.pushEvent('info', 'Jump drive spool aborted.');
+        } else if (this.player.jumpTransit?.stops?.length) {
+          this.player.jumpTransit = { ...this.player.jumpTransit, stops: undefined };
+          this.pushEvent('info', `You will come out in ${this.player.jumpTransit.targetSystemName}.`);
         }
         break;
 
@@ -1018,7 +1047,7 @@ export class VoidwrightSim {
       this.player.jumpTransit.elapsed += dt;
       this.player.hazardDamageRate = 0;
       this.player.shield = Math.min(stats.maxShield, this.player.shield + stats.shieldRegen * 0.5 * dt);
-      if (this.player.jumpTransit.elapsed >= this.player.jumpTransit.duration) {
+      if (this.player.jumpTransit.elapsed >= this.player.jumpTransit.duration && !this.passRelay()) {
         this.completeTransitArrival();
       }
       return;
@@ -2341,23 +2370,7 @@ export class VoidwrightSim {
     this.persistCurrentSystemDelta();
 
     const distanceLY = Math.hypot(targetStar.x - prevStar.x, targetStar.y - prevStar.y);
-    const isGulfCrossing = prevStar.clusterId !== targetStar.clusterId;
-    this.player.jumpTransit = {
-      fromSystemId: prevStar.id,
-      fromSystemName: prevStar.name,
-      fromX: prevStar.x,
-      fromY: prevStar.y,
-      targetSystemId: targetStar.id,
-      targetSystemName: targetStar.name,
-      targetClusterName: targetStar.clusterName,
-      targetX: targetStar.x,
-      targetY: targetStar.y,
-      distanceLY,
-      elapsed: 0,
-      duration: spool.transitDuration,
-      isGulfCrossing,
-      isRelayJump: Boolean(spool.isRelayJump),
-    };
+    this.player.jumpTransit = newTransit(prevStar, targetStar, spool.transitDuration, Boolean(spool.isRelayJump), spool.stops);
     this.player.vx = 0;
     this.player.vy = 0;
     this.player.order = { type: 'IDLE' };
@@ -2365,6 +2378,74 @@ export class VoidwrightSim {
       'info',
       `${spool.isRelayJump ? 'Relay corridor' : 'Lightspeed'} engaged → ${targetStar.name} (${distanceLY.toFixed(1)} LY · ETA ${formatEta(spool.transitDuration)}).`,
     );
+  }
+
+  private crossedGulf(into: StarSystemDef): void {
+    this.statsTracker.gulfsCrossed += 1;
+    if (into.security !== 'CORE') this.milestonesFlags.crossedVoidGulf = true;
+  }
+
+  /** Starts a trip along several linked relays in one go. Mirrors relay_road.go on the server. */
+  private startRelayRoad(route: string[]): void {
+    if (this.expedition) {
+      this.pushEvent('warn', 'Bring your rover back aboard before jumping.');
+      return;
+    }
+    const blocked = (why: string) => this.pushEvent('warn', `Jump blocked: ${why}`);
+    if (route.length > RULES.travel.maxRelayStops) return blocked(`One trip can pass at most ${RULES.travel.maxRelayStops} relays`);
+    const stats = this.getComputedStats();
+    const relays = this.relayEnds();
+    let from = this.activeSystem.star;
+    let fuel = 0;
+    let seconds = 0;
+    for (const id of route) {
+      const to = this.stars.get(id);
+      if (!to || id === from.id) return blocked('Unknown system');
+      if (!this.isCharted(id)) return blocked(`${to.name} is uncharted`);
+      if (!isRelayLinked(from, to, relays)) return blocked(`No relay link from ${from.name} to ${to.name}`);
+      const leg = relayLeg(from, to, stats.fuelPerLY);
+      fuel += leg.fuel;
+      seconds += leg.seconds;
+      from = to;
+    }
+    if (this.player.fuel < fuel) return blocked(`Need ${fuel} fuel for the whole trip`);
+    if (this.player.dockedStationId) this.undock();
+    this.player.order = { type: 'IDLE' };
+    const first = relayLeg(this.activeSystem.star, this.stars.get(route[0])!, stats.fuelPerLY);
+    this.player.jumpSpool = {
+      targetSystemId: route[0],
+      remaining: RULES.travel.spoolSec,
+      duration: RULES.travel.spoolSec,
+      fuelCost: first.fuel,
+      transitDuration: first.seconds,
+      isRelayJump: true,
+      stops: route.slice(1).map((systemId) => ({ systemId })),
+    };
+    this.pushEvent('info', `Spooling Relay jump drive → ${from.name} (${route.length} jumps · ETA ${formatEta(seconds)} · ${fuel} fuel)...`);
+  }
+
+  /** Sends a ship that has reached a relay on to its next one, or reports false if it must come out here. */
+  private passRelay(): boolean {
+    const jt = this.player.jumpTransit!;
+    const [next, ...rest] = jt.stops ?? [];
+    if (!next) return false;
+    const from = this.stars.get(jt.targetSystemId);
+    const to = this.stars.get(next.systemId);
+    if (!from || !to) return false;
+    const { fuel, seconds } = relayLeg(from, to, this.getComputedStats().fuelPerLY);
+    if (this.player.fuel < fuel) {
+      this.pushEvent('warn', 'Jump aborted: not enough fuel to travel on.');
+      return false;
+    }
+    if (!isRelayLinked(from, to, this.relayEnds())) {
+      this.pushEvent('warn', 'Jump aborted: the Jump Relay link closed.');
+      return false;
+    }
+    this.player.fuel -= fuel;
+    if (jt.isGulfCrossing) this.crossedGulf(from);
+    this.player.jumpTransit = { ...newTransit(from, to, seconds, true, rest), elapsed: jt.elapsed - jt.duration };
+    this.pushEvent('info', `Passed the relay in ${from.name}.`);
+    return true;
   }
 
   private completeTransitArrival(): void {
@@ -2393,8 +2474,7 @@ export class VoidwrightSim {
       null;
 
     if (transit.isGulfCrossing) {
-      this.statsTracker.gulfsCrossed += 1;
-      if (targetStar.security !== 'CORE') this.milestonesFlags.crossedVoidGulf = true;
+      this.crossedGulf(targetStar);
       this.pushEvent(
         'success',
         `${transit.isRelayJump ? 'Relay Highway' : 'Void Gulf'} crossed! Arrived in ${targetStar.name} (${targetStar.clusterName}).`,
@@ -3978,7 +4058,7 @@ export class VoidwrightSim {
           sim.simTime += chunk;
           if (sim.player.jumpTransit) {
             sim.player.jumpTransit.elapsed += chunk;
-            if (sim.player.jumpTransit.elapsed >= sim.player.jumpTransit.duration) {
+            if (sim.player.jumpTransit.elapsed >= sim.player.jumpTransit.duration && !sim.passRelay()) {
               sim.completeTransitArrival();
             }
           }

@@ -52,6 +52,7 @@
     "steadyFromLY": 53,
     "steadySecPerLY": 3,
     "relayRangeLY": 150,
+    "maxRelayStops": 40,
     "gulfExtraSec": 8,
     "minDurationSec": 4,
     "relayDurationMult": 0.3,

@@ -290,7 +290,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return aimLocked(ps, raw)
 	}
 
-	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
+	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
 		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
@@ -397,17 +397,22 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		w.runScanLocked(ps, stats)
 	case "JUMP_SYSTEM":
 		var c struct {
-			TargetSystemID string `json:"targetSystemId"`
-			MaxTollCredits *int64 `json:"maxTollCredits"`
+			TargetSystemID string   `json:"targetSystemId"`
+			MaxTollCredits *int64   `json:"maxTollCredits"`
+			Via            []string `json:"via"`
 		}
 		if json.Unmarshal(raw, &c) != nil {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump command."}
 		}
-		if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID, c.MaxTollCredits); err != nil {
+		if len(c.Via) > 0 && !ps.InstantJump {
+			if err := w.startRelayRoadLocked(ps, stats, append(c.Via, c.TargetSystemID), c.MaxTollCredits); err != nil {
+				return err
+			}
+		} else if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID, c.MaxTollCredits); err != nil {
 			return err
 		}
 	case "CANCEL_JUMP":
-		ps.Player.JumpSpool = nil
+		w.cancelJumpLocked(ps)
 	case "SELL_CARGO":
 		var c struct {
 			ResourceID catalog.ResourceID `json:"resourceId"`
@@ -1009,14 +1014,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 		ps.Player.Hull -= sp.HullCost
 	}
 	ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
-	ps.Player.JumpTransit = &catalog.JumpTransitState{
-		FromSystemID: prev.ID, FromSystemName: prev.Name, FromX: prev.X, FromY: prev.Y,
-		TargetSystemID: target.ID, TargetSystemName: target.Name, TargetClusterName: target.ClusterName,
-		TargetX: target.X, TargetY: target.Y,
-		DistanceLY: math.Hypot(target.X-prev.X, target.Y-prev.Y),
-		Elapsed:    0, Duration: sp.TransitDuration,
-		IsGulfCrossing: prev.ClusterID != target.ClusterID, IsRelayJump: sp.IsRelayJump,
-	}
+	ps.Player.JumpTransit = newTransit(prev, target, sp.TransitDuration, sp.IsRelayJump, sp.Stops)
 	w.saveSystemDeltaLocked(context.Background(), prev.ID)
 	w.savePlayerLocked(context.Background(), ps)
 }
@@ -1036,18 +1034,24 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	ps.Player.VX, ps.Player.VY = -math.Cos(ang)*65, -math.Sin(ang)*65
 	ps.Player.Angle = ang + math.Pi
 	ps.Player.EmergenceFlash = 1.0
-	if jt.IsGulfCrossing {
-		ps.StatsTracker.GulfsCrossed++
-		if target.Security != catalog.SecurityCore {
-			ps.MilestonesFlags["m4"] = true
-		}
-	}
+	ps.crossedGulf(jt, target)
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
 	w.collectStrandedGoodsLocked(ps)
 	if w.surveyLocked(ps, target) {
 		w.addDataLocked(ps, catalog.ResourceData, catalog.Rules.Research.DataPerChart, "world:survey")
 	}
 	w.savePlayerLocked(context.Background(), ps)
+}
+
+// crossedGulf counts a finished jump that crossed a Void Gulf.
+func (ps *PlayerSession) crossedGulf(jt *catalog.JumpTransitState, into catalog.StarSystemDef) {
+	if !jt.IsGulfCrossing {
+		return
+	}
+	ps.StatsTracker.GulfsCrossed++
+	if into.Security != catalog.SecurityCore {
+		ps.MilestonesFlags["m4"] = true
+	}
 }
 
 func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool) bool {

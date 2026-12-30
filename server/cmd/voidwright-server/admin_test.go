@@ -3,10 +3,12 @@ package main
 import (
 	"bytes"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/net"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -100,5 +102,17 @@ func TestSimulateEconomyCommand(t *testing.T) {
 	var out bytes.Buffer
 	if err := runCommand([]string{"simulate-economy", "2", "1"}, "", "", &out); err != nil || !strings.Contains(out.String(), "2 players for 1 days") {
 		t.Fatalf("simulate = %q, %v", out.String(), err)
+	}
+}
+
+func TestDocsListEveryItem(t *testing.T) {
+	doc, err := os.ReadFile("../../../docs/DEPLOYMENT.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range catalog.Items() {
+		if row := "| " + it.Name + " | `" + it.ID + "` |"; !strings.Contains(string(doc), row) {
+			t.Errorf("docs/DEPLOYMENT.md needs the row %s", row)
+		}
 	}
 }
