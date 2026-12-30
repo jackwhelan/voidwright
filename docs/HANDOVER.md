@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 21:20 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 21:25 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -24,8 +24,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 | Work | State | What is left |
 |---|---|---|
-| **Plans' front page and this page**, [pull request 52](https://github.com/jackwhelan/voidwright/pull/52) | Documents only | Jack's OK to merge. Jack has not given it yet. |
-| **Solo on the server's rules**, [pull request 53](https://github.com/jackwhelan/voidwright/pull/53) | A trial mode is built beside the old solo. Jack agreed to merge it once the checks pass. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. That page arrives with the pull request. No phone has been tried, and iPhone is untested. |
+| **Solo on the server's rules** | A trial mode is in the game, beside the old solo. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. Next is a phone check: no phone has been tried, and iPhone is untested. |
 | **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | A draft, still being worked on. Jack chose it as the first thing to build. | Its status page, `docs/plans/simulator.md` on the branch `claude/project-thread-htz4kv`, says what is built, how to run it, the results so far and what is left. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
 
 ## What comes next
@@ -54,7 +53,6 @@ Never put the value of a secret in the repository, a pull request or a chat.
 
 ## Questions waiting for Jack
 
-- Merge pull request 52?
 - When the new offline mode replaces the old one, should old solo saves be converted or start fresh? Claude leans to fresh, because phase 6 starts a fresh world anyway.
 - The gaps under [Still to settle](plans/README.md#still-to-settle). None blocks the next steps.
 - The launch proposals: 13 and over, chat only for pilots with a password, reports answered within 24 hours, alerts to a private Discord channel, iPhone before iPad, and phone notifications without email.
