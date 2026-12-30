@@ -63,32 +63,32 @@ The same colony further away would only be a dearer copy. Each zone therefore ad
 A **province** is a City or Town chosen as capital, with every colony of yours within 150 LY that is joined to it by relays. You need one from the third colony on, and the game suggests it.
 
 - **One store of supplies.** Colonies in a province share food and supplies by themselves, carried by your AI haulers. You keep one stock level for the province, not for each colony.
-- **One governor** runs the province. Colonies can still have their own.
+- **One [governor](governors.md)** runs the province, and one short council covers all its colonies.
 - **Variety pays.** Each different speciality in a province adds 2 morale everywhere in it, up to 10. That rewards colonies that differ, not copies of the best one.
 - A capital can be moved once a week. A colony too far from any capital runs alone.
 
 ## Many colonies on a phone
 
-The aim: **twenty colonies take no more time a day than three.** About 5 minutes covers everything that needs you, and all of it can wait.
+The aim: **twenty colonies take no more time a day than three**, unless you choose Tycoons and the extra margin that comes with them. About 5 minutes covers everything that needs you.
 
 | Tool | What it does |
 |---|---|
 | **Days without you** | One number for each province: how long its [maintenance](maintenance.md) lasts if you stop playing now |
 | **Needs you** | One list for the whole empire, most urgent first, at most 5 lines. Everything else is handled or can wait. |
-| **Event budget** | At most **3 events a day** reach you, however many colonies you have. Governors answer the rest by your orders. You get the ones with the most at stake. |
+| **Event budget** | At most **3 events a day** reach you, however many colonies you have. In a province, [councils](governors.md#councils) take the place of events. You get the ones with the most at stake. |
 | **While you were away** | One screen at login: what was made, used, sold and lost, by province, and what changed stage |
 | **Provinces** | Empire shows provinces as cards: people, stock in days, ore waiting, defence against the worst raid. Tap one for its colonies. |
 | **Building plans** | Save a colony's layout as a plan. Another colony builds it step by step as credits and goods allow, fitting it to its own ground. Three ready plans come with the game: mining, farming and city. |
 | **Orders for all** | Set repair, stock levels, prices and event answers for a province or everywhere at once |
 | **Spending limit** | Governors stop at a daily amount that you set. It starts at zero, so nothing is spent without your word. |
 
-**Governors by stage**
+**Who does the routine**
 
-| Colonies | Who does the routine |
+| Colonies | Who |
 |---|---|
 | 1 to 2 | You. It is the game, and there is little of it. |
-| 3 to 5 | A province governor with standing orders. They need no research: basic orders come with the third colony. |
-| 6 and more | Colony Specialisation research adds governors who build from plans, move workers and choose repairs |
+| 3 to 5 | A Steward for the province. This needs no research. |
+| 6 and more | Colony Specialisation adds two more [types of governor](governors.md): one who earns more and wants you often, and one who earns less and hardly needs you. All of them build from plans, move workers and choose repairs. |
 
 What stays yours at any size: founding, choosing plans and specialities, stage changes, grand projects and flying to a raid.
 
@@ -96,7 +96,7 @@ What stays yours at any size: founding, choosing plans and specialities, stage c
 
 ## When an owner stops playing
 
-Decided by Jack: neglected colonies fall into disarray, then revolt or fall into ruin. The rules are in [maintenance, revolt and ruin](maintenance.md). In short: two weeks away is always safe, a colony in good order lasts at least 50 days, and governors and stocks stretch that to 110. That also keeps good land from filling with colonies nobody runs.
+Decided by Jack: neglected colonies fall into disarray, then revolt or fall into ruin. The rules are in [maintenance, revolt and ruin](maintenance.md). In short: two weeks away never lose a colony, one in good order lasts at least 50 days unless a Tycoon runs it, and governors and stocks stretch that to 110. That also keeps good land from filling with colonies nobody runs.
 
 ## How much the server can carry
 

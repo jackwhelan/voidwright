@@ -185,11 +185,10 @@ Events come every 10 to 20 running hours from Town on, not 5 to 10, because larg
 
 ## Governors and specialities
 
-Both need Colony Specialisation research.
+Specialities need Colony Specialisation research. The first type of governor does not.
 
 - **Speciality**, from Town: mining, farming, industry, science or trade. That group gives 25% more and the others 10% less. Changing it costs 5,000 cr and takes a day.
-- **Governor**, from Town: three candidates, each with a strength and a flaw, such as "+15% food, dislikes factories". Pay is 40 cr an hour, out of [wages](#wages).
-- **Standing orders** for a governor: answer events safely, boldly or up to a price, keep supplies stocked, and move workers. The colony then only calls for you on a stage change or a shortage.
+- **Governors** have [their own plan](governors.md). In short: a **Tycoon** earns up to 30% more and wants you every 2 days, a **Steward** is balanced and wants you once a week, and a **Caretaker** earns 25% less and wants you once a month. A colony without one is run by you.
 
 ## Grand projects
 

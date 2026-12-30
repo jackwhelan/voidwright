@@ -17,6 +17,7 @@ Surveying, hex maps, the rover, vaults, founding colonies, morale and 12 colony 
 | [Planets](planets.md) | Sizes, regions, how the ground looks, creatures, landmarks |
 | [Expeditions](expeditions.md) | Crew, equipment, camps, going underground |
 | [Expanding without a limit](expansion.md) | Many colonies, provinces, land for new players, owners who stop playing, server limits |
+| [Governors](governors.md) | Three types, from demanding with high margins to hands-off with thin ones |
 | [Maintenance, revolt and ruin](maintenance.md) | What colonies need, what can be automated, decline, winning back, ruins |
 | [NPC colonies and relays](npcs.md) | Where they are, protection, trade, taking over from deleted players |
 
@@ -57,6 +58,7 @@ Decided by Jack on 2026-12-30:
 | 12 | What happens to expedition crew when things go badly? | **They are injured and recover, with a small chance of dying.** |
 | 13 | Is there a limit on colonies? | Wealth should go into **further expansion**, with near endless space. See [the plan](expansion.md). |
 | 14 | What happens to neglected colonies? | They need **maintenance**, partly automated. Without it they fall into disarray, then **revolt or fall into ruin**. See [the rules](maintenance.md). |
+| 15 | How do governors differ? | **The most active owners get the highest margins**, through a type that needs much care, and the least active the smallest. See [governors](governors.md). |
 
 ## A week in phase 6
 
@@ -168,7 +170,7 @@ These are estimates, to be measured in step 1 and again in step 6:
 
 | Risk | Answer |
 |---|---|
-| It becomes a chore | Work pauses after 8 hours away, two weeks away is always safe, and stocks, repeat orders and governors do the routine work. |
+| It becomes a chore | Work pauses after 8 hours away, two weeks away never lose a colony, and stocks, repeat orders and governors do the routine work. |
 | Too much for new players | A camp has 4 building places and one need. Each stage adds one or two ideas. |
 | Nobody sells supplies on a quiet server | NPC colonies and Cradle sell the first three at twice their value. |
 | Cities create too many credits | Upkeep takes most of the wages, and [six cities](living-colonies.md#what-a-city-does-to-the-money-supply) roughly break even. Wages also follow the automatic allowance. |

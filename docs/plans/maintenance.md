@@ -12,8 +12,8 @@ Decline is slow and visible, and it can make good stories: a city that threw you
 
 ## The promises
 
-1. **Two weeks away is always safe**, whatever state things were in when you left, even after 3 raids.
-2. **A colony in good order is never lost in less than 50 days**, with nothing automated at all.
+1. **Two weeks away never lose a colony**, whatever state things were in when you left, even after 3 raids.
+2. **A colony in good order lasts at least 50 days**, with nothing automated at all. The one exception is a [Tycoon](governors.md), who earns more and can lose a colony after 23 days. The game says so before you choose one.
 3. **You see it coming.** Empire always shows how many days your colonies can run without you.
 4. **No debt, and nobody dies.** People move away or choose their own government.
 5. **Raids play no part.** They never touch condition, morale, supplies or the reserve of parts, and cannot push a colony towards revolt or ruin. Neglect in turn doesn't lower defence points. The two slowdowns don't multiply: [the worse one applies](living-colonies.md#defence-and-damage), never below half.
@@ -36,7 +36,7 @@ So holdings still pause after 8 hours. Only maintenance runs on real time. Outpo
 |---|---|
 | **Parts** | 1 [maintenance part](production.md#wear) a day for every 25 building levels |
 | **Basics** | Life support, and food from Settlement on, while it is running. Being without for 3 days counts as neglect. Consumer goods, medicine and luxuries never do. |
-| **Leadership** | The owner plays at least once in a while. Logging in and flying is enough. There is no button to press for each colony. |
+| **Leadership** | The owner plays at least once in a while. Without a governor, logging in and flying is enough. A [governor](governors.md) wants a short council for the whole province now and then: every 2, 7 or 30 days, by type. |
 
 | | Levels | Parts a day | A 14-day stock |
 |---|---|---|---|
@@ -56,9 +56,9 @@ Parts are kept in the colony's own reserve, apart from other goods. Raid repairs
 |---|---|---|
 | **Nothing** | You bring parts yourself. The reserve holds 14 days. | 14 days |
 | **Stocks** | A Warehouse adds 7, 16 or 31 days of reserve, by level. A repeat order buys parts. A Factory makes them for its own colony, and for its province. | 14 days of leadership |
-| **A province governor** | Fills every reserve in the province, buys within your spending limit, answers events | 30 days |
-| **Colony Specialisation** (Planetary 3) | Better governors | 45 days |
-| **Caretaker Systems** (new, Planetary 4, needs Colony Specialisation and a relic) | 25% fewer parts, and governors who can use a **reserve fund** of credits while you are gone | 60 days |
+| **A Steward** | The first [governor](governors.md): fills every reserve in the province, buys within your spending limit, answers events | 30 days |
+| **A Caretaker** (Colony Specialisation, Planetary 3) | The same, needing less of you and earning 25% less | 45 days |
+| **Caretaker Systems** (new, Planetary 4, needs Colony Specialisation and a relic) | 25% fewer parts, Caretakers who last longer, and governors who can use a **reserve fund** of credits while you are gone | 60 days |
 
 - The colony starts to decline when either its parts or its leadership runs out, whichever comes first.
 - The reserve fund is credits that you put aside. Governors may spend only that while you are away. What is left is always yours.
@@ -69,7 +69,7 @@ Parts are kept in the colony's own reserve, apart from other goods. Raid repairs
 Every colony has a **condition** from 0 to 100, shown as one bar.
 
 - **All needs met:** it rises 10 a day.
-- **Any need missing:** it falls **2 a day**. Missing two or three things is no worse than missing one.
+- **Any need missing:** it falls **2 a day**, or 5 under a Tycoon. Missing two or three things is no worse than missing one.
 - The capital of a province falls at half that speed, so it goes last.
 - **Repair now** spends parts to raise it at once: one day's parts for each 10 points. Even from 0 it is never more than 10 days of parts.
 
@@ -87,8 +87,12 @@ Every colony has a **condition** from 0 to 100, shown as one bar.
 |---|---|---|---|
 | Reserve empty, nobody in charge | Day 0 | Day 38 | Day 50 |
 | Nothing automated, reserve full | Day 14 | Day 52 | Day 64 |
-| Province governor | Day 30 | Day 68 | Day 80 |
-| Everything | Day 60 | Day 98 | Day 110 |
+| **Tycoon** | **Day 3** | **Day 18** | **Day 23** |
+| Steward | Day 30 | Day 68 | Day 80 |
+| Caretaker | Day 45 | Day 83 | Day 95 |
+| Caretaker, with Caretaker Systems | Day 60 | Day 98 | Day 110 |
+
+The governor rows assume that parts last as long, from the reserve or bought by the governor.
 
 **The two-week promise** is a rule of its own: condition cannot reach 0 in the first 14 days of an absence. A colony that was already in disarray waits at 1.
 
@@ -213,7 +217,7 @@ There is no real time in solo. Parts are used while you play, the leadership clo
 
 | Risk | Answer |
 |---|---|
-| It feels like a punishment for having a life | Two weeks are always safe, six are safe with a governor, and one tap repairs everything |
+| It feels like a punishment for having a life | Two weeks never lose a colony, "I'm going away" gives 45 days or more, and one tap repairs everything |
 | A daily chore | Parts are bought and made by themselves. The one number to watch counts days, not hours. |
 | Losing a city makes someone quit | Warnings a week ahead, 50 days at least, and a year to win it back |
 | Too many independent colonies | They count in the economy report. Those that shrink to 100 people close, as in the NPC plan. |
