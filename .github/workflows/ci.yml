@@ -16,6 +16,10 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: server/go.sum
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -26,6 +30,8 @@ jobs:
             exit 1
           fi
       - run: npm run build
+        env:
+          SOLO_RULES: required
       - run: npm run build:single
 
   server:

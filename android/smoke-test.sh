@@ -57,6 +57,14 @@ tap "Play offline"
 shows "Contacts"
 sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
+# The new offline mode runs the server's rules, which must survive being packed into the app.
+adb shell am force-stop com.voidwright.app
+adb shell am start -W -n com.voidwright.app/.MainActivity
+shows "Try the new offline mode"
+tap "Try the new offline mode"
+shows "SOLO TEST"
+sleep 3
+adb exec-out screencap -p > "$OUT/new-offline.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')

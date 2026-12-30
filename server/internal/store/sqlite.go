@@ -8,8 +8,6 @@ import (
 	"log/slog"
 	"strings"
 
-	_ "modernc.org/sqlite"
-
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 

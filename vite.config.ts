@@ -33,6 +33,9 @@ function injectSwAssetsPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: isSingleFile ? [viteSingleFile()] : [injectSwAssetsPlugin()],
+  // The single file cannot hold the rules, which the game loads when it needs them.
+  define: { __SOLO_RULES__: !isSingleFile && fs.existsSync(path.resolve(__dirname, 'public/solo/rules.bin')) },
+  worker: { format: 'es' },
   build: {
     outDir: isSingleFile ? 'dist-single' : 'dist',
     target: 'es2022',
