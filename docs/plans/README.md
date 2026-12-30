@@ -21,7 +21,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [Governors](governors.md): from demanding with high margins to hands-off with thin ones.
   - [Maintenance, revolt and ruin](maintenance.md): what colonies need, and what happens to neglected ones.
   - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
-- [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built, except for removing the old copy.
+- [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
 - [Late game](late-game.md): drone raids, Hive strongholds, doctrines, and how long everything takes. Not built.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
@@ -95,7 +95,7 @@ Each phase is playable by itself and can be released separately. The rows are in
 
 Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
 
-Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding dozens of projects and recipes by hand in both would guarantee mismatches. So the data lives in JSON files that both sides load, and a test runs the same scenario through each and compares results.
+Phase 1 put the data in JSON files that both the client and the server load. The rules themselves are [written once](one-engine.md), in Go.
 
 ### Still to settle
 
@@ -111,7 +111,9 @@ The plans disagree here, or leave a gap:
 
 `server/internal/catalog/data/*.json` holds every item, price, rate and research project. The browser and the server both read it, and the server refuses to start if an id, prerequisite or rule is missing or misspelled. They sit under `server/` because the Docker image is built from that folder alone.
 
-`tests/parity.test.ts` plays `server/internal/sim/testdata/parity_scenario.json` in the browser's engine and records the result. `TestSoloParity` plays it on the server and must match. After changing a rule on purpose, record it again with `npx vitest run tests/parity.test.ts -u`.
+The rules are in `server/internal/sim/`, for the server and for solo. `TestRecordedResults` plays `testdata/parity_scenario.json` there and must reach the recorded results, so no rule changes unnoticed. After changing one on purpose, record them again in `server/` with `go test ./internal/sim -run TestRecordedResults -update`.
+
+The client keeps a copy of the formulas that the map and menus preview, in `src/sim-core/`. `tests/parity.test.ts` holds those to the same recorded results.
 
 ## The economy, simulated
 

@@ -8,7 +8,7 @@ import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
 import { DRONE_TYPES } from '../src/sim-core/drones';
-import { VoidwrightSim } from '../src/sim-core/simulation';
+import { newGameSnapshot } from '../src/sim-core/new-game';
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -22,7 +22,7 @@ describe('pictures', () => {
   });
 
   it('has one for every asteroid in the starting system', () => {
-    for (const a of new VoidwrightSim(42077).getSnapshot().activeSystem.asteroids) expect(OBJECT_KINDS).toContain(a.resourceId);
+    for (const a of newGameSnapshot(42077).activeSystem.asteroids) expect(OBJECT_KINDS).toContain(a.resourceId);
   });
 
   it('builds a shader per thing and steady numbers per id', () => {
@@ -56,7 +56,7 @@ describe('ship damage', () => {
     expect([100, 76, 75, 50, 25, 0].map((hull) => damageLevel(hull, 100))).toEqual([0, 0, 1, 2, 3, 3]);
   });
   it('makes ships smoke below half their hull', () => {
-    const snap = structuredClone(new VoidwrightSim(42077).getSnapshot());
+    const snap = structuredClone(newGameSnapshot(42077));
     snap.player.dockedStationId = null;
     const smoke = (share: number) => {
       const fx = new Effects();
@@ -75,7 +75,7 @@ describe('ship damage', () => {
 
 describe('effects', () => {
   it('flash when another pilot jumps in or out, but not when they dock', () => {
-    const snap = structuredClone(new VoidwrightSim(42077).getSnapshot());
+    const snap = structuredClone(newGameSnapshot(42077));
     const fx = new Effects();
     const lights = () => (fx as unknown as { sparks: { kind: string }[] }).sparks.filter((s) => s.kind === 'ring').length;
     const peer = { playerId: 'a', callsign: 'A', hullId: 'vesper', x: 50, y: 0, vx: 0, vy: 0, angle: 0, shield: 9, maxShield: 9, hull: 9, maxHull: 9, dockedStationId: null as string | null };

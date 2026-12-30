@@ -1,6 +1,6 @@
 // Package planet works out what a planet is like, runs rovers on its surface and looks after
-// colonies. It mirrors src/sim-core/planets.ts and expedition.ts: both must draw random
-// numbers in the same order.
+// colonies. The client works out NewProfile itself, for the map: src/sim-core/planets.ts must draw
+// its random numbers in the same order.
 package planet
 
 import (

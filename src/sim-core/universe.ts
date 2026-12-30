@@ -566,67 +566,6 @@ function groundOres(star: StarSystemDef, planet: number, first: ResourceId, seco
   return [primary, pick(second, primary, 1)];
 }
 
-export const REFILL_SEC = 30;
-
-/**
- * How much of a slow vein comes back between two moments, in seconds. Short steps add up to the
- * same as one long one.
- */
-function grown(maxAmount: number, hours: number, from: number, to: number): number {
-  const perSec = maxAmount / (hours * 3600);
-  return Math.max(0, Math.floor(to * perSec) - Math.floor(from * perSec));
-}
-
-/**
- * Grows belts back, and is called every 30 seconds; `cycle` counts the calls. Common ore comes back
- * in a few minutes, up to two empty veins at a time, and dearer ore slowly.
- */
-export function replenishBelt(sys: Pick<ActiveSystemState, 'star' | 'asteroids'>, miningId: string | null, cycle: number): void {
-  const existing = new Set<string>();
-  const slow = (a: AsteroidNode) => {
-    const hours = RESOURCES[a.resourceId].refillHours;
-    return hours ? grown(a.maxAmount, hours, (cycle - 1) * REFILL_SEC, cycle * REFILL_SEC) : null;
-  };
-  for (const a of sys.asteroids) {
-    existing.add(a.id);
-    if (a.id === miningId || a.amount >= a.maxAmount) continue;
-    a.amount = Math.min(a.maxAmount, a.amount + (slow(a) ?? Math.max(2, Math.round(a.maxAmount * RULES.map.beltRefillShare))));
-  }
-  let respawned = 0;
-  for (const fa of hydrateStarSystem(sys.star).asteroids) {
-    if (existing.has(fa.id)) continue;
-    let amount = slow(fa);
-    if (amount === null) {
-      if (respawned >= 2) continue;
-      respawned++;
-      amount = Math.min(fa.maxAmount, Math.max(12, Math.round(fa.maxAmount * 0.45)));
-    }
-    if (amount > 0) sys.asteroids.push({ ...fa, amount });
-  }
-}
-
-/** Adds what grew back while nobody kept count, to a system about to be loaded. */
-export function catchUpBelts(star: StarSystemDef, delta: SystemDelta | undefined, now: number): void {
-  if (!delta?.asteroidsAt || now <= delta.asteroidsAt) return;
-  const from = delta.asteroidsAt / 1000;
-  const to = now / 1000;
-  for (const a of hydrateStarSystem(star).asteroids) {
-    const left = delta.asteroidAmounts[a.id];
-    if (left === undefined) continue;
-    const hours = RESOURCES[a.resourceId].refillHours;
-    const add = hours
-      ? grown(a.maxAmount, hours, from, to)
-      : Math.round(a.maxAmount * RULES.map.beltRefillShare * Math.floor((to - from) / REFILL_SEC));
-    delta.asteroidAmounts[a.id] = Math.min(a.maxAmount, left + add);
-  }
-  delta.asteroidsAt = now;
-}
-
-/** Relics left to find in a system. */
-export function countRelics(sys: Pick<ActiveSystemState, 'derelicts' | 'drones'>): number {
-  return [...sys.derelicts, ...sys.drones].reduce((n, d) => n + (d.loot.relic ?? 0), 0);
-}
-
 const SYSTEM_SCALE_SALT = 7719;
 
 const PLANET_COUNT_SALT = 7830;

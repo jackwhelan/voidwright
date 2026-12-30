@@ -97,7 +97,7 @@ The recipes are in the [production plan](production.md#recipes).
 ## Technical approach
 
 - **Data.** `resources.json` has a chance for each ring (`spread`), vein sizes and `refillHours`.
-- **Generation.** Each system rolls its ores from the seed, using a separate random sequence so planets and stars don't move. Both engines must agree, and the parity test will cover it.
+- **Generation.** Each system rolls its ores from the seed, using a separate random sequence so planets and stars don't move. The client's map must agree, and the parity test covers it.
 - **Existing systems** got new asteroids. An asteroid that was partly mined keeps what was left, up to its new size.
 - **Secrecy.** Players know the map's seed, so very rare ores must be placed with the server's secret, as planet surfaces are. Otherwise anyone could look them up.
 - **Cost.** Slow refills need a saved time for each used-up vein. That is small, and only for visited systems.

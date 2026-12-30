@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import { viteSingleFile } from 'vite-plugin-singlefile';
-
-const isSingleFile = process.env.SINGLE_FILE === '1';
 
 function injectSwAssetsPlugin(): Plugin {
   return {
@@ -32,16 +29,14 @@ function injectSwAssetsPlugin(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: isSingleFile ? [viteSingleFile()] : [injectSwAssetsPlugin()],
-  // The single file cannot hold the rules, which the game loads when it needs them.
-  define: { __SOLO_RULES__: !isSingleFile && fs.existsSync(path.resolve(__dirname, 'public/solo/rules.bin')) },
+  plugins: [injectSwAssetsPlugin()],
+  define: { __SOLO_RULES__: fs.existsSync(path.resolve(__dirname, 'public/solo/rules.bin')) },
   worker: { format: 'es' },
   build: {
-    outDir: isSingleFile ? 'dist-single' : 'dist',
+    outDir: 'dist',
     target: 'es2022',
     minify: 'esbuild',
-    // The single file holds only the game itself.
-    ...(isSingleFile ? {} : { rollupOptions: { input: ['index.html', 'delete-account.html'] } }),
+    rollupOptions: { input: ['index.html', 'delete-account.html'] },
   },
   server: {
     port: 5173,

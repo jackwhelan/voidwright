@@ -865,12 +865,6 @@ export interface MarketQuote {
   multiplier: number;
 }
 
-export interface LocalMarketState {
-  systemId: string;
-  /** Dynamic price multiplier per resource (0.65 .. 1.75), drifts back toward system baseline over time. */
-  multipliers: Record<ResourceId, number>;
-}
-
 export interface RelayLink {
   fromSystemId: string;
   toSystemId: string;

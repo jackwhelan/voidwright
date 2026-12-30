@@ -11,8 +11,6 @@ export interface StartState {
   updateUrl: string | null;
   /** The offline save could not be opened, so a new game must be offered. */
   soloUnreadable: boolean;
-  /** There is a game from the old offline mode on this device. */
-  oldSolo?: boolean;
 }
 
 const COPY: Record<StartMode, { button: string; note: string }> = {
@@ -37,8 +35,7 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
     ? `<button id="start-solo-again" class="vw-btn vw-btn-danger" type="button">Start a new offline game</button>
       <p class="vw-muted-note">A copy of the save that can't be opened stays on this device.</p>`
     : '';
-  const old = st.oldSolo ? '<button id="start-old-solo" class="vw-start-link" type="button">Open your old offline game</button>' : '';
-  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : again + old}`;
+  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : again}`;
   if (st.busy) {
     return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
   }

@@ -32,7 +32,6 @@ jobs:
       - run: npm run build
         env:
           SOLO_RULES: required
-      - run: npm run build:single
 
   server:
     name: Go Authoritative Server

@@ -165,7 +165,7 @@ Past 350 LY your ship burns. A ward is the key to the rest of the galaxy: 97 of 
 
 | Step | What, in order | Depends on | Tested by |
 |---|---|---|---|
-| **3a. Wear** | Wear on parts, stats, spares, in both engines | Ship builder's slots, if they come first | Shared scenario: fly 40 hours, stop at 70%, service. Range, fuel use and hazard rating are the same at 70% and 100%. |
+| **3a. Wear** | Wear on parts, stats, spares | Ship builder's slots, if they come first | Shared scenario: fly 40 hours, stop at 70%, service. Range, fuel use and hazard rating are the same at 70% and 100%. |
 | **3b. Service** | Maintenance parts, the button, Field Repairs | 3a | Swapping a part 100 times never improves it |
 | **3c. AI ships** | Service hours, buying, the new upkeep | 3b | Eight hours away give the same as eight hours in steps |
 | **4a. Ores** | Placement with the secret, refill times, Neutronium moving | – | Ladder test on 200 secrets. No message holds an ore the pilot hasn't found. |

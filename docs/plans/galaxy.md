@@ -82,11 +82,11 @@ Landmarks break up the travel: black holes that fling you further, nebulae that 
 
 As built:
 
-- **The whole galaxy is made once from the seed**, in about 0.1 seconds, in both engines. Making it cell by cell was not needed: the server uses about 70 MB of memory with it. An index by place keeps pings and nearby searches from looking at every system.
+- **The whole galaxy is made once from the seed**, in about 0.1 seconds, on the server and in the client. Making it cell by cell was not needed: the server uses about 70 MB of memory with it. An index by place keeps pings and nearby searches from looking at every system.
 - **The browser makes the map itself.** Joining a server takes a 7 KB message instead of 255 KB (uncompressed, for a new pilot). Apps from before this still get the inner map from the server.
 - **Visited systems stay in memory**, as before. Unloading them can wait until a server has thousands.
 - **Map drawing** only touches the systems in view, and shows the rest as a painted glow. It holds 60 frames a second with 5,150 charted systems in a desktop browser at phone size. It has not been measured on a phone.
-- **Matching engines.** The parity test compares every hundredth system across the disc, and a sum over all of them.
+- **Matching maps.** The parity test compares every hundredth system across the disc, and a sum over all of them.
 - **Positions are fixed once released.** A change to the generator needs a new `MAP_VERSION`, and that needs a new world on every server.
 
 ## Decisions made
