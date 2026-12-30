@@ -62,12 +62,12 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | Voidglass ward, hazard 4 | 30 | 15 | Estimate |
 | Frigate | 40 | 20 | Ship plan |
 | First doctrine | 45 | 23 | Budget below |
-| First city: 5,000 people, 225,000 cr | 50–65 | 25–33 | Colonies plan: two weeks from founding |
+| First city: 5,000 people, 235,000 cr | 50–65 | 25–33 | Colonies plan: two weeks from founding |
 | Cruiser, Neutronium ward, hazard 5 | 65 | 33 | Ship plan, estimate |
 | First near stronghold beaten | 65–80 | 33–40 | From the fight below |
 | Capital ship | 110 | 55 | Ship plan |
 | First far stronghold beaten | 110–130 | 55–65 | From the fight below |
-| **Flagship** | **180** | **90** | Ship plan. The [money](#what-a-pilot-can-afford) is there after about 146. |
+| **Flagship** | **180** | **90** | Ship plan. The [money](#what-a-pilot-can-afford) is there after about 148 on a server and 116 in solo. |
 | Every open project and 2 doctrines | 200–250 | 100–125 | Budget below |
 
 Three playing styles, by when they get there:
@@ -107,7 +107,7 @@ The production plan owns the full ledger, on its own page ([PR 51](https://githu
 | Cost of a flagship, for a lone pilot | Credits |
 |---|---|
 | Everything up to a full set of tier III | about 295,000 |
-| Ship research ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)) | 894,000 |
+| Ship research ([its plan](capital-ships.md#ship-research)) | 894,000 |
 | Deep Wards, Siege Shielding, Slipstream | 135,000 |
 | Job fees for one ship of each big class, at the pilot's own station (549,000 elsewhere) | 275,000 |
 | Dry Dock, Great Slip, crew | about 120,000 |
@@ -115,9 +115,10 @@ The production plan owns the full ledger, on its own page ([PR 51](https://githu
 | Six AI ships and wear, for 90 days | about 520,000 |
 | **Total** | **about 2,340,000** |
 
-- **At the normal limit it fits.** The production plan's simulated pilot has paid for the flagship after about 146 hours. The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time. Those were not simulated.
-- **At the lowest limit it does not fit.** Such a pilot has to skip a ship, run fewer AI ships or take longer.
-- **A city (225,000 cr) or a doctrine (120,000 cr)** takes about 16 or 8 more hours at the 14,300 cr an hour that pilot earned. Together they fit into the 34 hours between 146 and 180, with little to spare.
+- **At the normal limit it fits.** The production plan's simulated pilot has paid for the flagship after 148 hours on a server, where the limit moved and averaged 83%, and after 116 at the normal limit throughout, as in solo. The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time. Those were not simulated.
+- **At the lowest limit it does not fit.** It takes 236 hours without AI ships, and with six of them more than 300.
+- **A city (235,000 cr) or a doctrine (120,000 cr)** takes about 16 or 8 more hours at the 14,300 cr an hour that pilot earned. Together they fit into the 32 hours between 148 and 180, with little to spare.
+- **A pilot who also builds an empire takes longer.** The simulated one had no more than two colonies, and each further one costs more to found and run. That is a choice between an empire and a flagship, or time for both.
 
 ## The research tree from tier 3 up
 
@@ -256,8 +257,10 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 | At least half | 10% | 27% |
 | Enough | Nothing | **Nothing** |
 
-- For a basic outpost, which fills its stores in a little over an hour, 58% is about 40 minutes of digging. One raid takes about 17 minutes.
-- With several holdings the raids spread out, because the same one is not hit twice in a row.
+- **A basic outpost** will fill its stores in 6 to 9 hours, at the production plan's new and slower rates, with ore worth about 2,500 cr. One raid takes at most about 600 cr of that, or 2 hours of digging. Three take about 1,400 cr, or 3 to 5 hours.
+- **A city** digs ore worth about 29,000 cr in a 10-hour day. With one day's ore in store, one raid takes at most about 7,000 cr of it and three about 17,000. The exchange buys 36,000 cr a day from a 2-hour pilot, so even this is under half a day's sales.
+- Goods moved to a warehouse are safe, so AI haulers are also a defence.
+- With several holdings the raids spread out, because the same one is not hit twice in a row. A large empire is not raided more often than a small one.
 - **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough, as long as there is coolant for the 8 hours that your holdings work without you. The Empire screen warns if there is not.
 
 **No raid causes a shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
@@ -467,7 +470,7 @@ A phone notification for a raid warning would help, but only if the player turns
 
 A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even both strongholds add no more than 6%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
 
-**Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses about 17 minutes of digging to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
+**Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 600 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 
 ## Solo and server
 
@@ -566,7 +569,7 @@ The ship line follows the ship plan's own steps.
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
-| The flagship takes much longer than 180 hours | The money leaves 34 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
+| The flagship takes much longer than 180 hours | The money leaves about 32 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 62 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
 
