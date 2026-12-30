@@ -112,10 +112,18 @@ type GameRules struct {
 		MultiplierMax float64 `json:"multiplierMax"`
 		// The exchange buys at a share of base price and sells at a multiple of it, both before
 		// the local price multiplier.
-		ExchangeBuys      map[ResourceID]float64                  `json:"exchangeBuys"`
-		ExchangeSells     float64                                 `json:"exchangeSells"`
-		AllowancePerHour  float64                                 `json:"allowancePerHour"` // credits the exchange will pay each player
-		AllowanceMax      float64                                 `json:"allowanceMax"`
+		ExchangeBuys     map[ResourceID]float64 `json:"exchangeBuys"`
+		ExchangeSells    float64                `json:"exchangeSells"`
+		AllowancePerHour float64                `json:"allowancePerHour"` // credits the exchange will pay each player
+		AllowanceMax     float64                `json:"allowanceMax"`
+		// How the server moves the allowance to keep the money supply steady.
+		Balance struct {
+			Days        int     `json:"days"`      // the period growth is measured over
+			Tolerance   float64 `json:"tolerance"` // growth or shrinkage that is left alone
+			StepPercent int     `json:"stepPercent"`
+			MinPercent  int     `json:"minPercent"`
+			MaxPercent  int     `json:"maxPercent"`
+		} `json:"balance"`
 		WarehouseCapacity float64                                 `json:"warehouseCapacity"`
 		ListingFeeShare   float64                                 `json:"listingFeeShare"`
 		SaleFeeShare      float64                                 `json:"saleFeeShare"`
@@ -366,6 +374,9 @@ func validate() error {
 		if _, ok := Rules.Colony.Demand.Weights[id]; !ok {
 			return fmt.Errorf("resource %q has no colony demand weight", id)
 		}
+	}
+	if b := Rules.Market.Balance; b.MinPercent > 100 || b.MaxPercent < 100 {
+		return fmt.Errorf("the exchange's normal allowance must be within the range it can move in")
 	}
 	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
 		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")

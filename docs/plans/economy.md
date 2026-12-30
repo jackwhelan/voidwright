@@ -37,7 +37,12 @@ This is the most important change. Today every sale to the exchange creates new 
 | Station and colony upkeep | By size |
 | Insurance, research, construction | Mostly as today |
 
-**Keeping it steady (not built yet).** Every credit movement is already recorded in the ledger, so the server can total what came in and went out each day. If credits per active player grow more than 5% in a week, the allowance drops 10%. If they shrink more than 5%, it rises 10%. It stays between half and double the normal amount, and you can override it by command.
+**Keeping it steady (built).** Once a day the server compares the credits held per active player with a week earlier. If they grew more than 5%, the allowance drops by 10% of the normal amount. If they shrank more than 5%, it rises by the same. It stays between half and double the normal amount, and `exchange-allowance` overrides it.
+
+- Players count as active if they were online in the last 7 days. Credits locked in their orders and contracts count. Credits an operator gives do not count as growth.
+- It uses what players hold instead of the ledger's totals, because it is an average per player and players come and go. The weakness is that a rich player leaving looks like shrinkage.
+- Solo keeps the normal amount: its prices are fixed, so there is no shared supply to protect.
+- On its own this does not reach the 5% target. See [the results](README.md#the-automatic-allowance).
 
 ## 2. NPC prices as a floor and ceiling
 

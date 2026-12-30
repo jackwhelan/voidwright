@@ -60,7 +60,6 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
     rows: rows.filter((r) => r.res.group === group && (!isMade(r.res) || r.hold + r.stored > 0)),
   })).filter((g) => g.rows.length > 0);
   const used = goodsVolume(snap.warehouses[snap.currentSystemId]);
-  const { allowanceMax, allowancePerHour } = RULES.market;
   const elsewhere = Object.entries(snap.warehouses).filter(([id, goods]) => id !== snap.currentSystemId && goodsVolume(goods) > 0);
 
   return `
@@ -69,7 +68,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
       <div class="vw-kpi"><span class="vw-kpi-lbl">WAREHOUSE HERE</span><strong>${Math.ceil(used)}/${warehouseSize(snap)} m³</strong></div>
     </div>
     <div class="vw-item-top" style="flex-wrap:wrap">
-      <p class="vw-muted-note">The exchange buys up to ${cr(allowanceMax)} from you, refilling by ${cr(allowancePerHour)} an hour. Each unit sold lowers the price.${snap.multiplayer ? ' Other pilots often pay more: see Orders.' : ''}</p>
+      <p class="vw-muted-note">The exchange buys up to ${cr(snap.allowanceMax)} from you, refilling by ${cr(snap.allowancePerHour)} an hour. Each unit sold lowers the price.${snap.multiplayer ? ' Other pilots often pay more: see Orders.' : ''}</p>
       <button id="btn-sell-all" type="button" class="vw-btn vw-btn-amber" ${rows.some((r) => r.hold > 0 && !r.res.keep) && snap.exchangeAllowance > 0 ? '' : 'disabled'} title="Sells everything except relics and research data">Sell Hold</button>
     </div>
     <table class="vw-market-table vw-market-table-desktop">

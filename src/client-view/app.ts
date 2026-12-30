@@ -3358,6 +3358,7 @@ export class VoidwrightApp {
       work: this.stationTab === 'workshop' ? workshopKey(snap, this.workshopState) : null,
       wh: snap.warehouses,
       allow: Math.floor(snap.exchangeAllowance / 50),
+      allowMax: snap.allowanceMax,
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
       board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],

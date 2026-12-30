@@ -16,6 +16,7 @@
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
+| `POST` | `/api/admin/allowance` | `{ percent }` (50–200, or 0 for automatic) → `200 { result }`. Used by the `exchange-allowance` server command; same token |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
 | `POST` | `/api/admin/item` | `{ callsign, itemId, quantity }` → `200 { result }`. Used by `give-item`; same token |
 | `POST` | `/api/admin/switch` | `{ callsign, name, on }`, where `name` is `map` or `jump` → `200 { result }`. Used by `reveal-map` and `instant-jump`; same token |
@@ -52,7 +53,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 - Fees: 1% to list, 3% on each sale paid by the seller, plus the tax of the station the incoming player is docked at. `SET_MARKET_TAX` (`{ structureId, percent }`, 0 to 10) is for the station's owner.
 - `CANCEL_MARKET_ORDER` works from anywhere. Credits are refunded, and goods return to the warehouse in the order's system.
 - `DEPOSIT_GOODS` and `WITHDRAW_GOODS` (`{ resourceId, units? }`) move goods between hold and warehouse while docked at a market, or as much as fits without `units`. If the system no longer has a usable market, goods are handed over when the owner arrives.
-- `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics and research data. The exchange pays each player at most `exchangeAllowance`.
+- `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics and research data. The exchange pays each player at most `exchangeAllowance`, which refills to `allowanceMax` at `allowancePerHour`. The server moves both with the money supply, between 50% and 200% of the values in `rules.json`; solo keeps those values.
 - `marketOrders` lists open orders in your system plus your own orders everywhere. Delta frames bring what others trade at most once a second. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 

@@ -39,6 +39,7 @@ func (w *World) GrantCredits(callsign string, amount int64) (string, int64, erro
 	ctx := context.Background()
 	ps.Player.Credits += amount
 	w.recordLedger(ctx, "admin_grant", moveEntries("npc:admin", "player:"+ps.ID, "credits", amount))
+	w.ignoreGrantLocked(ps, amount)
 	w.pushEvent(ps, "success", fmt.Sprintf("Shard operator granted you %d cr.", amount))
 	w.savePlayerLocked(ctx, ps)
 	return ps.Callsign, ps.Player.Credits, nil

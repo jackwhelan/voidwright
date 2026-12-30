@@ -96,6 +96,23 @@ Two targets are still missed, and cannot be met until there is more to make and 
 - **Growth** is high because the total is now small. Income per player is capped, but once a player owns everything there is nothing left to buy. One scripted miner playing 2 hours a day finishes 19 of the 21 projects in 12 days.
 - **Trade** is near zero because nobody needs another player's ore. Phase 5 (production) and phase 6 (colony supplies) create that demand.
 
+### The automatic allowance
+
+The same 30 days on today's map, before and after the exchange's allowance began to [follow the money supply](economy.md#1-cap-the-money-supply):
+
+| Measure | 3 players | 20 players | 50 players | Target |
+|---|---|---|---|---|
+| Credits in the game | 0.81m → 0.26m | 5.1m → 1.1m | 5.4m → 2.0m | |
+| Credits added in the last week | 0.37m → 0.16m | 2.3m → 0.63m | 2.5m → 1.0m | |
+| Growth in credits, last week | 82% → 158% | 79% → 138% | 90% → 105% | under 5% |
+| Credits destroyed vs created | 65% → 84% | 69% → 90% | 81% → 91% | 70–100% |
+| Playing time to a tier 2 drive | 46 → 46 min | 67 → 67 min | 113 → 113 min | 45–90 min |
+| Projects finished per player | 9.3 → 9.3 of 26 | 13.8 → 13.8 | 13.8 → 13.8 | |
+
+**The growth target is still missed.** Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
+
+A lower limit was tried with 20 players. At 10% of normal, growth in the last week fell to 24%, still a miss. The allowance swung between 10% and 40%, and a pilot could then sell as little as 2,400 cr of ore at a time. So the limit stays at half, and the rest has to come from more to spend on.
+
 Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
 
 ## Decisions made
