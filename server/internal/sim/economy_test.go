@@ -80,7 +80,8 @@ func TestSimulationAccountsForEveryCredit(t *testing.T) {
 		if r.Unexplained != 0 {
 			t.Errorf("%d players: %d credits unexplained", players, r.Unexplained)
 		}
-		if r.Days[9].FleetShips == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 10 {
+		// Alone, everything goes into a Meridian first, and AI ships come later.
+		if (players > 1 && r.Days[9].FleetShips == 0) || len(r.MeridianHours) == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 10 {
 			t.Errorf("%d players did not play: %+v", players, r)
 		}
 		if players == 5 && r.RelicsFound == 0 {
