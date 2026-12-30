@@ -10,6 +10,7 @@ The game opens on the same menu in a browser and in the app:
 | **Sign in** | Continue with your account |
 | **New account** | Make a pilot you can play anywhere |
 | **Play offline** | Play [solo](#solo) |
+| **Try the new offline mode** | Test the [next version of solo](#the-new-offline-mode) |
 
 If the menu says the server is not running, it is down for a moment, often for an update. Your progress is safe: try again in a few minutes, or play offline.
 
@@ -35,6 +36,18 @@ When you come back, the game catches up on up to 8 hours of work by your outpost
 If the game ever cannot read your save, it says so, keeps a copy on the device and starts a new game. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** "Reset Local Save" in settings also erases it.
+
+## The new offline mode
+
+**Try the new offline mode** in the main menu opens an early test of solo. It runs the same rules as the online server, and the label at the top says **SOLO TEST**. You can pause, use 2× speed and play without a connection, as in solo.
+
+- It starts a new game with a save of its own. Your usual solo game is not touched.
+- The website downloads about 3 MB the first time. After that it also works offline.
+- It can be open in one tab at a time.
+- Hive nests go back to sleep after 2 minutes without a pilot, as they do online.
+- "Reset Local Save" erases only the game you are in.
+
+If it can't start on your device, the main menu says why, and **Play offline** still works.
 
 ## Android app
 

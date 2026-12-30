@@ -9,6 +9,8 @@ export interface StartState {
   busy: boolean;
   message: string;
   updateUrl: string | null;
+  /** Whether this build has the new offline mode in it. */
+  soloTrial: boolean;
 }
 
 const COPY: Record<StartMode, { button: string; note: string }> = {
@@ -29,7 +31,11 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
     ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
     : '';
   const message = st.message ? `<p class="vw-start-msg" role="status">${escapeHtml(st.message)}</p>` : '';
-  const offline = '<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>';
+  const trial = st.soloTrial
+    ? `<button id="start-trial" class="vw-btn vw-btn-ghost" type="button">Try the new offline mode</button>
+      <p class="vw-muted-note">An early test with its own save. Your usual offline game is not touched.</p>`
+    : '';
+  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : trial}`;
   if (st.busy) {
     return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Connecting…</div>${message}${offline}`;
   }

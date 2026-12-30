@@ -97,6 +97,7 @@ import {
   saveSession,
   type SimTransport,
 } from './transport';
+import { HAS_SOLO_RULES, SoloRulesTransport } from './solo-transport';
 
 type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
@@ -144,7 +145,7 @@ export class VoidwrightApp {
   private empireState: EmpireUiState;
   private mpState: MpUiState;
   private saveNotice = ''; // for the main menu, the next time it opens
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null };
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloTrial: HAS_SOLO_RULES };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
@@ -303,6 +304,7 @@ export class VoidwrightApp {
   }
 
   private persistSave(): void {
+    this.transport.save?.();
     if (this.transport.mode !== 'solo' || !this.transport.exportSaveData) return;
     try {
       window.localStorage.setItem(SAVE_STORAGE_KEY, this.transport.exportSaveData());
@@ -685,6 +687,29 @@ export class VoidwrightApp {
     this.openStart('', true);
   }
 
+  /** Starts solo on the server's rules, which has a save of its own. */
+  private enterSoloTrial(): void {
+    this.persistSave();
+    const fallback = this.transport.getSnapshot();
+    this.transport.disconnect?.();
+    const solo = new SoloRulesTransport(this.worldSeed, fallback);
+    solo.onError = (msg) => this.showToast(msg, 'warn');
+    solo.onFailed = (msg) => {
+      if (this.transport !== solo) return;
+      this.returnToSolo();
+      this.openStart(msg);
+    };
+    solo.onWelcome = () => {
+      if (this.transport !== solo) return;
+      this.empireState = createInitialEmpireState(solo.getSnapshot().currentSystemId);
+      this.showFreshGame();
+      this.closeStart();
+    };
+    this.transport = solo;
+    this.mpState.statusMsg = '';
+    this.openStart('', true);
+  }
+
   private signOut(message = ''): void {
     if (this.blockLeavingCombat()) return;
     saveSession(null);
@@ -760,8 +785,12 @@ export class VoidwrightApp {
       void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => {
-      if (this.transport.mode === 'multiplayer') this.returnToSolo();
+      if (!(this.transport instanceof LocalSimTransport)) this.returnToSolo();
       this.closeStart();
+    });
+    body.querySelector('#start-trial')?.addEventListener('click', () => {
+      if (this.transport instanceof SoloRulesTransport) this.closeStart();
+      else this.enterSoloTrial();
     });
   }
 
@@ -804,6 +833,11 @@ export class VoidwrightApp {
       this.syncStationTabActive();
     }
     this.mpState.statusMsg = 'Returned to Solo Offline mode.';
+    this.showFreshGame();
+  }
+
+  /** Points the screen at the game that has just been opened. */
+  private showFreshGame(): void {
     const snap = this.transport.getSnapshot();
     this.cam.sysX = snap.player.x;
     this.cam.sysY = snap.player.y;
@@ -1823,7 +1857,7 @@ export class VoidwrightApp {
     const modePill = document.getElementById('btn-mode-pill');
     if (modePill) {
       if (!isMp) {
-        modePill.textContent = 'SOLO';
+        modePill.textContent = this.transport instanceof SoloRulesTransport ? 'SOLO TEST' : 'SOLO';
         modePill.className = 'vw-mode-pill mode-solo';
       } else if (this.combatSecondsLeft() > 0) {
         modePill.textContent = `${isNarrow ? 'COMBAT' : 'IN COMBAT'} · ${this.combatSecondsLeft()}s`;
@@ -2258,6 +2292,14 @@ export class VoidwrightApp {
       this.mpState.resetArmed = true;
       if (this.mpModalOpen) this.renderMpModal(true);
       if (this.mobileSheet === 'ship') this.renderMobileSheet(this.transport.getSnapshot(), true);
+      return;
+    }
+    if (this.transport instanceof SoloRulesTransport) {
+      this.transport.erase();
+      this.mpState.resetArmed = false;
+      this.closeMobileSheet();
+      this.closeMpModal();
+      this.enterSoloTrial();
       return;
     }
     try {
