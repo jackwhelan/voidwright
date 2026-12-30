@@ -17,6 +17,7 @@ import {
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { RULES } from '../sim-core/rules';
 import { isOldMapSave } from '../sim-core/simulation';
 import { planetCount } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
@@ -39,6 +40,7 @@ import type {
   ResourceId,
   SharedModularStructure,
   SimCommand,
+  RelayFuelSource,
   SimStateSnapshot,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
@@ -73,7 +75,7 @@ import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from 
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
-import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, type RouteLeg, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
+import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -198,8 +200,10 @@ export class VoidwrightApp {
   private via: string[] = [];
   private viaFor: string | null = null;
   private pickingPath = false;
+  /** What this trip may use once the tank runs short. Asked anew for each destination. */
+  private fuelFrom: RelayFuelSource | undefined;
   private lastTouchEnd = -Infinity;
-  private route: { key: string; legs: RouteLeg[] | null; road: RelayRoad | null; stars: StarSystemDef[] } = { key: '', legs: null, road: null, stars: [] };
+  private route: { key: string; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
   private lastMilestonesKey = '';
   private lastEventsKey = '';
@@ -361,14 +365,25 @@ export class VoidwrightApp {
       this.viaFor = this.selectedStarId;
       this.via = [];
       this.pickingPath = false;
+      this.fuelFrom = undefined;
     }
     const tolls = (snap.multiplayer?.sharedStructures ?? []).reduce((n, st) => n + (st.hasJumpRelay ? st.tollCredits : 0), 0);
-    const key = `${this.via.join()}:${this.pickingPath}:${tolls}:${Math.floor(snap.player.credits)}:${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
+    const key = `${this.via.join()}:${this.pickingPath}:${this.fuelFrom}:${snap.player.cargo.deuterium ?? 0}:${tolls}:${Math.floor(snap.player.credits)}:${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
     if (key !== this.route.key) {
       const direct = !target || snap.player.jumpTransit || target.id === snap.currentSystemId || (this.via.length === 0 && assessJumpFromSnapshot(snap, target.id).canJump);
-      const legs = direct ? null : planRoute(snap, target.id, this.via);
-      const way = legs && legs.length > 1 ? legs : null;
-      this.route = { key, legs: way, road: way && relayRoad(snap, way), stars: way?.map((l) => l.to) ?? [] };
+      const here = snap.currentSystemId;
+      const byRelay = snap.relayLinks.some((l) => l.fromSystemId === here || l.toSystemId === here);
+      // Only a pilot at a relay can choose to travel past what the tank holds.
+      const far = !direct && byRelay ? planRoute(snap, target.id, this.via, true) : null;
+      const choice = far !== null && tankRunsShort(far, snap.player.fuel);
+      const legs = direct ? null : this.fuelFrom && choice ? far : (planRoute(snap, target.id, this.via) ?? (choice ? far : null));
+      const way = legs && (legs.length > 1 || choice) ? legs : null;
+      const road = way && relayRoad(snap, way, choice ? this.fuelFrom : undefined);
+      if (way && road) {
+        for (const leg of road.legs) leg.refuel = false;
+        markRefuels(way.slice(road.legs.length), road.tankLeft, snap.stats.maxFuel);
+      }
+      this.route = { key, legs: way, road, choice, stars: way?.map((l) => l.to) ?? [] };
     }
     return this.route.legs;
   }
@@ -399,7 +414,7 @@ export class VoidwrightApp {
     this.confirmJumpStarId = null;
     this.routeTargetId = targetId;
     this.pickingPath = false;
-    this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: end.id, via: stops.slice(0, -1).map((s) => s.id), maxTollCredits: road.toll });
+    this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: end.id, via: stops.slice(0, -1).map((s) => s.id), maxTollCredits: road.toll, fuelFrom: this.route.choice ? this.fuelFrom : undefined });
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
@@ -420,7 +435,7 @@ export class VoidwrightApp {
     const ready = assessJumpFromSnapshot(snap, next.id).canJump;
     const confirming = Boolean(road && this.confirmJumpStarId === end!.id && this.roadWarning(snap, road));
     const travel = road
-      ? `<button id="${prefix}-road" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button">${confirming ? 'Travel Uninsured!' : prefix === 'tap' ? `Travel ${road.legs.length} relays` : `Travel ${road.legs.length} relays: ${escapeHtml(end!.name)}`}</button>`
+      ? `<button id="${prefix}-road" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button">${confirming ? 'Travel Uninsured!' : `Travel ${road.legs.length} ${road.legs.length === 1 ? 'relay' : 'relays'}${prefix === 'tap' ? '' : `: ${escapeHtml(end!.name)}`}`}</button>`
       : '';
     const path = legs.some((l) => l.relay)
       ? `<button id="${prefix}-path" class="vw-btn vw-btn-ghost" type="button" aria-pressed="${this.pickingPath}">${this.pickingPath ? 'Done' : 'Change path'}</button>`
@@ -429,11 +444,39 @@ export class VoidwrightApp {
     return `${travel}<button id="${prefix}-route" class="vw-btn ${road ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="button" ${ready ? '' : 'disabled'}>Next: ${escapeHtml(next.name)}</button>${path}${reset}`;
   }
 
+  /** Asks what to use when the tank will not last, and says how far the answer gets. */
+  private fuelChoiceHtml(snap: SimStateSnapshot, legs: readonly RouteLeg[]): string {
+    if (!this.route.choice) return '';
+    const { road } = this.route;
+    const option = (from: RelayFuelSource | undefined, label: string) =>
+      `<button class="vw-seg-btn ${this.fuelFrom === from ? 'active' : ''}" type="button" data-fuel-from="${from ?? ''}" aria-pressed="${this.fuelFrom === from}">${label}</button>`;
+    const covered = road?.legs.length ?? 0;
+    const end = road?.legs[covered - 1].to.name;
+    let note = '';
+    if (this.fuelFrom === 'credits') note = `Fuel costs ${RULES.travel.relayFuelPrice} cr a unit.`;
+    if (this.fuelFrom && legs[covered]?.relay) {
+      const have = this.fuelFrom === 'deuterium' ? `The ${snap.player.cargo.deuterium ?? 0} Deuterium in your hold` : 'What you have';
+      note = `${note} ${have} ${end ? `will last to ${end}` : 'will not cover this jump'}.`.trim();
+    }
+    return `
+      <div class="vw-fuel-choice" data-testid="fuel-choice">
+        <span class="vw-kv-label">WHEN THE TANK RUNS SHORT</span>
+        <div class="vw-segmented" role="group" aria-label="When the tank runs short">${option(undefined, 'Tank only')}${option('deuterium', 'Deuterium')}${option('credits', 'Credits')}</div>
+        ${note ? `<span class="text-amber">${escapeHtml(note)}</span>` : ''}
+      </div>`;
+  }
+
   private bindRouteButtons(root: HTMLElement, targetId: string, legs: readonly RouteLeg[], prefix: 'act' | 'tap'): void {
     const on = (id: string, act: () => void) => root.querySelector(`#${prefix}-${id}`)?.addEventListener('click', act);
     const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
     on('road', () => this.route.road && this.startRoad(targetId, this.route.road));
     on('route', () => this.startRoute(targetId, legs[0]));
+    root.querySelectorAll<HTMLElement>('[data-fuel-from]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.fuelFrom = (b.dataset.fuelFrom || undefined) as RelayFuelSource | undefined;
+        redraw();
+      }),
+    );
     on('path', () => {
       this.pickingPath = !this.pickingPath;
       redraw();
@@ -453,7 +496,7 @@ export class VoidwrightApp {
       return;
     }
     const via = toggleStop(this.via, id, snap.currentSystemId, end, snap.knownStars);
-    if (!planRoute(snap, end, via)) {
+    if (!planRoute(snap, end, via, true)) {
       this.showToast('No route leads through that relay.', 'info');
       return;
     }
@@ -461,7 +504,7 @@ export class VoidwrightApp {
   }
 
   private roadSummary(road: RelayRoad, timeScale: number): string {
-    return `${road.legs.length} relays in one go · ${road.distanceLY.toFixed(0)} LY · ${road.fuel} fuel · ${formatEta(road.seconds / Math.max(0.5, timeScale))}${road.toll > 0 ? ` · toll ${road.toll.toLocaleString()} cr` : ''}`;
+    return `${road.legs.length === 1 ? '1 relay' : `${road.legs.length} relays in one go`} · ${road.distanceLY.toFixed(0)} LY · ${road.fuel} fuel · ${formatEta(road.seconds / Math.max(0.5, timeScale))}${road.deuterium > 0 ? ` · uses ${road.deuterium} Deuterium` : ''}${road.fuelCredits > 0 ? ` · fuel ${road.fuelCredits.toLocaleString()} cr` : ''}${road.toll > 0 ? ` · toll ${road.toll.toLocaleString()} cr` : ''}`;
   }
 
   private routeSummary(legs: readonly RouteLeg[], timeScale: number): string {
@@ -481,7 +524,7 @@ export class VoidwrightApp {
         <ol>${shown
           .map((l) => {
             const eta = formatEta(l.seconds / Math.max(0.5, snap.timeScale));
-            return `<li>${escapeHtml(l.to.name)} <span class="vw-mono-dim">${l.distanceLY.toFixed(0)} LY · ${l.fuel}F · ${eta}${l.relay ? ' · RELAY' : ''}</span>${l.refuel ? '<br><span class="text-amber">Fill your tank before this jump</span>' : ''}</li>`;
+            return `<li>${escapeHtml(l.to.name)} <span class="vw-mono-dim">${l.distanceLY.toFixed(0)} LY · ${l.fuel}F · ${eta}${l.relay ? ' · RELAY' : ''}</span>${l.refuel ? `<br><span class="text-amber">${l.fuel > snap.stats.maxFuel ? 'Your tank is too small for this jump' : 'Fill your tank before this jump'}</span>` : ''}</li>`;
           })
           .join('')}</ol>
         ${legs.length > shown.length ? `<div class="vw-mono-dim">and ${legs.length - shown.length} more</div>` : ''}
@@ -2216,8 +2259,9 @@ export class VoidwrightApp {
       this.landmarkOpen ||
       Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
 
-    const setFabOffset = (up: boolean, tall = false) => {
-      const clear = tall ? 210 : 164;
+    const setFabOffset = (up: boolean) => {
+      // The bar grows with what it shows, and sits 54 px up.
+      const clear = Math.max(164, 54 + bar.offsetHeight + 10);
       // The system view already follows the ship.
       const onMap = this.mode === 'archipelago';
       recenterBtn?.classList.toggle('hidden', !onMap);
@@ -2246,7 +2290,7 @@ export class VoidwrightApp {
       const route = this.routeTo(snap);
       const key = `tap-map:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
       bar.classList.remove('hidden');
-      setFabOffset(true, Boolean(route));
+      setFabOffset(true);
       if (!force && key === this.lastTapBarKey) return;
       this.lastTapBarKey = key;
 
@@ -2272,6 +2316,7 @@ export class VoidwrightApp {
           </div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
+        ${route ? this.fuelChoiceHtml(snap, route) : ''}
         <div class="vw-tap-actions">
           ${
             next
@@ -2769,7 +2814,7 @@ export class VoidwrightApp {
             : star.id === snap.currentSystemId
               ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${scanRangeHere(snap).toFixed(0)} LY.</p>`
               : route
-                ? (assess.hullCost > 0 ? `<p class="vw-muted-note text-amber">Black hole: ${escapeHtml(assess.reason ?? '')}.</p>` : '') + this.routeHtml(snap, route) + (canStart?.canJump ? '' : `<p class="vw-muted-note text-danger">${escapeHtml(canStart?.reason ?? '')}</p>`)
+                ? (assess.hullCost > 0 ? `<p class="vw-muted-note text-amber">Black hole: ${escapeHtml(assess.reason ?? '')}.</p>` : '') + this.routeHtml(snap, route) + this.fuelChoiceHtml(snap, route) + (canStart?.canJump || this.route.road ? '' : `<p class="vw-muted-note text-danger">${escapeHtml(canStart?.reason ?? '')}</p>`)
               : !assess.canJump
                 ? `<p class="vw-muted-note text-danger">${escapeHtml(assess.reason ?? 'Unavailable')}${unreached ? '. No route leads there yet: chart more systems on the way.' : ''}</p>`
                 : assess.hullCost > 0

@@ -435,6 +435,9 @@ export interface ComputedShipStats {
   totalAssetValue: number;
 }
 
+/** What covers relay jumps when the tank runs short: Deuterium in the hold, or credits. */
+export type RelayFuelSource = 'deuterium' | 'credits';
+
 /** A relay a ship travels on to without stopping at the ones before it. */
 export interface RelayStop {
   systemId: string;
@@ -458,6 +461,7 @@ export interface JumpTransitState {
   isRelayJump?: boolean;
   /** The relays still to travel on to after this jump. */
   stops?: RelayStop[];
+  fuelFrom?: RelayFuelSource;
 }
 
 export interface JumpAssessment {
@@ -534,6 +538,7 @@ export interface PlayerState {
     hullCost?: number;
     /** The relays to travel on to after the first jump. */
     stops?: RelayStop[];
+    fuelFrom?: RelayFuelSource;
   } | null;
   jumpTransit: JumpTransitState | null;
   emergenceFlash: number;
@@ -1005,7 +1010,7 @@ export type SimCommand =
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean }
   | { type: 'SCAN_DEEP_SPACE' }
-  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[] }
+  | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
   | { type: 'SELL_CARGO'; resourceId?: ResourceId; from?: 'hold' | 'warehouse' }
   | { type: 'DEPOSIT_GOODS'; resourceId: ResourceId; units?: number }

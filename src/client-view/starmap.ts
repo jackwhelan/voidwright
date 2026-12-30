@@ -1,9 +1,9 @@
 import { landmarkNote } from './landmark-ui';
 import { starById, starsNear } from '../sim-core/galaxy';
-import { computeJumpDurationSec, getRelayToll, jumpFuelCost, relayLeg } from '../sim-core/queries';
+import { computeJumpDurationSec, fillRelay, getRelayToll, jumpFuelCost, relayLeg } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, RegionTrait, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, RegionTrait, RelayFuelSource, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export const NEBULA_COLORS = ['#8a5cff', '#2fa8b8', '#c8508f', '#5a78e0'];
 
@@ -71,31 +71,33 @@ const STOP_SEC = 20;
 
 /**
  * The quickest way to a charted system through other charted ones, or null if this ship has none.
+ * With `overTank`, it may take relay jumps that burn more than the tank holds, to be fuelled another way.
  * It passes the systems in `via` on the way, in that order.
  * It counts on filling the tank on the way, as every system has Deuterium.
  */
-export function planRoute(snap: SimStateSnapshot, targetId: string, via: readonly string[] = []): RouteLeg[] | null {
-  const { stats } = snap;
+export function planRoute(snap: SimStateSnapshot, targetId: string, via: readonly string[] = [], overTank = false): RouteLeg[] | null {
   const legs: RouteLeg[] = [];
   let from = snap.activeSystem.star;
   for (const id of [...via, targetId]) {
-    const part = quickestWay(snap, from, id);
+    const part = quickestWay(snap, from, id, overTank);
     if (!part) return null;
     legs.push(...part);
     from = part[part.length - 1].to;
   }
-  let tank = snap.player.fuel;
-  for (const leg of legs) {
-    if (tank < leg.fuel) {
-      leg.refuel = true;
-      tank = stats.maxFuel;
-    }
-    tank -= leg.fuel;
-  }
+  markRefuels(legs, snap.player.fuel, snap.stats.maxFuel);
   return legs;
 }
 
-function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: string): RouteLeg[] | null {
+/** Marks the jumps on a route that need a full tank first. */
+export function markRefuels(legs: readonly RouteLeg[], tank: number, maxFuel: number): void {
+  for (const leg of legs) {
+    leg.refuel = tank < leg.fuel;
+    if (leg.refuel) tank = maxFuel;
+    tank -= leg.fuel;
+  }
+}
+
+function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: string, overTank: boolean): RouteLeg[] | null {
   if (targetId === start.id || !snap.chartedSystemIds.has(targetId)) return null;
   const { stats } = snap;
   const relays = new Map<string, string[]>();
@@ -130,7 +132,7 @@ function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: str
       const gulf = to.clusterId !== from.clusterId;
       const relay = linked.has(to.id);
       const fuel = jumpFuelCost(distanceLY, stats.fuelPerLY, gulf, relay);
-      if (fuel > stats.maxFuel) continue;
+      if (fuel > stats.maxFuel && !(relay && overTank)) continue;
       const seconds = computeJumpDurationSec(distanceLY, gulf, relay);
       const total = sec + seconds + STOP_SEC;
       if (total >= (best.get(to.id) ?? Infinity)) continue;
@@ -152,24 +154,44 @@ export interface RelayRoad {
   seconds: number;
   toll: number;
   owners: string[];
+  /** What the pilot's choice adds once the tank runs short, and what is left in the tank at the end. */
+  deuterium: number;
+  fuelCredits: number;
+  tankLeft: number;
 }
 
-/** The first part of a route that relays can cover in one go with the fuel and credits at hand, or null. */
-export function relayRoad(snap: SimStateSnapshot, route: readonly RouteLeg[]): RelayRoad | null {
-  const road: RelayRoad = { legs: [], distanceLY: 0, fuel: 0, seconds: 0, toll: 0, owners: [] };
+/** The first part of a route that relays can cover in one go with what the pilot has and lets the trip use, or null. */
+export function relayRoad(snap: SimStateSnapshot, route: readonly RouteLeg[], fuelFrom?: RelayFuelSource): RelayRoad | null {
+  const { fuel, credits, cargo } = snap.player;
+  const road: RelayRoad = { legs: [], distanceLY: 0, fuel: 0, seconds: 0, toll: 0, owners: [], deuterium: 0, fuelCredits: 0, tankLeft: fuel };
   let from = snap.activeSystem.star.id;
   for (const leg of route.slice(0, RULES.travel.maxRelayStops)) {
     const toll = leg.relay ? getRelayToll(snap, from, leg.to.id) : null;
-    if (!toll || road.fuel + leg.fuel > snap.player.fuel || road.toll + toll.credits > snap.player.credits) break;
+    const fill = fillRelay(road.tankLeft, leg.fuel, fuelFrom);
+    if (!toll || !fill || road.deuterium + fill.deuterium > (cargo.deuterium ?? 0)) break;
+    if (road.toll + toll.credits + road.fuelCredits + fill.credits > credits) break;
     road.legs.push(leg);
     road.distanceLY += leg.distanceLY;
     road.fuel += leg.fuel;
     road.seconds += leg.seconds;
     road.toll += toll.credits;
+    road.deuterium += fill.deuterium;
+    road.fuelCredits += fill.credits;
+    road.tankLeft = fill.tank;
     road.owners = [...new Set([...road.owners, ...toll.owners])];
     from = leg.to.id;
   }
-  return road.legs.length > 1 ? road : null;
+  return road.legs.length > (fuelFrom ? 0 : 1) ? road : null;
+}
+
+/** Whether a tank runs out while a route is still on relays, so that there is a choice of what to use then. */
+export function tankRunsShort(route: readonly RouteLeg[], tank: number): boolean {
+  for (const leg of route) {
+    if (!leg.relay) return false;
+    tank -= leg.fuel;
+    if (tank < 0) return true;
+  }
+  return false;
 }
 
 /** What is left of a trip that goes on through more relays, or null on any other. */

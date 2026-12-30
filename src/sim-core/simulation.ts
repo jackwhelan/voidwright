@@ -67,6 +67,7 @@ import {
   formatEta,
   isInsuredAt,
   quoteInsuranceFromSnapshot,
+  fillRelay,
   relayLeg,
 } from './queries';
 import { landmarkSpot, LANDMARKS, type Landmarks, landmarksOf, type LandmarkState, relayGoods, traderName, traderOffers } from './landmarks';
@@ -93,6 +94,7 @@ import type {
   InsuranceTierId,
   JumpAssessment,
   JumpTransitState,
+  RelayFuelSource,
   RelayStop,
   LocalMarketState,
   MilestoneItem,
@@ -714,7 +716,7 @@ export class VoidwrightSim {
         break;
 
       case 'JUMP_SYSTEM':
-        if (cmd.via?.length) this.startRelayRoad([...cmd.via, cmd.targetSystemId]);
+        if (cmd.via?.length || cmd.fuelFrom) this.startRelayRoad([...(cmd.via ?? []), cmd.targetSystemId], cmd.fuelFrom);
         else this.initiateJump(cmd.targetSystemId);
         break;
 
@@ -2365,12 +2367,15 @@ export class VoidwrightSim {
       }
       this.player.hull -= spool.hullCost;
     }
-    this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
+    if (spool.fuelFrom) {
+      if (!this.burnRelayFuel(spool.fuelCost, spool.fuelFrom)) return;
+    } else this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
     this.leaveConvoy();
     this.persistCurrentSystemDelta();
 
     const distanceLY = Math.hypot(targetStar.x - prevStar.x, targetStar.y - prevStar.y);
     this.player.jumpTransit = newTransit(prevStar, targetStar, spool.transitDuration, Boolean(spool.isRelayJump), spool.stops);
+    if (spool.fuelFrom) this.player.jumpTransit.fuelFrom = spool.fuelFrom;
     this.player.vx = 0;
     this.player.vy = 0;
     this.player.order = { type: 'IDLE' };
@@ -2385,8 +2390,29 @@ export class VoidwrightSim {
     if (into.security !== 'CORE') this.milestonesFlags.crossedVoidGulf = true;
   }
 
+  /** Pays a relay jump's fuel, or takes nothing and reports false. */
+  private burnRelayFuel(need: number, fuelFrom?: RelayFuelSource): boolean {
+    const p = this.player;
+    const fill = fillRelay(p.fuel, need, fuelFrom);
+    if (!fill || fill.deuterium > (p.cargo.deuterium ?? 0) || fill.credits > p.credits) {
+      this.pushEvent('warn', 'Jump aborted: not enough fuel to travel on.');
+      return false;
+    }
+    p.fuel = fill.tank;
+    if (fill.deuterium > 0) {
+      takeGoods(p.cargo, 'deuterium', fill.deuterium);
+      this.pushEvent('info', `Used ${fill.deuterium} Deuterium Ice as fuel.`);
+    }
+    if (fill.credits > 0) {
+      p.credits -= fill.credits;
+      this.pushEvent('info', `Paid ${fill.credits.toLocaleString()} cr for fuel.`);
+    }
+    return true;
+  }
+
   /** Starts a trip along several linked relays in one go. Mirrors relay_road.go on the server. */
-  private startRelayRoad(route: string[]): void {
+  private startRelayRoad(route: string[], fuelFrom?: RelayFuelSource): void {
+    if (fuelFrom && fuelFrom !== 'deuterium' && fuelFrom !== 'credits') return;
     if (this.expedition) {
       this.pushEvent('warn', 'Bring your rover back aboard before jumping.');
       return;
@@ -2398,6 +2424,10 @@ export class VoidwrightSim {
     let from = this.activeSystem.star;
     let fuel = 0;
     let seconds = 0;
+    let tank = this.player.fuel;
+    let deuterium = 0;
+    let credits = 0;
+    let covered = true;
     for (const id of route) {
       const to = this.stars.get(id);
       if (!to || id === from.id) return blocked('Unknown system');
@@ -2406,9 +2436,15 @@ export class VoidwrightSim {
       const leg = relayLeg(from, to, stats.fuelPerLY);
       fuel += leg.fuel;
       seconds += leg.seconds;
+      const fill = fillRelay(tank, leg.fuel, fuelFrom);
+      covered &&= fill !== null;
+      tank = fill?.tank ?? 0;
+      deuterium += fill?.deuterium ?? 0;
+      credits += fill?.credits ?? 0;
       from = to;
     }
-    if (this.player.fuel < fuel) return blocked(`Need ${fuel} fuel for the whole trip`);
+    if (!covered || deuterium > (this.player.cargo.deuterium ?? 0)) return blocked('Not enough fuel for the whole trip');
+    if (credits > this.player.credits) return blocked(`Need ${credits.toLocaleString()} cr for the whole trip`);
     if (this.player.dockedStationId) this.undock();
     this.player.order = { type: 'IDLE' };
     const first = relayLeg(this.activeSystem.star, this.stars.get(route[0])!, stats.fuelPerLY);
@@ -2420,6 +2456,7 @@ export class VoidwrightSim {
       transitDuration: first.seconds,
       isRelayJump: true,
       stops: route.slice(1).map((systemId) => ({ systemId })),
+      ...(fuelFrom && { fuelFrom }),
     };
     this.pushEvent('info', `Spooling Relay jump drive → ${from.name} (${route.length} jumps · ETA ${formatEta(seconds)} · ${fuel} fuel)...`);
   }
@@ -2433,17 +2470,13 @@ export class VoidwrightSim {
     const to = this.stars.get(next.systemId);
     if (!from || !to) return false;
     const { fuel, seconds } = relayLeg(from, to, this.getComputedStats().fuelPerLY);
-    if (this.player.fuel < fuel) {
-      this.pushEvent('warn', 'Jump aborted: not enough fuel to travel on.');
-      return false;
-    }
     if (!isRelayLinked(from, to, this.relayEnds())) {
       this.pushEvent('warn', 'Jump aborted: the Jump Relay link closed.');
       return false;
     }
-    this.player.fuel -= fuel;
+    if (!this.burnRelayFuel(fuel, jt.fuelFrom)) return false;
     if (jt.isGulfCrossing) this.crossedGulf(from);
-    this.player.jumpTransit = { ...newTransit(from, to, seconds, true, rest), elapsed: jt.elapsed - jt.duration };
+    this.player.jumpTransit = { ...newTransit(from, to, seconds, true, rest), elapsed: jt.elapsed - jt.duration, ...(jt.fuelFrom && { fuelFrom: jt.fuelFrom }) };
     this.pushEvent('info', `Passed the relay in ${from.name}.`);
     return true;
   }

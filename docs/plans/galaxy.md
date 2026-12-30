@@ -113,13 +113,13 @@ This replaces the earlier decision to grow the map to 1,120 systems.
 
 Pick a far system on the map and travel a whole chain of linked relays with one order, instead of pressing **Next** for each jump. It gives builders a reason to link their relays up.
 
-**Open question:** the biggest tank covers only about 310 LY of relays, so long roads still need stops for fuel. Deuterium in the hold could count as fuel for the trip.
+The biggest tank covers only about 310 LY of relays, so the pilot chooses what to use when it runs short: nothing (the trip ends there), Deuterium from the hold, or 6 cr a unit of fuel.
 
 | Rule | How it works |
 |---|---|
 | Route | The quickest chain of relays you can use, each within reach of the next. The map already finds it. **Change path** lets you pick relays to pass on the way. |
-| Cost | The fuel and toll of every jump, shown as one total before you leave. Nothing is cheaper than jumping by hand. |
-| Fuel | You need enough for the whole chain at the start, or the route ends at the last relay you can reach. |
+| Cost | The fuel and toll of every jump, shown as one total before you leave. No jump is cheaper than by hand. |
+| Fuel | The tank first, then what the pilot chose. You need enough for the whole chain at the start, or the route ends at the last relay you can reach. |
 | Time | The jump times added up. You only save the stops in between. |
 | Owners | Each toll is paid as you pass that relay, so a cancelled trip pays only for what was used. |
 | If something changes | If a relay is removed, closed or dearer than shown, you come out at the one before it. |
