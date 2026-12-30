@@ -128,6 +128,16 @@ A branch of its own at the end of Shipwright, called **Great Yards**. It is open
 
 Each needs the one above it, except that 4, 5 and 6 can be done in any order, and so can 8, 9 and 10, and 12 and 13. Project 2 needs Grav-Forging and Explorer Hull Yards.
 
+Three also need a project from another branch, as the late game plan asks. All three are tier 4 and open to every pilot, not doctrines:
+
+| Project | Also needs | Why |
+|---|---|---|
+| Cruiser Keels | Deep Wards | A cruiser is meant for hazard 4 |
+| Capital Keels | Siege Shielding | A capital ship is meant for strongholds |
+| The Leviathan | Precursor Slipstream Matrix | Its drive has to move the largest hull there is |
+
+Their cost is not in the total below.
+
 Total: **894,000 cr, 5 relics** (6 with Grav-Forging's), 16 Hive cores and about 10 days of research time.
 
 ## Building one
