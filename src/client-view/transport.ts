@@ -2,7 +2,7 @@ import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { generateGalaxy, MAP_VERSION, starList } from '../sim-core/galaxy';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { landmarksIn } from '../sim-core/queries';
-import { VoidwrightSim } from '../sim-core/simulation';
+import { newGameSnapshot } from '../sim-core/new-game';
 import type {
   ChatMessage,
   ClusterSummary,
@@ -25,7 +25,6 @@ export interface SimTransport {
   getSnapshot(): SimStateSnapshot;
   dispatch(cmd: SimCommand | MultiplayerCommand): void;
   step(dt: number): void;
-  exportSaveData?(): string;
   save?(): void;
   disconnect?(): void;
   onChat?: (msg: ChatMessage) => void;
@@ -43,10 +42,6 @@ export interface GameSocket {
   close(): void;
 }
 const SOCKET_OPEN = 1;
-
-export const SAVE_STORAGE_KEY = 'voidwright_phase0_save_v1';
-/** The last solo save this version could not read, kept so that it can be repaired. */
-export const UNREADABLE_SAVE_KEY = `${SAVE_STORAGE_KEY}_unreadable`;
 
 const MAX_EXTRAP_SEC = 0.25;
 const MAX_SNAPSHOT_EXTRAP_SEC = 0.22;
@@ -109,70 +104,24 @@ export function stepMotionEstimate(
   cur.angle = lerpAngle(cur.angle, target.angle, angK);
 }
 
-export class LocalSimTransport implements SimTransport {
+/** What stands behind the main menu, where no game runs. */
+export class MenuTransport implements SimTransport {
   readonly mode: TransportMode = 'solo';
   readonly connectionState: ConnectionState = 'local';
   readonly rttMs: number | null = null;
-  /** Whether the save it was given could be read. If not, this is a new game. */
-  readonly restored: boolean = false;
-  private sim: VoidwrightSim;
+  private readonly snapshot: SimStateSnapshot;
 
-  constructor(worldSeed = 42077, initialSaveRaw?: string | null) {
-    if (initialSaveRaw) {
-      const restored = VoidwrightSim.fromSaveData(initialSaveRaw);
-      if (restored) {
-        this.sim = restored;
-        this.restored = true;
-        return;
-      }
-    }
-    this.sim = new VoidwrightSim(worldSeed);
+  constructor(worldSeed: number) {
+    this.snapshot = newGameSnapshot(worldSeed);
   }
 
   getSnapshot(): SimStateSnapshot {
-    return this.sim.getSnapshot();
+    return this.snapshot;
   }
 
-  dispatch(cmd: SimCommand | MultiplayerCommand): void {
-    // Only dispatch Phase 0/1 commands into headless solo sim
-    if (
-      cmd.type === 'SEND_CHAT' ||
-      cmd.type === 'REPORT_CHAT' ||
-      cmd.type === 'BLOCK_PLAYER' ||
-      cmd.type === 'PLACE_MARKET_ORDER' ||
-      cmd.type === 'CANCEL_MARKET_ORDER' ||
-      cmd.type === 'SET_MARKET_TAX' ||
-      cmd.type === 'P2P_TRANSFER' ||
-      cmd.type === 'CREATE_CONTRACT' ||
-      cmd.type === 'ACCEPT_CONTRACT' ||
-      cmd.type === 'COMPLETE_CONTRACT' ||
-      cmd.type === 'CANCEL_CONTRACT' ||
-      cmd.type === 'MINT_BPC' ||
-      cmd.type === 'BUILD_FROM_BPC' ||
-      cmd.type === 'SET_RELAY_ACCESS'
-    ) {
-      return;
-    }
-    this.sim.dispatch(cmd);
-  }
+  dispatch(): void {}
 
-  step(dt: number): void {
-    this.sim.step(dt);
-  }
-
-  exportSaveData(): string {
-    return this.sim.exportSaveData();
-  }
-}
-
-/** Whether this device has a game from the old offline mode with more than a minute played. */
-export function hasPlayedOldSolo(): boolean {
-  try {
-    const save = JSON.parse(window.localStorage.getItem(SAVE_STORAGE_KEY) ?? 'null') as { simTime?: number } | null;
-    return (save?.simTime ?? 0) >= 60;
-  } catch {
-    return false;
-  }
+  step(): void {}
 }
 
 const chartedSets = new WeakMap<object, Set<string>>();

@@ -8,7 +8,6 @@
     "dev": "vite",
     "build": "npm run build:solo && tsc --noEmit && vite build",
     "build:solo": "node scripts/build-solo.mjs",
-    "build:single": "tsc --noEmit && SINGLE_FILE=1 vite build",
     "test": "vitest run",
     "test:watch": "vitest",
     "android": "npm run build && cap sync android",
@@ -18,7 +17,6 @@
     "@capacitor/cli": "8.7.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.6",
-    "vite-plugin-singlefile": "^2.0.3",
     "vitest": "^2.1.8"
   },
   "dependencies": {

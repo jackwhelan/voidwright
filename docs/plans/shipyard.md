@@ -143,7 +143,7 @@ Each step can be released alone.
 
 | Step | What is built, in order | Depends on | Tested by |
 |---|---|---|---|
-| **1. Slots** | a. Slots and parts in the shared data, stats from parts, in both engines. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
+| **1. Slots** | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |

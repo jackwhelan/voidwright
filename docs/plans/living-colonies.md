@@ -265,7 +265,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 **Step 4, with the new world**
 
-1. Building data, checks and costs, in both engines, with tests.
+1. Building data, checks and costs, with tests.
 2. The Hub, Habitat, Generator, Mine, Warehouse and Storm Shield replace upgrade levels.
 3. Neighbour rules, roads and workers.
 4. The build screen.

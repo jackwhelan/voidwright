@@ -149,3 +149,50 @@ func TestOpenMap(t *testing.T) {
 		t.Errorf("only %d of %d systems can be reached", len(seen), len(uni.Stars))
 	}
 }
+
+// Rare veins take a day to grow back, whether or not anyone is there.
+func TestRareVeinsGrowBackInADay(t *testing.T) {
+	var star catalog.StarSystemDef
+	for _, s := range GenerateGalaxy(42077).List {
+		if s.Security == catalog.SecurityDeepVoid && slices.Contains(OresIn(s), "aetherite") {
+			star = s
+			break
+		}
+	}
+	amount := func(sys catalog.ActiveSystemState) (n int) {
+		for _, a := range sys.Asteroids {
+			if a.ResourceID == "aetherite" {
+				n += a.Amount
+			}
+		}
+		return n
+	}
+	fresh := HydrateStarSystem(star, nil)
+	full := amount(fresh)
+	emptied := func() *catalog.SystemDelta {
+		d := &catalog.SystemDelta{Charted: true, AsteroidAmounts: map[string]int{}, AsteroidsAt: 1e12}
+		for _, a := range fresh.Asteroids {
+			d.AsteroidAmounts[a.ID] = 0
+		}
+		return d
+	}
+	check := func(what string, sys catalog.ActiveSystemState, want float64) {
+		t.Helper()
+		if got := float64(amount(sys)) / float64(full); math.Abs(got-want) > 0.05 {
+			t.Errorf("%s: %.2f of the vein is back, want %.2f", what, got, want)
+		}
+	}
+	sys := HydrateStarSystem(star, emptied())
+	for cycle := 1; cycle <= 2900; cycle++ {
+		ReplenishSystemAsteroids(&sys, nil, cycle)
+		if cycle == 1440 {
+			check("watched for half a day", sys, 0.5)
+		}
+	}
+	check("watched for a day", sys, 1)
+	delta := emptied()
+	CatchUpBelts(star, delta, 1e12+12*3600_000)
+	check("away for half a day", HydrateStarSystem(star, delta), 0.5)
+	CatchUpBelts(star, delta, 1e12+25*3600_000)
+	check("away for a day", HydrateStarSystem(star, delta), 1)
+}

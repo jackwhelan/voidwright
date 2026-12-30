@@ -1280,7 +1280,6 @@ func (w *World) refuelAtOutpostLocked(ps *PlayerSession, stats catalog.ComputedS
 }
 
 // stationSiteLocked is a place clear of the star and of the stations already there.
-// Solo picks the same places.
 func (w *World) stationSiteLocked(sysID string) (float64, float64) {
 	sys := &w.ensureSystem(sysID).State
 	var x, y float64

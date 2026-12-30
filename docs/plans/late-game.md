@@ -482,7 +482,7 @@ A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even b
 | Relay passes | Yes | Not shown, as nobody else uses your relays |
 | Doctrines | As above | Warden and Pathfinder are stronger |
 
-The rules live in both engines, with numbers in `server/internal/catalog/data/`.
+The rules live in `server/internal/sim/`, with numbers in `server/internal/catalog/data/`.
 
 ## Technical notes
 
@@ -549,7 +549,7 @@ The ship line follows the ship plan's own steps.
 
 | What | How |
 |---|---|
-| Both engines agree | The shared scenario gets a raid that is driven off, one that is lost, a repair, a doctrine and each salvage choice |
+| Results stay as recorded | The shared scenario gets a raid that is driven off, one that is lost, a repair, a doctrine and each salvage choice |
 | Nothing is lost that should not be | A test raids every kind of holding thousands of times and checks the table of what can never be lost |
 | Raids and neglect | A test leaves a colony alone for two weeks with 3 lost raids, and it must still belong to its owner |
 | Offline promise | A test logs a pilot out for a month at every point of the clock and of a raid. It allows 3 raids at most, 4 days apart, and no holding may lose more than 58% of its ore. |

@@ -10,7 +10,7 @@ import {
   interpolatePeers,
   lerpAngle,
   loadSession,
-  LocalSimTransport,
+  MenuTransport,
   normalizeAngle,
   RemoteWsTransport,
   saveSession,
@@ -20,31 +20,18 @@ import {
 import type { RemotePeerState, SimStateSnapshot } from '../src/sim-core/types';
 
 describe('SimTransport & multiplayer helpers', () => {
-  it('LocalSimTransport starts in solo mode, steps deterministically, and ignores MP-only commands', () => {
-    const tr = new LocalSimTransport(42077);
-    expect(tr.mode).toBe('solo');
-    expect(tr.connectionState).toBe('local');
-    expect(tr.rttMs).toBeNull();
-
-    const before = tr.getSnapshot().simTime;
-    tr.step(0.05);
-    expect(tr.getSnapshot().simTime).toBeGreaterThan(before);
-
-    tr.dispatch({ type: 'SEND_CHAT', channel: 'global', text: 'hello' });
-    tr.dispatch({ type: 'PLACE_MARKET_ORDER', side: 'buy', resourceId: 'ferrite', price: 10, quantity: 1 });
-    tr.dispatch({ type: 'SCAN_DEEP_SPACE' });
-    expect(tr.getSnapshot().scanPulse).not.toBeNull();
-
-    const saved = tr.exportSaveData();
-    const restored = new LocalSimTransport(42077, saved);
-    expect(restored.restored).toBe(true);
-    expect(new LocalSimTransport(42077, saved.slice(0, -9)).restored).toBe(false);
-    expect(restored.getSnapshot().simTime).toBeGreaterThanOrEqual(tr.getSnapshot().simTime - 1e-6);
-    expect(restored.getSnapshot().simTime).toBeLessThan(tr.getSnapshot().simTime + 1);
+  it('MenuTransport holds a still picture of Cradle Prime behind the menu', () => {
+    const tr = new MenuTransport(42077);
+    expect([tr.mode, tr.connectionState, tr.rttMs]).toEqual(['solo', 'local', null]);
+    const before = structuredClone(tr.getSnapshot());
+    tr.step();
+    tr.dispatch();
+    expect(tr.getSnapshot()).toEqual(before);
+    expect(before.activeSystem.star.id).toBe('core-0');
   });
 
   it('hydrateWireSnapshot converts chartedSystemIds array into Set and fills omitted static catalogs', () => {
-    const tr = new LocalSimTransport(42077);
+    const tr = new MenuTransport(42077);
     const snap = tr.getSnapshot();
     const wire = {
       ...snap,
@@ -288,7 +275,7 @@ describe('SimTransport & multiplayer helpers', () => {
     });
 
     const open = (compress = false) => {
-      const t = new RemoteWsTransport('wss://a.example/ws', 'tok', new LocalSimTransport().getSnapshot(), compress);
+      const t = new RemoteWsTransport('wss://a.example/ws', 'tok', new MenuTransport(42077).getSnapshot(), compress);
       FakeSocket.all[0].onopen?.();
       return t;
     };

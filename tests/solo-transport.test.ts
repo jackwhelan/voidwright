@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VoidwrightSim } from '../src/sim-core/simulation';
+import { newGameSnapshot } from '../src/sim-core/new-game';
 import { SoloRulesTransport, type FromSolo, type SoloWorker, type ToSolo } from '../src/client-view/solo-transport';
 
 class FakeWorker implements SoloWorker {
@@ -23,7 +23,7 @@ class FakeWorker implements SoloWorker {
 
 function start() {
   const worker = new FakeWorker();
-  const snapshot = new VoidwrightSim(42077).getSnapshot();
+  const snapshot = newGameSnapshot(42077);
   const solo = new SoloRulesTransport(42077, snapshot, false, () => worker);
   const wire = { ...snapshot, knownStars: undefined, clusters: undefined, chartedSystemIds: [...snapshot.chartedSystemIds], multiplayer: { peers: [] } };
   const welcome = () => worker.say({ type: 'message', text: JSON.stringify({ v: 1, type: 'welcome', payload: { snapshot: wire } }) });

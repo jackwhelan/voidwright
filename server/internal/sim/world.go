@@ -1156,7 +1156,7 @@ func (w *World) returnRelicLocked(sec, roll float64) {
 	w.saveSystemDeltaLocked(context.Background(), where[i])
 }
 
-// stepOutpostExtraction adds mined units to storage. Like solo, output pauses while storage is full.
+// stepOutpostExtraction adds mined units to storage. Output pauses while storage is full.
 func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, accum *float64, mined float64) {
 	res, ok := catalog.Resources[rid]
 	if !ok {

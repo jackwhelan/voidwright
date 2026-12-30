@@ -15,7 +15,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
-// Hive nests mirror src/sim-core/nests.ts and their use in simulation.ts. Keep them in step.
+// Hive nests: where they are, their waves and stages, and what beating one gives.
 
 const (
 	nestSiteSalt  int32 = 20707

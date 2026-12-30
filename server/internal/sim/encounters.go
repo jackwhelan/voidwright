@@ -13,7 +13,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
-// Encounters mirror src/sim-core/encounters.ts and their use in simulation.ts. Keep them in step.
+// Ambushes, distress calls and the daily bounty board.
 
 const (
 	ambushSalt   int32 = 20411

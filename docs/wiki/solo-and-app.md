@@ -38,11 +38,7 @@ If your save can't be opened, the main menu says so and offers **Start a new off
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** "Reset Local Save" in settings also erases it.
 
-### A game from before the change
-
-Solo used to run on its own copy of the rules. If you played it then, the main menu shows **Open your old offline game**, and the label at the top says **OLD SOLO**. It can't be moved into the new one, and the link will go in a later update.
-
-On a browser from before 2023, **Play offline** still opens the old version.
+A browser from before 2023 can't play offline. The menu says so if you try.
 
 ## Android app
 

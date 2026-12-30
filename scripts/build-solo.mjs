@@ -1,5 +1,5 @@
 // Builds the server's rules for the browser, into public/solo. It uses Go, or Docker where Go is missing.
-// Without either, solo falls back to its old copy of the rules, unless SOLO_RULES=required.
+// Without either, the game is built without offline play, or not at all with SOLO_RULES=required.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -37,5 +37,5 @@ try {
 } catch (err) {
   rmSync(out, { recursive: true, force: true });
   if (process.env.SOLO_RULES === 'required') throw err;
-  console.warn(`Solo will use its old copy of the rules: ${err.message}`);
+  console.warn(`The game is built WITHOUT offline play: ${err.message}`);
 }

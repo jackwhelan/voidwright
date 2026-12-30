@@ -103,7 +103,7 @@ Decided: only rare worlds have one, about 1 planet in 12. Three designs for each
 
 ## Under the hood
 
-- **Generation** stays the same in both engines, with whole numbers only. New order: regions, heights, terrain in each region, then deposits. The parity test samples planets of every size.
+- **Generation** uses whole numbers only. New order: regions, heights, terrain in each region, then deposits. The parity test samples planets of every size.
 - **Two loops get slow on big maps.** Finding hexes within a distance checks the whole map today, and the list of sites is rebuilt for every command. Both must look only at nearby hexes, or remember their result.
 - **Sending:** opening a planet sends its regions and what you know of those in view. Each rover step sends only the hexes that changed.
 - **Memory:** the server drops the ground of a planet that nobody has viewed for 10 minutes. It can always be made again from the seed.
@@ -116,7 +116,7 @@ Decided: only rare worlds have one, about 1 planet in 12. Three designs for each
 **Step 4**
 
 1. The two slow loops, and sending changes only.
-2. Sizes and regions in both engines, with a picture of 50 planets to check by eye.
+2. Sizes and regions, with a picture of 50 planets to check by eye.
 3. Passes and sites for each region.
 4. Far zoom, region names, moving quickly between regions.
 

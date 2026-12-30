@@ -8,29 +8,20 @@ import {
   scrapSummary,
 } from '../src/client-view/empire-ui';
 import { createInitialMpUiState, getFillableUnits, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
-import { VoidwrightSim } from '../src/sim-core/simulation';
-import type { GridTileType, MarketOrder, ResearchId, SimStateSnapshot } from '../src/sim-core/types';
+import { validateModularGrid } from '../src/sim-core/modular';
+import { newGameSnapshot } from '../src/sim-core/new-game';
+import type { GridTileType, MarketOrder, ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
+
+const station = (id: string, name: string, grid: Record<string, GridTileType>): ModularStructure => ({
+  id, name, systemId: 'core-0', x: 0, y: 0, grid, storage: {}, shield: 200, turretCooldown: 0, ...validateModularGrid(grid, ['fleet_ai']),
+});
+const YARD: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' };
 
 describe('empire-ui docked shipyard and AI fleet commissioning', () => {
   it('detects docked shipyard accurately for player 5x5 stations and multiplayer shared stations', () => {
-    const sim = new VoidwrightSim(42077);
-    const internal = sim as unknown as {
-      unlockedResearch: ResearchId[];
-      player: { credits: number; cargo: Record<string, number>; dockedStationId: string | null };
-    };
-    internal.unlockedResearch.push('fleet_ai');
-    internal.player.credits = 50000;
-    internal.player.cargo = { ferrite: 100, silicate: 60 };
-
-    // Build one station WITH shipyard and one station WITHOUT shipyard in core-0
-    const yardGrid: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' };
-    const hubGrid: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor' };
-    sim.dispatch({ type: 'BUILD_STRUCTURE', name: 'Alpha Yard', grid: yardGrid });
-    sim.dispatch({ type: 'BUILD_STRUCTURE', name: 'Plain Hub', grid: hubGrid });
-
-    const snap = sim.getSnapshot();
-    const yard = snap.structures.find((s) => s.name === 'Alpha Yard')!;
-    const hub = snap.structures.find((s) => s.name === 'Plain Hub')!;
+    const yard = station('yard', 'Alpha Yard', YARD);
+    const hub = station('hub', 'Plain Hub', { '2,2': 'core', '2,1': 'reactor' });
+    const snap = { ...newGameSnapshot(42077), structures: [yard, hub] };
 
     expect(isDockedAtShipyard({ ...snap, player: { ...snap.player, dockedStationId: null } })).toBe(false);
     expect(isDockedAtShipyard({ ...snap, player: { ...snap.player, dockedStationId: yard.id } })).toBe(true);
@@ -68,21 +59,12 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
   });
 
   it('renders AI Auto-Miner, Freighter Hauler, and Patrol Escort options with research gating', () => {
-    const sim = new VoidwrightSim(42077);
-    const internal = sim as unknown as {
-      unlockedResearch: ResearchId[];
-      player: { credits: number; cargo: Record<string, number>; dockedStationId: string | null };
-    };
-    internal.player.credits = 50000;
-    internal.player.cargo = { ferrite: 100, silicate: 60 };
-
-    const st = createInitialEmpireState(sim.getSnapshot().currentSystemId);
+    const base = newGameSnapshot(42077);
+    const snap = { ...base, player: { ...base.player, credits: 50_000, cargo: { ferrite: 100, silicate: 60 } } };
+    const st = createInitialEmpireState(snap.currentSystemId);
 
     // Locked before fleet_ai research
-    const lockedSnap = {
-      ...sim.getSnapshot(),
-      player: { ...sim.getSnapshot().player, dockedStationId: 'station-cradle-exchange' },
-    };
+    const lockedSnap = { ...snap, player: { ...snap.player, dockedStationId: 'station-cradle-exchange' } };
     const lockedHtml = renderFleetCommissionCardHtml(lockedSnap, st, { showEmpireShortcuts: true });
     expect(lockedHtml).toContain('AI Auto-Miner');
     expect(lockedHtml).toContain('AI Freighter Hauler');
@@ -92,16 +74,11 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     expect(lockedHtml).toMatch(/data-fleet-commission="1"\s+disabled/);
 
     // Unlocked + docked at player-built 5x5 shipyard -> enabled
-    internal.unlockedResearch.push('fleet_ai');
-    sim.dispatch({
-      type: 'BUILD_STRUCTURE',
-      name: 'Frontier Yard',
-      grid: { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' },
-    });
-    const yard = sim.getSnapshot().structures[0];
-    const readySnap = {
-      ...sim.getSnapshot(),
-      player: { ...sim.getSnapshot().player, dockedStationId: yard.id },
+    const readySnap: SimStateSnapshot = {
+      ...snap,
+      unlockedResearch: ['fleet_ai'],
+      structures: [station('yard', 'Frontier Yard', YARD)],
+      player: { ...snap.player, dockedStationId: 'yard' },
     };
     const readyHtml = renderFleetCommissionCardHtml(readySnap, st, { showEmpireShortcuts: true });
     expect(readyHtml).not.toContain('Research Autonomous Fleet Cores first.');
@@ -110,8 +87,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
   });
 
   it('defaults Target System to active Frontier system when not customized', () => {
-    const sim = new VoidwrightSim(42077);
-    const base = sim.getSnapshot();
+    const base = newGameSnapshot(42077);
     const frontierStar = base.knownStars.find((s) => s.security === 'FRONTIER')!;
     const st = createInitialEmpireState('core-0');
     const frontierSnap = {
@@ -132,7 +108,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
 });
 
 describe('recalling and scrapping an AI ship', () => {
-  const base = new VoidwrightSim(42077).getSnapshot();
+  const base = newGameSnapshot(42077);
   const setup = (state: string, homeSystemId: string, cargo: Record<string, number>, hold: Record<string, number> = {}) => {
     const ship = {
       id: 'ship-1', name: 'Digger', role: 'miner', homeSystemId, targetSystemId: 'core-0', resourceId: 'ferrite',
@@ -167,7 +143,7 @@ describe('recalling and scrapping an AI ship', () => {
 });
 
 describe('market orders tab', () => {
-  const base = new VoidwrightSim(42077).getSnapshot();
+  const base = newGameSnapshot(42077);
   const order = (id: string, over: Partial<MarketOrder>): MarketOrder => ({
     id, systemId: base.currentSystemId, ownerId: 'other', ownerCallsign: 'Ann', side: 'sell',
     resourceId: 'ferrite', price: 10, quantity: 50, remaining: 50, createdAtMs: 0, ...over,
@@ -208,7 +184,7 @@ describe('chat moderation and deleting an account', () => {
   const line = (id: string, fromPlayerId: string, fromCallsign: string) =>
     ({ id, channel: 'global' as const, systemId: 'core-0', fromPlayerId, fromCallsign, text: `from ${fromCallsign}`, ts: 1 });
   const chatSnap = (blocked?: { playerId: string; callsign: string }[]): SimStateSnapshot => ({
-    ...new VoidwrightSim(42077).getSnapshot(),
+    ...newGameSnapshot(42077),
     multiplayer: {
       playerId: 'me', callsign: 'Me', onlineCount: 3, serverTickHz: 20, peers: [], sharedStructures: [], discoveries: {},
       marketOrders: [], contracts: [], bpcs: [], blocked,

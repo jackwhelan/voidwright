@@ -98,7 +98,7 @@ Pilots who only circled and shot, without dodging beams or falling back, never w
 ## Technical approach
 
 - **Data.** Enemies, attacks and weapon types go in the shared data files, checked at start like the rest.
-- **Solo.** The same rules in TypeScript, with each addition in the shared parity scenario.
+- **Solo.** The same rules, with each addition in the shared scenario.
 - **Load.** Groups mean more drones and shots. [Deltas](../PROTOCOL.md#deltas) made room for that: in a test with 40 pilots shooting at 20 drones, a full update took about 4 of the 50 ms available.
 - **Testing balance.** Keep measuring with scripted pilots, one idle and one active.
 

@@ -12,7 +12,7 @@ import (
 )
 
 // The files in data/ hold every price, stat and rate. The browser game imports the
-// same files (src/sim-core/catalog.ts), so solo and server cannot disagree on them.
+// same files (src/sim-core/catalog.ts), so the menus and the rules cannot disagree on them.
 //
 //go:embed data/*.json
 var dataFiles embed.FS

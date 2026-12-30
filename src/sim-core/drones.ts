@@ -1,6 +1,5 @@
 import drones from '../../server/internal/catalog/data/drones.json';
 import { hashCoords, SeededRng } from './prng';
-import { RULES } from './rules';
 import type { DroneEntity, ResourceId, StarSystemDef } from './types';
 
 export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel' | 'carrier';
@@ -18,7 +17,7 @@ export interface DroneDef {
   radius: number;
   speed: number;
   aggroRange: number;
-  /** How it flies while it hunts: see `huntVelocity`. */
+  /** How it flies while it hunts. */
   move: 'circle' | 'surround' | 'support' | 'circuit';
   standoff: number;
   dps: number;
@@ -134,73 +133,4 @@ export function wardenOver(all: readonly DroneEntity[], drone: DroneEntity): Dro
     const ward = DRONE_TYPES[w.variant].ward;
     return ward && w.shield > 0 && Math.hypot(w.x - drone.x, w.y - drone.y) <= ward.radius;
   });
-}
-
-/**
- * Hurts one of a system's drones. The multipliers are the weapon's against shields and hull, and
- * pierce is the share of armour it ignores. A Warden's cover keeps out part of it.
- */
-export function damageDrone(
-  all: readonly DroneEntity[],
-  drone: DroneEntity,
-  amount: number,
-  shieldMult = 1,
-  hullMult = 1,
-  pierce: number = RULES.combat.turretPierce,
-): void {
-  drone.hitDelay = RULES.combat.hitDelaySec;
-  const warden = wardenOver(all, drone);
-  let rem = warden ? amount * (1 - DRONE_TYPES[warden.variant].ward!.share) : amount;
-  if (drone.shield > 0) {
-    const absorbed = Math.min(drone.shield, rem * shieldMult);
-    drone.shield -= absorbed;
-    rem -= absorbed / shieldMult;
-  }
-  drone.hull -= rem * hullMult * (1 - DRONE_TYPES[drone.variant].armour * (1 - pierce));
-}
-
-/** Where a drone wants to go while it hunts a player `dist` away. */
-export function huntVelocity(
-  all: readonly DroneEntity[],
-  drone: DroneEntity,
-  target: { x: number; y: number },
-  dist: number,
-  now: number,
-): [number, number] {
-  const def = DRONE_TYPES[drone.variant];
-  const slot = drone.slot ?? 0;
-  const d = Math.max(1, dist);
-  const ux = (target.x - drone.x) / d;
-  const uy = (target.y - drone.y) / d;
-  const side = slot % 2 === 1 ? -1 : 1;
-  const goTo = (x: number, y: number): [number, number] => {
-    const gx = x - drone.x;
-    const gy = y - drone.y;
-    const g = Math.max(1, Math.hypot(gx, gy));
-    const speed = Math.min(drone.speed, g * 3);
-    return [(gx / g) * speed, (gy / g) * speed];
-  };
-  if (def.move === 'surround') {
-    const a = (slot * Math.PI) / 3 + now * 0.6;
-    return goTo(target.x + Math.cos(a) * def.standoff, target.y + Math.sin(a) * def.standoff);
-  }
-  if (def.move === 'circuit') {
-    const a = Math.atan2(drone.y - drone.anchorY, drone.x - drone.anchorX) + side * 0.5;
-    return goTo(drone.anchorX + Math.cos(a) * def.standoff, drone.anchorY + Math.sin(a) * def.standoff);
-  }
-  if (def.move === 'support') {
-    const w = all.find((o) => DRONE_TYPES[o.variant].ward && o.anchorX === drone.anchorX && o.anchorY === drone.anchorY);
-    if (w) {
-      const l = Math.max(1, Math.hypot(w.x - target.x, w.y - target.y));
-      const wx = (w.x - target.x) / l;
-      const wy = (w.y - target.y) / l;
-      const back = DRONES.coverDistance;
-      return goTo(w.x + wx * back - wy * side * 40, w.y + wy * back + wx * side * 40);
-    }
-  }
-  if (d > def.standoff + 26) return [ux * drone.speed, uy * drone.speed];
-  if (d < def.standoff - 30) return [-ux * drone.speed * 0.65, -uy * drone.speed * 0.65];
-  // Weave from side to side, so that shots have to be aimed.
-  const strafe = drone.speed * RULES.combat.droneStrafeShare * (Math.sin(now * 1.3 + drone.anchorX + slot * 2) < 0 ? -1 : 1);
-  return [-uy * strafe, ux * strafe];
 }
