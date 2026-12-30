@@ -56,6 +56,10 @@ Recharge drops to a quarter for 4 seconds after a hit, as for every ship.
 
 **Looks.** All belong to the thick, stepped "Ironclad" family of today's ships, and none is a plain wedge. The Halberd has a long split bow, the Auger two drill arms, the Rampart a broad armoured prow, the Caravan rows of round tanks, the Monolith a tall central block, the Haven an open deck between two hulls, and the Leviathan three hulls joined by bridges. Size shows in small windows, finer plates and slow running lights.
 
+[Concept pictures of all seven](ship-concepts/README.md) are drawn, and Jack likes them. That page also says what they still lack.
+
+![The seven ships to scale, beside a Kestrel and a planet](ship-concepts/scale.jpg)
+
 ## Cost and time
 
 Three new components, made in an Assembly Plant:

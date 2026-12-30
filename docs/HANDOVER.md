@@ -26,6 +26,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 |---|---|---|
 | **Solo on the server's rules** | "Play offline" runs the server's rules. The old copy is still in the code. | Removing that copy. [Picking this up](plans/one-engine.md#picking-this-up) says how, and what was tested. iPhone is untested. |
 | **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | A draft, still being worked on. Jack chose it as the first thing to build. | Its status page, `docs/plans/simulator.md` on the branch `claude/project-thread-htz4kv`, says what is built, how to run it, the results so far and what is left. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
+| **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
 
