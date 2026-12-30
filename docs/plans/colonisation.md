@@ -9,7 +9,19 @@
 3. Running a colony means making choices, not waiting for a number to rise.
 4. A session can last 5 minutes, and a colony never needs constant babysitting.
 
-Steps 1–3 below are built, along with morale and a first set of 12 colony events. The rest is still a plan.
+Surveying, hex maps, the rover, vaults, founding colonies, morale and 12 colony events are built. The rest is phase 6, planned on these pages:
+
+| Page | What it covers |
+|---|---|
+| [Living colonies](living-colonies.md) | Buildings on hexes, supplies, growing from camp to city, governors, grand projects |
+| [Planets](planets.md) | Sizes, regions, how the ground looks, creatures, landmarks |
+| [Expeditions](expeditions.md) | Crew, equipment, camps, going underground |
+| [Expanding without a limit](expansion.md) | Many colonies, provinces, land for new players, owners who stop playing, server limits |
+| [Governors](governors.md) | Three types, from demanding with high margins to hands-off with thin ones |
+| [Maintenance, revolt and ruin](maintenance.md) | What colonies need, what can be automated, decline, winning back, ruins |
+| [NPC colonies and relays](npcs.md) | Where they are, protection, trade, taking over from deleted players |
+
+This page holds what is built, the decisions, the build order and what other plans must provide. **Decided** means Jack chose it. Everything else, and every number, is a proposal to tune with the economy simulator.
 
 ## What is built
 
@@ -24,190 +36,143 @@ The numbers are in `server/internal/catalog/data/planets.json`.
 - **Morale.** It falls slowly by itself and changes output, growth and wages. An event comes every 5–10 hours. You have 12 hours to answer, from anywhere. If nobody does, the colony takes the safe option and loses 10 morale. All of this pauses once you've been offline for 8 hours.
 - **Secrecy.** The server works out the ground from `AUTH_SECRET`, because players know the map's seed. It never sends ground a player hasn't seen.
 
-Different from the plan below: colonies are kept with the player's record instead of in new tables, borders don't grow yet, and older colonies choose their own site for free instead of being placed automatically.
-
-## 1. What makes planets different
-
-**Six types**, using the names already in the game:
-
-| Type | Good at | Problem |
-|---|---|---|
-| Iron Core | Ferrite, heavy industry | High gravity: building costs +25% |
-| Rocky Barren | Cheap, easy building | Few people want to live there |
-| Silicate Rim | Glass, electronics | Sandstorms halt work |
-| Tidal Arid | Constant solar power on the day side | Only the strip between day and night is comfortable |
-| Cryo-Crust | Deuterium, water | Heating uses extra power |
-| Gas Dwarf | Helion-3, fuel | No ground: floating platforms only, few building spaces |
-
-**Rare worlds**, roughly 1 in 12 planets: Garden (fast population growth), Volcanic (rich but dangerous), Ocean (food and research) and Precursor (ancient sites and relics).
-
-**Conditions**, set for each planet: gravity, temperature, atmosphere, water, radiation and stability. Each affects something you can see, such as build cost, power use, population growth or event risk.
-
-**Traits.** Every planet gets 1–3, some hidden until surveyed:
-
-| Trait | Effect |
-|---|---|
-| Rich veins | +40% from one resource, but it runs down |
-| Geothermal vents | Free power on certain tiles |
-| Fertile basins | Farms produce double |
-| Magnetic storms | Shields and scanners drop during storms |
-| Unstable crust | Quakes, but deep minerals come to the surface |
-| Ancient ruins | Precursor data and relics |
-| Native organisms | Medicine to sell. Overbuilding causes trouble. |
-| Low orbit debris | Free salvage, but landing is risky |
-
-All of this comes from the planet's seed, like the rest of the map, so it needs no storage. It uses its own random sequence so existing planets keep their type and resources.
-
-## 2. Settling a planet, step by step
-
-**Survey from orbit.** Fly into orbit and run a scan. You see a rough map and must choose where to focus three detailed passes: minerals, terrain or signals. You can't cover everything, so what you learn depends on your choices. Results can be sold as a survey report.
-
-**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and the biggest will have [several thousand](#planet-sizes). It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
-
-**Explore on the ground.** The map starts mostly hidden, and each player uncovers it for themselves.
-
-- Click a hex to send your rover. Each step uses power, and rough terrain costs more. There are no turns to wait for.
-- Discover deposits, ruins, wreckage, caves and hazards.
-- Sites offer a choice. *A buried hatch: cut it open (fast, may destroy the contents), or spend 3 power to open it carefully?*
-- Return with samples, data and salvage, or push on and risk losing the haul.
-- An expedition takes about 3–6 minutes. New sites appear over time, so planets stay worth visiting.
-
-**Found a settlement.** Choose any free hex you have explored. This is the big decision: near rich deposits, water, vents or ruins, but rarely all of them.
-
-- The settlement claims every hex within 2 steps, 19 in total. Its borders grow by one step at the Town and City stages.
-- Borders never overlap. New settlements must be at least 6 hexes from any other. Two neighbours that close can't both grow to 3 steps, so borders grow only onto free land, and whoever grows first gets it.
-- Neighbours on one planet can trade by road, or race for the best remaining land.
-
-## 3. Building on the surface
-
-Buildings go on hexes you own, one per hex. Each hex touches six others, so what you put next to what matters:
-
-| Building | Placement |
-|---|---|
-| Extractor | On a deposit. Better beside another extractor of the same type. |
-| Generator | Bonus on vents or sunny tiles |
-| Refinery / factory | Bonus next to extractors, pollutes nearby homes |
-| Habitat | Bonus near water or parks, penalty near industry |
-| Farm | Needs water or fertile ground |
-| Lab | Bonus beside ruins or unusual terrain |
-| Warehouse, landing pad | Work faster when close together |
-| Shield, turret | Protect tiles within range |
-
-Power and roads must connect buildings. The rules follow the existing station builder, which already checks power and connections, but on hexes instead of squares.
-
-Today's extractor, refinery, habitat and defence levels become these buildings.
-
-## 4. Life in a colony
-
-**People need supplies.** Colonies move through four stages:
-
-| Stage | Population | Needs |
-|---|---|---|
-| Camp | up to 100 | Life support |
-| Settlement | up to 500 | Food as well |
-| Town | up to 1,500 | Consumer goods as well |
-| City | up to 5,000 | Medicine and luxuries as well |
-
-Meeting needs grows the population and earns wages. Missing them slows growth, then shrinks it. A colony never dies outright. It falls back to a camp and waits.
-
-These goods come from other players or your own colonies. That demand is what holds up the [economy](economy.md). Food, consumer goods, medicine and luxuries are new items, with recipes to be added in phase 6.
-
-**Jobs.** Assign people to mining, industry, science or services. A colony can later specialise in one.
-
-**Leaders.** Hire a governor with strengths and a flaw, such as *+20% mining, dislikes pollution*. They can run the colony by standing orders when you're busy.
-
-**Events.** One every day or so, with a real choice and no perfect answer:
-
-> **Dust storm in 20 minutes.** Shut the extractors down and lose the output, or run through it and risk damage?
-
-> **Miners found a sealed chamber.** Hand it to the scientists for data, sell access to another player, or leave it alone?
-
-Events wait up to 24 hours. After that the governor chooses the safe option, so being away costs a little and never causes a disaster.
-
-**Raids.** Drones attack rich colonies outside the core. You get a warning, your buildings defend, and you can fly in to help. Damage needs repair, but buildings aren't lost.
+Colonies are kept with the player's record for now, and borders don't grow yet.
 
 ## More impressive planets
 
-Planets were too basic, and phase 6 makes them a lot more impressive. Decided by Jack on 2026-12-30:
+Decided by Jack on 2026-12-30:
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | What matters most? | **How grand a colony can become.** Exploring is already built, and colonies that need supplies give players a reason to trade. |
-| 2 | How should the surface look? | **A richer hex map**: drawn terrain, buildings, weather, and day and night, made by the [graphics engine](graphics.md) the game has. No 3D globe. |
-| 3 | How big should a planet be? | **It varies with the planet.** Today's maps become the small end, and the biggest planets are several times as wide and as tall. See [sizes](#planet-sizes). |
-| 4 | Should there be life? | **Creatures on some worlds**, met through rover sites and colony events. No native peoples. |
+| 1 | What matters most? | **How grand a colony can become.** |
+| 2 | How should the surface look? | **A richer hex map**, drawn by the [graphics engine](graphics.md) the game has. No 3D globe. |
+| 3 | How big should a planet be? | **It varies with the planet.** Today's maps become the small end, and the biggest are several times as wide and as tall. |
+| 4 | Should there be life? | **Creatures on some worlds.** No native peoples. |
 | 5 | How deep should exploring go? | **Full expeditions**, with a crew and equipment chosen before landing. |
-| 6 | Should each world have a landmark? | **Only rare worlds**, about 1 planet in 12, from around a dozen designs made by hand. |
-| 7 | Should the planet change visibly? | **Yes, for everyone**: buildings and roads on the ground, and city lights from orbit. No pollution stains. |
+| 6 | Should each world have a landmark? | **Only rare worlds**, about 1 planet in 12. |
+| 7 | Should the planet change visibly? | **Yes, for everyone**: buildings and roads on the ground, city lights from orbit. No pollution stains. |
+| 8 | How common are NPC colonies and relays? | **Common near the Core, rare far out**, and always protected to suit where they are. |
+| 9 | What does an NPC take over from a deleted player? | **Stations, relays, and colonies with over 100 people.** |
+| 10 | Start a new world when bigger planets and NPCs arrive? | **Yes, once, solo too.** |
+| 11 | How long should a camp take to become a city? | **About two weeks** for a regular player. |
+| 12 | What happens to expedition crew when things go badly? | **They are injured and recover, with a small chance of dying.** |
+| 13 | Is there a limit on colonies? | Wealth should go into **further expansion**, with near endless space. See [the plan](expansion.md). |
+| 14 | What happens to neglected colonies? | They need **maintenance**, partly automated. Without it they fall into disarray, then **revolt or fall into ruin**. See [the rules](maintenance.md). |
+| 15 | How do governors differ? | **The most active owners get the highest margins**, through a type that needs much care, and the least active the smallest. See [governors](governors.md). |
 
-[NPC colonies and relays](npcs.md) have their own page.
+## A week in phase 6
 
-### Planet sizes
+What a casual player with 15 minutes a day might do:
 
-A planet's radius already differs, from 14 to 28, and sets its map. Proposed sizes:
+| Day | Session |
+|---|---|
+| 1 | Scan a planet, send the rover, find a size 3 Cobalt deposit beside water. Found a camp there. |
+| 2 | Place a mine, a farm and two habitats. Buy life support from an NPC colony next door. |
+| 3 | Answer an event. The camp has become a settlement. |
+| 4 | Sell the Cobalt to a pilot whose factory needs it. Set a repeat order for supplies. |
+| 5 | Take three crew on an expedition, and stop at a camp halfway. |
+| 6 | Finish it, and find a cave with a Precursor hall under it. |
+| 7 | Do nothing. The colony has worked for 8 hours, and its parts last for weeks. |
 
-| Radius | Map | Hexes | Share of planets |
+## Build order
+
+Each step can be released by itself. **Only step 4 needs the new world**, so everything that moves or resizes things goes into it.
+
+| Step | Contents | Needs | Size |
 |---|---|---|---|
-| 14 to 16 | 16 × 10 | 160 | 14% |
-| 16 to 18.5 | 20 × 13 | 260 | 18% |
-| 18.5 to 22 | 26 × 16 | 416 (the biggest today) | 25% |
-| 22 to 26 | 52 × 32 | 1,664 | 29% |
-| 26 to 28 | 78 × 48 | 3,744 | 14% |
+| **1. Groundwork** | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
+| **2. NPC owner** | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
+| **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
+| **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
+| **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
+| **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
+| **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
+| **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
+| **9. Underground, creatures and landmarks** | | 8 | Large |
+| **10. Governors, specialisation, grand projects** | Colony Specialisation research first | 5 | Medium |
 
-- **Regions.** The two big sizes are split into regions, such as a mountain range, a sea or a desert, each with its own terrain and finds. Without them a big map is only more of the same.
-- **Getting around.** A rover trip covers only a small part of a big planet, so you pick a landing spot region by region. Full expeditions and their camps cross the rest.
-- **Scans.** A close pass covers a third of a planet today. On the big sizes that gives away too much at once, so a pass covers one region instead.
-- **Rewards.** Sites are placed by area, so a giant would hold about 340 of them. What a rover can carry still limits a trip, but research data and relics must be capped for each planet, not for each hex.
-- **Room.** Many more colonies fit, so big planets are where neighbours, roads and NPC colonies meet.
-- **Phones.** Only hexes in view are drawn, and the server sends big maps by region instead of whole.
-- **Planets already explored.** Explored ground and colonies are stored by hex number, so a new size would scramble them. A planet that anyone has explored or settled keeps its old map, unless the server starts a new world anyway.
+Jack decided on 2026-12-30 that strangers join after living colonies, so this phase, with its new world, comes before launch.
 
-### Full expeditions
+Steps 3 and 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
-The details here are proposals, to be tried out before they are fixed.
+## What other plans must provide
 
-- **Two kinds of trip.** The short rover trip stays free, for scouting. An expedition costs credits and supplies, lasts 15–20 minutes and reaches places a lone rover can't.
-- **Crew.** Up to three people, hired at a station or brought from your colonies. Each opens choices at sites: a geologist reads deposits, an engineer opens hatches and saves power, a medic treats injuries, and a guard deals with creatures.
-- **Equipment.** The lander has limited room, so a drill, spare power, medicine and cargo space compete.
-- **Camps.** Set one up to rest, store your haul and carry on later. You can stop at any step, so a session can still last 5 minutes.
-- **Underground.** Caves, hatches and fissures can open into a small second map, built like today's vaults.
-- **Failure.** You lose the haul and equipment. Crew are injured and need rest, but never die for good.
-- **Research.** Expedition Rovers (tier 3) allows more crew and equipment.
+| Plan | What phase 6 needs |
+|---|---|
+| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages, NPC buying and administration that follow the automatic allowance. [The cost of each further colony](expansion.md#what-each-further-colony-costs) and the price of [maintenance parts](maintenance.md#goods-and-credits) are settled in the [ledger](ledger.md#expansion). Wards that a colony can use. |
+| **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
+| **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
+| **App stores and launch** | **Phone notifications, before colonies can revolt or collapse.** Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
 
-### Creatures and landmarks
+Research this phase needs. Places are those in the late game plan, which also sets the costs:
 
-- Creatures live on Garden and Ocean worlds, and on planets with **Native organisms**. They can be studied, avoided, scared off or fed. Colonies there get events about them.
-- A rare world's landmark is chosen by the planet's seed. It can be seen from orbit, has its own site to explore, and gives a bonus to a colony built near it.
+| Project | Branch and tier | Unlocks here |
+|---|---|---|
+| Surface Engineering | Planetary 1 | Cheaper buildings and roads, as now |
+| Hostile Environment Suits | Planetary 2 | Less power lost in expeditions too |
+| Survey Probes | Exploration 2 | 2 more close passes, as now |
+| Expedition Rovers | Exploration 3 | 4 more lander slots, 6 crew on the roster, camp number 3 |
+| Extreme Habitats | Planetary 3 | Towns and cities on [heavy and volcanic worlds](living-colonies.md#changing-a-planet) |
+| Colony Specialisation | Planetary 3 | Specialities, governors |
+| Caretaker Systems (new) | Planetary 4 | Fewer parts, a reserve fund, [60 days](maintenance.md#what-can-be-automated) without you |
+| Climate Works | Planetary 4 | Removes one bad trait, slowly |
+| Worldshaper | Planetary 5, a doctrine | Turns one planet into a garden world |
 
-### What everyone sees
+## Data
 
-The server sends each colony's stage and buildings to everyone who can see the planet. City lights and roads are worked out from those on the player's device, so they need no extra storage.
+Each game rule is written twice, in `src/sim-core/` and `server/internal/sim/`, and numbers live in `server/internal/catalog/data/`. New data files: `buildings.json`, `expeditions.json`, `npcs.json`. `planets.json` gains regions, creatures and landmarks.
 
-## 5. Keeping it manageable
+| New table | Holds | Saved |
+|---|---|---|
+| `colonies` | Id, owner, planet, hex, name, and one JSON column for people, stores, buildings and events | When changed, at most every 30 seconds |
+| `planet_records` | Player, planet, explored hexes by region | When changed |
+| `expeditions` | Player, crew, equipment, position, haul | At every camp and when leaving |
+| `npc_state` | What differs from the seed for each NPC holding | When changed |
 
-- The Empire screen stays as a summary, and shows which colonies need attention.
-- Start with 2 colonies. Research raises the limit to 6, so each one matters.
-- Repeat supply orders so a stable colony looks after itself.
+- Colonies leave the player's record because one must outlive its owner, and because all of a player's data is written each time any of it changes.
+- Explored ground is stored only for regions a player has touched. A giant planet has 3,744 hexes, so a hundred of them in every player's record would be about 370 KB written on each save.
+- **The new world** needs `MAP_VERSION` raised by one. The server already refuses to open an old map, and solo starts again. The start screen explains why.
+- Steps 5 to 10 only add fields, so they need no further restart. Colonies that exist when supplies arrive get 7 days of stock.
 
-## 6. Technical approach
+## Server cost and new text, for the launch plan
 
-- **A third view** beside System and Map, using the same drawing code, pan, zoom and touch controls. No new graphics library.
-- **The server decides everything.** The client sends "move to hex" or "place building", and the server checks and replies. Hidden hexes aren't sent to the client, so they can't be revealed by cheating.
-- **Little server load.** Expeditions are step based, so nothing runs 20 times a second. Colonies update once a second, as outposts do now.
-- **Storage.** Only changes are saved: explored hexes, settlements, buildings and used sites. New tables: `settlements`, `colony_buildings`, `expeditions`, `colony_events`.
-- **Commands.** `SURVEY_PLANET`, `START_EXPEDITION`, `MOVE_ROVER`, `RESOLVE_SITE`, `FOUND_SETTLEMENT`, `PLACE_BUILDING`, `ASSIGN_WORKERS`, `RESOLVE_EVENT`.
+These are estimates, to be measured in step 1 and again in step 6:
 
-**Existing outposts** each become a settlement on a good free hex, oldest first. Upgrade levels become ready-placed buildings.
+| | Estimate |
+|---|---|
+| Ground of a giant planet in memory | About 60 KB, dropped after 10 minutes unseen |
+| First view of a giant | Under 10 KB, then under 2 KB for each step |
+| One colony saved | 2 to 4 KB, at most every 30 seconds while it changes |
+| Colonies | 0.6 ms a second for 1,000 today, measured. [Limits and changes](expansion.md#how-much-the-server-can-carry). |
+| Explored ground | About 0.2 KB for each region a player has touched |
 
-## 7. Build steps
+**Colony names** are the only new text a player can type: up to 24 characters, seen by everyone. They need the same filter and reporting as station names. Governors, crew, regions and NPCs get made-up names that can't be changed. Names of packing lists are seen only by their owner.
 
-1. **Different planets.** Types, conditions and traits, shown in the planet panel, with effects on current outposts.
-2. **Hex maps and surveying.** Terrain, deposits and the orbital scan.
-3. **Expeditions.** Rover, about 20 site encounters, and founding settlements.
-4. **Surface building.** Placing buildings on hexes replaces upgrade buttons, on the richer hex map, with buildings and city lights that everyone sees.
-5. **Living colonies.** Supplies, jobs, stages and about 25 events.
-6. **NPC colonies and relays.** See [their plan](npcs.md).
-7. **Full expeditions, creatures and landmarks.**
-8. **Governors, raids and specialisation.**
+## How we know it works
 
-Steps 1–3 are built and were the test: if surveying and exploring a planet is fun by itself, the rest is worth building.
+- **Parity:** the shared scenario gains founding, building, a supply shortage, a stage change, a full expedition and an NPC sale.
+- **Simulator:** the scripted colonists build to a plan, buy supplies and sell ore. Targets after 30 days with 20 players:
+
+| Measure | Now | Target |
+|---|---|---|
+| Growth in credits, last week | 138% | under 30% from this phase alone, 5% in the end |
+| Trade between players | under 1% | over 20% |
+| Credits destroyed against created | 90% | 95–110% |
+| First city, playing 2 hours a day | – | 12–18 days |
+| First town, playing 15 minutes a day | – | 12–18 days |
+| Colonies in shortage for over a day | – | under 10% |
+
+- **Load:** 20,000 running colonies add about 5 ms to a server step of 50 ms. A rover step on a giant planet sends under 2 KB.
+- **Phones:** 60 frames a second at medium on the biggest map, on a phone about 5 years old.
+- **People:** three testers who have not seen the plan can found a camp and place three buildings without help.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| It becomes a chore | Work pauses after 8 hours away, two weeks away never lose a colony, and stocks, repeat orders and governors do the routine work. |
+| Too much for new players | A camp has 4 building places and one need. Each stage adds one or two ideas. |
+| Nobody sells supplies on a quiet server | NPC colonies and Cradle sell the first three at twice their value. |
+| Cities create too many credits | Upkeep takes most of the wages. [Six ordinary cities](living-colonies.md#what-a-city-does-to-the-money-supply) cost more credits than they earn, and an empire more still. Wages also follow the automatic allowance. |
+| Large maps feel empty | Regions, creatures and landmarks arrive with them or soon after. If step 4 feels empty in testing, giants wait for step 9. |
+| It is a very large phase | Each step stands alone, and stopping after step 6 still leaves a complete game. |
