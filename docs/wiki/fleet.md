@@ -13,7 +13,7 @@ AI ships work without you. Buy them in the **Shipyard** tab, and manage them in 
 - You can run **3** ships. Research raises this to 12: Closed-Loop Colony Domes (+2), Cryo-Catalytic Refining (+3) and Precursor Slipstream Matrix (+4).
 - Each costs **150 cr an hour**. If you cannot pay, the whole fleet stops until you can. You never go into debt.
 - You can give a ship a new job at any time. A hauler, or a miner with ore aboard, first has to fly there from where it is, so its cargo never arrives at once.
-- **Scrap** returns half the price. Whatever the ship carries is lost.
+- **Scrap** returns half the price. Whatever the ship carries is lost, so if there is cargo aboard the game lists it and asks you to press **Scrap anyway**.
 - They work for 8 hours after you leave.
 - Past 350 LY from Cradle, both the system they work in and their home must be joined to Cradle by [relays](travel.md#jump-relays).
 

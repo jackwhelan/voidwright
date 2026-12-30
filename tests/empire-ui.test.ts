@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createInitialEmpireState,
   isDockedAtShipyard,
+  renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
 } from '../src/client-view/empire-ui';
 import { getFillableUnits, renderOrdersTabHtml } from '../src/client-view/mp-ui';
@@ -125,6 +126,29 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     st.fleetTargetId = 'core-0';
     const customHtml = renderFleetCommissionCardHtml(frontierSnap, st);
     expect(customHtml).toContain(`<option value="core-0" selected>Target: Cradle Prime</option>`);
+  });
+});
+
+describe('scrapping an AI ship', () => {
+  const base = new VoidwrightSim(42077).getSnapshot();
+  const html = (cargo: Record<string, number>, armed: boolean) => {
+    const ship = {
+      id: 'ship-1', name: 'Digger', role: 'miner', homeSystemId: 'core-0', targetSystemId: 'core-0', resourceId: 'ferrite',
+      state: 'unloading', cycleProgress: 0, cycleDuration: 6, cargoCapacity: 45, cargo, totalCreditsGenerated: 0,
+      totalUnitsMoved: 0, x: 0, y: 0, angle: 0,
+    };
+    const st = { ...createInitialEmpireState(), tab: 'fleet' as const, confirmScrapShipId: armed ? 'ship-1' : null };
+    return renderEmpireBodyHtml({ ...base, fleetShips: [ship] } as unknown as SimStateSnapshot, st);
+  };
+
+  it('warns only when cargo would be lost', () => {
+    expect(html({ ferrite: 12 }, false)).toMatch(/data-emp-decomm="ship-1" data-laden="1">Scrap</);
+    expect(html({ ferrite: 12 }, true)).toContain('Scrap anyway');
+    expect(html({ ferrite: 12 }, true)).toContain('destroys its cargo: 12 Ferrite');
+    for (const armed of [false, true]) {
+      expect(html({}, armed)).not.toContain('data-laden');
+      expect(html({}, armed)).not.toContain('Scrap anyway');
+    }
   });
 });
 

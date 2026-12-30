@@ -58,6 +58,8 @@ export interface EmpireUiState {
   draftName: string;
   editingStructureId: string | null;
   confirmDecommStructId: string | null;
+  /** The laden AI ship whose Scrap button was pressed once. */
+  confirmScrapShipId: string | null;
   fleetRole: AutomatedShipRole;
   fleetHomeId: string;
   fleetTargetId: string;
@@ -73,6 +75,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     draftName: 'Frontier Relay Hub',
     editingStructureId: null,
     confirmDecommStructId: null,
+    confirmScrapShipId: null,
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
     fleetTargetId: currentSystemId,
@@ -561,6 +564,9 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const homeName = starById(snap.knownStars, s.homeSystemId)?.name ?? s.homeSystemId;
         const tgtName = starById(snap.knownStars, s.targetSystemId)?.name ?? s.targetSystemId;
         const pct = Math.min(100, Math.round(s.cycleProgress * 100));
+        const aboard = RESOURCE_LIST.filter((r) => (s.cargo[r.id] ?? 0) > 0).map((r) => `${s.cargo[r.id]} ${r.name}`);
+        const laden = aboard.length > 0;
+        const confirming = laden && st.confirmScrapShipId === s.id;
         const reserve = s.role === 'miner' ? snap.oreReserves[s.targetSystemId]?.[s.resourceId] : undefined;
         const reserveText = reserve ? ` · Deposit: ${Math.round((100 * reserve.left) / reserve.max)}% left` : '';
         return `
@@ -570,8 +576,9 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                 <div class="vw-card-title">${icon(FLEET_ICONS[s.role], 'md')} ${escapeHtml(s.name)} <span class="vw-badge badge-safe">${s.role.toUpperCase()}</span></div>
                 <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)} · ${s.state.toUpperCase()} · ${RESOURCES[s.resourceId].shortName}</div>
               </div>
-              <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}">Scrap</button>
+              <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}" ${laden ? 'data-laden="1"' : ''}>${confirming ? 'Scrap anyway' : 'Scrap'}</button>
             </div>
+            ${confirming ? `<div class="text-danger">Scrapping it now destroys its cargo: ${aboard.join(', ')}.</div>` : ''}
             <div class="vw-bar-track"><div class="vw-bar-fill fill-amber" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Moved: ${s.totalUnitsMoved} units${reserveText}</div>
           </div>`;
@@ -602,6 +609,7 @@ export function bindEmpireEvents(
     btn.addEventListener('click', () => {
       st.tab = btn.dataset.empTab as EmpireTab;
       st.confirmDecommStructId = null;
+      st.confirmScrapShipId = null;
       rerender();
     });
   });
@@ -732,7 +740,14 @@ export function bindEmpireEvents(
 
   container.querySelectorAll<HTMLButtonElement>('[data-emp-decomm]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: btn.dataset.empDecomm! });
+      const id = btn.dataset.empDecomm!;
+      if (btn.dataset.laden && st.confirmScrapShipId !== id) {
+        st.confirmScrapShipId = id;
+        rerender();
+        return;
+      }
+      st.confirmScrapShipId = null;
+      dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: id });
       rerender();
     });
   });

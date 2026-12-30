@@ -1317,6 +1317,7 @@ export class VoidwrightApp {
   private closeEmpireModal(): void {
     if (!this.empireModalOpen) return;
     this.empireModalOpen = false;
+    this.empireState.confirmScrapShipId = null;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
@@ -1856,6 +1857,7 @@ export class VoidwrightApp {
       brush: this.empireState.selectedBrush,
       edit: this.empireState.editingStructureId,
       confirmDecomm: this.empireState.confirmDecommStructId,
+      confirmScrap: this.empireState.confirmScrapShipId,
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
@@ -1863,7 +1865,7 @@ export class VoidwrightApp {
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       rq: this.empireState.tab === 'research' ? researchKey(snap) : null,
-      fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}`),
+      fl: snap.fleetShips.map((f) => `${f.id}:${f.state}:${Math.round(f.cycleProgress * 10)}:${getStorageUsed(f.cargo)}`),
       sh: ownedShared.map((s) => `${s.id}:${s.accessMode}:${s.tollCredits}`),
       dock: snap.player.dockedStationId,
       role: this.empireState.fleetRole,
