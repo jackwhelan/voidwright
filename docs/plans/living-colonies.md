@@ -214,7 +214,9 @@ The late game plan sets when raids come, how strong they are, what they take and
 - **Wards** go into a level 3 Storm Shield. A Voidglass ward is worth 4 points and a Neutronium ward 9, besides cancelling hazard levels. A colony at hazard 4 or 5 therefore needs both: Turrets for raids, and the Storm Shield for the hazard and the ward.
 - **Raids never push a colony towards revolt or ruin.** They don't touch morale, supplies or [condition](maintenance.md#condition).
 - **What a raid takes:** ore only, up to 25% of what is stored. Never food or other supplies. While you are away, Jack decided on **at most 3 raids for each absence**, so an undefended colony can lose up to 58% of its ore. People, buildings, stage and grand projects are safe.
-- **Damage** slows the whole colony by 25% or 50% until it is repaired. Several raids don't add up: 50% is the worst, and one repair fixes everything. Slower work never causes a shortage by itself, because farms feeding their own colony are not slowed.
+- **Damage** slows the whole colony by 25% or 50% until it is repaired. Several raids don't add up: 50% is the worst, and one repair fixes everything. What a colony makes for its own upkeep (food, life support, maintenance parts) is not slowed, so a raid never causes a shortage.
+- **Damage and neglect don't multiply.** The worse of the two slowdowns applies, never below half.
+- **Raid repairs** take parts from your hold or a warehouse, never from the colony's [own reserve](maintenance.md#what-a-colony-needs).
 - **On the ground,** smoke, scorch marks and dark windows show on buildings near the edge. Everyone can see them, and they go when the colony is repaired.
 - The colony sheet shows its points against the strongest raid its system can get, with what to build if it falls short.
 

@@ -16,7 +16,7 @@ Decline is slow and visible, and it can make good stories: a city that threw you
 2. **A colony in good order is never lost in less than 50 days**, with nothing automated at all.
 3. **You see it coming.** Empire always shows how many days your colonies can run without you.
 4. **No debt, and nobody dies.** People move away or choose their own government.
-5. **Raids play no part.** They never touch condition, morale or supplies, and cannot push a colony towards revolt or ruin.
+5. **Raids play no part.** They never touch condition, morale, supplies or the reserve of parts, and cannot push a colony towards revolt or ruin. Neglect in turn doesn't lower defence points. The two slowdowns don't multiply: [the worse one applies](living-colonies.md#defence-and-damage), never below half.
 
 ## What keeps going while you are away
 
@@ -46,7 +46,7 @@ So holdings still pause after 8 hours. Only maintenance runs on real time. Outpo
 | City | 108 | 4.3 | 61 |
 | Six cities | 648 | 26 | 363 |
 
-Parts are kept in the colony's own reserve, apart from other goods. A new first colony comes with 30 days of parts.
+Parts are kept in the colony's own reserve, apart from other goods. Raid repairs never use it. A new first colony comes with 30 days of parts.
 
 ## What can be automated
 
@@ -58,7 +58,7 @@ Parts are kept in the colony's own reserve, apart from other goods. A new first 
 | **Stocks** | A Warehouse adds 7, 16 or 31 days of reserve, by level. A repeat order buys parts. A Factory makes them for its own colony, and for its province. | 14 days of leadership |
 | **A province governor** | Fills every reserve in the province, buys within your spending limit, answers events | 30 days |
 | **Colony Specialisation** (Planetary 3) | Better governors | 45 days |
-| **Caretaker Systems** (new, Planetary 4) | 25% fewer parts, and governors who can use a **reserve fund** of credits while you are gone | 60 days |
+| **Caretaker Systems** (new, Planetary 4, needs Colony Specialisation and a relic) | 25% fewer parts, and governors who can use a **reserve fund** of credits while you are gone | 60 days |
 
 - The colony starts to decline when either its parts or its leadership runs out, whichever comes first.
 - The reserve fund is credits that you put aside. Governors may spend only that while you are away. What is left is always yours.
@@ -203,7 +203,8 @@ There is no real time in solo. Parts are used while you play, the leadership clo
 
 - For every mix of stock, governor and research, the day of each stage matches the table, worked out in one go or day by day.
 - An absence of 14 days never loses a colony, from any starting state, with 3 raids.
-- No raid changes condition, morale or supplies.
+- No raid changes condition, morale, supplies or the reserve of parts, and no stage of neglect changes defence points.
+- A colony that is both damaged and neglected never works below half.
 - Building, letting go, collapsing and searching ruins never returns more goods than were spent, with one account or several.
 - A pilot with 20 automated colonies, playing 10 minutes every third day, stays in order for 90 days.
 - After a player is deleted, no revolted colony or ruin holds their name or id.
