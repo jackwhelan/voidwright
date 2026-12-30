@@ -2,7 +2,7 @@
 
 [Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](production.md).
 
-The spread and refill times of today's 5 ores are **built**. The 8 new ores are not.
+10 of the 13 ores are **built**. The three very rare ones are not, and have [a plan of their own](wear-and-wards.md#very-rare-ores).
 
 ## What was wrong
 
@@ -54,8 +54,8 @@ Uncommon ores can look more widespread than common ones because most of the gala
 | Common | 45–75 near the Core, 20–40 far out | Minutes, as now | 8–20 cr |
 | Uncommon | 30–48 | About 1 hour | 40–75 cr |
 | Rare | 20–35 | About 1 day | 150–260 cr |
-| Very rare | 8–15 | About 1 week | 700–1,200 cr |
-| Legendary | 3–6 | About 1 month, in a different system | 4,000 cr or more |
+| Very rare | 8–15 | About 1 week | 900–1,400 cr |
+| Legendary | 3–6 | About 1 month, in a different system | 4,000 cr |
 
 Slow refills are what make rarity last. Otherwise one good find would supply everyone forever.
 
@@ -107,4 +107,4 @@ The recipes are in the [production plan](production.md#recipes).
 
 1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
 2. (Done) Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
-3. Very rare ores, their hints, and wards.
+3. Very rare ores, their hints, and wards. [Plan](wear-and-wards.md#build-steps).

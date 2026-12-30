@@ -1,0 +1,150 @@
+# Plan: finishing the markets
+
+[Back to the economy](economy.md). What was left over from phase 2, and simulated traders. **Not built.** Everything here is a proposal, except that solo gets simulated traders, which was decided earlier.
+
+The point of all four: **where** something is should be worth money, and a quiet galaxy should still feel alive.
+
+# Haul contracts between warehouses
+
+## What players do, and why
+
+"I have 600 Cobalt at Vela and need it at Cradle." Today a haul contract asks for goods the hauler must find. The new kind says: **pick this up here, bring it there.** Haulers get paid work with no money needed for goods, and builders can work anywhere.
+
+## Rules
+
+1. The issuer picks a warehouse with goods, a target system with a market, what and how much, and a reward.
+2. Those goods are **locked** when the contract is posted, and can't be sold twice.
+3. The hauler accepts, leaves a **collateral**, docks at the start and presses **Load**, as many trips as it takes.
+4. Each delivery goes straight to the issuer's warehouse. The reward is paid with the last one.
+
+| Rule | Number |
+|---|---|
+| Suggested reward | For each full load of 135 m³: 150 cr + 6 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
+| Collateral | 110% of the goods' value. The issuer can lower it, never raise it. |
+| Goods | Everything that can be traded, also crates. No relics or Hive cores. |
+| Biggest contract | What a warehouse holds, 2,000 m³ |
+| Time | Open for 7 days, then 48 hours from accepting, or 7 days past 350 LY |
+| Listing fee | 1% of the reward, as for orders |
+| How many | 10 posted, as today, and 3 accepted at once |
+
+**Example.** 200 m³ of Cobalt over 30 LY at hazard 1: two loads at 412 cr each and 2% of 7,300 cr, about 970 cr.
+
+**If it goes wrong**
+
+| What happens | Result |
+|---|---|
+| Time runs out, or the hauler gives up | Goods delivered are paid for by share. Goods not loaded go back to the issuer. For goods loaded and missing, the issuer gets that share of the collateral. |
+| The hauler's ship is lost | The same. They may also buy the goods elsewhere and deliver those. |
+| The issuer cancels | Only while nothing is loaded |
+| Either market closes | Delivery goes to the issuer's warehouse there all the same |
+| Either account is deleted | The issuer's: the hauler gets the collateral and the full reward. The hauler's: as if time ran out. |
+
+- **No theft for profit:** collateral is above the value, so running off costs 10%.
+- The old kind stays under a clearer name, **Supply**: "bring me 600 Cobalt, from wherever".
+- AI haulers can't take contracts.
+- Solo: [simulated traders](#simulated-traders) post one or two a day.
+
+## On a phone
+
+The Contracts tab gets **Move goods**: tap a warehouse, tap goods, tap a target. The suggested reward is filled in, with "Usually taken" beside it. Haulers see a list sorted by **credits a minute for your ship**, with the route on the map and one button.
+
+# Prices that show their age
+
+## What players do, and why
+
+You see prices of places you have been, **as you last saw them**. Going there, or asking someone who has, is worth something. Traders get a reason to travel.
+
+| Rule | Proposal |
+|---|---|
+| What is remembered | For each system with a market you docked at: the exchange's price and the best buy and sell order for every good |
+| Age | "2 hours ago". Amber after a day, grey after a week, gone after 30 days. |
+| How many | The latest 40 systems |
+| Refreshed by | Docking there, having an open order there, or owning the market |
+| Sharing | **Send prices** gives another pilot in your system your list, with its true age |
+
+**On a phone:** tapping a good in the Market tab opens "Elsewhere": up to 5 places, best first, with price, age and distance, and **Set course**.
+
+Solo has the same. The server only keeps a pilot's own list, about 5 KB, and never sends prices they have not seen.
+
+# The guest gift limit
+
+A guest account is free to make, and each has its own selling limit. Someone could make ten, sell ore and send all the credits to one pilot.
+
+**In the first 24 hours after it was made, a guest cannot:**
+
+- use **Send Credits**, or give away goods
+- post a contract with a reward over 1,000 cr
+- buy from another pilot's order at more than 3 times the base value
+
+They can receive gifts, sell, buy and take contracts as anyone. Choosing a password lifts the limit at once: that is a small step for a person and a tiresome one for a cheat. The button says why: "Guests can send credits after their first day. Or **keep your pilot** with a password."
+
+- Accounts under 24 hours old **with** a password can send at most 10,000 cr a day.
+- **It is not a wall.** A patient cheat waits a day. So the economy report also lists pilots who gave away more than half of what they earned in a week, for the operator to look at.
+- Needs `createdAtMs` for each pilot. The server doesn't store it today. Pilots from before count as old.
+
+# Simulated traders
+
+## What players do, and why
+
+A dozen named traders fly between Cradle and the NPC markets, buying and selling a little. In solo they stand in for other pilots. On a quiet server they mean your order may well be filled overnight.
+
+## Rules
+
+- **Where they are active:** always in solo. On a server, fully with 0 or 1 pilots active in the last week, fading to nothing at 8.
+- **12 traders**, each with a name, a home and a taste: miners sell ore, builders buy ore and sell components, colonists buy supplies.
+- They place ordinary orders, marked with a small sign. Pilots can always tell them from people.
+
+| | They buy from you | They sell to you |
+|---|---|---|
+| Ore | 70–90% of base value | 130–160%, up to 200 units a day of each |
+| Refined goods and components | 90–110% | 150–180%, up to 20 a day of each |
+| Tier II crates | 90% | One at a time, 160% |
+| Tier III crates, ships | 80%, one a day at most | One tier III module a week, 250%. **Never a ship or a ward.** |
+| Very rare ore, relics, data, medicine, luxuries | Never | Never |
+
+- **They cannot flood the game with credits.** What they pay comes out of [one pot shared with NPC colonies](ledger.md#money-coming-in): 2,500 cr a day for each pilot. What they are paid leaves the game.
+- **They cannot be milked:** they never sell below 130% or buy above 110%.
+- They react to prices. If nobody sells them Cobalt, they offer a little more each day, up to their limit.
+- The first tier III parts and every ship must still be built. A trader's module at 250% saves time for a lone player, at a price.
+
+**On a phone:** nothing new. Their orders show in the Orders tab.
+
+**Load:** each trader decides once every 10 minutes. They don't fly as ships that others can meet. That can come later.
+
+# Data and commands
+
+| Part | Data | Commands |
+|---|---|---|
+| Haul contracts | A contract gains `fromSystemId`, `locked`, `loaded`, `delivered`, `dueAtMs`. Locked goods sit in the ledger's contract account. | `CREATE_CONTRACT { kind: "move", ... }`, `LOAD_CONTRACT`, `DELIVER_CONTRACT` |
+| Prices | `seenPrices` in the pilot's save | `SEND_PRICES { targetCallsign }` |
+| Gift limit | `createdAtMs` | – |
+| Traders | A small world state: stock, mood and pot | – |
+
+Everything is an addition with a safe default. Existing contracts keep working.
+
+# Effect on the economy and casual players
+
+- Haul contracts and prices move credits between pilots and take out 1% here and there. They create none.
+- The first real reason for trade between players is that goods are in the wrong place. The [target](economy.md#how-we-know-it-works) of over 60% cannot be measured until scripted pilots haul and sell crates, which step 1 of the [ledger](ledger.md#build-steps) adds.
+- A casual player can take one haul in a 10-minute session, and sees orders filled overnight.
+
+# Build steps
+
+| Step | What | Depends on | Before launch? | Tested by |
+|---|---|---|---|---|
+| **1** | Guest gift limit | – | **Yes** | Every way to pass on credits, tried by a new guest |
+| **2** | Haul contracts | – | **Yes** | 10,000 random contracts with losses, cancels, restarts and deletions: goods and credits always balance |
+| **3** | Prices with their age | – | If there is time | No message holds a price the pilot has not seen |
+| **4** | Simulated traders, solo first, then quiet servers | NPC markets, the shared pot | Not needed | 30 days in solo: no way to earn by buying and selling to traders alone. The pot is never passed. |
+
+Each comes with its wiki page: trading, multiplayer, and solo.
+
+# Risks
+
+| Risk | Answer |
+|---|---|
+| Nobody takes haul contracts | The suggested reward is tuned to beat mining by about 10%. The simulator checks it. |
+| Issuers ask for collateral a new hauler can't pay | They can lower it, and small contracts need little |
+| Several pilots pool their old prices outside the game | That is trade in information, and welcome |
+| Traders make other pilots needless | They are dearer and slower, and fade as people arrive |
+| The gift limit annoys two friends starting together | A password lifts it at once |
