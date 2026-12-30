@@ -127,15 +127,18 @@ Sign-ins are limited by address: 20 at once, then 10 a minute. The tool must the
 5. **Six hours of the mix**, watching memory and database size.
 6. **The biggest planets**, sent in parts to 25 players at once: the traffic to each phone, and what each part costs the server.
 7. **Mixed ships**: 50 pilots with different ships and parts in one system, against 50 with the same ship.
-8. **To breaking point**, to find the value of `MAX_PLAYERS`.
+8. **20,000 running colonies**, 100 of them owned by one pilot, with the mix from run 2 on top. Look at the longest single step, at saving and restarting, and at what that pilot's phone receives.
+9. **To breaking point**, to find the value of `MAX_PLAYERS`.
+
+**Why run 8 matters.** The colonies plan is dropping its limit of six for each pilot. It measured 4.6 ms of work a second for 5,000 colonies under today's rules, on a development machine, and guesses that the new rules cost about five times as much. For 20,000 that is about 92 ms a second, or 9% of one processor. That is affordable if spread out, but colonies update once a second: done in one go, it would overrun the 50 ms that a step has. The live server may also be slower. So the work probably has to be spread over the second's 20 steps, and this run shows whether it is.
 
 **After launch, before the late game is released**, on a rented server with a copy of the real world:
 
-9. **Capital ships** among smaller ones in one system, at 10, 25 and 50 pilots.
-10. **A Hive stronghold fight** at the largest group size the late game plan allows, then the same fight while 50 others play elsewhere.
-11. **A wave of raids** at once, with its phone notifications.
+10. **Capital ships** among smaller ones in one system, at 10, 25 and 50 pilots.
+11. **A Hive stronghold fight** at the largest group size the late game plan allows, then the same fight while 50 others play elsewhere.
+12. **A wave of raids** at once, with its phone notifications.
 
-This split follows the proposal that capital ships arrive with the late game. If the first ones come earlier, their test moves up too. Runs 9 to 11 must pass the same table.
+This split follows the proposal that capital ships arrive with the late game. If the first ones come earlier, their test moves up too. Runs 10 to 12 must pass the same table.
 
 ### What counts as a pass
 
@@ -144,6 +147,7 @@ This split follows the proposal that capital ships arrive with the late game. If
 | Measure | Target |
 |---|---|
 | Updates a second | 19 or more, for every player |
+| Longest step with 20,000 colonies | Under 50 ms, colonies and everything else together |
 | Gap between updates | 95% under 100 ms, 99% under 200 ms |
 | Game clock | Within 1% of real time |
 | Traffic for each player | Under 50 KB/s on average |
@@ -161,7 +165,7 @@ This split follows the proposal that capital ships arrive with the late game. If
 2. The other roles, then a first run on today's game. This finds problems early.
 3. Fixes, each measured before and after.
 4. The final run before launch, after phase 6 and before the closed test.
-5. Runs 9 to 11, before the late game is released.
+5. Runs 10 to 12, before the late game is released.
 
 **Done when** the table is met and the results are in issue 12.
 
@@ -334,7 +338,7 @@ Each stage begins only when the one before has passed.
 | **All** | No forced new world once phase 6 has started its fresh one. Every new text field and stored field listed, for reporting and the privacy policy. New commands must keep the previous app version working. |
 | **Production and economy** | Wear and wards before stage B, and a check that a hundred new pilots at once don't break the markets near Cradle |
 | **Ship building** | How many ships of which size can meet in one system, and what one costs to draw and send. Whether any capital ship comes before launch. |
-| **Living colonies** | New planet sizes, NPC colonies and the fresh world before stage B, their load for the "old world" test, and whether colonies get names |
+| **Living colonies** | New planet sizes, NPC colonies and the fresh world before stage B, their load for the "old world" test, and whether colonies get names. Colony updates spread over the second, and a pilot with 100 colonies sent only what changed. |
 | **Late game** | Everything arrives as an update without a new world. The largest group in a stronghold fight, for the load test. Raids must not punish someone for being asleep, or for having notifications off. |
 
 ## Risks
