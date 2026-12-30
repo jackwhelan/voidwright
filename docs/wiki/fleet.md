@@ -12,10 +12,20 @@ AI ships work without you. Buy them in the **Shipyard** tab, and manage them in 
 
 - You can run **3** ships. Research raises this to 12: Closed-Loop Colony Domes (+2), Cryo-Catalytic Refining (+3) and Precursor Slipstream Matrix (+4).
 - Each costs **150 cr an hour**. If you cannot pay, the whole fleet stops until you can. You never go into debt.
-- You can give a ship a new job at any time. A hauler, or a miner with ore aboard, first has to fly there from where it is, so its cargo never arrives at once.
-- **Scrap** returns half the price. Whatever the ship carries is lost, so if there is cargo aboard the game lists it and asks you to press **Scrap anyway**.
+- **New job** changes where a ship works and for what, at any time. A hauler, or a miner with ore aboard, first has to fly there from where it is, so its cargo never arrives at once.
 - They work for 8 hours after you leave.
 - Past 350 LY from Cradle, both the system they work in and their home must be joined to Cradle by [relays](travel.md#jump-relays).
+
+## Recalling and scrapping
+
+You scrap an AI ship in person, where it waits for you:
+
+1. Press **Recall**. This works from anywhere. The ship finishes the trip it is on, flies home with its cargo and waits there. The Fleet tab shows when it arrives.
+2. Go to its home system and press **Scrap**. You need not dock.
+3. Choose how much of each item to move into your hold. The game fills in as much as fits, dearest goods first. Whatever you leave is **destroyed with the ship**, and the game lists it before you confirm.
+4. You get half the ship's price back.
+
+A recalled ship does no work, and a recalled escort protects nothing. It still costs upkeep and counts towards your limit until you scrap it. It flies home even if you cannot pay the upkeep. To put it back to work, press **New job**: a hauler waiting with cargo unloads it into your warehouse first.
 
 ## Miners
 

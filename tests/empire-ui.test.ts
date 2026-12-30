@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bestTake,
   createInitialEmpireState,
   isDockedAtShipyard,
   renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
+  scrapSummary,
 } from '../src/client-view/empire-ui';
 import { getFillableUnits, renderOrdersTabHtml } from '../src/client-view/mp-ui';
 import { VoidwrightSim } from '../src/sim-core/simulation';
@@ -129,26 +131,38 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
   });
 });
 
-describe('scrapping an AI ship', () => {
+describe('recalling and scrapping an AI ship', () => {
   const base = new VoidwrightSim(42077).getSnapshot();
-  const html = (cargo: Record<string, number>, armed: boolean) => {
+  const setup = (state: string, homeSystemId: string, cargo: Record<string, number>, hold: Record<string, number> = {}) => {
     const ship = {
-      id: 'ship-1', name: 'Digger', role: 'miner', homeSystemId: 'core-0', targetSystemId: 'core-0', resourceId: 'ferrite',
-      state: 'unloading', cycleProgress: 0, cycleDuration: 6, cargoCapacity: 45, cargo, totalCreditsGenerated: 0,
+      id: 'ship-1', name: 'Digger', role: 'miner', homeSystemId, targetSystemId: 'core-0', resourceId: 'ferrite',
+      state, cycleProgress: 0, cycleDuration: 60, cargoCapacity: 45, cargo, totalCreditsGenerated: 0,
       totalUnitsMoved: 0, x: 0, y: 0, angle: 0,
     };
-    const st = { ...createInitialEmpireState(), tab: 'fleet' as const, confirmScrapShipId: armed ? 'ship-1' : null };
-    return renderEmpireBodyHtml({ ...base, fleetShips: [ship] } as unknown as SimStateSnapshot, st);
+    const snap = { ...base, player: { ...base.player, cargo: hold }, fleetShips: [ship] } as unknown as SimStateSnapshot;
+    const html = (scrapShipId: string | null = null, jobShipId: string | null = null) =>
+      renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), tab: 'fleet', scrapShipId, jobShipId });
+    return { snap, ship: snap.fleetShips[0], html };
   };
 
-  it('warns only when cargo would be lost', () => {
-    expect(html({ ferrite: 12 }, false)).toMatch(/data-emp-decomm="ship-1" data-laden="1">Scrap</);
-    expect(html({ ferrite: 12 }, true)).toContain('Scrap anyway');
-    expect(html({ ferrite: 12 }, true)).toContain('destroys its cargo: 12 Ferrite');
-    for (const armed of [false, true]) {
-      expect(html({}, armed)).not.toContain('data-laden');
-      expect(html({}, armed)).not.toContain('Scrap anyway');
-    }
+  it('offers a recall first, and scrapping only where the ship waits', () => {
+    expect(setup('mining', 'core-0', {}).html()).toContain('data-emp-recall="ship-1"');
+    expect(setup('mining', 'core-0', {}).html()).not.toContain('data-emp-scrap');
+    expect(setup('recalled', 'core-0', {}).html()).toContain('FLYING HOME');
+    expect(setup('parked', 'core-0', {}).html()).toMatch(/data-emp-scrap="ship-1" >Scrap/);
+    expect(setup('parked', 'core-1', {}).html()).toMatch(/data-emp-scrap="ship-1" disabled>Scrap/);
+    expect(setup('parked', 'core-0', {}).html(null, 'ship-1')).toContain('New job for Digger');
+  });
+
+  it('suggests what fits and names what is lost', () => {
+    const roomy = setup('parked', 'core-0', { ferrite: 12, helion3: 2 });
+    expect(bestTake(roomy.snap, roomy.ship)).toEqual({ ferrite: 12, helion3: 2 });
+    expect(roomy.html('ship-1')).toContain('Nothing is lost.');
+    expect(scrapSummary(roomy.snap, roomy.ship, { ferrite: 2, helion3: 2 })).toMatchObject({ ok: true, text: expect.stringContaining('Destroyed with the ship: 10 Ferrite Ore.') });
+    for (const ferrite of [13, -1, 1.5, NaN]) expect(scrapSummary(roomy.snap, roomy.ship, { ferrite }).ok).toBe(false);
+    const full = setup('parked', 'core-0', { ferrite: 12 }, { ferrite: 5000 });
+    expect(bestTake(full.snap, full.ship)).toEqual({});
+    expect(scrapSummary(full.snap, full.ship, { ferrite: 1 }).ok).toBe(false);
   });
 });
 

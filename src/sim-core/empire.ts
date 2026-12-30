@@ -129,6 +129,28 @@ function fleetLegSeconds(a: StarSystemDef, b: StarSystemDef, relays: readonly Re
   return Math.max(r.haulerLegMinSec, Math.round(sec * (isRelayLinked(a, b, relays) ? r.haulerRelayMult : 1)));
 }
 
+/** Whether an AI ship is out of work: on its way home for good, or waiting there. */
+export const isRecalled = (ship: AutomatedShip): boolean => ship.state === 'recalled' || ship.state === 'parked';
+
+/** What is left of the trip an AI ship is on, in seconds. */
+function legLeft(ship: AutomatedShip): number {
+  const underWay =
+    ship.state === 'transit_back' || ship.state === 'transit_out' || ship.state === 'recalled' || (ship.role === 'miner' && ship.state === 'unloading');
+  return underWay ? Math.max(0, (1 - ship.cycleProgress) * ship.cycleDuration) : 0;
+}
+
+/** Calls an AI ship off its job. It finishes the trip it is on, flies home with its cargo and waits there. */
+export function recallFleetShip(ship: AutomatedShip, stars: ReadonlyMap<string, StarSystemDef>, relays: readonly RelayEnd[]): void {
+  const away = ship.role !== 'hauler' || ship.state === 'transit_out' || ship.state === 'loading';
+  let left = legLeft(ship);
+  if (away && ship.homeSystemId !== ship.targetSystemId) {
+    left += fleetLegSeconds(stars.get(ship.targetSystemId)!, stars.get(ship.homeSystemId)!, relays);
+  }
+  ship.state = left > 0 ? 'recalled' : 'parked';
+  ship.cycleProgress = 0;
+  ship.cycleDuration = left;
+}
+
 /**
  * Sends an AI ship on from wherever its last job left it, so that a new job never moves its cargo
  * at once or skips an empty trip. A ship under way finishes that leg first.
@@ -146,17 +168,20 @@ export function rerouteFleetShip(
     ship.cycleProgress = 0;
     ship.cycleDuration = sec;
   };
-  if (ship.role === 'escort') return go('patrolling');
+  if (ship.role === 'escort') return go('patrolling', ESCORT_PATROL_SEC);
+  const recalled = isRecalled(ship);
   let [at, to, state]: [string, string, AutomatedShip['state']] = [ship.homeSystemId, homeId, 'transit_back'];
-  if (ship.role === 'miner') {
+  if (ship.role === 'miner' && recalled) {
+    if (ship.state === 'parked' && at === targetId) return go('mining');
+    [to, state] = [targetId, 'unloading']; // it flies out, empty or not
+  } else if (ship.role === 'miner') {
     if (!laden || (ship.state !== 'unloading' && ship.targetSystemId === targetId)) return go('mining');
     [at, to, state] = [ship.targetSystemId, targetId, 'unloading'];
   } else {
     if (ship.state === 'transit_out' || ship.state === 'loading') at = ship.targetSystemId;
     if (!laden) [to, state] = [targetId, 'transit_out'];
   }
-  const underWay = ship.state === 'transit_back' || ship.state === 'transit_out' || (ship.role === 'miner' && ship.state === 'unloading');
-  let left = underWay ? Math.max(0, (1 - ship.cycleProgress) * ship.cycleDuration) : 0;
+  let left = legLeft(ship);
   if (at !== to) left += fleetLegSeconds(stars.get(at)!, stars.get(to)!, relays);
   else if (left === 0) return laden ? go('unloading', HAULER_UNLOAD_SEC) : go('loading', HAULER_LOAD_SEC); // it is there already
   go(state, left);
@@ -404,7 +429,7 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
 
   const escortsBySystem = new Map<string, number>();
   for (const ship of ctx.fleetShips) {
-    if (ship.role === 'escort') {
+    if (ship.role === 'escort' && !isRecalled(ship)) {
       escortsBySystem.set(ship.targetSystemId, (escortsBySystem.get(ship.targetSystemId) ?? 0) + 1);
     }
   }
@@ -501,12 +526,11 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
   const working = payFleetUpkeep(ctx.upkeep, ctx.fleetShips, dt, ctx.credits(), ctx.payCredits, (fee) =>
     pushThrottledEvent(ctx, 'upkeep', 60, 'warn', `Your AI fleet has stopped: ${fee.toLocaleString()} cr of upkeep is due.`),
   );
-  if (!working) return;
-
   // 3. Automated AI Fleet in deterministic passes (miner -> hauler -> escort)
   for (const role of ['miner', 'hauler', 'escort'] as const) {
     for (const ship of ctx.fleetShips) {
-      if (ship.role === role) stepAutomatedShip(ctx, ship, dt, refineBonus);
+      // A recalled ship still gets home when its upkeep cannot be paid.
+      if (ship.role === role && (working || ship.state === 'recalled')) stepAutomatedShip(ctx, ship, dt, refineBonus);
     }
   }
 }
@@ -545,6 +569,19 @@ function stepAutomatedShip(
   if (!starA || !starB) {
     ship.state = 'idle';
     ship.cycleProgress = 0;
+    return;
+  }
+
+  if (ship.state === 'parked') return;
+  if (ship.state === 'recalled') {
+    const left = legLeft(ship) - dt;
+    if (left > CYCLE_EPS) {
+      ship.cycleProgress = 1 - left / ship.cycleDuration;
+      return;
+    }
+    ship.state = 'parked';
+    ship.cycleProgress = 0;
+    ctx.pushEvent('info', `${ship.name} is home at ${starA.name} and waits there for you.`);
     return;
   }
 
@@ -771,6 +808,8 @@ function stepAutomatedShip(
 
 /** Returns star system ID where an AutomatedShip is physically hydrated, or null during mid-hyperspace transit. */
 export function getAutomatedShipVisibleSystemId(ship: AutomatedShip): string | null {
+  if (ship.state === 'recalled') return null;
+  if (ship.state === 'parked') return ship.homeSystemId;
   if (ship.role === 'miner' || ship.role === 'escort') {
     return ship.targetSystemId;
   }
@@ -907,6 +946,14 @@ export function stepActiveSystemFleet(ctx: ActiveSystemFleetContext, dt: number)
       ship.y = a.y + (b.y - a.y) * t;
       ship.angle = Math.hypot(b.x - a.x, b.y - a.y) > 1e-3 ? Math.atan2(b.y - a.y, b.x - a.x) : basePhase;
     };
+
+    if (ship.state === 'parked') {
+      const a = basePhase + ctx.simTime * 0.55;
+      ship.x = stationPos.x + Math.cos(a) * 54;
+      ship.y = stationPos.y + Math.sin(a) * 54;
+      ship.angle = normalizeAngle(a + Math.PI / 2);
+      continue;
+    }
 
     if (ship.role === 'miner') {
       const matching = sys.asteroids.filter((a) => a.resourceId === ship.resourceId);

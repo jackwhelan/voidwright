@@ -38,8 +38,10 @@ import {
   RESEARCH_LIST,
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
+import { formatEta } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type {
+  AutomatedShip,
   AutomatedShipRole,
   GridTileType,
   OutpostState,
@@ -58,8 +60,10 @@ export interface EmpireUiState {
   draftName: string;
   editingStructureId: string | null;
   confirmDecommStructId: string | null;
-  /** The laden AI ship whose Scrap button was pressed once. */
-  confirmScrapShipId: string | null;
+  /** The waiting AI ship the player is choosing cargo from, before it is scrapped. */
+  scrapShipId: string | null;
+  /** The AI ship the fleet form is choosing a new job for. */
+  jobShipId: string | null;
   fleetRole: AutomatedShipRole;
   fleetHomeId: string;
   fleetTargetId: string;
@@ -75,7 +79,8 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     draftName: 'Frontier Relay Hub',
     editingStructureId: null,
     confirmDecommStructId: null,
-    confirmScrapShipId: null,
+    scrapShipId: null,
+    jobShipId: null,
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
     fleetTargetId: currentSystemId,
@@ -186,10 +191,63 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
   return html;
 }
 
+export const fleetStateLabel = (s: AutomatedShip): string =>
+  s.state === 'recalled' ? 'FLYING HOME' : s.state === 'parked' ? 'WAITING AT HOME' : s.state.toUpperCase();
+
+const freeHold = (snap: SimStateSnapshot) => Math.max(0, snap.stats.cargoCapacity - getStorageUsed(snap.player.cargo));
+
+/** As much of an AI ship's cargo as fits in the hold, the dearest for its size first. */
+export function bestTake(snap: SimStateSnapshot, ship: AutomatedShip): Partial<Record<ResourceId, number>> {
+  let free = freeHold(snap);
+  const take: Partial<Record<ResourceId, number>> = {};
+  for (const r of [...RESOURCE_LIST].sort((a, b) => b.basePrice / b.volumePerUnit - a.basePrice / a.volumePerUnit)) {
+    const n = Math.min(ship.cargo[r.id] ?? 0, Math.floor((free + 1e-9) / r.volumePerUnit));
+    if (n > 0) take[r.id] = n;
+    free -= n * r.volumePerUnit;
+  }
+  return take;
+}
+
+/** What a choice of cargo means, and whether it can be done. */
+export function scrapSummary(snap: SimStateSnapshot, ship: AutomatedShip, take: Partial<Record<ResourceId, number>>): { text: string; ok: boolean } {
+  const aboard = RESOURCE_LIST.filter((r) => (ship.cargo[r.id] ?? 0) > 0);
+  if (aboard.some((r) => !Number.isInteger(take[r.id] ?? 0) || (take[r.id] ?? 0) < 0 || (take[r.id] ?? 0) > ship.cargo[r.id]!)) {
+    return { text: 'Choose whole numbers, up to what is aboard.', ok: false };
+  }
+  const free = freeHold(snap);
+  const used = getStorageUsed(take);
+  const room = `Takes ${used.toFixed(1)} of ${free.toFixed(1)} m³ free in your hold.`;
+  if (used > free + 1e-9) return { text: `${room} That is too much.`, ok: false };
+  const lost = aboard.filter((r) => ship.cargo[r.id]! > (take[r.id] ?? 0)).map((r) => `${ship.cargo[r.id]! - (take[r.id] ?? 0)} ${r.name}`);
+  return { text: `${room} ${lost.length > 0 ? `Destroyed with the ship: ${lost.join(', ')}.` : 'Nothing is lost.'}`, ok: true };
+}
+
+function renderScrapHtml(snap: SimStateSnapshot, ship: AutomatedShip): string {
+  const aboard = RESOURCE_LIST.filter((r) => (ship.cargo[r.id] ?? 0) > 0);
+  const take = bestTake(snap, ship);
+  const { text, ok } = scrapSummary(snap, ship, take);
+  const refund = Math.round(FLEET_SHIP_DEFS[ship.role].costCredits * RULES.fleet.decommissionRefundShare);
+  return `
+    ${aboard.length > 0 ? '<div class="vw-mono-dim">Choose what to move into your hold.</div>' : ''}
+    ${aboard
+      .map(
+        (r) => `<div class="vw-list-row">
+          <label for="scrap-${r.id}" class="vw-with-ico" style="color:${r.color}">${icon(r.id)}${escapeHtml(r.name)}</label>
+          <span class="vw-with-ico"><input type="number" inputmode="numeric" min="0" max="${ship.cargo[r.id]}" step="1" value="${take[r.id] ?? 0}" class="vw-input" style="width:80px" id="scrap-${r.id}" data-scrap-take="${r.id}" /> of ${ship.cargo[r.id]}</span>
+        </div>`,
+      )
+      .join('')}
+    <div class="vw-muted-note" data-scrap-summary="1">${aboard.length > 0 ? escapeHtml(text) : 'It has no cargo aboard.'}</div>
+    <div class="vw-btn-row">
+      <button type="button" class="vw-btn vw-btn-danger" data-scrap-confirm="${escapeHtml(ship.id)}" ${ok ? '' : 'disabled'}>Scrap for ${refund.toLocaleString()} cr</button>
+      <button type="button" class="vw-btn vw-btn-ghost" data-scrap-cancel="1">Cancel</button>
+    </div>`;
+}
+
 export function renderFleetCommissionCardHtml(
   snap: SimStateSnapshot,
   st: EmpireUiState,
-  opts?: { showEmpireShortcuts?: boolean },
+  opts?: { showEmpireShortcuts?: boolean; job?: AutomatedShip },
 ): string {
   const { charted, homeChoices, targetId, homeId, validResources, resourceId } = resolveFleetFormOptions(snap, st);
   const needs = FLEET_RESEARCH[st.fleetRole];
@@ -202,6 +260,7 @@ export function renderFleetCommissionCardHtml(
       ? '<span class="vw-tag tag-warn">Dock at Shipyard</span>'
       : `<span class="vw-badge badge-safe">${snap.fleetShips.length}/${snap.fleetLimit} ships</span>`;
   const atLimit = snap.fleetShips.length >= snap.fleetLimit;
+  const job = opts?.job;
   const shortcutsHtml = opts?.showEmpireShortcuts
     ? !hasFleetTech || snap.fleetShips.length > 0
       ? `<div class="vw-btn-row" style="margin-top:8px;">
@@ -213,11 +272,11 @@ export function renderFleetCommissionCardHtml(
 
   return `
       <div class="vw-card">
-        <div class="vw-card-title">Commission AI / Automated Ship ${badgeHtml}</div>
-        ${hasFleetTech ? '' : `<p class="vw-muted-note">Research ${escapeHtml(RESEARCH_TREE[needs].name)} first.</p>`}
-        <p class="vw-muted-note">${escapeHtml(def.description)} Upkeep: ${RULES.fleet.upkeepPerShipHour} cr an hour per ship.</p>
+        <div class="vw-card-title">${job ? `New job for ${escapeHtml(job.name)}` : `Commission AI / Automated Ship ${badgeHtml}`}</div>
+        ${job || hasFleetTech ? '' : `<p class="vw-muted-note">Research ${escapeHtml(RESEARCH_TREE[needs].name)} first.</p>`}
+        <p class="vw-muted-note">${escapeHtml(def.description)}${job ? '' : ` Upkeep: ${RULES.fleet.upkeepPerShipHour} cr an hour per ship.`}</p>
         <div class="vw-form-grid">
-          <select class="vw-input" data-fleet-role="1">
+          <select class="vw-input" data-fleet-role="1" ${job ? 'disabled' : ''}>
             <option value="miner" ${st.fleetRole === 'miner' ? 'selected' : ''}>AI Auto-Miner (${FLEET_SHIP_DEFS.miner.costCredits} cr)</option>
             <option value="hauler" ${st.fleetRole === 'hauler' ? 'selected' : ''}>AI Freighter Hauler (${FLEET_SHIP_DEFS.hauler.costCredits} cr)</option>
             <option value="escort" ${st.fleetRole === 'escort' ? 'selected' : ''}>AI Patrol Escort (${FLEET_SHIP_DEFS.escort.costCredits} cr)</option>
@@ -234,9 +293,16 @@ export function renderFleetCommissionCardHtml(
               : ''
           }
         </div>
-        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-fleet-commission="1" ${!hasFleetTech || !canCommission || atLimit || snap.player.credits < def.costCredits ? 'disabled' : ''}>
+        ${
+          job
+            ? `<div class="vw-btn-row" style="margin-top:8px;">
+          <button type="button" class="vw-btn vw-btn-amber" data-fleet-job="${escapeHtml(job.id)}">Give this job</button>
+          <button type="button" class="vw-btn vw-btn-ghost" data-fleet-job-cancel="1">Cancel</button>
+        </div>`
+            : `<button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-fleet-commission="1" ${!hasFleetTech || !canCommission || atLimit || snap.player.credits < def.costCredits ? 'disabled' : ''}>
           ${atLimit ? `Fleet limit reached (${snap.fleetLimit}): research raises it` : `Commission ${escapeHtml(def.name)} (${def.costCredits.toLocaleString()} cr)`}
-        </button>
+        </button>`
+        }
         ${shortcutsHtml}
       </div>`;
 }
@@ -275,6 +341,17 @@ export function bindFleetCommissionEvents(
       targetSystemId: targetId,
       resourceId,
     });
+    rerender();
+  });
+  container.querySelector<HTMLButtonElement>('[data-fleet-job]')?.addEventListener('click', (e) => {
+    const { homeId, targetId, resourceId } = resolveFleetFormOptions(snap, st);
+    const shipId = (e.currentTarget as HTMLButtonElement).dataset.fleetJob!;
+    st.jobShipId = null;
+    dispatch({ type: 'REASSIGN_FLEET_SHIP', shipId, homeSystemId: homeId, targetSystemId: targetId, resourceId });
+    rerender();
+  });
+  container.querySelector('[data-fleet-job-cancel]')?.addEventListener('click', () => {
+    st.jobShipId = null;
     rerender();
   });
   container.querySelectorAll<HTMLButtonElement>('[data-open-emp-tab]').forEach((btn) => {
@@ -564,9 +641,6 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const homeName = starById(snap.knownStars, s.homeSystemId)?.name ?? s.homeSystemId;
         const tgtName = starById(snap.knownStars, s.targetSystemId)?.name ?? s.targetSystemId;
         const pct = Math.min(100, Math.round(s.cycleProgress * 100));
-        const aboard = RESOURCE_LIST.filter((r) => (s.cargo[r.id] ?? 0) > 0).map((r) => `${s.cargo[r.id]} ${r.name}`);
-        const laden = aboard.length > 0;
-        const confirming = laden && st.confirmScrapShipId === s.id;
         const reserve = s.role === 'miner' ? snap.oreReserves[s.targetSystemId]?.[s.resourceId] : undefined;
         const reserveText = reserve ? ` · Deposit: ${Math.round((100 * reserve.left) / reserve.max)}% left` : '';
         return `
@@ -574,11 +648,22 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-card-head">
               <div>
                 <div class="vw-card-title">${icon(FLEET_ICONS[s.role], 'md')} ${escapeHtml(s.name)} <span class="vw-badge badge-safe">${s.role.toUpperCase()}</span></div>
-                <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)} · ${s.state.toUpperCase()} · ${RESOURCES[s.resourceId].shortName}</div>
+                <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)} · ${fleetStateLabel(s)} · ${RESOURCES[s.resourceId].shortName}</div>
               </div>
-              <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-decomm="${escapeHtml(s.id)}" ${laden ? 'data-laden="1"' : ''}>${confirming ? 'Scrap anyway' : 'Scrap'}</button>
+              <div class="vw-btn-row">
+                <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-job="${escapeHtml(s.id)}">New job</button>
+                ${
+                  s.state === 'parked'
+                    ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-scrap="${escapeHtml(s.id)}" ${s.homeSystemId === snap.currentSystemId ? '' : 'disabled'}>Scrap</button>`
+                    : s.state === 'recalled'
+                      ? ''
+                      : `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-recall="${escapeHtml(s.id)}">Recall</button>`
+                }
+              </div>
             </div>
-            ${confirming ? `<div class="text-danger">Scrapping it now destroys its cargo: ${aboard.join(', ')}.</div>` : ''}
+            ${s.state === 'recalled' ? `<div class="vw-mono-dim">Home in ${formatEta((1 - s.cycleProgress) * s.cycleDuration)}</div>` : ''}
+            ${s.state === 'parked' && s.homeSystemId !== snap.currentSystemId ? `<div class="vw-mono-dim">Go to ${escapeHtml(homeName)} to scrap it.</div>` : ''}
+            ${s.state === 'parked' && s.homeSystemId === snap.currentSystemId && st.scrapShipId === s.id ? renderScrapHtml(snap, s) : ''}
             <div class="vw-bar-track"><div class="vw-bar-fill fill-amber" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Moved: ${s.totalUnitsMoved} units${reserveText}</div>
           </div>`;
@@ -589,7 +674,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     body = `
       ${snap.fleetUnpaid ? '<div class="vw-card"><strong class="text-danger">Fleet stopped: upkeep is unpaid. It resumes as soon as you can cover it.</strong></div>' : ''}
       ${upkeep > 0 ? `<p class="vw-muted-note">Fleet upkeep: <strong>${upkeep.toLocaleString()} cr an hour</strong>. Miners fill outposts and vaults first, then your warehouse.</p>` : ''}
-      ${renderFleetCommissionCardHtml(snap, st)}
+      ${renderFleetCommissionCardHtml(snap, st, { job: snap.fleetShips.find((s) => s.id === st.jobShipId) })}
       ${shipsHtml || '<p class="vw-muted-note">No automated fleet ships commissioned yet.</p>'}
     `;
   }
@@ -609,7 +694,8 @@ export function bindEmpireEvents(
     btn.addEventListener('click', () => {
       st.tab = btn.dataset.empTab as EmpireTab;
       st.confirmDecommStructId = null;
-      st.confirmScrapShipId = null;
+      st.scrapShipId = null;
+      st.jobShipId = null;
       rerender();
     });
   });
@@ -738,17 +824,56 @@ export function bindEmpireEvents(
 
   bindFleetCommissionEvents(container, snap, st, dispatch, rerender);
 
-  container.querySelectorAll<HTMLButtonElement>('[data-emp-decomm]').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-recall]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.empDecomm!;
-      if (btn.dataset.laden && st.confirmScrapShipId !== id) {
-        st.confirmScrapShipId = id;
-        rerender();
-        return;
-      }
-      st.confirmScrapShipId = null;
-      dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: id });
+      dispatch({ type: 'RECALL_FLEET_SHIP', shipId: btn.dataset.empRecall! });
       rerender();
     });
   });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-job]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ship = snap.fleetShips.find((s) => s.id === btn.dataset.empJob);
+      if (!ship) return;
+      st.jobShipId = ship.id;
+      st.scrapShipId = null;
+      st.fleetRole = ship.role;
+      st.fleetHomeId = ship.homeSystemId;
+      st.fleetTargetId = ship.targetSystemId;
+      st.fleetTargetCustomized = true;
+      st.fleetResource = ship.resourceId;
+      rerender();
+      container.querySelector('[data-fleet-job]')?.scrollIntoView({ block: 'center' });
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-scrap]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.scrapShipId = btn.dataset.empScrap!;
+      rerender();
+    });
+  });
+  container.querySelector('[data-scrap-cancel]')?.addEventListener('click', () => {
+    st.scrapShipId = null;
+    rerender();
+  });
+  const scrapBtn = container.querySelector<HTMLButtonElement>('[data-scrap-confirm]');
+  const scrapShip = snap.fleetShips.find((s) => s.id === scrapBtn?.dataset.scrapConfirm);
+  if (scrapBtn && scrapShip) {
+    const fields = Array.from(container.querySelectorAll<HTMLInputElement>('[data-scrap-take]'));
+    const chosen = () => Object.fromEntries(fields.map((f) => [f.dataset.scrapTake!, Number(f.value)])) as Partial<Record<ResourceId, number>>;
+    const show = () => {
+      const { text, ok } = scrapSummary(snap, scrapShip, chosen());
+      container.querySelector('[data-scrap-summary]')!.textContent = text;
+      scrapBtn.disabled = !ok;
+    };
+    fields.forEach((f) => f.addEventListener('input', show));
+    scrapBtn.addEventListener('click', () => {
+      const take = chosen();
+      if (!scrapSummary(snap, scrapShip, take).ok) return;
+      st.scrapShipId = null;
+      dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: scrapShip.id, take });
+      rerender();
+    });
+  }
 }

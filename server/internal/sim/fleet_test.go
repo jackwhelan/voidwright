@@ -211,6 +211,60 @@ func TestNewJobsDoNotMoveAIShipsAtOnce(t *testing.T) {
 	}
 }
 
+// Scrapping used to work from anywhere, which made cargo vanish or would have moved it at once.
+func TestScrappingTakesARecallAndAVisit(t *testing.T) {
+	w, ps := fleetWorld(t, 1)
+	near, far := w.stars["core-0"], w.stars["cluster-vela-0"]
+	leg := w.legSecondsLocked(ps, near, far)
+	s := &ps.FleetShips[0]
+	recall := `{"type":"RECALL_FLEET_SHIP","shipId":"` + s.ID + `"}`
+	scrap := func(take string) string {
+		return `{"type":"DECOMMISSION_FLEET_SHIP","shipId":"` + s.ID + `","take":` + take + `}`
+	}
+	for _, c := range []struct {
+		role  catalog.AutomatedShipRole
+		state string
+		want  float64
+	}{
+		{catalog.RoleMiner, "mining", leg},
+		{catalog.RoleMiner, "unloading", leg + 5},
+		{catalog.RoleEscort, "patrolling", leg},
+		{catalog.RoleHauler, "loading", leg},
+		{catalog.RoleHauler, "transit_out", leg + 5},
+		{catalog.RoleHauler, "transit_back", 5},
+		{catalog.RoleHauler, "unloading", 0},
+	} {
+		s.Role, s.State, s.CycleProgress, s.CycleDuration = c.role, c.state, 0.5, 10
+		s.HomeSystemID, s.TargetSystemID = near.ID, far.ID
+		w.recallLocked(ps, s)
+		if s.CycleDuration != c.want || (s.State == "parked") != (c.want == 0) {
+			t.Errorf("%s while %s: %s for %.1f s, want %.1f s", c.role, c.state, s.State, s.CycleDuration, c.want)
+		}
+	}
+
+	s.Role, s.State, s.CycleProgress, s.Cargo = catalog.RoleMiner, "mining", 0, map[catalog.ResourceID]int{ferrite: 9}
+	ps.CurrentSystemID, ps.Player.Cargo = near.ID, map[catalog.ResourceID]int{}
+	refuse(t, w, "worker", scrap(`{}`))
+	do(t, w, "worker", recall)
+	pass(w, int(leg)-1)
+	refuse(t, w, "worker", scrap(`{}`))
+	pass(w, 2)
+	ps.CurrentSystemID = far.ID
+	refuse(t, w, "worker", scrap(`{}`))
+	ps.CurrentSystemID = near.ID
+	for _, take := range []string{`{"ferrite":10}`, `{"ferrite":-1}`, `{"ferrite":1.5}`, `{"silicate":1}`} {
+		refuse(t, w, "worker", scrap(take))
+	}
+	hold := w.computeStats(ps).CargoCapacity
+	ps.Player.Cargo[ferrite] = int(hold / catalog.Resources[ferrite].VolumePerUnit)
+	refuse(t, w, "worker", scrap(`{"ferrite":9}`))
+	ps.Player.Cargo = map[catalog.ResourceID]int{}
+	do(t, w, "worker", scrap(`{"ferrite":4}`))
+	if len(ps.FleetShips) != 0 || ps.Player.Cargo[ferrite] != 4 {
+		t.Fatalf("scrapped into %v with %d ships left", ps.Player.Cargo, len(ps.FleetShips))
+	}
+}
+
 // A miner that got a new job while it waited for room kept that short wait as its mining cycle,
 // and dug over ten times too fast from then on.
 func TestMinersKeepTheirPaceAfterANewJob(t *testing.T) {

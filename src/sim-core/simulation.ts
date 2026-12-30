@@ -14,13 +14,16 @@ import {
   createMarketMultipliers,
   computeRelayLinks,
   type RelayEnd,
+  getAutomatedShipVisibleSystemId,
   getMarketQuotes,
   getOrCreateMarket,
   getStorageUsed,
   hasSystemMarket,
+  isRecalled,
   isResourceMineableInSystem,
   isSystemInRelayNetwork,
   nudgeMarketTowardColonyDemand,
+  recallFleetShip,
   rerouteFleetShip,
   stepActiveSystemDefenses,
   stepActiveSystemFleet,
@@ -154,7 +157,7 @@ const TRANSIT_ALLOWED_COMMANDS: ReadonlySet<SimCommand['type']> = new Set([
   'UPGRADE_OUTPOST',
   'RESOLVE_COLONY_EVENT',
   'REASSIGN_FLEET_SHIP',
-  'DECOMMISSION_FLEET_SHIP',
+  'RECALL_FLEET_SHIP',
 ]);
 
 const STARTER_EQUIPPED: Readonly<PlayerState['equipped']> = {
@@ -838,8 +841,21 @@ export class VoidwrightSim {
         break;
 
       case 'DECOMMISSION_FLEET_SHIP':
-        this.decommissionFleetShip(cmd.shipId);
+        this.decommissionFleetShip(cmd.shipId, cmd.take ?? {});
         break;
+
+      case 'RECALL_FLEET_SHIP': {
+        const ship = this.fleetShips.find((s) => s.id === cmd.shipId);
+        if (!ship) return;
+        if (isRecalled(ship)) {
+          this.pushEvent('warn', `${ship.name} has been recalled already.`);
+          return;
+        }
+        recallFleetShip(ship, this.stars, this.relayEnds());
+        const home = this.stars.get(ship.homeSystemId)!.name;
+        this.pushEvent('info', ship.state === 'parked' ? `${ship.name} waits for you at ${home}.` : `${ship.name} is flying home to ${home}.`);
+        break;
+      }
 
       case 'SET_TIME_SCALE':
         if (!Number.isFinite(cmd.scale)) return;
@@ -3308,10 +3324,29 @@ export class VoidwrightSim {
     this.pushEvent('info', `Reassigned ${ship.name} → ${this.stars.get(targetSystemId)?.name ?? targetSystemId}.`);
   }
 
-  private decommissionFleetShip(shipId: string): void {
+  /** Scraps a waiting AI ship next to the player, who takes what they want of its cargo. The rest is lost. */
+  private decommissionFleetShip(shipId: string, take: Partial<Record<ResourceId, number>>): void {
     const idx = this.fleetShips.findIndex((s) => s.id === shipId);
     if (idx < 0) return;
     const ship = this.fleetShips[idx];
+    if (ship.state !== 'parked') {
+      this.pushEvent('warn', `Recall ${ship.name} first.`);
+      return;
+    }
+    if (ship.homeSystemId !== this.activeSystem.star.id) {
+      this.pushEvent('warn', `Go to ${this.stars.get(ship.homeSystemId)?.name ?? ship.homeSystemId} to scrap ${ship.name}.`);
+      return;
+    }
+    const goods = Object.entries(take) as Array<[ResourceId, number]>;
+    if (goods.some(([rid, n]) => !Number.isInteger(n) || n < 0 || n > (ship.cargo[rid] ?? 0))) {
+      this.pushEvent('warn', `${ship.name} does not carry that much.`);
+      return;
+    }
+    if (this.getCargoUsed() + computeCargoUsed(take) > this.getComputedStats().cargoCapacity + 1e-9) {
+      this.pushEvent('warn', 'That does not fit in your hold.');
+      return;
+    }
+    for (const [rid, n] of goods) if (n > 0) this.player.cargo[rid] = (this.player.cargo[rid] ?? 0) + n;
     const refund = Math.round(FLEET_SHIP_DEFS[ship.role].costCredits * RULES.fleet.decommissionRefundShare);
     this.fleetShips.splice(idx, 1);
     this.player.credits += refund;
@@ -3635,7 +3670,7 @@ export class VoidwrightSim {
         y: Math.sin(pl.orbitAngle) * pl.orbitRadius,
       };
     }
-    const fl = this.fleetShips.find((x) => x.id === targetId && x.targetSystemId === s.star.id);
+    const fl = this.fleetShips.find((x) => x.id === targetId && getAutomatedShipVisibleSystemId(x) === s.star.id);
     if (fl) return { x: fl.x, y: fl.y };
     return null;
   }

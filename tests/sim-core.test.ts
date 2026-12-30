@@ -740,6 +740,9 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     const escortId = sim.getSnapshot().fleetShips.find((s) => s.role === 'escort')!.id;
     const crBeforeDecomm = sim.getSnapshot().player.credits;
     sim.dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: escortId });
+    expect(sim.getSnapshot().fleetShips.length).toBe(3); // it has to be recalled first
+    sim.dispatch({ type: 'RECALL_FLEET_SHIP', shipId: escortId });
+    sim.dispatch({ type: 'DECOMMISSION_FLEET_SHIP', shipId: escortId });
     expect(sim.getSnapshot().fleetShips.length).toBe(2);
     expect(sim.getSnapshot().player.credits).toBe(crBeforeDecomm + 2100);
   });

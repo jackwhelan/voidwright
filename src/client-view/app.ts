@@ -49,6 +49,7 @@ import {
   escapeHtml,
   renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
+  fleetStateLabel,
   pooledCount,
 } from './empire-ui';
 import { isPicking, keepInputs } from './forms';
@@ -1317,7 +1318,8 @@ export class VoidwrightApp {
   private closeEmpireModal(): void {
     if (!this.empireModalOpen) return;
     this.empireModalOpen = false;
-    this.empireState.confirmScrapShipId = null;
+    this.empireState.scrapShipId = null;
+    this.empireState.jobShipId = null;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
@@ -1857,7 +1859,9 @@ export class VoidwrightApp {
       brush: this.empireState.selectedBrush,
       edit: this.empireState.editingStructureId,
       confirmDecomm: this.empireState.confirmDecommStructId,
-      confirmScrap: this.empireState.confirmScrapShipId,
+      scrap: this.empireState.scrapShipId,
+      job: this.empireState.jobShipId,
+      hold: this.empireState.scrapShipId ? snap.player.cargo : null,
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
@@ -2344,7 +2348,7 @@ export class VoidwrightApp {
       const colCls = fl.role === 'escort' ? 'text-teal' : fl.role === 'hauler' ? 'text-amber' : 'text-success';
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title ${colCls}">${escapeHtml(fl.name)}</div><div class="vw-tap-bar-sub">AI ${fl.role.toUpperCase()} · ${escapeHtml(fl.state.toUpperCase())} · ${Math.round(fl.cycleProgress * 100)}% · ${dist} u</div></div>
+          <div><div class="vw-tap-bar-title ${colCls}">${escapeHtml(fl.name)}</div><div class="vw-tap-bar-sub">AI ${fl.role.toUpperCase()} · ${fleetStateLabel(fl)} · ${Math.round(fl.cycleProgress * 100)}% · ${dist} u</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
@@ -2907,7 +2911,7 @@ export class VoidwrightApp {
         <div class="vw-target-title ${colCls}">${escapeHtml(fl.name)}</div>
         <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">STATE</div>${escapeHtml(fl.state.toUpperCase())}</div>
+          <div><div class="vw-kv-label">STATE</div>${fleetStateLabel(fl)}</div>
           <div><div class="vw-kv-label">CYCLE</div>${Math.round(fl.cycleProgress * 100)}%</div>
           <div><div class="vw-kv-label">RESOURCE</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
           <div><div class="vw-kv-label">MOVED</div>${fl.totalUnitsMoved}</div>

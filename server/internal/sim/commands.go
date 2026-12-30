@@ -292,7 +292,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "REFINE_DEUTERIUM" &&
 		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
-		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "DECOMMISSION_FLEET_SHIP" {
+		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
 
@@ -740,12 +740,23 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.reassignFleetShipLocked(ps, c.ShipID, c.HomeSystemID, c.TargetSystemID, c.ResourceID); err != nil {
 			return err
 		}
-	case "DECOMMISSION_FLEET_SHIP":
+	case "RECALL_FLEET_SHIP":
 		var c struct {
 			ShipID string `json:"shipId"`
 		}
 		_ = json.Unmarshal(raw, &c)
-		if err := w.decommissionFleetShipLocked(ps, c.ShipID); err != nil {
+		if err := w.recallFleetShipLocked(ps, c.ShipID); err != nil {
+			return err
+		}
+	case "DECOMMISSION_FLEET_SHIP":
+		var c struct {
+			ShipID string                     `json:"shipId"`
+			Take   map[catalog.ResourceID]int `json:"take"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be whole numbers."}
+		}
+		if err := w.decommissionFleetShipLocked(ps, stats, c.ShipID, c.Take); err != nil {
 			return err
 		}
 	default:
@@ -1666,12 +1677,54 @@ func (w *World) reassignFleetShipLocked(ps *PlayerSession, shipID, homeID, targe
 	return &CmdError{Code: "INVALID_INPUT", Message: "Fleet ship not found."}
 }
 
-func (w *World) decommissionFleetShipLocked(ps *PlayerSession, shipID string) *CmdError {
+func (w *World) recallFleetShipLocked(ps *PlayerSession, shipID string) *CmdError {
+	for i := range ps.FleetShips {
+		ship := &ps.FleetShips[i]
+		if ship.ID != shipID {
+			continue
+		}
+		if isRecalled(ship) {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("%s has been recalled already.", ship.Name)}
+		}
+		w.recallLocked(ps, ship)
+		msg := "%s is flying home to %s."
+		if ship.State == "parked" {
+			msg = "%s waits for you at %s."
+		}
+		w.pushEvent(ps, "info", fmt.Sprintf(msg, ship.Name, w.stars[ship.HomeSystemID].Name))
+		return nil
+	}
+	return &CmdError{Code: "INVALID_INPUT", Message: "Fleet ship not found."}
+}
+
+// decommissionFleetShipLocked scraps a waiting AI ship next to the player, who takes what they
+// want of its cargo. The rest is lost.
+func (w *World) decommissionFleetShipLocked(ps *PlayerSession, stats catalog.ComputedShipStats, shipID string, take map[catalog.ResourceID]int) *CmdError {
 	for i := range ps.FleetShips {
 		if ps.FleetShips[i].ID != shipID {
 			continue
 		}
 		ship := ps.FleetShips[i]
+		if ship.State != "parked" {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Recall %s first.", ship.Name)}
+		}
+		if ship.HomeSystemID != ps.CurrentSystemID {
+			return &CmdError{Code: "OUT_OF_RANGE", Message: fmt.Sprintf("Go to %s to scrap %s.", w.stars[ship.HomeSystemID].Name, ship.Name)}
+		}
+		for rid, n := range take {
+			if n < 0 || n > ship.Cargo[rid] {
+				return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s does not carry that much.", ship.Name)}
+			}
+		}
+		if modular.ComputeStorageVolume(ps.Player.Cargo)+modular.ComputeStorageVolume(take) > stats.CargoCapacity+1e-9 {
+			return &CmdError{Code: "CARGO_FULL", Message: "That does not fit in your hold."}
+		}
+		for rid, n := range take {
+			if n > 0 {
+				ps.Player.Cargo[rid] += n
+				w.recordLedger(context.Background(), "scrap_cargo", moveEntries("world:fleet", "player:"+ps.ID, string(rid), int64(n)))
+			}
+		}
 		refund := int64(math.Round(float64(catalog.FleetShipDefs[ship.Role].CostCredits) * catalog.Rules.Fleet.DecommissionRefundShare))
 		ps.FleetShips = append(ps.FleetShips[:i], ps.FleetShips[i+1:]...)
 		ps.Player.Credits += refund
