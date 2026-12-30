@@ -25,13 +25,13 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | Work | State | What is left |
 |---|---|---|
 | **Solo on the server's rules** | A trial mode is in the game, beside the old solo. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. Next is a phone check: no phone has been tried, and iPhone is untested. |
-| **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | A draft, still being worked on. Jack chose it as the first thing to build. | Its status page, `docs/plans/simulator.md` on the branch `claude/project-thread-htz4kv`, says what is built, how to run it, the results so far and what is left. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
+| **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | Built, with 90-day results. Waiting for Jack to decide on its proposed price changes. | [Its page](plans/simulator.md) says how to run it, what it found, what should change and what is left. |
 
 ## What comes next
 
 Only the simulator's place at the front is Jack's choice. The rest of this order is Claude's proposal:
 
-1. Finish the simulator, and correct [the ledger](plans/ledger.md) with what it finds.
+1. Get Jack's answer on [what the simulator suggests changing](plans/simulator.md#what-should-change-in-the-plans), and correct the plans to match.
 2. Finish moving solo to [the server's rules](plans/one-engine.md), before the next big gameplay phase. Until then every rule must be written twice.
 3. [Ship slots](plans/shipyard.md#steps), step 1 of ship building, before [gear wear](plans/wear-and-wards.md#build-steps), so that wear is built once.
 4. The rest of production, then ship building, living colonies, launch and the late game, as in the [build order](plans/README.md#build-order).
