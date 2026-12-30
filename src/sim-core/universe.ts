@@ -542,6 +542,7 @@ export function oresIn(star: StarSystemDef): ResourceId[] {
   if (star.hasCoreStation) return ['deuterium', 'silicate', 'ferrite'];
   const ring = star.security === 'CORE' ? 'CORE' : ringOf(star);
   const ores = RESOURCE_LIST.filter((def, i) => {
+    if (star.extraOres?.includes(def.id)) return true;
     const more = star.trait === 'rich' && def.refillHours ? RULES.map.richVeinMult : 1;
     return hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more;
   })

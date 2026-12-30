@@ -84,7 +84,7 @@ Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard t
 
 To loot a derelict, press **Salvage** and stay close for about 6 seconds. **Make room first: anything that does not fit in your hold is lost.**
 
-A relic can be sold, spent on the last research project, or studied in **Empire → Tech** for 20 Precursor Data.
+A relic can be sold, spent on a tier 4 research project, or studied in **Empire → Tech** for 20 Precursor Data.
 
 ## Research data
 

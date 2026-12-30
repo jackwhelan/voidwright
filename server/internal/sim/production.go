@@ -122,8 +122,9 @@ func (w *World) cancelJobLocked(ps *PlayerSession, id int) *CmdError {
 }
 
 // stepJobsLocked works through the line at each place. It runs whether or not the player is here,
-// and goes on if the station is taken down.
+// and goes on if the station is taken down. The wait for the next insurance claim runs along with it.
 func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
+	ps.Player.ClaimWaitSec = math.Max(0, ps.Player.ClaimWaitSec-dt)
 	if len(ps.Jobs) == 0 {
 		return
 	}

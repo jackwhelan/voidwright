@@ -52,8 +52,8 @@ Opens when you dock. **Close** puts it away so you can look around while you sta
 |---|---|---|
 | **Market** | Buy, sell and store goods | Market |
 | **Workshop** | [Make parts, modules and ships](crafting.md), and unpack crates | Cradle, or a Refinery, Assembly Plant or Shipyard |
-| **Fitting** | Buy, swap and tune modules | Market |
-| **Shipyard** | Buy hulls and AI ships | Shipyard |
+| **Fitting** | Buy tier I and II, swap and tune modules | Market |
+| **Shipyard** | Buy the Kestrel and AI ships, and board hulls you own | Shipyard |
 | **Service** | Fuel, repairs and insurance | Market |
 | **Orders** | Trade with other players | Market, multiplayer |
 | **Contracts** | [Daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |

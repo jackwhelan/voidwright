@@ -41,7 +41,22 @@ export type ResourceId =
   | 'packed_weapon_t2'
   | 'packed_lance_t2'
   | 'packed_missiles_t2'
-  | 'packed_kestrel';
+  | 'packed_kestrel'
+  | 'lattice'
+  | 'heavy_frame'
+  | 'reactor_cell'
+  | 'grav_coil'
+  | 'packed_drive_t3'
+  | 'packed_tank_t3'
+  | 'packed_scanner_t3'
+  | 'packed_shield_t3'
+  | 'packed_mining_t3'
+  | 'packed_autocannon_t3'
+  | 'packed_railgun_t3'
+  | 'packed_weapon_t3'
+  | 'packed_missiles_t3'
+  | 'packed_aegis'
+  | 'packed_meridian';
 
 export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
@@ -87,6 +102,8 @@ export interface HullDef {
   name: string;
   role: string;
   cost: number;
+  /** No shop sells it. */
+  builtOnly?: boolean;
   maxHull: number;
   baseSpeed: number;
   turnRate: number;
@@ -107,6 +124,8 @@ export interface ModuleDef {
   tier: 1 | 2 | 3 | 4;
   name: string;
   cost: number;
+  /** No shop sells it. */
+  builtOnly?: boolean;
   /** Module it is made from, which is used up. */
   from?: string;
   /** Hive cores it takes. */
@@ -157,6 +176,8 @@ export interface StarSystemDef {
   seed: number;
   region?: string; // none near Cradle
   trait?: RegionTrait;
+  /** Ores it holds whatever its own rolls say. */
+  extraOres?: ResourceId[];
 }
 
 /** A band of the galaxy around Cradle Prime. */
@@ -553,6 +574,10 @@ export interface PlayerState {
   hitDelay: number;
   miningRemainder: number;
   insuranceTier: InsuranceTierId;
+  /** Ship value when it was insured. 0 for a policy from before payouts in credits. */
+  insuredFor: number;
+  /** Seconds until insurance pays again. */
+  claimWaitSec: number;
   jumpSpool: {
     targetSystemId: string;
     remaining: number;
@@ -704,6 +729,9 @@ export type ResearchId =
   | 'component_assembly'
   | 'fusion_assembly'
   | 'light_hull_yards'
+  | 'heavy_hull_yards'
+  | 'explorer_hull_yards'
+  | 'grav_forging'
   | 'freight_handling'
   | 'module_tuning'
   | 'auxiliary_slot'

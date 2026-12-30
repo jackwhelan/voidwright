@@ -29,6 +29,22 @@ export const HULLS: Record<HullId, HullDef> = byId(HULL_LIST);
 export const MODULE_LIST = ships.modules as ModuleDef[];
 export const MODULES: Record<string, ModuleDef> = byId(MODULE_LIST);
 
+const CRATE_VALUES = new Map(RESOURCE_LIST.filter((r) => r.unpacks).map((r) => [r.unpacks!, r.basePrice]));
+/** The crate a module or hull is made as, if it can be made. */
+export const CRATES = new Map(RESOURCE_LIST.filter((r) => r.unpacks).map((r) => [r.unpacks!, r.id]));
+
+/**
+ * What a module or hull is worth to an insurer: the goods it is made of, or its price if nobody can
+ * make it. Shop prices are higher, and would make losing a ship on purpose pay.
+ */
+export function gearValue(id: string): number {
+  const made = CRATE_VALUES.get(id);
+  if (made !== undefined) return made;
+  const mod = MODULES[id];
+  if (mod) return mod.cost + (mod.from ? gearValue(mod.from) : 0);
+  return HULLS[id as HullId].cost;
+}
+
 export const SLOT_LABELS: Record<SlotType, string> = {
   drive: 'Jump Drive',
   tank: 'Fuel Tank',

@@ -41,6 +41,7 @@
       "name": "Aegis",
       "role": "Frontier Corvette",
       "cost": 14000,
+      "builtOnly": true,
       "maxHull": 340,
       "baseSpeed": 195,
       "turnRate": 3.8,
@@ -59,6 +60,7 @@
       "name": "Meridian",
       "role": "Deep-Gulf Explorer",
       "cost": 28000,
+      "builtOnly": true,
       "maxHull": 290,
       "baseSpeed": 205,
       "turnRate": 3.6,
@@ -98,6 +100,7 @@
       "tier": 3,
       "name": "Void-Fold Capacitor III",
       "cost": 12500,
+      "builtOnly": true,
       "jumpRangeLY": 40,
       "description": "40 LY max jump. Reaches Deep Void clusters and far archipelagos."
     },
@@ -125,6 +128,7 @@
       "tier": 3,
       "name": "Zero-Boil Deep Reservoir III",
       "cost": 7500,
+      "builtOnly": true,
       "fuelCapacity": 420,
       "description": "420 fuel capacity for sustained multi-cluster deep expeditions."
     },
@@ -152,6 +156,7 @@
       "tier": 3,
       "name": "Void Interferometer III",
       "cost": 9000,
+      "builtOnly": true,
       "scanRangeLY": 52,
       "description": "52 LY ping radius. Reveals distant Deep Void archipelagos."
     },
@@ -183,6 +188,7 @@
       "tier": 3,
       "name": "Grav-Null Matrix III",
       "cost": 14500,
+      "builtOnly": true,
       "shieldMax": 360,
       "shieldRegen": 19,
       "hazardRating": 2,
@@ -214,6 +220,7 @@
       "tier": 3,
       "name": "Resonance Siphon III",
       "cost": 10500,
+      "builtOnly": true,
       "miningYieldPerSec": 2.4,
       "miningRange": 185,
       "description": "2.4 units/s rapid extraction, 185u range."
@@ -249,6 +256,7 @@
       "tier": 3,
       "name": "Storm Autocannon III",
       "cost": 16000,
+      "builtOnly": true,
       "weaponDps": 66,
       "weaponRange": 310,
       "weaponFireInterval": 0.2,
@@ -285,6 +293,7 @@
       "tier": 3,
       "name": "Mass Driver III",
       "cost": 16000,
+      "builtOnly": true,
       "weaponDps": 66,
       "weaponRange": 380,
       "weaponFireInterval": 1.2,
@@ -321,6 +330,7 @@
       "tier": 3,
       "name": "Particle Lance III",
       "cost": 16000,
+      "builtOnly": true,
       "weaponDps": 68,
       "weaponRange": 240,
       "weaponFireInterval": 0.1,
@@ -359,6 +369,7 @@
       "tier": 3,
       "name": "Swarm Rack III",
       "cost": 18000,
+      "builtOnly": true,
       "weaponDps": 66,
       "weaponRange": 330,
       "weaponFireInterval": 1.25,
@@ -471,36 +482,36 @@
       "id": "near_gulf",
       "name": "Near-Gulf Underwriting",
       "maxDistanceLY": 28,
-      "premiumRate": 0.12,
-      "description": "Covers hull & fitted modules up to 28 LY from Core (12% of ship value)."
+      "premiumRate": 0.06,
+      "description": "Pays 60% of the value of your hull & fitted modules, up to 28 LY from Core (6% of ship value)."
     },
     {
       "id": "deep_frontier",
       "name": "Deep Frontier Policy",
       "maxDistanceLY": 48,
-      "premiumRate": 0.28,
-      "description": "Covers hull & fitted modules up to 48 LY from Core (28% of ship value)."
+      "premiumRate": 0.14,
+      "description": "Pays 60% of the value of your hull & fitted modules, up to 48 LY from Core (14% of ship value)."
     },
     {
       "id": "uncharted_void",
       "name": "Uncharted Void Syndicate Bond",
       "maxDistanceLY": 350,
-      "premiumRate": 0.48,
-      "description": "Covers hull & fitted modules through the whole Deep Void, up to 350 LY (48% of ship value)."
+      "premiumRate": 0.24,
+      "description": "Pays 60% of the value of your hull & fitted modules, through the whole Deep Void, up to 350 LY (24% of ship value)."
     },
     {
       "id": "outer_arms",
       "name": "Outer Arms Charter",
       "maxDistanceLY": 1000,
-      "premiumRate": 0.7,
-      "description": "Covers hull & fitted modules up to 1,000 LY from Core (70% of ship value)."
+      "premiumRate": 0.35,
+      "description": "Pays 60% of the value of your hull & fitted modules, up to 1,000 LY from Core (35% of ship value)."
     },
     {
       "id": "far_reaches",
       "name": "Far Reaches Pledge",
       "unlimitedDistance": true,
-      "premiumRate": 0.9,
-      "description": "Covers hull & fitted modules at any distance, to the rim (90% of ship value)."
+      "premiumRate": 0.45,
+      "description": "Pays 60% of the value of your hull & fitted modules, at any distance, to the rim (45% of ship value)."
     }
   ],
   "fleetShips": [

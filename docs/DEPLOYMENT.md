@@ -103,6 +103,8 @@ Every item ID:
 
 | Goods | ID |
 |---|---|
+| Aegis Crate | `packed_aegis` |
+| Aether Lattice | `lattice` |
 | Aetherite Alloy | `aetherite` |
 | Carbon | `carbon` |
 | Circuitry | `circuitry` |
@@ -115,14 +117,20 @@ Every item ID:
 | Ferrite Plate | `plate` |
 | Focused Lance II Crate | `packed_lance_t2` |
 | Fusion Core | `fusion_core` |
+| Grav Coil | `grav_coil` |
+| Grav-Null Matrix III Crate | `packed_shield_t3` |
 | Graviton Array II Crate | `packed_scanner_t2` |
+| Heavy Frame | `heavy_frame` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
 | Hull Frame | `hull_frame` |
 | Industrial Data | `data_industrial` |
 | Iridium | `iridium` |
 | Kestrel Crate | `packed_kestrel` |
+| Mass Driver III Crate | `packed_railgun_t3` |
+| Meridian Crate | `packed_meridian` |
 | Optical Glass | `glass` |
+| Particle Lance III Crate | `packed_weapon_t3` |
 | Phase-Slip Drive II Crate | `packed_drive_t2` |
 | Plasma Extractor II Crate | `packed_mining_t2` |
 | Power Unit | `power_unit` |
@@ -130,13 +138,20 @@ Every item ID:
 | Precursor Relic | `relic` |
 | Rad-Hardened Aegis II Crate | `packed_shield_t2` |
 | Rail-Pulse Turret II Crate | `packed_weapon_t2` |
+| Reactor Cell | `reactor_cell` |
+| Resonance Siphon III Crate | `packed_mining_t3` |
 | Seeker Rack II Crate | `packed_missiles_t2` |
 | Silicate Crystal | `silicate` |
+| Storm Autocannon III Crate | `packed_autocannon_t3` |
 | Survey Data | `data` |
+| Swarm Rack III Crate | `packed_missiles_t3` |
 | Thorium | `thorium` |
 | Titan Alloy | `alloy` |
 | Titanite | `titanite` |
 | Twin Autocannon II Crate | `packed_autocannon_t2` |
+| Void Interferometer III Crate | `packed_scanner_t3` |
+| Void-Fold Capacitor III Crate | `packed_drive_t3` |
+| Zero-Boil Deep Reservoir III Crate | `packed_tank_t3` |
 
 | Modules | ID |
 |---|---|

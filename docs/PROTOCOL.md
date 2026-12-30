@@ -83,6 +83,8 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `START_JOB { makes, count, deep? }`: makes 1–100 of a good with a recipe (`recipes.json`) where the player is docked. With `deep` it also makes the parts that are short, as one job. Takes the goods from the hold and the player's stores in the system, plus the fee and the station owner's tax, at once.
 - `CANCEL_JOB { jobId }`: works from anywhere, also in transit. What went in goes to the warehouse in the job's system; the fee is lost.
 - `UNPACK_GEAR { resourceId }`: turns a crate (a resource with `unpacks`) into an owned module, which is fitted, or an owned hull. Needs an Exchange. Refused if already owned.
+- `BUY_MODULE { moduleId }` and `BUY_HULL { hullId }`: refused with `FORBIDDEN` for gear marked `builtOnly` in `ships.json`, unless already owned.
+- `BUY_INSURANCE { tierId }`: buys a policy for the ship's value now (`player.insuredFor`). For the policy already held, it raises the cover for the difference in price. After a payout, `player.claimWaitSec` counts down to the next one. A policy with an `insuredFor` of 0 is from before payouts in credits, and gives back the ship.
 - `DUMP_CARGO { resourceId, units }`: throws goods out of the hold for good, up to what is there. Not while docked or in transit.
 - `RECALL_FLEET_SHIP { shipId }`: works from any system and in transit. The AI ship's `state` is `recalled` while it flies home and `parked` once it waits there. `REASSIGN_FLEET_SHIP` puts it back to work.
 - `DECOMMISSION_FLEET_SHIP { shipId, take? }`: only for a `parked` ship in the player's current system. `take` maps resource ids to units moved into the hold; the rest of the ship's cargo is lost. Refused as a whole with `CARGO_FULL` if that does not fit.

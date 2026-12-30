@@ -5,6 +5,7 @@ import {
   FUEL_PRICE_PER_UNIT,
   HULL_LIST,
   HULLS,
+  CRATES,
   INSURANCE_LIST,
   INSURANCE_POLICIES,
   MODULE_LIST,
@@ -32,6 +33,7 @@ import {
   getInsuranceWarning,
   landmarksIn,
   scanRangeHere,
+  insurancePayout,
   quoteInsuranceFromSnapshot,
 } from '../sim-core/queries';
 import type {
@@ -3384,7 +3386,7 @@ export class VoidwrightApp {
       ownedModules: snap.player.ownedModules,
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
-      ins: snap.player.insuranceTier,
+      ins: [snap.player.insuranceTier, snap.player.insuredFor, Math.ceil(snap.player.claimWaitSec / 3600)],
       res: snap.unlockedResearch,
       fleetCount: snap.fleetShips.length,
       charted: snap.chartedSystemIds.size,
@@ -3474,8 +3476,8 @@ export class VoidwrightApp {
                         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
                         ${from && !owned ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
                       </div>
-                      <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !canAfford) ? 'disabled' : ''}>
-                        ${equipped ? 'Fitted' : owned ? 'Equip' : `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`}
+                      <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !m.builtOnly && !canAfford) ? 'disabled' : ''}>
+                        ${equipped ? 'Fitted' : owned ? 'Equip' : m.builtOnly ? 'Make in Workshop' : `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`}
                       </button>
                     </div>`;
                 })
@@ -3491,6 +3493,7 @@ export class VoidwrightApp {
         btn.addEventListener('click', () => {
           const id = btn.dataset.modId!;
           if (p.ownedModules.includes(id)) this.dispatch({ type: 'EQUIP_MODULE', moduleId: id });
+          else if (MODULES[id].builtOnly) this.openWorkshopFor(id);
           else this.dispatch({ type: 'BUY_MODULE', moduleId: id });
           this.renderHud(this.transport.getSnapshot(), true);
         }),
@@ -3527,8 +3530,8 @@ export class VoidwrightApp {
                     <div><div class="vw-kv-label">JUMP MULT</div>×${h.jumpRangeMult.toFixed(2)}</div>
                   </div>
                 </div>
-                <button class="vw-btn ${active ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-hull-id="${escapeHtml(h.id)}" ${active || (!owned && !canAfford) ? 'disabled' : ''}>
-                  ${active ? 'Active Chassis' : owned ? 'Board Hull' : `Commission · ${h.cost.toLocaleString()} cr`}
+                <button class="vw-btn ${active ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-hull-id="${escapeHtml(h.id)}" ${active || (!owned && !h.builtOnly && !canAfford) ? 'disabled' : ''}>
+                  ${active ? 'Active Chassis' : owned ? 'Board Hull' : h.builtOnly ? 'Make in Workshop' : `Commission · ${h.cost.toLocaleString()} cr`}
                 </button>
               </div>`;
           }).join('')}
@@ -3555,6 +3558,7 @@ export class VoidwrightApp {
         btn.addEventListener('click', () => {
           const id = btn.dataset.hullId as keyof typeof HULLS;
           if (p.ownedHulls.includes(id)) this.dispatch({ type: 'EQUIP_HULL', hullId: id });
+          else if (HULLS[id].builtOnly) this.openWorkshopFor(id);
           else this.dispatch({ type: 'BUY_HULL', hullId: id });
           this.renderHud(this.transport.getSnapshot(), true);
         }),
@@ -3592,16 +3596,21 @@ export class VoidwrightApp {
           </div>
         </div>
         <div class="vw-section-label" style="margin-top:6px">DISTANCE-SCALED VOID INSURANCE (SHIP VALUE: ${stats.totalAssetValue.toLocaleString()} cr)</div>
+        <p class="vw-muted-note">${this.insuranceNote(snap)}</p>
         <div class="vw-grid-2">
           ${INSURANCE_LIST.map((pol) => {
-            const active = p.insuranceTier === pol.id;
+            const held = p.insuranceTier === pol.id;
+            // A policy can be raised after the ship gained value, but not one that still gives back the ship.
+            const topUp = held && p.insuredFor > 0 && stats.totalAssetValue > p.insuredFor;
+            const active = held && !topUp;
+            const nothing = pol.premiumRate > 0 && stats.totalAssetValue === 0;
             const quote = quoteInsuranceFromSnapshot(snap, pol.id);
             const canAfford = p.credits >= quote;
             return `
               <div class="vw-item-card ${active ? 'equipped' : ''}">
                 <div><div class="vw-item-top"><span class="vw-item-name">${escapeHtml(pol.name)}</span><span class="vw-mono-dim">${pol.maxDistanceLY === Infinity ? '∞ LY' : `≤ ${pol.maxDistanceLY} LY`}</span></div><p class="vw-item-desc">${escapeHtml(pol.description)}</p></div>
-                <button class="vw-btn vw-btn-xs ${active ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-ins-id="${escapeHtml(pol.id)}" ${!docked.hasMarket || active || !canAfford ? 'disabled' : ''}>
-                  ${active ? 'Active Coverage' : quote === 0 ? 'Select Free Core Tow' : `Bind Policy · ${quote.toLocaleString()} cr`}
+                <button class="vw-btn vw-btn-xs ${active ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-ins-id="${escapeHtml(pol.id)}" ${!docked.hasMarket || active || nothing || !canAfford ? 'disabled' : ''}>
+                  ${active ? 'Active Coverage' : nothing ? 'Nothing to insure' : topUp ? `Raise Cover · ${quote.toLocaleString()} cr` : pol.premiumRate === 0 ? 'Select Free Core Tow' : `Bind Policy · ${quote.toLocaleString()} cr`}
                 </button>
               </div>`;
           }).join('')}
@@ -3621,6 +3630,26 @@ export class VoidwrightApp {
         }),
       );
     }
+  }
+
+  /** What the pilot's insurance would pay now. */
+  private insuranceNote(snap: SimStateSnapshot): string {
+    const { insuranceTier, insuredFor, claimWaitSec } = snap.player;
+    const share = Math.round(RULES.insurance.payShare * 100);
+    let now = '';
+    if (INSURANCE_POLICIES[insuranceTier].premiumRate > 0) {
+      now = insuredFor > 0
+        ? ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong> now.`
+        : ' Yours is from before the change, and gives back the whole ship once.';
+    }
+    const wait = claimWaitSec > 0 ? ` <span class="text-danger">After your last claim, it pays again in ${Math.ceil(claimWaitSec / 3600)} h.</span>` : '';
+    return `If you lose your ship, a policy pays ${share}% of its value in credits, once. Ship value is that of the goods it is made of.${now}${wait}`;
+  }
+
+  /** Shows how to make a module or hull that no shop sells. */
+  private openWorkshopFor(gear: string): void {
+    this.workshopState = { item: CRATES.get(gear)!, count: 1 };
+    this.stationTab = 'workshop';
   }
 
   private setText(id: string, text: string): void {

@@ -16,5 +16,20 @@
   {"makes": "packed_weapon_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "alloy": 3, "circuitry": 1}, "requires": "fusion_assembly"},
   {"makes": "packed_lance_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "glass": 5, "circuitry": 2}, "requires": "fusion_assembly"},
   {"makes": "packed_missiles_t2", "at": "assembly", "seconds": 1200, "needs": {"alloy": 6, "power_unit": 1, "circuitry": 3}, "requires": "fusion_assembly"},
-  {"makes": "packed_kestrel", "at": "shipyard", "seconds": 3600, "needs": {"hull_frame": 10, "circuitry": 3}, "requires": "light_hull_yards"}
+  {"makes": "packed_kestrel", "at": "shipyard", "seconds": 3600, "needs": {"hull_frame": 10, "circuitry": 3}, "requires": "light_hull_yards"},
+  {"makes": "lattice", "at": "refinery", "seconds": 180, "needs": {"aetherite": 3, "glass": 1}, "requires": "grav_forging"},
+  {"makes": "heavy_frame", "at": "assembly", "seconds": 120, "needs": {"hull_frame": 1, "alloy": 2}, "requires": "heavy_hull_yards"},
+  {"makes": "reactor_cell", "at": "assembly", "seconds": 240, "needs": {"power_unit": 1, "thorium": 2}, "requires": "grav_forging"},
+  {"makes": "grav_coil", "at": "assembly", "seconds": 300, "needs": {"lattice": 1, "power_unit": 1, "iridium": 1}, "requires": "grav_forging"},
+  {"makes": "packed_drive_t3", "at": "assembly", "seconds": 7200, "needs": {"grav_coil": 6, "reactor_cell": 2, "circuitry": 4}, "requires": "grav_forging"},
+  {"makes": "packed_tank_t3", "at": "assembly", "seconds": 7200, "needs": {"alloy": 12, "reactor_cell": 2}, "requires": "grav_forging"},
+  {"makes": "packed_scanner_t3", "at": "assembly", "seconds": 7200, "needs": {"grav_coil": 3, "circuitry": 10}, "requires": "grav_forging"},
+  {"makes": "packed_shield_t3", "at": "assembly", "seconds": 7200, "needs": {"power_unit": 8, "heavy_frame": 6, "circuitry": 8}, "requires": "fusion_assembly"},
+  {"makes": "packed_mining_t3", "at": "assembly", "seconds": 7200, "needs": {"grav_coil": 3, "reactor_cell": 3}, "requires": "grav_forging"},
+  {"makes": "packed_autocannon_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 6, "alloy": 14, "grav_coil": 1, "circuitry": 4}, "requires": "grav_forging"},
+  {"makes": "packed_railgun_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 6, "alloy": 10, "grav_coil": 2}, "requires": "grav_forging"},
+  {"makes": "packed_weapon_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 5, "grav_coil": 3, "glass": 10, "circuitry": 4}, "requires": "grav_forging"},
+  {"makes": "packed_missiles_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 6, "alloy": 16, "grav_coil": 2, "circuitry": 4}, "requires": "grav_forging"},
+  {"makes": "packed_aegis", "at": "shipyard", "seconds": 9000, "needs": {"heavy_frame": 16, "power_unit": 6, "circuitry": 4}, "requires": "heavy_hull_yards"},
+  {"makes": "packed_meridian", "at": "shipyard", "seconds": 18000, "needs": {"heavy_frame": 24, "power_unit": 12, "circuitry": 12}, "requires": "explorer_hull_yards"}
 ]

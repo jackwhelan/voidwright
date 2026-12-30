@@ -3,6 +3,7 @@ import {
   BASE_FUEL_PER_LY,
   HULLS,
   INSURANCE_POLICIES,
+  gearValue,
   MODULES,
   RESOURCES,
   SLOT_ORDER,
@@ -124,7 +125,7 @@ export function computeShipStats(
 
   let modulesValue = 0;
   for (const slot of SLOT_ORDER) {
-    modulesValue += (MODULES[player.equipped[slot]] ?? MODULES[`${slot}_t1`]).cost;
+    modulesValue += gearValue((MODULES[player.equipped[slot]] ?? MODULES[`${slot}_t1`]).id);
   }
 
   return {
@@ -148,7 +149,7 @@ export function computeShipStats(
     fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
     shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[weaponType],
     hullDamage: tuned('hullDamage') * RULES.combat.hullMult[weaponType],
-    totalAssetValue: Math.max(RULES.player.minShipAssetValue, hull.cost + modulesValue),
+    totalAssetValue: gearValue(hull.id) + modulesValue,
   };
 }
 
@@ -379,14 +380,32 @@ export function estimateMiningFromSnapshot(
   };
 }
 
+/** What a policy costs now, and the ship value it will cover. What was paid for the same policy counts towards a bigger one. */
+export function quoteInsurance(
+  p: Pick<PlayerState, 'insuranceTier' | 'insuredFor'>,
+  tierId: InsuranceTierId,
+  value: number,
+): { cost: number; insured: number } {
+  const { premiumRate } = INSURANCE_POLICIES[tierId];
+  if (premiumRate === 0) return { cost: 0, insured: 0 };
+  const premium = (v: number) => Math.round(v * premiumRate);
+  if (p.insuranceTier !== tierId) return { cost: premium(value), insured: value };
+  const insured = Math.max(value, p.insuredFor);
+  return { cost: premium(insured) - premium(p.insuredFor), insured };
+}
+
+/** A share of the ship's value, up to the value that was insured. */
+export function insurancePayout(insuredFor: number, value: number): number {
+  return Math.floor(Math.min(value, insuredFor) * RULES.insurance.payShare);
+}
+
 export function quoteInsuranceFromSnapshot(
   snap: Pick<SimStateSnapshot, 'player' | 'unlockedResearch'> & { stats?: ComputedShipStats },
   tierId: InsuranceTierId,
 ): number {
-  const policy = INSURANCE_POLICIES[tierId];
-  if (!policy) return 0;
+  if (!INSURANCE_POLICIES[tierId]) return 0;
   const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
-  return Math.round(stats.totalAssetValue * policy.premiumRate);
+  return quoteInsurance(snap.player, tierId, stats.totalAssetValue).cost;
 }
 
 const NO_LANDMARKS: Landmarks = { sites: new Map(), nebulae: [], clouded: new Map() };
@@ -402,7 +421,7 @@ export function scanRangeHere(snap: SimStateSnapshot): number {
   return snap.stats.scanRangeLY * (clouded ? LANDMARKS.nebula.scanMult : 1);
 }
 
-/** Whether losing a ship at this star keeps the hull & fittings (Core is always towed for free). */
+/** Whether a policy reaches this star (Core is always towed for free). */
 export function isInsuredAt(star: Pick<StarSystemDef, 'security' | 'distanceLY'>, tierId: InsuranceTierId): boolean {
   return star.security === 'CORE' || star.distanceLY <= INSURANCE_POLICIES[tierId].maxDistanceLY;
 }
@@ -413,16 +432,20 @@ export function getInsuranceWarning(
   star: StarSystemDef,
 ): { message: string; leavingCoverage: boolean } | null {
   const p = snap.player;
-  if (isInsuredAt(star, p.insuranceTier)) return null;
+  const waits = p.insuredFor > 0 && p.claimWaitSec > 0;
+  const covered = (s: StarSystemDef) => s.security === 'CORE' || (isInsuredAt(s, p.insuranceTier) && !waits);
+  if (covered(star)) return null;
   // Only the free starter ship aboard: dying uninsured replaces it like for like.
   if (HULLS[p.hullId].cost === 0 && SLOT_ORDER.every((slot) => MODULES[p.equipped[slot]].cost === 0)) return null;
   const policy = INSURANCE_POLICIES[p.insuranceTier];
   const cause =
     p.insuranceTier === 'none'
       ? 'No insurance'
+      : isInsuredAt(star, p.insuranceTier)
+        ? `Your insurance pays again in ${Math.ceil(p.claimWaitSec / 3600)} h`
       : `${policy.name} covers ${policy.maxDistanceLY} LY; ${star.name} is ${star.distanceLY.toFixed(1)} LY from Cradle Prime`;
   return {
     message: `${cause}. If destroyed there, your ship and its fittings are lost for good.`,
-    leavingCoverage: isInsuredAt(snap.activeSystem.star, p.insuranceTier),
+    leavingCoverage: covered(snap.activeSystem.star),
   };
 }

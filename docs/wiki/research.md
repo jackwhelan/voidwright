@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 26 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 29 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -31,7 +31,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 2 more colonies | 160 Industrial | Autonomous Fleet Cores |
 | **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
 | **Component Assembly** | 2 | Make hull frames, circuitry, tank II and scanner II, and the Assembly Plant tile | 60 Industrial | Basic Refining |
-| **Fusion Assembly** | 3 | Make fusion cores, power units and the other tier II modules | 120 Industrial, 40 Survey | Component Assembly |
+| **Fusion Assembly** | 3 | Make fusion cores, power units, the other tier II modules and shield III | 120 Industrial, 40 Survey | Component Assembly |
+| **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-the-aegis-and-the-meridian) | 340 Industrial, 60 Precursor, 1 relic | Fusion Assembly |
 
 ### Shipwright
 
@@ -41,6 +42,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Module Tuning** | 1 | Tune drives, shields, lasers and weapons | 20 Industrial | – |
 | **Auxiliary Slot** | 2 | One extra fitting | 40 Industrial, 20 Combat | Module Tuning |
 | **Light Hull Yards** | 2 | Build the Kestrel | 60 Industrial | Component Assembly |
+| **Heavy Hull Yards** | 3 | Make heavy frames, and build the Aegis | 120 Industrial, 40 Combat | Light Hull Yards, Fusion Assembly |
+| **Explorer Hull Yards** | 3 | Build the Meridian | 100 Industrial, 60 Survey | Heavy Hull Yards |
 
 ### Exploration
 
@@ -87,4 +90,5 @@ See [where to find each kind of data](mining.md#research-data).
 | Exploring | Signal Triangulation, then Survey Probes |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
 | Making things | Basic Refining, then Component Assembly |
+| Getting a Meridian | Fusion Assembly, then Heavy Hull Yards and Explorer Hull Yards |
 | Trading | Brokerage, then Phase-Fold Jump Relays |

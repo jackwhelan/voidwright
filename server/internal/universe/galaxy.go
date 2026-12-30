@@ -1,6 +1,7 @@
 package universe
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"math"
@@ -114,6 +115,40 @@ type Galaxy struct {
 	Index    StarIndex
 }
 
+// rareOres are what tier III is made of that the Core and Frontier do not have.
+var rareOres = []catalog.ResourceID{catalog.ResourceAetherite, "iridium", "thorium"}
+
+// EnsureRareOres makes sure that a Meridian with tier II modules can reach each rare ore, or nobody
+// could ever build a tier III drive. An ore that chance left out goes to one of the furthest systems
+// it can reach. It mirrors ensureRareOres in src/sim-core/galaxy.ts.
+func EnsureRareOres(stars map[string]catalog.StarSystemDef) {
+	hull := catalog.Hulls[catalog.HullMeridian]
+	ly := math.Round(catalog.Modules["drive_t2"].JumpRangeLY*hull.JumpRangeMult*10) / 10
+	hazard := catalog.Modules["shield_t2"].HazardRating + hull.InnateHazardRating
+	near := []catalog.StarSystemDef{stars[catalog.CoreHomeSystemID]}
+	seen := map[string]bool{near[0].ID: true}
+	for i := 0; i < len(near); i++ {
+		for id, o := range stars {
+			if !seen[id] && o.HazardLevel <= hazard && math.Hypot(o.X-near[i].X, o.Y-near[i].Y) <= ly {
+				seen[id] = true
+				near = append(near, o)
+			}
+		}
+	}
+	slices.SortFunc(near, func(a, b catalog.StarSystemDef) int {
+		return cmp.Or(cmp.Compare(b.DistanceLY, a.DistanceLY), cmp.Compare(a.ID, b.ID))
+	})
+	next := 0
+	for _, ore := range rareOres {
+		if !slices.ContainsFunc(near, func(s catalog.StarSystemDef) bool { return slices.Contains(OresIn(s), ore) }) {
+			s := near[next]
+			s.ExtraOres = []catalog.ResourceID{ore}
+			stars[s.ID] = s
+			next++
+		}
+	}
+}
+
 // GenerateGalaxy makes the whole galaxy: the archipelago around Cradle, and a disc of spiral arms
 // around that. It matches generateGalaxy in src/sim-core/galaxy.ts.
 func GenerateGalaxy(worldSeed uint32) Galaxy {
@@ -133,6 +168,7 @@ func GenerateGalaxy(worldSeed uint32) Galaxy {
 func makeGalaxy(worldSeed uint32) GeneratedUniverse {
 	g, inner := catalog.Rules.Galaxy, catalog.Rules.Map.CellRadius
 	uni := GenerateArchipelago(worldSeed, inner)
+	EnsureRareOres(uni.Stars)
 	reach := int(math.Ceil(g.RadiusLY / g.CellLY))
 	for gx := -reach; gx <= reach; gx++ {
 		for gy := -reach; gy <= reach; gy++ {
