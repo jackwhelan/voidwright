@@ -257,7 +257,7 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 | At least half | 10% | 27% |
 | Enough | Nothing | **Nothing** |
 
-- **A basic outpost** will fill its stores in 6 to 9 hours, at the production plan's new and slower rates, with ore worth about 2,500 cr. One raid takes at most about 600 cr of that, or 2 hours of digging. Three take about 1,400 cr, or 3 to 5 hours.
+- **A basic outpost** will fill its stores in 6 to 9 hours, at the production plan's new and slower rates, with ore worth about 2,500 cr. One raid takes at most about 650 cr of that, or 2 hours of digging. Three take about 1,500 cr, or 3 to 5 hours.
 - **A city** digs ore worth about 29,000 cr in a 10-hour day. With one day's ore in store, one raid takes at most about 7,000 cr of it and three about 17,000. The exchange buys 36,000 cr a day from a 2-hour pilot, so even this is under half a day's sales.
 - Goods moved to a warehouse are safe, so AI haulers are also a defence.
 - With several holdings the raids spread out, because the same one is not hit twice in a row. A large empire is not raided more often than a small one.
@@ -470,7 +470,7 @@ A phone notification for a raid warning would help, but only if the player turns
 
 A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even both strongholds add no more than 6%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
 
-**Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 600 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
+**Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses at most about 650 cr of ore to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 
 ## Solo and server
 
