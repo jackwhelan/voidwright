@@ -172,7 +172,7 @@ Each step is playable and released by itself.
 4. **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [Plan](wear-and-wards.md#build-steps).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
-Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, ledger 2 with wear, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
+Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, [ship slots](shipyard.md#steps) (step 1 of ship building, so that wear is built only once), ledger 2 with wear, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
 
 Cradle stops selling in the same release that adds the recipes, never before.
 

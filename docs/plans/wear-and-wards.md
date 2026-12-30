@@ -88,7 +88,7 @@ The same. In solo Cradle sells the parts too.
 - Command: `SERVICE_SHIP { partId?, buy }`, and `SET_FLEET_SERVICE { buy }`.
 - Insurance ignores wear: a full service costs far less than any payout, so it is not worth abusing.
 
-If the ship builder's slots come first, wear goes on each part in a slot. If wear comes first, it goes on today's six places and moves along with them. **Better: wear after the slots**, to do this once.
+If the ship builder's slots come first, wear goes on each part in a slot. If wear comes first, it goes on today's six places and moves along with them. **Proposed: wear after the slots**, to do this once.
 
 # Very rare ores
 
