@@ -1,10 +1,11 @@
 # Expansion plans
 
-Nine plans that are really one system, and one for publishing the game:
+Ten plans that are really one system, and one for publishing the game:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
 - [Research](research.md): grows from 6 projects to 48 (26 are built), and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
+- [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind. Not built.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
@@ -64,7 +65,7 @@ Each phase is playable by itself and can be released separately.
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
 | **5. Production** (step 1 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
 | **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
-| **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
+| **6. Living colonies** | Much more impressive planets ([decisions](colonisation.md#more-impressive-planets)), surface building, supplies, expeditions with a crew, more events, and [NPC colonies and relays](npcs.md). | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 | **8. App stores** ([plan](app-stores.md)) | Account deletion, chat reporting, a privacy policy, then Google Play and Apple's App Store. | Large |
 
@@ -143,6 +144,9 @@ Scripted players found colonies and answer their events, but never explore for l
 | 22 | Does gear wear out? | **Yes, gently**: never below 70%, and it never breaks. |
 | 23 | What does insurance give back? | **Credits**, about 80% of the ship's value. |
 | 24 | How do players build ships? | **By filling slots on a chassis** with parts, after production. Each chassis keeps one strength of its own. |
+| 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map, with the biggest planets several times today's size. See [all the answers](colonisation.md#more-impressive-planets). |
+| 26 | What happens to a deleted player's holdings? | **An NPC takes over** stations, relays and colonies with over 100 people, under new names. See [NPCs](npcs.md). |
+| 27 | How common are NPC colonies and relays? | **Common near the Core, rare far out**, and always protected to suit where they are. |
 
 ## Design notes for later phases
 

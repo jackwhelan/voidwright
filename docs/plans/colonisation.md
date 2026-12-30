@@ -62,7 +62,7 @@ All of this comes from the planet's seed, like the rest of the map, so it needs 
 
 **Survey from orbit.** Fly into orbit and run a scan. You see a rough map and must choose where to focus three detailed passes: minerals, terrain or signals. You can't cover everything, so what you learn depends on your choices. Results can be sold as a survey report.
 
-**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and large ones about 400. It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
+**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and the biggest will have [several thousand](#planet-sizes). It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
 
 **Explore on the ground.** The map starts mostly hidden, and each player uncovers it for themselves.
 
@@ -75,7 +75,7 @@ All of this comes from the planet's seed, like the rest of the map, so it needs 
 **Found a settlement.** Choose any free hex you have explored. This is the big decision: near rich deposits, water, vents or ruins, but rarely all of them.
 
 - The settlement claims every hex within 2 steps, 19 in total. Its borders grow by one step at the Town and City stages.
-- Borders never overlap. New settlements must be at least 6 hexes from another player's, so there is always room to grow.
+- Borders never overlap. New settlements must be at least 6 hexes from any other. Two neighbours that close can't both grow to 3 steps, so borders grow only onto free land, and whoever grows first gets it.
 - Neighbours on one planet can trade by road, or race for the best remaining land.
 
 ## 3. Building on the surface
@@ -126,17 +126,62 @@ Events wait up to 24 hours. After that the governor chooses the safe option, so 
 
 **Raids.** Drones attack rich colonies outside the core. You get a warning, your buildings defend, and you can fly in to help. Damage needs repair, but buildings aren't lost.
 
-## More impressive planets (requested, not designed yet)
+## More impressive planets
 
-Planets are too basic as they stand and must become a lot more impressive in phase 6. **Settle these questions before starting the phase:**
+Planets were too basic, and phase 6 makes them a lot more impressive. Decided by Jack on 2026-12-30:
 
-1. **What matters most?** How planets look, what there is to do on them, or how grand a colony can become?
-2. **How should the surface look?** A richer hex map with drawn terrain, buildings, weather and day and night, or a 3D globe you can turn? 3D needs a graphics library and more from phones, and section 6 currently rules one out.
-3. **How big should a planet be?** Maps now have 160, 260 or 416 hexes. Bigger maps leave room for regions and more players, but also need more to find.
-4. **Should there be life?** Creatures and native peoples could react to you, trade or fight back. This adds the most character and the most writing.
-5. **How deep should exploring go?** Today it is one rover trip of a few minutes. It could become expeditions with a crew, equipment and underground levels.
-6. **Should each world have a landmark?** One big sight or mystery per planet makes it memorable, but needs many hand-made pieces to avoid repeats.
-7. **Should the planet change visibly?** Cities, roads, lights and pollution could be seen by everyone, from orbit too.
+| # | Question | Decision |
+|---|---|---|
+| 1 | What matters most? | **How grand a colony can become.** Exploring is already built, and colonies that need supplies give players a reason to trade. |
+| 2 | How should the surface look? | **A richer hex map**: drawn terrain, buildings, weather, and day and night, made by the [graphics engine](graphics.md) the game has. No 3D globe. |
+| 3 | How big should a planet be? | **It varies with the planet.** Today's maps become the small end, and the biggest planets are several times as wide and as tall. See [sizes](#planet-sizes). |
+| 4 | Should there be life? | **Creatures on some worlds**, met through rover sites and colony events. No native peoples. |
+| 5 | How deep should exploring go? | **Full expeditions**, with a crew and equipment chosen before landing. |
+| 6 | Should each world have a landmark? | **Only rare worlds**, about 1 planet in 12, from around a dozen designs made by hand. |
+| 7 | Should the planet change visibly? | **Yes, for everyone**: buildings and roads on the ground, and city lights from orbit. No pollution stains. |
+
+[NPC colonies and relays](npcs.md) have their own page.
+
+### Planet sizes
+
+A planet's radius already differs, from 14 to 28, and sets its map. Proposed sizes:
+
+| Radius | Map | Hexes | Share of planets |
+|---|---|---|---|
+| 14 to 16 | 16 × 10 | 160 | 14% |
+| 16 to 18.5 | 20 × 13 | 260 | 18% |
+| 18.5 to 22 | 26 × 16 | 416 (the biggest today) | 25% |
+| 22 to 26 | 52 × 32 | 1,664 | 29% |
+| 26 to 28 | 78 × 48 | 3,744 | 14% |
+
+- **Regions.** The two big sizes are split into regions, such as a mountain range, a sea or a desert, each with its own terrain and finds. Without them a big map is only more of the same.
+- **Getting around.** A rover trip covers only a small part of a big planet, so you pick a landing spot region by region. Full expeditions and their camps cross the rest.
+- **Scans.** A close pass covers a third of a planet today. On the big sizes that gives away too much at once, so a pass covers one region instead.
+- **Rewards.** Sites are placed by area, so a giant would hold about 340 of them. What a rover can carry still limits a trip, but research data and relics must be capped for each planet, not for each hex.
+- **Room.** Many more colonies fit, so big planets are where neighbours, roads and NPC colonies meet.
+- **Phones.** Only hexes in view are drawn, and the server sends big maps by region instead of whole.
+- **Planets already explored.** Explored ground and colonies are stored by hex number, so a new size would scramble them. A planet that anyone has explored or settled keeps its old map, unless the server starts a new world anyway.
+
+### Full expeditions
+
+The details here are proposals, to be tried out before they are fixed.
+
+- **Two kinds of trip.** The short rover trip stays free, for scouting. An expedition costs credits and supplies, lasts 15–20 minutes and reaches places a lone rover can't.
+- **Crew.** Up to three people, hired at a station or brought from your colonies. Each opens choices at sites: a geologist reads deposits, an engineer opens hatches and saves power, a medic treats injuries, and a guard deals with creatures.
+- **Equipment.** The lander has limited room, so a drill, spare power, medicine and cargo space compete.
+- **Camps.** Set one up to rest, store your haul and carry on later. You can stop at any step, so a session can still last 5 minutes.
+- **Underground.** Caves, hatches and fissures can open into a small second map, built like today's vaults.
+- **Failure.** You lose the haul and equipment. Crew are injured and need rest, but never die for good.
+- **Research.** Expedition Rovers (tier 3) allows more crew and equipment.
+
+### Creatures and landmarks
+
+- Creatures live on Garden and Ocean worlds, and on planets with **Native organisms**. They can be studied, avoided, scared off or fed. Colonies there get events about them.
+- A rare world's landmark is chosen by the planet's seed. It can be seen from orbit, has its own site to explore, and gives a bonus to a colony built near it.
+
+### What everyone sees
+
+The server sends each colony's stage and buildings to everyone who can see the planet. City lights and roads are worked out from those on the player's device, so they need no extra storage.
 
 ## 5. Keeping it manageable
 
@@ -159,8 +204,10 @@ Planets are too basic as they stand and must become a lot more impressive in pha
 1. **Different planets.** Types, conditions and traits, shown in the planet panel, with effects on current outposts.
 2. **Hex maps and surveying.** Terrain, deposits and the orbital scan.
 3. **Expeditions.** Rover, about 20 site encounters, and founding settlements.
-4. **Surface building.** Placing buildings on hexes replaces upgrade buttons.
+4. **Surface building.** Placing buildings on hexes replaces upgrade buttons, on the richer hex map, with buildings and city lights that everyone sees.
 5. **Living colonies.** Supplies, jobs, stages and about 25 events.
-6. **Governors, raids and specialisation.**
+6. **NPC colonies and relays.** See [their plan](npcs.md).
+7. **Full expeditions, creatures and landmarks.**
+8. **Governors, raids and specialisation.**
 
-Steps 1–3 are the test: if surveying and exploring a planet is fun by itself, the rest is worth building.
+Steps 1–3 are built and were the test: if surveying and exploring a planet is fun by itself, the rest is worth building.
