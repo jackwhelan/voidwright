@@ -956,7 +956,7 @@ func (w *World) Step(dt float64) {
 			w.escapeAmbushLocked(ps)
 			ps.Player.JumpTransit.Elapsed += dt
 			ps.Player.Shield = math.Min(stats.MaxShield, ps.Player.Shield+stats.ShieldRegen*0.5*dt)
-			if ps.Player.JumpTransit.Elapsed >= ps.Player.JumpTransit.Duration {
+			if ps.Player.JumpTransit.Elapsed >= ps.Player.JumpTransit.Duration && !w.passRelayLocked(ps, stats) {
 				w.completeTransitArrivalLocked(ps)
 			}
 			continue

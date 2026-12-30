@@ -3,10 +3,12 @@ package main
 import (
 	"bytes"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/net"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -70,13 +72,19 @@ func TestGiveCredits(t *testing.T) {
 		err := runCommand(args, ts.URL, secret, &out)
 		return out.String(), err
 	}
-	for want, args := range map[string][]string{
-		"Ace got 5 Ferrite Ore.": {"give-item", "ace", "ferrite", "5"}, "warehouse at Cradle Prime": {"give-item", "Ace", "SILICATE", "900"},
-		"Ace now sees the whole map.": {"reveal-map", "ace"}, "railgun_t4": {"list-items", "railgun"},
-		"Ace now jumps instantly": {"instant-jump", "Ace", "on"}, "Ace now jumps as normal.": {"instant-jump", "Ace", "off"},
+	for _, c := range []struct {
+		want string
+		args []string
+	}{ // in order, as the second fills the hold
+		{"Ace got 5 Ferrite Ore.", []string{"give-item", "ace", "ferrite", "5"}},
+		{"warehouse at Cradle Prime", []string{"give-item", "Ace", "SILICATE", "900"}},
+		{"Ace now sees the whole map.", []string{"reveal-map", "ace"}},
+		{"railgun_t4", []string{"list-items", "railgun"}},
+		{"Ace now jumps instantly", []string{"instant-jump", "Ace", "on"}},
+		{"Ace now jumps as normal.", []string{"instant-jump", "Ace", "off"}},
 	} {
-		if out, err := other(args...); err != nil || !strings.Contains(out, want) {
-			t.Errorf("%v = %q, %v", args, out, err)
+		if out, err := other(c.args...); err != nil || !strings.Contains(out, c.want) {
+			t.Errorf("%v = %q, %v", c.args, out, err)
 		}
 	}
 	for _, args := range [][]string{{"give-item", "Ace", "nothing"}, {"give-item", "Nobody", "ferrite"}, {"give-item", "Ace", "meridian", "2"},
@@ -100,5 +108,17 @@ func TestSimulateEconomyCommand(t *testing.T) {
 	var out bytes.Buffer
 	if err := runCommand([]string{"simulate-economy", "2", "1"}, "", "", &out); err != nil || !strings.Contains(out.String(), "2 players for 1 days") {
 		t.Fatalf("simulate = %q, %v", out.String(), err)
+	}
+}
+
+func TestDocsListEveryItem(t *testing.T) {
+	doc, err := os.ReadFile("../../../docs/DEPLOYMENT.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range catalog.Items() {
+		if row := "| " + it.Name + " | `" + it.ID + "` |"; !strings.Contains(string(doc), row) {
+			t.Errorf("docs/DEPLOYMENT.md needs the row %s", row)
+		}
 	}
 }

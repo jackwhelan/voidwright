@@ -1,6 +1,6 @@
 import { landmarkNote } from './landmark-ui';
 import { starById, starsNear } from '../sim-core/galaxy';
-import { computeJumpDurationSec, jumpFuelCost } from '../sim-core/queries';
+import { computeJumpDurationSec, getRelayToll, jumpFuelCost, relayLeg } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
 import type { ClusterSummary, RegionTrait, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
@@ -71,10 +71,31 @@ const STOP_SEC = 20;
 
 /**
  * The quickest way to a charted system through other charted ones, or null if this ship has none.
+ * It passes the systems in `via` on the way, in that order.
  * It counts on filling the tank on the way, as every system has Deuterium.
  */
-export function planRoute(snap: SimStateSnapshot, targetId: string): RouteLeg[] | null {
-  const start = snap.activeSystem.star;
+export function planRoute(snap: SimStateSnapshot, targetId: string, via: readonly string[] = []): RouteLeg[] | null {
+  const { stats } = snap;
+  const legs: RouteLeg[] = [];
+  let from = snap.activeSystem.star;
+  for (const id of [...via, targetId]) {
+    const part = quickestWay(snap, from, id);
+    if (!part) return null;
+    legs.push(...part);
+    from = part[part.length - 1].to;
+  }
+  let tank = snap.player.fuel;
+  for (const leg of legs) {
+    if (tank < leg.fuel) {
+      leg.refuel = true;
+      tank = stats.maxFuel;
+    }
+    tank -= leg.fuel;
+  }
+  return legs;
+}
+
+function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: string): RouteLeg[] | null {
   if (targetId === start.id || !snap.chartedSystemIds.has(targetId)) return null;
   const { stats } = snap;
   const relays = new Map<string, string[]>();
@@ -121,15 +142,61 @@ export function planRoute(snap: SimStateSnapshot, targetId: string): RouteLeg[] 
   if (!via.has(targetId)) return null;
   const legs: RouteLeg[] = [];
   for (let id = targetId; id !== start.id; id = via.get(id)!.from) legs.unshift(via.get(id)!.leg);
-  let tank = snap.player.fuel;
-  for (const leg of legs) {
-    if (tank < leg.fuel) {
-      leg.refuel = true;
-      tank = stats.maxFuel;
-    }
-    tank -= leg.fuel;
-  }
   return legs;
+}
+
+export interface RelayRoad {
+  legs: RouteLeg[];
+  distanceLY: number;
+  fuel: number;
+  seconds: number;
+  toll: number;
+  owners: string[];
+}
+
+/** The first part of a route that relays can cover in one go with the fuel and credits at hand, or null. */
+export function relayRoad(snap: SimStateSnapshot, route: readonly RouteLeg[]): RelayRoad | null {
+  const road: RelayRoad = { legs: [], distanceLY: 0, fuel: 0, seconds: 0, toll: 0, owners: [] };
+  let from = snap.activeSystem.star.id;
+  for (const leg of route.slice(0, RULES.travel.maxRelayStops)) {
+    const toll = leg.relay ? getRelayToll(snap, from, leg.to.id) : null;
+    if (!toll || road.fuel + leg.fuel > snap.player.fuel || road.toll + toll.credits > snap.player.credits) break;
+    road.legs.push(leg);
+    road.distanceLY += leg.distanceLY;
+    road.fuel += leg.fuel;
+    road.seconds += leg.seconds;
+    road.toll += toll.credits;
+    road.owners = [...new Set([...road.owners, ...toll.owners])];
+    from = leg.to.id;
+  }
+  return road.legs.length > 1 ? road : null;
+}
+
+/** What is left of a trip that goes on through more relays, or null on any other. */
+export function roadAhead(snap: SimStateSnapshot): { stars: StarSystemDef[]; seconds: number } | null {
+  const transit = snap.player.jumpTransit;
+  if (!transit?.stops?.length) return null;
+  const stars = [transit.targetSystemId, ...transit.stops.map((s) => s.systemId)]
+    .map((id) => starById(snap.knownStars, id))
+    .filter((s) => s !== undefined);
+  let seconds = transit.duration - transit.elapsed;
+  for (let i = 1; i < stars.length; i++) seconds += relayLeg(stars[i - 1], stars[i], snap.stats.fuelPerLY).seconds;
+  return { stars, seconds };
+}
+
+/** Adds a stop where it makes a path least longer, or takes it out if it is there already. */
+export function toggleStop(stops: readonly string[], id: string, startId: string, endId: string, stars: readonly StarSystemDef[]): string[] {
+  if (stops.includes(id)) return stops.filter((s) => s !== id);
+  const at = (s: string) => starById(stars, s)!;
+  const ly = (a: string, b: string) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);
+  const path = [startId, ...stops, endId];
+  let best = 1;
+  let least = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const extra = ly(path[i - 1], id) + ly(id, path[i]) - ly(path[i - 1], path[i]);
+    if (extra < least) [best, least] = [i, extra];
+  }
+  return [...stops.slice(0, best - 1), id, ...stops.slice(best - 1)];
 }
 
 const bookmarksKey = (seed: number) => `voidwright_bookmarks_${seed}`;

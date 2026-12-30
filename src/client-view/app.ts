@@ -73,7 +73,7 @@ import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from 
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
-import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RouteLeg, saveBookmarks, TRAIT_INFO } from './starmap';
+import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, type RouteLeg, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -194,7 +194,12 @@ export class VoidwrightApp {
   private bookmarkSeed: number | null = null;
   /** Where the pilot is going, one jump at a time. */
   private routeTargetId: string | null = null;
-  private route: { key: string; legs: RouteLeg[] | null; stars: StarSystemDef[] } = { key: '', legs: null, stars: [] };
+  /** Relays the pilot has chosen to pass on the way to `viaFor`, and whether they are choosing now. */
+  private via: string[] = [];
+  private viaFor: string | null = null;
+  private pickingPath = false;
+  private lastTouchEnd = -Infinity;
+  private route: { key: string; legs: RouteLeg[] | null; road: RelayRoad | null; stars: StarSystemDef[] } = { key: '', legs: null, road: null, stars: [] };
   private lastCargoKey = '';
   private lastMilestonesKey = '';
   private lastEventsKey = '';
@@ -352,19 +357,111 @@ export class VoidwrightApp {
   /** The way to the selected system when one jump will not do, or null. */
   private routeTo(snap: SimStateSnapshot): RouteLeg[] | null {
     const target = starById(snap.knownStars, this.selectedStarId);
-    const key = `${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
+    if (this.viaFor !== this.selectedStarId) {
+      this.viaFor = this.selectedStarId;
+      this.via = [];
+      this.pickingPath = false;
+    }
+    const tolls = (snap.multiplayer?.sharedStructures ?? []).reduce((n, st) => n + (st.hasJumpRelay ? st.tollCredits : 0), 0);
+    const key = `${this.via.join()}:${this.pickingPath}:${tolls}:${Math.floor(snap.player.credits)}:${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
     if (key !== this.route.key) {
-      const direct = !target || snap.player.jumpTransit || target.id === snap.currentSystemId || assessJumpFromSnapshot(snap, target.id).canJump;
-      const legs = direct ? null : planRoute(snap, target.id);
+      const direct = !target || snap.player.jumpTransit || target.id === snap.currentSystemId || (this.via.length === 0 && assessJumpFromSnapshot(snap, target.id).canJump);
+      const legs = direct ? null : planRoute(snap, target.id, this.via);
       const way = legs && legs.length > 1 ? legs : null;
-      this.route = { key, legs: way, stars: way?.map((l) => l.to) ?? [] };
+      this.route = { key, legs: way, road: way && relayRoad(snap, way), stars: way?.map((l) => l.to) ?? [] };
     }
     return this.route.legs;
+  }
+
+  /** Comes out at the next relay instead of travelling on. */
+  private stopRoad(): void {
+    this.dispatch({ type: 'CANCEL_JUMP' });
+    this.renderHud(this.transport.getSnapshot(), true);
   }
 
   private startRoute(targetId: string, leg: RouteLeg): void {
     this.routeTargetId = targetId;
     this.requestJump(leg.to.id);
+  }
+
+  /** Travels a chain of relays in one go. As with one jump, leaving insurance coverage takes a second press. */
+  private startRoad(targetId: string, road: RelayRoad): void {
+    const snap = this.transport.getSnapshot();
+    const stops = road.legs.map((l) => l.to);
+    const end = stops[stops.length - 1];
+    const warning = this.roadWarning(snap, road);
+    if (warning && this.confirmJumpStarId !== end.id) {
+      this.confirmJumpStarId = end.id;
+      this.showToast(`${warning} Press again to confirm.`, 'warn');
+      this.renderHud(snap, true);
+      return;
+    }
+    this.confirmJumpStarId = null;
+    this.routeTargetId = targetId;
+    this.pickingPath = false;
+    this.dispatch({ type: 'JUMP_SYSTEM', targetSystemId: end.id, via: stops.slice(0, -1).map((s) => s.id), maxTollCredits: road.toll });
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** A ship can be made to come out at any stop, so the first one without coverage counts. */
+  private roadWarning(snap: SimStateSnapshot, road: RelayRoad): string | null {
+    for (const { to } of road.legs) {
+      const warning = getInsuranceWarning(snap, to);
+      if (warning?.leavingCoverage) return warning.message;
+    }
+    return null;
+  }
+
+  /** The buttons for a route, for the panel (`act`) or the bar on a phone (`tap`). */
+  private routeButtons(snap: SimStateSnapshot, legs: readonly RouteLeg[], prefix: 'act' | 'tap'): string {
+    const road = this.route.road;
+    const next = legs[0].to;
+    const end = road?.legs[road.legs.length - 1].to;
+    const ready = assessJumpFromSnapshot(snap, next.id).canJump;
+    const confirming = Boolean(road && this.confirmJumpStarId === end!.id && this.roadWarning(snap, road));
+    const travel = road
+      ? `<button id="${prefix}-road" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button">${confirming ? 'Travel Uninsured!' : prefix === 'tap' ? `Travel ${road.legs.length} relays` : `Travel ${road.legs.length} relays: ${escapeHtml(end!.name)}`}</button>`
+      : '';
+    const path = legs.some((l) => l.relay)
+      ? `<button id="${prefix}-path" class="vw-btn vw-btn-ghost" type="button" aria-pressed="${this.pickingPath}">${this.pickingPath ? 'Done' : 'Change path'}</button>`
+      : '';
+    const reset = this.via.length > 0 ? `<button id="${prefix}-path-reset" class="vw-btn vw-btn-ghost" type="button">Quickest path</button>` : '';
+    return `${travel}<button id="${prefix}-route" class="vw-btn ${road ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="button" ${ready ? '' : 'disabled'}>Next: ${escapeHtml(next.name)}</button>${path}${reset}`;
+  }
+
+  private bindRouteButtons(root: HTMLElement, targetId: string, legs: readonly RouteLeg[], prefix: 'act' | 'tap'): void {
+    const on = (id: string, act: () => void) => root.querySelector(`#${prefix}-${id}`)?.addEventListener('click', act);
+    const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
+    on('road', () => this.route.road && this.startRoad(targetId, this.route.road));
+    on('route', () => this.startRoute(targetId, legs[0]));
+    on('path', () => {
+      this.pickingPath = !this.pickingPath;
+      redraw();
+    });
+    on('path-reset', () => {
+      this.via = [];
+      redraw();
+    });
+  }
+
+  /** While a path is being chosen, a tap on a relay puts it on the path or takes it off. */
+  private pickStop(snap: SimStateSnapshot, id: string): void {
+    const end = this.selectedStarId!;
+    if (id === end || id === snap.currentSystemId) return;
+    if (!snap.relayLinks.some((l) => l.fromSystemId === id || l.toSystemId === id)) {
+      this.showToast('Only a relay you can use can be on the path.', 'info');
+      return;
+    }
+    const via = toggleStop(this.via, id, snap.currentSystemId, end, snap.knownStars);
+    if (!planRoute(snap, end, via)) {
+      this.showToast('No route leads through that relay.', 'info');
+      return;
+    }
+    this.via = via;
+  }
+
+  private roadSummary(road: RelayRoad, timeScale: number): string {
+    return `${road.legs.length} relays in one go · ${road.distanceLY.toFixed(0)} LY · ${road.fuel} fuel · ${formatEta(road.seconds / Math.max(0.5, timeScale))}${road.toll > 0 ? ` · toll ${road.toll.toLocaleString()} cr` : ''}`;
   }
 
   private routeSummary(legs: readonly RouteLeg[], timeScale: number): string {
@@ -374,10 +471,13 @@ export class VoidwrightApp {
 
   private routeHtml(snap: SimStateSnapshot, legs: readonly RouteLeg[]): string {
     const shown = legs.slice(0, 8);
+    const road = this.route.road;
     return `
       <div class="vw-route" data-testid="route">
         <div class="vw-kv-label">ROUTE</div>
-        <div class="text-amber">${escapeHtml(this.routeSummary(legs, snap.timeScale))}</div>
+        ${road?.legs.length === legs.length ? '' : `<div class="text-amber">${escapeHtml(this.routeSummary(legs, snap.timeScale))}</div>`}
+        ${road ? `<div class="text-teal" data-testid="road">${escapeHtml(this.roadSummary(road, snap.timeScale))}${road.owners.length > 0 ? ` to ${escapeHtml(road.owners.join(', '))}` : ''}</div>` : ''}
+        ${this.pickingPath ? '<div class="text-teal">Pick relays on the map to pass on the way. Pick one again to take it off.</div>' : ''}
         <ol>${shown
           .map((l) => {
             const eta = formatEta(l.seconds / Math.max(0.5, snap.timeScale));
@@ -803,6 +903,8 @@ export class VoidwrightApp {
       this.renderHud(this.transport.getSnapshot(), true);
     });
 
+    document.getElementById('btn-transit-stop')?.addEventListener('click', () => this.stopRoad());
+
     document.getElementById('btn-transit-map')?.addEventListener('click', () => {
       this.setMode('archipelago');
     });
@@ -893,7 +995,8 @@ export class VoidwrightApp {
     window.addEventListener('mouseup', (e) => {
       if (e.button !== 0 || !this.isDragging) return;
       this.isDragging = false;
-      if (!this.dragMoved) this.handleLeftClick(canvas, e);
+      // A phone follows each touch with a mouse click of its own, which has been handled already.
+      if (!this.dragMoved && performance.now() - this.lastTouchEnd > 700) this.handleLeftClick(canvas, e);
     });
 
     canvas.addEventListener('dblclick', (e) => this.handleDoubleClick(canvas, e));
@@ -991,6 +1094,7 @@ export class VoidwrightApp {
     );
 
     canvas.addEventListener('touchend', (e) => {
+      this.lastTouchEnd = performance.now();
       if (e.touches.length === 0 && this.isDragging && !this.dragMoved && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
         const now = performance.now();
@@ -1432,7 +1536,9 @@ export class VoidwrightApp {
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
-      this.selectedStarId = hit?.id ?? null;
+      if (this.pickingPath && this.selectedStarId) {
+        if (hit) this.pickStop(snap, hit.id);
+      } else this.selectedStarId = hit?.id ?? null;
       this.renderHud(snap, true);
     }
   }
@@ -1469,7 +1575,7 @@ export class VoidwrightApp {
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
-      if (hit && hit.id !== snap.currentSystemId) {
+      if (!this.pickingPath && hit && hit.id !== snap.currentSystemId) {
         this.selectedStarId = hit.id;
         this.requestJump(hit.id);
         this.renderHud(this.transport.getSnapshot(), true);
@@ -1491,7 +1597,7 @@ export class VoidwrightApp {
     } else {
       const mPos = this.renderer.screenToMap(sx, sy, this.cam);
       const hit = this.renderer.hitTestMap(mPos.x, mPos.y, snap, this.cam);
-      if (hit && hit.id !== snap.currentSystemId) {
+      if (!this.pickingPath && hit && hit.id !== snap.currentSystemId) {
         this.selectedStarId = hit.id;
         if (this.requestJump(hit.id)) this.setMode('system');
         return;
@@ -1568,15 +1674,22 @@ export class VoidwrightApp {
       this.bookmarks = loadBookmarks(snap.worldSeed);
       this.routeTargetId = null;
     }
+    if (this.via.length > 0 && inTransit) {
+      // Relays already on this trip need no visit after it.
+      const transit = snap.player.jumpTransit!;
+      const passed = [transit.targetSystemId, ...(transit.stops ?? []).map((s) => s.systemId)];
+      this.via = this.via.filter((id) => !passed.includes(id));
+    }
     if (this.routeTargetId && inTransit) {
       // A stop on the way is not where the pilot is going.
       if (snap.player.jumpTransit?.targetSystemId === this.routeTargetId) this.routeTargetId = null;
       else this.selectedStarId = this.routeTargetId;
     }
     if (this.mode === 'archipelago') this.routeTo(snap);
-    this.renderer.route = this.mode === 'archipelago' ? this.route.stars : [];
+    this.renderer.route = this.mode === 'archipelago' ? (roadAhead(snap)?.stars ?? this.route.stars) : [];
+    this.renderer.via = this.via;
     this.renderer.bookmarks = this.bookmarks;
-    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.hoveredStarId, this.combat.active ? this.combat.angle : null);
+    this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.icons.update(this.renderer.art);
     this.uiAccumulator += dt;
@@ -1756,10 +1869,12 @@ export class VoidwrightApp {
               : 'LIGHTSPEED TRANSIT';
           modeEl.className = `vw-section-label ${transit.isGulfCrossing && !transit.isRelayJump ? 'text-amber' : 'text-teal'}`;
         }
-        this.setText('transit-eta-val', `ETA ${formatEta(etaSec)}`);
+        const ahead = roadAhead(snap);
+        document.getElementById('btn-transit-stop')?.classList.toggle('hidden', !ahead);
+        this.setText('transit-eta-val', `ETA ${formatEta(ahead ? ahead.seconds / Math.max(0.5, snap.timeScale) : etaSec)}`);
         this.setText(
           'transit-route-line',
-          `${transit.fromSystemName}  →  ${transit.targetSystemName} (${transit.targetClusterName})`,
+          `${transit.fromSystemName}  →  ${transit.targetSystemName} ${ahead ? ` →  ${ahead.stars.length > 2 ? `${ahead.stars.length - 2} more  →  ` : ''}${ahead.stars[ahead.stars.length - 1].name}` : `(${transit.targetClusterName})`}`,
         );
         this.setText('transit-dist-meta', `${distRemaining.toFixed(1)} / ${transit.distanceLY.toFixed(1)} LY left`);
         this.setText('transit-vel-meta', `${velLY.toFixed(2)} LY/s`);
@@ -2101,14 +2216,15 @@ export class VoidwrightApp {
       this.landmarkOpen ||
       Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
 
-    const setFabOffset = (up: boolean) => {
+    const setFabOffset = (up: boolean, tall = false) => {
+      const clear = tall ? 210 : 164;
       // The system view already follows the ship.
       const onMap = this.mode === 'archipelago';
       recenterBtn?.classList.toggle('hidden', !onMap);
       const combatBtn = document.getElementById('btn-combat');
-      if (combatBtn) combatBtn.style.bottom = up && window.innerWidth <= 900 ? '164px' : '';
-      if (recenterBtn) recenterBtn.style.bottom = up ? '164px' : '54px';
-      if (pingFab) pingFab.style.bottom = `${(up ? 164 : 54) + (onMap ? 46 : 0)}px`;
+      if (combatBtn) combatBtn.style.bottom = up && window.innerWidth <= 900 ? `${clear}px` : '';
+      if (recenterBtn) recenterBtn.style.bottom = `${up ? clear : 54}px`;
+      if (pingFab) pingFab.style.bottom = `${(up ? clear : 54) + (onMap ? 46 : 0)}px`;
     };
 
     if (hideAll) {
@@ -2130,7 +2246,7 @@ export class VoidwrightApp {
       const route = this.routeTo(snap);
       const key = `tap-map:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
       bar.classList.remove('hidden');
-      setFabOffset(true);
+      setFabOffset(true, Boolean(route));
       if (!force && key === this.lastTapBarKey) return;
       this.lastTapBarKey = key;
 
@@ -2140,7 +2256,11 @@ export class VoidwrightApp {
       const subText = assess.canJump
         ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ETA ${etaStr}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} HULL` : ''}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
         : route
-          ? `Route: ${this.routeSummary(route, snap.timeScale)}`
+          ? this.pickingPath
+            ? 'Pick relays on the map to pass on the way'
+            : this.route.road
+              ? this.roadSummary(this.route.road, snap.timeScale)
+              : `Route: ${this.routeSummary(route, snap.timeScale)}`
           : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason ?? 'Unavailable'}`;
 
       bar.innerHTML = `
@@ -2155,11 +2275,11 @@ export class VoidwrightApp {
         <div class="vw-tap-actions">
           ${
             next
-              ? `<button id="tap-route" class="vw-btn vw-btn-accent" type="button" ${assessJumpFromSnapshot(snap, next.to.id).canJump ? '' : 'disabled'}>Next: ${escapeHtml(next.to.name)}</button>`
+              ? this.routeButtons(snap, route!, 'tap')
               : `<button id="tap-jump" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button" ${assess.canJump ? '' : 'disabled'}>${confirming ? 'Jump Uninsured!' : `Jump (${etaStr})`}</button>`
           }
           <button id="tap-mark" class="vw-btn vw-btn-ghost" type="button" aria-pressed="${this.bookmarks.has(star.id)}">${this.bookmarks.has(star.id) ? 'Unmark' : 'Bookmark'}</button>
-          <button id="tap-ping" class="vw-btn vw-btn-ghost" type="button">Ping</button>
+          ${route ? '' : '<button id="tap-ping" class="vw-btn vw-btn-ghost" type="button">Ping</button>'}
         </div>
       `;
       bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
@@ -2167,7 +2287,7 @@ export class VoidwrightApp {
         this.renderHud(this.transport.getSnapshot(), true);
       });
       bar.querySelector('#tap-mark')?.addEventListener('click', () => this.toggleBookmark(star.id));
-      bar.querySelector('#tap-route')?.addEventListener('click', () => this.startRoute(star.id, next!));
+      if (route) this.bindRouteButtons(bar, star.id, route, 'tap');
       bar.querySelector('#tap-jump')?.addEventListener('click', () => {
         if (this.requestJump(star.id)) this.setMode('system');
       });
@@ -2609,6 +2729,7 @@ export class VoidwrightApp {
       const disc = snap.multiplayer?.discoveries?.[star.id];
       const transit = snap.player.jumpTransit;
       const route = this.routeTo(snap);
+      const ahead = roadAhead(snap);
       const next = route?.[0];
       const unreached = !route && assess.distanceLY > snap.stats.jumpRangeLY && !assess.isRelayLinked && snap.chartedSystemIds.has(star.id);
       const canStart = next ? assessJumpFromSnapshot(snap, next.to.id) : null;
@@ -2616,7 +2737,7 @@ export class VoidwrightApp {
       const trait = star.trait ? TRAIT_INFO[star.trait] : null;
       const note = landmarkNote(snap, star.id);
       const nebula = landmarksIn(snap).clouded.get(star.id);
-      const key = `map:${star.id}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? Math.ceil(transit.duration - transit.elapsed) : 0}`;
+      const key = `map:${star.id}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
@@ -2644,7 +2765,7 @@ export class VoidwrightApp {
         </div>
         ${
           transit
-            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${escapeHtml(transit.targetSystemName)} (ETA ${formatEta((transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale))}).</p>`
+            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${escapeHtml(transit.targetSystemName)} (ETA ${formatEta((transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale))}).${ahead ? ` Then on to ${escapeHtml(ahead.stars[ahead.stars.length - 1].name)}, in ${formatEta(ahead.seconds / Math.max(0.5, snap.timeScale))}.` : ''}</p>`
             : star.id === snap.currentSystemId
               ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${scanRangeHere(snap).toFixed(0)} LY.</p>`
               : route
@@ -2661,9 +2782,9 @@ export class VoidwrightApp {
         <div class="vw-action-row">
           ${
             transit
-              ? `<button id="act-enter-sys" class="vw-btn vw-btn-accent">View Lightspeed Tunnel</button>`
+              ? `<button id="act-enter-sys" class="vw-btn vw-btn-accent">View Lightspeed Tunnel</button>${ahead ? '<button id="act-stop-road" class="vw-btn vw-btn-ghost">Stop at next relay</button>' : ''}`
               : next
-                ? `<button id="act-route" class="vw-btn vw-btn-accent" ${canStart?.canJump ? '' : 'disabled'}>Next: ${escapeHtml(next.to.name)}</button>`
+                ? this.routeButtons(snap, route!, 'act')
               : star.id !== snap.currentSystemId
                 ? `<button id="act-jump-star" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" ${assess.canJump ? '' : 'disabled'}>${confirming ? 'Jump Uninsured!' : `Jump (${etaStr})`}</button>`
                 : `<button id="act-enter-sys" class="vw-btn vw-btn-accent">Return to System View</button>`
@@ -2673,7 +2794,8 @@ export class VoidwrightApp {
         </div>
       `;
       body.querySelector('#act-mark')?.addEventListener('click', () => this.toggleBookmark(star.id));
-      body.querySelector('#act-route')?.addEventListener('click', () => this.startRoute(star.id, next!));
+      if (route) this.bindRouteButtons(body, star.id, route, 'act');
+      body.querySelector('#act-stop-road')?.addEventListener('click', () => this.stopRoad());
       body.querySelector('#act-jump-star')?.addEventListener('click', () => {
         if (this.requestJump(star.id)) this.setMode('system');
       });

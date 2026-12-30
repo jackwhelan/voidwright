@@ -110,7 +110,7 @@ Press `M`, or tap **Map** on a phone. Zoom out far enough and you see the whole 
 - **Search** by the name of a system, cluster or region. It is in the list beside the map, or under **Contacts** on a phone. Three letters or more also find systems you have not charted.
 - **Planets.** The number after a system's name is how many planets it has. A dashed gold ring marks those with 8 or more. Search for "10 planets" to list the charted systems with that many. You have to chart a system to see its number.
 - **Bookmark** a system to mark it with a flag and keep it at the top of the list. Bookmarks stay on your device.
-- **Routes.** Choose a charted system that is too far for one jump. The map draws the quickest way there through systems you have charted, using relays where it can, with the distance, fuel and time. Press **Next** to make each jump. Your destination stays selected, and the route says where to fill your tank first.
+- **Routes.** Choose a charted system that is too far for one jump. The map draws the quickest way there through systems you have charted, using relays where it can, with the distance, fuel and time. Press **Next** to make each jump, or [travel a chain of relays](#travelling-a-chain-of-relays) in one go. Your destination stays selected, and the route says where to fill your tank first.
 
 If no route is found, chart more systems on the way.
 
@@ -163,5 +163,22 @@ Relay jumps ignore your jump range, burn 65% less fuel and take 70% less time.
 You can use your own relays and any public one. Owners may charge a toll of up to 50,000 cr. You pay at each end that belongs to someone else, and Cradle is always free. The map shows the toll before you jump, and you never pay more than it showed.
 
 Repaired [Precursor relays](#dead-relays) reach 220 LY and never charge a toll.
+
+### Travelling a chain of relays
+
+You can pass several linked relays in one go, without stopping at each:
+
+1. Open the map and choose a system at the far end of the chain.
+2. If your fuel and credits last for two relays or more, press **Travel 3 relays** (or however many there are). The panel shows the total distance, fuel, time and tolls.
+3. To go another way, press **Change path** and pick relays on the map. An orange ring marks each one you chose. Pick it again to take it off, or press **Quickest path** to start over.
+
+- It costs the same as making each jump yourself. You only save the stops.
+- You need the fuel for the whole trip before you leave. If your tank is too small, the trip ends at the last relay you can reach.
+- Fuel and tolls are taken as each jump starts, so you never pay for a relay you do not use.
+- Press **Stop at next relay** to come out early.
+- If a relay on the way closes, or its toll goes up, you come out at the one before it.
+- Nothing can attack you between relays.
+
+A tier III tank lasts for about 310 LY of relays in a Meridian, and less in other ships.
 
 You can build one yourself: see [Stations](stations.md#jump-relays).

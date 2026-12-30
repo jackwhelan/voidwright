@@ -513,6 +513,13 @@ type AimState struct {
 	Firing bool    `json:"firing"`
 }
 
+// RelayStop is a relay a ship travels on to without stopping at the ones before it.
+type RelayStop struct {
+	SystemID string `json:"systemId"`
+	// TollCredits is the most the jump there may charge; it is only paid as that jump starts.
+	TollCredits int64 `json:"tollCredits,omitempty"`
+}
+
 type JumpSpoolState struct {
 	TargetSystemID  string  `json:"targetSystemId"`
 	Remaining       float64 `json:"remaining"`
@@ -524,6 +531,8 @@ type JumpSpoolState struct {
 	TollCredits int64 `json:"tollCredits,omitempty"`
 	// HullCost is what a fling by a black hole takes from the hull on departure.
 	HullCost float64 `json:"hullCost,omitempty"`
+	// Stops are the relays to travel on to after the first jump.
+	Stops []RelayStop `json:"stops,omitempty"`
 }
 
 type JumpTransitState struct {
@@ -541,6 +550,8 @@ type JumpTransitState struct {
 	Duration          float64 `json:"duration"`
 	IsGulfCrossing    bool    `json:"isGulfCrossing"`
 	IsRelayJump       bool    `json:"isRelayJump,omitempty"`
+	// Stops are the relays still to travel on to after this jump.
+	Stops []RelayStop `json:"stops,omitempty"`
 }
 
 type ComputedShipStats struct {

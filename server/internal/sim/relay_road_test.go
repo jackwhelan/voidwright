@@ -1,0 +1,149 @@
+package sim
+
+import (
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
+)
+
+const (
+	relaySysC = "cluster-vela-2"
+	road      = `{"type":"JUMP_SYSTEM","via":["` + relaySysB + `"],"targetSystemId":"` + relaySysC + `"`
+)
+
+// roadWorld is tollWorld with a third relay further on. The trip costs 100+40 and then 40+7.
+func roadWorld(t *testing.T) (*World, *PlayerSession) {
+	w := tollWorld(t)
+	relay(w, "c", relaySysC, "issuer", 7)
+	ps := w.players["worker"]
+	ps.Charted[relaySysC] = true
+	return w, ps
+}
+
+func untilStop(t *testing.T, w *World, ps *PlayerSession, sysID string) {
+	t.Helper()
+	for i := 0; i < 20000 && (ps.Player.JumpSpool != nil || ps.Player.JumpTransit != nil); i++ {
+		w.Step(0.05)
+	}
+	if ps.CurrentSystemID != sysID || ps.Player.JumpTransit != nil {
+		t.Fatalf("came out in %s, want %s", ps.CurrentSystemID, sysID)
+	}
+}
+
+func untilPast(t *testing.T, w *World, ps *PlayerSession) {
+	t.Helper()
+	for i := 0; i < 20000; i++ {
+		if jt := ps.Player.JumpTransit; jt != nil && jt.TargetSystemID == relaySysC {
+			return
+		}
+		w.Step(0.05)
+	}
+	t.Fatal("never travelled on")
+}
+
+func TestRelayRoadChargesEachJumpAsItStarts(t *testing.T) {
+	w, ps := roadWorld(t)
+	stats := w.computeStats(ps)
+	first := relayFuel(w.stars[frontierSys], w.stars[relaySysB], stats)
+	second := relayFuel(w.stars[relaySysB], w.stars[relaySysC], stats)
+	refuse(t, w, "worker", road+`,"maxTollCredits":186}`)
+	do(t, w, "worker", road+`,"maxTollCredits":187}`)
+	run(w, 2, 0.05)
+	if wantCredits(t, w, "worker", 860); ps.Player.Fuel != float64(100-first) {
+		t.Fatalf("fuel after the first jump = %v", ps.Player.Fuel)
+	}
+	if ps.Player.JumpTransit.TargetSystemID != relaySysB || len(ps.Player.JumpTransit.Stops) != 1 {
+		t.Fatalf("transit %+v", ps.Player.JumpTransit)
+	}
+	untilPast(t, w, ps)
+	if ps.CurrentSystemID != frontierSys {
+		t.Error("the ship was in the middle system")
+	}
+	untilStop(t, w, ps, relaySysC)
+	if wantCredits(t, w, "worker", 813); ps.Player.Fuel != float64(100-first-second) {
+		t.Errorf("fuel at the end = %v, want %d", ps.Player.Fuel, 100-first-second)
+	}
+}
+
+func TestRelayRoadEndsWhereTheWayChanges(t *testing.T) {
+	for name, change := range map[string]func(*World, *PlayerSession){
+		"closed":  func(w *World, _ *PlayerSession) { w.sharedStructures[2].AccessMode = catalog.AccessPrivate },
+		"removed": func(w *World, _ *PlayerSession) { w.sharedStructures = w.sharedStructures[:2] },
+		"dearer":  func(w *World, _ *PlayerSession) { w.sharedStructures[2].TollCredits = 8 },
+		"broke":   func(_ *World, ps *PlayerSession) { ps.Player.Credits = 46 },
+		"dry":     func(_ *World, ps *PlayerSession) { ps.Player.Fuel = 0 },
+	} {
+		t.Run(name, func(t *testing.T) {
+			w, ps := roadWorld(t)
+			do(t, w, "worker", road+"}")
+			run(w, 2, 0.05)
+			change(w, ps)
+			credits, fuel := ps.Player.Credits, ps.Player.Fuel
+			untilStop(t, w, ps, relaySysB)
+			if ps.Player.Credits != credits || ps.Player.Fuel != fuel {
+				t.Error("charged for a jump that was not made")
+			}
+		})
+	}
+}
+
+func TestRelayRoadCanBeCutShort(t *testing.T) {
+	w, ps := roadWorld(t)
+	do(t, w, "worker", road+"}")
+	run(w, 2, 0.05)
+	do(t, w, "worker", `{"type":"CANCEL_JUMP"}`)
+	untilStop(t, w, ps, relaySysB)
+	wantCredits(t, w, "worker", 860)
+}
+
+func TestRelayRoadRefusals(t *testing.T) {
+	w, ps := roadWorld(t)
+	try := func(why string) {
+		t.Helper()
+		refuse(t, w, "worker", road+"}")
+		if ps.Player.JumpSpool != nil {
+			t.Errorf("%s: the drive is charging", why)
+		}
+	}
+	ps.Player.Credits = 186
+	try("tolls")
+	ps.Player.Credits, ps.Player.Fuel = 1000, 1
+	try("fuel")
+	ps.Player.Fuel = 100
+	ps.Charted[relaySysB] = false
+	try("uncharted")
+	ps.Charted[relaySysB] = true
+	w.sharedStructures[1].AccessMode = catalog.AccessPrivate
+	try("private")
+	long := `{"type":"JUMP_SYSTEM","targetSystemId":"` + relaySysC + `","via":["` + relaySysB + `"`
+	for range catalog.Rules.Travel.MaxRelayStops {
+		long += `,"` + relaySysB + `"`
+	}
+	refuse(t, w, "worker", long+"]}")
+	refuse(t, w, "worker", `{"type":"JUMP_SYSTEM","targetSystemId":"nowhere","via":["`+relaySysB+`"]}`)
+}
+
+func TestRelayRoadSurvivesARestart(t *testing.T) {
+	w, ps := roadWorld(t)
+	do(t, w, "worker", road+"}")
+	run(w, 2, 0.05)
+	js, transit := w.marshalPlayerState(ps)
+	open := storetest.New(t)
+	st := open()
+	if _, err := NewWorld(42077, 20, st); err != nil { // marks the store as this map's
+		t.Fatal(err)
+	}
+	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "worker", Callsign: "worker", CurrentSystemID: frontierSys, StateJSON: js, InTransitJSON: transit}); err != nil {
+		t.Fatal(err)
+	}
+	again, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jt := again.players["worker"].Player.JumpTransit
+	if jt == nil || jt.TargetSystemID != relaySysB || len(jt.Stops) != 1 || jt.Stops[0] != (catalog.RelayStop{SystemID: relaySysC, TollCredits: 47}) {
+		t.Fatalf("after a restart: %+v", jt)
+	}
+}

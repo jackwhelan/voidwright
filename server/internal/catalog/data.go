@@ -93,6 +93,7 @@ type GameRules struct {
 		SteadyFromLY        float64 `json:"steadyFromLY"` // time grows evenly from here
 		SteadySecPerLY      float64 `json:"steadySecPerLY"`
 		RelayRangeLY        float64 `json:"relayRangeLY"`
+		MaxRelayStops       int     `json:"maxRelayStops"` // how many relay jumps one order may hold
 		GulfExtraSec        float64 `json:"gulfExtraSec"`
 		MinDurationSec      int     `json:"minDurationSec"`
 		RelayDurationMult   float64 `json:"relayDurationMult"`

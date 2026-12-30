@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listStars, planRoute } from '../src/client-view/starmap';
+import { listStars, planRoute, relayRoad, toggleStop } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { computeRelayLinks, isRelayLinked, isSystemInRelayNetwork } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
@@ -170,6 +170,36 @@ describe('the map', () => {
     expect(planRoute(dry, goal.id)![0].refuel).toBe(true);
     expect(planRoute(withCharts([goal.id]), goal.id)).toBeNull();
     expect(planRoute(withCharts(vela), goal.id)).toBeNull();
+  });
+
+  it('covers a chain of relays in one go, as far as fuel and credits last, along the path chosen', () => {
+    const closest = (x: number, y: number) =>
+      starsNear(stars, x, y, 90).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    const row = [100, 200, 300].map((x) => closest(x, 0));
+    const aside = closest(150, 80);
+    const ids = [...row, aside].map((s) => s.id);
+    const shared = ids.map((systemId) => ({ systemId, hasJumpRelay: true, accessMode: 'PUBLIC', tollCredits: 10, ownerCallsign: 'Ace' }));
+    const links = computeRelayLinks(ids.map((systemId) => ({ systemId, hasJumpRelay: true, relayRangeLY: 150 })) as ModularStructure[], galaxy.stars);
+    const snap = (over: object = {}, player: object = {}) =>
+      withCharts(ids, {
+        relayLinks: links, multiplayer: { sharedStructures: shared } as never, player: { ...base.player, fuel: 9999, credits: 1000, ...player },
+        stats: { ...base.stats, jumpRangeLY: 1, maxFuel: 9999, fuelPerLY: 2 }, ...over,
+      });
+    const end = row[2].id;
+    const road = (s: SimStateSnapshot, via: string[] = []) => relayRoad(s, planRoute(s, end, via)!);
+    const whole = road(snap())!;
+    expect(whole.legs.at(-1)!.to.id).toBe(end);
+    expect(whole.toll).toBe(10 + 20 * (whole.legs.length - 1));
+    expect(whole.owners).toEqual(['Ace']);
+    const fuel = whole.legs.map((l) => l.fuel);
+    expect(road(snap({}, { fuel: fuel[0] + fuel[1] }))?.legs).toHaveLength(2);
+    expect(road(snap({}, { fuel: fuel[0] }))).toBeNull();
+    expect(road(snap({}, { credits: 9 }))).toBeNull();
+    const via = toggleStop([], aside.id, 'core-0', end, stars);
+    expect(road(snap(), via)!.legs.map((l) => l.to.id)).toContain(aside.id);
+    expect(toggleStop([row[0].id], row[1].id, 'core-0', end, stars)).toEqual([row[0].id, row[1].id]);
+    expect(toggleStop([row[1].id], row[0].id, 'core-0', end, stars)).toEqual([row[0].id, row[1].id]);
+    expect(toggleStop(via, aside.id, 'core-0', end, stars)).toEqual([]);
   });
 
   it('lists bookmarks first, then the nearest, and finds uncharted systems by name', () => {
