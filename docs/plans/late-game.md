@@ -22,6 +22,7 @@ This page also owns two things the other plans share: [the shape of the research
 | Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
 | Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
 | **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
+| **A colony whose owner stops managing it falls into disarray**, then revolts and becomes an NPC colony, or falls into ruin. Some of its upkeep can be automated. | 2026-12-30. Being designed in the colonies plan. |
 | **At most 3 raids while you are away.** Each can take up to 25% of the ore stored, and the holding works slower until repaired. | 2026-12-30 |
 | **The biggest ships are for destroying Hive strongholds**, which send the raids | 2026-12-30 |
 | An empire works for up to 8 hours without its owner | Overview, 2 |
@@ -269,6 +270,17 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 - **When you return:** one report lists every raid, what it took and what to repair. No new warning starts in the first 10 minutes.
 
 If you log off during a warning, that raid still comes, and counts as the first of the three.
+
+### Raids and neglected colonies
+
+The colonies plan is designing how a colony falls apart when nobody manages it. These are the limits raids keep, whatever that design says:
+
+- **A raid never pushes a colony towards revolt or ruin.** It takes ore and slows work, but does not touch morale, supplies or any measure of neglect.
+- **Raids and neglect together must not cost anyone a colony over a normal holiday.** Proposed: two weeks away is always safe.
+- **A colony that has revolted or fallen into ruin is no longer raided**, like any NPC holding.
+- To check once that design is written: the coolant rule and the 24 working hours of repair both assume that holdings pause after 8 hours.
+
+**An idea for later, not designed:** ruined colonies could become places to explore and salvage, and revolted ones could be won back with supplies or defended in a distress call.
 
 ### When they come
 
@@ -531,6 +543,7 @@ The ship line follows the ship plan's own steps.
 |---|---|
 | Both engines agree | The shared scenario gets a raid that is driven off, one that is lost, a repair, a doctrine and each salvage choice |
 | Nothing is lost that should not be | A test raids every kind of holding thousands of times and checks the table of what can never be lost |
+| Raids and neglect | A test leaves a colony alone for two weeks with 3 lost raids, and it must still belong to its owner |
 | Offline promise | A test logs a pilot out for a month at every point of the clock and of a raid. It allows 3 raids at most, 4 days apart, and no holding may lose more than 58% of its ore. |
 | Defences match the NPC plan | A test checks each row of NPC defences against the raid of that hazard |
 | Tree | Every project except the doctrines can be reached with no doctrine at all, there are no circles, and the ship line stays within its budget |
