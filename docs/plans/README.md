@@ -59,7 +59,7 @@ Each phase is playable by itself and can be released separately.
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
-| **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. | Large |
+| **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. Small follow-up requested: [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-requested-not-built-yet). | Large |
 | **5. Production** (next, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
