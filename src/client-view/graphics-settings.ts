@@ -69,7 +69,7 @@ export class GraphicsSettings {
 }
 
 export const PLAIN_SHAPES_NOTE =
-  '<p class="vw-muted-note"><strong>Showing plain shapes.</strong> The detailed graphics need your graphics card, and this browser is not using it. Turn on “graphics acceleration” (or “hardware acceleration”) in the browser’s settings, then restart the browser.</p>';
+  '<p class="vw-muted-note"><strong>Showing plain shapes.</strong> The detailed graphics need your graphics card, and this browser is not using it. Restart the browser fully: in Chrome, enter chrome://restart in the address bar. If that does not help, turn on “graphics acceleration” (or “hardware acceleration”) in its settings.</p>';
 
 export function graphicsSettingsHtml(g: GraphicsSettings, works: boolean): string {
   const options: [QualitySetting, string][] = [

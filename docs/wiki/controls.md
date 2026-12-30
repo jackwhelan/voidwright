@@ -78,6 +78,6 @@ Under **Graphics** you can choose:
 
 The detailed pictures need your device's graphics card. If the browser is not using it, the game shows plain shapes and says so on the main menu. Everything else works the same. To fix it on a computer:
 
-1. Open the browser's settings and search for "acceleration".
-2. Turn on **graphics acceleration** or **hardware acceleration**.
-3. Close the browser completely and open it again.
+1. Restart the browser fully. In Chrome, enter `chrome://restart` in the address bar, because Chrome can keep running after you close its windows. This is often enough after a graphics driver update.
+2. If you still see plain shapes, open the browser's settings and search for "acceleration".
+3. Turn on **graphics acceleration** or **hardware acceleration**, then restart the browser again.
