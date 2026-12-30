@@ -424,7 +424,7 @@ func TestChatBroadcastRecipients(t *testing.T) {
 	if cerr := w.Dispatch("sender", json.RawMessage(`{"type":"SEND_CHAT","channel":"global","text":"hi"}`)); cerr != nil {
 		t.Fatalf("global chat: %v", cerr)
 	}
-	if got.Recipients != nil {
-		t.Fatalf("global chat recipients = %v, want nil (everyone)", got.Recipients)
+	if len(got.Recipients) != 3 || got.Recipients["offline"] {
+		t.Fatalf("global chat recipients = %v, want everyone online", got.Recipients)
 	}
 }

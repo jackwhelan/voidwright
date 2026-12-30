@@ -61,7 +61,10 @@ type PlayerSession struct {
 	commands          int             // counts orders, whose results are sent without delay
 	trades            int             // counts market orders placed or cancelled
 	chatFreeAt        float64         // simTime by which their messages so far are paid for
-	CallWait          float64         // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
+	reportFreeAt      float64         // the same for reports of messages
+	Blocked           []catalog.BlockedPilot
+	MutedUntilMs      int64   // until when an operator keeps them out of chat
+	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
 type SystemInstance struct {
@@ -265,7 +268,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if w.bpcs, err = w.store.LoadBPCs(ctx); err != nil {
 		return err
 	}
-	w.saved("chat", w.store.PruneChat(ctx, time.Now().AddDate(0, 0, -30).UnixMilli()))
+	w.saved("chat", w.store.PruneChat(ctx, time.Now().AddDate(0, 0, -chatDays).UnixMilli()))
 	if w.chat, err = w.store.LoadRecentChat(ctx, 50); err != nil {
 		return err
 	}
@@ -317,6 +320,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Expedition = saved.Expedition
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests = saved.FoundNests
+				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -399,6 +403,8 @@ type persistedPlayerState struct {
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
+	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 }
 
 func defaultEquipped() map[catalog.ModuleSlot]string {
@@ -631,6 +637,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		Blocked:           ps.Blocked,
+		MutedUntilMs:      ps.MutedUntilMs,
 	}
 	b, _ := json.Marshal(st)
 	jt := ""

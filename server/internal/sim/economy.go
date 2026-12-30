@@ -215,7 +215,7 @@ var reasonNames = map[string]string{
 	"fleet_miner_sell": "AI miner sales", "fleet_hauler_sell": "AI hauler sales", "fleet_escort_patrol": "AI escort patrols",
 	"fleet_escort_bounty": "AI escort kills", "fleet_upkeep": "AI ship upkeep", "listing_fee": "Market listing fees", "order_trade": "Market sale fees",
 	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange",
-	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants",
+	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants", "account_deleted": "Deleted accounts",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
 	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "build_structure": "Stations",
 	"upgrade_structure": "Station upgrades", "decommission_structure": "Stations recycled", "buy_module": "Modules",

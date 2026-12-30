@@ -4,13 +4,16 @@ import { isNewerBuild } from '../src/client-view/native';
 import {
   authenticateServer,
   computeReconnectBackoffMs,
+  deleteAccount,
   guestTokenKey,
   hydrateWireSnapshot,
   interpolatePeers,
   lerpAngle,
+  loadSession,
   LocalSimTransport,
   normalizeAngle,
   RemoteWsTransport,
+  saveSession,
   SnapshotMirror,
   type WireDelta,
 } from '../src/client-view/transport';
@@ -204,6 +207,55 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(auth).toEqual(['Bearer saved', null, 'Bearer saved', null]);
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).toBe(guestTokenKey('wss://a.example/ws', 'nav'));
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).not.toBe(guestTokenKey('wss://b.example/ws', 'Nav'));
+  });
+
+  describe('deleting an account', () => {
+    const url = 'wss://a.example/ws';
+    const kept = new Map<string, string>();
+    beforeEach(() => {
+      kept.clear();
+      vi.stubGlobal('window', {
+        localStorage: {
+          getItem: (k: string) => kept.get(k) ?? null,
+          setItem: (k: string, v: string) => void kept.set(k, v),
+          removeItem: (k: string) => void kept.delete(k),
+        },
+      });
+      kept.set(guestTokenKey(url, 'Nav'), 'tok');
+      saveSession({ url, callsign: 'Nav', token: 'tok', guest: true });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const answer = (status: number, body: unknown) => {
+      const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(body), { status }));
+      vi.stubGlobal('fetch', fetch);
+      return fetch;
+    };
+
+    it('proves who a guest is, and forgets them once they are gone', async () => {
+      const fetch = answer(200, { deleted: true });
+      await deleteAccount(url, 'nav', '');
+      expect(fetch.mock.calls[0][0]).toBe('https://a.example/api/auth/delete');
+      expect(fetch.mock.calls[0][1].headers).toMatchObject({ Authorization: 'Bearer tok' });
+      expect(loadSession()).toBeNull();
+      expect(kept.size).toBe(0);
+    });
+
+    it('keeps the login when the server refuses, is down or is not reached', async () => {
+      answer(401, { error: 'invalid credentials' });
+      await expect(deleteAccount(url, 'Nav', 'x')).rejects.toThrow('Wrong callsign or password.');
+      answer(502, {});
+      await expect(deleteAccount(url, 'Nav', 'x')).rejects.toThrow('not running');
+      vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('offline')));
+      await expect(deleteAccount(url, 'Nav', 'x')).rejects.toThrow('Nothing was deleted');
+      expect(loadSession()?.callsign).toBe('Nav');
+    });
+
+    it('leaves another pilot on this device signed in', async () => {
+      answer(200, { deleted: true });
+      await deleteAccount(url, 'Other', 'secret1');
+      expect(loadSession()?.callsign).toBe('Nav');
+    });
   });
 
   describe('RemoteWsTransport connection', () => {

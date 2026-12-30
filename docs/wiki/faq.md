@@ -56,6 +56,12 @@ Ping in the Frontier, and follow the systems it names. Vaults outside the Core a
 **Can other players attack me?**
 No.
 
+**Someone is being unpleasant in chat. What can I do?**
+Press **⋯** beside their message to [report or block them](multiplayer.md#reporting-and-blocking).
+
+**How do I delete my account?**
+In settings, or on a web page: see [Deleting your account](multiplayer.md#deleting-your-account).
+
 **What is the fastest way to earn credits early on?**
 Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the Frontier to Cradle.
 

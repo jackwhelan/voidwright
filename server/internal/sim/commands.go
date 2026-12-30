@@ -219,7 +219,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
-			CombatSecondsLeft: combatLeft, BPCs: bpcs,
+			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
 		},
 	}
 }

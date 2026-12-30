@@ -961,6 +961,12 @@ type ChatMessage struct {
 	TS           int64  `json:"ts"`
 }
 
+// BlockedPilot is someone whose chat a player does not want to see.
+type BlockedPilot struct {
+	PlayerID string `json:"playerId"`
+	Callsign string `json:"callsign"`
+}
+
 type MultiplayerSnapshotExt struct {
 	PlayerID          string                     `json:"playerId"`
 	Callsign          string                     `json:"callsign"`
@@ -975,6 +981,7 @@ type MultiplayerSnapshotExt struct {
 	BPCs              []BlueprintCopy            `json:"bpcs"`
 	MarketHistory     map[ResourceID][]TradeDay  `json:"marketHistory"` // this system
 	Chat              []ChatMessage              `json:"chat"`
+	Blocked           []BlockedPilot             `json:"blocked"` // the client leaves out what they say
 }
 
 type SimStateSnapshot struct {

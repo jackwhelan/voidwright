@@ -62,5 +62,6 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
       </details>
     </form>
     ${offline}
+    ${st.mode === 'login' ? '<a class="vw-start-link" href="./delete-account.html">Delete an account</a>' : ''}
     ${native ? '' : `<a class="vw-start-link" href="${APP_DOWNLOAD_URL}">Download the Android app</a>`}`;
 }

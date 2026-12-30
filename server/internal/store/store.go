@@ -112,6 +112,8 @@ type Store interface {
 	UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error
 	SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error
 	ListPlayers(ctx context.Context) ([]PlayerRecord, error)
+	// DeletePlayer erases a player for good. What others still use, such as stations, stays without their name.
+	DeletePlayer(ctx context.Context, id, callsign string) error
 
 	// Double-entry ACID ledger
 	RecordLedgerTx(ctx context.Context, txID, reason string, entries []LedgerEntry, createdAtMs int64) error
@@ -152,9 +154,14 @@ type Store interface {
 	LoadBPCs(ctx context.Context) (map[string][]catalog.BlueprintCopy, error)
 
 	AppendChat(ctx context.Context, m catalog.ChatMessage) error
-	// PruneChat deletes messages from before a time.
+	// PruneChat deletes messages and reports from before a time.
 	PruneChat(ctx context.Context, beforeMs int64) error
 	LoadRecentChat(ctx context.Context, limit int) ([]catalog.ChatMessage, error)
+	DeleteChat(ctx context.Context, id string) error
+	// SaveChatReport ignores a second report of a message by the same player.
+	SaveChatReport(ctx context.Context, r ChatReport) error
+	// LoadChatReports returns all of them, newest first.
+	LoadChatReports(ctx context.Context) ([]ChatReport, error)
 }
 
 type TradeDayRow struct {
@@ -184,7 +191,7 @@ const (
 	)`
 	// Every table there is. ClearWorld empties them.
 	clearedTables = "players ledger_entries system_deltas system_discoveries shared_structures market_orders contracts bpcs chat_messages " +
-		"factions faction_members faction_diplomacy structure_sieges market_days world_state"
+		"factions faction_members faction_diplomacy structure_sieges market_days world_state chat_reports"
 	saveWorldStateSQL = `INSERT INTO world_state (key, value_json) VALUES ($1, $2)
 		ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`
 	loadWorldStateSQL = `SELECT value_json FROM world_state WHERE key = $1`

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 // readAdminRequest decodes a request from one of the server's own commands, which sign
@@ -105,6 +106,64 @@ func (s *Server) handleAdminAllowance(w http.ResponseWriter, r *http.Request) {
 	}
 	result, err := s.world.SetAllowance(req.Percent)
 	s.finishAdmin(w, "admin set the exchange allowance", result, err)
+}
+
+func (s *Server) handleAdminChatReports(w http.ResponseWriter, r *http.Request) {
+	if !s.readAdminRequest(w, r, &struct{}{}) {
+		return
+	}
+	reports, err := s.world.ChatReports(r.Context())
+	if err != nil {
+		s.logger.Error("could not read the chat reports", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the reports; see the server log"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"reports": reports})
+}
+
+func (s *Server) handleAdminMute(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Callsign string `json:"callsign"`
+		Hours    int    `json:"hours"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.Mute(req.Callsign, req.Hours)
+	s.finishAdmin(w, "admin changed a mute", result, err)
+}
+
+func (s *Server) handleAdminRemoveChat(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		MessageID string `json:"messageId"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.RemoveChat(req.MessageID)
+	s.finishAdmin(w, "admin removed a message", result, err)
+}
+
+// handleAdminDeleteAccount is for players who ask the operator, such as a guest who lost their device.
+func (s *Server) handleAdminDeleteAccount(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Callsign string `json:"callsign"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	rec, err := s.store.GetPlayerByCallsign(r.Context(), strings.TrimSpace(req.Callsign))
+	if errors.Is(err, store.ErrNotFound) {
+		err = sim.ErrPlayerNotFound
+	}
+	if err == nil {
+		err = s.deleteAccount(r.Context(), rec)
+	}
+	if err != nil {
+		refuseAdmin(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"result": "Deleted " + rec.Callsign + " and everything they had"})
 }
 
 func refuseAdmin(w http.ResponseWriter, err error) {
