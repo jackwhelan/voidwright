@@ -19,7 +19,11 @@ shows() { # waits up to a minute for text on the screen
     fi
     sleep 3
   done
-  echo "Never showed: $1. On the screen instead:"
+  report "Never showed: $1"
+}
+
+report() { # ends the test, saying what was on the screen and in the log
+  echo "$1. On the screen instead:"
   adb shell dumpsys window | grep mCurrentFocus || true
   grep -o 'text="[^"]\+"' "$OUT/ui.xml" | head -20 || true
   adb logcat -d > "$OUT/logcat.txt" || true
@@ -54,17 +58,24 @@ adb shell am start -W -n com.voidwright.app/.MainActivity
 shows "Play offline"
 adb exec-out screencap -p > "$OUT/start.png"
 tap "Play offline"
+STARTED=$SECONDS
+# The screen behind the menu looks like a game, so only the log tells when the game itself has started.
+until adb logcat -d 2>/dev/null | grep "Offline game started on the server's rules" >/dev/null; do
+  if [ $((SECONDS - STARTED)) -ge 120 ]; then
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 || true
+    report "The offline game did not start on the server's rules"
+  fi
+  sleep 2
+done
+echo "The offline game started after $((SECONDS - STARTED)) seconds"
 shows "Contacts"
-sleep 8
+sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 save_log
-if ! grep -q "Offline game started on the server's rules" "$OUT/logcat.txt"; then
-  echo "The offline game did not start on the server's rules"
-  exit 1
-fi
 # Android's own processes log errors too, so look only for crashes of the app and errors from its process.
 if grep -E "Process: com.voidwright.app|ANR in com.voidwright.app" "$OUT/logcat.txt" ||
   awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then
