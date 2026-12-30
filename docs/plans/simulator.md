@@ -45,19 +45,19 @@ The target is under 5% a week, measured from one 28-day period to the next. 90 d
 | `both`: 5 pilots, big ships and colonies | 1.2% | Yes |
 | `parts-bought` / `parts-made`: every colony part bought, or made at home | -3.2% / -3.4% | Yes |
 | `away`: pilots who play every 1, 1, 3, 3 and 7 days | -1.2% | Yes |
-| `away-tycoons`: the same with demanding governors, so many councils are late | -1.9% | Yes |
+| `away-tycoons`: the same with demanding governors, so many councils are late | -2.4% | Yes |
 | `eight`: attentive pilots with the best cities, stopping at 8 | 5.0% | Borderline |
-| `eight-extras`: the same with the optional extras | 5.6% | No |
+| `eight-extras`: the same with the optional extras | 5.9% | Borderline |
 | `ships`: 5 pilots, only big ships | 8.9% | No, but they hold only about 53,000 cr each |
 | `mixed`: one of 5 does neither ships nor colonies | 9.7% | **No** |
-| `mixed-extras`: the same with the extras | 8.4% | **No** |
+| `mixed-extras`: the same with the extras | 4.1% | **Yes** |
 | `stop`: two of 5 do neither | 10.8% | **No** |
-| `stop-extras`: the same with the extras as planned | 8.5% | **No** |
-| `stop-flat`: the same, but monuments always cost 100,000 cr | **0.2%** | **Yes** |
+| `stop-extras`: the same with the extras | 0.0% | **Yes** |
+| `stop-rising`: the same, but each monument costs 1.5 times the last, as first planned | 8.5% | **No** |
 
 - **Expansion works as the main use for wealth.** Pilots who expand hold about 65,000 cr and have about 11 colonies after 90 days with 5 pilots, or 8 with 20.
 - **Pilots who stop are the whole problem.** They hold about 1,000,000 cr each and push everyone's selling limit down to about 61%.
-- **The extras fail because monuments get 1.5 times dearer each time.** After a few, nobody buys the next. At a flat price those pilots hold 119,000 cr instead of 394,000.
+- **Extras fix that, if monuments keep one price.** When each cost 1.5 times the last, nobody bought more than a few. At a flat price those pilots hold 118,000 cr instead of 394,000.
 
 ### Hours to each big ship
 
@@ -65,7 +65,8 @@ One pilot, 2 hours a day, median of 4 runs. The plan allows 20% either way.
 
 | Case | Frigate | Cruiser | Capital ship | Flagship |
 |---|---|---|---|---|
-| **Target** | 40 h | 65 h | 110 h | **180 h** |
+| Target before these runs | 40 h | 65 h | 110 h | 180 h |
+| **Target now** | 45 h | 80 h | 135 h | **225 h** |
 | `captain`: fighting frigate | 46 h | 87 h | 151 h | **279 h** |
 | `captain-solo`: the same at the normal limit | 46 h | 86 h | 144 h | 261 h |
 | `captain-low`: the same at the lowest limit | 54 h | 108 h | 204 h | not within 300 h |
@@ -87,30 +88,27 @@ One full, ordinary city, bought parts, normal limit, for each 10 hours it runs. 
 |---|---|---|---|---|
 | Every day, credits | +373 | +78 | -227 | -727 |
 | Every day, ore | 32,200 | 37,900 | 29,300 | 22,000 |
-| Every 7 days, credits | -2,985 | -5,348 | -3,585 | -4,085 |
-| Every 7 days, ore | 32,200 | 32,200 | 29,300 | 22,000 |
+| Every 7 days, credits | -2,985 | -5,540 | -3,585 | -4,085 |
+| Every 7 days, ore | 32,200 | 29,400 | 29,300 | 22,000 |
 
 - **The 10% for the owner's own hand is safe.** It applies to two colonies only and growth stays on target with it.
-- **A late council costs too little.** A Tycoon seen once a week still digs more than a Steward, worth more than the extra parts. The [governor plan](governors.md#tests) wants the opposite.
+- **A late council now costs enough.** In the first plan a Tycoon kept +10%, and one seen once a week still beat a Steward. With no margin until a council is on time, it digs the same ore and uses more parts, as the [governor plan](governors.md#tests) wants.
 - Parts are used day and night while a city works only near its owner's visits, so a city costs a weekly player about 3,000 to 5,000 cr a week.
 
-## What should change in the plans
+## What changed in the plans
 
-Proposals only. Nothing in the other plans has been edited.
-
-| Plan | Change | Evidence |
+| Plan | Change | Status |
 |---|---|---|
-| [Ledger](ledger.md#monuments) | Monuments keep one price, 100,000 cr, instead of growing 1.5 times. Bring them forward from last in step 6. | Growth 10.8% without, 8.5% as planned, 0.2% with a flat price |
-| [Late game](late-game.md) and [capital ships](capital-ships.md) | Either plan for about 225 hours to the flagship, or cut research data and yard time as well as goods. Suggested: accept 225 hours and tell pilots to build the mining frigate first. | The hours table |
-| [Governors](governors.md) | A Tycoon with a late council should fall to 0%, not +10%. **Not yet simulated.** | The governor table |
-| [Ledger](ledger.md#can-a-lone-pilot-afford-the-flagship) | Add 14,000 cr for Fortified Outposts, which Siege Shielding needs | The research tree in the late game plan |
+| [Late game](late-game.md#the-progression-timeline), [capital ships](capital-ships.md#cost-and-time) | The flagship comes after about 225 hours instead of 180, and the ships before it after 45, 80 and 135 | 225 hours **decided by Jack**, 2026-12-30. The other three follow from the same runs. |
+| [Ledger](ledger.md#monuments) | Monuments keep one price, and come first among the extras | Claude's proposal, easy to change |
+| [Governors](governors.md#the-three-types) | A Tycoon with a late council earns nothing extra until one is held on time | Claude's proposal, easy to change |
+| [Ledger](ledger.md#can-a-lone-pilot-afford-the-flagship) | 14,000 cr added for Fortified Outposts, which Siege Shielding needs | Correction |
 
 No change is needed to administration, founding, wages, parts, outposts or AI ship costs.
 
 ## What is left
 
-1. Jack decides on the proposals above. Then edit those plans.
-2. As each ledger step is built, move its numbers from `simulate_plan.go` to `rules.json`, and run `simulate-plans all` again. All cases with 4 runs take about 25 minutes on 4 cores.
+As each ledger step is built, move its numbers from `simulate_plan.go` to `rules.json`, and run `simulate-plans all` again. All cases with 4 runs take about 25 minutes on 4 cores.
 
 ## Known limits
 

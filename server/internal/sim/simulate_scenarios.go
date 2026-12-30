@@ -29,7 +29,7 @@ type SimPlan struct {
 	MaxColonies int     // where pilots stop by choice
 	Auger       bool    // the first big ship is the mining frigate, and fetches ore for the others
 	ShipOre     float64 // share of the planned goods in hulls from the cruiser up, 0 for all of them
-	FlatPrice   bool    // monuments always cost the same
+	RisingPrice bool    // each monument costs 1.5 times the last, as first planned
 	Allowance   int     // fixed percentage, 0 for automatic
 }
 
@@ -74,7 +74,7 @@ var SimPlans = []SimPlan{
 	{Name: "mixed-extras", About: "the same with public works, monuments and showing off", Players: 5, Days: 90, Aims: "sebbn", HomeParts: 0.5, Extras: true},
 	{Name: "stop", About: "5 pilots, 2 of them doing neither", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5},
 	{Name: "stop-extras", About: "the same with the extras", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5, Extras: true},
-	{Name: "stop-flat", About: "the same, with monuments that never get dearer", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5, Extras: true, FlatPrice: true},
+	{Name: "stop-rising", About: "the same, with monuments that get 1.5 times dearer each time", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5, Extras: true, RisingPrice: true},
 	{Name: "eight", About: "5 attentive pilots with the best cities, stopping at 8", Players: 5, Days: 90, Aims: "e", Governors: "t", Quality: 1.55, HomeParts: 0.5, MaxColonies: 8},
 	{Name: "eight-extras", About: "the same with the extras", Players: 5, Days: 90, Aims: "e", Governors: "t", Quality: 1.55, HomeParts: 0.5, MaxColonies: 8, Extras: true},
 	{Name: "parts-bought", About: "5 expanding pilots who buy every part at Cradle", Players: 5, Days: 90, Aims: "e"},

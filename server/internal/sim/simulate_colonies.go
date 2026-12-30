@@ -54,7 +54,7 @@ type simColony struct {
 	people    float64
 	condition float64
 	council   float64 // the day of the last one
-	trust     float64 // a tycoon's extra margin
+	trust     float64 // what a tycoon adds to the usual 10%, or takes away after a late council
 	unpaid    bool    // parts or administration are missing
 }
 
@@ -73,7 +73,7 @@ func (c *simColony) visit(day, gap float64) bool {
 		if since <= every+0.01 {
 			c.trust = math.Min(0.2, c.trust+0.05)
 		} else {
-			c.trust = 0
+			c.trust = -0.1 // no bonus until a council is held on time
 		}
 	}
 	c.council = day
@@ -87,7 +87,7 @@ func (c *simColony) margin(day float64, ownHand bool) float64 {
 	switch c.governor {
 	case tycoon:
 		if late > 0 {
-			return 1.1
+			return 1
 		}
 		return 1.1 + c.trust
 	case steward:

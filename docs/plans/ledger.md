@@ -19,7 +19,7 @@
 | 1 hour | 30,000 cr | 15,000 cr |
 | 2 hours | 36,000 cr | 18,000 cr |
 
-Over 180 hours at 2 hours a day, that is 1.6 to 3.2 million cr. Solo always has the normal limit.
+Over 225 hours at 2 hours a day, that is 2.0 to 4.1 million cr. Solo always has the normal limit.
 
 For a pilot who plays 2 hours a day, *simulated* with one pilot and the costs on this page:
 
@@ -172,14 +172,14 @@ The two other plans had 590,000 and 785,000. The gap is mostly a fee on the fina
 |---|---|
 | To a full set of tier III: research, gear, fuel, AI ships | about 295,000 |
 | Great Yards research | 894,000 |
-| Deep Wards, Siege Shielding, Slipstream | 135,000 |
+| Deep Wards, Siege Shielding, Slipstream, and Fortified Outposts on the way | 149,000 |
 | Fees, at your own station | 275,000 |
 | Dry Dock, Great Slip, crew | about 120,000 |
-| Big ship fuel and wages, by the ship plan | 104,000 |
-| Six AI ships and wear, for 90 days | about 520,000 |
-| **Total** | **about 2,340,000** |
+| Big ship fuel and wages, by the ship plan | 131,000 |
+| Six AI ships and wear, for 112 days | about 650,000 |
+| **Total** | **about 2,510,000** |
 
-That is more than the 1.6 million cr at the lowest limit, and well under the 3.2 million at the normal one. It works because the limit follows the money: a pilot who spends pushes it up again. Someone stuck at the lowest limit has to skip a ship or run fewer AI ships.
+That is more than the 2.0 million cr at the lowest limit, and well under the 4.1 million at the normal one. It works because the limit follows the money: a pilot who spends pushes it up again. Someone stuck at the lowest limit has to skip a ship or run fewer AI ships.
 
 *Simulated*, one pilot, 90 days at 2 hours a day, with these costs taken from their wallet:
 
@@ -189,11 +189,11 @@ That is more than the 1.6 million cr at the lowest limit, and well under the 3.2
 | Normal limit throughout, as in solo | – | 46 h | 78 h | **116 h** |
 | Lowest limit throughout, no AI ships | – | – | 154 h | **236 h** |
 | Lowest limit throughout, six AI ships | – | 100 h | 190 h | **not within 300 h** |
-| Target | 40 h | 65 h | 110 h | 180 h |
+| Target | 45 h | 80 h | 135 h | 225 h |
 
 **All of these include every running cost:** six AI ships unless noted, wear and parts, outposts, crew, and the fuel and wages of the big ships. They also include all ship research, job fees at half price, and the research for wards. They include no colonies beyond the first two, so a pilot who also builds an empire takes longer.
 
-Only credits were counted. Ore, data, relics and building time take the rest of the time up to the target, which is as it should be.
+Only credits were counted. With ore, data, relics and building time, the [simulator](simulator.md#hours-to-each-big-ship) needs about 225 hours, which Jack accepted as the target on 2026-12-30.
 
 ## Optional extras
 
@@ -217,7 +217,7 @@ Jack is not against any of these. They come after expansion, and nobody needs th
 
 ### Monuments
 
-Build something that stays on everyone's map: a beacon, a great statue, an orbital ring. The first costs **100,000 cr** and goods worth 50,000, and each further one 1.5 times as much. It carries your callsign, needs no upkeep and does nothing else. One to a system. Names come from a list, so nothing needs moderating. In solo they work the same.
+Build something that stays on everyone's map: a beacon, a great statue, an orbital ring. Each costs **100,000 cr** and goods worth 50,000, however many a pilot has. A price that rises stops pilots from buying after a few, and [credits then pile up](simulator.md#growth-in-credits). It carries your callsign, needs no upkeep and does nothing else. One to a system. Names come from a list, so nothing needs moderating. In solo they work the same.
 
 ### Showing off
 
@@ -298,7 +298,7 @@ Over 90 days a pilot's share is 26 relics, against about 13 for the ships, wards
 | **3** | Outpost upkeep, new rates for outposts and AI miners, half fee at your own station | 1 | An unpaid outpost pauses, keeps its ore and starts again. No debt. |
 | **4** | Rising costs for stations and relays, with distance | 3 | Stations built before keep their place in the order. Removing one lowers the next price, and never pays more than it cost. |
 | **5** | Founding and administration of colonies, wages, upkeep, the NPC pot | Living colonies | A scripted pilot who only expands ends with fewer credits than one who stops |
-| **6** | Public works, then showing off, then monuments | 2 | Credits and goods given match the ledger. Restart in mid-project. Two pilots giving the last item. |
+| **6** | Monuments, then public works, then showing off | 2 | Credits and goods given match the ledger. Restart in mid-project. Two pilots giving the last item. |
 
 **Data.** Rules get `fleet.upkeepPerShipHour`, `outpost.freeCount`, `outpost.upkeepPerHour`, `colony.foundGrowth`, `colony.adminStep`, `colony.adminMax`, `structure.adminStep`, `holdings.distanceLY`, `production.ownStationFeeShare` and `market.balance.floorCredits`. Public works is one saved world state: `{ id, week, kind, wantCredits, want, given, helpers, votes, bonusUntil }`. New commands: `GIVE_TO_WORKS { credits?, goods? }` and `VOTE_WORKS { choice }`. Everything has a safe default, so no save needs converting. When an account is deleted, its name in the list becomes "Former pilot".
 

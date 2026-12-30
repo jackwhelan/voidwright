@@ -435,9 +435,9 @@ func (s *simulation) buyExtras(b *simPlayer) {
 		s.pay(b, "plan_showing_off", planShowing[n])
 		b.shown++
 	}
-	price := 100000 * math.Pow(1.5, float64(b.monuments))
-	if s.opts.Plan.FlatPrice {
-		price = 100000
+	price := 100000.0
+	if s.opts.Plan.RisingPrice {
+		price *= math.Pow(1.5, float64(b.monuments))
 	}
 	if float64(b.ps.Player.Credits) > 1.5*price {
 		s.pay(b, "plan_monuments", price)
