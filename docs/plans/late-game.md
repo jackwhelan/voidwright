@@ -22,7 +22,7 @@ This page also owns two things the other plans share: [the shape of the research
 | Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
 | Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
 | **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
-| **A colony whose owner stops managing it falls into disarray**, then revolts and becomes an NPC colony, or falls into ruin. Some of its upkeep can be automated. | 2026-12-30. Being designed in the colonies plan. |
+| **A colony whose owner stops managing it falls into disarray**, then revolts and becomes an NPC colony, or falls into ruin. Some of its upkeep can be automated. | 2026-12-30. Rules in the maintenance page of the colonies plan ([PR 48](https://github.com/jackwhelan/voidwright/pull/48)). |
 | **At most 3 raids while you are away.** Each can take up to 25% of the ore stored, and the holding works slower until repaired. | 2026-12-30 |
 | **The biggest ships are for destroying Hive strongholds**, which send the raids | 2026-12-30 |
 | An empire works for up to 8 hours without its owner | Overview, 2 |
@@ -129,10 +129,10 @@ Tiers 1 and 2 stay as they are. This table replaces tiers 3 to 5 of the [researc
 | **Shipwright** | Heavy Hull Yards ★, Explorer Hull Yards ★, Shielded Holds | Frigate projects, then the [ship line](#the-ship-line) | Prototype Bureau |
 | **Exploration** | Expedition Rovers, Anomaly Mapping | Precursor Slipstream Matrix ★, Deep Wards | Pathfinder |
 | **Defence** | Fortified Outposts, Convoy Doctrine | Siege Shielding | Warden |
-| **Planetary** | Extreme Habitats, Colony Specialisation | Climate Works | Worldshaper |
+| **Planetary** | Extreme Habitats, Colony Specialisation | Climate Works, Caretaker Systems | Worldshaper |
 | **Commerce** | Relay Networks | Remote Trading | Trade Magnate |
 
-★ is built. The tree grows from 29 projects to about 61: 12 others, 14 in the ship line and 6 doctrines.
+★ is built. The tree grows from 29 projects to about 62: 13 others, 14 in the ship line and 6 doctrines.
 
 **Everything except the six doctrines is open to every player.** A doctrine comes after the tier 4 project of its branch and unlocks no other project. No ship, city, expedition or ward needs one. The limit of 2 therefore only decides which bonuses you hold.
 
@@ -145,7 +145,7 @@ This phase comes after strangers join, but earlier phases need some of these pro
 | Already built | Everything marked ★, including Precursor Slipstream Matrix, which the flagship needs |
 | **Phase 5, production**, before launch | Deep Wards, Anomaly Mapping |
 | **Phase 5A, ships**, before launch | The ship line at tiers 3 to 5: Freighter, frigates and cruisers |
-| **Phase 6, living colonies**, before launch | Expedition Rovers, Extreme Habitats, Colony Specialisation |
+| **Phase 6, living colonies**, before launch | Expedition Rovers, Extreme Habitats, Colony Specialisation, Caretaker Systems |
 | **Phase 7, late game**, after launch | Shielded Holds, Fortified Outposts, Convoy Doctrine, Relay Networks, Siege Shielding, Climate Works, Remote Trading, the ship line at tiers 6 and 7, and all six doctrines |
 
 Siege Shielding is needed only for capital ships, which arrive in the same phase. Nothing before launch waits for a project from after it. The first phase that needs tiers above 4 also raises the limit on tiers in the data file.
@@ -165,6 +165,7 @@ Siege Shielding is needed only for capital ships, which arrive in the same phase
 | **Deep Wards** | 4 | Both wards for ships | Grav-Forging | Production |
 | **Siege Shielding** | 4 | Raids are 25% weaker, and the warning lasts 40 minutes instead of 20 | Fortified Outposts | Here |
 | **Climate Works** | 4 | Slowly improves one bad trait of a planet | Extreme Habitats | Colonies |
+| **Caretaker Systems** | 4 | Colonies use 25% fewer maintenance parts, and governors can spend a reserve fund while you are away | Colony Specialisation | Colonies |
 | **Remote Trading** | 4 | Place orders at any station where you have goods stored | Relay Networks | Here |
 
 ### The ship line
@@ -188,7 +189,7 @@ A long lane of its own at the end of Shipwright. The ship plan owns its ships an
 
 ### Doctrines
 
-A doctrine is a choice, not a tier. Each needs the tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, but two doctrines would then cost as many relics as the whole ship line.
+A doctrine is a choice, not a tier. Each needs one tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, but two doctrines would then cost as many relics as the whole ship line.
 
 | Doctrine | Gives |
 |---|---|
@@ -212,11 +213,11 @@ With the production plan's faster rate, about two relics a week return for each 
 | Ship line and Grav-Forging | 6 |
 | Deep Wards, Siege Shielding, Slipstream | 3 |
 | **Needed for a flagship** | **9** |
-| Climate Works, Remote Trading | 2 |
+| Climate Works, Caretaker Systems, Remote Trading | 3 |
 | Two doctrines | 4 |
-| **Everything** | **15**, plus some to study for Precursor Data |
+| **Everything** | **16**, plus some to study for Precursor Data |
 
-That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give more, for pilots who fight instead of search.
+That leaves about 10 to study or trade. [Strongholds](#hive-strongholds) give more, for pilots who fight instead of search.
 
 ## Raids
 
@@ -259,7 +260,7 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 - With several holdings the raids spread out, because the same one is not hit twice in a row.
 - **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough, as long as there is coolant for the 8 hours that your holdings work without you. The Empire screen warns if there is not.
 
-**No raid causes a food shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
+**No raid causes a shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
 
 **Slower work does not add up.** After several raids the holding has the worst slowdown of them, 50% at most. A new raid starts the 24 working hours of repair again, and one **Repair now** fixes everything at the price of one repair. A holding pauses after 8 hours without you, so damage from later raids costs no output until you are back.
 
@@ -273,14 +274,18 @@ If you log off during a warning, that raid still comes, and counts as the first 
 
 ### Raids and neglected colonies
 
-The colonies plan is designing how a colony falls apart when nobody manages it. These are the limits raids keep, whatever that design says:
+Neglected colonies can revolt or fall into ruin, by the maintenance page of the colonies plan ([PR 48](https://github.com/jackwhelan/voidwright/pull/48)). Raids and neglect are kept apart:
 
-- **A raid never pushes a colony towards revolt or ruin.** It takes ore and slows work, but does not touch morale, supplies or any measure of neglect.
-- **Raids and neglect together must not cost anyone a colony over a normal holiday.** Proposed: two weeks away is always safe.
-- **A colony that has revolted or fallen into ruin is no longer raided**, like any NPC holding.
-- To check once that design is written: the coolant rule and the 24 working hours of repair both assume that holdings pause after 8 hours.
+- **A raid never pushes a colony towards revolt or ruin.** It takes ore and slows work, but does not touch condition, morale or supplies.
+- **Two weeks away is always safe**, even with 3 lost raids.
+- **What a colony makes for its own upkeep is not slowed by raid damage**: food, life support and maintenance parts. Otherwise a raid could cause neglect after all.
+- **Repairing raid damage never uses the colony's own reserve of parts.** They come from your hold or a warehouse.
+- **The two slowdowns do not multiply.** A colony that is both damaged and run down works at the worse of the two rates, never below half.
+- **Neglect does not weaken defences.** Points stay the same at any condition.
+- **Holdings still pause after 8 hours**, with their coolant and raid repairs. Only the maintenance clocks keep running.
+- **Independent colonies and ruins are not raided.** If a colony is lost during a warning, that raid is called off.
 
-**An idea for later, not designed:** ruined colonies could become places to explore and salvage, and revolted ones could be won back with supplies or defended in a distress call.
+The colonies plan covers exploring ruins and winning back a revolted colony, so this phase adds nothing there.
 
 ### When they come
 
@@ -563,14 +568,14 @@ The ship line follows the ship plan's own steps.
 | Nobody online to help | Everything can be done alone, over several visits |
 | The flagship takes much longer than 180 hours | The money leaves 34 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
-| 61 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
+| 62 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
 
 ## Changes to make elsewhere
 
 Not made here, because other plans or the coordinator own those pages:
 
 - **README, build order, phase 7:** "Raids, Hive strongholds, research tiers 4 to 7, doctrines, capital ships, salvage choices and relay passes ([plan](late-game.md))", without station taxes.
-- **README, list of plans:** add this page. Research grows to about 61 projects, not 48.
+- **README, list of plans:** add this page. Research grows to about 62 projects, not 48.
 - **README, decision 3:** say that ship research beyond tier 4 is open to all too. **Decision 4:** only drones raid, for good. **Design notes:** planetary conflict between players no longer waits for phase 7.
 - **Economy:** already settled in the production plan: turrets and pylons without coolant count half.
 - **NPCs:** say that raids never hit NPC holdings.
