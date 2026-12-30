@@ -123,8 +123,8 @@ Measured with today's rules on this development machine: **1,000 colonies take 0
 
 What has to change to get there:
 
-- **Spread the work.** All colonies are worked out in the same step today. Each should get its turn once a second, at different times.
-- **Send less.** Every full update holds all of a pilot's outposts at about 580 bytes each, so 50 of them are 29 KB. The new version sends one line for each colony, and details only for the one that is open.
+- **Spread the work (required).** All colonies are worked out in the same step today. At 20,000 that would be about 92 ms at once, more than the whole 50 ms step. Each colony gets one of the second's 20 steps, chosen from its id, so 1,000 run in each step and take about 5 ms. NPC colonies follow the same rule.
+- **Send only changes (required).** Every full update holds all of a pilot's outposts at about 580 bytes each, so 50 of them are 29 KB. The new version sends one line for each colony at login, then only the lines that changed, at most once a second. Details are sent only for the colony that is open.
 - **Look up by place.** Finding who lives on a planet goes through every outpost of every player today. The new table needs an index by planet.
 - **Paused colonies sleep.** When their owner returns, the first 8 hours away are worked out in one go, as the test in [living colonies](living-colonies.md#tests) requires.
 
@@ -151,7 +151,9 @@ These limits are single settings. The load test in the launch plan should use 20
 - 5 testers run 10 colonies on a phone in under 5 minutes a day.
 - With 500 scripted pilots founding as fast as they can, a new pilot still finds a first site in the Core or Frontier.
 - Leaving for 89, 91, 364 and 366 days gives exactly what the table says, and nobody comes back to less than their colonies had.
-- 20,000 running colonies keep a server step under 50 ms.
+- With 20,000 running colonies, colony work takes under 8 ms in the slowest step, and the whole step stays under 50 ms.
+- No step has more than 10% above its share of the colonies, also after many are founded and closed.
+- A pilot with 100 colonies gets under 10 KB at login for them, and under 1 KB a second after that.
 
 ## Risks
 
