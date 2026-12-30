@@ -152,6 +152,7 @@ A server keeps your ship moving if you disconnect mid-jump.
 - Refuel at any market for 2 cr a unit.
 - One Deuterium Ice makes 18 fuel, anywhere, even in flight. **Every system has some in its asteroids**, so you can always mine your way home.
 - [Lone traders](#lone-traders) sell it for 6 cr a unit, far from any market.
+- A trip by [relay](#travelling-a-chain-of-relays) can use Deuterium or credits when your tank runs short.
 - Outposts with a refinery make fuel that you can collect for free.
 
 ## Jump relays
@@ -172,11 +173,20 @@ You can pass several linked relays in one go, without stopping at each:
 2. If your fuel and credits last for two relays or more, press **Travel 3 relays** (or however many there are). The panel shows the total distance, fuel, time and tolls.
 3. To go another way, press **Change path** and pick relays on the map. An orange ring marks each one you chose. Pick it again to take it off, or press **Quickest path** to start over.
 
-- It costs the same as making each jump yourself. You only save the stops.
-- You need the fuel for the whole trip before you leave. If your tank is too small, the trip ends at the last relay you can reach.
-- Fuel and tolls are taken as each jump starts, so you never pay for a relay you do not use.
+- The jumps cost the same as making each one yourself. You only save the stops.
+- Fuel, Deuterium, credits and tolls are taken as each jump starts, so you never pay for a relay you do not use.
+- Your tank is always used first. If it will not last the whole way, the map asks what to use **when the tank runs short**:
+
+| Choice | What it costs |
+|---|---|
+| **Tank only** | Nothing extra. The trip ends at the last relay you can reach. |
+| **Deuterium** | Deuterium Ice from your hold. One unit makes 18 fuel. |
+| **Credits** | 6 cr a unit of fuel, three times the market price. |
+
+- With Deuterium or credits you can also take a relay jump that needs more fuel than your tank holds.
+- The panel shows how much Deuterium or how many credits the trip uses. You need all of it before you leave, or the trip ends at the last relay you can reach.
 - Press **Stop at next relay** to come out early.
-- If a relay on the way closes, or its toll goes up, you come out at the one before it.
+- If a relay on the way closes, its toll goes up, or you run out of fuel, you come out at the one before it.
 - Nothing can attack you between relays.
 
 A tier III tank lasts for about 310 LY of relays in a Meridian, and less in other ships.

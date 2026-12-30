@@ -513,6 +513,12 @@ type AimState struct {
 	Firing bool    `json:"firing"`
 }
 
+// What a pilot can choose to cover relay jumps with when the tank runs short.
+const (
+	FuelDeuterium = "deuterium" // from the hold
+	FuelCredits   = "credits"
+)
+
 // RelayStop is a relay a ship travels on to without stopping at the ones before it.
 type RelayStop struct {
 	SystemID string `json:"systemId"`
@@ -533,6 +539,8 @@ type JumpSpoolState struct {
 	HullCost float64 `json:"hullCost,omitempty"`
 	// Stops are the relays to travel on to after the first jump.
 	Stops []RelayStop `json:"stops,omitempty"`
+	// FuelFrom is what covers relay jumps when the tank runs short: FuelDeuterium, FuelCredits or nothing.
+	FuelFrom string `json:"fuelFrom,omitempty"`
 }
 
 type JumpTransitState struct {
@@ -552,6 +560,8 @@ type JumpTransitState struct {
 	IsRelayJump       bool    `json:"isRelayJump,omitempty"`
 	// Stops are the relays still to travel on to after this jump.
 	Stops []RelayStop `json:"stops,omitempty"`
+	// FuelFrom is what covers relay jumps when the tank runs short: FuelDeuterium, FuelCredits or nothing.
+	FuelFrom string `json:"fuelFrom,omitempty"`
 }
 
 type ComputedShipStats struct {

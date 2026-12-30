@@ -400,12 +400,13 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			TargetSystemID string   `json:"targetSystemId"`
 			MaxTollCredits *int64   `json:"maxTollCredits"`
 			Via            []string `json:"via"`
+			FuelFrom       string   `json:"fuelFrom"`
 		}
 		if json.Unmarshal(raw, &c) != nil {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump command."}
 		}
-		if len(c.Via) > 0 && !ps.InstantJump {
-			if err := w.startRelayRoadLocked(ps, stats, append(c.Via, c.TargetSystemID), c.MaxTollCredits); err != nil {
+		if (len(c.Via) > 0 || c.FuelFrom != "") && !ps.InstantJump {
+			if err := w.startRelayRoadLocked(ps, stats, append(c.Via, c.TargetSystemID), c.FuelFrom, c.MaxTollCredits); err != nil {
 				return err
 			}
 		} else if err := w.initiateJumpLocked(ps, stats, c.TargetSystemID, c.MaxTollCredits); err != nil {
@@ -1003,7 +1004,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	prev := w.stars[ps.CurrentSystemID]
 	target := w.stars[sp.TargetSystemID]
 	ps.Player.JumpSpool, ps.Player.Aim = nil, nil
-	if sp.IsRelayJump && !w.payRelayTollsLocked(ps, prev.ID, target.ID, sp.TollCredits) {
+	if sp.IsRelayJump && !w.departByRelayLocked(ps, prev, target, sp.FuelCost, sp.FuelFrom, sp.TollCredits) {
 		return
 	}
 	if sp.HullCost > 0 {
@@ -1013,8 +1014,11 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 		}
 		ps.Player.Hull -= sp.HullCost
 	}
-	ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
+	if !sp.IsRelayJump {
+		ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
+	}
 	ps.Player.JumpTransit = newTransit(prev, target, sp.TransitDuration, sp.IsRelayJump, sp.Stops)
+	ps.Player.JumpTransit.FuelFrom = sp.FuelFrom
 	w.saveSystemDeltaLocked(context.Background(), prev.ID)
 	w.savePlayerLocked(context.Background(), ps)
 }

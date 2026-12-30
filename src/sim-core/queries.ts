@@ -19,6 +19,7 @@ import type {
   MiningEstimate,
   ModularStructure,
   PlayerState,
+  RelayFuelSource,
   RelayLink,
   ResearchId,
   ResearchMultiplier,
@@ -67,6 +68,29 @@ export function relayLeg(from: StarSystemDef, to: StarSystemDef, fuelPerLY: numb
   const ly = Math.hypot(to.x - from.x, to.y - from.y);
   const gulf = from.clusterId !== to.clusterId;
   return { fuel: jumpFuelCost(ly, fuelPerLY, gulf, true), seconds: computeJumpDurationSec(ly, gulf, true) };
+}
+
+export interface RelayFill {
+  /** What is left in the tank. */
+  tank: number;
+  deuterium: number;
+  credits: number;
+}
+
+/** How one relay jump is fuelled: the tank first, then what the pilot chose. Null if that is not enough. */
+export function fillRelay(tank: number, need: number, from?: RelayFuelSource): RelayFill | null {
+  const short = need - tank;
+  if (short <= 0) return { tank: -short, deuterium: 0, credits: 0 };
+  const { deuteriumFuelYield } = RULES.services;
+  if (from === 'deuterium') {
+    const deuterium = Math.ceil(short / deuteriumFuelYield);
+    return { tank: deuterium * deuteriumFuelYield - short, deuterium, credits: 0 };
+  }
+  if (from === 'credits') {
+    const bought = Math.ceil(short);
+    return { tank: bought - short, deuterium: 0, credits: Math.ceil(bought * RULES.travel.relayFuelPrice) };
+  }
+  return null;
 }
 
 export function formatEta(seconds: number): string {

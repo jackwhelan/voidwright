@@ -147,3 +147,53 @@ func TestRelayRoadSurvivesARestart(t *testing.T) {
 		t.Fatalf("after a restart: %+v", jt)
 	}
 }
+
+func TestRelayRoadFuelChoices(t *testing.T) {
+	w, ps := roadWorld(t)
+	stats := w.computeStats(ps)
+	need := relayFuel(w.stars[frontierSys], w.stars[relaySysB], stats) + relayFuel(w.stars[relaySysB], w.stars[relaySysC], stats)
+	units := (need - 1 + 17) / 18 // a tank with 1 unit in it
+	bought := int64(need-1) * 6
+
+	reset := func(deuterium int, credits int64) {
+		ps.CurrentSystemID, ps.Player.Fuel, ps.Player.Credits = frontierSys, 1, credits
+		ps.Player.Cargo = map[catalog.ResourceID]int{catalog.ResourceDeuterium: deuterium}
+	}
+	reset(units-1, 1000)
+	refuse(t, w, "worker", road+`,"fuelFrom":"deuterium"}`)
+	reset(units, 1000)
+	refuse(t, w, "worker", road+`,"fuelFrom":"wishes"}`)
+	do(t, w, "worker", road+`,"fuelFrom":"deuterium"}`)
+	untilStop(t, w, ps, relaySysC)
+	wantCredits(t, w, "worker", 813)
+	if left := float64(1 + units*18 - need); ps.Player.Cargo[catalog.ResourceDeuterium] != 0 || ps.Player.Fuel != left {
+		t.Errorf("left with %v and %v fuel, want none and %v", ps.Player.Cargo, ps.Player.Fuel, left)
+	}
+
+	reset(5, 187+bought-1)
+	refuse(t, w, "worker", road+`,"fuelFrom":"credits"}`)
+	reset(5, 187+bought)
+	do(t, w, "worker", road+`,"fuelFrom":"credits"}`)
+	untilStop(t, w, ps, relaySysC)
+	if wantCredits(t, w, "worker", 0); ps.Player.Fuel != 0 || ps.Player.Cargo[catalog.ResourceDeuterium] != 5 {
+		t.Errorf("left with %v and %v fuel", ps.Player.Cargo, ps.Player.Fuel)
+	}
+}
+
+func TestRelayRoadEndsWhenTheChosenFuelIsGone(t *testing.T) {
+	for _, from := range []string{"deuterium", "credits"} {
+		t.Run(from, func(t *testing.T) {
+			w, ps := roadWorld(t)
+			ps.Player.Fuel, ps.Player.Credits = 1, 100000
+			ps.Player.Cargo = map[catalog.ResourceID]int{catalog.ResourceDeuterium: 99}
+			do(t, w, "worker", road+`,"fuelFrom":"`+from+`"}`)
+			run(w, 2, 0.05)
+			ps.Player.Fuel, ps.Player.Credits = 0, 48 // enough for the toll alone
+			ps.Player.Cargo = map[catalog.ResourceID]int{}
+			untilStop(t, w, ps, relaySysB)
+			if wantCredits(t, w, "worker", 48); ps.Player.Fuel != 0 {
+				t.Errorf("fuel %v", ps.Player.Fuel)
+			}
+		})
+	}
+}

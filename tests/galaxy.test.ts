@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listStars, planRoute, relayRoad, toggleStop } from '../src/client-view/starmap';
+import { listStars, planRoute, relayRoad, tankRunsShort, toggleStop } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { computeRelayLinks, isRelayLinked, isSystemInRelayNetwork } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
@@ -195,6 +195,18 @@ describe('the map', () => {
     expect(road(snap({}, { fuel: fuel[0] + fuel[1] }))?.legs).toHaveLength(2);
     expect(road(snap({}, { fuel: fuel[0] }))).toBeNull();
     expect(road(snap({}, { credits: 9 }))).toBeNull();
+    const short = { fuel: fuel[0] + 1 };
+    const rest = whole.fuel - fuel[0] - 1;
+    const legs = planRoute(snap(), end)!;
+    expect(tankRunsShort(legs, whole.fuel)).toBe(false);
+    expect(tankRunsShort(legs, short.fuel)).toBe(true);
+    const withIce = (deuterium: number) => relayRoad(snap({}, { ...short, cargo: { deuterium } }), legs, 'deuterium');
+    expect(withIce(Math.ceil(rest / 18))).toMatchObject({ fuel: whole.fuel, deuterium: Math.ceil(rest / 18), fuelCredits: 0 });
+    expect(withIce(0)!.legs).toHaveLength(1);
+    expect(relayRoad(snap({}, { ...short, credits: 99999 }), legs, 'credits')).toMatchObject({ fuel: whole.fuel, fuelCredits: rest * 6, tankLeft: 0 });
+    const small = snap({ stats: { ...base.stats, jumpRangeLY: 1, maxFuel: 5, fuelPerLY: 2 } });
+    expect(planRoute(small, end)).toBeNull();
+    expect(planRoute(small, end, [], true)).not.toBeNull();
     const via = toggleStop([], aside.id, 'core-0', end, stars);
     expect(road(snap(), via)!.legs.map((l) => l.to.id)).toContain(aside.id);
     expect(toggleStop([row[0].id], row[1].id, 'core-0', end, stars)).toEqual([row[0].id, row[1].id]);

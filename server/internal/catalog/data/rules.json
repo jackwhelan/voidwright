@@ -53,6 +53,7 @@
     "steadySecPerLY": 3,
     "relayRangeLY": 150,
     "maxRelayStops": 40,
+    "relayFuelPrice": 6,
     "gulfExtraSec": 8,
     "minDurationSec": 4,
     "relayDurationMult": 0.3,
