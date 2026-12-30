@@ -407,8 +407,21 @@ func (s *simulation) offerSpare(b *simPlayer, rid catalog.ResourceID) {
 	s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 }
 
+// fillMounts buys another of the mining laser a pilot has for an empty mount, once it is a small expense.
+func (s *simulation) fillMounts(b *simPlayer) bool {
+	ship := b.ps.Player.Flown()
+	i, m := slices.Index(ship.Mounts, ""), catalog.Modules[b.ps.Player.Equipped[catalog.SlotMining]]
+	if i < 0 || m.Tier != 2 || b.ps.Player.Credits < 3*m.Cost {
+		return false
+	}
+	return s.do(b, "BUY_MODULE", map[string]any{"moduleId": m.ID, "slot": placeMount, "index": i})
+}
+
 // shop buys the next goal if it can be afforded.
 func (s *simulation) shop(b *simPlayer) bool {
+	if s.fillMounts(b) {
+		return true
+	}
 	for b.goal < len(b.kind.plan) && s.owns(b, b.kind.plan[b.goal]) {
 		b.goal++
 	}

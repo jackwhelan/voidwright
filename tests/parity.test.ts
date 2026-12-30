@@ -19,6 +19,7 @@ import {
 } from '../src/sim-core/phase1-catalog';
 import { createProfile, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
+import { shipsFromModules } from '../src/sim-core/ships';
 import type { ActiveSystemState, GridTileType, SecurityZone, SlotType } from '../src/sim-core/types';
 import { generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity, oresIn } from '../src/sim-core/universe';
 
@@ -54,13 +55,19 @@ function readTables(seed: number) {
   for (const hull of HULL_LIST) {
     for (const tier of [1, 2, 3]) {
       const equipped = Object.fromEntries(SLOTS.map((s) => [s, `${s}_t${tier}`])) as Record<SlotType, string>;
-      stats[`${hull.id} t${tier}`] = computeShipStats({ hullId: hull.id, equipped }, []);
-      stats[`${hull.id} t${tier} researched`] = computeShipStats({ hullId: hull.id, equipped }, all);
+      stats[`${hull.id} t${tier}`] = computeShipStats(shipsFromModules({ hullId: hull.id, equipped }).ships[0]);
+      stats[`${hull.id} t${tier} researched`] = computeShipStats(shipsFromModules({ hullId: hull.id, equipped }).ships[0], {}, all);
     }
   }
   for (const m of MODULE_LIST.filter((m) => m.slot === 'weapon')) {
     const equipped = { ...Object.fromEntries(SLOTS.map((s) => [s, `${s}_t1`])), weapon: m.id } as Record<SlotType, string>;
-    stats[`weapon ${m.id}`] = computeShipStats({ hullId: 'vesper', equipped }, []);
+    stats[`weapon ${m.id}`] = computeShipStats(shipsFromModules({ hullId: 'vesper', equipped }).ships[0]);
+  }
+  for (const hull of HULL_LIST) {
+    // One weapon, then lasers and tanks everywhere, from the worst to the best.
+    const mounts = Array.from({ length: hull.mounts }, (_, i) => (i === hull.mounts - 1 ? 'lance_t2' : `mining_t${(i % 4) + 1}`));
+    const bays = Array.from({ length: hull.bays }, (_, i) => `tank_t${(i % 2) + 2}`);
+    stats[`${hull.id} full`] = computeShipStats({ chassis: hull.id, core: {}, mounts, bays });
   }
   const upgrades: Record<string, number[]> = {};
   for (const track of ['extractor', 'refinery', 'defense', 'habitat'] as const) {

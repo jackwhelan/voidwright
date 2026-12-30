@@ -38,7 +38,7 @@ If you lose your ship in the Core, you are towed home for free with your cargo.
 | Graviton Array II (scanner) | 1,800 | Finds the systems across the gulf |
 | **Total** | **10,400** | |
 
-The **Kestrel** hull (4,500 cr) is the other early purchase to consider. It holds 150 m³ and mines 50% faster, so it pays for itself quickly if you mainly mine.
+The **Kestrel** hull (4,500 cr) is the other early purchase to consider. It holds 150 m³ and mines 50% faster, so it pays for itself quickly if you mainly mine. It also has a [slot](ships.md#slots) for a second mining laser and room for more fuel tanks.
 
 You can only jump to systems you have charted. Press **Ping** to chart everything in scanner range.
 

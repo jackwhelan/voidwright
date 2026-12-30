@@ -1,10 +1,10 @@
 # Ships and fitting
 
-Your ship is a **hull** with six **modules** in it. Modules move with you when you change hulls.
+Your ship is a **hull** with **slots** for modules. Some slots are the same on every ship, and others you fill as you like.
 
 ## Hulls
 
-The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis and the Meridian are not sold: [make them](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. You keep every hull you own and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
+The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis and the Meridian are not sold: [make them](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ The Kestrel is sold in the **Shipyard** tab, and you can also [make one](craftin
 | Price | Free | 4,500 cr | Made | Made |
 | Hull points | 120 | 210 | 340 | 290 |
 | Hold | 60 m³ | 150 m³ | 95 m³ | 135 m³ |
+| Mounts | 2 | 3 | 4 | 3 |
+| Bays | 2 | 5 | 3 | 5 |
 | Speed | 220 | 165 | 195 | 205 |
 | Mining | – | +50% | – | +15% |
 | Weapon damage | – | -10% | +40% | +15% |
@@ -30,16 +32,43 @@ What each one is for:
 - **Aegis**: fighting drones.
 - **Meridian**: exploring. The only ship that can survive hazard 3.
 
+## Slots
+
+Open the **Fitting** tab, tap a slot, and pick a part for it. The parts you own come with a **Fit** button.
+
+| Slot | Takes | How many |
+|---|---|---|
+| **Core** | A drive, a shield and a scanner | One of each |
+| **Mount** | One weapon for each ship, and mining lasers | 2 to 4 |
+| **Bay** | Fuel tanks | 2 to 5 |
+
+- **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20% and the fourth 10%. The range is that of the best one.
+- **Several tanks** add up: two of 240 hold 480 fuel. They give you more jumps, not longer ones.
+- **An empty slot is fine.** Every ship has the free tier I drive, shield and scanner built in, and a basic weapon, laser and tank that work until you fit your own.
+- Each part is a real item, so two lasers means owning two. **Take Off** puts a part with your **spares**, which are always with you.
+- A part on another of your ships has a **Move** button.
+- Changing parts needs a station with a market or a shipyard. Buying them needs a market.
+- If you take off a tank, fuel that no longer fits is gone.
+
+## Your ships
+
+The **Shipyard** tab lists your ships. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.
+
+- **Board and Bring My Parts** moves everything over, tuning too. What was on the other ship becomes spare, and so does anything it has no slot for.
+- **Board As It Is** leaves your parts where they are.
+
+Your first ship of a kind is boarded at once when you buy it, with your parts. Another one waits in your hangar.
+
 ## Modules
 
-Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is fitted to.
+Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is on. Tier I modules without a price are built into every ship.
 
 | Slot | Module | Price | What it does |
 |---|---|---|---|
 | Drive | Pulse Jump Coil I | Free | Jumps 10.5 LY |
 | Drive | Phase-Slip Drive II | 2,400 cr | Jumps 23 LY |
 | Drive | Void-Fold Capacitor III | Made | Jumps 40 LY |
-| Tank | Standard Fuel Cell I | Free | 110 fuel |
+| Tank | Standard Fuel Cell I | Free | 110 fuel, only while no other tank is fitted |
 | Tank | Cryo-Pressurized Tank II | 1,400 cr | 240 fuel |
 | Tank | Zero-Boil Deep Reservoir III | Made | 420 fuel |
 | Scanner | Short-Band Array I | Free | Scans 11 LY |
@@ -84,7 +113,7 @@ You lose them like any other module if you are destroyed outside the Core, cores
 
 ## Tuning
 
-Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab. Each slot takes one tuning at a time, and removing it is free.
+Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
 
 | Slot | Tuning | Effect | Research |
 |---|---|---|---|
@@ -104,7 +133,7 @@ Tuning trades one strength for another. Each costs **250 cr**, needs [research](
 
 ## Insurance
 
-If your ship is destroyed outside the Core, you lose the hull and its fitted modules **for good**. A policy then pays you **60% of the ship's value** in credits, if it covers the distance from Cradle. You wake in your free Vesper, and can board any other hull you own.
+If your ship is destroyed outside the Core, you lose the hull and its fitted modules **for good**. A policy then pays you **60% of the ship's value** in credits, if it covers the distance from Cradle. You wake in your free Vesper, with whatever you left on it, and can board any other ship you own.
 
 | Policy | Covers up to | Price |
 |---|---|---|

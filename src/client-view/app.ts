@@ -3,19 +3,15 @@ import type { StarSystemDef } from '../sim-core/types';
 import { CombatControls } from './combat-controls';
 import {
   FUEL_PRICE_PER_UNIT,
-  HULL_LIST,
   HULLS,
   CRATES,
   INSURANCE_LIST,
   INSURANCE_POLICIES,
-  MODULE_LIST,
   MODULES,
   REPAIR_PRICE_PER_HP,
   isMade,
   RESOURCE_IDS,
   RESOURCES,
-  SLOT_LABELS,
-  SLOT_ORDER,
 } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
@@ -57,7 +53,6 @@ import {
   renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
   fleetStateLabel,
-  pooledCount,
 } from './empire-ui';
 import { isPicking, keepInputs } from './forms';
 import {
@@ -73,11 +68,12 @@ import {
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
-import { icon, IconSheet, moduleIcon } from './icons';
+import { icon, IconSheet } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
+import { bindFittingEvents, bindHangarEvents, newFittingPlace, renderFittingHtml, renderHangarHtml } from './fitting-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -157,6 +153,7 @@ export class VoidwrightApp {
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
   private workshopState = newWorkshopState();
+  private fittingPlace = newFittingPlace();
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
   private mpModalOpen = false;
@@ -3376,11 +3373,8 @@ export class VoidwrightApp {
       hasJumpRelay: docked.hasJumpRelay,
       credits: Math.floor(snap.player.credits),
       cargo: snap.player.cargo,
-      hullId: snap.player.hullId,
-      ownedHulls: snap.player.ownedHulls,
-      equipped: snap.player.equipped,
+      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, this.fittingPlace],
       tuning: snap.player.tuning,
-      ownedModules: snap.player.ownedModules,
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
       ins: [snap.player.insuranceTier, snap.player.insuredFor, Math.ceil(snap.player.claimWaitSec / 3600)],
@@ -3448,53 +3442,25 @@ export class VoidwrightApp {
       content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket);
       bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), () => this.renderHud(this.transport.getSnapshot(), true));
     } else if (this.stationTab === 'fitting') {
-      if (!docked.hasMarket) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Module fitting requires a Trade Exchange Core (MKT) at this station.</p></div>`;
+      if (!docked.hasMarket && !docked.hasShipyard) {
+        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Fitting parts requires a Trade Exchange Core (MKT) or an Automated Shipyard Bay (SYD) at this station.</p></div>`;
         return;
       }
-      content.innerHTML = SLOT_ORDER.map((slot) => {
-        const mods = MODULE_LIST.filter((m) => m.slot === slot);
-        return `
-          <div class="vw-slot-group">
-            <div class="vw-section-label">${SLOT_LABELS[slot].toUpperCase()}</div>
-            <div class="vw-slot-row">
-              ${mods
-                .map((m) => {
-                  const owned = p.ownedModules.includes(m.id);
-                  const equipped = p.equipped[slot] === m.id;
-                  const from = m.from ? MODULES[m.from] : null;
-                  const canAfford =
-                    p.credits >= m.cost && (!from || (p.ownedModules.includes(from.id) && pooledCount(snap, 'hive_core', true) >= m.cores!));
-                  return `
-                    <div class="vw-item-card ${equipped ? 'equipped' : ''}">
-                      <div>
-                        <div class="vw-item-top"><span class="vw-with-ico vw-item-name">${moduleIcon(m)}${escapeHtml(m.name)}</span><span class="vw-mono-dim">T${m.tier}</span></div>
-                        ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
-                        <p class="vw-item-desc">${escapeHtml(m.description)}</p>
-                        ${from && !owned ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
-                      </div>
-                      <button class="vw-btn vw-btn-xs ${equipped ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-mod-id="${escapeHtml(m.id)}" ${equipped || (!owned && !m.builtOnly && !canAfford) ? 'disabled' : ''}>
-                        ${equipped ? 'Fitted' : owned ? 'Equip' : m.builtOnly ? 'Make in Workshop' : `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`}
-                      </button>
-                    </div>`;
-                })
-                .join('')}
-            </div>
-          </div>`;
-      }).join('') + renderTuningHtml(snap);
-      bindTuningEvents(content, (cmd) => {
+      content.innerHTML = renderFittingHtml(snap, this.fittingPlace, docked.hasMarket) + renderTuningHtml(snap);
+      const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
         this.renderHud(this.transport.getSnapshot(), true);
+      };
+      bindTuningEvents(content, act);
+      bindFittingEvents(content, p.shipId, this.fittingPlace, {
+        dispatch: act,
+        make: (id) => this.openWorkshopFor(id),
+        pick: (at) => {
+          this.fittingPlace = at;
+          this.renderStationModal(this.transport.getSnapshot(), true);
+          document.querySelector('[data-testid="slot-parts"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        },
       });
-      content.querySelectorAll<HTMLButtonElement>('[data-mod-id]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.modId!;
-          if (p.ownedModules.includes(id)) this.dispatch({ type: 'EQUIP_MODULE', moduleId: id });
-          else if (MODULES[id].builtOnly) this.openWorkshopFor(id);
-          else this.dispatch({ type: 'BUY_MODULE', moduleId: id });
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
     } else if (this.stationTab === 'shipyard') {
       if (!docked.hasShipyard) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
@@ -3503,36 +3469,7 @@ export class VoidwrightApp {
       content.innerHTML = `
         <div class="vw-section-label">AUTOMATED AI FLEET SHIPS</div>
         ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
-        <div class="vw-section-label" style="margin-top:12px">PILOT SHIP CHASSIS</div>
-        <p class="vw-muted-note">Commission specialized chassis. Fitted modules automatically transfer onto your active hull.</p>
-        <div class="vw-grid-2">
-          ${HULL_LIST.map((h) => {
-            const owned = p.ownedHulls.includes(h.id);
-            const active = p.hullId === h.id;
-            const canAfford = p.credits >= h.cost;
-            return `
-              <div class="vw-item-card ${active ? 'equipped' : ''}">
-                <div>
-                  <div class="vw-hull-head">
-                    ${icon(h.id, 'lg')}
-                    <div>
-                      <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
-                      <p class="vw-item-desc">${escapeHtml(h.description)}</p>
-                    </div>
-                  </div>
-                  <div class="vw-kv-grid" style="margin-top:8px">
-                    <div><div class="vw-kv-label">HULL</div>${h.maxHull} HP</div>
-                    <div><div class="vw-kv-label">CARGO</div>${h.cargoCapacity} m³</div>
-                    <div><div class="vw-kv-label">SPEED</div>${h.baseSpeed} u/s</div>
-                    <div><div class="vw-kv-label">JUMP MULT</div>×${h.jumpRangeMult.toFixed(2)}</div>
-                  </div>
-                </div>
-                <button class="vw-btn ${active ? 'vw-btn-ghost' : owned ? 'vw-btn-accent' : 'vw-btn-amber'}" data-hull-id="${escapeHtml(h.id)}" ${active || (!owned && !h.builtOnly && !canAfford) ? 'disabled' : ''}>
-                  ${active ? 'Active Chassis' : owned ? 'Board Hull' : h.builtOnly ? 'Make in Workshop' : `Commission · ${h.cost.toLocaleString()} cr`}
-                </button>
-              </div>`;
-          }).join('')}
-        </div>`;
+        ${renderHangarHtml(snap)}`;
       bindFleetCommissionEvents(
         content,
         snap,
@@ -3551,14 +3488,14 @@ export class VoidwrightApp {
           this.openEmpireModal(tab);
         },
       );
-      content.querySelectorAll<HTMLButtonElement>('[data-hull-id]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.hullId as keyof typeof HULLS;
-          if (p.ownedHulls.includes(id)) this.dispatch({ type: 'EQUIP_HULL', hullId: id });
-          else if (HULLS[id].builtOnly) this.openWorkshopFor(id);
-          else this.dispatch({ type: 'BUY_HULL', hullId: id });
+      bindHangarEvents(
+        content,
+        p,
+        (cmd) => {
+          this.dispatch(cmd);
           this.renderHud(this.transport.getSnapshot(), true);
-        }),
+        },
+        (id) => this.openWorkshopFor(id),
       );
     } else if (this.stationTab === 'orders') {
       const restoreInputs = keepInputs(content);

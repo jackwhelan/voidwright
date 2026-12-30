@@ -3,11 +3,13 @@ import { generateGalaxy, MAP_VERSION, starList } from '../sim-core/galaxy';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { landmarksIn } from '../sim-core/queries';
 import { newGameSnapshot } from '../sim-core/new-game';
+import { shipsFromModules } from '../sim-core/ships';
 import type {
   ChatMessage,
   ClusterSummary,
   DroneEntity,
   MultiplayerCommand,
+  PlayerState,
   ProjectileEntity,
   RemotePeerState,
   SimCommand,
@@ -304,6 +306,8 @@ export class SnapshotMirror {
     for (const id of shots.gone ?? []) this.shots.delete(id);
     groups.activeSystem.drones = [...this.drones.values()];
     groups.activeSystem.projectiles = [...this.shots.values()];
+    // A server from before ships had slots.
+    if (groups.player.nextShipId === undefined && groups.player.equipped) Object.assign(groups.player, shipsFromModules(groups.player as unknown as PlayerState));
     this.tree = next;
     return next;
   }

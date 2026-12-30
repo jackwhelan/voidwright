@@ -131,8 +131,8 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
         .map(
           (r) => `
         <div class="vw-list-row">
-          <div>${goodsName(r.id, pooledCount(snap, r.id, true))}${owned(r.unpacks!) ? '<div class="vw-mono-dim">You already own one</div>' : ''}</div>
-          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-unpack="${r.id}" ${hasMarket && !owned(r.unpacks!) ? '' : 'disabled'}>Unpack</button>
+          <div>${goodsName(r.id, pooledCount(snap, r.id, true))}${owned(r.unpacks!) ? '<div class="vw-mono-dim">You own one. This will be a spare</div>' : ''}</div>
+          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-unpack="${r.id}" ${hasMarket ? '' : 'disabled'}>Unpack</button>
         </div>`,
         )
         .join('')}

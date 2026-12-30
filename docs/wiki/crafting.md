@@ -103,8 +103,8 @@ With every part made on the way, a Meridian takes about 9½ hours at a station w
 
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³ and the Meridian's 120 m³.
 
-- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module is fitted at once. Board a ship in the **Shipyard** tab.
-- You can't unpack something you already own.
+- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. The first module of its type is fitted at once, and any other becomes a [spare](ships.md#slots). Board a ship in the **Shipyard** tab.
+- You can own several of the same module, and up to 12 ships.
 - On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
 
 The exchange does not buy anything you make, so make things for yourself or for other pilots.

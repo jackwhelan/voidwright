@@ -25,7 +25,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | Work | State | What is left |
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
-| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Chosen by Jack as the next thing to build. Being designed. | The game code, after the old copy of the rules is gone. |
+| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. Next is [step 2](plans/shipyard.md#steps), a picture of the ship, or gear wear. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
@@ -34,7 +34,7 @@ Jack chose the simulator first and ship slots next. The rest of this order is Cl
 
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
 2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
-3. [Ship slots](plans/shipyard.md#steps), step 1 of ship building, before [gear wear](plans/wear-and-wards.md#build-steps), so that wear is built once.
+3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. [Gear wear](plans/wear-and-wards.md#build-steps) can now be built on them.
 4. The rest of production, then ship building, living colonies, launch and the late game, as in the [build order](plans/README.md#build-order).
 
 These wait for nothing and can be done at any time:

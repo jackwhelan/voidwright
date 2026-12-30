@@ -1,0 +1,62 @@
+import { HULLS, MODULE_LIST, MODULES } from './catalog';
+import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, SlotType } from './types';
+
+/** Mirrors catalog/ship.go on the server. */
+
+export const CORE_SLOTS: CoreSlot[] = ['drive', 'shield', 'scanner'];
+
+export const isStarter = (id: string): boolean => id === `${MODULES[id].slot}_t1`;
+
+export function corePart(ship: Pick<Ship, 'core'>, slot: CoreSlot): ModuleDef {
+  return MODULES[ship.core[slot] ?? ''] ?? MODULES[`${slot}_t1`];
+}
+
+export function modulesOf(places: readonly string[], slot: SlotType): ModuleDef[] {
+  return places.map((id) => MODULES[id]).filter((m) => m?.slot === slot);
+}
+
+/** Every module in the ship, without the free starter modules. */
+export function fittedParts(ship: Pick<Ship, 'core' | 'mounts' | 'bays'>): string[] {
+  return [...CORE_SLOTS.map((s) => ship.core[s] ?? ''), ...ship.mounts, ...ship.bays].filter(Boolean);
+}
+
+/** The one ship of a pilot on a server that still has one set of modules for all hulls. */
+export function shipsFromModules(p: Pick<PlayerState, 'hullId' | 'equipped'>): Pick<PlayerState, 'shipId' | 'ships' | 'parts'> {
+  const { mounts, bays } = HULLS[p.hullId];
+  const fitted = (slot: SlotType) => (isStarter(p.equipped[slot]) ? '' : p.equipped[slot]);
+  const places = (n: number, ids: string[]) => Array.from({ length: n }, (_, i) => ids[i] ?? '');
+  const core = Object.fromEntries(CORE_SLOTS.map((s) => [s, fitted(s)]));
+  const ship = { id: 1, chassis: p.hullId, core, mounts: places(mounts, [fitted('weapon'), fitted('mining')]), bays: places(bays, [fitted('tank')]) };
+  return { shipId: 1, ships: [ship], parts: {} };
+}
+
+export function flownShip(p: Pick<PlayerState, 'ships' | 'shipId'>): Ship {
+  return p.ships.find((s) => s.id === p.shipId) ?? p.ships[0];
+}
+
+export function partAt(ship: Ship, at: PartPlace): string {
+  if (at.slot === 'mount') return ship.mounts[at.index] ?? '';
+  if (at.slot === 'bay') return ship.bays[at.index] ?? '';
+  return ship.core[at.slot] ?? '';
+}
+
+export function withPart(ship: Ship, at: PartPlace, id: string): Ship {
+  const swap = (places: string[]) => places.map((old, i) => (i === at.index ? id : old));
+  if (at.slot === 'mount') return { ...ship, mounts: swap(ship.mounts) };
+  if (at.slot === 'bay') return { ...ship, bays: swap(ship.bays) };
+  return { ...ship, core: { ...ship.core, [at.slot]: id } };
+}
+
+/** The modules that can go in a place, if the ship's one weapon is not in another mount. */
+export function partsFor(ship: Ship, at: PartPlace): ModuleDef[] {
+  const armed = at.slot === 'mount' && ship.mounts.some((id, i) => i !== at.index && MODULES[id]?.slot === 'weapon');
+  return MODULE_LIST.filter((m) => {
+    if (at.slot === 'mount') return m.slot === 'mining' || (m.slot === 'weapon' && !armed);
+    return m.slot === (at.slot === 'bay' ? 'tank' : at.slot);
+  });
+}
+
+/** The other ship a part would come out of if there is no spare. */
+export function shipWith(p: Pick<PlayerState, 'ships' | 'parts'>, id: string, not: number): Ship | undefined {
+  return p.parts[id] ? undefined : p.ships.find((s) => s.id !== not && fittedParts(s).includes(id));
+}

@@ -1111,6 +1111,43 @@ body {
   gap: 8px;
 }
 
+.vw-slot-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+.vw-slot-tile {
+  min-height: 56px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  text-align: left;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+.vw-slot-tile.empty {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+.vw-slot-tile.active {
+  border-color: #4cc9c0;
+  box-shadow: inset 0 0 0 1px #4cc9c0;
+}
+.vw-slot-part {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
 .vw-market-table {
   width: 100%;
   border-collapse: collapse;
