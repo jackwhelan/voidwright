@@ -252,7 +252,7 @@ Read from the code on 30 December 2026. The policy must match it.
 | Reports, with a copy of the text | Moderation | About 30 days |
 | Money movements | To find cheating and balance the game | Kept. After deletion they no longer name the player. |
 | Internet address | To limit sign-ins | In memory only. **Check what Caddy and the hosting company log.** |
-| *Later:* an address for phone notifications | [Raid warnings](app-stores.md#phone-notifications) | Until turned off, signed out or deleted |
+| *Later:* an address for phone notifications | [Colony and raid warnings](app-stores.md#phone-notifications), if the player agrees | Until turned off, signed out or deleted |
 | Solo save, settings and sign-in | On the player's device | Until cleared. Android may include them in the phone's own backup. |
 | Backups | To recover | 30 days after step 1 |
 
@@ -266,6 +266,10 @@ There are no ads, no trackers, no email addresses and no location. Today's app a
 - **The rules screen:** before the first message or name, a pilot confirms that they are 13 or older and accept the rules. The server records the version and date. Existing pilots see it once. Solo play never asks.
 
 **The deletion text must change with phase 6.** Today stations and relays stay without an owner, and colonies are erased. Once [NPCs](npcs.md) are built, stations, relays and colonies with over 100 people live on under new names, run by the game. The same update must say so in the policy, on the deletion page, in the game's own confirmation and in the wiki. Nothing left behind may carry the player's callsign, or a name they wrote.
+
+**Names on a lost colony.** A colony that [revolts](colonisation.md) after long neglect belongs to an NPC, but "Founded by" keeps the pilot's callsign as part of its history. The policy must say so. The callsign goes when the account is deleted, and changes if the operator renames the pilot. A name the player typed, on a colony or its ruins, goes at deletion too, and can be reported like any other.
+
+**Notifications in the policy:** which two kinds exist, that both are off until the player agrees, how to turn them off, that the phone's address is kept only for this, and that Google or Apple delivers the message.
 
 ### Age
 

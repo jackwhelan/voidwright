@@ -171,7 +171,14 @@ If Apple refuses, fix what it names and answer in its review centre. The website
 
 ## Phone notifications
 
-The late game plan wants raid warnings that reach a closed app. Nothing sends any today. This is built **with raids, after launch**, and is not needed for the first release.
+Two plans want to reach a player whose game is closed. Nothing does so today.
+
+| Message | When | Built |
+|---|---|---|
+| **Neglected colony** | 7 days before disarray, and 7 days before the colony is lost | Before colonies can be lost, so before launch |
+| **Raid** | When a raid is on its way | With raids, after launch |
+
+*Proposed:* **phone notifications only, and no email at first.** The game keeps no email addresses today. Email would need a confirmed address, a company to send it, an unsubscribe link, and another entry in the policy and both stores' forms. Players who use only the website see these warnings when they next open the game. If too many of them lose colonies, add email then, as an optional extra that could also recover a lost password.
 
 | | Android | iPhone |
 |---|---|---|
@@ -181,13 +188,14 @@ The late game plan wants raid warnings that reach a closed app. Nothing sends an
 
 Capacitor has [a plugin](https://capacitorjs.com/docs/apis/push-notifications) for both. The website gets none at first. *Proposed.*
 
-- **Ask at the right moment:** after a player founds a colony that can be raided, with a reason, and never at first start.
-- **Settings:** raids on or off, quiet hours, and at most one message an hour.
-- **Never required.** Apple says the game [must work without them](https://developer.apple.com/app-store/review/guidelines/) and bans private details in them. So raids must be fair to someone who gets no warning, and the text says "A colony is under attack", without names that players wrote.
+- **Ask at the right moment:** after a player founds their first colony, with a reason, and never at first start. Saying no is remembered, and settings can change it.
+- **Two switches, both off until the player agrees:** colony warnings and raid warnings. Agreeing to one is not agreeing to the other. Quiet hours apply to both.
+- **Few messages:** at most one an hour. Several neglected colonies share one message.
+- **Never required.** Apple says the game [must work without them](https://developer.apple.com/app-store/review/guidelines/) and bans private details in them. So raids and neglect must be fair to someone who gets no warning. The text says "A colony is under attack" or "2 colonies need repairs within 7 days", without names that players wrote.
 - **On the server:** a table of phone addresses for each pilot. An address is erased on sign-out, on deletion, and when Google or Apple says that it no longer works. Sending never holds up the game.
 - **Privacy policy and both stores' forms** change in the same release. The game would keep an address for the phone, and Google or Apple would handle each message. Firebase also [gathers an ID for the installation, the app version and some facts about the device](https://firebase.google.com/docs/android/play-data-disclosure). Leave its analytics out.
 
-**Tests:** permission given, refused and taken back; quiet hours; a deleted pilot gets nothing; and a hundred warnings at once don't slow the game.
+**Tests:** permission given, refused and taken back; each switch alone; quiet hours; both colony warnings on the right day, once; a deleted pilot gets nothing; and a hundred warnings at once don't slow the game.
 
 ## Versions
 
@@ -211,13 +219,14 @@ This is needed before the closed test, because testers will have different versi
 | 4 | Version check, and solo saves in phone storage | Claude | Nothing |
 | 5 | Store build, and the test that it updates today's download | Claude, Jack | 1, 4 |
 | 6 | Friends stage | Jack | 2, 5 |
-| 7 | Final load and phone tests | Claude, Jack | Phases 5, 5A and 6 |
-| 8 | Pictures, texts and forms | Claude drafts, Jack confirms | 7 |
-| 9 | Closed test, then apply | Jack, 12 or more testers | 6, 8 |
-| 10 | Open on Google Play, and announce the website | Jack | 9 |
-| 11 | iPhone project and fixes, in the simulator | Claude, Jack's Mac | 10 |
-| 12 | Tests on a real iPhone, and fixes | Jack, Claude | 11, an iPhone, the Apple program |
-| 13 | TestFlight, review, release | Jack | 12 |
+| 7 | Notifications for neglected colonies, on Android | Claude, Jack | Colonies that can be lost, in phase 6 |
+| 8 | Final load and phone tests | Claude, Jack | Phases 5, 5A and 6 |
+| 9 | Pictures, texts and forms | Claude drafts, Jack confirms | 8 |
+| 10 | Closed test, then apply | Jack, 12 or more testers | 6, 9 |
+| 11 | Open on Google Play, and announce the website | Jack | 10 |
+| 12 | iPhone project and fixes, in the simulator | Claude, Jack's Mac | 11 |
+| 13 | Tests on a real iPhone, and fixes | Jack, Claude | 12, an iPhone, the Apple program |
+| 14 | TestFlight, review, release | Jack | 13 |
 
 Steps 1 to 6 can run beside the game phases. Phase 6 starts a fresh world, so friends who join in step 6 before then lose their progress, and are told so.
 
