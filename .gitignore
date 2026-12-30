@@ -12,3 +12,4 @@ server/bin/
 *.db-shm
 .env
 smoke/
+public/solo/

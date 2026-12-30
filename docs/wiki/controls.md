@@ -74,7 +74,7 @@ The colour of a module's icon shows its tier: grey for I, teal for II, amber for
 
 ## Settings
 
-Press the **SOLO** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
+Press the **SOLO**, **SOLO TEST** or online label at the top to return to the main menu, change server, sign in or out, mute the sound, or erase your solo save.
 
 Under **Graphics** you can choose:
 

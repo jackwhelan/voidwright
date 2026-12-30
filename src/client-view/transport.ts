@@ -26,10 +26,23 @@ export interface SimTransport {
   dispatch(cmd: SimCommand | MultiplayerCommand): void;
   step(dt: number): void;
   exportSaveData?(): string;
+  save?(): void;
   disconnect?(): void;
   onChat?: (msg: ChatMessage) => void;
   onError?: (msg: string) => void;
 }
+
+/** The parts of a WebSocket that the game uses. */
+export interface GameSocket {
+  readonly readyState: number;
+  onopen: ((ev: Event) => void) | null;
+  onmessage: ((ev: MessageEvent) => void) | null;
+  onclose: ((ev: CloseEvent) => void) | null;
+  onerror: ((ev: Event) => void) | null;
+  send(text: string): void;
+  close(): void;
+}
+const SOCKET_OPEN = 1;
 
 export const SAVE_STORAGE_KEY = 'voidwright_phase0_save_v1';
 /** The last solo save this version could not read, kept so that it can be repaired. */
@@ -351,7 +364,7 @@ export class RemoteWsTransport implements SimTransport {
 
   private wsUrl: string;
   private token: string;
-  private ws: WebSocket | null = null;
+  private ws: GameSocket | null = null;
   private latestSnapshot: SimStateSnapshot;
   private mirror: SnapshotMirror | null = null;
   private cachedStars: StarSystemDef[] = [];
@@ -379,7 +392,13 @@ export class RemoteWsTransport implements SimTransport {
   private lastFrameAt = 0;
   private suspended = false;
 
-  constructor(wsUrl: string, token: string, fallbackSnapshot: SimStateSnapshot, compress = false) {
+  constructor(
+    wsUrl: string,
+    token: string,
+    fallbackSnapshot: SimStateSnapshot,
+    compress = false,
+    private readonly openSocket: (url: string) => GameSocket = (url) => new WebSocket(url),
+  ) {
     this.wsUrl = wsUrl;
     this.token = token;
     this.compress = compress;
@@ -452,7 +471,7 @@ export class RemoteWsTransport implements SimTransport {
     try {
       const sep = this.wsUrl.includes('?') ? '&' : '?';
       const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1&map=${MAP_VERSION}${this.compress ? '&z=1' : ''}`;
-      const ws = new WebSocket(url);
+      const ws = this.openSocket(url);
       this.ws = ws;
       this.mirror = null;
 
@@ -518,8 +537,8 @@ export class RemoteWsTransport implements SimTransport {
     }
   }
 
-  private sendPing(): void {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+  protected sendPing(): void {
+    if (!this.ws || this.ws.readyState !== SOCKET_OPEN) return;
     this.ws.send(
       JSON.stringify({
         v: 1,
@@ -625,7 +644,7 @@ export class RemoteWsTransport implements SimTransport {
       this.viewedPlanetId = cmd.planetId;
       this.surface = null;
     }
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+    if (!this.ws || this.ws.readyState !== SOCKET_OPEN) return;
     this.ws.send(
       JSON.stringify({
         v: 1,

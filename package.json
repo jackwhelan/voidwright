@@ -6,7 +6,8 @@
   "description": "Voidwright Phase 0 — One-Gulf Vertical Slice (Command-first tactical space sim with deterministic star-cluster archipelago)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run build:solo && tsc --noEmit && vite build",
+    "build:solo": "node scripts/build-solo.mjs",
     "build:single": "tsc --noEmit && SINGLE_FILE=1 vite build",
     "test": "vitest run",
     "test:watch": "vitest",
