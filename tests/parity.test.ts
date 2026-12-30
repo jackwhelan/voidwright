@@ -29,8 +29,8 @@ import { createProfile, createSites, createSurface, createVault, planetSeed } fr
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import type { DroneEntity, GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
-import { generateGalaxy, starList } from '../src/sim-core/galaxy';
-import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
+import { ensureRareOres, generateGalaxy, starList } from '../src/sim-core/galaxy';
+import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity, oresIn } from '../src/sim-core/universe';
 import { Explorer, siteEpochMs } from './explorer';
 
 type Step =
@@ -43,6 +43,7 @@ type Step =
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
   | { do: 'setCredits'; credits: number }
   | { do: 'setHull'; hull: number }
+  | { do: 'loseShip' }
   | { do: 'fly'; name: string; seconds: number; thrust: [number, number]; aim: { angle: number | null; firing: boolean } }
   | { do: 'duel'; name: string; seconds: number; weapon: string; drones: [number, number][]; group?: DroneVariant[] }
   | { do: 'ambush' | 'convoy'; name: string; seconds: number }
@@ -73,7 +74,7 @@ function readState(sim: VoidwrightSim) {
     cargo: p.cargo,
     hull: p.hullId,
     equipped: p.equipped,
-    insurance: p.insuranceTier,
+    insurance: [p.insuranceTier, p.insuredFor, p.claimWaitSec],
     research: [...snap.unlockedResearch],
     queue: snap.researchQueue,
     jobs: snap.jobs.map(({ place: _p, ...j }) => j),
@@ -152,6 +153,9 @@ function playScenario(sc: Scenario) {
         break;
       case 'setCredits':
         sim = edit(sim, (s) => (s.player.credits = step.credits));
+        break;
+      case 'loseShip':
+        sim['handlePlayerDestroyed']('test');
         break;
       case 'setHull':
         sim = edit(sim, (s) => (s.player.hull = step.hull));
@@ -450,6 +454,11 @@ function readTables(seed: number) {
     systems,
     ground,
     vaults: [1, 2, 3, 4, 5, 6].map(createVault),
+    rareOres: Array.from({ length: 16 }, (_, s) => {
+      const { stars } = generateArchipelago(s);
+      ensureRareOres(stars);
+      return [...stars.values()].filter((x) => x.extraOres).sort((a, b) => (a.id < b.id ? -1 : 1)).map((x) => `${x.id}:${x.extraOres![0]}:${oresIn(x)[0]}`);
+    }),
   };
 }
 

@@ -63,7 +63,7 @@ Each phase is playable by itself and can be released separately.
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (step 1 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
+| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
 | **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
 | **6. Living colonies** | Much more impressive planets ([decisions](colonisation.md#more-impressive-planets)), surface building, supplies, expeditions with a crew, more events, and [NPC colonies and relays](npcs.md). | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
@@ -142,7 +142,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 20 | Does Cradle keep selling the best gear? | **No.** Once players can build tier III modules, the Aegis and the Meridian, it stops. |
 | 21 | How do ships survive hazards 4 and 5? | **With a ward**, a new slot that only adds protection. |
 | 22 | Does gear wear out? | **Yes, gently**: never below 70%, and it never breaks. |
-| 23 | What does insurance give back? | **Credits**, about 80% of the ship's value. |
+| 23 | What does insurance give back? | **Credits**, 60% of the ship's value. |
 | 24 | How do players build ships? | **By filling slots on a chassis** with parts, after production. Each chassis keeps one strength of its own. |
 | 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map, with the biggest planets several times today's size. See [all the answers](colonisation.md#more-impressive-planets). |
 | 26 | What happens to a deleted player's holdings? | **An NPC takes over** stations, relays and colonies with over 100 people, under new names. See [NPCs](npcs.md). |

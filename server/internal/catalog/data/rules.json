@@ -1,7 +1,6 @@
 {
   "player": {
     "starterCredits": 120,
-    "minShipAssetValue": 400,
     "offlineHours": 8
   },
   "map": {
@@ -179,6 +178,10 @@
     "salvageRefundShare": 0.5,
     "shieldRegenShare": 0.04,
     "turretRange": 400
+  },
+  "insurance": {
+    "payShare": 0.6,
+    "claimHours": 24
   },
   "production": {
     "feeShare": 0.05,

@@ -186,6 +186,10 @@ func TestInsuranceMustBeBoughtDocked(t *testing.T) {
 	}
 	dock := "station-cradle-exchange"
 	ps.CurrentSystemID, ps.Player.DockedStationID = catalog.CoreHomeSystemID, &dock
+	if err := w.Dispatch("p", buy); err == nil {
+		t.Fatal("insured a starter ship, which is replaced for free")
+	}
+	ps.Player.HullID = catalog.HullAegis
 	if err := w.Dispatch("p", buy); err != nil || ps.Player.InsuranceTier != catalog.InsuranceNearGulf {
 		t.Fatalf("docked purchase: %v", err)
 	}

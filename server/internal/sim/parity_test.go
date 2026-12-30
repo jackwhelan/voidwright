@@ -117,6 +117,8 @@ func TestSoloParity(t *testing.T) {
 			ps.Player.Cargo = step.Cargo
 		case "setHull":
 			ps.Player.Hull = step.Hull
+		case "loseShip":
+			w.destroyPlayerShipLocked(ps, "test")
 		case "setCredits":
 			ps.Player.Credits = step.Credits
 		case "fly":
@@ -337,7 +339,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
-		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
+		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": []any{ps.Player.InsuranceTier, ps.Player.InsuredFor, ps.Player.ClaimWaitSec},
 		"queue": ps.ResearchQueue, "jobs": jobs, "ownedModules": ps.Player.OwnedModules, "ownedHulls": ps.Player.OwnedHulls, "tuning": ps.Player.Tuning, "oreMined": ps.StatsTracker.OreMined, "hullPoints": ps.Player.Hull,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
@@ -509,6 +511,17 @@ func parityTables(seed uint32) object {
 			nests[slot] = append(nests[slot], galaxy.nestSiteLocked(slot, number))
 		}
 	}
+	rare := [][]string{}
+	for s := range uint32(16) {
+		stars, found := universe.GenerateArchipelago(s, catalog.Rules.Map.CellRadius).Stars, []string{}
+		universe.EnsureRareOres(stars)
+		for _, id := range slices.Sorted(maps.Keys(stars)) {
+			if ores := stars[id].ExtraOres; len(ores) > 0 {
+				found = append(found, fmt.Sprintf("%s:%s:%v", id, ores[0], universe.OresIn(stars[id])[0]))
+			}
+		}
+		rare = append(rare, found)
+	}
 	whole := universe.GenerateGalaxy(seed)
 	samples, sum := object{}, 0.0
 	for i, s := range whole.List {
@@ -533,7 +546,7 @@ func parityTables(seed uint32) object {
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
 		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
-		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
+		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare,
 	}
 }
 

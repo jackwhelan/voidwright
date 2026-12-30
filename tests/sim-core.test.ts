@@ -173,6 +173,10 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     const internalPlayer = (sim as unknown as { player: { credits: number; cargo: Record<string, number>; hull: number; shield: number } }).player;
     internalPlayer.credits = 50000;
     sim.dispatch({ type: 'BUY_HULL', hullId: 'aegis' });
+    expect(sim.getSnapshot().player.ownedHulls).toEqual(['vesper']); // no shipyard sells it
+    internalPlayer.cargo.packed_aegis = 1;
+    sim.dispatch({ type: 'UNPACK_GEAR', resourceId: 'packed_aegis' });
+    sim.dispatch({ type: 'BUY_HULL', hullId: 'aegis' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'scanner_t2' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'drive_t2' });
     sim.dispatch({ type: 'BUY_MODULE', moduleId: 'tank_t2' });
@@ -202,17 +206,24 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     internalPlayer.cargo.helion3 = 10;
     internalPlayer.shield = 0;
     internalPlayer.hull = 5;
+    const { insuredFor, credits: creditsBefore } = sim.getSnapshot().player;
+    expect(insuredFor).toBeGreaterThan(15_000);
     advanceSim(sim, 2);
 
     const afterDeath = sim.getSnapshot();
     expect(afterDeath.currentSystemId).toBe('core-0');
     expect(afterDeath.player.dockedStationId).toBe('station-cradle-exchange');
-    expect(afterDeath.player.hullId).toBe('aegis');
+    // The policy paid in credits for the ship, which is gone.
+    expect(afterDeath.player.hullId).toBe('vesper');
+    expect(afterDeath.player.ownedModules).not.toContain('drive_t2');
+    expect(afterDeath.player.credits - creditsBefore).toBe(Math.floor(insuredFor * RULES.insurance.payShare));
+    expect(afterDeath.player.claimWaitSec).toBeGreaterThan(86_000);
     expect(afterDeath.player.insuranceTier).toBe('none');
     expect(afterDeath.cargoUsed).toBe(0);
 
     sim.dispatch({ type: 'REFUEL' });
-    sim.dispatch({ type: 'BUY_MODULE', moduleId: 'shield_t2' });
+    for (const moduleId of ['shield_t2', 'drive_t2', 'tank_t2']) sim.dispatch({ type: 'BUY_MODULE', moduleId });
+    sim.dispatch({ type: 'REFUEL' });
     completeJump(sim, coreEdge.id);
     completeJump(sim, chartedVela.id);
 

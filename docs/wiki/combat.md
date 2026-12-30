@@ -220,8 +220,8 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 
 | | In the Core | Outside, insured | Outside, not covered |
 |---|---|---|---|
-| Hull and fitted modules | Kept | Kept | **Lost** |
-| Tuning | Kept | Kept | **Lost** |
+| Hull and fitted modules | Kept | **Lost**, and you are paid 60% of their value | **Lost** |
+| Tuning | Kept | **Lost** | **Lost** |
 | Cargo | Kept | Left in your wreck | Left in your wreck |
 | Rover on the ground | Lost with its haul | Lost with its haul | Lost with its haul |
 | Insurance | Kept | Used up | Kept |

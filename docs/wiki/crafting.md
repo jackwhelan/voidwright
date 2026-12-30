@@ -1,6 +1,6 @@
 # Making things
 
-You can turn ore into parts, and parts into tier II modules and the Kestrel. It costs less than the shop, but it takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
+You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules, the Aegis and the Meridian are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
 
 ## Your first job
 
@@ -26,7 +26,7 @@ You can turn ore into parts, and parts into tier II modules and the Kestrel. It 
 | **Cradle Exchange** | Anything you have researched | Normal |
 | [Station](stations.md) with a **Refinery** | Refined goods | Twice as fast |
 | Station with an **Assembly Plant** | Components and modules | Twice as fast |
-| Station with a **Shipyard Bay** | The Kestrel | Twice as fast |
+| Station with a **Shipyard Bay** | Ships | Twice as fast |
 
 "Make it and its parts" needs a station with every tile that the steps use.
 
@@ -45,6 +45,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Coolant** | 3 Deuterium Ice | 60 cr | 2 m³ | 20 s | Basic Refining |
 | **Titan Alloy** | 3 Titanite, 4 Carbon | 175 cr | 3 m³ | 45 s | Basic Refining |
 | **Fusion Core** | 4 Helion-3 Isotope, 1 Coolant | 348 cr | 3 m³ | 2 min | Fusion Assembly |
+| **Aether Lattice** | 3 Aetherite Alloy, 1 Optical Glass | 551 cr | 3 m³ | 3 min | Grav-Forging |
 
 ## Components
 
@@ -53,8 +54,11 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Hull Frame** | 4 Ferrite Plate, 4 Carbon, 1 Optical Glass | 224 cr | 6 m³ | 90 s | Component Assembly |
 | **Circuitry** | 2 Optical Glass, 1 Cobalt | 167 cr | 1 m³ | 60 s | Component Assembly |
 | **Power Unit** | 1 Fusion Core, 1 Circuitry | 515 cr | 4 m³ | 3 min | Fusion Assembly |
+| **Heavy Frame** | 1 Hull Frame, 2 Titan Alloy | 574 cr | 8 m³ | 2 min | Heavy Hull Yards |
+| **Reactor Cell** | 1 Power Unit, 2 Thorium | 935 cr | 5 m³ | 4 min | Grav-Forging |
+| **Grav Coil** | 1 Aether Lattice, 1 Power Unit, 1 Iridium | 1,246 cr | 5 m³ | 5 min | Grav-Forging |
 
-## Modules and ships
+## Tier II modules and the Kestrel
 
 | Item | Made from | Value | Shop price | Time | Research |
 |---|---|---|---|---|---|
@@ -71,7 +75,33 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 The time does not include making the parts.
 
-A finished module or ship comes in a **crate**. A module's crate takes 8 m³ and the Kestrel's takes 60 m³.
+## Tier III modules, the Aegis and the Meridian
+
+| Item | Made from | Value | Time | Research |
+|---|---|---|---|---|
+| **Void-Fold Capacitor III** | 6 Grav Coil, 2 Reactor Cell, 4 Circuitry | 10,014 cr | 2 h | Grav-Forging |
+| **Zero-Boil Deep Reservoir III** | 12 Titan Alloy, 2 Reactor Cell | 3,970 cr | 2 h | Grav-Forging |
+| **Void Interferometer III** | 3 Grav Coil, 10 Circuitry | 5,408 cr | 2 h | Grav-Forging |
+| **Grav-Null Matrix III** | 8 Power Unit, 6 Heavy Frame, 8 Circuitry | 8,900 cr | 2 h | Fusion Assembly |
+| **Resonance Siphon III** | 3 Grav Coil, 3 Reactor Cell | 6,543 cr | 2 h | Grav-Forging |
+| **Storm Autocannon III** | 6 Reactor Cell, 14 Titan Alloy, 1 Grav Coil, 4 Circuitry | 9,974 cr | 2 h | Grav-Forging |
+| **Mass Driver III** | 6 Reactor Cell, 10 Titan Alloy, 2 Grav Coil | 9,852 cr | 2 h | Grav-Forging |
+| **Particle Lance III** | 5 Reactor Cell, 3 Grav Coil, 10 Optical Glass, 4 Circuitry | 9,641 cr | 2 h | Grav-Forging |
+| **Swarm Rack III** | 6 Reactor Cell, 16 Titan Alloy, 2 Grav Coil, 4 Circuitry | 11,570 cr | 2 h | Grav-Forging |
+| **Aegis** | 16 Heavy Frame, 6 Power Unit, 4 Circuitry | 12,942 cr | 2.5 h | Heavy Hull Yards |
+| **Meridian** | 24 Heavy Frame, 12 Power Unit, 12 Circuitry | 21,960 cr | 5 h | Explorer Hull Yards |
+
+With every part made on the way, a Meridian takes about 9½ hours at a station with a Refinery, an Assembly Plant and a Shipyard Bay, and about 19 hours at Cradle.
+
+**What to build first.** Each step only needs ore that the ship before it can reach:
+
+1. **Grav-Null Matrix III** (the shield) and the **Meridian**. The Aegis is optional. All their ore is in the Core and the Frontier.
+2. **Void-Fold Capacitor III** (the drive). A Meridian with a tier II drive can reach the Aetherite, Iridium and Thorium it needs.
+3. Everything else, in any order.
+
+## Crates
+
+A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³ and the Meridian's 120 m³.
 
 - Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module is fitted at once. Board a ship in the **Shipyard** tab.
 - You can't unpack something you already own.
@@ -81,7 +111,7 @@ The exchange does not buy anything you make, so make things for yourself or for 
 
 ## Where to find the ore
 
-Everything for tier II is in the Core and the Frontier:
+Everything for tier II, the tier III shield, the Aegis and the Meridian is in the Core and the Frontier:
 
 | Ore | Closest places |
 |---|---|
@@ -91,4 +121,12 @@ Everything for tier II is in the Core and the Frontier:
 | Cobalt | Boreal Relay, Caldera Vigil, Kessler Reach and Kessler Rift |
 | Helion-3 | Most Frontier systems |
 
-Iridium and Thorium are not used in anything yet.
+The rest of tier III also needs three rare ores from past the Frontier. A Meridian with a tier II drive and shield can reach all of them. Closest places:
+
+| Ore | Closest places |
+|---|---|
+| Aetherite | Verge Hollow and Pyre Basin, in Ashen Drift |
+| Thorium | Verge Hollow, Solace Anchor and Draco Crown, in Ashen Drift |
+| Iridium | Cinder Anchor, in Cygnus Hollow 4. With the tier III shield as well, more systems are safe to try |
+
+**Ping** for new systems and check their ore on the map. A vein takes about a day to grow back, so visit more than one.

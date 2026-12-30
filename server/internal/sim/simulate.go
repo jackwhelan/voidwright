@@ -51,7 +51,10 @@ type SimulateResult struct {
 	Report  EconomyReport
 	Days    []SimDay
 	// DriveMinutes is each player's playing time before owning a tier 2 drive, for those who got one.
-	DriveMinutes  []float64
+	DriveMinutes []float64
+	// MeridianHours is the same for a Meridian, and Drive3Hours is from there to a tier 3 drive.
+	MeridianHours []float64
+	Drive3Hours   []float64
 	RelicsLeft    int
 	RelicsAtStart int
 	RelicsFound   int // relics return, so this can be more than the difference
@@ -96,7 +99,8 @@ func project(id catalog.ResearchID) simGoal { return simGoal{research: id} }
 var (
 	expeditionKit = []simGoal{mod("drive_t2"), mod("tank_t2"), mod("scanner_t2"), mod("shield_t2")}
 	lateUpgrades  = []simGoal{
-		mod("mining_t3"), hull(catalog.HullMeridian), mod("drive_t3"), mod("tank_t3"), mod("scanner_t3"), mod("shield_t3"),
+		project("basic_refining"), project("component_assembly"), project("fusion_assembly"), project("light_hull_yards"), project("heavy_hull_yards"), project("explorer_hull_yards"),
+		mod("shield_t3"), hull(catalog.HullMeridian), project("grav_forging"), mod("drive_t3"), mod("mining_t3"), mod("tank_t3"), mod("scanner_t3"),
 		project("deep_refining"), project("signal_triangulation"), project("brokerage"), project("jump_relay_tech"), project("colony_habitats"),
 		project("survey_probes"), project("quiet_running"), project("target_analysis"), project("point_defence"),
 		project("patrol_escorts"), project("damage_types"), project("field_repairs"), project("module_tuning"), project("auxiliary_slot"),
@@ -119,17 +123,20 @@ var (
 )
 
 type simPlayer struct {
-	kind         simKind
-	ps           *PlayerSession
-	startSec     int // when in the day they sit down to play
-	busyUntil    float64
-	settled      int // colonies founded
-	playedSec    float64
-	driveMinutes float64
-	goal         int
-	noneInReach  bool    // no relics left that this ship can get to
-	searchAgain  float64 // when to look for relics again after finding none
-	scanned      map[string]bool
+	kind                       simKind
+	ps                         *PlayerSession
+	startSec                   int // when in the day they sit down to play
+	busyUntil                  float64
+	settled                    int // colonies founded
+	playedSec                  float64
+	driveMinutes               float64
+	meridianHours, drive3Hours float64            // playing time when they got each
+	saving                     catalog.ResourceID // the crate they are gathering ore for
+	oreAgain                   float64            // when to look for ore again after finding none
+	goal                       int
+	noneInReach                bool    // no relics left that this ship can get to
+	searchAgain                float64 // when to look for relics again after finding none
+	scanned                    map[string]bool
 }
 
 type simulation struct {
@@ -248,8 +255,16 @@ func (s *simulation) act(b *simPlayer) {
 		}
 	}
 	if s.fullOfOre(b) {
-		b.spend(60) // more ore could not be sold or stored
-		return
+		if b.has(catalog.ResourceDataIndustrial) >= s.needed(b, catalog.ResourceDataIndustrial) {
+			b.spend(60) // more ore could not be sold or stored
+			return
+		}
+		s.do(b, "UNDOCK", nil) // mining still brings in research data
+		for _, rid := range catalog.ResourceOrder {
+			if n := b.ps.Player.Cargo[rid]; n > 0 && !catalog.Resources[rid].Keep {
+				s.do(b, "DUMP_CARGO", map[string]any{"resourceId": rid, "units": n})
+			}
+		}
 	}
 	s.mineTrip(b)
 }
@@ -283,6 +298,15 @@ func (s *simulation) unload(b *simPlayer) {
 		if catalog.Resources[rid].Keep {
 			s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 			s.offerSpare(b, rid)
+			continue
+		}
+		if keep := s.reserved(b, rid); keep > 0 {
+			s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
+			if spare := b.has(rid) - keep; spare > 0 {
+				s.do(b, "WITHDRAW_GOODS", map[string]any{"resourceId": rid, "units": spare})
+				s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
+				s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
+			}
 			continue
 		}
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
@@ -331,7 +355,16 @@ func (s *simulation) shop(b *simPlayer) bool {
 		if s.owns(b, g) {
 			continue
 		}
+		crate, built := crateOf(g)
 		switch {
+		case built:
+			acted, waiting := s.build(b, g, crate)
+			if acted {
+				return true
+			}
+			if waiting {
+				continue
+			}
 		case g.module != "":
 			if s.do(b, "BUY_MODULE", map[string]any{"moduleId": g.module}) {
 				if g.module == "drive_t2" {
@@ -903,9 +936,17 @@ func (s *simulation) finish(res *SimulateResult) {
 		if b.driveMinutes > 0 {
 			res.DriveMinutes = append(res.DriveMinutes, b.driveMinutes)
 		}
+		if b.meridianHours > 0 {
+			res.MeridianHours = append(res.MeridianHours, b.meridianHours)
+		}
+		if b.meridianHours > 0 && b.drive3Hours > 0 {
+			res.Drive3Hours = append(res.Drive3Hours, b.drive3Hours-b.meridianHours)
+		}
 		wallets[b.kind.name] = append(wallets[b.kind.name], b.ps.Player.Credits)
 	}
 	slices.Sort(res.DriveMinutes)
+	slices.Sort(res.MeridianHours)
+	slices.Sort(res.Drive3Hours)
 	for kind, list := range wallets {
 		slices.Sort(list)
 		res.Wealth = append(res.Wealth, SimWealth{kind, len(list), list[len(list)/2]})
@@ -952,6 +993,14 @@ func (r *SimulateResult) Print(out io.Writer) {
 			row("Playing time to a tier 2 drive", fmt.Sprintf("%.0f min", m), "45-90 min", m >= 45 && m <= 90)
 		} else {
 			row("Playing time to a tier 2 drive", "never", "45-90 min", false)
+		}
+		if n := len(r.MeridianHours); n > 0 {
+			h := r.MeridianHours[n/2]
+			row("Playing time to a Meridian", fmt.Sprintf("%.1f h", h), "8-12 h", h >= 8 && h <= 12)
+		}
+		if n := len(r.Drive3Hours); n > 0 {
+			h := r.Drive3Hours[n/2]
+			row("From there to a tier 3 drive", fmt.Sprintf("%.1f h", h), "4-6 h", h >= 4 && h <= 6)
 		}
 	})
 	fmt.Fprintln(out)

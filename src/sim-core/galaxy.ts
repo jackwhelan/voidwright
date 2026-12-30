@@ -1,7 +1,8 @@
+import { HULLS, MODULES } from './catalog';
 import { hashCoords, SeededRng } from './prng';
 import { RULES } from './rules';
-import type { HazardType, RegionTrait, StarSystemDef } from './types';
-import { CELL_LY, CLUSTER_NAMES, clusterSpot, generateArchipelago, generateClusterAt, type GeneratedUniverse } from './universe';
+import type { HazardType, RegionTrait, ResourceId, StarSystemDef } from './types';
+import { CELL_LY, CLUSTER_NAMES, clusterSpot, generateArchipelago, generateClusterAt, oresIn, type GeneratedUniverse } from './universe';
 
 /**
  * The version of the map this code makes. Raise it, here and in galaxy.go, with any change to what
@@ -34,6 +35,31 @@ function ringHazard(ly: number): number {
   return ly < RULES.galaxy.outerLY ? 3 : ly < RULES.galaxy.farLY ? 4 : 5;
 }
 
+/** The ores tier III is made of that the Core and Frontier do not have. */
+const RARE_ORES: ResourceId[] = ['aetherite', 'iridium', 'thorium'];
+
+/**
+ * Makes sure that a Meridian with tier II modules can reach each rare ore, or nobody could ever build
+ * a tier III drive. An ore that chance left out goes to one of the furthest systems it can reach.
+ */
+export function ensureRareOres(stars: Map<string, StarSystemDef>): void {
+  const all = [...stars.values()];
+  const ly = Math.round(MODULES.drive_t2.jumpRangeLY! * HULLS.meridian.jumpRangeMult * 10) / 10;
+  const hazard = MODULES.shield_t2.hazardRating! + HULLS.meridian.innateHazardRating;
+  const near = [stars.get('core-0')!];
+  const seen = new Set([near[0].id]);
+  for (const s of near) {
+    for (const o of all) {
+      if (seen.has(o.id) || o.hazardLevel > hazard || Math.hypot(o.x - s.x, o.y - s.y) > ly) continue;
+      seen.add(o.id);
+      near.push(o);
+    }
+  }
+  near.sort((a, b) => b.distanceLY - a.distanceLY || (a.id < b.id ? -1 : 1));
+  const missing = RARE_ORES.filter((ore) => !near.some((s) => oresIn(s).includes(ore)));
+  missing.forEach((ore, i) => (near[i].extraOres = [ore]));
+}
+
 const made = new Map<number, GeneratedUniverse>();
 
 /** The whole galaxy: the archipelago around Cradle, and a disc of spiral arms around that. Shared, so do not change it. */
@@ -43,6 +69,7 @@ export function generateGalaxy(worldSeed: number): GeneratedUniverse {
   const g = RULES.galaxy;
   const inner = RULES.map.cellRadius;
   const { stars, clusters } = generateArchipelago(worldSeed, inner);
+  ensureRareOres(stars);
   const reach = Math.ceil(g.radiusLY / CELL_LY);
   for (let gx = -reach; gx <= reach; gx++) {
     for (let gy = -reach; gy <= reach; gy++) {

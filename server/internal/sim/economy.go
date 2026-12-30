@@ -219,7 +219,7 @@ var reasonNames = map[string]string{
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
 	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "build_structure": "Stations",
 	"upgrade_structure": "Station upgrades", "decommission_structure": "Stations recycled", "buy_module": "Modules",
-	"buy_hull": "Hulls", "buy_insurance": "Insurance", "research": "Research", "refuel": "Fuel", "repair": "Repairs",
+	"buy_hull": "Hulls", "buy_insurance": "Insurance", "insurance_payout": "Insurance payouts", "research": "Research", "refuel": "Fuel", "repair": "Repairs",
 }
 
 func reasonName(reason string) string {

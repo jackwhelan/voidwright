@@ -172,6 +172,7 @@ type HullDef struct {
 	Name               string  `json:"name"`
 	Role               string  `json:"role"`
 	Cost               int64   `json:"cost"`
+	BuiltOnly          bool    `json:"builtOnly,omitempty"` // no shop sells it
 	MaxHull            float64 `json:"maxHull"`
 	BaseSpeed          float64 `json:"baseSpeed"`
 	TurnRate           float64 `json:"turnRate"`
@@ -192,6 +193,7 @@ type ModuleDef struct {
 	Tier               int        `json:"tier"`
 	Name               string     `json:"name"`
 	Cost               int64      `json:"cost"`
+	BuiltOnly          bool       `json:"builtOnly,omitempty"` // no shop sells it
 	Description        string     `json:"description"`
 	JumpRangeLY        float64    `json:"jumpRangeLY,omitempty"`
 	FuelCapacity       float64    `json:"fuelCapacity,omitempty"`
@@ -334,6 +336,7 @@ type StarSystemDef struct {
 	Seed           uint32       `json:"seed"`
 	Region         string       `json:"region,omitempty"` // empty near Cradle
 	Trait          RegionTrait  `json:"trait,omitempty"`
+	ExtraOres      []ResourceID `json:"extraOres,omitempty"` // held whatever its own rolls say
 }
 
 // RegionTrait is the character of a part of the outer galaxy.
@@ -646,6 +649,8 @@ type PlayerState struct {
 	HitDelay         float64               `json:"hitDelay"`   // shields recharge slowly until it runs out
 	MiningRemainder  float64               `json:"miningRemainder"`
 	InsuranceTier    InsuranceTierID       `json:"insuranceTier"`
+	InsuredFor       int64                 `json:"insuredFor"`   // ship value when it was insured; 0 for a policy from before payouts in credits
+	ClaimWaitSec     float64               `json:"claimWaitSec"` // until insurance pays again
 	JumpSpool        *JumpSpoolState       `json:"jumpSpool"`
 	JumpTransit      *JumpTransitState     `json:"jumpTransit"`
 	EmergenceFlash   float64               `json:"emergenceFlash"`

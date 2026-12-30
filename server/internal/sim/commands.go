@@ -526,6 +526,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
 		}
 		if !containsStr(ps.Player.OwnedModules, m.ID) {
+			if m.BuiltOnly {
+				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shop sells the %s. Make it in a workshop.", m.Name)}
+			}
 			if ps.Player.Credits < m.Cost {
 				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 			}
@@ -583,6 +586,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			}
 			break
 		}
+		if h.BuiltOnly {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shipyard sells the %s. Make it in a workshop.", h.Name)}
+		}
 		if ps.Player.Credits < h.Cost {
 			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
@@ -624,12 +630,15 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !w.hasDockedMarket(ps, inst) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy insurance."}
 		}
-		quote := int64(math.Round(float64(stats.TotalAssetValue) * pol.PremiumRate))
+		if pol.PremiumRate > 0 && stats.TotalAssetValue == 0 {
+			return &CmdError{Code: "FORBIDDEN", Message: "There is nothing to insure. Your starter ship is replaced for free."}
+		}
+		quote, insured := quoteInsurance(&ps.Player, pol, stats.TotalAssetValue)
 		if ps.Player.Credits < quote {
 			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
 		ps.Player.Credits -= quote
-		ps.Player.InsuranceTier = c.TierID
+		ps.Player.InsuranceTier, ps.Player.InsuredFor = c.TierID, insured
 		w.recordLedger(context.Background(), "buy_insurance", moveEntries("player:"+ps.ID, "npc:insurance", "credits", quote))
 	case "DEPLOY_OUTPOST":
 		var c struct {

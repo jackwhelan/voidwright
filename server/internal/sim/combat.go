@@ -755,10 +755,19 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	switch {
 	case inCore:
 		w.pushEvent(ps, "warn", fmt.Sprintf("Hull critical in Core (%s). Emergency Core Tow recovered your ship & cargo.", source))
-	case policy.UnlimitedDistance || lostIn.DistanceLY <= policy.MaxDistanceLY:
+	case policy.CoversDistance(lostIn.DistanceLY) && (policy.PremiumRate == 0 || p.InsuredFor == 0):
+		// The free tow, or a policy from when they gave back the whole ship.
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s reprinted your hull & fittings at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, station.Name))
 		p.InsuranceTier = catalog.InsuranceNone
+	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0:
+		pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
+		loseShip(p)
+		p.Credits += pay
+		p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec = catalog.InsuranceNone, 0, catalog.Rules.Insurance.ClaimHours*3600
+		w.recordLedger(ctx, "insurance_payout", moveEntries("npc:insurance", "player:"+ps.ID, "credits", pay))
+		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s paid you %d cr. You are in your %s at %s. Cargo left in your wreck!",
+			lostIn.Name, source, policy.Name, pay, catalog.Hulls[catalog.HullVesper].Name, station.Name))
 	default:
 		loseShip(p)
 		w.pushEvent(ps, "danger", fmt.Sprintf("Uninsured hull loss in %s (%s)! Your ship and its fittings are lost. Respawned in starter %s at %s. Your cargo wreck remains out in %s.",
@@ -780,6 +789,25 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	// Persist both sides together so a restart cannot duplicate or lose the cargo.
 	w.saveSystemDeltaLocked(ctx, lostIn.ID)
 	w.savePlayerLocked(ctx, ps)
+}
+
+// quoteInsurance is what a policy costs now, and the ship value it will cover. What was paid for the
+// same policy counts towards a bigger one. It mirrors quoteInsurance in src/sim-core/queries.ts.
+func quoteInsurance(p *catalog.PlayerState, pol catalog.InsurancePolicyDef, value int64) (cost, insured int64) {
+	if pol.PremiumRate == 0 {
+		return 0, 0
+	}
+	premium := func(v int64) int64 { return int64(math.Round(float64(v) * pol.PremiumRate)) }
+	if p.InsuranceTier != pol.ID {
+		return premium(value), value
+	}
+	insured = max(value, p.InsuredFor)
+	return premium(insured) - premium(p.InsuredFor), insured
+}
+
+// insurancePayout is a share of the ship's value, up to the value that was insured.
+func insurancePayout(p *catalog.PlayerState, value int64) int64 {
+	return int64(math.Floor(float64(min(value, p.InsuredFor)) * catalog.Rules.Insurance.PayShare))
 }
 
 // loseShip permanently removes the hull flown and everything fitted to it, leaving

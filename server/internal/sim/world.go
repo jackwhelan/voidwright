@@ -761,11 +761,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	p := &ps.Player
 	var modVal int64
 	for _, s := range catalog.SlotOrder {
-		modVal += getMod(s).Cost
-	}
-	assetVal := hull.Cost + modVal
-	if assetVal < catalog.Rules.Player.MinShipAssetValue {
-		assetVal = catalog.Rules.Player.MinShipAssetValue
+		modVal += catalog.GearValue(getMod(s).ID)
 	}
 
 	return catalog.ComputedShipStats{
@@ -789,7 +785,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
 		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[weapon.WeaponType],
 		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[weapon.WeaponType],
-		TotalAssetValue:    assetVal,
+		TotalAssetValue:    catalog.GearValue(string(hull.ID)) + modVal,
 	}
 }
 

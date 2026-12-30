@@ -4,12 +4,12 @@ Your ship is a **hull** with six **modules** in it. Modules move with you when y
 
 ## Hulls
 
-Bought in the **Shipyard** tab. You can also [make a Kestrel](crafting.md#modules-and-ships). You keep every hull you buy and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
+The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis and the Meridian are not sold: [make them](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. You keep every hull you own and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** |
 |---|---|---|---|---|
 | Role | Light Scout | Industrial Miner | Frontier Corvette | Deep-Gulf Explorer |
-| Price | Free | 4,500 cr | 14,000 cr | 28,000 cr |
+| Price | Free | 4,500 cr | Made | Made |
 | Hull points | 120 | 210 | 340 | 290 |
 | Hold | 60 m³ | 150 m³ | 95 m³ | 135 m³ |
 | Speed | 220 | 165 | 195 | 205 |
@@ -32,37 +32,37 @@ What each one is for:
 
 ## Modules
 
-Bought in the **Fitting** tab. You can also [make tier II modules](crafting.md#modules-and-ships) for less. You own a module for good unless you lose the ship it is fitted to.
+Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is fitted to.
 
 | Slot | Module | Price | What it does |
 |---|---|---|---|
 | Drive | Pulse Jump Coil I | Free | Jumps 10.5 LY |
 | Drive | Phase-Slip Drive II | 2,400 cr | Jumps 23 LY |
-| Drive | Void-Fold Capacitor III | 12,500 cr | Jumps 40 LY |
+| Drive | Void-Fold Capacitor III | Made | Jumps 40 LY |
 | Tank | Standard Fuel Cell I | Free | 110 fuel |
 | Tank | Cryo-Pressurized Tank II | 1,400 cr | 240 fuel |
-| Tank | Zero-Boil Deep Reservoir III | 7,500 cr | 420 fuel |
+| Tank | Zero-Boil Deep Reservoir III | Made | 420 fuel |
 | Scanner | Short-Band Array I | Free | Scans 11 LY |
 | Scanner | Graviton Array II | 1,800 cr | Scans 27 LY |
-| Scanner | Void Interferometer III | 9,000 cr | Scans 52 LY |
+| Scanner | Void Interferometer III | Made | Scans 52 LY |
 | Shield | Kinetic Deflector I | Free | 95 shield, 6.5 a second, hazard rating 0 |
 | Shield | Rad-Hardened Aegis II | 2,800 cr | 195 shield, 11.5 a second, hazard rating 1 |
-| Shield | Grav-Null Matrix III | 14,500 cr | 360 shield, 19 a second, hazard rating 2 |
+| Shield | Grav-Null Matrix III | Made | 360 shield, 19 a second, hazard rating 2 |
 | Mining | Thermal Bore Laser I | Free | 0.65 units a second, range 130 |
 | Mining | Plasma Extractor II | 2,000 cr | 1.35 units a second, range 155 |
-| Mining | Resonance Siphon III | 10,500 cr | 2.4 units a second, range 185 |
+| Mining | Resonance Siphon III | Made | 2.4 units a second, range 185 |
 | Weapon | PD Autocannon I | Free | 18 damage a second, range 250 |
 | Weapon | Twin Autocannon II | 3,200 cr | 36 damage a second, range 280 |
-| Weapon | Storm Autocannon III | 16,000 cr | 66 damage a second, range 310 |
+| Weapon | Storm Autocannon III | Made | 66 damage a second, range 310 |
 | Weapon | Coil Railgun I | 900 cr | 25 damage a shot (18 a second), range 300 |
 | Weapon | Rail-Pulse Turret II | 3,200 cr | 47 damage a shot (36 a second), range 340 |
-| Weapon | Mass Driver III | 16,000 cr | 79 damage a shot (66 a second), range 380 |
+| Weapon | Mass Driver III | Made | 79 damage a shot (66 a second), range 380 |
 | Weapon | Cutting Lance I | 900 cr | 19 damage a second, up to 38 when focused, range 190 |
 | Weapon | Focused Lance II | 3,200 cr | 38 damage a second, up to 76 when focused, range 215 |
-| Weapon | Particle Lance III | 16,000 cr | 68 damage a second, up to 136 when focused, range 240 |
+| Weapon | Particle Lance III | Made | 68 damage a second, up to 136 when focused, range 240 |
 | Weapon | Dart Rack I | 1,200 cr | 6 missiles of 28 damage, range 270 |
 | Weapon | Seeker Rack II | 3,800 cr | 7 missiles of 50 damage, range 300 |
-| Weapon | Swarm Rack III | 18,000 cr | 8 missiles of 83 damage, range 330 |
+| Weapon | Swarm Rack III | Made | 8 missiles of 83 damage, range 330 |
 
 The four kinds of weapon fight very differently. See [choosing a weapon](combat.md#choosing-a-weapon).
 
@@ -80,7 +80,7 @@ Made in the **Fitting** tab from a tier III module you own, credits and [Hive co
 | Hive Lance IV | Particle Lance III | 8 | 25,000 cr | 82 damage a second, up to 164 when focused, range 250 |
 | Hive Rack IV | Swarm Rack III | 8 | 25,000 cr | 9 missiles of 100 damage, range 345 |
 
-You lose them like any other module if you are destroyed [without cover](#insurance), cores and all.
+You lose them like any other module if you are destroyed outside the Core, cores and all. [Insurance](#insurance) pays for part of it.
 
 ## Tuning
 
@@ -104,21 +104,24 @@ Tuning trades one strength for another. Each costs **250 cr**, needs [research](
 
 ## Insurance
 
-If your ship is destroyed outside the Core, you lose the hull and its fitted modules **for good**, unless insurance covers the distance from Cradle.
+If your ship is destroyed outside the Core, you lose the hull and its fitted modules **for good**. A policy then pays you **60% of the ship's value** in credits, if it covers the distance from Cradle. You wake in your free Vesper, and can board any other hull you own.
 
 | Policy | Covers up to | Price |
 |---|---|---|
 | Core Emergency Tow Only | 12 LY | Free |
-| Near-Gulf Underwriting | 28 LY | 12% of ship value |
-| Deep Frontier Policy | 48 LY | 28% of ship value |
-| Uncharted Void Syndicate Bond | 350 LY | 48% of ship value |
-| Outer Arms Charter | 1,000 LY | 70% of ship value |
-| Far Reaches Pledge | Any distance | 90% of ship value |
+| Near-Gulf Underwriting | 28 LY | 6% of ship value |
+| Deep Frontier Policy | 48 LY | 14% of ship value |
+| Uncharted Void Syndicate Bond | 350 LY | 24% of ship value |
+| Outer Arms Charter | 1,000 LY | 35% of ship value |
+| Far Reaches Pledge | Any distance | 45% of ship value |
 
-- Ship value is the price of your current hull and fitted modules, and counts as at least 400 cr.
+- **Ship value** is that of the goods your hull and fitted modules are [made of](crafting.md), which is less than the shop price. Things nobody can make count at their price, and tier IV modules at their price plus the module they were made from. The **Service** tab shows your ship's value and what your policy would pay.
+- A policy covers the value your ship had when you bought it. After fitting something better, press **Raise Cover** to pay only the difference.
 - A policy pays out **once**. Buy it again after a loss.
-- If you upgrade your ship, the policy still covers it.
-- Insurance never covers cargo.
+- Insurance pays **once a day**. If you lose another ship within 24 hours, you get nothing for it and keep the policy.
+- Insurance never covers cargo, tuning or crates.
+- The free Vesper with free modules has no value, so there is nothing to insure.
+- A policy bought before insurance paid in credits still gives back the whole ship, once.
 
 **Near-Gulf cover does not reach all of the Frontier.** Some systems there lie beyond 28 LY, so check the distance on the map.
 

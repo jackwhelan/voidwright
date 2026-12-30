@@ -34,9 +34,8 @@ type UpgradeRules struct {
 
 type GameRules struct {
 	Player struct {
-		StarterCredits    int64   `json:"starterCredits"`
-		MinShipAssetValue int64   `json:"minShipAssetValue"`
-		OfflineHours      float64 `json:"offlineHours"`
+		StarterCredits int64   `json:"starterCredits"`
+		OfflineHours   float64 `json:"offlineHours"`
 	} `json:"player"`
 	Map struct {
 		// CellRadius is how many rings of map cells around Cradle belong to no region.
@@ -243,6 +242,10 @@ type GameRules struct {
 		TuneCredits    int64   `json:"tuneCredits"`
 		RelicSignals   int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
+	Insurance struct {
+		PayShare   float64 `json:"payShare"`   // of the value of the ship
+		ClaimHours float64 `json:"claimHours"` // between payouts
+	} `json:"insurance"`
 	Production struct {
 		FeeShare       float64 `json:"feeShare"`       // of the value of everything a job makes on the way
 		CradleTimeMult float64 `json:"cradleTimeMult"` // Cradle is slower than a station's own tiles
@@ -270,6 +273,17 @@ var (
 	ResearchTree      = index(researchList, func(d ResearchDef) ResearchID { return d.ID })
 
 	Recipes = index(recipeList, func(d RecipeDef) ResourceID { return d.Makes })
+
+	// crateValues is what the goods in each module or hull that can be made are worth.
+	crateValues = func() map[string]int64 {
+		out := map[string]int64{}
+		for _, r := range Resources {
+			if r.Unpacks != "" {
+				out[r.Unpacks] = r.BasePrice
+			}
+		}
+		return out
+	}()
 
 	// TuningSlots are the slots in the order of ships.json, so results never depend on map order.
 	TuningSlots = func() []string {

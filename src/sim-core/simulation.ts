@@ -69,6 +69,8 @@ import {
   estimateMiningFromSnapshot,
   formatEta,
   isInsuredAt,
+  insurancePayout,
+  quoteInsurance,
   quoteInsuranceFromSnapshot,
   fillRelay,
   relayLeg,
@@ -438,6 +440,8 @@ export class VoidwrightSim {
       hitDelay: 0,
       miningRemainder: 0,
       insuranceTier: 'none',
+      insuredFor: 0,
+      claimWaitSec: 0,
       jumpSpool: null,
       jumpTransit: null,
       emergenceFlash: 0,
@@ -1772,13 +1776,15 @@ export class VoidwrightSim {
 
     if (inCore) {
       this.pushEvent('warn', `Hull critical in Core (${source}). Emergency Core Tow recovered your ship & cargo.`);
-    } else if (insured) {
+    } else if (insured && (policy.premiumRate === 0 || p.insuredFor === 0)) {
+      // The free tow, or a policy from when they gave back the whole ship.
       this.pushEvent(
         'warn',
         `Ship destroyed in ${currentStar.name} (${source})! ${policy.name} reprinted your hull & fittings at Cradle Exchange. Cargo left in your wreck!`,
       );
       p.insuranceTier = 'none';
     } else {
+      const paid = insured && p.claimWaitSec <= 0 ? insurancePayout(p.insuredFor, this.getComputedStats().totalAssetValue) : null;
       // The hull flown and everything fitted to it are gone for good; hangared spares survive.
       const lostHull = p.hullId;
       const lostModules = new Set(Object.values(p.equipped));
@@ -1788,10 +1794,21 @@ export class VoidwrightSim {
       p.hullId = 'vesper';
       p.tuning = {};
       p.equipped = { ...STARTER_EQUIPPED };
-      this.pushEvent(
-        'danger',
-        `Uninsured hull loss in ${currentStar.name} (${source})! Your ship and its fittings are lost. Respawned in starter Vesper Mk.I at Cradle Exchange. Your cargo wreck remains out in ${currentStar.name}.`,
-      );
+      if (paid !== null) {
+        p.credits += paid;
+        p.insuranceTier = 'none';
+        p.insuredFor = 0;
+        p.claimWaitSec = RULES.insurance.claimHours * 3600;
+        this.pushEvent(
+          'warn',
+          `Ship destroyed in ${currentStar.name} (${source})! ${policy.name} paid you ${paid.toLocaleString()} cr. You are in your Vesper Mk.I at Cradle Exchange. Cargo left in your wreck!`,
+        );
+      } else {
+        this.pushEvent(
+          'danger',
+          `Uninsured hull loss in ${currentStar.name} (${source})! Your ship and its fittings are lost. Respawned in starter Vesper Mk.I at Cradle Exchange. Your cargo wreck remains out in ${currentStar.name}.`,
+        );
+      }
     }
 
     const homeStar = this.stars.get(CORE_HOME_SYSTEM_ID)!;
@@ -3592,6 +3609,10 @@ export class VoidwrightSim {
       this.equipModule(moduleId);
       return;
     }
+    if (mod.builtOnly) {
+      this.pushEvent('warn', `No shop sells the ${mod.name}. Make it in a workshop.`);
+      return;
+    }
     if (this.player.credits < mod.cost) {
       this.pushEvent('warn', `Need ${mod.cost.toLocaleString()} cr for ${mod.name}.`);
       return;
@@ -3692,6 +3713,7 @@ export class VoidwrightSim {
   }
 
   private stepJobs(dt: number): void {
+    this.player.claimWaitSec = Math.max(0, this.player.claimWaitSec - dt);
     if (this.jobs.length === 0) return;
     const { left, done } = stepJobs(this.jobs, dt);
     this.jobs = left;
@@ -3744,6 +3766,10 @@ export class VoidwrightSim {
       this.equipHull(hullId);
       return;
     }
+    if (hull.builtOnly) {
+      this.pushEvent('warn', `No shipyard sells the ${hull.name}. Make it in a workshop.`);
+      return;
+    }
     if (this.player.credits < hull.cost) {
       this.pushEvent('warn', `Need ${hull.cost.toLocaleString()} cr for ${hull.name} chassis.`);
       return;
@@ -3784,13 +3810,19 @@ export class VoidwrightSim {
   private buyInsurance(tierId: InsuranceTierId): void {
     const caps = this.getDockedCapabilities();
     if (!caps.docked || !caps.hasMarket) return;
-    const quote = this.getInsuranceQuote(tierId);
+    const value = this.getComputedStats().totalAssetValue;
+    if (INSURANCE_POLICIES[tierId].premiumRate > 0 && value === 0) {
+      this.pushEvent('warn', 'There is nothing to insure. Your starter ship is replaced for free.');
+      return;
+    }
+    const { cost: quote, insured } = quoteInsurance(this.player, tierId, value);
     if (this.player.credits < quote) {
       this.pushEvent('warn', `Need ${quote.toLocaleString()} cr for ${INSURANCE_POLICIES[tierId].name}.`);
       return;
     }
     this.player.credits -= quote;
     this.player.insuranceTier = tierId;
+    this.player.insuredFor = insured;
     this.pushEvent(
       'success',
       `Active policy: ${INSURANCE_POLICIES[tierId].name}${quote > 0 ? ` (-${quote.toLocaleString()} cr)` : ''}.`,

@@ -371,7 +371,7 @@ func OresIn(star catalog.StarSystemDef) []catalog.ResourceID {
 		if star.Trait == catalog.TraitRich && def.RefillHours > 0 {
 			chance *= catalog.Rules.Map.RichVeinMult
 		}
-		if float64(prng.HashCoords(star.Seed, int32(i), 0, oreSalt))/4294967296 < chance {
+		if slices.Contains(star.ExtraOres, id) || float64(prng.HashCoords(star.Seed, int32(i), 0, oreSalt))/4294967296 < chance {
 			ores = append(ores, id)
 		}
 	}

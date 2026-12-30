@@ -1,6 +1,6 @@
 # Plan: production
 
-[Back to overview](README.md). Phase **5**. **Step 1 is built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+[Back to overview](README.md). Phase **5**. **Steps 1 and 2 are built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
 
 ## Goals
 
@@ -16,7 +16,7 @@
 | 1 | Does Cradle keep selling the best gear? | **No.** It stops selling tier III modules, the Aegis and the Meridian once players can build them. Everything already owned stays. Tier I and II and the Kestrel stay on sale. |
 | 2 | How do ships survive hazards 4 and 5? | **A new ward slot** that only adds hazard protection. |
 | 3 | Does gear wear out? | **Yes, gently.** Never below 70%, and it never breaks. |
-| 4 | What does insurance give back? | **Credits**, about 80% of the ship's value, instead of the ship. |
+| 4 | What does insurance give back? | **Credits**, 60% of the ship's value, instead of the ship. It was 80% until step 2, when losing a built ship on purpose turned out to pay better than selling its ore. |
 
 ## What was checked first
 
@@ -42,7 +42,7 @@ The rule: **nothing may need an ore that you can only reach by already owning it
 | 4 | The same, with a Voidglass ward | Outer arms, hazard 4 | **Neutronium ward** |
 | 5 | The same, with a Neutronium ward | Far reaches, hazard 5 | Everything |
 
-Step 2 has only 28 new systems, so chance alone may leave them without Iridium or Thorium. The generator must place at least one vein of each there.
+Step 2 has only 28 new systems. On the usual map they hold all three rare ores. On other seeds chance leaves one out about three times in ten, so the generator then adds it to one of the furthest systems in reach.
 
 ## Ore
 
@@ -128,10 +128,11 @@ The Meridian stays the only ship that is safe everywhere. The other hulls gain r
 
 ## Insurance
 
-- A policy pays **80% of the value** of the hull and fitted modules, wards included, straight to your wallet. You wake in the free Vesper, or can switch to another hull you own.
-- Value comes from the fixed list in the game's data. Market prices would be easy to rig.
+- (Built) A policy pays **60% of the value** of the hull and fitted modules, wards included, straight to your wallet. You wake in the free Vesper, or can switch to another hull you own.
+- Value is that of the goods a thing is made of, from the fixed list in the game's data. Market prices would be easy to rig, and shop prices are up to twice as high, so they would pay for losing ships.
+- Cover is limited to the ship's value when the policy was bought. Otherwise a policy for a cheap ship would pay for a dear one. Raising it costs the difference.
 - Premiums roughly halve: from 12 / 28 / 48 / 70 / 90% to **6 / 14 / 24 / 35 / 45%**.
-- One claim a day. The simulator must show that losing ships on purpose never pays better than selling the ore.
+- One claim a day. `tests/ladder.test.ts` checks that losing ships on purpose never pays better than selling the ore at Cradle. At 80% it paid up to 45% better.
 - Policies bought before the change still give back the whole ship, once.
 
 ## Research
@@ -164,7 +165,7 @@ The other tier 3 projects belong to exploring, defence, colonies and trade, and 
 Each step is playable and released by itself.
 
 1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
-2. **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance.
+2. (Done) **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance. The four tier III weapons have recipes of their own, close to the one above.
 3. **Wear**: maintenance parts for ships and AI fleets.
 4. **Wards**: the 3 very rare ores, their hints, and both wards.
 5. **Simulated traders** for solo and quiet servers, if building alone turns out too lonely.
@@ -173,7 +174,7 @@ Cradle stops selling in the same release that adds the recipes, never before.
 
 ## How we know it works
 
-The economy simulator gets scripted builders. Besides the [usual targets](economy.md#how-we-know-it-works):
+The economy simulator has scripted builders since step 2. Besides the [usual targets](economy.md#how-we-know-it-works):
 
 | Measure | Target |
 |---|---|
@@ -181,6 +182,16 @@ The economy simulator gets scripted builders. Besides the [usual targets](econom
 | Playing time alone from there to a tier III drive | 4–6 hours |
 | Tier III gear bought from other players, with 20 online | Over half |
 | Credits destroyed vs created, without shop sales of tier III | Still 70–100% |
+
+After step 2, over 30 days:
+
+| Measure | 1 player | 3 players | 20 players |
+|---|---|---|---|
+| Playing time to a Meridian | 24 h | 16 h | 20 h |
+| From there to a tier III drive | 6 h | 6 h | 28 h |
+| Credits destroyed vs created | 86% | 84% | 85% |
+
+**A Meridian takes about twice as long as planned.** Fetching its ore takes well under an hour. Most of the time goes into Industrial Data for the research, about 480 for the six projects, at 75 an hour of mining. The scripted players also do other things meanwhile, such as buying AI ships and looking for relics, so a player who goes straight for it should be faster. With 20 players the tier III drive waits for relics, which Grav-Forging needs. The scripted players do not sell crates to each other yet, so the third target is not measured.
 
 ## Risks
 

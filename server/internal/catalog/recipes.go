@@ -10,6 +10,21 @@ func (r ResourceDef) Made() bool {
 	return r.Group == "refined" || r.Group == "component" || r.Group == "gear"
 }
 
+// GearValue is what a module or hull is worth to an insurer: the goods it is made of, or its price
+// if nobody can make it. Shop prices are higher, and would make losing a ship on purpose pay.
+func GearValue(id string) int64 {
+	if v, ok := crateValues[id]; ok {
+		return v
+	}
+	if m, ok := Modules[id]; ok {
+		if m.From != "" {
+			return m.Cost + GearValue(m.From)
+		}
+		return m.Cost
+	}
+	return Hulls[HullID(id)].Cost
+}
+
 // JobPlan is what a job takes. Missing is what the player still needs, in the most basic form they can use.
 type JobPlan struct {
 	Take    map[ResourceID]int
@@ -74,6 +89,16 @@ func validateRecipes() error {
 		}
 		if worth != Resources[id].BasePrice {
 			return fmt.Errorf("%q should be priced at %d, the value of its ingredients", id, worth)
+		}
+	}
+	for id, m := range Modules {
+		if _, ok := crateValues[id]; m.BuiltOnly && !ok {
+			return fmt.Errorf("module %q can be neither bought nor made", id)
+		}
+	}
+	for id, h := range Hulls {
+		if _, ok := crateValues[string(id)]; h.BuiltOnly && !ok {
+			return fmt.Errorf("hull %q can be neither bought nor made", id)
 		}
 	}
 	for id, r := range Resources {
