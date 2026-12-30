@@ -41,6 +41,7 @@ const (
 	// Guesses, because neither can be flown to in the simulator.
 	planVeinHours = 1.5 // to find and dig one vein of very rare ore
 	planCoreHours = 1.0 / 3
+	planCoreData  = 40 // combat data that comes with each Hive core, as nests give today
 )
 
 // planNeeds are the recipes from the plans that the game does not have yet.

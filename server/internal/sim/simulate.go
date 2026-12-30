@@ -209,7 +209,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		if opts.Plan != nil {
 			b.aim = opts.Plan.aim(i + opts.Run)
 			if b.aim.expand {
-				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, []simGoal{project(catalog.ResearchColonyHabitats)}))
+				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, []simGoal{project(catalog.ResearchColonyHabitats)}, expeditionKit))
 			}
 			if b.aim.ships {
 				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, fleetFirst, lateUpgrades, planGoals()))
@@ -535,6 +535,7 @@ func (s *simulation) gatherFor(b *simPlayer, id catalog.ResearchID) bool {
 	}
 	if cores := catalog.ResourceHiveCore; b.has(cores) < def.Data[cores] {
 		s.w.addDataLocked(b.ps, cores, 1, "world:nests")
+		s.w.addDataLocked(b.ps, catalog.ResourceDataCombat, planCoreData, "world:nests")
 		b.debt += planCoreHours * 3600
 		return true
 	}
@@ -602,8 +603,12 @@ func (s *simulation) wants(b *simPlayer, rid catalog.ResourceID) bool {
 	if !s.canExplore(b) {
 		return false
 	}
-	if s.opts.Plan != nil && b.has(rid) > s.needed(b, rid)+20 {
-		return false // plenty to sell already
+	enough := s.needed(b, rid) // and what can be sold on top, see offerSpare
+	if rid != catalog.ResourceRelic {
+		enough += 20
+	}
+	if s.opts.Plan != nil && b.has(rid) > enough {
+		return false
 	}
 	return s.needed(b, rid) > b.has(rid) || slices.ContainsFunc(s.w.orders, func(o catalog.MarketOrder) bool {
 		return o.Side == "buy" && o.ResourceID == rid && o.OwnerID != b.ps.ID && o.Remaining > 0
