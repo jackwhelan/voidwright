@@ -643,6 +643,9 @@ export function systemScale(star: StarSystemDef): number {
   return minSystemScale + ((most - minSystemScale) * hashCoords(star.seed, 0, 0, SYSTEM_SCALE_SALT)) / 4294967296;
 }
 
+/** How far a planet or its rings stretch from its centre. */
+export const planetReach = (pl: { radius: number; ringed: boolean }): number => pl.radius * RULES.map.planetSize * (pl.ringed ? 2 : 1);
+
 export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): ActiveSystemState {
   const rng = new SeededRng(star.seed);
   const planets: PlanetBody[] = [];
@@ -656,13 +659,15 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
   const count = planetCount(star);
   rng.next(); // was the number of planets, and keeps Cradle Prime as it always was
   for (let i = 0; i < count; i++) {
-    const orbitRadius = (RULES.map.firstOrbit + i * RULES.map.orbitStep + rng.range(-25, 25)) * scale;
+    let orbitRadius = (RULES.map.firstOrbit + i * RULES.map.orbitStep + rng.range(-25, 25)) * scale;
     const orbitAngle = rng.range(0, Math.PI * 2);
     const orbitSpeed = rng.range(0.012, 0.032) / (i + 1);
     const radius = rng.range(14, 28);
     const color = rng.pick(PLANET_COLORS);
     const ringed = rng.next() > 0.72;
     const classification = rng.pick(PLANET_CLASSES);
+    const before = planets.at(-1);
+    if (before) orbitRadius = Math.max(orbitRadius, before.orbitRadius + planetReach(before) + planetReach({ radius, ringed }) + RULES.map.planetGap);
 
     const planetRng = new SeededRng(hashString(`${star.seed}:planet:${i}`));
     const derived = derivePlanetResources(star.security, classification, planetRng);

@@ -56,7 +56,7 @@ const MAP_REGION_NAMES_ZOOM = MAP_CLUSTER_NAMES_ZOOM;
 const MAP_CULL_MARGIN_LY = 24;
 
 /** Planets and stars are drawn larger than the sizes the rules use. */
-const PLANET_DRAW_SCALE = 3.4;
+const PLANET_DRAW_SCALE = RULES.map.planetSize;
 const STAR_DRAW_SCALE = 2.8;
 /** World units to one of the picture shaders', for ships and for a drone of radius 16. */
 const SHIP_UNIT = 15;

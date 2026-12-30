@@ -424,6 +424,14 @@ func SystemScale(star catalog.StarSystemDef) float64 {
 	return m.MinSystemScale + (most-m.MinSystemScale)*float64(prng.HashCoords(star.Seed, 0, 0, systemScaleSalt))/4294967296
 }
 
+// planetReach is how far a planet or its rings stretch from its centre.
+func planetReach(radius float64, ringed bool) float64 {
+	if ringed {
+		radius *= 2
+	}
+	return radius * catalog.Rules.Map.PlanetSize
+}
+
 // HydrateStarSystem matches src/sim-core/universe.ts hydrateStarSystem bit-for-bit.
 func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) catalog.ActiveSystemState {
 	rng := prng.NewSeededRng(star.Seed)
@@ -443,6 +451,10 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		color := prng.Pick(rng, planetColors)
 		ringed := rng.Next() > 0.72
 		classification := prng.Pick(rng, planetClasses)
+		if i > 0 {
+			before := planets[i-1]
+			orbitRadius = math.Max(orbitRadius, before.OrbitRadius+planetReach(before.Radius, before.Ringed)+planetReach(radius, ringed)+catalog.Rules.Map.PlanetGap)
+		}
 
 		pRng := prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:planet:%d", star.Seed, i)))
 		prim, sec, rich := derivePlanetResources(star.Security, classification, pRng)

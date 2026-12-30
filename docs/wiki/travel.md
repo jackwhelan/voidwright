@@ -88,7 +88,7 @@ A system has **1 to 10 planets**. Most have 2 to 5, and only 1 in 25 has 8 or mo
 |---|---|---|---|---|---|---|---|---|---|---|
 | Share of systems | 12% | 24% | 26% | 16% | 10% | 5% | 3% | 2% | 1.2% | 0.8% |
 
-Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Zoom out to see the whole system. Zoom out further and the map opens.
+Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Planets never touch as they pass each other, so systems with many planets are usually the widest. Zoom out to see the whole system. Zoom out further and the map opens.
 
 ## Hazards
 

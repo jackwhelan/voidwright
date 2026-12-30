@@ -7,7 +7,7 @@ import { assessJumpFromSnapshot } from '../src/sim-core/queries';
 import { RULES } from '../src/sim-core/rules';
 import { isOldMapSave, VoidwrightSim } from '../src/sim-core/simulation';
 import type { ModularStructure, SimStateSnapshot, StarSystemDef } from '../src/sim-core/types';
-import { catchUpBelts, generateArchipelago, hydrateStarSystem, oresIn, planetCount, replenishBelt } from '../src/sim-core/universe';
+import { catchUpBelts, generateArchipelago, hydrateStarSystem, oresIn, planetCount, planetReach, replenishBelt } from '../src/sim-core/universe';
 
 const galaxy = generateGalaxy(42077);
 const stars = starList(galaxy);
@@ -79,7 +79,12 @@ describe('the galaxy', () => {
     for (const s of stars.filter((_, i) => i % 40 === 0)) {
       const { planets } = hydrateStarSystem(s);
       expect(planets.length).toBe(planetCount(s));
-      expect(Math.max(...planets.map((p) => p.orbitRadius))).toBeLessThan(RULES.map.maxReach + 60);
+      expect(planets.at(-1)!.orbitRadius).toBeLessThan(RULES.map.maxReach * 1.5);
+      // Planets pass each other without touching, rings included.
+      planets.slice(1).forEach((p, i) => {
+        const open = p.orbitRadius - planets[i].orbitRadius - planetReach(p) - planetReach(planets[i]);
+        expect(open).toBeGreaterThan(RULES.map.planetGap - 0.01);
+      });
     }
     expect(Math.max(...stars.filter((s) => s.distanceLY < 45).map(planetCount))).toBeLessThan(7);
   });
