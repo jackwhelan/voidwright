@@ -51,18 +51,36 @@ Every building has 3 levels. Level 2 costs 1.6 times as many credits and twice t
 
 | Ore | Units |
 |---|---|
-| Common: Ferrite, Silicate, Carbon, Deuterium | 40 |
-| Uncommon: Titanite, Cobalt, Helion-3 | 15 |
-| Rare: Aetherite, Iridium, Thorium | 4 |
+| Common: Ferrite, Silicate, Carbon, Deuterium | 12 |
+| Uncommon: Titanite, Cobalt, Helion-3 | 3 |
+| Rare: Aetherite, Iridium, Thorium | 1, and only one such mine to a colony |
 | Voidglass, Chronite, Neutronium | None. They are mined only by hand (decided). |
 
-Today an outpost digs any ore at the same rate, so one on Aetherite is worth about 20 times one on Ferrite. Rates that follow rarity fix that for colonies. Outposts should follow, which is for the production and economy plan.
+- **Mines are limited:** 1 in a Camp, 2 in a Settlement, 3 in a Town and 4 in a City.
+- **Bonuses together add at most 50%:** neighbours, planet, morale, speciality and landmark.
+
+What a finished city digs, with four level 3 mines on size 2 deposits (two common, one uncommon, one rare), running 10 hours a day:
+
+| | Units a day | Ore value a day |
+|---|---|---|
+| 2 common | 1,056 | 13,700 cr |
+| 1 uncommon | 132 | 7,500 cr |
+| 1 rare | 44 | 8,100 cr |
+| **One city** | **1,232** | **about 29,000 cr** |
+| One city at its very best: size 3 deposits and full bonuses | 2,772 | about 66,000 cr |
+| **Six cities** | 7,392 | **about 176,000 cr** |
+| *A pilot by hand for 2 hours: Kestrel, laser II, common ore* | *14,600* | *about 190,000 cr* |
+
+- One city equals about 20 minutes of digging by hand, every day, without being there. Six cities, which take months and 1.4 million cr, equal about what one pilot can dig in two hours.
+- A flagship needs about 2 million cr of ore. One city would take about 70 days to dig that much, and none of the very rare ore, which is found only by hand.
+- It is still clearly worth building. If the exchange took all of it at 40 to 50% of its value, 29,000 cr of ore would bring about 13,000 cr. Nearly half of that pays for a day's supplies at their value, and the city also makes food, data and components.
+- **Outposts must come down as well.** At the ledger's new rates (153, 60 and 15 an hour), one level 1 outpost would dig 20,000 to 34,000 cr of ore in the same 10 hours if haulers keep it empty, about as much as a whole city. This plan needs a fully upgraded outpost to dig less than one level 3 mine on a size 2 deposit: 53, 13 and 4 an hour. That is for the production plan to settle.
 
 **Neighbours matter.** Each rule shows on the map while you place a building:
 
 | Building | Beside | Effect |
 |---|---|---|
-| Mine | A mine on the same ore | +10%, up to +30% |
+| Mine | Another mine | +10%, up to +30% |
 | Factory | A mine or Warehouse | 5% faster each, up to 15% |
 | Farm | Water, fertile ground | +25%, +50% |
 | Lab | Ruins or a landmark | +50% |
@@ -115,13 +133,13 @@ Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100
 
 ## Wages
 
-**4 cr an hour for each 100 people** (7 today), times morale, the planet and the Market Hall. A full city makes about 200 cr, or up to 315 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
+**4 cr an hour for each 100 people** (7 today), times morale, the planet and the Market Hall. A full city makes about 200 cr, or up to 310 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
 
 **Upkeep** comes out of wages before you get them: 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city.
 
-- **Each colony after your first adds 15%** to the upkeep of all of them: 115% with two, 175% with six.
-- A governor adds 40 cr an hour, which does not rise.
-- Together they never take more than the wages, so there is no debt and a colony never drains your wallet.
+- A governor adds 40 cr an hour.
+- **Each further colony costs 15% more to run:** the first always pays 100% of its upkeep and governor, the second 115%, up to 175% for the sixth.
+- This never takes more than that colony's own wages, so there is no debt and a colony never drains your wallet.
 
 **Outposts and colonies never pay twice.** Founding a colony turns an outpost into one. From then on it pays building upkeep only, and is not counted as an outpost. Jack is deciding whether outposts cost 60 cr an hour each after a pilot's first two. If so, colonies neither pay that fee nor use up one of the two free places.
 
@@ -136,12 +154,13 @@ At the normal allowance, with a colony running 10 hours a day:
 | Buildings and stages, once | -235,000 | -1,410,000 |
 | Wages while it grows, over two weeks | +5,000 | +30,000 |
 | A grand project each, once | -150,000 | -900,000 |
-| Each day: wages | +2,000 to +3,150 | +12,000 to +18,900 |
-| Each day: upkeep and governors | -1,480 | -12,000 to -13,740 |
+| Each day: wages | +2,000 to +3,100 | +12,000 to +18,600 |
+| Each day: upkeep and governors | -1,480 | -11,100 to -12,200 |
+| **Left each day, before market fees** | **+520 to +1,620** | **+900 to +6,400** |
 | Each day: market fees on supplies, about 4% | -200 | -1,200 |
-| **Left each day** | **+320 to +1,470** | **-1,200 to +3,960** |
+| **Left after fees** | **+320 to +1,420** | **-300 to +5,200** |
 
-- **One city** takes from 160 days, with everything right, to about 2 years to put back what it took out. **Six cities** take a year at best, and in the ordinary case never do. Cities take credits out of the game for good.
+- **On wages alone,** one city takes from 165 days, with everything right, to about 2 years to put back what it took out. **Six cities** take 9 months at best, and in the ordinary case never do. Cities take credits out of the game for good.
 - With the allowance at its lowest, wages halve and upkeep takes nearly all of them.
 - Supplies come on top: about 4,600 cr of goods a day for a full city. Those credits go to other pilots, or out of the game if bought from an NPC. A city that makes nothing useful is a loss, so its mines, farms and factories have to earn its keep.
 - The levers are single numbers in the data files: wages for each 100 people, upkeep for each level, the 15%, and what NPC colonies may pay. These values come from the production plan's shared ledger.
@@ -177,7 +196,7 @@ Both need Colony Specialisation research.
 | **Space Elevator** | Goods move between the colony and any station you own in the system without a trip |
 | **Great Dome** | Morale never falls below 60, and the city can hold 6,500 |
 | **University** | Research is 10% faster, and crew hired here start at skill 2 |
-| **Deep Core** | Mines dig one size larger |
+| **Deep Core** | A fifth mine |
 | **Aegis Spire** | 6 defence points for every holding in the system. They don't add to the Warden doctrine's 6: only one of the two counts. |
 | **Orbital Berth** | A place to build the largest ships, if the ship building plan wants one |
 
@@ -189,7 +208,7 @@ The late game plan sets when raids come, how strong they are, what they take and
 
 - **Defence level, 0 to 3:** the levels of its Turrets added together, up to 3. Each level is worth 3 defence points in a raid. One level 3 Turret and three level 1 Turrets count the same.
 - **Wards** go into a level 3 Storm Shield. A Voidglass ward is worth 4 points and a Neutronium ward 9, besides cancelling hazard levels. A colony at hazard 4 or 5 therefore needs both: Turrets for raids, and the Storm Shield for the hazard and the ward.
-- **What a raid takes:** up to 25% of the stored ore. While you are away, Jack decided on **at most 3 raids for each absence**, so an undefended colony can lose up to 58% of its ore. Supplies, food, people, buildings, stage and grand projects are safe.
+- **What a raid takes:** ore only, up to 25% of what is stored. Never food or other supplies. While you are away, Jack decided on **at most 3 raids for each absence**, so an undefended colony can lose up to 58% of its ore. People, buildings, stage and grand projects are safe.
 - **Damage** slows the whole colony by 25% or 50% until it is repaired. Several raids don't add up: 50% is the worst, and one repair fixes everything. Slower work never causes a shortage by itself, because farms feeding their own colony are not slowed.
 - **On the ground,** smoke, scorch marks and dark windows show on buildings near the edge. Everyone can see them, and they go when the colony is repaired.
 - The colony sheet shows its points against the strongest raid its system can get, with what to build if it falls short.
@@ -260,6 +279,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 - A colony left alone for a month neither dies nor loses buildings.
 - No order of building, moving and removing gives back more than was paid.
+- The simulator's best city digs no more than 66,000 cr of ore a day, and six ordinary ones no more than a pilot can dig by hand in two hours.
 - Supplies used and goods made balance in the ledger over 1,000 random colonies.
 - Time away gives the same result in one long step as in many short ones.
 - A camp with only NPC supplies can always reach Town.
