@@ -37,8 +37,10 @@ func (s *simulation) build(b *simPlayer, g simGoal, crate catalog.ResourceID) (a
 		switch {
 		case g.hull == catalog.HullMeridian:
 			b.meridianHours = b.playedSec / 3600
+			b.reach("Meridian")
 		case g.module == "drive_t3":
 			b.drive3Hours = b.playedSec / 3600
+			b.reach("Drive III")
 		}
 		return true, false
 	}
@@ -118,6 +120,7 @@ func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bo
 	if b.docked() {
 		s.do(b, "UNDOCK", nil)
 	}
+	b.doing = "ore to build with"
 	mined := 0
 	inst := s.system(at)
 	for i := len(inst.State.Asteroids) - 1; i >= 0; i-- {
