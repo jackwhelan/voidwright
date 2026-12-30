@@ -24,7 +24,7 @@ You choose who runs each [province](expansion.md#provinces), and so how much of 
 | How many | At most 3 provinces | Any | Any |
 
 - **Margin** changes ore, food, research data and wages, for every colony in the province. It comes on top of the 50% limit on [mine bonuses](living-colonies.md#buildings). Supplies, upkeep, pay and [administration](expansion.md#what-each-further-colony-costs) stay the same.
-- **A Tycoon's margin grows with trust:** +10% when appointed, and 5 more for each council held on time, up to +30% after four. One missed council brings it back to +10%.
+- **A Tycoon's margin grows with trust:** +10% when appointed, and 5 more for each council held on time, up to +30% after four. A missed council takes the whole margin away, until one is held on time. It then starts again at +10%.
 - Every governor is paid 40 cr an hour for each colony they run, out of its wages.
 - Candidates still differ within a type: each has a name, a face, one strength and one flaw, such as "+15% food, dislikes factories".
 
@@ -71,7 +71,7 @@ Care is a **council**: one short meeting for a whole province, with **two or thr
 
 | | At once | Later |
 |---|---|---|
-| **Tycoon** | From day 2 the governor complains, and trust is lost | From day 3 condition falls 5 a day. Below 50 there is **unrest**: mines and factories stop, and twice as many parts go. |
+| **Tycoon** | From day 2 the governor complains, and the margin is 0% until a council is held on time | From day 3 condition falls 5 a day. Below 50 there is **unrest**: mines and factories stop, and twice as many parts go. |
 | **Steward** | Margin goes to -5%, and 5 lower each week, down to -15% | From day 30 condition falls 2 a day |
 | **Caretaker** | Nothing for 45 days | Then growth stops and condition falls 2 a day |
 

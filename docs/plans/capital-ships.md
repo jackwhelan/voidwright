@@ -68,15 +68,15 @@ Three new components, made in an Assembly Plant:
 
 | Ship | Made from | Ore value | Time in the yard | Reached after, playing alone |
 |---|---|---|---|---|
-| Halberd | 4 keel sections, 1 reactor, 50 alloy | 58,000 | 12 h | 40 h |
-| Auger | 4 keel sections, 1 reactor, 20 circuitry | 53,000 | 12 h | 40 h |
-| Rampart | 12 keel sections, 3 reactors, 160 alloy | 177,000 | 36 h | 65 h |
-| Caravan | 14 keel sections, 2 reactors, 40 circuitry | 164,000 | 36 h | 65 h |
-| Monolith | 36 keel sections, 10 reactors, 16 belts, 4 Neutronium | 611,000 | 4 days | 110 h |
-| Haven | 44 keel sections, 10 reactors, 6 belts, 2 Neutronium | 595,000 | 4 days | 110 h |
-| **Leviathan** | 120 keel sections, 36 reactors, 50 belts, 12 Neutronium | 2,030,000 | 10 days | 180 h |
+| Halberd | 4 keel sections, 1 reactor, 50 alloy | 58,000 | 12 h | 45 h |
+| Auger | 4 keel sections, 1 reactor, 20 circuitry | 53,000 | 12 h | 45 h |
+| Rampart | 12 keel sections, 3 reactors, 160 alloy | 177,000 | 36 h | 80 h |
+| Caravan | 14 keel sections, 2 reactors, 40 circuitry | 164,000 | 36 h | 80 h |
+| Monolith | 36 keel sections, 10 reactors, 16 belts, 4 Neutronium | 611,000 | 4 days | 135 h |
+| Haven | 44 keel sections, 10 reactors, 6 belts, 2 Neutronium | 595,000 | 4 days | 135 h |
+| **Leviathan** | 120 keel sections, 36 reactors, 50 belts, 12 Neutronium | 2,030,000 | 10 days | 225 h |
 
-- The hours are agreed with the late game plan. 180 hours is about three months at 2 hours a day.
+- The hours are agreed with the late game plan. 225 hours, chosen by Jack on 2026-12-30, is nearly four months at 2 hours a day. They come from the [simulator](simulator.md#hours-to-each-big-ship) and assume the Auger as the first big ship. With the Halberd first, a lone pilot needs about 280.
 - Parts cost extra: about 96,000 cr of ore for a Halberd, 270,000 for a Rampart, 320,000 to 350,000 for a capital ship and 540,000 for a Leviathan. Heavy parts move from ship to ship, so most of it is paid once.
 - You may skip a class. Research needs the projects below it, not the ships.
 
@@ -305,16 +305,16 @@ There is no insurance from class 4 up. Goods are used up instead of credits crea
 | Crew, tiles, slip | about 120,000 cr | about 120,000 cr |
 | **Before fuel and wages** | **about 1,560,000 cr** | **about 1,290,000 cr** |
 
-The fees come from the [ledger](ledger.md#can-a-lone-pilot-afford-the-flagship). Its simulated lone pilot, at 2 hours a day, has paid for everything up to the Leviathan after about **148 hours** on a server, fuel and wages included. That leaves 32 hours before the 180-hour target, for rare ore, data, relics and the time in the yard.
+The fees come from the [ledger](ledger.md#can-a-lone-pilot-afford-the-flagship). Credits are there well before the ship is: ore, data and yard time set the pace, as the [simulator](simulator.md#hours-to-each-big-ship) shows.
 
-**Fuel and wages.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 180:
+**Fuel and wages.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 225:
 
 | | Hours flown | Wages | Fuel |
 |---|---|---|---|
-| Rampart, from hour 65 to 110 | 23 | 3,500 cr | 21,000 cr |
-| Monolith, from hour 110 to 180 | 35 | 14,000 cr | 65,000 cr |
+| Rampart, from hour 80 to 135 | 28 | 4,000 cr | 25,000 cr |
+| Monolith, from hour 135 to 225 | 45 | 18,000 cr | 84,000 cr |
 
-About 104,000 cr in all, and less along relay roads. Wages look high beside an AI ship's 60 cr an hour, but they stop when you stop flying, and an AI ship earns all day. A Leviathan at 900 cr an hour costs a tenth of what a pilot sells in an hour at the lowest allowance.
+About 131,000 cr in all, and less along relay roads. Wages look high beside an AI ship's 60 cr an hour, but they stop when you stop flying, and an AI ship earns all day. A Leviathan at 900 cr an hour costs a tenth of what a pilot sells in an hour at the lowest allowance.
 
 - It is the largest sink in the game, and it uses goods as well as credits, for tier III builders, haulers and miners of rare ore.
 - A bigger hold does not raise what the exchange pays.
@@ -367,7 +367,7 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 
 | Check | Target |
 |---|---|
-| Hours alone to the first ship of classes 3, 4, 5 and 6 | 40, 65, 110 and 180, within 20% |
+| Hours alone to the first ship of classes 3, 4, 5 and 6 | 45, 80, 135 and 225, within 20% |
 | Share of a captain's income that fuel and wages take | 10–25% |
 | Growth in credits, last week, with captains | Lower than without them |
 | Leviathan alone at a deep nest | Wins more than half the time, in 3 to 6 minutes, and takes over a third of its hull in damage |

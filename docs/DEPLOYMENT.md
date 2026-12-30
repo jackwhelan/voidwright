@@ -255,6 +255,8 @@ docker compose exec voidwright-server /app/voidwright-server simulate-economy
 ```
 Add a player count and a number of days for one quicker run, such as `simulate-economy 20 14`.
 
+`simulate-plans` tests the prices planned in `docs/plans/`, which the game does not have yet. See [its page](plans/simulator.md).
+
 ### Without Docker
 
 The server stores data in SQLite unless told otherwise:

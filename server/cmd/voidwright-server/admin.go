@@ -39,6 +39,9 @@ const usage = `usage:
                                                       percentage of normal, or let the server adjust it
   voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days)
+  voidwright-server simulate-plans <scenario|all> [runs]
+                                                      test the prices planned in docs/plans/, which the
+                                                      game does not have yet (default 3 runs)
   voidwright-server new-world yes                     delete every account and everything built, and start
                                                       again. Stop the server and make a backup first`
 
@@ -120,6 +123,17 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			return err
 		}
 		return simulateEconomy(nums[0], nums[1], out)
+	case args[0] == "simulate-plans" && len(args) <= 3:
+		if len(args) == 2 && args[1] == "governors" {
+			sim.PrintGovernors(out)
+			return nil
+		}
+		nums, err := numbers(args[min(2, len(args)):], 3)
+		if err != nil {
+			return err
+		}
+		defer debug.SetGCPercent(debug.SetGCPercent(400))
+		return sim.SimulatePlans(args[1:min(2, len(args))], nums[0], catalog.DefaultWorldSeed, out)
 	case args[0] == "new-world" && len(args) <= 2:
 		if len(args) != 2 || args[1] != "yes" {
 			return errors.New("this deletes every account, ship, station and colony, for good. Stop the server, make a backup, then run: voidwright-server new-world yes")
