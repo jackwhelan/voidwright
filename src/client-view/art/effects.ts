@@ -113,13 +113,13 @@ export class Effects {
       this.follow(d.id, d.x, d.y, d.vx, d.vy, DRONE_ENGINE, d.variant === 'carrier' ? 14 : 5, now);
     }
     if (!p.dockedStationId && !p.jumpTransit) {
-      watch('me', { x: p.x, y: p.y, hull: p.hull, shield: p.shield, maxHull: snap.stats.maxHull, radius: 17 });
+      watch('me', { x: p.x, y: p.y, hull: p.hull, shield: p.shield, maxHull: snap.stats.maxHull, radius: 14 });
       this.follow('me', p.x, p.y, p.vx, p.vy, SHIELD, 6, now);
     }
     for (const peer of snap.multiplayer?.peers ?? []) {
       if (peer.dockedStationId) continue;
       const id = `peer:${peer.playerId}`;
-      watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 17 });
+      watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 14 });
       this.follow(id, peer.x, peer.y, peer.vx, peer.vy, '#e5a445', 6, now);
     }
 

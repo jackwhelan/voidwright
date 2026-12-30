@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
-import { damageLevel, idNumber, QUALITY } from '../src/client-view/art/art';
+import { damageLevel, idNumber, lightDrift, QUALITY } from '../src/client-view/art/art';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
@@ -30,6 +30,16 @@ describe('pictures', () => {
     expect(idNumber('core-0', 1)).toBe(idNumber('core-0', 1));
     expect(idNumber('core-0', 1)).not.toBe(idNumber('core-0', 2));
     expect(QUALITY.low.maxPx).toBeLessThan(QUALITY.high.maxPx);
+  });
+});
+
+describe('planet light', () => {
+  it('is turned by as much as the star moved round the planet, clockwise on screen', () => {
+    const star = (deg: number): [number, number] => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    expect(lightDrift(star(20), star(20))).toBeCloseTo(0);
+    expect(lightDrift(star(0), star(90))).toBeCloseTo(-Math.PI / 2);
+    expect(lightDrift(star(170), star(-170))).toBeCloseTo(-Math.PI / 9);
+    expect(Math.abs(lightDrift(star(0), star(180)))).toBeCloseTo(Math.PI);
   });
 });
 

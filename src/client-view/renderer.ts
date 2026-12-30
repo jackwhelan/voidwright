@@ -12,7 +12,7 @@ import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, NEBULA_COLORS, TRAIT_INFO } from './starmap';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -55,13 +55,15 @@ const MAP_REGION_NAMES_ZOOM = MAP_CLUSTER_NAMES_ZOOM;
 const MAP_CULL_MARGIN_LY = 24;
 
 /** Planets and stars are drawn larger than the sizes the rules use. */
-const PLANET_DRAW_SCALE = 2.2;
-const STAR_DRAW_SCALE = 1.7;
+const PLANET_DRAW_SCALE = 3.4;
+const STAR_DRAW_SCALE = 2.8;
 /** World units to one of the picture shaders', for ships and for a drone of radius 16. */
-const SHIP_UNIT = 19;
-const DRONE_UNIT = 15.5;
-/** Ships and drones are never drawn with a smaller unit than this on screen, so they can always be told apart. */
-const MIN_UNIT_PX = 12;
+const SHIP_UNIT = 15;
+/** Ships are drawn larger than that inside the jump tunnel, where nothing gives a scale. */
+const TUNNEL_SHIP_UNIT = 19;
+const DRONE_UNIT = 13;
+/** Ships and drones keep their true size at every zoom. Below this unit on screen a marker shows where they are. */
+const MARKER_BELOW_PX = 8;
 /** Things that never turn are seen a little from the side. */
 const TILT = 0.5;
 /** In a jump you look at the ship from behind and a little above, so that its nose points at the light ahead. */
@@ -89,7 +91,15 @@ const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
 /** Distance from the star to the furthest planet or asteroid. */
 function systemReach(snap: SimStateSnapshot): number {
   const { planets, asteroids } = snap.activeSystem;
-  return Math.max(600, ...planets.map((pl) => pl.orbitRadius + 60), ...asteroids.map((a) => Math.hypot(a.x, a.y) + 40));
+  return Math.max(600, ...planets.map((pl) => pl.orbitRadius + 110), ...asteroids.map((a) => Math.hypot(a.x, a.y) + 40));
+}
+
+/** How far from a planet's centre a ship circles it: just outside its edge. */
+const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DRAW_SCALE + 28);
+
+export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'; targetId: string; radius?: number } {
+  const pl = snap.activeSystem.planets.find((x) => x.id === id);
+  return { type: 'ORBIT', targetId: id, ...(pl ? { radius: planetOrbit(pl) } : {}) };
 }
 
 export class TacticalRenderer {
@@ -479,7 +489,7 @@ export class TacticalRenderer {
     light(0, -4, 44, 30, 0.35);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    const drawn = this.picture(hullId, 0, 0, SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT, damage);
+    const drawn = this.picture(hullId, 0, 0, TUNNEL_SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT, damage);
     if (drawn) {
       // The engines burn towards the viewer.
       ctx.globalCompositeOperation = 'lighter';
@@ -834,7 +844,7 @@ export class TacticalRenderer {
       }
 
       const scale = DRONE_TYPES[dr.variant].radius / 16;
-      if (!this.picture(dr.variant, dr.x, dr.y, Math.max(DRONE_UNIT * scale, (MIN_UNIT_PX * Math.min(1.2, scale)) / cam.sysZoom), dr.angle, '#e05a4f', cam.sysZoom)) {
+      if (!this.picture(dr.variant, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
         ctx.save();
         ctx.translate(dr.x, dr.y);
         ctx.rotate(dr.angle);
@@ -857,6 +867,8 @@ export class TacticalRenderer {
         }
         ctx.restore();
       }
+
+      this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
 
       // Drone mini HP/Shield bar
       const big = Math.max(1, scale / 1.5);
@@ -1973,6 +1985,29 @@ export class TacticalRenderer {
     box(5.5);
   }
 
+  /** Points out a ship or drone that is too small to make out at this zoom. */
+  private drawMarker(x: number, y: number, angle: number, unit: number, color: string, zoom: number): void {
+    const faint = Math.min(1, (MARKER_BELOW_PX - unit * zoom) / 3);
+    if (faint <= 0) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1 / zoom, 1 / zoom);
+    ctx.rotate(angle);
+    ctx.globalAlpha = 0.85 * faint;
+    ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0.45, Math.PI * 2 - 0.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(10.5, -3.6);
+    ctx.lineTo(10.5, 3.6);
+    ctx.fill();
+    ctx.restore();
+  }
+
   private drawPlayerShip(
     x: number,
     y: number,
@@ -1989,21 +2024,23 @@ export class TacticalRenderer {
     ctx.translate(x, y);
     ctx.rotate(angle);
 
+    this.drawMarker(0, 0, 0, SHIP_UNIT, color, zoom);
+
     const lit = this.art.works;
     if (lit && speed > 18) {
-      const r = 9 + Math.min(9, speed * 0.05);
+      const r = 7 + Math.min(7, speed * 0.04);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(this.art.glow(color), -17 - r * 1.5, -r * 0.7, r * 3, r * 1.4);
+      ctx.drawImage(this.art.glow(color), -13 - r * 1.5, -r * 0.7, r * 3, r * 1.4);
       ctx.restore();
     }
     ctx.rotate(-angle);
-    if (this.picture(hullId, 0, 0, Math.max(SHIP_UNIT, MIN_UNIT_PX / zoom), angle, color, zoom, 0, damage)) {
+    if (this.picture(hullId, 0, 0, SHIP_UNIT, angle, color, zoom, 0, damage)) {
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
         ctx.lineWidth = 1.2 / zoom;
         ctx.beginPath();
-        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.arc(0, 0, SHIP_UNIT * 1.5, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();

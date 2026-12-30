@@ -18,6 +18,7 @@ import {
 } from '../sim-core/planets';
 import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { orbitPlanet } from './renderer';
 
 const SQRT3 = Math.sqrt(3);
 const SECTORS = ['West', 'Middle', 'East'];
@@ -58,9 +59,6 @@ export function describePlanet(snap: SimStateSnapshot, planetId: string): string
   return `<div class="vw-kv-grid">${cells.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${escapeHtml(v)}</div>`).join('')}</div>
     <div class="vw-btn-row">${traits} ${hidden}</div>`;
 }
-
-/** How far out a ship circles a planet: clear of the largest one as drawn. */
-export const PLANET_ORBIT = 100;
 
 /** One planet from above: scans, the rover, vaults and settling. */
 export class PlanetScreen {
@@ -193,7 +191,7 @@ export class PlanetScreen {
     if (act !== 'recall') this.confirmRecall = false;
     switch (act) {
       case 'approach':
-        this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
+        this.dispatch(orbitPlanet(snap, id));
         break;
       case 'scan':
         this.dispatch({ type: 'SURVEY_PLANET', planetId: id });
