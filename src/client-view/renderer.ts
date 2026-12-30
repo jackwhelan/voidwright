@@ -1180,9 +1180,10 @@ export class TacticalRenderer {
 
     // Gliding AI Hauler Transit Blips
     for (const ship of snap.fleetShips) {
-      if (ship.role !== 'hauler' || (ship.state !== 'transit_back' && ship.state !== 'transit_out')) continue;
-      const from = starOf(ship.state === 'transit_back' ? ship.targetSystemId : ship.homeSystemId);
-      const to = starOf(ship.state === 'transit_back' ? ship.homeSystemId : ship.targetSystemId);
+      const goingHome = ship.state === 'recalled' || ship.state === 'transit_back';
+      if (ship.state !== 'recalled' && (ship.role !== 'hauler' || (!goingHome && ship.state !== 'transit_out'))) continue;
+      const from = starOf(goingHome ? ship.targetSystemId : ship.homeSystemId);
+      const to = starOf(goingHome ? ship.homeSystemId : ship.targetSystemId);
       if (!from || !to) continue;
       const t = Math.max(0, Math.min(1, ship.cycleProgress));
       const bx = from.x + (to.x - from.x) * t;

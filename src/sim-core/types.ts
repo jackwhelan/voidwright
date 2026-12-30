@@ -739,7 +739,7 @@ export interface AutomatedShip {
   homeSystemId: string;
   targetSystemId: string;
   resourceId: ResourceId;
-  state: 'mining' | 'loading' | 'transit_out' | 'unloading' | 'transit_back' | 'patrolling' | 'idle';
+  state: 'mining' | 'loading' | 'transit_out' | 'unloading' | 'transit_back' | 'patrolling' | 'idle' | 'recalled' | 'parked';
   cycleProgress: number; // 0..1 within current macro phase
   cycleDuration: number; // seconds for current phase
   cargoCapacity: number;
@@ -1028,7 +1028,8 @@ export type SimCommand =
   | { type: 'TUNE_SHIP'; slot: TuningSlot; tuningId: string | null }
   | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
-  | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string }
+  | { type: 'RECALL_FLEET_SHIP'; shipId: string }
+  | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string; take?: Partial<Record<ResourceId, number>> }
   | { type: 'SET_TIME_SCALE'; scale: number }
   | { type: 'TOGGLE_PAUSE' };
 

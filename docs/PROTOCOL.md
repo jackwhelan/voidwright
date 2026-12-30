@@ -66,6 +66,8 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `STUDY_RELIC {}`: turns one relic in the hold into Precursor Data.
 - `TUNE_SHIP { slot, tuningId }`: needs an Exchange. A `tuningId` of `null` clears the slot.
 - `DUMP_CARGO { resourceId, units }`: throws goods out of the hold for good, up to what is there. Not while docked or in transit.
+- `RECALL_FLEET_SHIP { shipId }`: works from any system and in transit. The AI ship's `state` is `recalled` while it flies home and `parked` once it waits there. `REASSIGN_FLEET_SHIP` puts it back to work.
+- `DECOMMISSION_FLEET_SHIP { shipId, take? }`: only for a `parked` ship in the player's current system. `take` maps resource ids to units moved into the hold; the rest of the ship's cargo is lost. Refused as a whole with `CARGO_FULL` if that does not fit.
 - `FIELD_REPAIR {}`: patches the hull with Ferrite from the hold, away from drones and hazards.
 - `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system

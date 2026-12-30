@@ -1137,8 +1137,8 @@ func (w *World) stepMacroLocked(dt float64) {
 	}
 	w.refillReservesLocked(dt)
 	for id, ps := range w.players {
-		if working[id] && w.payFleetUpkeepLocked(ps, dt) {
-			w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"))
+		if working[id] {
+			w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
 		}
 	}
 }
@@ -1150,7 +1150,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 	r, c, bonus := catalog.Rules.Outpost, catalog.Rules.Colony, ps.effect("output")
 	escorts := make(map[string]int)
 	for i := range ps.FleetShips {
-		if ps.FleetShips[i].Role == catalog.RoleEscort {
+		if ps.FleetShips[i].Role == catalog.RoleEscort && !isRecalled(&ps.FleetShips[i]) {
 			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
 	}

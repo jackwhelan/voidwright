@@ -68,6 +68,9 @@ export class GraphicsSettings {
   }
 }
 
+export const PLAIN_SHAPES_NOTE =
+  '<p class="vw-muted-note"><strong>Showing plain shapes.</strong> The detailed graphics need your graphics card, and this browser is not using it. Restart the browser fully: in Chrome, enter chrome://restart in the address bar. If that does not help, turn on “graphics acceleration” (or “hardware acceleration”) in its settings.</p>';
+
 export function graphicsSettingsHtml(g: GraphicsSettings, works: boolean): string {
   const options: [QualitySetting, string][] = [
     ['auto', `Automatic (${g.setting === 'auto' ? g.quality : 'picks for this device'})`],
@@ -84,6 +87,6 @@ export function graphicsSettingsHtml(g: GraphicsSettings, works: boolean): strin
         </select>
       </label>
       <label><input id="graphics-calm" type="checkbox" ${g.calm ? 'checked' : ''}> Less shaking and flashing</label>
-      ${works ? '' : '<p class="vw-muted-note">This device cannot draw the detailed pictures, so the game shows plain shapes.</p>'}
+      ${works ? '' : PLAIN_SHAPES_NOTE}
     </div>`;
 }

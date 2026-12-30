@@ -33,6 +33,12 @@ func hashShipID(s string) uint32 {
 }
 
 func getAutomatedShipVisibleSystemID(ship catalog.AutomatedShip) string {
+	if ship.State == "recalled" {
+		return ""
+	}
+	if ship.State == "parked" {
+		return ship.HomeSystemID
+	}
 	if ship.Role == catalog.RoleMiner || ship.Role == catalog.RoleEscort {
 		return ship.TargetSystemID
 	}
@@ -156,7 +162,7 @@ func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
 }
 
 // stepPlayerFleetMacroLocked advances Tier-2 unobserved AI fleet cycles for a single player in deterministic role order.
-func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus float64) {
+func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus float64, paid bool) {
 	if dt <= 0 || len(ps.FleetShips) == 0 {
 		return
 	}
@@ -164,7 +170,8 @@ func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus fl
 	for _, role := range roles {
 		for i := range ps.FleetShips {
 			ship := &ps.FleetShips[i]
-			if ship.Role == role {
+			// A recalled ship still gets home when its upkeep cannot be paid.
+			if ship.Role == role && (paid || ship.State == "recalled") {
 				w.stepAutomatedShipMacroLocked(ps, ship, dt, refineBonus)
 			}
 		}
@@ -180,16 +187,53 @@ func (w *World) legSecondsLocked(ps *PlayerSession, a, b catalog.StarSystemDef) 
 	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult))
 }
 
+// isRecalled reports whether an AI ship is out of work: on its way home for good, or waiting there.
+func isRecalled(ship *catalog.AutomatedShip) bool {
+	return ship.State == "recalled" || ship.State == "parked"
+}
+
+// legLeft is what is left of the trip an AI ship is on, in seconds.
+func legLeft(ship *catalog.AutomatedShip) float64 {
+	switch {
+	case ship.State == "transit_back", ship.State == "transit_out", ship.State == "recalled",
+		ship.Role == catalog.RoleMiner && ship.State == "unloading":
+		return math.Max(0, (1-ship.CycleProgress)*ship.CycleDuration)
+	}
+	return 0
+}
+
+// recallLocked calls an AI ship off its job. It finishes the trip it is on, flies home with its
+// cargo and waits there.
+func (w *World) recallLocked(ps *PlayerSession, ship *catalog.AutomatedShip) {
+	away := ship.Role != catalog.RoleHauler || ship.State == "transit_out" || ship.State == "loading"
+	left := legLeft(ship)
+	if away && ship.HomeSystemID != ship.TargetSystemID {
+		left += w.legSecondsLocked(ps, w.stars[ship.TargetSystemID], w.stars[ship.HomeSystemID])
+	}
+	ship.State, ship.CycleProgress, ship.CycleDuration = "parked", 0, left
+	if left > 0 {
+		ship.State = "recalled"
+	}
+}
+
 // rerouteLocked sends an AI ship on from wherever its last job left it, so that a new job never
 // moves its cargo at once or skips an empty trip. A ship under way finishes that leg first.
 func (w *World) rerouteLocked(ps *PlayerSession, ship *catalog.AutomatedShip, homeID, targetID string) {
-	laden, left := modular.ComputeStorageVolume(ship.Cargo) > 0, 0.0
+	laden, left := modular.ComputeStorageVolume(ship.Cargo) > 0, legLeft(ship)
 	at, to, state := ship.HomeSystemID, homeID, "transit_back"
 	switch ship.Role {
 	case catalog.RoleEscort:
-		ship.State, ship.CycleProgress = "patrolling", 0
+		ship.State, ship.CycleProgress, ship.CycleDuration = "patrolling", 0, escortPatrolSec
 		return
 	case catalog.RoleMiner:
+		if isRecalled(ship) { // it flies out, empty or not
+			if ship.State == "parked" && at == targetID {
+				ship.State, ship.CycleProgress = "mining", 0
+				return
+			}
+			to, state = targetID, "unloading"
+			break
+		}
 		if !laden || (ship.State != "unloading" && ship.TargetSystemID == targetID) {
 			ship.State, ship.CycleProgress = "mining", 0
 			return
@@ -202,9 +246,6 @@ func (w *World) rerouteLocked(ps *PlayerSession, ship *catalog.AutomatedShip, ho
 		if !laden {
 			to, state = targetID, "transit_out"
 		}
-	}
-	if ship.State == "transit_back" || ship.State == "transit_out" || (ship.Role == catalog.RoleMiner && ship.State == "unloading") {
-		left = math.Max(0, (1-ship.CycleProgress)*ship.CycleDuration)
 	}
 	if at != to {
 		left += w.legSecondsLocked(ps, w.stars[at], w.stars[to])
@@ -242,6 +283,20 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 	if !okA || !okB {
 		ship.State = "idle"
 		ship.CycleProgress = 0
+		return
+	}
+
+	switch ship.State {
+	case "parked":
+		return
+	case "recalled":
+		ps.Dirty = true
+		if left := legLeft(ship) - dt; left > cycleEps {
+			ship.CycleProgress = 1 - left/ship.CycleDuration
+			return
+		}
+		ship.State, ship.CycleProgress = "parked", 0
+		w.pushEvent(ps, "info", fmt.Sprintf("%s is home at %s and waits there for you.", ship.Name, starA.Name))
 		return
 	}
 
@@ -544,6 +599,13 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 				} else {
 					ship.Angle = basePhase
 				}
+			}
+
+			if ship.State == "parked" {
+				a := basePhase + w.simTime*0.55
+				ship.X, ship.Y = stationX+math.Cos(a)*54, stationY+math.Sin(a)*54
+				ship.Angle = normalizeAngle(a + math.Pi/2)
+				continue
 			}
 
 			switch ship.Role {
