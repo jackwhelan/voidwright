@@ -43,7 +43,7 @@ This page also owns two things the other plans share: [the shape of the research
 | Factory fee for public stations | **Built**: it follows the market tax |
 | Franchise Markets research, to allow a market tax | **Drop it.** It would take away something players already have. |
 | Relay passes, discounts and tolls by destination | **Left.** See [relay passes](#relay-passes). Tolls by destination are dropped as too fiddly. |
-| Upkeep for stations, and coolant for their shields | Belongs to production and economy |
+| Upkeep for stations, and coolant for their shields | Settled in the production plan: coolant only, no credits |
 
 ## The progression timeline
 
@@ -92,28 +92,31 @@ The wait is caused by the price of one project, Grav-Forging. Measured with the 
 These are the hours from a Meridian to the drive, against a target of 4 to 6. The simulator reports steps of 2 hours for these small groups, because it averages whole sessions of play.
 
 - **Settled in the production plan:** 120 Industrial, 20 Precursor Data and 1 relic, and relics return twice as fast.
-- **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, and relics now return twice as fast, so they should do better than 14 hours. That has to be measured with 20 players once it is built.
+- **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, which the simulator leaves out.
+- **Faster relics solve it.** With relics returning twice as fast as well, the production plan measured **6 hours with 20 players**, in one run. Runs differ by a few hours.
 
 ### What a pilot can afford
 
-The [production plan](production.md) owns the full ledger. Its final numbers, for one pilot at 2 hours a day:
+The production plan owns the full ledger, on its own page ([PR 51](https://github.com/jackwhelan/voidwright/pull/51)). What it settles for this one:
 
-- **The selling limit never tightens while pilots hold less than 60,000 cr on average.** Someone who saves for a ship and spends it stays at the normal limit, 36,000 cr a day.
-- **Job fees** are 5% a step, or 2.5% at the pilot's own station, and the final hull has none.
-- **AI ships** cost 60 cr an hour and maintenance parts, instead of 150 cr.
+- **Income:** 36,000 cr a day at the normal selling limit for a pilot at 2 hours a day, and half that at the lowest. That is 3.2 or 1.6 million cr in 180 hours.
+- **The limit does not tighten while active pilots hold less than 60,000 cr on average.** On a server it depends on everyone, so it can still fall while one pilot saves.
+- **Job fees** are 5% a step, or 2.5% at the pilot's own station. The final hull of a big ship has none.
 
-| Cost of a flagship | Everything rented | At your own station |
-|---|---|---|
-| The 29 projects built today | 205,000 | 205,000 |
-| Ship research ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)) | 894,000 | 894,000 |
-| Other projects the ship line needs: Deep Wards, Siege Shielding | 90,000 | 90,000 |
-| Job fees for one ship of each big class | 555,000 | 278,000 |
-| **Total** | **1,744,000** | **1,467,000** |
+| Cost of a flagship, for a lone pilot | Credits |
+|---|---|
+| Everything up to a full set of tier III | about 295,000 |
+| Ship research ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)) | 894,000 |
+| Deep Wards, Siege Shielding, Slipstream | 135,000 |
+| Job fees for one ship of each big class, at the pilot's own station (549,000 elsewhere) | 275,000 |
+| Dry Dock, Great Slip, crew | about 120,000 |
+| Fuel and wages of the big ships | 104,000 |
+| Six AI ships and wear, for 90 days | about 520,000 |
+| **Total** | **about 2,340,000** |
 
-- **Its simulation pays for everything up to the flagship after about 146 hours.** The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time, and so do lost fights. The 34 hours between are the slack.
-- **A city (225,000 cr) or a doctrine (120,000 cr)** takes about 12 or 7 more hours of selling at the normal limit, so one of each fits into the slack.
-- **A full fleet of 12 AI ships** costs about 7,200 cr a day, a fifth of the normal limit.
-- **Why these changes were needed:** with the old rules the limit fell to its lowest, and a lone pilot sold 1,784,000 cr in 180 simulated hours. The flagship was out of reach, and the wages of 12 AI ships used up all income.
+- **At the normal limit it fits.** The production plan's simulated pilot has paid for the flagship after about 146 hours. The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time. Those were not simulated.
+- **At the lowest limit it does not fit.** Such a pilot has to skip a ship, run fewer AI ships or take longer.
+- **A city (225,000 cr) or a doctrine (120,000 cr)** takes about 16 or 8 more hours at the 14,300 cr an hour that pilot earned. Together they fit into the 34 hours between 146 and 180, with little to spare.
 
 ## The research tree from tier 3 up
 
@@ -253,7 +256,7 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 
 - For a basic outpost, which fills its stores in a little over an hour, 58% is about 40 minutes of digging. One raid takes about 17 minutes.
 - With several holdings the raids spread out, because the same one is not hit twice in a row.
-- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough.
+- **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough, as long as there is coolant for the 8 hours that your holdings work without you. The Empire screen warns if there is not.
 
 **No raid causes a food shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
 
@@ -290,6 +293,7 @@ All your holdings in the system count together, and the total is compared with t
 |---|---|
 | Turret tile | 2 |
 | Shield pylon tile | 1. This is the first use of station shields. |
+| Turret or pylon without coolant | Half. Outside the Core each uses 1 coolant every 4 hours, by the production plan, and none while your holdings are paused. |
 | Defence level of an outpost or colony | 3 |
 | AI escort in the system | 2 |
 | Voidglass ward on a colony | 4 |
@@ -544,7 +548,7 @@ The ship line follows the ship plan's own steps.
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
-| The flagship takes much longer than 180 hours | There are 34 hours of slack in the money. Cut research first, because ore and building time still set a pace. |
+| The flagship takes much longer than 180 hours | The money leaves 34 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 61 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
 
@@ -555,5 +559,5 @@ Not made here, because other plans or the coordinator own those pages:
 - **README, build order, phase 7:** "Raids, Hive strongholds, research tiers 4 to 7, doctrines, capital ships, salvage choices and relay passes ([plan](late-game.md))", without station taxes.
 - **README, list of plans:** add this page. Research grows to about 61 projects, not 48.
 - **README, decision 3:** say that ship research beyond tier 4 is open to all too. **Decision 4:** only drones raid, for good. **Design notes:** planetary conflict between players no longer waits for phase 7.
-- **Economy:** decide whether shields and turrets use coolant, since both now count in raids.
+- **Economy:** already settled in the production plan: turrets and pylons without coolant count half.
 - **NPCs:** say that raids never hit NPC holdings.
