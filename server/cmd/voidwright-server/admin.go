@@ -18,6 +18,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 const usage = `usage:
@@ -29,6 +30,10 @@ const usage = `usage:
   voidwright-server reveal-map <callsign> [on|off]    show a player the whole map, or stop
   voidwright-server instant-jump <callsign> [on|off]  let a player jump anywhere on their map, at once
                                                       and without fuel, or stop
+  voidwright-server chat-reports                      messages players reported in the last 30 days
+  voidwright-server mute <callsign> <hours|off>       keep a player out of chat, or let them back
+  voidwright-server remove-chat <message>             take a message away, by its ID in chat-reports
+  voidwright-server delete-account <callsign> yes     erase a player for good, when they ask for it
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days)
@@ -67,6 +72,25 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 	case switches[args[0]] != "" && (len(args) == 2 || len(args) == 3 && (args[2] == "on" || args[2] == "off")):
 		on := len(args) == 2 || args[2] == "on"
 		return tellServer(baseURL+"/api/admin/switch", secret, map[string]any{"callsign": args[1], "name": switches[args[0]], "on": on}, out)
+	case args[0] == "chat-reports" && len(args) == 1:
+		return listReports(baseURL, secret, out)
+	case args[0] == "mute" && len(args) == 3:
+		hours := 0
+		if args[2] != "off" {
+			nums, err := numbers(args[2:], 0)
+			if err != nil {
+				return err
+			}
+			hours = nums[0]
+		}
+		return tellServer(baseURL+"/api/admin/mute", secret, map[string]any{"callsign": args[1], "hours": hours}, out)
+	case args[0] == "remove-chat" && len(args) == 2:
+		return tellServer(baseURL+"/api/admin/remove-chat", secret, map[string]any{"messageId": args[1]}, out)
+	case args[0] == "delete-account" && (len(args) == 2 || len(args) == 3):
+		if len(args) != 3 || args[2] != "yes" {
+			return fmt.Errorf("this erases %s and everything they have, for good. To go on, run: voidwright-server delete-account %s yes", args[1], args[1])
+		}
+		return tellServer(baseURL+"/api/admin/delete-account", secret, map[string]any{"callsign": args[1]}, out)
 	case args[0] == "economy-report" && len(args) <= 2:
 		nums, err := numbers(args[1:], 7)
 		if err != nil {
@@ -102,6 +126,36 @@ func tellServer(url, secret string, body any, out io.Writer) error {
 		return err
 	}
 	fmt.Fprintln(out, res.Result+".")
+	return nil
+}
+
+// listReports prints each reported message once, newest first, with everyone who reported it.
+func listReports(baseURL, secret string, out io.Writer) error {
+	var res struct {
+		Reports []store.ChatReport `json:"reports"`
+	}
+	if err := callServer(baseURL+"/api/admin/chat-reports", secret, map[string]any{}, &res); err != nil {
+		return err
+	}
+	if len(res.Reports) == 0 {
+		fmt.Fprintln(out, "No reports in the last 30 days.")
+		return nil
+	}
+	var order []string
+	by := map[string][]store.ChatReport{}
+	for _, r := range res.Reports {
+		if by[r.MessageID] == nil {
+			order = append(order, r.MessageID)
+		}
+		by[r.MessageID] = append(by[r.MessageID], r)
+	}
+	for _, id := range order {
+		m := by[id][0]
+		fmt.Fprintf(out, "%s  %s  %s (%s): %q\n", id, time.UnixMilli(m.SentAtMs).UTC().Format("2006-01-02 15:04 UTC"), m.ReportedCallsign, m.Channel, m.Text)
+		for _, r := range by[id] {
+			fmt.Fprintf(out, "    %s, reported by %s\n", r.Reason, r.ReporterCallsign)
+		}
+	}
 	return nil
 }
 

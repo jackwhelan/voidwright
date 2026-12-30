@@ -740,7 +740,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	if !inCore && len(p.Cargo) > 0 {
 		inst := w.ensureSystem(lostIn.ID)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-			ID: w.genID("wreck-player"), Name: ps.Callsign + " Wreck",
+			ID: w.genID("wreck-player"), Name: playerWreckName(ps.Callsign),
 			Origin: "player", X: p.X, Y: p.Y, Cargo: p.Cargo, CreatedAt: w.simTime,
 		})
 		p.Cargo = make(map[catalog.ResourceID]int)

@@ -3,6 +3,7 @@ package net
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -112,10 +113,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/auth/guest", s.limitSignIns(s.handleGuestAuth))
 	mux.HandleFunc("/api/auth/register", s.limitSignIns(s.handleRegister))
 	mux.HandleFunc("/api/auth/login", s.limitSignIns(s.handleLogin))
+	mux.HandleFunc("/api/auth/delete", s.limitSignIns(s.handleDeleteAccount))
 	mux.HandleFunc("/api/admin/credits", s.handleAdminCredits)
 	mux.HandleFunc("/api/admin/economy", s.handleAdminEconomy)
 	mux.HandleFunc("/api/admin/item", s.handleAdminItem)
 	mux.HandleFunc("/api/admin/switch", s.handleAdminSwitch)
+	mux.HandleFunc("/api/admin/chat-reports", s.handleAdminChatReports)
+	mux.HandleFunc("/api/admin/mute", s.handleAdminMute)
+	mux.HandleFunc("/api/admin/remove-chat", s.handleAdminRemoveChat)
+	mux.HandleFunc("/api/admin/delete-account", s.handleAdminDeleteAccount)
 	mux.HandleFunc("/metrics", s.handleMetrics)
 	mux.HandleFunc("/ws", s.handleWS)
 	return s.withCORS(mux)
@@ -342,6 +348,65 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	tok := s.authSvc.IssueToken(rec.ID, rec.Callsign)
 	_ = s.store.UpdatePlayerAuth(r.Context(), rec.ID, rec.PasswordHash, auth.HashToken(tok))
 	writeJSON(w, http.StatusOK, map[string]string{"playerId": rec.ID, "callsign": rec.Callsign, "token": tok})
+}
+
+// handleDeleteAccount erases a pilot for good. An account needs its password, even from a device that
+// is signed in. A guest has none, so their token is what proves who they are.
+func (s *Server) handleDeleteAccount(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	var body struct {
+		Callsign string `json:"callsign"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	rec, err := s.store.GetPlayerByCallsign(r.Context(), strings.TrimSpace(body.Callsign))
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not delete the account: try again later"})
+		return
+	}
+	if err != nil || rec.PasswordHash != "" && !auth.CheckPassword(rec.PasswordHash, body.Password) {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid credentials"})
+		return
+	}
+	if rec.PasswordHash == "" {
+		bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if pid, _, verr := s.authSvc.VerifyToken(bearer); verr != nil || pid != rec.ID {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "guest on another device"})
+			return
+		}
+	}
+	if err := s.deleteAccount(r.Context(), rec); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not delete the account: try again later"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"deleted": true})
+}
+
+func (s *Server) deleteAccount(ctx context.Context, rec *store.PlayerRecord) error {
+	if err := s.world.DeletePlayer(ctx, rec.ID, rec.Callsign); err != nil {
+		s.logger.Error("could not delete an account", "player", rec.ID, "err", err)
+		return err
+	}
+	s.logger.Info("deleted an account", "player", rec.ID)
+	s.mu.RLock()
+	var open []*wsClient
+	for c := range s.clients {
+		if c.playerID == rec.ID {
+			open = append(open, c)
+		}
+	}
+	s.mu.RUnlock()
+	for _, c := range open {
+		_ = c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeSignInAgain, "account deleted"), time.Now().Add(time.Second))
+		s.removeClient(c)
+	}
+	return nil
 }
 
 // closeSignInAgain tells the client its saved login no longer works, so it should ask the player to sign in.

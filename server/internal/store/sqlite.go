@@ -98,6 +98,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 		)`,
 		tradeDaysTable,
 		worldStateTable,
+		chatReportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -347,7 +348,7 @@ func (s *SQLiteStore) SaveSharedStructure(ctx context.Context, st catalog.Shared
 	_, err := s.db.ExecContext(ctx,
 		`INSERT INTO shared_structures (id, owner_id, owner_callsign, system_id, access_mode, toll_credits, state_json)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET access_mode=excluded.access_mode, toll_credits=excluded.toll_credits, state_json=excluded.state_json`,
+		 ON CONFLICT(id) DO UPDATE SET owner_id=excluded.owner_id, owner_callsign=excluded.owner_callsign, access_mode=excluded.access_mode, toll_credits=excluded.toll_credits, state_json=excluded.state_json`,
 		st.ID, st.OwnerID, st.OwnerCallsign, st.SystemID, string(st.AccessMode), st.TollCredits, stateJSON,
 	)
 	return err
@@ -495,11 +496,6 @@ func (s *SQLiteStore) AppendChat(ctx context.Context, m catalog.ChatMessage) err
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
-	return err
-}
-
-func (s *SQLiteStore) PruneChat(ctx context.Context, beforeMs int64) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM chat_messages WHERE ts < ?`, beforeMs)
 	return err
 }
 

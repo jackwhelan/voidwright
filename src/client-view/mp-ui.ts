@@ -4,7 +4,7 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ChatMessage, ChatReportReason, ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL } from './native';
@@ -17,6 +17,11 @@ export interface MpUiState {
   statusMsg: string;
   chatChannel: 'global' | 'system';
   resetArmed: boolean;
+  /** The message whose report and block buttons are open. */
+  chatMenuId: string | null;
+  showBlocked: boolean;
+  deleteOpen: boolean;
+  deleteMsg: string;
 }
 
 export function createInitialMpUiState(): MpUiState {
@@ -36,7 +41,41 @@ export function createInitialMpUiState(): MpUiState {
     statusMsg: '',
     chatChannel: 'global',
     resetArmed: false,
+    chatMenuId: null,
+    showBlocked: false,
+    deleteOpen: false,
+    deleteMsg: '',
   };
+}
+
+/** What deleting an account does, in the same words in the game and on the web page. */
+export const DELETION_FACTS = `
+  <p class="vw-muted-note">This erases your login, pilot, ship, credits, goods, colonies, AI ships, research and chat messages from the server at once. Nobody can bring them back.</p>
+  <p class="vw-muted-note">Your orders and contracts are cancelled. Stations you built stay for other players, without your name or an owner.</p>`;
+
+function renderDeleteAccountHtml(st: MpUiState, session: SavedSession): string {
+  const name = escapeHtml(session.callsign);
+  if (!st.deleteOpen) {
+    return `
+    <div class="vw-card" data-testid="delete-account">
+      <div class="vw-card-title">Delete Account</div>
+      <p class="vw-muted-note">Erase ${name} and everything they have on this server.</p>
+      <div class="vw-btn-row" style="margin-top:8px;">
+        <button id="btn-mp-delete" type="button" class="vw-btn vw-btn-xs vw-btn-danger">Delete Account…</button>
+      </div>
+    </div>`;
+  }
+  return `
+    <div class="vw-card" data-testid="delete-account">
+      <div class="vw-card-title">Delete ${name}?</div>
+      ${DELETION_FACTS}
+      ${session.guest ? '' : '<div class="vw-form-grid" style="margin-top:8px;"><input id="mp-delete-password" class="vw-input" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" /></div>'}
+      ${st.deleteMsg ? `<div class="vw-mono-dim text-amber" role="status" style="margin:6px 0;">${escapeHtml(st.deleteMsg)}</div>` : ''}
+      <div class="vw-btn-row" style="margin-top:8px;">
+        <button id="btn-mp-delete-confirm" type="button" class="vw-btn vw-btn-xs vw-btn-danger">Delete For Good</button>
+        <button id="btn-mp-delete-cancel" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Keep Account</button>
+      </div>
+    </div>`;
 }
 
 export function renderMpSettingsHtml(
@@ -105,6 +144,7 @@ export function renderMpSettingsHtml(
       </div>
       ${!canInstallPwa && !native ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
     </div>
+    ${session ? renderDeleteAccountHtml(st, session) : ''}
   `;
 }
 
@@ -360,14 +400,55 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
   `;
 }
 
-export function renderChatPanelHtml(snap: SimStateSnapshot, channel: 'global' | 'system'): string {
-  const msgs = snap.multiplayer?.chat ?? [];
-  const rows = msgs
+/** The chat without what blocked pilots say. */
+export function readableChat(snap: SimStateSnapshot): ChatMessage[] {
+  const blocked = new Set((snap.multiplayer?.blocked ?? []).map((b) => b.playerId));
+  return (snap.multiplayer?.chat ?? []).filter((m) => !blocked.has(m.fromPlayerId));
+}
+
+const REPORT_REASONS: [ChatReportReason, string][] = [
+  ['abuse', 'Report abuse'],
+  ['spam', 'Report spam'],
+  ['other', 'Report other'],
+];
+
+function chatLineHtml(m: ChatMessage, canModerate: boolean, open: boolean): string {
+  const id = escapeHtml(m.id);
+  const name = escapeHtml(m.fromCallsign);
+  return `<div class="vw-chat-line">
+    <div><span class="vw-mono-dim">[${escapeHtml(m.channel.toUpperCase())}]</span> <strong class="text-teal">${name}:</strong> ${escapeHtml(m.text)}</div>
+    ${canModerate ? `<button type="button" class="vw-chat-more" data-chat-menu="${id}" aria-expanded="${open}" aria-label="Report or block ${name}">⋯</button>` : ''}
+    ${
+      open
+        ? `<div class="vw-btn-row vw-chat-actions">
+      ${REPORT_REASONS.map(([reason, label]) => `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-report="${id}" data-reason="${reason}">${label}</button>`).join('')}
+      <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-chat-block="${escapeHtml(m.fromPlayerId)}">Block ${name}</button>
+    </div>`
+        : ''
+    }
+  </div>`;
+}
+
+export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatChannel' | 'chatMenuId' | 'showBlocked'>): string {
+  const channel = st.chatChannel;
+  const blocked = snap.multiplayer?.blocked;
+  const rows = readableChat(snap)
     .slice(-18)
-    .map(
-      (m) => `<div class="vw-chat-line"><span class="vw-mono-dim">[${escapeHtml(m.channel.toUpperCase())}]</span> <strong class="text-teal">${escapeHtml(m.fromCallsign)}:</strong> ${escapeHtml(m.text)}</div>`,
-    )
+    .map((m) => {
+      const canModerate = Boolean(blocked) && m.fromPlayerId !== snap.multiplayer?.playerId;
+      return chatLineHtml(m, canModerate, canModerate && st.chatMenuId === m.id);
+    })
     .join('');
+  const blockedHtml = blocked?.length
+    ? `<button id="btn-chat-blocked" type="button" class="vw-link-btn" aria-expanded="${st.showBlocked}">Blocked pilots (${blocked.length})</button>
+      ${
+        st.showBlocked
+          ? `<div class="vw-chat-blocked">${blocked
+              .map((b) => `<div class="vw-list-row"><span>${escapeHtml(b.callsign)}</span><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-unblock="${escapeHtml(b.playerId)}">Unblock</button></div>`)
+              .join('')}</div>`
+          : ''
+      }`
+    : '';
 
   return `
     <div class="vw-chat-wrap">
@@ -380,8 +461,35 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, channel: 'global' | 
         <input id="mp-chat-input" data-testid="chat-input" class="vw-input" type="text" maxlength="280" placeholder="Transmit message..." />
         <button id="btn-mp-send-chat" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Send</button>
       </div>
+      ${blockedHtml}
     </div>
   `;
+}
+
+export function bindChatModeration(
+  body: HTMLElement,
+  st: Pick<MpUiState, 'chatMenuId' | 'showBlocked'>,
+  dispatch: (cmd: MultiplayerCommand) => void,
+  redraw: () => void,
+): void {
+  const onClick = (selector: string, act: (b: HTMLButtonElement) => void) =>
+    body.querySelectorAll<HTMLButtonElement>(selector).forEach((b) =>
+      b.addEventListener('click', () => {
+        act(b);
+        redraw();
+      }),
+    );
+  onClick('[data-chat-menu]', (b) => (st.chatMenuId = st.chatMenuId === b.dataset.chatMenu ? null : b.dataset.chatMenu!));
+  onClick('[data-chat-report]', (b) => {
+    st.chatMenuId = null;
+    dispatch({ type: 'REPORT_CHAT', messageId: b.dataset.chatReport!, reason: b.dataset.reason as ChatReportReason });
+  });
+  onClick('[data-chat-block]', (b) => {
+    st.chatMenuId = null;
+    dispatch({ type: 'BLOCK_PLAYER', playerId: b.dataset.chatBlock!, on: true });
+  });
+  onClick('[data-chat-unblock]', (b) => dispatch({ type: 'BLOCK_PLAYER', playerId: b.dataset.chatUnblock!, on: false }));
+  onClick('#btn-chat-blocked', () => (st.showBlocked = !st.showBlocked));
 }
 
 export function bindMpStationEvents(

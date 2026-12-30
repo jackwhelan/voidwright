@@ -11,7 +11,7 @@ Nine plans that are really one system, and one for publishing the game:
 - [Production](production.md): refining, components, player-built gear, wear, and protection for the outer galaxy.
 - [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Not built.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
-- [App stores](app-stores.md): what Google Play and Apple's App Store need. Not built.
+- [App stores](app-stores.md): what Google Play and Apple's App Store need. Account deletion and chat reporting are built.
 
 Phases 0 to 4, 4A and 4C are built, and so is most of 4B. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
@@ -66,7 +66,7 @@ Each phase is playable by itself and can be released separately.
 | **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
-| **8. App stores** ([plan](app-stores.md)) | Account deletion, chat reporting, a privacy policy, then Google Play and Apple's App Store. | Large |
+| **8. App stores** ([plan](app-stores.md)) | Account deletion and chat reporting (both built), a privacy policy, then Google Play and Apple's App Store. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
 

@@ -94,6 +94,45 @@ func TestGiveCredits(t *testing.T) {
 		}
 	}
 
+	js, _ = w.RegisterNewPlayer("p2", "Rude")
+	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p2", Callsign: "Rude", CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, "No reports") {
+		t.Errorf("chat-reports = %q, %v", out, err)
+	}
+	if err := w.Dispatch("p2", []byte(`{"type":"SEND_CHAT","channel":"global","text":"rubbish\u001b[2J"}`)); err != nil {
+		t.Fatal(err)
+	}
+	var message string
+	_ = w.WithSnapshot("p1", false, func(s *catalog.SimStateSnapshot) { message = s.Multiplayer.Chat[0].ID })
+	if err := w.Dispatch("p1", []byte(`{"type":"REPORT_CHAT","reason":"abuse","messageId":"`+message+`"}`)); err != nil {
+		t.Fatal(err)
+	}
+	// What a player wrote is quoted, so that it cannot control the operator's terminal.
+	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, `Rude (global): "rubbish\x1b[2J"`) || !strings.Contains(out, "abuse, reported by Ace") {
+		t.Errorf("chat-reports = %q, %v", out, err)
+	}
+	for _, c := range []struct {
+		want string
+		args []string
+	}{
+		{"Rude cannot chat for 1 hour.", []string{"mute", "rude", "1"}},
+		{"Rude can chat again.", []string{"mute", "rude", "off"}},
+		{"Removed the message from Rude.", []string{"remove-chat", message}},
+		{"Deleted Rude and everything they had.", []string{"delete-account", "rude", "yes"}},
+	} {
+		if out, err := other(c.args...); err != nil || !strings.Contains(out, c.want) {
+			t.Errorf("%v = %q, %v", c.args, out, err)
+		}
+	}
+	for _, args := range [][]string{{"mute", "Ace"}, {"mute", "Ace", "0"}, {"mute", "Ace", "9000"}, {"mute", "Nobody", "1"}, {"remove-chat", "chat-0"},
+		{"delete-account", "Ace"}, {"delete-account", "Ace", "no"}, {"delete-account", "Rude", "yes"}} {
+		if out, err := other(args...); err == nil {
+			t.Errorf("%v: accepted: %s", args, out)
+		}
+	}
+
 	// A restart must keep the grant, and nothing refused may have been applied.
 	w2, err := sim.NewWorld(42077, 20, st)
 	if err != nil {

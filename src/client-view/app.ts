@@ -63,6 +63,8 @@ import {
   bindMpStationEvents,
   createInitialMpUiState,
   type MpUiState,
+  bindChatModeration,
+  readableChat,
   renderChatPanelHtml,
   renderContractsTabHtml,
   renderMpSettingsHtml,
@@ -82,6 +84,7 @@ import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type R
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
+  deleteAccount,
   guestTokenKey,
   loadSession,
   LocalSimTransport,
@@ -686,6 +689,22 @@ export class VoidwrightApp {
     if (this.transport.mode === 'multiplayer') this.returnToSolo();
     this.mpState.statusMsg = message || 'Signed out.';
     this.openMenu(message);
+  }
+
+  /** Erases the signed-in pilot on their server, then returns to the main menu. */
+  private async deletePilot(password: string): Promise<void> {
+    const session = loadSession();
+    if (!session) return;
+    try {
+      await deleteAccount(session.url, session.callsign, password);
+    } catch (err) {
+      this.mpState.deleteMsg = err instanceof Error ? err.message : String(err);
+      if (this.mpModalOpen) this.renderMpModal(true);
+      return;
+    }
+    this.transport.disconnect?.(); // so that a fight does not hold up leaving
+    this.mpState.callsign = createInitialMpUiState().callsign;
+    this.openMenu(`${session.callsign} was deleted, with everything they had on the server.`);
   }
 
   /** Leaves the current game for the main menu. Being signed in lasts. */
@@ -1497,6 +1516,7 @@ export class VoidwrightApp {
   private closeMpModal(): void {
     this.mpModalOpen = false;
     this.mpState.resetArmed = false;
+    this.mpState.deleteOpen = false;
     document.getElementById('mp-modal')?.classList.add('hidden');
   }
 
@@ -2153,6 +2173,17 @@ export class VoidwrightApp {
       const password = body.querySelector<HTMLInputElement>('#mp-keep-password')?.value;
       if (session) void this.connectMultiplayer('register', password, session.callsign);
     });
+    const openDelete = (open: boolean) => {
+      this.mpState.deleteOpen = open;
+      this.mpState.deleteMsg = '';
+      this.renderMpModal(true);
+    };
+    body.querySelector('#btn-mp-delete')?.addEventListener('click', () => openDelete(true));
+    body.querySelector('#btn-mp-delete-cancel')?.addEventListener('click', () => openDelete(false));
+    body.querySelector<HTMLButtonElement>('#btn-mp-delete-confirm')?.addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement).disabled = true;
+      void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
+    });
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
@@ -2180,8 +2211,9 @@ export class VoidwrightApp {
   private renderCommsDrawer(snap: SimStateSnapshot, force: boolean): void {
     const body = document.getElementById('comms-body');
     if (!body) return;
-    const msgs = snap.multiplayer?.chat ?? [];
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[msgs.length - 1]?.id ?? ''}`;
+    const msgs = readableChat(snap);
+    const blocked = (snap.multiplayer?.blocked ?? []).map((b) => b.playerId).join();
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
@@ -2191,7 +2223,13 @@ export class VoidwrightApp {
     }
 
     const restoreInputs = keepInputs(body);
-    body.innerHTML = renderChatPanelHtml(snap, this.mpState.chatChannel);
+    // Stay at the newest message, unless the player has scrolled up to read.
+    const old = body.querySelector('.vw-chat-log');
+    const scrolled = old && old.scrollHeight - old.scrollTop - old.clientHeight > 24 ? old.scrollTop : null;
+    body.innerHTML = renderChatPanelHtml(snap, this.mpState);
+    const log = body.querySelector('.vw-chat-log')!;
+    log.scrollTop = scrolled ?? log.scrollHeight;
+    bindChatModeration(body, this.mpState, (cmd) => this.dispatch(cmd), () => this.renderCommsDrawer(this.transport.getSnapshot(), true));
     const chSel = body.querySelector<HTMLSelectElement>('#mp-chat-channel');
     const input = body.querySelector<HTMLInputElement>('#mp-chat-input');
     const send = () => {

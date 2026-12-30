@@ -37,6 +37,9 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if text == "" || utf8.RuneCountInString(text) > 280 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Chat message must be 1-280 chars."}
 		}
+		if ps.MutedUntilMs > now {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "You are muted in chat for another " + hoursLeft(ps.MutedUntilMs-now) + "."}
+		}
 		free := math.Max(ps.chatFreeAt, w.simTime)
 		if free > w.simTime+(chatBurst-1)*chatEverySec {
 			return true, &CmdError{Code: "RATE_LIMITED", Message: "You are sending messages too fast. Wait a moment."}
@@ -58,18 +61,20 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 			w.saved("chat", w.store.AppendChat(ctx, msg))
 		}
 		if w.broadcastFn != nil {
-			var recipients map[string]bool
-			if ch == "system" {
-				recipients = make(map[string]bool)
-				for id, p := range w.players {
-					if p.Online && p.CurrentSystemID == ps.CurrentSystemID {
-						recipients[id] = true
-					}
+			recipients := make(map[string]bool)
+			for id, p := range w.players {
+				if p.Online && (ch == "global" || p.CurrentSystemID == ps.CurrentSystemID) && !p.blocks(ps.ID) {
+					recipients[id] = true
 				}
 			}
 			w.broadcastFn(BroadcastEvent{Type: "chat", Recipients: recipients, Payload: msg})
 		}
 		return true, nil
+
+	case "REPORT_CHAT":
+		return true, w.reportChatLocked(ctx, ps, raw, now)
+	case "BLOCK_PLAYER":
+		return true, w.blockPlayerLocked(ps, raw)
 
 	case "PLACE_MARKET_ORDER":
 		ps.trades++

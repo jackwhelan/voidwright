@@ -63,6 +63,8 @@ New stations are **public** and free. In **Empire → Summary** you can:
 
 If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline. Pilots who [make things](crafting.md) at that station pay the same share of the item's value.
 
+An **Unclaimed Station** belonged to a pilot who deleted their account. Anyone can use it for free, and nobody can change or recycle it.
+
 ## Recycling
 
 **Recycle** returns 50% of the credits and ore. Empty the station's vault first. Ore that does not fit in your hold, or in your outposts and other stations in that system, is lost.

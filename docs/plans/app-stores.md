@@ -1,15 +1,15 @@
 # Plan: app stores
 
-[Back to overview](README.md). Phase **8**, after the late game. **Not built.** Puts Voidwright on Google Play and in Apple's App Store.
+[Back to overview](README.md). Phase **8**, after the late game. **Partly built.** Puts Voidwright on Google Play and in Apple's App Store.
 
-It comes last so that the main features have settled and the screenshots and store pages don't go out of date quickly. **Account deletion and chat reporting should come sooner if strangers are invited to the live server.**
+It comes last so that the main features have settled and the screenshots and store pages don't go out of date quickly. **Account deletion and chat reporting are built already.**
 
 Store rules and prices change. Check them again when this starts.
 
 ## Needed by both stores
 
-- Account deletion, in the app and from a web page
-- Chat reporting, blocking players, and basic moderation
+- Account deletion, in the app and from a web page (**built**)
+- Chat reporting, blocking players, and basic moderation (**built**, for chat only: names of stations and contracts cannot be reported yet)
 - A public privacy policy, and the stores' forms about what data is collected
 - Icons, screenshots, descriptions and an age rating
 

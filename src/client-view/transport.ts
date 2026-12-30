@@ -124,6 +124,8 @@ export class LocalSimTransport implements SimTransport {
     // Only dispatch Phase 0/1 commands into headless solo sim
     if (
       cmd.type === 'SEND_CHAT' ||
+      cmd.type === 'REPORT_CHAT' ||
+      cmd.type === 'BLOCK_PLAYER' ||
       cmd.type === 'PLACE_MARKET_ORDER' ||
       cmd.type === 'CANCEL_MARKET_ORDER' ||
       cmd.type === 'SET_MARKET_TAX' ||
@@ -743,6 +745,60 @@ export function guestTokenKey(wsUrl: string, callsign: string): string {
   return `voidwright_mp_guest_token:${wsUrl.trim()}:${callsign.trim().toLowerCase()}`;
 }
 
+function httpBaseOf(wsUrl: string): string {
+  return wsUrl
+    .replace(/^wss:\/\//i, 'https://')
+    .replace(/^ws:\/\//i, 'http://')
+    .replace(/\/ws\/?$/i, '');
+}
+
+const DELETE_ERRORS: Record<string, string> = {
+  'server down': 'The server is not running right now. Try again in a few minutes.',
+  'invalid credentials': 'Wrong callsign or password.',
+  'guest on another device': 'This pilot is a guest, so it can only be deleted on the device and browser it was made on.',
+};
+
+/**
+ * Erases a pilot on the server for good, and forgets them on this device. An account needs its
+ * password. A guest needs the token that only their own device has. Errors are ready to show.
+ */
+export async function deleteAccount(wsUrl: string, callsign: string, password: string): Promise<void> {
+  const url = wsUrl.trim();
+  const name = callsign.trim();
+  const session = loadSession();
+  const mine = session?.url === url && session.callsign.toLowerCase() === name.toLowerCase();
+  let token = mine ? session.token : null;
+  try {
+    token ??= window.localStorage.getItem(guestTokenKey(url, name));
+  } catch {
+    // Ignore storage errors
+  }
+  let resp: Response;
+  try {
+    resp = await fetch(`${httpBaseOf(url)}/api/auth/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ callsign: name, password }),
+    });
+  } catch {
+    throw new Error("Can't reach the server. Nothing was deleted. Check your connection and try again.");
+  }
+  const data = (await resp.json().catch(() => ({}))) as { error?: string; deleted?: boolean };
+  if (!resp.ok || !data.deleted) {
+    const reason = !data.error && [502, 503, 504].includes(resp.status) ? 'server down' : (data.error ?? `HTTP ${resp.status}`);
+    throw new Error(DELETE_ERRORS[reason] ?? `Couldn't delete the account: ${reason}`);
+  }
+  if (mine) saveSession(null);
+  try {
+    window.localStorage.removeItem(guestTokenKey(url, name));
+    if (window.localStorage.getItem('voidwright_mp_callsign')?.toLowerCase() === name.toLowerCase()) {
+      window.localStorage.removeItem('voidwright_mp_callsign');
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export async function authenticateServer(
   wsUrl: string,
   action: 'guest' | 'register' | 'login',
@@ -750,10 +806,7 @@ export async function authenticateServer(
   password?: string,
   guestToken?: string | null,
 ): Promise<{ playerId: string; callsign: string; token: string }> {
-  const httpBase = wsUrl
-    .replace(/^wss:\/\//i, 'https://')
-    .replace(/^ws:\/\//i, 'http://')
-    .replace(/\/ws\/?$/i, '');
+  const httpBase = httpBaseOf(wsUrl);
   const endpoint =
     action === 'guest'
       ? `${httpBase}/api/auth/guest`

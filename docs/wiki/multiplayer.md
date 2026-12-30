@@ -17,6 +17,17 @@ Callsigns are 2–24 letters, digits, `_` or `-`.
 
 Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
+### Reporting and blocking
+
+Press **⋯** beside someone's message to:
+
+- **Report** it as abuse, spam or something else. The server's operator sees the message, who wrote it and who reported it. The other pilot is not told.
+- **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Blocking covers chat only, not trades or contracts.
+
+To undo a block, press **Blocked pilots** below the chat, then **Unblock**.
+
+The operator can remove messages, and can keep a pilot out of chat for a time. If that happens to you, the game says how long is left when you try to write. Messages and reports are deleted after about 30 days.
+
 ## What you share, and what is yours
 
 | Shared | Yours alone |
@@ -60,3 +71,21 @@ The **Contracts** tab can also make a copy of the Starter station design, good f
 ## Leaving
 
 You can close the game anywhere, but not to escape a fight: see [leaving a fight](combat.md#leaving-a-fight-multiplayer). Your empire works for 8 more hours and your research carries on.
+
+## Deleting your account
+
+Open settings (the label at the top), press **Delete Account…**, and confirm with your password. Without the game, use the [web page](https://voidwright.jackwhelan.dev/delete-account.html). **It happens at once and cannot be undone.**
+
+| What | Happens to it |
+|---|---|
+| Login, pilot, ships, credits, goods, colonies, AI ships and research | Erased |
+| Your chat messages, and reports about them | Erased |
+| Waiting orders | Cancelled |
+| Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
+| Contracts you were working on | Dropped, so the issuer keeps your collateral |
+| Stations and relays you built | They stay for everyone, free to use, as an **Unclaimed Station** with no owner. What was stored in them is lost |
+| Systems you charted first, and relays you helped repair | They show "Former pilot" instead of your callsign |
+
+Your callsign is free for anyone to take. Solo games are not affected.
+
+A guest has no password, so it can only be deleted on the device and in the browser it was made on. If you no longer have that, ask whoever runs the server.

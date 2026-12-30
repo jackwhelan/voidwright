@@ -15,10 +15,15 @@
 | `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `POST` | `/api/auth/delete` | `{ callsign, password }` → `200 { deleted: true }`. Erases the pilot for good. An account always needs its password; a guest needs their own token as `Bearer`, otherwise `403`. Open connections close with code `4001` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
 | `POST` | `/api/admin/item` | `{ callsign, itemId, quantity }` → `200 { result }`. Used by `give-item`; same token |
 | `POST` | `/api/admin/switch` | `{ callsign, name, on }`, where `name` is `map` or `jump` → `200 { result }`. Used by `reveal-map` and `instant-jump`; same token |
+| `POST` | `/api/admin/chat-reports` | `{}` → `200 { reports }`, newest first. Used by `chat-reports`; same token |
+| `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
+| `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
+| `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
 
 ## WebSocket Envelope (v1)
@@ -31,6 +36,13 @@
 - `cmd`: `{ clientSeq, command: { type, ... } }` (supports Phase 0/1 `SimCommand`s + Phase 2 `MultiplayerCommand`s)
 - `ping`: `{ clientTimeMs }`
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
+
+#### Chat
+- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted.
+- `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
+- `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking.
+
+A station whose owner deleted their account has an empty `ownerId`.
 
 #### Contracts
 The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward:

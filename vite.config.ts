@@ -37,6 +37,8 @@ export default defineConfig({
     outDir: isSingleFile ? 'dist-single' : 'dist',
     target: 'es2022',
     minify: 'esbuild',
+    // The single file holds only the game itself.
+    ...(isSingleFile ? {} : { rollupOptions: { input: ['index.html', 'delete-account.html'] } }),
   },
   server: {
     port: 5173,

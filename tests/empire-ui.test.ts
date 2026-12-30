@@ -7,7 +7,7 @@ import {
   renderFleetCommissionCardHtml,
   scrapSummary,
 } from '../src/client-view/empire-ui';
-import { getFillableUnits, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { createInitialMpUiState, getFillableUnits, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import type { GridTileType, MarketOrder, ResearchId, SimStateSnapshot } from '../src/sim-core/types';
 
@@ -201,5 +201,52 @@ describe('market orders tab', () => {
     expect(html).toContain('data-mp-fill-ord="sale" data-units="50"');
     expect(html.indexOf('"sale"')).toBeLessThan(html.indexOf('"dear"'));
     expect(html).toContain('(2)');
+  });
+});
+
+describe('chat moderation and deleting an account', () => {
+  const line = (id: string, fromPlayerId: string, fromCallsign: string) =>
+    ({ id, channel: 'global' as const, systemId: 'core-0', fromPlayerId, fromCallsign, text: `from ${fromCallsign}`, ts: 1 });
+  const chatSnap = (blocked?: { playerId: string; callsign: string }[]): SimStateSnapshot => ({
+    ...new VoidwrightSim(42077).getSnapshot(),
+    multiplayer: {
+      playerId: 'me', callsign: 'Me', onlineCount: 3, serverTickHz: 20, peers: [], sharedStructures: [], discoveries: {},
+      marketOrders: [], contracts: [], bpcs: [], blocked,
+      chat: [line('c1', 'me', 'Me'), line('c2', 'rude', 'Rude'), line('c3', 'nice', 'Nice')],
+    },
+  });
+  const st = createInitialMpUiState();
+
+  it('offers to report or block others, but not yourself', () => {
+    const html = renderChatPanelHtml(chatSnap([]), { ...st, chatMenuId: 'c2' });
+    expect(html.match(/data-chat-menu="[^"]+"/g)).toEqual(['data-chat-menu="c2"', 'data-chat-menu="c3"']);
+    expect(html.match(/data-chat-report="c2"/g)).toHaveLength(3);
+    expect(html).toContain('data-chat-block="rude"');
+    expect(html).not.toContain('btn-chat-blocked');
+  });
+
+  it('hides what blocked pilots say, and lists them', () => {
+    const snap = chatSnap([{ playerId: 'rude', callsign: 'Rude' }]);
+    expect(readableChat(snap).map((m) => m.id)).toEqual(['c1', 'c3']);
+    const html = renderChatPanelHtml(snap, { ...st, showBlocked: true });
+    expect(html).not.toContain('from Rude');
+    expect(html).toContain('Blocked pilots (1)');
+    expect(html).toContain('data-chat-unblock="rude"');
+  });
+
+  it('has no such buttons on an older server', () => {
+    expect(renderChatPanelHtml(chatSnap(), st)).not.toContain('data-chat-menu');
+  });
+
+  it('asks an account for its password before deleting, and a guest for nothing', () => {
+    const settings = (guest: boolean | null, deleteOpen: boolean) =>
+      renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, deleteOpen },
+        guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+    expect(settings(null, false)).not.toContain('delete-account');
+    expect(settings(false, false)).toContain('btn-mp-delete"');
+    expect(settings(false, false)).not.toContain('btn-mp-delete-confirm');
+    expect(settings(false, true)).toContain('mp-delete-password');
+    expect(settings(true, true)).toContain('btn-mp-delete-confirm');
+    expect(settings(true, true)).not.toContain('mp-delete-password');
   });
 });

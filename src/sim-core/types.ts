@@ -937,6 +937,14 @@ export interface ChatMessage {
   ts: number;
 }
 
+/** Someone whose chat this player does not want to see. */
+export interface BlockedPilot {
+  playerId: string;
+  callsign: string;
+}
+
+export type ChatReportReason = 'abuse' | 'spam' | 'other';
+
 export interface MultiplayerSnapshotExt {
   playerId: string;
   callsign: string;
@@ -952,6 +960,8 @@ export interface MultiplayerSnapshotExt {
   marketHistory?: Partial<Record<ResourceId, TradeDay[]>>;
   bpcs: BlueprintCopy[];
   chat: ChatMessage[];
+  /** Missing on a server older than blocking and reporting. */
+  blocked?: BlockedPilot[];
 }
 
 export interface ActiveSystemState {
@@ -1118,6 +1128,8 @@ export type SimCommand =
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
+  | { type: 'REPORT_CHAT'; messageId: string; reason: ChatReportReason }
+  | { type: 'BLOCK_PLAYER'; playerId: string; on: boolean }
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number; /** Trade now or not at all. */ immediate?: boolean }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
   | { type: 'SET_MARKET_TAX'; structureId: string; percent: number }

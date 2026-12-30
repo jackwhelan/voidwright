@@ -196,6 +196,29 @@ Let a player jump to any system on their map at once, however far, without fuel 
 docker compose exec voidwright-server /app/voidwright-server instant-jump <callsign> [on|off]
 ```
 
+### Chat Reports
+
+See the messages players reported in the last 30 days, newest first, with their IDs. The server also logs a line for each report, but nothing else tells you, so look regularly:
+```bash
+docker compose exec voidwright-server /app/voidwright-server chat-reports
+```
+Keep a player out of chat for a number of hours (up to 8,760, a year), or let them back in with `off`. They are told. A guest can come back under another callsign:
+```bash
+docker compose exec voidwright-server /app/voidwright-server mute <callsign> <hours|off>
+```
+Take a message away from everyone. The report keeps its copy:
+```bash
+docker compose exec voidwright-server /app/voidwright-server remove-chat <message>
+```
+
+### Deleting an Account
+
+Players do this themselves, in the game's settings or at `/delete-account.html` on the website. For someone who asks you instead, such as a guest who lost their device, first make sure the pilot is theirs. **This erases them for good:**
+```bash
+docker compose exec voidwright-server /app/voidwright-server delete-account <callsign> yes
+```
+The [wiki](wiki/multiplayer.md#deleting-your-account) lists what is erased and what stays. The ledger keeps the amounts under `player:deleted`. Database backups made before still hold the account, so delete old ones, and delete the account again if you ever restore one.
+
 ### Checking the Economy
 
 See where credits came from and went, by day and by reason, on the running server (last 7 days unless you give another number, up to 90):

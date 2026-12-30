@@ -100,6 +100,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		)`,
 		tradeDaysTable,
 		worldStateTable,
+		chatReportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -335,7 +336,7 @@ func (s *PostgresStore) SaveSharedStructure(ctx context.Context, st catalog.Shar
 	_, err := s.pool.Exec(ctx,
 		`INSERT INTO shared_structures (id, owner_id, owner_callsign, system_id, access_mode, toll_credits, state_json)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7)
-		 ON CONFLICT(id) DO UPDATE SET access_mode=EXCLUDED.access_mode, toll_credits=EXCLUDED.toll_credits, state_json=EXCLUDED.state_json`,
+		 ON CONFLICT(id) DO UPDATE SET owner_id=EXCLUDED.owner_id, owner_callsign=EXCLUDED.owner_callsign, access_mode=EXCLUDED.access_mode, toll_credits=EXCLUDED.toll_credits, state_json=EXCLUDED.state_json`,
 		st.ID, st.OwnerID, st.OwnerCallsign, st.SystemID, string(st.AccessMode), st.TollCredits, stateJSON,
 	)
 	return err
@@ -464,11 +465,6 @@ func (s *PostgresStore) AppendChat(ctx context.Context, m catalog.ChatMessage) e
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
-	return err
-}
-
-func (s *PostgresStore) PruneChat(ctx context.Context, beforeMs int64) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM chat_messages WHERE ts < $1`, beforeMs)
 	return err
 }
 
