@@ -143,7 +143,7 @@ Each step can be released alone.
 
 | Step | What is built, in order | Depends on | Tested by |
 |---|---|---|---|
-| **1. Slots** | a. Slots and parts in the shared data, stats from parts, in both engines. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
+| **1. Slots** | a. Slots and parts in the shared data, stats from parts, in the server's rules. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
@@ -155,6 +155,45 @@ Each step can be released alone.
 | Best build for fighting, mining, hauling and exploring | Four different chassis |
 | A nest with 3 pilots | At least 3 minutes. If not, nests get tougher in the same release. |
 | A full update with 40 pilots with 4 guns each and 20 drones | Under 6 of the 50 ms (about 4 today, with one gun) |
+
+## Step 1 in detail
+
+Written 30 December 2026, before any code, from reading the server's rules. **Proposed**, and it starts once the [old copy of the rules](one-engine.md#steps) is gone, so slots are built only in Go. The browser needs just the same formula for previews.
+
+**What the first version lets players do** (asked, waiting for Jack; this is the recommendation):
+
+- Own several of the same part, and several fitted ships.
+- Fill spare bays with more fuel tanks, and spare mounts with more mining lasers.
+- One gun for each ship. A second one is refused until step 4, which brings joint shots and new balancing.
+
+**Choices made while reading the code**
+
+| Point | Choice | Why |
+|---|---|---|
+| Starter parts | Free and without a count. An empty core slot works as the starter part. They never lie among the spares and are never lost. | Nobody can strand a ship by taking something off |
+| Last gun or laser | Every ship keeps one of each. Taking off the last one puts the starter back. | Fighting and mining code can rely on both |
+| Several lasers | The best counts in full, then 35%, 20% and 10%. Range is that of the best. | As in [Rules](#rules) |
+| Several tanks | The basic tank's 110 fuel counts only while no tank is fitted | As in [Parts](#parts) |
+| Damage | Each ship keeps its own. Today one share of damage follows the pilot from hull to hull. | Changing ships is still no free repair, because the damaged ship stays damaged |
+| Board and bring my parts | Everything fitted moves, with its tuning. What was on the other ship becomes spare, and so does what finds no slot, with a message. The ship left behind has starter parts. | Same result as today for pilots who ignore slots |
+| Fuel | Belongs to the pilot, as now, and is cut to what the new layout holds. The screen warns first. | Keeps one fuel number |
+| Losing a ship | That one ship goes, with what is fitted. The pilot boards the free Vesper, which keeps its own parts. | A second fitted ship is worth having |
+| Losing the Vesper | The ship stays, its bought parts go | As today |
+
+**Saves and older apps.** `hullId`, `ownedHulls`, `equipped` and `ownedModules` stay in the save and in what the server sends, filled in from `ships` and `parts`. A save without `ships` is converted when it is loaded, by the rules under [Moving players over](#moving-players-over). Older phone apps, and an older server after a rollback, therefore still find what they expect, though they see only one part of each kind.
+
+**Where the code changes**, under `server/internal/`:
+
+| File | What |
+|---|---|
+| `catalog/data/ships.json`, `catalog/types.go`, `catalog/data.go` | Mounts and bays for each hull, the new types, and checks at start |
+| `sim/world.go` | `computeStats`, `newDefaultSession`, and loading a save |
+| `sim/commands.go` | `FIT_PART`, `BOARD_SHIP`, and the four old commands on top of them |
+| `sim/production.go`, `sim/admin.go` | Unpacking and granting a second part or ship |
+| `sim/combat.go` | `loseShip` |
+| `sim/simulate.go` | What scripted players own |
+
+**Before release:** run the [economy simulator](simulator.md), because a second and third laser mine up to 55% faster.
 
 ## Later: much bigger ships
 
