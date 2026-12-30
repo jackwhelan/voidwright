@@ -73,7 +73,7 @@ What a finished city digs, with four level 3 mines on size 2 deposits (two commo
 
 - One city equals about 20 minutes of digging by hand, every day, without being there. Six cities, which take months and 1.4 million cr, equal about what one pilot can dig in two hours.
 - A flagship needs about 2 million cr of ore. One city would take about 70 days to dig that much, and none of the very rare ore, which is found only by hand.
-- It is still clearly worth building. If the exchange took all of it at 40 to 50% of its value, 29,000 cr of ore would bring about 13,000 cr. Nearly half of that pays for a day's supplies at their value, and the city also makes food, data and components.
+- It is still clearly worth building. If the exchange took all of it at 40 to 50% of its value, 29,000 cr of ore would bring about 13,000 cr. About a third of that pays for a day's supplies at their value, and the city also makes food, data and components.
 - **Outposts must come down as well.** At the ledger's new rates (153, 60 and 15 an hour), one level 1 outpost would dig 20,000 to 34,000 cr of ore in the same 10 hours if haulers keep it empty, about as much as a whole city. This plan needs a fully upgraded outpost to dig less than one level 3 mine on a size 2 deposit: 53, 13 and 4 an hour. That is for the production plan to settle.
 
 **Neighbours matter.** Each rule shows on the map while you place a building:
