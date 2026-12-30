@@ -51,7 +51,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 - `CANCEL_MARKET_ORDER` works from anywhere. Credits are refunded, and goods return to the warehouse in the order's system.
 - `DEPOSIT_GOODS` and `WITHDRAW_GOODS` (`{ resourceId, units? }`) move goods between hold and warehouse while docked at a market, or as much as fits without `units`. If the system no longer has a usable market, goods are handed over when the owner arrives.
 - `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange. Without a `resourceId` it sells everything except relics and research data. The exchange pays each player at most `exchangeAllowance`.
-- `marketOrders` lists open orders in your system plus your own orders everywhere. `marketHistory` holds 7 days of trades in your system.
+- `marketOrders` lists open orders in your system plus your own orders everywhere. Delta frames bring what others trade at most once a second. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 
 #### Planets

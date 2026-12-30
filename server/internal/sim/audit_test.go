@@ -259,9 +259,15 @@ func TestOthersCannotSeeWhatIsInAStation(t *testing.T) {
 	st.ID, st.SystemID, st.Storage = "s1", "core-0", map[catalog.ResourceID]int{ferrite: 7}
 	w.sharedStructures = append(w.sharedStructures, st)
 	for who, want := range map[string]int{"issuer": 7, "worker": 0} {
-		mp := w.ownSnapshotLocked(w.players[who]).Multiplayer
-		if got := mp.SharedStructures[0].Storage[ferrite]; got != want {
+		snap, err := w.BuildSnapshot(who)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := snap.Multiplayer.SharedStructures[0].Storage[ferrite]; got != want {
 			t.Errorf("%s sees %d ferrite, want %d", who, got, want)
+		}
+		if hidden := !strings.Contains(string(w.encodeStructuresLocked(w.players[who])), `"ferrite":7`); hidden != (want == 0) {
+			t.Errorf("%s: hidden from frames: %v", who, hidden)
 		}
 	}
 	if w.sharedStructures[0].Storage[ferrite] != 7 {

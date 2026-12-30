@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"math"
+	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -15,8 +17,9 @@ import (
 // describes the format.
 
 const (
-	slowEvery    = 5 // frames between checks of what changes rarely
-	peerMinGap   = 2 // frames between two updates of one ship
+	slowEvery    = 5             // frames between checks of what changes rarely
+	bookEvery    = 4 * slowEvery // the same for other pilots' market orders, as the book can be long
+	peerMinGap   = 2             // frames between two updates of one ship
 	peerMaxDrift = 1.0
 	peerMaxTurn  = 0.06
 	shotMaxDrift = 3.0
@@ -28,6 +31,7 @@ type Feed struct {
 	sys      *systemFeed
 	frame    int64
 	commands int
+	trades   int
 	pulse    bool
 	sent     map[string][]byte // field path -> JSON
 }
@@ -46,6 +50,7 @@ type systemFeed struct {
 	shots   map[string]*shotView
 	delta   []byte // for clients that have the frame before this one
 	full    []byte // for the others, encoded when first needed
+	item    []byte // room to write one drone
 }
 
 // peerView is a ship as clients show it: they move it along its last known velocity.
@@ -70,6 +75,7 @@ func (w *World) BeginFrame() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.frameNo++
+	clear(w.shared)
 	for id, sf := range w.sysFeeds {
 		if sf.frame < w.frameNo-1 {
 			delete(w.sysFeeds, id) // nobody watched it last time
@@ -110,34 +116,86 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 	out = append(out, `,"own":{`...)
 	start := len(out)
 	if full || f.commands != ps.commands || (w.frameNo+int64(hashShipID(ps.ID)))%slowEvery == 0 {
-		for key, val := range fieldsOf(w.ownSnapshotLocked(ps)) {
-			switch key {
-			case "simTime", "activeSystem", "activeMarketPrices":
-			case "player":
-				out = appendFields(out, start, f.sent, "player.", val)
-			case "multiplayer":
-				out = appendFields(out, start, f.sent, "multiplayer.", val)
-			default:
-				out = appendChanged(out, start, f.sent, key, val)
-			}
+		snap := w.ownSnapshotLocked(ps)
+		out = w.enc.appendFields(out, start, f.sent, "", snap)
+		out = w.enc.appendFields(out, start, f.sent, "player.", &snap.Player)
+		out = w.enc.appendFields(out, start, f.sent, "multiplayer.", snap.Multiplayer)
+		if full || f.trades != ps.trades || (w.frameNo+int64(hashShipID(ps.ID)))%bookEvery == 0 {
+			out = appendChanged(out, start, f.sent, "multiplayer.marketOrders", w.encodeOrdersLocked(ps))
+			f.trades = ps.trades
 		}
+		out = appendChanged(out, start, f.sent, "multiplayer.sharedStructures", w.encodeStructuresLocked(ps))
 	} else {
-		out = appendFields(out, start, f.sent, "player.", encode(ps.Player))
+		out = w.enc.appendFields(out, start, f.sent, "player.", &ps.Player)
 		if ps.ScanPulse != nil || f.pulse {
 			out = appendChanged(out, start, f.sent, "scanPulse", encode(ps.ScanPulse))
 		}
 		if slices.ContainsFunc(ps.FleetShips, func(s catalog.AutomatedShip) bool {
 			return s.HomeSystemID == ps.CurrentSystemID || s.TargetSystemID == ps.CurrentSystemID
 		}) {
-			out = appendChanged(out, start, f.sent, "fleetShips", encode(ps.FleetShips))
+			out = appendChanged(out, start, f.sent, "fleetShips", w.enc.encode(&ps.FleetShips))
 		}
 	}
 	f.sys, f.frame, f.commands, f.pulse = sf, w.frameNo, ps.commands, ps.ScanPulse != nil
 	return append(out, "}}"...)
 }
 
-// sharedFields never belong to one player, so a player's own part leaves them out.
-var sharedFields = map[string]bool{
+// encodeOrdersLocked writes the orders a pilot sees: all those here, and their own elsewhere.
+// Those here are encoded once a frame for everyone.
+func (w *World) encodeOrdersLocked(ps *PlayerSession) []byte {
+	here, ok := w.shared[ps.CurrentSystemID]
+	if !ok {
+		for i := range w.orders {
+			if w.orders[i].SystemID == ps.CurrentSystemID {
+				here = append(comma(here), w.enc.encode(&w.orders[i])...)
+			}
+		}
+		w.shared[ps.CurrentSystemID] = here
+	}
+	out := append(append(w.list[:0], '['), here...)
+	for i := range w.orders {
+		if o := &w.orders[i]; o.OwnerID == ps.ID && o.SystemID != ps.CurrentSystemID {
+			out = append(nextItem(out), w.enc.encode(o)...)
+		}
+	}
+	w.list = append(out, ']')
+	return w.list
+}
+
+// encodeStructuresLocked writes the stations a pilot can use. What others see of a station is
+// encoded once a frame.
+func (w *World) encodeStructuresLocked(ps *PlayerSession) []byte {
+	out := append(w.list[:0], '[')
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.OwnerID == ps.ID {
+			out = append(nextItem(out), w.enc.encode(st)...)
+		} else if st.AccessMode == catalog.AccessPublic {
+			item, ok := w.shared[st.ID]
+			if !ok {
+				public := publicStructure(*st)
+				item = bytes.Clone(w.enc.encode(&public))
+				w.shared[st.ID] = item
+			}
+			out = append(nextItem(out), item...)
+		}
+	}
+	w.list = append(out, ']')
+	return w.list
+}
+
+// nextItem separates the items of a list whose bracket is already open.
+func nextItem(list []byte) []byte {
+	if len(list) > 1 {
+		return append(list, ',')
+	}
+	return list
+}
+
+// notOwn are fields that never belong to one player, or that EncodeFrame adds in another way.
+var notOwn = map[string]bool{
+	"simTime": true, "activeSystem": true, "activeMarketPrices": true, "player": true, "multiplayer": true,
+	"multiplayer.sharedStructures": true, "multiplayer.marketOrders": true,
 	"multiplayer.onlineCount": true, "multiplayer.peers": true, "multiplayer.discoveries": true,
 	"multiplayer.contracts": true, "multiplayer.marketHistory": true, "multiplayer.chat": true,
 }
@@ -178,7 +236,7 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 	out = append(out, `},"peers":{`...)
 	out = w.appendPeersLocked(out, sf, sysID, dt)
 	out = append(out, `},"drones":{`...)
-	out = sf.appendDrones(out, st.Drones)
+	out = sf.appendDrones(out, &w.enc, st.Drones)
 	out = append(out, `},"shots":{`...)
 	out = sf.appendShots(out, st.Projectiles, dt)
 	sf.delta = append(out, "}}"...)
@@ -186,7 +244,7 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 }
 
 // appendDrones adds the fields of each drone that changed, and null for one it no longer has.
-func (sf *systemFeed) appendDrones(out []byte, drones []catalog.DroneEntity) []byte {
+func (sf *systemFeed) appendDrones(out []byte, enc *encoder, drones []catalog.DroneEntity) []byte {
 	var set, gone []byte
 	seen := make(map[string]bool, len(drones))
 	for _, dr := range drones {
@@ -199,23 +257,23 @@ func (sf *systemFeed) appendDrones(out []byte, drones []catalog.DroneEntity) []b
 			sent = make(map[string][]byte)
 			sf.drones[dr.ID] = sent
 		}
-		item := append([]byte(nil), '{')
-		fields := fieldsOf(dr)
-		id := fields["id"]
-		delete(fields, "id")
-		for key, val := range fields {
-			item = appendChanged(item, 1, sent, key, val)
-		}
-		for key := range sent {
-			if _, ok := fields[key]; !ok {
-				delete(sent, key)
-				item = appendField(item, 1, key, []byte("null"))
+		item := append(sf.item[:0], '{')
+		for _, fd := range enc.fields(&dr) {
+			if fd.name == "id" {
+				continue
+			}
+			if val := enc.field(&dr, fd); val != nil {
+				item = appendChanged(item, 1, sent, fd.name, val)
+			} else if _, had := sent[fd.name]; had {
+				delete(sent, fd.name)
+				item = appendField(item, 1, fd.name, []byte("null"))
 			}
 		}
+		sf.item = item
 		if len(item) == 1 {
 			continue
 		}
-		item = appendField(item, 1, "id", id)
+		item = appendField(item, 1, "id", encode(dr.ID))
 		set = append(append(comma(set), item...), '}')
 	}
 	for id := range sf.drones {
@@ -389,20 +447,69 @@ func encode(v any) []byte {
 
 func appendJSON(out []byte, v any) []byte { return append(out, encode(v)...) }
 
-// fieldsOf splits a struct into its encoded fields.
-func fieldsOf(v any) map[string]json.RawMessage {
-	raw, ok := v.(json.RawMessage)
-	if !ok {
-		raw = encode(v)
-	}
-	var fields map[string]json.RawMessage
-	_ = json.Unmarshal(raw, &fields)
-	return fields
+// encoder writes JSON over what it wrote last, because most of it is only compared with what a
+// client already has.
+type encoder struct {
+	buf   bytes.Buffer
+	json  *json.Encoder
+	known map[reflect.Type][]structField
 }
 
-func appendFields(out []byte, start int, sent map[string][]byte, prefix string, raw json.RawMessage) []byte {
-	for key, val := range fieldsOf(raw) {
-		if path := prefix + key; !sharedFields[path] {
+type structField struct {
+	name  string
+	index int
+	omit  bool // when empty
+}
+
+// encode returns JSON that is only good until the next call.
+func (e *encoder) encode(v any) []byte {
+	if e.json == nil {
+		e.json = json.NewEncoder(&e.buf)
+	}
+	e.buf.Reset()
+	if e.json.Encode(v) != nil {
+		return []byte("null")
+	}
+	return bytes.TrimSuffix(e.buf.Bytes(), []byte("\n"))
+}
+
+// fields lists the JSON fields of the struct v points to. It does not look into embedded structs.
+func (e *encoder) fields(v any) []structField {
+	typ := reflect.TypeOf(v).Elem()
+	list, ok := e.known[typ]
+	if ok {
+		return list
+	}
+	for i := range typ.NumField() {
+		name, options, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+		if name != "-" {
+			list = append(list, structField{name, i, options == "omitempty"})
+		}
+	}
+	if e.known == nil {
+		e.known = make(map[reflect.Type][]structField)
+	}
+	e.known[typ] = list
+	return list
+}
+
+// field encodes one field, or returns nil if JSON leaves it out.
+func (e *encoder) field(v any, fd structField) []byte {
+	val := reflect.ValueOf(v).Elem().Field(fd.index)
+	if fd.omit && (val.IsZero() || (val.Kind() == reflect.Slice || val.Kind() == reflect.Map) && val.Len() == 0) {
+		return nil
+	}
+	return e.encode(val.Addr().Interface())
+}
+
+// appendFields adds the fields that changed of the struct v points to.
+func (e *encoder) appendFields(out []byte, start int, sent map[string][]byte, prefix string, v any) []byte {
+	for _, fd := range e.fields(v) {
+		path := prefix + fd.name
+		if notOwn[path] {
+			continue
+		}
+		if val := e.field(v, fd); val != nil {
 			out = appendChanged(out, start, sent, path, val)
 		}
 	}
@@ -413,7 +520,7 @@ func appendChanged(out []byte, start int, sent map[string][]byte, path string, v
 	if old, ok := sent[path]; ok && bytes.Equal(old, val) {
 		return out
 	}
-	sent[path] = val
+	sent[path] = append(sent[path][:0], val...)
 	return appendField(out, start, path, val)
 }
 
