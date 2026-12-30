@@ -88,7 +88,7 @@ Three new components, made in an Assembly Plant:
 
 ## Heavy parts
 
-Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, batteries and bay parts are **heavy**. They come in one tier, made from several tier III parts of the same kind, so tier III builders keep customers.
+Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, batteries and bay parts are **heavy**. They come in one tier, made from several tier III parts of the same kind, so tier III builders keep customers. They wear at half the normal rate, 0.5% an hour of flying.
 
 | Heavy part | Made from | Ore value | Gives |
 |---|---|---|---|
@@ -300,9 +300,9 @@ There is no insurance from class 4 up. Goods are used up instead of credits crea
 | Goes out | Alone, up to a Leviathan | All made at your own station |
 |---|---|---|
 | Ship research | 894,000 cr | 894,000 cr |
-| Job fees, one ship of each big class with its parts | 555,000 cr | 278,000 cr |
+| Job fees, one ship of each big class with its parts | 549,000 cr | 275,000 cr |
 | Crew, tiles, slip | about 110,000 cr | about 110,000 cr |
-| **Before fuel and wages** | **about 1,560,000 cr** | **about 1,280,000 cr** |
+| **Before fuel and wages** | **about 1,550,000 cr** | **about 1,280,000 cr** |
 
 The fees come from the production plan. Its simulation has a lone pilot at 2 hours a day paying for everything up to the Leviathan after about **146 hours**. That leaves 34 hours of income, about 300,000 cr, before the 180-hour target.
 
@@ -378,7 +378,7 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 
 | Plan | Need |
 |---|---|
-| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 4 maintenance parts restore what 1 does on a small part. Only flying time counts, and range, tanks and hazard protection never wear. |
+| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 0.5% an hour, half the normal rate, and 4 maintenance parts restore what 1 does on a small part. Only flying time counts, and range, tanks and hazard protection never wear. |
 | Late game | Tiers 4 to 7 in the tree. Strongholds sized for capital ships and for groups of small ones, using the pilot counts above. Whether raids can draw in a big ship. |
 | Living colonies | Crew taken from a colony's population, the city bonus on building time, NPC stations that allow mooring, and the crew and supplies table for expeditions. |
 | Launch | The load tests of steps 9 and 10, and deletion texts that name ships and building sites. |
