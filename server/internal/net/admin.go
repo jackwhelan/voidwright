@@ -97,6 +97,17 @@ func (s *Server) handleAdminSwitch(w http.ResponseWriter, r *http.Request) {
 	s.finishAdmin(w, "admin set a switch", result, err)
 }
 
+func (s *Server) handleAdminAllowance(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Percent int `json:"percent"` // 0 for automatic
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.SetAllowance(req.Percent)
+	s.finishAdmin(w, "admin set the exchange allowance", result, err)
+}
+
 func (s *Server) handleAdminChatReports(w http.ResponseWriter, r *http.Request) {
 	if !s.readAdminRequest(w, r, &struct{}{}) {
 		return

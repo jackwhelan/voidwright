@@ -134,6 +134,7 @@ type World struct {
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
+	balance          balanceState
 }
 
 func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
@@ -172,6 +173,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		w.store = store.NewQueue(st)
 	}
 	if err := w.checkMapLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadBalanceLocked(context.Background()); err != nil { // before players, who start with a full allowance
 		return nil, err
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
@@ -415,6 +419,7 @@ func defaultEquipped() map[catalog.ModuleSlot]string {
 }
 
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
+	allowance, _ := w.allowanceLocked()
 	charted := make(map[string]bool)
 	w.starIndex.Near(0, 0, coreReachLY, func(s catalog.StarSystemDef, _ float64) {
 		if s.Security == catalog.SecurityCore {
@@ -461,7 +466,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		NextFleetID:       1,
 		PlanetRecords:     make(map[string]*catalog.PlanetRecord),
 		Warehouses:        make(map[string]map[catalog.ResourceID]int),
-		ExchangeAllowance: newAllowance(),
+		ExchangeAllowance: allowance,
 	}
 }
 
@@ -1033,6 +1038,7 @@ func (w *World) Step(dt float64) {
 		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
 		w.returnRelicLocked(60, rand.Float64())
 		w.returnDronesLocked(60, rand.Float64)
+		w.balanceEconomyLocked()
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
@@ -1173,10 +1179,10 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 // stepMacroLocked runs in the same order as solo's stepEmpireMacro: outposts, then
 // markets, then fleets.
 func (w *World) stepMacroLocked(dt float64) {
-	m := catalog.Rules.Market
+	most, perHour := w.allowanceLocked()
 	working := make(map[string]bool, len(w.players))
 	for id, ps := range w.players {
-		ps.ExchangeAllowance = math.Min(m.AllowanceMax, ps.ExchangeAllowance+m.AllowancePerHour*dt/3600)
+		ps.ExchangeAllowance = math.Min(most, ps.ExchangeAllowance+perHour*dt/3600)
 		if !ps.Online {
 			ps.OfflineSec += dt
 		}

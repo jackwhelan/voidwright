@@ -65,7 +65,8 @@ type SimDay struct {
 	Supply     int64 `json:"supply"` // every credit in the game
 	FleetShips int   `json:"fleetShips"`
 	Colonies   int   `json:"colonies"`
-	Research   int   `json:"research"` // projects finished by everyone
+	Allowance  int   `json:"allowance"` // percent of normal
+	Research   int   `json:"research"`  // projects finished by everyone
 }
 
 type SimWealth struct {
@@ -181,7 +182,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		w.WaitForSaves() // the ledger files entries under its current day
 		var r EconomyReport
 		w.addWalletsLocked(&r)
-		end := SimDay{Supply: r.Supply}
+		end := SimDay{Supply: r.Supply, Allowance: w.balance.Percent}
 		for _, b := range s.players {
 			end.FleetShips += len(b.ps.FleetShips)
 			end.Research += len(b.ps.UnlockedResearch)
@@ -204,6 +205,7 @@ func (s *simulation) step(day, sec int) {
 	if sec%60 == 0 {
 		s.w.returnRelicLocked(60, s.rng.Float64())
 		s.w.returnDronesLocked(60, s.rng.Float64)
+		s.w.balanceEconomyLocked()
 	}
 	for _, b := range s.players {
 		b.ps.Online = sec >= b.startSec && float64(sec) < float64(b.startSec)+b.kind.hoursPerDay*3600
@@ -956,6 +958,7 @@ func (r *SimulateResult) Print(out io.Writer) {
 	table(out, func(p func(cells ...string)) {
 		end := r.Days[len(r.Days)-1]
 		p("Credits in the game", commas(rep.Supply))
+		p("Exchange allowance", fmt.Sprintf("%d%% of normal", end.Allowance))
 		p("Relics left to find", fmt.Sprintf("%d of %d", r.RelicsLeft, r.RelicsAtStart))
 		p("Relics found", fmt.Sprint(r.RelicsFound))
 		p("projects per player", fmt.Sprintf("%.1f of %d", float64(end.Research)/float64(r.Options.Players), len(catalog.ResearchTree)))

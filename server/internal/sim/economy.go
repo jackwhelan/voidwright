@@ -50,6 +50,7 @@ type EconomyReport struct {
 	Days         []DayTotal    `json:"days"`
 	PlayerTrade  int64         `json:"playerTrade"`
 	NPCTrade     int64         `json:"npcTrade"`
+	Exchange     string        `json:"exchange"` // its allowance, in words
 }
 
 func (r EconomyReport) TotalCreated() int64   { return sumTotals(r.Created) }
@@ -85,6 +86,7 @@ func (w *World) EconomyReport(ctx context.Context, days int, now time.Time) (Eco
 	w.mu.RLock()
 	defer w.mu.RUnlock()
 	w.addWalletsLocked(&r)
+	r.Exchange = w.allowanceTextLocked()
 	return r, nil
 }
 
@@ -181,6 +183,9 @@ func (r EconomyReport) Print(out io.Writer) {
 		p("Destroyed", commas(destroyed), fmt.Sprintf("(%s of created)", percent(share(destroyed, created))))
 		p("Traded between players", commas(r.PlayerTrade), fmt.Sprintf("(%s of all trade)", percent(r.PlayerTradeShare())))
 	})
+	if r.Exchange != "" {
+		fmt.Fprintf(out, "\nThe exchange %s.\n", r.Exchange)
+	}
 	for _, side := range []struct {
 		title string
 		list  []ReasonTotal

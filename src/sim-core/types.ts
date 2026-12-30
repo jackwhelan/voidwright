@@ -1034,6 +1034,9 @@ export interface SimStateSnapshot {
   warehouses: Record<string, Partial<Record<ResourceId, number>>>;
   /** Credits the exchange will still pay this player for now. */
   exchangeAllowance: number;
+  /** What the allowance refills to. A server moves this and the next with its money supply. */
+  allowanceMax: number;
+  allowancePerHour: number;
   fleetLimit: number;
   /** AI ships have stopped because upkeep could not be paid. */
   fleetUnpaid: boolean;

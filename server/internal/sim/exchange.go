@@ -14,9 +14,7 @@ import (
 
 // The exchange is the NPC side of every market: it buys below what players would pay and
 // sells above it. How much it pays each player is capped by an allowance that refills over
-// time, which limits how fast new credits enter the game.
-
-func newAllowance() float64 { return catalog.Rules.Market.AllowanceMax }
+// time, which limits how fast new credits enter the game. See balance.go for its size.
 
 // saleValueLocked prices a sale one unit at a time as the price falls, stopping when the
 // allowance runs out. It returns the units bought, their price and the resulting multiplier.

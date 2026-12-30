@@ -226,6 +226,12 @@ See where credits came from and went, by day and by reason, on the running serve
 docker compose exec voidwright-server /app/voidwright-server economy-report
 ```
 
+The exchange buys a limited amount from each player. Once a day the server lowers or raises that limit, between 50% and 200% of normal, to keep the credits per active player steady. The report above shows where it stands. Credits you give with `give-credits` do not count as growth. To fix the limit yourself, or hand it back to the server:
+```bash
+docker compose exec voidwright-server /app/voidwright-server exchange-allowance 80
+docker compose exec voidwright-server /app/voidwright-server exchange-allowance auto
+```
+
 Test the game's prices and costs with scripted players. This never touches the live game or its database. It runs 3, 20 and 50 players for 30 days, which takes a few minutes and up to three CPU cores, so prefer your own machine over a busy server:
 ```bash
 docker compose exec voidwright-server /app/voidwright-server simulate-economy

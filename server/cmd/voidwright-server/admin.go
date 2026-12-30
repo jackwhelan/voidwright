@@ -35,6 +35,8 @@ const usage = `usage:
   voidwright-server remove-chat <message>             take a message away, by its ID in chat-reports
   voidwright-server delete-account <callsign> yes     erase a player for good, when they ask for it
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
+  voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
+                                                      percentage of normal, or let the server adjust it
   voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days)
   voidwright-server new-world yes                     delete every account and everything built, and start
@@ -102,6 +104,16 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 		}
 		report.Print(out)
 		return nil
+	case args[0] == "exchange-allowance" && len(args) == 2:
+		percent := 0 // automatic
+		if args[1] != "auto" {
+			nums, err := numbers(args[1:], 0)
+			if err != nil {
+				return err
+			}
+			percent = nums[0]
+		}
+		return tellServer(baseURL+"/api/admin/allowance", secret, map[string]any{"percent": percent}, out)
 	case args[0] == "simulate-economy" && len(args) <= 3:
 		nums, err := numbers(args[1:], 0, 30)
 		if err != nil {

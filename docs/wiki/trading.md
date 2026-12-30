@@ -18,6 +18,16 @@ Dock at any station with a market and open the **Market** tab.
 
 The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it.
 
+**In multiplayer these amounts change.** Once a day the server compares the credits each active player holds, on average, with a week earlier:
+
+| Credits per active player | Everyone's allowance |
+|---|---|
+| Grew by more than 5% | Goes down by 10% of the normal amount |
+| Shrank by more than 5% | Goes up by 10% of the normal amount |
+| Anything between | Stays the same |
+
+It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). The **Market** tab shows today's amounts. When the allowance is low, selling to other players matters more.
+
 ### Where to sell
 
 Normal price as a share of the base price:
