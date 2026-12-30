@@ -1,6 +1,6 @@
 # Plan: production
 
-[Back to overview](README.md). Phase **5**, next. **Not built.** [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+[Back to overview](README.md). Phase **5**. **Step 1 is built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
 
 ## Goals
 
@@ -163,7 +163,7 @@ The other tier 3 projects belong to exploring, defence, colonies and trade, and 
 
 Each step is playable and released by itself.
 
-1. **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel.
+1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
 2. **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance.
 3. **Wear**: maintenance parts for ships and AI fleets.
 4. **Wards**: the 3 very rare ores, their hints, and both wards.

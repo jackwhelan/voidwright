@@ -1,17 +1,19 @@
 import { starById } from '../sim-core/galaxy';
-import { RESOURCE_LIST } from '../sim-core/catalog';
+import { isMade, RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume, priceSale, pricePurchase } from '../sim-core/exchange';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { icon } from './icons';
+import { GOODS_GROUPS } from './workshop-ui';
 
 const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse');
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
 
 function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
-  const quote = snap.activeMarketPrices[res.id];
+  const made = isMade(res);
+  const quote = snap.activeMarketPrices[res.id] ?? { sellPrice: 0, buyPrice: 0, multiplier: 1 };
   const hold = snap.player.cargo[res.id] ?? 0;
   const stored = snap.warehouses[snap.currentSystemId]?.[res.id] ?? 0;
   const pct = Math.round((quote.multiplier - 1) * 100);
@@ -19,7 +21,7 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
   const stockFull = goodsVolume(snap.warehouses[snap.currentSystemId]) + res.volumePerUnit > warehouseSize(snap);
 
   const sellBtn = (label: string, from: 'hold' | 'warehouse', qty: number) => {
-    if (qty <= 0) return '';
+    if (qty <= 0 || made) return '';
     const sale = priceSale(res.id, quote.multiplier, qty, snap.exchangeAllowance);
     const what = sale.sold < qty ? `${sale.sold} of ${qty}` : qty;
     return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-sell-res="${res.id}" data-sell-from="${from}" ${sale.sold === 0 ? 'disabled' : ''}>${label} ${what} (~${cr(sale.credits)})</button>`;
@@ -44,7 +46,7 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
     hold,
     stored,
     actions,
-    pays: `${quote.sellPrice} cr <span class="${pct >= 0 ? 'vw-delta-up' : 'vw-delta-down'}">${pct >= 0 ? '+' : ''}${pct}%</span>`,
+    pays: made ? '<span class="vw-mono-dim">Not bought</span>' : `${quote.sellPrice} cr <span class="${pct >= 0 ? 'vw-delta-up' : 'vw-delta-down'}">${pct >= 0 ? '+' : ''}${pct}%</span>`,
     charges: res.buyable ? `${quote.buyPrice} cr` : '',
   };
 }
@@ -52,6 +54,11 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
 /** What the exchange pays and charges here, with the player's hold and warehouse. */
 export function renderMarketTabHtml(snap: SimStateSnapshot): string {
   const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r));
+  // Goods that players make are listed once you have some.
+  const groups = GOODS_GROUPS.map(([group, label]) => ({
+    label,
+    rows: rows.filter((r) => r.res.group === group && (!isMade(r.res) || r.hold + r.stored > 0)),
+  })).filter((g) => g.rows.length > 0);
   const used = goodsVolume(snap.warehouses[snap.currentSystemId]);
   const { allowanceMax, allowancePerHour } = RULES.market;
   const elsewhere = Object.entries(snap.warehouses).filter(([id, goods]) => id !== snap.currentSystemId && goodsVolume(goods) > 0);
@@ -67,21 +74,21 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
     </div>
     <table class="vw-market-table vw-market-table-desktop">
       <thead><tr><th>COMMODITY</th><th>HOLD</th><th>STORED</th><th>PAYS</th><th>CHARGES</th><th>ACTIONS</th></tr></thead>
-      <tbody>${rows
+      <tbody>${groups
         .map(
-          (r) => `
+          (g) => `<tr><th colspan="6">${g.label.toUpperCase()}</th></tr>${g.rows.map((r) => `
         <tr>
           <td><span class="vw-with-ico">${icon(r.res.id)}<strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></span></td>
           <td>${r.hold}</td><td>${r.stored}</td><td>${r.pays}</td>
           <td>${r.charges || '<span class="vw-mono-dim">Not sold</span>'}</td>
           <td><div class="vw-btn-row">${r.actions}</div></td>
-        </tr>`,
+        </tr>`).join('')}`,
         )
         .join('')}</tbody>
     </table>
-    <div class="vw-market-cards vw-market-cards-mobile">${rows
+    <div class="vw-market-cards vw-market-cards-mobile">${groups
       .map(
-        (r) => `
+        (g) => `<div class="vw-section-label">${g.label.toUpperCase()}</div>${g.rows.map((r) => `
       <div class="vw-market-card">
         <div class="vw-market-card-top">
           <span class="vw-with-ico">${icon(r.res.id)}<strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></span>
@@ -89,7 +96,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
         </div>
         <div class="vw-mono-dim">Pays ${r.pays}${r.charges ? ` · Charges ${r.charges}` : ''}</div>
         <div class="vw-market-card-actions">${r.actions}</div>
-      </div>`,
+      </div>`).join('')}`,
       )
       .join('')}</div>
     ${

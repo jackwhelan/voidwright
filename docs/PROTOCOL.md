@@ -67,6 +67,9 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `CANCEL_RESEARCH { researchId }`: refunds the full cost into the hold.
 - `STUDY_RELIC {}`: turns one relic in the hold into Precursor Data.
 - `TUNE_SHIP { slot, tuningId }`: needs an Exchange. A `tuningId` of `null` clears the slot.
+- `START_JOB { makes, count, deep? }`: makes 1–100 of a good with a recipe (`recipes.json`) where the player is docked. With `deep` it also makes the parts that are short, as one job. Takes the goods from the hold and the player's stores in the system, plus the fee and the station owner's tax, at once.
+- `CANCEL_JOB { jobId }`: works from anywhere, also in transit. What went in goes to the warehouse in the job's system; the fee is lost.
+- `UNPACK_GEAR { resourceId }`: turns a crate (a resource with `unpacks`) into an owned module, which is fitted, or an owned hull. Needs an Exchange. Refused if already owned.
 - `DUMP_CARGO { resourceId, units }`: throws goods out of the hold for good, up to what is there. Not while docked or in transit.
 - `RECALL_FLEET_SHIP { shipId }`: works from any system and in transit. The AI ship's `state` is `recalled` while it flies home and `parked` once it waits there. `REASSIGN_FLEET_SHIP` puts it back to work.
 - `DECOMMISSION_FLEET_SHIP { shipId, take? }`: only for a `parked` ship in the player's current system. `take` maps resource ids to units moved into the hold; the rest of the ship's cargo is lost. Refused as a whole with `CARGO_FULL` if that does not fit.
@@ -74,7 +77,7 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
 
-`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `player.tuning`, `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
+`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
 `AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.

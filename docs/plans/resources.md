@@ -34,11 +34,11 @@ Share of systems that hold each one. Rings are those in the [open galaxy](galaxy
 | Silicate | Common | 100% | 60% | 45% | 40% | 35% | 36% |
 | **Carbon** (new) | Common | 100% | 60% | 45% | 40% | 35% | 36% |
 | **Titanite** (new) | Uncommon | 20% | 60% | 50% | 45% | 40% | 41% |
-| **Cobalt** (new) | Uncommon | – | 40% | 45% | 45% | 45% | 45% |
+| **Cobalt** (new) | Uncommon | – | 69% | 45% | 45% | 45% | 45% |
 | Helion-3 | Uncommon | – | 80% | 50% | 50% | 50% | 50% |
 | Aetherite | Rare | – | – | 15% | 22% | 30% | 28% |
 | **Iridium** (new) | Rare | – | – | 12% | 18% | 25% | 23% |
-| **Thorium** (new) | Rare | – | 5% | 12% | 18% | 22% | 21% |
+| **Thorium** (new) | Rare | – | – | 12% | 18% | 22% | 21% |
 | **Voidglass** (new) | Very rare | – | – | 2% | 4% | 6% | **5%** |
 | **Chronite** (new) | Very rare | – | – | 1% | 3% | 4% | **4%** |
 | **Neutronium** (new) | Legendary | – | – | – | 0.5% | 1.2% | **1%** |
@@ -106,5 +106,5 @@ The recipes are in the [production plan](production.md#recipes).
 ## Build steps
 
 1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
-2. Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
+2. (Done) Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
 3. Very rare ores, their hints, and wards.

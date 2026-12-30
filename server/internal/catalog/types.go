@@ -16,6 +16,8 @@ const (
 	ResourceDataPrecursor  ResourceID = "data_precursor"
 
 	ResourceHiveCore ResourceID = "hive_core"
+	ResourceCarbon   ResourceID = "carbon"
+	ResourceTitanite ResourceID = "titanite"
 )
 
 type ModuleSlot string
@@ -94,6 +96,8 @@ const (
 	TileTurret   GridTileType = "turret"
 	TileShipyard GridTileType = "shipyard"
 	TileLab      GridTileType = "lab"
+	TileRefinery GridTileType = "refinery"
+	TileAssembly GridTileType = "assembly"
 )
 
 type ResearchID string
@@ -130,6 +134,7 @@ const (
 type Ring string
 
 const (
+	RingCore       Ring = "CORE"
 	RingFrontier   Ring = "FRONTIER"
 	RingDeepVoid   Ring = "DEEP_VOID"
 	RingOuterArms  Ring = "OUTER_ARMS"
@@ -138,6 +143,8 @@ const (
 
 type ResourceDef struct {
 	ID            ResourceID `json:"id"`
+	Group         string     `json:"group"`             // ore, refined, component, gear or other
+	Unpacks       string     `json:"unpacks,omitempty"` // the module or hull in the crate
 	Name          string     `json:"name"`
 	ShortName     string     `json:"shortName"`
 	VolumePerUnit float64    `json:"volumePerUnit"`
@@ -151,7 +158,7 @@ type ResourceDef struct {
 	MineableIn []SecurityZone `json:"mineableIn"`
 	// GroundIn lists the zones where any planet can hold some of it.
 	GroundIn []SecurityZone `json:"groundIn,omitempty"`
-	// Spread is the share of systems with it in their belts, for each ring outside the Core.
+	// Spread is the share of systems with it in their belts, for each ring.
 	Spread map[Ring]float64 `json:"spread,omitempty"`
 	// Vein and FarVein are the least and most units in an asteroid, near home and past the Frontier.
 	Vein    [2]int `json:"vein,omitempty"`
@@ -257,6 +264,27 @@ type ResearchDef struct {
 	Effects     map[string]float64 `json:"effects,omitempty"`
 	Summary     string             `json:"summary"`
 	EffectLabel string             `json:"effectLabel"`
+}
+
+// RecipeDef is how one thing is made.
+type RecipeDef struct {
+	Makes    ResourceID         `json:"makes"`
+	At       GridTileType       `json:"at"` // the station tile that can make it. Cradle makes everything.
+	Seconds  float64            `json:"seconds"`
+	Needs    map[ResourceID]int `json:"needs"`
+	Requires ResearchID         `json:"requires"`
+}
+
+// ProductionJob is a batch being made, already paid for. Only the first at each place makes progress.
+type ProductionJob struct {
+	ID       int                `json:"id"`
+	Makes    ResourceID         `json:"makes"`
+	Count    int                `json:"count"`
+	Place    string             `json:"place"` // the station
+	SystemID string             `json:"systemId"`
+	Seconds  float64            `json:"seconds"`
+	SecLeft  float64            `json:"secLeft"`
+	Used     map[ResourceID]int `json:"used"` // given back if it is cancelled
 }
 
 // ResearchJob is a project in the queue, already paid for. Only the first one makes progress.
@@ -752,6 +780,16 @@ type ModularStructure struct {
 	RelayRangeLY float64 `json:"relayRangeLY,omitempty"`
 }
 
+// HasTile is true if any tile of the station is of this kind.
+func (s *ModularStructure) HasTile(kind GridTileType) bool {
+	for _, tile := range s.Grid {
+		if tile == kind {
+			return true
+		}
+	}
+	return false
+}
+
 // HasLab is true if any tile of the station is a research lab.
 func (s *ModularStructure) HasLab() bool {
 	for _, tile := range s.Grid {
@@ -960,6 +998,7 @@ type SimStateSnapshot struct {
 	RelayLinks           []RelayLink                          `json:"relayLinks"`
 	FleetShips           []AutomatedShip                      `json:"fleetShips"`
 	UnlockedResearch     []ResearchID                         `json:"unlockedResearch"`
+	Jobs                 []ProductionJob                      `json:"jobs"`
 	ResearchQueue        []ResearchJob                        `json:"researchQueue"`
 	Labs                 int                                  `json:"labs"` // stations speeding up research
 	ActiveMarketPrices   map[ResourceID]MarketQuote           `json:"activeMarketPrices"`

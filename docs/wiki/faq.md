@@ -26,6 +26,12 @@ With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](
 **Why won't the exchange buy any more?**
 You have used your [allowance](trading.md#your-allowance). It refills by 6,000 cr an hour.
 
+**Can I build my own gear?**
+Yes, tier II modules and the Kestrel, in the [Workshop](crafting.md).
+
+**Where are the things I made?**
+In your warehouse in the system where you made them.
+
 **Where did my bought goods go?**
 To your warehouse in the system where you placed the order.
 
@@ -62,6 +68,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Belt** | The asteroids in a system |
 | **Bounty** | A reward for destroying drones, from the game each day or from another player |
 | **BPC** | Blueprint copy: a station design you can build a few times |
+| **Crate** | A module or ship that was made but not unpacked yet, so it can be sold |
 | **Charted** | On your map, so you can jump there |
 | **Colony** | An outpost with people living in it |
 | **Combat mode** | Steering, aiming and firing by hand, on the **Combat** button or `F` |

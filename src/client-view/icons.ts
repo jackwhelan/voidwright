@@ -1,4 +1,4 @@
-import { RESOURCE_LIST } from '../sim-core/catalog';
+import { isMade, RESOURCE_LIST } from '../sim-core/catalog';
 import { GRID_TILE_LIST } from '../sim-core/phase1-catalog';
 import type { GridTileType, ModuleDef } from '../sim-core/types';
 import type { Art } from './art/art';
@@ -19,6 +19,9 @@ const LINES: Record<string, string> = {
   ore: '<path d="M8 4l8 1 4 6-3 8-8 1-5-6 1-6z"/><path d="M8 4l3 7-7 3M11 11l9 0M11 11l-2 9"/>',
   relic: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6l4 6-4 6-4-6z"/>',
   hive_core: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.5"/>',
+  refined: '<path d="M3 16l3-6h12l3 6zM3 16v3h18v-3M7 10l2-4h6l2 4"/>',
+  component: '<rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M5 9H2M5 15H2M22 9h-3M22 15h-3"/>',
+  gear: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
   hull: '<path d="M12 2l3 9 6 6-6 .5L12 21l-3-3.5L3 17l6-6z"/>',
 };
 
@@ -33,8 +36,8 @@ const PORTRAITS: Record<string, [ObjectKind, string, number, number]> = {
 const DRAWN: Record<string, [string, string]> = {};
 for (const res of RESOURCE_LIST) {
   const data = res.id.startsWith('data');
-  DRAWN[res.id] = [LINES[res.id] ?? (data ? LINES.data : LINES.ore), res.color];
-  if (!data) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
+  DRAWN[res.id] = [LINES[res.id] ?? (data ? LINES.data : (LINES[res.group] ?? LINES.ore)), res.color];
+  if (!data && !isMade(res)) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
 }
 for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'hauler']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
 for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles']) {
@@ -51,6 +54,8 @@ const TILE_LINES: Record<GridTileType, string> = {
   shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9V6z"/>',
   turret: '<circle cx="12" cy="15" r="5.5"/><path d="M10.5 10V2M13.5 10V2"/>',
   shipyard: '<path d="M3 4h18M3 20h18M7 4v16M17 4v16"/><path d="M12 7l3 9-3-1.5L9 16z"/>',
+  refinery: '<path d="M4 21V11l5 3v-3l5 3V4h5v17z"/><path d="M8 17.5h2M13 17.5h2M16.5 4V2"/>',
+  assembly: '<path d="M3 20h18M6 20v-4h6v4"/><path d="M17 20v-8l-6-6-4 3M11 6l2-3"/><circle cx="17" cy="11" r="1.6"/>',
   lab: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>',
 };
 for (const t of GRID_TILE_LIST) {

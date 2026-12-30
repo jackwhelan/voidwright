@@ -16,6 +16,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 |---|---|
 | Zones, jumping, fuel, scanning, hazards, black holes, nebulae, lone traders and dead relays | [Space and travel](travel.md) |
 | Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
+| Refining ore, and building parts, modules and ships | [Making things](crafting.md) |
 | Prices, warehouses and player orders | [Trading](trading.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
@@ -23,7 +24,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Outposts, colonies and morale | [Outposts and colonies](colonies.md) |
 | Building stations and jump relays | [Stations](stations.md) |
 | AI miners, haulers and escorts | [AI fleet](fleet.md) |
-| All 21 projects, and how to get data | [Research](research.md) |
+| All 26 projects, and how to get data | [Research](research.md) |
 | Accounts, chat, contracts and sharing | [Multiplayer](multiplayer.md) |
 | Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
 | Every choice at a site or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |

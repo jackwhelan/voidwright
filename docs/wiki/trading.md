@@ -6,13 +6,13 @@ There are two ways to trade: with the **exchange**, which is run by the game, an
 
 Dock at any station with a market and open the **Market** tab.
 
-- It buys Core ores at **40%** of the market price, and everything else at **50%**.
-- It sells only Ferrite, Silicate and Deuterium, at **double** the market price.
+- It buys Core ores at **40%** of the market price, and everything else at **50%**. It does not buy things that pilots [make](crafting.md).
+- It sells only Ferrite, Silicate, Carbon and Deuterium, at **double** the market price.
 - Each unit you sell lowers the price by 0.22 percentage points. Buying raises it by the same.
 - Prices drift back to normal within a few minutes.
 - Prices stay between 65% and 175% of the base price.
 
-**Sell Hold** sells everything except relics and research data, so you can't lose those by accident.
+**Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident.
 
 ### Your allowance
 
@@ -26,13 +26,18 @@ Normal price as a share of the base price:
 |---|---|---|---|
 | Ferrite Ore | 100% | 142% | 160% |
 | Silicate Crystal | 100% | 142% | 160% |
+| Carbon | 100% | 142% | 160% |
 | Deuterium Ice | 100% | 125% | 145% |
+| Titanite | 115% | 92% | 105% |
+| Cobalt | 118% | 95% | 100% |
 | Helion-3 Isotope | 118% | 90% | 105% |
 | Aetherite Alloy | 122% | 115% | 88% |
+| Iridium | 122% | 115% | 90% |
+| Thorium | 122% | 110% | 90% |
 | Precursor Relic | 122% | 115% | 105% |
 | Research data | 100% | 110% | 120% |
 
-So take Helion-3 and Aetherite back to the Core. Ferrite and Silicate fetch more further out, once someone has built a market there. [Colonies](colonies.md) raise ore prices in their system by up to 38 percentage points.
+So take the dearer ores back to the Core. Ferrite, Silicate and Carbon fetch more further out, once someone has built a market there. [Colonies](colonies.md) raise ore prices in their system by up to 38 percentage points.
 
 ## Warehouses
 
@@ -45,7 +50,7 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 
 ## Player orders (multiplayer)
 
-In the **Orders** tab, choose buy or sell, a price for each unit and a quantity.
+In the **Orders** tab, choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
 
 - It trades at once with the best matching orders, always at the price of the order that was already waiting.
 - Whatever is left waits for up to **7 days**, and works while you are offline.

@@ -2468,3 +2468,12 @@ body {
   .vw-encounter-bar { top: 84px; font-size: 11px; }
   .vw-encounter-bar .vw-btn { min-height: 34px; }
 }
+
+/* What a workshop can make. */
+.vw-goods-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.vw-goods-pick { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; text-align: left; font: inherit; font-size: 13px; color: inherit; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; cursor: pointer; }
+.vw-goods-pick:hover { border-color: rgba(76, 201, 192, 0.5); }
+.vw-goods-pick.active { border-color: #4cc9c0; background: rgba(76, 201, 192, 0.12); }
+.vw-goods-pick span { flex: 1; min-width: 0; }
+.vw-goods-pick em { font-style: normal; font-size: 12px; opacity: 0.7; }
+.vw-goods-pick.locked span, .vw-goods-pick.locked .vw-ico { opacity: 0.55; }

@@ -136,10 +136,11 @@ func (w *World) stepResearchLocked(ps *PlayerSession, dt float64) {
 	}
 }
 
-// catchUpResearchLocked covers the time since the player was last saved, when the server was down.
-func (w *World) catchUpResearchLocked(ps *PlayerSession, savedAtMs int64) {
+// catchUpTimersLocked covers the time since the player was last saved, when the server was down.
+func (w *World) catchUpTimersLocked(ps *PlayerSession, savedAtMs int64) {
 	if sec := time.Duration(w.now().UnixMilli()-savedAtMs) * time.Millisecond; savedAtMs > 0 && sec > 0 {
 		w.stepResearchLocked(ps, sec.Seconds())
+		w.stepJobsLocked(ps, sec.Seconds())
 	}
 }
 

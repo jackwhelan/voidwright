@@ -1,0 +1,20 @@
+[
+  {"makes": "plate", "at": "refinery", "seconds": 20, "needs": {"ferrite": 4}, "requires": "basic_refining"},
+  {"makes": "glass", "at": "refinery", "seconds": 20, "needs": {"silicate": 4}, "requires": "basic_refining"},
+  {"makes": "coolant", "at": "refinery", "seconds": 20, "needs": {"deuterium": 3}, "requires": "basic_refining"},
+  {"makes": "alloy", "at": "refinery", "seconds": 45, "needs": {"titanite": 3, "carbon": 4}, "requires": "basic_refining"},
+  {"makes": "fusion_core", "at": "refinery", "seconds": 120, "needs": {"helion3": 4, "coolant": 1}, "requires": "fusion_assembly"},
+  {"makes": "hull_frame", "at": "assembly", "seconds": 90, "needs": {"plate": 4, "carbon": 4, "glass": 1}, "requires": "component_assembly"},
+  {"makes": "circuitry", "at": "assembly", "seconds": 60, "needs": {"glass": 2, "cobalt": 1}, "requires": "component_assembly"},
+  {"makes": "power_unit", "at": "assembly", "seconds": 180, "needs": {"fusion_core": 1, "circuitry": 1}, "requires": "fusion_assembly"},
+  {"makes": "packed_drive_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "circuitry": 2}, "requires": "fusion_assembly"},
+  {"makes": "packed_tank_t2", "at": "assembly", "seconds": 1200, "needs": {"alloy": 3, "coolant": 4}, "requires": "component_assembly"},
+  {"makes": "packed_scanner_t2", "at": "assembly", "seconds": 1200, "needs": {"circuitry": 5, "glass": 3}, "requires": "component_assembly"},
+  {"makes": "packed_shield_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "circuitry": 3}, "requires": "fusion_assembly"},
+  {"makes": "packed_mining_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 1, "circuitry": 2, "glass": 4}, "requires": "fusion_assembly"},
+  {"makes": "packed_autocannon_t2", "at": "assembly", "seconds": 1200, "needs": {"alloy": 5, "power_unit": 1, "circuitry": 2}, "requires": "fusion_assembly"},
+  {"makes": "packed_weapon_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "alloy": 3, "circuitry": 1}, "requires": "fusion_assembly"},
+  {"makes": "packed_lance_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "glass": 5, "circuitry": 2}, "requires": "fusion_assembly"},
+  {"makes": "packed_missiles_t2", "at": "assembly", "seconds": 1200, "needs": {"alloy": 6, "power_unit": 1, "circuitry": 3}, "requires": "fusion_assembly"},
+  {"makes": "packed_kestrel", "at": "shipyard", "seconds": 3600, "needs": {"hull_frame": 10, "circuitry": 3}, "requires": "light_hull_yards"}
+]

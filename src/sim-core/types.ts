@@ -18,7 +18,30 @@ export type ResourceId =
   | 'data_industrial'
   | 'data_combat'
   | 'data_precursor'
-  | 'hive_core';
+  | 'hive_core'
+  | 'carbon'
+  | 'titanite'
+  | 'cobalt'
+  | 'iridium'
+  | 'thorium'
+  | 'plate'
+  | 'glass'
+  | 'coolant'
+  | 'alloy'
+  | 'fusion_core'
+  | 'hull_frame'
+  | 'circuitry'
+  | 'power_unit'
+  | 'packed_drive_t2'
+  | 'packed_tank_t2'
+  | 'packed_scanner_t2'
+  | 'packed_shield_t2'
+  | 'packed_mining_t2'
+  | 'packed_autocannon_t2'
+  | 'packed_weapon_t2'
+  | 'packed_lance_t2'
+  | 'packed_missiles_t2'
+  | 'packed_kestrel';
 
 export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
@@ -32,6 +55,9 @@ export type InsuranceTierId = 'none' | 'near_gulf' | 'deep_frontier' | 'uncharte
 
 export interface ResourceDef {
   id: ResourceId;
+  group: 'ore' | 'refined' | 'component' | 'gear' | 'other';
+  /** The module or hull in the crate. */
+  unpacks?: string;
   /** Whether an exchange sells it. */
   buyable: boolean;
   /** Left out when selling everything. */
@@ -40,8 +66,8 @@ export interface ResourceDef {
   mineableIn: SecurityZone[];
   /** Zones where any planet can hold some of it. */
   groundIn?: SecurityZone[];
-  /** The share of systems with it in their belts, for each ring outside the Core. */
-  spread?: Record<Ring, number>;
+  /** The share of systems with it in their belts, for each ring. */
+  spread?: Partial<Record<Ring | 'CORE', number>>;
   /** The least and most units in an asteroid, near home and past the Frontier. */
   vein?: [number, number];
   farVein?: [number, number];
@@ -610,7 +636,9 @@ export type GridTileType =
   | 'shield'
   | 'turret'
   | 'shipyard'
-  | 'lab';
+  | 'lab'
+  | 'refinery'
+  | 'assembly';
 
 export interface GridTileDef {
   type: GridTileType;
@@ -672,6 +700,11 @@ export type ResearchId =
   | 'fleet_ai'
   | 'deep_refining'
   | 'field_repairs'
+  | 'basic_refining'
+  | 'component_assembly'
+  | 'fusion_assembly'
+  | 'light_hull_yards'
+  | 'freight_handling'
   | 'module_tuning'
   | 'auxiliary_slot'
   | 'signal_triangulation'
@@ -694,7 +727,7 @@ export type ResearchBranch = 'industry' | 'shipwright' | 'exploration' | 'defenc
 
 /** What research can multiply, and what it can allow more of. */
 export type ResearchMultiplier =
-  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain';
+  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime';
 export type ResearchBonus = 'fleetSlots' | 'colonySlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
 
 export interface ResearchDef {
@@ -711,6 +744,30 @@ export interface ResearchDef {
   effects?: Partial<Record<ResearchMultiplier | ResearchBonus, number>>;
   summary: string;
   effectLabel: string;
+}
+
+/** How one thing is made. */
+export interface RecipeDef {
+  makes: ResourceId;
+  /** The station tile that can make it. Cradle makes everything. */
+  at: 'refinery' | 'assembly' | 'shipyard';
+  seconds: number;
+  needs: Partial<Record<ResourceId, number>>;
+  requires: ResearchId;
+}
+
+/** A batch being made, already paid for. Only the first at each place makes progress. */
+export interface ProductionJob {
+  id: number;
+  makes: ResourceId;
+  count: number;
+  /** The station. */
+  place: string;
+  systemId: string;
+  seconds: number;
+  secLeft: number;
+  /** Given back if it is cancelled. */
+  used: Partial<Record<ResourceId, number>>;
 }
 
 /** A project in the queue, already paid for. Only the first one makes progress. */
@@ -946,6 +1003,8 @@ export interface SimStateSnapshot {
   fleetShips: AutomatedShip[];
   unlockedResearch: ResearchId[];
   researchQueue: ResearchJob[];
+  /** What the player's workshops are making. */
+  jobs: ProductionJob[];
   /** Stations speeding up research. */
   labs: number;
   activeMarketPrices: Record<ResourceId, MarketQuote>;
@@ -1044,6 +1103,11 @@ export type SimCommand =
   | { type: 'QUEUE_RESEARCH' | 'CANCEL_RESEARCH'; researchId: ResearchId }
   | { type: 'STUDY_RELIC' }
   | { type: 'FIELD_REPAIR' }
+  /** Makes a batch where the ship is docked. `deep` also makes the parts that are short. */
+  | { type: 'START_JOB'; makes: ResourceId; count: number; deep?: boolean }
+  | { type: 'CANCEL_JOB'; jobId: number }
+  /** Turns a crate from the hold or warehouse here into a module or hull. */
+  | { type: 'UNPACK_GEAR'; resourceId: ResourceId }
   | { type: 'TUNE_SHIP'; slot: TuningSlot; tuningId: string | null }
   | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }

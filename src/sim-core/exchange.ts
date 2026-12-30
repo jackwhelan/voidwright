@@ -1,6 +1,6 @@
 import { RESOURCES } from './catalog';
 import { RESEARCH_TREE } from './phase1-catalog';
-import { RULES } from './rules';
+import { exchangeBuys, RULES } from './rules';
 import type { AutomatedShip, OreReserve, ResearchId, ResourceId, StarSystemDef } from './types';
 import { hydrateStarSystem } from './universe';
 
@@ -23,7 +23,7 @@ export function clampMarketMultiplier(mult: number): number {
 
 /** Prices a sale one unit at a time as the price falls, until the allowance runs out. */
 export function priceSale(resourceId: ResourceId, multiplier: number, units: number, allowance: number) {
-  const base = RESOURCES[resourceId].basePrice * M.exchangeBuys[resourceId];
+  const base = RESOURCES[resourceId].basePrice * exchangeBuys(resourceId);
   let mult = multiplier;
   let total = 0;
   let sold = 0;
@@ -48,7 +48,7 @@ export function pricePurchase(resourceId: ResourceId, multiplier: number, units:
 
 export function goodsVolume(goods: Goods | undefined): number {
   let total = 0;
-  for (const [id, qty] of Object.entries(goods ?? {})) total += qty * (RESOURCES[id as ResourceId]?.volumePerUnit ?? 0);
+  for (const [id, qty] of Object.entries(goods ?? {}) as Array<[ResourceId, number]>) total += qty * (RESOURCES[id]?.volumePerUnit ?? 0);
   return total;
 }
 
@@ -96,14 +96,17 @@ export function getReserve(reserves: Reserves, star: StarSystemDef, resourceId: 
   let found = reserves[star.id];
   if (!found) {
     found = reserves[star.id] = {};
-    for (const [id, max] of Object.entries(getReserveMax(star))) found[id as ResourceId] = { left: max, max };
+    for (const [id, max] of Object.entries(getReserveMax(star)) as Array<[ResourceId, number]>) found[id] = { left: max, max };
   }
+  // Belts can hold ore that they did not when the game was saved.
+  const max = found[resourceId] ? undefined : getReserveMax(star)[resourceId];
+  if (max) found[resourceId] = { left: max, max };
   return found[resourceId];
 }
 
 export function refillReserves(reserves: Reserves, dt: number): void {
   for (const sys of Object.values(reserves)) {
-    for (const r of Object.values(sys)) r.left = Math.min(r.max, r.left + (r.max * F.reserveRefillPerHour * dt) / 3600);
+    for (const r of Object.values(sys) as OreReserve[]) r.left = Math.min(r.max, r.left + (r.max * F.reserveRefillPerHour * dt) / 3600);
   }
 }
 

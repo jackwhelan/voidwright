@@ -66,6 +66,7 @@ Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much a
 - [Outposts](colonies.md) mine a planet for you, for 1,600 cr each in the Core.
 - [AI ships](fleet.md) mine and haul for you.
 - [Stations](stations.md) give you a market, storage or a jump relay wherever you want one.
+- [Making things](crafting.md) turns your ore into tier II modules for less than the shop charges.
 - [Exploring planets](planets.md) with a rover finds ore, data and sealed vaults.
 
 These keep working for **8 hours** after you leave. Research never stops.

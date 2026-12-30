@@ -39,10 +39,11 @@ Miners draw on a deep deposit that is separate from the asteroids you mine. It r
 
 ## Haulers
 
-A hauler takes goods from your outposts, vaults and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics, research data or Hive cores.
+A hauler takes goods from your outposts, vaults and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics, research data, Hive cores or things you [made](crafting.md).
 
 - It does not sell. Collect your goods from the warehouse, or put them up for sale there.
 - Relays between the two systems cut its travel time by 65%.
+- **Freight Handling** research makes the trips of all AI ships 20% shorter.
 - The home system needs a market that you can use.
 
 ## Escorts

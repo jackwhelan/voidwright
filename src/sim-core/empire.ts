@@ -2,7 +2,7 @@ import { damageDrone } from './drones';
 import { researchEffect } from './research';
 import { groundOutput, moraleMult, stepColony } from './expedition';
 import type { PlanetProfile } from './planets';
-import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES } from './catalog';
+import { RESOURCE_IDS as ALL_RESOURCES, RESOURCES, TRADED_IDS } from './catalog';
 import { FLEET_SHIP_DEFS, getOutpostUpgradeMaxLevel } from './phase1-catalog';
 import {
   clampMarketMultiplier,
@@ -15,7 +15,7 @@ import {
   type UpkeepState,
   type Warehouses,
 } from './exchange';
-import { getBaselineMultiplier, RULES } from './rules';
+import { exchangeBuys, getBaselineMultiplier, RULES } from './rules';
 import { hashString } from './prng';
 import type {
   ActiveSystemState,
@@ -123,10 +123,10 @@ export function isRelayLinked(
 }
 
 /** How long an AI ship takes from one system to another. */
-function fleetLegSeconds(a: StarSystemDef, b: StarSystemDef, relays: readonly RelayEnd[]): number {
+function fleetLegSeconds(a: StarSystemDef, b: StarSystemDef, relays: readonly RelayEnd[], haulTime: number): number {
   const r = RULES.fleet;
   const sec = r.haulerLegBaseSec + Math.hypot(a.x - b.x, a.y - b.y) * r.haulerLegPerLYSec;
-  return Math.max(r.haulerLegMinSec, Math.round(sec * (isRelayLinked(a, b, relays) ? r.haulerRelayMult : 1)));
+  return Math.max(r.haulerLegMinSec, Math.round(sec * (isRelayLinked(a, b, relays) ? r.haulerRelayMult : 1) * haulTime));
 }
 
 /** Whether an AI ship is out of work: on its way home for good, or waiting there. */
@@ -140,11 +140,16 @@ function legLeft(ship: AutomatedShip): number {
 }
 
 /** Calls an AI ship off its job. It finishes the trip it is on, flies home with its cargo and waits there. */
-export function recallFleetShip(ship: AutomatedShip, stars: ReadonlyMap<string, StarSystemDef>, relays: readonly RelayEnd[]): void {
+export function recallFleetShip(
+  ship: AutomatedShip,
+  stars: ReadonlyMap<string, StarSystemDef>,
+  relays: readonly RelayEnd[],
+  haulTime: number,
+): void {
   const away = ship.role !== 'hauler' || ship.state === 'transit_out' || ship.state === 'loading';
   let left = legLeft(ship);
   if (away && ship.homeSystemId !== ship.targetSystemId) {
-    left += fleetLegSeconds(stars.get(ship.targetSystemId)!, stars.get(ship.homeSystemId)!, relays);
+    left += fleetLegSeconds(stars.get(ship.targetSystemId)!, stars.get(ship.homeSystemId)!, relays, haulTime);
   }
   ship.state = left > 0 ? 'recalled' : 'parked';
   ship.cycleProgress = 0;
@@ -161,6 +166,7 @@ export function rerouteFleetShip(
   targetId: string,
   stars: ReadonlyMap<string, StarSystemDef>,
   relays: readonly RelayEnd[],
+  haulTime: number,
 ): void {
   const laden = getStorageUsed(ship.cargo) > 0;
   const go = (state: AutomatedShip['state'], sec = ship.cycleDuration) => {
@@ -182,7 +188,7 @@ export function rerouteFleetShip(
     if (!laden) [to, state] = [targetId, 'transit_out'];
   }
   let left = legLeft(ship);
-  if (at !== to) left += fleetLegSeconds(stars.get(at)!, stars.get(to)!, relays);
+  if (at !== to) left += fleetLegSeconds(stars.get(at)!, stars.get(to)!, relays, haulTime);
   else if (left === 0) return laden ? go('unloading', HAULER_UNLOAD_SEC) : go('loading', HAULER_LOAD_SEC); // it is there already
   go(state, left);
 }
@@ -227,7 +233,7 @@ export function getColonyDemandBoost(
   outposts: readonly OutpostState[] = [],
 ): number {
   const d = RULES.colony.demand;
-  const weight = d.weights[resourceId] ?? 0;
+  const weight = (d.weights as Partial<Record<ResourceId, number>>)[resourceId] ?? 0;
   if (weight <= 0 || outposts.length === 0) return 0;
 
   let intensity = 0;
@@ -251,7 +257,7 @@ export function getBaselineMarketMultiplier(
 
 export function createMarketMultipliers(star: StarSystemDef, outposts: readonly OutpostState[]): Record<ResourceId, number> {
   const multipliers = {} as Record<ResourceId, number>;
-  for (const id of ALL_RESOURCES) multipliers[id] = getBaselineMarketMultiplier(star, id, outposts);
+  for (const id of TRADED_IDS) multipliers[id] = getBaselineMarketMultiplier(star, id, outposts);
   return multipliers;
 }
 
@@ -275,12 +281,12 @@ export function getMarketQuotes(
 ): Record<ResourceId, MarketQuote> {
   const market = getOrCreateMarket(markets, star, outposts);
   const out = {} as Record<ResourceId, MarketQuote>;
-  for (const id of ALL_RESOURCES) {
+  for (const id of TRADED_IDS) {
     const mult = clampMarketMultiplier(
       market.multipliers[id] ?? getBaselineMarketMultiplier(star, id, outposts),
     );
     const base = RESOURCES[id].basePrice * mult;
-    const sellPrice = Math.max(1, Math.floor(base * RULES.market.exchangeBuys[id]));
+    const sellPrice = Math.max(1, Math.floor(base * exchangeBuys(id)));
     const buyPrice = Math.ceil(base * RULES.market.exchangeSells);
     out[id] = { sellPrice, buyPrice, multiplier: Number(mult.toFixed(2)) };
   }
@@ -295,7 +301,7 @@ export function nudgeMarketTowardColonyDemand(
   factor = RULES.colony.demand.growthNudge,
 ): void {
   const market = getOrCreateMarket(markets, star, outposts);
-  for (const id of ALL_RESOURCES) {
+  for (const id of TRADED_IDS) {
     const base = getBaselineMarketMultiplier(star, id, outposts);
     const cur = market.multipliers[id] ?? base;
     if (base > cur) {
@@ -389,6 +395,8 @@ export interface EmpireMacroContext {
   unlockedResearch: readonly ResearchId[];
   /** Everything that links relays. */
   relays: readonly RelayEnd[];
+  /** What research does to the length of AI ship trips. */
+  haulTime: number;
   warehouses: Warehouses;
   reserves: Reserves;
   upkeep: UpkeepState;
@@ -515,7 +523,7 @@ export function stepEmpireMacro(ctx: EmpireMacroContext, dt: number): void {
   for (const market of ctx.markets.values()) {
     const star = ctx.stars.get(market.systemId);
     if (!star) continue;
-    for (const id of ALL_RESOURCES) {
+    for (const id of TRADED_IDS) {
       const base = getBaselineMarketMultiplier(star, id, ctx.outposts);
       const cur = market.multipliers[id] ?? base;
       market.multipliers[id] = clampMarketMultiplier(cur + (base - cur) * Math.min(1, RULES.market.reversionPerSec * dt));
@@ -675,7 +683,7 @@ function stepAutomatedShip(
   }
 
   if (ship.role === 'hauler') {
-    const legSeconds = fleetLegSeconds(starA, starB, ctx.relays);
+    const legSeconds = fleetLegSeconds(starA, starB, ctx.relays, ctx.haulTime);
 
     if (ship.state === 'idle' || ship.state === 'mining' || ship.state === 'patrolling') {
       ship.state = 'loading';

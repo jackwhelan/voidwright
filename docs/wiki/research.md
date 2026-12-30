@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 21 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 26 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -29,6 +29,9 @@ See [where to find each kind of data](mining.md#research-data).
 | **Deposit Analysis** | 1 | +10% mining speed | 20 Industrial | – |
 | **Autonomous Fleet Cores** | 2 | AI Miners and the Shipyard Bay | 60 Industrial | Deposit Analysis |
 | **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 2 more colonies | 160 Industrial | Autonomous Fleet Cores |
+| **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
+| **Component Assembly** | 2 | Make hull frames, circuitry, tank II and scanner II, and the Assembly Plant tile | 60 Industrial | Basic Refining |
+| **Fusion Assembly** | 3 | Make fusion cores, power units and the other tier II modules | 120 Industrial, 40 Survey | Component Assembly |
 
 ### Shipwright
 
@@ -37,6 +40,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Field Repairs** | 1 | Repair in space with Ferrite | 20 Industrial | – |
 | **Module Tuning** | 1 | Tune drives, shields, lasers and weapons | 20 Industrial | – |
 | **Auxiliary Slot** | 2 | One extra fitting | 40 Industrial, 20 Combat | Module Tuning |
+| **Light Hull Yards** | 2 | Build the Kestrel | 60 Industrial | Component Assembly |
 
 ### Exploration
 
@@ -69,6 +73,7 @@ See [where to find each kind of data](mining.md#research-data).
 
 | Project | Tier | Gives | Data | Needs first |
 |---|---|---|---|---|
+| **Freight Handling** | 1 | AI ship trips take 20% less time | 20 Industrial | – |
 | **Brokerage** | 1 | Warehouses hold 50% more, and 20 more market orders | 10 Industrial, 10 Survey | – |
 | **Phase-Fold Jump Relays** | 2 | Jump Relay station tile (-65% fuel, -70% travel time) | 40 Survey, 20 Industrial | Brokerage |
 | **Automated Freight** | 2 | AI Haulers | 60 Industrial | Brokerage, Autonomous Fleet Cores |
@@ -81,4 +86,5 @@ See [where to find each kind of data](mining.md#research-data).
 | Building an empire | Automated Extraction Rigs, then Closed-Loop Colony Domes |
 | Exploring | Signal Triangulation, then Survey Probes |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
+| Making things | Basic Refining, then Component Assembly |
 | Trading | Brokerage, then Phase-Fold Jump Relays |

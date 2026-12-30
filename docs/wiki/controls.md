@@ -51,6 +51,7 @@ Opens when you dock. **Close** puts it away so you can look around while you sta
 | Tab | What it is for | Needs |
 |---|---|---|
 | **Market** | Buy, sell and store goods | Market |
+| **Workshop** | [Make parts, modules and ships](crafting.md), and unpack crates | Cradle, or a Refinery, Assembly Plant or Shipyard |
 | **Fitting** | Buy, swap and tune modules | Market |
 | **Shipyard** | Buy hulls and AI ships | Shipyard |
 | **Service** | Fuel, repairs and insurance | Market |

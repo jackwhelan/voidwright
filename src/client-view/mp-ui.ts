@@ -1,6 +1,7 @@
 import { starById, starsNear } from '../sim-core/galaxy';
 import { chartedStars } from './starmap';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
@@ -148,6 +149,7 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
     .filter((o) => o.systemId === here)
     .sort(
       (a, b) =>
+        goodsRank(a.resourceId) - goodsRank(b.resourceId) ||
         RESOURCE_LIST.findIndex((r) => r.id === a.resourceId) - RESOURCE_LIST.findIndex((r) => r.id === b.resourceId) ||
         a.side.localeCompare(b.side) ||
         (a.side === 'sell' ? a.price - b.price : b.price - a.price),
@@ -193,7 +195,7 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
       <div class="vw-card-title">Place an Order</div>
       <div class="vw-form-grid">
         <select id="mp-ord-side" class="vw-input"><option value="buy">Buy</option><option value="sell">Sell</option></select>
-        <select id="mp-ord-res" class="vw-input">${RESOURCE_LIST.map((r) => `<option value="${r.id}">${escapeHtml(r.shortName)}</option>`).join('')}</select>
+        <select id="mp-ord-res" class="vw-input">${goodsOptions()}</select>
         <input id="mp-ord-price" class="vw-input" type="number" min="1" value="12" placeholder="Price" />
         <input id="mp-ord-qty" class="vw-input" type="number" min="1" value="10" placeholder="Qty" />
       </div>
@@ -335,7 +337,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
         <input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title" />
         <select id="mp-ctr-kind" class="vw-input"><option value="haul">Haul</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
         <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
-        <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${RESOURCE_LIST.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}</select>
+        <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${goodsOptions()}</select>
         <input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" />
         <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" aria-label="Reward in credits" />
         <input id="mp-ctr-collateral" class="vw-input" type="number" min="0" placeholder="Collateral cr (optional)" aria-label="Collateral in credits" />

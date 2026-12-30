@@ -107,6 +107,7 @@ export const OBJECT_KINDS = [
   'ferrite', 'silicate', 'deuterium', 'helion3', 'aetherite', 'relic', 'hive_core',
   // The tiles of a player's station, two units wide, and the gun that turns on a turret tile.
   'st_core', 'st_reactor', 'st_relay', 'st_vault', 'st_market', 'st_shield', 'st_turret', 'st_shipyard', 'st_lab', 'st_gun',
+  'carbon', 'titanite', 'cobalt', 'iridium', 'thorium', 'st_refinery', 'st_assembly',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -248,6 +249,20 @@ vec3 q=p;q.y=abs(p.y)-.70;m=U(m,vec2(bx(q-vec3(0,0,.02),vec3(.86,.12,.22),.03),0
 m=U(m,vec2(el(p-vec3(-.38,.34,-.12),vec3(.42,.42,.44)),7.));m=U(m,vec2(length(vec2(length(p.xy-vec2(-.38,.34))-.43,p.z+.12))-.06,0.));m=U(m,vec2(bx(p-vec3(.40,.36,.0),vec3(.34,.38,.20),.04),0.));m=U(m,vec2(bx(p-vec3(.40,.36,.22),vec3(.20,.05,.02),.01),2.));m=U(m,vec2(bx(p-vec3(-.42,-.52,-.04),vec3(.34,.24,.16),.03),12.));vec3 q=p-vec3(.38,-.44,.22);q.yz=mat2(.85,.53,-.53,.85)*q.yz;m=U(m,vec2(max(abs(length(q-vec3(0,0,.42))-.52)-.025,q.z-.10)*.9,0.));m=U(m,vec2(cap(q,vec3(0),vec3(0,0,.26),.03),2.));m=U(m,vec2(cap(p,vec3(.38,-.44,-.2),vec3(.38,-.44,.14),.08),1.));
 #elif K==34
 m=vec2(cz(p-vec3(0,0,.16),.30,.12)-.03,1.);m=U(m,vec2(bx(p-vec3(.02,0,.30),vec3(.34,.26,.14),.05),0.));m=U(m,vec2(bx(p-vec3(-.10,0,.45),vec3(.10,.10,.02),.01),2.));vec3 q=p;q.y=abs(p.y)-.15;m=U(m,vec2(cx(q-vec3(.68,0,.32),.055,.42),1.));m=U(m,vec2(cx(q-vec3(1.06,0,.32),.085,.07),0.));m=U(m,vec2(cx(q-vec3(1.14,0,.32),.05,.02),2.));
+#elif K==35
+m=vec2(max(poly(p*vec3(1.,1.,1.2),11.,.84),-poly(p-vec3(-.5,.45,.55),12.,.38))*.8,14.);m=U(m,vec2(poly(p-vec3(.55,-.45,.25),13.,.36)*.9,14.));m=U(m,vec2(poly(p-vec3(.25,.6,.2),14.,.24)*.9,14.));
+#elif K==36
+m=vec2(poly(p,15.,.78)*.9,4.);for(int i=0;i<4;i++){float f=float(i);vec3 q=p-vec3(.05,-.51+.34*f,.30+.10*h1(f));q.xz=mat2(.92,.39,-.39,.92)*q.xz;m=U(m,vec2(bx(q,vec3(.58-.12*abs(f-1.5),.10,.34),.02),13.));}
+#elif K==37
+m=vec2(poly(p,16.,.76)*.9,4.);for(int i=0;i<7;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+31.),h1(f+35.),h1(f+39.)*.8+.4)-.5),q=p-d*.70;q.xy=mat2(cos(f),sin(f),-sin(f),cos(f))*q.xy;q.yz=mat2(.8,.6,-.6,.8)*q.yz;m=U(m,vec2(bx(q,vec3(.15+.08*h1(f+3.)),.01),5.));}
+#elif K==38
+m=vec2(poly((p+vec3(0,0,.2))*vec3(1,1,1.3),17.,.74)*.7,14.);for(int i=0;i<7;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+41.),h1(f+45.),h1(f+49.)*.7+.55)-.5);m.x=min(m.x,9.);m=U(m,vec2(length(p-d*(.60+.1*h1(f)))-.17-.09*h1(f+6.),13.));}
+#elif K==39
+float r=poly(p,18.,.84),g=9.;for(int i=0;i<9;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+51.),h1(f+55.),h1(f+59.)*.8+.35)-.5);r=max(r,.17-length(p-d*.82));g=min(g,length(p-d*.75)-.115);}m=U(vec2(r*.8,14.),vec2(g,2.));
+#elif K==40
+vec3 q=p-vec3(-.30,.28,.05);m=U(m,vec2(cz(q,.42,.42)-.03,0.));m=U(m,vec2(length(vec2(length(q.xy)-.45,q.z-.10))-.04,2.));m=U(m,vec2(cz(q-vec3(0,0,.44),.22,.06),1.));m=U(m,vec2(cz(q-vec3(0,0,.50),.13,.03),2.));q=p-vec3(.50,.36,.0);m=U(m,vec2(cz(q,.24,.34)-.02,12.));q=p-vec3(.48,-.42,.0);m=U(m,vec2(bx(q,vec3(.32,.30,.24),.03),1.));m=U(m,vec2(bx(q-vec3(0,0,.25),vec3(.20,.05,.02),.01),2.));m=U(m,vec2(cap(p,vec3(-.62,-.62,.12),vec3(.30,-.62,.12),.07),1.));m=U(m,vec2(cap(p,vec3(-.62,-.44,.12),vec3(.30,-.44,.12),.07),0.));
+#elif K==41
+m=U(m,vec2(bx(p-vec3(0,.30,.04),vec3(.78,.38,.24),.03),0.));float i=clamp(floor(p.x/.5+.5),-1.,1.);m=U(m,vec2(bx(p-vec3(i*.5,.30,.30),vec3(.14,.26,.05),.02),9.));m=U(m,vec2(bx(p-vec3(0,-.46,-.10),vec3(.80,.22,.08),.02),1.));m=U(m,vec2(bx(vec3(p.x,abs(p.y+.46)-.20,p.z),vec3(.76,.02,.02),.01),2.));m=U(m,vec2(bx(p-vec3(i*.5,-.46,.06),vec3(.13,.13,.09),.02),12.));m=U(m,vec2(cap(p,vec3(.25,.05,.34),vec3(.25,-.30,.52),.05),7.));m=U(m,vec2(cap(p,vec3(.25,-.30,.52),vec3(.25,-.46,.28),.04),0.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}

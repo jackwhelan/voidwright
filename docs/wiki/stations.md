@@ -28,12 +28,14 @@ Ore can come from your hold, your warehouse, outposts and stations in that syste
 | **Trade Exchange Core** | MKT | Trading, fuel, repairs, fitting, warehouse | 1,600 cr | 10 Silicate | -2 | 1 | – |
 | **Aegis Shield Pylon** | SHD | 280 shield | 1,100 cr | 12 Silicate | -2 | Any | – |
 | **Defense Turret Array** | TUR | 28 damage a second to drones | 1,350 cr | 14 Ferrite | -2 | Any | – |
-| **Automated Shipyard Bay** | SYD | Hulls and AI ships | 2,600 cr | 20 Ferrite, 12 Silicate | -3 | 1 | Autonomous Fleet Cores |
+| **Automated Shipyard Bay** | SYD | Hulls and AI ships, and [building the Kestrel](crafting.md) | 2,600 cr | 20 Ferrite, 12 Silicate | -3 | 1 | Autonomous Fleet Cores |
 | **Research Lab** | LAB | 10% faster research | 4,000 cr | 20 Silicate, 10 Deuterium | -3 | 1 | – |
+| **Refinery** | REF | [Makes refined goods](crafting.md#refined-goods) | 2,200 cr | 24 Ferrite, 12 Carbon | -2 | 1 | Basic Refining |
+| **Assembly Plant** | ASM | [Makes components and modules](crafting.md#components) | 3,400 cr | 24 Ferrite, 12 Silicate, 8 Titanite | -3 | 1 | Component Assembly |
 
 In space you see each tile as it is: turning guns on a turret, a glowing reactor, rings of light from a relay. All turrets of a station fire at the drone nearest to the station, up to 400 units away.
 
-Anyone may dock at a public station. **Fuel, repairs, fitting and trading all need a Market tile.** Hulls and AI ships need a Shipyard.
+Anyone may dock at a public station. **Fuel, repairs, fitting and trading all need a Market tile.** Hulls and AI ships need a Shipyard. Making things needs a Refinery, an Assembly Plant or a Shipyard, but no market.
 
 ## Useful designs
 
@@ -43,6 +45,8 @@ Anyone may dock at a public station. **Fuel, repairs, fitting and trading all ne
 | Relay | Core, Reactor, Relay | 5,900 cr, 20 Ferrite, 23 Silicate, 10 Deuterium |
 | Relay and market | Core, Reactor, Relay, Market | 7,500 cr, 20 Ferrite, 33 Silicate, 10 Deuterium |
 | Research lab | Core, Reactor, Lab | 6,700 cr, 20 Ferrite, 28 Silicate, 10 Deuterium |
+| Factory | Core, Reactor, Refinery, Assembly Plant | 8,300 cr, 68 Ferrite, 20 Silicate, 12 Carbon, 8 Titanite |
+| Factory and market | Core, 2 Reactors, Refinery, Assembly Plant, Market | 10,800 cr, 68 Ferrite, 38 Silicate, 12 Carbon, 8 Titanite |
 
 ## Jump relays
 
@@ -57,7 +61,7 @@ New stations are **public** and free. In **Empire → Summary** you can:
 - Set a station to **private**. Others can no longer dock there or use its relay.
 - Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set Toll**.
 
-If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline.
+If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline. Pilots who [make things](crafting.md) at that station pay the same share of the item's value.
 
 ## Recycling
 

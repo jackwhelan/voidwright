@@ -34,6 +34,7 @@ type PlayerSession struct {
 	FleetShips        []catalog.AutomatedShip
 	UnlockedResearch  []catalog.ResearchID
 	ResearchQueue     []catalog.ResearchJob
+	Jobs              []catalog.ProductionJob
 	Events            []catalog.TelemetryEvent
 	StatsTracker      catalog.StatsTracker
 	MilestonesFlags   map[string]bool
@@ -339,6 +340,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.Warehouses != nil {
 					ps.Warehouses = saved.Warehouses
 				}
+				if saved.Jobs != nil {
+					ps.Jobs = saved.Jobs
+				}
 				if saved.ExchangeAllowance != nil {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
@@ -358,7 +362,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.players[ps.ID] = ps
 	}
 	for id, ms := range savedAt {
-		w.catchUpResearchLocked(w.players[id], ms)
+		w.catchUpTimersLocked(w.players[id], ms)
 	}
 	w.upgradeOrdersLocked(ctx)
 	return w.loadHistory(ctx)
@@ -374,6 +378,7 @@ type persistedPlayerState struct {
 	FleetShips        []catalog.AutomatedShip               `json:"fleetShips"`
 	UnlockedResearch  []catalog.ResearchID                  `json:"unlockedResearch"`
 	ResearchQueue     []catalog.ResearchJob                 `json:"researchQueue"` // nil in saves from before research took time
+	Jobs              []catalog.ProductionJob               `json:"jobs,omitempty"`
 	SavedAtMs         int64                                 `json:"savedAtMs,omitempty"`
 	StatsTracker      catalog.StatsTracker                  `json:"statsTracker"`
 	MilestonesFlags   map[string]bool                       `json:"milestonesFlags"`
@@ -441,6 +446,7 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		FleetShips:        make([]catalog.AutomatedShip, 0),
 		UnlockedResearch:  make([]catalog.ResearchID, 0),
 		ResearchQueue:     make([]catalog.ResearchJob, 0),
+		Jobs:              make([]catalog.ProductionJob, 0),
 		Events:            make([]catalog.TelemetryEvent, 0),
 		MilestonesFlags:   make(map[string]bool),
 		BountyKills:       make(map[string]int),
@@ -603,6 +609,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		FleetShips:        ps.FleetShips,
 		UnlockedResearch:  ps.UnlockedResearch,
 		ResearchQueue:     ps.ResearchQueue,
+		Jobs:              ps.Jobs,
 		SavedAtMs:         w.now().UnixMilli(),
 		StatsTracker:      ps.StatsTracker,
 		MilestonesFlags:   ps.MilestonesFlags,
@@ -815,7 +822,7 @@ func marketBaseline(star catalog.StarSystemDef, resID catalog.ResourceID, colony
 // nudgeMarketTowardDemandLocked raises prices partway at once when a colony grows.
 func (w *World) nudgeMarketTowardDemandLocked(sysID string) {
 	mm, demand := w.marketLocked(sysID), w.colonyDemandLocked()[sysID]
-	for _, rid := range catalog.ResourceOrder {
+	for _, rid := range catalog.TradedOrder {
 		if base := marketBaseline(w.stars[sysID], rid, demand); base > mm[rid] {
 			mm[rid] = catalog.ClampMarketMultiplier(mm[rid] + (base-mm[rid])*catalog.Rules.Colony.Demand.GrowthNudge)
 		}
@@ -828,7 +835,7 @@ func (w *World) marketLocked(sysID string) map[catalog.ResourceID]float64 {
 		return mm
 	}
 	mm, demand := make(map[catalog.ResourceID]float64), w.colonyDemandLocked()[sysID]
-	for _, rid := range catalog.ResourceOrder {
+	for _, rid := range catalog.TradedOrder {
 		mm[rid] = marketBaseline(w.stars[sysID], rid, demand)
 	}
 	w.markets[sysID] = mm
@@ -844,8 +851,8 @@ func (w *World) quoteLocked(sysID string, rid catalog.ResourceID) catalog.Market
 }
 
 func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catalog.MarketQuote {
-	out := make(map[catalog.ResourceID]catalog.MarketQuote, len(catalog.ResourceOrder))
-	for _, rid := range catalog.ResourceOrder {
+	out := make(map[catalog.ResourceID]catalog.MarketQuote, len(catalog.TradedOrder))
+	for _, rid := range catalog.TradedOrder {
 		out[rid] = w.quoteLocked(sysID, rid)
 	}
 	return out
@@ -1166,6 +1173,7 @@ func (w *World) stepMacroLocked(dt float64) {
 			ps.OfflineSec += dt
 		}
 		w.stepResearchLocked(ps, dt)
+		w.stepJobsLocked(ps, dt)
 		if working[id] = ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600; working[id] {
 			w.stepPlayerOutpostsLocked(ps, dt)
 		}
@@ -1173,7 +1181,7 @@ func (w *World) stepMacroLocked(dt float64) {
 	demand := w.colonyDemandLocked()
 	for sysID, mm := range w.markets {
 		star := w.stars[sysID]
-		for _, rid := range catalog.ResourceOrder {
+		for _, rid := range catalog.TradedOrder {
 			base := marketBaseline(star, rid, demand[sysID])
 			mm[rid] = catalog.ClampMarketMultiplier(mm[rid] + (base-mm[rid])*math.Min(1, catalog.Rules.Market.ReversionPerSec*dt))
 		}

@@ -235,6 +235,12 @@ type GameRules struct {
 		TuneCredits    int64   `json:"tuneCredits"`
 		RelicSignals   int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
+	Production struct {
+		FeeShare       float64 `json:"feeShare"`       // of the value of everything a job makes on the way
+		CradleTimeMult float64 `json:"cradleTimeMult"` // Cradle is slower than a station's own tiles
+		LineSize       int     `json:"lineSize"`       // jobs a player can have at one place
+		MaxBatch       int     `json:"maxBatch"`
+	} `json:"production"`
 }
 
 var (
@@ -242,6 +248,7 @@ var (
 	ships        = mustLoad[shipData]("ships.json")
 	tileList     = mustLoad[[]GridTileDef]("stations.json")
 	researchList = mustLoad[[]ResearchDef]("research.json")
+	recipeList   = mustLoad[[]RecipeDef]("recipes.json")
 
 	Rules = mustLoad[GameRules]("rules.json")
 
@@ -253,6 +260,8 @@ var (
 	GridTiles         = index(tileList, func(d GridTileDef) GridTileType { return d.Type })
 	Tunings           = index(ships.Tunings, func(d TuningDef) string { return d.ID })
 	ResearchTree      = index(researchList, func(d ResearchDef) ResearchID { return d.ID })
+
+	Recipes = index(recipeList, func(d RecipeDef) ResourceID { return d.Makes })
 
 	// TuningSlots are the slots in the order of ships.json, so results never depend on map order.
 	TuningSlots = func() []string {
@@ -274,6 +283,9 @@ var (
 		return out
 	}()
 )
+
+// TradedOrder is ResourceOrder without what the exchange does not trade.
+var TradedOrder = slices.DeleteFunc(slices.Clone(ResourceOrder), func(id ResourceID) bool { return Resources[id].Made() })
 
 func init() {
 	if err := validate(); err != nil {
@@ -325,7 +337,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceCarbon, ResourceTitanite} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -342,6 +354,12 @@ func validate() error {
 		if len(r.MineableIn) > 0 && (r.Vein[0] <= 0 || r.FarVein[0] <= 0 || r.Vein[1] < r.Vein[0] || r.FarVein[1] < r.FarVein[0] || r.Spread[RingFarReaches] <= 0) {
 			return fmt.Errorf("ore %q needs vein sizes and a spread", id)
 		}
+		if !slices.Contains([]string{"ore", "refined", "component", "gear", "other"}, r.Group) || (len(r.MineableIn) > 0) != (r.Group == "ore") {
+			return fmt.Errorf("resource %q is in the wrong group", id)
+		}
+		if r.Made() {
+			continue
+		}
 		if p := Rules.Market.ExchangeBuys[id]; p <= 0 || p >= Rules.Market.ExchangeSells {
 			return fmt.Errorf("the exchange must buy %q for less than it sells it for", id)
 		}
@@ -355,13 +373,16 @@ func validate() error {
 	if g := Rules.Galaxy; g.CellLY <= 0 || len(g.CrossingsLY) != int(g.Arms) || len(Rules.Map.PlanetWeights) != 10 {
 		return fmt.Errorf("the galaxy needs a crossing for each arm and a weight for 1 to 10 planets")
 	}
-	for _, ring := range []Ring{RingFrontier, RingDeepVoid, RingOuterArms, RingFarReaches} {
+	for _, ring := range []Ring{RingCore, RingFrontier, RingDeepVoid, RingOuterArms, RingFarReaches} {
 		if Resources[ResourceDeuterium].Spread[ring] < 1 {
 			return fmt.Errorf("every system needs deuterium, so that nobody is stranded")
 		}
 	}
 	for _, zone := range securityZones {
-		for id := range Resources {
+		for id, r := range Resources {
+			if r.Made() {
+				continue
+			}
 			m := Rules.Market.Baselines[zone][id]
 			if m < Rules.Market.MultiplierMin || m > Rules.Market.MultiplierMax {
 				return fmt.Errorf("market baseline for %q in %s is missing or out of range", id, zone)
@@ -369,7 +390,7 @@ func validate() error {
 		}
 	}
 	for zone := range Rules.Market.Baselines {
-		if len(Rules.Market.Baselines[zone]) != len(Resources) {
+		if len(Rules.Market.Baselines[zone]) != len(Resources)-len(Recipes) {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
@@ -424,7 +445,7 @@ func validate() error {
 			return fmt.Errorf("fleet ship %q is missing or incomplete", role)
 		}
 	}
-	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab} {
+	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly} {
 		tile, ok := GridTiles[id]
 		if !ok {
 			return fmt.Errorf("station tile %q is missing", id)
@@ -445,6 +466,9 @@ func validate() error {
 		}
 	}
 	if err := validateResearch(ResearchTree); err != nil {
+		return err
+	}
+	if err := validateRecipes(); err != nil {
 		return err
 	}
 	if err := validateTunings(); err != nil {
@@ -469,7 +493,7 @@ func validate() error {
 
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
-	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain"}
+	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime"}
 	bonuses     = []string{"fleetSlots", "colonySlots", "scanPasses", "marketOrders", "relicSignals"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}

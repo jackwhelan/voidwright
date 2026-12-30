@@ -88,7 +88,7 @@
     "powerDelta": -3,
     "requiresResearch": "fleet_ai",
     "maxPerStructure": 1,
-    "description": "Unlocks commissioning AI Miners, Haulers & Escorts directly in this system."
+    "description": "Commissions AI Miners, Haulers & Escorts in this system, and builds ships twice as fast as Cradle."
   },
   {
     "type": "lab",
@@ -100,5 +100,29 @@
     "powerDelta": -3,
     "maxPerStructure": 1,
     "description": "Speeds up your research by 10%, for up to 5 stations with a lab."
+  },
+  {
+    "type": "refinery",
+    "name": "Refinery",
+    "short": "REF",
+    "color": "#f0b95e",
+    "costCredits": 2200,
+    "costOre": { "ferrite": 24, "carbon": 12 },
+    "powerDelta": -2,
+    "requiresResearch": "basic_refining",
+    "maxPerStructure": 1,
+    "description": "Turns ore into plate, glass, coolant, alloy and fusion cores, twice as fast as Cradle."
+  },
+  {
+    "type": "assembly",
+    "name": "Assembly Plant",
+    "short": "ASM",
+    "color": "#7fd0a8",
+    "costCredits": 3400,
+    "costOre": { "ferrite": 24, "silicate": 12, "titanite": 8 },
+    "powerDelta": -3,
+    "requiresResearch": "component_assembly",
+    "maxPerStructure": 1,
+    "description": "Builds hull frames, circuitry, power units and modules, twice as fast as Cradle."
   }
 ]
