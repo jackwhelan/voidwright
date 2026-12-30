@@ -361,10 +361,9 @@ func (w *World) destroyDroneLocked(inst *SystemInstance, idx int, killer *Player
 		return wr.Origin == "drone" && math.Hypot(wr.X-dr.X, wr.Y-dr.Y) <= catalog.Drones.WreckMergeRange
 	})
 	if near < 0 {
-		w.nextWreckID++
 		near = len(inst.State.Wrecks)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-			ID: fmt.Sprintf("wreck-%d", w.nextWreckID), Name: dr.Name + " Wreck",
+			ID: w.genID("wreck"), Name: dr.Name + " Wreck",
 			Origin: "drone", X: dr.X, Y: dr.Y, Cargo: loot, CreatedAt: w.simTime,
 		})
 	} else {
@@ -736,10 +735,9 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	inCore := lostIn.Security == catalog.SecurityCore
 
 	if !inCore && len(p.Cargo) > 0 {
-		w.nextWreckID++
 		inst := w.ensureSystem(lostIn.ID)
 		inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{
-			ID: fmt.Sprintf("wreck-player-%d", w.nextWreckID), Name: ps.Callsign + " Wreck",
+			ID: w.genID("wreck-player"), Name: ps.Callsign + " Wreck",
 			Origin: "player", X: p.X, Y: p.Y, Cargo: p.Cargo, CreatedAt: w.simTime,
 		})
 		p.Cargo = make(map[catalog.ResourceID]int)

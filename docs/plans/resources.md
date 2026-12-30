@@ -2,7 +2,9 @@
 
 [Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](economy.md#4-things-to-make).
 
-## What is wrong today
+The spread and refill times of today's 5 ores are **built**. The 8 new ores are not.
+
+## What was wrong
 
 Checked against the map generator:
 
@@ -80,9 +82,9 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 - **Planets** can hold rare ores too, shown by a mineral scan.
 - The location is worth money: sell it with a Chart contract.
 
-## Decisions for you
+## Decisions made
 
-| # | Question | Recommendation | What it means |
+| # | Question | Decision | What it means |
 |---|---|---|---|
 | 1 | Is 8 new ores right? | **Yes, 13 in total** | Fewer is simpler to learn. More would need uses that don't exist yet. |
 | 2 | Can AI miners and outposts dig very rare ores? | **Decided: only by hand** | Exploring in person stays worthwhile. AI miners and outposts can still dig every ore up to rare. |
@@ -92,16 +94,16 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 
 ## Technical approach
 
-- **Data.** `mineableIn` in `resources.json` becomes a chance for each ring, plus vein size and refill time.
+- **Data.** `resources.json` has a chance for each ring (`spread`), vein sizes and `refillHours`.
 - **Generation.** Each system rolls its ores from the seed, using a separate random sequence so planets and stars don't move. Both engines must agree, and the parity test will cover it.
-- **Existing systems** get new asteroids once. Saved mining progress there is reset.
+- **Existing systems** got new asteroids. An asteroid that was partly mined keeps what was left, up to its new size.
 - **Secrecy.** Players know the map's seed, so very rare ores must be placed with the server's secret, as planet surfaces are. Otherwise anyone could look them up.
 - **Cost.** Slow refills need a saved time for each used-up vein. That is small, and only for visited systems.
 - **Interface.** The market, orders and cargo lists need grouping by rarity once there are 13 ores.
 
 ## Build steps
 
-1. Uneven spread and new refill times for today's 5 ores, with common ores further out.
+1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
 2. Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
 3. Very rare ores, their hints, and tier 4 gear.
 4. Neutronium, with tier 5.

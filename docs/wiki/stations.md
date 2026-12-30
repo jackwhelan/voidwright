@@ -46,16 +46,16 @@ Anyone may dock at a public station. **Fuel, repairs, fitting and trading all ne
 
 ## Jump relays
 
-Needs **Phase-Fold Jump Relays** research. One relay is enough: it links straight to Cradle Prime at any distance, and to every other relay you can use. See [how relay jumps work](travel.md#jump-relays).
+Needs **Phase-Fold Jump Relays** research. It links to Cradle Prime and to every other relay you can use, up to **150 LY** away. Within 150 LY of Cradle one relay is enough. Further out you need a chain. See [how relay jumps work](travel.md#jump-relays).
 
-A relay in the system also lets you found [colonies](colonies.md) outside the Core.
+A relay in the system also lets you found [colonies](colonies.md) outside the Core, if it is joined to Cradle, directly or through other relays.
 
 ## Access, tolls and tax (multiplayer)
 
 New stations are **public** and free. In **Empire → Summary** you can:
 
 - Set a station to **private**. Others can no longer dock there or use its relay.
-- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount, then press the access button. That button also switches between public and private, so press it twice to change only the toll.
+- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set Toll**.
 
 If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline.
 

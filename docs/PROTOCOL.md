@@ -2,8 +2,10 @@
 
 ## Transport Overview
 - **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
-- **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
+- **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. `&map=1` says that the client makes version 1 of the galaxy map itself. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
 - **Frame Limit:** 64 KB max per WS message; server-side token-bucket rate limiter (30/s sustained, burst 60).
+- **Connections:** The server pings every 20 s and closes a connection it has not heard from for 60 s. Browsers answer by themselves. A player can have 5 connections; a sixth closes the oldest.
+- **Sign-in limit:** `/api/auth/*` allows 20 requests in a row per network address, then one every 10 s; otherwise `429`. The address comes from `X-Forwarded-For` only when the request arrives from a loopback or private address, such as a reverse proxy.
 
 ## HTTP Endpoints
 | Method | Path | Purpose |
@@ -11,7 +13,7 @@
 | `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
 | `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
-| `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot) → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
@@ -33,12 +35,12 @@ The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward
 
 | Kind | Terms | Completed when |
 | :--- | :--- | :--- |
-| `haul` | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which is transferred to the issuer |
+| `haul` | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which goes to the issuer's warehouse in that system |
 | `bounty` | `quantity` drones | Paid automatically on the final kill in the target system after accepting (no `COMPLETE_CONTRACT`) |
 | `chart` | target uncharted by the issuer | Assignee has charted the target; the issuer receives the chart |
 | `escort` | target differs from the issuer's system | Assignee and issuer are both in the target system |
 
-Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract.
+Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract. Only open and accepted contracts are sent; each player can have 10 posted. A player can hold 20 blueprint copies (`MINT_BPC`).
 
 #### Market Orders
 Each player has a warehouse in every system with a market. Goods never move between systems by themselves.
@@ -87,6 +89,9 @@ Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
+  - With `map` equal to the server's map version, the snapshot has no `knownStars` and no `clusters`. The client makes them from `worldSeed` with the same generator (`src/sim-core/galaxy.ts`). Any other client gets the systems within 350 LY of Cradle and the ones it has charted, and new ones as it charts them. Raise `MAP_VERSION` in both engines whenever the generator changes.
+  - `multiplayer.discoveries` lists who first charted systems within 150 LY of the player.
+  - A structure with a new relay has `relayRangeLY`. Without it, the relay is from before the limit and links at any distance.
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`). Only for clients that connected without `d=1`
 - `delta`: what changed since the last one (see [Deltas](#deltas))
 - `surface`: the open planet as this player knows it: `{ planetId, width, height, known, tiles, features, passes, epoch, settlements }`

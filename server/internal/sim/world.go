@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
 	"math"
 	"math/rand"
@@ -89,6 +90,7 @@ type World struct {
 	store            *store.Queue // nil if nothing is saved
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
+	starIndex        universe.StarIndex
 	clusters         []catalog.ClusterSummary
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
@@ -106,7 +108,6 @@ type World struct {
 	frameNo          int64                  // counts BeginFrame
 	sysFeeds         map[string]*systemFeed // systems someone is watching
 	nextProjID       int64
-	nextWreckID      int64
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
@@ -115,6 +116,8 @@ type World struct {
 	surfaceSecret    string
 	planets          map[string]*planetData // worked out when first needed
 	openedVaults     map[string]bool        // planet ID -> emptied for good
+	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
+	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 }
 
@@ -122,17 +125,14 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if tickHz <= 0 {
 		tickHz = 20
 	}
-	uni := universe.GenerateArchipelago(worldSeed, catalog.Rules.Map.CellRadius)
-	starList := make([]catalog.StarSystemDef, 0, len(uni.Stars))
-	for _, s := range uni.Stars {
-		starList = append(starList, s)
-	}
+	uni := universe.GenerateGalaxy(worldSeed)
 	w := &World{
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
 		tickHz:           tickHz,
 		stars:            uni.Stars,
-		starList:         starList,
+		starList:         uni.List,
+		starIndex:        uni.Index,
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
 		players:          make(map[string]*PlayerSession),
@@ -150,7 +150,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		chat:             make([]catalog.ChatMessage, 0),
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
-		nextWreckID:      1,
+		newRelics:        make(map[string]int),
 	}
 	if st != nil {
 		w.store = store.NewQueue(st)
@@ -179,6 +179,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if w.store == nil {
 		return nil
 	}
+	// Any failure here stops the server. Opening without, say, the contracts would lose what is held in them.
 	deltas, err := w.store.LoadAllSystemDeltas(ctx)
 	if err != nil {
 		return err
@@ -189,30 +190,34 @@ func (w *World) loadFromStore(ctx context.Context) error {
 			continue
 		}
 		var d catalog.SystemDelta
-		if json.Unmarshal([]byte(js), &d) == nil {
-			w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
-			for _, id := range d.OpenedVaultIDs {
-				w.openedVaults[id] = true
-			}
+		if err := json.Unmarshal([]byte(js), &d); err != nil {
+			slog.Error("a saved system cannot be read and starts fresh", "system", sysID, "err", err)
+			continue
+		}
+		universe.CatchUpBelts(star, &d, w.now().UnixMilli())
+		w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
+		for _, id := range d.OpenedVaultIDs {
+			w.openedVaults[id] = true
 		}
 	}
-	if disc, err := w.store.LoadDiscoveries(ctx); err == nil {
-		w.discoveries = disc
+	if w.discoveries, err = w.store.LoadDiscoveries(ctx); err != nil {
+		return err
 	}
-	if ss, err := w.store.LoadSharedStructures(ctx); err == nil {
-		w.sharedStructures = ss
+	if w.sharedStructures, err = w.store.LoadSharedStructures(ctx); err != nil {
+		return err
 	}
-	if ord, err := w.store.LoadOpenMarketOrders(ctx); err == nil {
-		w.orders = ord
+	if w.orders, err = w.store.LoadOpenMarketOrders(ctx); err != nil {
+		return err
 	}
-	if ct, err := w.store.LoadContracts(ctx); err == nil {
-		w.contracts = ct
+	if w.contracts, err = w.store.LoadContracts(ctx); err != nil {
+		return err
 	}
-	if bp, err := w.store.LoadBPCs(ctx); err == nil {
-		w.bpcs = bp
+	if w.bpcs, err = w.store.LoadBPCs(ctx); err != nil {
+		return err
 	}
-	if ch, err := w.store.LoadRecentChat(ctx, 50); err == nil {
-		w.chat = ch
+	w.saved("chat", w.store.PruneChat(ctx, time.Now().AddDate(0, 0, -30).UnixMilli()))
+	if w.chat, err = w.store.LoadRecentChat(ctx, 50); err != nil {
+		return err
 	}
 
 	// Restore players (including IN_TRANSIT jumps surviving restart!)
@@ -225,7 +230,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
-			if json.Unmarshal([]byte(r.StateJSON), &saved) == nil {
+			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {
+				// Joining as a beginner would overwrite what is left of the save.
+				slog.Error("a player's save cannot be read, so they cannot join until it is repaired", "player", r.ID, "err", err)
+				continue
+			} else {
 				ps.CurrentSystemID = saved.CurrentSystemID
 				savedAt[r.ID] = saved.SavedAtMs
 				ps.Player = saved.Player
@@ -348,11 +357,11 @@ func defaultEquipped() map[catalog.ModuleSlot]string {
 
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 	charted := make(map[string]bool)
-	for _, s := range w.stars {
+	w.starIndex.Near(0, 0, coreReachLY, func(s catalog.StarSystemDef, _ float64) {
 		if s.Security == catalog.SecurityCore {
 			charted[s.ID] = true
 		}
-	}
+	})
 	sys := w.ensureSystem(catalog.CoreHomeSystemID)
 	var sel *string
 	if len(sys.State.Asteroids) > 0 {
@@ -416,9 +425,20 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 	return js, nil
 }
 
-// SetPlayerOnline records one connection opening or closing. A player may hold several
-// at once, and only leaves the world when the last closes; mid-combat the ship then
-// stays behind for combatLingerSec.
+// DropNewPlayer undoes RegisterNewPlayer when the account could not be stored.
+func (w *World) DropNewPlayer(id string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	delete(w.players, id)
+}
+
+// PlayerCount is how many players this world knows, online or not.
+func (w *World) PlayerCount() int {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	return len(w.players)
+}
+
 // HasPlayer reports whether this world knows the player.
 func (w *World) HasPlayer(playerID string) bool {
 	w.mu.RLock()
@@ -427,6 +447,9 @@ func (w *World) HasPlayer(playerID string) bool {
 	return ok
 }
 
+// SetPlayerOnline records one connection opening or closing. A player may hold several
+// at once, and only leaves the world when the last closes; mid-combat the ship then
+// stays behind for combatLingerSec.
 func (w *World) SetPlayerOnline(playerID string, online bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -505,9 +528,19 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 		return
 	}
 	txID := w.genID("tx")
-	if err := w.store.RecordLedgerTx(ctx, txID, reason, entries, time.Now().UnixMilli()); err == nil {
+	if w.saved("ledger", w.store.RecordLedgerTx(ctx, txID, reason, entries, time.Now().UnixMilli())) {
 		w.ledgerTxTotal++
 	}
+}
+
+// saved reports whether something reached the database. Failures are logged, at most every ten
+// seconds, because a database that is down fails many times a second.
+func (w *World) saved(what string, err error) bool {
+	if err != nil && time.Since(w.storeErrAt) > 10*time.Second {
+		w.storeErrAt = time.Now()
+		slog.Error("could not save to the database", "what", what, "err", err)
+	}
+	return err == nil
 }
 
 func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
@@ -551,7 +584,8 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		return
 	}
 	stateJS, transitJS := w.marshalPlayerState(ps)
-	_ = w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli())
+	// A save that fails is tried again with the next flush.
+	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
@@ -601,6 +635,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		ReturnedDroneIDs:    returnedDrones,
 		Charted:             true,
 		AsteroidAmounts:     astAmounts,
+		AsteroidsAt:         w.now().UnixMilli(),
 		DestroyedDroneIDs:   destroyed,
 		SalvagedDerelictIDs: salvaged,
 		ReturnedDerelictIDs: returned,
@@ -610,7 +645,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		delta.Wrecks = make([]catalog.WreckEntity, 0)
 	}
 	js, _ := json.Marshal(delta)
-	_ = w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli())
+	w.saved("system", w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli()))
 }
 
 // WaitForSaves returns once everything saved so far is in the database.
@@ -765,24 +800,26 @@ func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catal
 	return out
 }
 
-func (w *World) relayLinksLocked(playerID string) ([]catalog.RelayLink, map[string]bool) {
-	relaySys := make(map[string]bool)
-	for _, st := range w.sharedStructures {
-		if !st.HasJumpRelay {
-			continue
+// relayEndsLocked lists the systems with a relay a player can use. True marks a relay from before
+// links had a limit, or the anchor at Cradle Prime: those still reach each other at any distance.
+func (w *World) relayEndsLocked(playerID string) map[string]bool {
+	ends := make(map[string]bool)
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
+			ends[st.SystemID] = ends[st.SystemID] || st.RelayRangeLY == 0
 		}
-		if st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID {
-			relaySys[st.SystemID] = true
-		}
 	}
-	if len(relaySys) == 0 {
-		return make([]catalog.RelayLink, 0), relaySys
+	if len(ends) > 0 {
+		ends[catalog.CoreHomeSystemID] = true
 	}
-	relaySys[catalog.CoreHomeSystemID] = true
-	ids := make([]string, 0, len(relaySys))
-	for id := range relaySys {
-		ids = append(ids, id)
-	}
+	return ends
+}
+
+// relayLinksLocked lists every pair of relays that are linked.
+func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
+	ends := w.relayEndsLocked(playerID)
+	ids := slices.Sorted(maps.Keys(ends))
 	links := make([]catalog.RelayLink, 0)
 	for i := 0; i < len(ids); i++ {
 		for j := i + 1; j < len(ids); j++ {
@@ -791,13 +828,27 @@ func (w *World) relayLinksLocked(playerID string) ([]catalog.RelayLink, map[stri
 			if !okA || !okB {
 				continue
 			}
-			links = append(links, catalog.RelayLink{
-				FromSystemID: a.ID, ToSystemID: b.ID,
-				DistanceLY: math.Hypot(a.X-b.X, a.Y-b.Y),
-			})
+			if ly := starDist(a, b); ly <= catalog.Rules.Travel.RelayRangeLY || (ends[a.ID] && ends[b.ID]) {
+				links = append(links, catalog.RelayLink{FromSystemID: a.ID, ToSystemID: b.ID, DistanceLY: ly})
+			}
 		}
 	}
-	return links, relaySys
+	return links
+}
+
+// relayNetworkLocked is every system that relays join to Cradle Prime, through others if need be.
+func (w *World) relayNetworkLocked(playerID string) map[string]bool {
+	links := w.relayLinksLocked(playerID)
+	joined := map[string]bool{catalog.CoreHomeSystemID: true}
+	for grown := true; grown; {
+		grown = false
+		for _, l := range links {
+			if joined[l.FromSystemID] != joined[l.ToSystemID] {
+				joined[l.FromSystemID], joined[l.ToSystemID], grown = true, true, true
+			}
+		}
+	}
+	return joined
 }
 
 func (w *World) Step(dt float64) {
@@ -926,11 +977,11 @@ func (w *World) refillBeltsLocked(mining map[string]map[string]bool) {
 			continue
 		}
 		inst.nextRefill = w.simTime + beltRefillSec
-		if universe.ReplenishSystemAsteroids(&inst.State, mining[sysID]) {
+		changed, full := universe.ReplenishSystemAsteroids(&inst.State, mining[sysID], int(w.simTime/beltRefillSec))
+		if changed {
 			w.saveSystemDeltaLocked(context.Background(), sysID)
-		} else {
-			inst.beltFull = len(mining[sysID]) == 0
 		}
+		inst.beltFull = full && len(mining[sysID]) == 0
 	}
 }
 

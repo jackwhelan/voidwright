@@ -441,7 +441,7 @@ func parityTables(seed uint32) object {
 		deploy = append(deploy, catalog.OutpostDeployCost(z))
 	}
 	jumps := [][3]int{}
-	for _, ly := range []float64{0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8} {
+	for _, ly := range []float64{0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150} {
 		jumps = append(jumps, [3]int{
 			catalog.ComputeJumpDurationSec(ly, false, false),
 			catalog.ComputeJumpDurationSec(ly, true, false),
@@ -466,8 +466,30 @@ func parityTables(seed uint32) object {
 			nests[slot] = append(nests[slot], galaxy.nestSiteLocked(slot, number))
 		}
 	}
+	whole := universe.GenerateGalaxy(seed)
+	samples, sum := object{}, 0.0
+	for i, s := range whole.List {
+		sum += math.Abs(s.X) + math.Abs(s.Y) + float64(s.HazardLevel)
+		if i%100 != 0 {
+			continue
+		}
+		h := universe.HydrateStarSystem(s, nil)
+		drones, veins, planets := []string{}, []string{}, []string{}
+		for _, d := range h.Drones {
+			drones = append(drones, string(d.Variant))
+		}
+		for _, a := range h.Asteroids {
+			veins = append(veins, fmt.Sprintf("%s:%d", a.ResourceID, a.MaxAmount))
+		}
+		for _, p := range h.Planets {
+			planets = append(planets, fmt.Sprintf("%s:%s", p.PrimaryResource, p.SecondaryResource))
+		}
+		samples[s.ID] = []any{s.Name, s.X, s.Y, s.Region, s.Trait, s.HazardType, s.HazardLevel, universe.RelicsIn(&h),
+			strings.Join(drones, ","), strings.Join(veins, ","), strings.Join(planets, ",")}
+	}
 	return object{
-		"nests": nests, "boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
+		"nests":  nests, "boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
 	}
 }

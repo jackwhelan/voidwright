@@ -71,7 +71,8 @@ func OutpostUpgradeCost(track OutpostUpgradeTrack, currentLevel, buildPercent in
 
 func ComputeJumpDurationSec(distanceLY float64, isGulfCrossing bool, relayLinked bool) int {
 	r := Rules.Travel
-	raw := r.DurationBaseSec + r.DurationPerLY*math.Pow(math.Max(0, distanceLY), r.DurationExponent)
+	raw := r.DurationBaseSec + r.DurationPerLY*math.Pow(math.Max(0, math.Min(distanceLY, r.SteadyFromLY)), r.DurationExponent) +
+		r.SteadySecPerLY*math.Max(0, distanceLY-r.SteadyFromLY)
 	if isGulfCrossing {
 		raw += r.GulfExtraSec
 	}

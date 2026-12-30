@@ -87,8 +87,8 @@ func TestHaulContractRequiresDelivery(t *testing.T) {
 	if got := worker.Cargo[catalog.ResourceFerrite]; got != 2 {
 		t.Fatalf("worker cargo = %d, want 2", got)
 	}
-	if got := w.players["issuer"].Player.Cargo[catalog.ResourceFerrite]; got != 10 {
-		t.Fatalf("issuer cargo = %d, want 10", got)
+	if got := w.players["issuer"].Warehouses["core-0"][catalog.ResourceFerrite]; got != 10 {
+		t.Fatalf("issuer has %d in the warehouse there, want 10", got)
 	}
 	refuse(t, w, "worker", cmd("COMPLETE_CONTRACT")) // no double payout
 	refuse(t, w, "issuer", cmd("CANCEL_CONTRACT"))

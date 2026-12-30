@@ -116,6 +116,8 @@ body {
   font-weight: 600;
   font-size: 13px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vw-cluster-meta {
@@ -123,7 +125,14 @@ body {
   font-size: 11px;
   color: var(--text-secondary);
   white-space: nowrap;
+  overflow: hidden; /* the first to give way when the bar is full */
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+}
+
+.vw-brand-group > :not(.vw-location),
+.vw-topbar > :not(.vw-brand-group) {
+  flex-shrink: 0;
 }
 
 .vw-badge {
@@ -785,6 +794,27 @@ body {
   padding-right: 2px;
 }
 
+.vw-star-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  margin-bottom: 4px;
+}
+.vw-star-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vw-route ol {
+  margin: 4px 0;
+  padding-left: 20px;
+  font-size: 12px;
+}
+.vw-route li {
+  margin: 2px 0;
+}
+
 .vw-contact-row {
   display: flex;
   align-items: center;
@@ -1224,6 +1254,19 @@ body {
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-muted);
+}
+
+@media (max-width: 1400px) {
+  .vw-phase-tag,
+  .vw-cluster-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .vw-logo {
+    display: none;
+  }
 }
 
 @media (max-width: 1140px) {

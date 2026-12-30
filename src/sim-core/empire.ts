@@ -31,7 +31,8 @@ import type {
   ResourceId,
   StarSystemDef,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity, systemScale } from './universe';
+import { starById } from './galaxy';
+import { CORE_HOME_SYSTEM_ID, isResourceMineableInSecurity, oresIn, systemScale } from './universe';
 
 export { clampMarketMultiplier };
 
@@ -57,22 +58,31 @@ function normalizeAngle(a: number): number {
   return out;
 }
 
-export function getActiveRelaySystemIds(structures: readonly ModularStructure[]): Set<string> {
-  const relaySystems = new Set<string>();
+/**
+ * The systems with a relay. True marks a relay from before links had a limit, or the anchor at
+ * Cradle Prime: those still reach each other at any distance.
+ */
+function relayEnds(structures: readonly ModularStructure[]): Map<string, boolean> {
+  const ends = new Map<string, boolean>();
   for (const st of structures) {
-    if (st.hasJumpRelay) relaySystems.add(st.systemId);
+    if (st.hasJumpRelay) ends.set(st.systemId, Boolean(ends.get(st.systemId)) || !st.relayRangeLY);
   }
-  if (relaySystems.size === 0) return relaySystems;
-  relaySystems.add(CORE_HOME_SYSTEM_ID);
-  return relaySystems;
+  if (ends.size > 0) ends.set(CORE_HOME_SYSTEM_ID, true);
+  return ends;
 }
 
-export function isSystemInRelayNetwork(
-  systemId: string,
-  structures: readonly ModularStructure[],
-): boolean {
-  const active = getActiveRelaySystemIds(structures);
-  return active.size >= 2 && active.has(systemId);
+/** Whether relays join a system to Cradle Prime, through others if need be. */
+export function isSystemInRelayNetwork(systemId: string, links: readonly RelayLink[]): boolean {
+  const joined = new Set([CORE_HOME_SYSTEM_ID]);
+  for (let grown = true; grown; ) {
+    grown = false;
+    for (const l of links) {
+      if (joined.has(l.fromSystemId) === joined.has(l.toSystemId)) continue;
+      joined.add(l.fromSystemId).add(l.toSystemId);
+      grown = true;
+    }
+  }
+  return links.length > 0 && joined.has(systemId);
 }
 
 /**
@@ -83,34 +93,31 @@ export function computeRelayLinks(
   structures: readonly ModularStructure[],
   stars: ReadonlyMap<string, StarSystemDef>,
 ): RelayLink[] {
-  const relaySystemIds = getActiveRelaySystemIds(structures);
-  if (relaySystemIds.size < 2) return [];
-
-  const ids = Array.from(relaySystemIds).sort();
+  const ends = relayEnds(structures);
+  const ids = [...ends.keys()].sort();
   const links: RelayLink[] = [];
   for (let i = 0; i < ids.length; i++) {
     for (let j = i + 1; j < ids.length; j++) {
       const a = stars.get(ids[i]);
       const b = stars.get(ids[j]);
       if (!a || !b) continue;
-      links.push({
-        fromSystemId: a.id,
-        toSystemId: b.id,
-        distanceLY: Math.hypot(a.x - b.x, a.y - b.y),
-      });
+      const distanceLY = Math.hypot(a.x - b.x, a.y - b.y);
+      if (distanceLY > RULES.travel.relayRangeLY && !(ends.get(a.id) && ends.get(b.id))) continue;
+      links.push({ fromSystemId: a.id, toSystemId: b.id, distanceLY });
     }
   }
   return links;
 }
 
 export function isRelayLinked(
-  systemA: string,
-  systemB: string,
+  a: StarSystemDef,
+  b: StarSystemDef,
   structures: readonly ModularStructure[],
 ): boolean {
-  if (systemA === systemB) return false;
-  const active = getActiveRelaySystemIds(structures);
-  return active.size >= 2 && active.has(systemA) && active.has(systemB);
+  if (a.id === b.id) return false;
+  const ends = relayEnds(structures);
+  if (!ends.has(a.id) || !ends.has(b.id)) return false;
+  return Boolean(ends.get(a.id) && ends.get(b.id)) || Math.hypot(a.x - b.x, a.y - b.y) <= RULES.travel.relayRangeLY;
 }
 
 export function isResourceMineableInSystem(resourceId: ResourceId, star: StarSystemDef): boolean {
@@ -123,7 +130,7 @@ function findStar(
 ): StarSystemDef | undefined {
   return typeof (stars as ReadonlyMap<string, StarSystemDef>).get === 'function'
     ? (stars as ReadonlyMap<string, StarSystemDef>).get(systemId)
-    : (stars as readonly StarSystemDef[]).find((s) => s.id === systemId);
+    : starById(stars as readonly StarSystemDef[], systemId);
 }
 
 export function hasSystemMarket(
@@ -501,6 +508,12 @@ function stepAutomatedShip(
   let iters = 0;
 
   if (ship.role === 'miner') {
+    if (!getReserve(ctx.reserves, starB, ship.resourceId)) {
+      // What it was sent for is not there, as happened to some when ore was spread out.
+      const old = RESOURCES[ship.resourceId].name;
+      ship.resourceId = oresIn(starB)[0];
+      ctx.pushEvent('warn', `${ship.name} found no ${old} in ${starB.name}, and digs ${RESOURCES[ship.resourceId].name} there instead.`);
+    }
     if (!isResourceMineableInSystem(ship.resourceId, starB)) {
       ship.state = 'idle';
       ship.cycleProgress = 0;
@@ -585,7 +598,7 @@ function stepAutomatedShip(
 
   if (ship.role === 'hauler') {
     const distLY = Math.hypot(starA.x - starB.x, starA.y - starB.y);
-    const relayBoost = isRelayLinked(starA.id, starB.id, ctx.structures);
+    const relayBoost = isRelayLinked(starA, starB, ctx.structures);
     const legSeconds = Math.max(
       RULES.fleet.haulerLegMinSec,
       Math.round(
@@ -626,9 +639,9 @@ function stepAutomatedShip(
         let freeVol = ship.cargoCapacity - getStorageUsed(ship.cargo);
         const pullFromStorage = (storage: Partial<Record<ResourceId, number>>) => {
           const keys: ResourceId[] = [];
-          if (ship.resourceId !== 'relic') keys.push(ship.resourceId);
+          if (!RESOURCES[ship.resourceId].keep) keys.push(ship.resourceId);
           for (const k of ALL_RESOURCES) {
-            if (k !== ship.resourceId && k !== 'relic') keys.push(k);
+            if (k !== ship.resourceId && !RESOURCES[k].keep) keys.push(k);
           }
           for (const rid of keys) {
             const avail = storage[rid] ?? 0;

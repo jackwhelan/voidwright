@@ -142,12 +142,15 @@ type Store interface {
 	LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error)
 
 	SaveContract(ctx context.Context, c catalog.ContractItem) error
+	// LoadContracts returns those that are still open or accepted.
 	LoadContracts(ctx context.Context) ([]catalog.ContractItem, error)
 
 	SaveBPC(ctx context.Context, ownerID string, b catalog.BlueprintCopy, gridJSON string, createdAtMs int64) error
 	LoadBPCs(ctx context.Context) (map[string][]catalog.BlueprintCopy, error)
 
 	AppendChat(ctx context.Context, m catalog.ChatMessage) error
+	// PruneChat deletes messages from before a time.
+	PruneChat(ctx context.Context, beforeMs int64) error
 	LoadRecentChat(ctx context.Context, limit int) ([]catalog.ChatMessage, error)
 }
 

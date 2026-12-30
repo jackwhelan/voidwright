@@ -230,7 +230,7 @@ func NewSurface(p *Profile, pl catalog.PlanetBody, zone catalog.SecurityZone) *S
 
 	var extra []catalog.ResourceID
 	for _, id := range catalog.ResourceOrder {
-		if catalog.IsResourceMineableInSecurity(id, zone) {
+		if slices.Contains(catalog.Resources[id].GroundIn, zone) {
 			extra = append(extra, id)
 		}
 	}

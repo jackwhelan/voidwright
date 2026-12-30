@@ -4,7 +4,7 @@ Your ship is a **hull** with six **modules** in it. Modules move with you when y
 
 ## Hulls
 
-Bought in the **Shipyard** tab. You keep every hull you buy and can swap at any shipyard.
+Bought in the **Shipyard** tab. You keep every hull you buy and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** |
 |---|---|---|---|---|
@@ -109,7 +109,9 @@ If your ship is destroyed outside the Core, you lose the hull and its fitted mod
 | Core Emergency Tow Only | 12 LY | Free |
 | Near-Gulf Underwriting | 28 LY | 12% of ship value |
 | Deep Frontier Policy | 48 LY | 28% of ship value |
-| Uncharted Void Syndicate Bond | Any distance | 48% of ship value |
+| Uncharted Void Syndicate Bond | 350 LY | 48% of ship value |
+| Outer Arms Charter | 1,000 LY | 70% of ship value |
+| Far Reaches Pledge | Any distance | 90% of ship value |
 
 - Ship value is the price of your current hull and fitted modules, and counts as at least 400 cr.
 - A policy pays out **once**. Buy it again after a loss.

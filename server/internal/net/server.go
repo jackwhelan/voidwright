@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/netip"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -17,6 +20,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 type Envelope struct {
@@ -32,6 +36,7 @@ type Server struct {
 	store       store.Store
 	authSvc     *auth.Service
 	limiter     *auth.TokenBucket
+	signIns     *auth.TokenBucket // by network address
 	shardName   string
 	corsOrigins string
 	startedAt   time.Time
@@ -44,7 +49,15 @@ type Server struct {
 	logger      *slog.Logger
 }
 
+// maxConnections is how many devices and tabs one player can have open at once.
+const maxConnections = 5
+
+// idleTimeout closes a connection that has not even answered a ping, such as that of a phone
+// that lost its signal. Browsers answer pings by themselves.
+var idleTimeout = time.Minute
+
 type wsClient struct {
+	number   int64 // counts up, to tell which is oldest
 	conn     *websocket.Conn
 	playerID string
 	callsign string
@@ -53,6 +66,7 @@ type wsClient struct {
 	done     chan struct{} // closed on disconnect; send is never closed, as other goroutines may still enqueue
 	closed   atomic.Bool
 	feed     *sim.Feed   // for clients that ask for changes only; nil sends whole snapshots
+	hasMap   bool        // makes the map itself, so it is not sent one
 	ready    atomic.Bool // has been sent the welcome that changes build on
 }
 
@@ -65,6 +79,7 @@ func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, c
 		store:       st,
 		authSvc:     authSvc,
 		limiter:     auth.NewTokenBucket(30, 60),
+		signIns:     auth.NewTokenBucket(1.0/6, 20),
 		shardName:   shardName,
 		corsOrigins: corsOrigins,
 		startedAt:   time.Now(),
@@ -86,14 +101,62 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", s.handleHealth)
 	mux.HandleFunc("/api/status", s.handleStatus)
-	mux.HandleFunc("/api/auth/guest", s.handleGuestAuth)
-	mux.HandleFunc("/api/auth/register", s.handleRegister)
-	mux.HandleFunc("/api/auth/login", s.handleLogin)
+	mux.HandleFunc("/api/auth/guest", s.limitSignIns(s.handleGuestAuth))
+	mux.HandleFunc("/api/auth/register", s.limitSignIns(s.handleRegister))
+	mux.HandleFunc("/api/auth/login", s.limitSignIns(s.handleLogin))
 	mux.HandleFunc("/api/admin/credits", s.handleAdminCredits)
 	mux.HandleFunc("/api/admin/economy", s.handleAdminEconomy)
 	mux.HandleFunc("/metrics", s.handleMetrics)
 	mux.HandleFunc("/ws", s.handleWS)
 	return s.withCORS(mux)
+}
+
+// addressOf is where a request came from. Only a reverse proxy on the same machine or private
+// network is believed when it says who it forwards for.
+func addressOf(r *http.Request) string {
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	ip, err := netip.ParseAddr(host)
+	if err != nil {
+		return host
+	}
+	if ip = ip.Unmap(); ip.IsLoopback() || ip.IsPrivate() {
+		hops := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+		if client, err := netip.ParseAddr(strings.TrimSpace(hops[len(hops)-1])); err == nil {
+			ip = client.Unmap()
+		}
+	}
+	if ip.Is6() { // one household has a whole /64 of these
+		home, _ := ip.Prefix(64)
+		return home.String()
+	}
+	return ip.String()
+}
+
+// limitSignIns slows down guessing passwords and making pilots in bulk.
+func (s *Server) limitSignIns(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.signIns.Allow(addressOf(r)) {
+			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "too many attempts: wait a minute and try again"})
+			return
+		}
+		next(w, r)
+	}
+}
+
+// createPlayer adds a new pilot to the world and the database, or to neither.
+func (s *Server) createPlayer(ctx context.Context, callsign, passwordHash string) (pid, token string, err error) {
+	pid = fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
+	stateJS, _ := s.world.RegisterNewPlayer(pid, callsign)
+	token = s.authSvc.IssueToken(pid, callsign)
+	err = s.store.CreatePlayer(ctx, store.PlayerRecord{
+		ID: pid, Callsign: callsign, PasswordHash: passwordHash, TokenHash: auth.HashToken(token),
+		CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: stateJS,
+		UpdatedAtMs: time.Now().UnixMilli(),
+	})
+	if err != nil {
+		s.world.DropNewPlayer(pid)
+	}
+	return pid, token, err
 }
 
 // appOrigins are what the Android and iOS apps send as their origin. No website can use them.
@@ -191,16 +254,9 @@ func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	pid := fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
-	stateJS, _ := s.world.RegisterNewPlayer(pid, cs)
-	tok := s.authSvc.IssueToken(pid, cs)
-	rec := store.PlayerRecord{
-		ID: pid, Callsign: cs, TokenHash: auth.HashToken(tok),
-		CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: stateJS,
-		UpdatedAtMs: time.Now().UnixMilli(),
-	}
-	if err := s.store.CreatePlayer(r.Context(), rec); err != nil {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+	pid, tok, err := s.createPlayer(r.Context(), cs, "")
+	if err != nil {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
@@ -233,6 +289,11 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	// Upgrade guest if Bearer token matches existing player. The callsign stays the one the guest already has.
 	if hdr := r.Header.Get("Authorization"); strings.HasPrefix(hdr, "Bearer ") {
 		if pid, current, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil && strings.EqualFold(current, cs) {
+			// Whoever holds a session of a pilot with a password must not be able to change it.
+			if rec, err := s.store.GetPlayerByID(r.Context(), pid); err != nil || rec.PasswordHash != "" {
+				writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already registered"})
+				return
+			}
 			cs = current
 			tok := s.authSvc.IssueToken(pid, cs)
 			if err := s.store.UpdatePlayerAuth(r.Context(), pid, pwHash, auth.HashToken(tok)); err == nil {
@@ -242,14 +303,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	pid := fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
-	stateJS, _ := s.world.RegisterNewPlayer(pid, cs)
-	tok := s.authSvc.IssueToken(pid, cs)
-	err = s.store.CreatePlayer(r.Context(), store.PlayerRecord{
-		ID: pid, Callsign: cs, PasswordHash: pwHash, TokenHash: auth.HashToken(tok),
-		CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: stateJS,
-		UpdatedAtMs: time.Now().UnixMilli(),
-	})
+	pid, tok, err := s.createPlayer(r.Context(), cs, pwHash)
 	if err != nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
 		return
@@ -283,7 +337,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 // closeSignInAgain tells the client its saved login no longer works, so it should ask the player to sign in.
 const closeSignInAgain = 4001
 
-func rejectLogin(conn *websocket.Conn) {
+// If the pilot does exist, their save could not be read at start-up. The client must then keep the
+// login, which is all a guest has, and try again later.
+func (s *Server) rejectLogin(conn *websocket.Conn, pid string) {
+	if _, err := s.store.GetPlayerByID(context.Background(), pid); err == nil {
+		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseTryAgainLater, "save unavailable"), time.Now().Add(time.Second))
+		_ = conn.Close()
+		return
+	}
 	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeSignInAgain, "sign in again"), time.Now().Add(time.Second))
 	_ = conn.Close()
 }
@@ -304,7 +365,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	if token != "" {
 		pid, cs, verr := s.authSvc.VerifyToken(token)
 		if verr != nil || !s.world.HasPlayer(pid) {
-			rejectLogin(conn)
+			s.rejectLogin(conn, pid)
 			return
 		}
 		client.playerID = pid
@@ -328,7 +389,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(env.Payload, &payload)
 		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
 		if verr != nil || !s.world.HasPlayer(pid) {
-			rejectLogin(conn)
+			s.rejectLogin(conn, pid)
 			return
 		}
 		client.playerID = pid
@@ -336,13 +397,12 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.SetReadDeadline(time.Time{})
 	}
 
+	client.hasMap = r.URL.Query().Get("map") == strconv.Itoa(universe.MapVersion)
 	if r.URL.Query().Get("d") == "1" {
 		client.feed = &sim.Feed{PlayerID: client.playerID}
 	}
 	s.world.SetPlayerOnline(client.playerID, true)
-	s.mu.Lock()
-	s.clients[client] = true
-	s.mu.Unlock()
+	s.addClient(client)
 
 	go client.writeLoop()
 	s.sendWelcome(client)
@@ -374,7 +434,7 @@ func (s *Server) snapshotJSON(playerID string, includeStatic bool) (json.RawMess
 }
 
 func (s *Server) sendWelcome(c *wsClient) {
-	snap, err := s.snapshotJSON(c.playerID, true)
+	snap, err := s.snapshotJSON(c.playerID, !c.hasMap)
 	if err != nil {
 		return
 	}
@@ -441,6 +501,26 @@ func (s *Server) HandleBroadcast(ev sim.BroadcastEvent) {
 	}
 }
 
+// addClient starts sending a player's updates to a connection. Past maxConnections, their oldest one closes.
+func (s *Server) addClient(c *wsClient) {
+	s.mu.Lock()
+	c.number = s.idCounter.Add(1)
+	s.clients[c] = true
+	n, oldest := 0, c
+	for other := range s.clients {
+		if other.playerID == c.playerID {
+			n++
+			if other.number < oldest.number {
+				oldest = other
+			}
+		}
+	}
+	s.mu.Unlock()
+	if n > maxConnections {
+		s.removeClient(oldest)
+	}
+}
+
 func (s *Server) removeClient(c *wsClient) {
 	if c.closed.Swap(true) {
 		return
@@ -468,10 +548,16 @@ func (c *wsClient) enqueue(data []byte) bool {
 
 func (c *wsClient) writeLoop() {
 	defer c.server.removeClient(c)
+	ping := time.NewTicker(idleTimeout / 3)
+	defer ping.Stop()
 	for {
 		select {
 		case <-c.done:
 			return
+		case <-ping.C:
+			if err := c.conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(5*time.Second)); err != nil {
+				return
+			}
 		case msg := <-c.send:
 			_ = c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
 			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
@@ -483,11 +569,15 @@ func (c *wsClient) writeLoop() {
 
 func (c *wsClient) readLoop() {
 	defer c.server.removeClient(c)
+	heard := func(string) error { return c.conn.SetReadDeadline(time.Now().Add(idleTimeout)) }
+	c.conn.SetPongHandler(heard)
+	_ = heard("")
 	for {
 		_, data, err := c.conn.ReadMessage()
 		if err != nil {
 			return
 		}
+		_ = heard("")
 		if !c.server.limiter.Allow(c.playerID) {
 			c.enqueue(c.server.encodeEnvelope("cmd_error", map[string]interface{}{
 				"code": "RATE_LIMITED", "message": "Too many commands per second.",

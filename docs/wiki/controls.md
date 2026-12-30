@@ -14,6 +14,7 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 | **Combat** button (when drones are in the system) | Steer, aim and fire with two thumbsticks |
 | **Ping** button | Scan for new systems |
 | Round target button (map only) | Center the map on your ship |
+| **Contacts**, with the map open | [Search](travel.md#the-map) for systems and see your bookmarks |
 
 The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
 

@@ -1,6 +1,7 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
+import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
@@ -8,7 +9,8 @@ import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import type { DistressCall, DroneEntity, GridTileType, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import { galaxyGlow, GLOW_REACH, knownRegions, TRAIT_INFO } from './starmap';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -38,12 +40,15 @@ interface WarpStreak {
   warm: boolean;
 }
 
-/** The furthest the map zooms out: enough to see every open ring on a desktop screen. */
-export const MIN_MAP_ZOOM = 1.6;
+/** The furthest the map zooms out: a good part of the galaxy, but never all of it. */
+/** Further out than this the map shows the shape of the galaxy: small stars, few names. */
+const GALAXY_ZOOM = 1.2;
 /** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 3.4;
 /** Below this zoom even cluster names would overlap. */
 const MAP_CLUSTER_NAMES_ZOOM = 2.6;
+/** Regions are named instead of clusters up to this zoom. */
+const MAP_REGION_NAMES_ZOOM = MAP_CLUSTER_NAMES_ZOOM;
 /** Room for the halo and labels of a cluster just off screen. */
 const MAP_CULL_MARGIN_LY = 24;
 
@@ -90,6 +95,9 @@ export class TacticalRenderer {
   private ctx: CanvasRenderingContext2D;
   readonly art = new Art();
   readonly effects = new Effects();
+  /** The planned way to the selected system, from the current one. */
+  route: readonly StarSystemDef[] = [];
+  bookmarks: ReadonlySet<string> = new Set();
   private skyId = '';
   private skySince = 0;
   private inTransit: boolean | null = null;
@@ -925,6 +933,11 @@ export class TacticalRenderer {
     }
   }
 
+  /** The zoom at which the whole galaxy fits on the screen. */
+  get minMapZoom(): number {
+    return Math.min(this.width, this.height) / (2 * GLOW_REACH);
+  }
+
   private renderArchipelagoView(
     snap: SimStateSnapshot,
     cam: CameraState,
@@ -939,14 +952,27 @@ export class TacticalRenderer {
     ctx.scale(cam.mapZoom, cam.mapZoom);
     ctx.translate(-cam.mapX, -cam.mapY);
 
+    const wide = cam.mapZoom < GALAXY_ZOOM;
+    const light = galaxyGlow(snap.clusters);
+    ctx.save();
+    ctx.globalAlpha = 0.9 - 0.65 * Math.min(1, cam.mapZoom / 6);
+    ctx.drawImage(light, -GLOW_REACH, -GLOW_REACH, GLOW_REACH * 2, GLOW_REACH * 2);
+    ctx.restore();
+
     // Concentric subtle Void Distance Reference Rings (10.5, 28, 46 LY from Cradle Core)
     ctx.lineWidth = 1 / cam.mapZoom;
+    // The label of a wide ring sits where the ring is in view.
+    const heading = wide ? -Math.PI / 2 : Math.atan2(cam.mapY, cam.mapX);
     const refRings = [
       { r: 10.5, label: '', angle: 0, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
       { r: 28, label: 'FIRST VOID GULF (28 LY)', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
       { r: 46, label: 'DEEP VOID RIM (46 LY)', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
+      { r: RULES.galaxy.outerLY, label: 'OUTER ARMS (350 LY)', angle: heading, col: 'rgba(201, 160, 255, 0.2)', textCol: 'rgba(201, 160, 255, 0.62)' },
+      { r: RULES.galaxy.farLY, label: 'FAR REACHES (1,000 LY)', angle: heading, col: 'rgba(255, 138, 122, 0.2)', textCol: 'rgba(255, 138, 122, 0.62)' },
+      { r: RULES.galaxy.radiusLY, label: 'THE RIM (2,000 LY)', angle: heading, col: 'rgba(230, 237, 243, 0.16)', textCol: 'rgba(230, 237, 243, 0.6)' },
     ];
     for (const ring of refRings) {
+      if (wide && ring.r < 100) continue;
       ctx.strokeStyle = ring.col;
       ctx.beginPath();
       ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
@@ -992,10 +1018,14 @@ export class TacticalRenderer {
     const halfH = this.height / 2 / cam.mapZoom + MAP_CULL_MARGIN_LY;
     const inView = (x: number, y: number) => Math.abs(x - cam.mapX) <= halfW && Math.abs(y - cam.mapY) <= halfH;
     const showNames = cam.mapZoom >= MAP_NAMES_ZOOM;
-    const starMap = new Map(snap.knownStars.map((s) => [s.id, s]));
-    const clusterCenterMap = new Map(snap.clusters.map((c) => [c.id, c]));
+    const starOf = (id: string) => starById(snap.knownStars, id);
+    const visible = starsInBox(snap.knownStars, cam.mapX - halfW, cam.mapY - halfH, cam.mapX + halfW, cam.mapY + halfH);
+    const charted = visible.filter((s) => snap.chartedSystemIds.has(s.id));
+    const clusterCenterMap = new Map<string, ClusterSummary>();
     for (const cl of snap.clusters) {
       if (!inView(cl.centerX, cl.centerY)) continue;
+      clusterCenterMap.set(cl.id, cl);
+      if (wide) continue;
       const anyCharted = cl.starIds.some((id) => snap.chartedSystemIds.has(id));
       const haloRadius = cl.id === 'cluster-core' ? 10.2 : 8.2;
       const tint = cl.security === 'CORE' ? '#5bbd86' : !anyCharted ? '#6f88a8' : cl.hazardLevel >= 2 ? '#e0584a' : '#e5a445';
@@ -1010,18 +1040,18 @@ export class TacticalRenderer {
         ctx.drawImage(cloud, -half, -half, half * 2, half * 2);
         ctx.restore();
       }
-      const grad = ctx.createRadialGradient(cl.centerX, cl.centerY, 1, cl.centerX, cl.centerY, haloRadius);
-      if (cl.security === 'CORE') {
-        grad.addColorStop(0, 'rgba(91, 189, 134, 0.14)');
-        grad.addColorStop(1, 'rgba(91, 189, 134, 0)');
-      } else if (anyCharted) {
-        grad.addColorStop(0, cl.hazardLevel >= 2 ? 'rgba(224, 90, 79, 0.16)' : 'rgba(229, 164, 69, 0.15)');
-        grad.addColorStop(1, 'rgba(229, 164, 69, 0)');
-      } else {
-        grad.addColorStop(0, 'rgba(130, 155, 185, 0.11)');
-        grad.addColorStop(1, 'rgba(130, 155, 185, 0)');
-      }
       if (!cloud) {
+        const grad = ctx.createRadialGradient(cl.centerX, cl.centerY, 1, cl.centerX, cl.centerY, haloRadius);
+        if (cl.security === 'CORE') {
+          grad.addColorStop(0, 'rgba(91, 189, 134, 0.14)');
+          grad.addColorStop(1, 'rgba(91, 189, 134, 0)');
+        } else if (anyCharted) {
+          grad.addColorStop(0, cl.hazardLevel >= 2 ? 'rgba(224, 90, 79, 0.16)' : 'rgba(229, 164, 69, 0.15)');
+          grad.addColorStop(1, 'rgba(229, 164, 69, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(130, 155, 185, 0.11)');
+          grad.addColorStop(1, 'rgba(130, 155, 185, 0)');
+        }
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(cl.centerX, cl.centerY, haloRadius, 0, Math.PI * 2);
@@ -1041,14 +1071,22 @@ export class TacticalRenderer {
       );
     }
 
+    if (cam.mapZoom < MAP_REGION_NAMES_ZOOM && cam.mapZoom > 0.75) {
+      const known = (cl: ClusterSummary) => cl.starIds.some((id) => snap.chartedSystemIds.has(id));
+      for (const r of knownRegions(snap.clusters, inView, known)) {
+        const trait = TRAIT_INFO[r.trait];
+        this.drawLabel(r.x, r.y - 22 / cam.mapZoom, r.name.toUpperCase(), 'rgba(230, 237, 243, 0.82)', cam.mapZoom);
+        this.drawLabel(r.x, r.y - 8 / cam.mapZoom, trait.label, trait.color, cam.mapZoom);
+      }
+    }
+
     // Intra-cluster links between charted stars
     ctx.strokeStyle = 'rgba(148, 175, 204, 0.24)';
     ctx.lineWidth = 1.2 / cam.mapZoom;
-    for (const star of snap.knownStars) {
-      if (!snap.chartedSystemIds.has(star.id) || !inView(star.x, star.y)) continue;
+    for (const star of wide ? [] : charted) {
       for (const nId of star.neighbors) {
         if (nId < star.id || !snap.chartedSystemIds.has(nId)) continue;
-        const n = starMap.get(nId);
+        const n = starOf(nId);
         if (!n) continue;
         ctx.beginPath();
         ctx.moveTo(star.x, star.y);
@@ -1060,8 +1098,8 @@ export class TacticalRenderer {
     // Jump Relay Network Conduits bridging Void Gulfs
     const relayStarIds = new Set<string>();
     for (const link of snap.relayLinks) {
-      const a = starMap.get(link.fromSystemId);
-      const b = starMap.get(link.toSystemId);
+      const a = starOf(link.fromSystemId);
+      const b = starOf(link.toSystemId);
       if (!a || !b) continue;
       relayStarIds.add(a.id);
       relayStarIds.add(b.id);
@@ -1085,8 +1123,8 @@ export class TacticalRenderer {
     // Gliding AI Hauler Transit Blips
     for (const ship of snap.fleetShips) {
       if (ship.role !== 'hauler' || (ship.state !== 'transit_back' && ship.state !== 'transit_out')) continue;
-      const from = starMap.get(ship.state === 'transit_back' ? ship.targetSystemId : ship.homeSystemId);
-      const to = starMap.get(ship.state === 'transit_back' ? ship.homeSystemId : ship.targetSystemId);
+      const from = starOf(ship.state === 'transit_back' ? ship.targetSystemId : ship.homeSystemId);
+      const to = starOf(ship.state === 'transit_back' ? ship.homeSystemId : ship.targetSystemId);
       if (!from || !to) continue;
       const t = Math.max(0, Math.min(1, ship.cycleProgress));
       const bx = from.x + (to.x - from.x) * t;
@@ -1095,23 +1133,35 @@ export class TacticalRenderer {
     }
 
     // Draw Stars (Charted vs Uncharted Faint Signatures)
-    for (const star of snap.knownStars) {
-      if (!inView(star.x, star.y)) continue;
+    if (this.route.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(229, 164, 69, 0.85)';
+      ctx.lineWidth = 2 / cam.mapZoom;
+      ctx.setLineDash([7 / cam.mapZoom, 5 / cam.mapZoom]);
+      ctx.beginPath();
+      ctx.moveTo(currentStar.x, currentStar.y);
+      for (const s of this.route) ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const star of visible) {
       const charted = snap.chartedSystemIds.has(star.id);
       const isCurrent = star.id === currentStar.id;
       const isSelected = star.id === selectedStarId;
       const isHovered = star.id === hoveredStarId;
 
       if (!charted) {
-        if (Math.hypot(star.x - currentStar.x, star.y - currentStar.y) > 58) continue;
+        if (!isSelected && Math.hypot(star.x - currentStar.x, star.y - currentStar.y) > 58) continue;
         ctx.fillStyle = 'rgba(124, 146, 172, 0.38)';
         ctx.beginPath();
         ctx.arc(star.x, star.y, 2.8 / cam.mapZoom, 0, Math.PI * 2);
         ctx.fill();
+        if (isSelected) this.drawSelectionBrackets(star.x, star.y, 12 / cam.mapZoom, '#8aa0b8', cam.mapZoom);
         continue;
       }
 
-      const r = (isCurrent ? 6.5 : star.hasCoreStation ? 5.6 : 4.5) / cam.mapZoom;
+      const r = (isCurrent ? 6.5 : star.hasCoreStation ? 5.6 : 4.5 * Math.max(0.3, Math.min(1, cam.mapZoom / GALAXY_ZOOM))) / cam.mapZoom;
       this.mapLight(star.x, star.y, r * cam.mapZoom, star.starColor, cam.mapZoom, cam.mapZoom < MAP_CLUSTER_NAMES_ZOOM ? 2.4 : 4);
 
       if (star.hasCoreStation) {
@@ -1150,6 +1200,18 @@ export class TacticalRenderer {
         ctx.stroke();
       }
 
+      if (this.bookmarks.has(star.id)) {
+        const m = 1 / cam.mapZoom;
+        ctx.fillStyle = '#f2cc8f';
+        ctx.beginPath();
+        ctx.moveTo(star.x - r - 9 * m, star.y - r - 8 * m);
+        ctx.lineTo(star.x - r - 3 * m, star.y - r - 8 * m);
+        ctx.lineTo(star.x - r - 3 * m, star.y - r);
+        ctx.lineTo(star.x - r - 6 * m, star.y - r - 2.5 * m);
+        ctx.lineTo(star.x - r - 9 * m, star.y - r);
+        ctx.fill();
+      }
+
       if (isSelected || isHovered) {
         this.drawSelectionBrackets(star.x, star.y, 12 / cam.mapZoom, isSelected ? '#e5a445' : '#4cc9c0', cam.mapZoom);
       }
@@ -1177,7 +1239,7 @@ export class TacticalRenderer {
 
     // Distress calls stay visible however far out the map is.
     for (const call of snap.distress ?? []) {
-      const star = starMap.get(call.systemId);
+      const star = starOf(call.systemId);
       if (!star || !inView(star.x, star.y)) continue;
       const beat = (snap.simTime * 0.7) % 1;
       ctx.strokeStyle = `rgba(242, 140, 90, ${1 - beat})`;
@@ -1189,7 +1251,7 @@ export class TacticalRenderer {
     }
 
     for (const nest of snap.nests ?? []) {
-      const star = starMap.get(nest.systemId);
+      const star = starOf(nest.systemId);
       if (!star || !inView(star.x, star.y)) continue;
       const awake = nest.state !== 'asleep';
       const beat = awake ? (snap.simTime * 0.9) % 1 : 0.35;
@@ -1262,8 +1324,8 @@ export class TacticalRenderer {
 
     // Preview Jump Vector Line & Pill Tag drawn on top of stars for crisp legibility
     const previewId = !transit ? (hoveredStarId ?? selectedStarId) : null;
-    if (previewId && previewId !== currentStar.id) {
-      const target = starMap.get(previewId);
+    if (previewId && previewId !== currentStar.id && !(this.route.length > 0 && previewId === selectedStarId)) {
+      const target = starOf(previewId);
       if (target) {
         const assess = assessJumpFromSnapshot(snap, target.id);
         const lineColor = !assess.canJump
@@ -1987,7 +2049,7 @@ export class TacticalRenderer {
     const hitRadius = (this.width <= 900 ? 24 : 15) / cam.mapZoom;
     let best: StarSystemDef | null = null;
     let bestDist = hitRadius;
-    for (const star of snap.knownStars) {
+    for (const star of starsInBox(snap.knownStars, mx - hitRadius, my - hitRadius, mx + hitRadius, my + hitRadius)) {
       if (!snap.chartedSystemIds.has(star.id)) continue;
       const d = Math.hypot(star.x - mx, star.y - my);
       if (d < bestDist) {

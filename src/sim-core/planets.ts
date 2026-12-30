@@ -259,7 +259,7 @@ export function createSurface(profile: PlanetProfile, planet: PlanetBody, zone: 
     }
   });
 
-  const extra = RESOURCE_LIST.filter((r) => r.mineableIn.includes(zone)).map((r) => r.id);
+  const extra = RESOURCE_LIST.filter((r) => r.groundIn?.includes(zone)).map((r) => r.id);
   const ventPercent = world.ventPercent + traits.reduce((sum, t) => sum + TRAITS[t].ventPercent, 0);
   const fertilePercent = world.fertilePercent + traits.reduce((sum, t) => sum + TRAITS[t].fertilePercent, 0);
   const deposits = new Map<number, Deposit>();

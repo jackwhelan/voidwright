@@ -14,6 +14,2730 @@
     "relics": 79
    }
   },
+  "galaxy": {
+   "systems": 20846,
+   "clusters": 3072,
+   "sum": 35548507,
+   "samples": {
+    "cell_-10_-1-0": [
+     "Verge Crossing 2194",
+     -530.751052,
+     -66.666129,
+     "Pale Reaches",
+     "quiet",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "aetherite:27,deuterium:24,silicate:21,aetherite:20,deuterium:40,silicate:35,aetherite:33,deuterium:36",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-10_-4-4": [
+     "Kessler Rift 2191",
+     -517.626482,
+     -210.648502,
+     "Burning Narrows",
+     "hive",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:35,deuterium:34,silicate:29,ferrite:37,helion3:39,deuterium:39,silicate:32,ferrite:22",
+     "deuterium:helion3,helion3:silicate"
+    ],
+    "cell_-10_23-3": [
+     "Arctis Gate 2218",
+     -539.845539,
+     1254.421754,
+     "Pale Marches",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,scout,mender",
+     "aetherite:33,deuterium:34,aetherite:27,deuterium:20,aetherite:32,deuterium:33,aetherite:33,deuterium:30",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-10_8-6": [
+     "Cinder Reach 2203",
+     -537.860994,
+     406.205888,
+     "Iron Expanse",
+     "calm",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,warden,marksman,scout",
+     "deuterium:20,deuterium:40,deuterium:24,deuterium:38,deuterium:38",
+     "deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_-11_-33-8": [
+     "Boreal Hollow 2085",
+     -569.517558,
+     -1783.524368,
+     "Drowned Deeps",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:33,deuterium:32,helion3:33,deuterium:36,helion3:41",
+     "deuterium:helion3,deuterium:helion3,deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-11_22-5": [
+     "Solace Hollow 2140",
+     -615.380206,
+     1193.342175,
+     "Ember Fields",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:30,deuterium:37,aetherite:30,deuterium:39,aetherite:34,deuterium:22,aetherite:32,deuterium:22",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-12_-2-0": [
+     "Cygnus Anchor 2039",
+     -625.743974,
+     -136.433996,
+     "Gilded Narrows",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:29,deuterium:33,deuterium:29,deuterium:21,deuterium:34,deuterium:22,deuterium:20,deuterium:33",
+     "ferrite:deuterium,ferrite:deuterium,ferrite:deuterium,deuterium:ferrite"
+    ],
+    "cell_-12_-6-3": [
+     "Kessler Shallows 2035",
+     -651.715675,
+     -338.875211,
+     "Hollow Veil",
+     "calm",
+     "GRAV_SHEAR",
+     3,
+     0,
+     "sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,minelayer",
+     "aetherite:29,deuterium:39,aetherite:30,deuterium:21,aetherite:29,deuterium:38,aetherite:31,deuterium:20",
+     "deuterium:aetherite,aetherite:deuterium"
+    ],
+    "cell_-12_24-0": [
+     "Helios Skerry 2065",
+     -615.818476,
+     1266.739544,
+     "Pale Veil",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender",
+     "helion3:30,deuterium:34,ferrite:34,helion3:44,deuterium:31,ferrite:36,helion3:36,deuterium:31",
+     "helion3:ferrite,deuterium:helion3"
+    ],
+    "cell_-13_-10-2": [
+     "Draco Gate 1954",
+     -706.554946,
+     -543.527343,
+     "Hollow Wilds",
+     "calm",
+     "RADIATION",
+     3,
+     0,
+     "sentinel,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:27,silicate:38,deuterium:40,silicate:23,deuterium:38",
+     "silicate:deuterium,deuterium:silicate,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_-13_-30-1": [
+     "Kessler Skerry 1934",
+     -668.67367,
+     -1638.383707,
+     "Iron Marches",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "helion3:30,deuterium:23,helion3:45,deuterium:39,helion3:33,deuterium:37,helion3:33",
+     "helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-13_22-3": [
+     "Cygnus Hollow 1986",
+     -706.922268,
+     1168.633872,
+     "Ember Fields",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout,mender",
+     "aetherite:31,deuterium:28,silicate:20,aetherite:35,deuterium:34,silicate:34,aetherite:20,deuterium:20",
+     "aetherite:silicate,aetherite:silicate"
+    ],
+    "cell_-13_9-1": [
+     "Helios Crossing 1973",
+     -694.587836,
+     508.239792,
+     "Wandering Marches",
+     "quiet",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender",
+     "deuterium:37,silicate:25,deuterium:20,silicate:31,deuterium:30",
+     "silicate:deuterium,deuterium:silicate"
+    ],
+    "cell_-14_-29-4": [
+     "Marrow Skerry 1858",
+     -747.062204,
+     -1565.635133,
+     "Wandering Coil",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "helion3:47,deuterium:40,helion3:34,deuterium:23,helion3:45,deuterium:20,helion3:35,deuterium:35",
+     "helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-14_2-5": [
+     "Aurelia Cairn 1889",
+     -789.047524,
+     120.964871,
+     "Hollow Wilds",
+     "hive",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:46,deuterium:25,helion3:46,deuterium:31,helion3:31,deuterium:20,helion3:35",
+     "helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-14_8-2": [
+     "Kestrel Step 1895",
+     -736.659894,
+     467.325527,
+     "Amber Veil",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout",
+     "deuterium:40,ferrite:32,deuterium:22,ferrite:22,deuterium:29,ferrite:25,deuterium:30",
+     "ferrite:deuterium,ferrite:deuterium,ferrite:deuterium,deuterium:ferrite"
+    ],
+    "cell_-15_-29-0": [
+     "Tarsus Skerry 1781",
+     -797.773453,
+     -1537.141761,
+     "Wandering Coil",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:39,silicate:23,deuterium:31,silicate:21,deuterium:27",
+     "deuterium:silicate,silicate:deuterium,silicate:deuterium,deuterium:silicate"
+    ],
+    "cell_-15_15-5": [
+     "Caldera Relay 1825",
+     -806.12974,
+     792.105695,
+     "Hollow Marches",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:33,deuterium:36,silicate:39,ferrite:26,helion3:41,deuterium:25",
+     "ferrite:deuterium,ferrite:helion3"
+    ],
+    "cell_-15_4-3": [
+     "Boreal Shallows 1814",
+     -824.820038,
+     262.07129,
+     "Hollow Wilds",
+     "hive",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,sentinel,warden,warden,marksman,marksman",
+     "deuterium:23,deuterium:20,deuterium:29,deuterium:26,deuterium:37,deuterium:34,deuterium:24",
+     "ferrite:deuterium,ferrite:deuterium"
+    ],
+    "cell_-16_-20-2": [
+     "Thule Spire 1713",
+     -828.432802,
+     -1070.446079,
+     "Drowned Shoals",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:36,deuterium:34,helion3:37,deuterium:34,helion3:38,deuterium:38,helion3:45,deuterium:24",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-16_-33-1": [
+     "Pyre Skerry 1700",
+     -865.277482,
+     -1771.025655,
+     "Burning Fields",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout",
+     "helion3:46,deuterium:31,helion3:36,deuterium:38,helion3:33",
+     "deuterium:helion3,deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-16_20-1": [
+     "Cygnus Relay 1753",
+     -875.507775,
+     1074.299239,
+     "Ember Expanse",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "deuterium:33,silicate:23,ferrite:23,deuterium:30,silicate:36,ferrite:40",
+     "deuterium:silicate,deuterium:silicate,ferrite:silicate"
+    ],
+    "cell_-17_-1-7": [
+     "Aurelia Crown 1655",
+     -891.39253,
+     -32.918477,
+     "Silent Deeps",
+     "hive",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:31,helion3:44,deuterium:24,silicate:31,ferrite:25,aetherite:26,helion3:44,deuterium:23",
+     "deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_-17_-24-2": [
+     "Pyre Gate 1632",
+     -956.550016,
+     -1280.363705,
+     "Silent Span",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:26,helion3:33,deuterium:27,aetherite:25,helion3:47",
+     "aetherite:helion3,helion3:aetherite,aetherite:helion3,aetherite:deuterium"
+    ],
+    "cell_-17_-8-2": [
+     "Thule Vigil 1648",
+     -930.882761,
+     -416.960364,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:34,deuterium:27,ferrite:21,helion3:48,deuterium:24,ferrite:21,helion3:44",
+     "ferrite:helion3,ferrite:deuterium,ferrite:helion3"
+    ],
+    "cell_-17_23-3": [
+     "Tarsus Anchor 1679",
+     -941.66468,
+     1282.191187,
+     "Sunless Expanse",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     1,
+     "sentinel,sentinel,marksman,scout,scout,scout,minelayer",
+     "aetherite:27,deuterium:32,aetherite:24,deuterium:20,aetherite:30,deuterium:27,aetherite:25",
+     "aetherite:deuterium,aetherite:deuterium,aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_-18_-11-0": [
+     "Draco Reach 1568",
+     -952.801322,
+     -590.37247,
+     "Broken Reaches",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:33,silicate:21,deuterium:30,silicate:21,deuterium:38,silicate:34",
+     "deuterium:silicate,silicate:deuterium"
+    ],
+    "cell_-18_-25-0": [
+     "Boreal Watch 1554",
+     -991.230142,
+     -1347.353178,
+     "Silent Span",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout",
+     "helion3:37,deuterium:27,helion3:30,deuterium:35,helion3:44",
+     "deuterium:helion3,helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-18_-8-0": [
+     "Kessler Step 1571",
+     -976.097535,
+     -408.502573,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:28,deuterium:31,deuterium:23,deuterium:27,deuterium:30,deuterium:21,deuterium:20",
+     "ferrite:deuterium,ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-18_23-2": [
+     "Thule Crossing 1602",
+     -994.673607,
+     1276.872314,
+     "Sunless Expanse",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:32,deuterium:40,helion3:42,deuterium:26,helion3:38,deuterium:37,helion3:48",
+     "helion3:deuterium,helion3:deuterium,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-19_-10-0": [
+     "Vela Relay 1492",
+     -988.471375,
+     -517.201715,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:24,silicate:38,ferrite:25,deuterium:22,silicate:35,ferrite:27",
+     "ferrite:silicate,deuterium:silicate,deuterium:ferrite"
+    ],
+    "cell_-19_-24-4": [
+     "Thule Basin 1478",
+     -1070.883083,
+     -1315.872173,
+     "Silent Span",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:21,silicate:24,deuterium:21,silicate:37,deuterium:30,silicate:33,deuterium:26",
+     "silicate:deuterium,deuterium:silicate,silicate:deuterium,deuterium:silicate"
+    ],
+    "cell_-19_0-2": [
+     "Draco Step 1502",
+     -1004.448582,
+     8.630551,
+     "Silent Deeps",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:48,deuterium:32,helion3:45,deuterium:40,helion3:34,deuterium:33,helion3:31",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-19_23-2": [
+     "Orrery Point 1525",
+     -1048.448533,
+     1273.092863,
+     "Sunless Expanse",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:37,deuterium:39,ferrite:34,helion3:43,deuterium:31,ferrite:34",
+     "helion3:ferrite,ferrite:helion3,helion3:ferrite"
+    ],
+    "cell_-1_-18-5": [
+     "Vela Spire 2870",
+     -57.143722,
+     -989.360615,
+     "Drowned Coil",
+     "ruins",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:37,ferrite:22,deuterium:40,ferrite:35,deuterium:20,ferrite:35,deuterium:39,ferrite:24",
+     "ferrite:deuterium,ferrite:deuterium,ferrite:deuterium"
+    ],
+    "cell_-1_-5-4": [
+     "Vela Crown 2883",
+     -60.134185,
+     -267.898618,
+     "Silent Wilds",
+     "calm",
+     "GRAV_SHEAR",
+     2,
+     0,
+     "sentinel,swarm,swarm,swarm,swarm",
+     "deuterium:31,silicate:28,ferrite:32,deuterium:40,silicate:33,ferrite:30,deuterium:29,silicate:27",
+     "deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_-1_21-1": [
+     "Vela Skerry 2909",
+     -13.801263,
+     1152.490909,
+     "Glass Marches",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:35,deuterium:28,deuterium:40,deuterium:35,deuterium:40",
+     "deuterium:ferrite,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-1_8-3": [
+     "Verge Rift 2896",
+     -95.104913,
+     412.0285,
+     "Glass Wilds",
+     "quiet",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout,scout",
+     "aetherite:35,helion3:39,deuterium:27,aetherite:27,helion3:39,deuterium:20,aetherite:35",
+     "aetherite:deuterium,aetherite:helion3,helion3:aetherite"
+    ],
+    "cell_-20_-20-4": [
+     "Kestrel Vigil 1405",
+     -1071.839986,
+     -1095.428013,
+     "Ember Reaches",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "aetherite:32,helion3:32,deuterium:39,aetherite:34,helion3:34",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-20_-5-3": [
+     "Omen Point 1420",
+     -1117.693579,
+     -269.833252,
+     "Ember Fields",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:35,deuterium:28,ferrite:31,helion3:41,deuterium:40",
+     "helion3:deuterium,ferrite:helion3,deuterium:ferrite"
+    ],
+    "cell_-20_18-6": [
+     "Draco Basin 1443",
+     -1038.124889,
+     991.636732,
+     "Broken Wilds",
+     "ruins",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:26,silicate:20,ferrite:29,deuterium:20,silicate:23,ferrite:28,deuterium:21",
+     "silicate:deuterium,deuterium:ferrite,deuterium:ferrite,ferrite:silicate"
+    ],
+    "cell_-20_3-5": [
+     "Verge Drift 1428",
+     -1095.582958,
+     123.882606,
+     "Gilded Reaches",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:33,deuterium:40,helion3:42,deuterium:35,helion3:32,deuterium:36,helion3:40,deuterium:34",
+     "deuterium:helion3,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_-21_-19-0": [
+     "Thule Watch 1329",
+     -1102.009931,
+     -1005.988788,
+     "Gilded Shoals",
+     "ruins",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:31,ferrite:22,deuterium:37,ferrite:26,deuterium:35",
+     "ferrite:deuterium,ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-21_-4-0": [
+     "Verge Prime 1344",
+     -1145.500936,
+     -221.691157,
+     "Sunless Marches",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:41,deuterium:39,helion3:32,deuterium:36,helion3:46,deuterium:25",
+     "helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-21_18-4": [
+     "Nadir Point 1366",
+     -1108.723329,
+     976.064859,
+     "Broken Wilds",
+     "ruins",
+     "ION_STORM",
+     5,
+     1,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,scout",
+     "aetherite:20,deuterium:27,aetherite:20,deuterium:21,aetherite:24,deuterium:40,aetherite:29,deuterium:26",
+     "deuterium:aetherite,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-22_-10-8": [
+     "Vespera Spire 1261",
+     -1183.611178,
+     -561.39569,
+     "Drowned Expanse",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:21,deuterium:38,deuterium:36,deuterium:24,deuterium:31",
+     "deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-22_-22-9": [
+     "Thule Basin 1249",
+     -1218.197785,
+     -1169.696724,
+     "Ember Reaches",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,minelayer",
+     "helion3:36,deuterium:28,ferrite:30,helion3:41,deuterium:26,ferrite:27,helion3:46",
+     "ferrite:deuterium,ferrite:helion3,deuterium:helion3,ferrite:helion3"
+    ],
+    "cell_-22_-9-5": [
+     "Cygnus Hollow 1262",
+     -1177.771381,
+     -484.568535,
+     "Drowned Expanse",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:37,deuterium:20,ferrite:36,helion3:41,deuterium:38,ferrite:32,helion3:32,deuterium:24",
+     "ferrite:deuterium,helion3:deuterium,helion3:ferrite,helion3:ferrite"
+    ],
+    "cell_-22_23-5": [
+     "Cinder Cairn 1294",
+     -1212.319655,
+     1206.190775,
+     "Broken Fields",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:32,helion3:33,deuterium:21,ferrite:24,aetherite:34,helion3:34",
+     "deuterium:aetherite,helion3:aetherite,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_-23_-17-1": [
+     "Aurelia Anchor 1177",
+     -1207.488701,
+     -895.952844,
+     "Burning Veil",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,minelayer",
+     "helion3:66,deuterium:38,ferrite:44,helion3:63,deuterium:60,ferrite:50,helion3:57,deuterium:56",
+     "deuterium:helion3,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-23_-5-3": [
+     "Sable Cairn 1189",
+     -1275.854454,
+     -298.419666,
+     "Burning Marches",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:24,deuterium:29,silicate:31,aetherite:32,deuterium:22,silicate:39,aetherite:30,deuterium:23",
+     "deuterium:aetherite,aetherite:deuterium"
+    ],
+    "cell_-23_19-2": [
+     "Vela Gate 1213",
+     -1206.789005,
+     1015.392578,
+     "Silent Wilds",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:32,helion3:43,deuterium:23,aetherite:21,helion3:41,deuterium:33,aetherite:34,helion3:45",
+     "aetherite:helion3,aetherite:helion3,helion3:aetherite"
+    ],
+    "cell_-24_-12-2": [
+     "Kestrel Reach 1105",
+     -1328.084798,
+     -672.668522,
+     "Glass Reaches",
+     "quiet",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:34,helion3:35,deuterium:22,aetherite:20,helion3:39,deuterium:32",
+     "aetherite:helion3,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_-24_-25-1": [
+     "Arctis Vault 1092",
+     -1290.836722,
+     -1323.336958,
+     "Drowned Expanse",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:42,deuterium:31,silicate:34,ferrite:34,helion3:37",
+     "helion3:ferrite,deuterium:helion3,silicate:deuterium"
+    ],
+    "cell_-24_13-1": [
+     "Sable Reach 1130",
+     -1310.352213,
+     691.026,
+     "Drowned Span",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:34,deuterium:25,silicate:28,helion3:44,deuterium:21",
+     "helion3:deuterium,deuterium:helion3,silicate:helion3"
+    ],
+    "cell_-24_28-3": [
+     "Omen Spire 1145",
+     -1259.239394,
+     1541.424767,
+     "Broken Expanse",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,scout",
+     "aetherite:30,deuterium:25,aetherite:33,deuterium:30,aetherite:27,deuterium:23,aetherite:21",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-25_-20-6": [
+     "Tarsus Hollow 1020",
+     -1367.560668,
+     -1086.268963,
+     "Iron Shoals",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:63,deuterium:36,helion3:45,deuterium:39,helion3:53,deuterium:33,helion3:57,deuterium:30",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-25_0-2": [
+     "Tarsus Shallows 1040",
+     -1342.84817,
+     22.540282,
+     "Silent Reaches",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,scout",
+     "aetherite:35,deuterium:28,ferrite:23,aetherite:26,deuterium:37,ferrite:28,aetherite:25,deuterium:37",
+     "aetherite:ferrite,aetherite:ferrite,aetherite:deuterium"
+    ],
+    "cell_-25_24-4": [
+     "Arctis Rift 1064",
+     -1390.976408,
+     1306.472048,
+     "Silent Expanse",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:39,deuterium:27,deuterium:40,deuterium:22,deuterium:37,deuterium:23",
+     "ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-26_-21-4": [
+     "Cinder Spire 942",
+     -1431.431234,
+     -1144.831594,
+     "Wandering Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,scout,marksman",
+     "helion3:47,deuterium:21,silicate:34,ferrite:24,helion3:35,deuterium:38,silicate:33",
+     "ferrite:deuterium,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_-26_14-6": [
+     "Helios Cairn 977",
+     -1422.499061,
+     720.675812,
+     "Burning Veil",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:34,silicate:34,deuterium:37,silicate:35,deuterium:26,silicate:35,deuterium:38",
+     "deuterium:silicate,silicate:deuterium,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_-27_-11-0": [
+     "Tarsus Vigil 875",
+     -1483.49626,
+     -599.333087,
+     "Gilded Span",
+     "ruins",
+     "ION_STORM",
+     5,
+     3,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,scout",
+     "deuterium:37,silicate:27,deuterium:27,silicate:20,deuterium:34,silicate:29,deuterium:26,silicate:22",
+     "deuterium:silicate,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_-27_-8-0": [
+     "Sable Spire 878",
+     -1428.838187,
+     -429.274929,
+     "Ember Span",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:66,deuterium:50,helion3:54,deuterium:60,helion3:56,deuterium:51,helion3:47,deuterium:32",
+     "helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-27_8-0": [
+     "Boreal Point 894",
+     -1482.555595,
+     396.010835,
+     "Broken Narrows",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:20,deuterium:38,ferrite:31,aetherite:20,deuterium:25,ferrite:36,aetherite:35",
+     "ferrite:aetherite,aetherite:ferrite,aetherite:ferrite"
+    ],
+    "cell_-28_12-0": [
+     "Omen Step 821",
+     -1489.921342,
+     648.843197,
+     "Broken Narrows",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:38,silicate:50,ferrite:51,deuterium:56,silicate:51,ferrite:50",
+     "silicate:ferrite,deuterium:silicate,deuterium:ferrite"
+    ],
+    "cell_-28_9-3": [
+     "Kessler Skerry 818",
+     -1504.720006,
+     472.319549,
+     "Broken Narrows",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout",
+     "deuterium:35,deuterium:21,deuterium:39,deuterium:22,deuterium:23",
+     "deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-29_12-1": [
+     "Caldera Cairn 744",
+     -1521.68046,
+     642.625622,
+     "Silent Reaches",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:47,deuterium:27,silicate:23,helion3:44,deuterium:40",
+     "deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-29_9-1": [
+     "Kessler Shallows 741",
+     -1585.239656,
+     477.761067,
+     "Sunless Coil",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:34,deuterium:23,silicate:33,helion3:39,deuterium:39",
+     "helion3:silicate,deuterium:silicate,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-2_-21-5": [
+     "Helios Drift 2790",
+     -127.602757,
+     -1155.896673,
+     "Pale Deeps",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "deuterium:39,silicate:21,ferrite:30,deuterium:37,silicate:38,ferrite:35,deuterium:20",
+     "ferrite:silicate,silicate:deuterium"
+    ],
+    "cell_-2_12-0": [
+     "Marrow Vault 2823",
+     -84.549902,
+     667.273399,
+     "Amber Marches",
+     "calm",
+     "GRAV_SHEAR",
+     3,
+     3,
+     "sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,minelayer",
+     "aetherite:20,helion3:46,deuterium:24,silicate:38,ferrite:36,aetherite:27",
+     "aetherite:helion3,aetherite:helion3,aetherite:helion3,deuterium:aetherite"
+    ],
+    "cell_-2_27-2": [
+     "Marrow Drift 2838",
+     -124.383912,
+     1431.373421,
+     "Wandering Wilds",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:51,deuterium:60,silicate:59,ferrite:57,helion3:66",
+     "helion3:ferrite,silicate:helion3,deuterium:helion3,silicate:deuterium"
+    ],
+    "cell_-30_-8-0": [
+     "Helios Vault 647",
+     -1614.827684,
+     -434.516334,
+     "Glass Span",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:45,helion3:71,deuterium:45,aetherite:53,helion3:53,deuterium:47,aetherite:36",
+     "aetherite:helion3,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-30_22-0": [
+     "Thule Watch 677",
+     -1581.065728,
+     1187.590792,
+     "Wandering Reaches",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:32,helion3:62,deuterium:41,aetherite:53,helion3:71,deuterium:33,aetherite:30",
+     "deuterium:aetherite,aetherite:helion3,aetherite:helion3,aetherite:helion3"
+    ],
+    "cell_-31_17-2": [
+     "Marrow Crossing 595",
+     -1708.143729,
+     924.451708,
+     "Hollow Veil",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,scout",
+     "helion3:65,deuterium:57,silicate:57,helion3:65,deuterium:44",
+     "silicate:helion3,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_-32_14-1": [
+     "Sable Hollow 515",
+     -1706.034155,
+     768.465786,
+     "Amber Veil",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "aetherite:26,deuterium:30,silicate:28,aetherite:33,deuterium:20,silicate:21,aetherite:27",
+     "deuterium:aetherite,aetherite:silicate,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_-33_12-4": [
+     "Cygnus Cairn 436",
+     -1754.159725,
+     665.479013,
+     "Iron Wilds",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:36,deuterium:30,ferrite:23,helion3:34,deuterium:34",
+     "ferrite:deuterium,helion3:deuterium,ferrite:helion3"
+    ],
+    "cell_-34_-4-2": [
+     "Vela Step 343",
+     -1810.465558,
+     -212.613743,
+     "Silent Shoals",
+     "calm",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout",
+     "helion3:36,deuterium:23,helion3:32,deuterium:35,helion3:43,deuterium:25,helion3:47,deuterium:32",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_-34_7-4": [
+     "Nadir Gate 354",
+     -1838.945338,
+     391.109989,
+     "Glass Shoals",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     3,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:34,deuterium:30,aetherite:25,deuterium:30,aetherite:34,deuterium:39,aetherite:25",
+     "aetherite:deuterium,aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_-35_5-1": [
+     "Cinder Cairn 275",
+     -1871.548309,
+     277.076011,
+     "Wandering Marches",
+     "hive",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:21,deuterium:28,deuterium:25,deuterium:24,deuterium:30",
+     "deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_-36_7-3": [
+     "Caldera Crown 200",
+     -1930.482378,
+     350.341819,
+     "Wandering Marches",
+     "hive",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:42,deuterium:28,silicate:20,ferrite:26,helion3:42",
+     "ferrite:helion3,silicate:helion3,deuterium:ferrite,helion3:silicate"
+    ],
+    "cell_-3_-16-7": [
+     "Orrery Reach 2718",
+     -131.481631,
+     -837.441498,
+     "Wandering Deeps",
+     "quiet",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,scout",
+     "aetherite:27,helion3:33,deuterium:31,aetherite:28,helion3:42,deuterium:27,aetherite:28",
+     "deuterium:aetherite,helion3:aetherite,aetherite:helion3,aetherite:helion3"
+    ],
+    "cell_-3_0-3": [
+     "Kessler Anchor",
+     -159.108017,
+     4.62221,
+     "",
+     "",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,warden,mender,scout,scout,scout,minelayer",
+     "aetherite:29,deuterium:37,silicate:36,ferrite:34,aetherite:24",
+     "aetherite:deuterium,aetherite:ferrite,aetherite:deuterium"
+    ],
+    "cell_-3_3-4": [
+     "Cinder Rift",
+     -159.529325,
+     151.433257,
+     "",
+     "",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,minelayer,minelayer,mender,marksman",
+     "deuterium:28,silicate:28,deuterium:33,silicate:39,deuterium:31,silicate:27,deuterium:33",
+     "deuterium:silicate,deuterium:silicate,silicate:deuterium,silicate:deuterium"
+    ],
+    "cell_-4_-16-0": [
+     "Aurelia Hollow 2641",
+     -191.018905,
+     -851.540867,
+     "Wandering Deeps",
+     "quiet",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,scout",
+     "helion3:42,deuterium:21,helion3:38,deuterium:31,helion3:46,deuterium:26",
+     "helion3:deuterium,deuterium:helion3,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_-4_-5-3": [
+     "Omen Rift 2652",
+     -197.497287,
+     -288.405164,
+     "Burning Expanse",
+     "quiet",
+     "GRAV_SHEAR",
+     3,
+     0,
+     "sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "helion3:36,deuterium:20,silicate:38,helion3:48,deuterium:35,silicate:28",
+     "helion3:silicate,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-4_24-4": [
+     "Boreal Gate 2681",
+     -210.409425,
+     1265.252281,
+     "Drowned Fields",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,scout",
+     "helion3:38,deuterium:37,silicate:40,helion3:34,deuterium:26,silicate:26,helion3:39",
+     "helion3:deuterium,helion3:silicate,helion3:silicate"
+    ],
+    "cell_-5_-12-5": [
+     "Draco Crown 2568",
+     -276.918728,
+     -662.877977,
+     "Iron Fields",
+     "rich",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:68,deuterium:32,helion3:60,deuterium:36,helion3:50,deuterium:60,helion3:56",
+     "deuterium:helion3,helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_-5_-32-2": [
+     "Draco Point 2548",
+     -242.745116,
+     -1745.475958,
+     "Glass Veil",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:45,deuterium:38,silicate:30,ferrite:33,helion3:54,deuterium:45,silicate:35,ferrite:38",
+     "deuterium:silicate,ferrite:helion3,deuterium:helion3,helion3:ferrite"
+    ],
+    "cell_-5_10-3": [
+     "Kessler Prime 2590",
+     -293.766706,
+     545.807795,
+     "Sunless Fields",
+     "hive",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "helion3:39,deuterium:38,helion3:31,deuterium:36,helion3:30,deuterium:20,helion3:30,deuterium:21",
+     "deuterium:helion3,deuterium:helion3,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_-5_27-3": [
+     "Vespera Crossing 2607",
+     -301.37877,
+     1449.631308,
+     "Sunless Veil",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:22,silicate:39,deuterium:27,silicate:36,deuterium:23,silicate:32,deuterium:26",
+     "silicate:deuterium,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_-6_-13-0": [
+     "Arctis Gate 2490",
+     -294.950851,
+     -723.595449,
+     "Iron Fields",
+     "rich",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout,scout,scout",
+     "helion3:62,deuterium:33,silicate:42,ferrite:57,helion3:56,deuterium:54",
+     "deuterium:helion3,helion3:ferrite"
+    ],
+    "cell_-6_-6-0": [
+     "Vela Gate 2497",
+     -315.282649,
+     -337.913729,
+     "Hollow Fields",
+     "ruins",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "aetherite:27,deuterium:39,ferrite:27,aetherite:24,deuterium:39,ferrite:27",
+     "aetherite:deuterium,deuterium:aetherite,deuterium:aetherite,aetherite:ferrite"
+    ],
+    "cell_-6_20-4": [
+     "Vespera Anchor 2523",
+     -348.167138,
+     1048.744322,
+     "Ember Reaches",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "aetherite:33,deuterium:40,silicate:31,aetherite:27,deuterium:23,silicate:33,aetherite:32",
+     "aetherite:silicate,aetherite:deuterium,silicate:aetherite,aetherite:deuterium"
+    ],
+    "cell_-6_7-4": [
+     "Orrery Hollow 2510",
+     -325.22948,
+     391.966407,
+     "Iron Marches",
+     "quiet",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "deuterium:26,silicate:38,ferrite:36,deuterium:35,silicate:20,ferrite:27",
+     "deuterium:silicate,deuterium:silicate,ferrite:deuterium"
+    ],
+    "cell_-7_-3-1": [
+     "Helios Vigil 2423",
+     -369.277131,
+     -122.59653,
+     "Iron Reaches",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,scout",
+     "helion3:35,deuterium:33,ferrite:36,helion3:30,deuterium:39",
+     "deuterium:helion3,ferrite:helion3,deuterium:helion3"
+    ],
+    "cell_-7_0-9": [
+     "Thule Prime 2426",
+     -383.115056,
+     13.586844,
+     "Hollow Veil",
+     "hive",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:41,deuterium:31,ferrite:40,helion3:39,deuterium:20,ferrite:28",
+     "deuterium:ferrite,helion3:ferrite,helion3:deuterium,ferrite:deuterium"
+    ],
+    "cell_-7_26-7": [
+     "Vela Vault 2452",
+     -385.362076,
+     1422.615865,
+     "Sunless Veil",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:30,deuterium:35,helion3:39,deuterium:26,helion3:35",
+     "deuterium:helion3,helion3:deuterium,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-8_-28-1": [
+     "Sable Drift 2321",
+     -467.423782,
+     -1481.998896,
+     "Amber Span",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,marksman",
+     "aetherite:33,helion3:62,deuterium:54,ferrite:35,aetherite:44",
+     "helion3:aetherite,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_-8_14-0": [
+     "Helios Hollow 2363",
+     -391.039033,
+     725.105599,
+     "Wandering Narrows",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:23,deuterium:28,deuterium:20,deuterium:37,deuterium:28,deuterium:23,deuterium:23",
+     "ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_-8_3-4": [
+     "Vespera Shallows 2352",
+     -431.615086,
+     151.964757,
+     "Burning Span",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,marksman",
+     "helion3:46,deuterium:22,helion3:45,deuterium:28,helion3:30,deuterium:38,helion3:30",
+     "helion3:deuterium,deuterium:helion3,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_-9_-24-3": [
+     "Boreal Point 2248",
+     -474.285645,
+     -1317.040285,
+     "Drowned Wilds",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:28,deuterium:20,aetherite:26,deuterium:33,aetherite:23,deuterium:40",
+     "deuterium:aetherite,aetherite:deuterium"
+    ],
+    "cell_-9_-7-2": [
+     "Verge Rift 2265",
+     -505.643138,
+     -354.919685,
+     "Silent Reaches",
+     "rich",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:59,deuterium:53,ferrite:48,helion3:50,deuterium:39,ferrite:42,helion3:51,deuterium:56",
+     "ferrite:deuterium,ferrite:helion3,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_-9_29-3": [
+     "Arctis Skerry 2301",
+     -513.263066,
+     1560.118737,
+     "Forgotten Coil",
+     "calm",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender",
+     "deuterium:22,silicate:34,ferrite:24,deuterium:34,silicate:33,ferrite:23",
+     "deuterium:silicate,ferrite:deuterium,silicate:ferrite,ferrite:silicate"
+    ],
+    "cell_0_-18-1": [
+     "Vespera Vigil 2947",
+     4.799455,
+     -981.106953,
+     "Drowned Coil",
+     "ruins",
+     "RADIATION",
+     4,
+     2,
+     "sentinel,sentinel,warden,mender",
+     "helion3:35,deuterium:28,silicate:35,ferrite:29,helion3:42,deuterium:27,silicate:28",
+     "deuterium:helion3,deuterium:helion3,helion3:deuterium,silicate:deuterium"
+    ],
+    "cell_0_-8-4": [
+     "Caldera Prime 2957",
+     13.775046,
+     -394.369136,
+     "Broken Veil",
+     "quiet",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,scout,minelayer",
+     "helion3:36,deuterium:23,silicate:31,ferrite:27,helion3:32",
+     "silicate:helion3,helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_0_36-5": [
+     "Boreal Crossing 3001",
+     -26.076438,
+     1906.194317,
+     "Sunless Deeps",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "aetherite:31,helion3:36,deuterium:37,aetherite:25,helion3:37,deuterium:34,aetherite:35",
+     "aetherite:helion3,helion3:aetherite,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_10_-22-1": [
+     "Marrow Cairn 3713",
+     554.967253,
+     -1206.406673,
+     "Forgotten Shoals",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,marksman",
+     "aetherite:38,deuterium:51,aetherite:39,deuterium:39,aetherite:41",
+     "deuterium:aetherite,aetherite:deuterium,deuterium:aetherite,aetherite:deuterium"
+    ],
+    "cell_10_-7-0": [
+     "Pyre Hollow 3728",
+     527.810105,
+     -346.806612,
+     "Pale Reaches",
+     "quiet",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:31,deuterium:28,helion3:45,deuterium:26,helion3:38,deuterium:22",
+     "deuterium:helion3,deuterium:helion3,deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_10_32-2": [
+     "Thule Point 3767",
+     516.296697,
+     1723.692821,
+     "Ember Fields",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:24,deuterium:30,deuterium:33,deuterium:34,deuterium:22,deuterium:38",
+     "deuterium:ferrite,deuterium:ferrite,ferrite:deuterium,deuterium:ferrite"
+    ],
+    "cell_11_-19-2": [
+     "Orrery Shallows 3793",
+     606.71389,
+     -1055.031382,
+     "Wandering Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:44,deuterium:33,silicate:36,ferrite:32,helion3:33,deuterium:39,silicate:20",
+     "deuterium:ferrite,deuterium:helion3,helion3:silicate"
+    ],
+    "cell_11_-5-3": [
+     "Solace Hollow 3807",
+     581.057743,
+     -242.567932,
+     "Hollow Veil",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:43,deuterium:28,helion3:37,deuterium:29,helion3:45",
+     "deuterium:helion3,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_11_30-4": [
+     "Omen Basin 3842",
+     562.878567,
+     1642.137577,
+     "Pale Span",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "deuterium:33,ferrite:27,deuterium:38,ferrite:35,deuterium:26,ferrite:36,deuterium:37",
+     "deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_12_-18-7": [
+     "Marrow Watch 3871",
+     638.841079,
+     -981.406299,
+     "Wandering Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:46,deuterium:30,silicate:32,ferrite:22,helion3:30,deuterium:20,silicate:36,ferrite:20",
+     "deuterium:helion3,deuterium:silicate"
+    ],
+    "cell_12_-4-6": [
+     "Cinder Rift 3885",
+     650.719468,
+     -206.090596,
+     "Drowned Veil",
+     "rich",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman,scout,marksman",
+     "aetherite:38,helion3:69,deuterium:59,aetherite:36,helion3:71,deuterium:45,aetherite:47,helion3:50",
+     "aetherite:helion3,aetherite:deuterium"
+    ],
+    "cell_12_29-3": [
+     "Caldera Shallows 3918",
+     648.385237,
+     1596.571962,
+     "Pale Span",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "helion3:47,deuterium:36,helion3:45,deuterium:30,helion3:34,deuterium:31,helion3:38",
+     "deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_13_-21-4": [
+     "Solace Crown 3945",
+     737.464938,
+     -1120.540211,
+     "Gilded Veil",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:24,silicate:30,deuterium:38,silicate:32,deuterium:26,silicate:23,deuterium:33,silicate:25",
+     "silicate:deuterium,silicate:deuterium,silicate:deuterium"
+    ],
+    "cell_13_-8-3": [
+     "Solace Prime 3958",
+     691.965445,
+     -446.626157,
+     "Wandering Expanse",
+     "hive",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:40,ferrite:37,deuterium:35,ferrite:29,deuterium:31,ferrite:24",
+     "deuterium:ferrite,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_13_29-5": [
+     "Pyre Shallows 3995",
+     672.901542,
+     1596.546295,
+     "Pale Span",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender,scout,marksman",
+     "aetherite:34,helion3:44,deuterium:22,aetherite:35,helion3:31,deuterium:24",
+     "aetherite:helion3,deuterium:aetherite,deuterium:aetherite,helion3:aetherite"
+    ],
+    "cell_14_-22-1": [
+     "Sable Hollow 4021",
+     781.41487,
+     -1144.760146,
+     "Ember Expanse",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "helion3:41,deuterium:28,silicate:27,ferrite:34,helion3:37,deuterium:23",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_14_1-1": [
+     "Orrery Relay 4044",
+     732.670008,
+     62.514007,
+     "Hollow Deeps",
+     "calm",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,minelayer,minelayer,mender,marksman",
+     "deuterium:25,silicate:28,ferrite:22,deuterium:39,silicate:30,ferrite:38,deuterium:32,silicate:30",
+     "silicate:ferrite,deuterium:ferrite,ferrite:deuterium,silicate:deuterium"
+    ],
+    "cell_14_3-2": [
+     "Kessler Vault 4046",
+     730.096577,
+     180.277554,
+     "Forgotten Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     3,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,marksman",
+     "deuterium:40,ferrite:28,deuterium:28,ferrite:23,deuterium:40,ferrite:40,deuterium:20,ferrite:23",
+     "deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_15_-19-0": [
+     "Pyre Basin 4101",
+     802.539895,
+     -988.077074,
+     "Amber Veil",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:43,deuterium:24,helion3:43,deuterium:23,helion3:47,deuterium:23,helion3:31,deuterium:40",
+     "helion3:deuterium,deuterium:helion3,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_15_-5-5": [
+     "Kessler Spire 4115",
+     807.736055,
+     -291.000831,
+     "Forgotten Shoals",
+     "calm",
+     "RADIATION",
+     3,
+     0,
+     "sentinel,marksman,marksman,minelayer",
+     "deuterium:23,silicate:25,ferrite:21,deuterium:26,silicate:35",
+     "ferrite:deuterium,silicate:ferrite,deuterium:silicate"
+    ],
+    "cell_15_24-7": [
+     "Solace Cairn 4144",
+     822.587849,
+     1276.099192,
+     "Wandering Coil",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:26,ferrite:37,deuterium:32,ferrite:37,deuterium:34,ferrite:37,deuterium:21",
+     "deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_16_-1-1": [
+     "Verge Cairn 4196",
+     880.217139,
+     -84.530252,
+     "Hollow Deeps",
+     "calm",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,marksman,marksman,minelayer",
+     "helion3:35,deuterium:30,ferrite:24,helion3:38,deuterium:23,ferrite:40",
+     "deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_16_-28-7": [
+     "Orrery Basin 4169",
+     859.202651,
+     -1532.790997,
+     "Forgotten Coil",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,scout",
+     "aetherite:20,helion3:43,deuterium:32,aetherite:21,helion3:34,deuterium:27",
+     "aetherite:helion3,aetherite:deuterium"
+    ],
+    "cell_16_16-2": [
+     "Nadir Hollow 4213",
+     880.106934,
+     901.692586,
+     "Iron Shoals",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:56,deuterium:50,silicate:44,helion3:57,deuterium:36,silicate:44,helion3:53",
+     "helion3:deuterium,helion3:deuterium,deuterium:silicate"
+    ],
+    "cell_16_29-0": [
+     "Sable Anchor 4226",
+     834.873322,
+     1548.794651,
+     "Silent Span",
+     "ruins",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "aetherite:33,helion3:43,deuterium:40,ferrite:27,aetherite:29,helion3:36,deuterium:34,ferrite:23",
+     "aetherite:helion3,helion3:aetherite,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_17_-15-1": [
+     "Vela Crossing 4259",
+     924.693635,
+     -785.935671,
+     "Burning Deeps",
+     "ruins",
+     "ION_STORM",
+     5,
+     1,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "aetherite:24,deuterium:36,aetherite:31,deuterium:26,aetherite:24,deuterium:23,aetherite:28",
+     "aetherite:deuterium,deuterium:aetherite,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_17_-30-2": [
+     "Vespera Drift 4244",
+     944.720283,
+     -1625.533227,
+     "Drowned Veil",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:47,deuterium:44,helion3:56,deuterium:33,helion3:45",
+     "helion3:deuterium,deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_17_18-6": [
+     "Cinder Point 4292",
+     923.257965,
+     985.331967,
+     "Sunless Expanse",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:35,deuterium:21,deuterium:26,deuterium:26,deuterium:31",
+     "deuterium:ferrite,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_17_30-3": [
+     "Tarsus Crossing 4304",
+     884.209922,
+     1598.081587,
+     "Pale Wilds",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:40,deuterium:40,silicate:37,ferrite:35,helion3:31,deuterium:35",
+     "helion3:ferrite,helion3:silicate,silicate:helion3,helion3:deuterium"
+    ],
+    "cell_18_-18-0": [
+     "Thule Basin 4333",
+     947.197525,
+     -982.079767,
+     "Glass Span",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,marksman",
+     "deuterium:32,silicate:56,deuterium:60,silicate:48,deuterium:51",
+     "silicate:deuterium,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_18_-32-1": [
+     "Vela Basin 4319",
+     997.843468,
+     -1702.953347,
+     "Hollow Narrows",
+     "hive",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:37,silicate:23,ferrite:36,deuterium:23,silicate:35",
+     "silicate:deuterium,silicate:deuterium,silicate:ferrite,silicate:deuterium"
+    ],
+    "cell_18_17-1": [
+     "Pyre Basin 4368",
+     975.277706,
+     938.057262,
+     "Sunless Expanse",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "aetherite:23,deuterium:21,ferrite:21,aetherite:31,deuterium:21,ferrite:32,aetherite:32,deuterium:26",
+     "aetherite:ferrite,deuterium:aetherite,aetherite:ferrite,aetherite:deuterium"
+    ],
+    "cell_18_3-1": [
+     "Marrow Relay 4354",
+     984.154519,
+     147.287254,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,scout",
+     "deuterium:40,silicate:31,ferrite:28,deuterium:22,silicate:30,ferrite:25,deuterium:25",
+     "ferrite:deuterium,ferrite:deuterium"
+    ],
+    "cell_19_-15-0": [
+     "Aurelia Crossing 4413",
+     1030.700975,
+     -816.844272,
+     "Burning Deeps",
+     "ruins",
+     "ION_STORM",
+     5,
+     1,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout",
+     "deuterium:37,silicate:40,deuterium:31,silicate:37,deuterium:36",
+     "deuterium:silicate,deuterium:silicate,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_19_-3-0": [
+     "Cinder Skerry 4425",
+     1037.612025,
+     -133.113876,
+     "Forgotten Deeps",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "aetherite:25,helion3:37,deuterium:24,aetherite:33,helion3:44",
+     "aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_19_2-0": [
+     "Cygnus Vault 4430",
+     1005.308336,
+     95.151991,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "helion3:31,deuterium:32,ferrite:22,helion3:47,deuterium:26,ferrite:27",
+     "ferrite:helion3,helion3:deuterium"
+    ],
+    "cell_19_4-0": [
+     "Cinder Vigil 4432",
+     1041.901721,
+     191.442882,
+     "Sunless Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:36,silicate:20,deuterium:33,silicate:20,deuterium:32,silicate:23,deuterium:23",
+     "silicate:deuterium,deuterium:silicate,silicate:deuterium,silicate:deuterium"
+    ],
+    "cell_1_-20-2": [
+     "Solace Spire 3022",
+     31.691353,
+     -1112.913353,
+     "Wandering Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout",
+     "aetherite:26,helion3:46,deuterium:33,aetherite:33,helion3:38",
+     "helion3:aetherite,helion3:aetherite,aetherite:helion3,aetherite:helion3"
+    ],
+    "cell_1_-7-0": [
+     "Verge Crossing 3035",
+     82.299291,
+     -366.446284,
+     "Silent Wilds",
+     "calm",
+     "GRAV_SHEAR",
+     3,
+     0,
+     "sentinel,marksman,marksman,minelayer,scout,scout,mender",
+     "aetherite:26,deuterium:20,ferrite:31,aetherite:33,deuterium:25,ferrite:38,aetherite:32",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_1_20-5": [
+     "Aurelia Shallows 3062",
+     80.554139,
+     1110.036856,
+     "Glass Marches",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:32,deuterium:38,silicate:21,helion3:43,deuterium:32,silicate:28,helion3:30,deuterium:38",
+     "silicate:deuterium,helion3:silicate"
+    ],
+    "cell_1_8-2": [
+     "Aurelia Gate 3050",
+     42.895248,
+     419.420039,
+     "Glass Wilds",
+     "quiet",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "helion3:33,deuterium:30,helion3:32,deuterium:32,helion3:39,deuterium:35,helion3:33,deuterium:21",
+     "helion3:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_20_-22-4": [
+     "Omen Step 4483",
+     1094.599486,
+     -1193.073645,
+     "Hollow Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender,scout,minelayer",
+     "helion3:39,deuterium:22,helion3:44,deuterium:31,helion3:37,deuterium:37,helion3:40,deuterium:28",
+     "deuterium:helion3,helion3:deuterium"
+    ],
+    "cell_20_0-4": [
+     "Orrery Point 4505",
+     1054.206807,
+     26.55723,
+     "Ember Fields",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:37,deuterium:40,silicate:33,helion3:47,deuterium:40,silicate:34",
+     "helion3:silicate,deuterium:silicate,deuterium:helion3"
+    ],
+    "cell_20_21-2": [
+     "Sable Step 4526",
+     1084.18855,
+     1156.415236,
+     "Ember Reaches",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:23,silicate:28,deuterium:20,silicate:27,deuterium:40,silicate:39,deuterium:32,silicate:29",
+     "deuterium:silicate,deuterium:silicate,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_20_7-0": [
+     "Arctis Drift 4512",
+     1079.685291,
+     361.637303,
+     "Gilded Expanse",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,marksman",
+     "deuterium:26,silicate:35,deuterium:25,silicate:23,deuterium:23,silicate:25,deuterium:40,silicate:26",
+     "silicate:deuterium,silicate:deuterium,deuterium:silicate,deuterium:silicate"
+    ],
+    "cell_21_-22-2": [
+     "Verge Step 4560",
+     1156.851833,
+     -1176.165209,
+     "Hollow Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "aetherite:23,deuterium:27,aetherite:23,deuterium:28,aetherite:27,deuterium:21,aetherite:23",
+     "aetherite:deuterium,aetherite:deuterium,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_21_14-0": [
+     "Cygnus Spire 4596",
+     1160.737378,
+     732.203966,
+     "Hollow Coil",
+     "hive",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:30,helion3:32,deuterium:26,silicate:29,aetherite:29,helion3:38",
+     "helion3:aetherite,helion3:aetherite,aetherite:helion3"
+    ],
+    "cell_21_26-3": [
+     "Orrery Skerry 4608",
+     1111.511108,
+     1429.315775,
+     "Gilded Span",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout",
+     "aetherite:32,deuterium:23,silicate:27,aetherite:24,deuterium:22,silicate:35,aetherite:29",
+     "aetherite:deuterium,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_22_-15-7": [
+     "Cinder Prime 4644",
+     1226.775136,
+     -829.444484,
+     "Wandering Coil",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,scout,minelayer",
+     "aetherite:33,helion3:66,deuterium:59,aetherite:39,helion3:62,deuterium:54",
+     "aetherite:deuterium,aetherite:helion3"
+    ],
+    "cell_22_-7-1": [
+     "Tarsus Anchor 4652",
+     1210.845756,
+     -390.825532,
+     "Forgotten Reaches",
+     "quiet",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:23,silicate:34,deuterium:29,silicate:40,deuterium:22,silicate:37",
+     "deuterium:silicate,silicate:deuterium"
+    ],
+    "cell_22_19-4": [
+     "Pyre Reach 4678",
+     1151.220417,
+     1009.256054,
+     "Broken Coil",
+     "rich",
+     "RADIATION",
+     5,
+     1,
+     "sentinel,sentinel,sentinel,warden,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:56,deuterium:42,silicate:45,ferrite:35,helion3:62,deuterium:38,silicate:38,ferrite:38",
+     "deuterium:ferrite,helion3:silicate,helion3:deuterium"
+    ],
+    "cell_22_6-3": [
+     "Nadir Anchor 4665",
+     1189.956309,
+     345.263865,
+     "Gilded Expanse",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,marksman",
+     "deuterium:38,deuterium:36,deuterium:30,deuterium:38,deuterium:31,deuterium:23,deuterium:32",
+     "ferrite:deuterium,ferrite:deuterium,deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_23_-21-0": [
+     "Nadir Drift 4715",
+     1223.205133,
+     -1112.129659,
+     "Wandering Shoals",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,marksman",
+     "aetherite:32,deuterium:36,aetherite:28,deuterium:31,aetherite:26",
+     "aetherite:deuterium,aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_23_13-4": [
+     "Draco Basin 4749",
+     1260.148885,
+     688.147405,
+     "Amber Span",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "helion3:63,deuterium:44,silicate:54,helion3:65,deuterium:48,silicate:30",
+     "helion3:silicate,silicate:deuterium"
+    ],
+    "cell_23_29-0": [
+     "Cinder Crossing 4765",
+     1230.814103,
+     1566.902419,
+     "Burning Wilds",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "aetherite:32,helion3:43,deuterium:34,ferrite:22,aetherite:34",
+     "helion3:aetherite,deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_24_-20-1": [
+     "Cinder Vigil 4793",
+     1262.708512,
+     -1057.209771,
+     "Wandering Shoals",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     1,
+     "sentinel,sentinel,sentinel,warden,mender,scout,scout",
+     "aetherite:24,deuterium:28,ferrite:36,aetherite:21,deuterium:23,ferrite:39,aetherite:28",
+     "aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_24_12-5": [
+     "Orrery Hollow 4825",
+     1304.312898,
+     665.408084,
+     "Amber Span",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:50,deuterium:33,ferrite:41,aetherite:41,deuterium:33,ferrite:56,aetherite:33",
+     "aetherite:deuterium,deuterium:aetherite,aetherite:ferrite,aetherite:deuterium"
+    ],
+    "cell_24_24-4": [
+     "Pyre Crown 4837",
+     1308.25507,
+     1257.631054,
+     "Amber Wilds",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:36,silicate:31,ferrite:31,deuterium:35,silicate:26,ferrite:26,deuterium:29",
+     "deuterium:ferrite,deuterium:silicate"
+    ],
+    "cell_25_-15-5": [
+     "Tarsus Reach 4875",
+     1385.938304,
+     -797.329639,
+     "Broken Fields",
+     "quiet",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "deuterium:32,deuterium:30,deuterium:30,deuterium:20,deuterium:25,deuterium:38,deuterium:38",
+     "ferrite:deuterium,deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_25_12-0": [
+     "Cygnus Gate 4902",
+     1377.761899,
+     670.826464,
+     "Amber Span",
+     "rich",
+     "ION_STORM",
+     5,
+     3,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:47,helion3:54,deuterium:30,ferrite:53,aetherite:36",
+     "aetherite:helion3,helion3:aetherite,aetherite:helion3,deuterium:aetherite"
+    ],
+    "cell_25_28-6": [
+     "Helios Reach 4918",
+     1341.131404,
+     1469.73765,
+     "Silent Span",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:25,deuterium:31,deuterium:27,deuterium:25,deuterium:34,deuterium:26,deuterium:36,deuterium:32",
+     "deuterium:ferrite,ferrite:deuterium,deuterium:ferrite"
+    ],
+    "cell_26_-17-2": [
+     "Orrery Anchor 4950",
+     1411.475596,
+     -883.885063,
+     "Broken Narrows",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout",
+     "aetherite:44,helion3:54,deuterium:33,ferrite:35,aetherite:53,helion3:71",
+     "aetherite:helion3,helion3:aetherite"
+    ],
+    "cell_26_16-1": [
+     "Nadir Vigil 4983",
+     1369.721994,
+     904.855229,
+     "Drowned Wilds",
+     "ruins",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,scout",
+     "deuterium:24,silicate:22,ferrite:38,deuterium:40,silicate:20,ferrite:21,deuterium:36,silicate:39",
+     "deuterium:silicate,deuterium:ferrite,deuterium:ferrite,deuterium:silicate"
+    ],
+    "cell_27_-10-1": [
+     "Draco Cairn 5034",
+     1435.682243,
+     -517.305378,
+     "Broken Narrows",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "helion3:41,deuterium:37,helion3:43,deuterium:27,helion3:35,deuterium:37,helion3:41,deuterium:27",
+     "deuterium:helion3,helion3:deuterium,deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_27_-3-1": [
+     "Verge Skerry 5041",
+     1443.295733,
+     -159.900403,
+     "Forgotten Marches",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:56,deuterium:41,silicate:41,helion3:45,deuterium:42,silicate:56",
+     "deuterium:helion3,helion3:silicate"
+    ],
+    "cell_27_5-2": [
+     "Verge Shallows 5049",
+     1449.357092,
+     249.573712,
+     "Gilded Span",
+     "ruins",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "deuterium:25,silicate:39,ferrite:29,deuterium:22,silicate:25",
+     "ferrite:silicate,silicate:deuterium,deuterium:silicate"
+    ],
+    "cell_28_-19-3": [
+     "Vespera Gate 5102",
+     1499.488598,
+     -1059.871018,
+     "Broken Narrows",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "aetherite:39,helion3:51,deuterium:35,aetherite:45,helion3:72,deuterium:36",
+     "deuterium:aetherite,aetherite:deuterium"
+    ],
+    "cell_28_20-2": [
+     "Orrery Rift 5141",
+     1541.752257,
+     1111.844167,
+     "Wandering Shoals",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "helion3:48,deuterium:26,silicate:33,ferrite:27,helion3:35,deuterium:23",
+     "helion3:silicate,ferrite:helion3,silicate:helion3"
+    ],
+    "cell_29_-17-2": [
+     "Cinder Shallows 5181",
+     1588.780182,
+     -927.470062,
+     "Hollow Veil",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:45,helion3:68,deuterium:47,aetherite:41,helion3:47,deuterium:53,aetherite:42",
+     "aetherite:helion3,helion3:aetherite"
+    ],
+    "cell_29_13-1": [
+     "Caldera Cairn 5211",
+     1589.606833,
+     678.271097,
+     "Broken Fields",
+     "ruins",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:33,deuterium:36,aetherite:30,deuterium:25,aetherite:22,deuterium:24,aetherite:23",
+     "aetherite:deuterium,aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_2_-16-7": [
+     "Vespera Gate 3103",
+     126.848779,
+     -900.587806,
+     "Iron Wilds",
+     "calm",
+     "GRAV_SHEAR",
+     3,
+     0,
+     "sentinel,marksman,marksman,minelayer,scout,marksman",
+     "helion3:48,deuterium:33,silicate:28,helion3:44,deuterium:36",
+     "deuterium:helion3,helion3:deuterium,silicate:helion3"
+    ],
+    "cell_2_-34-5": [
+     "Nadir Crossing 3085",
+     122.919282,
+     -1839.776461,
+     "Hollow Narrows",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout,minelayer",
+     "helion3:38,deuterium:38,silicate:21,helion3:35,deuterium:23,silicate:32",
+     "silicate:helion3,silicate:helion3,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_2_16-3": [
+     "Caldera Spire 3135",
+     76.275738,
+     852.591737,
+     "Wandering Deeps",
+     "quiet",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,minelayer",
+     "deuterium:33,deuterium:20,deuterium:36,deuterium:40,deuterium:35,deuterium:39,deuterium:34",
+     "deuterium:ferrite,ferrite:deuterium,deuterium:ferrite,ferrite:deuterium"
+    ],
+    "cell_2_37-4": [
+     "Cinder Anchor 3156",
+     107.492804,
+     1981.854783,
+     "Sunless Reaches",
+     "hive",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "deuterium:35,silicate:36,deuterium:40,silicate:40,deuterium:39,silicate:40,deuterium:24,silicate:27",
+     "silicate:deuterium,deuterium:silicate,deuterium:silicate,silicate:deuterium"
+    ],
+    "cell_30_-16-5": [
+     "Cinder Prime 5259",
+     1635.420458,
+     -880.844636,
+     "Wandering Reaches",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:51,deuterium:36,silicate:32,aetherite:44,deuterium:38,silicate:60,aetherite:42,deuterium:35",
+     "aetherite:deuterium,aetherite:silicate"
+    ],
+    "cell_30_17-3": [
+     "Marrow Step 5292",
+     1610.521982,
+     908.741066,
+     "Wandering Span",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "helion3:36,deuterium:20,helion3:36,deuterium:21,helion3:47,deuterium:28,helion3:43,deuterium:38",
+     "deuterium:helion3,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_31_-5-1": [
+     "Aurelia Cairn 5347",
+     1664.974397,
+     -258.102176,
+     "Glass Span",
+     "calm",
+     "GRAV_SHEAR",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "aetherite:24,helion3:43,deuterium:25,ferrite:24,aetherite:25",
+     "aetherite:helion3,aetherite:helion3"
+    ],
+    "cell_32_-17-1": [
+     "Kestrel Reach 5412",
+     1756.478867,
+     -898.47198,
+     "Iron Wilds",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,warden,marksman,marksman",
+     "helion3:44,deuterium:30,silicate:20,helion3:30,deuterium:23,silicate:36,helion3:38",
+     "silicate:deuterium,helion3:deuterium"
+    ],
+    "cell_33_-14-7": [
+     "Nadir Anchor 5492",
+     1764.296202,
+     -743.223205,
+     "Amber Veil",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "aetherite:23,helion3:44,deuterium:40,aetherite:26,helion3:47,deuterium:26,aetherite:21",
+     "aetherite:helion3,helion3:aetherite,aetherite:helion3"
+    ],
+    "cell_34_-15-1": [
+     "Pyre Relay 5568",
+     1833.546058,
+     -777.668379,
+     "Amber Veil",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:34,deuterium:28,silicate:32,ferrite:37,helion3:48,deuterium:28,silicate:25,ferrite:32",
+     "deuterium:helion3,helion3:deuterium,ferrite:helion3,helion3:silicate"
+    ],
+    "cell_35_-10-2": [
+     "Helios Vigil 5650",
+     1914.840831,
+     -505.155536,
+     "Gilded Reaches",
+     "calm",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout,scout,scout,mender",
+     "aetherite:20,helion3:30,deuterium:24,silicate:33,ferrite:34",
+     "aetherite:helion3,helion3:aetherite"
+    ],
+    "cell_35_7-1": [
+     "Arctis Crown 5667",
+     1894.262495,
+     378.530999,
+     "Hollow Deeps",
+     "rich",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "helion3:72,deuterium:33,helion3:63,deuterium:48,helion3:68,deuterium:45,helion3:51",
+     "helion3:deuterium,deuterium:helion3,deuterium:helion3"
+    ],
+    "cell_37_-6-7": [
+     "Kessler Shallows 5808",
+     1961.53227,
+     -313.887463,
+     "Pale Veil",
+     "ruins",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "deuterium:40,deuterium:39,deuterium:37,deuterium:35,deuterium:20,deuterium:38",
+     "ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_3_-3-0": [
+     "Marrow Step",
+     162.983736,
+     -167.433089,
+     "",
+     "",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,mender,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:33,deuterium:23,silicate:23,ferrite:32,helion3:37",
+     "deuterium:helion3,silicate:deuterium,silicate:helion3,helion3:deuterium"
+    ],
+    "cell_3_14-4": [
+     "Cinder Hollow 3210",
+     141.812894,
+     738.606375,
+     "Wandering Deeps",
+     "quiet",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,scout,mender",
+     "aetherite:23,deuterium:24,aetherite:28,deuterium:30,aetherite:22",
+     "aetherite:deuterium,aetherite:deuterium,aetherite:deuterium,deuterium:aetherite"
+    ],
+    "cell_3_4-5": [
+     "Pyre Crossing",
+     163.459059,
+     211.675763,
+     "",
+     "",
+     "ION_STORM",
+     3,
+     0,
+     "sentinel,warden,marksman,scout,scout,marksman",
+     "helion3:41,deuterium:23,ferrite:28,helion3:48,deuterium:35,ferrite:34",
+     "deuterium:helion3,ferrite:deuterium,helion3:deuterium,helion3:deuterium"
+    ],
+    "cell_4_-23-3": [
+     "Verge Crossing 3250",
+     198.331875,
+     -1217.138812,
+     "Hollow Expanse",
+     "quiet",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout,mender",
+     "helion3:39,deuterium:20,helion3:39,deuterium:39,helion3:39",
+     "deuterium:helion3,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_4_10-6": [
+     "Orrery Basin 3283",
+     240.653058,
+     544.611291,
+     "Gilded Narrows",
+     "calm",
+     "RADIATION",
+     3,
+     0,
+     "sentinel,minelayer,minelayer,mender,marksman,scout,scout",
+     "aetherite:25,deuterium:40,aetherite:29,deuterium:31,aetherite:23,deuterium:26",
+     "aetherite:deuterium,deuterium:aetherite,deuterium:aetherite"
+    ],
+    "cell_4_32-3": [
+     "Marrow Reach 3305",
+     198.364467,
+     1760.084566,
+     "Drowned Veil",
+     "calm",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender,scout,marksman",
+     "deuterium:37,silicate:30,deuterium:28,silicate:20,deuterium:39,silicate:32,deuterium:20",
+     "deuterium:silicate,silicate:deuterium,silicate:deuterium,deuterium:silicate"
+    ],
+    "cell_5_-19-7": [
+     "Kessler Rift 3331",
+     301.505071,
+     -989.82184,
+     "Ember Span",
+     "rich",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender",
+     "aetherite:33,helion3:72,deuterium:59,ferrite:44,aetherite:35,helion3:47,deuterium:56,ferrite:57",
+     "aetherite:helion3,aetherite:helion3,aetherite:helion3"
+    ],
+    "cell_5_-5-4": [
+     "Verge Hollow 3345",
+     247.6014,
+     -301.513864,
+     "Iron Marches",
+     "quiet",
+     "ION_STORM",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout,scout",
+     "deuterium:40,silicate:32,deuterium:37,silicate:40,deuterium:23,silicate:32,deuterium:37,silicate:23",
+     "deuterium:silicate,silicate:deuterium,silicate:deuterium,silicate:deuterium"
+    ],
+    "cell_5_16-8": [
+     "Aurelia Relay 3366",
+     249.197868,
+     844.456008,
+     "Broken Deeps",
+     "ruins",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,mender",
+     "helion3:45,deuterium:21,silicate:24,helion3:31,deuterium:34,silicate:28,helion3:40,deuterium:31",
+     "silicate:helion3,silicate:deuterium,helion3:deuterium,helion3:silicate"
+    ],
+    "cell_5_5-1": [
+     "Aurelia Anchor 3355",
+     244.259048,
+     306.952403,
+     "Hollow Fields",
+     "ruins",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,warden,minelayer,minelayer,mender,mender,scout,minelayer",
+     "deuterium:32,silicate:22,deuterium:37,silicate:37,deuterium:27,silicate:29",
+     "deuterium:silicate,deuterium:silicate,silicate:deuterium"
+    ],
+    "cell_6_-22-2": [
+     "Omen Relay 3405",
+     301.726106,
+     -1181.176758,
+     "Silent Fields",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout",
+     "deuterium:39,silicate:21,ferrite:30,deuterium:33,silicate:20",
+     "silicate:ferrite,ferrite:deuterium,deuterium:ferrite,ferrite:silicate"
+    ],
+    "cell_6_0-4": [
+     "Boreal Gate 3427",
+     333.608084,
+     -8.367605,
+     "Iron Fields",
+     "rich",
+     "RADIATION",
+     3,
+     0,
+     "sentinel,warden,mender,scout,scout",
+     "helion3:51,deuterium:30,silicate:60,ferrite:38,helion3:65,deuterium:56",
+     "silicate:deuterium,silicate:deuterium"
+    ],
+    "cell_6_35-4": [
+     "Vespera Shallows 3462",
+     324.712402,
+     1911.217503,
+     "Broken Span",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "aetherite:29,helion3:34,deuterium:23,aetherite:25,helion3:44,deuterium:31,aetherite:25",
+     "deuterium:aetherite,aetherite:helion3"
+    ],
+    "cell_7_-2-2": [
+     "Marrow Crossing 3502",
+     394.080647,
+     -126.824866,
+     "Sunless Fields",
+     "hive",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender,sentinel,warden,warden,marksman,marksman",
+     "aetherite:25,helion3:45,deuterium:20,aetherite:25,helion3:31,deuterium:36,aetherite:31",
+     "aetherite:helion3,helion3:aetherite,helion3:aetherite,deuterium:aetherite"
+    ],
+    "cell_7_0-4": [
+     "Caldera Vigil 3504",
+     394.906654,
+     -38.081897,
+     "Iron Fields",
+     "rich",
+     "RADIATION",
+     4,
+     0,
+     "sentinel,sentinel,marksman,scout,scout,swarm,swarm,swarm,swarm,swarm,swarm",
+     "helion3:50,deuterium:42,ferrite:56,helion3:51,deuterium:54",
+     "deuterium:helion3,ferrite:deuterium,ferrite:helion3"
+    ],
+    "cell_7_32-1": [
+     "Aurelia Crown 3536",
+     362.886536,
+     1722.2779,
+     "Forgotten Fields",
+     "rich",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm,scout,scout",
+     "helion3:51,deuterium:32,silicate:32,helion3:57,deuterium:39",
+     "silicate:helion3,silicate:deuterium,helion3:deuterium,deuterium:helion3"
+    ],
+    "cell_8_-11-3": [
+     "Orrery Spire 3570",
+     439.828823,
+     -571.327007,
+     "Broken Fields",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,swarm,swarm,swarm,swarm,swarm,swarm",
+     "aetherite:25,deuterium:30,aetherite:23,deuterium:26,aetherite:30,deuterium:30,aetherite:31",
+     "aetherite:deuterium,aetherite:deuterium"
+    ],
+    "cell_8_-4-3": [
+     "Caldera Vigil 3577",
+     409.773059,
+     -229.838157,
+     "Burning Span",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:33,silicate:20,deuterium:38,silicate:40,deuterium:27,silicate:37",
+     "deuterium:silicate,silicate:deuterium"
+    ],
+    "cell_8_29-3": [
+     "Kestrel Drift 3610",
+     436.499998,
+     1530.431894,
+     "Broken Coil",
+     "quiet",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,minelayer",
+     "helion3:36,deuterium:25,silicate:30,helion3:47,deuterium:35,silicate:30,helion3:30,deuterium:22",
+     "deuterium:helion3,deuterium:silicate,silicate:helion3"
+    ],
+    "cell_9_-16-3": [
+     "Kessler Drift 3642",
+     459.402785,
+     -867.342258,
+     "Wandering Narrows",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender",
+     "helion3:44,deuterium:35,ferrite:33,helion3:33,deuterium:25,ferrite:40,helion3:41",
+     "deuterium:helion3,helion3:deuterium,helion3:ferrite"
+    ],
+    "cell_9_-4-6": [
+     "Arctis Basin 3654",
+     465.952402,
+     -213.339367,
+     "Burning Span",
+     "stormy",
+     "RADIATION",
+     5,
+     0,
+     "sentinel,sentinel,sentinel,warden,mender,scout",
+     "deuterium:27,ferrite:21,deuterium:34,ferrite:33,deuterium:39,ferrite:35",
+     "ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_9_24-3": [
+     "Draco Crossing 3682",
+     483.290287,
+     1325.332568,
+     "Silent Veil",
+     "stormy",
+     "ION_STORM",
+     5,
+     0,
+     "sentinel,sentinel,warden,warden,minelayer,minelayer,mender,scout,marksman",
+     "deuterium:32,deuterium:38,deuterium:28,deuterium:32,deuterium:22,deuterium:29",
+     "ferrite:deuterium,deuterium:ferrite,deuterium:ferrite"
+    ],
+    "cell_9_6-1": [
+     "Draco Cairn 3664",
+     475.400187,
+     311.908571,
+     "Sunless Deeps",
+     "stormy",
+     "GRAV_SHEAR",
+     5,
+     0,
+     "sentinel,sentinel,warden,marksman,marksman,mender",
+     "deuterium:23,silicate:34,ferrite:34,deuterium:40,silicate:20,ferrite:23,deuterium:35,silicate:28",
+     "deuterium:silicate,ferrite:silicate"
+    ]
+   }
+  },
   "nests": [
    [
     "cluster-vela-2",
@@ -142,6 +2866,16 @@
     159,
     167,
     50
+   ],
+   [
+    302,
+    310,
+    93
+   ],
+   [
+    452,
+    460,
+    138
    ]
   ],
   "deploy": [
@@ -156,11 +2890,14 @@
     "deuterium"
    ],
    "FRONTIER": [
+    "ferrite",
     "silicate",
     "deuterium",
     "helion3"
    ],
    "DEEP_VOID": [
+    "ferrite",
+    "silicate",
     "deuterium",
     "helion3",
     "aetherite"
@@ -1623,7 +4360,7 @@
      ],
      [
       "helion3",
-      "silicate",
+      "deuterium",
       1.29,
       1172.332048
      ],
@@ -1640,15 +4377,15 @@
       43
      ],
      [
+      "deuterium",
+      48
+     ],
+     [
       "helion3",
-      32
+      40
      ],
      [
       "deuterium",
-      62
-     ],
-     [
-      "silicate",
       52
      ],
      [
@@ -1702,13 +4439,13 @@
     "hazard": 1,
     "planets": [
      [
-      "helion3",
+      "deuterium",
       "silicate",
       1.07,
       828.671995
      ],
      [
-      "helion3",
+      "ferrite",
       "silicate",
       1.13,
       1172.893509
@@ -1716,28 +4453,28 @@
     ],
     "asteroids": [
      [
-      "helion3",
-      30
-     ],
-     [
-      "helion3",
-      48
-     ],
-     [
       "deuterium",
       45
      ],
      [
       "silicate",
+      75
+     ],
+     [
+      "ferrite",
+      45
+     ],
+     [
+      "deuterium",
       71
      ],
      [
-      "helion3",
-      34
+      "silicate",
+      52
      ],
      [
-      "helion3",
-      44
+      "ferrite",
+      69
      ]
     ],
     "drones": [
@@ -1786,7 +4523,7 @@
     "planets": [
      [
       "helion3",
-      "silicate",
+      "deuterium",
       0.96,
       684.43539
      ],
@@ -1815,15 +4552,15 @@
       46
      ],
      [
+      "deuterium",
+      74
+     ],
+     [
       "helion3",
-      48
+      33
      ],
      [
       "deuterium",
-      50
-     ],
-     [
-      "silicate",
       74
      ],
      [
@@ -1889,13 +4626,13 @@
      ],
      [
       "helion3",
-      "silicate",
+      "ferrite",
       1.08,
       1104.095012
      ],
      [
       "helion3",
-      "silicate",
+      "ferrite",
       1.1,
       1383.572311
      ]
@@ -1906,24 +4643,24 @@
       31
      ],
      [
+      "deuterium",
+      62
+     ],
+     [
+      "ferrite",
+      45
+     ],
+     [
       "helion3",
       40
      ],
      [
       "deuterium",
-      45
+      59
      ],
      [
-      "silicate",
-      62
-     ],
-     [
-      "helion3",
-      38
-     ],
-     [
-      "helion3",
-      39
+      "ferrite",
+      60
      ]
     ],
     "drones": [
@@ -1971,25 +4708,25 @@
     "hazard": 1,
     "planets": [
      [
-      "helion3",
+      "ferrite",
       "deuterium",
       1.11,
       383.96446
      ],
      [
-      "helion3",
       "silicate",
+      "ferrite",
       0.86,
       561.987574
      ],
      [
-      "helion3",
+      "silicate",
       "deuterium",
       1.36,
       792.440896
      ],
      [
-      "helion3",
+      "ferrite",
       "deuterium",
       1.21,
       995.334066
@@ -1997,32 +4734,32 @@
     ],
     "asteroids": [
      [
-      "helion3",
-      45
-     ],
-     [
-      "helion3",
-      31
-     ],
-     [
       "deuterium",
-      67
+      70
      ],
      [
       "silicate",
+      47
+     ],
+     [
+      "ferrite",
+      67
+     ],
+     [
+      "deuterium",
       61
      ],
      [
-      "helion3",
-      34
+      "silicate",
+      51
      ],
      [
-      "helion3",
-      35
+      "ferrite",
+      54
      ],
      [
-      "helion3",
-      32
+      "deuterium",
+      49
      ]
     ],
     "drones": [
@@ -2085,35 +4822,35 @@
     "asteroids": [
      [
       "aetherite",
-      24
-     ],
-     [
-      "aetherite",
-      36
+      22
      ],
      [
       "helion3",
-      47
+      48
      ],
      [
       "deuterium",
-      69
+      39
+     ],
+     [
+      "ferrite",
+      36
      ],
      [
       "aetherite",
-      27
-     ],
-     [
-      "aetherite",
-      24
-     ],
-     [
-      "aetherite",
-      23
+      25
      ],
      [
       "helion3",
-      31
+      32
+     ],
+     [
+      "deuterium",
+      21
+     ],
+     [
+      "ferrite",
+      21
      ]
     ],
     "drones": [
@@ -2191,25 +4928,25 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       0.86,
       842.820582
      ],
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "silicate",
       0.9,
       1234.620813
      ],
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "silicate",
       1.07,
       1612.182566
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       0.94,
       2016.792943
@@ -2217,28 +4954,28 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      23
+      "deuterium",
+      21
      ],
      [
-      "aetherite",
-      35
+      "silicate",
+      39
      ],
      [
-      "helion3",
-      36
+      "ferrite",
+      27
      ],
      [
       "deuterium",
-      55
+      27
      ],
      [
-      "aetherite",
-      36
+      "silicate",
+      40
      ],
      [
-      "aetherite",
-      33
+      "ferrite",
+      35
      ]
     ],
     "drones": [
@@ -2299,38 +5036,38 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "ferrite",
       0.89,
       736.811618
      ],
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "ferrite",
       1.28,
       1160.5759
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      22
+      "deuterium",
+      20
      ],
      [
-      "aetherite",
-      36
+      "silicate",
+      40
      ],
      [
-      "helion3",
-      42
+      "ferrite",
+      33
      ],
      [
       "deuterium",
-      50
+      23
      ],
      [
-      "aetherite",
-      33
+      "silicate",
+      36
      ]
     ],
     "drones": [
@@ -2412,27 +5149,19 @@
     "asteroids": [
      [
       "aetherite",
-      26
-     ],
-     [
-      "aetherite",
-      22
+      25
      ],
      [
       "helion3",
-      43
+      31
      ],
      [
       "deuterium",
-      68
+      34
      ],
      [
-      "aetherite",
+      "silicate",
       35
-     ],
-     [
-      "aetherite",
-      28
      ],
      [
       "aetherite",
@@ -2440,7 +5169,15 @@
      ],
      [
       "helion3",
-      35
+      38
+     ],
+     [
+      "deuterium",
+      36
+     ],
+     [
+      "silicate",
+      25
      ]
     ],
     "drones": [
@@ -2533,25 +5270,25 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       0.99,
       765.800766
      ],
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       1.03,
       1217.128584
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       1.31,
       1584.426254
      ],
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       1.16,
       1944.008933
@@ -2559,28 +5296,28 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      36
-     ],
-     [
-      "aetherite",
-      22
-     ],
-     [
       "helion3",
-      43
+      48
      ],
      [
       "deuterium",
-      59
+      20
      ],
      [
-      "aetherite",
+      "ferrite",
+      35
+     ],
+     [
+      "helion3",
+      38
+     ],
+     [
+      "deuterium",
       28
      ],
      [
-      "aetherite",
-      28
+      "ferrite",
+      29
      ]
     ],
     "drones": [
@@ -2688,15 +5425,15 @@
       32
      ],
      [
-      "helion3",
-      43
-     ],
-     [
       "deuterium",
-      70
+      67
      ],
      [
       "silicate",
+      70
+     ],
+     [
+      "ferrite",
       62
      ],
      [
@@ -2765,15 +5502,15 @@
       34
      ],
      [
-      "helion3",
-      47
-     ],
-     [
       "deuterium",
-      58
+      73
      ],
      [
       "silicate",
+      58
+     ],
+     [
+      "ferrite",
       53
      ],
      [
@@ -2872,8 +5609,8 @@
     "hazard": 1,
     "planets": [
      [
-      "silicate",
       "helion3",
+      "ferrite",
       1.04,
       780.972776
      ],
@@ -2896,24 +5633,24 @@
       38
      ],
      [
-      "helion3",
-      43
+      "deuterium",
+      67
      ],
      [
-      "deuterium",
+      "ferrite",
       74
      ],
      [
-      "silicate",
-      75
+      "helion3",
+      48
      ],
      [
-      "helion3",
-      40
+      "deuterium",
+      62
      ],
      [
-      "helion3",
-      33
+      "ferrite",
+      51
      ]
     ],
     "drones": [
@@ -2986,24 +5723,24 @@
       38
      ],
      [
-      "helion3",
-      35
+      "deuterium",
+      53
      ],
      [
-      "deuterium",
+      "ferrite",
       61
      ],
      [
-      "silicate",
-      68
+      "helion3",
+      44
      ],
      [
-      "helion3",
-      41
+      "deuterium",
+      64
      ],
      [
-      "helion3",
-      35
+      "ferrite",
+      54
      ]
     ],
     "drones": [
@@ -3075,15 +5812,15 @@
       43
      ],
      [
-      "helion3",
-      45
-     ],
-     [
       "deuterium",
-      64
+      71
      ],
      [
       "silicate",
+      64
+     ],
+     [
+      "ferrite",
       53
      ],
      [
@@ -3146,19 +5883,19 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "deuterium",
       1.11,
       483.025427
      ],
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "deuterium",
       1.34,
       712.623996
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       0.91,
       982.863705
@@ -3166,36 +5903,36 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      24
-     ],
-     [
-      "aetherite",
-      32
-     ],
-     [
-      "helion3",
-      38
+      "deuterium",
+      23
      ],
      [
       "deuterium",
-      66
+      34
      ],
      [
-      "aetherite",
-      31
+      "deuterium",
+      29
      ],
      [
-      "aetherite",
+      "deuterium",
+      34
+     ],
+     [
+      "deuterium",
+      33
+     ],
+     [
+      "deuterium",
       27
      ],
      [
-      "aetherite",
+      "deuterium",
       26
      ],
      [
-      "helion3",
-      31
+      "deuterium",
+      21
      ]
     ],
     "drones": [
@@ -3351,50 +6088,50 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "silicate",
       0.97,
       742.840014
      ],
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "silicate",
       1.4,
       1033.433787
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
+      "deuterium",
       27
      ],
      [
-      "aetherite",
-      30
+      "silicate",
+      32
      ],
      [
-      "helion3",
-      41
+      "ferrite",
+      33
      ],
      [
       "deuterium",
-      60
+      30
      ],
      [
-      "aetherite",
-      36
+      "silicate",
+      39
      ],
      [
-      "aetherite",
-      22
+      "ferrite",
+      20
      ],
      [
-      "aetherite",
-      36
+      "deuterium",
+      40
      ],
      [
-      "helion3",
-      48
+      "silicate",
+      40
      ]
     ],
     "drones": [
@@ -3469,47 +6206,47 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "deuterium",
+      "silicate",
       1.39,
       482.309774
      ],
      [
-      "aetherite",
-      "helion3",
+      "silicate",
+      "deuterium",
       0.94,
       668.12411
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       0.98,
       904.161444
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      26
+      "deuterium",
+      25
      ],
      [
-      "aetherite",
-      32
-     ],
-     [
-      "helion3",
+      "silicate",
       34
      ],
      [
       "deuterium",
-      62
+      25
      ],
      [
-      "aetherite",
-      30
+      "silicate",
+      31
      ],
      [
-      "aetherite",
+      "deuterium",
+      32
+     ],
+     [
+      "silicate",
       28
      ]
     ],
@@ -3680,13 +6417,13 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "silicate",
+      "ferrite",
       1.25,
       509.889429
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       1.14,
       797.854472
@@ -3694,36 +6431,36 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      23
+      "deuterium",
+      21
      ],
      [
-      "aetherite",
-      30
+      "silicate",
+      32
      ],
      [
-      "helion3",
-      35
+      "ferrite",
+      25
      ],
      [
       "deuterium",
-      60
+      30
      ],
      [
-      "aetherite",
-      22
+      "silicate",
+      20
      ],
      [
-      "aetherite",
-      35
+      "ferrite",
+      38
      ],
      [
-      "aetherite",
-      33
+      "deuterium",
+      36
      ],
      [
-      "helion3",
-      42
+      "silicate",
+      34
      ]
     ],
     "drones": [
@@ -3849,48 +6586,48 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
+      "silicate",
       "deuterium",
       1.31,
       372.004007
      ],
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       0.99,
       583.174549
      ],
      [
       "deuterium",
-      "aetherite",
+      "ferrite",
       0.95,
       757.793669
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      27
+      "helion3",
+      36
      ],
      [
-      "aetherite",
+      "deuterium",
+      39
+     ],
+     [
+      "silicate",
+      20
+     ],
+     [
+      "ferrite",
       35
      ],
      [
       "helion3",
-      30
+      46
      ],
      [
       "deuterium",
-      68
-     ],
-     [
-      "aetherite",
-      34
-     ],
-     [
-      "aetherite",
-      35
+      39
      ]
     ],
     "drones": [
@@ -4016,49 +6753,49 @@
     "planets": [
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1.21,
       913.736181
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       0.89,
       1284.064044
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
+      "deuterium",
       27
      ],
      [
-      "aetherite",
-      23
-     ],
-     [
-      "helion3",
-      34
+      "silicate",
+      22
      ],
      [
       "deuterium",
-      60
-     ],
-     [
-      "aetherite",
-      29
-     ],
-     [
-      "aetherite",
-      30
-     ],
-     [
-      "aetherite",
       25
      ],
      [
-      "helion3",
-      32
+      "silicate",
+      30
+     ],
+     [
+      "deuterium",
+      30
+     ],
+     [
+      "silicate",
+      31
+     ],
+     [
+      "deuterium",
+      25
+     ],
+     [
+      "silicate",
+      22
      ]
     ],
     "drones": [
@@ -4178,44 +6915,44 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
+      "ferrite",
       "helion3",
       1.4,
       463.995137
      ],
      [
       "helion3",
-      "aetherite",
+      "ferrite",
       1.1,
       754.153456
      ],
      [
       "helion3",
-      "aetherite",
+      "ferrite",
       1.38,
       971.80728
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      31
-     ],
-     [
-      "aetherite",
-      23
-     ],
-     [
       "helion3",
-      34
+      42
      ],
      [
       "deuterium",
-      70
+      22
      ],
      [
-      "aetherite",
-      31
+      "ferrite",
+      25
+     ],
+     [
+      "helion3",
+      45
+     ],
+     [
+      "deuterium",
+      33
      ]
     ],
     "drones": [
@@ -4276,32 +7013,32 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
       "helion3",
+      "deuterium",
       1.33,
       593.974456
      ],
      [
       "helion3",
-      "aetherite",
+      "deuterium",
       1.33,
       936.901923
      ],
      [
-      "aetherite",
       "helion3",
+      "deuterium",
       0.89,
       1270.623456
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      35
+      "helion3",
+      47
      ],
      [
-      "aetherite",
-      36
+      "deuterium",
+      39
      ],
      [
       "helion3",
@@ -4309,15 +7046,15 @@
      ],
      [
       "deuterium",
-      59
+      29
      ],
      [
-      "aetherite",
-      26
+      "helion3",
+      36
      ],
      [
-      "aetherite",
-      25
+      "deuterium",
+      24
      ]
     ],
     "drones": [
@@ -4409,13 +7146,13 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "silicate",
       1.29,
       783.676237
      ],
      [
-      "aetherite",
+      "silicate",
       "deuterium",
       1.32,
       1140.894986
@@ -4423,36 +7160,36 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      26
-     ],
-     [
-      "aetherite",
-      28
-     ],
-     [
-      "helion3",
-      45
-     ],
-     [
       "deuterium",
-      65
+      25
      ],
      [
-      "aetherite",
-      28
-     ],
-     [
-      "aetherite",
+      "silicate",
       29
      ],
      [
-      "aetherite",
-      35
+      "deuterium",
+      37
      ],
      [
-      "helion3",
-      40
+      "silicate",
+      33
+     ],
+     [
+      "deuterium",
+      29
+     ],
+     [
+      "silicate",
+      30
+     ],
+     [
+      "deuterium",
+      39
+     ],
+     [
+      "silicate",
+      31
      ]
     ],
     "drones": [
@@ -4537,38 +7274,38 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "deuterium",
       1.4,
       753.139375
      ],
      [
-      "aetherite",
       "deuterium",
+      "ferrite",
       1.13,
       1171.278191
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      31
+      "deuterium",
+      32
      ],
      [
-      "aetherite",
-      31
-     ],
-     [
-      "helion3",
-      36
+      "ferrite",
+      32
      ],
      [
       "deuterium",
-      53
+      27
      ],
      [
-      "aetherite",
-      35
+      "ferrite",
+      25
+     ],
+     [
+      "deuterium",
+      38
      ]
     ],
     "drones": [
@@ -4656,23 +7393,23 @@
     "asteroids": [
      [
       "aetherite",
-      32
-     ],
-     [
-      "aetherite",
-      23
+      31
      ],
      [
       "helion3",
-      44
+      32
      ],
      [
       "deuterium",
-      62
+      36
+     ],
+     [
+      "ferrite",
+      31
      ],
      [
       "aetherite",
-      28
+      26
      ]
     ],
     "drones": [
@@ -4778,25 +7515,25 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       1.38,
       434.503529
      ],
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.08,
       648.986776
      ],
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.3,
       867.894826
      ],
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.39,
       1099.851176
@@ -4804,24 +7541,24 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      27
-     ],
-     [
-      "aetherite",
-      32
-     ],
-     [
       "helion3",
-      47
+      37
      ],
      [
       "deuterium",
-      50
+      35
      ],
      [
-      "aetherite",
-      34
+      "silicate",
+      38
+     ],
+     [
+      "helion3",
+      33
+     ],
+     [
+      "deuterium",
+      37
      ]
     ],
     "drones": [
@@ -4947,41 +7684,41 @@
     "planets": [
      [
       "helion3",
-      "aetherite",
+      "deuterium",
       1.32,
       561.642722
      ],
      [
-      "aetherite",
       "deuterium",
+      "helion3",
       1.26,
       841.303328
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      22
-     ],
-     [
-      "aetherite",
-      26
-     ],
-     [
       "helion3",
-      38
+      30
      ],
      [
       "deuterium",
-      70
+      25
      ],
      [
-      "aetherite",
-      35
+      "ferrite",
+      29
      ],
      [
-      "aetherite",
-      31
+      "helion3",
+      45
+     ],
+     [
+      "deuterium",
+      39
+     ],
+     [
+      "ferrite",
+      33
      ]
     ],
     "drones": [
@@ -5089,57 +7826,57 @@
     "planets": [
      [
       "helion3",
-      "aetherite",
+      "silicate",
       1.22,
       608.057111
      ],
      [
       "deuterium",
-      "aetherite",
+      "ferrite",
       1.39,
       987.701705
      ],
      [
-      "aetherite",
+      "ferrite",
       "helion3",
       1.29,
       1269.816872
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1.03,
       1613.48134
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      25
-     ],
-     [
-      "aetherite",
-      36
-     ],
-     [
       "helion3",
-      33
+      34
      ],
      [
       "deuterium",
-      45
+      39
      ],
      [
-      "aetherite",
-      22
+      "silicate",
+      23
      ],
      [
-      "aetherite",
+      "ferrite",
+      20
+     ],
+     [
+      "helion3",
+      30
+     ],
+     [
+      "deuterium",
       26
      ],
      [
-      "aetherite",
-      31
+      "silicate",
+      33
      ]
     ],
     "drones": [
@@ -5259,62 +7996,62 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "deuterium",
+      "helion3",
       1.27,
       497.412099
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       0.93,
       735.413526
      ],
      [
-      "aetherite",
+      "ferrite",
       "helion3",
       1.12,
       1002.629011
      ],
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       0.91,
       1247.263017
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      31
-     ],
-     [
-      "aetherite",
-      24
-     ],
-     [
       "helion3",
-      46
+      42
      ],
      [
       "deuterium",
-      73
+      23
      ],
      [
-      "aetherite",
-      29
-     ],
-     [
-      "aetherite",
-      32
-     ],
-     [
-      "aetherite",
-      32
+      "ferrite",
+      38
      ],
      [
       "helion3",
-      37
+      47
+     ],
+     [
+      "deuterium",
+      30
+     ],
+     [
+      "ferrite",
+      34
+     ],
+     [
+      "helion3",
+      43
+     ],
+     [
+      "deuterium",
+      28
      ]
     ],
     "drones": [
@@ -5389,38 +8126,38 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       0.99,
       931.504372
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       1.13,
       1321.467303
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       0.95,
       1791.276893
      ],
      [
-      "aetherite",
       "helion3",
+      "deuterium",
       1.28,
       2237.282086
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      28
+      "helion3",
+      37
      ],
      [
-      "aetherite",
-      32
+      "deuterium",
+      34
      ],
      [
       "helion3",
@@ -5428,19 +8165,19 @@
      ],
      [
       "deuterium",
-      64
-     ],
-     [
-      "aetherite",
-      25
-     ],
-     [
-      "aetherite",
       32
      ],
      [
-      "aetherite",
-      32
+      "helion3",
+      34
+     ],
+     [
+      "deuterium",
+      34
+     ],
+     [
+      "helion3",
+      43
      ]
     ],
     "drones": [
@@ -5596,19 +8333,19 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       1.31,
       377.510667
      ],
      [
-      "aetherite",
+      "silicate",
       "deuterium",
       1.33,
       575.02513
      ],
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       1.04,
       739.656084
@@ -5616,32 +8353,32 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      29
-     ],
-     [
-      "aetherite",
-      26
-     ],
-     [
       "helion3",
       38
      ],
      [
       "deuterium",
-      45
+      25
      ],
      [
-      "aetherite",
-      30
+      "silicate",
+      28
      ],
      [
-      "aetherite",
-      34
+      "ferrite",
+      20
      ],
      [
-      "aetherite",
-      34
+      "helion3",
+      40
+     ],
+     [
+      "deuterium",
+      37
+     ],
+     [
+      "silicate",
+      36
      ]
     ],
     "drones": [
@@ -5716,58 +8453,58 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "deuterium",
+      "silicate",
       1.01,
       605.873961
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       1,
       922.372208
      ],
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       1.24,
       1208.571894
      ],
      [
       "helion3",
-      "aetherite",
+      "deuterium",
       1.24,
       1473.464166
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      24
-     ],
-     [
-      "aetherite",
-      22
-     ],
-     [
       "helion3",
-      47
+      33
      ],
      [
       "deuterium",
-      75
+      20
      ],
      [
-      "aetherite",
+      "silicate",
+      39
+     ],
+     [
+      "helion3",
+      48
+     ],
+     [
+      "deuterium",
       26
      ],
      [
-      "aetherite",
+      "silicate",
       28
      ],
      [
-      "aetherite",
-      30
+      "helion3",
+      41
      ]
     ],
     "drones": [
@@ -5893,53 +8630,53 @@
     "planets": [
      [
       "deuterium",
-      "aetherite",
+      "ferrite",
       1.19,
       655.888886
      ],
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "deuterium",
       0.92,
       974.059354
      ],
      [
-      "aetherite",
       "deuterium",
+      "ferrite",
       1.05,
       1330.372084
      ],
      [
-      "aetherite",
-      "helion3",
+      "ferrite",
+      "deuterium",
       0.91,
       1694.547627
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
+      "deuterium",
       25
      ],
      [
-      "aetherite",
-      29
-     ],
-     [
-      "helion3",
-      33
+      "deuterium",
+      30
      ],
      [
       "deuterium",
-      61
+      24
      ],
      [
-      "aetherite",
-      34
+      "deuterium",
+      30
      ],
      [
-      "aetherite",
-      23
+      "deuterium",
+      37
+     ],
+     [
+      "deuterium",
+      22
      ]
     ],
     "drones": [
@@ -6045,57 +8782,57 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "silicate",
+      "deuterium",
       1.32,
       674.130082
      ],
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "silicate",
       1.27,
       1040.16277
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1.33,
       1381.777602
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1,
       1713.021137
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      34
+      "deuterium",
+      38
      ],
      [
-      "aetherite",
-      33
-     ],
-     [
-      "helion3",
-      43
+      "silicate",
+      35
      ],
      [
       "deuterium",
-      46
-     ],
-     [
-      "aetherite",
       34
      ],
      [
-      "aetherite",
+      "silicate",
+      21
+     ],
+     [
+      "deuterium",
+      37
+     ],
+     [
+      "silicate",
       27
      ],
      [
-      "aetherite",
+      "deuterium",
       27
      ]
     ],
@@ -6253,24 +8990,24 @@
     "planets": [
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1.15,
       457.92961
      ],
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       1.31,
       695.505334
      ],
      [
       "helion3",
-      "aetherite",
+      "deuterium",
       0.88,
       919.32971
      ],
      [
-      "aetherite",
+      "silicate",
       "deuterium",
       1.45,
       1104.122918
@@ -6278,28 +9015,28 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      35
-     ],
-     [
-      "aetherite",
-      29
-     ],
-     [
       "helion3",
       47
      ],
      [
       "deuterium",
-      50
+      30
      ],
      [
-      "aetherite",
+      "silicate",
+      39
+     ],
+     [
+      "ferrite",
       23
      ],
      [
-      "aetherite",
-      36
+      "helion3",
+      32
+     ],
+     [
+      "deuterium",
+      40
      ]
     ],
     "drones": [
@@ -6456,19 +9193,19 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       0.85,
       544.803338
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       1.39,
       829.461477
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       1.14,
       1061.105008
@@ -6476,23 +9213,23 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      33
-     ],
-     [
-      "aetherite",
-      36
-     ],
-     [
       "helion3",
-      37
+      44
      ],
      [
       "deuterium",
-      51
+      39
      ],
      [
-      "aetherite",
+      "ferrite",
+      28
+     ],
+     [
+      "helion3",
+      33
+     ],
+     [
+      "deuterium",
       26
      ]
     ],
@@ -6582,19 +9319,19 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.16,
       621.885357
      ],
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.06,
       1035.829763
      ],
      [
-      "aetherite",
+      "silicate",
       "helion3",
       1.31,
       1315.128824
@@ -6602,36 +9339,36 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      36
-     ],
-     [
-      "aetherite",
-      35
-     ],
-     [
       "helion3",
-      30
+      48
      ],
      [
       "deuterium",
-      62
+      38
      ],
      [
-      "aetherite",
-      23
-     ],
-     [
-      "aetherite",
-      29
-     ],
-     [
-      "aetherite",
-      25
+      "silicate",
+      20
      ],
      [
       "helion3",
-      32
+      40
+     ],
+     [
+      "deuterium",
+      22
+     ],
+     [
+      "silicate",
+      29
+     ],
+     [
+      "helion3",
+      34
+     ],
+     [
+      "deuterium",
+      23
      ]
     ],
     "drones": [
@@ -6716,13 +9453,13 @@
     "hazard": 2,
     "planets": [
      [
-      "helion3",
-      "aetherite",
+      "silicate",
+      "ferrite",
       1.34,
       637.391682
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       1.4,
       924.12913
@@ -6730,36 +9467,36 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      22
+      "deuterium",
+      20
      ],
      [
-      "aetherite",
-      31
+      "silicate",
+      33
      ],
      [
-      "helion3",
-      35
+      "ferrite",
+      26
      ],
      [
       "deuterium",
-      74
+      40
      ],
      [
-      "aetherite",
-      29
+      "silicate",
+      30
      ],
      [
-      "aetherite",
-      31
+      "ferrite",
+      33
      ],
      [
-      "aetherite",
-      22
+      "deuterium",
+      21
      ],
      [
-      "helion3",
-      39
+      "silicate",
+      30
      ]
     ],
     "drones": [
@@ -6861,13 +9598,13 @@
     "hazard": 2,
     "planets": [
      [
-      "aetherite",
       "helion3",
+      "deuterium",
       1.06,
       487.565046
      ],
      [
-      "aetherite",
+      "helion3",
       "deuterium",
       0.98,
       701.661643
@@ -6875,12 +9612,12 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      35
+      "helion3",
+      46
      ],
      [
-      "aetherite",
-      34
+      "deuterium",
+      36
      ],
      [
       "helion3",
@@ -6888,19 +9625,19 @@
      ],
      [
       "deuterium",
-      66
-     ],
-     [
-      "aetherite",
-      23
-     ],
-     [
-      "aetherite",
       34
      ],
      [
-      "aetherite",
-      35
+      "helion3",
+      32
+     ],
+     [
+      "deuterium",
+      37
+     ],
+     [
+      "helion3",
+      47
      ]
     ],
     "drones": [
@@ -6963,12 +9700,12 @@
     "planets": [
      [
       "deuterium",
-      "aetherite",
+      "helion3",
       1.35,
       809.568409
      ],
      [
-      "aetherite",
+      "deuterium",
       "helion3",
       1.13,
       1276.472875
@@ -6976,12 +9713,12 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      36
+      "helion3",
+      48
      ],
      [
-      "aetherite",
-      35
+      "deuterium",
+      39
      ],
      [
       "helion3",
@@ -6989,19 +9726,19 @@
      ],
      [
       "deuterium",
-      67
+      35
      ],
      [
-      "aetherite",
-      24
+      "helion3",
+      32
      ],
      [
-      "aetherite",
-      30
+      "deuterium",
+      32
      ],
      [
-      "aetherite",
-      33
+      "helion3",
+      44
      ]
     ],
     "drones": [
@@ -7062,58 +9799,58 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "deuterium",
+      "silicate",
       0.97,
       862.540458
      ],
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       0.97,
       1333.922765
      ],
      [
-      "aetherite",
+      "silicate",
       "deuterium",
       1.26,
       1707.202519
      ],
      [
       "helion3",
-      "aetherite",
+      "silicate",
       1.03,
       2148.337105
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      34
+      "helion3",
+      45
      ],
      [
-      "aetherite",
+      "deuterium",
+      25
+     ],
+     [
+      "silicate",
+      33
+     ],
+     [
+      "helion3",
+      31
+     ],
+     [
+      "deuterium",
+      38
+     ],
+     [
+      "silicate",
       26
      ],
      [
       "helion3",
-      42
-     ],
-     [
-      "deuterium",
-      47
-     ],
-     [
-      "aetherite",
-      35
-     ],
-     [
-      "aetherite",
-      26
-     ],
-     [
-      "aetherite",
-      29
+      38
      ]
     ],
     "drones": [
@@ -7203,45 +9940,45 @@
     "planets": [
      [
       "deuterium",
-      "aetherite",
+      "silicate",
       1.36,
       750.333361
      ],
      [
-      "aetherite",
-      "helion3",
+      "deuterium",
+      "silicate",
       1.04,
       1134.429155
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      33
+      "deuterium",
+      35
      ],
      [
-      "aetherite",
-      22
-     ],
-     [
-      "helion3",
-      41
+      "silicate",
+      20
      ],
      [
       "deuterium",
-      60
+      32
      ],
      [
-      "aetherite",
-      36
+      "silicate",
+      30
      ],
      [
-      "aetherite",
+      "deuterium",
+      39
+     ],
+     [
+      "silicate",
       28
      ],
      [
-      "aetherite",
-      23
+      "deuterium",
+      21
      ]
     ],
     "drones": [
@@ -7366,13 +10103,13 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
+      "silicate",
       "helion3",
       0.88,
       593.403037
      ],
      [
-      "aetherite",
+      "ferrite",
       "deuterium",
       1.15,
       872.473206
@@ -7380,24 +10117,24 @@
     ],
     "asteroids": [
      [
-      "aetherite",
-      28
-     ],
-     [
-      "aetherite",
-      35
-     ],
-     [
       "helion3",
-      44
+      37
      ],
      [
       "deuterium",
-      74
+      38
      ],
      [
-      "aetherite",
-      35
+      "silicate",
+      36
+     ],
+     [
+      "ferrite",
+      39
+     ],
+     [
+      "helion3",
+      47
      ]
     ],
     "drones": [
@@ -7517,52 +10254,52 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
       "helion3",
+      "ferrite",
       1.44,
       367.74832
      ],
      [
-      "aetherite",
       "helion3",
+      "deuterium",
       1.18,
       596.344555
      ],
      [
       "deuterium",
-      "aetherite",
+      "helion3",
       1.08,
       748.239421
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      36
-     ],
-     [
-      "aetherite",
-      35
-     ],
-     [
       "helion3",
-      45
+      48
      ],
      [
       "deuterium",
-      61
+      39
      ],
      [
-      "aetherite",
-      33
+      "ferrite",
+      37
      ],
      [
-      "aetherite",
-      34
+      "helion3",
+      40
      ],
      [
-      "aetherite",
-      30
+      "deuterium",
+      35
+     ],
+     [
+      "ferrite",
+      37
+     ],
+     [
+      "helion3",
+      41
      ]
     ],
     "drones": [
@@ -7664,31 +10401,31 @@
     "asteroids": [
      [
       "aetherite",
-      31
-     ],
-     [
-      "aetherite",
-      27
+      29
      ],
      [
       "helion3",
-      37
+      36
      ],
      [
       "deuterium",
-      67
+      28
      ],
      [
       "aetherite",
-      27
+      31
+     ],
+     [
+      "helion3",
+      36
+     ],
+     [
+      "deuterium",
+      35
      ],
      [
       "aetherite",
-      32
-     ],
-     [
-      "aetherite",
-      34
+      33
      ]
     ],
     "drones": [
@@ -7808,45 +10545,45 @@
     "hazard": 3,
     "planets": [
      [
-      "aetherite",
-      "helion3",
+      "silicate",
+      "deuterium",
       1.41,
       783.60215
      ],
      [
-      "helion3",
-      "aetherite",
+      "deuterium",
+      "silicate",
       1.39,
       1240.96111
      ]
     ],
     "asteroids": [
      [
-      "aetherite",
-      30
+      "deuterium",
+      31
      ],
      [
-      "aetherite",
+      "silicate",
       29
      ],
      [
-      "helion3",
-      34
+      "ferrite",
+      24
      ],
      [
       "deuterium",
-      75
+      40
      ],
      [
-      "aetherite",
+      "silicate",
       25
      ],
      [
-      "aetherite",
-      23
+      "ferrite",
+      22
      ],
      [
-      "aetherite",
+      "deuterium",
       26
      ]
     ],
@@ -10063,8 +12800,336 @@
     }
    }
   },
+  "damage goes with the pilot": {
+   "credits": 299956,
+   "earned": 23900,
+   "cargo": {
+    "relic": 2
+   },
+   "hull": "kestrel",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [],
+   "queue": [],
+   "tuning": {},
+   "oreMined": 0,
+   "hullPoints": 36.206897,
+   "stats": {
+    "maxHull": 210,
+    "maxShield": 195,
+    "shieldRegen": 12.075,
+    "maxSpeed": 165,
+    "turnRate": 3.1,
+    "cargoCapacity": 150,
+    "maxFuel": 420,
+    "jumpRangeLY": 40,
+    "scanRangeLY": 52,
+    "hazardRating": 1,
+    "miningYieldPerSec": 2.025,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 61.2,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.57,
+    "shieldDamage": 1,
+    "hullDamage": 1,
+    "totalAssetValue": 54300
+   },
+   "outposts": [],
+   "planetInfo": {
+    "core-0-p0": {
+     "world": "Cryo-Crust",
+     "gravity": 115,
+     "temperature": -108,
+     "water": 69,
+     "atmosphere": "none",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 25,
+     "traits": [
+      "geothermal"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    },
+    "core-0-p1": {
+     "world": "Silicate Rim",
+     "gravity": 79,
+     "temperature": 28,
+     "water": 7,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 1,
+     "habitability": 39,
+     "traits": [
+      "native_life"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {},
+   "vaults": [],
+   "fleet": [],
+   "structures": [],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
+    },
+    "silicate": {
+     "sellPrice": 5,
+     "buyPrice": 28,
+     "multiplier": 1
+    },
+    "deuterium": {
+     "sellPrice": 8,
+     "buyPrice": 40,
+     "multiplier": 1
+    },
+    "helion3": {
+     "sellPrice": 42,
+     "buyPrice": 170,
+     "multiplier": 1.18
+    },
+    "aetherite": {
+     "sellPrice": 100,
+     "buyPrice": 403,
+     "multiplier": 1.22
+    },
+    "relic": {
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
+    },
+    "data": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_industrial": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_combat": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_precursor": {
+     "sellPrice": 60,
+     "buyPrice": 240,
+     "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   },
+   "allowance": 250,
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "reserves": {},
+   "markets": {
+    "core-0": {
+     "ferrite": 0.957895,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.194647,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    }
+   }
+  },
+  "repaired": {
+   "credits": 299521,
+   "earned": 23900,
+   "cargo": {
+    "relic": 2
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [],
+   "queue": [],
+   "tuning": {},
+   "oreMined": 0,
+   "hullPoints": 290,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 135,
+    "maxFuel": 420,
+    "jumpRangeLY": 52.8,
+    "scanRangeLY": 70.2,
+    "hazardRating": 2,
+    "miningYieldPerSec": 1.5525,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 78.2,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1,
+    "hullDamage": 1,
+    "totalAssetValue": 77800
+   },
+   "outposts": [],
+   "planetInfo": {
+    "core-0-p0": {
+     "world": "Cryo-Crust",
+     "gravity": 115,
+     "temperature": -108,
+     "water": 69,
+     "atmosphere": "none",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 25,
+     "traits": [
+      "geothermal"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    },
+    "core-0-p1": {
+     "world": "Silicate Rim",
+     "gravity": 79,
+     "temperature": 28,
+     "water": 7,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 1,
+     "habitability": 39,
+     "traits": [
+      "native_life"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {},
+   "vaults": [],
+   "fleet": [],
+   "structures": [],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
+    },
+    "silicate": {
+     "sellPrice": 5,
+     "buyPrice": 28,
+     "multiplier": 1
+    },
+    "deuterium": {
+     "sellPrice": 8,
+     "buyPrice": 40,
+     "multiplier": 1
+    },
+    "helion3": {
+     "sellPrice": 42,
+     "buyPrice": 170,
+     "multiplier": 1.18
+    },
+    "aetherite": {
+     "sellPrice": 100,
+     "buyPrice": 403,
+     "multiplier": 1.22
+    },
+    "relic": {
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
+    },
+    "data": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_industrial": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_combat": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_precursor": {
+     "sellPrice": 60,
+     "buyPrice": 240,
+     "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   },
+   "allowance": 250,
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "reserves": {},
+   "markets": {
+    "core-0": {
+     "ferrite": 0.957895,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.194647,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    }
+   }
+  },
   "research queued": {
-   "credits": 296956,
+   "credits": 296521,
    "earned": 23900,
    "cargo": {
     "data_industrial": 60
@@ -10241,7 +13306,7 @@
    }
   },
   "research halfway": {
-   "credits": 296956,
+   "credits": 296521,
    "earned": 23900,
    "cargo": {
     "data_industrial": 60
@@ -10413,7 +13478,7 @@
    }
   },
   "outpost": {
-   "credits": 295356,
+   "credits": 294921,
    "earned": 23900,
    "cargo": {},
    "hull": "meridian",
@@ -10614,7 +13679,7 @@
    }
   },
   "ship tuned": {
-   "credits": 261356,
+   "credits": 260921,
    "earned": 23900,
    "cargo": {},
    "hull": "meridian",
@@ -10828,7 +13893,7 @@
    }
   },
   "colony founded": {
-   "credits": 257062,
+   "credits": 256627,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11064,7 +14129,7 @@
    }
   },
   "colony grown": {
-   "credits": 246712,
+   "credits": 246277,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11300,7 +14365,7 @@
    }
   },
   "miners": {
-   "credits": 241512,
+   "credits": 241077,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11583,7 +14648,7 @@
    }
   },
   "frontier in radiation": {
-   "credits": 236847,
+   "credits": 236412,
    "earned": 23925,
    "cargo": {
     "relic": 6,
@@ -11723,7 +14788,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -11734,7 +14799,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 22,
-      "silicate": 9
+      "deuterium": 9
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.3686,
@@ -11976,7 +15041,7 @@
    }
   },
   "relay station": {
-   "credits": 219855,
+   "credits": 219420,
    "earned": 23925,
    "cargo": {
     "data": 9,
@@ -12123,7 +15188,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -12134,7 +15199,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 22,
-      "silicate": 9
+      "deuterium": 9
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.3686,
@@ -12289,7 +15354,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -12402,7 +15468,7 @@
    }
   },
   "hauling": {
-   "credits": 210055,
+   "credits": 209620,
    "earned": 23925,
    "cargo": {
     "data": 9,
@@ -12549,7 +15615,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -12559,7 +15625,7 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "silicate": 1,
+      "deuterium": 1,
       "helion3": 1
      },
      "storageCapacity": 240,
@@ -12680,8 +15746,7 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 10,
-      "deuterium": 7,
-      "silicate": 1
+      "deuterium": 8
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 174
@@ -12734,7 +15799,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -12797,8 +15863,8 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 764,
-     "silicate": 310,
+     "deuterium": 778,
+     "silicate": 296,
      "helion3": 118
     }
    },
@@ -12820,8 +15886,8 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 237.157333,
-      "max": 248
+      "left": 389.866667,
+      "max": 400
      }
     }
    },
@@ -12855,7 +15921,7 @@
    }
   },
   "fleet at its limit": {
-   "credits": 209780,
+   "credits": 209345,
    "earned": 24025,
    "cargo": {
     "data": 9,
@@ -13002,7 +16068,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -13013,7 +16079,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 37,
-      "silicate": 15
+      "deuterium": 15
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.80375,
@@ -13133,8 +16199,7 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 10,
-      "deuterium": 3,
-      "silicate": 1
+      "deuterium": 4
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 685
@@ -13189,7 +16254,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -13252,8 +16318,8 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     }
    },
@@ -13275,8 +16341,8 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 167.077333,
-      "max": 248
+      "left": 325.866667,
+      "max": 400
      }
     }
    },
@@ -13310,7 +16376,7 @@
    }
   },
   "all researched": {
-   "credits": 127205,
+   "credits": 126770,
    "earned": 26550,
    "cargo": {},
    "hull": "meridian",
@@ -13468,7 +16534,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -13479,8 +16545,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 106,
-      "silicate": 43,
-      "deuterium": 38
+      "deuterium": 81
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.587195,
@@ -13602,8 +16667,7 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 10,
-      "deuterium": 3,
-      "silicate": 1
+      "deuterium": 4
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 685
@@ -13632,12 +16696,12 @@
      "homeSystemId": "core-0",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
-     "state": "mining",
-     "cycleProgress": 0.837222,
-     "cycleDuration": 90,
+     "state": "unloading",
+     "cycleProgress": 0.41358,
+     "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "deuterium": 5
+      "deuterium": 45
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 486
@@ -13677,7 +16741,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -13740,8 +16805,8 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     }
    },
@@ -13763,8 +16828,8 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 1.197333,
-      "max": 248
+      "left": 262.866667,
+      "max": 400
      }
     }
    },
@@ -13956,7 +17021,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -13967,8 +17032,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 106,
-      "silicate": 43,
-      "deuterium": 38
+      "deuterium": 81
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.587195,
@@ -14090,8 +17154,7 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 10,
-      "deuterium": 3,
-      "silicate": 1
+      "deuterium": 4
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 685
@@ -14120,12 +17183,12 @@
      "homeSystemId": "core-0",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
-     "state": "mining",
-     "cycleProgress": 0.322222,
-     "cycleDuration": 90,
+     "state": "unloading",
+     "cycleProgress": 0.580247,
+     "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "deuterium": 8
+      "deuterium": 45
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 486
@@ -14165,7 +17228,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -14228,8 +17292,8 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     }
    },
@@ -14251,8 +17315,8 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 2.055111,
-      "max": 248
+      "left": 269.088889,
+      "max": 400
      }
     }
    },
@@ -14444,7 +17508,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -14455,8 +17519,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 106,
-      "silicate": 43,
-      "deuterium": 38
+      "deuterium": 81
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.587195,
@@ -14578,8 +17641,7 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 10,
-      "deuterium": 3,
-      "silicate": 1
+      "deuterium": 4
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 685
@@ -14608,12 +17670,12 @@
      "homeSystemId": "core-0",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
-     "state": "mining",
-     "cycleProgress": 0.822222,
-     "cycleDuration": 90,
+     "state": "unloading",
+     "cycleProgress": 0.246914,
+     "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "deuterium": 13
+      "deuterium": 45
      },
      "totalCreditsGenerated": 0,
      "totalUnitsMoved": 486
@@ -14653,7 +17715,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     }
    ],
    "quotes": {
@@ -14716,8 +17779,8 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     }
    },
@@ -14739,8 +17802,8 @@
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.912889,
-      "max": 248
+      "left": 275.311111,
+      "max": 400
      }
     }
    },
@@ -14906,7 +17969,7 @@
      "fuelCapacity": 120,
      "storage": {
       "helion3": 11,
-      "deuterium": 5
+      "deuterium": 9
      },
      "storageCapacity": 480,
      "extractAccumPrimary": 0.681906,
@@ -14934,7 +17997,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -14945,7 +18008,7 @@
      "fuelCapacity": 0,
      "storage": {
       "helion3": 3,
-      "silicate": 1
+      "deuterium": 1
      },
      "storageCapacity": 240,
      "extractAccumPrimary": 0.989146,
@@ -15049,7 +18112,7 @@
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 336
+     "totalUnitsMoved": 566
     },
     {
      "id": "ship-3",
@@ -15064,7 +18127,7 @@
      "cargoCapacity": 90,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2225
+     "totalUnitsMoved": 2314
     },
     {
      "id": "ship-4",
@@ -15091,12 +18154,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.822222,
+     "cycleProgress": 0.482222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 506
+     "totalUnitsMoved": 599
     },
     {
      "id": "ship-6",
@@ -15131,7 +18194,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -15153,7 +18217,7 @@
      "turretDps": 0,
      "storage": {
       "ferrite": 45,
-      "silicate": 291
+      "silicate": 295
      }
     }
    ],
@@ -15217,14 +18281,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 76,
-     "deuterium": 689,
-     "helion3": 775
+     "deuterium": 854,
+     "helion3": 775,
+     "silicate": 226
     }
    },
    "allowance": 24000,
@@ -15239,14 +18303,14 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.4976,
-      "max": 284
+      "left": 0.4112,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.526222,
-      "max": 248
+      "left": 217.977778,
+      "max": 400
      }
     }
    },
@@ -15457,7 +18521,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -15569,7 +18633,7 @@
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 340
+     "totalUnitsMoved": 573
     },
     {
      "id": "ship-3",
@@ -15584,11 +18648,10 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 16,
-      "deuterium": 5,
-      "silicate": 2
+      "deuterium": 11
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2561
+     "totalUnitsMoved": 2683
     },
     {
      "id": "ship-4",
@@ -15615,12 +18678,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.822222,
+     "cycleProgress": 0.482222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 509
+     "totalUnitsMoved": 635
     },
     {
      "id": "ship-6",
@@ -15655,7 +18718,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -15761,14 +18825,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 97,
-     "deuterium": 768,
-     "helion3": 1011
+     "deuterium": 987,
+     "helion3": 1011,
+     "silicate": 233
     }
    },
    "allowance": 24000,
@@ -15777,14 +18841,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.284267,
-      "max": 284
+      "left": 0.184533,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.832889,
-      "max": 248
+      "left": 187.311111,
+      "max": 400
      }
     }
    },
@@ -16008,7 +19072,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -16120,7 +19184,7 @@
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 340
+     "totalUnitsMoved": 573
     },
     {
      "id": "ship-3",
@@ -16135,11 +19199,10 @@
      "cargoCapacity": 90,
      "cargo": {
       "helion3": 16,
-      "deuterium": 5,
-      "silicate": 2
+      "deuterium": 11
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2561
+     "totalUnitsMoved": 2683
     },
     {
      "id": "ship-4",
@@ -16166,12 +19229,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.822222,
+     "cycleProgress": 0.482222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 509
+     "totalUnitsMoved": 635
     },
     {
      "id": "ship-6",
@@ -16206,7 +19269,8 @@
      "hasShipyard": false,
      "storageCapacity": 340,
      "turretDps": 0,
-     "storage": {}
+     "storage": {},
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -16312,14 +19376,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 97,
-     "deuterium": 768,
-     "helion3": 1011
+     "deuterium": 987,
+     "helion3": 1011,
+     "silicate": 233
     }
    },
    "allowance": 24000,
@@ -16328,14 +19392,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.284267,
-      "max": 284
+      "left": 0.184533,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.832889,
-      "max": 248
+      "left": 187.311111,
+      "max": 400
      }
     }
    },
@@ -16530,12 +19594,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 21.551868,
      "hex": 60,
      "event": {
@@ -16559,7 +19623,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -16569,13 +19633,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -16714,10 +19777,10 @@
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "silicate": 16
+      "silicate": 36
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -16727,14 +19790,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -16761,12 +19824,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.822222,
+     "cycleProgress": 0.482222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 529
+     "totalUnitsMoved": 851
     },
     {
      "id": "ship-6",
@@ -16802,8 +19865,9 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 8
-     }
+      "deuterium": 126
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -16889,14 +19953,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -16905,14 +19969,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 1.004267,
-      "max": 284
+      "left": 0.824533,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.672889,
-      "max": 248
+      "left": 3.311111,
+      "max": 400
      }
     }
    },
@@ -17120,12 +20184,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 21.551868,
      "hex": 60,
      "event": {
@@ -17149,7 +20213,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -17159,13 +20223,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -17285,10 +20348,10 @@
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "silicate": 16
+      "silicate": 36
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -17298,14 +20361,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -17332,12 +20395,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.822222,
+     "cycleProgress": 0.482222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 529
+     "totalUnitsMoved": 851
     },
     {
      "id": "ship-6",
@@ -17373,8 +20436,9 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 8
-     }
+      "deuterium": 126
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -17460,14 +20524,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -17476,14 +20540,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 1.004267,
-      "max": 284
+      "left": 0.824533,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 0.672889,
-      "max": 248
+      "left": 3.311111,
+      "max": 400
      }
     }
    },
@@ -17692,12 +20756,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 17.582629,
      "hex": 60,
      "event": {
@@ -17721,7 +20785,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -17731,13 +20795,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -17839,14 +20902,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -17856,14 +20919,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -17889,13 +20952,15 @@
      "homeSystemId": "core-0",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
-     "state": "mining",
-     "cycleProgress": 0.822222,
-     "cycleDuration": 90,
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
      "cargoCapacity": 45,
-     "cargo": {},
+     "cargo": {
+      "deuterium": 45
+     },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 727
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -17931,8 +20996,9 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 206
-     }
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -18018,14 +21084,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -18034,14 +21100,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 199.204267,
-      "max": 284
+      "left": 398.224533,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 1.072889,
-      "max": 248
+      "left": 64.311111,
+      "max": 400
      }
     }
    },
@@ -18250,12 +21316,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 0.666122,
      "hex": 60,
      "event": {
@@ -18279,7 +21345,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -18289,13 +21355,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -18397,14 +21462,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -18414,14 +21479,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -18448,14 +21513,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.135802,
+     "cycleProgress": 0.358025,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 861
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -18492,7 +21557,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -18578,14 +21644,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -18594,14 +21660,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 284,
-      "max": 284
+      "left": 508,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 248,
-      "max": 248
+      "left": 400,
+      "max": 400
      }
     }
    },
@@ -18810,12 +21876,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 0.666122,
      "hex": 60,
      "event": {
@@ -18839,7 +21905,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -18849,13 +21915,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -18957,14 +22022,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -18974,14 +22039,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -19008,14 +22073,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.135802,
+     "cycleProgress": 0.358025,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 861
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -19052,7 +22117,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -19138,14 +22204,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -19154,14 +22220,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 284,
-      "max": 284
+      "left": 508,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 248,
-      "max": 248
+      "left": 400,
+      "max": 400
      }
     }
    },
@@ -19367,12 +22433,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 0.666122,
      "hex": 60,
      "event": {
@@ -19396,7 +22462,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -19406,13 +22472,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -19500,14 +22565,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -19517,14 +22582,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -19551,14 +22616,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.135802,
+     "cycleProgress": 0.358025,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 861
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -19595,7 +22660,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -19681,14 +22747,14 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 443
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -19697,14 +22763,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 284,
-      "max": 284
+      "left": 508,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 248,
-      "max": 248
+      "left": 400,
+      "max": 400
      }
     }
    },
@@ -21147,12 +24213,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 0.666122,
      "hex": 60,
      "event": {
@@ -21176,7 +24242,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -21186,13 +24252,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -21294,14 +24359,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -21311,14 +24376,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -21345,14 +24410,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.135802,
+     "cycleProgress": 0.358025,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 861
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -21389,7 +24454,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -21475,17 +24541,17 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 495,
      "data_combat": 185,
      "hive_core": 3,
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -21494,14 +24560,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 284,
-      "max": 284
+      "left": 508,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 248,
-      "max": 248
+      "left": 400,
+      "max": 400
      }
     }
    },
@@ -21720,12 +24786,12 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 248,
-      "deuterium": 108
+      "helion3": 228,
+      "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.243849,
-     "extractAccumSecondary": 0.100582,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
      "taxPoolCredits": 0.666122,
      "hex": 60,
      "event": {
@@ -21749,7 +24815,7 @@
      "systemName": "Arctis Reach",
      "tier": "outpost",
      "primaryResource": "helion3",
-     "secondaryResource": "silicate",
+     "secondaryResource": "deuterium",
      "richness": 1.29,
      "extractorLevel": 1,
      "refineryLevel": 0,
@@ -21759,13 +24825,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 124,
-      "silicate": 51,
-      "deuterium": 3
+      "helion3": 110,
+      "deuterium": 75
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.03387,
-     "extractAccumSecondary": 0.447963,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
      "taxPoolCredits": 0
     }
    ],
@@ -21853,14 +24918,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.493827,
+     "cycleProgress": 0.765432,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 346
+     "totalUnitsMoved": 577
     },
     {
      "id": "ship-3",
@@ -21870,14 +24935,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0.625,
+     "cycleProgress": 0,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 16
+      "helion3": 1
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3016
+     "totalUnitsMoved": 2880
     },
     {
      "id": "ship-4",
@@ -21904,14 +24969,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.135802,
+     "cycleProgress": 0.358025,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 861
+     "totalUnitsMoved": 1065
     },
     {
      "id": "ship-6",
@@ -21948,7 +25013,8 @@
      "turretDps": 0,
      "storage": {
       "deuterium": 340
-     }
+     },
+     "relayRangeLY": 150
     },
     {
      "name": "Vela Market",
@@ -22034,17 +25100,17 @@
    "warehouses": {
     "core-0": {
      "relic": 27,
-     "deuterium": 1650,
-     "silicate": 604,
+     "deuterium": 1691,
+     "silicate": 563,
      "helion3": 495,
      "data_combat": 185,
      "hive_core": 3,
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "silicate": 133,
-     "deuterium": 878,
-     "helion3": 1326
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
     }
    },
    "allowance": 24000,
@@ -22053,14 +25119,14 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 284,
-      "max": 284
+      "left": 508,
+      "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 248,
-      "max": 248
+      "left": 400,
+      "max": 400
      }
     }
    },

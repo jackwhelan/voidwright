@@ -1,0 +1,48 @@
+type Field = HTMLInputElement | HTMLSelectElement;
+
+const fieldsIn = (el: HTMLElement) => Array.from(el.querySelectorAll<Field>('input, select')).filter(keyOf);
+const keyOf = (f: Field): string => f.id || (f.dataset.mpTollInput ? `toll:${f.dataset.mpTollInput}` : '');
+
+/** What the page put in the field, before the player touched it. */
+function defaultOf(f: Field): string {
+  if (f instanceof HTMLInputElement) return f.defaultValue;
+  const options = Array.from(f.options);
+  return (options.find((o) => o.defaultSelected) ?? options[0])?.value ?? '';
+}
+
+/**
+ * Remembers what the player has typed and where the cursor is, before a panel is drawn anew.
+ * Call the result once the new fields and their listeners are in place. A field whose own
+ * value has changed since, such as a toll that was just set, shows the new value.
+ */
+export function keepInputs(el: HTMLElement): () => void {
+  const typed = fieldsIn(el)
+    .filter((f) => f.value !== defaultOf(f))
+    .map((f) => ({ key: keyOf(f), value: f.value, was: defaultOf(f) }));
+  const active = document.activeElement as Field | null;
+  const focused = active && el.contains(active) && fieldsIn(el).includes(active) ? keyOf(active) : null;
+  const cursor = active instanceof HTMLInputElement ? [active.selectionStart, active.selectionEnd] : null;
+  return () => {
+    for (const { key, value, was } of typed) {
+      const f = fieldsIn(el).find((x) => keyOf(x) === key);
+      if (!f || defaultOf(f) !== was) continue;
+      if (f instanceof HTMLSelectElement && !Array.from(f.options).some((o) => o.value === value)) continue;
+      f.value = value;
+      if (f instanceof HTMLSelectElement) f.dispatchEvent(new Event('change')); // it may decide what other fields show
+    }
+    if (!focused) return;
+    const f = fieldsIn(el).find((x) => keyOf(x) === focused);
+    f?.focus({ preventScroll: true });
+    // Number fields have no cursor position to set.
+    if (f instanceof HTMLInputElement && cursor && cursor[0] !== null) f.setSelectionRange(cursor[0], cursor[1]);
+  };
+}
+
+/** Whether a list in this panel is open. Drawing the panel anew would close it under the player's finger. */
+export function isPicking(el: HTMLElement): boolean {
+  try {
+    return el.querySelector('select:open') !== null;
+  } catch {
+    return false; // a browser from before 2025 cannot tell
+  }
+}

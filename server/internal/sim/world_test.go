@@ -1,8 +1,10 @@
 package sim
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -297,15 +299,14 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 		w.mu.Unlock()
 		t.Fatalf("expected >= 2 asteroids in cluster-vela-0")
 	}
+	slices.SortStableFunc(inst.State.Asteroids, func(a, b catalog.AsteroidNode) int { // ore that grows back in minutes first
+		return cmp.Compare(catalog.Resources[a.ResourceID].RefillHours, catalog.Resources[b.ResourceID].RefillHours)
+	})
 	depletedID := inst.State.Asteroids[0].ID
 	origAstCount := len(inst.State.Asteroids)
 	// Deplete first asteroid completely
 	inst.State.Asteroids = inst.State.Asteroids[1:]
-	// Pick a resource mineable in FRONTIER (ferrite or helion3)
-	resChoice := catalog.ResourceFerrite
-	if !catalog.IsResourceMineableInSecurity(resChoice, inst.State.Star.Security) {
-		resChoice = catalog.ResourceHelion3
-	}
+	resChoice := catalog.ResourceDeuterium // every system has some
 	w.mu.Unlock()
 
 	buildCmd := `{"type":"BUILD_STRUCTURE","name":"Vela Yard","grid":{"2,2":"core","2,1":"reactor","2,3":"reactor","3,2":"shipyard","1,2":"market"}}`

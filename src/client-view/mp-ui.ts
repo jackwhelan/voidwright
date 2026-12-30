@@ -1,3 +1,5 @@
+import { starById, starsNear } from '../sim-core/galaxy';
+import { chartedStars } from './starmap';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
@@ -134,7 +136,7 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to trade on player order books.</p>';
 
   const here = snap.currentSystemId;
-  const systemName = (id: string) => snap.knownStars.find((s) => s.id === id)?.name ?? id;
+  const systemName = (id: string) => starById(snap.knownStars, id)?.name ?? id;
   const orderLine = (o: MarketOrder) =>
     `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side === 'buy' ? 'WANTED' : 'FOR SALE'}</strong>
           ${hasIcon(o.resourceId) ? icon(o.resourceId) : ''} ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
@@ -226,17 +228,25 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
 
 type ContractKind = ContractItem['kind'];
 
+/** Chart jobs offer the uncharted systems closest to you. */
+const CHART_JOB_LY = 200;
+const CHART_JOB_CHOICES = 100;
+
 /** Systems the server will accept as a target for this contract kind. */
 export function contractTargetStars(snap: SimStateSnapshot, kind: ContractKind): StarSystemDef[] {
   const publicDocks = new Set(
     (snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId),
   );
-  return snap.knownStars.filter((s) => {
-    const charted = snap.chartedSystemIds.has(s.id);
-    if (kind === 'chart') return !charted;
-    if (kind === 'haul') return charted && (s.hasCoreStation || publicDocks.has(s.id));
-    if (kind === 'bounty') return charted && s.security !== 'CORE';
-    return charted && s.id !== snap.currentSystemId;
+  if (kind === 'chart') {
+    const here = snap.activeSystem.star;
+    const near = starsNear(snap.knownStars, here.x, here.y, CHART_JOB_LY).filter((s) => !snap.chartedSystemIds.has(s.id));
+    return near.slice(0, CHART_JOB_CHOICES);
+  }
+  const charted = chartedStars(snap).sort((a, b) => a.distanceLY - b.distanceLY);
+  return charted.filter((s) => {
+    if (kind === 'haul') return (s.hasCoreStation || publicDocks.has(s.id));
+    if (kind === 'bounty') return s.security !== 'CORE';
+    return s.id !== snap.currentSystemId;
   });
 }
 
@@ -296,13 +306,14 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
   if (!mp) return `${renderBountyBoardHtml(snap)}<p class="vw-muted-note">Contracts between players are part of multiplayer.</p>`;
 
-  const list = mp.contracts
-    .filter((c) => c.status !== 'cancelled')
+  const active = mp.contracts
+    .filter((c) => c.status === 'open' || c.status === 'accepted');
+  const list = active
     .map(
       (c) => `
       <div class="vw-list-row">
         <div>
-          <strong>${escapeHtml(c.title)}</strong> <span class="vw-badge ${c.status === 'completed' ? 'badge-safe' : 'badge-warn'}">${escapeHtml(c.status.toUpperCase())}</span>
+          <strong>${escapeHtml(c.title)}</strong> <span class="vw-badge badge-warn">${escapeHtml(c.status.toUpperCase())}</span>
           <div class="vw-mono-dim">${escapeHtml(c.kind.toUpperCase())} · ${c.rewardCredits.toLocaleString()} cr · by ${escapeHtml(c.issuerCallsign)}</div>
           <div class="vw-mono-dim">${escapeHtml(describeContractTerms(c, snap.knownStars))}${c.collateralCredits > 0 ? ` · ${c.collateralCredits.toLocaleString()} cr collateral` : ''}</div>
         </div>
@@ -326,12 +337,13 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
         <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
         <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${RESOURCE_LIST.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}</select>
         <input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" />
-        <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" />
+        <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" aria-label="Reward in credits" />
+        <input id="mp-ctr-collateral" class="vw-input" type="number" min="0" placeholder="Collateral cr (optional)" aria-label="Collateral in credits" />
       </div>
       <button id="btn-mp-create-ctr" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Post Contract</button>
     </div>
     <div class="vw-card">
-      <div class="vw-card-title">Active Board (${mp.contracts.length})</div>
+      <div class="vw-card-title">Active Board (${active.length})</div>
       ${list || '<p class="vw-muted-note">No active contracts posted yet.</p>'}
     </div>
     <div class="vw-card">
@@ -405,8 +417,9 @@ export function bindMpStationEvents(
   });
   container.querySelector('#btn-mp-p2p')?.addEventListener('click', () => {
     const targetCallsign = (container.querySelector('#mp-p2p-target') as HTMLInputElement)?.value ?? '';
-    const credits = Number((container.querySelector('#mp-p2p-cr') as HTMLInputElement)?.value || 0);
-    dispatch({ type: 'P2P_TRANSFER', targetCallsign, credits });
+    const amount = container.querySelector<HTMLInputElement>('#mp-p2p-cr')!;
+    dispatch({ type: 'P2P_TRANSFER', targetCallsign, credits: Number(amount.value || 0) });
+    amount.value = amount.defaultValue; // so that a second press sends nothing
   });
   const ctrKind = container.querySelector<HTMLSelectElement>('#mp-ctr-kind');
   ctrKind?.addEventListener('change', () => {
@@ -430,6 +443,7 @@ export function bindMpStationEvents(
       kind,
       targetSystemId,
       rewardCredits,
+      collateralCredits: Number(container.querySelector<HTMLInputElement>('#mp-ctr-collateral')?.value || 0),
       title,
       ...(kind === 'haul' ? { resourceId, quantity } : kind === 'bounty' ? { quantity } : {}),
     });

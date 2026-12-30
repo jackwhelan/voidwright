@@ -28,6 +28,7 @@ import { createProfile, createSites, createSurface, createVault, planetSeed } fr
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
 import type { DroneEntity, GridTileType, ResourceId, SecurityZone, SimCommand, SlotType } from '../src/sim-core/types';
+import { generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { countRelics, generateArchipelago, hydrateStarSystem, isResourceMineableInSecurity } from '../src/sim-core/universe';
 import { Explorer, siteEpochMs } from './explorer';
 
@@ -60,7 +61,7 @@ function edit(sim: VoidwrightSim, change: (save: any) => void): VoidwrightSim {
 }
 
 function readState(sim: VoidwrightSim) {
-  const snap = structuredClone(sim.getSnapshot());
+  const snap = structuredClone({ ...sim.getSnapshot(), knownStars: [], clusters: [] });
   const save = JSON.parse(sim.exportSaveData());
   const p = snap.player;
   return {
@@ -367,13 +368,33 @@ function readTables(seed: number) {
     zone.systems++;
     zone.relics += countRelics(hydrateStarSystem(star));
   }
+  // Every hundredth system of the galaxy, and one number for all of them.
+  const everyStar = starList(generateGalaxy(seed)).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
+  const galaxy = {
+    systems: everyStar.length,
+    clusters: generateGalaxy(seed).clusters.length,
+    sum: Math.round(everyStar.reduce((n, s) => n + Math.abs(s.x) + Math.abs(s.y) + s.hazardLevel, 0)),
+    samples: Object.fromEntries(
+      everyStar
+        .filter((_, i) => i % 100 === 0)
+        .map((s) => {
+          const h = hydrateStarSystem(s);
+          return [
+            s.id,
+            [s.name, s.x, s.y, s.region ?? '', s.trait ?? '', s.hazardType, s.hazardLevel, countRelics(h), h.drones.map((d) => d.variant).join(),
+              h.asteroids.map((a) => `${a.resourceId}:${a.maxAmount}`).join(), h.planets.map((p) => `${p.primaryResource}:${p.secondaryResource}`).join()],
+          ];
+        }),
+    ),
+  };
   return {
     openMap,
+    galaxy,
     nests: ENCOUNTERS.nest.slots.map((_, slot) =>
       Array.from({ length: 6 }, (_, n) => nestSite(seed, slot, n, generateArchipelago(seed).stars.values(), [])),
     ),
     boards: Array.from({ length: 12 }, (_, day) => boardJobs(seed, 20000 + day).map((j) => j.title)),
-    jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8].map((ly) => [
+    jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150].map((ly) => [
       computeJumpDurationSec(ly, false),
       computeJumpDurationSec(ly, true),
       computeJumpDurationSec(ly, true, true),

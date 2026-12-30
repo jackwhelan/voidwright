@@ -34,6 +34,8 @@ describe('SimTransport & multiplayer helpers', () => {
 
     const saved = tr.exportSaveData();
     const restored = new LocalSimTransport(42077, saved);
+    expect(restored.restored).toBe(true);
+    expect(new LocalSimTransport(42077, saved.slice(0, -9)).restored).toBe(false);
     expect(restored.getSnapshot().simTime).toBeGreaterThanOrEqual(tr.getSnapshot().simTime - 1e-6);
     expect(restored.getSnapshot().simTime).toBeLessThan(tr.getSnapshot().simTime + 1);
   });

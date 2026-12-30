@@ -1,3 +1,4 @@
+import { starById } from '../sim-core/galaxy';
 import { RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume, priceSale, pricePurchase } from '../sim-core/exchange';
 import { researchEffect } from '../sim-core/research';
@@ -95,7 +96,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
       elsewhere.length > 0
         ? `<div class="vw-card" data-testid="other-warehouses"><div class="vw-card-title">Stored Elsewhere</div>${elsewhere
             .map(([id, goods]) => {
-              const name = snap.knownStars.find((s) => s.id === id)?.name ?? id;
+              const name = starById(snap.knownStars, id)?.name ?? id;
               const list = RESOURCE_LIST.filter((r) => goods[r.id]).map((r) => `${goods[r.id]} ${r.shortName}`);
               return `<div class="vw-list-row"><div>${escapeHtml(name)}</div><span class="vw-mono-dim">${list.join(' · ')}</span></div>`;
             })

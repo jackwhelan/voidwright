@@ -1,3 +1,5 @@
+import { starById } from '../sim-core/galaxy';
+import { chartedStars } from './starmap';
 import { moraleLoss, moraleMult } from '../sim-core/expedition';
 import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
@@ -114,7 +116,7 @@ export function isDockedAtShipyard(snap: SimStateSnapshot): boolean {
 
 function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   const star = snap.activeSystem.star;
-  const rawCharted = snap.knownStars.filter((s) => snap.chartedSystemIds.has(s.id));
+  const rawCharted = chartedStars(snap).sort((a, b) => a.distanceLY - b.distanceLY);
   const charted = rawCharted.length > 0 ? rawCharted : [star];
   const allMarketStructures = [
     ...snap.structures,
@@ -127,7 +129,7 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
       ? st.fleetTargetId
       : star.id;
   const homeId = homeChoices.some((s) => s.id === st.fleetHomeId) ? st.fleetHomeId : homeChoices[0].id;
-  const targetStar = snap.knownStars.find((s) => s.id === targetId) ?? star;
+  const targetStar = starById(snap.knownStars, targetId) ?? star;
   const validResources = RESOURCE_LIST.filter((r) =>
     st.fleetRole === 'miner'
       ? isResourceMineableInSystem(r.id, targetStar) && (getReserveMax(targetStar)[r.id] ?? 0) > 0
@@ -146,7 +148,7 @@ const moraleLossCache = new Map<string, number>();
 function moraleLossAt(snap: SimStateSnapshot, op: OutpostState): number {
   let loss = moraleLossCache.get(op.planetId);
   if (loss === undefined) {
-    const star = snap.knownStars.find((s) => s.id === op.systemId);
+    const star = starById(snap.knownStars, op.systemId);
     const planet = star && hydrateStarSystem(star).planets.find((p) => p.id === op.planetId);
     if (!star || !planet) return 0;
     loss = moraleLoss(createProfile(planetSeed(star.seed, planet.id), planet, star.security));
@@ -344,7 +346,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
           Zone: <strong>${star.security}</strong> · Hazard H${star.hazardLevel} ·
           ${hasMarketHere ? '<span class="text-success">Market Online</span>' : 'No Market'} ·
           ${hasShipyardHere ? '<span class="text-amber">Shipyard Online</span>' : 'No Shipyard'} ·
-          ${isSystemInRelayNetwork(star.id, snap.structures) ? '<span class="text-teal">Relay Linked</span>' : 'Unlinked'}
+          ${isSystemInRelayNetwork(star.id, snap.relayLinks) ? '<span class="text-teal">Relay Linked</span>' : 'Unlinked'}
         </p>
         <p class="vw-muted-note">Precursor Relics in system pool: <strong>${pooledCount(snap, 'relic', true)}</strong></p>
         <div class="vw-btn-row">
@@ -376,7 +378,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         otherStructures.length > 0
           ? `<div class="vw-card"><div class="vw-card-title">Stations in Other Systems</div>${otherStructures
               .map((s) => {
-                const sysName = snap.knownStars.find((x) => x.id === s.systemId)?.name ?? s.systemId;
+                const sysName = starById(snap.knownStars, s.systemId)?.name ?? s.systemId;
                 return `
               <div class="vw-list-row">
                 <div>
@@ -430,7 +432,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
 
     const outpostCards = snap.outposts
       .map((op) => {
-        const opStar = snap.knownStars.find((s) => s.id === op.systemId);
+        const opStar = starById(snap.knownStars, op.systemId);
         const inSystem = op.systemId === star.id;
         const used = getStorageUsed(op.storage);
         const pct = Math.min(100, Math.round((used / Math.max(1, op.storageCapacity)) * 100));
@@ -556,8 +558,8 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
   } else if (st.tab === 'fleet') {
     const shipsHtml = snap.fleetShips
       .map((s) => {
-        const homeName = snap.knownStars.find((x) => x.id === s.homeSystemId)?.name ?? s.homeSystemId;
-        const tgtName = snap.knownStars.find((x) => x.id === s.targetSystemId)?.name ?? s.targetSystemId;
+        const homeName = starById(snap.knownStars, s.homeSystemId)?.name ?? s.homeSystemId;
+        const tgtName = starById(snap.knownStars, s.targetSystemId)?.name ?? s.targetSystemId;
         const pct = Math.min(100, Math.round(s.cycleProgress * 100));
         const reserve = s.role === 'miner' ? snap.oreReserves[s.targetSystemId]?.[s.resourceId] : undefined;
         const reserveText = reserve ? ` · Deposit: ${Math.round((100 * reserve.left) / reserve.max)}% left` : '';

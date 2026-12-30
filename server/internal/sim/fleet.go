@@ -113,7 +113,7 @@ func (w *World) depositToPlayerDepotsLocked(ps *PlayerSession, sysID string, rid
 			remaining -= fit
 			if w.store != nil {
 				js, _ := json.Marshal(st.ModularStructure)
-				_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+				w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
 			}
 		}
 	}
@@ -149,8 +149,10 @@ func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
 	if sysA == sysB {
 		return false
 	}
-	_, relaySys := w.relayLinksLocked(playerID)
-	return relaySys[sysA] && relaySys[sysB]
+	ends := w.relayEndsLocked(playerID)
+	oldA, okA := ends[sysA]
+	oldB, okB := ends[sysB]
+	return okA && okB && ((oldA && oldB) || starDist(w.stars[sysA], w.stars[sysB]) <= catalog.Rules.Travel.RelayRangeLY)
 }
 
 // stepPlayerFleetMacroLocked advances Tier-2 unobserved AI fleet cycles for a single player in deterministic role order.
@@ -167,6 +169,18 @@ func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus fl
 			}
 		}
 	}
+}
+
+// retargetMinerLocked gives a miner the dearest ore in its system if what it was sent for is not
+// there, as happened to some when ore was spread out.
+func (w *World) retargetMinerLocked(ps *PlayerSession, ship *catalog.AutomatedShip, star catalog.StarSystemDef) {
+	if w.reserveLocked(star.ID, ship.ResourceID) != nil {
+		return
+	}
+	old := ship.ResourceID
+	ship.ResourceID = universe.OresIn(star)[0]
+	w.pushEvent(ps, "warn", fmt.Sprintf("%s found no %s in %s, and digs %s there instead.",
+		ship.Name, catalog.Resources[old].Name, star.Name, catalog.Resources[ship.ResourceID].Name))
 }
 
 func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.AutomatedShip, dt, refineBonus float64) {
@@ -191,6 +205,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 
 	switch ship.Role {
 	case catalog.RoleMiner:
+		w.retargetMinerLocked(ps, ship, starB)
 		if !catalog.IsResourceMineableInSecurity(ship.ResourceID, starB.Security) {
 			ship.State = "idle"
 			ship.CycleProgress = 0
@@ -315,11 +330,11 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				pullFromStorage := func(storage map[catalog.ResourceID]int) bool {
 					modified := false
 					order := make([]catalog.ResourceID, 0, len(catalog.ResourceOrder))
-					if ship.ResourceID != catalog.ResourceRelic {
+					if !catalog.Resources[ship.ResourceID].Keep {
 						order = append(order, ship.ResourceID)
 					}
 					for _, rid := range catalog.ResourceOrder {
-						if rid != ship.ResourceID && rid != catalog.ResourceRelic {
+						if rid != ship.ResourceID && !catalog.Resources[rid].Keep {
 							order = append(order, rid)
 						}
 					}
@@ -359,7 +374,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 					if st.SystemID == starB.ID && st.OwnerID == ps.ID && st.StorageCapacity > 0 && st.Storage != nil {
 						if pullFromStorage(st.Storage) && w.store != nil {
 							js, _ := json.Marshal(st.ModularStructure)
-							_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+							w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
 						}
 					}
 				}
@@ -631,8 +646,10 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 					anchorX, anchorY = sys.Stations[0].X, sys.Stations[0].Y
 					foundAnchor = true
 				}
-				if !foundAnchor {
+				if !foundAnchor && ps.CurrentSystemID == activeStar.ID {
 					anchorX, anchorY = ps.Player.X, ps.Player.Y
+				} else if !foundAnchor {
+					anchorX = 220
 				}
 
 				if ship.X == 0 && ship.Y == 0 {
