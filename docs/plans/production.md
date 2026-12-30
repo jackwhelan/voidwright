@@ -1,6 +1,6 @@
 # Plan: production
 
-[Back to overview](README.md). Phase **5**. **Not built.** It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+[Back to overview](README.md). Phase **5**, next. **Not built.** [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
 
 ## Goals
 
