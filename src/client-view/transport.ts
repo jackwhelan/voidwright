@@ -1,5 +1,7 @@
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { generateGalaxy, MAP_VERSION, starList } from '../sim-core/galaxy';
+import { LANDMARKS } from '../sim-core/landmarks';
+import { landmarksIn } from '../sim-core/queries';
 import { VoidwrightSim } from '../sim-core/simulation';
 import type {
   ChatMessage,
@@ -596,10 +598,17 @@ export class RemoteWsTransport implements SimTransport {
       multiplayer: latest.multiplayer
         ? {
             ...latest.multiplayer,
-            peers: Array.from(this.peerDisplay.values()),
+            peers: this.peersInSight(latest, smoothedPlayer),
           }
         : undefined,
     };
+  }
+
+  /** A nebula hides other pilots until they are close. */
+  private peersInSight(snap: SimStateSnapshot, me: { x: number; y: number }): RemotePeerState[] {
+    const peers = Array.from(this.peerDisplay.values());
+    if (!landmarksIn(snap).clouded.has(snap.currentSystemId)) return peers;
+    return peers.filter((p) => Math.hypot(p.x - me.x, p.y - me.y) <= LANDMARKS.nebula.contactRange);
   }
 
   dispatch(cmd: SimCommand | MultiplayerCommand): void {

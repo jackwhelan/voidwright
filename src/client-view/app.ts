@@ -16,6 +16,7 @@ import {
 } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
+import { LANDMARKS } from '../sim-core/landmarks';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
@@ -24,11 +25,14 @@ import {
   estimateMiningFromSnapshot,
   formatEta,
   getInsuranceWarning,
+  landmarksIn,
+  scanRangeHere,
   quoteInsuranceFromSnapshot,
 } from '../sim-core/queries';
 import type {
   DistressCall,
   HiveNest,
+  LandmarkView,
   MultiplayerCommand,
   ResourceId,
   SharedModularStructure,
@@ -65,6 +69,7 @@ import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
+import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RouteLeg, saveBookmarks, TRAIT_INFO } from './starmap';
 import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
 import {
@@ -130,7 +135,9 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
-  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | null = null;
+  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | null = null;
+  private landmarkOpen = false;
+  private lastLandmarkKey = '';
   private hiddenCalls = new Set<string>();
   private ambushWarned = false;
   private zoomTarget: number | null = null;
@@ -590,6 +597,7 @@ export class VoidwrightApp {
     if (this.combat.active) this.combat.leave();
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
+    else if (this.landmarkOpen) this.closeLandmark();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) this.closeEmpireModal();
     else if (this.planetScreen.isOpen) this.planetScreen.close();
@@ -722,6 +730,10 @@ export class VoidwrightApp {
     document.getElementById('btn-rover')?.addEventListener('click', () => {
       const id = this.transport.getSnapshot().expedition?.planetId;
       if (id) this.openPlanet(id);
+    });
+    document.getElementById('btn-close-landmark')?.addEventListener('click', () => this.closeLandmark());
+    document.getElementById('landmark-modal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeLandmark();
     });
     document.getElementById('btn-close-mp')?.addEventListener('click', () => this.closeMpModal());
     document.getElementById('mp-modal')?.addEventListener('click', (e) => {
@@ -996,7 +1008,7 @@ export class VoidwrightApp {
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
-      if (this.encounterAction) this.hiddenCalls.add(this.encounterAction.to.id);
+      if (this.encounterAction && 'id' in this.encounterAction.to) this.hiddenCalls.add(this.encounterAction.to.id);
       this.renderHud(this.transport.getSnapshot(), true);
     });
     document.getElementById('combat-layer')?.addEventListener(
@@ -1041,6 +1053,7 @@ export class VoidwrightApp {
         this.planetScreen.close();
         this.closeEmpireModal();
         this.closeMpModal();
+        this.closeLandmark();
         this.closeMobileSheet();
         if (this.commsOpen) {
           this.commsOpen = false;
@@ -1136,6 +1149,11 @@ export class VoidwrightApp {
         text = `Distress call · ${target.name} · ${ly.toFixed(0)} LY · hazard ${call.hazard} · ${formatEta(call.secLeft)} left`;
         action = 'Show on map';
       }
+    } else if (snap.landmark && !p.dockedStationId && !this.combat.active) {
+      const bar = landmarkBar(snap, snap.landmark);
+      text = bar.text + (p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '');
+      action = bar.action;
+      if (action) next = { kind: bar.kind, to: snap.landmark };
     } else if (!p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25) {
       text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
     }
@@ -1154,7 +1172,14 @@ export class VoidwrightApp {
   private followEncounter(): void {
     const next = this.encounterAction;
     if (!next) return;
-    if (next.kind === 'wake') {
+    if (next.kind === 'panel') {
+      this.openLandmark();
+    } else if (next.kind === 'fling') {
+      const { star } = this.transport.getSnapshot().activeSystem;
+      const { width, height } = this.renderer.getSize();
+      this.setMode('archipelago');
+      Object.assign(this.cam, { mapX: star.x, mapY: star.y, mapZoom: (Math.min(width, height) * 0.46) / LANDMARKS.blackHole.flingLY });
+    } else if (next.kind === 'wake') {
       this.dispatch({ type: 'WAKE_NEST' });
     } else if (next.kind === 'fly') {
       this.setMode('system');
@@ -1162,7 +1187,7 @@ export class VoidwrightApp {
       this.dispatch({ type: 'MOVE_TO', x: next.to.x + ('level' in next.to ? 260 : 90), y: next.to.y });
     } else {
       const snap = this.transport.getSnapshot();
-      const target = starById(snap.knownStars, next.to.systemId);
+      const target = 'systemId' in next.to ? starById(snap.knownStars, next.to.systemId) : null;
       if (!target) return;
       this.setMode('archipelago');
       this.selectedStarId = target.id;
@@ -1170,6 +1195,37 @@ export class VoidwrightApp {
       this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
     }
     this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  private openLandmark(): void {
+    this.closeMobileSheet();
+    this.closeEmpireModal();
+    this.landmarkOpen = true;
+    this.lastLandmarkKey = '';
+    document.getElementById('landmark-modal')?.classList.remove('hidden');
+    this.renderLandmark(this.transport.getSnapshot());
+  }
+
+  private closeLandmark(): void {
+    this.landmarkOpen = false;
+    document.getElementById('landmark-modal')?.classList.add('hidden');
+  }
+
+  private renderLandmark(snap: SimStateSnapshot): void {
+    if (!this.landmarkOpen) return;
+    const l = snap.landmark;
+    const body = document.getElementById('landmark-body');
+    if (!l || !body || l.kind === 'black_hole' || snap.player.jumpTransit) return this.closeLandmark();
+    const html = landmarkHtml(snap, l, escapeHtml);
+    if (html === this.lastLandmarkKey) return;
+    this.lastLandmarkKey = html;
+    this.setText('landmark-title', l.name.toUpperCase());
+    body.innerHTML = html;
+    const on = (id: string, cmd: SimCommand) => body.querySelector(id)?.addEventListener('click', () => this.dispatch(cmd));
+    on('#lm-give', { type: 'REPAIR_RELAY' });
+    on('#lm-fuel', { type: 'TRADER_FUEL' });
+    on('#lm-repair', { type: 'TRADER_REPAIR' });
+    l.offers?.forEach((o, i) => on(`[data-lm-swap="${i}"]`, { type: 'TRADER_SWAP', offer: i, give: o.give, get: o.get }));
   }
 
   private toggleCombat(): void {
@@ -1654,6 +1710,7 @@ export class VoidwrightApp {
     }
 
     this.renderEncounterBar(snap);
+    this.renderLandmark(snap);
 
     const jumpBanner = document.getElementById('jump-banner');
     if (jumpBanner) {
@@ -2030,6 +2087,7 @@ export class VoidwrightApp {
       Boolean(this.mobileSheet) ||
       this.empireModalOpen ||
       this.mpModalOpen ||
+      this.landmarkOpen ||
       Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
 
     const setFabOffset = (up: boolean) => {
@@ -2069,7 +2127,7 @@ export class VoidwrightApp {
       const next = route?.[0];
       const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
       const subText = assess.canJump
-        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ETA ${etaStr}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
+        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ETA ${etaStr}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} HULL` : ''}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
         : route
           ? `Route: ${this.routeSummary(route, snap.timeScale)}`
           : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason ?? 'Unavailable'}`;
@@ -2335,7 +2393,7 @@ export class VoidwrightApp {
               ? 'Current location'
               : !snap.chartedSystemIds.has(star.id)
               ? `Uncharted · ${assess.distanceLY.toFixed(0)} LY away`
-              : `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ${eta}${assess.isRelayLinked ? ' · RELAY' : ''}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}`;
+              : `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ${eta}${landmarkNote(snap, star.id) ? ` · ${landmarkNote(snap, star.id)!.label}` : ''}${assess.isRelayLinked ? ' · RELAY' : ''}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}`;
             return `
               <div class="vw-sheet-row ${star.id === this.selectedStarId ? 'selected' : ''}">
                 <button class="vw-sheet-row-main" data-sh-star="${escapeHtml(star.id)}" type="button">
@@ -2545,7 +2603,9 @@ export class VoidwrightApp {
       const canStart = next ? assessJumpFromSnapshot(snap, next.to.id) : null;
       const marked = this.bookmarks.has(star.id);
       const trait = star.trait ? TRAIT_INFO[star.trait] : null;
-      const key = `map:${star.id}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? Math.ceil(transit.duration - transit.elapsed) : 0}`;
+      const note = landmarkNote(snap, star.id);
+      const nebula = landmarksIn(snap).clouded.get(star.id);
+      const key = `map:${star.id}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? Math.ceil(transit.duration - transit.elapsed) : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
@@ -2557,6 +2617,8 @@ export class VoidwrightApp {
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(star.name)}${assess.isRelayLinked ? ' <span class="vw-badge badge-safe">RELAY</span>' : ''}</div>
         ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
+        ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
+        ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: pings reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">DIST FROM CORE</div>${star.distanceLY.toFixed(1)} LY</div>
@@ -2564,18 +2626,21 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
           <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
           <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${etaStr}</span></div>
-          <div><div class="vw-kv-label">CROSSING</div>${assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
+          <div><div class="vw-kv-label">CROSSING</div>${assess.hullCost > 0 ? 'Black Hole' : assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
+          ${assess.hullCost > 0 ? `<div data-testid="hull-cost"><div class="vw-kv-label">HULL COST</div><span class="text-amber">${assess.hullCost} hull</span></div>` : ''}
           ${assess.tollCredits > 0 ? `<div data-testid="relay-toll"><div class="vw-kv-label">RELAY TOLL</div><span class="text-amber">${assess.tollCredits.toLocaleString()} cr</span> to ${escapeHtml(assess.tollOwners.join(', '))}</div>` : ''}
         </div>
         ${
           transit
             ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${escapeHtml(transit.targetSystemName)} (ETA ${formatEta((transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale))}).</p>`
             : star.id === snap.currentSystemId
-              ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${snap.stats.scanRangeLY.toFixed(0)} LY.</p>`
+              ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${scanRangeHere(snap).toFixed(0)} LY.</p>`
               : route
-                ? this.routeHtml(snap, route) + (canStart?.canJump ? '' : `<p class="vw-muted-note text-danger">${escapeHtml(canStart?.reason ?? '')}</p>`)
+                ? (assess.hullCost > 0 ? `<p class="vw-muted-note text-amber">Black hole: ${escapeHtml(assess.reason ?? '')}.</p>` : '') + this.routeHtml(snap, route) + (canStart?.canJump ? '' : `<p class="vw-muted-note text-danger">${escapeHtml(canStart?.reason ?? '')}</p>`)
               : !assess.canJump
                 ? `<p class="vw-muted-note text-danger">${escapeHtml(assess.reason ?? 'Unavailable')}${unreached ? '. No route leads there yet: chart more systems on the way.' : ''}</p>`
+                : assess.hullCost > 0
+                  ? `<p class="vw-muted-note text-amber">The black hole flings you there. There is no way back but your own drive.</p>`
                 : !assess.hasReturnFuel
                   ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring Deuterium Ice for return trip.</p>`
                   : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
@@ -2887,7 +2952,7 @@ export class VoidwrightApp {
                 <span class="vw-dot" style="background:${dotColor}"></span>
                 <span class="vw-contact-name">${escapeHtml(star.name)}${isCur ? ' ★' : ''}${this.bookmarks.has(star.id) ? ' ⚑' : ''}</span>
               </span>
-              <span class="vw-contact-meta">${snap.chartedSystemIds.has(star.id) ? '' : 'uncharted · '}${Math.hypot(star.x - here.x, star.y - here.y).toFixed(0)} LY</span>
+              <span class="vw-contact-meta">${snap.chartedSystemIds.has(star.id) ? '' : 'uncharted · '}${landmarkNote(snap, star.id) ? `${landmarkNote(snap, star.id)!.label} · ` : ''}${Math.hypot(star.x - here.x, star.y - here.y).toFixed(0)} LY</span>
             </button>`;
         })
         .join('') + this.starListEnd(more, rows.length);

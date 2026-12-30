@@ -157,7 +157,7 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 			target = dr
 			break
 		}
-		if d <= best && d <= sightOf(dr, ps) {
+		if d <= best && d <= w.sightOf(dr, ps) {
 			target, best = dr, d
 		}
 	}
@@ -173,10 +173,13 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 }
 
 // sightOf is how far a drone notices a player: further once that player has shot it.
-func sightOf(dr *catalog.DroneEntity, ps *PlayerSession) float64 {
+func (w *World) sightOf(dr *catalog.DroneEntity, ps *PlayerSession) float64 {
 	sight := dr.AggroRange * ps.effect("droneSight")
 	if dr.AlertLeft > 0 && dr.AlertedBy == ps.ID {
 		sight *= catalog.Rules.Combat.AlertSight
+	}
+	if w.inNebulaLocked(ps.CurrentSystemID) {
+		sight *= catalog.Landmarks.Nebula.SightMult
 	}
 	return sight
 }
@@ -435,7 +438,7 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			if !combatTarget(ps, sys.Star.ID) {
 				continue
 			}
-			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist && d <= sightOf(dr, ps) {
+			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist && d <= w.sightOf(dr, ps) {
 				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}

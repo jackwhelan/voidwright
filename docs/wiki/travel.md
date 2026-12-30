@@ -30,6 +30,54 @@ Beyond the first 82 clusters, the galaxy is divided into regions about 130 LY wi
 | **Calm** | One hazard level milder than its surroundings |
 | **Quiet** | Nothing special |
 
+## Landmarks
+
+Past 63 LY from Cradle, some systems have something special. A ping or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
+
+### Black holes
+
+A black hole takes the place of the star. It can **fling you up to 150 LY in any direction**, far beyond the range of your drive, even to systems you have not charted.
+
+1. Press **Choose where**. The map shows an orange circle and every system in reach.
+2. Choose a system beyond your own range and press **Jump**.
+
+- It costs **35% of your full hull**. It is refused if that would destroy you.
+- It uses as much fuel as a jump at your drive's full range, and takes about as long as a relay jump.
+- **There is no fling back.** Before you go, think about the hazard where you land, and how you will get home.
+
+A system within your own range is an ordinary jump and costs no hull.
+
+### Dead relays
+
+About 385 relays, built by the Precursors, have stopped working. **Repair one and it works for every pilot, for good and free of charge.** Anyone can help. Fly close, press **Repair**, then **Give what it needs**. It takes everything useful from your hold, and you can come back with more. The relay lists the pilots who helped.
+
+| Where | Ferrite | Silicate | Helion-3 | Aetherite |
+|---|---|---|---|---|
+| Up to 350 LY | 240 | 160 | 80 | 20 |
+| Outer arms | 360 | 240 | 120 | 30 |
+| Far reaches | 480 | 320 | 160 | 40 |
+
+A repaired relay reaches **220 LY** to other Precursor relays and to Cradle Prime, and 150 LY to relays that pilots built. The nearest dead ones are about 160 LY from Cradle, so each repair can carry the road further out. The longest hops need a **tier III tank**.
+
+### Lone traders
+
+Traders live in their ships, far from any market. Fly close and press **Trade**.
+
+- **Fuel** costs 6 cr a unit and **repairs** 7.5 cr a point, three times the price at a market. You can buy as much as you can pay for.
+- **Swaps:** three each day, goods for goods. Most turn ore into research data. Now and then one offers a relic for 12 Aetherite.
+- They never pay credits.
+
+New swaps come at midnight UTC. The stock is small, and all pilots on a server share it.
+
+### Nebulae
+
+Nebulae are coloured clouds on the map, 90 to 210 LY across. Inside one:
+
+- A **ping** reaches only half as far.
+- **Drones** notice you from half as far, so you can slip past them.
+- **[Ambush](combat.md#ambushes) risk** rises at half the speed.
+- **Other pilots** cannot see you until they are within 500 units, and you cannot see them either.
+
 ## Inside a system
 
 Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Zoom out to see the whole system. Zoom out further and the map opens.
@@ -59,10 +107,12 @@ If no route is found, chart more systems on the way.
 
 ## Scanning
 
-**Ping** charts every system in scanner range. You need a system charted before you can jump to it.
+**Ping** charts every system in scanner range. You need a system charted before you can jump to it, except from a [black hole](#black-holes).
 
 - Each new system gives 1 Survey Data.
 - A ping also names the 3 nearest systems in range that hold relics (8 with Signal Triangulation).
+- It tells you about any [landmark](#landmarks) in the systems it charts.
+- Inside a [nebula](#nebulae) it reaches half as far.
 - It also finds any [Hive nest](combat.md#hive-nests) in range.
 - On a server, the first pilot to chart a system outside the Core is announced to everyone.
 
@@ -80,6 +130,7 @@ Fuel use with a standard hull, and travel time:
 | 40 LY | n/a | 194 fuel, 100 s | 68 fuel, 30 s |
 | 100 LY | n/a | n/a | 170 fuel, 93 s |
 | 150 LY | n/a | n/a | 254 fuel, 138 s |
+| 220 LY | n/a | n/a | 373 fuel, 201 s |
 
 Up to 53 LY, time grows much faster than distance, so several short jumps can be quicker than one long one.
 
@@ -91,6 +142,7 @@ A server keeps your ship moving if you disconnect mid-jump.
 
 - Refuel at any market for 2 cr a unit.
 - One Deuterium Ice makes 18 fuel, anywhere, even in flight. **Every system has some in its asteroids**, so you can always mine your way home.
+- [Lone traders](#lone-traders) sell it for 6 cr a unit, far from any market.
 - Outposts with a refinery make fuel that you can collect for free.
 
 ## Jump relays
@@ -100,5 +152,7 @@ A relay links its system to **every other relay you can use, and to Cradle Prime
 Relay jumps ignore your jump range, burn 65% less fuel and take 70% less time.
 
 You can use your own relays and any public one. Owners may charge a toll of up to 50,000 cr. You pay at each end that belongs to someone else, and Cradle is always free. The map shows the toll before you jump, and you never pay more than it showed.
+
+Repaired [Precursor relays](#dead-relays) reach 220 LY and never charge a toll.
 
 You can build one yourself: see [Stations](stations.md#jump-relays).

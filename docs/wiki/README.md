@@ -14,7 +14,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 
 | I want to know about… | Page |
 |---|---|
-| Zones, jumping, fuel, scanning and hazards | [Space and travel](travel.md) |
+| Zones, jumping, fuel, scanning, hazards, black holes, nebulae, lone traders and dead relays | [Space and travel](travel.md) |
 | Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
 | Prices, warehouses and player orders | [Trading](trading.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |

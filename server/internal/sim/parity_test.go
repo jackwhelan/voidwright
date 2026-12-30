@@ -37,6 +37,7 @@ type parityStep struct {
 	Thrust    [2]float64                 `json:"thrust"`
 	Weapon    string                     `json:"weapon"`
 	Slot      int                        `json:"slot"`
+	Distance  float64                    `json:"distance"`
 	Drones    [][2]float64               `json:"drones"`
 	Group     []string                   `json:"group"` // variants that fight as one group; patrol drones on their own if empty
 	Aim       map[string]interface{}     `json:"aim"`
@@ -97,6 +98,9 @@ func TestSoloParity(t *testing.T) {
 					ps.Player.X, ps.Player.Y = math.Cos(p.OrbitAngle)*p.OrbitRadius, math.Sin(p.OrbitAngle)*p.OrbitRadius
 				}
 			}
+		case "visit":
+			x, y := universe.LandmarkSpot(w.stars[ps.CurrentSystemID])
+			ps.Player.X, ps.Player.Y, ps.Player.DockedStationID = x+step.Distance, y, nil
 		case "goto":
 			ps.CurrentSystemID, ps.Player.DockedStationID = step.SystemID, step.StationID
 			ps.Charted[step.SystemID] = true
@@ -290,7 +294,17 @@ func parityState(w *World, ps *PlayerSession) object {
 		structures = append(structures, s)
 	}
 	vaults := slices.Sorted(maps.Keys(w.openedVaults))
+	var spool interface{}
+	if sp := ps.Player.JumpSpool; sp != nil {
+		spool = object{"target": sp.TargetSystemID, "fuel": sp.FuelCost, "hull": sp.HullCost, "seconds": sp.TransitDuration}
+	}
+	landmark := toJSON(w.landmarkViewLocked(ps.CurrentSystemID))
+	if landmark != nil {
+		drop(landmark, "helpers")
+	}
 	return object{
+		"fuel": ps.Player.Fuel, "spool": spool, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
+		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
 		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
@@ -489,9 +503,24 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
-		"nests":  nests, "boards": boards, "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults,
 	}
+}
+
+func parityLandmarks(seed uint32) object {
+	l, stars := universe.LandmarksOf(seed), universe.GenerateGalaxy(seed).Stars
+	sites := []object{}
+	for i, id := range slices.Sorted(maps.Keys(l.Sites)) {
+		if i%10 == 0 {
+			x, y := universe.LandmarkSpot(stars[id])
+			sites = append(sites, object{
+				"id": id, "kind": l.Sites[id], "x": x, "y": y, "goods": universe.RelayGoods(stars[id]),
+				"name": universe.TraderName(stars[id]), "offers": universe.TraderOffers(stars[id], int64(20000+len(l.Sites))),
+			})
+		}
+	}
+	return object{"count": len(l.Sites), "clouded": len(l.Clouded), "nebulae": len(l.Nebulae), "first": l.Nebulae[:5], "sites": sites}
 }
 
 func toJSON(v interface{}) interface{} {

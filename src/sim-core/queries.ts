@@ -8,6 +8,7 @@ import {
   SLOT_ORDER,
 } from './catalog';
 import { isRelayLinked } from './empire';
+import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
 import { starById } from './galaxy';
 import { CORE_HOME_SYSTEM_ID } from './universe';
 import { RULES } from './rules';
@@ -134,8 +135,10 @@ export function computeCargoUsed(cargo: Partial<Record<ResourceId, number>>): nu
 export interface JumpAssessmentInput {
   currentStar: StarSystemDef;
   targetStar: StarSystemDef | undefined;
-  player: Pick<PlayerState, 'fuel' | 'jumpTransit' | 'credits'>;
-  stats: Pick<ComputedShipStats, 'fuelPerLY' | 'jumpRangeLY'>;
+  player: Pick<PlayerState, 'fuel' | 'jumpTransit' | 'credits' | 'hull'>;
+  stats: Pick<ComputedShipStats, 'fuelPerLY' | 'jumpRangeLY' | 'maxHull'>;
+  /** Whether the ship is at a black hole, which flings it further than its drive can. */
+  atBlackHole: boolean;
   charted: boolean;
   structures: readonly ModularStructure[];
   relayLinks?: readonly RelayLink[];
@@ -148,7 +151,7 @@ export interface RelayToll {
 }
 
 export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
-  const { currentStar, targetStar, player, stats, charted, structures, relayLinks, toll } = input;
+  const { currentStar, targetStar, player, stats, charted, structures, relayLinks, toll, atBlackHole } = input;
   if (!targetStar) {
     return {
       canJump: false,
@@ -161,6 +164,7 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: false,
       isGulfCrossing: false,
       isRelayLinked: false,
+      hullCost: 0,
       tollCredits: 0,
       tollOwners: [],
     };
@@ -192,6 +196,7 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: false,
       isGulfCrossing,
       isRelayLinked: relayLinked,
+      hullCost: 0,
       tollCredits: 0,
       tollOwners: [],
     };
@@ -210,19 +215,28 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
       hasReturnFuel: true,
       isGulfCrossing: false,
       isRelayLinked: false,
+      hullCost: 0,
       tollCredits: 0,
       tollOwners: [],
     };
   }
 
-  const fuelCost = jumpFuelCost(distanceLY, stats.fuelPerLY, isGulfCrossing, relayLinked);
-  const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing, relayLinked);
+  // A black hole flings a ship to places its drive cannot reach, charted or not. The drive does
+  // its part, and the black hole the rest.
+  const { flingLY, hullShare } = LANDMARKS.blackHole;
+  const fling = atBlackHole && !relayLinked && distanceLY > stats.jumpRangeLY && distanceLY <= flingLY;
+  const hullCost = fling ? Math.round(stats.maxHull * hullShare) : 0;
+  const fuelCost = jumpFuelCost(fling ? stats.jumpRangeLY : distanceLY, stats.fuelPerLY, isGulfCrossing, relayLinked);
+  const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing, relayLinked || fling);
 
   const reasons: string[] = [];
-  if (!charted) {
+  if (!charted && !fling) {
     reasons.push('Uncharted — upgrade Deep Scanner and run Ping');
   }
-  if (!relayLinked && distanceLY > stats.jumpRangeLY) {
+  if (fling && player.hull <= hullCost) {
+    reasons.push(`Your hull would not survive the black hole (need more than ${hullCost})`);
+  }
+  if (!relayLinked && !fling && distanceLY > stats.jumpRangeLY) {
     reasons.push(`Out of jump range (${distanceLY.toFixed(1)} LY > ${stats.jumpRangeLY.toFixed(1)} LY)`);
   }
   if (player.fuel < fuelCost) {
@@ -242,9 +256,10 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
     fuelCost,
     transitDurationSec,
     durationSec: transitDurationSec,
-    hasReturnFuel: canJump ? player.fuel >= fuelCost * 2 : false,
+    hasReturnFuel: canJump && !fling ? player.fuel >= fuelCost * 2 : false,
     isGulfCrossing,
     isRelayLinked: relayLinked,
+    hullCost,
     tollCredits,
     tollOwners: relayLinked ? (toll?.owners ?? []) : [],
   };
@@ -252,17 +267,17 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
 
 /**
  * Tolls due for a relay jump, one per end of the link. An end is free when you own a relay there
- * or it is the Cradle Prime anchor; otherwise the cheapest public relay in that system is used.
+ * or it is the Cradle Prime anchor or a repaired Precursor relay; otherwise the cheapest public relay in that system is used.
  * Mirrors relayTollsLocked in server/internal/sim/tolls.go.
  */
 export function getRelayToll(
-  snap: Pick<SimStateSnapshot, 'structures' | 'multiplayer'>,
+  snap: Pick<SimStateSnapshot, 'structures' | 'multiplayer'> & { repairedRelays?: readonly string[] },
   fromSystemId: string,
   toSystemId: string,
 ): RelayToll {
   const toll: RelayToll = { credits: 0, owners: [] };
   for (const sysId of [fromSystemId, toSystemId]) {
-    if (sysId === CORE_HOME_SYSTEM_ID) continue;
+    if (sysId === CORE_HOME_SYSTEM_ID || snap.repairedRelays?.includes(sysId)) continue;
     if (snap.structures.some((s) => s.systemId === sysId && s.hasJumpRelay)) continue;
     const cheapest = (snap.multiplayer?.sharedStructures ?? [])
       .filter((s) => s.systemId === sysId && s.hasJumpRelay && s.accessMode === 'PUBLIC')
@@ -284,6 +299,7 @@ export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: s
     charted: snap.chartedSystemIds.has(targetSystemId),
     structures: snap.structures,
     relayLinks: snap.relayLinks,
+    atBlackHole: landmarksIn(snap).sites.get(snap.activeSystem.star.id) === 'black_hole',
     toll: getRelayToll(snap, snap.activeSystem.star.id, targetSystemId),
   });
 }
@@ -335,6 +351,19 @@ export function quoteInsuranceFromSnapshot(
   if (!policy) return 0;
   const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
   return Math.round(stats.totalAssetValue * policy.premiumRate);
+}
+
+const NO_LANDMARKS: Landmarks = { sites: new Map(), nebulae: [], clouded: new Map() };
+
+/** The landmarks of the world being played. A server from before landmarks has none. */
+export function landmarksIn(snap: SimStateSnapshot): Landmarks {
+  return snap.repairedRelays ? landmarksOf(snap.worldSeed) : NO_LANDMARKS;
+}
+
+/** How far a ping reaches from where the pilot is. */
+export function scanRangeHere(snap: SimStateSnapshot): number {
+  const clouded = landmarksIn(snap).clouded.has(snap.currentSystemId);
+  return snap.stats.scanRangeLY * (clouded ? LANDMARKS.nebula.scanMult : 1);
 }
 
 /** Whether losing a ship at this star keeps the hull & fittings (Core is always towed for free). */

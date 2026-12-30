@@ -241,6 +241,41 @@ export interface DroneEntity {
   launched?: boolean;
 }
 
+/** Something worth finding that a system has. A black hole is there in place of the star. */
+export type LandmarkKind = 'black_hole' | 'relay' | 'trader';
+
+/** A cloud over a group of systems. */
+export interface Nebula {
+  name: string;
+  x: number;
+  y: number;
+  radiusLY: number;
+}
+
+/** A swap that a lone trader has today. */
+export interface TraderOffer {
+  give: ResourceId;
+  units: number;
+  get: ResourceId;
+  gets: number;
+  left: number;
+}
+
+/** The landmark of the system the pilot is in. */
+export interface LandmarkView {
+  kind: LandmarkKind;
+  name: string;
+  x: number;
+  y: number;
+  /** What it takes to repair a relay, and what has been brought. */
+  need?: Partial<Record<ResourceId, number>>;
+  given?: Partial<Record<ResourceId, number>>;
+  /** Most first. */
+  helpers?: { id: string; name: string; units: number }[];
+  repaired?: boolean;
+  offers?: TraderOffer[];
+}
+
 /** A Hive nest as the player sees it. */
 export interface HiveNest {
   id: string;
@@ -428,6 +463,8 @@ export interface JumpAssessment {
   hasReturnFuel: boolean;
   isGulfCrossing: boolean;
   isRelayLinked: boolean;
+  /** What a black hole takes from the hull to fling the ship there, or 0 for any other jump. */
+  hullCost: number;
   /** Total toll owed to other players' Jump Relays on this route (always 0 in solo). */
   tollCredits: number;
   /** Callsigns the toll is paid to. */
@@ -485,6 +522,8 @@ export interface PlayerState {
     fuelCost: number;
     transitDuration: number;
     isRelayJump?: boolean;
+    /** What a fling by a black hole takes from the hull on departure. */
+    hullCost?: number;
   } | null;
   jumpTransit: JumpTransitState | null;
   emergenceFlash: number;
@@ -922,6 +961,10 @@ export interface SimStateSnapshot {
   distress: DistressCall[];
   /** Those the player has found, and any that are awake. */
   nests: HiveNest[];
+  /** Of the current system. */
+  landmark: LandmarkView | null;
+  /** The systems of repaired Precursor relays, which everyone can use for free. */
+  repairedRelays: string[];
   board: BountyBoard;
   multiplayer?: MultiplayerSnapshotExt;
 }
@@ -938,6 +981,12 @@ export type SimCommand =
   | { type: 'STOP' }
   /** Starts the fight at the nest nearby. */
   | { type: 'WAKE_NEST' }
+  /** Hands over everything in the hold that the dead relay here still needs. */
+  | { type: 'REPAIR_RELAY' }
+  | { type: 'TRADER_FUEL' }
+  | { type: 'TRADER_REPAIR' }
+  /** The goods are named as well, because the offers change at midnight. */
+  | { type: 'TRADER_SWAP'; offer: number; give: ResourceId; get: ResourceId }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean }

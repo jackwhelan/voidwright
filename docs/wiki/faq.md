@@ -9,7 +9,10 @@ The system's hazard is higher than your ship's rating. Leave, then fit a better 
 The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you.
 
 **I'm out of fuel. What now?**
-Mine Deuterium Ice and press **+18 Fuel**. Every zone has some. If your hold is full, press **Dump** beside something you can spare to make room.
+Mine Deuterium Ice and press **+18 Fuel**. Every zone has some, and [lone traders](travel.md#lone-traders) sell fuel. If your hold is full, press **Dump** beside something you can spare to make room.
+
+**How do I get further than my drive allows?**
+Use [jump relays](travel.md#jump-relays), repair a [dead one](travel.md#dead-relays), or let a [black hole](travel.md#black-holes) fling you.
 
 **Why did drones attack me while I was mining?**
 You worked in one system for too long. See [Ambushes](combat.md#ambushes).

@@ -2764,6 +2764,2961 @@
     "cell_-3_1-3"
    ]
   ],
+  "landmarks": {
+   "count": 802,
+   "clouded": 4017,
+   "nebulae": 133,
+   "first": [
+    {
+     "name": "Saint Elmo's Veil",
+     "x": -1966.941159,
+     "y": -357.69491,
+     "radiusLY": 86.928027
+    },
+    {
+     "name": "Cinder Shroud",
+     "x": -1987.661542,
+     "y": -137.712689,
+     "radiusLY": 67.165381
+    },
+    {
+     "name": "Violet Veil",
+     "x": -1897.76103,
+     "y": 125.834466,
+     "radiusLY": 95.594308
+    },
+    {
+     "name": "Violet Mantle",
+     "x": -1993.193457,
+     "y": 362.383532,
+     "radiusLY": 69.687044
+    },
+    {
+     "name": "Saint Elmo's Mantle",
+     "x": -1674.962949,
+     "y": -880.783517,
+     "radiusLY": 104.756597
+    }
+   ],
+   "sites": [
+    {
+     "id": "cell_-10_-10-2",
+     "kind": "black_hole",
+     "x": 278.417573,
+     "y": 72.537361,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-10_23-2",
+     "kind": "trader",
+     "x": -280.027087,
+     "y": 430.634858,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "cell_-11_-31-5",
+     "kind": "trader",
+     "x": 362.831068,
+     "y": 100.888844,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-13_-10-1",
+     "kind": "trader",
+     "x": -238.377043,
+     "y": 284.739563,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-13_-3-2",
+     "kind": "relay",
+     "x": 349.279893,
+     "y": 418.524828,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-13_6-4",
+     "kind": "relay",
+     "x": 499.499529,
+     "y": 282.589438,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_-14_24-1",
+     "kind": "trader",
+     "x": -112.732326,
+     "y": 641.908361,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-16_-16-8",
+     "kind": "relay",
+     "x": -63.367982,
+     "y": -366.248599,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-16_14-1",
+     "kind": "trader",
+     "x": -484.889774,
+     "y": -128.808417,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-17_-17-3",
+     "kind": "trader",
+     "x": -476.500853,
+     "y": 91.802203,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-17_23-8",
+     "kind": "relay",
+     "x": 627.380209,
+     "y": 13.463808,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-19_-13-3",
+     "kind": "relay",
+     "x": -398.263737,
+     "y": -222.323993,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-1_1-2",
+     "kind": "trader",
+     "x": -449.395525,
+     "y": 54.465065,
+     "goods": {
+      "ferrite": 240,
+      "silicate": 160,
+      "helion3": 80,
+      "aetherite": 20
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-20_-20-2",
+     "kind": "relay",
+     "x": 426.442222,
+     "y": 407.553176,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-20_23-5",
+     "kind": "relay",
+     "x": -96.05046,
+     "y": -511.139214,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_-21_-21-2",
+     "kind": "trader",
+     "x": -453.985526,
+     "y": -131.183146,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-21_28-4",
+     "kind": "relay",
+     "x": -106.245228,
+     "y": -366.773915,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-23_-23-7",
+     "kind": "relay",
+     "x": -457.225013,
+     "y": 61.528629,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-23_29-2",
+     "kind": "relay",
+     "x": -387.622856,
+     "y": -176.967127,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-24_-8-3",
+     "kind": "trader",
+     "x": 433.132151,
+     "y": 544.719638,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-24_6-1",
+     "kind": "relay",
+     "x": -160.770751,
+     "y": -617.793324,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-26_-27-3",
+     "kind": "relay",
+     "x": -129.214333,
+     "y": 555.050898,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "cell_-27_10-2",
+     "kind": "relay",
+     "x": -22.290801,
+     "y": 379.779751,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-28_20-4",
+     "kind": "relay",
+     "x": -489.539135,
+     "y": 409.308075,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-29_10-1",
+     "kind": "trader",
+     "x": -161.796238,
+     "y": -527.773771,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-2_-31-1",
+     "kind": "trader",
+     "x": -279.886643,
+     "y": -214.64082,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_-2_6-5",
+     "kind": "trader",
+     "x": 265.587203,
+     "y": 329.926808,
+     "goods": {
+      "ferrite": 240,
+      "silicate": 160,
+      "helion3": 80,
+      "aetherite": 20
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-31_16-1",
+     "kind": "trader",
+     "x": 240.715952,
+     "y": -623.047261,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_-33_0-1",
+     "kind": "relay",
+     "x": -299.906011,
+     "y": 270.340633,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_-34_14-4",
+     "kind": "relay",
+     "x": -447.310225,
+     "y": -345.104735,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-36_5-2",
+     "kind": "trader",
+     "x": 414.238648,
+     "y": -143.41693,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-3_-27-1",
+     "kind": "relay",
+     "x": -557.111388,
+     "y": -45.318631,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "cell_-3_9-2",
+     "kind": "relay",
+     "x": -110.64775,
+     "y": -351.468824,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Pell and Daughter",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-4_22-4",
+     "kind": "black_hole",
+     "x": -22.060792,
+     "y": -482.904249,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "cell_-5_20-4",
+     "kind": "trader",
+     "x": -317.196623,
+     "y": 121.51362,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-6_1-1",
+     "kind": "trader",
+     "x": 25.864279,
+     "y": 620.037222,
+     "goods": {
+      "ferrite": 240,
+      "silicate": 160,
+      "helion3": 80,
+      "aetherite": 20
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-7_-20-5",
+     "kind": "relay",
+     "x": -192.114254,
+     "y": 486.243134,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_-7_21-6",
+     "kind": "relay",
+     "x": -391.310729,
+     "y": -45.679277,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-9_-17-5",
+     "kind": "trader",
+     "x": -124.131003,
+     "y": 413.827649,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_-9_-9-4",
+     "kind": "trader",
+     "x": -414.304642,
+     "y": 6.879052,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_0_-16-3",
+     "kind": "relay",
+     "x": -327.847575,
+     "y": -89.074091,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_0_4-5",
+     "kind": "relay",
+     "x": 591.504439,
+     "y": -499.132786,
+     "goods": {
+      "ferrite": 240,
+      "silicate": 160,
+      "helion3": 80,
+      "aetherite": 20
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "cell_10_-35-1",
+     "kind": "relay",
+     "x": -238.300171,
+     "y": 312.490422,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_10_27-5",
+     "kind": "black_hole",
+     "x": 264.617444,
+     "y": 581.150472,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_11_23-3",
+     "kind": "relay",
+     "x": 503.783768,
+     "y": -13.234745,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_13_-20-6",
+     "kind": "relay",
+     "x": -571.982399,
+     "y": -22.111392,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_13_10-3",
+     "kind": "trader",
+     "x": -421.99783,
+     "y": -220.073622,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_14_-24-4",
+     "kind": "relay",
+     "x": 279.391763,
+     "y": -505.286005,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_14_5-2",
+     "kind": "trader",
+     "x": 306.775692,
+     "y": -90.386494,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_16_-20-0",
+     "kind": "trader",
+     "x": -308.168333,
+     "y": -49.236086,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_16_4-7",
+     "kind": "relay",
+     "x": 430.681473,
+     "y": -200.488113,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_17_-24-3",
+     "kind": "trader",
+     "x": 373.377105,
+     "y": 339.450378,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_17_23-3",
+     "kind": "relay",
+     "x": -207.259306,
+     "y": 614.857164,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Juniper Vane",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_19_-14-1",
+     "kind": "relay",
+     "x": 352.545659,
+     "y": -148.83156,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "cell_1_28-0",
+     "kind": "trader",
+     "x": 554.408785,
+     "y": 178.561351,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_20_-7-3",
+     "kind": "relay",
+     "x": -400.295826,
+     "y": -592.574122,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_20_26-2",
+     "kind": "relay",
+     "x": -351.660335,
+     "y": 189.763284,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_21_-9-4",
+     "kind": "black_hole",
+     "x": -124.783726,
+     "y": 322.995638,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_22_3-1",
+     "kind": "black_hole",
+     "x": -414.772221,
+     "y": -211.674136,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_23_24-1",
+     "kind": "trader",
+     "x": -336.355741,
+     "y": -78.203125,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "The Tinker",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_24_-10-2",
+     "kind": "relay",
+     "x": 560.98368,
+     "y": 40.627973,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_24_21-6",
+     "kind": "trader",
+     "x": -290.891093,
+     "y": -374.10477,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_26_20-4",
+     "kind": "relay",
+     "x": -23.024369,
+     "y": -560.599408,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_27_-17-4",
+     "kind": "relay",
+     "x": 589.470984,
+     "y": 45.81431,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_28_-23-7",
+     "kind": "trader",
+     "x": -152.720657,
+     "y": 366.364053,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_29_-2-2",
+     "kind": "trader",
+     "x": 628.488402,
+     "y": 227.095572,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_2_-31-4",
+     "kind": "trader",
+     "x": -71.171327,
+     "y": 462.525955,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_2_9-1",
+     "kind": "black_hole",
+     "x": -545.084606,
+     "y": -370.453686,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_31_-6-4",
+     "kind": "trader",
+     "x": -462.238311,
+     "y": 131.475924,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Sister Quill",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_34_-10-1",
+     "kind": "trader",
+     "x": 546.912497,
+     "y": -336.206529,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_36_-3-1",
+     "kind": "relay",
+     "x": -297.023884,
+     "y": 515.2795,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Old Marlow",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_3_-26-2",
+     "kind": "relay",
+     "x": -629.341014,
+     "y": 297.003749,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_3_16-3",
+     "kind": "trader",
+     "x": -384.824212,
+     "y": -285.217509,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_4_-22-3",
+     "kind": "black_hole",
+     "x": -421.387871,
+     "y": 63.284255,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_5_-18-1",
+     "kind": "trader",
+     "x": -347.255133,
+     "y": 264.78637,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "helion3",
+       "units": 15,
+       "get": "data_combat",
+       "gets": 16,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_6_-23-8",
+     "kind": "relay",
+     "x": 225.150922,
+     "y": 614.921673,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Quiet Anselm",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_6_27-2",
+     "kind": "trader",
+     "x": -293.46435,
+     "y": 661.823091,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Grey Tomas",
+     "offers": [
+      {
+       "give": "helion3",
+       "units": 20,
+       "get": "aetherite",
+       "gets": 6,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_7_13-4",
+     "kind": "relay",
+     "x": -653.690387,
+     "y": 263.158665,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_8_17-0",
+     "kind": "trader",
+     "x": -630.439346,
+     "y": 98.877634,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Madame Orrin",
+     "offers": [
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "deuterium",
+       "units": 40,
+       "get": "helion3",
+       "gets": 8,
+       "left": 4
+      }
+     ]
+    },
+    {
+     "id": "cell_9_-9-6",
+     "kind": "trader",
+     "x": -46.20595,
+     "y": -643.19046,
+     "goods": {
+      "ferrite": 360,
+      "silicate": 240,
+      "helion3": 120,
+      "aetherite": 30
+     },
+     "name": "Nine-Lives Ruta",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 12,
+       "get": "relic",
+       "gets": 1,
+       "left": 1
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "cell_9_36-1",
+     "kind": "relay",
+     "x": -328.291897,
+     "y": -117.801344,
+     "goods": {
+      "ferrite": 480,
+      "silicate": 320,
+      "helion3": 160,
+      "aetherite": 40
+     },
+     "name": "Captain Osei",
+     "offers": [
+      {
+       "give": "ferrite",
+       "units": 60,
+       "get": "data_industrial",
+       "gets": 8,
+       "left": 3
+      },
+      {
+       "give": "silicate",
+       "units": 50,
+       "get": "data",
+       "gets": 12,
+       "left": 3
+      },
+      {
+       "give": "aetherite",
+       "units": 10,
+       "get": "data_precursor",
+       "gets": 8,
+       "left": 2
+      }
+     ]
+    }
+   ]
+  },
   "boards": [
    [
     "Destroy 4 drones of any kind in the Frontier",
@@ -11974,6 +14929,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.066,
@@ -12132,6 +15093,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.96059,
@@ -12292,6 +15259,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.74059,
@@ -12456,6 +15429,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.957895,
@@ -12620,6 +15599,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.957895,
@@ -12784,6 +15769,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.957895,
@@ -12948,6 +15939,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.957895,
@@ -13112,6 +16109,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.957895,
@@ -13289,6 +16292,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 0.994416,
@@ -13461,6 +16470,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1,
@@ -13662,6 +16677,12 @@
    "fleetLimit": 3,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1,
@@ -13876,6 +16897,12 @@
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1,
@@ -14112,6 +17139,12 @@
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.0395,
@@ -14348,6 +17381,12 @@
    "fleetLimit": 5,
    "fleetUnpaid": false,
    "reserves": {},
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.189467,
@@ -14631,6 +17670,12 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.211476,
@@ -15011,6 +18056,12 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.22299,
@@ -15438,6 +18489,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.22299,
@@ -15891,6 +18954,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -16346,6 +19421,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -16833,6 +19920,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -17320,6 +20419,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -17807,6 +20918,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -18314,6 +21437,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -18852,6 +21987,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -19403,6 +22550,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -19980,6 +23139,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -20551,6 +23722,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -21111,6 +24294,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -21671,6 +24866,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -22231,6 +25438,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -22774,6 +25993,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -24571,6 +27802,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -25130,6 +28373,18 @@
      }
     }
    },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
    "markets": {
     "core-0": {
      "ferrite": 1.223,
@@ -25197,6 +28452,3168 @@
      "hive_core": 1
     },
     "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "relay partly repaired": {
+   "credits": 18380,
+   "earned": 38800,
+   "cargo": {
+    "ferrite": 60
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 996586.35,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 228,
+      "deuterium": 138
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 110,
+      "deuterium": 75
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cell_3_0-3-p0": {
+     "world": "Rocky Barren",
+     "gravity": 40,
+     "temperature": 33,
+     "water": 2,
+     "atmosphere": "thin",
+     "radiation": 1,
+     "stability": 5,
+     "habitability": 61,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    },
+    "cell_3_0-3-p1": {
+     "world": "Precursor World",
+     "gravity": 115,
+     "temperature": 37,
+     "water": 28,
+     "atmosphere": "breathable",
+     "radiation": 3,
+     "stability": 1,
+     "habitability": 74,
+     "traits": [
+      "ruins"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.765432,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 577
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 1
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2880
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1065
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 5,
+     "buyPrice": 26,
+     "multiplier": 1.6
+    },
+    "silicate": {
+     "sellPrice": 8,
+     "buyPrice": 45,
+     "multiplier": 1.6
+    },
+    "deuterium": {
+     "sellPrice": 11,
+     "buyPrice": 58,
+     "multiplier": 1.45
+    },
+    "helion3": {
+     "sellPrice": 37,
+     "buyPrice": 152,
+     "multiplier": 1.05
+    },
+    "aetherite": {
+     "sellPrice": 72,
+     "buyPrice": 291,
+     "multiplier": 0.88
+    },
+    "relic": {
+     "sellPrice": 304,
+     "buyPrice": 1218,
+     "multiplier": 1.05
+    },
+    "data": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_industrial": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_combat": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_precursor": {
+     "sellPrice": 72,
+     "buyPrice": 288,
+     "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 508,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 400,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 420,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": {
+    "kind": "relay",
+    "name": "Dead relay",
+    "x": 393.226425,
+    "y": 107.533728,
+    "need": {
+     "ferrite": 240,
+     "silicate": 160,
+     "helion3": 80,
+     "aetherite": 20
+    },
+    "given": {
+     "ferrite": 240,
+     "silicate": 100,
+     "helion3": 80
+    }
+   },
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_3_0-3": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "relay repaired": {
+   "credits": 18380,
+   "earned": 38800,
+   "cargo": {},
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 996586.35,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 228,
+      "deuterium": 138
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 110,
+      "deuterium": 75
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cell_3_0-3-p0": {
+     "world": "Rocky Barren",
+     "gravity": 40,
+     "temperature": 33,
+     "water": 2,
+     "atmosphere": "thin",
+     "radiation": 1,
+     "stability": 5,
+     "habitability": 61,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    },
+    "cell_3_0-3-p1": {
+     "world": "Precursor World",
+     "gravity": 115,
+     "temperature": 37,
+     "water": 28,
+     "atmosphere": "breathable",
+     "radiation": 3,
+     "stability": 1,
+     "habitability": 74,
+     "traits": [
+      "ruins"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.765432,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 577
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 1
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2880
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1065
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 5,
+     "buyPrice": 26,
+     "multiplier": 1.6
+    },
+    "silicate": {
+     "sellPrice": 8,
+     "buyPrice": 45,
+     "multiplier": 1.6
+    },
+    "deuterium": {
+     "sellPrice": 11,
+     "buyPrice": 58,
+     "multiplier": 1.45
+    },
+    "helion3": {
+     "sellPrice": 37,
+     "buyPrice": 152,
+     "multiplier": 1.05
+    },
+    "aetherite": {
+     "sellPrice": 72,
+     "buyPrice": 291,
+     "multiplier": 0.88
+    },
+    "relic": {
+     "sellPrice": 304,
+     "buyPrice": 1218,
+     "multiplier": 1.05
+    },
+    "data": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_industrial": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_combat": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_precursor": {
+     "sellPrice": 72,
+     "buyPrice": 288,
+     "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 508,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 400,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 420,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": {
+    "kind": "relay",
+    "name": "Precursor relay",
+    "x": 393.226425,
+    "y": 107.533728,
+    "need": {
+     "ferrite": 240,
+     "silicate": 160,
+     "helion3": 80,
+     "aetherite": 20
+    },
+    "given": {
+     "ferrite": 240,
+     "silicate": 160,
+     "helion3": 80,
+     "aetherite": 20
+    },
+    "repaired": true
+   },
+   "relays": [
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "cluster-vela-0",
+     "distanceLY": 141.440574
+    },
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "core-0",
+     "distanceLY": 163.420601
+    },
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [
+    "cell_3_0-3"
+   ],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_3_0-3": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "fling": {
+   "credits": 18380,
+   "earned": 38800,
+   "cargo": {},
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 140,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 228,
+      "deuterium": 138
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 110,
+      "deuterium": 75
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cell_-2_3-2-p0": {
+     "world": "Gas Dwarf",
+     "gravity": 129,
+     "temperature": -63,
+     "water": 8,
+     "atmosphere": "toxic",
+     "radiation": 0,
+     "stability": 5,
+     "habitability": 11,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    },
+    "cell_-2_3-2-p1": {
+     "world": "Gas Dwarf",
+     "gravity": 90,
+     "temperature": -58,
+     "water": 28,
+     "atmosphere": "toxic",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 29,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    },
+    "cell_-2_3-2-p2": {
+     "world": "Silicate Rim",
+     "gravity": 96,
+     "temperature": 50,
+     "water": 20,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 1,
+     "habitability": 58,
+     "traits": [
+      "rich_veins"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.765432,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 577
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 1
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2880
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1065
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 5,
+     "buyPrice": 26,
+     "multiplier": 1.6
+    },
+    "silicate": {
+     "sellPrice": 8,
+     "buyPrice": 45,
+     "multiplier": 1.6
+    },
+    "deuterium": {
+     "sellPrice": 11,
+     "buyPrice": 58,
+     "multiplier": 1.45
+    },
+    "helion3": {
+     "sellPrice": 37,
+     "buyPrice": 152,
+     "multiplier": 1.05
+    },
+    "aetherite": {
+     "sellPrice": 72,
+     "buyPrice": 291,
+     "multiplier": 0.88
+    },
+    "relic": {
+     "sellPrice": 304,
+     "buyPrice": 1218,
+     "multiplier": 1.05
+    },
+    "data": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_industrial": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_combat": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_precursor": {
+     "sellPrice": 72,
+     "buyPrice": 288,
+     "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 508,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 400,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 420,
+   "spool": {
+    "target": "cell_-5_3-2",
+    "fuel": 245,
+    "hull": 102,
+    "seconds": 136
+   },
+   "systemsCharted": 0,
+   "landmark": {
+    "kind": "black_hole",
+    "name": "Black hole",
+    "x": 0,
+    "y": 0
+   },
+   "relays": [
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "cluster-vela-0",
+     "distanceLY": 141.440574
+    },
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "core-0",
+     "distanceLY": 163.420601
+    },
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [
+    "cell_3_0-3"
+   ],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_3_0-3": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_-2_3-2": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "after trading": {
+   "credits": 2,
+   "earned": 38800,
+   "cargo": {
+    "silicate": 10,
+    "aetherite": 1,
+    "data": 12,
+    "relic": 1,
+    "data_precursor": 8
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 153,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 228,
+      "deuterium": 138
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 110,
+      "deuterium": 75
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cell_-1_1-2-p0": {
+     "world": "Gas Dwarf",
+     "gravity": 146,
+     "temperature": -32,
+     "water": 10,
+     "atmosphere": "toxic",
+     "radiation": 3,
+     "stability": 3,
+     "habitability": 27,
+     "traits": [
+      "magnetic_storms"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    },
+    "cell_-1_1-2-p1": {
+     "world": "Rocky Barren",
+     "gravity": 75,
+     "temperature": -39,
+     "water": 11,
+     "atmosphere": "none",
+     "radiation": 1,
+     "stability": 2,
+     "habitability": 43,
+     "traits": [
+      "thin_seams"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.765432,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 577
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 1
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2880
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1065
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 5,
+     "buyPrice": 26,
+     "multiplier": 1.6
+    },
+    "silicate": {
+     "sellPrice": 8,
+     "buyPrice": 45,
+     "multiplier": 1.6
+    },
+    "deuterium": {
+     "sellPrice": 11,
+     "buyPrice": 58,
+     "multiplier": 1.45
+    },
+    "helion3": {
+     "sellPrice": 37,
+     "buyPrice": 152,
+     "multiplier": 1.05
+    },
+    "aetherite": {
+     "sellPrice": 72,
+     "buyPrice": 291,
+     "multiplier": 0.88
+    },
+    "relic": {
+     "sellPrice": 304,
+     "buyPrice": 1218,
+     "multiplier": 1.05
+    },
+    "data": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_industrial": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_combat": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_precursor": {
+     "sellPrice": 72,
+     "buyPrice": 288,
+     "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 508,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 400,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 420,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": {
+    "kind": "trader",
+    "name": "Grey Tomas",
+    "x": -449.395525,
+    "y": 54.465065,
+    "offers": [
+     {
+      "give": "silicate",
+      "units": 50,
+      "get": "data",
+      "gets": 12,
+      "left": 2
+     },
+     {
+      "give": "aetherite",
+      "units": 12,
+      "get": "relic",
+      "gets": 1,
+      "left": 0
+     },
+     {
+      "give": "aetherite",
+      "units": 10,
+      "get": "data_precursor",
+      "gets": 8,
+      "left": 1
+     }
+    ]
+   },
+   "relays": [
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "cluster-vela-0",
+     "distanceLY": 141.440574
+    },
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "core-0",
+     "distanceLY": 163.420601
+    },
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [
+    "cell_3_0-3"
+   ],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_3_0-3": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_-2_3-2": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_-1_1-2": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    }
+   }
+  },
+  "ping in a nebula": {
+   "credits": 2,
+   "earned": 38800,
+   "cargo": {
+    "silicate": 10,
+    "aetherite": 1,
+    "data": 18,
+    "relic": 1,
+    "data_precursor": 8
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "railgun_t4"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 153,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "railgun",
+    "weaponDps": 101.2,
+    "weaponRange": 395,
+    "weaponFireInterval": 1.2,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.2,
+    "hullDamage": 1.04,
+    "totalAssetValue": 86800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 34,
+     "boostPercent": 20,
+     "boostSec": 0,
+     "eventCount": 4,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 15.875249,
+     "hex": 65,
+     "event": {
+      "id": "illness",
+      "secLeft": 36144
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 25.452267,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 3,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 228,
+      "deuterium": 138
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.26957,
+     "extractAccumSecondary": 0.477326,
+     "taxPoolCredits": 0.666122,
+     "hex": 60,
+     "event": {
+      "id": "illness",
+      "secLeft": 13024
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 110,
+      "deuterium": 75
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.681429,
+     "extractAccumSecondary": 0.457059,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cell_1_1-4-p0": {
+     "world": "Silicate Rim",
+     "gravity": 114,
+     "temperature": 17,
+     "water": 3,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 5,
+     "habitability": 59,
+     "traits": [
+      "rich_veins"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    },
+    "cell_1_1-4-p1": {
+     "world": "Gas Dwarf",
+     "gravity": 149,
+     "temperature": -93,
+     "water": 16,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 2,
+     "habitability": 10,
+     "traits": [
+      "rich_veins"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    },
+    "cell_1_1-4-p2": {
+     "world": "Iron Core",
+     "gravity": 159,
+     "temperature": 78,
+     "water": 5,
+     "atmosphere": "none",
+     "radiation": 2,
+     "stability": 3,
+     "habitability": 19,
+     "traits": [
+      "rich_veins"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    },
+    "cell_1_1-4-p3": {
+     "world": "Cryo-Crust",
+     "gravity": 119,
+     "temperature": -61,
+     "water": 59,
+     "atmosphere": "thin",
+     "radiation": 0,
+     "stability": 5,
+     "habitability": 52,
+     "traits": [
+      "ruins"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    },
+    "core-3-p2": {
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "epoch": 1000,
+     "passes": [],
+     "used": [],
+     "traitsKnown": 1
+    }
+   },
+   "vaults": [
+    "core-3-p2"
+   ],
+   "fleet": [
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.765432,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "silicate": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 577
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "unloading",
+     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 1
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2880
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.358025,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1065
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.977778,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "deuterium": 340
+     },
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 5,
+     "buyPrice": 26,
+     "multiplier": 1.6
+    },
+    "silicate": {
+     "sellPrice": 8,
+     "buyPrice": 45,
+     "multiplier": 1.6
+    },
+    "deuterium": {
+     "sellPrice": 11,
+     "buyPrice": 58,
+     "multiplier": 1.45
+    },
+    "helion3": {
+     "sellPrice": 37,
+     "buyPrice": 152,
+     "multiplier": 1.05
+    },
+    "aetherite": {
+     "sellPrice": 72,
+     "buyPrice": 291,
+     "multiplier": 0.88
+    },
+    "relic": {
+     "sellPrice": 304,
+     "buyPrice": 1218,
+     "multiplier": 1.05
+    },
+    "data": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_industrial": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_combat": {
+     "sellPrice": 24,
+     "buyPrice": 96,
+     "multiplier": 1.2
+    },
+    "data_precursor": {
+     "sellPrice": 72,
+     "buyPrice": 288,
+     "multiplier": 1.2
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 495,
+     "data_combat": 185,
+     "hive_core": 3,
+     "aetherite": 40
+    },
+    "cluster-vela-1": {
+     "deuterium": 1059,
+     "helion3": 1136,
+     "silicate": 237
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 508,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 400,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 420,
+   "spool": null,
+   "systemsCharted": 6,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "cluster-vela-0",
+     "distanceLY": 141.440574
+    },
+    {
+     "fromSystemId": "cell_3_0-3",
+     "toSystemId": "core-0",
+     "distanceLY": 163.420601
+    },
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [
+    "cell_3_0-3"
+   ],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "core-2": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "core-3": {
+     "ferrite": 1,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cell_-4_-4-0": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_3_0-3": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_-2_3-2": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_-1_1-2": {
+     "ferrite": 1.6,
+     "silicate": 1.6,
+     "deuterium": 1.45,
+     "helion3": 1.05,
+     "aetherite": 0.88,
+     "relic": 1.05,
+     "data": 1.2,
+     "data_industrial": 1.2,
+     "data_combat": 1.2,
+     "data_precursor": 1.2,
+     "hive_core": 1
+    },
+    "cell_1_1-4": {
      "ferrite": 1.6,
      "silicate": 1.6,
      "deuterium": 1.45,

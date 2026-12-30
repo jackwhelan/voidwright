@@ -20,7 +20,7 @@ The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everythi
 
 ## Alerts
 
-A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls) and [Hive nests](combat.md#hive-nests). Its button shows the place on the map, flies you there, or wakes a nest you are close to.
+A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls) [Hive nests](combat.md#hive-nests), and any [landmark](travel.md#landmarks) in the system. Its button shows the place on the map, flies you there, or opens what you can do once you are close.
 
 ## Mouse and keyboard
 
