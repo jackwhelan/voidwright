@@ -68,7 +68,6 @@ Today an outpost digs any ore at the same rate, so one on Aetherite is worth abo
 | Lab | Ruins or a landmark | +50% |
 | Habitat | Park or water | +2 morale each |
 | Habitat | Mine or Factory | -2 morale each |
-| Turret, Storm Shield | – | Protects within 3 hexes, or the whole colony at level 3 |
 
 **Workers.** 60 in 100 people work. If there are too few, buildings are staffed in an order you set by dragging four groups: food, mining, industry, services. A half-staffed building gives half. If over a quarter have no job, morale falls.
 
@@ -169,19 +168,34 @@ Both need Colony Specialisation research.
 | **Great Dome** | Morale never falls below 60, and the city can hold 6,500 |
 | **University** | Research is 10% faster, and crew hired here start at skill 2 |
 | **Deep Core** | Mines dig one size larger |
-| **Aegis Spire** | Shields the whole planet's colonies in raids |
+| **Aegis Spire** | 6 defence points for every holding in the system |
 | **Orbital Berth** | A place to build the largest ships, if the ship building plan wants one |
 
 They are drawn large on the surface and can be seen from orbit. They are the main thing to spend on for players who own everything else.
 
-## Damage
+## Defence and damage
 
-The late game plan decides when raids come, who may raid and what is lost while you are away. These rules fit any of its answers:
+The late game plan sets when raids come, how strong they are, what they take and what repairs cost. Jack decided that **only drones can raid**, never other players. A colony supplies this:
 
-- A colony has a **defence rating**, the sum of its Turret and Storm Shield levels, shown to its owner. A raid is measured against it.
-- A raid can **damage** buildings, never destroy them. A damaged one works at half. At most 1 in 5 buildings are damaged at a time, starting from the edge.
-- Repairs cost 20% of the building's credits and goods, from anywhere. Unrepaired ones mend by themselves in 3 days.
-- People, stage and grand projects are never lost. Supplies and stored ore can be, if the late game wants a raid to steal something.
+- **Defence level, 0 to 3:** the levels of its Turrets added together, up to 3. Each level is worth 3 defence points in a raid. One level 3 Turret and three level 1 Turrets count the same.
+- **Wards** go into a level 3 Storm Shield. A Voidglass ward is worth 4 points and a Neutronium ward 9, besides cancelling hazard levels. A colony at hazard 4 or 5 therefore needs both: Turrets for raids, and the Storm Shield for the hazard and the ward.
+- **Damage** slows the whole colony by 25% or 50% until it is repaired, and never below half. No building is singled out or lost, and people, supplies, stage and grand projects are safe.
+- **On the ground,** smoke, scorch marks and dark windows show on buildings near the edge. Everyone can see them, and they go when the colony is repaired.
+- The colony sheet shows its points against the strongest raid its system can get, with what to build if it falls short.
+
+## Changing a planet
+
+These need research from the Planetary branch:
+
+| Project | Rule |
+|---|---|
+| **Extreme Habitats** (tier 3) | Where gravity is 1.8 g or more, and on Volcanic worlds, a colony stops at Settlement without it |
+| **Climate Works** (tier 4) | A City can remove one bad trait (Magnetic storms, Unstable crust or Scattered seams) or lower radiation by one. It costs 40,000 cr and goods worth 25,000, and takes 14 working days. One at a time on each planet, for the good of everyone there. |
+| **Worldshaper** (doctrine) | Turns the planet of one of your Cities into a garden world: mild, wet and fertile. It costs 300,000 cr and goods worth 150,000, and takes 28 working days. Once for each pilot. |
+
+- Worldshaper changes the ground: lava and ice give way to water, plains and forest, a few hexes a day, for all to see. Hexes with buildings, deposits, sites or a landmark stay as they are.
+- Both only make a planet better, so neighbours need not agree. They are told when it starts.
+- A shaped planet stays shaped if its owner leaves, and gets no landmark.
 
 ## Crew and large ships
 
@@ -208,7 +222,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 ## Commands
 
-`FOUND_COLONY` (built, renamed), `PLACE_BUILDING`, `UPGRADE_BUILDING`, `MOVE_BUILDING`, `REMOVE_BUILDING`, `BUILD_ROAD`, `ADVANCE_STAGE`, `SET_WORK_ORDER`, `SET_SUPPLY_ORDER`, `SUPPLY_COLONY`, `SET_SPECIALITY`, `HIRE_GOVERNOR`, `SET_STANDING_ORDERS`, `GIVE_TO_PROJECT`. The old `UPGRADE_OUTPOST` stays for outposts only.
+`FOUND_COLONY` (built, renamed), `PLACE_BUILDING`, `UPGRADE_BUILDING`, `MOVE_BUILDING`, `REMOVE_BUILDING`, `BUILD_ROAD`, `ADVANCE_STAGE`, `SET_WORK_ORDER`, `SET_SUPPLY_ORDER`, `SUPPLY_COLONY`, `SET_SPECIALITY`, `HIRE_GOVERNOR`, `SET_STANDING_ORDERS`, `GIVE_TO_PROJECT`, `SHAPE_PLANET`. The old `UPGRADE_OUTPOST` stays for outposts only.
 
 ## Small steps
 
@@ -229,7 +243,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 4. City stage, Market Hall, and 18 events.
 5. Simulator run and tuning.
 
-**Step 7:** Spaceports. **Step 10:** specialities, governors, then grand projects one at a time.
+**Step 7:** Spaceports. **Step 10:** specialities, governors, then grand projects one at a time, then Climate Works and Worldshaper.
 
 ## Tests
 

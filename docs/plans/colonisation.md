@@ -95,21 +95,21 @@ Steps 3 and 7 to 10 can move without breaking anything. If production's colony g
 |---|---|
 | **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Rare ore from outposts brought in line with [colony mines](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. Wards that a colony can use. |
 | **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
-| **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defences and damage rules](living-colonies.md#damage). Places in the research tree for the projects below. |
+| **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
 | **App stores and launch** | Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of 1,000 colonies. |
 
-Research this phase needs. Costs and places belong to the research tree:
+Research this phase needs. Places are those in the late game plan, which also sets the costs:
 
-| Project | Tier in the tree now | Unlocks here |
+| Project | Branch and tier | Unlocks here |
 |---|---|---|
-| Surface Engineering | 1 | Cheaper buildings and roads, as now |
-| Hostile Environment Suits | 2 | Less power lost in expeditions too |
-| Survey Probes | 2 | 2 more close passes, as now |
-| Expedition Rovers | 3 | 4 more lander slots, 6 crew on the roster, camp number 3 |
-| Extreme Habitats | 3 | Homes hold full numbers on harsh worlds |
-| Colony Specialisation | 3 | Specialities, governors |
-| Climate Works | 4 | Removes one bad trait, slowly |
-| Worldshaper | 5 | Turns one planet into a garden world |
+| Surface Engineering | Planetary 1 | Cheaper buildings and roads, as now |
+| Hostile Environment Suits | Planetary 2 | Less power lost in expeditions too |
+| Survey Probes | Exploration 2 | 2 more close passes, as now |
+| Expedition Rovers | Exploration 3 | 4 more lander slots, 6 crew on the roster, camp number 3 |
+| Extreme Habitats | Planetary 3 | Towns and cities on [heavy and volcanic worlds](living-colonies.md#changing-a-planet) |
+| Colony Specialisation | Planetary 3 | Specialities, governors |
+| Climate Works | Planetary 4 | Removes one bad trait, slowly |
+| Worldshaper | Planetary 5, a doctrine | Turns one planet into a garden world |
 
 ## Data
 

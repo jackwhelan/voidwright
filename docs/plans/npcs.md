@@ -65,17 +65,18 @@ Decided: every NPC holding can survive where it stands. It follows the system's 
 | Hazard | Zone | Colony | Station |
 |---|---|---|---|
 | 0 | Core | None needed | None needed |
-| 1 | Frontier | Storm Shield 1, 1 turret | 1 shield pylon, 1 turret |
-| 2 | Deep Void, near | Storm Shield 2, 1 turret | 1 shield pylon, 2 turrets |
-| 3 | Deep Void, far | Storm Shield 3, 2 turrets | 2 shield pylons, 3 turrets |
-| 4 | Outer arms | Storm Shield 3 with a Voidglass ward, 3 turrets | 3 shield pylons, 4 turrets, 1 escort |
-| 5 | Far reaches | Storm Shield 3 with a Neutronium ward, 4 turrets | 4 shield pylons, 5 turrets, 2 escorts |
+| 1 | Frontier | Storm Shield 1, Turret 1 | 1 shield pylon, 1 turret |
+| 2 | Deep Void, near | Storm Shield 2, Turret 2 | 1 shield pylon, 2 turrets |
+| 3 | Deep Void, far | Storm Shield 3, Turret 3 | 2 shield pylons, 3 turrets |
+| 4 | Outer arms | Storm Shield 3 with a Voidglass ward, Turret 3 | 3 shield pylons, 4 turrets, 1 escort |
+| 5 | Far reaches | Storm Shield 3 with a Neutronium ward, Turret 3 | 4 shield pylons, 5 turrets, 2 escorts |
 
 - Players can build the same [Storm Shield and wards](living-colonies.md#buildings) for their own colonies.
 - Turrets fire at drones near the station, and ships are already safe from hazards while docked, so an NPC station is a real shelter.
 - Every design keeps to the rules players build by. The largest, with the reactors it needs, uses 18 of 25 tiles.
 - Drones killed by NPC defences pay no bounty and leave no wreck.
-- NPC colonies and stations cannot be destroyed. If the late game adds raids on them, they can be damaged, and pilots who help are paid from the fund for distress calls.
+- **Raids never hit NPC colonies or stations**, and nothing can destroy them. An NPC colony may ask for help as an ordinary distress call. If nobody comes, nothing happens to it.
+- The same defences would be enough for a player's holding in that place, so an NPC shows new pilots what to build.
 
 ## NPC colonies
 
