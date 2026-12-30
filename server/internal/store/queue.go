@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -13,7 +14,8 @@ const maxQueued = 4096
 
 // Queue makes the writes of a running world return at once. The world makes them while
 // it holds its lock, so waiting for the disk there would stop the game for everyone.
-// One goroutine does them in the order they were made, and logs any that fail.
+// One goroutine does them in the order they were made. Failures are logged, at most every
+// ten seconds, because a database that is down fails many times a second.
 // Reads and the other writes go straight to the store: call Wait first to see queued ones.
 type Queue struct {
 	Store
@@ -23,6 +25,8 @@ type Queue struct {
 	added   int64
 	done    int64
 	running bool
+	failed  map[string]bool // players whose save failed
+	errAt   time.Time       // when run last logged a failure
 }
 
 type queuedWrite struct {
@@ -31,7 +35,7 @@ type queuedWrite struct {
 }
 
 func NewQueue(st Store) *Queue {
-	q := &Queue{Store: st}
+	q := &Queue{Store: st, failed: make(map[string]bool)}
 	q.changed.L = &q.mu
 	return q
 }
@@ -43,6 +47,18 @@ func (q *Queue) Wait() {
 	for target := q.added; q.done < target; {
 		q.changed.Wait()
 	}
+}
+
+// TakeFailedPlayers returns the players whose save has failed since the last call, to be saved again.
+func (q *Queue) TakeFailedPlayers() []string {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	ids := make([]string, 0, len(q.failed))
+	for id := range q.failed {
+		ids = append(ids, id)
+	}
+	clear(q.failed)
+	return ids
 }
 
 func (q *Queue) add(what string, do func() error) {
@@ -68,10 +84,12 @@ func (q *Queue) run() {
 		q.pending[0] = queuedWrite{}
 		q.pending = q.pending[1:]
 		q.mu.Unlock()
-		if err := next.do(); err != nil {
-			slog.Error("database write failed", "write", next.what, "err", err)
-		}
+		err := next.do()
 		q.mu.Lock()
+		if err != nil && time.Since(q.errAt) > 10*time.Second {
+			q.errAt = time.Now()
+			slog.Error("could not save to the database", "what", next.what, "err", err)
+		}
 		q.done++
 		q.changed.Broadcast()
 	}
@@ -84,7 +102,13 @@ func (q *Queue) run() {
 func (q *Queue) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
 	ctx = context.WithoutCancel(ctx)
 	q.add("player", func() error {
-		return q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs)
+		err := q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs)
+		if err != nil {
+			q.mu.Lock()
+			q.failed[id] = true
+			q.mu.Unlock()
+		}
+		return err
 	})
 	return nil
 }

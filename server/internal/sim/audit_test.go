@@ -136,6 +136,7 @@ func TestFinishedContractsLeaveTheBoard(t *testing.T) {
 		t.Fatalf("%d contracts are still sent to players", len(w.contracts))
 	}
 	do(t, w, "issuer", create)
+	w.WaitForSaves()
 	_ = st.Close()
 	st = open()
 	defer st.Close()
@@ -204,8 +205,10 @@ func TestDatabaseTroubleLosesNothing(t *testing.T) {
 	w.players["p1"].Player.Credits = 777
 	w.players["p1"].Dirty = true
 	run(w, 4, 0.05)
+	w.WaitForSaves()
 	st.down = false
 	run(w, 4, 0.05)
+	w.WaitForSaves()
 	if rec, _ := st.GetPlayerByID(t.Context(), "p1"); !strings.Contains(rec.StateJSON, `"credits":777`) {
 		t.Error("a save that failed was not tried again")
 	}

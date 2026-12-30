@@ -533,7 +533,8 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 	}
 }
 
-// saved reports whether something reached the database. Failures are logged, at most every ten
+// saved reports whether a write was accepted. Most are queued, and the queue logs those that
+// fail later. Failures are logged, at most every ten
 // seconds, because a database that is down fails many times a second.
 func (w *World) saved(what string, err error) bool {
 	if err != nil && time.Since(w.storeErrAt) > 10*time.Second {
@@ -584,7 +585,7 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		return
 	}
 	stateJS, transitJS := w.marshalPlayerState(ps)
-	// A save that fails is tried again with the next flush.
+	// A save that fails is tried again with the next flush, also if it fails in the queue.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
 }
 
@@ -955,6 +956,13 @@ func (w *World) Step(dt float64) {
 	if w.flushAccum >= 3.0 {
 		w.flushAccum = 0
 		ctx := context.Background()
+		if w.store != nil {
+			for _, id := range w.store.TakeFailedPlayers() {
+				if ps := w.players[id]; ps != nil {
+					ps.Dirty = true
+				}
+			}
+		}
 		for _, ps := range w.players {
 			if ps.Dirty {
 				w.savePlayerLocked(ctx, ps)
