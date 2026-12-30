@@ -72,13 +72,19 @@ func TestGiveCredits(t *testing.T) {
 		err := runCommand(args, ts.URL, secret, &out)
 		return out.String(), err
 	}
-	for want, args := range map[string][]string{
-		"Ace got 5 Ferrite Ore.": {"give-item", "ace", "ferrite", "5"}, "warehouse at Cradle Prime": {"give-item", "Ace", "SILICATE", "900"},
-		"Ace now sees the whole map.": {"reveal-map", "ace"}, "railgun_t4": {"list-items", "railgun"},
-		"Ace now jumps instantly": {"instant-jump", "Ace", "on"}, "Ace now jumps as normal.": {"instant-jump", "Ace", "off"},
+	for _, c := range []struct {
+		want string
+		args []string
+	}{ // in order, as the second fills the hold
+		{"Ace got 5 Ferrite Ore.", []string{"give-item", "ace", "ferrite", "5"}},
+		{"warehouse at Cradle Prime", []string{"give-item", "Ace", "SILICATE", "900"}},
+		{"Ace now sees the whole map.", []string{"reveal-map", "ace"}},
+		{"railgun_t4", []string{"list-items", "railgun"}},
+		{"Ace now jumps instantly", []string{"instant-jump", "Ace", "on"}},
+		{"Ace now jumps as normal.", []string{"instant-jump", "Ace", "off"}},
 	} {
-		if out, err := other(args...); err != nil || !strings.Contains(out, want) {
-			t.Errorf("%v = %q, %v", args, out, err)
+		if out, err := other(c.args...); err != nil || !strings.Contains(out, c.want) {
+			t.Errorf("%v = %q, %v", c.args, out, err)
 		}
 	}
 	for _, args := range [][]string{{"give-item", "Ace", "nothing"}, {"give-item", "Nobody", "ferrite"}, {"give-item", "Ace", "meridian", "2"},
