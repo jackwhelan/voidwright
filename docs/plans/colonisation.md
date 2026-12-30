@@ -62,7 +62,7 @@ All of this comes from the planet's seed, like the rest of the map, so it needs 
 
 **Survey from orbit.** Fly into orbit and run a scan. You see a rough map and must choose where to focus three detailed passes: minerals, terrain or signals. You can't cover everything, so what you learn depends on your choices. Results can be sold as a survey report.
 
-**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and large ones about 400. It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
+**Land.** Each planet has one hex map, shared by everyone on it. Small planets have about 150 hexes and the biggest will have [several thousand](#planet-sizes). It wraps around from east to west, like a globe. Pick a hex to land on, using what your survey revealed.
 
 **Explore on the ground.** The map starts mostly hidden, and each player uncovers it for themselves.
 
@@ -128,19 +128,39 @@ Events wait up to 24 hours. After that the governor chooses the safe option, so 
 
 ## More impressive planets
 
-Planets were too basic, and phase 6 makes them a lot more impressive. Decided by Jack on 2026-12-30, except where marked:
+Planets were too basic, and phase 6 makes them a lot more impressive. Decided by Jack on 2026-12-30:
 
 | # | Question | Decision |
 |---|---|---|
 | 1 | What matters most? | **How grand a colony can become.** Exploring is already built, and colonies that need supplies give players a reason to trade. |
 | 2 | How should the surface look? | **A richer hex map**: drawn terrain, buildings, weather, and day and night, made by the [graphics engine](graphics.md) the game has. No 3D globe. |
-| 3 | How big should a planet be? | *Not answered yet.* Recommended: keep 160, 260 and 416 hexes, and make the ground more varied. |
+| 3 | How big should a planet be? | **It varies with the planet.** Today's maps become the small end, and the biggest planets are several times as wide and as tall. See [sizes](#planet-sizes). |
 | 4 | Should there be life? | **Creatures on some worlds**, met through rover sites and colony events. No native peoples. |
 | 5 | How deep should exploring go? | **Full expeditions**, with a crew and equipment chosen before landing. |
 | 6 | Should each world have a landmark? | **Only rare worlds**, about 1 planet in 12, from around a dozen designs made by hand. |
 | 7 | Should the planet change visibly? | **Yes, for everyone**: buildings and roads on the ground, and city lights from orbit. No pollution stains. |
 
 [NPC colonies and relays](npcs.md) have their own page.
+
+### Planet sizes
+
+A planet's radius already differs, from 14 to 28, and sets its map. Proposed sizes:
+
+| Radius | Map | Hexes | Share of planets |
+|---|---|---|---|
+| 14 to 16 | 16 × 10 | 160 | 14% |
+| 16 to 18.5 | 20 × 13 | 260 | 18% |
+| 18.5 to 22 | 26 × 16 | 416 (the biggest today) | 25% |
+| 22 to 26 | 52 × 32 | 1,664 | 29% |
+| 26 to 28 | 78 × 48 | 3,744 | 14% |
+
+- **Regions.** The two big sizes are split into regions, such as a mountain range, a sea or a desert, each with its own terrain and finds. Without them a big map is only more of the same.
+- **Getting around.** A rover trip covers only a small part of a big planet, so you pick a landing spot region by region. Full expeditions and their camps cross the rest.
+- **Scans.** A close pass covers a third of a planet today. On the big sizes that gives away too much at once, so a pass covers one region instead.
+- **Rewards.** Sites are placed by area, so a giant would hold about 340 of them. What a rover can carry still limits a trip, but research data and relics must be capped for each planet, not for each hex.
+- **Room.** Many more colonies fit, so big planets are where neighbours, roads and NPC colonies meet.
+- **Phones.** Only hexes in view are drawn, and the server sends big maps by region instead of whole.
+- **Planets already explored.** Explored ground and colonies are stored by hex number, so a new size would scramble them. A planet that anyone has explored or settled keeps its old map, unless the server starts a new world anyway.
 
 ### Full expeditions
 

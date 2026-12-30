@@ -127,8 +127,9 @@ Scripted players found colonies and answer their events, but never explore for l
 | 22 | Does gear wear out? | **Yes, gently**: never below 70%, and it never breaks. |
 | 23 | What does insurance give back? | **Credits**, about 80% of the ship's value. |
 | 24 | How do players build ships? | **By filling slots on a chassis** with parts, after production. Each chassis keeps one strength of its own. |
-| 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map. See [all the answers](colonisation.md#more-impressive-planets). |
+| 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map, with the biggest planets several times today's size. See [all the answers](colonisation.md#more-impressive-planets). |
 | 26 | What happens to a deleted player's holdings? | **An NPC takes over** stations, relays and colonies with over 100 people, under new names. See [NPCs](npcs.md). |
+| 27 | How common are NPC colonies and relays? | **Common near the Core, rare far out**, and always protected to suit where they are. |
 
 ## Design notes for later phases
 
