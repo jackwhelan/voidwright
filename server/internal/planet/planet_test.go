@@ -2,6 +2,7 @@ package planet
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -17,7 +18,9 @@ type place struct {
 }
 
 func everyPlanet() (all []place) {
-	for _, star := range universe.GenerateArchipelago(42077, catalog.Rules.Map.CellRadius).Stars {
+	stars := universe.GenerateArchipelago(42077, catalog.Rules.Map.CellRadius).Stars
+	for _, id := range slices.Sorted(maps.Keys(stars)) { // the same order every time
+		star := stars[id]
 		for _, pl := range universe.HydrateStarSystem(star, nil).Planets {
 			all = append(all, place{star, pl, NewProfile(Seed(star.Seed, pl.ID), pl, star.Security)})
 		}
@@ -163,29 +166,40 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 }
 
 func TestRoverOutOfPowerLosesItsHaul(t *testing.T) {
-	g := groundOf(everyPlanet()[0])
-	Survey(g, "", 0, 0)
-	landing := slices.IndexFunc([]byte(g.Surface.Terrain), func(c byte) bool { return catalog.TerrainByChar[c].Rough == "L" })
-	e, r := Start(g, landing, 1)
-	if r.Err != "" {
-		t.Fatal(r.Err)
-	}
-	if Move(g, e, (landing+5)%100).Err == "" {
-		t.Fatal("the rover jumped over hexes")
-	}
-	for range 60 {
-		e.Site = nil
-		around := Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true)
-		i := slices.IndexFunc(around, func(h int) bool { return h != landing && g.terrain(h).Cost <= e.Power })
-		if i < 0 {
-			break
+	for i, p := range everyPlanet() {
+		if i%10 != 0 {
+			continue
 		}
-		if r = Move(g, e, around[i]); r.Ended != "" {
-			break
+		g := groundOf(p)
+		Survey(g, "", 0, 0)
+		landing := slices.IndexFunc([]byte(g.Surface.Terrain), func(c byte) bool { return catalog.TerrainByChar[c].Rough == "L" })
+		e, r := Start(g, landing, 1)
+		if r.Err != "" {
+			t.Fatal(r.Err)
 		}
-	}
-	if r.Ended != "lost" || strings.IndexFunc(g.Record.Known, func(c rune) bool { return byte(c-'0')&explored != 0 }) < 0 {
-		t.Fatalf("ended %q: the haul must be lost, and the map kept", r.Ended)
+		if Move(g, e, landing).Err == "" {
+			t.Fatal("the rover moved to where it already was")
+		}
+		away := func(h int) int { return Distance(landing, h, g.Surface.Width, true) }
+		for r.Ended == "" { // drive away from the lander until the power is gone
+			e.Site = nil
+			to := -1
+			for _, h := range Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true) {
+				if g.terrain(h).Cost <= e.Power && (to < 0 || away(h) > away(to)) {
+					to = h
+				}
+			}
+			if to < 0 { // out of power on a site: it ends once the site is dealt with
+				r = checkRover(g, e)
+				break
+			}
+			if r = Move(g, e, to); r.Err != "" {
+				t.Fatal(r.Err)
+			}
+		}
+		if r.Ended != "lost" || !strings.ContainsFunc(g.Record.Known, func(c rune) bool { return byte(c-'0')&explored != 0 }) {
+			t.Errorf("%s: ended %q with %d power: the haul must be lost, and the map kept", p.planet.ID, r.Ended, e.Power)
+		}
 	}
 }
 
