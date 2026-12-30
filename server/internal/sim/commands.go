@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
@@ -286,8 +287,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		ps.Player.SelectedTargetID = &tid
 		ps.Player.Order = catalog.ShipOrder{Type: head.Type, TargetID: tid, Radius: c.Radius}
 	case "UNDOCK":
-		ps.Player.DockedStationID = nil
-		ps.Player.X += 110
+		if ps.Player.DockedStationID != nil {
+			ps.Player.DockedStationID = nil
+			ps.Player.X += 110
+		}
 	case "STOP":
 		ps.Player.JumpSpool = nil
 		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
@@ -392,29 +395,30 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to refuel."}
 		}
 		need := math.Max(0, stats.MaxFuel-ps.Player.Fuel)
-		cost := int64(math.Ceil(need * catalog.Rules.Services.FuelPricePerUnit))
-		if cost > 0 && ps.Player.Credits >= cost {
-			ps.Player.Credits -= cost
-			ps.Player.Fuel = stats.MaxFuel
-			w.recordLedger(context.Background(), "refuel", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
-				{Account: "npc:exchange", Asset: "credits", Credit: cost},
-			})
+		price := catalog.Rules.Services.FuelPricePerUnit
+		cost := int64(math.Ceil(need * price))
+		if ps.Player.Credits < cost { // as much as they can pay for
+			need = math.Floor(float64(ps.Player.Credits) / price)
+			cost = int64(math.Ceil(need * price))
+			if need < 1 {
+				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits to refuel."}
+			}
 		}
+		ps.Player.Credits -= cost
+		ps.Player.Fuel = math.Min(stats.MaxFuel, ps.Player.Fuel+need)
+		w.recordLedger(context.Background(), "refuel", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
 	case "REPAIR_HULL":
 		if !w.hasDockedMarket(ps, inst) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to repair."}
 		}
 		need := math.Max(0, stats.MaxHull-ps.Player.Hull)
 		cost := int64(math.Ceil(need * catalog.Rules.Services.RepairPricePerHP))
-		if cost > 0 && ps.Player.Credits >= cost {
-			ps.Player.Credits -= cost
-			ps.Player.Hull = stats.MaxHull
-			w.recordLedger(context.Background(), "repair", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
-				{Account: "npc:exchange", Asset: "credits", Credit: cost},
-			})
+		if ps.Player.Credits < cost {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for full hull repair.", cost)}
 		}
+		ps.Player.Credits -= cost
+		ps.Player.Hull = stats.MaxHull
+		w.recordLedger(context.Background(), "repair", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
 	case "BUY_MODULE":
 		var c struct {
 			ModuleID string `json:"moduleId"`
@@ -447,6 +451,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		ps.Player.Equipped[m.Slot] = m.ID
 		ns := w.computeStats(ps)
 		ps.Player.Shield = ns.MaxShield
+		ps.Player.Fuel = math.Min(ps.Player.Fuel, ns.MaxFuel)
 		if m.Tier >= 2 {
 			ps.MilestonesFlags["m2"] = true
 		}
@@ -478,30 +483,23 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !ok {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
 		}
-		found := false
-		for _, oh := range ps.Player.OwnedHulls {
-			if oh == h.ID {
-				found = true
+		if slices.Contains(ps.Player.OwnedHulls, h.ID) {
+			if err := w.boardHullLocked(ps, h); err != nil {
+				return err
 			}
+			break
 		}
-		if !found {
-			if ps.Player.Credits < h.Cost {
-				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-			}
-			ps.Player.Credits -= h.Cost
-			ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, h.ID)
-			w.recordLedger(context.Background(), "buy_hull", []store.LedgerEntry{
-				{Account: "player:" + ps.ID, Asset: "credits", Debit: h.Cost},
-				{Account: "npc:exchange", Asset: "credits", Credit: h.Cost},
-			})
+		if ps.Player.Credits < h.Cost {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 		}
-		if modular.ComputeStorageVolume(ps.Player.Cargo) > holdSize(&ps.Player, h)+1e-9 {
-			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, holdSize(&ps.Player, h))}
+		if err := w.boardHullLocked(ps, h); err != nil {
+			return err
 		}
-		ps.Player.HullID = h.ID
-		ns := w.computeStats(ps)
-		ps.Player.Hull, ps.Player.Shield = ns.MaxHull, ns.MaxShield
+		ps.Player.Credits -= h.Cost
+		ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, h.ID)
+		ps.Player.Hull = w.computeStats(ps).MaxHull
 		ps.MilestonesFlags["m2"] = true
+		w.recordLedger(context.Background(), "buy_hull", moveEntries("player:"+ps.ID, "npc:exchange", "credits", h.Cost))
 	case "EQUIP_HULL":
 		var c struct {
 			HullID catalog.HullID `json:"hullId"`
@@ -514,22 +512,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if !ok {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
 		}
-		owned := false
-		for _, oh := range ps.Player.OwnedHulls {
-			if oh == h.ID {
-				owned = true
-				break
-			}
-		}
-		if !owned {
+		if !slices.Contains(ps.Player.OwnedHulls, h.ID) {
 			return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
 		}
-		if modular.ComputeStorageVolume(ps.Player.Cargo) > holdSize(&ps.Player, h)+1e-9 {
-			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, holdSize(&ps.Player, h))}
+		if err := w.boardHullLocked(ps, h); err != nil {
+			return err
 		}
-		ps.Player.HullID = h.ID
-		ns := w.computeStats(ps)
-		ps.Player.Hull, ps.Player.Shield = ns.MaxHull, ns.MaxShield
 	case "BUY_INSURANCE":
 		var c struct {
 			TierID catalog.InsuranceTierID `json:"tierId"`
@@ -691,6 +679,23 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	return nil
 }
 
+// boardHullLocked moves the player into another hull. Damage goes with them, as a share of the
+// whole, so that swapping ships is not a free repair.
+func (w *World) boardHullLocked(ps *PlayerSession, h catalog.HullDef) *CmdError {
+	p := &ps.Player
+	if hold := holdSize(p, h); modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 {
+		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, hold)}
+	}
+	if p.HullID == h.ID {
+		return nil
+	}
+	left := p.Hull / w.computeStats(ps).MaxHull
+	p.HullID = h.ID
+	stats := w.computeStats(ps)
+	p.Hull, p.Shield = left*stats.MaxHull, stats.MaxShield
+	return nil
+}
+
 func (w *World) hasDockedMarket(ps *PlayerSession, inst *SystemInstance) bool {
 	if ps.Player.DockedStationID == nil {
 		return false
@@ -797,9 +802,12 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 		relics := 0
 		if inst, ok := w.systems[star.ID]; ok {
 			relics = universe.RelicsIn(&inst.State)
+		} else if n, ok := w.newRelics[star.ID]; ok {
+			relics = n
 		} else {
 			fresh := universe.HydrateStarSystem(star, nil)
 			relics = universe.RelicsIn(&fresh)
+			w.newRelics[star.ID] = relics
 		}
 		if relics > 0 {
 			found = append(found, signal{star.Name, ly})
@@ -1013,7 +1021,7 @@ func (w *World) consumePooledLocked(ps *PlayerSession, cost map[catalog.Resource
 				)
 				if w.store != nil {
 					js, _ := json.Marshal(st.ModularStructure)
-					_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+					w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
 				}
 			}
 		}
@@ -1116,9 +1124,29 @@ func (w *World) refuelAtOutpostLocked(ps *PlayerSession, stats catalog.ComputedS
 	return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found in current system."}
 }
 
+// stationSiteLocked is a place clear of the star and of the stations already there.
+// Solo picks the same places.
+func (w *World) stationSiteLocked(sysID string) (float64, float64) {
+	sys := &w.ensureSystem(sysID).State
+	var x, y float64
+	for try := range 120 {
+		angle := 0.7 + float64(try)*0.42
+		r := sys.Star.StarRadius + 175 + float64(try%3)*85 + float64(try/15)*170
+		x, y = math.Cos(angle)*r, math.Sin(angle)*r
+		clear := !slices.ContainsFunc(sys.Stations, func(s catalog.StationEntity) bool { return math.Hypot(s.X-x, s.Y-y) < 150 }) &&
+			!slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool {
+				return s.SystemID == sysID && math.Hypot(s.X-x, s.Y-y) < 140
+			})
+		if clear {
+			break
+		}
+	}
+	return x, y
+}
+
 func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[string]catalog.GridTileType) *CmdError {
 	trimmed := strings.TrimSpace(name)
-	if len(trimmed) == 0 || len(trimmed) > 48 {
+	if trimmed == "" || utf8.RuneCountInString(trimmed) > maxStructureName {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Structure name must be 1-48 characters."}
 	}
 	unlocked := make(map[catalog.ResearchID]bool, len(ps.UnlockedResearch))
@@ -1147,10 +1175,11 @@ func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[st
 	for k, v := range grid {
 		gridCopy[k] = v
 	}
+	x, y := w.stationSiteLocked(ps.CurrentSystemID)
 	st := catalog.SharedModularStructure{
 		ModularStructure: catalog.ModularStructure{
 			ID: w.genID("struct"), Name: trimmed, SystemID: ps.CurrentSystemID,
-			X: 250 + float64(len(w.sharedStructures)%5)*80, Y: 180,
+			X: x, Y: y,
 			Grid: gridCopy, Shield: val.MaxShield, MaxShield: val.MaxShield,
 			HasJumpRelay: val.HasJumpRelay, HasMarket: val.HasMarket, HasShipyard: val.HasShipyard,
 			StorageCapacity: val.StorageCapacity, TurretDPS: val.TurretDPS,
@@ -1161,7 +1190,7 @@ func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[st
 	w.sharedStructures = append(w.sharedStructures, st)
 	if w.store != nil {
 		js, _ := json.Marshal(st.ModularStructure)
-		_ = w.store.SaveSharedStructure(context.Background(), st, string(js))
+		w.saved("station", w.store.SaveSharedStructure(context.Background(), st, string(js)))
 	}
 	ps.MilestonesFlags["m8"] = true
 	if val.HasJumpRelay {
@@ -1231,7 +1260,7 @@ func (w *World) updateStructureGridLocked(ps *PlayerSession, structureID string,
 	}
 	if w.store != nil {
 		js, _ := json.Marshal(target.ModularStructure)
-		_ = w.store.SaveSharedStructure(context.Background(), *target, string(js))
+		w.saved("station", w.store.SaveSharedStructure(context.Background(), *target, string(js)))
 	}
 	w.pushEvent(ps, "success", "Updated "+target.Name+" modular grid.")
 	return nil
@@ -1260,7 +1289,7 @@ func (w *World) decommissionStructureLocked(ps *PlayerSession, stats catalog.Com
 	st := w.sharedStructures[idx]
 	w.sharedStructures = append(w.sharedStructures[:idx], w.sharedStructures[idx+1:]...)
 	if w.store != nil {
-		_ = w.store.DeleteSharedStructure(context.Background(), st.ID)
+		w.saved("station", w.store.DeleteSharedStructure(context.Background(), st.ID))
 	}
 
 	for _, other := range w.players {
@@ -1374,7 +1403,7 @@ func (w *World) decommissionStructureLocked(ps *PlayerSession, stats catalog.Com
 					recovered += take
 					if w.store != nil {
 						js, _ := json.Marshal(other.ModularStructure)
-						_ = w.store.SaveSharedStructure(context.Background(), *other, string(js))
+						w.saved("station", w.store.SaveSharedStructure(context.Background(), *other, string(js)))
 					}
 				}
 			}

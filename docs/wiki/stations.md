@@ -55,7 +55,7 @@ A relay in the system also lets you found [colonies](colonies.md) outside the Co
 New stations are **public** and free. In **Empire → Summary** you can:
 
 - Set a station to **private**. Others can no longer dock there or use its relay.
-- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount, then press the access button. That button also switches between public and private, so press it twice to change only the toll.
+- Charge a **toll** of up to 50,000 cr on relay jumps. Type the amount and press **Set Toll**.
 
 If the station has a market, dock there and open **Orders** to set a **tax** of up to 10% on player trades. You receive it even while offline.
 

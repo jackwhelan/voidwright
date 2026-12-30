@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -354,12 +355,14 @@ func (s *PostgresStore) LoadSharedStructures(ctx context.Context) ([]catalog.Sha
 			return nil, err
 		}
 		var ms catalog.ModularStructure
-		if json.Unmarshal([]byte(js), &ms) == nil {
-			out = append(out, catalog.SharedModularStructure{
-				ModularStructure: ms, OwnerID: oid, OwnerCallsign: ocs,
-				AccessMode: catalog.AccessMode(mode), TollCredits: toll,
-			})
+		if err := json.Unmarshal([]byte(js), &ms); err != nil {
+			slog.Error("a saved station cannot be read and is left out", "owner", oid, "err", err)
+			continue
 		}
+		out = append(out, catalog.SharedModularStructure{
+			ModularStructure: ms, OwnerID: oid, OwnerCallsign: ocs,
+			AccessMode: catalog.AccessMode(mode), TollCredits: toll,
+		})
 	}
 	return out, rows.Err()
 }
@@ -409,7 +412,7 @@ func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem
 }
 
 func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts`)
+	rows, err := s.pool.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -461,6 +464,11 @@ func (s *PostgresStore) AppendChat(ctx context.Context, m catalog.ChatMessage) e
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
+	return err
+}
+
+func (s *PostgresStore) PruneChat(ctx context.Context, beforeMs int64) error {
+	_, err := s.pool.Exec(ctx, `DELETE FROM chat_messages WHERE ts < $1`, beforeMs)
 	return err
 }
 

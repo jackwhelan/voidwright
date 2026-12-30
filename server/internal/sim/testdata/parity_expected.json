@@ -10063,8 +10063,336 @@
     }
    }
   },
+  "damage goes with the pilot": {
+   "credits": 299956,
+   "earned": 23900,
+   "cargo": {
+    "relic": 2
+   },
+   "hull": "kestrel",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [],
+   "queue": [],
+   "tuning": {},
+   "oreMined": 0,
+   "hullPoints": 36.206897,
+   "stats": {
+    "maxHull": 210,
+    "maxShield": 195,
+    "shieldRegen": 12.075,
+    "maxSpeed": 165,
+    "turnRate": 3.1,
+    "cargoCapacity": 150,
+    "maxFuel": 420,
+    "jumpRangeLY": 40,
+    "scanRangeLY": 52,
+    "hazardRating": 1,
+    "miningYieldPerSec": 2.025,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 61.2,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.57,
+    "shieldDamage": 1,
+    "hullDamage": 1,
+    "totalAssetValue": 54300
+   },
+   "outposts": [],
+   "planetInfo": {
+    "core-0-p0": {
+     "world": "Cryo-Crust",
+     "gravity": 115,
+     "temperature": -108,
+     "water": 69,
+     "atmosphere": "none",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 25,
+     "traits": [
+      "geothermal"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    },
+    "core-0-p1": {
+     "world": "Silicate Rim",
+     "gravity": 79,
+     "temperature": 28,
+     "water": 7,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 1,
+     "habitability": 39,
+     "traits": [
+      "native_life"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {},
+   "vaults": [],
+   "fleet": [],
+   "structures": [],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
+    },
+    "silicate": {
+     "sellPrice": 5,
+     "buyPrice": 28,
+     "multiplier": 1
+    },
+    "deuterium": {
+     "sellPrice": 8,
+     "buyPrice": 40,
+     "multiplier": 1
+    },
+    "helion3": {
+     "sellPrice": 42,
+     "buyPrice": 170,
+     "multiplier": 1.18
+    },
+    "aetherite": {
+     "sellPrice": 100,
+     "buyPrice": 403,
+     "multiplier": 1.22
+    },
+    "relic": {
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
+    },
+    "data": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_industrial": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_combat": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_precursor": {
+     "sellPrice": 60,
+     "buyPrice": 240,
+     "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   },
+   "allowance": 250,
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "reserves": {},
+   "markets": {
+    "core-0": {
+     "ferrite": 0.957895,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.194647,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    }
+   }
+  },
+  "repaired": {
+   "credits": 299521,
+   "earned": 23900,
+   "cargo": {
+    "relic": 2
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [],
+   "queue": [],
+   "tuning": {},
+   "oreMined": 0,
+   "hullPoints": 290,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 135,
+    "maxFuel": 420,
+    "jumpRangeLY": 52.8,
+    "scanRangeLY": 70.2,
+    "hazardRating": 2,
+    "miningYieldPerSec": 1.5525,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 78.2,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1,
+    "hullDamage": 1,
+    "totalAssetValue": 77800
+   },
+   "outposts": [],
+   "planetInfo": {
+    "core-0-p0": {
+     "world": "Cryo-Crust",
+     "gravity": 115,
+     "temperature": -108,
+     "water": 69,
+     "atmosphere": "none",
+     "radiation": 0,
+     "stability": 1,
+     "habitability": 25,
+     "traits": [
+      "geothermal"
+     ],
+     "hiddenTraits": 1,
+     "surveyed": false
+    },
+    "core-0-p1": {
+     "world": "Silicate Rim",
+     "gravity": 79,
+     "temperature": 28,
+     "water": 7,
+     "atmosphere": "toxic",
+     "radiation": 1,
+     "stability": 1,
+     "habitability": 39,
+     "traits": [
+      "native_life"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {},
+   "vaults": [],
+   "fleet": [],
+   "structures": [],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 3,
+     "buyPrice": 16,
+     "multiplier": 0.96
+    },
+    "silicate": {
+     "sellPrice": 5,
+     "buyPrice": 28,
+     "multiplier": 1
+    },
+    "deuterium": {
+     "sellPrice": 8,
+     "buyPrice": 40,
+     "multiplier": 1
+    },
+    "helion3": {
+     "sellPrice": 42,
+     "buyPrice": 170,
+     "multiplier": 1.18
+    },
+    "aetherite": {
+     "sellPrice": 100,
+     "buyPrice": 403,
+     "multiplier": 1.22
+    },
+    "relic": {
+     "sellPrice": 346,
+     "buyPrice": 1386,
+     "multiplier": 1.19
+    },
+    "data": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_industrial": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_combat": {
+     "sellPrice": 20,
+     "buyPrice": 80,
+     "multiplier": 1
+    },
+    "data_precursor": {
+     "sellPrice": 60,
+     "buyPrice": 240,
+     "multiplier": 1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   },
+   "allowance": 250,
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "reserves": {},
+   "markets": {
+    "core-0": {
+     "ferrite": 0.957895,
+     "silicate": 1,
+     "deuterium": 1,
+     "helion3": 1.18,
+     "aetherite": 1.22,
+     "relic": 1.194647,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    }
+   }
+  },
   "research queued": {
-   "credits": 296956,
+   "credits": 296521,
    "earned": 23900,
    "cargo": {
     "data_industrial": 60
@@ -10241,7 +10569,7 @@
    }
   },
   "research halfway": {
-   "credits": 296956,
+   "credits": 296521,
    "earned": 23900,
    "cargo": {
     "data_industrial": 60
@@ -10413,7 +10741,7 @@
    }
   },
   "outpost": {
-   "credits": 295356,
+   "credits": 294921,
    "earned": 23900,
    "cargo": {},
    "hull": "meridian",
@@ -10614,7 +10942,7 @@
    }
   },
   "ship tuned": {
-   "credits": 261356,
+   "credits": 260921,
    "earned": 23900,
    "cargo": {},
    "hull": "meridian",
@@ -10828,7 +11156,7 @@
    }
   },
   "colony founded": {
-   "credits": 257062,
+   "credits": 256627,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11064,7 +11392,7 @@
    }
   },
   "colony grown": {
-   "credits": 246712,
+   "credits": 246277,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11300,7 +11628,7 @@
    }
   },
   "miners": {
-   "credits": 241512,
+   "credits": 241077,
    "earned": 23900,
    "cargo": {
     "relic": 6,
@@ -11583,7 +11911,7 @@
    }
   },
   "frontier in radiation": {
-   "credits": 236847,
+   "credits": 236412,
    "earned": 23925,
    "cargo": {
     "relic": 6,
@@ -11976,7 +12304,7 @@
    }
   },
   "relay station": {
-   "credits": 219855,
+   "credits": 219420,
    "earned": 23925,
    "cargo": {
     "data": 9,
@@ -12402,7 +12730,7 @@
    }
   },
   "hauling": {
-   "credits": 210055,
+   "credits": 209620,
    "earned": 23925,
    "cargo": {
     "data": 9,
@@ -12855,7 +13183,7 @@
    }
   },
   "fleet at its limit": {
-   "credits": 209780,
+   "credits": 209345,
    "earned": 24025,
    "cargo": {
     "data": 9,
@@ -13310,7 +13638,7 @@
    }
   },
   "all researched": {
-   "credits": 127205,
+   "credits": 126770,
    "earned": 26550,
    "cargo": {},
    "hull": "meridian",

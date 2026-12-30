@@ -626,9 +626,9 @@ function stepAutomatedShip(
         let freeVol = ship.cargoCapacity - getStorageUsed(ship.cargo);
         const pullFromStorage = (storage: Partial<Record<ResourceId, number>>) => {
           const keys: ResourceId[] = [];
-          if (ship.resourceId !== 'relic') keys.push(ship.resourceId);
+          if (!RESOURCES[ship.resourceId].keep) keys.push(ship.resourceId);
           for (const k of ALL_RESOURCES) {
-            if (k !== ship.resourceId && k !== 'relic') keys.push(k);
+            if (k !== ship.resourceId && !RESOURCES[k].keep) keys.push(k);
           }
           for (const rid of keys) {
             const avail = storage[rid] ?? 0;

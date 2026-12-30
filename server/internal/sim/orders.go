@@ -282,7 +282,7 @@ func (w *World) setMarketTaxLocked(ctx context.Context, ps *PlayerSession, raw j
 		st.MarketTaxPercent = c.Percent
 		if w.store != nil {
 			js, _ := json.Marshal(st.ModularStructure)
-			_ = w.store.SaveSharedStructure(ctx, *st, string(js))
+			w.saved("station", w.store.SaveSharedStructure(ctx, *st, string(js)))
 		}
 		return nil
 	}
@@ -352,7 +352,7 @@ func (w *World) dropFinishedOrdersLocked(ctx context.Context, touched []orderFil
 
 func (w *World) saveOrderLocked(ctx context.Context, o catalog.MarketOrder, status string) {
 	if w.store != nil {
-		_ = w.store.SaveMarketOrder(ctx, o, status)
+		w.saved("order", w.store.SaveMarketOrder(ctx, o, status))
 	}
 }
 
@@ -400,7 +400,7 @@ func (w *World) recordTradeLocked(ctx context.Context, sysID string, rid catalog
 	d.Value += value
 	w.history[sysID][rid] = days
 	if w.store != nil {
-		_ = w.store.SaveTradeDay(ctx, store.TradeDayRow{SystemID: sysID, ResourceID: string(rid), TradeDay: *d})
+		w.saved("trade history", w.store.SaveTradeDay(ctx, store.TradeDayRow{SystemID: sysID, ResourceID: string(rid), TradeDay: *d}))
 	}
 }
 

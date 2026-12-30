@@ -45,6 +45,7 @@ import {
   renderFleetCommissionCardHtml,
   pooledCount,
 } from './empire-ui';
+import { isPicking, keepInputs } from './forms';
 import {
   bindMpStationEvents,
   createInitialMpUiState,
@@ -71,6 +72,7 @@ import {
   RemoteWsTransport,
   SAVE_STORAGE_KEY,
   type SavedSession,
+  UNREADABLE_SAVE_KEY,
   saveSession,
   type SimTransport,
 } from './transport';
@@ -119,6 +121,7 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
+  private saveNotice = ''; // for the main menu, the next time it opens
   private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
@@ -246,7 +249,17 @@ export class VoidwrightApp {
     } catch {
       // Ignore storage failures in private browsing
     }
-    return new LocalSimTransport(worldSeed, saved);
+    const solo = new LocalSimTransport(worldSeed, saved);
+    if (saved && !solo.restored) {
+      // The new game is about to be saved over it, so put it aside.
+      try {
+        window.localStorage.setItem(UNREADABLE_SAVE_KEY, saved);
+      } catch {
+        // Ignore storage errors
+      }
+      this.saveNotice = 'Your solo save could not be read. A copy was kept, and a new game has started.';
+    }
+    return solo;
   }
 
   private persistSave(): void {
@@ -453,7 +466,8 @@ export class VoidwrightApp {
   private openStart(message = '', busy = false): void {
     this.start.open = true;
     this.start.busy = busy;
-    this.start.message = message;
+    this.start.message = message || this.saveNotice;
+    this.saveNotice = '';
     document.getElementById('start-screen')?.classList.remove('hidden');
     this.renderStart();
   }
@@ -923,7 +937,7 @@ export class VoidwrightApp {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
-      if (e.repeat || this.start.open) return;
+      if (e.repeat || this.start.open || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 'm') {
         this.setMode(this.mode === 'system' ? 'archipelago' : 'system');
@@ -1498,28 +1512,29 @@ export class VoidwrightApp {
     }
 
     const badge = document.getElementById('hud-security-badge');
+    const isShort = window.innerWidth <= 1100;
     if (badge) {
       if (transit) {
         badge.textContent = transit.isRelayJump
-          ? isNarrow
+          ? isShort
             ? 'RLY'
             : 'RELAY TRANSIT'
           : transit.isGulfCrossing
-            ? isNarrow
+            ? isShort
               ? 'GULF'
               : 'VOID GULF TRANSIT'
-            : isNarrow
+            : isShort
               ? 'SLIP'
               : 'LIGHTSPEED';
         badge.className = transit.isGulfCrossing ? 'vw-badge badge-warn' : 'vw-badge badge-safe';
       } else if (star.security === 'CORE') {
-        badge.textContent = isNarrow ? 'CORE' : 'CORE SAFE';
+        badge.textContent = isShort ? 'CORE' : 'CORE SAFE';
         badge.className = 'vw-badge badge-safe';
       } else if (star.security === 'FRONTIER') {
-        badge.textContent = isNarrow ? `H${star.hazardLevel}` : `FRONTIER · H${star.hazardLevel} ${star.hazardType}`;
+        badge.textContent = isShort ? `H${star.hazardLevel}` : `FRONTIER · H${star.hazardLevel} ${star.hazardType}`;
         badge.className = 'vw-badge badge-warn';
       } else {
-        badge.textContent = isNarrow ? `H${star.hazardLevel}` : `DEEP VOID · H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}`;
+        badge.textContent = isShort ? `H${star.hazardLevel}` : `DEEP VOID · H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}`;
         badge.className = 'vw-badge badge-danger';
       }
     }
@@ -1707,7 +1722,7 @@ export class VoidwrightApp {
       fTgt: this.empireState.fleetTargetId,
       fRes: this.empireState.fleetResource,
     });
-    if (!force && key === this.lastEmpireKey) return;
+    if (!force && (key === this.lastEmpireKey || isPicking(body))) return;
     this.lastEmpireKey = key;
 
     const relayAccessHtml =
@@ -1724,6 +1739,7 @@ export class VoidwrightApp {
                   </div>
                   <div class="vw-btn-row">
                     <input type="number" min="0" max="50000" value="${s.tollCredits}" class="vw-input" style="width:74px" data-mp-toll-input="${escapeHtml(s.id)}" />
+                    <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-mp-access-toggle="${escapeHtml(s.id)}" data-mode="${s.accessMode}">Set Toll</button>
                     <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-mp-access-toggle="${escapeHtml(s.id)}" data-mode="${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}">
                       Set ${s.accessMode === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'}
                     </button>
@@ -1734,6 +1750,7 @@ export class VoidwrightApp {
           </div>`
         : '';
 
+    const restoreInputs = keepInputs(body);
     body.innerHTML = renderEmpireBodyHtml(snap, this.empireState) + relayAccessHtml;
     bindEmpireEvents(
       body,
@@ -1762,6 +1779,7 @@ export class VoidwrightApp {
         this.lastEmpireKey = '';
       });
     });
+    restoreInputs();
   }
 
   private renderMpModal(force: boolean): void {
@@ -1850,6 +1868,7 @@ export class VoidwrightApp {
       return;
     }
 
+    const restoreInputs = keepInputs(body);
     body.innerHTML = renderChatPanelHtml(snap, this.mpState.chatChannel);
     const chSel = body.querySelector<HTMLSelectElement>('#mp-chat-channel');
     const input = body.querySelector<HTMLInputElement>('#mp-chat-input');
@@ -1869,6 +1888,7 @@ export class VoidwrightApp {
         send();
       }
     });
+    restoreInputs();
   }
 
   private handleResetSave(): void {
@@ -2683,7 +2703,7 @@ export class VoidwrightApp {
         .filter(([, q]) => (q ?? 0) > 0)
         .map(([id, q]) => `${q} ${RESOURCES[id as ResourceId].shortName}`)
         .join(', ');
-      this.setText('inspector-sub', wr.origin === 'player' ? 'YOUR WRECK' : 'SALVAGE WRECK');
+      this.setText('inspector-sub', wr.origin !== 'player' ? 'SALVAGE WRECK' : !snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck` ? 'YOUR WRECK' : "ANOTHER PILOT'S WRECK");
       body.innerHTML = `
         <div class="vw-target-title text-amber">${escapeHtml(wr.name)}</div>
         <div class="vw-kv-grid">
@@ -2706,7 +2726,6 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">STATE</div>${escapeHtml(fl.state.toUpperCase())}</div>
           <div><div class="vw-kv-label">CYCLE</div>${Math.round(fl.cycleProgress * 100)}%</div>
           <div><div class="vw-kv-label">RESOURCE</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
-          <div><div class="vw-kv-label">EARNED</div>${fl.totalCreditsGenerated.toLocaleString()} cr</div>
           <div><div class="vw-kv-label">MOVED</div>${fl.totalUnitsMoved}</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
         </div>
@@ -2974,9 +2993,10 @@ export class VoidwrightApp {
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
       board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
-      bpcs: snap.multiplayer?.bpcs?.length ?? 0,
+      bpcs: snap.multiplayer?.bpcs?.map((b) => `${b.id}:${b.runsRemaining}`),
     });
-    if (!force && modalKey === this.lastModalKey) return;
+    const content = document.getElementById('modal-tab-content');
+    if (!content || (!force && (modalKey === this.lastModalKey || isPicking(content)))) return;
     this.lastModalKey = modalKey;
 
     const p = snap.player;
@@ -3007,9 +3027,6 @@ export class VoidwrightApp {
         <span>CARGO: <strong>${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity} m³</strong></span>
       `;
     }
-
-    const content = document.getElementById('modal-tab-content');
-    if (!content) return;
 
     if (this.stationTab === 'market') {
       if (!docked.hasMarket) {
@@ -3133,17 +3150,21 @@ export class VoidwrightApp {
         }),
       );
     } else if (this.stationTab === 'orders') {
+      const restoreInputs = keepInputs(content);
       content.innerHTML = renderOrdersTabHtml(snap);
       bindMpStationEvents(content, snap, (cmd) => {
         this.dispatch(cmd);
         this.lastModalKey = '';
       });
+      restoreInputs();
     } else if (this.stationTab === 'contracts') {
+      const restoreInputs = keepInputs(content);
       content.innerHTML = renderContractsTabHtml(snap);
       bindMpStationEvents(content, snap, (cmd) => {
         this.dispatch(cmd);
         this.lastModalKey = '';
       });
+      restoreInputs();
     } else {
       const fuelMissing = Math.max(0, stats.maxFuel - p.fuel);
       const fuelCost = Math.ceil(fuelMissing * FUEL_PRICE_PER_UNIT);

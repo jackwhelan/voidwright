@@ -25,7 +25,7 @@ Miners draw on a deep deposit that is separate from the asteroids you mine. It r
 
 ## Haulers
 
-A hauler takes goods from your outposts, vaults and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics.
+A hauler takes goods from your outposts, vaults and warehouse in one system to your warehouse in another. It carries 90 m³ and never takes relics, research data or Hive cores.
 
 - It does not sell. Collect your goods from the warehouse, or put them up for sale there.
 - Relays between the two systems cut its travel time by 65%.

@@ -171,6 +171,10 @@ func TestStoreRoundTrip(t *testing.T) {
 	if m, err := st.LoadRecentChat(ctx, 2); err != nil || len(m) != 2 || m[0].ID != "m2" || m[1].ID != "m3" {
 		t.Fatalf("chat = %+v (%v)", m, err)
 	}
+	must(st.PruneChat(ctx, ms+2))
+	if m, err := st.LoadRecentChat(ctx, 9); err != nil || len(m) != 1 || m[0].ID != "m3" {
+		t.Fatalf("chat after pruning = %+v (%v)", m, err)
+	}
 }
 
 func TestStoreCallsignsAreUniqueIgnoringCase(t *testing.T) {

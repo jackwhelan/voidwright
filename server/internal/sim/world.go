@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
 	"math"
 	"math/rand"
@@ -106,7 +107,6 @@ type World struct {
 	frameNo          int64                  // counts BeginFrame
 	sysFeeds         map[string]*systemFeed // systems someone is watching
 	nextProjID       int64
-	nextWreckID      int64
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
@@ -115,6 +115,8 @@ type World struct {
 	surfaceSecret    string
 	planets          map[string]*planetData // worked out when first needed
 	openedVaults     map[string]bool        // planet ID -> emptied for good
+	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
+	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 }
 
@@ -151,7 +153,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		chat:             make([]catalog.ChatMessage, 0),
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
-		nextWreckID:      1,
+		newRelics:        make(map[string]int),
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
@@ -177,6 +179,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if w.store == nil {
 		return nil
 	}
+	// Any failure here stops the server. Opening without, say, the contracts would lose what is held in them.
 	deltas, err := w.store.LoadAllSystemDeltas(ctx)
 	if err != nil {
 		return err
@@ -187,30 +190,33 @@ func (w *World) loadFromStore(ctx context.Context) error {
 			continue
 		}
 		var d catalog.SystemDelta
-		if json.Unmarshal([]byte(js), &d) == nil {
-			w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
-			for _, id := range d.OpenedVaultIDs {
-				w.openedVaults[id] = true
-			}
+		if err := json.Unmarshal([]byte(js), &d); err != nil {
+			slog.Error("a saved system cannot be read and starts fresh", "system", sysID, "err", err)
+			continue
+		}
+		w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
+		for _, id := range d.OpenedVaultIDs {
+			w.openedVaults[id] = true
 		}
 	}
-	if disc, err := w.store.LoadDiscoveries(ctx); err == nil {
-		w.discoveries = disc
+	if w.discoveries, err = w.store.LoadDiscoveries(ctx); err != nil {
+		return err
 	}
-	if ss, err := w.store.LoadSharedStructures(ctx); err == nil {
-		w.sharedStructures = ss
+	if w.sharedStructures, err = w.store.LoadSharedStructures(ctx); err != nil {
+		return err
 	}
-	if ord, err := w.store.LoadOpenMarketOrders(ctx); err == nil {
-		w.orders = ord
+	if w.orders, err = w.store.LoadOpenMarketOrders(ctx); err != nil {
+		return err
 	}
-	if ct, err := w.store.LoadContracts(ctx); err == nil {
-		w.contracts = ct
+	if w.contracts, err = w.store.LoadContracts(ctx); err != nil {
+		return err
 	}
-	if bp, err := w.store.LoadBPCs(ctx); err == nil {
-		w.bpcs = bp
+	if w.bpcs, err = w.store.LoadBPCs(ctx); err != nil {
+		return err
 	}
-	if ch, err := w.store.LoadRecentChat(ctx, 50); err == nil {
-		w.chat = ch
+	w.saved("chat", w.store.PruneChat(ctx, time.Now().AddDate(0, 0, -30).UnixMilli()))
+	if w.chat, err = w.store.LoadRecentChat(ctx, 50); err != nil {
+		return err
 	}
 
 	// Restore players (including IN_TRANSIT jumps surviving restart!)
@@ -223,7 +229,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
-			if json.Unmarshal([]byte(r.StateJSON), &saved) == nil {
+			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {
+				// Joining as a beginner would overwrite what is left of the save.
+				slog.Error("a player's save cannot be read, so they cannot join until it is repaired", "player", r.ID, "err", err)
+				continue
+			} else {
 				ps.CurrentSystemID = saved.CurrentSystemID
 				savedAt[r.ID] = saved.SavedAtMs
 				ps.Player = saved.Player
@@ -414,9 +424,20 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 	return js, nil
 }
 
-// SetPlayerOnline records one connection opening or closing. A player may hold several
-// at once, and only leaves the world when the last closes; mid-combat the ship then
-// stays behind for combatLingerSec.
+// DropNewPlayer undoes RegisterNewPlayer when the account could not be stored.
+func (w *World) DropNewPlayer(id string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	delete(w.players, id)
+}
+
+// PlayerCount is how many players this world knows, online or not.
+func (w *World) PlayerCount() int {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	return len(w.players)
+}
+
 // HasPlayer reports whether this world knows the player.
 func (w *World) HasPlayer(playerID string) bool {
 	w.mu.RLock()
@@ -425,6 +446,9 @@ func (w *World) HasPlayer(playerID string) bool {
 	return ok
 }
 
+// SetPlayerOnline records one connection opening or closing. A player may hold several
+// at once, and only leaves the world when the last closes; mid-combat the ship then
+// stays behind for combatLingerSec.
 func (w *World) SetPlayerOnline(playerID string, online bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -503,9 +527,19 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 		return
 	}
 	txID := w.genID("tx")
-	if err := w.store.RecordLedgerTx(ctx, txID, reason, entries, time.Now().UnixMilli()); err == nil {
+	if w.saved("ledger", w.store.RecordLedgerTx(ctx, txID, reason, entries, time.Now().UnixMilli())) {
 		w.ledgerTxTotal++
 	}
+}
+
+// saved reports whether something reached the database. Failures are logged, at most every ten
+// seconds, because a database that is down fails many times a second.
+func (w *World) saved(what string, err error) bool {
+	if err != nil && time.Since(w.storeErrAt) > 10*time.Second {
+		w.storeErrAt = time.Now()
+		slog.Error("could not save to the database", "what", what, "err", err)
+	}
+	return err == nil
 }
 
 func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
@@ -549,7 +583,8 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		return
 	}
 	stateJS, transitJS := w.marshalPlayerState(ps)
-	_ = w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli())
+	// A save that fails is tried again with the next flush.
+	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
@@ -608,7 +643,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		delta.Wrecks = make([]catalog.WreckEntity, 0)
 	}
 	js, _ := json.Marshal(delta)
-	_ = w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli())
+	w.saved("system", w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli()))
 }
 
 func (w *World) FlushAll() {

@@ -1027,6 +1027,7 @@ func (s *simStore) LoadContracts(context.Context) ([]catalog.ContractItem, error
 func (s *simStore) LoadBPCs(context.Context) (map[string][]catalog.BlueprintCopy, error) {
 	return map[string][]catalog.BlueprintCopy{}, nil
 }
+func (s *simStore) PruneChat(context.Context, int64) error { return nil }
 func (s *simStore) LoadRecentChat(context.Context, int) ([]catalog.ChatMessage, error) {
 	return nil, nil
 }

@@ -113,7 +113,7 @@ func (w *World) depositToPlayerDepotsLocked(ps *PlayerSession, sysID string, rid
 			remaining -= fit
 			if w.store != nil {
 				js, _ := json.Marshal(st.ModularStructure)
-				_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+				w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
 			}
 		}
 	}
@@ -315,11 +315,11 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 				pullFromStorage := func(storage map[catalog.ResourceID]int) bool {
 					modified := false
 					order := make([]catalog.ResourceID, 0, len(catalog.ResourceOrder))
-					if ship.ResourceID != catalog.ResourceRelic {
+					if !catalog.Resources[ship.ResourceID].Keep {
 						order = append(order, ship.ResourceID)
 					}
 					for _, rid := range catalog.ResourceOrder {
-						if rid != ship.ResourceID && rid != catalog.ResourceRelic {
+						if rid != ship.ResourceID && !catalog.Resources[rid].Keep {
 							order = append(order, rid)
 						}
 					}
@@ -359,7 +359,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 					if st.SystemID == starB.ID && st.OwnerID == ps.ID && st.StorageCapacity > 0 && st.Storage != nil {
 						if pullFromStorage(st.Storage) && w.store != nil {
 							js, _ := json.Marshal(st.ModularStructure)
-							_ = w.store.SaveSharedStructure(context.Background(), *st, string(js))
+							w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
 						}
 					}
 				}
@@ -631,8 +631,10 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 					anchorX, anchorY = sys.Stations[0].X, sys.Stations[0].Y
 					foundAnchor = true
 				}
-				if !foundAnchor {
+				if !foundAnchor && ps.CurrentSystemID == activeStar.ID {
 					anchorX, anchorY = ps.Player.X, ps.Player.Y
+				} else if !foundAnchor {
+					anchorX = 220
 				}
 
 				if ship.X == 0 && ship.Y == 0 {

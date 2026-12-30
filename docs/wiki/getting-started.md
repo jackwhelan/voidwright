@@ -23,7 +23,7 @@ Each unit you sell lowers the price a little, and it recovers over the next few 
 
 ## 3. Refuel, then repeat
 
-The **Service** tab refuels and repairs you. Fuel costs 2 cr a unit. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
+The **Service** tab refuels and repairs you. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
 
 If you lose your ship in the Core, you are towed home for free with your cargo.
 

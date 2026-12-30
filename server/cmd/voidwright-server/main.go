@@ -60,6 +60,7 @@ func main() {
 		return
 	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	slog.SetDefault(logger)
 	port := envOr("PORT", "8080")
 	driver := envOr("DB_DRIVER", "sqlite")
 	dbPath := envOr("DB_PATH", "./voidwright.db")
@@ -100,6 +101,8 @@ func main() {
 		Addr:              ":" + port,
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second, // for requests; game connections manage their own time
+		IdleTimeout:       2 * time.Minute,
 	}
 
 	go func() {

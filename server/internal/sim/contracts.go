@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -16,6 +18,7 @@ const (
 	contractEscrow      = "escrow:contracts"
 	maxContractCredits  = 1e12
 	maxContractQuantity = 100_000
+	maxOpenContracts    = 10 // posted by one player
 )
 
 func isWholeInRange(v, lo, hi float64) bool {
@@ -35,8 +38,15 @@ func moveEntries(from, to, asset string, amt int64) []store.LedgerEntry {
 
 func (w *World) saveContractLocked(ctx context.Context, ct *catalog.ContractItem) {
 	if w.store != nil {
-		_ = w.store.SaveContract(ctx, *ct)
+		w.saved("contract", w.store.SaveContract(ctx, *ct))
 	}
+}
+
+// dropFinishedContractsLocked takes settled and cancelled contracts off the board. They stay in the database.
+func (w *World) dropFinishedContractsLocked() {
+	w.contracts = slices.DeleteFunc(w.contracts, func(ct catalog.ContractItem) bool {
+		return ct.Status != "open" && ct.Status != "accepted"
+	})
 }
 
 func (w *World) findContractLocked(raw json.RawMessage) (*catalog.ContractItem, *CmdError) {
@@ -121,12 +131,22 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown contract kind."}
 	}
 
+	posted := 0
+	for _, ct := range w.contracts {
+		if ct.IssuerID == ps.ID {
+			posted++
+		}
+	}
+	if posted >= maxOpenContracts {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d contracts at a time. Cancel one first.", maxOpenContracts)}
+	}
+
 	reward := int64(c.RewardCredits)
 	if ps.Player.Credits < reward {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for contract escrow."}
 	}
 	title := strings.TrimSpace(c.Title)
-	if len(title) == 0 || len(title) > 64 {
+	if len(title) == 0 || utf8.RuneCountInString(title) > 64 {
 		title = fmt.Sprintf("%s Contract", strings.ToUpper(c.Kind))
 	}
 	ps.Player.Credits -= reward
@@ -208,7 +228,8 @@ func (w *World) completeContractLocked(ctx context.Context, ps *PlayerSession, r
 		if ps.Player.Cargo[ct.ResourceID] <= 0 {
 			delete(ps.Player.Cargo, ct.ResourceID)
 		}
-		issuer.Player.Cargo[ct.ResourceID] += ct.Quantity
+		issuer.addToWarehouse(ct.TargetSystemID, ct.ResourceID, ct.Quantity)
+		w.pushEvent(issuer, "info", fmt.Sprintf("%d %s arrived in your warehouse in %s.", ct.Quantity, catalog.Resources[ct.ResourceID].Name, targetName))
 		goods = moveEntries("player:"+ps.ID, "player:"+issuer.ID, string(ct.ResourceID), int64(ct.Quantity))
 	case "chart":
 		if !ps.Charted[ct.TargetSystemID] {
@@ -228,6 +249,7 @@ func (w *World) completeContractLocked(ctx context.Context, ps *PlayerSession, r
 		return &CmdError{Code: "FORBIDDEN", Message: "Unknown contract kind."}
 	}
 	w.settleContractLocked(ctx, ct, ps, issuer, goods)
+	w.dropFinishedContractsLocked()
 	return nil
 }
 
@@ -286,6 +308,7 @@ func (w *World) cancelContractLocked(ctx context.Context, ps *PlayerSession, raw
 		return &CmdError{Code: "FORBIDDEN", Message: "You cannot cancel this contract."}
 	}
 	w.saveContractLocked(ctx, ct)
+	w.dropFinishedContractsLocked()
 	return nil
 }
 
@@ -308,6 +331,7 @@ func (w *World) creditDroneKillLocked(playerID, sysID string) {
 			w.pushEvent(ps, "info", fmt.Sprintf("Bounty progress: %d/%d drones (%s).", kills, ct.Quantity, ct.Title))
 		} else {
 			w.settleContractLocked(context.Background(), ct, ps, w.players[ct.IssuerID], nil)
+			w.dropFinishedContractsLocked()
 		}
 		return
 	}
