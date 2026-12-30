@@ -29,7 +29,7 @@ Space was drawn in about 1,450 lines with the browser's basic 2D canvas: outline
 | Map | Dots and rings | Glowing clusters and arms, ready for the [open galaxy](galaxy.md) |
 | Menus | Plain panels | Icons for goods, modules and ships |
 
-Planet **surfaces** stay in phase 6, with [their own questions](colonisation.md#more-impressive-planets-requested-not-designed-yet). This phase builds the drawing engine that they will use.
+Planet **surfaces** stay in phase 6, with [their own decisions](colonisation.md#more-impressive-planets). This phase builds the drawing engine that they will use.
 
 ## Technical approach
 
