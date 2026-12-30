@@ -238,7 +238,7 @@ These need research from the Planetary branch:
 
 What the ship building plan can rely on:
 
-- A Town or City trains **ship crew**: about 2 a day for each 1,000 people, up to 30 waiting. They cost credits to hire, which is for that plan to set.
+- **Ship crew come straight from the population**, at once and for free (decided by Jack). The colony shrinks by as many people, so a flagship's 600 are felt even in a city. [Crew can also be hired](capital-ships.md#travelling) at a market.
 - An **Orbital Berth** can do part of the work of building a capital ship: its Factories make components on site and its people count as the workforce. Several pilots can deliver goods to it, as with other grand projects.
 
 ## Spaceports
@@ -280,7 +280,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 4. City stage, Market Hall, and 18 events.
 5. Simulator run and tuning.
 
-**Step 7:** Spaceports. **Step 10:** Colony Specialisation research with specialities, governors, then grand projects one at a time, then Climate Works and Worldshaper.
+**Step 7:** Spaceports. **Step 10:** Colony Specialisation research with specialities, governors, then grand projects one at a time. **After launch:** Climate Works and Worldshaper, which arrive [with the late game](late-game.md#what-must-be-built-before-launch).
 
 ## Tests
 

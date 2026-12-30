@@ -13,6 +13,7 @@ On 2026-12-30:
 | What happens to a beaten cruiser or capital ship? | **It is crippled, and you recover it**, for about 15% of its parts. |
 | What are the biggest ships for? | **Destroying Hive strongholds**, which the late game plan designs. |
 | Who flies and fights? | **One captain, and friends ride along.** An AI crew does the rest. Gunner seats for friends could be added later. |
+| How do colonies supply crew? | **Straight from the population**, at once and for free. The colony shrinks by as many people. |
 
 **Everything else here is a proposal**, including names, classes and all numbers. Only the total cost has been simulated, by the production plan. Fights have not. Ore values were worked out from today's recipes. Star Wars is an inspiration for the scale only: names and designs are our own.
 
@@ -165,7 +166,7 @@ Total: **894,000 cr, 5 relics** (6 with Grav-Forging's), 16 Hive cores and about
 - **Parts go straight from a hold into the site**, a load at a time, so the 2,000 m³ limit of a warehouse does not matter. A Leviathan's parts fill about 7,400 m³.
 - **Anyone can help.** The owner can open the site to all. A visitor sees what is missing and gives it. Helpers' names stay on the ship's page for good. To pay for parts, the owner uses ordinary buy orders at the station's market.
 - A site never expires, and a stage goes on while its owner is offline. Taking a site down returns every part that was put in.
-- **A city helps.** If the owner has a colony of over 1,500 people in the system, each stage takes 25% less time. This rests on the stages of the [colony plan](colonisation.md#4-life-in-a-colony).
+- **A city helps.** If the owner has a colony of over 1,500 people in the system, each stage takes 25% less time. This rests on the stages of the [colony plan](living-colonies.md#growing-up).
 - The hull itself has no job fee. Its components have the usual one: 5% a step, or 2.5% at the pilot's own station.
 - Limits: one Leviathan, two class 5 ships and four class 4 ships a pilot, built or in building.
 
@@ -301,12 +302,12 @@ There is no insurance from class 4 up. Goods are used up instead of credits crea
 |---|---|---|
 | Ship research | 894,000 cr | 894,000 cr |
 | Job fees, one ship of each big class with its parts | 549,000 cr | 275,000 cr |
-| Crew, tiles, slip | about 110,000 cr | about 110,000 cr |
-| **Before fuel and wages** | **about 1,550,000 cr** | **about 1,280,000 cr** |
+| Crew, tiles, slip | about 120,000 cr | about 120,000 cr |
+| **Before fuel and wages** | **about 1,560,000 cr** | **about 1,290,000 cr** |
 
-The fees come from the production plan. Its simulation has a lone pilot at 2 hours a day paying for everything up to the Leviathan after about **146 hours**. That leaves 34 hours of income, about 300,000 cr, before the 180-hour target.
+The fees come from the [ledger](ledger.md#can-a-lone-pilot-afford-the-flagship). Its simulated lone pilot, at 2 hours a day, has paid for everything up to the Leviathan after about **148 hours** on a server, fuel and wages included. That leaves 32 hours before the 180-hour target, for rare ore, data, relics and the time in the yard.
 
-**Fuel and wages fit in that.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 180:
+**Fuel and wages.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 180:
 
 | | Hours flown | Wages | Fuel |
 |---|---|---|---|

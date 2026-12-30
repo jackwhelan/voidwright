@@ -25,6 +25,7 @@ Store and legal facts were checked on **30 December 2026** and are linked. They 
 | Phase | Before strangers arrive? | Why |
 |---|---|---|
 | **5. Production**, steps 3 and 4 | Yes | Wear and wards give players a reason to keep spending. Growth in credits still misses its target. |
+| **Markets**: the [guest gift limit and haul contracts](markets.md#build-steps) | Yes | The limit stops people collecting credits from many guest accounts. Haul contracts give pilots a reason to work for each other. |
 | **5A. Ship building** | Yes | It changes how every ship is stored, and it is what the store pictures will show. |
 | **6. Living colonies** | Yes | It starts a fresh world, for bigger planets and NPC colonies. Strangers must not lose their progress to that. |
 | **7. Late game** | No | New players take weeks to reach it. It arrives as an update, without a new world, and gives them something new. |

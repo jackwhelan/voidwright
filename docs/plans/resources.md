@@ -72,7 +72,7 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 | Thorium | Reactors, tier 3 power units |
 | Voidglass | Wards against hazard 4 |
 | Chronite | Wards against hazard 5 |
-| Neutronium | Wards against hazard 5 |
+| Neutronium | Wards against hazard 5, and the hulls of [capital ships](capital-ships.md#cost-and-time) |
 
 The recipes are in the [production plan](production.md#recipes).
 
