@@ -170,7 +170,7 @@ Siege Shielding is needed only for capital ships, which arrive in the same phase
 | **Anomaly Mapping** | 3 | Pings point towards unusual readings | Survey Probes | Production |
 | **Fortified Outposts** | 3 | Each defence level counts 4 defence points instead of 3 | Patrol Escorts | Here |
 | **Convoy Doctrine** | 3 | Each escort counts 3 defence points instead of 2 | Patrol Escorts | Here |
-| **Extreme Habitats** | 3 | Settle high-gravity and volcanic planets | Colony Domes, Hostile Environment Suits | Colonies |
+| **Extreme Habitats** | 3 | Colonies grow past Settlement on worlds of 1.8 g or more and on volcanic worlds | Colony Domes, Hostile Environment Suits | Colonies |
 | **Colony Specialisation** | 3 | Choose industry, science, farming or trade | Colony Domes | Colonies |
 | **Relay Networks** | 3 | [Relay passes](#relay-passes) and discounts | Jump Relays | Here |
 | **Deep Wards** | 4 | Both wards for ships | Grav-Forging | Production |
@@ -279,6 +279,9 @@ All your holdings in the system count together, and the total is compared with t
 | AI escort in the system | 2 |
 | Voidglass ward on a colony | 4 |
 | Neutronium ward on a colony | 9 |
+| Aegis Spire, a grand project of the colonies plan | 6, for every holding in its system |
+
+A Spire and a [Warden](#doctrines) do not add up: a system gets 6 points from them, not 12. Otherwise the two would drive off every raid up to hazard 3 from holdings with no defences of their own.
 
 | Hazard of the system | Raid strength | Enough for a station | Enough for a colony |
 |---|---|---|---|
