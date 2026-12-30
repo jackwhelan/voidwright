@@ -22,17 +22,17 @@ This page also owns two things the other plans share: [the shape of the research
 | Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
 | Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
 | **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
+| **The biggest ships are for destroying Hive strongholds**, which send the raids | 2026-12-30 |
 | An empire works for up to 8 hours without its owner | Overview, 2 |
 | A colony takes about two weeks to become a city | 2026-12-30, in the colonies plan |
 
 ### Open: waiting for Jack
 
-The plan is written for the recommended answers.
+The plan is written for the recommended answer.
 
 | # | Question | Recommended | If the answer is different |
 |---|---|---|---|
 | 1 | What can a raid cost you while you are offline? | **A little stored ore**, and slower work until repaired | "Nothing" removes offline raids and changes one rule. "Upgrades and tiles" needs insurance for holdings and rebuilding. |
-| 2 | What are the biggest ships for? | **Destroying Hive strongholds** | One final battle would use the same fight, once, at the rim. Holding territory needs a design of its own. |
 
 ### Proposed defaults
 
