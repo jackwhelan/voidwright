@@ -412,7 +412,7 @@ describe('Voidwright sim-core Phase 1 empire, modular, & query invariants', () =
     const uni = generateArchipelago(42077, 1);
     for (const star of uni.stars.values()) {
       const sys = hydrateStarSystem(star);
-      expect(sys.planets.length).toBeGreaterThanOrEqual(2);
+      expect(sys.planets.length).toBeGreaterThanOrEqual(1);
       for (const p of sys.planets) {
         expect(p.primaryResource).not.toBe('relic');
         expect(p.secondaryResource).not.toBe('relic');

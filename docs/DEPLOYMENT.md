@@ -45,11 +45,38 @@ https://voidwright.jackwhelan.dev is served by the same machine as the game serv
 
 ### Updating
 
-Rebuild from the latest code. Existing data is kept:
+Rebuild from the latest code. Existing data is kept. If an update redraws the galaxy, the server says so and does not start until you [start a new world](#starting-a-new-world):
 ```bash
 git pull
 docker compose up --build -d
 ```
+
+### Starting a New World
+
+**This deletes every account, ship, station and colony, for good.** It is needed when an update changes the galaxy map, as the systems have moved. Until then the server logs "this world was made on another version of the galaxy map" and stops, without touching the data.
+
+1. Stop the server, so that it cannot save its players again. The database keeps running:
+   ```bash
+   docker compose stop voidwright-server
+   ```
+2. Make a backup, and check that the file is not empty:
+   ```bash
+   docker compose exec -T postgres pg_dump -U voidwright voidwright > voidwright-before-new-world.sql
+   ls -lh voidwright-before-new-world.sql
+   ```
+3. Build the new version and clear the world:
+   ```bash
+   docker compose build voidwright-server
+   docker compose run --rm voidwright-server new-world yes
+   ```
+4. Start it again:
+   ```bash
+   docker compose up -d
+   ```
+
+Without Docker, stop the server, copy the SQLite file and run `voidwright-server new-world yes` with the same `DB_DRIVER`, `DB_PATH` and `DATABASE_URL` as the server.
+
+Players sign up again. Solo games start again too, and the device keeps a copy of the old save.
 
 ### Giving Players Credits
 

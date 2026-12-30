@@ -11,7 +11,8 @@ import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
 import { repairShare } from './landmark-ui';
-import { galaxyGlow, GLOW_REACH, knownRegions, NEBULA_COLORS, TRAIT_INFO } from './starmap';
+import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, TRAIT_INFO } from './starmap';
+import { planetCount } from '../sim-core/universe';
 import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
@@ -46,7 +47,7 @@ interface WarpStreak {
 /** Further out than this the map shows the shape of the galaxy: small stars, few names. */
 const GALAXY_ZOOM = 1.2;
 /** Below this zoom only known clusters and the selected star are named. */
-const MAP_NAMES_ZOOM = 3.4;
+const MAP_NAMES_ZOOM = 5.2;
 /** Below this zoom even cluster names would overlap. */
 const MAP_CLUSTER_NAMES_ZOOM = 2.6;
 /** Regions are named instead of clusters up to this zoom. */
@@ -1242,6 +1243,16 @@ export class TacticalRenderer {
         ctx.arc(star.x, star.y, r + 3.5 / cam.mapZoom, 0, Math.PI * 2);
         ctx.stroke();
       }
+      const planets = planetCount(star);
+      if (planets >= MANY_PLANETS) {
+        ctx.strokeStyle = '#f2cc8f';
+        ctx.lineWidth = 1.2 / cam.mapZoom;
+        ctx.setLineDash([2.5 / cam.mapZoom, 2.5 / cam.mapZoom]);
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, r + 4.5 / cam.mapZoom, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       const kind = marks.sites.get(star.id);
       if (kind) this.drawMapLandmark(star.x, star.y, r, kind, cam.mapZoom);
       if (relayStarIds.has(star.id)) {
@@ -1304,8 +1315,8 @@ export class TacticalRenderer {
       this.drawLabel(
         labelX,
         labelY,
-        star.name,
-        isCurrent ? '#4cc9c0' : isSelected ? '#e6edf3' : 'rgba(204, 218, 234, 0.82)',
+        `${star.name} · ${planets}`,
+        isCurrent ? '#4cc9c0' : isSelected ? '#e6edf3' : planets >= MANY_PLANETS ? '#f2cc8f' : 'rgba(204, 218, 234, 0.82)',
         cam.mapZoom,
       );
     }

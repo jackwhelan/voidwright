@@ -2,6 +2,7 @@ import { landmarkNote } from './landmark-ui';
 import { starById, starsNear } from '../sim-core/galaxy';
 import { computeJumpDurationSec, jumpFuelCost } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
+import { planetCount } from '../sim-core/universe';
 import type { ClusterSummary, RegionTrait, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export const NEBULA_COLORS = ['#8a5cff', '#2fa8b8', '#c8508f', '#5a78e0'];
@@ -31,18 +32,25 @@ export interface StarRows {
   more: number;
 }
 
+/** Systems with this many planets are rare, and marked on the map. */
+export const MANY_PLANETS = 8;
+
+export const planetsLabel = (star: StarSystemDef) => `${planetCount(star)} planet${planetCount(star) === 1 ? '' : 's'}`;
+
 const LIST_LIMIT = 80;
 
 /**
  * What the list beside the map shows: bookmarks and then the nearest charted systems, or what
- * matches a search. Three letters or more also find systems nobody has charted yet.
+ * matches a search. Three letters or more also find systems nobody has charted yet, and "8 planets"
+ * finds charted systems by size.
  */
 export function listStars(snap: SimStateSnapshot, search: string, bookmarks: ReadonlySet<string>): StarRows {
   const here = snap.activeSystem.star;
   const far = (s: StarSystemDef) => Math.hypot(s.x - here.x, s.y - here.y);
   const q = search.trim().toLowerCase();
   const has = (s: StarSystemDef) => [s.name, s.clusterName, s.region ?? '', (q && landmarkNote(snap, s.id)?.label) || ''].some((t) => t.toLowerCase().includes(q));
-  const pool = q.length >= 3 ? snap.knownStars.filter(has) : chartedStars(snap).filter(has);
+  const size = /^(\d+)\s*planets?$/.exec(q);
+  const pool = size ? chartedStars(snap).filter((s) => planetCount(s) === Number(size[1])) : q.length >= 3 ? snap.knownStars.filter(has) : chartedStars(snap).filter(has);
   const rank = (s: StarSystemDef) => (bookmarks.has(s.id) ? 0 : snap.chartedSystemIds.has(s.id) ? 1 : 2);
   const sorted = pool.map((s) => ({ s, rank: rank(s), ly: far(s) })).sort((a, b) => a.rank - b.rank || a.ly - b.ly);
   return { rows: sorted.slice(0, LIST_LIMIT).map(({ s }) => s), more: Math.max(0, sorted.length - LIST_LIMIT) };

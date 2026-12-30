@@ -554,3 +554,17 @@ func (s *SQLiteStore) LoadWorldState(ctx context.Context, key string) (string, e
 	}
 	return v, err
 }
+
+func (s *SQLiteStore) ClearWorld(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, table := range strings.Fields(clearedTables) {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}

@@ -100,7 +100,7 @@ Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
-  - With `map` equal to the server's map version, the snapshot has no `knownStars` and no `clusters`. The client makes them from `worldSeed` with the same generator (`src/sim-core/galaxy.ts`). Any other client gets the systems within 350 LY of Cradle and the ones it has charted, and new ones as it charts them. Raise `MAP_VERSION` in both engines whenever the generator changes.
+  - With `map` equal to the server's map version, the snapshot has no `knownStars` and no `clusters`. The client makes them from `worldSeed` with the same generator (`src/sim-core/galaxy.ts`). Any other client gets the systems within 350 LY of Cradle and the ones it has charted, and new ones as it charts them. Raise `MAP_VERSION` in both engines whenever the generator changes. A server does not open a world made on another version (see [DEPLOYMENT.md](DEPLOYMENT.md#starting-a-new-world)).
   - `multiplayer.discoveries` lists who first charted systems within 150 LY of the player.
   - A structure with a new relay has `relayRangeLY`. Without it, the relay is from before the limit and links at any distance.
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`). Only for clients that connected without `d=1`

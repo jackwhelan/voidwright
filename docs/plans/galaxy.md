@@ -2,6 +2,27 @@
 
 Phase **4B**, after [combat](combat.md). The map became a vast disc. **Built**, except for what waits for production. How it works for players is in the [wiki](../wiki/travel.md).
 
+## Redrawn before production
+
+The first version, described below, had arms that only came apart about 650 LY out, and 2 to 4 planets in every system. Both changed together, with map version 2:
+
+| | Before | Now |
+|---|---|---|
+| Systems | 20,846 | 18,819 |
+| Arms part | about 650 LY out | about 130 LY out |
+| Changing arms | Any ship with a tier III drive | A Meridian with a tier III drive, at one thin crossing between each pair of arms, or relays |
+| Planets in a system | 2 to 4 | 1 to 10, mostly 2 to 5, 8 or more in 1 of 25 |
+| In reach of a tier II drive | 16 systems | 16 of hazard 1, and 10 of hazard 2 |
+| In reach of a Meridian with a tier II drive | 25 systems, 2 with Aetherite | 44 up to hazard 2, 4 with Aetherite |
+| In reach of a tier III drive | 68 systems | 209 systems |
+| In reach of a Meridian with a tier III drive | 13,378 systems | 17,381 systems |
+| Dead relays | 385 | 406 |
+
+- **Early game:** Cradle Prime and the Core, Vela Reach, Kestrel Rim and Ashen Drift stay where they were. No system within 45 LY has more than 6 planets.
+- **Orbits:** many planets keep a system from being stretched, so the outermost is at most about 2,200 units from the star.
+- **Balance:** colonies are limited per player, ore reserves belong to the system, and asteroids do not depend on planets. A big system is convenient, not free income. The economy simulator gives the same results as before.
+- **Worlds made on the old map cannot be opened.** Systems moved, so ships and stations would be in the wrong places. Servers need [a new world](../DEPLOYMENT.md#starting-a-new-world), and solo starts again.
+
 ## What was wrong
 
 The map was a square, 9 cells wide, which reaches 243 LY from Cradle to each side. At full zoom-out a 1080p screen shows about 1,200 × 675 LY, so the whole square fits with empty space around it. The 1,120 systems planned before would reach 405 LY, and you would still see the edge.
@@ -66,7 +87,7 @@ As built:
 - **Visited systems stay in memory**, as before. Unloading them can wait until a server has thousands.
 - **Map drawing** only touches the systems in view, and shows the rest as a painted glow. It holds 60 frames a second with 5,150 charted systems in a desktop browser at phone size. It has not been measured on a phone.
 - **Matching engines.** The parity test compares every hundredth system across the disc, and a sum over all of them.
-- **Positions are fixed once released.** A change to the generator needs a new `MAP_VERSION`, and must leave charted systems where they are.
+- **Positions are fixed once released.** A change to the generator needs a new `MAP_VERSION`, and that needs a new world on every server.
 
 ## Decisions made
 

@@ -523,3 +523,8 @@ func (s *PostgresStore) LoadWorldState(ctx context.Context, key string) (string,
 	}
 	return v, err
 }
+
+func (s *PostgresStore) ClearWorld(ctx context.Context) error {
+	_, err := s.pool.Exec(ctx, "TRUNCATE "+strings.ReplaceAll(clearedTables, " ", ", "))
+	return err
+}

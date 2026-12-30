@@ -14,8 +14,8 @@ func TestArchipelagoParityGolden(t *testing.T) {
 	if len(uni.Clusters) != 10 {
 		t.Fatalf("clusters = %d, want 10", len(uni.Clusters))
 	}
-	if len(uni.Stars) != 53 {
-		t.Fatalf("stars = %d, want 53", len(uni.Stars))
+	if len(uni.Stars) != 48 {
+		t.Fatalf("stars = %d, want 48", len(uni.Stars))
 	}
 
 	core0, ok := uni.Stars["core-0"]
@@ -42,7 +42,7 @@ func TestArchipelagoParityGolden(t *testing.T) {
 	}
 
 	hVela := HydrateStarSystem(vela0, nil)
-	if len(hVela.Planets) != 4 || len(hVela.Derelicts) != 1 || len(hVela.Drones) != 2 {
+	if len(hVela.Planets) != 5 || len(hVela.Derelicts) != 1 || len(hVela.Drones) != 2 {
 		t.Fatalf("vela-0 counts wrong: p=%d der=%d drn=%d", len(hVela.Planets), len(hVela.Derelicts), len(hVela.Drones))
 	}
 	if hVela.Derelicts[0].Loot[catalog.ResourceRelic] != 1 {
@@ -129,7 +129,7 @@ func TestOpenMap(t *testing.T) {
 			frontier += n
 		}
 	}
-	if len(uni.Stars) != 408 || relics < 60 || relics > 140 || frontier == 0 {
+	if len(uni.Stars) != 393 || relics < 60 || relics > 140 || frontier == 0 {
 		t.Errorf("%d systems with %d relics, %d in the frontier", len(uni.Stars), relics, frontier)
 	}
 

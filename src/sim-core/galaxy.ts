@@ -1,13 +1,13 @@
 import { hashCoords, SeededRng } from './prng';
 import { RULES } from './rules';
 import type { HazardType, RegionTrait, StarSystemDef } from './types';
-import { CELL_LY, CLUSTER_NAMES, generateArchipelago, generateClusterAt, type GeneratedUniverse } from './universe';
+import { CELL_LY, CLUSTER_NAMES, clusterSpot, generateArchipelago, generateClusterAt, type GeneratedUniverse } from './universe';
 
 /**
  * The version of the map this code makes. Raise it, here and in galaxy.go, with any change to what
  * is generated: the server sends its stars to clients that would make a different map.
  */
-export const MAP_VERSION = 1;
+export const MAP_VERSION = 2;
 
 const REGION_FIRST = ['Ember', 'Hollow', 'Silent', 'Gilded', 'Broken', 'Pale', 'Drowned', 'Iron', 'Glass', 'Wandering', 'Sunless', 'Amber', 'Forgotten', 'Burning'];
 const REGION_LAST = ['Reaches', 'Marches', 'Shoals', 'Veil', 'Expanse', 'Wilds', 'Deeps', 'Span', 'Coil', 'Fields', 'Narrows'];
@@ -15,7 +15,6 @@ const TRAITS: RegionTrait[] = ['rich', 'hive', 'ruins', 'stormy', 'calm', 'quiet
 const HAZARDS: HazardType[] = ['RADIATION', 'GRAV_SHEAR', 'ION_STORM'];
 
 const REGION_SALT = 40427;
-const OUTER_SALT = 40429;
 
 export interface Region {
   name: string;
@@ -28,22 +27,6 @@ export function regionAt(worldSeed: number, gx: number, gy: number): Region {
   const n = RULES.galaxy.regionCells;
   const rng = new SeededRng(hashCoords(worldSeed, Math.floor((gx + 1) / n), Math.floor((gy + 1) / n), REGION_SALT));
   return { name: `${rng.pick(REGION_FIRST)} ${rng.pick(REGION_LAST)}`, trait: rng.pick(TRAITS), hazardType: rng.pick(HAZARDS) };
-}
-
-/** How crowded the galaxy is at a point, from 0 between the arms to 1 in an arm or the middle. */
-export function galaxyDensity(x: number, y: number): number {
-  const g = RULES.galaxy;
-  const r = Math.max(1, Math.hypot(x, y));
-  const wave = 0.5 + 0.5 * Math.cos(g.arms * (Math.atan2(y, x) - g.twist * Math.log(r / g.bulgeLY)));
-  const bulge = Math.max(0, Math.min(1, (g.bulgeEndLY - r) / (g.bulgeEndLY - g.bulgeLY)));
-  return Math.max(bulge, wave ** g.armPower);
-}
-
-/** Shifts places past today's map in slow waves, so that clusters do not stand in rows. */
-function bend(x: number, y: number): [number, number] {
-  const { bendLY, bendScaleLY: scale } = RULES.galaxy;
-  const most = bendLY * Math.max(0, Math.min(1, (Math.hypot(x, y) - 220) / 200));
-  return [x + most * Math.sin(y / scale + x / (3 * scale)), y + most * Math.sin(x / scale - y / (3 * scale))];
 }
 
 /** The ring of the galaxy at a distance from Cradle, by hazard: 3 Deep Void, 4 outer arms, 5 far reaches. */
@@ -64,12 +47,9 @@ export function generateGalaxy(worldSeed: number): GeneratedUniverse {
   for (let gx = -reach; gx <= reach; gx++) {
     for (let gy = -reach; gy <= reach; gy++) {
       if (Math.max(Math.abs(gx), Math.abs(gy)) <= inner) continue;
-      const rng = new SeededRng(hashCoords(worldSeed, gx, gy, OUTER_SALT));
-      const [x, y] = bend(gx * CELL_LY + rng.range(-g.jitterLY, g.jitterLY), gy * CELL_LY + rng.range(-g.jitterLY, g.jitterLY));
-      const ly = Math.hypot(x, y);
-      if (ly > g.radiusLY) continue;
-      const density = galaxyDensity(x, y);
-      if (rng.next() > g.gapChance + (1 - g.gapChance) * density) continue;
+      const spot = clusterSpot(worldSeed, gx, gy);
+      if (!spot) continue;
+      const { x, y, ly, density, rng } = spot;
       const region = regionAt(worldSeed, gx, gy);
       const shift = region.trait === 'stormy' ? 1 : region.trait === 'calm' ? -1 : 0;
       // The sector number is the same for a cluster and its stars, and no two clusters share one.

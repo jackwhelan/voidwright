@@ -49,8 +49,10 @@ const STAR_COLORS = ['#f4d58d', '#f6b36b', '#d9e6f2', '#9ec5e8', '#e88b6d'];
 const PLANET_COLORS = ['#7c8fa3', '#b8865b', '#56787e', '#9c6654', '#5c7c9e', '#8f7d64'];
 const PLANET_CLASSES = ['Rocky Barren', 'Silicate Rim', 'Cryo-Crust', 'Gas Dwarf', 'Iron Core', 'Tidal Arid'];
 
-/** How far apart clusters are. */
-export const CELL_LY = 54;
+/** How far apart clusters are, before they are shifted about. */
+export const CELL_LY = RULES.galaxy.cellLY;
+
+const CELL_SALT = 40429;
 
 export const CORE_HOME_SYSTEM_ID = 'core-0';
 
@@ -147,6 +149,40 @@ function derivePlanetResources(
   return { primaryResource, secondaryResource, richness };
 }
 
+/** How crowded the galaxy is at a point, from 0 between the arms to 1 in an arm or the middle. */
+export function galaxyDensity(x: number, y: number): number {
+  const g = RULES.galaxy;
+  const r = Math.max(1, Math.hypot(x, y));
+  // How far around from an arm: 0 on it, 0.5 halfway to the next.
+  const turn = (g.arms * (Math.atan2(y, x) - g.twist * Math.log(r / g.bulgeLY))) / (2 * Math.PI);
+  const wave = 0.5 + 0.5 * Math.cos(2 * Math.PI * turn);
+  const bulge = Math.max(0, Math.min(1, (g.bulgeEndLY - r) / (g.bulgeEndLY - g.bulgeLY)));
+  // One thin string of clusters across each gap, by the shortest way.
+  const gap = ((Math.floor(turn) % g.arms) + g.arms) % g.arms;
+  const middle = g.crossingsLY[gap] * Math.exp(-g.crossingSlant * (turn - Math.floor(turn) - 0.5));
+  if (Math.abs(r - middle) < g.crossingLY / 2) return 1;
+  // Close in, the arms would be too thin to follow.
+  return Math.max(bulge, wave ** (g.armPower * Math.min(1, r / g.armFullLY)));
+}
+
+/** Shifts places in slow waves, so that clusters do not stand in rows. */
+function bend(x: number, y: number): [number, number] {
+  const { bendLY, bendScaleLY: scale, bulgeLY } = RULES.galaxy;
+  const most = bendLY * Math.max(0, Math.min(1, (Math.hypot(x, y) - bulgeLY) / 200));
+  return [x + most * Math.sin(y / scale + x / (3 * scale)), y + most * Math.sin(x / scale - y / (3 * scale))];
+}
+
+/** The middle of the cluster in a map cell, or null if the cell is empty. `rng` continues its random sequence. */
+export function clusterSpot(worldSeed: number, gx: number, gy: number): { x: number; y: number; ly: number; density: number; rng: SeededRng } | null {
+  const g = RULES.galaxy;
+  const rng = new SeededRng(hashCoords(worldSeed, gx, gy, CELL_SALT));
+  const [x, y] = bend(gx * g.cellLY + rng.range(-g.jitterLY, g.jitterLY), gy * g.cellLY + rng.range(-g.jitterLY, g.jitterLY));
+  const ly = Math.hypot(x, y);
+  if (ly < 48 || ly > g.radiusLY) return null; // the first clusters stand in the middle, with a Void Gulf around them
+  const density = galaxyDensity(x, y);
+  return rng.next() > g.gapChance + (1 - g.gapChance) * density ? null : { x, y, ly, density, rng };
+}
+
 export interface GeneratedUniverse {
   stars: Map<string, StarSystemDef>;
   clusters: ClusterSummary[];
@@ -156,7 +192,7 @@ export interface GeneratedUniverse {
  * Generates the deterministic Star-Cluster Archipelago around (0, 0).
  * Cell (0,0) is always the safe Cradle Core cluster.
  * Surrounding rings generate distinct star clusters separated by wide, hazardous Void Gulfs.
- * Any additional distant macro-cell (cx, cy) can be generated deterministically on demand.
+ * generateGalaxy adds the rest of the disc.
  */
 export function generateArchipelago(worldSeed: number, cellRadius = RULES.map.cellRadius): GeneratedUniverse {
   const stars = new Map<string, StarSystemDef>();
@@ -237,33 +273,25 @@ export function generateArchipelago(worldSeed: number, cellRadius = RULES.map.ce
     for (const s of generated.stars) stars.set(s.id, s);
   }
 
-  // 3. Outer procedural archipelago macro-cells (truly infinite extensible grid)
+  // 3. The clusters nearest to them, which belong to no region
   for (let gx = -cellRadius; gx <= cellRadius; gx++) {
     for (let gy = -cellRadius; gy <= cellRadius; gy++) {
-      if (gx === 0 && gy === 0) continue;
-      const cellRng = new SeededRng(hashCoords(worldSeed, gx, gy, 991));
-      const centerX = gx * CELL_LY + cellRng.range(-8, 8);
-      const centerY = gy * CELL_LY + cellRng.range(-8, 8);
-      const dist = Math.hypot(centerX, centerY);
-      if (dist < 48) continue; // Keep clear Void Gulf around inner clusters
-
-      const cid = `cell_${gx}_${gy}`;
-      const nameIdx = Math.abs(hashCoords(worldSeed, gx, gy, 31)) % CLUSTER_NAMES.length;
-      const cname = `${CLUSTER_NAMES[nameIdx]} ${Math.abs(gx * 3 + gy * 7) + 1}`;
-      const hazardLevel = dist > 62 ? 3 : 2;
-      const hazardType: HazardType = hazardLevel >= 3 ? 'ION_STORM' : 'GRAV_SHEAR';
+      const spot = clusterSpot(worldSeed, gx, gy);
+      if (!spot) continue;
+      const nameIdx = hashCoords(worldSeed, gx, gy, 31) % CLUSTER_NAMES.length;
+      const hazardLevel = spot.ly > 62 ? 3 : 2;
       const generated = generateClusterAt(
         worldSeed,
-        cid,
-        cname,
+        `cell_${gx}_${gy}`,
+        `${CLUSTER_NAMES[nameIdx]} ${Math.abs(gx * 3 + gy * 7) + 1}`,
         gx,
         gy,
-        centerX,
-        centerY,
-        cellRng.int(4, 6),
+        spot.x,
+        spot.y,
+        spot.rng.int(4, 6),
         'DEEP_VOID',
         hazardLevel,
-        hazardType,
+        hazardLevel >= 3 ? 'ION_STORM' : 'GRAV_SHEAR',
       );
       clusters.push(generated.summary);
       for (const s of generated.stars) stars.set(s.id, s);
@@ -595,11 +623,24 @@ export function countRelics(sys: Pick<ActiveSystemState, 'derelicts' | 'drones'>
 
 const SYSTEM_SCALE_SALT = 7719;
 
-/** How far apart things are in a system. Cradle Prime stays at 1. */
+const PLANET_COUNT_SALT = 7830;
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/** How many planets a system has, from 1 to 10. Cradle Prime has 2. */
+export function planetCount(star: StarSystemDef): number {
+  if (star.hasCoreStation) return 2;
+  const weights = RULES.map.planetWeights;
+  let roll = (hashCoords(star.seed, 0, 0, PLANET_COUNT_SALT) / 4294967296) * weights.reduce((n, w) => n + w, 0);
+  for (let i = 0; i < weights.length; i++) if ((roll -= weights[i]) < 0) return i + 1;
+  return weights.length;
+}
+
+/** How far apart things are in a system. Cradle Prime stays at 1, and many planets keep a system from being stretched. */
 export function systemScale(star: StarSystemDef): number {
   if (star.hasCoreStation) return 1;
-  const { minSystemScale, maxSystemScale } = RULES.map;
-  return minSystemScale + ((maxSystemScale - minSystemScale) * hashCoords(star.seed, 0, 0, SYSTEM_SCALE_SALT)) / 4294967296;
+  const { minSystemScale, maxSystemScale, firstOrbit, orbitStep, maxReach } = RULES.map;
+  const most = Math.min(maxSystemScale, maxReach / (firstOrbit + (planetCount(star) - 1) * orbitStep));
+  return minSystemScale + ((most - minSystemScale) * hashCoords(star.seed, 0, 0, SYSTEM_SCALE_SALT)) / 4294967296;
 }
 
 export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): ActiveSystemState {
@@ -610,10 +651,11 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
   const drones: DroneEntity[] = [];
   const derelicts: DerelictEntity[] = [];
 
-  // Planets on distinct orbital bands (preserve exact 7-draw Phase 0 RNG order!)
+  // Planets on distinct orbital bands
   const scale = systemScale(star);
-  const planetCount = rng.int(2, 4);
-  for (let i = 0; i < planetCount; i++) {
+  const count = planetCount(star);
+  rng.next(); // was the number of planets, and keeps Cradle Prime as it always was
+  for (let i = 0; i < count; i++) {
     const orbitRadius = (RULES.map.firstOrbit + i * RULES.map.orbitStep + rng.range(-25, 25)) * scale;
     const orbitAngle = rng.range(0, Math.PI * 2);
     const orbitSpeed = rng.range(0.012, 0.032) / (i + 1);
@@ -629,7 +671,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
 
     planets.push({
       id: `${star.id}-p${i}`,
-      name: `${star.name} ${['I', 'II', 'III', 'IV', 'V'][i]}`,
+      name: `${star.name} ${NUMERALS[i]}`,
       orbitRadius,
       orbitAngle,
       orbitSpeed,

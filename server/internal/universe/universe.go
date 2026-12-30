@@ -88,14 +88,8 @@ func GenerateArchipelago(worldSeed uint32, cellRadius int) GeneratedUniverse {
 
 	for gx := -cellRadius; gx <= cellRadius; gx++ {
 		for gy := -cellRadius; gy <= cellRadius; gy++ {
-			if gx == 0 && gy == 0 {
-				continue
-			}
-			cellRng := prng.NewSeededRng(prng.HashCoords(worldSeed, int32(gx), int32(gy), 991))
-			centerX := float64(gx)*cellLY + cellRng.Range(-8, 8)
-			centerY := float64(gy)*cellLY + cellRng.Range(-8, 8)
-			dist := math.Hypot(centerX, centerY)
-			if dist < 48 {
+			at := clusterSpot(worldSeed, gx, gy)
+			if at == nil {
 				continue
 			}
 			cid := fmt.Sprintf("cell_%d_%d", gx, gy)
@@ -103,13 +97,13 @@ func GenerateArchipelago(worldSeed uint32, cellRadius int) GeneratedUniverse {
 			cname := fmt.Sprintf("%s %d", clusterNames[nameIdx], absInt(gx*3+gy*7)+1)
 			hazardLevel := 2
 			hazardType := catalog.HazardGravShear
-			if dist > 62 {
+			if at.ly > 62 {
 				hazardLevel = 3
 				hazardType = catalog.HazardIonStorm
 			}
 			genStars, genSummary := generateClusterAt(
-				worldSeed, cid, cname, gx, gy, centerX, centerY,
-				cellRng.Int(4, 6), catalog.SecurityDeepVoid, hazardLevel, hazardType,
+				worldSeed, cid, cname, gx, gy, at.x, at.y,
+				at.rng.Int(4, 6), catalog.SecurityDeepVoid, hazardLevel, hazardType,
 			)
 			clusters = append(clusters, genSummary)
 			for _, s := range genStars {
@@ -394,17 +388,40 @@ func groundOres(star catalog.StarSystemDef, planet int, first, second catalog.Re
 	return first, pick(second, first, 1)
 }
 
-var romanNumerals = []string{"I", "II", "III", "IV", "V"}
+var romanNumerals = []string{"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"}
 
-const systemScaleSalt int32 = 7719
+const (
+	systemScaleSalt int32 = 7719
+	planetCountSalt int32 = 7830
+)
 
-// SystemScale says how far apart things are in a system. Cradle Prime stays at 1.
+// PlanetCount says how many planets a system has, from 1 to 10. Cradle Prime has 2.
+func PlanetCount(star catalog.StarSystemDef) int {
+	if star.HasCoreStation {
+		return 2
+	}
+	weights, sum := catalog.Rules.Map.PlanetWeights, 0.0
+	for _, w := range weights {
+		sum += w
+	}
+	roll := float64(prng.HashCoords(star.Seed, 0, 0, planetCountSalt)) / 4294967296 * sum
+	for i, w := range weights {
+		if roll -= w; roll < 0 {
+			return i + 1
+		}
+	}
+	return len(weights)
+}
+
+// SystemScale says how far apart things are in a system. Cradle Prime stays at 1, and many planets
+// keep a system from being stretched.
 func SystemScale(star catalog.StarSystemDef) float64 {
 	if star.HasCoreStation {
 		return 1
 	}
 	m := catalog.Rules.Map
-	return m.MinSystemScale + (m.MaxSystemScale-m.MinSystemScale)*float64(prng.HashCoords(star.Seed, 0, 0, systemScaleSalt))/4294967296
+	most := math.Min(m.MaxSystemScale, m.MaxReach/(m.FirstOrbit+float64(PlanetCount(star)-1)*m.OrbitStep))
+	return m.MinSystemScale + (most-m.MinSystemScale)*float64(prng.HashCoords(star.Seed, 0, 0, systemScaleSalt))/4294967296
 }
 
 // HydrateStarSystem matches src/sim-core/universe.ts hydrateStarSystem bit-for-bit.
@@ -417,8 +434,8 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 	derelicts := make([]catalog.DerelictEntity, 0)
 
 	scale := SystemScale(star)
-	planetCount := rng.Int(2, 4)
-	for i := 0; i < planetCount; i++ {
+	rng.Next() // was the number of planets, and keeps Cradle Prime as it always was
+	for i := range PlanetCount(star) {
 		orbitRadius := (catalog.Rules.Map.FirstOrbit + float64(i)*catalog.Rules.Map.OrbitStep + rng.Range(-25, 25)) * scale
 		orbitAngle := rng.Range(0, math.Pi*2)
 		orbitSpeed := rng.Range(0.012, 0.032) / float64(i+1)

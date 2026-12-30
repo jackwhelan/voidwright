@@ -14,12 +14,11 @@ import (
 
 // MapVersion is the version of the map this code makes. Raise it, here and in galaxy.ts, with any
 // change to what is generated: clients that would make a different map are sent the stars instead.
-const MapVersion = 1
+const MapVersion = 2
 
 const (
-	cellLY           = 54.0
 	regionSalt int32 = 40427
-	outerSalt  int32 = 40429
+	cellSalt   int32 = 40429
 )
 
 var (
@@ -46,16 +45,49 @@ func regionAt(worldSeed uint32, gx, gy int) region {
 func galaxyDensity(x, y float64) float64 {
 	g := catalog.Rules.Galaxy
 	r := math.Max(1, math.Hypot(x, y))
-	wave := 0.5 + 0.5*math.Cos(g.Arms*(math.Atan2(y, x)-g.Twist*math.Log(r/g.BulgeLY)))
+	// How far around from an arm: 0 on it, 0.5 halfway to the next.
+	turn := g.Arms * (math.Atan2(y, x) - g.Twist*math.Log(r/g.BulgeLY)) / (2 * math.Pi)
+	wave := 0.5 + 0.5*math.Cos(2*math.Pi*turn)
 	bulge := math.Max(0, math.Min(1, (g.BulgeEndLY-r)/(g.BulgeEndLY-g.BulgeLY)))
-	return math.Max(bulge, math.Pow(wave, g.ArmPower))
+	// One thin string of clusters across each gap, by the shortest way.
+	arms := int(g.Arms)
+	gap := (int(math.Floor(turn))%arms + arms) % arms
+	middle := g.CrossingsLY[gap] * math.Exp(-g.CrossingSlant*(turn-math.Floor(turn)-0.5))
+	if math.Abs(r-middle) < g.CrossingLY/2 {
+		return 1
+	}
+	// Close in, the arms would be too thin to follow.
+	return math.Max(bulge, math.Pow(wave, g.ArmPower*math.Min(1, r/g.ArmFullLY)))
 }
 
-// bend shifts places past today's map in slow waves, so that clusters do not stand in rows.
+// bend shifts places in slow waves, so that clusters do not stand in rows.
 func bend(x, y float64) (float64, float64) {
 	g := catalog.Rules.Galaxy
-	most, scale := g.BendLY*math.Max(0, math.Min(1, (math.Hypot(x, y)-220)/200)), g.BendScaleLY
+	most, scale := g.BendLY*math.Max(0, math.Min(1, (math.Hypot(x, y)-g.BulgeLY)/200)), g.BendScaleLY
 	return x + most*math.Sin(y/scale+x/(3*scale)), y + most*math.Sin(x/scale-y/(3*scale))
+}
+
+type spot struct {
+	x, y, ly, density float64
+	rng               *prng.SeededRng // continues the cell's random sequence
+}
+
+// clusterSpot is the middle of the cluster in a map cell, or nil if the cell is empty.
+func clusterSpot(worldSeed uint32, gx, gy int) *spot {
+	g := catalog.Rules.Galaxy
+	rng := prng.NewSeededRng(prng.HashCoords(worldSeed, int32(gx), int32(gy), cellSalt))
+	x := float64(gx)*g.CellLY + rng.Range(-g.JitterLY, g.JitterLY)
+	y := float64(gy)*g.CellLY + rng.Range(-g.JitterLY, g.JitterLY)
+	x, y = bend(x, y)
+	ly := math.Hypot(x, y)
+	if ly < 48 || ly > g.RadiusLY { // the first clusters stand in the middle, with a Void Gulf around them
+		return nil
+	}
+	density := galaxyDensity(x, y)
+	if rng.Next() > g.GapChance+(1-g.GapChance)*density {
+		return nil
+	}
+	return &spot{x, y, ly, density, rng}
 }
 
 // ringHazard is the hazard at a distance from Cradle: 3 in the Deep Void, 4 in the outer arms, 5 in the far reaches.
@@ -101,26 +133,18 @@ func GenerateGalaxy(worldSeed uint32) Galaxy {
 func makeGalaxy(worldSeed uint32) GeneratedUniverse {
 	g, inner := catalog.Rules.Galaxy, catalog.Rules.Map.CellRadius
 	uni := GenerateArchipelago(worldSeed, inner)
-	reach := int(math.Ceil(g.RadiusLY / cellLY))
+	reach := int(math.Ceil(g.RadiusLY / g.CellLY))
 	for gx := -reach; gx <= reach; gx++ {
 		for gy := -reach; gy <= reach; gy++ {
 			if max(absInt(gx), absInt(gy)) <= inner {
 				continue
 			}
-			rng := prng.NewSeededRng(prng.HashCoords(worldSeed, int32(gx), int32(gy), outerSalt))
-			x := float64(gx)*cellLY + rng.Range(-g.JitterLY, g.JitterLY)
-			y := float64(gy)*cellLY + rng.Range(-g.JitterLY, g.JitterLY)
-			x, y = bend(x, y)
-			ly := math.Hypot(x, y)
-			if ly > g.RadiusLY {
-				continue
-			}
-			density := galaxyDensity(x, y)
-			if rng.Next() > g.GapChance+(1-g.GapChance)*density {
+			at := clusterSpot(worldSeed, gx, gy)
+			if at == nil {
 				continue
 			}
 			reg := regionAt(worldSeed, gx, gy)
-			hazard := ringHazard(ly)
+			hazard := ringHazard(at.ly)
 			switch reg.trait {
 			case catalog.TraitStormy:
 				hazard = min(5, hazard+1)
@@ -131,12 +155,12 @@ func makeGalaxy(worldSeed uint32) GeneratedUniverse {
 			sector := (gx+reach)*(2*reach+1) + gy + reach + 1
 			name := fmt.Sprintf("%s %d", clusterNames[prng.HashCoords(worldSeed, int32(gx), int32(gy), 31)%uint32(len(clusterNames))], sector)
 			count := 0
-			if density > 0.6 {
-				count = rng.Int(5, 10)
+			if at.density > 0.6 {
+				count = at.rng.Int(5, 10)
 			} else {
-				count = rng.Int(3, 6)
+				count = at.rng.Int(3, 6)
 			}
-			stars, summary := generateClusterAt(worldSeed, fmt.Sprintf("cell_%d_%d", gx, gy), name, gx, gy, x, y,
+			stars, summary := generateClusterAt(worldSeed, fmt.Sprintf("cell_%d_%d", gx, gy), name, gx, gy, at.x, at.y,
 				count, catalog.SecurityDeepVoid, hazard, reg.hazardType)
 			for _, s := range stars {
 				s.Name = fmt.Sprintf("%s %d", s.Name, sector)
@@ -153,7 +177,7 @@ func makeGalaxy(worldSeed uint32) GeneratedUniverse {
 // StarIndex finds systems by place without searching all of them.
 type StarIndex map[[2]int][]catalog.StarSystemDef
 
-func cellOf(v float64) int { return int(math.Floor(v / cellLY)) }
+func cellOf(v float64) int { return int(math.Floor(v / catalog.Rules.Galaxy.CellLY)) }
 
 func IndexStars(stars []catalog.StarSystemDef) StarIndex {
 	idx := StarIndex{}

@@ -129,6 +129,9 @@ type Store interface {
 	SaveWorldState(ctx context.Context, key, valueJSON string) error
 	LoadWorldState(ctx context.Context, key string) (string, error)
 
+	// ClearWorld deletes everything, accounts included.
+	ClearWorld(ctx context.Context) error
+
 	// Shared structures, order books, contracts, BPCs, chat
 	SaveSharedStructure(ctx context.Context, s catalog.SharedModularStructure, stateJSON string) error
 	LoadSharedStructures(ctx context.Context) ([]catalog.SharedModularStructure, error)
@@ -179,6 +182,9 @@ const (
 		key TEXT PRIMARY KEY,
 		value_json TEXT NOT NULL
 	)`
+	// Every table there is. ClearWorld empties them.
+	clearedTables = "players ledger_entries system_deltas system_discoveries shared_structures market_orders contracts bpcs chat_messages " +
+		"factions faction_members faction_diplomacy structure_sieges market_days world_state"
 	saveWorldStateSQL = `INSERT INTO world_state (key, value_json) VALUES ($1, $2)
 		ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`
 	loadWorldStateSQL = `SELECT value_json FROM world_state WHERE key = $1`

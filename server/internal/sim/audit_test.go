@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 func TestUndockOnlyMovesDockedShips(t *testing.T) {
@@ -156,6 +158,7 @@ func TestChatLimitCountsCharacters(t *testing.T) {
 func TestUnreadablePlayerIsNotReset(t *testing.T) {
 	open := storetest.New(t)
 	st := open()
+	_ = st.SaveWorldState(t.Context(), "mapVersion", strconv.Itoa(universe.MapVersion))
 	broken := `{"player": {"credits": "lots"}}`
 	_ = st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p1", Callsign: "Broken", CurrentSystemID: "core-0", StateJSON: broken})
 	w, err := NewWorld(42077, 20, st)
