@@ -21,6 +21,8 @@ Bought in the **Shipyard** tab. You can also [make a Kestrel](crafting.md#module
 | Fuel use | – | -15% | – | -20% |
 | Hazard rating | – | – | – | +1 |
 
+From above you can tell them apart by their shape: the Vesper is small with a narrow bow, the Kestrel is wide with two prongs, the Aegis has broad shoulders, and the Meridian is long and thin.
+
 What each one is for:
 
 - **Vesper**: free, quick, and you always have one.

@@ -1,5 +1,7 @@
 /** The game's pictures, as shaders. Each draws one thing from code, so there are no image files. K picks the thing. */
 
+import { isShip, shipSource } from './ship-hulls';
+
 const COMMON = `precision highp float;
 uniform vec2 R;   // size in pixels
 uniform float Q;  // half the height, in the thing's own units
@@ -113,7 +115,7 @@ export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
 // Materials: 0 light plates, 1 dark plates, 2 accent light, 3 engine, 4 rock, 5 crystal, 6 gold, 7 glass, 8 red light,
 // 9 lit windows, 10 drone plates, 11 drone metal, 12 ore metal, 13 ice, 14 dark rock, 15 hive shell
-const OBJECT = `
+const OBJECT_HELPERS = `
 vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
 float el(vec3 p,vec3 r){float k=length(p/r),j=length(p/(r*r));return k*(k-1.)/j;}
 float bx(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -124,40 +126,20 @@ float ex(float d,float z,float h){vec2 w=vec2(d,abs(z)-h);return min(max(w.x,w.y
 void E(vec2 p,vec2 i,vec2 j,inout float d,inout float s){vec2 e=j-i,w=p-i,b=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);d=min(d,dot(b,b));bvec3 c=bvec3(p.y>=i.y,p.y<j.y,e.x*w.y>e.y*w.x);if(all(c)||(!c.x&&!c.y&&!c.z))s=-s;}
 void Z(vec2 p,vec2 i,vec2 j,inout float s){float d=9.;E(p,i,j,d,s);}
 float q4(vec2 p,vec2 a,vec2 b,vec2 c,vec2 e){float d=9.,s=1.;E(p,a,b,d,s);E(p,b,c,d,s);E(p,c,e,d,s);E(p,e,a,d,s);return s*sqrt(d);}
-float q4h(vec2 p,vec2 a,vec2 b,vec2 c,vec2 e){float d=9.,s=1.;E(p,a,b,d,s);E(p,b,c,d,s);E(p,c,e,d,s);Z(p,e,a,s);return s*sqrt(d);}
 float poly(vec3 p,float sd,float r){float m=-9.;for(int i=0;i<18;i++){float f=float(i)+sd*19.;vec3 d=normalize(vec3(h1(f*1.3),h1(f*2.1+4.),h1(f*3.7+8.))-.5);m=max(m,dot(p,d)-r*(.80+.28*h1(f*5.)));}return max(m,length(p)-r*1.18);}
 float cry(vec3 p,vec3 b,vec3 d,float l,float r){d=normalize(d);p-=b;float t=dot(p,d);vec3 u=normalize(cross(d,vec3(.3,1.,.2))),v=cross(d,u);vec2 q=abs(vec2(dot(p,u),dot(p,v)));float w=r-max(t-l*.62,0.)*r/(l*.38);float hx=max(q.x*.866+q.y*.5,q.y);return max((hx-w)*.75,max(t-l,-t-.1));}
 vec2 eng(vec3 p,vec3 o,float r){p-=o;vec2 m=vec2(max(cx(p,r,.13),-cx(p+vec3(.12,0,0),r*.72,.1)),1.);return U(m,vec2(cx(p+vec3(.02,0,0),r*.7,.03),3.));}
 vec2 eye(vec2 m,vec3 p,vec3 o,float r){return U(m,vec2(length(p-o)-r,8.));}
+`;
+
+/** Every object but the ships, which are in ship-hulls.ts. */
+const THINGS = `
 vec2 map(vec3 p){vec2 m=vec2(9.,0.);
 #if K>=25&&K<34
 {vec2 q=abs(p.xy);float o=max(max(q.x,q.y)-.93,(q.x+q.y-1.62)*.707);m=vec2(ex(o,p.z+.34,.12)-.02,1.);m=U(m,vec2(ex(abs(o+.05)-.035,p.z+.20,.03),0.));}
 #endif
 #if K<12
 p.y=abs(p.y);
-#endif
-#if K==0
-m=vec2(el(p-vec3(.08,0,.03),vec3(1.25,.21,.18)),0.);
-m=U(m,vec2(ex(q4(p.xy,vec2(.45,.1),vec2(-.68,.92),vec2(-1.02,.9),vec2(-.62,.08))+.02,p.z+.02,.035)-.012,0.));
-m=U(m,vec2(ex(q4(p.xy,vec2(.1,.15),vec2(-.52,.62),vec2(-.68,.6),vec2(-.45,.15)),p.z-.035,.03),1.));
-m=U(m,vec2(cap(p,vec3(-1.08,.91,0),vec3(-.62,.93,0),.03),2.));m=U(m,eng(p,vec3(-.86,.18,.03),.13));
-m=U(m,vec2(ex(q4(p.xz,vec2(-.4,.1),vec2(-.95,.42),vec2(-1.08,.42),vec2(-.85,.08)),p.y-.22,.018),0.));m=U(m,vec2(el(p-vec3(.42,0,.14),vec3(.34,.10,.11)),7.));
-#elif K==1
-m=vec2(bx(p-vec3(-.05,0,0),vec3(.78,.27,.2),.07),0.);m=U(m,vec2(bx(p-vec3(.66,0,.1),vec3(.24,.2,.17),.06),0.));m=U(m,vec2(bx(p-vec3(.80,0,.19),vec3(.13,.15,.11),.05),7.));
-float rb=abs(fract(p.x*4.)-.5);m=U(m,vec2(bx(p-vec3(-.2,.58,0),vec3(.56,.21,.23)-.018*smoothstep(.36,.42,rb),.05),1.));m=U(m,vec2(bx(p-vec3(-.2,.58,.225),vec3(.42,.035,.02),.01),2.));
-m=U(m,vec2(cap(p,vec3(.4,.33,-.02),vec3(.92,.42,-.02),.06),1.));m=U(m,vec2(cap(p,vec3(.92,.42,-.02),vec3(1.28,.2,-.02),.045),0.));m=U(m,vec2(length(p-vec3(1.31,.18,-.02))-.07,2.));
-m=U(m,eng(p,vec3(-.9,.16,0),.15));m=U(m,eng(p,vec3(-.84,.58,0),.12));
-#elif K==2
-m=vec2(ex(q4h(p.xy,vec2(1.3,0),vec2(.22,.56),vec2(-1.02,.86),vec2(-.72,0))+abs(p.z)*.9,p.z,.13),0.);
-m=U(m,vec2(ex(q4h(p.xy,vec2(.86,0),vec2(-.02,.30),vec2(-.86,.42),vec2(-.7,0))+max(p.z-.12,0.)*1.1,p.z-.15,.12),1.));
-m=U(m,vec2(ex(q4h(p.xy,vec2(.30,0),vec2(-.15,.15),vec2(-.72,.18),vec2(-.65,0)),p.z-.29,.05),0.));
-m=U(m,vec2(cap(p,vec3(-.35,.62,.12),vec3(.95,.55,.08),.05),1.));m=U(m,vec2(cx(p-vec3(.95,.55,.08),.07,.07),2.));m=U(m,vec2(bx(p-vec3(-.3,.62,.12),vec3(.22,.1,.09),.03),0.));
-m=U(m,vec2(ex(abs(q4h(p.xy,vec2(1.02,0),vec2(.12,.44),vec2(-.9,.66),vec2(-.72,0)))-.012,p.z-.125,.012),2.));
-m=U(m,vec2(el(p-vec3(.46,0,.24),vec3(.24,.09,.08)),7.));m=U(m,eng(p,vec3(-.78,0,.05),.15));m=U(m,eng(p,vec3(-.86,.38,.0),.12));
-#elif K==3
-m=vec2(el(p-vec3(.1,0,0),vec3(1.38,.18,.16)),0.);m=U(m,vec2(ex(q4(p.xy,vec2(.95,.08),vec2(.1,.98),vec2(-.18,.98),vec2(.22,.08))+.02,p.z,.03)-.012,0.));m=U(m,vec2(ex(q4(p.xy,vec2(-.45,.08),vec2(-.86,.72),vec2(-1.05,.72),vec2(-.95,.08)),p.z,.035),1.));
-vec3 r=p-vec3(-.28,0,0);m=U(m,vec2(length(vec2(length(r.yz)-.56,r.x*.8))-.055,1.));m=U(m,vec2(length(vec2(length(r.yz)-.56,r.x-.07))-.018,2.));m=U(m,vec2(cap(r,vec3(0,.1,0),vec3(0,.55,0),.035),1.));m=U(m,vec2(cap(r,vec3(0,0,.1),vec3(0,0,.55),.035),1.));
-m=U(m,vec2(cap(p,vec3(-.16,.98,0),vec3(.12,.98,0),.028),2.));m=U(m,vec2(el(p-vec3(.72,0,.11),vec3(.3,.085,.08)),7.));m=U(m,vec2(cx(p-vec3(-1.12,0,0),.16,.18),1.));m=U(m,eng(p,vec3(-1.26,0,0),.16));
 #endif
 #if K>=4&&K<=11
 float d=9.,s=1.,th=.2;
@@ -203,9 +185,6 @@ float st=1.0472,a=mod(atan(p.y,p.x)+st*.5,st)-st*.5;vec3 q=vec3(length(p.xy)*vec
 m=vec2(cz(p,.30,.40),0.);m=U(m,vec2(cz(p-vec3(0,0,.44),.2,.1),1.));m=U(m,vec2(el(p-vec3(0,0,.52),vec3(.17)),2.));
 vec2 t=vec2(length(p.xy)-1.02,p.z);m=U(m,vec2(length(max(abs(t)-vec2(.10,.07),0.))-.03,9.));m=U(m,vec2(length(t-vec2(0.,.115))-.02,2.));
 m=U(m,vec2(bx(q-vec3(.6,0,0),vec3(.4,.05,.05),.02),1.));m=U(m,vec2(bx(q-vec3(1.22,0,0),vec3(.12,.17,.11),.03),0.));m=U(m,vec2(bx(q-vec3(1.37,0,0),vec3(.05,.07,.05),.01),2.));m=U(m,vec2(bx(q-vec3(.62,0,.1),vec3(.12,.12,.06),.02),9.));
-#elif K==13
-m=vec2(bx(p,vec3(1.15,.12,.12),.03),1.);m=U(m,vec2(bx(p-vec3(1.12,0,.06),vec3(.24,.22,.17),.06),0.));m=U(m,vec2(bx(p-vec3(1.26,0,.17),vec3(.09,.15,.08),.03),7.));float x=p.x+.18;float i=clamp(floor(x/.60+.5),-1.,1.);vec3 q=vec3(x-i*.60,abs(p.y)-.24,p.z);float rb=abs(fract(q.x*8.)-.5);
-m=U(m,vec2(bx(q,vec3(.26,.20,.21)-.014*smoothstep(.34,.42,rb),.03),mod(i+1.,2.)<.5?0.:12.));m=U(m,vec2(bx(q-vec3(0,0,.215),vec3(.18,.02,.012),.005),2.));p.y=abs(p.y);m=U(m,eng(p,vec3(-1.22,.13,0),.13));
 #elif K==14
 float a=atan(p.y,p.x);vec2 t=vec2(length(p.xy)-.92,p.z);float rg=length(max(abs(t)-vec2(.15,.10),0.))-.03;rg=max(rg,-(abs(a-2.1)-.42)*.8);rg=max(rg,.12*(n3(p*5.)-.35)-(abs(a+.9)-.25)*.6);m=vec2(rg*.7,14.);
 m=U(m,vec2(bx(p-vec3(.05,0,0),vec3(.82,.10,.09),.02)*.9,14.));m=U(m,vec2(max(length(p)-.34,-length(p-vec3(.2,.1,.35))+.26)*.8,14.));m=U(m,vec2(length(p-vec3(.05,.0,.08))-.15,5.));m=U(m,vec2(length(vec2(length(p.xy)-.92,p.z-.13))-.018+max(0.,.04-abs(sin(a*7.))*.08),5.));
@@ -283,18 +262,14 @@ else if(id==4.){b=mix(vec3(.36,.33,.31),C,.16);rg=.95;}else if(id==5.){b=C;rg=.1
 else if(id==8.){b=vec3(.5,.08,.06);e=vec3(1.,.25,.18)*1.1;}else if(id==9.){b=vec3(.56,.60,.65);}else if(id==10.){b=vec3(.60,.20,.18);rg=.38;}else if(id==11.){b=vec3(.18,.13,.15);rg=.3;}
 else if(id==12.){b=C*1.05;rg=.28;}else if(id==13.){b=mix(C,vec3(.85,.95,1.),.45);rg=.08;}else if(id==14.){b=vec3(.24,.21,.22);rg=.4;}else{b=vec3(.33,.13,.25);rg=.3;}
 if(id==9.){float a=atan(p.y,p.x)*30.;vec2 w=vec2(fract(a),p.z*9.),g=vec2(floor(a),0.);if(length(p.xy)<.9){w=vec2(fract(p.x*14.),fract(p.y*14.)-.5);g=floor(p.xy*14.);}e=vec3(1.,.82,.5)*1.1*step(.35,h2(g+2.))*step(.3,w.x)*step(w.x,.7)*step(abs(w.y),.28);}
-float pl=0.,sc=0.;
-#if K<4
-// T is how damaged the hull is: soot spreads, lights go out, and the worst holes glow.
-if(T>0.){float w=fd(p*2.3+7.),k=mix(.66,.43,T);sc=smoothstep(k,k+.05,w);b=mix(b,vec3(.06,.05,.045),sc*.92);rg=mix(rg,.9,sc);e*=1.-sc;e+=mix(vec3(1.,.22,.03),vec3(1.,.72,.3),smoothstep(k+.20,k+.28,w))*smoothstep(k+.13,k+.21,w)*T*T*1.3;}
-#endif
+float pl=0.;
 #if K<16||K>=25
 if(id==0.||id==1.||id==10.||id==9.){vec2 g=p.xy*vec2(3.2,4.4);g.x+=.37*floor(g.y);vec2 f=abs(fract(g)-.5);pl=smoothstep(0.,.02,max(f.x-.47,f.y-.465))*smoothstep(.06,.025,px);b*=1.+(h2(floor(g)+float(K))*.22-.11)*.6;if(id==0.&&h2(floor(g)+5.)>.86)b=mix(b,C*.55,.75);}
 #endif
 float spc=max(dot(n,normalize(L-rd)),0.),l=smoothstep(-.1,.9,d);vec3 dk=b*b*.62+vec3(.012,.03,.05);vec3 c=mix(dk*.55,b*.78+dk*.2,l*.75);c*=(.55+.45*ao)*(1.-pl*.35);c+=pow(spc,40.)*.45*(1.-rg);
 if(id==5.||id==13.)c=mix(b*.35,b*1.05,l)+b*pow(1.-nv,2.)*.9;
 vec3 ec=(id==4.||id==14.)?mix(C,vec3(1.),.15)*.85:id==10.||id==11.?vec3(1.,.42,.35):id==15.?C*1.1:vec3(.86,.96,1.);
-c=mix(c,ec,smoothstep(.5,1.35,cv)*.72*(1.-sc*.85))+ec*pow(1.-nv,3.)*.42+e*.95;gl_FragColor=vec4(c,1.);}
+c=mix(c,ec,smoothstep(.5,1.35,cv)*.72)+ec*pow(1.-nv,3.)*.42+e*.95;gl_FragColor=vec4(c,1.);}
 `;
 
 /** Gas clouds behind a system. V.x is 0 in the Core, 1 in the Frontier and 2 in the Deep Void. */
@@ -332,8 +307,9 @@ gl_FragColor=vec4((mix(C*C,C,s)+vec3(1.)*smoothstep(.66,.86,t)*.35)*d*f,0.);}
 `;
 
 export type ShaderName = 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
-const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL };
+const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT_HELPERS + THINGS, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL };
 
 export function shaderSource(name: ShaderName, kind: number, ring = false): string {
-  return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${BODY[name]}`;
+  const thing = OBJECT_KINDS[kind] ?? '';
+  return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${isShip(thing) && name === 'object' ? OBJECT_HELPERS + shipSource(thing) : BODY[name]}`;
 }

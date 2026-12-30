@@ -1,0 +1,157 @@
+/**
+ * The ships, called Ironclads: thick sloped armour in rising steps, with a split bow and a citadel.
+ * Each has a shape and a surface of its own, and takes the same inputs as the other objects in shaders.ts.
+ * Nose along +x, about 2.6 units long.
+ */
+export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'hauler';
+
+// Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
+/** B is a tapered block from x0 to x1 with chamfered edges, k cuts a corner off it, RB is one with round corners (e) and edges (r). */
+const HELPERS = `
+float B(vec3 p,float x0,float x1,float w0,float w1,float z0,float z1,float c){float s=(w1-w0)/(x1-x0),d=(abs(p.y)-w0-s*(p.x-x0))/sqrt(1.+s*s);d=max(d,max(p.x-x1,x0-p.x));float v=max(p.z-z1,z0-p.z);return max(max(d,v),(d+v+c)*.7071);}
+float RB(vec3 p,float x0,float x1,float w0,float w1,float h,float e,float r){float s=(w1-w0)/(x1-x0);vec2 a=vec2(abs(p.x-(x0+x1)*.5)-(x1-x0)*.5,(abs(p.y)-w0-s*(p.x-x0))/sqrt(1.+s*s))+e;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-e;a=vec2(d,abs(p.z)-h)+r;return length(max(a,0.))+min(max(a.x,a.y),0.)-r;}
+float k(float d,vec3 p,vec2 a,vec2 b,float z1,float c){vec2 e=normalize(b-a);float h=dot(vec2(p.x,abs(p.y))-a,vec2(e.y,-e.x));return max(max(d,h),(h+p.z-z1+c)*.7071);}
+vec2 noz(vec2 m,vec3 p,float x,float w,float h){m=U(m,vec2(B(p,x,x+.3,w,w+.03,-h,h,.05),1.));return U(m,vec2(B(p,x-.012,x+.1,w-.04,w-.04,-h+.04,h-.04,.03),3.));}
+// A mount of size s: a flush ring when empty, else a turret (t 0) or a mining head (t 1).
+vec2 mnt(vec2 m,vec3 p,float s,float t){p/=s;float r=length(p.xy);m=U(m,vec2(max(abs(r-.118)-.02,abs(p.z)-.022)*s,5.5));
+#if FIT==0
+return U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
+#else
+m=U(m,vec2(B(p,-.13,.11,.105,.075,-.1,.095,.045)*s,5.5));if(t>.5){m=U(m,vec2(B(p,.05,.27,.05,.035,.0,.07,.02)*s,1.));return U(m,vec2(B(p,.26,.29,.026,.026,.015,.055,.0)*s,3.));}p.y=abs(p.y)-.042;return U(m,vec2(B(p,.05,.36,.020,.020,.015,.055,.01)*s,1.));
+#endif
+}
+// A bay of half size a: a framed hatch when empty, else cargo (t 0), a fuel tank (t 1) or armour (t 2), h high.
+vec2 bay(vec2 m,vec3 p,vec2 a,float h,float t){float d=B(p,-a.x,a.x,a.y,a.y,-.03,.016,.008);m=U(m,vec2(max(d,-B(p,-a.x+.022,a.x-.022,a.y-.022,a.y-.022,-1.,1.,0.)),5.5));a-=.026;
+#if FIT==0
+return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,.004,.002),7.));
+#else
+if(t<.5)return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,.015),6.));if(t<1.5)return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*.9,min(h,.05)),8.));return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,.035),9.));
+#endif
+}
+`;
+
+interface Hull {
+  shape: string;
+  /** Sets ac (accent paint), mk (pale markings), wi (windows) and lt (running lights) at q, which is mirrored. */
+  paint: string;
+  /** Where an engine is, for its light. It is mirrored too. */
+  engine: string;
+  /** Size of the plates. Finer plates make a bigger ship. */
+  scale: number;
+}
+
+const SHIPS: Record<ShipKind, Hull> = {
+  vesper: {
+    shape: `float z=.16-.07*max(p.x-.2,0.),d=B(p,-.95,1.10,.38,.25,-.22,z,.10);d=k(d,p,vec2(1.10,.17),vec2(.96,.27),z,.09);d=max(d,-B(p,.66,1.4,.06,.09,-1.,1.,0.));m=vec2(d,0.);m=U(m,vec2(B(p,.4,.92,.13,.13,-.14,.02,.02),1.));
+d=B(p,-.86,.42,.58,.55,-.19,.08,.08);d=k(d,p,vec2(.42,.28),vec2(.06,.56),.08,.08);m=U(m,vec2(d,0.));d=B(p,-.72,.16,.45,.40,0.,.19,.07);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-1.10,-.74,.40,.47,-.24,.22,.08),0.));m=U(m,vec2(B(p,-.62,.30,.23,.14,.05,.28,.06),0.));m=U(m,vec2(B(p,-.50,-.08,.15,.11,.2,.40,.05),5.));m=noz(m,p-vec3(0,.235,0),-1.25,.20,.16);
+m=mnt(m,w-vec3(.50,0.,.142),.85,0.);m=mnt(m,w-vec3(-.92,0.,.22),.85,0.);m=bay(m,p-vec3(-.30,.325,.19),vec2(.25,.085),.05,1.);`,
+    paint: `ac=bd(q.x+q.y*.4,.58,.67);wi=max(ws(q,-.55,.45,.31),ws(q,-.7,.0,.49));mk=bd(q.x,-1.0,-.82)*bd(q.y,.30,.33);lt=li(q,vec2(.0,.53))+li(q,vec2(1.02,.17));`,
+    engine: 'vec3(-1.22,.21,0.)',
+    scale: 1,
+  },
+  aegis: {
+    shape: `float z=.20-.10*max(p.x-.4,0.),d=B(p,-1.0,1.08,.46,.36,-.26,z,.11);d=k(d,p,vec2(1.08,.24),vec2(.88,.40),z,.10);d=max(d,-B(p,.60,1.4,.10,.15,-1.,1.,0.));m=vec2(d,0.);m=U(m,vec2(B(p,.3,.88,.2,.2,-.18,.03,.02),1.));
+d=B(p,-.62,.72,.86,.80,-.21,.10,.09);d=k(d,p,vec2(.72,.38),vec2(.30,.82),.10,.09);d=k(d,p,vec2(-.38,.86),vec2(-.62,.62),.10,.09);m=U(m,vec2(d,0.));d=B(p,-.50,.46,.68,.62,0.,.20,.07);d=k(d,p,vec2(.46,.34),vec2(.20,.62),.20,.07);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-1.14,-.72,.58,.64,-.24,.23,.09),0.));m=U(m,vec2(B(p,-.80,.34,.31,.22,.1,.32,.07),0.));m=U(m,vec2(B(p,-.62,-.14,.20,.14,.25,.45,.05),5.));m=U(m,vec2(B(p,-.50,-.28,.10,.08,.4,.55,.03),5.));
+m=noz(m,p-vec3(0,.38,0),-1.24,.19,.15);m=noz(m,p,-1.22,.13,.15);
+m=mnt(m,p-vec3(.17,.49,.20),1.05,0.);m=mnt(m,p-vec3(-.93,.40,.23),.9,0.);m=bay(m,p-vec3(-.25,.49,.20),vec2(.20,.13),.06,2.);m=bay(m,w-vec3(-.96,0.,.23),vec2(.15,.20),.06,1.);`,
+    paint: `ac=bd(q.x+q.y*.95,.99,1.07)*step(.36,q.y);wi=max(ws(q,-.75,.3,.38),ws(q,-.45,.1,.75));mk=bd(q.x,-.28,-.08)*bd(q.y,.56,.60);lt=li(q,vec2(.24,.77))+li(q,vec2(1.0,.24))+li(q,vec2(-.50,.70));`,
+    engine: 'vec3(-1.22,.40,0.)',
+    scale: 1.35,
+  },
+  kestrel: {
+    shape: `float d=B(p,-1.0,.60,.74,.72,-.26,.15,.10);d=k(d,p,vec2(.60,.56),vec2(.42,.74),.15,.10);m=vec2(d,0.);vec3 q=p-vec3(0,.43,0);d=B(q,.10,1.10,.25,.19,-.24,.22-.12*max(p.x-.5,0.),.09);d=k(d,q,vec2(1.10,.02),vec2(.86,.215),.17,.08);d=max(d,dot(p.xy-vec2(1.10,.32),normalize(vec2(.7,-1.))));m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,.3,.86,.3,.3,-.22,-.04,.02),1.));m=U(m,vec2(B(p,.60,.64,.17,.17,-.1,.0,.01),3.));q=p-vec3(0,.50,0);d=B(q,-.84,.06,.17,.17,0.,.23,.07);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-.86,.34,.26,.22,.0,.27,.06),0.));m=U(m,vec2(B(p,.0,.32,.20,.15,.2,.41,.05),5.));m=U(m,vec2(B(p,-1.12,-.86,.50,.56,-.23,.22,.07),0.));m=noz(m,p-vec3(0,.26,0),-1.21,.19,.14);
+m=mnt(m,p-vec3(.56,.43,.213),.95,1.);m=mnt(m,w-vec3(-.28,0.,.27),.95,0.);m=bay(m,p-vec3(-.60,.50,.23),vec2(.19,.135),.07,0.);m=bay(m,p-vec3(-.19,.50,.23),vec2(.19,.135),.07,0.);m=bay(m,w-vec3(-.70,0.,.27),vec2(.14,.18),.05,1.);`,
+    paint: `ac=bd(q.x,.70,.78)*step(.2,q.y);wi=max(ws(q,-.75,.2,.30),ws(q,-.8,.3,.68));mk=0.;lt=li(q,vec2(1.03,.44))+li(q,vec2(-.90,.66));`,
+    engine: 'vec3(-1.22,.26,0.)',
+    scale: 1.1,
+  },
+  meridian: {
+    shape: `float z=.13-.04*max(p.x-.3,0.),d=B(p,-1.0,1.36,.22,.16,-.24,z,.07);d=k(d,p,vec2(1.36,.09),vec2(1.24,.18),z,.07);d=max(d,-B(p,1.06,1.5,.035,.05,-1.,1.,0.));m=vec2(d,0.);m=U(m,vec2(B(p,.9,1.26,.08,.08,-.14,.0,.02),1.));
+d=B(p,-1.0,.66,.33,.28,-.22,.10,.07);d=k(d,p,vec2(.66,.20),vec2(.50,.30),.10,.07);m=U(m,vec2(d,0.));d=B(p,-1.0,.06,.44,.38,-.20,.13,.08);d=k(d,p,vec2(.06,.28),vec2(-.10,.41),.13,.08);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-1.16,-.70,.44,.50,-.25,.20,.08),0.));m=U(m,vec2(B(p,-.86,.86,.17,.10,.05,.22,.05),0.));m=U(m,vec2(B(p,-.74,-.14,.14,.10,.2,.35,.05),5.));m=U(m,vec2(B(p,-.62,-.36,.08,.06,.3,.45,.03),5.));m=U(m,vec2(B(p,.40,.72,.085,.06,.2,.31,.03),5.));m=noz(m,p-vec3(0,.22,0),-1.25,.17,.13);
+m=mnt(m,w-vec3(.98,0.,.103),.75,0.);m=mnt(m,p-vec3(-.92,.34,.20),.75,0.);m=bay(m,p-vec3(.32,.235,.10),vec2(.22,.06),.06,1.);m=bay(m,p-vec3(-.36,.285,.13),vec2(.26,.085),.06,0.);m=bay(m,w-vec3(-.98,0.,.20),vec2(.13,.16),.05,1.);`,
+    paint: `ac=bd(q.x,.88,.95)+bd(q.x,-.68,-.62)*step(.24,q.y);wi=max(max(ws(q,-.6,1.05,.185),ws(q,-.6,.42,.30)),ws(q,-.65,-.15,.405));mk=bd(q.x,-1.08,-.9)*bd(q.y,.30,.33);lt=li(q,vec2(1.28,.10))+li(q,vec2(-.02,.36));`,
+    engine: 'vec3(-1.25,.22,0.)',
+    scale: 1.45,
+  },
+  hauler: {
+    shape: `float d=B(p,-1.0,.98,.44,.44,-.24,.10,.08);m=vec2(d,1.);float i=clamp(floor((p.x+.68)/.41+.5),0.,3.),x=p.x+.68-i*.41;d=B(vec3(x,p.y,p.z),-.19,.19,.50,.50,-.22,.21,.10);d=max(d,-B(p,-2.,2.,.05,.05,.15,1.,0.));m=U(m,vec2(d,0.));
+m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?1.:0.);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
+m=U(m,vec2(B(p,-1.24,-.88,.40,.48,-.24,.24,.08),0.));m=noz(m,p-vec3(0,.20,0),-1.33,.15,.14);
+m=mnt(m,p-vec3(-1.05,.29,.24),.95,0.);`,
+    paint: `ac=bd(q.x,1.12,1.17);wi=0.;mk=0.;lt=li(q,vec2(1.2,.24))+li(q,vec2(-1.,.44));`,
+    engine: 'vec3(-1.33,.20,0.)',
+    scale: 1.2,
+  },
+};
+
+const SURFACE = `
+float bd(float v,float a,float b){float s=max(.004,FW);return smoothstep(a-s,a+s,v)*smoothstep(b+s,b-s,v);}
+float ws(vec3 q,float a,float b,float y){float w=max(.010,FW*.6);return step(a,q.x)*step(q.x,b)*smoothstep(w*1.5,w*.6,abs(q.y-y))*step(.35,h1(floor(q.x*30.)*3.1+y))*smoothstep(.1,.2,fract(q.x*30.))*smoothstep(.8,.7,fract(q.x*30.));}
+float li(vec3 q,vec2 a){float d=length(q.xy-a);return smoothstep(.026,.012,d)*1.5+exp(-d*26.)*.5;}
+// Plates of many sizes: a cell is cut again and again. Gives the way to the nearest seam, and a number for the plate.
+vec2 pan(vec2 u){vec2 c=vec2(1.05,1.55)*DS;u*=c;u.x+=.37*floor(u.y);vec2 g=floor(u),f=u-g,lo=vec2(0),hi=vec2(1);float id=h2(g+.7);
+for(int i=0;i<5;i++){if(i>0&&id>.66)break;vec2 s=(hi-lo)/c;float t=.28+.44*h1(id*57.);id=h1(id*91.7+float(i));if(s.x>s.y*1.25){float x=mix(lo.x,hi.x,t);if(f.x<x)hi.x=x;else{lo.x=x;id=fract(id+.37);}}else{float y=mix(lo.y,hi.y,t);if(f.y<y)hi.y=y;else{lo.y=y;id=fract(id+.37);}}}
+vec2 e=min(f-lo,hi-f)/c;return vec2(min(e.x,e.y),id);}
+float hgt(vec2 u){vec2 a=pan(u);float h=smoothstep(0.,.010,a.x)*.007+a.y*.006;if(a.y>.93)h-=.006*step(.014,a.x)*step(.5,fract(u.x*38.));else if(a.y<.13)h-=.007*smoothstep(.016,.022,a.x);return h;}
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y*Q;float ca=cos(V.x),sa=sin(V.x),ct=cos(V.y),st=sin(V.y);mat3 M=mat3(ca,-sa,0,sa,ca,0,0,0,1)*mat3(1,0,0,0,ct,st,0,-st,ct);
+vec3 ro=M*vec3(u,3.),rd=M*vec3(0,0,-1),L=M*normalize(vec3(-.55,.62,.50)),L2=M*normalize(vec3(.75,-.55,.25));
+float far=3.36+1.4*abs(st),t=3.-.62-1.4*abs(st),mn=9.,px=FW;vec2 m;bool hit=false;for(int i=0;i<64;i++){m=map(ro+rd*t);mn=min(mn,m.x);if(m.x<.003){hit=true;break;}t+=m.x;if(t>far)break;}
+vec3 EP=ENGINE,E2=EP*vec3(1,-1,1);float g1=length(cross(EP-ro,rd)),g2=length(cross(E2-ro,rd)),gk=exp(-g1*9.)+exp(-g2*9.);
+if(!hit){float k=min(gk*.75*smoothstep(Q,Q*.8,length(u)),1.),a=smoothstep(px*1.3,0.,mn)*.75;gl_FragColor=mix(vec4(mix(C,vec3(1.),k*.4)*k,k*.3),vec4(METAL*2.2,1.),a);return;}
+float id=m.y;vec3 p=ro+rd*t,n,q=vec3(p.x,abs(p.y),p.z);{vec2 k=vec2(1,-1)*max(.003,px*.35);n=normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
+float ao=clamp(.25+.75*(map(p+n*.06).x*7.+map(p+n*.20).x*2.6),0.,1.),cv,cw=max(.018,px*.8);{vec2 k=vec2(cw,0);cv=(map(p+k.xyy).x+map(p-k.xyy).x+map(p+k.yxy).x+map(p-k.yxy).x+map(p+k.yyx).x+map(p-k.yyx).x-6.*map(p).x)/cw;}
+float sh=1.,s=.03;vec3 so=p+n*.01;if(dot(n,L)>0.)for(int i=0;i<9;i++){float d=map(so+L*s).x;sh=min(sh,d*11./s);s+=clamp(d,.03,.14);if(sh<.02||so.z+L.z*s>.6)break;}sh=clamp(sh,0.,1.);
+float fine=smoothstep(.034,.012,px),ac=0.,mk=0.,wi=0.,lt=0.,top=step(.45,n.z);vec2 uv=n.z>.45?q.xy:abs(n.y)>abs(n.x)?q.xz:q.yz;if(id==1.)uv*=2.3;vec2 pn=pan(uv);
+vec3 b=METAL,e=vec3(0);float rg=.45,wear=fd(p*vec3(3.,7.,5.)+3.),dirt=fd(p*vec3(1.6,6.,4.)+11.);
+PAINT
+if(id==1.){b=vec3(.022,.025,.030);rg=.6;ac=mk=wi=0.;}else if(id>=5.&&id<6.){b=METAL*1.6;ac=mk=0.;lt=0.;}else if(id==7.){b=METAL*.55*(.75+.5*step(.5,fract(p.x*24.)));ac=mk=wi=lt=0.;}else if(id==8.){b=vec3(.13,.135,.13);rg=.25;ac=mk=wi=lt=0.;}else if(id==9.){b=METAL*2.1*(1.-.6*smoothstep(.40,.46,abs(fract(p.x*8.)-.5)));rg=.35;ac=mk=wi=lt=0.;}else if(id==6.){b=mix(C*C,vec3(dot(C*C,vec3(.33))),.45)*.20;ac=mk=wi=0.;float r=abs(fract(p.x*17.)-.5);b*=.72+.4*smoothstep(.12,.3,r);}
+if(id!=3.&&id<7.){vec2 k=vec2(max(.004,px*.5),0);float h=hgt(uv),hx=hgt(uv+k.xy)-h,hy=hgt(uv+k.yx)-h;vec3 d=n.z>.45?vec3(hx,hy*sign(p.y),0):abs(n.y)>abs(n.x)?vec3(hx,0,hy):vec3(0,hx*sign(p.y),hy);n=normalize(n-d/k.x*(id==6.?0.:id==1.?.9:.55)*fine);
+b*=1.+(pn.y-.5)*mix(.30,.42,fine);b*=1.-smoothstep(.009,.003,pn.x)*.42*fine;if(pn.y<.13)b*=.62;}
+b=mix(b,mix(C*C,vec3(dot(C*C,vec3(.33))),.25)*.30,clamp(ac,0.,1.)*top*smoothstep(.34,.42,wear));b=mix(b,vec3(.30,.32,.33),mk*top*smoothstep(.38,.46,wear)*.8);b*=mix(.62,1.12,dirt);
+float edge=smoothstep(.35,1.3,cv);if(id!=3.)b=mix(b,b*2.1+vec3(.03),edge*smoothstep(.35,.6,wear)*.75);
+if(id>=5.&&id<5.4&&n.z<.93){float a=(abs(n.y)>abs(n.x)?q.x:q.y)*34.,z=p.z*30.;wi=step(.3,h2(vec2(floor(a),floor(z))+id))*step(.22,fract(a))*step(fract(a),.78)*step(.3,fract(z))*step(fract(z),.75);wi=mix(.30,wi,fine);}
+e+=vec3(1.,.80,.48)*wi*mix(.8,1.15,fine)*(id==1.?0.:1.);e+=mix(C,vec3(1.),.25)*lt*top;if(id==3.){b=vec3(.1);e=mix(C,vec3(1.),.55)*1.6;}
+e+=C*C*(1./(1.+pow(distance(q,EP)*7.,2.)))*.16*step(id,.5);
+float sc=0.;if(T>0.){float w=fd(p*2.3+7.),k=mix(.66,.45,T);sc=smoothstep(k,k+.05,w)*(id==3.?.4:1.);b=mix(b,vec3(.018,.016,.014),sc*.9);rg=mix(rg,.95,sc);e*=1.-sc;e+=mix(vec3(1.,.16,.02),vec3(1.,.62,.22),smoothstep(k+.20,k+.28,w))*smoothstep(k+.13,k+.21,w)*T*T*1.5;}
+float d=max(dot(n,L),0.)*sh,d2=max(dot(n,L2),0.),nv=max(dot(n,-rd),0.);vec3 H=normalize(L-rd);
+vec3 c=b*(d*vec3(2.7,2.55,2.35)+vec3(.40,.50,.64)*(.35+.65*nv)*ao*.95+d2*vec3(.40,.75,1.)*ao*1.5);c+=pow(max(dot(n,H),0.),mix(70.,14.,rg))*(1.-rg)*d*.55;c+=edge*vec3(.55,.68,.80)*(.05+.16*d)*(1.-sc)*step(id,2.9)+pow(1.-nv,4.)*vec3(.10,.15,.20)*ao;
+gl_FragColor=vec4(tone(c+e),1.);}
+`;
+
+/** A ship's shape and surface, to follow the object shader's helpers. Its mounts and bays are drawn filled, or empty if it is not `fitted`. */
+export function shipSource(kind: ShipKind, fitted = true): string {
+  const hull = SHIPS[kind];
+  return `#define METAL vec3(.062,.072,.086)
+#define ENGINE ${hull.engine}
+#define FIT ${fitted ? 1 : 0}
+#define DS ${hull.scale.toFixed(2)}
+#define FW (2.*Q/R.y)
+${HELPERS}vec2 map(vec3 p){vec3 w=p;p.y=abs(p.y);vec2 m;
+${hull.shape}
+return m;}
+${SURFACE.replace('PAINT', () => hull.paint)}`;
+}
+
+export const isShip = (kind: string): kind is ShipKind => kind in SHIPS;
+
+/** Half of each ship's outline from above, from the bow to the stern. */
+const OUTLINES: Record<ShipKind, [number, number][]> = {
+  vesper: [[0.66, 0.06], [1.1, 0.09], [1.1, 0.17], [0.96, 0.27], [0.42, 0.29], [0.06, 0.56], [-0.86, 0.58], [-1.1, 0.4], [-1.25, 0.4]],
+  kestrel: [[0.6, 0.18], [1.1, 0.32], [1.1, 0.45], [0.86, 0.64], [0.42, 0.74], [-1, 0.74], [-1.12, 0.5], [-1.21, 0.45], [-1.21, 0.07], [-1.12, 0.07]],
+  aegis: [[0.6, 0.1], [1.08, 0.14], [1.08, 0.24], [0.88, 0.4], [0.72, 0.4], [0.3, 0.82], [-0.38, 0.86], [-0.62, 0.62], [-1.14, 0.58], [-1.24, 0.57], [-1.24, 0]],
+  meridian: [[1.06, 0.035], [1.36, 0.05], [1.36, 0.09], [1.24, 0.17], [0.66, 0.2], [0.5, 0.29], [0.06, 0.29], [-0.1, 0.4], [-0.7, 0.5], [-1.16, 0.44], [-1.25, 0.39]],
+  hauler: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
+};
+
+/** Adds a ship's outline to the path, for devices that cannot draw its picture. */
+export function traceShip(ctx: CanvasRenderingContext2D, kind: ShipKind, unit: number): void {
+  const half = OUTLINES[kind];
+  for (const [x, y] of half) ctx.lineTo(x * unit, -y * unit);
+  for (const [x, y] of [...half].reverse()) ctx.lineTo(x * unit, y * unit);
+  ctx.closePath();
+}
