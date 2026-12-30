@@ -34,7 +34,8 @@ This is the most important change. Today every sale to the exchange creates new 
 |---|---|
 | Market fees | 1% to list, 3% on sale |
 | Fleet upkeep | 150 cr/hour per AI ship. [Proposed](ledger.md#running-costs): 60 and parts |
-| Outpost and colony upkeep | Not built. [Proposed](ledger.md#running-costs) |
+| Outpost and colony upkeep | Not built. Outposts will cost 60 cr/hour each after the first two, as Jack decided. [Colonies](ledger.md#expansion) are proposed. |
+| Expansion: founding and holding more colonies | Not built. The main use for wealth, [planned here](ledger.md#expansion) |
 | Insurance, research, construction | Mostly as today |
 
 **Keeping it steady (built).** Once a day the server compares the credits held per active player with a week earlier. If they grew more than 5%, the allowance drops by 10% of the normal amount. If they shrank more than 5%, it rises by the same. It stays between half and double the normal amount, and `exchange-allowance` overrides it.

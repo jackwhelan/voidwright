@@ -6,8 +6,7 @@
 
 | Status | What |
 |---|---|
-| **Decided by Jack** | Insurance pays 60%. Players need no warning of changes while the game is in development. AI fleets have a limit and running costs. |
-| **Open, waiting for Jack** | Two questions: whether to build [public works](#public-works), and whether [outposts cost upkeep](#running-costs) after the first two. This plan assumes yes to both. Without public works the growth target is out of reach until big ships and cities exist. |
+| **Decided by Jack** | Outposts cost **60 cr an hour each after a pilot's first two** (2026-12-30). Spare wealth goes mainly into **expansion**: "we have near endless space to expand". Public works, monuments and the other ideas are welcome beside it. Colonies need maintenance. Insurance pays 60%. Players need no warning of changes while the game is in development. AI fleets have a limit and running costs. |
 | **Proposed** | Everything else on this page |
 
 ## What a pilot can earn
@@ -38,10 +37,15 @@ For a pilot who plays 2 hours a day, *simulated* with one pilot and the costs on
 | Source | Common | Uncommon | Rare | Very rare |
 |---|---|---|---|---|
 | By hand, Kestrel with laser II or III, while veins last | 7,300 or 13,000 | the same, but a vein holds 30–48 | a vein holds 20–35 | a vein holds 8–15 |
-| AI miner | 160 | 120 | 80, soon limited by the deposit | Never |
-| Outpost, main ore, level 1 | 153 | 60 (153 today) | 15 (153 today) | Never |
+| AI miner | 40 (160 today) | 12 (120 today) | 4 (80 today) | Never |
+| Outpost, main ore, level 1 | 20 (153 today) | 5 (153 today) | 1.5 (153 today) | Never |
+| Outpost, fully upgraded | 49 (720 today) | 12 (720 today) | 3.7 (720 today) | Never |
 
-Outposts dig every ore equally fast today, so one on Thorium is worth 26 times one on Ferrite. The new rates follow rarity, like the mines of [colonies](colonisation.md).
+- **Why so much less.** One of today's outposts on rare ore, or a few AI miners, dig more ore value than a whole city of the [colony plan](colonisation.md) (about 29,000 cr in a 10-hour day). A fully upgraded outpost now stays just below one level 3 mine on a size 2 deposit (53, 13 and 4 an hour).
+- **Outpost upgrades give less**, or cities would lose again: each extractor level adds 30% (65% today) and each refinery level 10% (20% today). The second ore stays at 41% of the first.
+- **An outpost is still worth its 60 cr.** At level 1 it digs ore worth 300 to 400 cr an hour with its second ore. Its store now fills in 6 to 9 hours instead of one, so one visit a day is enough.
+- **An AI miner is worth its 112 cr**: it digs 500 to 750 cr of ore an hour.
+- **Ships still keep pace.** Two hours of mining by hand give about 190,000 cr of ore value, by the colony plan's count, so all the big ships are about 18 days of it out of 90. *Simulated* with a quarter of today's AI miner speed and slower outposts, one pilot reached every ship at the same pace, 5 pilots earned the same, and growth changed by one point. Those runs do not check rare ore for the big ships.
 
 ## Money coming in
 
@@ -61,7 +65,7 @@ The rule: colony wages after upkeep and the NPC pot together stay **under a quar
 |---|---|---|
 | **AI ship** | 60 cr an hour, and 1 [maintenance part](wear-and-wards.md#ai-ships) for every 4 hours of work | 150 cr an hour |
 | **Outpost** | The first two free, then 60 cr an hour each. Unpaid ones pause, without debt. | Free, without any limit |
-| **Colony** | 1 cr an hour for each building level, 40 for a governor, as in the colony plan. Your first colony always pays 100%, the second 115%, the third 130%, up to 175% for the sixth. It never takes more than that colony's wages, and follows the allowance like them. | None |
+| **Colony** | 1 cr an hour for each building level, 40 for a governor, as in the colony plan. It never takes more than that colony's wages, and follows the allowance like them. What holding many costs is under [expansion](#expansion). | None |
 | **Station** | No credits. Outside the Core each shield pylon and turret uses 1 coolant every 4 hours. Without it they work at half strength. | None |
 | **Big ships** | Fuel and wages as in the ship plan | – |
 
@@ -75,24 +79,67 @@ All of them run while you play and for 8 hours after, like the things they pay f
 
 **Yes, for what it makes, not for its wages.** A full city earns 200 to 310 cr an hour against 148 of upkeep.
 
-| Finished cities | Left each 10-hour day at the normal limit, before market fees |
+Before market fees and maintenance parts, that leaves 520 to 1,620 cr in a 10-hour day at the normal limit. What several cities leave is under [expansion](#expansion).
+
+On wages alone, one city needs 160 days to 2 years to return the 235,000 cr spent on it. What it digs is worth about 29,000 cr a day, by the colony plan, with farms, labs and a factory at the half fee on top. The exchange will not turn that into credits, because of its limit. It feeds ships, further colonies and other pilots. So the wage can stay low.
+
+## Expansion
+
+**The main use for wealth.** There is no fixed number of colonies, stations or relays. The next one is always possible, and always dearer. What each zone offers in return is in the colony plan: rare ore, rare worlds, provinces, and being first.
+
+**Two costs rise, and nothing else does:**
+
+1. **Founding.** The n-th colony costs 3,800 cr × 1.15 for each one you already have.
+2. **Administration.** The first two are free. The third costs 30 cr an hour, the fourth 60, and so on up to 180 cr for the eighth and every one after. It runs while you play and for 8 hours after, and follows the automatic allowance.
+
+Both are multiplied by **1 + light years from Cradle / 1,000**: 1.35 where the outer arms begin, 3 at the rim.
+
+| Colonies | Founding the last one | All of them | Administration, a 10-hour day |
+|---|---|---|---|
+| 1 | 3,800 cr, always | 3,800 | – |
+| 2 | 4,400 | 8,200 | – |
+| 3 | 5,000 | 13,200 | 300 |
+| 6 | 7,600 | 33,300 | 3,000 |
+| 8 | 10,100 | 52,200 | 6,300 |
+| 12 | 17,700 | 110,000 | 13,500 |
+| 20 | 54,100 | 389,000 | 27,900 |
+| 30 | 219,000 | 1,650,000 | 45,900 |
+| 50 | 3,580,000 | 27,400,000 | 81,900 |
+
+- These are prices near Cradle, at the normal selling limit. Building them up comes on top: 57,000 cr for a town and 235,000 for a city.
+- **In practice** a pilot who sells 36,000 cr a day can hold about 12 to 20 colonies. More needs other pilots as customers. The server's safety limit of 100 is far out of reach.
+- **Cryo-Catalytic Refining and Precursor Slipstream Matrix** no longer give colony places. Each takes 15% off administration, 30% together.
+- Unpaid administration is no debt. It counts as one missing need of the newest colony, under the colony plan's maintenance rules.
+- A colony that is lost or let go no longer counts, so the next one costs less.
+
+**Maintenance, checked with the rest.** The colony plan asks for 1 maintenance part a day for every 25 building levels, day and night. On top of administration that is too much. **1 part for every 40 levels** fits: 2.7 a day for a city, which is 570 cr at Cradle or 280 cr of ore, and 1 for a town. Its other prices fit as they are: repairs of up to 10 days of parts, 25% to win back a colony, half price on your own ruins.
+
+What finished cities leave in a 10-hour day, at the normal limit, after market fees:
+
+| Cities | Wages after upkeep | Parts, bought at Cradle | Administration | **Together** |
+|---|---|---|---|---|
+| 1 | 320 to 1,420 cr | -570 | – | **-250 to +850** |
+| 2 | 640 to 2,840 | -1,130 | – | **-490 to +1,710** |
+| 6 | 1,900 to 8,500 | -3,400 | -3,000 | **-4,500 to +2,100** |
+| 12 | 3,800 to 17,000 | -6,800 | -13,500 | **-16,500 to -3,300** |
+| 20 | 6,400 to 28,400 | -11,300 | -27,900 | **-32,800 to -10,800** |
+
+Parts made in your own Factory cost half as much in ore and hardly any credits. **So one or two cities can pay for themselves, and an empire takes credits out**, which is the point. Its reward is what it digs and makes, and where it is.
+
+The 15% extra upkeep for each further colony, proposed earlier, is **dropped**. It charged for the same thing twice.
+
+**Stations and relays**, counted apart from colonies:
+
+| | Rule |
 |---|---|
-| 1 | 520 to 1,620 cr |
-| 6 | 900 to 6,400 cr, where the other plans first had 11,000 to 23,000 |
+| Building | Tile prices, multiplied by the distance as above |
+| Administration | The first three are free. Each further one costs 10 cr an hour more than the last, up to 60. Tolls and market tax can pay for it. |
 
-On wages alone, one city needs 160 days to 2 years to return the 235,000 cr spent on it. Its goods are another matter. Worked out from the mine rates of the colony plan, for a city with eight level 3 mines on deposits of size 2:
+**Outposts** cost 60 cr an hour each after the first two, at any distance, and nothing more. Founding a colony turns the outpost into one, and it then pays only as a colony.
 
-| Mines | A 10-hour day | Ore value |
-|---|---|---|
-| 2 on rare ore | 350 units | 68,000 cr |
-| 3 on uncommon ore | 1,980 | 113,000 |
-| 3 on common ore | 5,280 | 69,000 |
-| **Together** | | **about 250,000 cr** |
+**Many colonies do not flood the galaxy with ore.** Each colony past the sixth digs half as much. AI haulers, at most 12, have to carry it. Twelve cities then dig about 260,000 cr of ore value a day, compared with 190,000 for two hours by hand.
 
-- The exchange will not turn that into credits, because of its limit. It feeds ships, cities and other pilots: such a city digs the ore value of a frigate in a morning, and of a flagship in about 8 days.
-- Its Factory is your own workshop, so jobs there pay the half fee.
-- So the wage can stay low. The danger is the other way: **the colony plan should check that a city's rare ore does not make mining and trading pointless.** Storage and hauling limit it, and this has not been simulated.
-- If players still feel a city does not pay, raise wages from 4 to 5 cr. One city then leaves 1,020 to 2,400 cr a day, and six leave up to 11,000. That is over the limit of a quarter of the exchange, so extra colonies would then have to cost 25% more each instead of 15%.
+**New pilots keep their room.** The colony plan holds one pilot to 2 colonies within 60 LY and keeps land free for first colonies. For stations: at most 2 for each pilot in the Core and Frontier together.
 
 ## Prices for making things
 
@@ -133,23 +180,37 @@ That is more than the 1.6 million cr at the lowest limit, and well under the 3.2
 
 Only credits were counted. Ore, data, relics and building time take the rest of the time up to the target, which is as it should be.
 
-## Public works
+## Optional extras
 
-*Open: Jack is asked whether to build this.*
+Jack is not against any of these. They come after expansion, and nobody needs them. **None makes a rich pilot stronger.**
 
-**What it is.** Each Monday the server starts one project at Cradle, such as "Relight the Vela beacon" or "Refit the rescue fleet". Everyone can give credits and goods to it, from any market. It gives pilots who own everything a reason to go on, and new pilots a way to matter: 20 plate counts.
+### Public works
+
+**What it is.** Each Monday the server starts one project at Cradle, such as "Relight the Vela beacon" or "Refit the rescue fleet". Everyone can give credits and goods to it, from any market. It brings pilots together, and lets new ones matter: 20 plate counts.
 
 | Rule | Proposal |
 |---|---|
-| Size | 15% of the credits active pilots hold, half in credits and half in goods that many can make, such as plate, frames and circuitry |
+| Size | 5% of the credits active pilots hold, half in credits and half in goods that many can make, such as plate, frames and circuitry |
 | Choice | On Friday, pilots vote for one of three |
 | Finished | A bonus for everyone for a week: 20% cheaper station fuel, 5% faster research, or longer pings. Never more income. |
 | Half finished | Half the bonus. There is no penalty. |
 | Credit | Every name is listed in the order they joined, without amounts, so nobody can buy first place. The thing itself shows at Cradle for good. |
 | Limits | At least 50 cr or one item. Nothing can be taken back. |
-| Solo | The same, sized to 15% of your own credits, a new one when the last is done |
+| Solo | The same, sized to 5% of your own credits, a new one when the last is done |
 
-**On a phone:** one card at the top of the Empire summary, with the picture, two bars, the days left and **Give**. Give offers what you hold spare, never relics, data or fitted parts.
+**On a phone:** one card in the Empire summary, with the picture, two bars, the days left and **Give**. Give offers what you hold spare, never relics, data or fitted parts.
+
+### Monuments
+
+Build something that stays on everyone's map: a beacon, a great statue, an orbital ring. The first costs **100,000 cr** and goods worth 50,000, and each further one 1.5 times as much. It carries your callsign, needs no upkeep and does nothing else. One to a system. Names come from a list, so nothing needs moderating. In solo they work the same.
+
+### Showing off
+
+Hull paint, engine trails, station styles and titles: from 2,000 to 250,000 cr, bought at any market. Never for real money without asking Jack. Never anything that changes a number.
+
+### Later: an auction
+
+One-off finds sold to the highest bidder each week, once there are enough pilots to bid.
 
 ## The growth target
 
@@ -163,25 +224,20 @@ Changes:
 - **A floor:** while active pilots hold under **60,000 cr** on average, the selling limit does not tighten. It climbs back to normal by 10 points a day.
 - **Measure over four weeks:** the report shows growth a week, averaged over the last 28 days. The daily rule keeps using 7 days.
 
-*Simulated*, credits held by each pilot, averaged by week:
+*Simulated*, 60 days. Credits held by each pilot, averaged over days 5 to 32 and days 33 to 60:
 
-| | Pilots, days | First full weeks | Last weeks | Growth, last week |
-|---|---|---|---|---|
-| Today's rules | 10, 60 | 33,000 | 205,000 | 19% |
-| Upkeep, wear and the floor, no ships yet | 5, 60 | 63,000 | 258,000 | 13% |
-| The same, and everyone gives to public works | 5, 60 | 57,000 | 114,000 | **3%** |
-| Everything, with big ships and NPC buying | 10, 60 | 62,000 | 86,000 to 130,000, up and down | 92%, just before a big purchase |
+@@TABLE@@
 
-- **The target is met only in the third row**, and there every pilot gives about a third of their spare credits a week. Real pilots will give less, so this is the best case.
-- With ships the total swings between 86,000 and 130,000 in the last four weeks. Whether it settles needs a longer run once ships exist.
-- 20 pilots for 60 days have not been tried.
-- In these runs the new costs were simply taken from wallets. Step 1 below builds them into the simulator properly.
+- **Expansion holds the target when pilots expand.** Each pilot in these runs founds a colony whenever they can, builds it into a town and later a city, and stops once administration would take 60% of their income.
+- **It fails when many don't.** With only 3 of 5 expanding, the two others piled up over 600,000 cr each. Ships, monuments and public works are there for them. An earlier run without expansion met the target only when everyone gave a third of their spare credits to public works each week.
+- **A single week says little.** It swung between -84% and +84% in these runs, as pilots save up and spend.
+- In all runs the new costs were simply taken from wallets. Distance was a fixed 1.2, goods for buildings were not counted, and maintenance parts for colonies were left out. Step 1 below does it properly.
 
-**If growth still misses**, change one thing at a time, in this order: the size of public works, colony wages, the NPC pot, and last the lowest selling limit. Never touch the shop prices of tier II.
+**If growth still misses**, change one thing at a time, in this order: administration, colony wages, the NPC pot, and last the lowest selling limit. Never touch the shop prices of tier II.
 
 ## Casual players
 
-Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. They pay nothing for two outposts, about 100 cr an hour for an AI ship, and one maintenance part an hour of flying. Nothing here can put them in debt or take anything away.
+Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. They pay nothing for two outposts, no administration for two colonies, about 100 cr an hour for an AI ship, and one maintenance part an hour of flying. Nothing here can put them in debt or take anything away.
 
 ## Relics and Grav-Forging
 
@@ -206,17 +262,19 @@ Over 90 days a pilot's share is 26 relics, against about 13 for the ships, wards
 |---|---|---|---|
 | **1** | Simulator: scripted captains and mayors who pay real costs, a 28-day measure, credits by kind of pilot, 90 days | – | The ledger still explains every credit |
 | **2** | The floor, Grav-Forging, relics, AI ship cost with [wear](wear-and-wards.md) | 1 | Shared scenario on both engines. A 20-pilot, 60-day run. |
-| **3** | Outpost upkeep, outpost rates by rarity, half fee at your own station | 1 | An unpaid outpost pauses, keeps its ore and starts again. No debt. |
-| **4** | Public works | 2 | Credits and goods given match the ledger. Restart in mid-project. Two pilots giving the last item. |
-| **5** | Colony wages and upkeep, the NPC pot | Living colonies | Six cities stay under a quarter of the exchange |
+| **3** | Outpost upkeep, new rates for outposts and AI miners, half fee at your own station | 1 | An unpaid outpost pauses, keeps its ore and starts again. No debt. |
+| **4** | Rising costs for stations and relays, with distance | 3 | Stations built before keep their place in the order. Removing one lowers the next price, and never pays more than it cost. |
+| **5** | Founding and administration of colonies, wages, upkeep, the NPC pot | Living colonies | A scripted pilot who only expands ends with fewer credits than one who stops |
+| **6** | Public works, then showing off, then monuments | 2 | Credits and goods given match the ledger. Restart in mid-project. Two pilots giving the last item. |
 
-**Data.** Rules get `fleet.upkeepPerShipHour`, `outpost.freeCount`, `outpost.upkeepPerHour`, `production.ownStationFeeShare` and `market.balance.floorCredits`. Public works is one saved world state: `{ id, week, kind, wantCredits, want, given, helpers, votes, bonusUntil }`. New commands: `GIVE_TO_WORKS { credits?, goods? }` and `VOTE_WORKS { choice }`. Everything has a safe default, so no save needs converting. When an account is deleted, its name in the list becomes "Former pilot".
+**Data.** Rules get `fleet.upkeepPerShipHour`, `outpost.freeCount`, `outpost.upkeepPerHour`, `colony.foundGrowth`, `colony.adminStep`, `colony.adminMax`, `structure.adminStep`, `holdings.distanceLY`, `production.ownStationFeeShare` and `market.balance.floorCredits`. Public works is one saved world state: `{ id, week, kind, wantCredits, want, given, helpers, votes, bonusUntil }`. New commands: `GIVE_TO_WORKS { credits?, goods? }` and `VOTE_WORKS { choice }`. Everything has a safe default, so no save needs converting. When an account is deleted, its name in the list becomes "Former pilot".
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
-| Few pilots give to public works | It is sized from what they hold, and half done still pays. If it stays under half for a month, make it smaller and move the rest to wages. |
+| Pilots stop expanding and hoard | Ships, monuments and showing off. Watch how many active pilots hold over 500,000 cr. |
+| Expansion becomes something only the rich do | The first colony always costs the same, the second hardly more, and neither has administration |
 | The floor lets a new server fill with credits | It ends at 60,000 cr each, about two days of selling |
 | Outpost upkeep feels like a tax on success | Two are free, it is shown before you build, and stopping is free |
 | The selling limit swings between 50% and 100% | Seen in every run with ships. If players notice, halve the daily step to 5 points. |

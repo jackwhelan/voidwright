@@ -58,6 +58,8 @@ The same parts repair raid damage, as the late game plan needs.
 
 **Service** works at any station with a market. It uses parts from your hold, then your warehouse there, then buys the rest from the exchange, and shows the total first. With **Field Repairs** it also works in space, only with parts from your hold and never in a fight.
 
+**Colonies use them too**, 1 a day for every 40 building levels: 1 for a town, 2.7 for a city, half as many again under a demanding governor. See [the ledger](ledger.md#expansion). That makes parts the steady trade for anyone with a Factory.
+
 ## AI ships
 
 - **1 part for every 4 hours of work.** The first draft had 2 hours, before their costs were [added up](ledger.md#running-costs).
