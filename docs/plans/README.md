@@ -66,7 +66,7 @@ Each phase is playable by itself and can be released separately.
 | **5. Production** (steps 1 and 2 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
 | **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
 | **6. Living colonies** | Much more impressive planets ([decisions](colonisation.md#more-impressive-planets)), surface building, supplies, expeditions with a crew, more events, and [NPC colonies and relays](npcs.md). | Large |
-| **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
+| **7. Late game** | Station taxes, raids, research tiers 4–5, and [much bigger ships](shipyard.md#later-much-bigger-ships). | Large |
 | **8. App stores** ([plan](app-stores.md)) | Account deletion and chat reporting (both built), a privacy policy, then Google Play and Apple's App Store. | Large |
 
 Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.

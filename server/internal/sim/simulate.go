@@ -995,11 +995,11 @@ func (r *SimulateResult) Print(out io.Writer) {
 			row("Playing time to a tier 2 drive", "never", "45-90 min", false)
 		}
 		if n := len(r.MeridianHours); n > 0 {
-			h := r.MeridianHours[n/2]
+			h := math.Round(r.MeridianHours[n/2]*10) / 10
 			row("Playing time to a Meridian", fmt.Sprintf("%.1f h", h), "8-12 h", h >= 8 && h <= 12)
 		}
 		if n := len(r.Drive3Hours); n > 0 {
-			h := r.Drive3Hours[n/2]
+			h := math.Round(r.Drive3Hours[n/2]*10) / 10
 			row("From there to a tier 3 drive", fmt.Sprintf("%.1f h", h), "4-6 h", h >= 4 && h <= 6)
 		}
 	})

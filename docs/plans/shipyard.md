@@ -74,6 +74,10 @@ Every ship becomes the same ship, built from parts, with **no stat lower than be
 4. New parts and the Freighter, balanced with the combat and economy simulators.
 5. Saved builds.
 
+## Later: much bigger ships
+
+An idea from Jack for the late game (phase 7), not designed yet. Ships should go on well past the Meridian: a long research tree with higher and higher tiers of ships, ending in massive ones on the scale of the Star Destroyers in Star Wars. To work out then: the tiers and what each is for, what they cost to build, and how something that big flies, docks and fights on a phone screen.
+
 ## What production should leave ready
 
 - Give every module and hull its own recipe, so they can become parts and chassis without new recipes. Only new parts, such as cargo holds and armour, need recipes added.

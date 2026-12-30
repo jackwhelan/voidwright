@@ -137,7 +137,7 @@ The Meridian stays the only ship that is safe everywhere. The other hulls gain r
 
 ## Research
 
-These arrive with the recipes that need them, at the usual price of their tier.
+These arrive with the recipes that need them, at the usual price of their tier. The projects on the way to a Meridian take less data than usual, see [the results](#how-we-know-it-works).
 
 | Tier | Project | Unlocks |
 |---|---|---|
@@ -187,11 +187,15 @@ After step 2, over 30 days:
 
 | Measure | 1 player | 3 players | 20 players |
 |---|---|---|---|
-| Playing time to a Meridian | 24 h | 16 h | 20 h |
-| From there to a tier III drive | 6 h | 6 h | 28 h |
-| Credits destroyed vs created | 86% | 84% | 85% |
+| Playing time to a Meridian | 12 h | 10 h | 12 h |
+| From there to a tier III drive | 14 h | 12 h | 16 h |
+| Credits destroyed vs created | 89% | 82% | 85% |
 
-**A Meridian takes about twice as long as planned.** Fetching its ore takes well under an hour. Most of the time goes into Industrial Data for the research, about 480 for the six projects, at 75 an hour of mining. The scripted players also do other things meanwhile, such as buying AI ships and looking for relics, so a player who goes straight for it should be faster. With 20 players the tier III drive waits for relics, which Grav-Forging needs. The scripted players do not sell crates to each other yet, so the third target is not measured.
+**A Meridian took 16 to 24 hours at first.** Most of that went into Industrial Data for the research, at about 75 an hour of mining, so the five projects after Basic Refining now take 150 instead of 460, and less survey and combat data.
+
+**The tier III drive is still slower than planned.** Grav-Forging kept its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
+
+The scripted players do not sell crates to each other yet, so the third target is not measured.
 
 ## Risks
 
