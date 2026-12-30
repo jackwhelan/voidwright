@@ -21091,17 +21091,550 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 11,
-      "deuterium": 9
+      "helion3": 3,
+      "deuterium": 5
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.681906,
-     "extractAccumSecondary": 0.305742,
+     "extractAccumPrimary": 0.138856,
+     "extractAccumSecondary": 0.788015,
      "taxPoolCredits": 7.800585,
      "hex": 60,
      "event": {
       "id": "broker",
       "secLeft": 13576
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 1
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.5911,
+     "extractAccumSecondary": 0.596336,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cluster-vela-1-p0": {
+     "world": "Tidal Arid",
+     "gravity": 97,
+     "temperature": 10,
+     "water": 14,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 2,
+     "habitability": 73,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    },
+    "cluster-vela-1-p1": {
+     "world": "Tidal Arid",
+     "gravity": 128,
+     "temperature": 6,
+     "water": 30,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 1,
+     "habitability": 71,
+     "traits": [
+      "magnetic_storms"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    }
+   },
+   "vaults": [],
+   "fleet": [
+    {
+     "id": "ship-1",
+     "name": "AI Auto-Miner #1",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.5,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 132
+    },
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "mining",
+     "cycleProgress": 0.505,
+     "cycleDuration": 90,
+     "cargoCapacity": 45,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 113
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "transit_back",
+     "cycleProgress": 0.5625,
+     "cycleDuration": 16,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 15,
+      "deuterium": 7
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2292
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.25,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "mining",
+     "cycleProgress": 0.032222,
+     "cycleDuration": 90,
+     "cargoCapacity": 45,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 599
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.644444,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {},
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 68
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 4,
+     "buyPrice": 23,
+     "multiplier": 1.42
+    },
+    "silicate": {
+     "sellPrice": 7,
+     "buyPrice": 40,
+     "multiplier": 1.42
+    },
+    "deuterium": {
+     "sellPrice": 10,
+     "buyPrice": 50,
+     "multiplier": 1.25
+    },
+    "helion3": {
+     "sellPrice": 32,
+     "buyPrice": 130,
+     "multiplier": 0.9
+    },
+    "aetherite": {
+     "sellPrice": 94,
+     "buyPrice": 380,
+     "multiplier": 1.15
+    },
+    "relic": {
+     "sellPrice": 333,
+     "buyPrice": 1334,
+     "multiplier": 1.15
+    },
+    "data": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_industrial": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_combat": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_precursor": {
+     "sellPrice": 66,
+     "buyPrice": 264,
+     "multiplier": 1.1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 443
+    },
+    "cluster-vela-1": {
+     "deuterium": 847,
+     "helion3": 760
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "core-0": {
+     "deuterium": {
+      "left": 284,
+      "max": 284
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 452.417778,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 217.977778,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    }
+   }
+  },
+  "hauler sent elsewhere under way": {
+   "credits": 190150,
+   "earned": 26675,
+   "cargo": {
+    "silicate": 8
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 58,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 86.02,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.5,
+    "hullDamage": 0.8,
+    "totalAssetValue": 77800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 51.877375,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 1,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 17.154407,
+     "hex": 65,
+     "event": {
+      "id": "wages",
+      "secLeft": 11961
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 52.495506,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 1,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "helion3": 11,
+      "deuterium": 9
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.652066,
+     "extractAccumSecondary": 0.293455,
+     "taxPoolCredits": 8.374727,
+     "hex": 60,
+     "event": {
+      "id": "broker",
+      "secLeft": 13549
      }
     },
     {
@@ -21213,7 +21746,7 @@
      "targetSystemId": "core-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.5,
+     "cycleProgress": 0,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
@@ -21230,12 +21763,12 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "mining",
-     "cycleProgress": 0.5,
-     "cycleDuration": 6,
+     "cycleProgress": 0.91,
+     "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 566
+     "totalUnitsMoved": 113
     },
     {
      "id": "ship-3",
@@ -21244,13 +21777,16 @@
      "homeSystemId": "cluster-vela-1",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
-     "state": "loading",
-     "cycleProgress": 0.25,
-     "cycleDuration": 4,
+     "state": "transit_back",
+     "cycleProgress": 0.27027,
+     "cycleDuration": 74,
      "cargoCapacity": 90,
-     "cargo": {},
+     "cargo": {
+      "helion3": 15,
+      "deuterium": 7
+     },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2314
+     "totalUnitsMoved": 2292
     },
     {
      "id": "ship-4",
@@ -21260,7 +21796,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -21277,7 +21813,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.482222,
+     "cycleProgress": 0.437222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
@@ -21292,7 +21828,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.644444,
+     "cycleProgress": 0.244444,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -21340,7 +21876,7 @@
      "turretDps": 0,
      "storage": {
       "ferrite": 45,
-      "silicate": 295
+      "silicate": 68
      }
     }
    ],
@@ -21409,9 +21945,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 854,
-     "helion3": 775,
-     "silicate": 226
+     "deuterium": 847,
+     "helion3": 760
     }
    },
    "allowance": 24000,
@@ -21426,13 +21961,547 @@
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.4112,
+      "left": 452.722578,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 217.977778,
+      "left": 218.217778,
+      "max": 400
+     }
+    }
+   },
+   "fuel": 110,
+   "spool": null,
+   "systemsCharted": 0,
+   "landmark": null,
+   "relays": [
+    {
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0",
+     "distanceLY": 28.267498
+    }
+   ],
+   "repairedRelays": [],
+   "markets": {
+    "core-0": {
+     "ferrite": 1.223,
+     "silicate": 1.223,
+     "deuterium": 1.223,
+     "helion3": 1.32495,
+     "aetherite": 1.29805,
+     "relic": 1.22,
+     "data": 1,
+     "data_industrial": 1,
+     "data_combat": 1,
+     "data_precursor": 1,
+     "hive_core": 1
+    },
+    "cluster-vela-0": {
+     "ferrite": 1.58776,
+     "silicate": 1.58776,
+     "deuterium": 1.41776,
+     "helion3": 1.009044,
+     "aetherite": 1.208716,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    },
+    "cluster-vela-1": {
+     "ferrite": 1.42,
+     "silicate": 1.42,
+     "deuterium": 1.25,
+     "helion3": 0.9,
+     "aetherite": 1.15,
+     "relic": 1.15,
+     "data": 1.1,
+     "data_industrial": 1.1,
+     "data_combat": 1.1,
+     "data_precursor": 1.1,
+     "hive_core": 1
+    }
+   }
+  },
+  "hauler back at work": {
+   "credits": 190175,
+   "earned": 26700,
+   "cargo": {
+    "silicate": 8
+   },
+   "hull": "meridian",
+   "equipped": {
+    "drive": "drive_t3",
+    "tank": "tank_t3",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "mining": "mining_t2",
+    "weapon": "weapon_t3"
+   },
+   "insurance": "uncharted_void",
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive"
+   ],
+   "queue": [],
+   "tuning": {
+    "ammo": "ammo_ion",
+    "auxiliary": "aux_racks"
+   },
+   "oreMined": 0,
+   "hullPoints": 58,
+   "stats": {
+    "maxHull": 290,
+    "maxShield": 195,
+    "shieldRegen": 14.375,
+    "maxSpeed": 205,
+    "turnRate": 3.6,
+    "cargoCapacity": 155,
+    "maxFuel": 420,
+    "jumpRangeLY": 63.4,
+    "scanRangeLY": 80.7,
+    "hazardRating": 2,
+    "miningYieldPerSec": 2.134688,
+    "miningRange": 155,
+    "weaponType": "lance",
+    "weaponDps": 86.02,
+    "weaponRange": 240,
+    "weaponFireInterval": 0.1,
+    "magazine": 0,
+    "fuelPerLY": 3.36,
+    "shieldDamage": 1.5,
+    "hullDamage": 0.8,
+    "totalAssetValue": 77800
+   },
+   "outposts": [
+    {
+     "buildPercent": 113,
+     "siteOutput": 152,
+     "siteGrowth": 100,
+     "morale": 51.727375,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 1,
+     "nextEventSec": 0,
+     "id": "outpost-1",
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "tier": "colony",
+     "primaryResource": "deuterium",
+     "secondaryResource": "silicate",
+     "richness": 1.18,
+     "extractorLevel": 3,
+     "refineryLevel": 1,
+     "habitatLevel": 3,
+     "defenseLevel": 1,
+     "population": 975,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "taxPoolCredits": 5.721962,
+     "hex": 65,
+     "event": {
+      "id": "wages",
+      "secLeft": 11561
+     }
+    },
+    {
+     "buildPercent": 109,
+     "siteOutput": 144,
+     "siteGrowth": 100,
+     "morale": 52.346617,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 1,
+     "nextEventSec": 0,
+     "id": "outpost-2",
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "colony",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.41,
+     "extractorLevel": 1,
+     "refineryLevel": 1,
+     "habitatLevel": 2,
+     "defenseLevel": 0,
+     "population": 722,
+     "fuelStock": 120,
+     "fuelCapacity": 120,
+     "storage": {
+      "deuterium": 2,
+      "helion3": 3
+     },
+     "storageCapacity": 480,
+     "extractAccumPrimary": 0.692822,
+     "extractAccumSecondary": 0.19259,
+     "taxPoolCredits": 16.87508,
+     "hex": 60,
+     "event": {
+      "id": "broker",
+      "secLeft": 13149
+     }
+    },
+    {
+     "buildPercent": 113,
+     "siteOutput": 100,
+     "siteGrowth": 100,
+     "morale": 70,
+     "boostPercent": 0,
+     "boostSec": 0,
+     "eventCount": 0,
+     "nextEventSec": 0,
+     "id": "outpost-3",
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "tier": "outpost",
+     "primaryResource": "helion3",
+     "secondaryResource": "deuterium",
+     "richness": 1.29,
+     "extractorLevel": 1,
+     "refineryLevel": 0,
+     "habitatLevel": 0,
+     "defenseLevel": 0,
+     "population": 0,
+     "fuelStock": 0,
+     "fuelCapacity": 0,
+     "storage": {
+      "helion3": 1,
+      "deuterium": 1
+     },
+     "storageCapacity": 240,
+     "extractAccumPrimary": 0.515746,
+     "extractAccumSecondary": 0.212366,
+     "taxPoolCredits": 0
+    }
+   ],
+   "planetInfo": {
+    "cluster-vela-1-p0": {
+     "world": "Tidal Arid",
+     "gravity": 97,
+     "temperature": 10,
+     "water": 14,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 2,
+     "habitability": 73,
+     "traits": [
+      "unstable_crust"
+     ],
+     "hiddenTraits": 0,
+     "surveyed": false
+    },
+    "cluster-vela-1-p1": {
+     "world": "Tidal Arid",
+     "gravity": 128,
+     "temperature": 6,
+     "water": 30,
+     "atmosphere": "thin",
+     "radiation": 3,
+     "stability": 1,
+     "habitability": 71,
+     "traits": [
+      "magnetic_storms"
+     ],
+     "hiddenTraits": 2,
+     "surveyed": false
+    }
+   },
+   "expedition": null,
+   "planetRecords": {
+    "core-0-p0": {
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      145,
+      121,
+      106
+     ],
+     "traitsKnown": 2
+    },
+    "cluster-vela-0-p0": {
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "epoch": 1000,
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "used": [
+      131,
+      119
+     ],
+     "traitsKnown": 2
+    }
+   },
+   "vaults": [],
+   "fleet": [
+    {
+     "id": "ship-1",
+     "name": "AI Auto-Miner #1",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "deuterium",
+     "state": "unloading",
+     "cycleProgress": 0.666667,
+     "cycleDuration": 6,
+     "cargoCapacity": 45,
+     "cargo": {
+      "deuterium": 45
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 132
+    },
+    {
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "role": "miner",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-1",
+     "resourceId": "silicate",
+     "state": "mining",
+     "cycleProgress": 0.91,
+     "cycleDuration": 90,
+     "cargoCapacity": 45,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 137
+    },
+    {
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "role": "hauler",
+     "homeSystemId": "cluster-vela-1",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "helion3",
+     "state": "transit_back",
+     "cycleProgress": 0.6875,
+     "cycleDuration": 16,
+     "cargoCapacity": 90,
+     "cargo": {
+      "helion3": 16,
+      "deuterium": 10
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2558
+    },
+    {
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "role": "hauler",
+     "homeSystemId": "core-0",
+     "targetSystemId": "core-0",
+     "resourceId": "silicate",
+     "state": "unloading",
+     "cycleProgress": 0.625,
+     "cycleDuration": 8,
+     "cargoCapacity": 90,
+     "cargo": {
+      "deuterium": 12
+     },
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "role": "miner",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "deuterium",
+     "state": "mining",
+     "cycleProgress": 0.437222,
+     "cycleDuration": 90,
+     "cargoCapacity": 45,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 623
+    },
+    {
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "role": "escort",
+     "homeSystemId": "core-0",
+     "targetSystemId": "cluster-vela-0",
+     "resourceId": "ferrite",
+     "state": "patrolling",
+     "cycleProgress": 0.133333,
+     "cycleDuration": 45,
+     "cargoCapacity": 20,
+     "cargo": {},
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "structures": [
+    {
+     "name": "Vela Relay",
+     "systemId": "cluster-vela-0",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "3,2": "relay",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {},
+     "relayRangeLY": 150
+    },
+    {
+     "name": "Vela Market",
+     "systemId": "cluster-vela-1",
+     "grid": {
+      "2,2": "core",
+      "2,1": "reactor",
+      "2,3": "reactor",
+      "2,0": "reactor",
+      "1,1": "market",
+      "3,1": "shipyard",
+      "1,2": "vault"
+     },
+     "maxShield": 200,
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "storageCapacity": 340,
+     "turretDps": 0,
+     "storage": {
+      "ferrite": 45,
+      "silicate": 92
+     }
+    }
+   ],
+   "quotes": {
+    "ferrite": {
+     "sellPrice": 4,
+     "buyPrice": 23,
+     "multiplier": 1.42
+    },
+    "silicate": {
+     "sellPrice": 7,
+     "buyPrice": 40,
+     "multiplier": 1.42
+    },
+    "deuterium": {
+     "sellPrice": 10,
+     "buyPrice": 50,
+     "multiplier": 1.25
+    },
+    "helion3": {
+     "sellPrice": 32,
+     "buyPrice": 130,
+     "multiplier": 0.9
+    },
+    "aetherite": {
+     "sellPrice": 94,
+     "buyPrice": 380,
+     "multiplier": 1.15
+    },
+    "relic": {
+     "sellPrice": 333,
+     "buyPrice": 1334,
+     "multiplier": 1.15
+    },
+    "data": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_industrial": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_combat": {
+     "sellPrice": 22,
+     "buyPrice": 88,
+     "multiplier": 1.1
+    },
+    "data_precursor": {
+     "sellPrice": 66,
+     "buyPrice": 264,
+     "multiplier": 1.1
+    },
+    "hive_core": {
+     "sellPrice": 750,
+     "buyPrice": 3000,
+     "multiplier": 1
+    }
+   },
+   "warehouses": {
+    "core-0": {
+     "relic": 27,
+     "deuterium": 1691,
+     "silicate": 563,
+     "helion3": 443
+    },
+    "cluster-vela-1": {
+     "deuterium": 942,
+     "helion3": 931
+    }
+   },
+   "allowance": 24000,
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "reserves": {
+    "core-0": {
+     "deuterium": {
+      "left": 284,
+      "max": 284
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 433.238133,
+      "max": 508
+     }
+    },
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 197.773333,
       "max": 400
      }
     }
@@ -21492,8 +22561,8 @@
    }
   },
   "lab at work": {
-   "credits": 175650,
-   "earned": 26700,
+   "credits": 175700,
+   "earned": 26750,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -21566,7 +22635,7 @@
      "buildPercent": 113,
      "siteOutput": 152,
      "siteGrowth": 100,
-     "morale": 51.6625,
+     "morale": 51.502375,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -21594,18 +22663,18 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 11.584813,
+     "taxPoolCredits": 1.042328,
      "hex": 65,
      "event": {
       "id": "wages",
-      "secLeft": 11388
+      "secLeft": 10961
      }
     },
     {
      "buildPercent": 109,
      "siteOutput": 144,
      "siteGrowth": 100,
-     "morale": 52.282222,
+     "morale": 52.123283,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -21627,17 +22696,17 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 4,
-      "deuterium": 2
+      "helion3": 8,
+      "deuterium": 3
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.70156,
-     "extractAccumSecondary": 0.137364,
-     "taxPoolCredits": 20.548317,
+     "extractAccumPrimary": 0.469849,
+     "extractAccumSecondary": 0.924307,
+     "taxPoolCredits": 4.60645,
      "hex": 60,
      "event": {
       "id": "broker",
-      "secLeft": 12976
+      "secLeft": 12549
      }
     },
     {
@@ -21666,11 +22735,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 1
+      "helion3": 2,
+      "deuterium": 1
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.279046,
-     "extractAccumSecondary": 0.526666,
+     "extractAccumPrimary": 0.805646,
+     "extractAccumSecondary": 0.155266,
      "taxPoolCredits": 0
     }
    ],
@@ -21763,12 +22833,12 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "mining",
-     "cycleProgress": 0.75,
-     "cycleDuration": 6,
+     "cycleProgress": 0.91,
+     "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 573
+     "totalUnitsMoved": 173
     },
     {
      "id": "ship-3",
@@ -21777,16 +22847,13 @@
      "homeSystemId": "cluster-vela-1",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
-     "state": "transit_back",
-     "cycleProgress": 0.75,
+     "state": "transit_out",
+     "cycleProgress": 0.4375,
      "cycleDuration": 16,
      "cargoCapacity": 90,
-     "cargo": {
-      "helion3": 16,
-      "deuterium": 11
-     },
+     "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2683
+     "totalUnitsMoved": 2954
     },
     {
      "id": "ship-4",
@@ -21796,7 +22863,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -21813,12 +22880,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.482222,
+     "cycleProgress": 0.437222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 635
+     "totalUnitsMoved": 659
     },
     {
      "id": "ship-6",
@@ -21828,7 +22895,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -21876,7 +22943,7 @@
      "turretDps": 0,
      "storage": {
       "ferrite": 45,
-      "silicate": 295
+      "silicate": 128
      }
     },
     {
@@ -21965,9 +23032,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 987,
-     "helion3": 1011,
-     "silicate": 233
+     "deuterium": 1086,
+     "helion3": 1183
     }
    },
    "allowance": 24000,
@@ -21976,13 +23042,13 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.184533,
+      "left": 404.011467,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 187.311111,
+      "left": 167.106667,
       "max": 400
      }
     }
@@ -22055,8 +23121,8 @@
    }
   },
   "refit": {
-   "credits": 175650,
-   "earned": 26700,
+   "credits": 175700,
+   "earned": 26750,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -22129,7 +23195,7 @@
      "buildPercent": 113,
      "siteOutput": 152,
      "siteGrowth": 100,
-     "morale": 51.6625,
+     "morale": 51.502375,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -22157,18 +23223,18 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 11.584813,
+     "taxPoolCredits": 1.042328,
      "hex": 65,
      "event": {
       "id": "wages",
-      "secLeft": 11388
+      "secLeft": 10961
      }
     },
     {
      "buildPercent": 109,
      "siteOutput": 144,
      "siteGrowth": 100,
-     "morale": 52.282222,
+     "morale": 52.123283,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -22190,17 +23256,17 @@
      "fuelStock": 120,
      "fuelCapacity": 120,
      "storage": {
-      "helion3": 4,
-      "deuterium": 2
+      "helion3": 8,
+      "deuterium": 3
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.70156,
-     "extractAccumSecondary": 0.137364,
-     "taxPoolCredits": 20.548317,
+     "extractAccumPrimary": 0.469849,
+     "extractAccumSecondary": 0.924307,
+     "taxPoolCredits": 4.60645,
      "hex": 60,
      "event": {
       "id": "broker",
-      "secLeft": 12976
+      "secLeft": 12549
      }
     },
     {
@@ -22229,11 +23295,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 1
+      "helion3": 2,
+      "deuterium": 1
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.279046,
-     "extractAccumSecondary": 0.526666,
+     "extractAccumPrimary": 0.805646,
+     "extractAccumSecondary": 0.155266,
      "taxPoolCredits": 0
     }
    ],
@@ -22326,12 +23393,12 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "mining",
-     "cycleProgress": 0.75,
-     "cycleDuration": 6,
+     "cycleProgress": 0.91,
+     "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 573
+     "totalUnitsMoved": 173
     },
     {
      "id": "ship-3",
@@ -22340,16 +23407,13 @@
      "homeSystemId": "cluster-vela-1",
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
-     "state": "transit_back",
-     "cycleProgress": 0.75,
+     "state": "transit_out",
+     "cycleProgress": 0.4375,
      "cycleDuration": 16,
      "cargoCapacity": 90,
-     "cargo": {
-      "helion3": 16,
-      "deuterium": 11
-     },
+     "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2683
+     "totalUnitsMoved": 2954
     },
     {
      "id": "ship-4",
@@ -22359,7 +23423,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -22376,12 +23440,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.482222,
+     "cycleProgress": 0.437222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 635
+     "totalUnitsMoved": 659
     },
     {
      "id": "ship-6",
@@ -22391,7 +23455,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -22439,7 +23503,7 @@
      "turretDps": 0,
      "storage": {
       "ferrite": 45,
-      "silicate": 295
+      "silicate": 128
      }
     },
     {
@@ -22528,9 +23592,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 987,
-     "helion3": 1011,
-     "silicate": 233
+     "deuterium": 1086,
+     "helion3": 1183
     }
    },
    "allowance": 24000,
@@ -22539,13 +23602,13 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.184533,
+      "left": 404.011467,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 187.311111,
+      "left": 167.106667,
       "max": 400
      }
     }
@@ -22618,8 +23681,8 @@
    }
   },
   "in a vault": {
-   "credits": 180450,
-   "earned": 26900,
+   "credits": 180475,
+   "earned": 26925,
    "cargo": {
     "ferrite": 25,
     "silicate": 24,
@@ -22692,7 +23755,7 @@
      "buildPercent": 113,
      "siteOutput": 152,
      "siteGrowth": 100,
-     "morale": 50.3125,
+     "morale": 50.152375,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -22720,18 +23783,18 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 7.885352,
+     "taxPoolCredits": 22.184201,
      "hex": 65,
      "event": {
       "id": "wages",
-      "secLeft": 7788
+      "secLeft": 7361
      }
     },
     {
      "buildPercent": 109,
      "siteOutput": 144,
      "siteGrowth": 100,
-     "morale": 50.942222,
+     "morale": 50.783283,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -22757,13 +23820,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 21.551868,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 5.511822,
      "hex": 60,
      "event": {
       "id": "broker",
-      "secLeft": 9376
+      "secLeft": 8949
      }
     },
     {
@@ -22792,12 +23855,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -22931,15 +23994,15 @@
      "homeSystemId": "cluster-vela-1",
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
-     "state": "mining",
-     "cycleProgress": 0.25,
+     "state": "unloading",
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "silicate": 36
+      "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -22949,14 +24012,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -22966,7 +24029,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -22983,12 +24046,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.482222,
+     "cycleProgress": 0.437222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 851
+     "totalUnitsMoved": 857
     },
     {
      "id": "ship-6",
@@ -22998,7 +24061,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -23024,7 +24087,7 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 126
+      "deuterium": 114
      },
      "relayRangeLY": 150
     },
@@ -23117,9 +24180,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -23128,13 +24190,13 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.824533,
+      "left": 232.651467,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 3.311111,
+      "left": 1.106667,
       "max": 400
      }
     }
@@ -23220,8 +24282,8 @@
    }
   },
   "vault opened": {
-   "credits": 180450,
-   "earned": 26900,
+   "credits": 180475,
+   "earned": 26925,
    "cargo": {
     "ferrite": 25,
     "silicate": 24,
@@ -23294,7 +24356,7 @@
      "buildPercent": 113,
      "siteOutput": 152,
      "siteGrowth": 100,
-     "morale": 50.3125,
+     "morale": 50.152375,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -23322,18 +24384,18 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 7.885352,
+     "taxPoolCredits": 22.184201,
      "hex": 65,
      "event": {
       "id": "wages",
-      "secLeft": 7788
+      "secLeft": 7361
      }
     },
     {
      "buildPercent": 109,
      "siteOutput": 144,
      "siteGrowth": 100,
-     "morale": 50.942222,
+     "morale": 50.783283,
      "boostPercent": 0,
      "boostSec": 0,
      "eventCount": 1,
@@ -23359,13 +24421,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 21.551868,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 5.511822,
      "hex": 60,
      "event": {
       "id": "broker",
-      "secLeft": 9376
+      "secLeft": 8949
      }
     },
     {
@@ -23394,12 +24456,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -23514,15 +24576,15 @@
      "homeSystemId": "cluster-vela-1",
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
-     "state": "mining",
-     "cycleProgress": 0.25,
+     "state": "unloading",
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
-      "silicate": 36
+      "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -23532,14 +24594,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -23549,7 +24611,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -23566,12 +24628,12 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "mining",
-     "cycleProgress": 0.482222,
+     "cycleProgress": 0.437222,
      "cycleDuration": 90,
      "cargoCapacity": 45,
      "cargo": {},
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 851
+     "totalUnitsMoved": 857
     },
     {
      "id": "ship-6",
@@ -23581,7 +24643,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -23607,7 +24669,7 @@
      "storageCapacity": 340,
      "turretDps": 0,
      "storage": {
-      "deuterium": 126
+      "deuterium": 114
      },
      "relayRangeLY": 150
     },
@@ -23700,9 +24762,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -23711,13 +24772,13 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.824533,
+      "left": 232.651467,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 3.311111,
+      "left": 1.106667,
       "max": 400
      }
     }
@@ -23803,8 +24864,8 @@
    }
   },
   "colonies ask": {
-   "credits": 174725,
-   "earned": 28675,
+   "credits": 174750,
+   "earned": 28700,
    "cargo": {
     "ferrite": 25,
     "silicate": 24,
@@ -23906,11 +24967,11 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 12.442981,
+     "taxPoolCredits": 24.880118,
      "hex": 65,
      "event": {
       "id": "wages",
-      "secLeft": 31068
+      "secLeft": 30641
      }
     },
     {
@@ -23943,13 +25004,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 17.582629,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 0.633312,
      "hex": 60,
      "event": {
       "id": "wages",
-      "secLeft": 38992
+      "secLeft": 38565
      }
     },
     {
@@ -23978,12 +25039,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -24085,14 +25146,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -24102,14 +25163,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -24119,7 +25180,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -24136,14 +25197,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -24153,7 +25214,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -24272,9 +25333,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -24283,13 +25343,13 @@
    "reserves": {
     "cluster-vela-1": {
      "silicate": {
-      "left": 398.224533,
+      "left": 508,
       "max": 508
      }
     },
     "cluster-vela-0": {
      "deuterium": {
-      "left": 64.311111,
+      "left": 50.106667,
       "max": 400
      }
     }
@@ -24375,8 +25435,8 @@
    }
   },
   "nobody answered": {
-   "credits": 159950,
-   "earned": 33000,
+   "credits": 159975,
+   "earned": 33025,
    "cargo": {
     "ferrite": 25,
     "silicate": 24,
@@ -24478,7 +25538,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -24515,13 +25575,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -24550,12 +25610,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -24657,14 +25717,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -24674,14 +25734,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -24691,7 +25751,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -24708,14 +25768,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -24725,7 +25785,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -24844,9 +25904,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -24947,8 +26006,8 @@
    }
   },
   "end": {
-   "credits": 159950,
-   "earned": 33000,
+   "credits": 159975,
+   "earned": 33025,
    "cargo": {
     "ferrite": 25,
     "silicate": 24,
@@ -25050,7 +26109,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -25087,13 +26146,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -25122,12 +26181,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -25229,14 +26288,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -25246,14 +26305,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -25263,7 +26322,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -25280,14 +26339,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -25297,7 +26356,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -25416,9 +26475,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -25519,8 +26577,8 @@
    }
   },
   "cargo dumped": {
-   "credits": 159950,
-   "earned": 33000,
+   "credits": 159975,
+   "earned": 33025,
    "cargo": {
     "ferrite": 25
    },
@@ -25619,7 +26677,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -25656,13 +26714,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -25691,12 +26749,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -25784,14 +26842,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -25801,14 +26859,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -25818,7 +26876,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -25835,14 +26893,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -25852,7 +26910,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -25971,9 +27029,8 @@
      "helion3": 443
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -27311,8 +28368,8 @@
    "beaten": true
   },
   "after encounters": {
-   "credits": 165750,
-   "earned": 38800,
+   "credits": 165775,
+   "earned": 38825,
    "cargo": {
     "ferrite": 25
    },
@@ -27411,7 +28468,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -27448,13 +28505,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -27483,12 +28540,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -27590,14 +28647,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -27607,14 +28664,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -27624,7 +28681,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -27641,14 +28698,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -27658,7 +28715,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -27780,9 +28837,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -27897,7 +28953,7 @@
   },
   "after a Hive module": {
    "credits": 19000,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {
     "hive_core": 1
    },
@@ -27996,7 +29052,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -28033,13 +29089,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -28068,12 +29124,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -28161,14 +29217,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -28178,14 +29234,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -28195,7 +29251,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -28212,14 +29268,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -28229,7 +29285,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -28351,9 +29407,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -28468,7 +29523,7 @@
   },
   "relay partly repaired": {
    "credits": 18380,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {
     "ferrite": 60
    },
@@ -28567,7 +29622,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -28604,13 +29659,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -28639,12 +29694,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -28731,14 +29786,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -28748,14 +29803,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -28765,7 +29820,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -28782,14 +29837,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -28799,7 +29854,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -28921,9 +29976,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -29067,7 +30121,7 @@
   },
   "relay repaired": {
    "credits": 18380,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -29164,7 +30218,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -29201,13 +30255,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -29236,12 +30290,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -29328,14 +30382,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -29345,14 +30399,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -29362,7 +30416,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -29379,14 +30433,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -29396,7 +30450,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -29518,9 +30572,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -29678,7 +30731,7 @@
   },
   "fling": {
    "credits": 18380,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {},
    "hull": "meridian",
    "equipped": {
@@ -29775,7 +30828,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -29812,13 +30865,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -29847,12 +30900,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -29954,14 +31007,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -29971,14 +31024,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -29988,7 +31041,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -30005,14 +31058,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -30022,7 +31075,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -30144,9 +31197,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -30309,7 +31361,7 @@
   },
   "after trading": {
    "credits": 2,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {
     "silicate": 10,
     "aetherite": 1,
@@ -30412,7 +31464,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -30449,13 +31501,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -30484,12 +31536,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -30576,14 +31628,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -30593,14 +31645,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -30610,7 +31662,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -30627,14 +31679,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -30644,7 +31696,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -30766,9 +31818,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,
@@ -30962,7 +32013,7 @@
   },
   "ping in a nebula": {
    "credits": 2,
-   "earned": 38800,
+   "earned": 38825,
    "cargo": {
     "silicate": 10,
     "aetherite": 1,
@@ -31065,7 +32116,7 @@
      "storageCapacity": 800,
      "extractAccumPrimary": 0.394485,
      "extractAccumSecondary": 0.161267,
-     "taxPoolCredits": 15.875249,
+     "taxPoolCredits": 3.312386,
      "hex": 65,
      "event": {
       "id": "illness",
@@ -31102,13 +32153,13 @@
       "deuterium": 138
      },
      "storageCapacity": 480,
-     "extractAccumPrimary": 0.26957,
-     "extractAccumSecondary": 0.477326,
-     "taxPoolCredits": 0.666122,
+     "extractAccumPrimary": 0.115183,
+     "extractAccumSecondary": 0.355063,
+     "taxPoolCredits": 7.764329,
      "hex": 60,
      "event": {
       "id": "illness",
-      "secLeft": 13024
+      "secLeft": 12597
      }
     },
     {
@@ -31137,12 +32188,12 @@
      "fuelStock": 0,
      "fuelCapacity": 0,
      "storage": {
-      "helion3": 110,
-      "deuterium": 75
+      "helion3": 109,
+      "deuterium": 76
      },
      "storageCapacity": 240,
-     "extractAccumPrimary": 0.681429,
-     "extractAccumSecondary": 0.457059,
+     "extractAccumPrimary": 0.082948,
+     "extractAccumSecondary": 0.879937,
      "taxPoolCredits": 0
     }
    ],
@@ -31259,14 +32310,14 @@
      "targetSystemId": "cluster-vela-1",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.765432,
+     "cycleProgress": 0.222222,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "silicate": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 577
+     "totalUnitsMoved": 340
     },
     {
      "id": "ship-3",
@@ -31276,14 +32327,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "helion3",
      "state": "unloading",
-     "cycleProgress": 0,
+     "cycleProgress": 0.5,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
-      "helion3": 1
+      "helion3": 12
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2880
+     "totalUnitsMoved": 3060
     },
     {
      "id": "ship-4",
@@ -31293,7 +32344,7 @@
      "targetSystemId": "core-0",
      "resourceId": "silicate",
      "state": "unloading",
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.625,
      "cycleDuration": 8,
      "cargoCapacity": 90,
      "cargo": {
@@ -31310,14 +32361,14 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "deuterium",
      "state": "unloading",
-     "cycleProgress": 0.358025,
+     "cycleProgress": 0.191358,
      "cycleDuration": 6,
      "cargoCapacity": 45,
      "cargo": {
       "deuterium": 45
      },
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1083
     },
     {
      "id": "ship-6",
@@ -31327,7 +32378,7 @@
      "targetSystemId": "cluster-vela-0",
      "resourceId": "ferrite",
      "state": "patrolling",
-     "cycleProgress": 0.977778,
+     "cycleProgress": 0.466667,
      "cycleDuration": 45,
      "cargoCapacity": 20,
      "cargo": {},
@@ -31449,9 +32500,8 @@
      "aetherite": 40
     },
     "cluster-vela-1": {
-     "deuterium": 1059,
-     "helion3": 1136,
-     "silicate": 237
+     "deuterium": 1126,
+     "helion3": 1249
     }
    },
    "allowance": 24000,

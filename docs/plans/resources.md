@@ -1,6 +1,6 @@
 # Plan: more resources, spread unevenly
 
-[Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](economy.md#4-things-to-make).
+[Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](production.md).
 
 The spread and refill times of today's 5 ores are **built**. The 8 new ores are not.
 
@@ -70,9 +70,11 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 | Cobalt | Weapons, batteries, tools |
 | Iridium | Tier 3 electronics and scanners |
 | Thorium | Reactors, tier 3 power units |
-| Voidglass | Tier 4 shields and scanners |
-| Chronite | Tier 4 drives |
-| Neutronium | One-of-a-kind tier 5 pieces |
+| Voidglass | Wards against hazard 4 |
+| Chronite | Wards against hazard 5 |
+| Neutronium | Wards against hazard 5 |
+
+The recipes are in the [production plan](production.md#recipes).
 
 ## Finding them
 
@@ -105,5 +107,4 @@ Each ore needs a use, or it is only another thing to sell. The exchange allowanc
 
 1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
 2. Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
-3. Very rare ores, their hints, and tier 4 gear.
-4. Neutronium, with tier 5.
+3. Very rare ores, their hints, and wards.

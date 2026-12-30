@@ -122,6 +122,46 @@ export function isRelayLinked(
   return Math.hypot(a.x - b.x, a.y - b.y) <= Math.min(ends.get(a.id) ?? -1, ends.get(b.id) ?? -1);
 }
 
+/** How long an AI ship takes from one system to another. */
+function fleetLegSeconds(a: StarSystemDef, b: StarSystemDef, relays: readonly RelayEnd[]): number {
+  const r = RULES.fleet;
+  const sec = r.haulerLegBaseSec + Math.hypot(a.x - b.x, a.y - b.y) * r.haulerLegPerLYSec;
+  return Math.max(r.haulerLegMinSec, Math.round(sec * (isRelayLinked(a, b, relays) ? r.haulerRelayMult : 1)));
+}
+
+/**
+ * Sends an AI ship on from wherever its last job left it, so that a new job never moves its cargo
+ * at once or skips an empty trip. A ship under way finishes that leg first.
+ */
+export function rerouteFleetShip(
+  ship: AutomatedShip,
+  homeId: string,
+  targetId: string,
+  stars: ReadonlyMap<string, StarSystemDef>,
+  relays: readonly RelayEnd[],
+): void {
+  const laden = getStorageUsed(ship.cargo) > 0;
+  const go = (state: AutomatedShip['state'], sec = ship.cycleDuration) => {
+    ship.state = state;
+    ship.cycleProgress = 0;
+    ship.cycleDuration = sec;
+  };
+  if (ship.role === 'escort') return go('patrolling');
+  let [at, to, state]: [string, string, AutomatedShip['state']] = [ship.homeSystemId, homeId, 'transit_back'];
+  if (ship.role === 'miner') {
+    if (!laden || (ship.state !== 'unloading' && ship.targetSystemId === targetId)) return go('mining');
+    [at, to, state] = [ship.targetSystemId, targetId, 'unloading'];
+  } else {
+    if (ship.state === 'transit_out' || ship.state === 'loading') at = ship.targetSystemId;
+    if (!laden) [to, state] = [targetId, 'transit_out'];
+  }
+  const underWay = ship.state === 'transit_back' || ship.state === 'transit_out' || (ship.role === 'miner' && ship.state === 'unloading');
+  let left = underWay ? Math.max(0, (1 - ship.cycleProgress) * ship.cycleDuration) : 0;
+  if (at !== to) left += fleetLegSeconds(stars.get(at)!, stars.get(to)!, relays);
+  else if (left === 0) return laden ? go('unloading', HAULER_UNLOAD_SEC) : go('loading', HAULER_LOAD_SEC); // it is there already
+  go(state, left);
+}
+
 export function isResourceMineableInSystem(resourceId: ResourceId, star: StarSystemDef): boolean {
   return isResourceMineableInSecurity(resourceId, star.security);
 }
@@ -532,11 +572,8 @@ function stepAutomatedShip(
     while (remainingDt > CYCLE_EPS && iters < MAX_SHIP_CYCLE_ITERS) {
       iters++;
       if (ship.state === 'mining') {
-        const baseDur = Math.max(
-          8,
-          Number.isFinite(ship.cycleDuration) && ship.cycleDuration > 0 ? ship.cycleDuration : MINER_CYCLE_SEC,
-        );
-        const phaseSec = baseDur / Math.max(0.1, refineBonus);
+        ship.cycleDuration = MINER_CYCLE_SEC; // some old saves hold a shorter one
+        const phaseSec = MINER_CYCLE_SEC / Math.max(0.1, refineBonus);
         const timeToFinish = Math.max(0, (1 - ship.cycleProgress) * phaseSec);
         if (remainingDt + CYCLE_EPS < timeToFinish) {
           ship.cycleProgress = Math.min(1, ship.cycleProgress + remainingDt / phaseSec);
@@ -601,15 +638,7 @@ function stepAutomatedShip(
   }
 
   if (ship.role === 'hauler') {
-    const distLY = Math.hypot(starA.x - starB.x, starA.y - starB.y);
-    const relayBoost = isRelayLinked(starA, starB, ctx.relays);
-    const legSeconds = Math.max(
-      RULES.fleet.haulerLegMinSec,
-      Math.round(
-        (RULES.fleet.haulerLegBaseSec + distLY * RULES.fleet.haulerLegPerLYSec) *
-          (relayBoost ? RULES.fleet.haulerRelayMult : 1.0),
-      ),
-    );
+    const legSeconds = fleetLegSeconds(starA, starB, ctx.relays);
 
     if (ship.state === 'idle' || ship.state === 'mining' || ship.state === 'patrolling') {
       ship.state = 'loading';

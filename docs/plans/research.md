@@ -171,7 +171,7 @@ A Grav-Forger needs aetherite from a miner, survey data from an explorer and fre
 
 1. Engine: shared data file, queue, data types and save upgrade, with the six existing projects. Done.
 2. Tiers 1–2 and the new tree screen. Done.
-3. Tier 3, alongside manufacturing.
+3. The projects production needs, listed in the [production plan](production.md#research).
 4. Tiers 4–5, once relics reappear and stations can charge taxes.
 
 Tests check that every project can be reached, that there are no circular requirements, that every unlock exists in the game, and that solo and server agree.

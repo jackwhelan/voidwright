@@ -1,0 +1,189 @@
+# Plan: production
+
+[Back to overview](README.md). Phase **5**. **Not built.** It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+
+## Goals
+
+1. Players build the best gear, and need each other's ore, goods and work.
+2. A patient player can still make everything alone, in solo too.
+3. Reaching the top is a grind with clear steps.
+4. The outer arms and far reaches become places you can live in.
+
+## Decisions made
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Does Cradle keep selling the best gear? | **No.** It stops selling tier III modules, the Aegis and the Meridian once players can build them. Everything already owned stays. Tier I and II and the Kestrel stay on sale. |
+| 2 | How do ships survive hazards 4 and 5? | **A new ward slot** that only adds hazard protection. |
+| 3 | Does gear wear out? | **Yes, gently.** Never below 70%, and it never breaks. |
+| 4 | What does insurance give back? | **Credits**, about 80% of the ship's value, instead of the ship. |
+
+## What was checked first
+
+Measured on the live map (seed 42077).
+
+| Finding | What it changes |
+|---|---|
+| **With a tier II drive you can reach only 16 systems, and none has Aetherite.** The old recipe for the tier III drive needed Aetherite. | New players would have been stuck for good. The Meridian must be buildable from Core and Frontier ore. With a tier II drive it reaches 25 systems, 2 of them with Aetherite. |
+| The old recipe for a tier III drive took 10 Aetherite, less than one asteroid. | Recipes now use more, and rarer, ore. |
+| The dearest insurance costs 90% of a ship's value. | If it pays 80%, buying it always loses money. Premiums must fall. |
+| Insurance in credits can create money: build a ship cheaply, lose it on purpose, collect. | See [insurance](#insurance). |
+| Buying tier III gear destroys a lot of credits today. | Job fees, premiums and parts must replace that. |
+
+## The ladder
+
+The rule: **nothing may need an ore that you can only reach by already owning it.** A test will walk the real map with only shop gear and fail if any step is out of reach.
+
+| Step | You have | You can reach | You can build |
+|---|---|---|---|
+| 1 | Shop gear: tier II, Kestrel | Core and Frontier, hazard 1 | Shield III, Aegis, **Meridian** |
+| 2 | Meridian, tier II drive | The nearest hazard 2 systems: Aetherite, Iridium, Thorium | **Drive III** and the rest of tier III |
+| 3 | Meridian, drive III, shield III | About 780 systems, hazard 3 | **Voidglass ward** |
+| 4 | The same, with a Voidglass ward | Outer arms, hazard 4 | **Neutronium ward** |
+| 5 | The same, with a Neutronium ward | Far reaches, hazard 5 | Everything |
+
+Step 2 has only 9 new systems, so chance alone may leave them without Iridium or Thorium. The generator must place at least one vein of each there.
+
+## Ore
+
+Five new ores arrive with the first recipes: **Carbon, Titanite, Cobalt, Iridium** and **Thorium**. Three very rare ones follow with the wards: **Voidglass, Chronite** and **Neutronium**, mined only by hand. Where they are is in the [resources plan](resources.md#the-ores).
+
+Very rare ores are placed with the server's secret, not the map seed, so nobody can look them up. A ping reports "unusual readings" without naming them.
+
+## Recipes
+
+| Refined goods | Made from | Ore value |
+|---|---|---|
+| Ferrite plate | 4 Ferrite | 32 |
+| Optical glass | 4 Silicate | 56 |
+| Coolant | 3 Deuterium | 60 |
+| Titan alloy | 3 Titanite, 4 Carbon | 175 |
+| Fusion core | 4 Helion-3, 1 coolant | 348 |
+| Aether lattice | 3 Aetherite, 1 glass | 551 |
+
+| Components | Made from | Ore value |
+|---|---|---|
+| Hull frame | 4 plate, 4 Carbon, 1 glass | 224 |
+| Circuitry | 2 glass, 1 Cobalt | 167 |
+| Maintenance parts (makes 2) | 1 plate, 1 circuitry, 1 Carbon | 209 |
+| Power unit | 1 fusion core, 1 circuitry | 515 |
+| Heavy frame | 1 hull frame, 2 alloy | 574 |
+| Reactor cell | 1 power unit, 2 Thorium | 935 |
+| Grav coil | 1 lattice, 1 power unit, 1 Iridium | 1,246 |
+
+| Finished item | Made from | Ore value | Shop price today |
+|---|---|---|---|
+| Phase-Slip Drive II | 2 power units, 2 circuitry | 1,364 | 2,400 |
+| Kestrel | 10 frames, 3 circuitry | 2,741 | 4,500 |
+| Shield III | 8 power units, 6 heavy frames, 8 circuitry | 8,900 | 14,500 |
+| Aegis | 16 heavy frames, 6 power units, 4 circuitry | 12,942 | 14,000 |
+| **Meridian** | 24 heavy frames, 12 power units, 12 circuitry | 21,960 | 28,000 |
+| **Drive III** | 6 grav coils, 2 reactor cells, 4 circuitry | 10,014 | 12,500 |
+| Tank III | 12 alloy, 2 reactor cells | 3,970 | 7,500 |
+| Scanner III | 3 grav coils, 10 circuitry | 5,408 | 9,000 |
+| Mining laser III | 3 grav coils, 3 reactor cells | 6,543 | 10,500 |
+| Weapon III | 6 reactor cells, 10 alloy, 2 grav coils | 9,852 | 16,000 |
+| **Voidglass ward** | 12 Voidglass, 4 grav coils, 6 heavy frames | 19,228 | new |
+| **Neutronium ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 | new |
+
+Other tier II modules get recipes in the same style. Tier IV modules still come from Hive cores and a tier III module.
+
+The exchange does not buy refined goods, components or modules. Making things is for yourself or other players, so it adds no new credits.
+
+## Where things are made
+
+| Place | Makes | Speed |
+|---|---|---|
+| **Rented line at Cradle** | Anything you have researched | Slow |
+| **Refinery** tile (new) | Refined goods | Fast |
+| **Assembly Plant** tile (new) | Components and modules | Fast |
+| **Shipyard** tile | Hulls | Fast |
+
+- Goods come from your hold and your warehouse in that system. Finished ones go to the warehouse.
+- Everything is paid for at the start, including a job fee of about 15% of the ore value.
+- Each player has their own line in each place, with up to 3 jobs waiting, so nobody can block anyone.
+- Jobs finish while you are offline, like research.
+- Owners of public stations can add a fee of up to 10%, which gives a well-placed factory customers.
+- Aim: minutes for refined goods, about an hour for a tier II module, and most of a day for a Meridian.
+
+## Wards
+
+A seventh slot, empty at first. It only adds to the hazard rating.
+
+| Ward | Hazard rating | Meridian with shield III | Other hulls with shield III |
+|---|---|---|---|
+| None | – | 3 | 2 |
+| Voidglass | +1 | **4** | 3 |
+| Neutronium | +2 | **5** | 4 |
+
+The Meridian stays the only ship that is safe everywhere. The other hulls gain room to follow it.
+
+## Wear
+
+- Tier II and higher modules lose about 1% of their performance for each hour of flying, down to 70%. Starter modules and hulls never wear.
+- One maintenance part restores 5% of one module, at any shop. With **Field Repairs** you can do it anywhere.
+- Hazard ratings never wear, so nobody dies in the outer arms because of upkeep.
+- Each AI ship uses 1 part for every 2 hours of work. Without parts it works at 70%, and never stops.
+- A warning shows at 80%, and one button restores everything.
+
+## Insurance
+
+- A policy pays **80% of the value** of the hull and fitted modules, wards included, straight to your wallet. You wake in the free Vesper, or can switch to another hull you own.
+- Value comes from the fixed list in the game's data. Market prices would be easy to rig.
+- Premiums roughly halve: from 12 / 28 / 48 / 70 / 90% to **6 / 14 / 24 / 35 / 45%**.
+- One claim a day. The simulator must show that losing ships on purpose never pays better than selling the ore.
+- Policies bought before the change still give back the whole ship, once.
+
+## Research
+
+These arrive with the recipes that need them, at the usual price of their tier.
+
+| Tier | Project | Unlocks |
+|---|---|---|
+| 1 | Basic Refining | Plate, glass, coolant, alloy |
+| 1 | Freight Handling | Hauler trips are shorter |
+| 2 | Component Assembly | Hull frames, circuitry, maintenance parts |
+| 2 | Light Hull Yards | Kestrel |
+| 3 | Fusion Assembly | Fusion cores, power units, tier II modules, shield III |
+| 3 | Heavy Hull Yards | Heavy frames, Aegis |
+| 3 | Explorer Hull Yards | Meridian. Moved down from tier 4, because the ladder depends on it. |
+| 3 | Anomaly Mapping | Pings point towards unusual readings |
+| 4 | Grav-Forging | Lattice, grav coils, reactor cells, the rest of tier III |
+| 4 | Deep Wards (new) | Both wards |
+
+The other tier 3 projects belong to exploring, defence, colonies and trade, and wait for phases 6 and 7.
+
+## Screens
+
+- A new **Workshop** tab: choose an item, see what you have and what is missing, and start it. "Make everything it needs" queues the steps in between.
+- Cargo, market and order lists are grouped into ore, refined goods, components and other. They would otherwise grow from 11 entries to 32.
+- Wear shows as a thin bar on each module in Fitting.
+
+## Build steps
+
+Each step is playable and released by itself.
+
+1. **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel.
+2. **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance.
+3. **Wear**: maintenance parts for ships and AI fleets.
+4. **Wards**: the 3 very rare ores, their hints, and both wards.
+5. **Simulated traders** for solo and quiet servers, if building alone turns out too lonely.
+
+Cradle stops selling in the same release that adds the recipes, never before.
+
+## How we know it works
+
+The economy simulator gets scripted builders. Besides the [usual targets](economy.md#how-we-know-it-works):
+
+| Measure | Target |
+|---|---|
+| Playing time for one player alone to a Meridian | 8–12 hours |
+| Playing time alone from there to a tier III drive | 4–6 hours |
+| Tier III gear bought from other players, with 20 online | Over half |
+| Credits destroyed vs created, without shop sales of tier III | Still 70–100% |
+
+## Risks
+
+- **A quiet server.** With two or three players, most gear is built alone. Recipes are sized for that, and step 5 helps.
+- **Complexity.** 21 new goods is a lot. The Workshop has to plan the steps for you, on a phone too.
+- **Slow start of the big gear.** Someone who has saved credits for a tier III drive when Cradle stops selling must build it. The release before should announce it in the game.

@@ -147,10 +147,12 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 	shared := make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
 	for _, st := range w.sharedStructures {
 		if st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID {
-			shared = append(shared, st)
 			if st.OwnerID == playerID {
 				ownStructs = append(ownStructs, st.ModularStructure)
+			} else {
+				st.Storage = map[catalog.ResourceID]int{} // what is in it is the owner's business
 			}
+			shared = append(shared, st)
 		}
 	}
 	relayLinks := w.relayLinksLocked(playerID)
@@ -233,6 +235,9 @@ func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {
 	}
 }
 
+// maxTargetID is longer than any ID in the game. What a pilot selects is saved and sent back.
+const maxTargetID = 100
+
 func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	var head struct {
 		Type string `json:"type"`
@@ -262,7 +267,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 
 	// Check multiplayer-only commands first
 	if handled, err := w.dispatchMultiplayerLocked(ps, head.Type, raw); handled {
-		w.savePlayerLocked(context.Background(), ps)
+		if err != nil {
+			ps.Dirty = true // refused, so the next flush is soon enough
+		} else if head.Type != "SEND_CHAT" { // which changes nothing about the player
+			w.savePlayerLocked(context.Background(), ps)
+		}
 		return err
 	}
 
@@ -297,6 +306,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			TargetID *string `json:"targetId"`
 		}
 		_ = json.Unmarshal(raw, &c)
+		if c.TargetID != nil && len(*c.TargetID) > maxTargetID {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown target."}
+		}
 		ps.Player.SelectedTargetID = c.TargetID
 	case "MOVE_TO":
 		var c struct {
@@ -315,7 +327,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			TargetID string   `json:"targetId"`
 			Radius   *float64 `json:"radius"`
 		}
-		if json.Unmarshal(raw, &c) != nil || c.TargetID == "" {
+		if json.Unmarshal(raw, &c) != nil || c.TargetID == "" || len(c.TargetID) > maxTargetID {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Missing targetId."}
 		}
 		if head.Type != "DOCK" {
@@ -1634,19 +1646,10 @@ func (w *World) reassignFleetShipLocked(ps *PlayerSession, shipID, homeID, targe
 		if err != nil {
 			return err
 		}
+		w.rerouteLocked(ps, ship, homeID, targetID)
 		ship.HomeSystemID = homeID
 		ship.TargetSystemID = targetID
 		ship.ResourceID = resolvedRes
-		ship.CycleProgress = 0
-		if ship.Role == catalog.RoleHauler && modular.ComputeStorageVolume(ship.Cargo) > 0 {
-			ship.State = "transit_back"
-		} else if ship.Role == catalog.RoleMiner {
-			ship.State = "mining"
-		} else if ship.Role == catalog.RoleHauler {
-			ship.State = "loading"
-		} else {
-			ship.State = "patrolling"
-		}
 		return nil
 	}
 	return &CmdError{Code: "INVALID_INPUT", Message: "Fleet ship not found."}

@@ -15,7 +15,7 @@ Callsigns are 2–24 letters, digits, `_` or `-`.
 
 ## Chat
 
-Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long.
+Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
 ## What you share, and what is yours
 

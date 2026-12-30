@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -215,5 +216,55 @@ func TestDatabaseTroubleLosesNothing(t *testing.T) {
 	st.down = true
 	if _, err := NewWorld(42077, 20, st); err == nil {
 		t.Error("the world opened without its contracts")
+	}
+}
+
+func TestChatIsLimited(t *testing.T) {
+	w := marketWorld(t)
+	say := func(who string) error {
+		if err := w.Dispatch(who, json.RawMessage(`{"type":"SEND_CHAT","channel":"global","text":"buy my ore"}`)); err != nil {
+			return err
+		}
+		return nil
+	}
+	for i := range 2 * chatBurst {
+		if err := say("worker"); (err == nil) != (i < chatBurst) {
+			t.Fatalf("message %d: %v", i+1, err)
+		}
+	}
+	if err := say("issuer"); err != nil {
+		t.Fatalf("one player's flood silenced another: %v", err)
+	}
+	run(w, chatEverySec+0.1, 0.05)
+	if err := say("worker"); err != nil {
+		t.Fatalf("still silent after a pause: %v", err)
+	}
+	if len(w.chat) != chatBurst+2 {
+		t.Fatalf("%d messages were kept", len(w.chat))
+	}
+}
+
+// What a player selects is saved and sent back to them, so it must not be a place to store things.
+func TestEndlessTargetIDsAreRefused(t *testing.T) {
+	w := marketWorld(t)
+	id := strings.Repeat("x", 5000)
+	for _, cmd := range []string{"SELECT_TARGET", "ORBIT", "DOCK"} {
+		refuse(t, w, "worker", fmt.Sprintf(`{"type":%q,"targetId":%q}`, cmd, id))
+	}
+}
+
+func TestOthersCannotSeeWhatIsInAStation(t *testing.T) {
+	w := marketWorld(t)
+	st := catalog.SharedModularStructure{OwnerID: "issuer", AccessMode: catalog.AccessPublic}
+	st.ID, st.SystemID, st.Storage = "s1", "core-0", map[catalog.ResourceID]int{ferrite: 7}
+	w.sharedStructures = append(w.sharedStructures, st)
+	for who, want := range map[string]int{"issuer": 7, "worker": 0} {
+		mp := w.ownSnapshotLocked(w.players[who]).Multiplayer
+		if got := mp.SharedStructures[0].Storage[ferrite]; got != want {
+			t.Errorf("%s sees %d ferrite, want %d", who, got, want)
+		}
+	}
+	if w.sharedStructures[0].Storage[ferrite] != 7 {
+		t.Error("looking at the station emptied it")
 	}
 }

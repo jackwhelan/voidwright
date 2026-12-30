@@ -16,6 +16,8 @@ import (
 const (
 	maxStructureName   = 48
 	maxBlueprintCopies = 20
+	chatBurst          = 5 // messages in a row, then one every chatEverySec
+	chatEverySec       = 3.0
 )
 
 func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw json.RawMessage) (bool, *CmdError) {
@@ -35,6 +37,11 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if text == "" || utf8.RuneCountInString(text) > 280 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Chat message must be 1-280 chars."}
 		}
+		free := math.Max(ps.chatFreeAt, w.simTime)
+		if free > w.simTime+(chatBurst-1)*chatEverySec {
+			return true, &CmdError{Code: "RATE_LIMITED", Message: "You are sending messages too fast. Wait a moment."}
+		}
+		ps.chatFreeAt = free + chatEverySec
 		ch := "system"
 		if c.Channel == "global" {
 			ch = "global"

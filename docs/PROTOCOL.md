@@ -3,8 +3,8 @@
 ## Transport Overview
 - **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
 - **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. `&map=1` says that the client makes version 1 of the galaxy map itself. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
-- **Frame Limit:** 64 KB max per WS message; server-side token-bucket rate limiter (30/s sustained, burst 60).
-- **Connections:** The server pings every 20 s and closes a connection it has not heard from for 60 s. Browsers answer by themselves. A player can have 5 connections; a sixth closes the oldest.
+- **Frame Limit:** 64 KB max per WS message, counted after unpacking it; server-side token-bucket rate limiter (30/s sustained, burst 60).
+- **Connections:** The server pings every 20 s and closes a connection it has not heard from for 60 s. Browsers answer by themselves. A player can have 5 connections; a sixth closes the oldest. An address can have 100 connections that have not signed in yet; more are closed.
 - **Sign-in limit:** `/api/auth/*` allows 20 requests in a row per network address, then one every 10 s; otherwise `429`. The address comes from `X-Forwarded-For` only when the request arrives from a loopback or private address, such as a reverse proxy.
 
 ## HTTP Endpoints

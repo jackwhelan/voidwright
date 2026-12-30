@@ -54,6 +54,7 @@ type PlayerSession struct {
 	BoardKills        []int
 	FoundNests        map[string]bool // IDs of nests they know of
 	commands          int             // counts orders, whose results are sent without delay
+	chatFreeAt        float64         // simTime by which their messages so far are paid for
 	CallWait          float64         // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
