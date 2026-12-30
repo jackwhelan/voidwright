@@ -83,7 +83,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
-| **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt. | 5 | Medium |
+| **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |
@@ -100,7 +100,7 @@ Steps 3 and 7 to 10 can move without breaking anything. If production's colony g
 | **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. The rising cost of [each further colony](expansion.md). Wards that a colony can use. A price check of [maintenance parts](maintenance.md#goods-and-credits-for-the-production-plan). |
 | **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
 | **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
-| **App stores and launch** | Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
+| **App stores and launch** | **Phone notifications, before colonies can revolt or collapse.** Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
 
 Research this phase needs. Places are those in the late game plan, which also sets the costs:
 

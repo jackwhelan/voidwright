@@ -92,7 +92,7 @@ The aim: **twenty colonies take no more time a day than three.** About 5 minutes
 
 What stays yours at any size: founding, choosing plans and specialities, stage changes, grand projects and flying to a raid.
 
-**Notifications** are for the late game and launch plans to decide. This page needs none.
+**Notifications** come from the launch plan. Only [warnings of neglect](maintenance.md#warnings) need them.
 
 ## When an owner stops playing
 

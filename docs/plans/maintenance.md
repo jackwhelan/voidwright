@@ -158,7 +158,7 @@ Someone who comes back after losing everything still has their ship, goods, cred
 | Always | "Your colonies can run 34 days without you", at the top of Empire and on the way out |
 | 7 days of parts left | "Needs you" list |
 | Each new stage | Event log and map mark |
-| 7 days before disarray, and 7 days before a loss | A notification or an email, if the player agreed to them. The launch plan decides which. |
+| 7 days before disarray, and 7 days before a loss | A notification, if the player agreed. The game keeps no email addresses. |
 
 ## On a phone
 
@@ -195,7 +195,7 @@ There is no real time in solo. Parts are used while you play, the leadership clo
 ## Small steps
 
 1. **Step 5:** parts, condition, the first three stages, days shown in Empire. Condition stops at 25, so nothing can be lost yet.
-2. **Step 6:** disarray, revolt, winning back, letting go. The clocks start at zero for everyone on that day.
+2. **Step 6:** disarray, revolt, winning back, letting go. **This waits until phone notifications work** (launch plan). Until then condition still stops at 25. The clocks start at zero for everyone on that day.
 3. **Step 9:** ruins as places to explore. Until then a collapsed colony leaves only its outline.
 4. **Step 10:** Caretaker Systems and the reserve fund.
 
