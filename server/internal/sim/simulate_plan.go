@@ -225,6 +225,7 @@ func usePlannedRules() (restore func()) {
 // simSite is a project being built. The credits are paid and the ore arrives a load at a time.
 type simSite struct {
 	project *planProject
+	goal    *planProject // the same as the pilot's plan lists it
 	need    map[catalog.ResourceID]int
 	readyAt float64 // when the yard is done, once nothing is needed
 	colony  *simColony
@@ -232,6 +233,15 @@ type simSite struct {
 
 // open pays for a project and starts its site. It is nil if the pilot has to save up first.
 func (s *simulation) open(b *simPlayer, p *planProject, reason string) *simSite {
+	goal := p
+	if share := s.opts.Plan.ShipOre; share > 0 && p.class >= 4 {
+		lighter := *p
+		lighter.hull = map[catalog.ResourceID]int{}
+		for id, n := range p.hull {
+			lighter.hull[id] = int(math.Round(float64(n) * share))
+		}
+		p = &lighter
+	}
 	ore, steps := p.bill()
 	cost := p.credits + steps*planOwnFeeShare
 	if float64(b.ps.Player.Credits) < cost+5000 {
@@ -240,7 +250,7 @@ func (s *simulation) open(b *simPlayer, p *planProject, reason string) *simSite 
 	s.pay(b, "plan_job_fees", steps*planOwnFeeShare)
 	s.pay(b, reason, p.credits)
 	b.debt += p.veins * planVeinHours * 3600
-	return &simSite{project: p, need: ore}
+	return &simSite{project: p, goal: goal, need: ore}
 }
 
 // buildBig takes the next step towards a big ship, with the same answers as build.
@@ -299,7 +309,7 @@ func (s *simulation) fillSites(b *simPlayer, rid catalog.ResourceID) {
 func (s *simulation) launch(b *simPlayer) {
 	done := func(site *simSite) bool { return site != nil && len(site.need) == 0 && s.now >= site.readyAt }
 	if done(b.yard) {
-		b.ships = append(b.ships, b.yard.project)
+		b.ships = append(b.ships, b.yard.goal)
 		b.reach(b.yard.project.name)
 		b.yard = nil
 	}
@@ -425,7 +435,11 @@ func (s *simulation) buyExtras(b *simPlayer) {
 		s.pay(b, "plan_showing_off", planShowing[n])
 		b.shown++
 	}
-	if price := 100000 * math.Pow(1.5, float64(b.monuments)); float64(b.ps.Player.Credits) > 1.5*price {
+	price := 100000 * math.Pow(1.5, float64(b.monuments))
+	if s.opts.Plan.FlatPrice {
+		price = 100000
+	}
+	if float64(b.ps.Player.Credits) > 1.5*price {
 		s.pay(b, "plan_monuments", price)
 		b.monuments++
 	}

@@ -586,7 +586,7 @@ func (s *simulation) canInvest(b *simPlayer) bool {
 	if b.goal >= len(b.kind.plan) {
 		return true
 	}
-	if b.yard != nil && b.kind.plan[b.goal].big == b.yard.project {
+	if b.yard != nil && b.kind.plan[b.goal].big == b.yard.goal {
 		return b.ps.Player.Credits > planFloorCredits // the ship is paid for
 	}
 	def, ok := catalog.ResearchTree[b.kind.plan[b.goal].research]

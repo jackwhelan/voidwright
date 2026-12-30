@@ -1,6 +1,6 @@
 # Plan: the ledger, where credits come from and go
 
-[Back to the economy](economy.md). The shared yardstick that the other plans price against. **Nothing here is built** unless marked. Numbers marked *simulated* come from a test copy of the economy simulator. The rest are estimates.
+[Back to the economy](economy.md). The shared yardstick that the other plans price against. **Nothing here is built** unless marked. Numbers marked *simulated* come from a test copy of the economy simulator. The rest are estimates. **Newer results, with ore, research and governors included, are on [the simulator's page](simulator.md).**
 
 ## Decided, proposed, open
 

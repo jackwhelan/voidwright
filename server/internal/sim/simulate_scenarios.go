@@ -28,6 +28,8 @@ type SimPlan struct {
 	Extras      bool    // public works, monuments and showing off
 	MaxColonies int     // where pilots stop by choice
 	Auger       bool    // the first big ship is the mining frigate, and fetches ore for the others
+	ShipOre     float64 // share of the planned goods in hulls from the cruiser up, 0 for all of them
+	FlatPrice   bool    // monuments always cost the same
 	Allowance   int     // fixed percentage, 0 for automatic
 }
 
@@ -59,17 +61,20 @@ func (o SimulateOptions) gap(i int) int {
 var SimPlans = []SimPlan{
 	{Name: "captain", About: "1 pilot builds up to the flagship, automatic limit", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5},
 	{Name: "captain-auger", About: "the same with the mining frigate", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5, Auger: true},
+	{Name: "captain-half", About: "the fighting frigate, with half the goods in cruisers and larger", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5, ShipOre: 0.5},
+	{Name: "captain-auger-lighter", About: "the mining frigate, with three quarters of the goods", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5, Auger: true, ShipOre: 0.75},
 	{Name: "captain-solo", About: "the same at the normal limit, as in solo", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5, Allowance: 100},
 	{Name: "captain-low", About: "the same at the lowest limit", Players: 1, Days: 150, Aims: "s", HomeParts: 0.5, Allowance: 50},
 	{Name: "captain-empire", About: "1 pilot builds big ships and colonies", Players: 1, Days: 150, Aims: "b", HomeParts: 0.5},
 	{Name: "expand", About: "5 pilots, all expanding", Players: 5, Days: 90, Aims: "e", HomeParts: 0.5},
-	{Name: "expand-20", About: "20 pilots, all expanding", Players: 20, Days: 60, Aims: "e", HomeParts: 0.5},
+	{Name: "expand-20", About: "20 pilots, all expanding", Players: 20, Days: 90, Aims: "e", HomeParts: 0.5},
 	{Name: "ships", About: "5 pilots, all building big ships", Players: 5, Days: 90, Aims: "s", HomeParts: 0.5},
 	{Name: "both", About: "5 pilots, all doing both", Players: 5, Days: 90, Aims: "b", HomeParts: 0.5},
 	{Name: "mixed", About: "5 pilots: 1 ships, 1 colonies, 2 both, 1 neither", Players: 5, Days: 90, Aims: "sebbn", HomeParts: 0.5},
 	{Name: "mixed-extras", About: "the same with public works, monuments and showing off", Players: 5, Days: 90, Aims: "sebbn", HomeParts: 0.5, Extras: true},
 	{Name: "stop", About: "5 pilots, 2 of them doing neither", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5},
 	{Name: "stop-extras", About: "the same with the extras", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5, Extras: true},
+	{Name: "stop-flat", About: "the same, with monuments that never get dearer", Players: 5, Days: 90, Aims: "eeenn", HomeParts: 0.5, Extras: true, FlatPrice: true},
 	{Name: "eight", About: "5 attentive pilots with the best cities, stopping at 8", Players: 5, Days: 90, Aims: "e", Governors: "t", Quality: 1.55, HomeParts: 0.5, MaxColonies: 8},
 	{Name: "eight-extras", About: "the same with the extras", Players: 5, Days: 90, Aims: "e", Governors: "t", Quality: 1.55, HomeParts: 0.5, MaxColonies: 8, Extras: true},
 	{Name: "parts-bought", About: "5 expanding pilots who buy every part at Cradle", Players: 5, Days: 90, Aims: "e"},
