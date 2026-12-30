@@ -4,18 +4,18 @@ import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { computeRelayLinks, isRelayLinked, isSystemInRelayNetwork } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
 import { RULES } from '../src/sim-core/rules';
-import { VoidwrightSim } from '../src/sim-core/simulation';
+import { isOldMapSave, VoidwrightSim } from '../src/sim-core/simulation';
 import type { ModularStructure, SimStateSnapshot, StarSystemDef } from '../src/sim-core/types';
-import { catchUpBelts, generateArchipelago, hydrateStarSystem, oresIn, replenishBelt } from '../src/sim-core/universe';
+import { catchUpBelts, generateArchipelago, hydrateStarSystem, oresIn, planetCount, replenishBelt } from '../src/sim-core/universe';
 
 const galaxy = generateGalaxy(42077);
 const stars = starList(galaxy);
 
 describe('the galaxy', () => {
-  it('surrounds the systems that were always there with a disc of about 21,000', () => {
-    for (const old of generateArchipelago(42077).stars.values()) expect(galaxy.stars.get(old.id)).toEqual(old);
-    expect(stars.length).toBeGreaterThan(20_000);
-    expect(stars.length).toBeLessThan(22_000);
+  it('is a disc of about 19,000 systems', () => {
+    for (const near of generateArchipelago(42077).stars.values()) expect(galaxy.stars.get(near.id)).toEqual(near);
+    expect(stars.length).toBeGreaterThan(18_000);
+    expect(stars.length).toBeLessThan(20_000);
     expect(Math.max(...stars.map((s) => s.distanceLY))).toBeLessThan(RULES.galaxy.radiusLY + 10);
     // Every direction reaches the rim.
     const rim = stars.filter((s) => s.distanceLY > 1900);
@@ -35,16 +35,52 @@ describe('the galaxy', () => {
     }
   });
 
-  it('lets the best ship reach the rim without relays, and most of the rest', () => {
-    const seen = new Set(['core-0']);
-    const queue = [galaxy.stars.get('core-0')!];
+  /** Every system that jumps of up to `ly` lead to from one, without coming nearer to Cradle Prime than `min`. */
+  const reach = (from: StarSystemDef, ly: number, min = 0) => {
+    const seen = new Set([from.id]);
+    const queue = [from];
     for (const s of queue) {
-      for (const o of starsNear(stars, s.x, s.y, 52.8)) {
-        if (!seen.has(o.id)) queue.push((seen.add(o.id), o));
+      for (const o of starsNear(stars, s.x, s.y, ly)) {
+        if (o.distanceLY >= min && !seen.has(o.id)) queue.push((seen.add(o.id), o));
       }
     }
-    expect(queue.length / stars.length).toBeGreaterThan(0.6);
-    expect(Math.max(...queue.map((s) => s.distanceLY))).toBeGreaterThan(1950);
+    return queue;
+  };
+  const home = galaxy.stars.get('core-0')!;
+
+  it('opens up with each better drive', () => {
+    const counts = [10.5, 23, 30.4, 40].map((ly) => reach(home, ly).length); // starter, tier II, with a Meridian, tier III
+    expect(counts[0]).toBe(6);
+    expect(counts[1]).toBeGreaterThan(20);
+    expect(counts[2]).toBeGreaterThan(60);
+    expect(counts[3]).toBeGreaterThan(150);
+    expect(counts[3]).toBeLessThan(400);
+    // Some Aetherite within reach before a tier III drive.
+    expect(reach(home, 30.4).filter((s) => s.security === 'DEEP_VOID' && oresIn(s).includes('aetherite')).length).toBeGreaterThan(1);
+  });
+
+  it('has four arms that join only in the middle, or for ships that jump far', () => {
+    const far = reach(home, 52.8); // a Meridian with a tier III drive
+    expect(far.length / stars.length).toBeGreaterThan(0.85);
+    expect(Math.max(...far.map((s) => s.distanceLY))).toBeGreaterThan(1950);
+    const start = far.find((s) => s.distanceLY > 700 && s.distanceLY < 720)!;
+    expect(reach(start, 46, 300).length / stars.length).toBeLessThan(0.3);
+    expect(reach(start, 52.8, 300).length / stars.length).toBeGreaterThan(0.85);
+  });
+
+  it('has 1 to 10 planets in a system, and rarely 8 or more', () => {
+    const counts = Array<number>(11).fill(0);
+    for (const s of stars) counts[planetCount(s)]++;
+    expect(counts[0]).toBe(0);
+    expect(counts.slice(1).every((n) => n > 50)).toBe(true);
+    expect(counts.slice(2, 6).reduce((a, b) => a + b) / stars.length).toBeGreaterThan(0.7);
+    expect(counts.slice(8).reduce((a, b) => a + b) / stars.length).toBeLessThan(0.05);
+    for (const s of stars.filter((_, i) => i % 40 === 0)) {
+      const { planets } = hydrateStarSystem(s);
+      expect(planets.length).toBe(planetCount(s));
+      expect(Math.max(...planets.map((p) => p.orbitRadius))).toBeLessThan(RULES.map.maxReach + 60);
+    }
+    expect(Math.max(...stars.filter((s) => s.distanceLY < 45).map(planetCount))).toBeLessThan(7);
   });
 
   it('spreads ore unevenly, but leaves Deuterium everywhere', () => {
@@ -144,5 +180,21 @@ describe('the map', () => {
     const lost = stars.at(-1)!;
     expect(listStars(snap, lost.name, new Set()).rows).toEqual([lost]);
     expect(starById(stars, lost.id)).toBe(lost);
+  });
+
+  it('finds charted systems by how many planets they have', () => {
+    const s = new VoidwrightSim(42077).getSnapshot();
+    const { rows } = listStars({ ...s, chartedSystemIds: new Set(stars.slice(0, 3000).map((o) => o.id)) }, '10 planets', new Set());
+    expect(rows.length).toBeGreaterThan(3);
+    expect(rows.every((o) => planetCount(o) === 10)).toBe(true);
+  });
+
+  it('does not load a solo game from another map', () => {
+    const save = JSON.parse(new VoidwrightSim(42077).exportSaveData()) as Record<string, unknown>;
+    expect(VoidwrightSim.fromSaveData(JSON.stringify(save))).not.toBeNull();
+    delete save.mapVersion;
+    expect(isOldMapSave(JSON.stringify(save))).toBe(true);
+    expect(VoidwrightSim.fromSaveData(JSON.stringify(save))).toBeNull();
+    expect(isOldMapSave('not a save')).toBe(false);
   });
 });

@@ -17,6 +17,8 @@ import {
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { isOldMapSave } from '../sim-core/simulation';
+import { planetCount } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
@@ -71,7 +73,7 @@ import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from 
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
-import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RouteLeg, saveBookmarks, TRAIT_INFO } from './starmap';
+import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RouteLeg, saveBookmarks, TRAIT_INFO } from './starmap';
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -274,7 +276,9 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
-      this.saveNotice = 'Your solo save could not be read. A copy was kept, and a new game has started.';
+      this.saveNotice = isOldMapSave(saved)
+        ? 'The galaxy has been redrawn, so solo starts fresh. A copy of your old save was kept.'
+        : 'Your solo save could not be read. A copy was kept, and a new game has started.';
     }
     return solo;
   }
@@ -2628,6 +2632,7 @@ export class VoidwrightApp {
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">DIST FROM CORE</div>${star.distanceLY.toFixed(1)} LY</div>
+          <div data-testid="planet-count"><div class="vw-kv-label">PLANETS</div>${snap.chartedSystemIds.has(star.id) ? planetCount(star) : 'Not charted'}</div>
           <div><div class="vw-kv-label">JUMP DIST</div>${assess.distanceLY.toFixed(1)} LY</div>
           <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
           <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
@@ -2958,7 +2963,7 @@ export class VoidwrightApp {
                 <span class="vw-dot" style="background:${dotColor}"></span>
                 <span class="vw-contact-name">${escapeHtml(star.name)}${isCur ? ' ★' : ''}${this.bookmarks.has(star.id) ? ' ⚑' : ''}</span>
               </span>
-              <span class="vw-contact-meta">${snap.chartedSystemIds.has(star.id) ? '' : 'uncharted · '}${landmarkNote(snap, star.id) ? `${landmarkNote(snap, star.id)!.label} · ` : ''}${Math.hypot(star.x - here.x, star.y - here.y).toFixed(0)} LY</span>
+              <span class="vw-contact-meta">${snap.chartedSystemIds.has(star.id) ? `${planetsLabel(star)} · ` : 'uncharted · '}${landmarkNote(snap, star.id) ? `${landmarkNote(snap, star.id)!.label} · ` : ''}${Math.hypot(star.x - here.x, star.y - here.y).toFixed(0)} LY</span>
             </button>`;
         })
         .join('') + this.starListEnd(more, rows.length);

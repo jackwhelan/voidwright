@@ -11,7 +11,7 @@ import (
 func starAt(t *testing.T, w *World, ly, angle float64) catalog.StarSystemDef {
 	t.Helper()
 	best, off := catalog.StarSystemDef{}, math.Inf(1)
-	w.starIndex.Near(ly*math.Cos(angle), ly*math.Sin(angle), 80, func(s catalog.StarSystemDef, d float64) {
+	w.starIndex.Near(ly*math.Cos(angle), ly*math.Sin(angle), 200, func(s catalog.StarSystemDef, d float64) {
 		if d < off {
 			best, off = s, d
 		}
@@ -72,7 +72,7 @@ func TestMapForOldClients(t *testing.T) {
 	for _, s := range stars {
 		known[s.ID] = true
 	}
-	if len(stars) > 1500 || !known[far.ID] || !known["cell_4_4-0"] && !known["cell_-4_-4-0"] || len(clusters) > 400 {
+	if len(stars) > 1500 || !known[far.ID] || !known["cell_-4_-4-1"] || len(clusters) > 400 {
 		t.Fatalf("%d systems in %d clusters, far one %v", len(stars), len(clusters), known[far.ID])
 	}
 }

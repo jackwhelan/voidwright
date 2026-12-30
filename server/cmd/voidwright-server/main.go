@@ -50,6 +50,10 @@ func openStore(ctx context.Context, driver, path, url string) (store.Store, erro
 	return nil, fmt.Errorf("unknown DB_DRIVER %q: use sqlite or postgres", driver)
 }
 
+func configuredStore(ctx context.Context) (store.Store, error) {
+	return openStore(ctx, envOr("DB_DRIVER", "sqlite"), envOr("DB_PATH", "./voidwright.db"), os.Getenv("DATABASE_URL"))
+}
+
 func main() {
 	if len(os.Args) > 1 {
 		baseURL := "http://127.0.0.1:" + envOr("PORT", "8080")
@@ -63,8 +67,6 @@ func main() {
 	slog.SetDefault(logger)
 	port := envOr("PORT", "8080")
 	driver := envOr("DB_DRIVER", "sqlite")
-	dbPath := envOr("DB_PATH", "./voidwright.db")
-	dbURL := os.Getenv("DATABASE_URL")
 	worldSeed := uint32(envIntOr("WORLD_SEED", int(catalog.DefaultWorldSeed)))
 	tickHz := envIntOr("TICK_HZ", 20)
 	shardName := envOr("SHARD_NAME", "Voidwright Shard 1")
@@ -76,7 +78,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	st, err := openStore(context.Background(), driver, dbPath, dbURL)
+	st, err := configuredStore(context.Background())
 	if err != nil {
 		logger.Error("failed to open store", "driver", driver, "err", err)
 		os.Exit(1)

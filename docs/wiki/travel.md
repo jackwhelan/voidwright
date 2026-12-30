@@ -1,6 +1,8 @@
 # Space and travel
 
-The galaxy is a disc with four spiral arms, **2,000 light years (LY)** from the middle to the rim. It has about **21,000 systems** in 3,000 clusters, and Cradle Prime is at the centre. Clusters are separated by empty stretches called **Void Gulfs**. They sit close together in the middle and along the arms, and the gaps between the arms are wide.
+The galaxy is a disc with four spiral arms, **2,000 light years (LY)** from the middle to the rim. It has about **19,000 systems** in 2,900 clusters, and Cradle Prime is at the centre. Clusters are separated by empty stretches called **Void Gulfs**. The arms part about 130 LY from Cradle, and they are the way out: clusters sit close together along them, with almost nothing in between.
+
+**Changing arms is hard.** You can go back to the middle and out again, build or repair [relays](#jump-relays), or cross where a thin string of clusters spans the gap. There is one between each pair of arms, 560 to 1,500 LY out. The hops there are long: you need a Meridian with a tier III drive.
 
 ## Zones
 
@@ -8,10 +10,10 @@ The galaxy is a disc with four spiral arms, **2,000 light years (LY)** from the 
 |---|---|---|---|---|
 | **Core** | 6 | 0–8 LY | None | Ferrite, Silicate, Deuterium. No drones. |
 | **Frontier** (Vela Reach, Kestrel Rim) | 10 | 22–34 LY | 1, radiation | Helion-3 in most systems, a few relics, 1–6 drones a system |
-| **Deep Void**, near (Ashen Drift and parts of Cygnus Hollow) | 13 | 35–63 LY | 2, grav-shear | A Sentinel and 1–6 others a system, and Aetherite in a few |
-| **Deep Void**, far | about 770 | Up to 350 LY | 3 | The same, with stronger groups of drones |
-| **Outer arms** | about 4,800 | 350–1,000 LY | 4 | Aetherite a little more often. Usually two Sentinels in a group. |
-| **Far reaches** | about 15,000 | 1,000 LY to the rim | 5 | Aetherite in a third of systems. Up to three Sentinels in a group. |
+| **Deep Void**, near (Ashen Drift and the five clusters next to it) | 28 | 35–57 LY | 2, grav-shear | A Sentinel and 1–8 others a system, and Aetherite in a few |
+| **Deep Void**, far | about 580 | Up to 350 LY | 3 | The same, with stronger groups of drones |
+| **Outer arms** | about 4,400 | 350–1,000 LY | 4 | Aetherite a little more often. Usually two Sentinels in a group. |
+| **Far reaches** | about 14,000 | 1,000 LY to the rim | 5 | Aetherite in a third of systems. Up to three Sentinels in a group. |
 
 You can fly anywhere from the first day, but **no ship is fully protected past 350 LY yet**. [Which ores a system has](mining.md#where-ore-is) differs from one to the next.
 
@@ -19,7 +21,7 @@ The six Core systems are Cradle Prime, Anvil Belt, Ochre Gate, Loom Reach, Skerr
 
 ## Regions
 
-Beyond the first 82 clusters, the galaxy is divided into regions about 130 LY wide. Each has a name and a character, which the map shows once you have charted a system there:
+Beyond the first 79 clusters, the galaxy is divided into regions about 130 LY wide. Each has a name and a character, which the map shows once you have charted a system there:
 
 | Region | What is different |
 |---|---|
@@ -32,7 +34,7 @@ Beyond the first 82 clusters, the galaxy is divided into regions about 130 LY wi
 
 ## Landmarks
 
-Past 63 LY from Cradle, some systems have something special. A ping or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
+Past 60 LY from Cradle, some systems have something special. A ping or a visit finds it, and from then on the map marks it. A bar at the top of the screen shows it when you are there. To find the nearest ones you know, search the list beside the map for "black hole", "trader" or "relay".
 
 ### Black holes
 
@@ -49,7 +51,7 @@ A system within your own range is an ordinary jump and costs no hull.
 
 ### Dead relays
 
-About 385 relays, built by the Precursors, have stopped working. **Repair one and it works for every pilot, for good and free of charge.** Anyone can help. Fly close, press **Repair**, then **Give what it needs**. It takes everything useful from your hold, and you can come back with more. The relay lists the pilots who helped.
+About 400 relays, built by the Precursors, have stopped working. **Repair one and it works for every pilot, for good and free of charge.** Anyone can help. Fly close, press **Repair**, then **Give what it needs**. It takes everything useful from your hold, and you can come back with more. The relay lists the pilots who helped.
 
 | Where | Ferrite | Silicate | Helion-3 | Aetherite |
 |---|---|---|---|---|
@@ -57,7 +59,7 @@ About 385 relays, built by the Precursors, have stopped working. **Repair one an
 | Outer arms | 360 | 240 | 120 | 30 |
 | Far reaches | 480 | 320 | 160 | 40 |
 
-A repaired relay reaches **220 LY** to other Precursor relays and to Cradle Prime, and 150 LY to relays that pilots built. The nearest dead ones are about 160 LY from Cradle, so each repair can carry the road further out. The longest hops need a **tier III tank**.
+A repaired relay reaches **220 LY** to other Precursor relays and to Cradle Prime, and 150 LY to relays that pilots built. The nearest dead ones are about 140 LY from Cradle, so each repair can carry the road further out. The longest hops need a **tier III tank**.
 
 ### Lone traders
 
@@ -80,6 +82,12 @@ Nebulae are coloured clouds on the map, 90 to 210 LY across. Inside one:
 
 ## Inside a system
 
+A system has **1 to 10 planets**. Most have 2 to 5, and only 1 in 25 has 8 or more. A big system gives you more planets to explore and settle without jumping away, but not more asteroids. All its planets share the same limited [ore deposits](fleet.md) for AI miners.
+
+| Planets | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Share of systems | 12% | 24% | 26% | 16% | 10% | 5% | 3% | 2% | 1.2% | 0.8% |
+
 Every system has its own size, which never changes. In the widest, planets and asteroids are more than twice as far apart as in the tightest. In a starter ship, flying from one asteroid to the next takes about 3 seconds in a small system and 8 in a large one. Zoom out to see the whole system. Zoom out further and the map opens.
 
 ## Hazards
@@ -100,6 +108,7 @@ You are safe from hazards while docked.
 Press `M`, or tap **Map** on a phone. Zoom out far enough and you see the whole galaxy, with its uncharted parts as a faint glow. On the map a cluster's glow is green in the Core, amber or red where you have charted a system, with red for the most dangerous, and grey-blue where you have not.
 
 - **Search** by the name of a system, cluster or region. It is in the list beside the map, or under **Contacts** on a phone. Three letters or more also find systems you have not charted.
+- **Planets.** The number after a system's name is how many planets it has. A dashed gold ring marks those with 8 or more. Search for "10 planets" to list the charted systems with that many. You have to chart a system to see its number.
 - **Bookmark** a system to mark it with a flag and keep it at the top of the list. Bookmarks stay on your device.
 - **Routes.** Choose a charted system that is too far for one jump. The map draws the quickest way there through systems you have charted, using relays where it can, with the distance, fuel and time. Press **Next** to make each jump. Your destination stays selected, and the route says where to fill your tank first.
 

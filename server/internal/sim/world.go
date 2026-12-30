@@ -3,12 +3,14 @@ package sim
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
 	"math"
 	"math/rand"
 	"slices"
+	"strconv"
 	"sync"
 	"time"
 
@@ -163,6 +165,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if st != nil {
 		w.store = store.NewQueue(st)
 	}
+	if err := w.checkMapLocked(context.Background()); err != nil {
+		return nil, err
+	}
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
 	}
@@ -184,6 +189,33 @@ func (w *World) SetBroadcast(fn func(BroadcastEvent)) {
 func (w *World) genID(prefix string) string {
 	w.nextID++
 	return fmt.Sprintf("%s-%d", prefix, w.nextID)
+}
+
+// ErrOldMap means the saved world belongs to another version of the map. Its ships, stations and
+// colonies would be in systems that have moved or gone, so the server does not open it.
+var ErrOldMap = errors.New("this world was made on another version of the galaxy map. " +
+	"Go back to the server version that made it, or start a new world with: voidwright-server new-world (see docs/DEPLOYMENT.md)")
+
+func (w *World) checkMapLocked(ctx context.Context) error {
+	if w.store == nil {
+		return nil
+	}
+	const key = "mapVersion"
+	now := strconv.Itoa(universe.MapVersion)
+	saved, err := w.store.LoadWorldState(ctx, key)
+	if err != nil || saved == now {
+		return err
+	}
+	if saved == "" { // a new world, or one from before the version was saved
+		players, err := w.store.ListPlayers(ctx)
+		if err != nil {
+			return err
+		}
+		if len(players) == 0 {
+			return w.store.SaveWorldState(ctx, key, now)
+		}
+	}
+	return ErrOldMap
 }
 
 func (w *World) loadFromStore(ctx context.Context) error {

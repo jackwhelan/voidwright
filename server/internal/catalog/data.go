@@ -39,14 +39,15 @@ type GameRules struct {
 		OfflineHours      float64 `json:"offlineHours"`
 	} `json:"player"`
 	Map struct {
-		// CellRadius is how many rings of clusters surround Cradle before the arms begin: 4 is 408
-		// systems. Changing it moves existing systems.
+		// CellRadius is how many rings of map cells around Cradle belong to no region.
 		CellRadius int `json:"cellRadius"`
 		// Distances inside a system are multiplied by a scale between these two, fixed for each system.
 		MinSystemScale    float64                  `json:"minSystemScale"`
 		MaxSystemScale    float64                  `json:"maxSystemScale"`
 		FirstOrbit        float64                  `json:"firstOrbit"`
 		OrbitStep         float64                  `json:"orbitStep"`
+		MaxReach          float64                  `json:"maxReach"`      // no planet circles further out, give or take a little
+		PlanetWeights     []float64                `json:"planetWeights"` // how often a system has 1, 2, 3... planets
 		ArrivalRadius     float64                  `json:"arrivalRadius"` // where ships drop out of a jump
 		RelicChance       map[SecurityZone]float64 `json:"relicChance"`   // that a derelict or sentinel has relics
 		RegionRelicChance struct {
@@ -59,13 +60,20 @@ type GameRules struct {
 		BeltRefillShare     float64 `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
 	} `json:"map"`
 	Galaxy struct {
-		RadiusLY    float64 `json:"radiusLY"`
-		Arms        float64 `json:"arms"`
-		Twist       float64 `json:"twist"`      // how far the arms wind around
-		ArmPower    float64 `json:"armPower"`   // under 1 widens them
-		BulgeLY     float64 `json:"bulgeLY"`    // full of stars up to here
-		BulgeEndLY  float64 `json:"bulgeEndLY"` // only the arms are from here
-		GapChance   float64 `json:"gapChance"`  // of a cluster in the emptiest places
+		RadiusLY   float64 `json:"radiusLY"`
+		CellLY     float64 `json:"cellLY"` // how far apart clusters are
+		Arms       float64 `json:"arms"`
+		Twist      float64 `json:"twist"`      // how far the arms wind around
+		ArmPower   float64 `json:"armPower"`   // higher makes them thinner
+		ArmFullLY  float64 `json:"armFullLY"`  // and nearer than this they are wider
+		BulgeLY    float64 `json:"bulgeLY"`    // full of stars up to here
+		BulgeEndLY float64 `json:"bulgeEndLY"` // only the arms are from here
+		GapChance  float64 `json:"gapChance"`  // of a cluster in the emptiest places
+		// One string of clusters crosses the gap after each arm, this far out, for ships that jump far.
+		CrossingsLY   []float64 `json:"crossingsLY"`
+		CrossingLY    float64   `json:"crossingLY"` // how wide they are
+		CrossingSlant float64   `json:"crossingSlant"`
+
 		JitterLY    float64 `json:"jitterLY"`
 		BendLY      float64 `json:"bendLY"`
 		BendScaleLY float64 `json:"bendScaleLY"`
@@ -339,6 +347,9 @@ func validate() error {
 	}
 	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
 		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")
+	}
+	if g := Rules.Galaxy; g.CellLY <= 0 || len(g.CrossingsLY) != int(g.Arms) || len(Rules.Map.PlanetWeights) != 10 {
+		return fmt.Errorf("the galaxy needs a crossing for each arm and a weight for 1 to 10 planets")
 	}
 	for _, ring := range []Ring{RingFrontier, RingDeepVoid, RingOuterArms, RingFarReaches} {
 		if Resources[ResourceDeuterium].Spread[ring] < 1 {

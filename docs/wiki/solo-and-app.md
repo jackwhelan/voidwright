@@ -29,7 +29,7 @@ The two never mix. Your solo pilot cannot be moved to a server.
 
 When you come back, the game catches up on up to 8 hours of work by your outposts and fleet, and on all of your research.
 
-If the game ever cannot read your save, it says so, keeps a copy on the device and starts a new game.
+If the game ever cannot read your save, it says so, keeps a copy on the device and starts a new game. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** "Reset Local Save" in settings also erases it.
 

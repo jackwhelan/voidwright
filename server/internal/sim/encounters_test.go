@@ -80,7 +80,7 @@ func TestMiningBringsAnAmbush(t *testing.T) {
 func TestDistressCallReachesPilotsInRangeAndPaysHelpers(t *testing.T) {
 	w := newContractWorld(t)
 	helper, _ := away(w, "worker", "cluster-vela-1")
-	far, _ := away(w, "issuer", "cell_-4_-4-0")
+	far, _ := away(w, "issuer", "cell_-5_-5-0")
 	c := w.startCallLocked("cluster-vela-2", 7)
 	if !w.hearsLocked(helper, c) || !helper.Charted["cluster-vela-2"] || w.hearsLocked(far, c) || far.Charted["cluster-vela-2"] {
 		t.Fatal("the call must reach and chart its system for exactly the pilots in range")

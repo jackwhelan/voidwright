@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,7 +23,9 @@ const usage = `usage:
   voidwright-server give-credits <callsign> <amount>  give a player credits on the running server
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
-                                                      (default 3, 20 and 50 players for 30 days)`
+                                                      (default 3, 20 and 50 players for 30 days)
+  voidwright-server new-world yes                     delete every account and everything built, and start
+                                                      again. Stop the server and make a backup first`
 
 // runCommand runs one of the commands in usage. Those about the live game talk to the
 // running server, which holds player state in memory: changing the database directly
@@ -60,8 +63,37 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			return err
 		}
 		return simulateEconomy(nums[0], nums[1], out)
+	case args[0] == "new-world" && len(args) <= 2:
+		if len(args) != 2 || args[1] != "yes" {
+			return errors.New("this deletes every account, ship, station and colony, for good. Stop the server, make a backup, then run: voidwright-server new-world yes")
+		}
+		return newWorld(baseURL, out)
 	}
 	return errors.New(usage)
+}
+
+// newWorld empties the database. A running server would save its players again, so it must be stopped.
+func newWorld(baseURL string, out io.Writer) error {
+	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{}}
+	if resp, err := client.Get(baseURL + "/healthz"); err == nil {
+		_ = resp.Body.Close()
+		return errors.New("the server is running: stop it first")
+	}
+	ctx := context.Background()
+	st, err := configuredStore(ctx)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	players, err := st.ListPlayers(ctx)
+	if err != nil {
+		return err
+	}
+	if err := st.ClearWorld(ctx); err != nil {
+		return err
+	}
+	fmt.Fprintf(out, "Deleted %d accounts and everything they had. The next start makes a new world.\n", len(players))
+	return nil
 }
 
 // numbers reads optional whole-number arguments, using defaults for those left out.

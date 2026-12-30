@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	testHole   = "cell_-2_3-2"
-	testRelay  = "cell_3_0-3"
-	testTrader = "cell_-1_1-2"
-	testCloud  = "cell_1_1-4"
+	testHole   = "cell_-3_4-2"
+	testRelay  = "cell_-3_0-3"
+	testTrader = "cell_-2_2-4"
+	testCloud  = "cell_1_2-5"
 )
 
 func atSite(w *World, who, sysID string) *PlayerSession {
@@ -153,7 +153,7 @@ func TestNebulaHidesPilots(t *testing.T) {
 	}
 	w.raiseAmbushRiskLocked(ps, w.stars[testCloud], 10)
 	inside := ps.Player.AmbushRisk
-	clear := w.stars["cell_-4_-4-0"]
+	clear := w.stars["cell_-5_-5-0"]
 	w.raiseAmbushRiskLocked(ps, clear, 10)
 	if inside <= 0 || math.Abs(inside-ps.Player.AmbushRisk*n.AmbushMult) > 1e-9 {
 		t.Fatalf("risk %v inside, %v outside", inside, ps.Player.AmbushRisk)

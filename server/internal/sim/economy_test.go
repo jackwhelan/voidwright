@@ -73,17 +73,17 @@ func TestContractCollateralIsNotTrade(t *testing.T) {
 // Every credit in a simulated game must be explained by the ledger.
 func TestSimulationAccountsForEveryCredit(t *testing.T) {
 	for _, players := range []int{1, 5} {
-		r, err := Simulate(SimulateOptions{Players: players, Days: 6, Seed: 42077, FleetSize: 5})
+		r, err := Simulate(SimulateOptions{Players: players, Days: 10, Seed: 42077, FleetSize: 5})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if r.Unexplained != 0 {
 			t.Errorf("%d players: %d credits unexplained", players, r.Unexplained)
 		}
-		if r.Days[5].FleetShips == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 6 {
+		if r.Days[9].FleetShips == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 10 {
 			t.Errorf("%d players did not play: %+v", players, r)
 		}
-		if players == 5 && (r.RelicsLeft >= r.RelicsAtStart) {
+		if players == 5 && r.RelicsFound == 0 {
 			t.Errorf("nobody explored: %+v", r)
 		}
 	}

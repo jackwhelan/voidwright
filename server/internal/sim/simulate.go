@@ -54,6 +54,7 @@ type SimulateResult struct {
 	DriveMinutes  []float64
 	RelicsLeft    int
 	RelicsAtStart int
+	RelicsFound   int // relics return, so this can be more than the difference
 	// Unexplained is any change in credits that the ledger does not account for. It must be 0.
 	Unexplained int64
 	Wealth      []SimWealth
@@ -138,6 +139,7 @@ type simulation struct {
 	players  []*simPlayer
 	refilled map[string]int // the last 30-second refill each system has had
 	rng      *rand.Rand
+	found    int // relics brought home
 }
 
 // Simulate runs the whole period and reports on it.
@@ -513,6 +515,7 @@ func (s *simulation) expedition(b *simPlayer) bool {
 				continue
 			}
 			b.spend(simApproachSec + simFightSec)
+			s.found += der.Loot[catalog.ResourceRelic]
 			s.w.transferLootLocked(b.ps, stats, der.Loot)
 			der.Salvaged, der.Loot = true, map[catalog.ResourceID]int{}
 		}
@@ -522,6 +525,7 @@ func (s *simulation) expedition(b *simPlayer) bool {
 				return false
 			}
 			inst.bury(d)
+			s.found += d.Loot[catalog.ResourceRelic]
 			if at := [2]float64{d.AnchorX, d.AnchorY}; !fought[at] { // a group is one fight
 				fought[at] = true
 				b.spend(simApproachSec + simFightSec)
@@ -891,7 +895,7 @@ func (s *simulation) finish(res *SimulateResult) {
 	s.w.addWalletsLocked(&res.Report)
 	starting := catalog.Rules.Player.StarterCredits * int64(len(s.players))
 	res.Unexplained = res.Report.Supply - starting - res.Report.TotalCreated() + res.Report.TotalDestroyed()
-	res.RelicsLeft = s.relicsLeft()
+	res.RelicsLeft, res.RelicsFound = s.relicsLeft(), s.found
 	wallets := map[string][]int64{}
 	for _, b := range s.players {
 		if b.driveMinutes > 0 {
@@ -953,6 +957,7 @@ func (r *SimulateResult) Print(out io.Writer) {
 		end := r.Days[len(r.Days)-1]
 		p("Credits in the game", commas(rep.Supply))
 		p("Relics left to find", fmt.Sprintf("%d of %d", r.RelicsLeft, r.RelicsAtStart))
+		p("Relics found", fmt.Sprint(r.RelicsFound))
 		p("projects per player", fmt.Sprintf("%.1f of %d", float64(end.Research)/float64(r.Options.Players), len(catalog.ResearchTree)))
 		p("AI ships / colonies", fmt.Sprintf("%d / %d", end.FleetShips, end.Colonies))
 		for _, w := range r.Wealth {

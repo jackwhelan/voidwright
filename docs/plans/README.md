@@ -6,7 +6,7 @@ Eight plans that are really one system:
 - [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
-- [Open galaxy](galaxy.md): a disc of about 21,000 systems whose edge you never see.
+- [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Production](production.md): refining, components, player-built gear, wear, and protection for the outer galaxy.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
@@ -107,7 +107,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
 | 8 | Do relics come back? | **Yes, very slowly.** |
 | 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
-| 10 | How big is the map? | **About 21,000 systems, all open.** Hazards past 350 LY keep you out until better gear arrives. See [open galaxy](galaxy.md). |
+| 10 | How big is the map? | **About 19,000 systems, all open.** Hazards past 350 LY keep you out until better gear arrives. See [open galaxy](galaxy.md). |
 | 11 | How do vaults work? | **A turn-based puzzle with guards**, emptied once for everyone. |
 | 12 | What if a rover is wrecked or runs out of power? | **You lose its haul and pay 150 cr.** The map stays explored. |
 | 13 | Outposts or colonies? | **Both.** Outposts need no care but produce half. Colonies produce more and need decisions. |
@@ -129,7 +129,7 @@ Scripted players found colonies and answer their events, but never explore for l
 
 ## Map size
 
-These measurements are from before the [open galaxy](galaxy.md), and still show what each explored system costs. Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
+These measurements are from the first square map, before the [open galaxy](galaxy.md), and still show what each explored system costs. Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
 
 | Systems | Average step, all explored | Longest step | Map sent at login, compressed |
 |---|---|---|---|
@@ -141,11 +141,11 @@ These measurements are from before the [open galaxy](galaxy.md), and still show 
 
 The longest step came from refilling every asteroid belt at once every 30 seconds. Phase 2 spreads this out, so these figures are now a worst case. New systems are added around the edge, so existing ones keep their place. Outer rings suit the higher tiers of gear.
 
-How far a ship could get on the map of 408 systems, refuelling on the way. On the whole galaxy the best ship reaches about two thirds of all systems without relays:
+How far a ship can get on today's map without relays, refuelling on the way and ignoring hazards:
 
-| Jump range | Ship | Systems in reach of 408 |
+| Jump range | Ship | Systems in reach |
 |---|---|---|
-| 23 LY | Tier 2 drive | about 15 |
-| 30 LY | Meridian, tier 2 drive | 25 |
-| 40 LY | Tier 3 drive | 68 |
-| 53 LY | Meridian, tier 3 drive | 404 |
+| 23 LY | Tier 2 drive | 26 |
+| 30 LY | Meridian, tier 2 drive | 83 |
+| 40 LY | Tier 3 drive | 209 |
+| 53 LY | Meridian, tier 3 drive | 17,381 |

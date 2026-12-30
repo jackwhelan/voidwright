@@ -2,7 +2,7 @@
   "siteReachLY": 60,
   "blackHole": { "everyLY": 330, "offset": 0.5, "jitterLY": 60, "flingLY": 150, "hullShare": 0.35 },
   "relay": {
-    "everyLY": 180, "offset": 0, "jitterLY": 25, "rangeLY": 220,
+    "everyLY": 150, "offset": 0, "jitterLY": 25, "rangeLY": 220,
     "goods": { "ferrite": 240, "silicate": 160, "helion3": 80, "aetherite": 20 },
     "ringMult": { "DEEP_VOID": 1, "OUTER_ARMS": 1.5, "FAR_REACHES": 2 }
   },

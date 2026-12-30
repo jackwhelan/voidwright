@@ -190,3 +190,22 @@ func TestStoreCallsignsAreUniqueIgnoringCase(t *testing.T) {
 		}
 	}
 }
+
+func TestClearWorld(t *testing.T) {
+	st := storetest.Open(t)
+	ctx := t.Context()
+	if err := errors.Join(
+		st.CreatePlayer(ctx, store.PlayerRecord{ID: "p1", Callsign: "Ace", CurrentSystemID: "core-0", StateJSON: "{}"}),
+		st.SaveSystemDelta(ctx, "core-0", "{}", 1),
+		st.SaveWorldState(ctx, "mapVersion", "1"),
+		st.ClearWorld(ctx),
+	); err != nil {
+		t.Fatal(err)
+	}
+	players, err := st.ListPlayers(ctx)
+	deltas, err2 := st.LoadAllSystemDeltas(ctx)
+	state, err3 := st.LoadWorldState(ctx, "mapVersion")
+	if err := errors.Join(err, err2, err3); err != nil || len(players)+len(deltas)+len(state) != 0 {
+		t.Fatalf("left %v, %v, %q (%v)", players, deltas, state, err)
+	}
+}

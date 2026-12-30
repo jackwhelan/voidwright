@@ -86,7 +86,7 @@ const (
 // around Cradle Prime and around the pilot, and any others they have charted.
 func (w *World) mapForLocked(ps *PlayerSession) ([]catalog.StarSystemDef, []catalog.ClusterSummary) {
 	here := w.stars[ps.CurrentSystemID]
-	inner := float64(catalog.Rules.Map.CellRadius) * 54 * math.Sqrt2
+	inner := float64(catalog.Rules.Map.CellRadius) * catalog.Rules.Galaxy.CellLY * math.Sqrt2
 	stars, wanted := make([]catalog.StarSystemDef, 0), map[string]bool{}
 	for _, s := range w.starList {
 		if s.DistanceLY <= inner || ps.Charted[s.ID] || starDist(here, s) <= 200 {

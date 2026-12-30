@@ -20,11 +20,11 @@
 
 ## What was checked first
 
-Measured on the live map (seed 42077).
+Measured on map version 2 (seed 42077).
 
 | Finding | What it changes |
 |---|---|
-| **With a tier II drive you can reach only 16 systems, and none has Aetherite.** The old recipe for the tier III drive needed Aetherite. | New players would have been stuck for good. The Meridian must be buildable from Core and Frontier ore. With a tier II drive it reaches 25 systems, 2 of them with Aetherite. |
+| **With a tier II drive and shield you can reach only 16 systems, and none has Aetherite.** The old recipe for the tier III drive needed Aetherite. | New players would have been stuck for good. The Meridian must be buildable from Core and Frontier ore. With a tier II drive it reaches 44 systems up to hazard 2, 4 of them with Aetherite. |
 | The old recipe for a tier III drive took 10 Aetherite, less than one asteroid. | Recipes now use more, and rarer, ore. |
 | The dearest insurance costs 90% of a ship's value. | If it pays 80%, buying it always loses money. Premiums must fall. |
 | Insurance in credits can create money: build a ship cheaply, lose it on purpose, collect. | See [insurance](#insurance). |
@@ -38,11 +38,11 @@ The rule: **nothing may need an ore that you can only reach by already owning it
 |---|---|---|---|
 | 1 | Shop gear: tier II, Kestrel | Core and Frontier, hazard 1 | Shield III, Aegis, **Meridian** |
 | 2 | Meridian, tier II drive | The nearest hazard 2 systems: Aetherite, Iridium, Thorium | **Drive III** and the rest of tier III |
-| 3 | Meridian, drive III, shield III | About 780 systems, hazard 3 | **Voidglass ward** |
+| 3 | Meridian, drive III, shield III | About 500 systems, up to hazard 3 | **Voidglass ward** |
 | 4 | The same, with a Voidglass ward | Outer arms, hazard 4 | **Neutronium ward** |
 | 5 | The same, with a Neutronium ward | Far reaches, hazard 5 | Everything |
 
-Step 2 has only 9 new systems, so chance alone may leave them without Iridium or Thorium. The generator must place at least one vein of each there.
+Step 2 has only 28 new systems, so chance alone may leave them without Iridium or Thorium. The generator must place at least one vein of each there.
 
 ## Ore
 

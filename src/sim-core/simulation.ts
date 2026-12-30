@@ -111,7 +111,7 @@ import type {
   TelemetryEvent,
   WreckEntity,
 } from './types';
-import { generateGalaxy, starList, starsNear } from './galaxy';
+import { generateGalaxy, MAP_VERSION, starList, starsNear } from './galaxy';
 import { catchUpBelts, CORE_HOME_SYSTEM_ID, hydrateStarSystem, countRelics, REFILL_SEC, replenishBelt, systemScale } from './universe';
 
 import {
@@ -260,6 +260,16 @@ function computeInterceptAngle(
     return Math.atan2(ry, rx);
   }
   return Math.atan2(ry + tvy * t, rx + tvx * t);
+}
+
+/** Whether a save was made on another version of the galaxy map, where its systems have moved or gone. */
+export function isOldMapSave(raw: string): boolean {
+  try {
+    const data = JSON.parse(raw) as { version?: number; mapVersion?: number } | null;
+    return Boolean(data?.version) && (data!.mapVersion ?? 1) !== MAP_VERSION;
+  } catch {
+    return false;
+  }
 }
 
 export class VoidwrightSim {
@@ -3774,6 +3784,7 @@ export class VoidwrightSim {
 
     return JSON.stringify({
       version: 3,
+      mapVersion: MAP_VERSION,
       savedAtMs: Date.now(),
       worldSeed: this.worldSeed,
       simTime: this.simTime,
@@ -3814,6 +3825,7 @@ export class VoidwrightSim {
     try {
       const data = JSON.parse(raw) as {
         version?: number;
+        mapVersion?: number;
         savedAtMs?: number;
         worldSeed?: number;
         simTime?: number;
@@ -3843,7 +3855,7 @@ export class VoidwrightSim {
         statsTracker?: Partial<VoidwrightSim['statsTracker']>;
         milestonesFlags?: Partial<VoidwrightSim['milestonesFlags']>;
       };
-      if (![1, 2, 3].includes(data.version ?? 0) || typeof data.worldSeed !== 'number' || !Number.isFinite(data.worldSeed) || !data.player) {
+      if (![1, 2, 3].includes(data.version ?? 0) || typeof data.worldSeed !== 'number' || !Number.isFinite(data.worldSeed) || !data.player || isOldMapSave(raw)) {
         return null;
       }
 
