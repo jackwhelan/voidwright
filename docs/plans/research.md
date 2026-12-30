@@ -63,6 +63,8 @@ There are six branches of eight projects. Everything below tier 5 costs 498,000 
 
 ## The tree
 
+**Tiers 3 to 5 below are out of date.** The [late game plan](late-game.md#the-research-tree-from-tier-3-up) has the newer version, with ship research up to tier 7. The [production](production.md#research) projects have moved too.
+
 Each project needs one from the tier above it in the table, unless a different requirement is given. ★ marks a project that exists today.
 
 ### Industry: turning ore into goods
@@ -172,6 +174,6 @@ A Grav-Forger needs aetherite from a miner, survey data from an explorer and fre
 1. Engine: shared data file, queue, data types and save upgrade, with the six existing projects. Done.
 2. Tiers 1–2 and the new tree screen. Done.
 3. The projects production needs, listed in the [production plan](production.md#research).
-4. Tiers 4–5, once relics reappear and stations can charge taxes.
+4. Tier 3 and up, in the [late game plan](late-game.md#build-order).
 
 Tests check that every project can be reached, that there are no circular requirements, that every unlock exists in the game, and that solo and server agree.
