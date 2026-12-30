@@ -49,6 +49,25 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	}
 	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveriesNearLocked(sysID), w.contracts
 	mp.MarketHistory, mp.Chat = w.history[sysID], w.chatLocked(sysID)
+	mp.SharedStructures = make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
+	for _, st := range w.sharedStructures {
+		if st.OwnerID == playerID {
+			mp.SharedStructures = append(mp.SharedStructures, st)
+		} else if st.AccessMode == catalog.AccessPublic {
+			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
+		}
+	}
+	mp.MarketOrders = make([]catalog.MarketOrder, 0)
+	for _, o := range w.orders {
+		if o.SystemID == sysID {
+			mp.MarketOrders = append(mp.MarketOrders, o)
+		}
+	}
+	for _, o := range w.orders {
+		if o.OwnerID == playerID && o.SystemID != sysID {
+			mp.MarketOrders = append(mp.MarketOrders, o)
+		}
+	}
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
 		if other != ps && other.visibleIn(sysID) {
@@ -131,7 +150,7 @@ func (w *World) chatLocked(sysID string) []catalog.ChatMessage {
 }
 
 // ownSnapshotLocked is the part of a snapshot that differs between players in the same system.
-// See frames.go for the rest, which they share.
+// See buildSnapshotLocked and frames.go for the rest, much of which they share.
 func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 	playerID := ps.ID
 	inst := w.ensureSystem(ps.CurrentSystemID)
@@ -144,24 +163,12 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 	}
 	slices.Sort(charted) // in the same order each time, so that it only differs when it changed
 	ownStructs := make([]catalog.ModularStructure, 0)
-	shared := make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
-	for _, st := range w.sharedStructures {
-		if st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID {
-			if st.OwnerID == playerID {
-				ownStructs = append(ownStructs, st.ModularStructure)
-			} else {
-				st.Storage = map[catalog.ResourceID]int{} // what is in it is the owner's business
-			}
-			shared = append(shared, st)
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.OwnerID == playerID {
+			ownStructs = append(ownStructs, st.ModularStructure)
 		}
 	}
 	relayLinks := w.relayLinksLocked(playerID)
-	orders := make([]catalog.MarketOrder, 0)
-	for _, o := range w.orders {
-		if o.OwnerID == ps.ID || o.SystemID == ps.CurrentSystemID {
-			orders = append(orders, o)
-		}
-	}
 	bpcs := make([]catalog.BlueprintCopy, 0)
 	if list, ok := w.bpcs[playerID]; ok {
 		bpcs = append(bpcs, list...)
@@ -211,11 +218,15 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
-			CombatSecondsLeft: combatLeft,
-			SharedStructures:  shared,
-			MarketOrders:      orders, BPCs: bpcs,
+			CombatSecondsLeft: combatLeft, BPCs: bpcs,
 		},
 	}
+}
+
+// publicStructure is a station as others see it: what is in it is the owner's business.
+func publicStructure(st catalog.SharedModularStructure) catalog.SharedModularStructure {
+	st.Storage = map[catalog.ResourceID]int{}
+	return st
 }
 
 func buildMilestones(ps *PlayerSession) []catalog.MilestoneItem {

@@ -54,6 +54,7 @@ type PlayerSession struct {
 	BoardKills        []int
 	FoundNests        map[string]bool // IDs of nests they know of
 	commands          int             // counts orders, whose results are sent without delay
+	trades            int             // counts market orders placed or cancelled
 	chatFreeAt        float64         // simTime by which their messages so far are paid for
 	CallWait          float64         // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
@@ -108,6 +109,9 @@ type World struct {
 	nextID           int64
 	frameNo          int64                  // counts BeginFrame
 	sysFeeds         map[string]*systemFeed // systems someone is watching
+	shared           map[string][]byte      // what several players get in this frame, by system or station
+	list             []byte                 // room to write a list
+	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64
 	calls            []*distressCall
@@ -132,6 +136,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	w := &World{
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
+		shared:           make(map[string][]byte),
 		tickHz:           tickHz,
 		stars:            uni.Stars,
 		starList:         uni.List,

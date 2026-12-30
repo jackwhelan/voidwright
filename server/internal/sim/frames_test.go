@@ -349,3 +349,62 @@ func BenchmarkCrowd(b *testing.B) {
 		})
 	}
 }
+
+// What is encoded once for several players must equal what a complete snapshot holds.
+func TestSharedListsMatchTheSnapshot(t *testing.T) {
+	w, all, _ := oldWorld(t, 12)
+	for _, ps := range all {
+		ps.CurrentSystemID = w.orders[0].SystemID
+	}
+	w.sharedStructures[1].AccessMode = catalog.AccessPrivate
+	for range 2 {
+		w.BeginFrame()
+		for _, ps := range all {
+			snap, err := w.BuildSnapshot(ps.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, want := string(w.encodeOrdersLocked(ps)), string(encode(snap.Multiplayer.MarketOrders)); got != want || len(got) < 10 {
+				t.Fatalf("orders: %s\nwant %s", got, want)
+			}
+			if got, want := string(w.encodeStructuresLocked(ps)), string(encode(snap.Multiplayer.SharedStructures)); got != want || len(got) < 10 {
+				t.Fatalf("stations: %s\nwant %s", got, want)
+			}
+		}
+	}
+}
+
+func TestTradesShowInTime(t *testing.T) {
+	w := marketWorld(t)
+	setCargo(w, "worker", 20)
+	clients := map[string]*frameClient{}
+	next := func() (own, others bool) {
+		w.Step(0.05)
+		w.BeginFrame()
+		for _, id := range []string{"worker", "issuer"} {
+			if clients[id] == nil {
+				clients[id] = &frameClient{feed: Feed{PlayerID: id}}
+			}
+			f := clients[id].apply(t, w.EncodeFrame(&clients[id].feed))
+			if id == "worker" {
+				own = f.Own["multiplayer.marketOrders"] != nil
+			} else {
+				others = f.Own["multiplayer.marketOrders"] != nil
+			}
+		}
+		return own, others
+	}
+	next()
+	do(t, w, "worker", `{"type":"PLACE_MARKET_ORDER","side":"sell","resourceId":"ferrite","price":9,"quantity":5}`)
+	own, seen := next()
+	if !own {
+		t.Fatal("a pilot did not see their own order at once")
+	}
+	for range bookEvery {
+		_, others := next()
+		seen = seen || others
+	}
+	if !seen {
+		t.Fatal("the other pilot did not see the order within a second")
+	}
+}
