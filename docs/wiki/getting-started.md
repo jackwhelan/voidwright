@@ -79,7 +79,7 @@ The game tracks these for you. They give no reward, but they make a good checkli
 2. Upgrade your jump drive, scanner or shield (any tier 2 module or new hull counts)
 3. Ping to chart a system in an outer cluster
 4. Cross the Void Gulf into Frontier space
-5. Bring Frontier exotics or relics back to Cradle (only ticks in solo for now)
+5. Bring Frontier exotics or relics back to Cradle (ticks when you sell them)
 6. Finish a research project
 7. Deploy an outpost
 8. Build a station

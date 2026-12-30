@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 21:25 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 22:00 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -24,7 +24,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 | Work | State | What is left |
 |---|---|---|
-| **Solo on the server's rules** | A trial mode is in the game, beside the old solo. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. Next is a phone check: no phone has been tried, and iPhone is untested. |
+| **Solo on the server's rules** | "Play offline" runs the server's rules. The old copy is still in the code. | Removing that copy. [Picking this up](plans/one-engine.md#picking-this-up) says how, and what was tested. iPhone is untested. |
 | **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | A draft, still being worked on. Jack chose it as the first thing to build. | Its status page, `docs/plans/simulator.md` on the branch `claude/project-thread-htz4kv`, says what is built, how to run it, the results so far and what is left. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
 
 ## What comes next
@@ -46,14 +46,13 @@ These wait for nothing and can be done at any time:
 
 - **Keep safe copies of the server's `AUTH_SECRET`.** Without it, a restored database has different ground under every colony, and guests cannot sign in. See [backups](plans/launch.md#backups).
 - **Keep two safe copies of the Android signing key and its password.** Without them, players must uninstall the app to get a new version. See [the signing key](DEPLOYMENT.md#signing-key).
-- Try the new offline mode on a Galaxy S25 Ultra, the only phone the game has been tried on.
 - Open the store accounts and find testers, when the [app store plan](plans/app-stores.md#who-does-what-and-what-it-costs) gets there.
 
 Never put the value of a secret in the repository, a pull request or a chat.
 
 ## Questions waiting for Jack
 
-- When the new offline mode replaces the old one, should old solo saves be converted or start fresh? Claude leans to fresh, because phase 6 starts a fresh world anyway.
+- Should old solo saves be converted, or start fresh? Built as a fresh start with a link to the old game, because phase 6 starts a fresh world anyway.
 - The gaps under [Still to settle](plans/README.md#still-to-settle). None blocks the next steps.
 - The launch proposals: 13 and over, chat only for pilots with a password, reports answered within 24 hours, alerts to a private Discord channel, iPhone before iPad, and phone notifications without email.
 

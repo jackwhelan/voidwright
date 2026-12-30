@@ -4,7 +4,9 @@ package solo
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -27,6 +29,12 @@ var notInSolo = []string{"SEND_CHAT", "REPORT_CHAT", "BLOCK_PLAYER", "PLACE_MARK
 	"SET_MARKET_TAX", "CREATE_CONTRACT", "ACCEPT_CONTRACT", "COMPLETE_CONTRACT", "CANCEL_CONTRACT",
 	"MINT_BPC", "BUILD_FROM_BPC", "SET_RELAY_ACCESS"}
 
+// Shown to the player, who can then start again.
+var (
+	errOldMap     = errors.New("The galaxy has been redrawn, so your offline game can't continue.")
+	errUnreadable = errors.New("Your offline save can't be opened.")
+)
+
 // Game is one running solo game. It is not safe for use by several goroutines.
 type Game struct {
 	world     *sim.World
@@ -42,11 +50,15 @@ type Game struct {
 func Open(seed uint32, save map[string]string) (*Game, error) {
 	g := &Game{store: store.NewLocalStore(save), feed: sim.Feed{PlayerID: pilotID}}
 	var err error
-	if g.world, err = sim.NewWorld(seed, tickHz, g.store); err != nil {
-		return nil, err
+	if g.world, err = sim.NewWorld(seed, tickHz, g.store); err == nil {
+		err = g.world.EnterSolo(pilotID, callsign)
 	}
-	if err = g.world.EnterSolo(pilotID, callsign); err != nil {
-		return nil, err
+	if errors.Is(err, sim.ErrOldMap) {
+		return nil, errOldMap
+	}
+	if err != nil {
+		slog.Error("the offline save cannot be opened", "err", err)
+		return nil, errUnreadable
 	}
 	g.world.SetBroadcast(func(ev sim.BroadcastEvent) { g.send(ev.Type, ev.Payload) })
 	var snap json.RawMessage

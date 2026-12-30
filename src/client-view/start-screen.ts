@@ -9,8 +9,10 @@ export interface StartState {
   busy: boolean;
   message: string;
   updateUrl: string | null;
-  /** Whether this build has the new offline mode in it. */
-  soloTrial: boolean;
+  /** The offline save could not be opened, so a new game must be offered. */
+  soloUnreadable: boolean;
+  /** There is a game from the old offline mode on this device. */
+  oldSolo?: boolean;
 }
 
 const COPY: Record<StartMode, { button: string; note: string }> = {
@@ -31,13 +33,14 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
     ? `<a class="vw-start-update" href="${escapeHtml(st.updateUrl)}" target="_blank" rel="noopener">A new version of the app is ready. Tap to download it.</a>`
     : '';
   const message = st.message ? `<p class="vw-start-msg" role="status">${escapeHtml(st.message)}</p>` : '';
-  const trial = st.soloTrial
-    ? `<button id="start-trial" class="vw-btn vw-btn-ghost" type="button">Try the new offline mode</button>
-      <p class="vw-muted-note">An early test with its own save. Your usual offline game is not touched.</p>`
+  const again = st.soloUnreadable
+    ? `<button id="start-solo-again" class="vw-btn vw-btn-danger" type="button">Start a new offline game</button>
+      <p class="vw-muted-note">A copy of the save that can't be opened stays on this device.</p>`
     : '';
-  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : trial}`;
+  const old = st.oldSolo ? '<button id="start-old-solo" class="vw-start-link" type="button">Open your old offline game</button>' : '';
+  const offline = `<button id="start-offline" class="vw-btn vw-btn-ghost" type="button">Play offline</button>${st.busy ? '' : again + old}`;
   if (st.busy) {
-    return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Connecting…</div>${message}${offline}`;
+    return `${update}<div class="vw-start-busy"><span class="vw-start-spinner" aria-hidden="true"></span>Loading…</div>${message}${offline}`;
   }
   const back = signedInAs
     ? `<button id="start-continue" class="vw-btn vw-btn-accent" type="button">Continue as ${escapeHtml(signedInAs)}</button>`

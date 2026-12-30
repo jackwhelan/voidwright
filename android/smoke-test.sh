@@ -55,20 +55,16 @@ shows "Play offline"
 adb exec-out screencap -p > "$OUT/start.png"
 tap "Play offline"
 shows "Contacts"
-sleep 3
+sleep 8
 adb exec-out screencap -p > "$OUT/game.png"
-# The new offline mode runs the server's rules, which must survive being packed into the app.
-adb shell am force-stop com.voidwright.app
-adb shell am start -W -n com.voidwright.app/.MainActivity
-shows "Try the new offline mode"
-tap "Try the new offline mode"
-shows "SOLO TEST"
-sleep 3
-adb exec-out screencap -p > "$OUT/new-offline.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 save_log
+if ! grep -q "Offline game started on the server's rules" "$OUT/logcat.txt"; then
+  echo "The offline game did not start on the server's rules"
+  exit 1
+fi
 # Android's own processes log errors too, so look only for crashes of the app and errors from its process.
 if grep -E "Process: com.voidwright.app|ANR in com.voidwright.app" "$OUT/logcat.txt" ||
   awk -v pid="$PID" '$3 == pid && /Uncaught/ { print; found = 1 } END { exit !found }' "$OUT/logcat.txt"; then

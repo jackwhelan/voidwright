@@ -21,7 +21,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [Governors](governors.md): from demanding with high margins to hands-off with thin ones.
   - [Maintenance, revolt and ruin](maintenance.md): what colonies need, and what happens to neglected ones.
   - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
-- [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. A trial mode is the first step.
+- [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built, except for removing the old copy.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
 - [Late game](late-game.md): drone raids, Hive strongholds, doctrines, and how long everything takes. Not built.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
