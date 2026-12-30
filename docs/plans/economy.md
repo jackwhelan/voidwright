@@ -69,6 +69,8 @@ Between floor and ceiling, players decide. The NPC keeps selling tier 2 modules 
 
 ## 4. Things to make
 
+**Replaced by the [production plan](production.md).** The recipes below were a first draft, and turned out too cheap.
+
 Three steps: raw ore → refined goods → components → finished items. Values are the ore cost at base price.
 
 | Refined | Made from | Ore value |
