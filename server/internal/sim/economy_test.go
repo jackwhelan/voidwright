@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
@@ -88,10 +89,31 @@ func TestSimulationAccountsForEveryCredit(t *testing.T) {
 			t.Errorf("nobody explored: %+v", r)
 		}
 	}
-	for _, opts := range []SimulateOptions{{Players: 0, Days: 1}, {Players: 1, Days: 0}, {Players: 201, Days: 1}, {Players: 1, Days: 91}, {Players: 1, Days: 1, FleetSize: -1}} {
+	for _, opts := range []SimulateOptions{{Players: 0, Days: 1}, {Players: 1, Days: 0}, {Players: 201, Days: 1}, {Players: 1, Days: maxSimDays + 1}, {Players: 1, Days: 1, FleetSize: -1}} {
 		if _, err := Simulate(opts); err == nil {
 			t.Errorf("accepted %+v", opts)
 		}
+	}
+}
+
+// The same with the planned prices: nothing the plans charge or pay may bypass the ledger, and the game's own rules come back.
+func TestPlannedEconomyAccountsForEveryCredit(t *testing.T) {
+	upkeep := catalog.Rules.Fleet.UpkeepPerShipHour
+	restore := usePlannedRules()
+	r, err := Simulate(SimulateOptions{Players: 3, Days: 20, Seed: 42077, FleetSize: 6, Plan: &SimPlan{Aims: "bes", HomeParts: 0.5, Extras: true}})
+	restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	colonies := 0
+	for _, p := range r.Pilots {
+		colonies += p.Colonies
+	}
+	if r.Unexplained != 0 || colonies == 0 {
+		t.Errorf("%d credits unexplained, %d colonies", r.Unexplained, colonies)
+	}
+	if catalog.Rules.Fleet.UpkeepPerShipHour != upkeep || catalog.ResearchTree["leviathan"].ID != "" {
+		t.Error("the planned rules stayed in place")
 	}
 }
 

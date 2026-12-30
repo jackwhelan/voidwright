@@ -8,7 +8,7 @@ This page also owns two things the other plans share: [the shape of the research
 
 1. Your holdings are worth defending, and turrets, shields and escorts finally have a job.
 2. The biggest ships have something worth pointing them at.
-3. There is always a next step, for about 180 hours of play and beyond.
+3. There is always a next step, for about 225 hours of play and beyond.
 4. Nobody is punished for sleeping, or for playing half an hour a day.
 5. Everything arrives as updates to a live world, with no restart.
 
@@ -60,23 +60,23 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | First raid | About 6 after the first holding outside the Core | 4–10 | From the raid rules |
 | All tier III gear | 25 | 13 | Estimate |
 | Voidglass ward, hazard 4 | 30 | 15 | Estimate |
-| Frigate | 40 | 20 | Ship plan |
+| Frigate | 45 | 23 | [Simulated](simulator.md#hours-to-each-big-ship) |
 | First doctrine | 45 | 23 | Budget below |
 | First city: 5,000 people, 235,000 cr | 50–65 | 25–33 | Colonies plan: two weeks from founding |
-| Cruiser, Neutronium ward, hazard 5 | 65 | 33 | Ship plan, estimate |
-| First near stronghold beaten | 65–80 | 33–40 | From the fight below |
-| Capital ship | 110 | 55 | Ship plan |
-| First far stronghold beaten | 110–130 | 55–65 | From the fight below |
-| **Flagship** | **180** | **90** | Ship plan. The [money](#what-a-pilot-can-afford) is there after about 148 on a server and 116 in solo. |
-| Every open project and 2 doctrines | 200–250 | 100–125 | Budget below |
+| Cruiser, Neutronium ward, hazard 5 | 80 | 40 | [Simulated](simulator.md#hours-to-each-big-ship) |
+| First near stronghold beaten | 80–95 | 40–48 | From the fight below |
+| Capital ship | 135 | 68 | [Simulated](simulator.md#hours-to-each-big-ship) |
+| First far stronghold beaten | 135–155 | 68–78 | From the fight below |
+| **Flagship** | **225** | **113** | Decided by Jack, 2026-12-30, after the [simulator](simulator.md#hours-to-each-big-ship) measured 224 hours with the mining frigate as the first big ship. |
+| Every open project and 2 doctrines | 245–295 | 123–148 | Budget below |
 
 Three playing styles, by when they get there:
 
 | Milestone | 30 minutes a day | 2 hours a day | 4 hours a day |
 |---|---|---|---|
 | Meridian | 3 weeks | 6 days | 3 days |
-| Frigate | 11 weeks | 3 weeks | 10 days |
-| Flagship | Up to a year, sooner with help | 3 months | 6–7 weeks |
+| Frigate | 13 weeks | 3 weeks | 11 days |
+| Flagship | Over a year, sooner with help | Nearly 4 months | 8 weeks |
 
 Selling limits, research and building carry on while a player is away, so short sessions earn more for each hour than long ones. Someone with 30 minutes a day should therefore be faster than this table, which only divides the hours.
 
@@ -100,7 +100,7 @@ These are the hours from a Meridian to the drive, against a target of 4 to 6. Th
 
 The production plan owns the full ledger, on [its own page](ledger.md). What it settles for this one:
 
-- **Income:** 36,000 cr a day at the normal selling limit for a pilot at 2 hours a day, and half that at the lowest. That is 3.2 or 1.6 million cr in 180 hours.
+- **Income:** 36,000 cr a day at the normal selling limit for a pilot at 2 hours a day, and half that at the lowest. That is 4.1 or 2.0 million cr in 225 hours.
 - **The limit does not tighten while active pilots hold less than 60,000 cr on average.** On a server it depends on everyone, so it can still fall while one pilot saves.
 - **Job fees** are 5% a step, or 2.5% at the pilot's own station. The final hull of a big ship has none.
 
@@ -108,17 +108,17 @@ The production plan owns the full ledger, on [its own page](ledger.md). What it 
 |---|---|
 | Everything up to a full set of tier III | about 295,000 |
 | Ship research ([its plan](capital-ships.md#ship-research)) | 894,000 |
-| Deep Wards, Siege Shielding, Slipstream | 135,000 |
+| Deep Wards, Siege Shielding, Slipstream, and Fortified Outposts on the way | 149,000 |
 | Job fees for one ship of each big class, at the pilot's own station (549,000 elsewhere) | 275,000 |
 | Dry Dock, Great Slip, crew | about 120,000 |
-| Fuel and wages of the big ships | 104,000 |
-| Six AI ships and wear, for 90 days | about 520,000 |
-| **Total** | **about 2,340,000** |
+| Fuel and wages of the big ships | 131,000 |
+| Six AI ships and wear, for 112 days | about 650,000 |
+| **Total** | **about 2,510,000** |
 
-- **At the normal limit it fits.** The production plan's simulated pilot has paid for the flagship after 148 hours on a server, where the limit moved and averaged 83%, and after 116 at the normal limit throughout, as in solo. The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time. Those were not simulated.
-- **At the lowest limit it does not fit.** It takes 236 hours without AI ships, and with six of them more than 300.
-- **A city (235,000 cr) or a doctrine (120,000 cr)** takes about 16 or 8 more hours at the 14,300 cr an hour that pilot earned. Together they fit into the 32 hours between 148 and 180, with little to spare.
-- **A pilot who also builds an empire takes longer.** The simulated one had no more than two colonies, and each further one costs more to found and run. That is a choice between an empire and a flagship, or time for both.
+- **It fits, and money is not what takes longest.** With ore, data, relics and yard time counted, the [simulated pilot](simulator.md#hours-to-each-big-ship) needs 224 hours with the mining frigate, or 279 with the fighting one, and has credits to spare.
+- **At the lowest limit it does not fit.** With the fighting frigate the flagship was not built within 300 hours.
+- **A city (235,000 cr) or a doctrine (120,000 cr)** can be paid from what is left over along the way.
+- **Colonies help a captain.** They dig ore for the ships: with colonies and the fighting frigate the flagship took 225 hours instead of 279.
 
 ## The research tree from tier 3 up
 
@@ -176,10 +176,10 @@ A long lane of its own at the end of Shipwright. The ship plan owns its ships an
 | Tier | Class | Ready by | Needs from other branches | Research for the whole tier |
 |---|---|---|---|---|
 | 3 | Freighter | – | – | 14,000 cr |
-| 4 | Frigates | 40 h | Grav-Forging | 170,000 cr |
-| 5 | Cruisers | 65 h | **Deep Wards** | 250,000 cr, 1 relic |
-| 6 | Capital ships | 110 h | **Siege Shielding** | 280,000 cr, 2 relics, 4 Hive cores |
-| 7 | Flagship | 180 h | **Precursor Slipstream Matrix** | 180,000 cr, 2 relics, 12 Hive cores |
+| 4 | Frigates | 45 h | Grav-Forging | 170,000 cr |
+| 5 | Cruisers | 80 h | **Deep Wards** | 250,000 cr, 1 relic |
+| 6 | Capital ships | 135 h | **Siege Shielding** | 280,000 cr, 2 relics, 4 Hive cores |
+| 7 | Flagship | 225 h | **Precursor Slipstream Matrix** | 180,000 cr, 2 relics, 12 Hive cores |
 | | **Total** | | | **894,000 cr, 5 relics, 16 Hive cores** |
 
 - With Grav-Forging's own relic that makes the agreed 6.
@@ -569,6 +569,6 @@ The ship line follows the ship plan's own steps.
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
-| The flagship takes much longer than 180 hours | The money leaves about 32 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
+| The flagship takes much longer than 225 hours | Ore is the slowest part, then research data. Cut those first. The simulator measures each change. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 62 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |

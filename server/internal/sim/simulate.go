@@ -44,6 +44,10 @@ type SimulateOptions struct {
 	Seed    uint32
 	// FleetSize is how many AI ships a player buys before they stop bothering.
 	FleetSize int
+	// Run gives another set of dice and other hours of play in the same galaxy.
+	Run int
+	// Plan makes the pilots live by the prices in docs/plans/. Only SimulatePlans sets it, because the rules must match.
+	Plan *SimPlan
 }
 
 type SimulateResult struct {
@@ -61,6 +65,7 @@ type SimulateResult struct {
 	// Unexplained is any change in credits that the ledger does not account for. It must be 0.
 	Unexplained int64
 	Wealth      []SimWealth
+	Pilots      []SimPilot // only with a plan
 }
 
 // SimDay is the state of the game at the end of a day.
@@ -90,6 +95,7 @@ type simGoal struct {
 	module   string
 	hull     catalog.HullID
 	research catalog.ResearchID
+	big      *planProject
 }
 
 func mod(id string) simGoal                 { return simGoal{module: id} }
@@ -137,6 +143,25 @@ type simPlayer struct {
 	noneInReach                bool    // no relics left that this ship can get to
 	searchAgain                float64 // when to look for relics again after finding none
 	scanned                    map[string]bool
+
+	// Only used with a plan.
+	aim          simAim
+	yard, ground *simSite // the big ship and the colony being built
+	doing        string   // what the last action was, and the hours each kind has taken
+	spent        map[string]float64
+	hauling      bool // the hold was filled for one of them
+	ships        []*planProject
+	colonies     []*simColony
+	most, lost   int // colonies held at once, and lost to neglect
+	full         bool
+	shown        int // things bought to show off
+	monuments    int
+	dug          [3]float64 // ore from colonies by tier
+	debt         float64    // seconds of play that went into something the simulator does not act out
+	owed         map[string]float64
+	reached      map[string]float64 // hours played at each milestone
+	daily        []int64            // credits at the start of each day
+	greeted      bool
 }
 
 type simulation struct {
@@ -147,13 +172,16 @@ type simulation struct {
 	players  []*simPlayer
 	refilled map[string]int // the last 30-second refill each system has had
 	rng      *rand.Rand
-	found    int // relics brought home
+	found    int     // relics brought home
+	works    float64 // credits this week's public works still need
 }
+
+const maxSimDays = 180
 
 // Simulate runs the whole period and reports on it.
 func Simulate(opts SimulateOptions) (*SimulateResult, error) {
-	if opts.Players < 1 || opts.Players > 200 || opts.Days < 1 || opts.Days > maxReportDays {
-		return nil, fmt.Errorf("simulate 1-200 players for 1-%d days", maxReportDays)
+	if opts.Players < 1 || opts.Players > 200 || opts.Days < 1 || opts.Days > maxSimDays {
+		return nil, fmt.Errorf("simulate 1-200 players for 1-%d days", maxSimDays)
 	}
 	if opts.FleetSize < 0 {
 		return nil, errors.New("fleet size cannot be negative")
@@ -166,19 +194,33 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	w.simulated = true
 	// Nobody in a simulation goes past the Deep Void, and looking through the whole galaxy is slow.
 	w.starList = slices.DeleteFunc(slices.Clone(w.starList), func(st catalog.StarSystemDef) bool { return st.DistanceLY > catalog.Rules.Galaxy.OuterLY })
-	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed)))}
+	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed) + int64(opts.Run)))}
 	w.now = func() time.Time { return time.Unix(int64(s.now), 0) }
 	for i := range opts.Players {
 		id := fmt.Sprintf("p%03d", i+1)
 		if _, err := w.RegisterNewPlayer(id, id); err != nil {
 			return nil, err
 		}
-		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{}}
-		b.startSec = (i * 7919 * 60) % (simDaySec - int(b.kind.hoursPerDay*3600)) // spread over the day
+		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{},
+			owed: map[string]float64{}, reached: map[string]float64{}, spent: map[string]float64{}}
+		if opts.Plan != nil {
+			b.aim = opts.Plan.aim(i + opts.Run)
+			if b.aim.expand {
+				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, []simGoal{project(catalog.ResearchColonyHabitats)}, expeditionKit))
+			}
+			if b.aim.ships {
+				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, fleetFirst, lateUpgrades, planGoals()))
+			}
+		}
+		b.startSec = ((i + 3*opts.Run) * 7919 * 60) % (simDaySec - int(b.kind.hoursPerDay*3600)) // spread over the day
 		b.dock()
 		s.players = append(s.players, b)
+	}
+	if opts.Plan != nil && opts.Plan.Allowance > 0 {
+		w.balance.Percent, w.balance.Fixed = opts.Plan.Allowance, true
 	}
 	res := &SimulateResult{Options: opts, RelicsAtStart: s.relicsLeft()}
 	for day := range opts.Days {
@@ -212,17 +254,23 @@ func (s *simulation) step(day, sec int) {
 	if sec%60 == 0 {
 		s.w.returnRelicLocked(60, s.rng.Float64())
 		s.w.returnDronesLocked(60, s.rng.Float64)
-		s.w.balanceEconomyLocked()
+		s.balance()
 	}
-	for _, b := range s.players {
-		b.ps.Online = sec >= b.startSec && float64(sec) < float64(b.startSec)+b.kind.hoursPerDay*3600
+	if s.opts.Plan != nil && sec%600 == 0 {
+		s.planTick(sec)
+	}
+	for i, b := range s.players {
+		b.ps.Online = (day+i)%s.opts.gap(i) == 0 && sec >= b.startSec && float64(sec) < float64(b.startSec)+b.kind.hoursPerDay*3600
 		if !b.ps.Online {
 			continue
 		}
 		b.ps.OfflineSec = 0
 		b.playedSec += simStepSec
 		for i := 0; b.busyUntil <= s.now && i < 50; i++ {
+			from := s.now
+			b.doing = "other"
 			s.act(b)
+			b.spent[b.doing] += (b.busyUntil - from) / 3600
 		}
 	}
 }
@@ -230,6 +278,12 @@ func (s *simulation) step(day, sec int) {
 // act does the next thing this player would do.
 func (s *simulation) act(b *simPlayer) {
 	b.busyUntil = math.Max(b.busyUntil, s.now)
+	if b.debt > 0 {
+		b.doing = "hive cores, very rare ore, parts and councils"
+		b.spend(b.debt)
+		b.debt = 0
+		return
+	}
 	if !b.docked() {
 		s.goHome(b)
 		return
@@ -249,13 +303,13 @@ func (s *simulation) act(b *simPlayer) {
 		b.searchAgain = s.now + 3600
 	}
 	if s.canInvest(b) {
-		if b.kind.invest(s, b) {
+		if s.expand(b) || b.kind.invest(s, b) {
 			b.spend(simPlayDelay)
 			return
 		}
 	}
 	if s.fullOfOre(b) {
-		if b.has(catalog.ResourceDataIndustrial) >= s.needed(b, catalog.ResourceDataIndustrial) {
+		if b.has(catalog.ResourceDataIndustrial) >= s.neededEver(b, catalog.ResourceDataIndustrial) {
 			b.spend(60) // more ore could not be sold or stored
 			return
 		}
@@ -309,10 +363,15 @@ func (s *simulation) unload(b *simPlayer) {
 			}
 			continue
 		}
+		if b.hauling || catalog.Resources[rid].Tier > 1 {
+			s.fillSites(b, rid) // fetched for it, or too rare to sell first
+		}
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid, "from": "warehouse"})
+		s.fillSites(b, rid)
 		s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 	}
+	b.hauling = false
 	s.do(b, "REFUEL", nil)
 	s.do(b, "REPAIR_HULL", nil)
 }
@@ -337,6 +396,9 @@ func (s *simulation) openOrder(b *simPlayer, rid catalog.ResourceID) bool {
 // offerSpare offers relics and data this player's own research does not need to other players.
 func (s *simulation) offerSpare(b *simPlayer, rid catalog.ResourceID) {
 	spare := b.has(rid) - s.needed(b, rid)
+	if rid == catalog.ResourceDataIndustrial {
+		spare = b.has(rid) - s.neededEver(b, rid) // hours of mining, so keep it for later
+	}
 	if spare < 1 || (rid != catalog.ResourceRelic && spare < 20) || s.openOrder(b, rid) {
 		return
 	}
@@ -357,6 +419,14 @@ func (s *simulation) shop(b *simPlayer) bool {
 		}
 		crate, built := crateOf(g)
 		switch {
+		case g.big != nil:
+			acted, waiting := s.buildBig(b, g.big)
+			if acted {
+				return true
+			}
+			if waiting {
+				continue
+			}
 		case built:
 			acted, waiting := s.build(b, g, crate)
 			if acted {
@@ -393,6 +463,8 @@ func (s *simulation) shop(b *simPlayer) bool {
 
 func (s *simulation) owns(b *simPlayer, g simGoal) bool {
 	switch {
+	case g.big != nil:
+		return slices.Contains(b.ships, g.big)
 	case g.module != "":
 		return slices.Contains(b.ps.Player.OwnedModules, g.module)
 	case g.hull != "":
@@ -415,14 +487,27 @@ func (s *simulation) orderMissing(b *simPlayer, id catalog.ResearchID) {
 	}
 }
 
-// needed is how much of something the rest of this player's research takes.
+// needed is how much of something this player's research takes. The planned ship line is so long that only
+// projects they could start now count, or they would gather for months ahead.
 func (s *simulation) needed(b *simPlayer, rid catalog.ResourceID) int {
+	return s.neededBy(b, rid, true)
+}
+
+// neededEver counts every project still to come, to decide what to keep.
+func (s *simulation) neededEver(b *simPlayer, rid catalog.ResourceID) int {
+	return s.neededBy(b, rid, false)
+}
+
+func (s *simulation) neededBy(b *simPlayer, rid catalog.ResourceID, soon bool) int {
 	n, precursor := 0, 0
 	for _, g := range b.kind.plan {
 		if g.research == "" || s.owns(b, g) {
 			continue
 		}
 		def := catalog.ResearchTree[g.research]
+		if soon && plannedResearch[g.research] && slices.ContainsFunc(def.Requires, func(id catalog.ResearchID) bool { return !s.owns(b, project(id)) }) {
+			continue
+		}
 		precursor += def.Data[catalog.ResourceDataPrecursor]
 		if rid == catalog.ResourceRelic {
 			n += def.CostRelics
@@ -448,11 +533,18 @@ func (s *simulation) gatherFor(b *simPlayer, id catalog.ResearchID) bool {
 		s.do(b, "WITHDRAW_GOODS", map[string]any{"resourceId": catalog.ResourceRelic, "units": 1})
 		return s.do(b, "STUDY_RELIC", nil)
 	}
+	if cores := catalog.ResourceHiveCore; b.has(cores) < def.Data[cores] {
+		s.w.addDataLocked(b.ps, cores, 1, "world:nests")
+		s.w.addDataLocked(b.ps, catalog.ResourceDataCombat, planCoreData, "world:nests")
+		b.debt += planCoreHours * 3600
+		return true
+	}
 	return b.has(catalog.ResourceData) < def.Data[catalog.ResourceData] && s.surveyTrip(b)
 }
 
 // surveyTrip scans the nearest core planet with scans left and drives a rover around it.
 func (s *simulation) surveyTrip(b *simPlayer) bool {
+	b.doing = "surveying"
 	home, stats := s.w.stars[catalog.CoreHomeSystemID], s.w.computeStats(b.ps)
 	for _, star := range s.coreByDistance() {
 		if starDist(home, star) > stats.JumpRangeLY {
@@ -494,6 +586,9 @@ func (s *simulation) canInvest(b *simPlayer) bool {
 	if b.goal >= len(b.kind.plan) {
 		return true
 	}
+	if b.yard != nil && b.kind.plan[b.goal].big == b.yard.goal {
+		return b.ps.Player.Credits > planFloorCredits // the ship is paid for
+	}
 	def, ok := catalog.ResearchTree[b.kind.plan[b.goal].research]
 	missing := max(0, s.needed(b, catalog.ResourceRelic)-b.has(catalog.ResourceRelic))
 	return ok && b.ps.Player.Credits > 2*(def.CostCredits+int64(missing)*simRelicPrice)
@@ -506,6 +601,13 @@ func (s *simulation) canExplore(b *simPlayer) bool {
 // wants is true for explorers short of something found out there, or with a buyer waiting.
 func (s *simulation) wants(b *simPlayer, rid catalog.ResourceID) bool {
 	if !s.canExplore(b) {
+		return false
+	}
+	enough := s.needed(b, rid) // and what can be sold on top, see offerSpare
+	if rid != catalog.ResourceRelic {
+		enough += 20
+	}
+	if s.opts.Plan != nil && b.has(rid) > enough {
 		return false
 	}
 	return s.needed(b, rid) > b.has(rid) || slices.ContainsFunc(s.w.orders, func(o catalog.MarketOrder) bool {
@@ -521,6 +623,7 @@ func (s *simulation) wantsCombatData(b *simPlayer) bool {
 // expedition finds a derelict worth opening or drones worth shooting, or scans somewhere new to look for one.
 // It hops between systems, topping up on ice, and comes home the way it went.
 func (s *simulation) expedition(b *simPlayer) bool {
+	b.doing = "relics and drones"
 	s.scan(b)
 	relics, drones := s.wantsRelics(b), s.wantsCombatData(b)
 	stats := s.w.computeStats(b.ps)
@@ -704,6 +807,7 @@ func (s *simulation) goHome(b *simPlayer) {
 
 // mineTrip fills the hold from the best belt in reach and brings it home.
 func (s *simulation) mineTrip(b *simPlayer) {
+	b.doing = "mining to sell and for data"
 	sys := s.bestBelt(b)
 	if sys == "" {
 		b.spend(30)
@@ -809,7 +913,8 @@ func (s *simulation) buyMiner(b *simPlayer) bool {
 // their people ask.
 func (s *simulation) growColonies(b *simPlayer) bool {
 	// Colonies come first, so save up for them once there is an outpost to settle.
-	if n := len(b.ps.Outposts); n > b.settled && b.settled < colonyLimit(b.ps) &&
+	settles := s.opts.Plan == nil // planned colonies are separate, see expand
+	if n := len(b.ps.Outposts); settles && n > b.settled && b.settled < colonyLimit(b.ps) &&
 		b.ps.Player.Credits < catalog.SettlementCost(b.ps.Outposts[n-1].BuildPercent, b.ps.effect("buildCost")) {
 		return false
 	}
@@ -821,7 +926,7 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 				s.do(b, "RESOLVE_COLONY_EVENT", map[string]any{"outpostId": op.ID, "choice": catalog.ColonyEvents[op.Event.ID].Safe})
 			}
 		}
-		if op.Tier != catalog.OutpostTierColony && s.settle(b, op) {
+		if settles && op.Tier != catalog.OutpostTierColony && s.settle(b, op) {
 			return true
 		}
 		for _, track := range []catalog.OutpostUpgradeTrack{catalog.UpgradeHabitat, catalog.UpgradeExtractor, catalog.UpgradeDefense, catalog.UpgradeRefinery} {
@@ -880,6 +985,9 @@ func (s *simulation) deployOutpost(b *simPlayer) bool {
 	if !hasResearch(b.ps, catalog.ResearchOutpostAutomation) || b.ps.Player.Credits < catalog.OutpostDeployCost(catalog.SecurityCore) {
 		return false
 	}
+	if s.opts.Plan != nil && len(b.ps.Outposts) >= planMaxOutposts {
+		return false
+	}
 	for _, star := range s.coreByDistance() {
 		for _, pl := range s.w.ensureSystem(star.ID).State.Planets {
 			if slices.ContainsFunc(b.ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID }) {
@@ -933,6 +1041,10 @@ func (s *simulation) finish(res *SimulateResult) {
 	res.RelicsLeft, res.RelicsFound = s.relicsLeft(), s.found
 	wallets := map[string][]int64{}
 	for _, b := range s.players {
+		if s.opts.Plan != nil {
+			res.Pilots = append(res.Pilots, SimPilot{Aim: b.aim.letter, Kind: b.kind.name, Hours: b.playedSec / 3600, Daily: b.daily, Reached: b.reached, Spent: b.spent,
+				Colonies: len(b.colonies), Cities: b.stageCount(stageCity), Lost: b.lost})
+		}
 		if b.driveMinutes > 0 {
 			res.DriveMinutes = append(res.DriveMinutes, b.driveMinutes)
 		}

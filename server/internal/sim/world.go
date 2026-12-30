@@ -132,6 +132,7 @@ type World struct {
 	planets          map[string]*planetData // worked out when first needed
 	openedVaults     map[string]bool        // planet ID -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
+	simulated        bool                   // by the economy simulator: only the ledger is kept
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 	balance          balanceState
@@ -651,7 +652,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	ps.Dirty = false
-	if w.store == nil {
+	if w.store == nil || w.simulated {
 		return
 	}
 	stateJS, transitJS := w.marshalPlayerState(ps)
@@ -660,7 +661,7 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
-	if w.store == nil {
+	if w.store == nil || w.simulated {
 		return
 	}
 	inst, ok := w.systems[sysID]
