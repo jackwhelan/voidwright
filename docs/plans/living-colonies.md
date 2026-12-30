@@ -238,7 +238,7 @@ These need research from the Planetary branch:
 
 What the ship building plan can rely on:
 
-- A Town or City trains **ship crew**: about 2 a day for each 1,000 people, up to 30 waiting. They cost credits to hire, which is for that plan to set.
+- **Ship crew come straight from the population**, at once and for free (decided by Jack). The colony shrinks by as many people, so a flagship's 600 are felt even in a city. [Crew can also be hired](capital-ships.md#travelling) at a market.
 - An **Orbital Berth** can do part of the work of building a capital ship: its Factories make components on site and its people count as the workforce. Several pilots can deliver goods to it, as with other grand projects.
 
 ## Spaceports

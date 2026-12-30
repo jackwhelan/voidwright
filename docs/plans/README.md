@@ -100,7 +100,6 @@ The plans disagree here, or leave a gap:
 
 | Question | What the pages say |
 |---|---|
-| How does a colony supply crew for big ships? | [Bigger ships](capital-ships.md#travelling): at once and free, from its population. [Living colonies](living-colonies.md#crew-and-large-ships): about 2 a day for each 1,000 people, at most 30 waiting, for credits. A flagship needs 600. |
 | What is the Orbital Berth for? | [Living colonies](living-colonies.md#grand-projects) offers it for building the largest ships. [Bigger ships](capital-ships.md#building-one) uses a Great Slip and never mentions it. |
 | How many lander slots does each ship have? | [Expeditions](expeditions.md#equipment) expects 8 to 16 from the ship plan, which gives only landers, crew and supplies |
 | What does the Prototype Bureau doctrine allow? | The [late game](late-game.md#doctrines) leaves its rules to the ship plan, which has none |
@@ -195,6 +194,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 39 | What happens to a beaten ship of cruiser size or larger? | **It is crippled, and you recover it** for about 15% of its parts. |
 | 40 | Who flies a big ship? | **One captain, and friends ride along.** |
 | 41 | What are the biggest ships for? | **Destroying [Hive strongholds](late-game.md#hive-strongholds)**, which send the raids. |
+| 42 | How do colonies supply crew for big ships? | **Straight from the population**, at once and for free. The colony shrinks by as many people. |
 
 ## Design notes for later phases
 

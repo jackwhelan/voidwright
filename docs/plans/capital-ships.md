@@ -13,6 +13,7 @@ On 2026-12-30:
 | What happens to a beaten cruiser or capital ship? | **It is crippled, and you recover it**, for about 15% of its parts. |
 | What are the biggest ships for? | **Destroying Hive strongholds**, which the late game plan designs. |
 | Who flies and fights? | **One captain, and friends ride along.** An AI crew does the rest. Gunner seats for friends could be added later. |
+| How do colonies supply crew? | **Straight from the population**, at once and for free. The colony shrinks by as many people. |
 
 **Everything else here is a proposal**, including names, classes and all numbers. Only the total cost has been simulated, by the production plan. Fights have not. Ore values were worked out from today's recipes. Star Wars is an inspiration for the scale only: names and designs are our own.
 
