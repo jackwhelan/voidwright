@@ -2,7 +2,7 @@
 
 [Back to colonisation](colonisation.md). Steps 5 and 10 of phase 6. **Not built.**
 
-**Decided by Jack, 2026-12-30:** one type of governor needs a lot of care, or things go wrong. Another needs little care before anything goes wrong, but earns less. So the most active owners get the highest margins, and the least active the smallest. The three types and all numbers are proposals. The [production plan](production.md) checks the margins.
+**Decided by Jack, 2026-12-30:** one type of governor needs a lot of care, or things go wrong. Another needs little care before anything goes wrong, but earns less. So the most active owners get the highest margins, and the least active the smallest. The three types and all numbers are proposals. The production plan has [checked the margins](ledger.md#expansion).
 
 ## What players do
 
@@ -23,7 +23,7 @@ You choose who runs each [province](expansion.md#provinces), and so how much of 
 | Available | Colony Specialisation research | From your third colony, no research | Colony Specialisation research |
 | How many | At most 3 provinces | Any | Any |
 
-- **Margin** changes ore, food, research data and wages, for every colony in the province. It comes on top of the 50% limit on [mine bonuses](living-colonies.md#buildings). Supplies, upkeep and pay stay the same.
+- **Margin** changes ore, food, research data and wages, for every colony in the province. It comes on top of the 50% limit on [mine bonuses](living-colonies.md#buildings). Supplies, upkeep, pay and [administration](expansion.md#what-each-further-colony-costs) stay the same.
 - **A Tycoon's margin grows with trust:** +10% when appointed, and 5 more for each council held on time, up to +30% after four. One missed council brings it back to +10%.
 - Every governor is paid 40 cr an hour for each colony they run, out of its wages.
 - Candidates still differ within a type: each has a name, a face, one strength and one flaw, such as "+15% food, dislikes factories".
@@ -34,7 +34,11 @@ What that means for one ordinary full city, before supplies:
 |---|---|---|---|
 | Ore in a 10-hour day | 38,000 cr | 29,000 cr | 22,000 cr |
 | Wages, an hour | 260 cr | 200 cr | 150 cr |
+| Maintenance parts a day | 4.1 | 2.7 | 2.7 |
+| Credits left a day, after upkeep, pay, bought parts and market fees | +70 to +1,500 | -250 to +850 | -750 to +80 |
 | Your time | A minute every second day | A minute a week | A minute a month |
+
+The credits are before administration. From the eighth colony on, that takes more than even a Tycoon's best city leaves, unless the parts are home-made. So **attention pays in goods**, 1.7 times as much ore as a Caretaker's, and doesn't print money.
 
 ## No governor
 
@@ -123,5 +127,5 @@ New fields: type, margin, next council, last five decisions. Commands: `HIRE_GOV
 |---|---|
 | A Tycoon becomes a daily duty | At most 3 provinces, every second day, and a Steward is a good choice, not a punishment |
 | Councils get dull | Decisions follow the state of the province, and new ones are rows of data |
-| Rich, active players pull away too fast | The margin stops at +30%, and further colonies cost more. The production plan checks both together. |
+| Rich, active players pull away too fast | The margin stops at +30%, and further colonies cost more. In the simulator, attentive pilots who kept expanding stayed inside the 5% growth target. If all of them stopped at 8 cities, growth was 8% a week, so they also need other things to buy. |
 | People pick a Tycoon without knowing | The three numbers are shown before confirming, and changing to a Caretaker is free at once |

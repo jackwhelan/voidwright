@@ -92,10 +92,10 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 | **Sell** | 60 units a day of their main ore at 160% of its value. In the Core and Frontier also life support, food and consumer goods at 200%. |
 | **Building goods** | Each asks for one delivery a week, such as 30 plate and 10 circuitry, at 130%. |
 
-- **The limit:** NPC colonies together pay each player at most **2,500 cr a day**, moving with the [automatic allowance](economy.md#1-cap-the-money-supply). That is new money, so the figure comes from the production plan's shared ledger, and is one number to change. It is a limit for each player, not a shared pot, for the reason the exchange has one: nobody can empty it before others log in.
+- **The limit:** NPC colonies and [simulated traders](markets.md#simulated-traders) together pay each player at most **2,500 cr a day**, moving with the [automatic allowance](economy.md#1-cap-the-money-supply). That is new money, so the figure comes from the production plan's shared ledger, and is one number to change. It is a limit for each player, not a shared pot, for the reason the exchange has one: nobody can empty it before others log in.
 - What NPCs sell takes credits out of the game. Selling at 200% keeps players the better source.
 - Medicine and luxuries are never sold by NPCs, so those must come from players.
-- They earn no wages, do no research, and don't count towards anyone's colony limit. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
+- They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
 
 ## NPC relays
 

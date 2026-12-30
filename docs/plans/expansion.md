@@ -2,11 +2,38 @@
 
 [Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Not built.**
 
-**From Jack, 2026-12-30:** wealth should go into further expansion, and there is near endless space for it. **Proposed from that:** no fixed limit of 6 colonies. Each further colony costs more to found and keep than the last, and more with distance. The production plan is working out that curve, so **this page gives no prices**. Until then, the costs in [living colonies](living-colonies.md#wages) stand.
+**From Jack, 2026-12-30:** wealth should go into further expansion, and there is near endless space for it. **Proposed from that:** no fixed limit of 6 colonies. Each further colony costs more to found and keep than the last, and more with distance. [The prices](#what-each-further-colony-costs) come from the production plan's [shared ledger](ledger.md#expansion), which checked them with the simulator.
 
 ## What players do
 
 An empire grows outwards in rings. You found a colony where a new ore, a rare world or a road junction makes it worth the price. You join it to the others by relay, and colonies near each other become a province that mostly runs itself. There is always one more place worth having, and each is a bigger project than the last.
+
+## What each further colony costs
+
+Two costs rise with the number of colonies you hold:
+
+1. **Founding.** 3,800 cr for the first, and 15% more for each colony you already have.
+2. **Administration.** The first two are free. The third costs 30 cr an hour, the fourth 60, and so on, up to 180 for the eighth and every one after. It runs while you play and for 8 hours after, and follows the [automatic allowance](economy.md#1-cap-the-money-supply).
+
+| Colonies | Founding the last one | All of them | Administration, a 10-hour day |
+|---|---|---|---|
+| 1 | 3,800 cr | 3,800 | – |
+| 2 | 4,400 | 8,200 | – |
+| 3 | 5,000 | 13,200 | 300 |
+| 6 | 7,600 | 33,300 | 3,000 |
+| 12 | 17,700 | 110,000 | 13,500 |
+| 20 | 54,100 | 389,000 | 27,900 |
+
+- **Distance** multiplies both by 1 + light years from Cradle / 1,000: 1.35 where the outer arms begin, 3 at the rim.
+- **Building them up comes on top:** 57,000 cr for a town and 235,000 for a city.
+- **How far that goes:** a pilot who plays about 2 hours a day can hold roughly 12 to 20.
+- **Each colony past the sixth digs half as much ore**, so an empire doesn't flood the market. Its farms, labs and factories work in full, which is a reason to give later colonies another job.
+- **Unpaid administration is no debt.** It counts as one missing need of the newest colony, under the [maintenance rules](maintenance.md#what-a-colony-needs).
+- **Fewer colonies cost less at once:** one that is lost or let go no longer counts.
+- Cryo-Catalytic Refining and Precursor Slipstream Matrix each take 15% off administration.
+- Before you confirm, the founding screen shows the price, the new administration for all your colonies, and whether this one digs at half.
+
+Stations and relays are counted apart, with [their own costs](ledger.md#expansion).
 
 ## Room for everyone
 
@@ -120,7 +147,7 @@ These limits are single settings. The load test in the launch plan should use 20
 
 ## What changes in the rules built today
 
-- The limit of 2, and the two projects that add 2 each (Cryo-Catalytic Refining and Precursor Slipstream Matrix). Instead of places, they should make further colonies cheaper to keep. The production plan sets by how much.
+- The limit of 2, and the two projects that add 2 each (Cryo-Catalytic Refining and Precursor Slipstream Matrix). Instead of places, each takes 15% off administration.
 - Founding outside the Core still needs a relay link to Cradle. Roads become the backbone of expansion, and a reason to use other pilots' relays.
 
 ## Small steps
@@ -135,6 +162,8 @@ These limits are single settings. The load test in the launch plan should use 20
 
 ## Tests
 
+- Founding and administration match the table for 1 to 100 colonies, at any distance, in solo and on the server.
+- A pilot who can't pay administration never goes below zero, and only the newest colony loses condition.
 - A scripted pilot with 20 colonies gets at most 3 events a day and 5 lines in "Needs you", and loses nothing by answering only those.
 - 5 testers run 10 colonies on a phone in under 5 minutes a day.
 - With 500 scripted pilots founding as fast as they can, a new pilot still finds a first site in the Core or Frontier.

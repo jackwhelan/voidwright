@@ -99,7 +99,7 @@ Steps 3 and 7 to 10 can move without breaking anything. If production's colony g
 
 | Plan | What phase 6 needs |
 |---|---|
-| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. The rising cost of [each further colony](expansion.md). Wards that a colony can use. A price check of [maintenance parts](maintenance.md#goods-and-credits-for-the-production-plan). |
+| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages, NPC buying and administration that follow the automatic allowance. [The cost of each further colony](expansion.md#what-each-further-colony-costs) and the price of [maintenance parts](maintenance.md#goods-and-credits) are settled in the [ledger](ledger.md#expansion). Wards that a colony can use. |
 | **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
 | **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
 | **App stores and launch** | **Phone notifications, before colonies can revolt or collapse.** Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
@@ -173,6 +173,6 @@ These are estimates, to be measured in step 1 and again in step 6:
 | It becomes a chore | Work pauses after 8 hours away, two weeks away never lose a colony, and stocks, repeat orders and governors do the routine work. |
 | Too much for new players | A camp has 4 building places and one need. Each stage adds one or two ideas. |
 | Nobody sells supplies on a quiet server | NPC colonies and Cradle sell the first three at twice their value. |
-| Cities create too many credits | Upkeep takes most of the wages, and [six cities](living-colonies.md#what-a-city-does-to-the-money-supply) roughly break even. Wages also follow the automatic allowance. |
+| Cities create too many credits | Upkeep takes most of the wages. [Six ordinary cities](living-colonies.md#what-a-city-does-to-the-money-supply) cost more credits than they earn, and an empire more still. Wages also follow the automatic allowance. |
 | Large maps feel empty | Regions, creatures and landmarks arrive with them or soon after. If step 4 feels empty in testing, giants wait for step 9. |
 | It is a very large phase | Each step stands alone, and stopping after step 6 still leaves a complete game. |

@@ -2,7 +2,7 @@
 
 [Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Not built.**
 
-**Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices are for the [production plan](production.md) to settle.
+**Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices were checked with the production plan's [ledger](ledger.md#expansion).
 
 ## What players do, and why it is fun
 
@@ -34,17 +34,18 @@ So holdings still pause after 8 hours. Only maintenance runs on real time. Outpo
 
 | Need | Rule |
 |---|---|
-| **Parts** | 1 [maintenance part](production.md#wear) a day for every 25 building levels |
+| **Parts** | 1 [maintenance part](production.md#wear) a day for every 40 building levels |
 | **Basics** | Life support, and food from Settlement on, while it is running. Being without for 3 days counts as neglect. Consumer goods, medicine and luxuries never do. |
 | **Leadership** | The owner plays at least once in a while. Without a governor, logging in and flying is enough. A [governor](governors.md) wants a short council for the whole province now and then: every 2, 7 or 30 days, by type. |
+| **Administration** | From the third colony on, [a cost in credits](expansion.md#what-each-further-colony-costs). If it isn't paid, there is no debt, but the newest colony counts as neglected until it is. |
 
 | | Levels | Parts a day | A 14-day stock |
 |---|---|---|---|
-| Camp | 4 | 1 every 6 days | 3 |
-| Settlement | 10 | 1 every 2 to 3 days | 6 |
-| Town | 40 | 1.6 | 23 |
-| City | 108 | 4.3 | 61 |
-| Six cities | 648 | 26 | 363 |
+| Camp | 4 | 1 every 10 days | 2 |
+| Settlement | 10 | 1 every 4 days | 4 |
+| Town | 40 | 1 | 14 |
+| City | 108 | 2.7 | 38 |
+| Six cities | 648 | 16 | 227 |
 
 Parts are kept in the colony's own reserve, apart from other goods. Raid repairs never use it. A new first colony comes with 30 days of parts.
 
@@ -174,19 +175,19 @@ Someone who comes back after losing everything still has their ship, goods, cred
 
 There is no real time in solo. Parts are used while you play, the leadership clock never runs, and closing the game costs nothing. Neglect can still happen to someone who overreaches, with the same stages, revolts and ruins.
 
-## Goods and credits, for the production plan
+## Goods and credits
 
 | Use | Amount |
 |---|---|
-| Upkeep of a colony | 1 maintenance part a real day for each 25 building levels, on top of credit upkeep and supplies |
-| A full city, a day | 4.3 parts. At Cradle's 210 cr that is about 900 cr, or 450 cr of ore when made yourself. |
-| Repair from 0 | 10 days of parts, 43 for a city |
+| Upkeep of a colony | 1 maintenance part a real day for each 40 building levels, on top of credit upkeep and supplies |
+| A full city, a day | 2.7 parts. At Cradle's 210 cr that is about 570 cr, or 280 cr of ore when made yourself. Half as many again under a Tycoon. |
+| Repair from 0 | 10 days of parts, 27 for a city |
 | Winning back | 10 days of parts and supplies, and 25% of the credits spent |
 | Founding again on your own ruins | Half the founding price |
 | Letting go | Half of the building goods come back, no credits |
 | Reserve fund | Credits set aside, spent only on parts |
 
-**To check there:** 900 cr a day is most of what a city leaves in wages. If that is too much, 1 part for 40 levels is the number to change. Parts then also become the steady demand that Factories work for.
+The production plan checked these. One city can still pay for its own parts in a good case, and [several cities](living-colonies.md#what-a-city-does-to-the-money-supply) take credits out. Parts are also the steady demand that Factories work for.
 
 ## Under the hood
 

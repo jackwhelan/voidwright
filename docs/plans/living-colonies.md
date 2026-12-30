@@ -71,10 +71,11 @@ What a finished city digs, with four level 3 mines on size 2 deposits (two commo
 | **Six cities** | 7,392 | **about 176,000 cr** |
 | *A pilot by hand for 2 hours: Kestrel, laser II, common ore* | *14,600* | *about 190,000 cr* |
 
-- One city equals about 20 minutes of digging by hand, every day, without being there. Six cities, which take months and 1.4 million cr, equal about what one pilot can dig in two hours.
+- One city equals about 20 minutes of digging by hand, every day, without being there. Six cities, which take months and over 1.4 million cr, equal about what one pilot can dig in two hours.
 - A flagship needs about 2 million cr of ore. One city would take about 70 days to dig that much, and none of the very rare ore, which is found only by hand.
 - It is still clearly worth building. If the exchange took all of it at 40 to 50% of its value, 29,000 cr of ore would bring about 13,000 cr. About a third of that pays for a day's supplies at their value, and the city also makes food, data and components.
-- **Outposts must come down as well.** At the ledger's new rates (153, 60 and 15 an hour), one level 1 outpost would dig 20,000 to 34,000 cr of ore in the same 10 hours if haulers keep it empty, about as much as a whole city. This plan needs a fully upgraded outpost to dig less than one level 3 mine on a size 2 deposit: 53, 13 and 4 an hour. That is for the production plan to settle.
+- **From the seventh colony on, each digs half as much ore.** Twelve ordinary cities dig about 260,000 cr of ore a day.
+- **Outposts come down as well.** Today one outpost would dig as much as a whole city. By the [ledger](ledger.md), a fully upgraded one digs 49, 12 or 3.7 units an hour, just below one level 3 mine on a size 2 deposit (53, 13 and 4).
 
 **Neighbours matter.** Each rule shows on the map while you place a building:
 
@@ -140,14 +141,12 @@ Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100
 The credits are 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city.
 
 - A governor adds 40 cr an hour.
-- **Each further colony costs 15% more to run:** the first always pays 100% of its upkeep and governor, the second 115%, up to 175% for the sixth.
-- This never takes more than that colony's own wages, so there is no debt and a colony never drains your wallet.
+- This never takes more than that colony's own wages.
+- **From the third colony on, [administration](expansion.md#what-each-further-colony-costs) is added:** 30 cr an hour for the third, up to 180 for the eighth and each one after. That does come from your wallet, but never becomes a debt.
 
-**Outposts and colonies never pay twice.** Founding a colony turns an outpost into one. From then on it pays building upkeep only, and is not counted as an outpost. Jack is deciding whether outposts cost 60 cr an hour each after a pilot's first two. If so, colonies neither pay that fee nor use up one of the two free places.
+**Outposts and colonies never pay twice.** Founding a colony turns an outpost into one. From then on it pays as a colony only. Outposts cost 60 cr an hour each after a pilot's first two (decided by Jack). Colonies neither pay that fee nor use up one of the two free places.
 
 So a city does not make you rich in credits. It pays in what it **makes**: ore, food, research data and faster factories.
-
-**These costs are for up to six colonies.** Jack wants wealth to go into [expansion without a fixed limit](expansion.md), so the production plan is working out a new curve that will replace the 15%.
 
 ### What a city does to the money supply
 
@@ -155,19 +154,21 @@ At the normal allowance, with a colony running 10 hours a day:
 
 | | Your only city | Six cities |
 |---|---|---|
+| Founding, once | -3,800 | -33,300 |
 | Buildings and stages, once | -235,000 | -1,410,000 |
 | Wages while it grows, over two weeks | +5,000 | +30,000 |
 | A grand project each, once | -150,000 | -900,000 |
 | Each day: wages | +2,000 to +3,100 | +12,000 to +18,600 |
-| Each day: upkeep and governors | -1,480 | -11,100 to -12,200 |
-| **Left each day, before market fees** | **+520 to +1,620** | **+900 to +6,400** |
+| Each day: upkeep and governors | -1,480 | -8,900 |
 | Each day: market fees on supplies, about 4% | -200 | -1,200 |
-| **Left after fees** | **+320 to +1,420** | **-300 to +5,200** |
+| Each day: maintenance parts, bought at Cradle | -570 | -3,400 |
+| Each day: administration | – | -3,000 |
+| **Left each day** | **-250 to +850** | **-4,500 to +2,100** |
 
-- **On wages alone,** one city takes from 165 days, with everything right, to about 2 years to put back what it took out. **Six cities** take 9 months at best, and in the ordinary case never do. Cities take credits out of the game for good.
+- **One city** needs about 9 months, with everything right, to put back what it took out, and in the ordinary case never does. Parts made in your own Factory cost ore instead of credits, which improves that. **Six cities** need almost two years at best. Cities take credits out of the game for good.
 - With the allowance at its lowest, wages halve and upkeep takes nearly all of them.
 - Supplies come on top: about 4,600 cr of goods a day for a full city. Those credits go to other pilots, or out of the game if bought from an NPC. A city that makes nothing useful is a loss, so its mines, farms and factories have to earn its keep.
-- The levers are single numbers in the data files: wages for each 100 people, upkeep for each level, the 15%, and what NPC colonies may pay. These values come from the production plan's shared ledger.
+- The levers are single numbers in the data files: wages for each 100 people, upkeep for each level, administration, and what NPC colonies may pay. These values come from the production plan's shared ledger.
 
 ## Events
 
@@ -285,7 +286,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 - A colony without supplies for a month shrinks, but keeps its buildings. What long neglect does is tested in the [maintenance plan](maintenance.md#tests).
 - No order of building, moving and removing gives back more than was paid.
-- The simulator's best city digs no more than 66,000 cr of ore a day, and six ordinary ones no more than a pilot can dig by hand in two hours.
+- The simulator's best city digs no more than 66,000 cr of ore a day, or 86,000 under a [Tycoon](governors.md), and six ordinary ones no more than a pilot can dig by hand in two hours.
 - Supplies used and goods made balance in the ledger over 1,000 random colonies.
 - Time away gives the same result in one long step as in many short ones.
 - A camp with only NPC supplies can always reach Town.
