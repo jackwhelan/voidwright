@@ -87,3 +87,19 @@ This replaces the earlier decision to grow the map to 1,120 systems.
 3. **New travel rules** (done): relay range and time, insurance and relic rates.
 4. **Things to find**: regional traits are done. Landmarks (black holes, nebulae, dead relays, lone traders) are done.
 5. **Outer rings**: hazards 4 and 5 and their drones are in. New ores and the gear that protects you there come with production.
+
+## Relay roads in one go (requested, not built yet)
+
+Pick a far system on the map and travel a whole chain of linked relays with one order, instead of pressing **Next** for each jump. It gives builders a reason to link their relays up. Build it as a small follow-up to this phase, before production.
+
+| Rule | Proposal |
+|---|---|
+| Route | The quickest chain of relays you can use, each within reach of the next. The map already finds it. Tapping a relay on the way picks another path. |
+| Cost | The fuel and toll of every jump, shown as one total before you leave. Nothing is cheaper than jumping by hand. |
+| Fuel | You need enough for the whole chain at the start, or the route ends at the last relay you can reach. |
+| Time | The jump times added up. You only save the stops in between. |
+| Owners | Each toll is paid as you pass that relay, so a cancelled trip pays only for what was used. |
+| If something changes | If a relay is removed, closed or dearer than shown, you come out at the one before it. |
+| Safety | You cannot be attacked between jumps. Ambushes can still meet you where you come out. |
+
+The server checks each step as it does now, so this adds a list of stops to a jump, not a new kind of travel.

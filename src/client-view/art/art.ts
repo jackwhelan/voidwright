@@ -49,12 +49,17 @@ interface Job {
 
 interface Picture {
   canvas: HTMLCanvasElement;
+  /** The job's V when it was drawn. For a planet, the way to its star. */
+  v: [number, number];
   usedAt: number;
   drawnAt: number;
 }
 
 /** Pictures are drawn at most this long each frame, so that new ones do not stop the game. After a slow one the chip rests. */
 const BUDGET_MS = 5;
+/** A planet's picture is drawn again once its star has moved this far round it, in radians, and is turned to face it beyond the second. */
+const LIGHT_REDRAW = 0.05;
+const LIGHT_TURN = 0.15;
 /** How far a thing's picture reaches from its centre, in the shader's units. */
 const OBJECT_REACH = 1.55;
 
@@ -78,6 +83,11 @@ function isImitation(gl: WebGLRenderingContext): boolean {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
+/** How far to turn a picture lit from `was` so that it is lit from `now`, clockwise on screen. Both point to the star, with y up. */
+export function lightDrift(was: [number, number], now: [number, number]): number {
+  return Math.atan2(was[1] * now[0] - was[0] * now[1], was[0] * now[0] + was[1] * now[1]);
 }
 
 /** A steady number from 0 to 1 for an id, the same for every player. */
@@ -194,18 +204,28 @@ export class Art {
     const size = this.sizeFor(r * reach * 2 * pxPerWorld);
     const away = Math.hypot(x, y) || 1;
     const spin = this.rule.spinSec;
-    const picture = this.get(
+    const v: [number, number] = [-x / away, y / away];
+    const own = this.pictures.get(`planet|${id}|${size}`);
+    const late = own !== undefined && Math.abs(lightDrift(own.v, v)) > LIGHT_REDRAW;
+    const fresh = this.get(
       {
         key: `planet|${id}|${size}`, shader: 'planet', kind, ring: ringed, w: size, h: size, q: reach,
         c: [idNumber(id, 1) * 10, idNumber(id, 2) * 10, idNumber(id, 3) * 10],
-        v: [-x / away, y / away],
+        v,
         t: (spin ? time * 0.02 : 0) + idNumber(id, 4) * 6,
       },
-      // Small ones turn too little to see.
-      spin && size > 72 ? spin * (size > 384 ? 3 : 1) : 0,
-    ) ?? this.anySize(`planet|${id}|`);
+      // Small ones turn too little to see, but the light on them must still follow the star.
+      late ? 0.001 : spin && size > 72 ? spin * (size > 384 ? 3 : 1) : 0,
+    );
+    const picture = fresh ? own : this.anySize(`planet|${id}|`);
     if (!picture) return this.hurry(`planet|${id}|${size}`);
-    ctx.drawImage(picture, x - r * reach, y - r * reach, r * reach * 2, r * reach * 2);
+    // One drawn a while ago is still lit from where the star was then.
+    const drift = lightDrift(picture.v, v);
+    ctx.save();
+    ctx.translate(x, y);
+    if (Math.abs(drift) > LIGHT_TURN) ctx.rotate(drift);
+    ctx.drawImage(picture.canvas, -r * reach, -r * reach, r * reach * 2, r * reach * 2);
+    ctx.restore();
     return true;
   }
 
@@ -216,7 +236,7 @@ export class Art {
     const picture = this.get(
       { key: `sun|${color}|${size}`, shader: 'sun', kind: 0, w: size, h: size, q: reach, c: hexToRgb(color), v: [0, 0], t: spin ? time : 0 },
       spin * 4,
-    ) ?? this.anySize(`sun|${color}|`);
+    ) ?? this.anySize(`sun|${color}|`)?.canvas;
     if (!picture) return false;
     ctx.drawImage(picture, -r * reach, -r * reach, r * reach * 2, r * reach * 2);
     return true;
@@ -290,10 +310,10 @@ export class Art {
     return c;
   }
 
-  private anySize(prefix: string): HTMLCanvasElement | null {
+  private anySize(prefix: string): Picture | null {
     for (const s of SIZES) {
       const p = this.pictures.get(prefix + s);
-      if (p) return p.canvas;
+      if (p) return p;
     }
     return null;
   }
@@ -407,11 +427,12 @@ export class Art {
       const canvas = document.createElement('canvas');
       canvas.width = job.w;
       canvas.height = job.h;
-      picture = { canvas, usedAt: now, drawnAt: now };
+      picture = { canvas, v: job.v, usedAt: now, drawnAt: now };
       this.pictures.set(job.key, picture);
       this.pixels += job.w * job.h;
     }
     picture.drawnAt = now;
+    picture.v = job.v;
     const ctx = picture.canvas.getContext('2d')!;
     ctx.clearRect(0, 0, job.w, job.h);
     ctx.imageSmoothingQuality = 'high';

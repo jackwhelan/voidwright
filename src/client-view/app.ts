@@ -63,7 +63,7 @@ import {
   renderOrdersTabHtml,
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
-import { PLANET_ORBIT, describePlanet, PlanetScreen } from './planet-ui';
+import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet, moduleIcon } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
@@ -72,7 +72,7 @@ import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RouteLeg, saveBookmarks, TRAIT_INFO } from './starmap';
-import { type CameraState, TacticalRenderer, type ViewMode } from './renderer';
+import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
   guestTokenKey,
@@ -1445,7 +1445,7 @@ export class VoidwrightApp {
     } else if (hit.kind === 'wreck' || hit.kind === 'derelict') {
       this.dispatch({ type: 'SALVAGE', targetId: hit.id });
     } else if (hit.kind === 'planet') {
-      this.dispatch({ type: 'ORBIT', targetId: hit.id, radius: PLANET_ORBIT });
+      this.dispatch(orbitPlanet(this.transport.getSnapshot(), hit.id));
     }
   }
 
@@ -2312,7 +2312,7 @@ export class VoidwrightApp {
         if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
       });
       bar.querySelector('#tap-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: PLANET_ORBIT }));
+      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch(orbitPlanet(this.transport.getSnapshot(), pl.id)));
     } else if (dr) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
@@ -2518,7 +2518,7 @@ export class VoidwrightApp {
           else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
           else if (act === 'attack') this.engage(id);
           else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-          else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
+          else if (act === 'orbit') this.dispatch(orbitPlanet(this.transport.getSnapshot(), id));
           this.closeMobileSheet();
           this.renderHud(this.transport.getSnapshot(), true);
         }),
@@ -2849,7 +2849,7 @@ export class VoidwrightApp {
       body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));
       body.querySelector('#act-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: pl.id, radius: PLANET_ORBIT }));
+      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch(orbitPlanet(this.transport.getSnapshot(), pl.id)));
     } else if (dr) {
       const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
       const def = DRONE_TYPES[dr.variant];
@@ -3052,7 +3052,7 @@ export class VoidwrightApp {
         else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
         else if (act === 'attack') this.engage(id);
         else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-        else if (act === 'orbit') this.dispatch({ type: 'ORBIT', targetId: id, radius: PLANET_ORBIT });
+        else if (act === 'orbit') this.dispatch(orbitPlanet(this.transport.getSnapshot(), id));
         this.renderHud(this.transport.getSnapshot(), true);
       });
     });

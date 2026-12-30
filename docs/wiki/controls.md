@@ -18,6 +18,10 @@ You give orders and the ship flies itself. You can also steer by hand on a keybo
 
 The bar at the bottom has five tabs: **System**, **Map**, **Contacts** (everything nearby), **Empire** and **Ship** (stats, cargo, objectives, chat and settings).
 
+## Ship markers
+
+Ships and drones keep their real size next to planets and stations as you zoom. When you zoom out so far that one is hard to see, a small ring with an arrow marks where it is and which way it points: teal for you, amber for other pilots and red for drones.
+
 ## Alerts
 
 A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls) [Hive nests](combat.md#hive-nests), and any [landmark](travel.md#landmarks) in the system. Its button shows the place on the map, flies you there, or opens what you can do once you are close.
