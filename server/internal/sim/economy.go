@@ -68,6 +68,7 @@ func (w *World) EconomyReport(ctx context.Context, days int, now time.Time) (Eco
 	if w.store == nil {
 		return EconomyReport{}, errors.New("no ledger")
 	}
+	w.WaitForSaves()
 	first := now.UTC().Truncate(24*time.Hour).AddDate(0, 0, 1-days)
 	flows := make([][]store.CreditFlow, days)
 	dates := make([]string, days)

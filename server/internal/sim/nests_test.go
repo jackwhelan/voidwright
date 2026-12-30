@@ -131,6 +131,7 @@ func TestNestFightPaysHelpersAndMovesOn(t *testing.T) {
 	}
 
 	// A restart remembers that it is gone, and it returns on time as a new nest.
+	w.WaitForSaves()
 	w, err = NewWorld(42077, 20, open())
 	if err != nil {
 		t.Fatal(err)

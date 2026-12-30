@@ -86,7 +86,7 @@ type World struct {
 	simTime          float64
 	macroAccum       float64
 	flushAccum       float64
-	store            store.Store
+	store            *store.Queue // nil if nothing is saved
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
 	clusters         []catalog.ClusterSummary
@@ -131,7 +131,6 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
 		tickHz:           tickHz,
-		store:            st,
 		stars:            uni.Stars,
 		starList:         starList,
 		clusters:         uni.Clusters,
@@ -152,6 +151,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
 		nextWreckID:      1,
+	}
+	if st != nil {
+		w.store = store.NewQueue(st)
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
@@ -611,7 +613,16 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	_ = w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli())
 }
 
+// WaitForSaves returns once everything saved so far is in the database.
+func (w *World) WaitForSaves() {
+	if w.store != nil {
+		w.store.Wait()
+	}
+}
+
+// FlushAll saves everything, and returns once it is in the database.
 func (w *World) FlushAll() {
+	defer w.WaitForSaves()
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	ctx := context.Background()

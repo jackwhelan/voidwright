@@ -174,6 +174,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		for sec := 0; sec < simDaySec; sec += simStepSec {
 			s.step(day, sec)
 		}
+		w.WaitForSaves() // the ledger files entries under its current day
 		var r EconomyReport
 		w.addWalletsLocked(&r)
 		end := SimDay{Supply: r.Supply}

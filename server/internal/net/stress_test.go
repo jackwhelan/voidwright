@@ -16,6 +16,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
@@ -124,4 +125,48 @@ func TestGameTimeCatchesUpAfterADelay(t *testing.T) {
 	if real, game := time.Since(start).Seconds(), simTime(0)-from; game < real-0.2 || game > real+0.2 {
 		t.Fatalf("%.2f seconds passed in the game in %.2f", game, real)
 	}
+}
+
+// stuckStore cannot save players until gate closes, like a database whose disk has stalled.
+type stuckStore struct {
+	store.Store
+	gate chan struct{}
+}
+
+func (s *stuckStore) SavePlayerState(ctx context.Context, id, systemID, stateJSON, transitJSON string, atMs int64) error {
+	<-s.gate
+	return s.Store.SavePlayerState(ctx, id, systemID, stateJSON, transitJSON, atMs)
+}
+
+// Commands and disconnects save the player. The game must go on for everyone meanwhile.
+func TestStalledDatabaseDoesNotStopTheGame(t *testing.T) {
+	st := &stuckStore{Store: storetest.Open(t), gate: make(chan struct{})}
+	w, err := sim.NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
+		t.Fatal(err)
+	}
+	played := make(chan error, 1)
+	go func() {
+		w.SetPlayerOnline("p", true)
+		if cerr := w.Dispatch("p", json.RawMessage(`{"type":"SEND_CHAT","channel":"system","text":"hi"}`)); cerr != nil {
+			played <- cerr
+			return
+		}
+		w.SetPlayerOnline("p", false)
+		w.Step(0.05)
+		played <- w.WithSnapshot("p", false, func(*catalog.SimStateSnapshot) {})
+	}()
+	select {
+	case err := <-played:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the world waited for the database")
+	}
+	close(st.gate)
+	w.WaitForSaves()
 }

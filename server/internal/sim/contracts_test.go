@@ -19,6 +19,7 @@ func newContractWorld(t testing.TB) *World {
 	if err != nil {
 		t.Fatalf("NewWorld: %v", err)
 	}
+	t.Cleanup(w.WaitForSaves) // before the store closes
 	for _, id := range []string{"issuer", "worker"} {
 		js, _ := w.RegisterNewPlayer(id, id)
 		_ = st.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: id, CurrentSystemID: "core-0", StateJSON: js, UpdatedAtMs: 1})
