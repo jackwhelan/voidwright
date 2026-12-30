@@ -172,7 +172,7 @@ Each step is playable and released by itself.
 4. **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [Plan](wear-and-wards.md#build-steps).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
-Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, ledger 2 with wear, guest gift limit, wards, ledger 3, haul contracts, public works.
+Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, ledger 2 with wear, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
 
 Cradle stops selling in the same release that adds the recipes, never before.
 
@@ -193,11 +193,12 @@ After step 2, over 30 days:
 |---|---|---|---|
 | Playing time to a Meridian | 12 h | 10 h | 12 h |
 | From there to a tier III drive | 14 h | 12 h | 16 h |
+| The same, with the [planned changes](ledger.md#relics-and-grav-forging) | 4 h | 2 h (5 players) | 6 h |
 | Credits destroyed vs created | 89% | 82% | 85% |
 
 **A Meridian took 16 to 24 hours at first.** Most of that went into Industrial Data for the research, at about 75 an hour of mining, so the five projects after Basic Refining now take 150 instead of 460, and less survey and combat data.
 
-**The tier III drive is still slower than planned.** Cheaper Grav-Forging and faster relics bring it to 2 to 6 hours in a test, see [the ledger](ledger.md#relics-and-grav-forging). Grav-Forging kept its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
+**In the game today, the tier III drive is still slower than planned.** The planned changes, cheaper Grav-Forging and faster relics, bring it to 2 to 6 hours in a test. They are not built. Today Grav-Forging keeps its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
 
 The scripted players do not sell crates to each other yet, so the third target is not measured.
 

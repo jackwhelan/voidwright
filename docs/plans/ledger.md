@@ -126,6 +126,16 @@ What finished cities leave in a 10-hour day, at the normal limit, after market f
 
 Parts made in your own Factory cost half as much in ore and hardly any credits. **So one or two cities can pay for themselves, and an empire takes credits out**, which is the point. Its reward is what it digs and makes, and where it is.
 
+**Governors, checked.** The [colony plan's](colonisation.md) three types keep their numbers. For one city in a 10-hour day, at the normal limit, with bought parts, after market fees and before administration:
+
+| | Margin | Parts a day | Credits left | Ore from an ordinary city |
+|---|---|---|---|---|
+| **Tycoon**, attentive | +10%, rising to +30% | 4.1 | **+70 to +1,500** | 38,000 cr |
+| **Steward**, balanced | 0% | 2.7 | **-250 to +850** | 29,000 cr |
+| **Caretaker**, hands-off | -25% | 2.7 | **-750 to +80** | 22,000 cr |
+
+The governor's 40 cr an hour is included. The Tycoon earns about 1.7 times the Caretaker's ore. In credits, administration of 1,800 cr a day still takes more than even a perfect Tycoon city leaves from the eighth on, unless its parts are home-made. So attention pays in goods and does not print money. Pay of 40 cr an hour and 1,000 cr for each colony to change governor also stay.
+
 The 15% extra upkeep for each further colony, proposed earlier, is **dropped**. It charged for the same thing twice.
 
 **Stations and relays**, counted apart from colonies:
@@ -175,8 +185,13 @@ That is more than the 1.6 million cr at the lowest limit, and well under the 3.2
 
 | Paid for | Frigate | Cruiser | Capital ship | Flagship |
 |---|---|---|---|---|
-| After | 28 h | 48 h | 94 h | **146 h** |
+| Automatic limit, as on a server (it averaged 83%) | 28 h | 48 h | 93 h | **148 h** |
+| Normal limit throughout, as in solo | – | 46 h | 78 h | **116 h** |
+| Lowest limit throughout, no AI ships | – | – | 154 h | **236 h** |
+| Lowest limit throughout, six AI ships | – | 100 h | 190 h | **not within 300 h** |
 | Target | 40 h | 65 h | 110 h | 180 h |
+
+**All of these include every running cost:** six AI ships unless noted, wear and parts, outposts, crew, and the fuel and wages of the big ships. They also include all ship research, job fees at half price, and the research for wards. They include no colonies beyond the first two, so a pilot who also builds an empire takes longer.
 
 Only credits were counted. Ore, data, relics and building time take the rest of the time up to the target, which is as it should be.
 
@@ -226,11 +241,29 @@ Changes:
 
 *Simulated*, 60 days. Credits held by each pilot, averaged over days 5 to 32 and days 33 to 60:
 
-@@TABLE@@
+| Pilots | Days 5 to 32 | Days 33 to 60 | **Growth a week** |
+|---|---|---|---|
+| 1 | 65,000 cr | 62,000 cr | **-1%** |
+| 5, all expanding | 69,000 | 68,000 | **-0.5%** |
+| 20, all expanding | 57,000 | 68,000 | **4.5%** |
+| 5, only 3 expanding | 99,000 | 239,000 | **25%, missed** |
+
+The same with [governors](colonisation.md), where attentive pilots play 4 hours a day:
+
+| Pilots | Days 5 to 32 | Days 33 to 60 | **Growth a week** |
+|---|---|---|---|
+| 5: one attentive who starts with 500,000 cr, three balanced, one hands-off | 68,000 | 61,000 | **-2.5%** |
+| The same, but the rich one stops at 8 cities, where more hardly pay | 77,000 | 90,000 | **4%** |
+| 5, all attentive | 68,000 | 63,000 | **-2%** |
+| 5, all attentive, all stopping at 8 cities | 68,000 | 94,000 | **8%, missed** |
+| 5, all hands-off | 72,000 | 59,000 | **-5%** |
+
+- **Attentive pilots do not break the target while they keep spending.** Their colonies were given the best result a city can have, 255 cr an hour after upkeep. They put it into more colonies: the rich one reached 17 by day 60, against 4 to 10 for the others.
+- **The pilot who stops is the one to watch.** They held 156,000 cr on average at the end, almost three times what the expanding one held. If everyone stops, growth is 8% a week. These runs bought no big ships, monuments or public works, which are what such a pilot has left to buy.
 
 - **Expansion holds the target when pilots expand.** Each pilot in these runs founds a colony whenever they can, builds it into a town and later a city, and stops once administration would take 60% of their income.
 - **It fails when many don't.** With only 3 of 5 expanding, the two others piled up over 600,000 cr each. Ships, monuments and public works are there for them. An earlier run without expansion met the target only when everyone gave a third of their spare credits to public works each week.
-- **A single week says little.** It swung between -84% and +84% in these runs, as pilots save up and spend.
+- **A single week says little.** From one week to the next it went from -87% to several times as much in these runs, as pilots save up and spend. These are single runs, so read them to within a few points.
 - In all runs the new costs were simply taken from wallets. Distance was a fixed 1.2, goods for buildings were not counted, and maintenance parts for colonies were left out. Step 1 below does it properly.
 
 **If growth still misses**, change one thing at a time, in this order: administration, colony wages, the NPC pot, and last the lowest selling limit. Never touch the shop prices of tier II.
@@ -246,13 +279,13 @@ Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. The
 
 *Simulated*, from a Meridian to a tier III drive:
 
-| Pilots | Before | After | Target |
+| Pilots | Today | With both changes | Target |
 |---|---|---|---|
-| 1 | 16 h | 4 h | 4–6 h |
-| 3 before, 5 after | 12 h | 2 h | 4–6 h |
-| 20 | 26 h | **6 h** | 4–6 h |
+| 1 | 14 h | 4 h | 4–6 h |
+| 3 today, 5 with the changes | 12 h | 2 h | 4–6 h |
+| 20 | 16 h | **6 h** | 4–6 h |
 
-Both columns are single runs, and runs differ by a few hours. The 20-pilot result of 6 hours has both changes. The late game plan got 14 hours with the cheaper research alone, so the faster relics are what groups needed.
+The first column is the one in [production](production.md#how-we-know-it-works). The second is one run each, and runs differ: repeating today's rules gave 16 hours for one pilot and 26 for twenty. The late game plan got 14 hours with the cheaper research alone, so the faster relics are what groups needed.
 
 Over 90 days a pilot's share is 26 relics, against about 13 for the ships, wards and doctrines they need.
 
