@@ -145,6 +145,22 @@ Tiers 1 and 2 stay as they are. This table replaces tiers 3 to 5 of the [researc
 
 ★ is built. The tree grows from 29 projects to about 61: 12 others, 14 in the ship line and 6 doctrines.
 
+**Everything except the six doctrines is open to every player.** A doctrine comes after the tier 4 project of its branch and unlocks no other project. No ship, city, expedition or ward needs one. The limit of 2 therefore only decides which bonuses you hold.
+
+### What must be built before launch
+
+This phase comes after strangers join, but earlier phases need some of these projects. Each is built with the feature it unlocks:
+
+| Built in | Projects |
+|---|---|
+| Already built | Everything marked ★, including Precursor Slipstream Matrix, which the flagship needs |
+| **Phase 5, production**, before launch | Deep Wards, Anomaly Mapping |
+| **Phase 5A, ships**, before launch | The ship line at tiers 3 to 5: Freighter, frigates and cruisers |
+| **Phase 6, living colonies**, before launch | Expedition Rovers, Extreme Habitats, Colony Specialisation |
+| **Phase 7, late game**, after launch | Shielded Holds, Fortified Outposts, Convoy Doctrine, Relay Networks, Siege Shielding, Climate Works, Remote Trading, the ship line at tiers 6 and 7, and all six doctrines |
+
+Siege Shielding is needed only for capital ships, which arrive in the same phase. Nothing before launch waits for a project from after it. The first phase that needs tiers above 4 also raises the limit on tiers in the data file.
+
 ### New projects
 
 | Project | Tier | Gives | Needs first | Designed in |
@@ -431,7 +447,7 @@ The rules live in both engines, with numbers in `server/internal/catalog/data/`.
 **Data files**
 
 - `encounters.json` gets `raid` and `stronghold`. `drones.json` gets the three parts of a stronghold as drones that do not move, so shooting, armour and marked beams work without new code.
-- `research.json` allows tiers up to 7 and gets a `doctrine` flag. The check at start must refuse unknown needs and effects, as now.
+- `research.json` allows tiers up to 7 (tier 5 already with cruisers) and gets a `doctrine` flag. The check at start must refuse unknown needs and effects, as now.
 - Encounters treat hazards above 3 as 3 today. Groups for hazards 4 and 5 lift that.
 
 **Saved**
@@ -495,7 +511,7 @@ The ship line follows the ship plan's own steps.
 | Nothing is lost that should not be | A test raids every kind of holding thousands of times and checks the table of what can never be lost |
 | Offline promise | A test logs a pilot out for a month at every point of a raid, and allows one raid at most |
 | Defences match the NPC plan | A test checks each row of NPC defences against the raid of that hazard |
-| Tree | Every project can be reached with any 2 doctrines, there are no circles, and the ship line stays within its budget |
+| Tree | Every project except the doctrines can be reached with no doctrine at all, there are no circles, and the ship line stays within its budget |
 | Fights | Scripted pilots, as with nests: 1, 2, 4 and 8 pilots, tier III and each ship class |
 | Timeline | The simulator learns to buy defences, get raided, and build ships up to the flagship. It runs for 90 days with 1, 3 and 20 players and reports the hours to every milestone on this page. |
 | Economy | The same runs, against the [usual targets](economy.md#how-we-know-it-works) |
