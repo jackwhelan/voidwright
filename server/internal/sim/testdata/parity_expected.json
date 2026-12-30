@@ -40610,7 +40610,7 @@
    "credits": 54046,
    "earned": 38875,
    "cargo": {
-    "data_industrial": 60,
+    "data_industrial": 90,
     "ferrite": 32,
     "silicate": 8
    },
@@ -41368,7 +41368,8 @@
     "ferrite": 32,
     "silicate": 24,
     "carbon": 12,
-    "cobalt": 2
+    "cobalt": 2,
+    "data_industrial": 40
    },
    "hull": "meridian",
    "equipped": {
@@ -42159,7 +42160,8 @@
     "ferrite": 32,
     "silicate": 24,
     "carbon": 12,
-    "cobalt": 2
+    "cobalt": 2,
+    "data_industrial": 40
    },
    "hull": "meridian",
    "equipped": {
