@@ -1,0 +1,512 @@
+# Plan: the late game
+
+[Back to overview](README.md). Phase **7**. **Nothing here is built.** Numbers are starting points for the simulators, unless marked as measured.
+
+This page also owns two things the other plans share: [the shape of the research tree](#the-research-tree-from-tier-3-up) and [the progression timeline](#the-progression-timeline).
+
+## Goals
+
+1. Your holdings are worth defending, and turrets, shields and escorts finally have a job.
+2. The biggest ships have something worth pointing them at.
+3. There is always a next step, for about 180 hours of play and beyond.
+4. Nobody is punished for sleeping, or for playing half an hour a day.
+5. Everything arrives as updates to a live world, with no restart.
+
+## Decisions
+
+### Decided by Jack
+
+| Decision | Where it came from |
+|---|---|
+| A long research tree with higher tiers of ships, ending in massive ones like Star Destroyers | 2026-12-30 |
+| Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
+| Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
+| **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
+| An empire works for up to 8 hours without its owner | Overview, 2 |
+| A colony takes about two weeks to become a city | 2026-12-30, in the colonies plan |
+
+### Open: waiting for Jack
+
+The plan is written for the recommended answers.
+
+| # | Question | Recommended | If the answer is different |
+|---|---|---|---|
+| 1 | What can a raid cost you while you are offline? | **A little stored ore**, and slower work until repaired | "Nothing" removes offline raids and changes one rule. "Upgrades and tiles" needs insurance for holdings and rebuilding. |
+| 2 | What are the biggest ships for? | **Destroying Hive strongholds** | One final battle would use the same fight, once, at the rim. Holding territory needs a design of its own. |
+
+### Proposed defaults
+
+- The ship line is outside the limit of 2 doctrines, so everyone can reach the biggest ship.
+- Raids never touch NPC colonies, NPC stations, or anything in the Core.
+- AI miners and haulers are still never attacked.
+- Station taxes are finished. Only relay passes and discounts are left to add.
+
+## What is really left of "station taxes"
+
+| Idea in older plans | State |
+|---|---|
+| Market tax of 0 to 10% | **Built**, and free for every owner |
+| Relay tolls | **Built** |
+| Factory fee for public stations | **Built**: it follows the market tax |
+| Franchise Markets research, to allow a market tax | **Drop it.** It would take away something players already have. |
+| Relay passes, discounts and tolls by destination | **Left.** See [relay passes](#relay-passes). Tolls by destination are dropped as too fiddly. |
+| Upkeep for stations, and coolant for their shields | Belongs to production and economy |
+
+## The progression timeline
+
+Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a day.
+
+| Milestone | Hours | Day | Source |
+|---|---|---|---|
+| Tier II drive | 1 | 1 | Measured: 46 minutes alone, 67 with 20 players |
+| First outpost | 2–4 | 1–2 | Estimate |
+| Meridian | 10–12 | 5–6 | Measured |
+| Tier III drive | **16** | 8 | Target. Today 22–28, measured. See below. |
+| First colony | 15–20 | 8–10 | Estimate |
+| First raid | About 6 after the first holding outside the Core | 4–10 | From the raid rules |
+| All tier III gear | 25 | 13 | Estimate |
+| Voidglass ward, hazard 4 | 30 | 15 | Estimate |
+| Frigate | 40 | 20 | Ship plan |
+| First doctrine | 45 | 23 | Budget below |
+| First city: 5,000 people, 225,000 cr | 50–65 | 25–33 | Colonies plan: two weeks from founding |
+| Cruiser, Neutronium ward, hazard 5 | 65 | 33 | Ship plan, estimate |
+| First near stronghold beaten | 65–80 | 33–40 | From the fight below |
+| Capital ship | 110 | 55 | Ship plan |
+| First far stronghold beaten | 110–130 | 55–65 | From the fight below |
+| **Flagship** | **180** | **90** | Ship plan |
+| Every open project and 2 doctrines | 200–250 | 100–125 | Budget below |
+
+Three playing styles, by when they get there:
+
+| Milestone | 30 minutes a day | 2 hours a day | 4 hours a day |
+|---|---|---|---|
+| Meridian | 3 weeks | 6 days | 3 days |
+| Frigate | 11 weeks | 3 weeks | 10 days |
+| Flagship | Up to a year, sooner with help | 3 months | 6–7 weeks |
+
+Selling limits, research and building carry on while a player is away, so short sessions earn more for each hour than long ones. Someone with 30 minutes a day should therefore be faster than this table, which only divides the hours.
+
+### Speeding up the tier III drive
+
+The wait is caused by the price of one project, Grav-Forging. Measured with the 30-day simulator on the code of [PR 46](https://github.com/jackwhelan/voidwright/pull/46), changing only that price:
+
+| Price of Grav-Forging | 1 player | 3 players | 20 players |
+|---|---|---|---|
+| 340 Industrial, 60 Precursor, 1 relic (today) | 14 h | 12 h | 16 h |
+| **120 Industrial, 20 Precursor, 1 relic** | **4 h** | **2 h** | 14 h |
+| 120 Industrial, 20 Precursor, no relic | 4 h | 4 h | 10 h |
+
+These are the hours from a Meridian to the drive, against a target of 4 to 6. The simulator reports steps of 2 hours for these small groups, because it averages whole sessions of play.
+
+- **Proposal:** 120 Industrial and 20 Precursor Data. The production plan decides.
+- **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, so they should do better than 10 to 14 hours. If not, more relics are needed early, not cheaper research.
+
+### What a pilot can afford
+
+Measured with the simulator: one pilot, 2 hours a day, with the exchange allowance at its lowest (50%).
+
+| After | Sold to the exchange, in total |
+|---|---|
+| 60 hours | 694,000 cr |
+| 120 hours | 1,261,000 cr |
+| 180 hours | 1,784,000 cr |
+
+That is about **8,700 cr an hour** in the late game. At the normal allowance it would be about twice that. What has to fit into 180 hours at the lowest rate:
+
+| Cost | Credits |
+|---|---|
+| The 29 projects built today | 205,000 |
+| Ship research, tiers 4 to 7 | 900,000 at most |
+| Other projects the ship line needs: Deep Wards, Siege Shielding | 90,000 |
+| Building fees on about 2.8M cr of ship parts, at about 15% | 420,000 |
+| **Total** | **1,615,000** |
+| Left for fuel, repairs, crew and everything else | 169,000 |
+
+- **The flagship in 180 hours only just fits**, for a pilot who builds little else. A city (225,000 cr) or a doctrine (120,000 cr) pushes it back by 14 to 26 hours each, unless the allowance is above its lowest.
+- **A full AI fleet does not fit.** 12 ships cost 150 cr an hour each for about 10 working hours a day. That is 18,000 cr a day, all that the exchange pays a 2-hour player at the lowest allowance. In the simulator such a pilot stops saving for good. The production plan should look at upkeep or at the lowest allowance.
+- These new costs should also pull the allowance up by themselves, because it rises when players' credits shrink. The simulator has to show that.
+
+## The research tree from tier 3 up
+
+Tiers 1 and 2 stay as they are. This table replaces tiers 3 to 5 of the [research plan](research.md#the-tree).
+
+| Branch | Tier 3 | Tier 4 | Doctrine |
+|---|---|---|---|
+| **Industry** | Cryo-Catalytic Refining ★, Fusion Assembly ★ | Grav-Forging ★ | Master Foundry |
+| **Shipwright** | Heavy Hull Yards ★, Explorer Hull Yards ★, Shielded Holds | Frigate projects, then the [ship line](#the-ship-line) | Prototype Bureau |
+| **Exploration** | Expedition Rovers, Anomaly Mapping | Precursor Slipstream Matrix ★, Deep Wards | Pathfinder |
+| **Defence** | Fortified Outposts, Convoy Doctrine | Siege Shielding | Warden |
+| **Planetary** | Extreme Habitats, Colony Specialisation | Climate Works | Worldshaper |
+| **Commerce** | Relay Networks | Remote Trading | Trade Magnate |
+
+★ is built. The tree grows from 29 projects to about 61: 12 others, 14 in the ship line and 6 doctrines.
+
+### New projects
+
+| Project | Tier | Gives | Needs first | Designed in |
+|---|---|---|---|---|
+| **Shielded Holds** | 3 | 25% of your cargo survives the loss of your ship and goes to your Cradle warehouse. Never relics or crates. | Heavy Hull Yards | Here |
+| **Expedition Rovers** | 3 | More crew and equipment | Survey Probes | Colonies |
+| **Anomaly Mapping** | 3 | Pings point towards unusual readings | Survey Probes | Production |
+| **Fortified Outposts** | 3 | Each defence level counts 4 defence points instead of 3 | Patrol Escorts | Here |
+| **Convoy Doctrine** | 3 | Each escort counts 3 defence points instead of 2 | Patrol Escorts | Here |
+| **Extreme Habitats** | 3 | Settle high-gravity and volcanic planets | Colony Domes, Hostile Environment Suits | Colonies |
+| **Colony Specialisation** | 3 | Choose industry, science, farming or trade | Colony Domes | Colonies |
+| **Relay Networks** | 3 | [Relay passes](#relay-passes) and discounts | Jump Relays | Here |
+| **Deep Wards** | 4 | Both wards for ships | Grav-Forging | Production |
+| **Siege Shielding** | 4 | Raids are 25% weaker, and the warning lasts 40 minutes instead of 20 | Fortified Outposts | Here |
+| **Climate Works** | 4 | Slowly improves one bad trait of a planet | Extreme Habitats | Colonies |
+| **Remote Trading** | 4 | Place orders at any station where you have goods stored | Relay Networks | Here |
+
+### The ship line
+
+A long lane of its own at the end of Shipwright. The ship plan owns its ships and projects. This page sets where it joins the tree and what it may cost.
+
+| Tier | Class | Ready by | Joins the tree at | Research budget for the whole tier |
+|---|---|---|---|---|
+| 4 | Frigates | 40 h | Explorer Hull Yards, Grav-Forging | 135,000 cr, 900 data, 1 relic |
+| 5 | Cruisers | 65 h | Deep Wards | 180,000 cr, 1,400 data, 1 relic |
+| 6 | Capital ships | 110 h | Siege Shielding | 250,000 cr, 2,000 data, 1 relic |
+| 7 | Flagship | 180 h | Precursor Slipstream Matrix | 335,000 cr, 2,700 data, 2 relics |
+| | **Total** | | | **900,000 cr, 7,000 data, 5 relics** |
+
+- With Grav-Forging's own relic that makes the agreed 6.
+- **Each class needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill.
+- **Data** should be about half Industrial, a quarter Combat, and the rest Survey and Precursor. 7,000 over 160 hours is about 45 an hour. Mining alone gives about 75, a near stronghold 120.
+- **Time:** at most 24 hours for one project, so that no wait is longer than a day.
+- **Frigates and cruisers** come before strangers join, so tiers 4 and 5 of this line, Deep Wards and Grav-Forging must be ready by then. Capital ships and the flagship come with this phase.
+
+### Doctrines
+
+A doctrine is a choice, not a tier. Each needs the tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, which does not fit the [supply](#relics).
+
+| Doctrine | Gives |
+|---|---|
+| **Master Foundry** | Modules you make carry your name and do 5% better at their main job. The old 8% would be close to half a tier. |
+| **Prototype Bureau** | Design your own variant of a chassis and sell copies. The rules are in the ship plan. |
+| **Pathfinder** | Open a jump lane of up to 300 LY for one hour, once a day, for anyone you allow. You can charge a toll. |
+| **Warden** | Choose one system. Every player's holdings there get 6 defence points. Owners can agree to pay you up to 500 cr a day. You can move it once a week. |
+| **Worldshaper** | Turn one planet into a garden world, over weeks. The rules are in the colonies plan. |
+| **Trade Magnate** | One of your markets charges no listing fee, and shows prices at every market joined to it by relay. The 3% sale fee stays, because it takes credits out of the game. |
+
+- You hold 2 of 6. Switching costs the full price of the new one, and the old one stops working at once.
+- Two of them help other players on purpose, so late players are useful to new ones.
+- In solo, Warden and Pathfinder only serve yourself, so they get twice the points and two lanes a day.
+
+### Relics
+
+About one relic a week returns for each active player, which is 13 in the 90 days to a flagship.
+
+| Use | Relics |
+|---|---|
+| Ship line and Grav-Forging | 6 |
+| Deep Wards, Siege Shielding, Slipstream | 3 |
+| **Needed for a flagship** | **9** |
+| Climate Works, Remote Trading | 2 |
+| Two doctrines | 4 |
+| **Everything** | **15**, plus some to study for Precursor Data |
+
+It fits only just, so [strongholds](#hive-strongholds) give relics too. They come late, after the shortage that groups have around the tier III drive, which production has to solve.
+
+## Raids
+
+### What players do, and why it is fun
+
+A warning arrives: Hive drones will reach your mining colony in 20 minutes. You can fly there and fight beside your own turrets, call friends, empty the stores, or trust your defences and carry on. Between raids you decide what is worth protecting, and see exactly whether it is enough.
+
+### What a raid can and cannot cost
+
+| | You can lose | You can never lose |
+|---|---|---|
+| **Stored goods** | Up to 25% of the ore in the stores of one holding | Goods in warehouses, on ships or in transit. Relics, data, crates and components. |
+| **Work** | One holding works 25% or 50% slower until repaired | Research, building jobs, and the income of other holdings |
+| **Buildings** | Nothing | Upgrade levels, tiles, buildings, people, the colony itself |
+| **Services** | Nothing | Docking, markets and relays keep working for everyone |
+| **You** | The usual risks, if you choose to fly there | Credits, your ship while you are away |
+
+**While you are offline:**
+
+- **At most one raid for each time you leave**, and only one that you were warned about while playing.
+- A raid that becomes due while you are away waits until you are back.
+- If you log off after a warning, your defences fight alone. Strong enough defences lose nothing.
+- A basic outpost fills its stores in about an hour, so 25% is about 15 minutes of digging.
+
+### When they come
+
+| Rule | Number |
+|---|---|
+| Each pilot has a raid clock | Due after 12 hours on the clock |
+| While you play | The clock runs at full speed |
+| While you are away | A quarter of the speed, for the first 8 hours only |
+| Result | Every 3 days at 2 hours a day, every 5 at 20 minutes a day |
+| Clock starts | With your first holding outside the Core |
+| After a login | No warning in the first 10 minutes |
+| At one time | One raid for each pilot, and one in each system |
+| First raid | Always the weakest kind, and it cannot cost anything |
+
+The target is one holding outside the Core. Those with more levels and more stored ore are chosen more often, never the same one twice in a row unless it is the only one.
+
+### Defence points
+
+All your holdings in the system count together, and the total is compared with the strength of the raid. The numbers are chosen so that the defences in the [NPC plan](npcs.md#protection) are exactly enough or better.
+
+| Source | Points |
+|---|---|
+| Turret tile | 2 |
+| Shield pylon tile | 1. This is the first use of station shields. |
+| Defence level of an outpost or colony | 3 |
+| AI escort in the system | 2 |
+| Voidglass ward on a colony | 4 |
+| Neutronium ward on a colony | 9 |
+
+| Hazard of the system | Raid strength | Enough for a station | Enough for a colony |
+|---|---|---|---|
+| 1 | 3 | 1 pylon, 1 turret | Defence 1 |
+| 2 | 5 | 1 pylon, 2 turrets | Defence 2 |
+| 3 | 8 | 2 pylons, 3 turrets | Defence 3 |
+| 4 | 13 | 3 pylons, 4 turrets, 1 escort | Defence 3 and a Voidglass ward |
+| 5 | 18 | 4 pylons, 5 turrets, 2 escorts | Defence 3 and a Neutronium ward |
+
+| Your points against the raid | Result |
+|---|---|
+| As many or more | Driven off. Nothing lost. |
+| At least half | 10% of stored ore lost, and work is 25% slower |
+| Less than half | 25% of stored ore lost, and work is 50% slower |
+
+### Fighting one yourself
+
+1. The warning names the holding, the time, the strength and your points. The system appears on your map.
+2. At the end of the warning, drones arrive in 2 waves (hazard 1 and 2) or 3 waves, in the same groups as [distress calls](../wiki/combat.md#distress-calls). Hazards 4 and 5 need new groups, led by two and three Sentinels.
+3. Every pilot within 60 LY is called when the drones arrive, and can help.
+4. Your turrets really shoot. Each wave destroyed takes its share off the raid's strength.
+5. After 10 minutes, or when no pilot has been there for 1 minute, what is left of the strength is compared with your points.
+
+So one good pilot can save a badly defended holding. If you die, the raid carries on without you.
+
+| Hazard | Each helper gets |
+|---|---|
+| 1 | 300 cr, 15 Combat Data |
+| 2 | 600 cr, 30 Combat Data |
+| 3 | 1,000 cr, 50 Combat Data |
+| 4 | 1,400 cr, 70 Combat Data |
+| 5 | 1,800 cr, 90 Combat Data |
+
+A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later ones that day still give wrecks. Turrets alone earn nothing.
+
+### Repairs
+
+- A damaged holding repairs itself in 24 working hours, which is 2 to 3 days for most players.
+- **Repair now** costs 10% of what the holding has cost you in credits, plus 2 maintenance parts (4 after heavy damage). For a basic Frontier outpost that is 232 cr.
+- It works from anywhere, and takes parts from your hold or any of your warehouses.
+
+### NPC colonies and other people
+
+- Raids **never** hit NPC colonies or stations. They are always defended well enough for where they stand.
+- An NPC colony can ask for help as an ordinary distress call. If nobody comes, nothing happens to it.
+- Goods other players keep in the warehouse of your station are never touched.
+- Holdings taken over by an NPC stop being raided.
+
+## Hive strongholds
+
+### What players do, and why it is fun
+
+Raids come from somewhere. Every raid gives a bearing to the stronghold that sent it, and three bearings show the system. A stronghold is a fortress several times the size of a Hive carrier, taken apart piece by piece over days, alone or together. It is what cruisers and capital ships are built for.
+
+### The rules
+
+| | Near stronghold | Far stronghold |
+|---|---|---|
+| Where | 150–350 LY from Cradle, hazard 3 | 350–900 LY, hazard 4 |
+| Meant for | A cruiser, or 4 pilots with tier III | A capital ship, or 8 pilots with tier III |
+| 4 pylons, which cover the rest | 12,000 hull each | 30,000 each |
+| 2 hangars, which launch drones | 20,000 hull each | 50,000 each |
+| The heart | 60,000 hull, 10,000 shield | 150,000 hull, 25,000 shield |
+| Armour | 40% | 50% |
+| Returns after | 7 days, elsewhere | 7 days, elsewhere |
+
+- **One of each at a time.** Every holding outside the Core belongs to the closest one.
+- **Order:** pylons first, then hangars, then the heart. Each part has its own drones, at most 14 at once as in nests.
+- **What you destroy stays destroyed** for 3 days after the last visit. Only the part you were shooting recovers when you leave. A lone pilot can therefore finish it over several evenings.
+- **Heavy attacks** are the marked beams that players know, bigger and slower: 3 seconds of warning, so a large ship can turn away.
+- **More pilots** bring 2 more drones in each group, up to 15 pilots. Larger ships count for more, by class, as set in the ship plan.
+- **Length, estimated:** a tier III railgun does about 86 damage a second to armoured hull. The near one has 158,000 to get through, so 31 minutes of steady fire alone, or 8 with four pilots, plus the drones. The far one has 395,000: 77 minutes alone, or 10 with eight. The ship plan's guns decide how long it takes a capital ship. The aim is 15 to 20 minutes.
+
+### Rewards
+
+Everyone who did at least 3,000 damage is paid when the heart falls, once a week for each kind:
+
+| | Near | Far |
+|---|---|---|
+| Credits | 5,000 | 10,000 |
+| Hive cores | 3 | 6 |
+| Combat Data | 120 | 250 |
+| Relics | 1 | 2 |
+
+**Peace:** holdings that belonged to it are not raided for 7 days. Their owners are told who beat it, whoever they are. This gives a fleet a reason to help people it has never met.
+
+## Salvage choices
+
+Left over from [combat](combat.md#reasons-to-fight). Today a wreck has one button. It gets three, and the choice is made once for each wreck:
+
+| Choice | Time | You get |
+|---|---|---|
+| **Grab** | As now | The goods, as now |
+| **Strip** | 15 seconds | The goods, and a 30% chance of one part |
+| **Study** | 10 seconds | Half the goods, and the Combat Data again |
+
+| Hazard | Part from stripping | Value |
+|---|---|---|
+| 1 | Hull frame or circuitry | about 200 cr |
+| 2 and 3 | Power unit | 515 cr |
+| 4 and 5 | Grav coil | 1,246 cr |
+
+- You must stay close. Being hit starts the time again, and working on a wreck raises ambush risk, as salvage does now.
+- The chance is fixed when the drone dies, so leaving and returning changes nothing.
+- Wrecks of players offer only Grab. Drones launched by carriers and strongholds still leave none.
+- Parts cannot be sold to the exchange, so this adds goods and no credits.
+
+## Relay passes
+
+Needs Relay Networks. For the owner of a relay with a toll:
+
+- **Pass:** 7 days of free jumps through all your relays, at a price you set, up to 50,000 cr. 3% leaves the game, like a sale.
+- **Friends:** up to 20 pilots who pay nothing.
+- A later change of toll does not affect a pass. If a station is made private, its pass holders can use it until their pass ends.
+- If the owner deletes their account, the relay becomes free or an NPC's, and passes end.
+
+## On a phone
+
+| Screen | What is on it |
+|---|---|
+| **Warning** | A banner with the holding, the time left and one line: "Defence 5 of 8. You would lose about 24 ore." Buttons: **Show on map**, **Collect** (if you are there), **✕**. |
+| **Empire → Summary** | A shield mark on each holding: green if safe, amber or red if not. Tap it to see the points and what to add. |
+| **Report** | After a raid, or at the next login: who fought, what was lost, and **Repair now** |
+| **Tech** | One branch at a time as a list. Tiers 5 to 7 appear only in Shipwright. A project from another branch that is needed shows its name and jumps there. Doctrines are a screen of six cards with "0 of 2 chosen". |
+| **Stronghold** | One bar for the part you are fighting, and dots for the parts left |
+| **Wreck** | Three buttons, with the time and the chance on each |
+
+A phone notification for a raid warning would help, but only if the player turns it on. The launch plan decides whether the app gets notifications. No rule here depends on them.
+
+## Effect on the economy
+
+| | Effect for each active player in a week |
+|---|---|
+| Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets 2 or 3: 600 to 3,000 cr. |
+| Strongholds | At most 15,000 cr, for the strongest pilots only |
+| Defences for one system | A sink of 3,000 to 15,000 cr, once |
+| Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
+| Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
+
+A 2-hour player sells for about 122,000 cr a week at the lowest allowance. So even both strongholds add no more than an eighth, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
+
+**Casual players** meet about one raid in 5 days. The first is free, a basic outpost loses about 15 minutes of digging, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
+
+## Solo and server
+
+| | Server | Solo |
+|---|---|---|
+| Raids | As above | The same. Time with the game closed counts like time away on a server. |
+| Help | Pilots within 60 LY | Nobody, so defence points count 25% more |
+| Strongholds | Shared by everyone | Your own. Pilots are counted as 1, and hull is 60%. |
+| Relay passes | Yes | Not shown, as nobody else uses your relays |
+| Doctrines | As above | Warden and Pathfinder are stronger |
+
+The rules live in both engines, with numbers in `server/internal/catalog/data/`.
+
+## Technical notes
+
+**Data files**
+
+- `encounters.json` gets `raid` and `stronghold`. `drones.json` gets the three parts of a stronghold as drones that do not move, so shooting, armour and marked beams work without new code.
+- `research.json` allows tiers up to 7 and gets a `doctrine` flag. The check at start must refuse unknown needs and effects, as now.
+- Encounters treat hazards above 3 as 3 today. Groups for hazards 4 and 5 lift that.
+
+**Saved**
+
+| What | Where |
+|---|---|
+| Raid clock, raid under way, last target, day of the last payment | With the player |
+| Damage and working hours left | On the outpost, colony or station |
+| Doctrines | With the player, as finished projects with a flag |
+| Passes and friends | With the owner's player record |
+| Strongholds: place, parts destroyed, when they return | In the world state, as nests are |
+
+**Messages.** All new fields are optional, so older apps carry on without them.
+
+- The owner's snapshot gets `raid` and a defence total for each holding.
+- Calls to other pilots reuse distress calls, with a new kind.
+- New commands: `REPAIR_HOLDING`, `CHOOSE_DOCTRINE`, `SALVAGE_WRECK` with a choice, `SET_RELAY_PASS`, `BUY_RELAY_PASS` and `SET_RELAY_FRIENDS`.
+
+**Bringing it to a live world**
+
+- No system moves and no goods change, so there is **no new map and no restart**. Missing fields mean no damage, no doctrine and a raid clock at zero.
+- Raids start 7 days after the update, with the defence marks shown from the first day. By then there are real players with undefended holdings, unlike now.
+- Finished projects stay finished, even if a new need is missing.
+- Every step has a switch in `rules.json`, so an operator can turn raids or strongholds off without a rollback.
+
+**Load.** Raids run as fights only where a pilot is. The rest are one comparison. A stronghold is the heaviest fight in the game: up to 15 large ships, 14 drones and 7 parts.
+
+## What this needs from other plans
+
+| Plan | Needed |
+|---|---|
+| **Production and economy** | A decision on Grav-Forging and early relics. Maintenance parts, for repairs. Deep Wards. A look at AI ship upkeep against the lowest allowance. The final ledger with the numbers above. |
+| **Ship building** | Ship research within the budget above. Guns that make a stronghold take 15 to 20 minutes. How much a large ship counts for in a fight. |
+| **Living colonies** | Wards for colonies, and defences placed as buildings that still add up to levels 0 to 3. Damage shown on the surface. The rules of Climate Works and Worldshaper. Colonies must keep working at 50% or more. |
+| **App stores and launch** | A load test of a stronghold with 15 large ships. A decision on notifications. |
+
+## Build order
+
+Each step can be released by itself. Steps 1 and 2 can come before the rest of the phase.
+
+| Step | Contents | Needs | Size |
+|---|---|---|---|
+| 1 | **Salvage choices** | – | Small |
+| 2 | **Relay Networks**: passes and friends | – | Small |
+| 3 | **Defence points**: the total and marks in Empire, with no raids yet | – | Small |
+| 4 | **Raids that resolve themselves**: clock, warning, loss, repair, report | 3, maintenance parts | Medium |
+| 5 | **Raids you can fight**, with help and rewards | 4 | Medium |
+| 6 | **Tier 3 and 4 defence projects**, raids at hazards 4 and 5 | 5, wards | Small |
+| 7 | **Near stronghold**, bearings and peace | 5, cruisers | Large |
+| 8 | **Far stronghold**, with capital ships | 7, capital ships | Medium |
+| 9 | **Doctrines**, one at a time: Warden, Master Foundry, Trade Magnate, Pathfinder, then the two owned by other plans | 6 | Large |
+| 10 | **Remote Trading and Shielded Holds** | 2 | Small |
+
+The ship line follows the ship plan's own steps.
+
+## How it will be tested
+
+| What | How |
+|---|---|
+| Both engines agree | The shared scenario gets a raid that is driven off, one that is lost, a repair, a doctrine and each salvage choice |
+| Nothing is lost that should not be | A test raids every kind of holding thousands of times and checks the table of what can never be lost |
+| Offline promise | A test logs a pilot out for a month at every point of a raid, and allows one raid at most |
+| Defences match the NPC plan | A test checks each row of NPC defences against the raid of that hazard |
+| Tree | Every project can be reached with any 2 doctrines, there are no circles, and the ship line stays within its budget |
+| Fights | Scripted pilots, as with nests: 1, 2, 4 and 8 pilots, tier III and each ship class |
+| Timeline | The simulator learns to buy defences, get raided, and build ships up to the flagship. It runs for 90 days with 1, 3 and 20 players and reports the hours to every milestone on this page. |
+| Economy | The same runs, against the [usual targets](economy.md#how-we-know-it-works) |
+| Phone | The warning, the tree and a stronghold at 360 px wide |
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| Raids feel like a chore | Good defences end them for good at that hazard. Watch how many warnings are ignored, and slow the clock if it is most. |
+| Raids are too weak to matter | Raise strength before raising losses. The promise about offline losses stays. |
+| Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
+| Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
+| Nobody online to help | Everything can be done alone, over several visits |
+| The flagship takes much longer than 180 hours | The budget has little to spare. Cut research first, because ore and building time still set a pace. |
+| Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
+| 61 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
+
+## Changes to make elsewhere
+
+Not made here, because other plans or the coordinator own those pages:
+
+- **README, build order, phase 7:** "Raids, Hive strongholds, research tiers 4 to 7, doctrines, capital ships, salvage choices and relay passes ([plan](late-game.md))", without station taxes.
+- **README, list of plans:** add this page. Research grows to about 61 projects, not 48.
+- **README, decision 3:** say that ship research beyond tier 4 is open to all too. **Decision 4:** only drones raid, for good. **Design notes:** planetary conflict between players no longer waits for phase 7.
+- **Economy:** decide whether shields and turrets use coolant, since both now count in raids.
+- **NPCs:** say that raids never hit NPC holdings.
