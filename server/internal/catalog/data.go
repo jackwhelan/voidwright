@@ -46,7 +46,9 @@ type GameRules struct {
 		MaxSystemScale    float64                  `json:"maxSystemScale"`
 		FirstOrbit        float64                  `json:"firstOrbit"`
 		OrbitStep         float64                  `json:"orbitStep"`
-		MaxReach          float64                  `json:"maxReach"`      // no planet circles further out, give or take a little
+		MaxReach          float64                  `json:"maxReach"`      // how far systems are stretched to, before planets are moved apart
+		PlanetSize        float64                  `json:"planetSize"`    // how large a planet is in the system view, times its radius
+		PlanetGap         float64                  `json:"planetGap"`     // the least open space between two planets that pass each other
 		PlanetWeights     []float64                `json:"planetWeights"` // how often a system has 1, 2, 3... planets
 		ArrivalRadius     float64                  `json:"arrivalRadius"` // where ships drop out of a jump
 		RelicChance       map[SecurityZone]float64 `json:"relicChance"`   // that a derelict or sentinel has relics
