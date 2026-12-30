@@ -55,8 +55,7 @@ func totalToll(tolls []relayToll) int64 {
 // payRelayTollsLocked charges the tolls as the ship departs. It reports false, charging
 // nothing, if the link has closed, costs more than was quoted, or can no longer be afforded.
 func (w *World) payRelayTollsLocked(ps *PlayerSession, fromID, toID string, quoted int64) bool {
-	_, relaySys := w.relayLinksLocked(ps.ID)
-	if !relaySys[fromID] || !relaySys[toID] {
+	if !w.isRelayLinkedLocked(ps.ID, fromID, toID) {
 		w.pushEvent(ps, "warn", "Jump aborted: the Jump Relay link closed.")
 		return false
 	}

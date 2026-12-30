@@ -45,9 +45,9 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	snap.ActiveSystem = w.ensureSystem(sysID).State
 	snap.ActiveMarketPrices = w.getMarketQuotesLocked(sysID)
 	if includeStatic {
-		snap.KnownStars, snap.Clusters = w.starList, w.clusters
+		snap.KnownStars, snap.Clusters = w.mapForLocked(ps)
 	}
-	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveries, w.contracts
+	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveriesNearLocked(sysID), w.contracts
 	mp.MarketHistory, mp.Chat = w.history[sysID], w.chatLocked(sysID)
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
@@ -56,6 +56,44 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		}
 	}
 	return snap, nil
+}
+
+const (
+	coreReachLY = 60.0  // no Core system is further from Cradle Prime
+	newsLY      = 150.0 // from how far away you hear who first charted a system
+)
+
+// mapForLocked is the part of the map a client needs that cannot make the map itself: the systems
+// around Cradle Prime and around the pilot, and any others they have charted.
+func (w *World) mapForLocked(ps *PlayerSession) ([]catalog.StarSystemDef, []catalog.ClusterSummary) {
+	here := w.stars[ps.CurrentSystemID]
+	inner := float64(catalog.Rules.Map.CellRadius) * 54 * math.Sqrt2
+	stars, wanted := make([]catalog.StarSystemDef, 0), map[string]bool{}
+	for _, s := range w.starList {
+		if s.DistanceLY <= inner || ps.Charted[s.ID] || starDist(here, s) <= 200 {
+			stars = append(stars, s)
+			wanted[s.ClusterID] = true
+		}
+	}
+	return stars, slices.DeleteFunc(slices.Clone(w.clusters), func(c catalog.ClusterSummary) bool { return !wanted[c.ID] })
+}
+
+func (w *World) discoveriesNearLocked(sysID string) map[string]catalog.SystemDiscovery {
+	here, near := w.stars[sysID], make(map[string]catalog.SystemDiscovery)
+	w.starIndex.Near(here.X, here.Y, newsLY, func(s catalog.StarSystemDef, _ float64) {
+		if d, ok := w.discoveries[s.ID]; ok {
+			near[s.ID] = d
+		}
+	})
+	return near
+}
+
+// relayRange is what a new relay is built with. Relays from before there was a limit have none.
+func relayRange(has bool) float64 {
+	if has {
+		return catalog.Rules.Travel.RelayRangeLY
+	}
+	return 0
 }
 
 // visibleIn reports whether others in a system can see this pilot's ship.
@@ -115,7 +153,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			}
 		}
 	}
-	relayLinks, _ := w.relayLinksLocked(playerID)
+	relayLinks := w.relayLinksLocked(playerID)
 	orders := make([]catalog.MarketOrder, 0)
 	for _, o := range w.orders {
 		if o.OwnerID == ps.ID || o.SystemID == ps.CurrentSystemID {
@@ -748,11 +786,8 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	cur := w.stars[ps.CurrentSystemID]
 	ps.ScanPulse = &catalog.ScanPulseEffect{X: cur.X, Y: cur.Y, Duration: 1.8, MaxRangeLY: stats.ScanRangeLY}
 	newly := 0
-	for _, star := range w.stars {
-		if ps.Charted[star.ID] {
-			continue
-		}
-		if math.Hypot(star.X-cur.X, star.Y-cur.Y) <= stats.ScanRangeLY {
+	w.starIndex.Near(cur.X, cur.Y, stats.ScanRangeLY, func(star catalog.StarSystemDef, _ float64) {
+		if !ps.Charted[star.ID] {
 			ps.Charted[star.ID] = true
 			newly++
 			ps.StatsTracker.SystemsCharted++
@@ -780,7 +815,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 				}
 			}
 		}
-	}
+	})
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, stats.ScanRangeLY)
@@ -794,10 +829,9 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 		ly   float64
 	}
 	var found []signal
-	for _, star := range w.starList {
-		ly := math.Hypot(star.X-cur.X, star.Y-cur.Y)
-		if ly > rangeLY || star.Security == catalog.SecurityCore {
-			continue
+	w.starIndex.Near(cur.X, cur.Y, rangeLY, func(star catalog.StarSystemDef, ly float64) {
+		if star.Security == catalog.SecurityCore {
+			return
 		}
 		relics := 0
 		if inst, ok := w.systems[star.ID]; ok {
@@ -812,7 +846,7 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 		if relics > 0 {
 			found = append(found, signal{star.Name, ly})
 		}
-	}
+	})
 	slices.SortFunc(found, func(a, b signal) int { return cmp.Compare(a.ly, b.ly) })
 	if len(found) == 0 {
 		w.pushEvent(ps, "info", "No Precursor signals in scan range.")
@@ -841,8 +875,7 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	}
 	dist := math.Hypot(target.X-cur.X, target.Y-cur.Y)
 	isGulf := target.ClusterID != cur.ClusterID
-	_, relaySys := w.relayLinksLocked(ps.ID)
-	relayLinked := relaySys[cur.ID] && relaySys[targetID]
+	relayLinked := w.isRelayLinkedLocked(ps.ID, cur.ID, targetID)
 	if !relayLinked && dist > stats.JumpRangeLY {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Target out of jump range."}
 	}
@@ -1183,7 +1216,8 @@ func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[st
 			Grid: gridCopy, Shield: val.MaxShield, MaxShield: val.MaxShield,
 			HasJumpRelay: val.HasJumpRelay, HasMarket: val.HasMarket, HasShipyard: val.HasShipyard,
 			StorageCapacity: val.StorageCapacity, TurretDPS: val.TurretDPS,
-			Storage: make(map[catalog.ResourceID]int),
+			Storage:      make(map[catalog.ResourceID]int),
+			RelayRangeLY: relayRange(val.HasJumpRelay),
 		},
 		OwnerID: ps.ID, OwnerCallsign: ps.Callsign, AccessMode: catalog.AccessPublic, TollCredits: 0,
 	}
@@ -1249,6 +1283,9 @@ func (w *World) updateStructureGridLocked(ps *PlayerSession, structureID string,
 	target.MaxShield = val.MaxShield
 	if target.Shield > val.MaxShield {
 		target.Shield = val.MaxShield
+	}
+	if target.HasJumpRelay != val.HasJumpRelay {
+		target.RelayRangeLY = relayRange(val.HasJumpRelay)
 	}
 	target.HasJumpRelay = val.HasJumpRelay
 	target.HasMarket = val.HasMarket
@@ -1437,6 +1474,11 @@ func (w *World) validateFleetAssignmentLocked(ps *PlayerSession, role catalog.Au
 	}
 	if !ps.Charted[homeID] || !ps.Charted[targetID] {
 		return catalog.ResourceFerrite, &CmdError{Code: "FORBIDDEN", Message: "Both systems must be charted first."}
+	}
+	if far := max(w.stars[homeID].DistanceLY, target.DistanceLY); far > catalog.Rules.Galaxy.OuterLY {
+		if joined := w.relayNetworkLocked(ps.ID); !joined[homeID] || !joined[targetID] {
+			return catalog.ResourceFerrite, &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Past %.0f LY from Cradle Prime, AI ships only work in systems on your relay network.", catalog.Rules.Galaxy.OuterLY)}
+		}
 	}
 	if (role == catalog.RoleMiner || role == catalog.RoleHauler) && !w.hasSystemMarket(ps, homeID) {
 		return catalog.ResourceFerrite, &CmdError{Code: "INVALID_INPUT", Message: "Home system lacks a Trade Exchange market."}

@@ -170,7 +170,7 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 		add("activeSystem.wrecks", st.Wrecks)
 		add("activeMarketPrices", w.getMarketQuotesLocked(sysID))
 		add("multiplayer.onlineCount", w.onlineLocked())
-		add("multiplayer.discoveries", w.discoveries)
+		add("multiplayer.discoveries", w.discoveriesNearLocked(sysID))
 		add("multiplayer.contracts", w.contracts)
 		add("multiplayer.marketHistory", w.history[sysID])
 		add("multiplayer.chat", w.chatLocked(sysID))

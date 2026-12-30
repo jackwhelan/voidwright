@@ -7,9 +7,13 @@
     "basePrice": 8,
     "color": "#c29b70",
     "tier": 1,
-    "description": "Structural iron-nickel ore abundant across the Cradle Core.",
+    "description": "Structural iron-nickel ore. Abundant across the Cradle Core, and found in some systems anywhere.",
     "buyable": true,
-    "mineableIn": ["CORE"]
+    "mineableIn": ["CORE", "FRONTIER", "DEEP_VOID"],
+    "groundIn": ["CORE"],
+    "spread": {"FRONTIER": 0.6, "DEEP_VOID": 0.45, "OUTER_ARMS": 0.4, "FAR_REACHES": 0.35},
+    "vein": [45, 75],
+    "farVein": [20, 40]
   },
   {
     "id": "silicate",
@@ -21,7 +25,11 @@
     "tier": 1,
     "description": "High-purity optics substrate used in sensors and shield emitters.",
     "buyable": true,
-    "mineableIn": ["CORE", "FRONTIER"]
+    "mineableIn": ["CORE", "FRONTIER", "DEEP_VOID"],
+    "groundIn": ["CORE", "FRONTIER"],
+    "spread": {"FRONTIER": 0.6, "DEEP_VOID": 0.45, "OUTER_ARMS": 0.4, "FAR_REACHES": 0.35},
+    "vein": [45, 75],
+    "farVein": [20, 40]
   },
   {
     "id": "deuterium",
@@ -33,7 +41,11 @@
     "tier": 1,
     "description": "Cryo-ice found in outer belts. Refines on-board into +18 jump fuel.",
     "buyable": true,
-    "mineableIn": ["CORE", "FRONTIER", "DEEP_VOID"]
+    "mineableIn": ["CORE", "FRONTIER", "DEEP_VOID"],
+    "groundIn": ["CORE", "FRONTIER", "DEEP_VOID"],
+    "spread": {"FRONTIER": 1, "DEEP_VOID": 1, "OUTER_ARMS": 1, "FAR_REACHES": 1},
+    "vein": [45, 75],
+    "farVein": [20, 40]
   },
   {
     "id": "helion3",
@@ -43,9 +55,14 @@
     "basePrice": 72,
     "color": "#e5a445",
     "tier": 2,
-    "description": "Rare frontier fusion fuel harvested beyond the First Void Gulf.",
+    "description": "Fusion fuel found in many systems beyond the First Void Gulf. A vein grows back in about an hour.",
     "buyable": false,
-    "mineableIn": ["FRONTIER", "DEEP_VOID"]
+    "mineableIn": ["FRONTIER", "DEEP_VOID"],
+    "groundIn": ["FRONTIER", "DEEP_VOID"],
+    "spread": {"FRONTIER": 0.8, "DEEP_VOID": 0.5, "OUTER_ARMS": 0.5, "FAR_REACHES": 0.5},
+    "vein": [30, 48],
+    "farVein": [30, 48],
+    "refillHours": 1
   },
   {
     "id": "aetherite",
@@ -55,9 +72,14 @@
     "basePrice": 165,
     "color": "#e07a5f",
     "tier": 3,
-    "description": "Exotic grav-forged superalloy only forming in Deep Void clusters.",
+    "description": "Exotic grav-forged superalloy, found in few systems beyond the Frontier. A vein grows back in about a day.",
     "buyable": false,
-    "mineableIn": ["DEEP_VOID"]
+    "mineableIn": ["DEEP_VOID"],
+    "groundIn": ["DEEP_VOID"],
+    "spread": {"DEEP_VOID": 0.15, "OUTER_ARMS": 0.22, "FAR_REACHES": 0.3},
+    "vein": [20, 35],
+    "farVein": [20, 35],
+    "refillHours": 24
   },
   {
     "id": "relic",

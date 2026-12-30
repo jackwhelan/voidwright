@@ -14,10 +14,13 @@ AI ships work without you. Buy them in the **Shipyard** tab, and manage them in 
 - Each costs **150 cr an hour**. If you cannot pay, the whole fleet stops until you can. You never go into debt.
 - **Scrap** returns half the price.
 - They work for 8 hours after you leave.
+- Past 350 LY from Cradle, both the system they work in and their home must be joined to Cradle by [relays](travel.md#jump-relays).
 
 ## Miners
 
 Choose a system, an ore found in its asteroids, and a home system with a market. A miner digs about **160** units of Core ore an hour, 120 of Helion-3 or 80 of Aetherite.
+
+If the ore you chose is no longer in that system, the miner switches to the dearest one there and tells you.
 
 It fills your outposts and vaults in that system first, then your warehouse there if the system has a market. If there is no room anywhere, it waits.
 

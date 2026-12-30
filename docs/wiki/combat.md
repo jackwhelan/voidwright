@@ -86,6 +86,7 @@ A Marksman or Mender hides behind a Warden if its group has one.
 
 - **Frontier**: one group a system. Most are 1 or 2 patrol drones, sometimes with a Mender, Marksman or Minelayer. One kind of group is a swarm of 6.
 - **Deep Void**: a Sentinel leads the group at the first derelict. Near the Frontier it has 1 to 4 others with it, and further out 3 to 7. A second derelict has a Frontier group.
+- **Outer arms and far reaches**: the first group usually has two Sentinels in the outer arms and up to three in the far reaches, with Wardens and Menders. In [Drone-held regions](travel.md#regions) it is one hazard level stronger, and every derelict has a full group.
 
 ### What they carry
 

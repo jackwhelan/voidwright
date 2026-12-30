@@ -78,6 +78,14 @@
     { "hazard": 3, "weight": 2, "drones": ["sentinel", "marksman", "marksman", "minelayer"] },
     { "hazard": 3, "weight": 2, "drones": ["sentinel", "mender", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
     { "hazard": 3, "weight": 2, "drones": ["sentinel", "warden", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
-    { "hazard": 3, "weight": 1, "drones": ["sentinel", "minelayer", "minelayer", "mender", "marksman"] }
+    { "hazard": 3, "weight": 1, "drones": ["sentinel", "minelayer", "minelayer", "mender", "marksman"] },
+    { "hazard": 4, "weight": 2, "drones": ["sentinel", "sentinel", "warden", "mender"] },
+    { "hazard": 4, "weight": 2, "drones": ["sentinel", "sentinel", "marksman", "scout", "scout"] },
+    { "hazard": 4, "weight": 2, "drones": ["sentinel", "warden", "warden", "marksman", "marksman"] },
+    { "hazard": 4, "weight": 1, "drones": ["sentinel", "warden", "minelayer", "minelayer", "mender", "mender"] },
+    { "hazard": 5, "weight": 2, "drones": ["sentinel", "sentinel", "sentinel", "warden", "mender"] },
+    { "hazard": 5, "weight": 2, "drones": ["sentinel", "sentinel", "warden", "marksman", "marksman", "mender"] },
+    { "hazard": 5, "weight": 2, "drones": ["sentinel", "sentinel", "warden", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"] },
+    { "hazard": 5, "weight": 1, "drones": ["sentinel", "sentinel", "warden", "warden", "minelayer", "minelayer", "mender"] }
   ]
 }

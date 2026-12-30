@@ -90,6 +90,7 @@ type World struct {
 	store            store.Store
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
+	starIndex        universe.StarIndex
 	clusters         []catalog.ClusterSummary
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
@@ -124,18 +125,15 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if tickHz <= 0 {
 		tickHz = 20
 	}
-	uni := universe.GenerateArchipelago(worldSeed, catalog.Rules.Map.CellRadius)
-	starList := make([]catalog.StarSystemDef, 0, len(uni.Stars))
-	for _, s := range uni.Stars {
-		starList = append(starList, s)
-	}
+	uni := universe.GenerateGalaxy(worldSeed)
 	w := &World{
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
 		tickHz:           tickHz,
 		store:            st,
 		stars:            uni.Stars,
-		starList:         starList,
+		starList:         uni.List,
+		starIndex:        uni.Index,
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
 		players:          make(map[string]*PlayerSession),
@@ -194,6 +192,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 			slog.Error("a saved system cannot be read and starts fresh", "system", sysID, "err", err)
 			continue
 		}
+		universe.CatchUpBelts(star, &d, w.now().UnixMilli())
 		w.systems[sysID] = &SystemInstance{State: universe.HydrateStarSystem(star, &d), TimeScale: 1.0, dead: deadDrones(star, d)}
 		for _, id := range d.OpenedVaultIDs {
 			w.openedVaults[id] = true
@@ -356,11 +355,11 @@ func defaultEquipped() map[catalog.ModuleSlot]string {
 
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 	charted := make(map[string]bool)
-	for _, s := range w.stars {
+	w.starIndex.Near(0, 0, coreReachLY, func(s catalog.StarSystemDef, _ float64) {
 		if s.Security == catalog.SecurityCore {
 			charted[s.ID] = true
 		}
-	}
+	})
 	sys := w.ensureSystem(catalog.CoreHomeSystemID)
 	var sel *string
 	if len(sys.State.Asteroids) > 0 {
@@ -634,6 +633,7 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 		ReturnedDroneIDs:    returnedDrones,
 		Charted:             true,
 		AsteroidAmounts:     astAmounts,
+		AsteroidsAt:         w.now().UnixMilli(),
 		DestroyedDroneIDs:   destroyed,
 		SalvagedDerelictIDs: salvaged,
 		ReturnedDerelictIDs: returned,
@@ -789,24 +789,26 @@ func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catal
 	return out
 }
 
-func (w *World) relayLinksLocked(playerID string) ([]catalog.RelayLink, map[string]bool) {
-	relaySys := make(map[string]bool)
-	for _, st := range w.sharedStructures {
-		if !st.HasJumpRelay {
-			continue
+// relayEndsLocked lists the systems with a relay a player can use. True marks a relay from before
+// links had a limit, or the anchor at Cradle Prime: those still reach each other at any distance.
+func (w *World) relayEndsLocked(playerID string) map[string]bool {
+	ends := make(map[string]bool)
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
+			ends[st.SystemID] = ends[st.SystemID] || st.RelayRangeLY == 0
 		}
-		if st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID {
-			relaySys[st.SystemID] = true
-		}
 	}
-	if len(relaySys) == 0 {
-		return make([]catalog.RelayLink, 0), relaySys
+	if len(ends) > 0 {
+		ends[catalog.CoreHomeSystemID] = true
 	}
-	relaySys[catalog.CoreHomeSystemID] = true
-	ids := make([]string, 0, len(relaySys))
-	for id := range relaySys {
-		ids = append(ids, id)
-	}
+	return ends
+}
+
+// relayLinksLocked lists every pair of relays that are linked.
+func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
+	ends := w.relayEndsLocked(playerID)
+	ids := slices.Sorted(maps.Keys(ends))
 	links := make([]catalog.RelayLink, 0)
 	for i := 0; i < len(ids); i++ {
 		for j := i + 1; j < len(ids); j++ {
@@ -815,13 +817,27 @@ func (w *World) relayLinksLocked(playerID string) ([]catalog.RelayLink, map[stri
 			if !okA || !okB {
 				continue
 			}
-			links = append(links, catalog.RelayLink{
-				FromSystemID: a.ID, ToSystemID: b.ID,
-				DistanceLY: math.Hypot(a.X-b.X, a.Y-b.Y),
-			})
+			if ly := starDist(a, b); ly <= catalog.Rules.Travel.RelayRangeLY || (ends[a.ID] && ends[b.ID]) {
+				links = append(links, catalog.RelayLink{FromSystemID: a.ID, ToSystemID: b.ID, DistanceLY: ly})
+			}
 		}
 	}
-	return links, relaySys
+	return links
+}
+
+// relayNetworkLocked is every system that relays join to Cradle Prime, through others if need be.
+func (w *World) relayNetworkLocked(playerID string) map[string]bool {
+	links := w.relayLinksLocked(playerID)
+	joined := map[string]bool{catalog.CoreHomeSystemID: true}
+	for grown := true; grown; {
+		grown = false
+		for _, l := range links {
+			if joined[l.FromSystemID] != joined[l.ToSystemID] {
+				joined[l.FromSystemID], joined[l.ToSystemID], grown = true, true, true
+			}
+		}
+	}
+	return joined
 }
 
 func (w *World) Step(dt float64) {
@@ -950,11 +966,11 @@ func (w *World) refillBeltsLocked(mining map[string]map[string]bool) {
 			continue
 		}
 		inst.nextRefill = w.simTime + beltRefillSec
-		if universe.ReplenishSystemAsteroids(&inst.State, mining[sysID]) {
+		changed, full := universe.ReplenishSystemAsteroids(&inst.State, mining[sysID], int(w.simTime/beltRefillSec))
+		if changed {
 			w.saveSystemDeltaLocked(context.Background(), sysID)
-		} else {
-			inst.beltFull = len(mining[sysID]) == 0
 		}
+		inst.beltFull = full && len(mining[sysID]) == 0
 	}
 }
 

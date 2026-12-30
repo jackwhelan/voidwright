@@ -62,6 +62,8 @@ const (
 	InsuranceNearGulf      InsuranceTierID = "near_gulf"
 	InsuranceDeepFrontier  InsuranceTierID = "deep_frontier"
 	InsuranceUnchartedVoid InsuranceTierID = "uncharted_void"
+	InsuranceOuterArms     InsuranceTierID = "outer_arms"
+	InsuranceFarReaches    InsuranceTierID = "far_reaches"
 )
 
 type OutpostTier string
@@ -124,6 +126,16 @@ const (
 	AccessPrivate AccessMode = "PRIVATE"
 )
 
+// Ring is a band of the galaxy around Cradle Prime.
+type Ring string
+
+const (
+	RingFrontier   Ring = "FRONTIER"
+	RingDeepVoid   Ring = "DEEP_VOID"
+	RingOuterArms  Ring = "OUTER_ARMS"
+	RingFarReaches Ring = "FAR_REACHES"
+)
+
 type ResourceDef struct {
 	ID            ResourceID `json:"id"`
 	Name          string     `json:"name"`
@@ -137,6 +149,15 @@ type ResourceDef struct {
 	Keep          bool       `json:"keep,omitempty"` // left out when selling everything
 	// MineableIn lists the zones where AI miners can work this resource.
 	MineableIn []SecurityZone `json:"mineableIn"`
+	// GroundIn lists the zones where any planet can hold some of it.
+	GroundIn []SecurityZone `json:"groundIn,omitempty"`
+	// Spread is the share of systems with it in their belts, for each ring outside the Core.
+	Spread map[Ring]float64 `json:"spread,omitempty"`
+	// Vein and FarVein are the least and most units in an asteroid, near home and past the Frontier.
+	Vein    [2]int `json:"vein,omitempty"`
+	FarVein [2]int `json:"farVein,omitempty"`
+	// RefillHours is how long an empty vein takes to grow back. 0 is a few minutes.
+	RefillHours float64 `json:"refillHours,omitempty"`
 }
 
 type HullDef struct {
@@ -283,7 +304,21 @@ type StarSystemDef struct {
 	HasCoreStation bool         `json:"hasCoreStation"`
 	Neighbors      []string     `json:"neighbors"`
 	Seed           uint32       `json:"seed"`
+	Region         string       `json:"region,omitempty"` // empty near Cradle
+	Trait          RegionTrait  `json:"trait,omitempty"`
 }
+
+// RegionTrait is the character of a part of the outer galaxy.
+type RegionTrait string
+
+const (
+	TraitRich   RegionTrait = "rich"   // larger veins
+	TraitHive   RegionTrait = "hive"   // held by drones
+	TraitRuins  RegionTrait = "ruins"  // full of relics
+	TraitStormy RegionTrait = "stormy" // one hazard level more
+	TraitCalm   RegionTrait = "calm"   // one hazard level less
+	TraitQuiet  RegionTrait = "quiet"  // nothing special
+)
 
 type ClusterSummary struct {
 	ID          string       `json:"id"`
@@ -296,6 +331,8 @@ type ClusterSummary struct {
 	Security    SecurityZone `json:"security"`
 	HazardLevel int          `json:"hazardLevel"`
 	StarIDs     []string     `json:"starIds"`
+	Region      string       `json:"region,omitempty"`
+	Trait       RegionTrait  `json:"trait,omitempty"`
 }
 
 type PlanetBody struct {
@@ -430,6 +467,7 @@ type SystemDelta struct {
 	Charted             bool           `json:"charted"`
 	FirstChartedAt      *float64       `json:"firstChartedAt"`
 	AsteroidAmounts     map[string]int `json:"asteroidAmounts"`
+	AsteroidsAt         int64          `json:"asteroidsAt,omitempty"` // Unix ms at which the amounts were right
 	DestroyedDroneIDs   []string       `json:"destroyedDroneIds"`
 	SalvagedDerelictIDs []string       `json:"salvagedDerelictIds"`
 	ReturnedDerelictIDs []string       `json:"returnedDerelictIds,omitempty"`
@@ -687,6 +725,8 @@ type ModularStructure struct {
 	Storage         map[ResourceID]int      `json:"storage"`
 	// MarketTaxPercent is what the owner takes from sales between players here.
 	MarketTaxPercent float64 `json:"marketTaxPercent,omitempty"`
+	// RelayRangeLY is how far the relay links. It is 0 for one built before links had a limit.
+	RelayRangeLY float64 `json:"relayRangeLY,omitempty"`
 }
 
 // HasLab is true if any tile of the station is a research lab.

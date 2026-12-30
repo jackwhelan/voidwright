@@ -1,7 +1,9 @@
 package universe
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -65,6 +67,9 @@ func TestReplenishSystemAsteroidsFrontierAndSkipMining(t *testing.T) {
 		t.Fatalf("expected >= 3 asteroids in vela-0, got %d", len(h.Asteroids))
 	}
 
+	slices.SortStableFunc(h.Asteroids, func(a, b catalog.AsteroidNode) int { // ore that grows back in minutes first
+		return cmp.Compare(catalog.Resources[a.ResourceID].RefillHours, catalog.Resources[b.ResourceID].RefillHours)
+	})
 	depletedID := h.Asteroids[0].ID
 	partialID := h.Asteroids[1].ID
 	minedID := h.Asteroids[2].ID
@@ -74,7 +79,7 @@ func TestReplenishSystemAsteroidsFrontierAndSkipMining(t *testing.T) {
 	// Remove depleted asteroid
 	h.Asteroids = h.Asteroids[1:]
 
-	changed := ReplenishSystemAsteroids(&h, map[string]bool{minedID: true})
+	changed, _ := ReplenishSystemAsteroids(&h, map[string]bool{minedID: true}, 1)
 	if !changed {
 		t.Fatalf("expected ReplenishSystemAsteroids to report changed=true")
 	}

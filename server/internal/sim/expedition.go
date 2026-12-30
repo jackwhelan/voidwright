@@ -59,12 +59,26 @@ func (w *World) planetLocked(planetID string) *planetData {
 		if pl.ID != planetID {
 			continue
 		}
+		w.keepOldOresLocked(&pl)
 		p := planet.NewProfile(w.surfaceSeed(planet.Seed(star.Seed, planetID), planetID), pl, star.Security)
 		d := &planetData{star: star, body: pl, profile: p, surface: planet.NewSurface(p, pl, star.Security)}
 		w.planets[planetID] = d
 		return d
 	}
 	return nil
+}
+
+// keepOldOresLocked leaves a planet with an outpost on it as it was before ore was spread out, so
+// that nobody's mines stop.
+func (w *World) keepOldOresLocked(pl *catalog.PlanetBody) {
+	for _, ps := range w.players {
+		for i := range ps.Outposts {
+			if op := &ps.Outposts[i]; op.PlanetID == pl.ID && op.PrimaryResource != "" && op.SecondaryResource != "" {
+				pl.PrimaryResource, pl.SecondaryResource = op.PrimaryResource, op.SecondaryResource
+				return
+			}
+		}
+	}
 }
 
 func (w *World) siteEpoch() int {
@@ -291,7 +305,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 		if !hasResearch(ps, catalog.ResearchColonyHabitats) {
 			return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
 		}
-		if _, relaySys := w.relayLinksLocked(ps.ID); w.stars[op.SystemID].Security != catalog.SecurityCore && !relaySys[op.SystemID] {
+		if w.stars[op.SystemID].Security != catalog.SecurityCore && !w.relayNetworkLocked(ps.ID)[op.SystemID] {
 			return &CmdError{Code: "FORBIDDEN", Message: "Link this system to your Jump Relay Network before founding a colony here."}
 		}
 		colonies := 0

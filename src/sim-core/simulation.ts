@@ -102,7 +102,8 @@ import type {
   TelemetryEvent,
   WreckEntity,
 } from './types';
-import { CORE_HOME_SYSTEM_ID, generateArchipelago, hydrateStarSystem, countRelics, systemScale } from './universe';
+import { generateGalaxy, starList, starsNear } from './galaxy';
+import { catchUpBelts, CORE_HOME_SYSTEM_ID, hydrateStarSystem, countRelics, REFILL_SEC, replenishBelt, systemScale } from './universe';
 
 import {
   answerColonyEvent,
@@ -254,7 +255,9 @@ function computeInterceptAngle(
 
 export class VoidwrightSim {
   readonly worldSeed: number;
-  private stars: Map<string, StarSystemDef>;
+  private stars: ReadonlyMap<string, StarSystemDef>;
+  /** The same list for the whole game, so that the client can find systems in it quickly. */
+  private starList: StarSystemDef[];
   private clusters: ClusterSummary[];
   private deltas: Map<string, SystemDelta> = new Map();
   private outposts: OutpostState[] = [];
@@ -326,8 +329,9 @@ export class VoidwrightSim {
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
-    const generated = generateArchipelago(worldSeed);
+    const generated = generateGalaxy(worldSeed);
     this.stars = generated.stars;
+    this.starList = starList(generated);
     this.clusters = generated.clusters;
 
     for (const star of this.stars.values()) {
@@ -879,43 +883,30 @@ export class VoidwrightSim {
   /** Names the nearest systems in scan range that hold relics. */
   private reportRelicSignals(rangeLY: number): void {
     const here = this.activeSystem.star;
-    const names = Array.from(this.stars.values())
-      .map((star) => ({ star, ly: Math.hypot(star.x - here.x, star.y - here.y) }))
-      .filter(({ star, ly }) => {
-        if (ly > rangeLY || star.security === 'CORE') return false;
+    const names = starsNear(this.starList, here.x, here.y, rangeLY)
+      .filter((star) => {
+        if (star.security === 'CORE') return false;
         const sys = star.id === here.id ? this.activeSystem : hydrateStarSystem(star, this.deltas.get(star.id));
         return countRelics(sys) > 0;
       })
-      .sort((a, b) => a.ly - b.ly)
       .slice(0, RULES.research.relicSignals + researchBonus(this.unlockedResearch, 'relicSignals'))
-      .map(({ star }) => star.name);
+      .map((star) => star.name);
     if (names.length > 0) this.pushEvent('success', `Precursor signals: ${names.join(', ')}.`);
     else this.pushEvent('info', 'No Precursor signals in scan range.');
   }
 
+  private enterSystem(star: StarSystemDef): ActiveSystemState {
+    const delta = this.deltas.get(star.id);
+    catchUpBelts(star, delta, VoidwrightSim.now());
+    return hydrateStarSystem(star, delta);
+  }
+
   private replenishActiveAsteroids(): void {
-    const fresh = hydrateStarSystem(this.activeSystem.star);
     const miningId =
       !this.player.dockedStationId && !this.player.jumpTransit && this.player.order.type === 'MINE'
         ? this.player.order.targetId
         : null;
-    const existing = new Set<string>();
-    for (const ast of this.activeSystem.asteroids) {
-      existing.add(ast.id);
-      if (ast.id === miningId) continue;
-      if (ast.amount < ast.maxAmount) {
-        const add = Math.max(2, Math.round(ast.maxAmount * RULES.map.beltRefillShare));
-        ast.amount = Math.min(ast.maxAmount, ast.amount + add);
-      }
-    }
-    let respawned = 0;
-    for (const fa of fresh.asteroids) {
-      if (existing.has(fa.id)) continue;
-      if (respawned >= 2) break;
-      const amt = Math.min(fa.maxAmount, Math.max(12, Math.round(fa.maxAmount * 0.45)));
-      this.activeSystem.asteroids.push({ ...fa, amount: amt });
-      respawned++;
-    }
+    replenishBelt(this.activeSystem, miningId, Math.floor(this.simTime / REFILL_SEC));
   }
 
   /** Advances the authoritative simulation by dt seconds (call at ~20 Hz). */
@@ -1683,7 +1674,7 @@ export class VoidwrightSim {
     }
 
     const homeStar = this.stars.get(CORE_HOME_SYSTEM_ID)!;
-    this.activeSystem = hydrateStarSystem(homeStar, this.deltas.get(homeStar.id));
+    this.activeSystem = this.enterSystem(homeStar);
     const station = this.activeSystem.stations[0];
     const stats = this.getComputedStats();
     p.x = station.x;
@@ -1773,12 +1764,8 @@ export class VoidwrightSim {
     if (this.callWait > 0) return;
     this.callWait = 60; // looks again if there is nowhere to put one
     const near = Math.min(ENCOUNTERS.distress.nearLY, this.getComputedStats().jumpRangeLY);
-    const sites = [...this.stars.values()].filter(
-      (s) =>
-        s.id !== here.id &&
-        s.security === here.security &&
-        !this.nests.some((n) => n.place.systemId === s.id) &&
-        Math.hypot(s.x - here.x, s.y - here.y) <= near,
+    const sites = starsNear(this.starList, here.x, here.y, near).filter(
+      (s) => s.id !== here.id && s.security === here.security && !this.nests.some((n) => n.place.systemId === s.id),
     );
     if (sites.length > 0) this.startCall(sites[Math.floor(Math.random() * sites.length)], Math.trunc(this.simTime));
   }
@@ -2068,10 +2055,8 @@ export class VoidwrightSim {
 
     let newlyCharted = 0;
     let outerFound = false;
-    for (const star of this.stars.values()) {
-      if (this.isCharted(star.id)) continue;
-      const dist = Math.hypot(star.x - current.x, star.y - current.y);
-      if (dist <= stats.scanRangeLY) {
+    for (const star of starsNear(this.starList, current.x, current.y, stats.scanRangeLY)) {
+      if (!this.isCharted(star.id)) {
         this.deltas.set(star.id, {
           charted: true,
           firstChartedAt: this.simTime,
@@ -2184,7 +2169,7 @@ export class VoidwrightSim {
     this.player.jumpTransit = null;
     if (!targetStar) return;
 
-    this.activeSystem = hydrateStarSystem(targetStar, this.deltas.get(targetStar.id));
+    this.activeSystem = this.enterSystem(targetStar);
     const entryAngle = Math.atan2(transit.fromY - targetStar.y, transit.fromX - targetStar.x);
     const arrival = RULES.map.arrivalRadius * systemScale(targetStar);
     this.player.x = Math.cos(entryAngle) * arrival;
@@ -2469,7 +2454,7 @@ export class VoidwrightSim {
         this.pushEvent('warn', 'Research "Closed-Loop Colony Domes" to found colonies.');
         return;
       }
-      if (star.security !== 'CORE' && !isSystemInRelayNetwork(op.systemId, this.structures)) {
+      if (star.security !== 'CORE' && !this.inRelayNetwork(op.systemId)) {
         this.pushEvent('warn', `Link ${star.name} to your Jump Relay Network before founding a colony here.`);
         return;
       }
@@ -2530,6 +2515,12 @@ export class VoidwrightSim {
     const star = this.stars.get(planetId.replace(/-p\d+$/, ''));
     const planet = star && hydrateStarSystem(star).planets.find((p) => p.id === planetId);
     if (!star || !planet) return undefined;
+    // A planet with an outpost stays as it was before ore was spread out, so that no mine stops.
+    const op = this.outposts.find((o) => o.planetId === planetId);
+    if (op) {
+      planet.primaryResource = op.primaryResource;
+      planet.secondaryResource = op.secondaryResource;
+    }
     const profile = createProfile(planetSeed(star.seed, planetId), planet, star.security);
     const made = { star, planet, profile, surface: createSurface(profile, planet, star.security) };
     this.planetCache.set(planetId, made);
@@ -2726,6 +2717,7 @@ export class VoidwrightSim {
       storageCapacity: val.storageCapacity,
       turretDps: val.turretDps,
       storage: {},
+      relayRangeLY: val.hasJumpRelay ? RULES.travel.relayRangeLY : undefined,
     };
     this.structures.push(st);
     this.milestonesFlags.builtStructure = true;
@@ -2772,6 +2764,7 @@ export class VoidwrightSim {
     st.grid = { ...grid };
     st.maxShield = val.maxShield;
     st.shield = Math.min(val.maxShield, st.shield);
+    if (st.hasJumpRelay !== val.hasJumpRelay) st.relayRangeLY = val.hasJumpRelay ? RULES.travel.relayRangeLY : undefined;
     st.hasJumpRelay = val.hasJumpRelay;
     st.hasMarket = val.hasMarket;
     st.hasShipyard = val.hasShipyard;
@@ -3003,6 +2996,10 @@ export class VoidwrightSim {
     this.pushEvent('success', `Patched the hull with ${n} Ferrite.`);
   }
 
+  private inRelayNetwork(systemId: string): boolean {
+    return isSystemInRelayNetwork(systemId, computeRelayLinks(this.structures, this.stars));
+  }
+
   private validateFleetAssignment(
     role: AutomatedShipRole,
     homeSystemId: string,
@@ -3014,6 +3011,11 @@ export class VoidwrightSim {
     if (!home || !target) return { ok: false, error: 'Unknown star system.', resolvedResource: 'ferrite' };
     if (!this.isCharted(homeSystemId) || !this.isCharted(targetSystemId)) {
       return { ok: false, error: 'Both systems must be charted before assigning fleet ships.', resolvedResource: 'ferrite' };
+    }
+    const { outerLY } = RULES.galaxy;
+    if (Math.max(home.distanceLY, target.distanceLY) > outerLY && !(this.inRelayNetwork(home.id) && this.inRelayNetwork(target.id))) {
+      const error = `Past ${outerLY} LY from Cradle Prime, AI ships only work in systems on your relay network.`;
+      return { ok: false, error, resolvedResource: 'ferrite' };
     }
     if (role === 'miner' || role === 'hauler') {
       if (!hasSystemMarket(homeSystemId, this.stars, this.structures)) {
@@ -3349,6 +3351,8 @@ export class VoidwrightSim {
       existing.asteroidAmounts[baseAst.id] = currentAstMap.get(baseAst.id) ?? 0;
     }
 
+    existing.asteroidsAt = VoidwrightSim.now();
+
     const aliveDrones = new Set(this.activeSystem.drones.map((d) => d.id));
     existing.destroyedDroneIds = fresh.drones.filter((d) => !aliveDrones.has(d.id)).map((d) => d.id);
     existing.salvagedDerelictIds = this.activeSystem.derelicts.filter((d) => d.salvaged).map((d) => d.id);
@@ -3506,7 +3510,7 @@ export class VoidwrightSim {
       stats: this.getComputedStats(),
       cargoUsed: this.getCargoUsed(),
       activeMiningEstimate,
-      knownStars: Array.from(this.stars.values()),
+      knownStars: this.starList,
       chartedSystemIds,
       clusters: this.clusters,
       outposts: this.outposts,
@@ -3680,7 +3684,7 @@ export class VoidwrightSim {
 
       const targetStar =
         sim.stars.get(data.currentSystemId ?? CORE_HOME_SYSTEM_ID) ?? sim.stars.get(CORE_HOME_SYSTEM_ID)!;
-      sim.activeSystem = hydrateStarSystem(targetStar, sim.deltas.get(targetStar.id));
+      sim.activeSystem = sim.enterSystem(targetStar);
       sim.player = {
         ...sim.player,
         ...data.player,

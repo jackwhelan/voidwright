@@ -86,15 +86,14 @@ func GenerateArchipelago(worldSeed uint32, cellRadius int) GeneratedUniverse {
 		}
 	}
 
-	const cellSizeLY = 54.0
 	for gx := -cellRadius; gx <= cellRadius; gx++ {
 		for gy := -cellRadius; gy <= cellRadius; gy++ {
 			if gx == 0 && gy == 0 {
 				continue
 			}
 			cellRng := prng.NewSeededRng(prng.HashCoords(worldSeed, int32(gx), int32(gy), 991))
-			centerX := float64(gx)*cellSizeLY + cellRng.Range(-8, 8)
-			centerY := float64(gy)*cellSizeLY + cellRng.Range(-8, 8)
+			centerX := float64(gx)*cellLY + cellRng.Range(-8, 8)
+			centerY := float64(gy)*cellLY + cellRng.Range(-8, 8)
 			dist := math.Hypot(centerX, centerY)
 			if dist < 48 {
 				continue
@@ -343,6 +342,58 @@ func derivePlanetResources(
 	return primary, secondary, richness
 }
 
+const oreSalt int32 = 7720
+
+// RingOf is the band of the galaxy a system outside the Core lies in.
+func RingOf(star catalog.StarSystemDef) catalog.Ring {
+	switch g := catalog.Rules.Galaxy; {
+	case star.Security == catalog.SecurityFrontier:
+		return catalog.RingFrontier
+	case star.DistanceLY < g.OuterLY:
+		return catalog.RingDeepVoid
+	case star.DistanceLY < g.FarLY:
+		return catalog.RingOuterArms
+	}
+	return catalog.RingFarReaches
+}
+
+// OresIn lists the ores in a system's belts, dearest first. Each has its own roll, which leaves
+// the system's random sequence alone.
+func OresIn(star catalog.StarSystemDef) []catalog.ResourceID {
+	if star.Security == catalog.SecurityCore {
+		return []catalog.ResourceID{catalog.ResourceDeuterium, catalog.ResourceSilicate, catalog.ResourceFerrite}
+	}
+	var ores []catalog.ResourceID
+	for i := len(catalog.ResourceOrder) - 1; i >= 0; i-- {
+		def := catalog.Resources[catalog.ResourceOrder[i]]
+		chance := def.Spread[RingOf(star)]
+		if star.Trait == catalog.TraitRich && def.RefillHours > 0 {
+			chance *= catalog.Rules.Map.RichVeinMult
+		}
+		if float64(prng.HashCoords(star.Seed, int32(i), 0, oreSalt))/4294967296 < chance {
+			ores = append(ores, def.ID)
+		}
+	}
+	return ores
+}
+
+// groundOres replaces what a planet would hold with ores its system has.
+func groundOres(star catalog.StarSystemDef, planet int, first, second catalog.ResourceID) (catalog.ResourceID, catalog.ResourceID) {
+	ores := OresIn(star)
+	if len(ores) == 1 {
+		ores = append(ores, catalog.ResourceFerrite) // the ground holds iron anywhere
+	}
+	pick := func(id, other catalog.ResourceID, slot int32) catalog.ResourceID {
+		if slices.Contains(ores, id) && id != other {
+			return id
+		}
+		choice := slices.DeleteFunc(slices.Clone(ores), func(o catalog.ResourceID) bool { return o == other })
+		return choice[prng.HashCoords(star.Seed, int32(planet), slot, oreSalt+1)%uint32(len(choice))]
+	}
+	first = pick(first, "", 0)
+	return first, pick(second, first, 1)
+}
+
 var romanNumerals = []string{"I", "II", "III", "IV", "V"}
 
 const systemScaleSalt int32 = 7719
@@ -378,6 +429,7 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 
 		pRng := prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:planet:%d", star.Seed, i)))
 		prim, sec, rich := derivePlanetResources(star.Security, classification, pRng)
+		prim, sec = groundOres(star, i, prim, sec)
 
 		planets = append(planets, catalog.PlanetBody{
 			ID:                fmt.Sprintf("%s-p%d", star.ID, i),
@@ -402,17 +454,12 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		})
 	}
 
-	var beltResources []catalog.ResourceID
-	if star.Security == catalog.SecurityCore {
-		if star.HasCoreStation {
-			beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceSilicate}
-		} else {
-			beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceDeuterium, catalog.ResourceSilicate}
-		}
-	} else if star.Security == catalog.SecurityFrontier {
-		beltResources = []catalog.ResourceID{catalog.ResourceHelion3, catalog.ResourceHelion3, catalog.ResourceDeuterium, catalog.ResourceSilicate, catalog.ResourceHelion3}
-	} else {
-		beltResources = []catalog.ResourceID{catalog.ResourceAetherite, catalog.ResourceAetherite, catalog.ResourceHelion3, catalog.ResourceDeuterium, catalog.ResourceAetherite}
+	ores := OresIn(star)
+	beltResources := ores
+	if star.HasCoreStation {
+		beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceSilicate}
+	} else if star.Security == catalog.SecurityCore {
+		beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceDeuterium, catalog.ResourceSilicate}
 	}
 
 	asteroidCount := 6
@@ -431,28 +478,29 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 		}
 
 		resID := beltResources[i%len(beltResources)]
-		var maxAmount int
-		if resID == catalog.ResourceAetherite {
-			maxAmount = rng.Int(22, 36)
-		} else if resID == catalog.ResourceHelion3 {
-			maxAmount = rng.Int(30, 48)
-		} else {
-			maxAmount = rng.Int(45, 75)
+		vein := catalog.Resources[resID].Vein
+		if star.Security == catalog.SecurityDeepVoid {
+			vein = catalog.Resources[resID].FarVein
+		}
+		maxAmount := rng.Int(vein[0], vein[1])
+		if star.Trait == catalog.TraitRich {
+			maxAmount = int(math.Round(float64(maxAmount) * catalog.Rules.Map.RichVeinMult))
 		}
 
 		amount := maxAmount
 		if delta != nil && delta.AsteroidAmounts != nil {
 			if persisted, ok := delta.AsteroidAmounts[aid]; ok {
-				amount = persisted
+				amount = min(persisted, maxAmount)
 			}
 		}
+		radius := rng.Range(13, 21) // drawn for empty veins too, so that nothing after them moves
 		if amount > 0 {
 			resStr := string(resID)
 			capName := strings.ToUpper(resStr[:1]) + resStr[1:]
 			asteroids = append(asteroids, catalog.AsteroidNode{
 				ID: aid, Name: fmt.Sprintf("%s Vein %d", capName, i+1), ResourceID: resID,
 				X: math.Cos(angle) * beltRadius, Y: math.Sin(angle) * beltRadius,
-				Radius: rng.Range(13, 21), Amount: amount, MaxAmount: maxAmount,
+				Radius: radius, Amount: amount, MaxAmount: maxAmount,
 			})
 		}
 	}
@@ -552,9 +600,13 @@ const (
 func guards(star catalog.StarSystemDef, delta *catalog.SystemDelta, g, firstID int, x, y float64) []catalog.DroneEntity {
 	rng := prng.NewSeededRng(prng.HashCoords(star.Seed, int32(g), 0, guardSalt))
 	hazard := 1
-	if g == 0 {
-		hazard = min(max(star.HazardLevel, 1), 3)
+	if g == 0 || star.Trait == catalog.TraitHive {
+		hazard = max(star.HazardLevel, 1)
 	}
+	if g == 0 && star.Trait == catalog.TraitHive {
+		hazard++
+	}
+	hazard = min(hazard, 5)
 	out := Crew(rng, PickGroup(rng, catalog.Drones.Groups, hazard), star.ID+"-drn", firstID, x, y, x, y)
 	for i := range out {
 		dr := &out[i]
@@ -610,7 +662,13 @@ func Crew(rng *prng.SeededRng, members []string, idPrefix string, firstID int, x
 // holdsRelics uses its own hash rather than the system's random sequence, so changing the
 // chance moves nothing else on the map.
 func holdsRelics(star catalog.StarSystemDef, i int, salt int32) bool {
-	return float64(prng.HashCoords(star.Seed, int32(i), 0, salt))/4294967296 < catalog.Rules.Map.RelicChance[star.Security]
+	chance := catalog.Rules.Map.RelicChance[star.Security]
+	if star.Trait == catalog.TraitRuins {
+		chance = catalog.Rules.Map.RegionRelicChance.Ruins
+	} else if star.Trait != "" {
+		chance = catalog.Rules.Map.RegionRelicChance.Other
+	}
+	return float64(prng.HashCoords(star.Seed, int32(i), 0, salt))/4294967296 < chance
 }
 
 // RelicsIn counts the relics left to find in a system.
@@ -625,28 +683,46 @@ func RelicsIn(sys *catalog.ActiveSystemState) int {
 	return n
 }
 
-// ReplenishSystemAsteroids tops up partial veins and respawns up to 2 depleted veins per cycle across all security zones.
-// Any asteroid ID present in activeMiningIDs is skipped so in-progress player mining ETAs remain steady.
-// Returns true when any asteroid was modified or respawned.
-func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs map[string]bool) bool {
-	changed := false
+const refillSec = 30
+
+// grown is how much of a slow vein comes back between two moments, in seconds. Short steps add up
+// to the same as one long one.
+func grown(maxAmount int, hours, from, to float64) int {
+	perSec := float64(maxAmount) / (hours * 3600)
+	return max(0, int(math.Floor(to*perSec)-math.Floor(from*perSec)))
+}
+
+// ReplenishSystemAsteroids grows belts back, and is called every 30 seconds; cycle counts the calls.
+// Common ore comes back in a few minutes, up to two empty veins at a time, and dearer ore slowly.
+// Any asteroid in activeMiningIDs is skipped, so that a miner's estimate stays right. It reports
+// whether anything changed, and whether everything is full.
+func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs map[string]bool, cycle int) (changed, full bool) {
 	fresh := HydrateStarSystem(sys.Star, nil)
+	full = true
 	existing := make(map[string]bool, len(sys.Asteroids))
+	slow := func(a catalog.AsteroidNode) (int, bool) {
+		hours := catalog.Resources[a.ResourceID].RefillHours
+		if hours == 0 {
+			return 0, false
+		}
+		return grown(a.MaxAmount, hours, float64(cycle-1)*refillSec, float64(cycle)*refillSec), true
+	}
 	for i := range sys.Asteroids {
 		a := &sys.Asteroids[i]
 		existing[a.ID] = true
-		if activeMiningIDs != nil && activeMiningIDs[a.ID] {
+		if a.Amount >= a.MaxAmount {
 			continue
 		}
-		if a.Amount < a.MaxAmount {
-			add := int(math.Round(float64(a.MaxAmount) * catalog.Rules.Map.BeltRefillShare))
-			if add < 2 {
-				add = 2
-			}
-			a.Amount += add
-			if a.Amount > a.MaxAmount {
-				a.Amount = a.MaxAmount
-			}
+		full = false
+		if activeMiningIDs[a.ID] {
+			continue
+		}
+		add, isSlow := slow(*a)
+		if !isSlow {
+			add = max(2, int(math.Round(float64(a.MaxAmount)*catalog.Rules.Map.BeltRefillShare)))
+		}
+		if add > 0 {
+			a.Amount = min(a.MaxAmount, a.Amount+add)
 			changed = true
 		}
 	}
@@ -655,20 +731,42 @@ func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs ma
 		if existing[fa.ID] {
 			continue
 		}
-		if respawned >= 2 {
-			break
+		full = false
+		amt, isSlow := slow(fa)
+		if !isSlow {
+			if respawned >= 2 {
+				continue
+			}
+			respawned++
+			amt = min(fa.MaxAmount, max(12, int(math.Round(float64(fa.MaxAmount)*0.45))))
 		}
-		amt := int(math.Round(float64(fa.MaxAmount) * 0.45))
-		if amt < 12 {
-			amt = 12
+		if amt > 0 {
+			fa.Amount = amt
+			sys.Asteroids = append(sys.Asteroids, fa)
+			changed = true
 		}
-		if amt > fa.MaxAmount {
-			amt = fa.MaxAmount
-		}
-		fa.Amount = amt
-		sys.Asteroids = append(sys.Asteroids, fa)
-		respawned++
-		changed = true
 	}
-	return changed
+	return changed, full
+}
+
+// CatchUpBelts adds what grew back while nobody kept count, to a system about to be loaded.
+func CatchUpBelts(star catalog.StarSystemDef, delta *catalog.SystemDelta, nowMs int64) {
+	if delta.AsteroidsAt == 0 || nowMs <= delta.AsteroidsAt {
+		return
+	}
+	from, to := float64(delta.AsteroidsAt)/1000, float64(nowMs)/1000
+	for _, a := range HydrateStarSystem(star, nil).Asteroids {
+		left, ok := delta.AsteroidAmounts[a.ID]
+		if !ok {
+			continue
+		}
+		add := 0
+		if hours := catalog.Resources[a.ResourceID].RefillHours; hours > 0 {
+			add = grown(a.MaxAmount, hours, from, to)
+		} else {
+			add = int(math.Round(float64(a.MaxAmount) * catalog.Rules.Map.BeltRefillShare * math.Floor((to-from)/refillSec)))
+		}
+		delta.AsteroidAmounts[a.ID] = min(a.MaxAmount, left+add)
+	}
+	delta.AsteroidsAt = nowMs
 }

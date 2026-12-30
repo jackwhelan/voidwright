@@ -10,7 +10,7 @@ Seven plans that are really one system:
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 
-Phases 0 to 4 are built. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 to 4, 4A and 4C are built, and so is most of 4B. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
 
 ## How they fit together
 
@@ -58,7 +58,7 @@ Each phase is playable by itself and can be released separately.
 | **4. Research engine** (done) | Timed queue, data, and tiers 1–2 of the new tree. | Medium |
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
-| **4B. Open galaxy** (proposed) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning. | Large |
+| **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, and ore spread unevenly. Left over: landmarks to find. | Large |
 | **5. Production** | Refining, components, player-made modules and hulls, research tier 3. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
@@ -106,7 +106,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
 | 8 | Do relics come back? | **Yes, very slowly.** |
 | 9 | How hard is it to reach the best gear? | **A grind.** A tier 2 drive takes 45–90 minutes of play. Tiers above 3 come later. |
-| 10 | How big is the map? | **1,120 systems, opened in stages.** 408 are open now. Outer rings open as higher tiers of gear arrive. The [open galaxy](galaxy.md) plan proposes replacing this. |
+| 10 | How big is the map? | **About 21,000 systems, all open.** Hazards past 350 LY keep you out until better gear arrives. See [open galaxy](galaxy.md). |
 | 11 | How do vaults work? | **A turn-based puzzle with guards**, emptied once for everyone. |
 | 12 | What if a rover is wrecked or runs out of power? | **You lose its haul and pay 150 cr.** The map stays explored. |
 | 13 | Outposts or colonies? | **Both.** Outposts need no care but produce half. Colonies produce more and need decisions. |
@@ -124,7 +124,7 @@ Scripted players found colonies and answer their events, but never explore for l
 
 ## Map size
 
-Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
+These measurements are from before the [open galaxy](galaxy.md), and still show what each explored system costs. Measured on the server code with one player online and no database writes. The server has 50 ms for each step. "Explored" means every system has been visited, since a visited system stays loaded.
 
 | Systems | Average step, all explored | Longest step | Map sent at login, compressed |
 |---|---|---|---|
@@ -136,9 +136,7 @@ Measured on the server code with one player online and no database writes. The s
 
 The longest step came from refilling every asteroid belt at once every 30 seconds. Phase 2 spreads this out, so these figures are now a worst case. New systems are added around the edge, so existing ones keep their place. Outer rings suit the higher tiers of gear.
 
-To open a ring, raise `map.cellRadius` in `rules.json` (4 is 408 systems, 5 is 601, 6 is 844, 7 is 1,120) and lower `map.relicChance`, so relics spread out instead of growing in number.
-
-How far a ship can get on the open map, refuelling on the way:
+How far a ship could get on the map of 408 systems, refuelling on the way. On the whole galaxy the best ship reaches about two thirds of all systems without relays:
 
 | Jump range | Ship | Systems in reach of 408 |
 |---|---|---|

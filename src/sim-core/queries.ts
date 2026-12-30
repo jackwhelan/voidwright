@@ -8,6 +8,7 @@ import {
   SLOT_ORDER,
 } from './catalog';
 import { isRelayLinked } from './empire';
+import { starById } from './galaxy';
 import { CORE_HOME_SYSTEM_ID } from './universe';
 import { RULES } from './rules';
 import type {
@@ -32,6 +33,7 @@ import type {
  * - Close intra-cluster jumps (~5-8.5 LY): ~4-7 seconds
  * - First Void Gulf crossings (~16-23 LY): ~25-41 seconds
  * - Deep T3/Meridian leaps (~40-52.8 LY): ~1m 40s - 2m 48s
+ * - Longer ones, which need relays: 3 seconds more for each LY
  * - Relay-linked jumps: -70% duration (min 3s)
  */
 export function computeJumpDurationSec(
@@ -44,11 +46,19 @@ export function computeJumpDurationSec(
     r.minDurationSec,
     Math.round(
       r.durationBaseSec +
-        r.durationPerLY * Math.pow(Math.max(0, distanceLY), r.durationExponent) +
+        r.durationPerLY * Math.pow(Math.max(0, Math.min(distanceLY, r.steadyFromLY)), r.durationExponent) +
+        r.steadySecPerLY * Math.max(0, distanceLY - r.steadyFromLY) +
         (isGulfCrossing ? r.gulfExtraSec : 0),
     ),
   );
   return relayLinked ? Math.max(r.relayMinDurationSec, Math.round(base * r.relayDurationMult)) : base;
+}
+
+/** The fuel one jump burns, in whole units. */
+export function jumpFuelCost(distanceLY: number, fuelPerLY: number, isGulfCrossing: boolean, relayLinked: boolean): number {
+  const r = RULES.travel;
+  const cost = Math.ceil(distanceLY * fuelPerLY * (isGulfCrossing ? r.gulfFuelMult : r.localFuelMult));
+  return relayLinked ? Math.max(1, Math.ceil(cost * r.relayFuelMult)) : cost;
 }
 
 export function formatEta(seconds: number): string {
@@ -157,7 +167,7 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
   }
 
   const relayLinked =
-    isRelayLinked(currentStar.id, targetStar.id, structures) ||
+    isRelayLinked(currentStar, targetStar, structures) ||
     Boolean(
       relayLinks?.some(
         (l) =>
@@ -205,8 +215,7 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
     };
   }
 
-  const baseFuelCost = Math.ceil(distanceLY * stats.fuelPerLY * (isGulfCrossing ? RULES.travel.gulfFuelMult : RULES.travel.localFuelMult));
-  const fuelCost = relayLinked ? Math.max(1, Math.ceil(baseFuelCost * RULES.travel.relayFuelMult)) : baseFuelCost;
+  const fuelCost = jumpFuelCost(distanceLY, stats.fuelPerLY, isGulfCrossing, relayLinked);
   const transitDurationSec = computeJumpDurationSec(distanceLY, isGulfCrossing, relayLinked);
 
   const reasons: string[] = [];
@@ -266,7 +275,7 @@ export function getRelayToll(
 }
 
 export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: string): JumpAssessment {
-  const targetStar = snap.knownStars.find((s) => s.id === targetSystemId);
+  const targetStar = starById(snap.knownStars, targetSystemId);
   return assessJumpCore({
     currentStar: snap.activeSystem.star,
     targetStar,
@@ -346,7 +355,7 @@ export function getInsuranceWarning(
   const cause =
     p.insuranceTier === 'none'
       ? 'No insurance'
-      : `${policy.name} covers ${policy.maxDistanceLY} LY; ${star.name} is ${star.distanceLY.toFixed(1)} LY out`;
+      : `${policy.name} covers ${policy.maxDistanceLY} LY; ${star.name} is ${star.distanceLY.toFixed(1)} LY from Cradle Prime`;
   return {
     message: `${cause}. If destroyed there, your ship and its fittings are lost for good.`,
     leavingCoverage: isInsuredAt(snap.activeSystem.star, p.insuranceTier),

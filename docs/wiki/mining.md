@@ -4,11 +4,11 @@
 
 | Good | Base price | Size | Where asteroids hold it |
 |---|---|---|---|
-| **Ferrite Ore** | 8 cr | 1 m³ | Core |
-| **Silicate Crystal** | 14 cr | 1 m³ | Core, Frontier |
-| **Deuterium Ice** | 20 cr | 1 m³ | Core, Frontier, Deep Void |
-| **Helion-3 Isotope** | 72 cr | 1.5 m³ | Frontier, Deep Void |
-| **Aetherite Alloy** | 165 cr | 2 m³ | Deep Void |
+| **Ferrite Ore** | 8 cr | 1 m³ | Core, and many systems elsewhere |
+| **Silicate Crystal** | 14 cr | 1 m³ | Core, and many systems elsewhere |
+| **Deuterium Ice** | 20 cr | 1 m³ | Every system |
+| **Helion-3 Isotope** | 72 cr | 1.5 m³ | Many systems outside the Core |
+| **Aetherite Alloy** | 165 cr | 2 m³ | Few systems, all past the Frontier |
 | **Precursor Relic** | 580 cr | 3 m³ | Not mined |
 | **Survey Data** | 40 cr | 0.1 m³ | Not mined |
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
@@ -17,6 +17,20 @@
 | **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
 
 Bulky goods fill your hold faster. Per cubic metre, Aetherite is still the best ore to carry.
+
+## Where ore is
+
+Outside the Core each system has its own mix. This is the share of systems that have each ore:
+
+| Ore | Frontier | Deep Void | Outer arms | Far reaches |
+|---|---|---|---|---|
+| Deuterium | All | All | All | All |
+| Ferrite | 60% | 45% | 40% | 35% |
+| Silicate | 60% | 45% | 40% | 35% |
+| Helion-3 | 80% | 50% | 50% | 50% |
+| Aetherite | None | 15% | 22% | 30% |
+
+In [Rich veins regions](travel.md#regions), Helion-3 and Aetherite are in half as many systems again. In the Frontier, every system has Helion-3 except Caldera Vigil and Verge Relay. Bookmark a good Aetherite system when you find one.
 
 ## Making room
 
@@ -36,16 +50,22 @@ Your speed is the mining laser's rate × your hull's bonus × research × tuning
 
 **Do not stay too long.** Outside the Core, mining and salvaging slowly raise the risk of an [ambush](combat.md#ambushes). Work in another system to reset it.
 
-**Asteroids grow back.** Every 30 seconds each one regains 30% of its full size, except the one you are mining. Used-up asteroids return within a minute or so.
+**Asteroids grow back**, except the one you are mining. Dear ore takes its time, so visit more than one system:
 
-Core ore veins hold 45–75 units, Helion-3 veins 30–48 and Aetherite veins 22–36.
+| Ore | Units in a vein | An empty vein is full again after |
+|---|---|---|
+| Ferrite, Silicate, Deuterium | 45–75, or 20–40 in the Deep Void and beyond | A few minutes |
+| Helion-3 | 30–48 | About 1 hour |
+| Aetherite | 20–35 | About 1 day |
+
+They keep growing while nobody is there. On a server everyone shares the same asteroids.
 
 ## Relics
 
 Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard them, and from [vaults](planets.md#vaults). They are rare on purpose.
 
 - **Frontier derelicts** hold 1 relic if they hold any, and about 40% do.
-- **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any.
+- **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any. Past the first 82 clusters it is 1%, or 6% in [Ruins regions](travel.md#regions).
 - **Sentinels** carry 1 relic about 4% of the time.
 - **Ping** to see which nearby systems have relics left.
 - Once looted, they come back slowly: about one a week for each active player, somewhere in the Deep Void.
@@ -69,7 +89,7 @@ You collect data only if it fits in your hold. It takes 0.1 m³ a unit.
 
 ## What each planet produces
 
-Outposts dig up a planet's two ores, whatever the asteroids nearby hold.
+Outposts dig up a planet's two ores. The table shows what each class usually has. If the asteroids of a system outside the Core lack one of these, its planets have an ore from the asteroids instead. So Aetherite planets are only found in Aetherite systems.
 
 | Planet class | Core | Frontier | Deep Void |
 |---|---|---|---|
@@ -79,5 +99,7 @@ Outposts dig up a planet's two ores, whatever the asteroids nearby hold.
 | Gas Dwarf | Deuterium, Ferrite | Helion-3, Deuterium | Helion-3, Aetherite |
 | Iron Core | Ferrite, Silicate | Helion-3, Silicate | Aetherite, Helion-3 |
 | Tidal Arid | Silicate, Deuterium | Helion-3, Silicate | Aetherite, Helion-3 |
+
+An outpost built before ore was spread out this way keeps digging what it did.
 
 The first ore is the main one. **Richness** (85–145%) multiplies both.

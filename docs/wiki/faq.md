@@ -6,7 +6,7 @@
 The system's hazard is higher than your ship's rating. Leave, then fit a better shield. See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
-The system is uncharted (Ping closer to it), out of range, or too far for your fuel. A rover on the ground also stops you.
+The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you.
 
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some. If your hold is full, press **Dump** beside something you can spare to make room.
@@ -36,7 +36,7 @@ Its storage is full, or you have been away for more than 8 hours.
 You cannot pay its upkeep, its deposit is empty, or there is nowhere to put the goods.
 
 **Why can't I found a colony?**
-The [checklist is here](colonies.md#founding-a-colony). Most often the system has no relay, or the hex has not been explored by a rover.
+The [checklist is here](colonies.md#founding-a-colony). Most often the system has no relay joined to Cradle, or the hex has not been explored by a rover.
 
 **How do I raise morale?**
 Answer colony events. Options that cost credits usually raise it.
@@ -69,12 +69,12 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Distress call** | A convoy under attack that you can save for a reward |
 | **DPS** | Damage a second |
 | **Exchange** | The game's own buyer and seller at a market |
-| **H0–H3** | Hazard rating of a ship, or hazard level of a system |
+| **H0–H5** | Hazard level of a system, or hazard rating of a ship (up to H3) |
 | **LY** | Light years |
 | **m³** | Cubic metres of cargo space |
 | **Outpost** | An unmanned mine on a planet |
 | **Ping** | A long-range scan that charts systems |
-| **Relay** | A station tile for cheap, fast jumps at any distance |
+| **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |
 | **Richness** | How much ore a planet's mines give |
 | **Sentinel** | A heavy drone that leads each group in the Deep Void |

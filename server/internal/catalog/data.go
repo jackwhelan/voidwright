@@ -39,21 +39,40 @@ type GameRules struct {
 		OfflineHours      float64 `json:"offlineHours"`
 	} `json:"player"`
 	Map struct {
-		// CellRadius is how many rings of clusters are open: 4 is 408 systems, 7 is 1,120. Opening
-		// a ring adds systems without changing existing ones. Lower RelicChance to match, so
-		// that relics spread out instead of growing in number.
+		// CellRadius is how many rings of clusters surround Cradle before the arms begin: 4 is 408
+		// systems. Changing it moves existing systems.
 		CellRadius int `json:"cellRadius"`
 		// Distances inside a system are multiplied by a scale between these two, fixed for each system.
-		MinSystemScale      float64                  `json:"minSystemScale"`
-		MaxSystemScale      float64                  `json:"maxSystemScale"`
-		FirstOrbit          float64                  `json:"firstOrbit"`
-		OrbitStep           float64                  `json:"orbitStep"`
-		ArrivalRadius       float64                  `json:"arrivalRadius"`       // where ships drop out of a jump
-		RelicChance         map[SecurityZone]float64 `json:"relicChance"`         // that a derelict or sentinel has relics
-		RelicsPerPlayerWeek float64                  `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
-		DroneReturnHours    float64                  `json:"droneReturnHours"`    // how long destroyed drones take to come back, on average
-		BeltRefillShare     float64                  `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
+		MinSystemScale    float64                  `json:"minSystemScale"`
+		MaxSystemScale    float64                  `json:"maxSystemScale"`
+		FirstOrbit        float64                  `json:"firstOrbit"`
+		OrbitStep         float64                  `json:"orbitStep"`
+		ArrivalRadius     float64                  `json:"arrivalRadius"` // where ships drop out of a jump
+		RelicChance       map[SecurityZone]float64 `json:"relicChance"`   // that a derelict or sentinel has relics
+		RegionRelicChance struct {
+			Ruins float64 `json:"ruins"`
+			Other float64 `json:"other"`
+		} `json:"regionRelicChance"`
+		RichVeinMult        float64 `json:"richVeinMult"`
+		RelicsPerPlayerWeek float64 `json:"relicsPerPlayerWeek"` // that return to looted derelicts, server-wide
+		DroneReturnHours    float64 `json:"droneReturnHours"`    // how long destroyed drones take to come back, on average
+		BeltRefillShare     float64 `json:"beltRefillShare"`     // of an asteroid regrown each 30 seconds
 	} `json:"map"`
+	Galaxy struct {
+		RadiusLY    float64 `json:"radiusLY"`
+		Arms        float64 `json:"arms"`
+		Twist       float64 `json:"twist"`      // how far the arms wind around
+		ArmPower    float64 `json:"armPower"`   // under 1 widens them
+		BulgeLY     float64 `json:"bulgeLY"`    // full of stars up to here
+		BulgeEndLY  float64 `json:"bulgeEndLY"` // only the arms are from here
+		GapChance   float64 `json:"gapChance"`  // of a cluster in the emptiest places
+		JitterLY    float64 `json:"jitterLY"`
+		BendLY      float64 `json:"bendLY"`
+		BendScaleLY float64 `json:"bendScaleLY"`
+		OuterLY     float64 `json:"outerLY"` // where hazard 4 begins
+		FarLY       float64 `json:"farLY"`   // where hazard 5 begins
+		RegionCells int     `json:"regionCells"`
+	} `json:"galaxy"`
 	Travel struct {
 		BaseFuelPerLY       float64 `json:"baseFuelPerLY"`
 		LocalFuelMult       float64 `json:"localFuelMult"`
@@ -63,6 +82,9 @@ type GameRules struct {
 		DurationBaseSec     float64 `json:"durationBaseSec"`
 		DurationPerLY       float64 `json:"durationPerLY"`
 		DurationExponent    float64 `json:"durationExponent"`
+		SteadyFromLY        float64 `json:"steadyFromLY"` // time grows evenly from here
+		SteadySecPerLY      float64 `json:"steadySecPerLY"`
+		RelayRangeLY        float64 `json:"relayRangeLY"`
 		GulfExtraSec        float64 `json:"gulfExtraSec"`
 		MinDurationSec      int     `json:"minDurationSec"`
 		RelayDurationMult   float64 `json:"relayDurationMult"`
@@ -305,6 +327,9 @@ func validate() error {
 				return fmt.Errorf("resource %q is mineable in unknown zone %q", id, zone)
 			}
 		}
+		if len(r.MineableIn) > 0 && (r.Vein[0] <= 0 || r.FarVein[0] <= 0 || r.Vein[1] < r.Vein[0] || r.FarVein[1] < r.FarVein[0] || r.Spread[RingFarReaches] <= 0) {
+			return fmt.Errorf("ore %q needs vein sizes and a spread", id)
+		}
 		if p := Rules.Market.ExchangeBuys[id]; p <= 0 || p >= Rules.Market.ExchangeSells {
 			return fmt.Errorf("the exchange must buy %q for less than it sells it for", id)
 		}
@@ -314,6 +339,11 @@ func validate() error {
 	}
 	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
 		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")
+	}
+	for _, ring := range []Ring{RingFrontier, RingDeepVoid, RingOuterArms, RingFarReaches} {
+		if Resources[ResourceDeuterium].Spread[ring] < 1 {
+			return fmt.Errorf("every system needs deuterium, so that nobody is stranded")
+		}
 	}
 	for _, zone := range securityZones {
 		for id := range Resources {
@@ -368,7 +398,7 @@ func validate() error {
 			}
 		}
 	}
-	for _, id := range []InsuranceTierID{InsuranceNone, InsuranceNearGulf, InsuranceDeepFrontier, InsuranceUnchartedVoid} {
+	for _, id := range []InsuranceTierID{InsuranceNone, InsuranceNearGulf, InsuranceDeepFrontier, InsuranceUnchartedVoid, InsuranceOuterArms, InsuranceFarReaches} {
 		p, ok := InsurancePolicies[id]
 		if !ok || p.UnlimitedDistance == (p.MaxDistanceLY > 0) {
 			return fmt.Errorf("insurance %q must exist and have either a distance or unlimitedDistance", id)
