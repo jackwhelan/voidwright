@@ -21,6 +21,7 @@ import {
   isResourceMineableInSystem,
   isSystemInRelayNetwork,
   nudgeMarketTowardColonyDemand,
+  rerouteFleetShip,
   stepActiveSystemDefenses,
   stepActiveSystemFleet,
   stepEmpireMacro,
@@ -3300,15 +3301,10 @@ export class VoidwrightSim {
       this.pushEvent('warn', check.error!);
       return;
     }
+    rerouteFleetShip(ship, homeSystemId, targetSystemId, this.stars, this.relayEnds());
     ship.homeSystemId = homeSystemId;
     ship.targetSystemId = targetSystemId;
     ship.resourceId = check.resolvedResource;
-    ship.cycleProgress = 0;
-    if (ship.role === 'hauler' && getStorageUsed(ship.cargo) > 0) {
-      ship.state = 'transit_back';
-    } else {
-      ship.state = ship.role === 'miner' ? 'mining' : ship.role === 'hauler' ? 'loading' : 'patrolling';
-    }
     this.pushEvent('info', `Reassigned ${ship.name} → ${this.stars.get(targetSystemId)?.name ?? targetSystemId}.`);
   }
 

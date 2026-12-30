@@ -171,6 +171,52 @@ func (w *World) stepPlayerFleetMacroLocked(ps *PlayerSession, dt, refineBonus fl
 	}
 }
 
+// legSecondsLocked is how long an AI ship takes from one system to another.
+func (w *World) legSecondsLocked(ps *PlayerSession, a, b catalog.StarSystemDef) float64 {
+	r, relayMult := catalog.Rules.Fleet, 1.0
+	if w.isRelayLinkedLocked(ps.ID, a.ID, b.ID) {
+		relayMult = r.HaulerRelayMult
+	}
+	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult))
+}
+
+// rerouteLocked sends an AI ship on from wherever its last job left it, so that a new job never
+// moves its cargo at once or skips an empty trip. A ship under way finishes that leg first.
+func (w *World) rerouteLocked(ps *PlayerSession, ship *catalog.AutomatedShip, homeID, targetID string) {
+	laden, left := modular.ComputeStorageVolume(ship.Cargo) > 0, 0.0
+	at, to, state := ship.HomeSystemID, homeID, "transit_back"
+	switch ship.Role {
+	case catalog.RoleEscort:
+		ship.State, ship.CycleProgress = "patrolling", 0
+		return
+	case catalog.RoleMiner:
+		if !laden || (ship.State != "unloading" && ship.TargetSystemID == targetID) {
+			ship.State, ship.CycleProgress = "mining", 0
+			return
+		}
+		at, to, state = ship.TargetSystemID, targetID, "unloading"
+	case catalog.RoleHauler:
+		if ship.State == "transit_out" || ship.State == "loading" {
+			at = ship.TargetSystemID
+		}
+		if !laden {
+			to, state = targetID, "transit_out"
+		}
+	}
+	if ship.State == "transit_back" || ship.State == "transit_out" || (ship.Role == catalog.RoleMiner && ship.State == "unloading") {
+		left = math.Max(0, (1-ship.CycleProgress)*ship.CycleDuration)
+	}
+	if at != to {
+		left += w.legSecondsLocked(ps, w.stars[at], w.stars[to])
+	} else if left == 0 { // it is there already
+		state, left = "loading", haulerLoadSec
+		if laden {
+			state, left = "unloading", haulerUnloadSec
+		}
+	}
+	ship.State, ship.CycleProgress, ship.CycleDuration = state, 0, left
+}
+
 // retargetMinerLocked gives a miner the dearest ore in its system if what it was sent for is not
 // there, as happened to some when ore was spread out.
 func (w *World) retargetMinerLocked(ps *PlayerSession, ship *catalog.AutomatedShip, star catalog.StarSystemDef) {
@@ -219,14 +265,8 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 		for remainingDt > cycleEps && iters < maxShipCycleIters {
 			iters++
 			if ship.State == "mining" {
-				baseDur := ship.CycleDuration
-				if baseDur <= 0 || math.IsNaN(baseDur) || math.IsInf(baseDur, 0) {
-					baseDur = minerCycleSec
-				}
-				if baseDur < 8 {
-					baseDur = 8
-				}
-				phaseSec := baseDur / math.Max(0.1, refineBonus)
+				ship.CycleDuration = minerCycleSec // some old saves hold a shorter one
+				phaseSec := minerCycleSec / math.Max(0.1, refineBonus)
 				timeToFinish := math.Max(0, (1-ship.CycleProgress)*phaseSec)
 				if remainingDt+cycleEps < timeToFinish {
 					ship.CycleProgress = math.Min(1, ship.CycleProgress+remainingDt/phaseSec)
@@ -285,13 +325,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 		}
 
 	case catalog.RoleHauler:
-		distLY := math.Hypot(starA.X-starB.X, starA.Y-starB.Y)
-		relayMult := 1.0
-		if w.isRelayLinkedLocked(ps.ID, starA.ID, starB.ID) {
-			relayMult = catalog.Rules.Fleet.HaulerRelayMult
-		}
-		legSeconds := math.Max(catalog.Rules.Fleet.HaulerLegMinSec,
-			math.Round((catalog.Rules.Fleet.HaulerLegBaseSec+distLY*catalog.Rules.Fleet.HaulerLegPerLYSec)*relayMult))
+		legSeconds := w.legSecondsLocked(ps, starA, starB)
 
 		if ship.State == "idle" || ship.State == "mining" || ship.State == "patrolling" {
 			ship.State = "loading"

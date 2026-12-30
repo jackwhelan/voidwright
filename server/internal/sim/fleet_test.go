@@ -169,3 +169,61 @@ func TestDronesReturnWithoutRelics(t *testing.T) {
 		t.Fatalf("saved as %+v", dead)
 	}
 }
+
+// A new job used to finish at once, so goods crossed the galaxy in seconds.
+func TestNewJobsDoNotMoveAIShipsAtOnce(t *testing.T) {
+	w, ps := fleetWorld(t, 1)
+	near, far := w.stars["core-0"], w.stars["cluster-vela-0"]
+	leg := w.legSecondsLocked(ps, near, far)
+	ship := func(role catalog.AutomatedShipRole, state, home, target string, ore int) *catalog.AutomatedShip {
+		s := &ps.FleetShips[0]
+		s.Role, s.State, s.HomeSystemID, s.TargetSystemID, s.CycleProgress, s.CycleDuration = role, state, home, target, 0, 4
+		s.Cargo = map[catalog.ResourceID]int{}
+		if ore > 0 {
+			s.Cargo[ferrite] = ore
+		}
+		return s
+	}
+	for _, c := range []struct {
+		what         string
+		role         catalog.AutomatedShipRole
+		state        string
+		ore          int
+		home, target string // before
+		toHome, to   string
+		wantState    string
+		wantSec      float64
+	}{
+		{"laden hauler at home", catalog.RoleHauler, "unloading", 5, near.ID, near.ID, far.ID, near.ID, "transit_back", leg},
+		{"empty hauler at home", catalog.RoleHauler, "unloading", 0, near.ID, near.ID, near.ID, far.ID, "transit_out", leg},
+		{"laden hauler under way", catalog.RoleHauler, "transit_back", 5, near.ID, far.ID, far.ID, far.ID, "transit_back", leg + 4},
+		{"same home under way", catalog.RoleHauler, "transit_back", 5, near.ID, far.ID, near.ID, near.ID, "transit_back", 4},
+		{"empty hauler where it loads", catalog.RoleHauler, "loading", 0, near.ID, far.ID, far.ID, far.ID, "loading", haulerLoadSec},
+		{"laden miner", catalog.RoleMiner, "mining", 5, near.ID, near.ID, near.ID, far.ID, "unloading", leg},
+		{"laden miner under way", catalog.RoleMiner, "unloading", 5, near.ID, near.ID, near.ID, near.ID, "unloading", 4},
+		{"empty miner", catalog.RoleMiner, "unloading", 0, near.ID, near.ID, near.ID, far.ID, "mining", 4},
+	} {
+		s := ship(c.role, c.state, c.home, c.target, c.ore)
+		w.rerouteLocked(ps, s, c.toHome, c.to)
+		if s.State != c.wantState || s.CycleDuration != c.wantSec || s.CycleProgress != 0 {
+			t.Errorf("%s: %s for %.0f s, want %s for %.0f s", c.what, s.State, s.CycleDuration, c.wantState, c.wantSec)
+		}
+	}
+}
+
+// A miner that got a new job while it waited for room kept that short wait as its mining cycle,
+// and dug over ten times too fast from then on.
+func TestMinersKeepTheirPaceAfterANewJob(t *testing.T) {
+	w, ps := fleetWorld(t, 2)
+	s := &ps.FleetShips[0]
+	s.State, s.CycleDuration = "unloading", minerRetrySec
+	do(t, w, "worker", `{"type":"REASSIGN_FLEET_SHIP","shipId":"`+s.ID+`","homeSystemId":"core-0","targetSystemId":"core-0","resourceId":"ferrite"}`)
+	ps.FleetShips[1].CycleDuration = 6 // as in a save from before this was fixed
+	pass(w, 1800)
+	want := 1800 / int(minerCycleSec) * int(ps.FleetShips[0].CargoCapacity*catalog.Rules.Fleet.MinerBatchShare/catalog.Resources[ferrite].VolumePerUnit)
+	for _, s := range ps.FleetShips {
+		if s.TotalUnitsMoved != want {
+			t.Errorf("%s dug %d in half an hour, want %d", s.Name, s.TotalUnitsMoved, want)
+		}
+	}
+}

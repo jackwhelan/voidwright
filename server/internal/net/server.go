@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -44,6 +45,7 @@ type Server struct {
 	zipUpgrader websocket.Upgrader // compresses messages, for players on mobile data
 	mu          sync.RWMutex
 	clients     map[*wsClient]bool
+	lobby       map[string]int // connections yet to sign in, by network address
 	seqCounter  atomic.Int64
 	idCounter   atomic.Int64
 	logger      *slog.Logger
@@ -51,6 +53,11 @@ type Server struct {
 
 // maxConnections is how many devices and tabs one player can have open at once.
 const maxConnections = 5
+
+const (
+	maxMessage = 65536 // bytes a client may send at once
+	maxLobby   = 100   // connections from one address that have yet to sign in
+)
 
 // idleTimeout closes a connection that has not even answered a ping, such as that of a phone
 // that lost its signal. Browsers answer pings by themselves.
@@ -84,6 +91,7 @@ func NewServer(w *sim.World, st store.Store, authSvc *auth.Service, shardName, c
 		corsOrigins: corsOrigins,
 		startedAt:   time.Now(),
 		clients:     make(map[*wsClient]bool),
+		lobby:       make(map[string]int),
 		logger:      logger,
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  4096,
@@ -358,43 +366,18 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-	conn.SetReadLimit(65536) // 64 KB frame cap
+	conn.SetReadLimit(maxMessage)
 	client := &wsClient{conn: conn, send: make(chan []byte, 64), done: make(chan struct{}), server: s}
 
-	token := r.URL.Query().Get("token")
-	if token != "" {
-		pid, cs, verr := s.authSvc.VerifyToken(token)
-		if verr != nil || !s.world.HasPlayer(pid) {
-			s.rejectLogin(conn, pid)
-			return
-		}
-		client.playerID = pid
-		client.callsign = cs
-	} else {
-		// Wait for first-frame auth envelope
-		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
-		_, data, rerr := conn.ReadMessage()
-		if rerr != nil {
-			_ = conn.Close()
-			return
-		}
-		var env Envelope
-		if json.Unmarshal(data, &env) != nil || env.Type != "auth" {
-			_ = conn.Close()
-			return
-		}
-		var payload struct {
-			Token string `json:"token"`
-		}
-		_ = json.Unmarshal(env.Payload, &payload)
-		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
-		if verr != nil || !s.world.HasPlayer(pid) {
-			s.rejectLogin(conn, pid)
-			return
-		}
-		client.playerID = pid
-		client.callsign = cs
-		_ = conn.SetReadDeadline(time.Time{})
+	from := addressOf(r)
+	if !s.enterLobby(from) {
+		_ = conn.Close()
+		return
+	}
+	in := s.signInOver(conn, client, r.URL.Query().Get("token"))
+	s.leaveLobby(from)
+	if !in {
+		return
 	}
 
 	client.hasMap = r.URL.Query().Get("map") == strconv.Itoa(universe.MapVersion)
@@ -408,6 +391,78 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	s.sendWelcome(client)
 	client.ready.Store(true)
 	client.readLoop()
+}
+
+// enterLobby counts connections from one address that have not signed in, and refuses too many.
+func (s *Server) enterLobby(from string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.lobby[from] >= maxLobby {
+		return false
+	}
+	s.lobby[from]++
+	return true
+}
+
+func (s *Server) leaveLobby(from string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.lobby[from]--; s.lobby[from] <= 0 {
+		delete(s.lobby, from)
+	}
+}
+
+// readMessage limits a message by its real size. The connection's own limit counts it compressed,
+// and a few KB can unpack into gigabytes.
+func readMessage(conn *websocket.Conn) ([]byte, error) {
+	_, r, err := conn.NextReader()
+	if err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(io.LimitReader(r, maxMessage+1))
+	if err == nil && len(data) > maxMessage {
+		err = websocket.ErrReadLimit
+	}
+	return data, err
+}
+
+// signInOver finds out who a connection belongs to, and closes it if that is nobody.
+func (s *Server) signInOver(conn *websocket.Conn, client *wsClient, token string) bool {
+	if token != "" {
+		pid, cs, verr := s.authSvc.VerifyToken(token)
+		if verr != nil || !s.world.HasPlayer(pid) {
+			s.rejectLogin(conn, pid)
+			return false
+		}
+		client.playerID = pid
+		client.callsign = cs
+	} else {
+		// Wait for first-frame auth envelope
+		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+		data, rerr := readMessage(conn)
+		if rerr != nil {
+			_ = conn.Close()
+			return false
+		}
+		var env Envelope
+		if json.Unmarshal(data, &env) != nil || env.Type != "auth" {
+			_ = conn.Close()
+			return false
+		}
+		var payload struct {
+			Token string `json:"token"`
+		}
+		_ = json.Unmarshal(env.Payload, &payload)
+		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
+		if verr != nil || !s.world.HasPlayer(pid) {
+			s.rejectLogin(conn, pid)
+			return false
+		}
+		client.playerID = pid
+		client.callsign = cs
+		_ = conn.SetReadDeadline(time.Time{})
+	}
+	return true
 }
 
 func (s *Server) encodeEnvelope(msgType string, payload interface{}) []byte {
@@ -573,7 +628,7 @@ func (c *wsClient) readLoop() {
 	c.conn.SetPongHandler(heard)
 	_ = heard("")
 	for {
-		_, data, err := c.conn.ReadMessage()
+		data, err := readMessage(c.conn)
 		if err != nil {
 			return
 		}

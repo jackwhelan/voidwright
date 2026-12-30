@@ -167,3 +167,51 @@ func TestUnreadablePilotKeepsTheirLogin(t *testing.T) {
 		_ = c.Close()
 	}
 }
+
+// A few KB of compressed data can unpack into far more than a message may hold.
+func TestCompressedMessagesAreLimitedByRealSize(t *testing.T) {
+	srv, post := gateway(t)
+	_, tok := post("/api/auth/guest", `{"callsign":"Ed"}`, "")
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	dialer := websocket.Dialer{EnableCompression: true}
+	for _, query := range []string{"?z=1", "?z=1&token=" + tok} { // before and after signing in
+		c, _, err := dialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws"+query, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		c.EnableWriteCompression(true)
+		big := `{"v":1,"type":"ping","payload":{"clientTimeMs":1},"pad":"` + strings.Repeat("a", 10<<20) + `"}`
+		if err := c.WriteMessage(websocket.TextMessage, []byte(big)); err != nil {
+			continue // hung up on before the end
+		}
+		_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
+		for {
+			if _, _, err = c.ReadMessage(); err != nil {
+				break
+			}
+		}
+		if strings.Contains(err.Error(), "timeout") {
+			t.Errorf("%q: a 10 MB message was accepted", query)
+		}
+	}
+}
+
+func TestConnectionsThatNeverSignInAreLimited(t *testing.T) {
+	srv, _ := gateway(t)
+	for i := range maxLobby + 1 {
+		if got := srv.enterLobby("203.0.113.9"); got != (i < maxLobby) {
+			t.Fatalf("connection %d: %v", i+1, got)
+		}
+	}
+	if !srv.enterLobby("203.0.113.10") {
+		t.Error("another address was shut out")
+	}
+	for range maxLobby {
+		srv.leaveLobby("203.0.113.9")
+	}
+	if !srv.enterLobby("203.0.113.9") || len(srv.lobby) != 2 {
+		t.Error("the places were not given back")
+	}
+}
