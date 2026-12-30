@@ -1,0 +1,240 @@
+# Plan: living colonies
+
+[Back to colonisation](colonisation.md). Steps 4, 5, 7 and 10 of phase 6. **Not built.** Numbers are proposals, except where marked as decided.
+
+## What players do
+
+You pick a spot, lay out a town on the ground, and keep its people supplied. It grows from a few domes into a city that other pilots can see from orbit. The fun is in three choices:
+
+- **Where.** A deposit, water and a heat vent are rarely all in reach.
+- **What next.** There are never enough building places for everything.
+- **Who with.** No colony makes all it needs, so you trade, haul or found a second one that fits the first.
+
+## Growing up
+
+| Stage | People | Building places | Borders | Needs | To reach it |
+|---|---|---|---|---|---|
+| **Camp** | up to 100 | 4 | 2 hexes | Life support | Found it: 3,800 cr, as now |
+| **Settlement** | up to 500 | 10 | 2 | + food | 2,000 cr |
+| **Town** | up to 1,500 | 20 | 3 | + consumer goods | 8,000 cr, 20 hull frames |
+| **City** | up to 5,000 | 36 | 4 | + medicine, luxuries | 25,000 cr, 20 heavy frames, 10 power units |
+
+- You choose when to move up, once the colony is full and all its needs have been met for 12 hours.
+- **Growth** is 4% an hour, and at least 5 people, changed by the planet, morale and free homes. From camp to full city that is about 110 running hours. A colony runs about 10 hours a day for someone who visits daily, so about 11 days, or the **two weeks** Jack decided on with some shortages and waiting.
+- Borders grow only onto free land. The hexes of a neighbour stay theirs, and whoever grows first gets what lies between.
+- Founding still needs 6 hexes to the nearest colony. Colonies may now be up to 4 hexes wide on each side, so the planet screen warns when a spot has little room.
+
+## Buildings
+
+One building to a hex, inside your borders, on ground you can build on. Each must touch the Hub, another building or a road, in one unbroken group. A road costs 100 cr and uses no building place.
+
+Every building has 3 levels. Level 2 costs 1.6 times as many credits and twice the goods, and level 3 costs 2.6 times and three times.
+
+| Building | Level 1 costs | Power | Jobs | Gives at level 1 / 2 / 3 |
+|---|---|---|---|---|
+| **Hub** | Comes with the colony | +6 | – | Homes for 100, 300 m³ storage |
+| **Habitat** | 900 cr, 6 plate, 4 glass | -1 / -2 / -3 | – | Homes for 120 / 270 / 480 |
+| **Generator** | 900 cr, 4 plate, 1 circuitry | +8 / +14 / +20 | – | Half as much again on a heat vent |
+| **Mine** | 1,100 cr, 8 plate | -2 / -3 / -4 | 40 / 90 / 160 | Digs the deposit it stands on |
+| **Farm** | 800 cr, 4 glass, 2 coolant | -1 / -2 / -3 | 40 / 90 / 160 | 2 / 3.5 / 5 food an hour |
+| **Factory** | 1,600 cr, 6 plate, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Your own Refinery and Assembly Plant, 0 / 10 / 20% faster |
+| **Lab** | 1,600 cr, 6 glass, 2 circuitry | -2 / -3 / -4 | 40 / 90 / 160 | 1 / 2 / 3 research data an hour |
+| **Clinic** | 1,200 cr, 4 glass, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | +3 / 5 / 7 morale, injured crew heal here |
+| **Park** | 600 cr, 4 glass | 0 | – | +2 / 3 / 4 morale, double beside water or a Habitat |
+| **Warehouse** | 700 cr, 8 plate | -1 | 40 / 90 / 160 | 400 / 900 / 1,600 m³ |
+| **Market Hall** | 1,200 cr, 6 glass, 4 plate | -1 / -2 / -3 | 40 / 90 / 160 | +10 / 18 / 25% wages. One to a colony. |
+| **Spaceport** (Town) | 3,000 cr, 12 plate, 4 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Pilots can dock and trade. One to a colony. |
+| **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones |
+| **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. Adding a ward cancels 1 or 2 more. |
+
+**Mines** dig what is under them, so a good site matters. An hour for each size of deposit, at level 1, with levels 2 and 3 giving 1.6 and 2.2 times as much:
+
+| Ore | Units |
+|---|---|
+| Common: Ferrite, Silicate, Carbon, Deuterium | 40 |
+| Uncommon: Titanite, Cobalt, Helion-3 | 15 |
+| Rare: Aetherite, Iridium, Thorium | 4 |
+| Voidglass, Chronite, Neutronium | None. They are mined only by hand (decided). |
+
+Today an outpost digs any ore at the same rate, so one on Aetherite is worth about 20 times one on Ferrite. Rates that follow rarity fix that for colonies. Outposts should follow, which is for the production and economy plan.
+
+**Neighbours matter.** Each rule shows on the map while you place a building:
+
+| Building | Beside | Effect |
+|---|---|---|
+| Mine | A mine on the same ore | +10%, up to +30% |
+| Factory | A mine or Warehouse | 5% faster each, up to 15% |
+| Farm | Water, fertile ground | +25%, +50% |
+| Lab | Ruins or a landmark | +50% |
+| Habitat | Park or water | +2 morale each |
+| Habitat | Mine or Factory | -2 morale each |
+| Turret, Storm Shield | – | Protects within 3 hexes, or the whole colony at level 3 |
+
+**Workers.** 60 in 100 people work. If there are too few, buildings are staffed in an order you set by dragging four groups: food, mining, industry, services. A half-staffed building gives half. If over a quarter have no job, morale falls.
+
+**Moving and removing.** A building can be moved for 20% of its credits. Removing one returns half, as recycling a station does.
+
+**Total cost.** A city with 36 level 3 buildings costs about **235,000 cr** with its three stage payments, plus goods worth about 100,000. A town at level 2 costs about 57,000 cr and goods worth 24,000. Buildings need plate, glass, coolant and circuitry, so every colony is a customer for people who make things.
+
+## Supplies
+
+| Supply | One unit keeps 100 people for | Wanted value | Draft recipe, for the production plan to settle |
+|---|---|---|---|
+| **Life support** | 25 hours | 52 | 2 coolant, 1 glass, 1 plate make 4 |
+| **Food** | 12 hours | 25 | Farms only |
+| **Consumer goods** | 40 hours | 85 | 1 circuitry, 1 plate, 1 glass make 3 |
+| **Medicine** | 80 hours | 120 | 2 biosamples, 4 food, 1 coolant make 2 |
+| **Luxuries** | 200 hours | 290 | 2 biosamples, 4 food, 1 Cobalt, 1 glass make 1 |
+
+- The goods cost about 2, 4, 6 and 9 cr an hour for each 100 people, at camp, settlement, town and city. A full city uses about **460 cr an hour**, or 85 units for a 10-hour day, which fits in one small hold.
+- **Biosamples** come from creatures and native organisms, on [expeditions](expeditions.md) and in colonies on living worlds. They are why cities need explorers.
+- Harsh planets use up to half as much again of life support, and comfortable ones up to half less.
+- Supplies have their own store, which holds **5 running days**. It fills from your hold, from what the colony makes, from AI haulers, or by repeat order.
+- **Repeat orders:** "keep 3 days of food, pay up to 30 cr". It places an ordinary market order in the system, or buys from an NPC if that is cheaper. It never spends below a balance you set.
+
+**When something runs out**, people notice before it hurts:
+
+1. At one day left, a warning.
+2. At zero, morale starts to fall and growth stops.
+3. After 12 running hours, 1% of people leave each hour, until the colony is the size its supplies allow. A city without medicine settles at 1,500.
+4. A colony never dies and never loses a building. Buildings without workers wait.
+
+## Morale
+
+Morale now moves towards a target by 2 an hour, instead of always falling. Events push it up or down, and it drifts back.
+
+| Part of the target | Points |
+|---|---|
+| Start | 45 |
+| Share of needs met | 0 to +35 |
+| Comfort of the planet | -10 to +10 |
+| Parks, Clinics and homes in good places | up to +15 |
+| Homes beside industry | down to -10 |
+| Over a quarter without work | down to -15 |
+
+Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100.
+
+## Wages
+
+**7 cr an hour for each 100 people**, as today, times morale, the planet and the Market Hall. A full city makes about 350 cr, or up to 550 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
+
+**Upkeep** comes out of wages before you get them: 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city. A governor adds 40. It never takes more than the wages, so there is no debt.
+
+A city therefore pays in what it **makes**: ore, food, research data and faster factories.
+
+### What a city does to the money supply
+
+| | Credits |
+|---|---|
+| Buildings and stages, over about two weeks | -235,000 |
+| Wages in the same two weeks, before upkeep | +9,000 |
+| A grand project | -150,000 |
+| Finished city, each 10-hour day: wages | +3,500, up to +5,500 |
+| Upkeep and governor | -1,500 |
+| Market fees on supplies, about 4% | -200 |
+| **Left each day** | **+1,800 to +3,800** |
+
+- One city takes 60 to 130 days to put back what it took out, and about twice as long with a grand project. Supplies bought from NPCs take out up to twice their value on top.
+- Six finished cities would create 11,000 to 23,000 cr a day, which is too much to ignore. The levers are three single numbers in the data files: wages for each 100 people, upkeep for each level, and what NPC colonies may pay. The [production plan](production.md) checks them together in one ledger, and may lower them.
+
+## Events
+
+The 12 built events stay, and 18 more bring the total to 30. An event still waits 12 hours, and unanswered ones take the safe choice. New ones fit the colony, not just the planet:
+
+| Group | Examples |
+|---|---|
+| Buildings (6) | A mine floods. A factory crew offers to work double shifts. The Spaceport is crowded. |
+| Supplies (4) | A bad harvest. A trader offers cheap luxuries of doubtful origin. |
+| Neighbours (3) | The colony next door asks for food. A road between two towns. |
+| Creatures (3) | A herd crosses the farms. Something lives in the pipes. |
+| Growing up (2) | The first child born here. An election. |
+
+Events come every 10 to 20 running hours from Town on, not 5 to 10, because larger colonies have more to do already. The effects also grow with the stage.
+
+## Governors and specialities
+
+Both need Colony Specialisation research.
+
+- **Speciality**, from Town: mining, farming, industry, science or trade. That group gives 25% more and the others 10% less. Changing it costs 5,000 cr and takes a day.
+- **Governor**, from Town: three candidates, each with a strength and a flaw, such as "+15% food, dislikes factories". Pay is 40 cr an hour.
+- **Standing orders** for a governor: answer events safely, boldly or up to a price, keep supplies stocked, and move workers. The colony then only calls for you on a stage change or a shortage.
+
+## Grand projects
+
+**One to a city**, and each can be built only once by a player. It takes a ring of 7 hexes, so plan for it. Each needs **150,000 cr** and goods worth about 100,000, delivered over as long as you like. Other pilots can deliver too, and their names are listed on it, as with dead relays.
+
+| Project | Effect |
+|---|---|
+| **Space Elevator** | Goods move between the colony and any station you own in the system without a trip |
+| **Great Dome** | Morale never falls below 60, and the city can hold 6,500 |
+| **University** | Research is 10% faster, and crew hired here start at skill 2 |
+| **Deep Core** | Mines dig one size larger |
+| **Aegis Spire** | Shields the whole planet's colonies in raids |
+| **Orbital Berth** | A place to build the largest ships, if the ship building plan wants one |
+
+They are drawn large on the surface and can be seen from orbit. They are the main thing to spend on for players who own everything else.
+
+## Damage
+
+The late game plan decides when raids come, who may raid and what is lost while you are away. These rules fit any of its answers:
+
+- A colony has a **defence rating**, the sum of its Turret and Storm Shield levels, shown to its owner. A raid is measured against it.
+- A raid can **damage** buildings, never destroy them. A damaged one works at half. At most 1 in 5 buildings are damaged at a time, starting from the edge.
+- Repairs cost 20% of the building's credits and goods, from anywhere. Unrepaired ones mend by themselves in 3 days.
+- People, stage and grand projects are never lost. Supplies and stored ore can be, if the late game wants a raid to steal something.
+
+## Crew and large ships
+
+What the ship building plan can rely on:
+
+- A Town or City trains **ship crew**: about 2 a day for each 1,000 people, up to 30 waiting. They cost credits to hire, which is for that plan to set.
+- An **Orbital Berth** can do part of the work of building a capital ship: its Factories make components on site and its people count as the workforce. Several pilots can deliver goods to it, as with other grand projects.
+
+## Spaceports
+
+A Spaceport makes the colony a public place to dock, with fuel, repairs, a warehouse and market orders. It works like a station with a Market tile, so tax and access follow the same rules. Pilots can sell supplies straight into the colony's repeat orders.
+
+## On a phone
+
+- **Ground view:** pinch and drag. Tapping a hex opens a sheet from the bottom that covers at most 40% of the screen.
+- **Building:** tap **Build**, choose from a row of pictures, and good hexes glow. Tap one to see the exact effect, then **Confirm**. Nothing needs dragging.
+- **Colony sheet**, four tabs: **Overview** (people, morale and why, next stage), **Supplies** (days left, as bars), **Work** (order of the four groups) and **Events**.
+- **Empire** lists colonies with the one that needs you first. One line each: "Food: 9 hours left", "Ready to become a town".
+- Every number that changes shows its reasons when tapped.
+
+## Solo and server
+
+The same rules run in both. In solo, NPC colonies and Cradle are the only traders, so the three basic supplies are always on sale at twice their value. Medicine and luxuries are made by the player, whose own expeditions bring the biosamples. Grand projects cost half in solo, because nobody can help.
+
+## Commands
+
+`FOUND_COLONY` (built, renamed), `PLACE_BUILDING`, `UPGRADE_BUILDING`, `MOVE_BUILDING`, `REMOVE_BUILDING`, `BUILD_ROAD`, `ADVANCE_STAGE`, `SET_WORK_ORDER`, `SET_SUPPLY_ORDER`, `SUPPLY_COLONY`, `SET_SPECIALITY`, `HIRE_GOVERNOR`, `SET_STANDING_ORDERS`, `GIVE_TO_PROJECT`. The old `UPGRADE_OUTPOST` stays for outposts only.
+
+## Small steps
+
+**Step 4, with the new world**
+
+1. Building data, checks and costs, in both engines, with tests.
+2. The Hub, Habitat, Generator, Mine, Warehouse and Storm Shield replace upgrade levels.
+3. Neighbour rules, roads and workers.
+4. The build screen.
+5. Stages up to Town, and borders.
+6. The other buildings, except Spaceport and Market Hall.
+
+**Step 5, supplies**
+
+1. Stores, use and shortages.
+2. Morale that follows needs.
+3. Repeat orders and AI haulers.
+4. City stage, Market Hall, and 18 events.
+5. Simulator run and tuning.
+
+**Step 7:** Spaceports. **Step 10:** specialities, governors, then grand projects one at a time.
+
+## Tests
+
+- A colony left alone for a month neither dies nor loses buildings.
+- No order of building, moving and removing gives back more than was paid.
+- Supplies used and goods made balance in the ledger over 1,000 random colonies.
+- Time away gives the same result in one long step as in many short ones.
+- A camp with only NPC supplies can always reach Town.
