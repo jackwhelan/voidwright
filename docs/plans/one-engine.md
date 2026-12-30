@@ -46,6 +46,41 @@ On a development computer, in Chromium, on 30 December 2026:
 
 **No phone has been tried yet.** That is what the test is for.
 
+## Picking this up
+
+For anyone, or any Claude, continuing without the earlier conversation. Written 30 December 2026.
+
+**State.** Step 1 is in [pull request 53](https://github.com/jackwhelan/voidwright/pull/53). Next is step 2, which needs Jack to try the new mode on a phone. The old solo is untouched and still opens from "Play offline", so until step 5 every rule change must still be made in both `src/sim-core/` and `server/internal/sim/`.
+
+**Build and run**
+
+```bash
+npm ci
+npm run build:solo   # writes public/solo/rules.bin and go.js, needs Go or Docker
+npm run dev          # then choose "Try the new offline mode"
+```
+
+- Run `build:solo` again after any change under `server/`, then restart `npm run dev`: the button only appears if the files were there when it started.
+- `public/solo/` is not in git. `npm run build` and `npm run android` make it themselves.
+- Tests: `npm test`, and `go vet ./...` and `go test ./...` in `server/`. The ones for this are `server/internal/solo/solo_test.go`, `server/internal/sim/solo_test.go`, `server/internal/store/local_test.go` and `tests/solo-transport.test.ts`.
+- To look at a save, open the browser's developer tools: IndexedDB, `voidwright-solo`, `save`. Each key is one player, system, station or world value, as JSON.
+
+**What was tested, and where**
+
+| Where | What |
+|---|---|
+| Chromium on a development computer | Starting, flying, mining, pause, 2× speed, leaving and coming back, a reload, resetting the save, 3 days away, a second tab, no network |
+| Go and TypeScript tests | Saving and continuing, the 8-hour limit, broken saves, commands between players |
+| Android emulator | `android/smoke-test.sh` opens the mode in the packaged app. See the result of the "Android App" workflow. |
+| **Not tried** | A real phone, Safari or any iPhone, the Docker way of building, the live website, and long play: colonies, stations, AI fleets, fights and nests in the new mode |
+
+**Known problems**
+
+- The website gets the mode only if the machine that builds it has Go or Docker. Nobody has checked that machine. If the button is missing after `voidwright-update`, look for "The new offline mode is left out" in its output.
+- A save that can't be read, or one from an older galaxy map, stops the mode from opening, and there is no button to start again. Until there is, clear the site's data, which also erases the old solo save.
+- If the browser kills the game suddenly, up to 10 seconds of flight are lost. Trades and other changes are saved within about 3 seconds.
+- Every push to `main` that changes `server/internal/` now publishes a new Android version, because the app contains those rules.
+
 ## Steps
 
 1. **A test beside the old mode** (built). "Try the new offline mode" in the main menu, with its own save.
