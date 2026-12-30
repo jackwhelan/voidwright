@@ -10,7 +10,9 @@ import (
 	"net/http"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"sync"
+	"text/tabwriter"
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
@@ -21,11 +23,19 @@ import (
 const usage = `usage:
   voidwright-server                                   run the server
   voidwright-server give-credits <callsign> <amount>  give a player credits on the running server
+  voidwright-server give-item <callsign> <item> [quantity]
+                                                      give a player goods, a module or a ship
+  voidwright-server list-items [search]               the ID of every item give-item can give
+  voidwright-server reveal-map <callsign> [on|off]    show a player the whole map, or stop
+  voidwright-server instant-jump <callsign> [on|off]  let a player jump anywhere on their map, at once
+                                                      and without fuel, or stop
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
                                                       (default 3, 20 and 50 players for 30 days)
   voidwright-server new-world yes                     delete every account and everything built, and start
                                                       again. Stop the server and make a backup first`
+
+var switches = map[string]string{"reveal-map": sim.SwitchMap, "instant-jump": sim.SwitchJump}
 
 // runCommand runs one of the commands in usage. Those about the live game talk to the
 // running server, which holds player state in memory: changing the database directly
@@ -46,6 +56,17 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 		}
 		fmt.Fprintf(out, "Gave %d cr to %s. New balance: %d cr.\n", amount, res.Callsign, res.Credits)
 		return nil
+	case args[0] == "give-item" && (len(args) == 3 || len(args) == 4):
+		nums, err := numbers(args[3:], 1)
+		if err != nil {
+			return err
+		}
+		return tellServer(baseURL+"/api/admin/item", secret, map[string]any{"callsign": args[1], "itemId": args[2], "quantity": nums[0]}, out)
+	case args[0] == "list-items" && len(args) <= 2:
+		return listItems(strings.Join(args[1:], ""), out)
+	case switches[args[0]] != "" && (len(args) == 2 || len(args) == 3 && (args[2] == "on" || args[2] == "off")):
+		on := len(args) == 2 || args[2] == "on"
+		return tellServer(baseURL+"/api/admin/switch", secret, map[string]any{"callsign": args[1], "name": switches[args[0]], "on": on}, out)
 	case args[0] == "economy-report" && len(args) <= 2:
 		nums, err := numbers(args[1:], 7)
 		if err != nil {
@@ -70,6 +91,35 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 		return newWorld(baseURL, out)
 	}
 	return errors.New(usage)
+}
+
+// tellServer has the running server do something and prints what it says it did.
+func tellServer(url, secret string, body any, out io.Writer) error {
+	var res struct {
+		Result string `json:"result"`
+	}
+	if err := callServer(url, secret, body, &res); err != nil {
+		return err
+	}
+	fmt.Fprintln(out, res.Result+".")
+	return nil
+}
+
+func listItems(search string, out io.Writer) error {
+	search = strings.ToLower(search)
+	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "ID\tNAME\tKIND")
+	found := false
+	for _, it := range catalog.Items() {
+		if strings.Contains(strings.ToLower(it.ID+" "+it.Name+" "+it.Kind), search) {
+			fmt.Fprintf(tw, "%s\t%s\t%s\n", it.ID, it.Name, it.Kind)
+			found = true
+		}
+	}
+	if !found {
+		return fmt.Errorf("no item matches %q", search)
+	}
+	return tw.Flush()
 }
 
 // newWorld empties the database. A running server would save its players again, so it must be stopped.

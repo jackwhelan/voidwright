@@ -159,6 +159,13 @@ function chartedSetOf(list: unknown[]): Set<string> {
   return set;
 }
 
+/** Every system, for a player to whom the operator has revealed the map. */
+function everySystem(stars: StarSystemDef[]): Set<string> {
+  let set = chartedSets.get(stars);
+  if (!set) chartedSets.set(stars, (set = new Set(stars.map((s) => s.id))));
+  return set;
+}
+
 export function hydrateWireSnapshot(
   raw: Record<string, unknown>,
   fallbackStars?: StarSystemDef[],
@@ -188,7 +195,7 @@ export function hydrateWireSnapshot(
     ...base,
     knownStars,
     clusters,
-    chartedSystemIds: chartedSet,
+    chartedSystemIds: base.allCharted ? everySystem(knownStars) : chartedSet,
   };
 }
 
@@ -761,7 +768,9 @@ export async function authenticateServer(
     },
     body: JSON.stringify(action === 'guest' ? { callsign } : { callsign, password }),
   });
-  const data = (await resp.json()) as { error?: string; playerId?: string; callsign?: string; token?: string };
+  // A proxy answers for a server that is down, and not in JSON.
+  const data = (await resp.json().catch(() => ({}))) as { error?: string; playerId?: string; callsign?: string; token?: string };
+  if (!data.error && [502, 503, 504].includes(resp.status)) throw new Error('server down');
   if (!resp.ok || !data.token || !data.playerId) {
     throw new Error(data.error || `HTTP ${resp.status}`);
   }

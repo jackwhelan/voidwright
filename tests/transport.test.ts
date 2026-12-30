@@ -178,6 +178,15 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(escaped).toBe('&lt;img src=x onerror=&quot;alert(&#39;xss&#39;)&quot;&gt;&amp;');
   });
 
+  it('says when the server is down, whatever answers for it', async () => {
+    vi.stubGlobal('fetch', async () => new Response('', { status: 502 }));
+    try {
+      await expect(authenticateServer('wss://a.example/ws', 'register', 'Nav', 'secret1')).rejects.toThrow('server down');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('sends the saved guest token to resume or upgrade a guest, never to log in, and scopes it per server and callsign', async () => {
     const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
       new Response(JSON.stringify({ playerId: 'p1', callsign: 'Nav', token: 'new' }), { status: 201 }),

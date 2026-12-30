@@ -86,6 +86,33 @@ docker compose exec voidwright-server /app/voidwright-server give-credits <calls
 ```
 Without Docker, run `voidwright-server give-credits <callsign> <amount>` with the same `AUTH_SECRET` and `PORT` as the server. Grants are recorded in the ledger as `admin_grant`.
 
+### Giving Players Items
+
+Give goods, a module or a ship by its ID. Leave out the quantity for one:
+```bash
+docker compose exec voidwright-server /app/voidwright-server give-item <callsign> <item> [quantity]
+```
+Goods go into the hold, and what does not fit goes to the player's warehouse at Cradle Prime. A player can own only one of each module and ship, and fits them at a market or shipyard as usual.
+
+List every ID, or search for one. This works at any time:
+```bash
+docker compose exec voidwright-server /app/voidwright-server list-items [search]
+```
+
+### Testing Travel
+
+Both are saved with the player and stay on until you turn them off with `off`. The player needs a game version that knows them, so update the website and app too.
+
+Show a player the whole map, as if they had charted every system. What they chart themselves still counts, and is all they see once you turn it off:
+```bash
+docker compose exec voidwright-server /app/voidwright-server reveal-map <callsign> [on|off]
+```
+
+Let a player jump to any system on their map at once, however far, without fuel or tolls:
+```bash
+docker compose exec voidwright-server /app/voidwright-server instant-jump <callsign> [on|off]
+```
+
 ### Checking the Economy
 
 See where credits came from and went, by day and by reason, on the running server (last 7 days unless you give another number, up to 90):

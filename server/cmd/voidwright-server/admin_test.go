@@ -65,6 +65,27 @@ func TestGiveCredits(t *testing.T) {
 		t.Error("accepted a request signed with the wrong secret")
 	}
 
+	other := func(args ...string) (string, error) {
+		var out bytes.Buffer
+		err := runCommand(args, ts.URL, secret, &out)
+		return out.String(), err
+	}
+	for want, args := range map[string][]string{
+		"Ace got 5 Ferrite Ore.": {"give-item", "ace", "ferrite", "5"}, "warehouse at Cradle Prime": {"give-item", "Ace", "SILICATE", "900"},
+		"Ace now sees the whole map.": {"reveal-map", "ace"}, "railgun_t4": {"list-items", "railgun"},
+		"Ace now jumps instantly": {"instant-jump", "Ace", "on"}, "Ace now jumps as normal.": {"instant-jump", "Ace", "off"},
+	} {
+		if out, err := other(args...); err != nil || !strings.Contains(out, want) {
+			t.Errorf("%v = %q, %v", args, out, err)
+		}
+	}
+	for _, args := range [][]string{{"give-item", "Ace", "nothing"}, {"give-item", "Nobody", "ferrite"}, {"give-item", "Ace", "meridian", "2"},
+		{"give-item", "Ace", "ferrite", "0"}, {"give-item", "Ace", "ferrite", "1000001"}, {"give-item", "Ace"}, {"reveal-map", "Nobody"}, {"reveal-map", "Ace", "maybe"}, {"list-items", "zzz"}} {
+		if out, err := other(args...); err == nil {
+			t.Errorf("%v: accepted: %s", args, out)
+		}
+	}
+
 	// A restart must keep the grant, and nothing refused may have been applied.
 	w2, err := sim.NewWorld(42077, 20, st)
 	if err != nil {

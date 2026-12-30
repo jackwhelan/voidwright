@@ -101,6 +101,7 @@ interface WakeLockSentinelLike {
 }
 
 const AUTH_ERRORS: Record<string, string> = {
+  'server down': 'The server is not running right now. Try again in a few minutes, or play offline.',
   'invalid credentials': 'Wrong callsign or password.',
   'callsign unavailable': 'That callsign is taken. Try another one.',
   'callsign already in use': 'That callsign is taken. Try another one.',
@@ -351,7 +352,7 @@ export class VoidwrightApp {
   /** The way to the selected system when one jump will not do, or null. */
   private routeTo(snap: SimStateSnapshot): RouteLeg[] | null {
     const target = starById(snap.knownStars, this.selectedStarId);
-    const key = `${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}`;
+    const key = `${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
     if (key !== this.route.key) {
       const direct = !target || snap.player.jumpTransit || target.id === snap.currentSystemId || assessJumpFromSnapshot(snap, target.id).canJump;
       const legs = direct ? null : planRoute(snap, target.id);
@@ -2387,7 +2388,7 @@ export class VoidwrightApp {
       if (this.mode === 'archipelago') {
         const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
         const tolls = (snap.multiplayer?.sharedStructures ?? []).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
-        const key = `sh-map:${snap.currentSystemId}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}`;
+        const key = `sh-map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}`;
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;
 
@@ -2945,7 +2946,7 @@ export class VoidwrightApp {
 
     if (this.mode === 'archipelago') {
       const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
-      const key = `map:${snap.currentSystemId}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${snap.relayLinks.length}`;
+      const key = `map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${snap.relayLinks.length}`;
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
 

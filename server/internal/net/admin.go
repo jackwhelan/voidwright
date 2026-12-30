@@ -60,11 +60,7 @@ func (s *Server) handleAdminCredits(w http.ResponseWriter, r *http.Request) {
 	}
 	callsign, balance, err := s.world.GrantCredits(req.Callsign, req.Credits)
 	if err != nil {
-		status := http.StatusBadRequest
-		if errors.Is(err, sim.ErrPlayerNotFound) {
-			status = http.StatusNotFound
-		}
-		writeJSON(w, status, map[string]string{"error": err.Error()})
+		refuseAdmin(w, err)
 		return
 	}
 	s.world.WaitForSaves() // the operator is told it is done, so it must survive a crash
@@ -72,4 +68,50 @@ func (s *Server) handleAdminCredits(w http.ResponseWriter, r *http.Request) {
 		s.logger.Info("admin granted credits", "callsign", callsign, "credits", req.Credits, "balance", balance)
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{"callsign": callsign, "credits": balance})
+}
+
+func (s *Server) handleAdminItem(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Callsign string `json:"callsign"`
+		ItemID   string `json:"itemId"`
+		Quantity int    `json:"quantity"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.GrantItem(req.Callsign, req.ItemID, req.Quantity)
+	s.finishAdmin(w, "admin gave an item", result, err)
+}
+
+func (s *Server) handleAdminSwitch(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Callsign string `json:"callsign"`
+		Name     string `json:"name"`
+		On       bool   `json:"on"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.SetSwitch(req.Callsign, req.Name, req.On)
+	s.finishAdmin(w, "admin set a switch", result, err)
+}
+
+func refuseAdmin(w http.ResponseWriter, err error) {
+	status := http.StatusBadRequest
+	if errors.Is(err, sim.ErrPlayerNotFound) {
+		status = http.StatusNotFound
+	}
+	writeJSON(w, status, map[string]string{"error": err.Error()})
+}
+
+func (s *Server) finishAdmin(w http.ResponseWriter, what, result string, err error) {
+	if err != nil {
+		refuseAdmin(w, err)
+		return
+	}
+	s.world.WaitForSaves()
+	if s.logger != nil {
+		s.logger.Info(what, "result", result)
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"result": result})
 }

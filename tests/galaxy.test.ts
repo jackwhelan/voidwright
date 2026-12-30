@@ -3,6 +3,7 @@ import { listStars, planRoute } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { computeRelayLinks, isRelayLinked, isSystemInRelayNetwork } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
+import { assessJumpFromSnapshot } from '../src/sim-core/queries';
 import { RULES } from '../src/sim-core/rules';
 import { isOldMapSave, VoidwrightSim } from '../src/sim-core/simulation';
 import type { ModularStructure, SimStateSnapshot, StarSystemDef } from '../src/sim-core/types';
@@ -187,6 +188,16 @@ describe('the map', () => {
     const { rows } = listStars({ ...s, chartedSystemIds: new Set(stars.slice(0, 3000).map((o) => o.id)) }, '10 planets', new Set());
     expect(rows.length).toBeGreaterThan(3);
     expect(rows.every((o) => planetCount(o) === 10)).toBe(true);
+  });
+
+  it('shows a revealed map, and lets instant jumps go anywhere on it', () => {
+    const { knownStars: _stars, clusters: _clusters, ...wire } = new VoidwrightSim(42077).getSnapshot() as unknown as Record<string, unknown>;
+    const far = stars.find((s) => s.distanceLY > 1900)!.id;
+    const at = (over: object) => hydrateWireSnapshot({ ...wire, chartedSystemIds: ['core-0'], ...over });
+    expect(at({ allCharted: true }).chartedSystemIds.size).toBe(stars.length);
+    expect(assessJumpFromSnapshot(at({ allCharted: true }), far).canJump).toBe(false);
+    expect(assessJumpFromSnapshot(at({ instantJump: true }), far).canJump).toBe(false);
+    expect(assessJumpFromSnapshot(at({ allCharted: true, instantJump: true }), far)).toMatchObject({ canJump: true, fuelCost: 0, durationSec: 0 });
   });
 
   it('does not load a solo game from another map', () => {
