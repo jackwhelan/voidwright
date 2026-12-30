@@ -10,6 +10,7 @@ import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '.
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
+import { traceShip } from './art/ship-hulls';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, TRAIT_INFO } from './starmap';
 import { planetCount } from '../sim-core/universe';
@@ -693,7 +694,8 @@ export class TacticalRenderer {
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
       this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
-      if (this.picture(ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'hauler' : 'kestrel', ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
+      const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'hauler' : 'kestrel';
+      if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
       ctx.translate(ship.x, ship.y);
       ctx.rotate(ship.angle);
@@ -701,11 +703,7 @@ export class TacticalRenderer {
       ctx.strokeStyle = col;
       ctx.lineWidth = (selected ? 2.2 : 1.7) / cam.sysZoom;
       ctx.beginPath();
-      ctx.moveTo(11, 0);
-      ctx.lineTo(-8, -6.5);
-      ctx.lineTo(-4.5, 0);
-      ctx.lineTo(-8, 6.5);
-      ctx.closePath();
+      traceShip(ctx, aiHull, 11);
       ctx.fill();
       ctx.stroke();
       // Subtle thruster accent
@@ -2088,35 +2086,7 @@ export class TacticalRenderer {
     ctx.strokeStyle = '#e6edf3';
     ctx.lineWidth = 1.8 / zoom;
     ctx.beginPath();
-    if (hullId === 'vesper') {
-      ctx.moveTo(16, 0);
-      ctx.lineTo(-11, -9);
-      ctx.lineTo(-7, 0);
-      ctx.lineTo(-11, 9);
-    } else if (hullId === 'kestrel') {
-      ctx.moveTo(15, -5);
-      ctx.lineTo(15, 5);
-      ctx.lineTo(-12, 11);
-      ctx.lineTo(-14, 5);
-      ctx.lineTo(-14, -5);
-      ctx.lineTo(-12, -11);
-    } else if (hullId === 'aegis') {
-      ctx.moveTo(18, 0);
-      ctx.lineTo(4, -10);
-      ctx.lineTo(-13, -12);
-      ctx.lineTo(-9, 0);
-      ctx.lineTo(-13, 12);
-      ctx.lineTo(4, 10);
-    } else {
-      // Meridian Explorer
-      ctx.moveTo(19, 0);
-      ctx.lineTo(2, -15);
-      ctx.lineTo(-11, -13);
-      ctx.lineTo(-8, 0);
-      ctx.lineTo(-11, 13);
-      ctx.lineTo(2, 15);
-    }
-    ctx.closePath();
+    traceShip(ctx, hullId, SHIP_UNIT);
     ctx.fill();
     ctx.stroke();
 
