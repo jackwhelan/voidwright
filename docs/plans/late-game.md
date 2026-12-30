@@ -54,7 +54,7 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | Tier II drive | 1 | 1 | Measured: 46 minutes alone, 67 with 20 players |
 | First outpost | 2–4 | 1–2 | Estimate |
 | Meridian | 10–12 | 5–6 | Measured |
-| Tier III drive | **16** | 8 | Target. Today 22–28, measured. See below. |
+| Tier III drive | **16** | 8 | Measured alone at 14, with the new price below. Today 22–28. |
 | First colony | 15–20 | 8–10 | Estimate |
 | First raid | About 6 after the first holding outside the Core | 4–10 | From the raid rules |
 | All tier III gear | 25 | 13 | Estimate |
@@ -66,7 +66,7 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | First near stronghold beaten | 65–80 | 33–40 | From the fight below |
 | Capital ship | 110 | 55 | Ship plan |
 | First far stronghold beaten | 110–130 | 55–65 | From the fight below |
-| **Flagship** | **180** | **90** | Ship plan. [200 or more](#what-a-pilot-can-afford) at the lowest allowance unless job fees fall. |
+| **Flagship** | **180** | **90** | Ship plan. The [money](#what-a-pilot-can-afford) is there after about 146. |
 | Every open project and 2 doctrines | 200–250 | 100–125 | Budget below |
 
 Three playing styles, by when they get there:
@@ -91,37 +91,29 @@ The wait is caused by the price of one project, Grav-Forging. Measured with the 
 
 These are the hours from a Meridian to the drive, against a target of 4 to 6. The simulator reports steps of 2 hours for these small groups, because it averages whole sessions of play.
 
-- **Proposal:** 120 Industrial and 20 Precursor Data. The production plan decides.
-- **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, so they should do better than 10 to 14 hours. If not, more relics are needed early, not cheaper research.
+- **Settled in the production plan:** 120 Industrial, 20 Precursor Data and 1 relic, and relics return twice as fast.
+- **Groups run short of relics.** Studying a relic is the scripted players' only source of Precursor Data. Real pilots can also get it from ruins on planets, and relics now return twice as fast, so they should do better than 14 hours. That has to be measured with 20 players once it is built.
 
 ### What a pilot can afford
 
-Measured with the simulator: one pilot, 2 hours a day, with the exchange allowance at its lowest (50%).
+The [production plan](production.md) owns the full ledger. Its final numbers, for one pilot at 2 hours a day:
 
-| After | Sold to the exchange, in total |
-|---|---|
-| 60 hours | 694,000 cr |
-| 120 hours | 1,261,000 cr |
-| 180 hours | 1,784,000 cr |
+- **The selling limit never tightens while pilots hold less than 60,000 cr on average.** Someone who saves for a ship and spends it stays at the normal limit, 36,000 cr a day.
+- **Job fees** are 5% a step, or 2.5% at the pilot's own station, and the final hull has none.
+- **AI ships** cost 60 cr an hour and maintenance parts, instead of 150 cr.
 
-That is about **8,700 cr an hour** in the late game. At the normal allowance it would be about twice that. What a flagship asks for, with the numbers of the capital ship plan ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)):
+| Cost of a flagship | Everything rented | At your own station |
+|---|---|---|
+| The 29 projects built today | 205,000 | 205,000 |
+| Ship research ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)) | 894,000 | 894,000 |
+| Other projects the ship line needs: Deep Wards, Siege Shielding | 90,000 | 90,000 |
+| Job fees for one ship of each big class | 555,000 | 278,000 |
+| **Total** | **1,744,000** | **1,467,000** |
 
-| Cost | Credits |
-|---|---|
-| The 29 projects built today | 205,000 |
-| Ship research | 894,000 |
-| Other projects the ship line needs: Deep Wards, Siege Shielding | 90,000 |
-| Job fees for one hull of each class, 2.8M cr of ore value | about 545,000 |
-| Job fees for their parts, 1.26M cr of ore value | about 240,000 |
-| **Total** | **1,974,000** |
-
-Fees are 5% of the value of every job, and each part passes through several. Worked out from today's recipes, that comes to about 19% of the ore value of a big ship, not the 15% the production plan speaks of.
-
-- **At the lowest allowance the money is about 190,000 cr short**, before fuel, repairs and wages. The flagship then takes at least 200 hours. Skipping the capital ship saves about 180,000 cr.
-- **Proposal:** a job fee of 3% instead of 5% for ships and parts of class 3 and up. The total falls to about 1,660,000 cr and leaves 120,000 for running costs. The production plan decides.
-- **A city or a doctrine comes on top.** A city (225,000 cr) takes about 26 hours of income, a doctrine (120,000 cr) about 14. At the normal allowance all of it fits.
-- **A full AI fleet does not fit.** 12 ships cost 150 cr an hour each for about 10 working hours a day. That is 18,000 cr a day, all that the exchange pays a 2-hour player at the lowest allowance. In the simulator such a pilot stops saving for good. The production plan should look at upkeep or at the lowest allowance.
-- These costs should also pull the allowance up by themselves, because it rises when players' credits shrink. The simulator has to show that.
+- **Its simulation pays for everything up to the flagship after about 146 hours.** The timeline stays at 180, because rare ore, research data, relics and 10 days in the yard also take time, and so do lost fights. The 34 hours between are the slack.
+- **A city (225,000 cr) or a doctrine (120,000 cr)** takes about 12 or 7 more hours of selling at the normal limit, so one of each fits into the slack.
+- **A full fleet of 12 AI ships** costs about 7,200 cr a day, a fifth of the normal limit.
+- **Why these changes were needed:** with the old rules the limit fell to its lowest, and a lone pilot sold 1,784,000 cr in 180 simulated hours. The flagship was out of reach, and the wages of 12 AI ships used up all income.
 
 ## The research tree from tier 3 up
 
@@ -185,14 +177,14 @@ A long lane of its own at the end of Shipwright. The ship plan owns its ships an
 | | **Total** | | | **894,000 cr, 5 relics, 16 Hive cores** |
 
 - With Grav-Forging's own relic that makes the agreed 6.
-- **Each class from cruisers up needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill. The ship plan does not have these three needs yet.
+- **Each class from cruisers up needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill.
 - **Data** comes to about 8,300, of which 5,500 Industrial. That is 73 hours of mining, spread over the 160 hours after the tier III drive.
 - **Time:** at most 24 hours for one project, except 72 for the last.
 - **Frigates and cruisers** come before strangers join, so tiers 4 and 5 of this line, Deep Wards and Grav-Forging must be ready by then. Capital ships and the flagship come with this phase.
 
 ### Doctrines
 
-A doctrine is a choice, not a tier. Each needs the tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, which does not fit the [supply](#relics).
+A doctrine is a choice, not a tier. Each needs the tier 4 project of its branch, and costs **120,000 cr, 1,000 data, 24 hours and 2 relics**. The research plan said 3 relics, but two doctrines would then cost as many relics as the whole ship line.
 
 | Doctrine | Gives |
 |---|---|
@@ -209,7 +201,7 @@ A doctrine is a choice, not a tier. Each needs the tier 4 project of its branch,
 
 ### Relics
 
-About one relic a week returns for each active player, which is 13 in the 90 days to a flagship.
+With the production plan's faster rate, about two relics a week return for each active player. That is 26 in the 90 days to a flagship.
 
 | Use | Relics |
 |---|---|
@@ -220,7 +212,7 @@ About one relic a week returns for each active player, which is 13 in the 90 day
 | Two doctrines | 4 |
 | **Everything** | **15**, plus some to study for Precursor Data |
 
-It fits only just, so [strongholds](#hive-strongholds) give relics too. They come late, after the shortage that groups have around the tier III drive, which production has to solve.
+That leaves about 11 to study or trade. [Strongholds](#hive-strongholds) give more, for pilots who fight instead of search.
 
 ## Raids
 
@@ -444,13 +436,13 @@ A phone notification for a raid warning would help, but only if the player turns
 
 | | Effect for each active player in a week |
 |---|---|
-| Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets 2 or 3: 600 to 3,000 cr. |
+| Raid rewards | At most 7 payments. A pilot who only defends their own holdings gets about 2, some 200 cr a day. With help for others, the average must stay near **400 cr a day**, the production plan's figure. If it is higher, rewards are cut. |
 | Strongholds | At most 15,000 cr, for the strongest pilots only |
 | Defences for one system | A sink of 3,000 to 15,000 cr, once |
 | Repairs | A sink of 200 to 3,000 cr a raid, and a steady use for maintenance parts |
 | Research from tier 4 up | A sink of 1.2 to 1.5M cr over the whole late game |
 
-A 2-hour player sells for about 122,000 cr a week at the lowest allowance. So even both strongholds add no more than an eighth, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
+A 2-hour player sells for up to 252,000 cr a week at the normal limit. So even both strongholds add no more than 6%, and only for pilots who already have the largest costs. The simulator must confirm that the 5% growth target gets closer, not further away.
 
 **Casual players** meet about one raid in 4 days. The first is free, a basic outpost loses about 17 minutes of digging to one, and one defence level (1,250 cr) stops raids in the Frontier completely. Someone who stays in the Core is never raided.
 
@@ -503,7 +495,7 @@ The rules live in both engines, with numbers in `server/internal/catalog/data/`.
 
 | Plan | Needed |
 |---|---|
-| **Production and economy** | A decision on Grav-Forging and early relics. Maintenance parts, for repairs. Deep Wards. A 3% job fee for big ships. A look at AI ship upkeep against the lowest allowance. The final ledger with the numbers above. |
+| **Production and economy** | Settled: Grav-Forging, relics, job fees, AI ship upkeep and the selling limit. Still needed: maintenance parts for repairs, and Deep Wards. |
 | **Ship building** | Ship research kept within the budget above. The three needs from other branches added to its projects: Deep Wards, Siege Shielding and Slipstream. |
 | **Living colonies** | Wards for colonies, and defences placed as buildings that still add up to levels 0 to 3. Damage shown on the surface. The rules of Climate Works and Worldshaper. Colonies must keep working at 50% or more. |
 | **App stores and launch** | A load test of a stronghold with 15 large ships. A decision on notifications. |
@@ -550,7 +542,7 @@ The ship line follows the ship plan's own steps.
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
-| The flagship takes much longer than 180 hours | At the lowest allowance it does today. Cut job fees first, then research, because ore and building time still set a pace. |
+| The flagship takes much longer than 180 hours | There are 34 hours of slack in the money. Cut research first, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 61 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
 
