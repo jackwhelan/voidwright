@@ -145,6 +145,8 @@ Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100
 
 So a city does not make you rich in credits. It pays in what it **makes**: ore, food, research data and faster factories.
 
+**These costs are for up to six colonies.** Jack wants wealth to go into [expansion without a fixed limit](expansion.md), so the production plan is working out a new curve that will replace the 15%.
+
 ### What a city does to the money supply
 
 At the normal allowance, with a colony running 10 hours a day:

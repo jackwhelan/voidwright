@@ -1,0 +1,164 @@
+# Plan: expanding without a limit
+
+[Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Not built.**
+
+**From Jack, 2026-12-30:** wealth should go into further expansion, and there is near endless space for it. **Proposed from that:** no fixed limit of 6 colonies. Each further colony costs more to found and keep than the last, and more with distance. The production plan is working out that curve, so **this page gives no prices**. Until then, the costs in [living colonies](living-colonies.md#wages) stand.
+
+## What players do
+
+An empire grows outwards in rings. You found a colony where a new ore, a rare world or a road junction makes it worth the price. You join it to the others by relay, and colonies near each other become a province that mostly runs itself. There is always one more place worth having, and each is a bigger project than the last.
+
+## Room for everyone
+
+Counted on today's map:
+
+| Zone | Planets | Comfortable ones |
+|---|---|---|
+| Core | 21 | 11 |
+| Frontier | 32 | 15 |
+| Deep Void to 60 LY | 215 or so | about 34 |
+| Deep Void, far | about 4,300 | |
+| Outer arms | about 15,200 | |
+| Far reaches | about 43,400 | |
+
+There are 63,000 planets, so space runs out only near Cradle, where everyone starts.
+
+**Good planets stay open for new players:**
+
+- A pilot may have at most **2 colonies within 60 LY** of Cradle, and only **1 of them in the Core or Frontier**. There is no limit further out.
+- On every Core and Frontier planet, **half the land is kept for first colonies**. Only a pilot without a colony can found there. The planet screen marks it "Kept for new pilots".
+- NPC colonies leave at least half the Core's planets free, as in [their plan](npcs.md#how-common-they-are).
+- When less than a quarter of the kept land is free, the server's operator sees it in the economy report and can extend it to the next clusters with one setting.
+- A **first colony always costs the same**, however rich or crowded the galaxy is.
+
+## What each step outwards offers
+
+The same colony further away would only be a dearer copy. Each zone therefore adds something that the last didn't have:
+
+| Zone | What is new for a colony | What it asks of you |
+|---|---|---|
+| **Core** | Safe, cheap, close to buyers | Nothing |
+| **Frontier** | Helion-3, Titanite and Cobalt mines | Storm Shield 1, a relay |
+| **Deep Void, near** | The first rare ores and living worlds: biosamples | Storm Shield 2 |
+| **Deep Void, far** | Regions with a character, Large and Giant planets with nobody on them, landmarks to race for | Storm Shield 3, a chain of relays |
+| **Outer arms** | More rare ore, Precursor worlds in ruin regions | A Voidglass ward |
+| **Far reaches** | The most rare worlds in reach of one province | A Neutronium ward |
+| **The rim** | One of a kind: a colony there can build the **Last Lighthouse**, a grand project that shows on everyone's map | A real expedition |
+
+**The character of a region changes its colonies**, so two provinces at the same distance differ:
+
+| Region | For colonies |
+|---|---|
+| Rich veins | Deposits are one size larger |
+| Drone-held | Raids are one level stronger, and Turrets make 1 Combat Data an hour |
+| Ruins | Labs make Precursor Data, and halls lie [underground](expeditions.md#underground) more often |
+| Stormy | One more hazard level, and Generators give half as much again |
+| Calm | One hazard level less, morale +5 |
+| Quiet | Population grows a quarter faster |
+
+**First in a zone.** A pilot's first colony in each zone brings a permanent reward that is not credits: a building style, a colour for their city lights, and one new grand project to choose from.
+
+## Provinces
+
+A **province** is a City or Town chosen as capital, with every colony of yours within 150 LY that is joined to it by relays. You need one from the third colony on, and the game suggests it.
+
+- **One store of supplies.** Colonies in a province share food and supplies by themselves, carried by your AI haulers. You keep one stock level for the province, not for each colony.
+- **One governor** runs the province. Colonies can still have their own.
+- **Variety pays.** Each different speciality in a province adds 2 morale everywhere in it, up to 10. That rewards colonies that differ, not copies of the best one.
+- A capital can be moved once a week. A colony too far from any capital runs alone.
+
+## Many colonies on a phone
+
+The aim: **twenty colonies take no more time a day than three.** About 5 minutes covers everything that needs you, and all of it can wait.
+
+| Tool | What it does |
+|---|---|
+| **Needs you** | One list for the whole empire, most urgent first, at most 5 lines. Everything else is handled or can wait. |
+| **Event budget** | At most **3 events a day** reach you, however many colonies you have. Governors answer the rest by your orders. You get the ones with the most at stake. |
+| **While you were away** | One screen at login: what was made, used, sold and lost, by province, and what changed stage |
+| **Provinces** | Empire shows provinces as cards: people, stock in days, ore waiting, defence against the worst raid. Tap one for its colonies. |
+| **Building plans** | Save a colony's layout as a plan. Another colony builds it step by step as credits and goods allow, fitting it to its own ground. Three ready plans come with the game: mining, farming and city. |
+| **Orders for all** | Set repair, stock levels, prices and event answers for a province or everywhere at once |
+| **Spending limit** | Governors stop at a daily amount that you set. It starts at zero, so nothing is spent without your word. |
+
+**Governors by stage**
+
+| Colonies | Who does the routine |
+|---|---|
+| 1 to 2 | You. It is the game, and there is little of it. |
+| 3 to 5 | A province governor with standing orders. They need no research: basic orders come with the third colony. |
+| 6 and more | Colony Specialisation research adds governors who build from plans, move workers and choose repairs |
+
+What stays yours at any size: founding, choosing plans and specialities, stage changes, grand projects and flying to a raid.
+
+**Notifications** are for the late game and launch plans to decide. This page needs none.
+
+## When an owner stops playing
+
+*Waiting for Jack's answer. This is the recommendation:*
+
+| Time away | What happens |
+|---|---|
+| 8 hours | Everything pauses, as now. Nothing is used up and nobody leaves. |
+| 60 days | An email or a note on the login page says what will happen, if the player has given an address |
+| 90 days | Colonies with over 100 people pass into the care of **Free Settlers** and wake up as NPC colonies. Smaller ones close, and half of what was spent on them is kept for the owner. |
+| Back within a year | One button takes back every colony, as it is now: perhaps larger, never below the size it was. No wages or ore are paid for the time away. |
+| After a year | The colonies stay with Free Settlers. The pilot keeps ship, goods, credits and research. |
+
+- While in care, a colony shows "Free Settlers, for" and the pilot's name. Deleting the account ends that at once, as in [the NPC plan](npcs.md#when-a-player-deletes-their-account).
+- Land that closes becomes free. A colony in care keeps its land, buys supplies and can be docked at, so it still serves others.
+- Stations and relays stay their owner's and keep working. They only pass to an NPC when the account is deleted.
+- Solo has none of this.
+
+## How much the server can carry
+
+Measured with today's rules on this development machine: **1,000 colonies take 0.6 ms for each second of game time, and 5,000 take 4.6 ms.** A step has 50 ms, and there are 20 steps a second. Buildings and supplies are guessed to cost five times as much.
+
+| | Limit | Why |
+|---|---|---|
+| Colonies that are running, whole server | **20,000** | About 100 ms of work a second, spread over 20 steps: 5 ms each |
+| Colonies in all, paused ones included | 100,000 | About 400 MB in memory. Paused ones cost no time. |
+| Holdings of one pilot | **100** colonies and 100 outposts | A safety limit, not a goal. Costs should stop a pilot well before it. |
+| 200 active pilots with 20 colonies each | 4,000 | Well inside |
+
+What has to change to get there:
+
+- **Spread the work.** All colonies are worked out in the same step today. Each should get its turn once a second, at different times.
+- **Send less.** Every full update holds all of a pilot's outposts at about 580 bytes each, so 50 of them are 29 KB. The new version sends one line for each colony, and details only for the one that is open.
+- **Look up by place.** Finding who lives on a planet goes through every outpost of every player today. The new table needs an index by planet.
+- **Paused colonies sleep.** When their owner returns, the first 8 hours away are worked out in one go, as the test in [living colonies](living-colonies.md#tests) requires.
+
+These limits are single settings. The load test in the launch plan should use 20,000 running colonies and 200 pilots.
+
+## What changes in the rules built today
+
+- The limit of 2, and the two projects that add 2 each (Cryo-Catalytic Refining and Precursor Slipstream Matrix). Instead of places, they should make further colonies cheaper to keep. The production plan sets by how much.
+- Founding outside the Core still needs a relay link to Cradle. Roads become the backbone of expansion, and a reason to use other pilots' relays.
+
+## Small steps
+
+| Step of phase 6 | Adds |
+|---|---|
+| 1. Groundwork | Index by planet, work spread over steps, one line for each colony |
+| 4. New world | Rising costs instead of the limit, land kept for new pilots, what regions change |
+| 5. Supplies | "Needs you", "While you were away", orders for all |
+| 6. NPC colonies | Owners who stopped playing |
+| 10. Governors | Provinces, province governors, building plans. **The event budget and basic orders come with step 5**, because they are needed as soon as someone has three colonies. |
+
+## Tests
+
+- A scripted pilot with 20 colonies gets at most 3 events a day and 5 lines in "Needs you", and loses nothing by answering only those.
+- 5 testers run 10 colonies on a phone in under 5 minutes a day.
+- With 500 scripted pilots founding as fast as they can, a new pilot still finds a first site in the Core or Frontier.
+- Leaving for 89, 91, 364 and 366 days gives exactly what the table says, and nobody comes back to less than their colonies had.
+- 20,000 running colonies keep a server step under 50 ms.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| The rich own everything | Further colonies cost more, land near Cradle is kept, and there are 63,000 planets |
+| Large empires become a spreadsheet | The event budget, provinces and plans. If testers skip "Needs you", it is too long. |
+| Governors play the game for you | They keep things running. They never found, choose or fight. |
+| Several accounts to get around the 60 LY rule | Kept land is small and only helps a first colony. The launch plan's checks on linked accounts apply. |
+| Empty paused colonies fill good land | Owners who stop playing, above |

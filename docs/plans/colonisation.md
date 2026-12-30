@@ -16,6 +16,7 @@ Surveying, hex maps, the rover, vaults, founding colonies, morale and 12 colony 
 | [Living colonies](living-colonies.md) | Buildings on hexes, supplies, growing from camp to city, governors, grand projects |
 | [Planets](planets.md) | Sizes, regions, how the ground looks, creatures, landmarks |
 | [Expeditions](expeditions.md) | Crew, equipment, camps, going underground |
+| [Expanding without a limit](expansion.md) | Many colonies, provinces, land for new players, owners who stop playing, server limits |
 | [NPC colonies and relays](npcs.md) | Where they are, protection, trade, taking over from deleted players |
 
 This page holds what is built, the decisions, the build order and what other plans must provide. **Decided** means Jack chose it. Everything else, and every number, is a proposal to tune with the economy simulator.
@@ -93,10 +94,10 @@ Steps 3 and 7 to 10 can move without breaking anything. If production's colony g
 
 | Plan | What phase 6 needs |
 |---|---|
-| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. Wards that a colony can use. |
+| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. The rising cost of [each further colony](expansion.md). Wards that a colony can use. |
 | **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
 | **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
-| **App stores and launch** | Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of 1,000 colonies. |
+| **App stores and launch** | Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
 
 Research this phase needs. Places are those in the late game plan, which also sets the costs:
 
@@ -136,7 +137,7 @@ These are estimates, to be measured in step 1 and again in step 6:
 | Ground of a giant planet in memory | About 60 KB, dropped after 10 minutes unseen |
 | First view of a giant | Under 10 KB, then under 2 KB for each step |
 | One colony saved | 2 to 4 KB, at most every 30 seconds while it changes |
-| 1,000 colonies and 130 NPC colonies | Under 2 ms of each 50 ms server step |
+| Colonies | 0.6 ms a second for 1,000 today, measured. [Limits and changes](expansion.md#how-much-the-server-can-carry). |
 | Explored ground | About 0.2 KB for each region a player has touched |
 
 **Colony names** are the only new text a player can type: up to 24 characters, seen by everyone. They need the same filter and reporting as station names. Governors, crew, regions and NPCs get made-up names that can't be changed. Names of packing lists are seen only by their owner.
@@ -155,7 +156,7 @@ These are estimates, to be measured in step 1 and again in step 6:
 | First town, playing 15 minutes a day | – | 12–18 days |
 | Colonies in shortage for over a day | – | under 10% |
 
-- **Load:** 1,000 colonies and 130 NPC colonies add under 2 ms to a server step of 50 ms. A rover step on a giant planet sends under 2 KB.
+- **Load:** 20,000 running colonies add about 5 ms to a server step of 50 ms. A rover step on a giant planet sends under 2 KB.
 - **Phones:** 60 frames a second at medium on the biggest map, on a phone about 5 years old.
 - **People:** three testers who have not seen the plan can found a camp and place three buildings without help.
 
