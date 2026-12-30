@@ -26,7 +26,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 |---|---|---|
 | **Plans' front page and this page**, [pull request 52](https://github.com/jackwhelan/voidwright/pull/52) | Documents only | Jack's OK to merge. Jack has not given it yet. |
 | **Solo on the server's rules**, [pull request 53](https://github.com/jackwhelan/voidwright/pull/53) | A trial mode is built beside the old solo. Jack agreed to merge it once the checks pass. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. That page arrives with the pull request. No phone has been tried, and iPhone is untested. |
-| **A better economy simulator** | In progress, with no pull request when this was written. Look for a newer one on GitHub. Jack chose it as the first thing to build. | Scripted captains (big ships) and mayors (colonies) that pay the planned costs, then several runs of each case. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
+| **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | A draft, still being worked on. Jack chose it as the first thing to build. | Its status page, `docs/plans/simulator.md` on the branch `claude/project-thread-htz4kv`, says what is built, how to run it, the results so far and what is left. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
 
 ## What comes next
 
@@ -88,7 +88,7 @@ Easily mistaken for decisions, but chosen by Claude:
 ## Known problems
 
 - **Growth in credits misses its target** of under 5% a week. The selling limit falls to its lowest by day 12, and players who own everything stop spending. A lower limit was [tried and made things swing](plans/README.md#the-automatic-allowance). The answer planned is more to spend on.
-- **The ledger's simulations came from a test copy of the simulator** that is not in the repository. The simulator work above is meant to replace it.
+- **The ledger's simulations came from a test copy of the simulator** that is not in the repository. Pull request 54 replaces it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
 - Sign-ins never expire, and a new password does not end old ones. The Compose file opens port 8080 to every network. Fixes are in the [launch plan](plans/launch.md).
