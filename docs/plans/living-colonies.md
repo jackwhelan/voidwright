@@ -280,7 +280,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 4. City stage, Market Hall, and 18 events.
 5. Simulator run and tuning.
 
-**Step 7:** Spaceports. **Step 10:** Colony Specialisation research with specialities, governors, then grand projects one at a time, then Climate Works and Worldshaper.
+**Step 7:** Spaceports. **Step 10:** Colony Specialisation research with specialities, governors, then grand projects one at a time. **After launch:** Climate Works and Worldshaper, which arrive [with the late game](late-game.md#what-must-be-built-before-launch).
 
 ## Tests
 

@@ -115,8 +115,8 @@ Research this phase needs. Places are those in the late game plan, which also se
 | Extreme Habitats | Planetary 3 | Towns and cities on [heavy and volcanic worlds](living-colonies.md#changing-a-planet) |
 | Colony Specialisation | Planetary 3 | Specialities, governors |
 | Caretaker Systems (new) | Planetary 4 | Fewer parts, a reserve fund, [60 days](maintenance.md#what-can-be-automated) without you |
-| Climate Works | Planetary 4 | Removes one bad trait, slowly |
-| Worldshaper | Planetary 5, a doctrine | Turns one planet into a garden world |
+| Climate Works | Planetary 4 | Removes one bad trait, slowly. Comes with the late game. |
+| Worldshaper | Planetary, a doctrine | Turns one planet into a garden world. Comes with the late game. |
 
 ## Data
 

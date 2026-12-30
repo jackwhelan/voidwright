@@ -59,6 +59,8 @@ Data can be packed into data cores and sold. An explorer can fund themselves by 
 
 There are six branches of eight projects. Everything below tier 5 costs 498,000 cr, 6 relics and 79 hours of research time. Two doctrines add 240,000 cr, 6 relics and 48 hours.
 
+These sums are for the first plan of 48 projects. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) has about 62, and a doctrine costs 2 relics there, not 3.
+
 **Doctrines** are the tier 5 projects. You can hold two of the six. Switching one out is allowed, but you pay full price for the new one.
 
 ## The tree

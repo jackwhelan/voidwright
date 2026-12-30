@@ -58,8 +58,8 @@ Today 379 of 408 systems share one hazard level and the same goods. More of the 
 |---|---|---|---|
 | Core and Frontier | 0–60 LY | As now | Tier 1–2 |
 | Deep Void | 60–350 LY | As now, with regional differences | Tier 3 |
-| Outer arms | 350–1,000 LY | Hazard 4, new ore, stronger enemies | Tier 4, from production |
-| Far reaches | 1,000–1,900 LY | Hazard 5, nests, rarest worlds | Tier 5 |
+| Outer arms | 350–1,000 LY | Hazard 4, new ore, stronger enemies | A [Voidglass ward](wear-and-wards.md#wards) |
+| Far reaches | 1,000–1,900 LY | Hazard 5, nests, rarest worlds | A Neutronium ward |
 | The rim | 1,900–2,000 LY | The end of the Precursor story | A real expedition |
 
 What ores each ring holds is set out in the [resources plan](resources.md).

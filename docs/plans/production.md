@@ -66,7 +66,7 @@ Very rare ores are placed with the server's secret, not the map seed, so nobody 
 | Hull frame | 4 plate, 4 Carbon, 1 glass | 224 |
 | Circuitry | 2 glass, 1 Cobalt | 167 |
 | Maintenance parts (makes 2) | 1 plate, 1 circuitry, 1 Carbon | 209 |
-| Keel section ([big ships](shipyard.md)) | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 |
+| Keel section ([big ships](capital-ships.md#cost-and-time)) | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 |
 | Main reactor | 8 reactor cells, 2 grav coils, 10 coolant | 10,572 |
 | Armour belt | 36 alloy, 4 heavy frames | 8,596 |
 | Power unit | 1 fusion core, 1 circuitry | 515 |
