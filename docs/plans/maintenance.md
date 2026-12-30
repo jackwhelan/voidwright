@@ -1,0 +1,218 @@
+# Plan: maintenance, revolt and ruin
+
+[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Not built.**
+
+**Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices are for the [production plan](production.md) to settle.
+
+## What players do, and why it is fun
+
+A big empire has to be held together. You decide what to automate, how long it can run without you, and which far colony is no longer worth it. Building that machine is the game for rich pilots. For someone with one small colony it is a box of parts every few weeks.
+
+Decline is slow and visible, and it can make good stories: a city that threw you out, or the ruins of somebody's first town.
+
+## The promises
+
+1. **Two weeks away is always safe**, whatever state things were in when you left, even after 3 raids.
+2. **A colony in good order is never lost in less than 50 days**, with nothing automated at all.
+3. **You see it coming.** Empire always shows how many days your colonies can run without you.
+4. **No debt, and nobody dies.** People move away or choose their own government.
+5. **Raids play no part.** They never touch condition, morale or supplies, and cannot push a colony towards revolt or ruin.
+
+## What keeps going while you are away
+
+| | While you play, and for 8 hours after | After that |
+|---|---|---|
+| Mines, farms, factories, growth, wages, upkeep in credits | Running | **Paused, as today** |
+| Supplies | Used | Not used. People live quietly on what they grow themselves. |
+| Events, raid repairs, coolant for station defences | Running | Paused |
+| **Maintenance parts** | Used | **Still used**, day and night |
+| **The leadership clock** | Reset whenever you play | **Running** |
+
+So holdings still pause after 8 hours. Only maintenance runs on real time. Outposts and stations have no people, so nothing on this page applies to them.
+
+## What a colony needs
+
+| Need | Rule |
+|---|---|
+| **Parts** | 1 [maintenance part](production.md#wear) a day for every 25 building levels |
+| **Basics** | Life support, and food from Settlement on, while it is running. Being without for 3 days counts as neglect. Consumer goods, medicine and luxuries never do. |
+| **Leadership** | The owner plays at least once in a while. Logging in and flying is enough. There is no button to press for each colony. |
+
+| | Levels | Parts a day | A 14-day stock |
+|---|---|---|---|
+| Camp | 4 | 1 every 6 days | 3 |
+| Settlement | 10 | 1 every 2 to 3 days | 6 |
+| Town | 40 | 1.6 | 23 |
+| City | 108 | 4.3 | 61 |
+| Six cities | 648 | 26 | 363 |
+
+Parts are kept in the colony's own reserve, apart from other goods. A new first colony comes with 30 days of parts.
+
+## What can be automated
+
+**Three layers.** Each takes more of the work away:
+
+| Layer | What it does | Runs without you for |
+|---|---|---|
+| **Nothing** | You bring parts yourself. The reserve holds 14 days. | 14 days |
+| **Stocks** | A Warehouse adds 7, 16 or 31 days of reserve, by level. A repeat order buys parts. A Factory makes them for its own colony, and for its province. | 14 days of leadership |
+| **A province governor** | Fills every reserve in the province, buys within your spending limit, answers events | 30 days |
+| **Colony Specialisation** (Planetary 3) | Better governors | 45 days |
+| **Caretaker Systems** (new, Planetary 4) | 25% fewer parts, and governors who can use a **reserve fund** of credits while you are gone | 60 days |
+
+- The colony starts to decline when either its parts or its leadership runs out, whichever comes first.
+- The reserve fund is credits that you put aside. Governors may spend only that while you are away. What is left is always yours.
+- With all layers in place, the daily work for twenty colonies is to look at one number.
+
+## Condition
+
+Every colony has a **condition** from 0 to 100, shown as one bar.
+
+- **All needs met:** it rises 10 a day.
+- **Any need missing:** it falls **2 a day**. Missing two or three things is no worse than missing one.
+- The capital of a province falls at half that speed, so it goes last.
+- **Repair now** spends parts to raise it at once: one day's parts for each 10 points. Even from 0 it is never more than 10 days of parts.
+
+| Stage | Condition | What changes | What everyone sees |
+|---|---|---|---|
+| **In order** | 75–100 | Nothing | Clean streets, all lights on |
+| **Worn** | 50–74 | Output and wages 10% lower | Some lights flicker, dust on the roads |
+| **Neglected** | 25–49 | 25% lower, no growth, no stage change | Dark districts seen from orbit, rubbish, broken roofs |
+| **Disarray** | 1–24 | Half output, no wages. Crowds in the streets. A last event offers a way out. | Fires, barricades, a warning on the map |
+| **Lost** | 0 | Revolt or collapse | A new flag, or ruins |
+
+**How long it takes** for a colony left in good order with a full reserve:
+
+| Set-up | Starts to decline | Disarray | Lost |
+|---|---|---|---|
+| Reserve empty, nobody in charge | Day 0 | Day 38 | Day 50 |
+| Nothing automated, reserve full | Day 14 | Day 52 | Day 64 |
+| Province governor | Day 30 | Day 68 | Day 80 |
+| Everything | Day 60 | Day 98 | Day 110 |
+
+**The two-week promise** is a rule of its own: condition cannot reach 0 in the first 14 days of an absence. A colony that was already in disarray waits at 1.
+
+**Large empires fall apart slowly.** At most one colony is lost every 3 days, the smallest first. Someone with twenty colonies who comes back late still finds most of them.
+
+**It also happens to people who play.** A pilot who founds more than they can supply sees the furthest ones decline. That is the natural limit on expansion, along with the price.
+
+## Revolt or collapse
+
+| People | What happens |
+|---|---|
+| 100 or fewer | It **collapses** |
+| 101 to 500 | It **revolts** if a relay joins it to Cradle, because it can trade for what it needs. Otherwise it **collapses**. |
+| Over 500 | It **revolts** |
+
+There is no dice roll. The colony sheet says which one it would be from the moment it is founded.
+
+**The last event**, in disarray, gives a pilot who is there a way out: pay for repairs, promise a new governor and win 10 days, or **let it go**. Letting go is always possible, for any colony, at any time. It becomes an NPC colony at once and hands back half of the goods its buildings cost. That is the clean way to shrink an empire.
+
+## After a revolt
+
+The colony becomes an **independent colony**, run by Free Settlers under a new made-up name.
+
+| | |
+|---|---|
+| **It keeps** | Land, buildings, people, stage, speciality, ore, supplies and its grand project |
+| **The owner keeps** | Everything elsewhere: ship, credits, warehouse goods, reserve fund, crew and research |
+| **The owner loses** | The colony and what was stored in it |
+
+- It then follows every rule for [NPC colonies](npcs.md#npc-colonies): it buys supplies, can be docked at, and gets protection to suit its hazard. It is no longer raided.
+- Its starting size, below which it never shrinks, is half of what it had.
+- "Founded by" and the pilot's name stay on it, as part of its history, until that account is deleted.
+- It no longer counts towards the owner's number of colonies, so the next one costs less.
+
+**Winning it back.** Only the former owner can, within **one year**:
+
+1. Deliver 10 days of parts and supplies for its present size.
+2. Pay a **settlement** of a quarter of the credits its buildings and stages cost: about 59,000 cr for a full city.
+3. Keep it supplied for 7 days. It then returns, at condition 50, with whatever it has become.
+
+There is no fighting, as only drones attack colonies. After a year it stays independent. Nobody else can take it over in this phase.
+
+## After a collapse
+
+People leave for the nearest NPC colony, and **ruins** stay on the ground:
+
+| When | What the ruins are |
+|---|---|
+| **First 30 days** | Only the former owner can found there again, at half the usual price, with the old layout ready as a building plan. The other land around it is free at once. |
+| **Up to 90 days** | Anyone can found there. The ruins are also a **place to explore**: a rover or an expedition can search each building once. |
+| **After 90 days** | The buildings are gone. An overgrown outline stays on the map for good, with its name and dates. Some have an [old mine](expeditions.md#underground) underneath. |
+
+- All searches together find at most a quarter of the goods the buildings cost, and never credits, relics or data. So nobody gains by building something to ruin it.
+- Ruins are not raided and need nothing.
+- Names typed by a player follow the same rules here as on living colonies, and go when the account is deleted.
+
+## Coming back
+
+The first screen after a long absence tells it plainly: "You were away 41 days. 9 colonies are fine, 3 are worn, 1 is neglected." One button, **Repair all**, shows the parts it takes, what you have and what is missing. If there are not enough, it starts with the largest colonies.
+
+Someone who comes back after losing everything still has their ship, goods, credits and research, a right to win back what revolted, and the price of a first colony.
+
+## Warnings
+
+| When | Where |
+|---|---|
+| Always | "Your colonies can run 34 days without you", at the top of Empire and on the way out |
+| 7 days of parts left | "Needs you" list |
+| Each new stage | Event log and map mark |
+| 7 days before disarray, and 7 days before a loss | A notification or an email, if the player agreed to them. The launch plan decides which. |
+
+## On a phone
+
+- One bar for each colony, one number of days for each province.
+- Tapping the number shows what runs out first and one button that fixes it: "Add 12 parts", "Hire a governor".
+- Nothing here ever asks for more than one tap for a province.
+
+## Solo
+
+There is no real time in solo. Parts are used while you play, the leadership clock never runs, and closing the game costs nothing. Neglect can still happen to someone who overreaches, with the same stages, revolts and ruins.
+
+## Goods and credits, for the production plan
+
+| Use | Amount |
+|---|---|
+| Upkeep of a colony | 1 maintenance part a real day for each 25 building levels, on top of credit upkeep and supplies |
+| A full city, a day | 4.3 parts. At Cradle's 210 cr that is about 900 cr, or 450 cr of ore when made yourself. |
+| Repair from 0 | 10 days of parts, 43 for a city |
+| Winning back | 10 days of parts and supplies, and 25% of the credits spent |
+| Founding again on your own ruins | Half the founding price |
+| Letting go | Half of the building goods come back, no credits |
+| Reserve fund | Credits set aside, spent only on parts |
+
+**To check there:** 900 cr a day is most of what a city leaves in wages. If that is too much, 1 part for 40 levels is the number to change. Parts then also become the steady demand that Factories work for.
+
+## Under the hood
+
+- Condition is worked out from times, not counted every second: when parts run out, when the owner last played, what it was then. A colony nobody looks at costs nothing until its next change, which waits in a list sorted by time.
+- New fields for each colony: condition and when it was worked out, parts, and what it would become. New tables: `ruins`, and for revolted colonies the former owner in `npc_state`.
+- Revolt uses the same function as [taking over from a deleted player](npcs.md#when-a-player-deletes-their-account), except that the founder stays on record until the account is deleted.
+- If the server itself was down, the time does not count. An operator can also stop the clocks for everyone.
+- New commands: `STOCK_PARTS`, `REPAIR_COLONY`, `SET_RESERVE_FUND`, `LET_GO`, `WIN_BACK`, `RESETTLE_RUINS`, `SEARCH_RUIN`.
+
+## Small steps
+
+1. **Step 5:** parts, condition, the first three stages, days shown in Empire. Condition stops at 25, so nothing can be lost yet.
+2. **Step 6:** disarray, revolt, winning back, letting go. The clocks start at zero for everyone on that day.
+3. **Step 9:** ruins as places to explore. Until then a collapsed colony leaves only its outline.
+4. **Step 10:** Caretaker Systems and the reserve fund.
+
+## Tests
+
+- For every mix of stock, governor and research, the day of each stage matches the table, worked out in one go or day by day.
+- An absence of 14 days never loses a colony, from any starting state, with 3 raids.
+- No raid changes condition, morale or supplies.
+- Building, letting go, collapsing and searching ruins never returns more goods than were spent, with one account or several.
+- A pilot with 20 automated colonies, playing 10 minutes every third day, stays in order for 90 days.
+- After a player is deleted, no revolted colony or ruin holds their name or id.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| It feels like a punishment for having a life | Two weeks are always safe, six are safe with a governor, and one tap repairs everything |
+| A daily chore | Parts are bought and made by themselves. The one number to watch counts days, not hours. |
+| Losing a city makes someone quit | Warnings a week ahead, 50 days at least, and a year to win it back |
+| Too many independent colonies | They count in the economy report. Those that shrink to 100 people close, as in the NPC plan. |

@@ -112,6 +112,10 @@ Each is a station with a relay and a market, so pilots can dock, refuel and repa
 - From the far Deep Void outwards most stand alone. Joining them up is left to players.
 - They follow the same reach of 150 LY, and can be used by anyone.
 
+## When a colony revolts
+
+A neglected colony can throw out its owner and become independent. It then follows the rules on this page. When that happens, what it keeps and how it is won back are in [maintenance, revolt and ruin](maintenance.md#after-a-revolt).
+
 ## When a player deletes their account
 
 | Holding | What happens |
@@ -126,7 +130,7 @@ Each is a station with a relay and a market, so pilots can dock, refuel and repa
 - **Nothing may point back to the player.** Each holding gets a new id, a new made-up name and an NPC owner. Names the player typed are dropped, for governors and colonies too.
 - **Players must be told.** The deletion screen, the web page and the privacy policy must say that these stay in the galaxy without their name.
 - Each is brought up to the protection its hazard needs, for free.
-- **They don't pile up.** A colony taken over closes if it shrinks to 100 people, which frees the land. Unlike placed NPC colonies, it has no starting size to protect it. A station that nobody has docked at, traded at or passed through for 60 days closes too.
+- **They don't pile up.** A colony taken over closes if it shrinks to 100 people, which frees the land. Unlike placed NPC colonies, it has no starting size to protect it. A revolted one is protected at half its size. A station that nobody has docked at, traded at or passed through for 60 days closes too.
 - **It can't be used to cheat.** Goods and credits are gone, and an NPC pays each player the same limit however many NPCs there are.
 
 Account deletion is built, and today erases all colonies and leaves stations public with no owner. Step 2 gives those stations to Free Settlers, with a one-time pass over ownerless ones. Step 6 adds colonies. Both happen in one function, `releaseHoldingsLocked` in `server/internal/sim/moderation.go`.

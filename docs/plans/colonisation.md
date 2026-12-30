@@ -17,6 +17,7 @@ Surveying, hex maps, the rover, vaults, founding colonies, morale and 12 colony 
 | [Planets](planets.md) | Sizes, regions, how the ground looks, creatures, landmarks |
 | [Expeditions](expeditions.md) | Crew, equipment, camps, going underground |
 | [Expanding without a limit](expansion.md) | Many colonies, provinces, land for new players, owners who stop playing, server limits |
+| [Maintenance, revolt and ruin](maintenance.md) | What colonies need, what can be automated, decline, winning back, ruins |
 | [NPC colonies and relays](npcs.md) | Where they are, protection, trade, taking over from deleted players |
 
 This page holds what is built, the decisions, the build order and what other plans must provide. **Decided** means Jack chose it. Everything else, and every number, is a proposal to tune with the economy simulator.
@@ -54,6 +55,8 @@ Decided by Jack on 2026-12-30:
 | 10 | Start a new world when bigger planets and NPCs arrive? | **Yes, once, solo too.** |
 | 11 | How long should a camp take to become a city? | **About two weeks** for a regular player. |
 | 12 | What happens to expedition crew when things go badly? | **They are injured and recover, with a small chance of dying.** |
+| 13 | Is there a limit on colonies? | Wealth should go into **further expansion**, with near endless space. See [the plan](expansion.md). |
+| 14 | What happens to neglected colonies? | They need **maintenance**, partly automated. Without it they fall into disarray, then **revolt or fall into ruin**. See [the rules](maintenance.md). |
 
 ## A week in phase 6
 
@@ -67,7 +70,7 @@ What a casual player with 15 minutes a day might do:
 | 4 | Sell the Cobalt to a pilot whose factory needs it. Set a repeat order for supplies. |
 | 5 | Take three crew on an expedition, and stop at a camp halfway. |
 | 6 | Finish it, and find a cave with a Precursor hall under it. |
-| 7 | Do nothing. The colony runs for 8 hours and waits. |
+| 7 | Do nothing. The colony has worked for 8 hours, and its parts last for weeks. |
 
 ## Build order
 
@@ -79,8 +82,8 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **2. NPC owner** | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
-| **5. Supplies** | Five supplies, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
-| **6. NPC colonies** | They buy and sell, and take over from deleted players. | 5 | Medium |
+| **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
+| **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt. | 5 | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |
@@ -94,7 +97,7 @@ Steps 3 and 7 to 10 can move without breaking anything. If production's colony g
 
 | Plan | What phase 6 needs |
 |---|---|
-| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. The rising cost of [each further colony](expansion.md). Wards that a colony can use. |
+| **Production and economy** | Recipes and prices for life support, consumer goods, medicine and luxuries ([draft values](living-colonies.md#supplies)). Food and biosamples as new goods. Outposts that dig [less than one good colony mine](living-colonies.md#buildings). Colony wages and NPC buying that follow the automatic allowance. The rising cost of [each further colony](expansion.md). Wards that a colony can use. A price check of [maintenance parts](maintenance.md#goods-and-credits-for-the-production-plan). |
 | **Ship building** | How many lander slots each hull has (this plan assumes 8 to 16), and what a city's [crew and Orbital Berth](living-colonies.md#crew-and-large-ships) add to building capital ships. |
 | **Late game** | When raids happen, how strong they are, and what they take. Phase 6 supplies [defence levels, wards and damage shown on the ground](living-colonies.md#defence-and-damage). The research tree keeps the projects below open to every pilot, except the doctrine. |
 | **App stores and launch** | Deletion text and privacy policy that say stations and bigger colonies stay under new names. A way to report colony names typed by players. A load test of [20,000 running colonies](expansion.md#how-much-the-server-can-carry). |
@@ -109,6 +112,7 @@ Research this phase needs. Places are those in the late game plan, which also se
 | Expedition Rovers | Exploration 3 | 4 more lander slots, 6 crew on the roster, camp number 3 |
 | Extreme Habitats | Planetary 3 | Towns and cities on [heavy and volcanic worlds](living-colonies.md#changing-a-planet) |
 | Colony Specialisation | Planetary 3 | Specialities, governors |
+| Caretaker Systems (new) | Planetary 4 | Fewer parts, a reserve fund, [60 days](maintenance.md#what-can-be-automated) without you |
 | Climate Works | Planetary 4 | Removes one bad trait, slowly |
 | Worldshaper | Planetary 5, a doctrine | Turns one planet into a garden world |
 
@@ -164,7 +168,7 @@ These are estimates, to be measured in step 1 and again in step 6:
 
 | Risk | Answer |
 |---|---|
-| It becomes a chore | Everything pauses after 8 hours away, stock lasts 5 days, and repeat orders and governors do the routine work. |
+| It becomes a chore | Work pauses after 8 hours away, two weeks away is always safe, and stocks, repeat orders and governors do the routine work. |
 | Too much for new players | A camp has 4 building places and one need. Each stage adds one or two ideas. |
 | Nobody sells supplies on a quiet server | NPC colonies and Cradle sell the first three at twice their value. |
 | Cities create too many credits | Upkeep takes most of the wages, and [six cities](living-colonies.md#what-a-city-does-to-the-money-supply) roughly break even. Wages also follow the automatic allowance. |

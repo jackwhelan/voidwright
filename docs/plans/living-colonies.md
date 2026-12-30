@@ -114,7 +114,7 @@ What a finished city digs, with four level 3 mines on size 2 deposits (two commo
 1. At one day left, a warning.
 2. At zero, morale starts to fall and growth stops.
 3. After 12 running hours, 1% of people leave each hour, until the colony is the size its supplies allow. A city without medicine settles at 1,500.
-4. A colony never dies and never loses a building. Buildings without workers wait.
+4. A shortage alone never ends a colony or takes a building. Buildings without workers wait. But three days without life support or food count as neglect, and [long neglect](maintenance.md) does end in revolt or ruin.
 
 ## Morale
 
@@ -135,7 +135,9 @@ Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100
 
 **4 cr an hour for each 100 people** (7 today), times morale, the planet and the Market Hall. A full city makes about 200 cr, or up to 310 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
 
-**Upkeep** comes out of wages before you get them: 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city.
+**Upkeep in credits** comes out of wages before you get them. [Maintenance parts](maintenance.md#what-a-colony-needs) are needed as well, and are not part of the sums below.
+
+The credits are 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city.
 
 - A governor adds 40 cr an hour.
 - **Each further colony costs 15% more to run:** the first always pays 100% of its upkeep and governor, the second 115%, up to 175% for the sixth.
@@ -210,6 +212,7 @@ The late game plan sets when raids come, how strong they are, what they take and
 
 - **Defence level, 0 to 3:** the levels of its Turrets added together, up to 3. Each level is worth 3 defence points in a raid. One level 3 Turret and three level 1 Turrets count the same.
 - **Wards** go into a level 3 Storm Shield. A Voidglass ward is worth 4 points and a Neutronium ward 9, besides cancelling hazard levels. A colony at hazard 4 or 5 therefore needs both: Turrets for raids, and the Storm Shield for the hazard and the ward.
+- **Raids never push a colony towards revolt or ruin.** They don't touch morale, supplies or [condition](maintenance.md#condition).
 - **What a raid takes:** ore only, up to 25% of what is stored. Never food or other supplies. While you are away, Jack decided on **at most 3 raids for each absence**, so an undefended colony can lose up to 58% of its ore. People, buildings, stage and grand projects are safe.
 - **Damage** slows the whole colony by 25% or 50% until it is repaired. Several raids don't add up: 50% is the worst, and one repair fixes everything. Slower work never causes a shortage by itself, because farms feeding their own colony are not slowed.
 - **On the ground,** smoke, scorch marks and dark windows show on buildings near the edge. Everyone can see them, and they go when the colony is repaired.
@@ -279,7 +282,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 ## Tests
 
-- A colony left alone for a month neither dies nor loses buildings.
+- A colony without supplies for a month shrinks, but keeps its buildings. What long neglect does is tested in the [maintenance plan](maintenance.md#tests).
 - No order of building, moving and removing gives back more than was paid.
 - The simulator's best city digs no more than 66,000 cr of ore a day, and six ordinary ones no more than a pilot can dig by hand in two hours.
 - Supplies used and goods made balance in the ledger over 1,000 random colonies.

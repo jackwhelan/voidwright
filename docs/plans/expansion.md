@@ -73,6 +73,7 @@ The aim: **twenty colonies take no more time a day than three.** About 5 minutes
 
 | Tool | What it does |
 |---|---|
+| **Days without you** | One number for each province: how long its [maintenance](maintenance.md) lasts if you stop playing now |
 | **Needs you** | One list for the whole empire, most urgent first, at most 5 lines. Everything else is handled or can wait. |
 | **Event budget** | At most **3 events a day** reach you, however many colonies you have. Governors answer the rest by your orders. You get the ones with the most at stake. |
 | **While you were away** | One screen at login: what was made, used, sold and lost, by province, and what changed stage |
@@ -95,20 +96,7 @@ What stays yours at any size: founding, choosing plans and specialities, stage c
 
 ## When an owner stops playing
 
-*Waiting for Jack's answer. This is the recommendation:*
-
-| Time away | What happens |
-|---|---|
-| 8 hours | Everything pauses, as now. Nothing is used up and nobody leaves. |
-| 60 days | An email or a note on the login page says what will happen, if the player has given an address |
-| 90 days | Colonies with over 100 people pass into the care of **Free Settlers** and wake up as NPC colonies. Smaller ones close, and half of what was spent on them is kept for the owner. |
-| Back within a year | One button takes back every colony, as it is now: perhaps larger, never below the size it was. No wages or ore are paid for the time away. |
-| After a year | The colonies stay with Free Settlers. The pilot keeps ship, goods, credits and research. |
-
-- While in care, a colony shows "Free Settlers, for" and the pilot's name. Deleting the account ends that at once, as in [the NPC plan](npcs.md#when-a-player-deletes-their-account).
-- Land that closes becomes free. A colony in care keeps its land, buys supplies and can be docked at, so it still serves others.
-- Stations and relays stay their owner's and keep working. They only pass to an NPC when the account is deleted.
-- Solo has none of this.
+Decided by Jack: neglected colonies fall into disarray, then revolt or fall into ruin. The rules are in [maintenance, revolt and ruin](maintenance.md). In short: two weeks away is always safe, a colony in good order lasts at least 50 days, and governors and stocks stretch that to 110. That also keeps good land from filling with colonies nobody runs.
 
 ## How much the server can carry
 
@@ -117,7 +105,7 @@ Measured with today's rules on this development machine: **1,000 colonies take 0
 | | Limit | Why |
 |---|---|---|
 | Colonies that are running, whole server | **20,000** | About 100 ms of work a second, spread over 20 steps: 5 ms each |
-| Colonies in all, paused ones included | 100,000 | About 400 MB in memory. Paused ones cost no time. |
+| Colonies in all, paused ones included | 100,000 | About 400 MB in memory. Paused ones cost almost no time. |
 | Holdings of one pilot | **100** colonies and 100 outposts | A safety limit, not a goal. Costs should stop a pilot well before it. |
 | 200 active pilots with 20 colonies each | 4,000 | Well inside |
 
@@ -126,7 +114,7 @@ What has to change to get there:
 - **Spread the work (required).** All colonies are worked out in the same step today. At 20,000 that would be about 92 ms at once, more than the whole 50 ms step. Each colony gets one of the second's 20 steps, chosen from its id, so 1,000 run in each step and take about 5 ms. NPC colonies follow the same rule.
 - **Send only changes (required).** Every full update holds all of a pilot's outposts at about 580 bytes each, so 50 of them are 29 KB. The new version sends one line for each colony at login, then only the lines that changed, at most once a second. Details are sent only for the colony that is open.
 - **Look up by place.** Finding who lives on a planet goes through every outpost of every player today. The new table needs an index by planet.
-- **Paused colonies sleep.** When their owner returns, the first 8 hours away are worked out in one go, as the test in [living colonies](living-colonies.md#tests) requires.
+- **Paused colonies sleep.** After 8 hours without their owner only [maintenance](maintenance.md#under-the-hood) goes on, and that is worked out from times, not every second.
 
 These limits are single settings. The load test in the launch plan should use 20,000 running colonies and 200 pilots.
 
@@ -142,7 +130,7 @@ These limits are single settings. The load test in the launch plan should use 20
 | 1. Groundwork | Index by planet, work spread over steps, one line for each colony |
 | 4. New world | Rising costs instead of the limit, land kept for new pilots, what regions change |
 | 5. Supplies | "Needs you", "While you were away", orders for all |
-| 6. NPC colonies | Owners who stopped playing |
+| 6. NPC colonies | Disarray, revolt and winning back |
 | 10. Governors | Provinces, province governors, building plans. **The event budget and basic orders come with step 5**, because they are needed as soon as someone has three colonies. |
 
 ## Tests
@@ -150,7 +138,6 @@ These limits are single settings. The load test in the launch plan should use 20
 - A scripted pilot with 20 colonies gets at most 3 events a day and 5 lines in "Needs you", and loses nothing by answering only those.
 - 5 testers run 10 colonies on a phone in under 5 minutes a day.
 - With 500 scripted pilots founding as fast as they can, a new pilot still finds a first site in the Core or Frontier.
-- Leaving for 89, 91, 364 and 366 days gives exactly what the table says, and nobody comes back to less than their colonies had.
 - With 20,000 running colonies, colony work takes under 8 ms in the slowest step, and the whole step stays under 50 ms.
 - No step has more than 10% above its share of the colonies, also after many are founded and closed.
 - A pilot with 100 colonies gets under 10 KB at login for them, and under 1 KB a second after that.
@@ -163,4 +150,4 @@ These limits are single settings. The load test in the launch plan should use 20
 | Large empires become a spreadsheet | The event budget, provinces and plans. If testers skip "Needs you", it is too long. |
 | Governors play the game for you | They keep things running. They never found, choose or fight. |
 | Several accounts to get around the 60 LY rule | Kept land is small and only helps a first colony. The launch plan's checks on linked accounts apply. |
-| Empty paused colonies fill good land | Owners who stop playing, above |
+| Colonies nobody runs fill good land | They [decline](maintenance.md) and free it or serve others |
