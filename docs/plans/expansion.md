@@ -27,13 +27,25 @@ Two costs rise with the number of colonies you hold:
 - **Distance** multiplies both by 1 + light years from Cradle / 1,000: 1.35 where the outer arms begin, 3 at the rim.
 - **Building them up comes on top:** 57,000 cr for a town and 235,000 for a city.
 - **How far that goes:** a pilot who plays about 2 hours a day can hold roughly 12 to 20.
-- **Each colony past the sixth digs half as much ore**, so an empire doesn't flood the market. Its farms, labs and factories work in full, which is a reason to give later colonies another job.
+- **Each colony past the sixth digs half as much ore**, so an empire doesn't flood the market. What it offers instead is below.
 - **Unpaid administration is no debt.** It counts as one missing need of the newest colony, under the [maintenance rules](maintenance.md#what-a-colony-needs).
 - **Fewer colonies cost less at once:** one that is lost or let go no longer counts.
 - Cryo-Catalytic Refining and Precursor Slipstream Matrix each take 15% off administration.
 - Before you confirm, the founding screen shows the price, the new administration for all your colonies, and whether this one digs at half.
 
 Stations and relays are counted apart, with [their own costs](ledger.md#expansion).
+
+### Why found a seventh?
+
+Digging alone would make a seventh colony a poorer copy of the first. Everything else works in full, so later colonies are for other jobs:
+
+- **Food, research data, components and wages** are never halved. A farm world, a lab world or a factory world is worth as much as the twelfth colony as it was as the first.
+- **A new ore.** Half a mine of something you have none of is worth more than a full one of what you already dig.
+- **A stronger province.** Each different speciality adds morale to every colony in it, and a new capital opens a new region.
+- **Places that exist once:** rare worlds, landmarks, being first in a zone, the Last Lighthouse. None of them depends on ore.
+- **Reach.** A far colony is where you repair, refuel and set out from, and its relay carries other pilots who pay tolls.
+
+The founding screen suggests jobs that fit the planet, so nobody builds a seventh mining city by mistake. If testers still stop at six, the first thing to try is leaving **rare ore** out of the halving. An ordinary city digs only 8,100 cr of it a day.
 
 ## Room for everyone
 
