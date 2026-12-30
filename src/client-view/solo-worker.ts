@@ -22,6 +22,8 @@ declare const self: DedicatedWorkerGlobalScope & {
 
 const DB = 'voidwright-solo';
 const TABLE = 'save';
+/** Where the last save that could not be opened is kept, beside the one in use. */
+const SET_ASIDE = 'set-aside';
 /** How long to wait for another tab, or the game just left, to let go of the save. */
 const LOCK_MS = 5000;
 
@@ -44,7 +46,7 @@ function openDb(): Promise<IDBDatabase> {
 async function readSave(db: IDBDatabase): Promise<Record<string, string>> {
   const table = db.transaction(TABLE).objectStore(TABLE);
   const [keys, values] = await Promise.all([done(table.getAllKeys()), done(table.getAll())]);
-  return Object.fromEntries(keys.map((k, i) => [String(k), values[i] as string]));
+  return Object.fromEntries(keys.map((k, i) => [String(k), values[i] as string]).filter(([k]) => k !== SET_ASIDE));
 }
 
 /** Writes all of the changes or none of them. */
@@ -78,7 +80,9 @@ async function loadRules(base: string): Promise<SoloRules> {
 /** What arrived while the game was still starting. */
 const waiting: ToSolo[] = [];
 
-async function play(seed: number, base: string): Promise<void> {
+class SaveError extends Error {}
+
+async function play(seed: number, base: string, startAgain: boolean): Promise<void> {
   const db = await openDb();
   let writing: Promise<void> = Promise.resolve();
   let warned = false;
@@ -87,7 +91,7 @@ async function play(seed: number, base: string): Promise<void> {
 
   const rules = await loadRules(base);
   const deliver = (a: Answer): void => {
-    if (a.error) throw new Error(a.error);
+    if (a.error) throw new SaveError(a.error);
     for (const text of a.send) post({ type: 'message', text });
     const entries = Object.entries(a.save);
     if (entries.length === 0) return;
@@ -98,7 +102,16 @@ async function play(seed: number, base: string): Promise<void> {
         warned = true;
       });
   };
-  deliver(rules.open(seed, JSON.stringify(await readSave(db))));
+  let save = await readSave(db);
+  if (startAgain) {
+    const old = JSON.stringify(save);
+    await writeSave(db, (t) => {
+      t.clear();
+      t.put(old, SET_ASIDE);
+    });
+    save = {};
+  }
+  deliver(rules.open(seed, JSON.stringify(save)));
 
   const handle = (msg: ToSolo): void => {
     if (msg.type === 'message') deliver(rules.message(msg.text));
@@ -124,10 +137,14 @@ self.onmessage = (ev: MessageEvent<ToSolo>) => {
   if (msg.type !== 'open') return;
   self.onmessage = (e: MessageEvent<ToSolo>) => waiting.push(e.data);
   // Two games on one save would overwrite each other.
-  const lock = navigator.locks.request('voidwright-solo', { signal: AbortSignal.timeout(LOCK_MS) }, () => play(msg.seed, msg.base));
+  const lock = navigator.locks.request('voidwright-solo', { signal: AbortSignal.timeout(LOCK_MS) }, () => play(msg.seed, msg.base, msg.startAgain));
   lock.then(
     () => self.close(),
     (err: unknown) => {
+      if (err instanceof SaveError) {
+        post({ type: 'failed', message: err.message, unreadable: true });
+        return;
+      }
       const name = err instanceof DOMException ? err.name : '';
       fail(
         name === 'TimeoutError' || name === 'AbortError'

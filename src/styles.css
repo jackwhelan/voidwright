@@ -2340,6 +2340,13 @@ body {
   font-size: 14px;
   text-align: center;
 }
+button.vw-start-link {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .vw-start-busy {
   display: flex;
   align-items: center;

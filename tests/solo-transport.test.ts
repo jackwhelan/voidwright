@@ -24,7 +24,7 @@ class FakeWorker implements SoloWorker {
 function start() {
   const worker = new FakeWorker();
   const snapshot = new VoidwrightSim(42077).getSnapshot();
-  const solo = new SoloRulesTransport(42077, snapshot, () => worker);
+  const solo = new SoloRulesTransport(42077, snapshot, false, () => worker);
   const wire = { ...snapshot, knownStars: undefined, clusters: undefined, chartedSystemIds: [...snapshot.chartedSystemIds], multiplayer: { peers: [] } };
   const welcome = () => worker.say({ type: 'message', text: JSON.stringify({ v: 1, type: 'welcome', payload: { snapshot: wire } }) });
   return { worker, solo, welcome };
@@ -84,8 +84,10 @@ describe('Solo on the server rules', () => {
 
     const broken = start();
     let message = '';
-    broken.solo.onFailed = (m) => (message = m);
-    broken.worker.say({ type: 'failed', message: 'no luck' });
+    let unreadable = false;
+    broken.solo.onFailed = (m, u) => ([message, unreadable] = [m, u]);
+    broken.worker.say({ type: 'failed', message: 'no luck', unreadable: true });
+    expect(unreadable).toBe(true);
     expect(message).toBe('no luck');
     expect(broken.worker.ended).toBe(true);
     expect(broken.solo.connectionState).toBe('disconnected');

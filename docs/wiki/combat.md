@@ -188,7 +188,7 @@ Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that 
 - What it launches leaves no wrecks and counts for no bounty, so go for the carrier.
 - The carrier shoots down a missile every 8 seconds.
 
-If no pilot is in space there for 2 minutes, the nest goes back to sleep at full strength, and nobody can wake it for another 2 minutes. In solo it does so as soon as you leave or die.
+If no pilot is in space there for 2 minutes, the nest goes back to sleep at full strength, and nobody can wake it for another 2 minutes. Solo works the same way.
 
 ### What you earn
 

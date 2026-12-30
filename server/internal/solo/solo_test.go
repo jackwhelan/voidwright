@@ -108,3 +108,68 @@ func TestBrokenSaveIsNotReplaced(t *testing.T) {
 		t.Error("the save is not JSON")
 	}
 }
+
+// What an empire is made of must be there after a restart, and keep working.
+func TestEmpireSurvivesRestart(t *testing.T) {
+	disk := device{}
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	disk.keep(g)
+	// Edit the save, as earning all of this would take hours.
+	var row, state map[string]any
+	_ = json.Unmarshal([]byte(disk["player/solo"]), &row)
+	_ = json.Unmarshal([]byte(row["stateJson"].(string)), &state)
+	player, cargo := state["player"].(map[string]any), map[string]int{}
+	for _, id := range catalog.ResourceOrder {
+		cargo[string(id)] = 500
+	}
+	player["credits"], player["cargo"], player["dockedStationId"] = 5_000_000, cargo, "station-cradle-exchange"
+	research := []string{}
+	for id := range catalog.ResearchTree {
+		research = append(research, string(id))
+	}
+	state["unlockedResearch"] = research
+	js, _ := json.Marshal(state)
+	row["stateJson"] = string(js)
+	js, _ = json.Marshal(row)
+	disk["player/solo"] = string(js)
+
+	if g, err = Open(42077, maps.Clone(disk)); err != nil {
+		t.Fatal(err)
+	}
+	disk.keep(g)
+	snapshot := func() (s catalog.SimStateSnapshot) {
+		_ = g.world.WithSnapshot(pilotID, false, func(now *catalog.SimStateSnapshot) { s = *now })
+		return s
+	}
+	g.TakeMessages()
+	command(g, `{"type":"BUILD_STRUCTURE","name":"Yard","grid":{"2,2":"core","2,1":"reactor","2,3":"reactor","3,2":"shipyard","1,2":"market"}}`)
+	command(g, `{"type":"DEPLOY_OUTPOST","planetId":"`+snapshot().ActiveSystem.Planets[0].ID+`"}`)
+	command(g, `{"type":"COMMISSION_FLEET_SHIP","role":"miner","homeSystemId":"core-0","targetSystemId":"core-0","resourceId":"ferrite"}`)
+	for _, m := range g.TakeMessages() {
+		if strings.Contains(m, "cmd_error") {
+			t.Fatal(m)
+		}
+	}
+	g.Save()
+	disk.keep(g)
+
+	if g, err = Open(42077, maps.Clone(disk)); err != nil {
+		t.Fatal(err)
+	}
+	for range 1200 {
+		g.Tick(0.05)
+	}
+	s := snapshot()
+	if len(s.Structures) != 1 || s.Structures[0].Name != "Yard" || len(s.Structures[0].Grid) != 5 || !s.Structures[0].HasMarket {
+		t.Errorf("stations after a restart: %+v", s.Structures)
+	}
+	if len(s.Outposts) != 1 || len(s.FleetShips) != 1 {
+		t.Fatalf("%d outposts and %d AI ships after a restart, want 1 and 1", len(s.Outposts), len(s.FleetShips))
+	}
+	if s.FleetShips[0].State == "idle" {
+		t.Error("the AI miner does nothing")
+	}
+}

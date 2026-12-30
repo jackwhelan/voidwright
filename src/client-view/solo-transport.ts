@@ -2,10 +2,19 @@ import type { MultiplayerCommand, SimCommand, SimStateSnapshot } from '../sim-co
 import { RemoteWsTransport, type GameSocket, type TransportMode } from './transport';
 
 /** Whether this build has the server's rules in it. scripts/build-solo.mjs makes them. */
-export const HAS_SOLO_RULES = typeof __SOLO_RULES__ !== 'undefined' && __SOLO_RULES__;
+const HAS_SOLO_RULES = typeof __SOLO_RULES__ !== 'undefined' && __SOLO_RULES__;
+
+/** Whether this build and this browser can play them. Browsers from before 2023 lack something. */
+export function canRunSoloRules(): boolean {
+  return (
+    HAS_SOLO_RULES &&
+    [typeof Worker, typeof WebAssembly, typeof DecompressionStream, typeof indexedDB].every((t) => t !== 'undefined') &&
+    Boolean(navigator.locks)
+  );
+}
 
 export type ToSolo =
-  | { type: 'open'; seed: number; base: string }
+  | { type: 'open'; seed: number; base: string; startAgain: boolean }
   | { type: 'message'; text: string }
   | { type: 'tick'; sec: number }
   | { type: 'save' }
@@ -15,7 +24,7 @@ export type FromSolo =
   | { type: 'message'; text: string }
   | { type: 'ticked' }
   | { type: 'warning'; message: string }
-  | { type: 'failed'; message: string };
+  | { type: 'failed'; message: string; unreadable?: boolean };
 
 /** The parts of a Worker that are used, so that tests can stand in for one. */
 export interface SoloWorker {
@@ -36,16 +45,16 @@ class SoloSocket implements GameSocket {
   onclose: GameSocket['onclose'] = null;
   onerror: GameSocket['onerror'] = null;
   onWarning: ((message: string) => void) | null = null;
-  onFailed: ((message: string) => void) | null = null;
+  onFailed: ((message: string, unreadable: boolean) => void) | null = null;
   private owed = 0;
   private busy = false;
 
-  constructor(private worker: SoloWorker, seed: number, base: string) {
+  constructor(private worker: SoloWorker, seed: number, base: string, startAgain: boolean) {
     worker.onmessage = ({ data }) => {
       if (this.readyState === 3) return;
       if (data.type === 'ticked') this.busy = false;
       else if (data.type === 'warning') this.onWarning?.(data.message);
-      else if (data.type === 'failed') this.stop(data.message);
+      else if (data.type === 'failed') this.stop(data.message, data.unreadable);
       else {
         if (this.readyState === 0) {
           this.readyState = 1;
@@ -57,13 +66,13 @@ class SoloSocket implements GameSocket {
     worker.onerror = (ev) => {
       if (this.readyState !== 3) this.stop(`The offline game stopped working: ${ev.message}`);
     };
-    worker.postMessage({ type: 'open', seed, base });
+    worker.postMessage({ type: 'open', seed, base, startAgain });
   }
 
-  private stop(message: string): void {
+  private stop(message: string, unreadable = false): void {
     this.readyState = 3;
     this.worker.terminate();
-    this.onFailed?.(message);
+    this.onFailed?.(message, unreadable);
   }
 
   send(text: string): void {
@@ -103,21 +112,21 @@ const startWorker = (): SoloWorker => new Worker(new URL('./solo-worker.ts', imp
 /** Solo on the server's rules. The client treats it as a server that can be paused. */
 export class SoloRulesTransport extends RemoteWsTransport {
   readonly mode: TransportMode = 'solo';
-  /** The game could not start or has stopped. */
-  onFailed: ((message: string) => void) | null = null;
+  /** The game could not start or has stopped. Unreadable means that its save is the reason. */
+  onFailed: ((message: string, unreadable: boolean) => void) | null = null;
   private readonly socket: SoloSocket;
   private paused = false;
   private timeScale = 1;
 
-  constructor(seed: number, fallback: SimStateSnapshot, worker: () => SoloWorker = startWorker) {
+  constructor(seed: number, fallback: SimStateSnapshot, startAgain = false, worker: () => SoloWorker = startWorker) {
     const base = new URL('./solo/', globalThis.location?.href ?? 'http://localhost/').href;
-    const socket = new SoloSocket(worker(), seed, base);
+    const socket = new SoloSocket(worker(), seed, base, startAgain);
     super('', '', fallback, false, () => socket);
     this.socket = socket;
     socket.onWarning = (message) => this.onError?.(message);
-    socket.onFailed = (message) => {
+    socket.onFailed = (message, unreadable) => {
       this.connectionState = 'disconnected';
-      this.onFailed?.(message);
+      this.onFailed?.(message, unreadable);
     };
   }
 
