@@ -257,6 +257,7 @@ func TestDecommissionSharedStructure(t *testing.T) {
 	}
 
 	// Reopen DB in a fresh World and confirm deletion persisted
+	w.WaitForSaves()
 	_ = st.Close()
 	st2 := openStore()
 	defer st2.Close()
@@ -387,6 +388,7 @@ func TestAIFleetSimulationAndFrontierAsteroidRespawn(t *testing.T) {
 	}
 
 	// Confirm asteroid delta persisted in SQLite
+	w.WaitForSaves()
 	deltas, err := st.LoadAllSystemDeltas(ctx)
 	if err != nil {
 		t.Fatalf("LoadAllSystemDeltas: %v", err)

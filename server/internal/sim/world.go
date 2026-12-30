@@ -87,7 +87,7 @@ type World struct {
 	simTime          float64
 	macroAccum       float64
 	flushAccum       float64
-	store            store.Store
+	store            *store.Queue // nil if nothing is saved
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
 	starIndex        universe.StarIndex
@@ -132,7 +132,6 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
 		tickHz:           tickHz,
-		store:            st,
 		stars:            uni.Stars,
 		starList:         uni.List,
 		starIndex:        uni.Index,
@@ -154,6 +153,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
 		newRelics:        make(map[string]int),
+	}
+	if st != nil {
+		w.store = store.NewQueue(st)
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
@@ -536,7 +538,8 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 	}
 }
 
-// saved reports whether something reached the database. Failures are logged, at most every ten
+// saved reports whether a write was accepted. Most are queued, and the queue logs those that
+// fail later. Failures are logged, at most every ten
 // seconds, because a database that is down fails many times a second.
 func (w *World) saved(what string, err error) bool {
 	if err != nil && time.Since(w.storeErrAt) > 10*time.Second {
@@ -587,7 +590,7 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		return
 	}
 	stateJS, transitJS := w.marshalPlayerState(ps)
-	// A save that fails is tried again with the next flush.
+	// A save that fails is tried again with the next flush, also if it fails in the queue.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
 }
 
@@ -651,7 +654,16 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	w.saved("system", w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli()))
 }
 
+// WaitForSaves returns once everything saved so far is in the database.
+func (w *World) WaitForSaves() {
+	if w.store != nil {
+		w.store.Wait()
+	}
+}
+
+// FlushAll saves everything, and returns once it is in the database.
 func (w *World) FlushAll() {
+	defer w.WaitForSaves()
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	ctx := context.Background()
@@ -964,6 +976,13 @@ func (w *World) Step(dt float64) {
 	if w.flushAccum >= 3.0 {
 		w.flushAccum = 0
 		ctx := context.Background()
+		if w.store != nil {
+			for _, id := range w.store.TakeFailedPlayers() {
+				if ps := w.players[id]; ps != nil {
+					ps.Dirty = true
+				}
+			}
+		}
 		for _, ps := range w.players {
 			if ps.Dirty {
 				w.savePlayerLocked(ctx, ps)

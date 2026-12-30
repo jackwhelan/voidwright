@@ -67,6 +67,7 @@ func (s *Server) handleAdminCredits(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": err.Error()})
 		return
 	}
+	s.world.WaitForSaves() // the operator is told it is done, so it must survive a crash
 	if s.logger != nil {
 		s.logger.Info("admin granted credits", "callsign", callsign, "credits", req.Credits, "balance", balance)
 	}
