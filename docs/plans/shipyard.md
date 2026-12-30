@@ -168,7 +168,7 @@ Each step can be released alone.
 
 ## What this needs from production
 
-Wear belongs to each part, so spare parts of a kind can differ. Keep them in groups by condition, rounded to 10%, or lists of spares will grow without end.
+Wear belongs to each part and spare parts keep their condition, so two of a kind can differ. Keep them in groups by condition, rounded to 10%, or lists of spares will grow without end.
 
 ## Risks
 

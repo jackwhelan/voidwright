@@ -11,9 +11,10 @@ On 2026-12-30:
 | Should there be bigger ships? | **Yes, in a later phase**: "a long research tree with higher tiers of ships", so that "the very late game ships can be massive ships like star destroyers in star wars". |
 | Can one player build the biggest ships alone? | **Yes, but friends make it faster.** One owner, and anyone can bring parts to the building site. |
 | What happens to a beaten cruiser or capital ship? | **It is crippled, and you recover it**, for about 15% of its parts. |
+| What are the biggest ships for? | **Destroying Hive strongholds**, which the late game plan designs. |
 | Who flies and fights? | **One captain, and friends ride along.** An AI crew does the rest. Gunner seats for friends could be added later. |
 
-**Everything else here is a proposal**, including names, classes and all numbers. Nothing has been simulated. Ore values were worked out from today's recipes. Star Wars is an inspiration for the scale only: names and designs are our own.
+**Everything else here is a proposal**, including names, classes and all numbers. Only the total cost has been simulated, by the production plan. Fights have not. Ore values were worked out from today's recipes. Star Wars is an inspiration for the scale only: names and designs are our own.
 
 ## Goals
 
@@ -62,7 +63,7 @@ Three new components, made in an Assembly Plant:
 |---|---|---|---|---|
 | **Keel section** | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 | 40 m³ | 20 min |
 | **Main reactor** | 8 reactor cells, 2 grav coils, 10 coolant | 10,572 | 30 m³ | 30 min |
-| **Armour belt** | 30 alloy, 4 heavy frames, 1 Neutronium | 8,746 | 30 m³ | 20 min |
+| **Armour belt** | 36 alloy, 4 heavy frames | 8,596 | 30 m³ | 20 min |
 
 | Ship | Made from | Ore value | Time in the yard | Reached after, playing alone |
 |---|---|---|---|---|
@@ -70,9 +71,9 @@ Three new components, made in an Assembly Plant:
 | Auger | 4 keel sections, 1 reactor, 20 circuitry | 53,000 | 12 h | 40 h |
 | Rampart | 12 keel sections, 3 reactors, 160 alloy | 177,000 | 36 h | 65 h |
 | Caravan | 14 keel sections, 2 reactors, 40 circuitry | 164,000 | 36 h | 65 h |
-| Monolith | 36 keel sections, 10 reactors, 16 belts | 597,000 | 4 days | 110 h |
-| Haven | 44 keel sections, 10 reactors, 6 belts | 588,000 | 4 days | 110 h |
-| **Leviathan** | 120 keel sections, 36 reactors, 50 belts | 1,989,000 | 10 days | 180 h |
+| Monolith | 36 keel sections, 10 reactors, 16 belts, 4 Neutronium | 611,000 | 4 days | 110 h |
+| Haven | 44 keel sections, 10 reactors, 6 belts, 2 Neutronium | 595,000 | 4 days | 110 h |
+| **Leviathan** | 120 keel sections, 36 reactors, 50 belts, 12 Neutronium | 2,030,000 | 10 days | 180 h |
 
 - The hours are agreed with the late game plan. 180 hours is about three months at 2 hours a day.
 - Parts cost extra: about 96,000 cr of ore for a Halberd, 270,000 for a Rampart, 320,000 to 350,000 for a capital ship and 540,000 for a Leviathan. Heavy parts move from ship to ship, so most of it is paid once.
@@ -80,7 +81,7 @@ Three new components, made in an Assembly Plant:
 
 **What sets the pace is not the common ore.** A Kestrel with a tier III laser digs about 13,000 units an hour while a vein lasts, so a Leviathan's 100,000 m³ of ore is roughly 8 hours of pure mining. The real brakes are:
 
-- **Rare ore.** A Leviathan needs 1,056 Thorium, about 40 veins that take a day to refill, and 50 Neutronium, about 4 to 6 veins.
+- **Rare ore.** A Leviathan needs 1,056 Thorium, about 40 veins that take a day to refill, and 12 Neutronium, about 3 veins of 3 to 6. Only about 1 system in 100 has any, all of them past 350 LY, so finding it is a journey of its own.
 - **Research data**, at about 75 Industrial Data an hour of mining.
 - **Credits** for research and job fees.
 - **Hauling**, which is what friends and Caravans are good for.
@@ -158,14 +159,14 @@ Total: **894,000 cr, 5 relics** (6 with Grav-Forging's), 16 Hive cores and about
 | Keel | A quarter of the keel sections | 25% | A bare spine |
 | Frames | The other keel sections, circuitry | 35% | Ribs, then plates |
 | Power | Main reactors | 20% | Lights come on |
-| Armour | Belts and alloy | 15% | The finished shape |
+| Armour | Belts, alloy and Neutronium | 15% | The finished shape |
 | Launch | Nothing | 5% | A launch everyone in the system can watch |
 
 - **Parts go straight from a hold into the site**, a load at a time, so the 2,000 m³ limit of a warehouse does not matter. A Leviathan's parts fill about 7,400 m³.
 - **Anyone can help.** The owner can open the site to all. A visitor sees what is missing and gives it. Helpers' names stay on the ship's page for good. To pay for parts, the owner uses ordinary buy orders at the station's market.
 - A site never expires, and a stage goes on while its owner is offline. Taking a site down returns every part that was put in.
 - **A city helps.** If the owner has a colony of over 1,500 people in the system, each stage takes 25% less time. This rests on the stages of the [colony plan](colonisation.md#4-life-in-a-colony).
-- The hull itself has no job fee. Its components have the usual one.
+- The hull itself has no job fee. Its components have the usual one: 5% a step, or 2.5% at the pilot's own station.
 - Limits: one Leviathan, two class 5 ships and four class 4 ships a pilot, built or in building.
 
 Class 4+ ships are not crates and cannot be sold. Their components and heavy parts can.
@@ -286,25 +287,33 @@ Class 3 is lost like today's ships, with insurance. From class 4:
 2. You wake in a hangar ship beside it, or, without one, in a Vesper at Cradle.
 3. The wreck stays where it is, for as long as it takes. Only you can use it, and the map shows it.
 4. **Bring it home** in one of two ways. Fly there with 5% of its components, which gets it going at a quarter of its hull. Or pay a tow to the nearest Dry Dock or Great Slip: 1% of the ship's ore value and 20 cr a light year.
-5. **Restore it** with another 10% of its components. Fitted parts drop to 70% condition, and wear is repaired as usual.
+5. **Restore it** with another 10% of its components. Fitted parts that can wear drop to 70% condition, and maintenance parts restore them as usual. Drives keep their range, tanks their size and wards their protection.
 
 | | Rampart | Monolith | Leviathan |
 |---|---|---|---|
-| Ore value of the 15% | 26,500 | 89,600 | 298,000 |
+| Ore value of the 15% | 26,500 | 91,600 | 304,000 |
 
 There is no insurance from class 4 up. Goods are used up instead of credits created, and losing a ship on purpose earns nothing.
 
 ## Effect on the economy
 
-| Goes out | Alone, up to a Leviathan |
-|---|---|
-| Ship research | 894,000 cr |
-| Job fees on the components of one ship of each class | about 420,000 cr |
-| Job fees on their parts | about 170,000 cr |
-| Crew, tiles, slip | about 110,000 cr |
-| Fuel and wages | Depends on flying: about 2,000 cr for a capital jump |
+| Goes out | Alone, up to a Leviathan | All made at your own station |
+|---|---|---|
+| Ship research | 894,000 cr | 894,000 cr |
+| Job fees, one ship of each big class with its parts | 555,000 cr | 278,000 cr |
+| Crew, tiles, slip | about 110,000 cr | about 110,000 cr |
+| **Before fuel and wages** | **about 1,560,000 cr** | **about 1,280,000 cr** |
 
-That is about **1.6 million cr of the 1.8 million** a lone pilot sells in 180 hours, by the late game plan's estimate. It is tight. Skipping a ship of each lower class saves about 140,000 cr. The production plan's ledger has the last word, and the first numbers to lower are the fees.
+The fees come from the production plan. Its simulation has a lone pilot at 2 hours a day paying for everything up to the Leviathan after about **146 hours**. That leaves 34 hours of income, about 300,000 cr, before the 180-hour target.
+
+**Fuel and wages fit in that.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 180:
+
+| | Hours flown | Wages | Fuel |
+|---|---|---|---|
+| Rampart, from hour 65 to 110 | 23 | 3,500 cr | 21,000 cr |
+| Monolith, from hour 110 to 180 | 35 | 14,000 cr | 65,000 cr |
+
+About 104,000 cr in all, and less along relay roads. Wages look high beside an AI ship's 60 cr an hour, but they stop when you stop flying, and an AI ship earns all day. A Leviathan at 900 cr an hour costs a tenth of what a pilot sells in an hour at the lowest allowance.
 
 - It is the largest sink in the game, and it uses goods as well as credits, for tier III builders, haulers and miners of rare ore.
 - A bigger hold does not raise what the exchange pays.
@@ -369,7 +378,7 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 
 | Plan | Need |
 |---|---|
-| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 4 maintenance parts restore what 1 does on a small part. A check of the whole ledger above. |
+| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 4 maintenance parts restore what 1 does on a small part. Only flying time counts, and range, tanks and hazard protection never wear. |
 | Late game | Tiers 4 to 7 in the tree. Strongholds sized for capital ships and for groups of small ones, using the pilot counts above. Whether raids can draw in a big ship. |
 | Living colonies | Crew taken from a colony's population, the city bonus on building time, NPC stations that allow mooring, and the crew and supplies table for expeditions. |
 | Launch | The load tests of steps 9 and 10, and deletion texts that name ships and building sites. |
@@ -383,4 +392,4 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 | Slow ships are boring to steer | Speeds stay high enough to cross a fight in seconds. If a phone test of step 8 is dull, turning gets faster before anything else is built. |
 | People feel they must own one | No ordinary goal needs class 4 or above, and rides and helping are free. |
 | A ship without a pilot is the largest change to the server | It comes alone, in step 7, before any ship depends on it. |
-| The numbers are guesses | Every one of them sits in the shared data files, and nothing depends on an exact value. |
+| Most numbers are guesses | Every one of them sits in the shared data files, and nothing depends on an exact value. |
