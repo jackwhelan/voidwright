@@ -1,6 +1,6 @@
 # Plan: one set of rules for solo and online
 
-[Back to overview](README.md). **Step 1 is built** as a test that players can try. The rest is not.
+[Back to overview](README.md). **Steps 1 to 4 are built**: "Play offline" runs the server's rules. Removing the old copy is not.
 
 **Decided by Jack, 2026-12-30:** keep the present technology (Go, PostgreSQL, TypeScript and Capacitor), and let solo run the server's rules instead of its own copy.
 
@@ -50,17 +50,17 @@ On a development computer, in Chromium, on 30 December 2026:
 
 For anyone, or any Claude, continuing without the earlier conversation. Written 30 December 2026.
 
-**State.** Step 1 is in [pull request 53](https://github.com/jackwhelan/voidwright/pull/53). Next is step 2, which needs Jack to try the new mode on a phone. The old solo is untouched and still opens from "Play offline", so until step 5 every rule change must still be made in both `src/sim-core/` and `server/internal/sim/`.
+**State.** The trial came with [pull request 53](https://github.com/jackwhelan/voidwright/pull/53). Jack played it on 30 December 2026 and said it "works great". The pull request that brought this text makes it the real offline mode. Next is step 5. Until that is done, every rule change must still be made in both `src/sim-core/` and `server/internal/sim/`.
 
 **Build and run**
 
 ```bash
 npm ci
 npm run build:solo   # writes public/solo/rules.bin and go.js, needs Go or Docker
-npm run dev          # then choose "Try the new offline mode"
+npm run dev          # then choose "Play offline"
 ```
 
-- Run `build:solo` again after any change under `server/`, then restart `npm run dev`: the button only appears if the files were there when it started.
+- Run `build:solo` again after any change under `server/`, then restart `npm run dev`: without the files, "Play offline" opens the old mode.
 - `public/solo/` is not in git. `npm run build` and `npm run android` make it themselves.
 - Tests: `npm test`, and `go vet ./...` and `go test ./...` in `server/`. The ones for this are `server/internal/solo/solo_test.go`, `server/internal/sim/solo_test.go`, `server/internal/store/local_test.go` and `tests/solo-transport.test.ts`.
 - To look at a save, open the browser's developer tools: IndexedDB, `voidwright-solo`, `save`. Each key is one player, system, station or world value, as JSON.
@@ -70,43 +70,45 @@ npm run dev          # then choose "Try the new offline mode"
 | Where | What |
 |---|---|
 | Chromium on a development computer | Starting, flying, mining, pause, 2× speed, leaving and coming back, a reload, resetting the save, 3 days away, a second tab, no network |
-| Go and TypeScript tests | Saving and continuing, the 8-hour limit, broken saves, commands between players |
-| Android emulator | `android/smoke-test.sh` opens the mode in the packaged app. See the result of the "Android App" workflow. |
-| **Not tried** | A real phone, Safari or any iPhone, the Docker way of building, the live website, and long play: colonies, stations, AI fleets, fights and nests in the new mode |
+| Go and TypeScript tests | Saving and continuing, a station, outpost and AI miner after a restart, the 8-hour limit, broken saves, commands between players |
+| Chromium again, for the switch | A broken save and one from an old map, starting again, the old game's link, a server that is down, a browser that lacks what the rules need |
+| Jack's phone | The trial version. Jack didn't say which phone, or answer the questions about heat and saving one by one. |
+| Android emulator | `android/smoke-test.sh` plays offline in the packaged app, and fails if that isn't on the server's rules |
+| **Not tried** | Safari or any iPhone, a phone about 5 years old, the Docker way of building, the live website, and the screens for colonies, stations, fights and nests in long solo play |
 
 **Known problems**
 
-- The website gets the mode only if the machine that builds it has Go or Docker. Nobody has checked that machine. If the button is missing after `voidwright-update`, look for "The new offline mode is left out" in its output.
-- A save that can't be read, or one from an older galaxy map, stops the mode from opening, and there is no button to start again. Until there is, clear the site's data, which also erases the old solo save.
+- The website gets the new rules only if the machine that builds it has Go or Docker. Nobody has checked that machine. If not, `voidwright-update` prints "Solo will use its old copy of the rules". **Settle this before step 5**, which removes that copy.
+- A save that can't be opened is kept in the same IndexedDB table under `set-aside`, and only the last one. Nothing in the game reads it back.
 - If the browser kills the game suddenly, up to 10 seconds of flight are lost. Trades and other changes are saved within about 3 seconds.
 - Every push to `main` that changes `server/internal/` now publishes a new Android version, because the app contains those rules.
 
 ## Steps
 
-1. **A test beside the old mode** (built). "Try the new offline mode" in the main menu, with its own save.
-2. **Phone check.** Jack plays it on a Galaxy S25 Ultra: start time, smoothness, heat, and whether progress survives closing the app. Then a phone about 5 years old, and Safari on an iPhone.
-3. **Close the gaps** below.
-4. **Switch.** "Play offline" opens the new mode, and the old one goes.
-5. **Remove the copy.** `simulation.ts` alone is 4,300 lines. What the map and menus use to show routes, prices and previews stays in TypeScript, and the shared scenario test shrinks to those formulas.
+1. **A test beside the old mode** (built).
+2. **Phone check** (done by Jack for one phone). A phone about 5 years old and Safari on an iPhone are left, for the [launch plan](launch.md#step-5-phones).
+3. **Close the gaps** (built).
+4. **Switch** (built). "Play offline" opens the new mode. A device with an old game shows "Open your old offline game".
+5. **Remove the copy.** First replace the empty game behind the main menu (`showBackdrop` in `app.ts`), which is still the old engine. Then remove the old mode and its link, and move the tests that play through `VoidwrightSim` to Go where Go lacks them. `simulation.ts` alone is 4,300 lines. What the map and menus use to show routes, prices and previews stays in TypeScript, and the shared scenario test shrinks to those formulas.
 
-Steps 2 to 5 come before the next big gameplay phase, because each phase built first adds to what must be moved.
+Step 5 comes before the next big gameplay phase, because each phase built first adds to what must be moved.
 
-## Gaps before the switch
+## Gaps
 
-| Gap | Proposal |
+| Gap | Answer |
 |---|---|
-| **Old solo saves** | *Open.* Start fresh, or convert them. Phase 6 starts a fresh world in any case, so converting would help only until then. |
-| A save that can't be read | The new mode refuses to open it and says so. It needs a "start again" button that keeps a copy, as the old mode has. |
-| A redrawn galaxy | The same button |
-| Nests go back to sleep after 2 minutes, as online, not at once | Keep the online rule |
-| The single-file build (`npm run build:single`) | It can't hold the new mode. Drop that build, or pack the rules into it. |
-| Simulated traders for solo ([production](production.md)) | Built in Go, where the simulator's scripted players already are |
-| Browsers from before 2023 | Safari older than 16.4 can't unpack the rules. Say so in the menu. |
+| **Old solo saves** | *Waiting for Jack.* Built as a fresh start, with a link to the old game, because phase 6 starts a fresh world in any case. Converting can still be added before step 5. |
+| A save that can't be read | Built. The menu says so and offers a new game, which sets the old save aside. |
+| A redrawn galaxy | The same (built) |
+| Nests go back to sleep after 2 minutes, as online, not at once | The online rule stays |
+| The single-file build (`npm run build:single`) | It still plays the old copy. Step 5 must drop that build, or pack the rules into it. |
+| Simulated traders for solo ([production](production.md)) | Later, in Go, where the simulator's scripted players already are |
+| Browsers from before 2023 | Safari older than 16.4 can't unpack the rules. It gets the old mode, and after step 5 a message. |
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
-| Slow or hot on older phones | Step 2 decides, before anything is removed. Solo needs far less work than the server does, as only one system is busy. |
+| Slow or hot on older phones | Try one before step 5 if possible. Solo needs far less work than the server does, as only one system is busy. |
 | Players can cheat in solo by changing their save | Already true today. Solo and online never mix. |
-| The website's server has neither Go nor Docker | The build then leaves the new mode out and says so. The Android build fails instead. |
+| The website's server has neither Go nor Docker | Solo then falls back to the old copy, and the build says so. The Android build fails instead. |

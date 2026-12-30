@@ -165,6 +165,16 @@ export class LocalSimTransport implements SimTransport {
   }
 }
 
+/** Whether this device has a game from the old offline mode with more than a minute played. */
+export function hasPlayedOldSolo(): boolean {
+  try {
+    const save = JSON.parse(window.localStorage.getItem(SAVE_STORAGE_KEY) ?? 'null') as { simTime?: number } | null;
+    return (save?.simTime ?? 0) >= 60;
+  } catch {
+    return false;
+  }
+}
+
 const chartedSets = new WeakMap<object, Set<string>>();
 
 /** The list rarely changes, so it is not turned into a set again for every update. */

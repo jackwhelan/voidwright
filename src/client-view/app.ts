@@ -89,6 +89,7 @@ import {
   deleteAccount,
   guestTokenKey,
   loadSession,
+  hasPlayedOldSolo,
   LocalSimTransport,
   RemoteWsTransport,
   SAVE_STORAGE_KEY,
@@ -97,7 +98,7 @@ import {
   saveSession,
   type SimTransport,
 } from './transport';
-import { HAS_SOLO_RULES, SoloRulesTransport } from './solo-transport';
+import { canRunSoloRules, SoloRulesTransport } from './solo-transport';
 
 type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
@@ -144,8 +145,10 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
+  /** Whether the old offline mode is being played, and not only standing behind the main menu. */
+  private oldSoloOpen = false;
   private saveNotice = ''; // for the main menu, the next time it opens
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloTrial: HAS_SOLO_RULES };
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
@@ -229,7 +232,7 @@ export class VoidwrightApp {
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
-    this.transport = this.loadSoloTransport(worldSeed);
+    this.transport = new LocalSimTransport(worldSeed); // only the backdrop of the main menu
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
     this.mpState = createInitialMpUiState();
 
@@ -305,7 +308,7 @@ export class VoidwrightApp {
 
   private persistSave(): void {
     this.transport.save?.();
-    if (this.transport.mode !== 'solo' || !this.transport.exportSaveData) return;
+    if (!this.oldSoloOpen || this.transport.mode !== 'solo' || !this.transport.exportSaveData) return;
     try {
       window.localStorage.setItem(SAVE_STORAGE_KEY, this.transport.exportSaveData());
     } catch {
@@ -650,6 +653,7 @@ export class VoidwrightApp {
 
   private enterShard(session: SavedSession): void {
     this.persistSave();
+    this.oldSoloOpen = false;
     const fallback = this.transport.getSnapshot();
     this.transport.disconnect?.();
 
@@ -669,7 +673,7 @@ export class VoidwrightApp {
     };
     ws.onWelcome = () => this.closeStart();
     ws.onRejected = () => {
-      this.returnToSolo();
+      this.showBackdrop();
       this.signOut('Your sign-in is no longer valid. Please sign in again.');
     };
     this.transport = ws;
@@ -687,20 +691,34 @@ export class VoidwrightApp {
     this.openStart('', true);
   }
 
-  /** Starts solo on the server's rules, which has a save of its own. */
-  private enterSoloTrial(): void {
+  /** Opens the offline game. With startAgain, a save that could not be read is set aside for a new one. */
+  private playSolo(startAgain = false): void {
+    if (this.blockLeavingCombat()) return;
+    if (this.transport instanceof SoloRulesTransport) {
+      this.closeStart();
+      return;
+    }
+    if (!canRunSoloRules()) {
+      this.playOldSolo();
+      return;
+    }
     this.persistSave();
+    this.oldSoloOpen = false;
     const fallback = this.transport.getSnapshot();
     this.transport.disconnect?.();
-    const solo = new SoloRulesTransport(this.worldSeed, fallback);
+    const solo = new SoloRulesTransport(this.worldSeed, fallback, startAgain);
     solo.onError = (msg) => this.showToast(msg, 'warn');
-    solo.onFailed = (msg) => {
+    solo.onFailed = (msg, unreadable) => {
       if (this.transport !== solo) return;
-      this.returnToSolo();
+      this.showBackdrop();
+      this.start.soloUnreadable = unreadable;
       this.openStart(msg);
     };
     solo.onWelcome = () => {
       if (this.transport !== solo) return;
+      this.start.soloUnreadable = false;
+      console.info("Offline game started on the server's rules"); // android/smoke-test.sh looks for this
+      void navigator.storage?.persist?.(); // asks the browser not to clear the save when space runs low
       this.empireState = createInitialEmpireState(solo.getSnapshot().currentSystemId);
       this.showFreshGame();
       this.closeStart();
@@ -713,7 +731,7 @@ export class VoidwrightApp {
   private signOut(message = ''): void {
     if (this.blockLeavingCombat()) return;
     saveSession(null);
-    if (this.transport.mode === 'multiplayer') this.returnToSolo();
+    if (this.transport.mode === 'multiplayer') this.showBackdrop();
     this.mpState.statusMsg = message || 'Signed out.';
     this.openMenu(message);
   }
@@ -738,7 +756,7 @@ export class VoidwrightApp {
   private openMenu(message = ''): void {
     if (this.blockLeavingCombat()) return;
     this.persistSave();
-    if (this.transport.mode === 'multiplayer') this.returnToSolo();
+    if (this.transport.mode === 'multiplayer') this.showBackdrop();
     if (this.combat.active) this.combat.leave();
     this.closeMpModal();
     this.openStart(message);
@@ -764,7 +782,7 @@ export class VoidwrightApp {
   private renderStart(): void {
     const body = document.getElementById('start-body');
     if (!body || !this.start.open) return;
-    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp) + (this.renderer.art.works ? '' : PLAIN_SHAPES_NOTE);
+    body.innerHTML = renderStartHtml({ ...this.start, oldSolo: canRunSoloRules() && hasPlayedOldSolo() }, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp) + (this.renderer.art.works ? '' : PLAIN_SHAPES_NOTE);
     body.querySelector('#start-continue')?.addEventListener('click', () => {
       const session = loadSession();
       if (session) this.enterShard(session);
@@ -784,14 +802,9 @@ export class VoidwrightApp {
       e.preventDefault();
       void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
     });
-    body.querySelector('#start-offline')?.addEventListener('click', () => {
-      if (!(this.transport instanceof LocalSimTransport)) this.returnToSolo();
-      this.closeStart();
-    });
-    body.querySelector('#start-trial')?.addEventListener('click', () => {
-      if (this.transport instanceof SoloRulesTransport) this.closeStart();
-      else this.enterSoloTrial();
-    });
+    body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
+    body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo(true));
+    body.querySelector('#start-old-solo')?.addEventListener('click', () => this.playOldSolo());
   }
 
   /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
@@ -824,15 +837,34 @@ export class VoidwrightApp {
     return this.transport instanceof RemoteWsTransport ? this.transport : null;
   }
 
-  private returnToSolo(): void {
-    if (this.blockLeavingCombat()) return;
+  /** Leaves a game for the empty one that stands behind the main menu. */
+  private showBackdrop(): void {
     this.transport.disconnect?.();
-    this.transport = this.loadSoloTransport(this.worldSeed);
+    this.oldSoloOpen = false;
+    this.openLocal(new LocalSimTransport(this.worldSeed));
+  }
+
+  /** The offline mode from before solo ran the server's rules. */
+  private playOldSolo(): void {
+    if (!this.oldSoloOpen) {
+      this.persistSave();
+      this.transport.disconnect?.();
+      this.openLocal(this.loadSoloTransport(this.worldSeed));
+      this.oldSoloOpen = true;
+    }
+    this.closeStart();
+    if (this.saveNotice) this.showToast(this.saveNotice, 'warn');
+    this.saveNotice = '';
+  }
+
+  private openLocal(local: LocalSimTransport): void {
+    this.transport = local;
+    this.empireState = createInitialEmpireState(local.getSnapshot().currentSystemId);
     if (this.stationTab === 'orders') {
       this.stationTab = 'market';
       this.syncStationTabActive();
     }
-    this.mpState.statusMsg = 'Returned to Solo Offline mode.';
+    this.mpState.statusMsg = '';
     this.showFreshGame();
   }
 
@@ -1857,7 +1889,7 @@ export class VoidwrightApp {
     const modePill = document.getElementById('btn-mode-pill');
     if (modePill) {
       if (!isMp) {
-        modePill.textContent = this.transport instanceof SoloRulesTransport ? 'SOLO TEST' : 'SOLO';
+        modePill.textContent = this.oldSoloOpen && canRunSoloRules() ? 'OLD SOLO' : 'SOLO';
         modePill.className = 'vw-mode-pill mode-solo';
       } else if (this.combatSecondsLeft() > 0) {
         modePill.textContent = `${isNarrow ? 'COMBAT' : 'IN COMBAT'} · ${this.combatSecondsLeft()}s`;
@@ -2221,7 +2253,7 @@ export class VoidwrightApp {
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
-    body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.returnToSolo());
+    body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
       this.audio.toggleMute();
       this.renderMpModal(true);
@@ -2299,7 +2331,8 @@ export class VoidwrightApp {
       this.mpState.resetArmed = false;
       this.closeMobileSheet();
       this.closeMpModal();
-      this.enterSoloTrial();
+      this.showBackdrop();
+      this.playSolo();
       return;
     }
     try {
