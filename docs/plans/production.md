@@ -1,6 +1,6 @@
 # Plan: production
 
-[Back to overview](README.md). Phase **5**. **Steps 1 and 2 are built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+[Back to overview](README.md). Phase **5**. **Steps 1 and 2 are built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. **The remaining steps have plans of their own:** [wear, wards and very rare ores](wear-and-wards.md), [markets and simulated traders](markets.md), and [the ledger](ledger.md), which holds all shared prices. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
 
 ## Goals
 
@@ -66,6 +66,9 @@ Very rare ores are placed with the server's secret, not the map seed, so nobody 
 | Hull frame | 4 plate, 4 Carbon, 1 glass | 224 |
 | Circuitry | 2 glass, 1 Cobalt | 167 |
 | Maintenance parts (makes 2) | 1 plate, 1 circuitry, 1 Carbon | 209 |
+| Keel section ([big ships](shipyard.md)) | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 |
+| Main reactor | 8 reactor cells, 2 grav coils, 10 coolant | 10,572 |
+| Armour belt | 36 alloy, 4 heavy frames | 8,596 |
 | Power unit | 1 fusion core, 1 circuitry | 515 |
 | Heavy frame | 1 hull frame, 2 alloy | 574 |
 | Reactor cell | 1 power unit, 2 Thorium | 935 |
@@ -86,6 +89,17 @@ Very rare ores are placed with the server's secret, not the map seed, so nobody 
 | **Voidglass ward** | 12 Voidglass, 4 grav coils, 6 heavy frames | 19,228 | new |
 | **Neutronium ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 | new |
 
+**Colony supplies**, with living colonies. The [colony plan](colonisation.md) drafted these, and their values add up:
+
+| Supply | Made from | Value each |
+|---|---|---|
+| Life support (makes 4) | 2 coolant, 1 glass, 1 plate | 52 |
+| Consumer goods (makes 3) | 1 circuitry, 1 plate, 1 glass | 85 |
+| Medicine (makes 2) | 2 biosamples, 4 food, 1 coolant | 120 |
+| Luxuries | 2 biosamples, 4 food, 1 Cobalt, 1 glass | 290 |
+
+Food is worth 25 and biosamples 60. Component Assembly unlocks the first two, and living colonies the others.
+
 Other tier II modules get recipes in the same style. Tier IV modules still come from Hive cores and a tier III module.
 
 The exchange does not buy refined goods, components or modules. Making things is for yourself or other players, so it adds no new credits.
@@ -100,7 +114,7 @@ The exchange does not buy refined goods, components or modules. Making things is
 | **Shipyard** tile | Hulls | Fast |
 
 - Goods come from your hold and your warehouse in that system. Finished ones go to the warehouse.
-- Everything is paid for at the start, including a job fee of about 15% of the ore value.
+- Everything is paid for at the start, including a job fee. It is 5% of the value at each step, so about 15% of the ore value in all. **Proposed:** half of that at a station you own, see [the ledger](ledger.md#prices-for-making-things).
 - Each player has their own line in each place, with up to 3 jobs waiting, so nobody can block anyone.
 - Jobs finish while you are offline, like research.
 - Owners of public stations can add a fee of up to 10%, which gives a well-placed factory customers.
@@ -108,23 +122,11 @@ The exchange does not buy refined goods, components or modules. Making things is
 
 ## Wards
 
-A seventh slot, empty at first. It only adds to the hazard rating.
-
-| Ward | Hazard rating | Meridian with shield III | Other hulls with shield III |
-|---|---|---|---|
-| None | – | 3 | 2 |
-| Voidglass | +1 | **4** | 3 |
-| Neutronium | +2 | **5** | 4 |
-
-The Meridian stays the only ship that is safe everywhere. The other hulls gain room to follow it.
+The full plan is in [wear, wards and very rare ores](wear-and-wards.md#wards). A ward only adds to the hazard rating: Voidglass 1, Neutronium 2. With both shield III and the right ward, the Meridian reaches hazard 5 and other small hulls hazard 4.
 
 ## Wear
 
-- Tier II and higher modules lose about 1% of their performance for each hour of flying, down to 70%. Starter modules and hulls never wear.
-- One maintenance part restores 5% of one module, at any shop. With **Field Repairs** you can do it anywhere.
-- Hazard ratings never wear, so nobody dies in the outer arms because of upkeep.
-- Each AI ship uses 1 part for every 2 hours of work. Without parts it works at 70%, and never stops.
-- A warning shows at 80%, and one button restores everything.
+The full plan is in [the same place](wear-and-wards.md#wear). In short: tier II parts and above lose 1% an hour of flying, down to 70%, and one maintenance part gives back 5%. Range, fuel and hazard protection never wear, so nobody is stranded or killed by it. AI ships use 1 part for every 4 hours of work.
 
 ## Insurance
 
@@ -166,9 +168,11 @@ Each step is playable and released by itself.
 
 1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
 2. (Done) **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance. The four tier III weapons have recipes of their own, close to the one above.
-3. **Wear**: maintenance parts for ships and AI fleets.
-4. **Wards**: the 3 very rare ores, their hints, and both wards.
-5. **Simulated traders** for solo and quiet servers, if building alone turns out too lonely.
+3. **Wear**: maintenance parts for ships and AI fleets, with cheaper AI ship upkeep. [Plan](wear-and-wards.md#build-steps).
+4. **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [Plan](wear-and-wards.md#build-steps).
+5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
+
+Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, ledger 2 with wear, guest gift limit, wards, ledger 3, haul contracts, public works.
 
 Cradle stops selling in the same release that adds the recipes, never before.
 
@@ -193,7 +197,7 @@ After step 2, over 30 days:
 
 **A Meridian took 16 to 24 hours at first.** Most of that went into Industrial Data for the research, at about 75 an hour of mining, so the five projects after Basic Refining now take 150 instead of 460, and less survey and combat data.
 
-**The tier III drive is still slower than planned.** Grav-Forging kept its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
+**The tier III drive is still slower than planned.** Cheaper Grav-Forging and faster relics bring it to 2 to 6 hours in a test, see [the ledger](ledger.md#relics-and-grav-forging). Grav-Forging kept its usual price, 340 Industrial Data, 60 Precursor Data and a relic, and pilots now reach it with less data saved up. From the start of the game, the drive comes as soon as before or sooner.
 
 The scripted players do not sell crates to each other yet, so the third target is not measured.
 
