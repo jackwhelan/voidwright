@@ -1,0 +1,395 @@
+# Plan: bigger ships, up to capital ships
+
+[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Not built.**
+
+## Decided by Jack
+
+On 2026-12-30:
+
+| Question | Decision |
+|---|---|
+| Should there be bigger ships? | **Yes, in a later phase**: "a long research tree with higher tiers of ships", so that "the very late game ships can be massive ships like star destroyers in star wars". |
+| Can one player build the biggest ships alone? | **Yes, but friends make it faster.** One owner, and anyone can bring parts to the building site. |
+| What happens to a beaten cruiser or capital ship? | **It is crippled, and you recover it**, for about 15% of its parts. |
+| What are the biggest ships for? | **Destroying Hive strongholds**, which the late game plan designs. |
+| Who flies and fights? | **One captain, and friends ride along.** An AI crew does the rest. Gunner seats for friends could be added later. |
+
+**Everything else here is a proposal**, including names, classes and all numbers. Only the total cost has been simulated, by the production plan. Fights have not. Ore values were worked out from today's recipes. Star Wars is an inspiration for the scale only: names and designs are our own.
+
+## Goals
+
+1. Each class feels different to fly, and is worth working towards for its own sake.
+2. A big ship is a place as well as a weapon: friends dock on it and set out from it.
+3. Small ships never become useless. A flagship captain still flies them every day.
+4. Everything works alone, in solo and on a phone.
+5. No goal of the ordinary game needs a cruiser or larger.
+
+## The classes
+
+Lengths are in the game's units. Today's ships are all 39 long, a Hive carrier is about 96 across, and an average planet is drawn 120 to 200 wide.
+
+| Class | Ship | Role | Length | Hull | Shield, with its usual parts | Speed | Turning, rad/s | Hold |
+|---|---|---|---|---|---|---|---|---|
+| 1–2 | Vesper to Meridian, Freighter | [Today's ships](shipyard.md) | 39–48 | 120–340 | up to 360 | 130–220 | 2.2–4.5 | 60–160 m³ |
+| 3 Frigate | **Halberd** | Fighting | 70 | 900 | 720 | 170 | 2.6 | 140 |
+| 3 Frigate | **Auger** | Mining | 74 | 750 | 540 | 140 | 2.0 | 320 |
+| 4 Cruiser | **Rampart** | Fighting at the front | 120 | 2,400 | 1,500 | 115 | 1.2 | 300 |
+| 4 Cruiser | **Caravan** | Flying factory and supply ship | 130 | 1,800 | 1,200 | 95 | 0.9 | 1,200 |
+| 5 Capital | **Monolith** | Battleship | 220 | 7,000 | 3,400 | 80 | 0.6 | 500 |
+| 5 Capital | **Haven** | Carrier and mobile home | 230 | 5,000 | 2,900 | 75 | 0.5 | 1,500 |
+| 6 Flagship | **Leviathan** | Both, and the end of the road | 340 | 16,000 | 7,000 | 60 | 0.35 | 1,200 |
+
+Speeds stay useful: the slowest crosses 430 units, the usual arrival distance, in about 7 seconds, and turns round in 9.
+
+| Ship | Weapon places | Bays | Hangar | Pilots who can dock | Crew | Shield recharge a second |
+|---|---|---|---|---|---|---|
+| Halberd | 5 mounts, +65% damage | 5 | – | – | – | 30 |
+| Auger | 4 mounts, mines twice as fast | 6 | – | – | – | 24 |
+| Rampart | 2 batteries | 6 heavy | – | – | 40 | 45 |
+| Caravan | 1 battery | 10 heavy | 1 | 2 | 60 | 35 |
+| Monolith | 3 batteries | 8 heavy | 1 | 2 | 250 | 70 |
+| Haven | 1 battery | 12 heavy | 3 | 6 | 200 | 60 |
+| Leviathan | 5 batteries | 14 heavy | 2 | 4 | 600 | 110 |
+
+Recharge drops to a quarter for 4 seconds after a hit, as for every ship.
+
+**Looks.** All belong to the thick, stepped "Ironclad" family of today's ships, and none is a plain wedge. The Halberd has a long split bow, the Auger two drill arms, the Rampart a broad armoured prow, the Caravan rows of round tanks, the Monolith a tall central block, the Haven an open deck between two hulls, and the Leviathan three hulls joined by bridges. Size shows in small windows, finer plates and slow running lights.
+
+## Cost and time
+
+Three new components, made in an Assembly Plant:
+
+| Component | Made from | Ore value | Size | Time |
+|---|---|---|---|---|
+| **Keel section** | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 | 40 m³ | 20 min |
+| **Main reactor** | 8 reactor cells, 2 grav coils, 10 coolant | 10,572 | 30 m³ | 30 min |
+| **Armour belt** | 36 alloy, 4 heavy frames | 8,596 | 30 m³ | 20 min |
+
+| Ship | Made from | Ore value | Time in the yard | Reached after, playing alone |
+|---|---|---|---|---|
+| Halberd | 4 keel sections, 1 reactor, 50 alloy | 58,000 | 12 h | 40 h |
+| Auger | 4 keel sections, 1 reactor, 20 circuitry | 53,000 | 12 h | 40 h |
+| Rampart | 12 keel sections, 3 reactors, 160 alloy | 177,000 | 36 h | 65 h |
+| Caravan | 14 keel sections, 2 reactors, 40 circuitry | 164,000 | 36 h | 65 h |
+| Monolith | 36 keel sections, 10 reactors, 16 belts, 4 Neutronium | 611,000 | 4 days | 110 h |
+| Haven | 44 keel sections, 10 reactors, 6 belts, 2 Neutronium | 595,000 | 4 days | 110 h |
+| **Leviathan** | 120 keel sections, 36 reactors, 50 belts, 12 Neutronium | 2,030,000 | 10 days | 180 h |
+
+- The hours are agreed with the late game plan. 180 hours is about three months at 2 hours a day.
+- Parts cost extra: about 96,000 cr of ore for a Halberd, 270,000 for a Rampart, 320,000 to 350,000 for a capital ship and 540,000 for a Leviathan. Heavy parts move from ship to ship, so most of it is paid once.
+- You may skip a class. Research needs the projects below it, not the ships.
+
+**What sets the pace is not the common ore.** A Kestrel with a tier III laser digs about 13,000 units an hour while a vein lasts, so a Leviathan's 100,000 m³ of ore is roughly 8 hours of pure mining. The real brakes are:
+
+- **Rare ore.** A Leviathan needs 1,056 Thorium, about 40 veins that take a day to refill, and 12 Neutronium, about 3 veins of 3 to 6. Only about 1 system in 100 has any, all of them past 350 LY, so finding it is a journey of its own.
+- **Research data**, at about 75 Industrial Data an hour of mining.
+- **Credits** for research and job fees.
+- **Hauling**, which is what friends and Caravans are good for.
+
+## Heavy parts
+
+Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, batteries and bay parts are **heavy**. They come in one tier, made from several tier III parts of the same kind, so tier III builders keep customers. They wear at half the normal rate, 0.5% an hour of flying.
+
+| Heavy part | Made from | Ore value | Gives |
+|---|---|---|---|
+| Heavy drive | 3 Drive III, 1 main reactor | 40,600 | Jumps 55 LY |
+| Heavy shield | 3 Shield III, 1 main reactor | 37,300 | 1,200 shield, times the chassis: 1.25 Rampart, 1 Caravan, 2.8 Monolith, 2.4 Haven, 5.8 Leviathan. Hazard rating 2. |
+| Battery | 3 weapons III of one type, 1 main reactor | about 40,000 | 160 damage a second, 1.6 times the range of that weapon III |
+| Heavy hold | 4 Cargo hold III, 4 circuitry | 16,300 | +275 m³ |
+| Heavy tank | 4 Tank III, 4 circuitry | 16,500 | +1,500 fuel |
+| Heavy armour | 4 Armour III, 4 circuitry | 17,400 | +700 hull |
+| Heavy booster | 4 Shield booster III, 4 circuitry | 19,500 | +500 shield |
+
+- A scanner stays an ordinary part, and so does a ward, which takes one bay.
+- Extra parts of a kind give less, [as on small ships](shipyard.md#rules).
+- Class 5 and 6 hulls add 1 to the hazard rating, like the Meridian, so with a Neutronium ward they are safe everywhere. The Meridian stays the only **small** ship that is. Classes 3 and 4 add nothing and stop at hazard 4.
+
+**Why 55 LY.** With a jump range of 40 LY only 209 systems can be reached without relays, and with 53 LY 17,381. A big ship that is stuck near home is no fun, and its owner can already cross the galaxy in a Meridian, so this opens nothing early.
+
+## Ship research
+
+A branch of its own at the end of Shipwright, called **Great Yards**. It is open to everyone and does not count towards the 2 of 6 doctrines. The late game plan places its projects at tiers 4 to 7.
+
+| # | Project | Tier | Credits | Data | Relics | Time | Unlocks |
+|---|---|---|---|---|---|---|---|
+| 1 | Freight Hull Yards | 3 | 14,000 | 60 Industrial | – | 2 h | Freighter |
+| 2 | Sectional Hulls | 4 | 30,000 | 300 Industrial | – | 8 h | Keel sections and main reactors |
+| 3 | Frigate Keels | 4 | 40,000 | 200 Industrial, 200 Combat | – | 8 h | **Halberd, Auger** |
+| 4 | Dry Docks | 4 | 30,000 | 400 Industrial | – | 8 h | The Dry Dock tile |
+| 5 | Heavy Drives | 4 | 35,000 | 100 Industrial, 300 Survey | – | 8 h | Heavy drive, tank and hold |
+| 6 | Heavy Batteries | 4 | 35,000 | 400 Combat | – | 8 h | Batteries, heavy shield, armour and booster |
+| 7 | Cruiser Keels | 5 | 70,000 | 500 Industrial, 200 Combat | 1 | 16 h | **Rampart, Caravan** |
+| 8 | Hangar Decks | 5 | 60,000 | 300 Industrial, 300 Survey | – | 16 h | Hangars and docking aboard |
+| 9 | Great Slips | 5 | 60,000 | 600 Industrial | – | 16 h | The Great Slip |
+| 10 | Belt Armour | 5 | 60,000 | 300 Combat, 100 Precursor | – | 16 h | Armour belts |
+| 11 | Capital Keels | 6 | 110,000 | 900 Industrial, 60 Precursor | 2, and 4 Hive cores | 24 h | **Monolith, Haven** |
+| 12 | Grand Reactors | 6 | 90,000 | 600 Industrial, 60 Precursor | – | 24 h | Leviathan's power plant |
+| 13 | Fleet Command | 6 | 80,000 | 800 Combat | – | 24 h | Your AI escorts fly with you |
+| 14 | The Leviathan | 7 | 180,000 | 1,500 Industrial, 150 Precursor | 2, and 12 Hive cores | 72 h | **Leviathan** |
+
+Each needs the one above it, except that 4, 5 and 6 can be done in any order, and so can 8, 9 and 10, and 12 and 13. Project 2 needs Grav-Forging and Explorer Hull Yards.
+
+Three also need a project from another branch, as the late game plan asks. All three are tier 4 and open to every pilot, not doctrines:
+
+| Project | Also needs | Why |
+|---|---|---|
+| Cruiser Keels | Deep Wards | A cruiser is meant for hazard 4 |
+| Capital Keels | Siege Shielding | A capital ship is meant for strongholds |
+| The Leviathan | Precursor Slipstream Matrix | Its drive has to move the largest hull there is |
+
+Their cost is not in the total below.
+
+Total: **894,000 cr, 5 relics** (6 with Grav-Forging's), 16 Hive cores and about 10 days of research time.
+
+## Building one
+
+**Fun in it:** the ship grows in front of you and everyone who flies past, over days.
+
+| Class | Built in |
+|---|---|
+| 3 | A Shipyard Bay, or a rented line at Cradle at half speed |
+| 4 | A **Dry Dock**, a new station tile: 25,000 cr, 60 alloy, 4 power, one a station |
+| 5 and 6 | A **Great Slip**, an extension under a station that uses no tile: 40,000 cr, 4 keel sections, 6 power, one a station |
+
+1. The owner **lays the keel** at a station with room. A station builds one class 4+ ship at a time, and its owner may let others use it for a fee of up to 10%.
+2. The ship is built in stages. Each stage asks for its share of the parts, then takes its share of the time.
+
+| Stage | Share of parts | Share of time | What you see |
+|---|---|---|---|
+| Keel | A quarter of the keel sections | 25% | A bare spine |
+| Frames | The other keel sections, circuitry | 35% | Ribs, then plates |
+| Power | Main reactors | 20% | Lights come on |
+| Armour | Belts, alloy and Neutronium | 15% | The finished shape |
+| Launch | Nothing | 5% | A launch everyone in the system can watch |
+
+- **Parts go straight from a hold into the site**, a load at a time, so the 2,000 m³ limit of a warehouse does not matter. A Leviathan's parts fill about 7,400 m³.
+- **Anyone can help.** The owner can open the site to all. A visitor sees what is missing and gives it. Helpers' names stay on the ship's page for good. To pay for parts, the owner uses ordinary buy orders at the station's market.
+- A site never expires, and a stage goes on while its owner is offline. Taking a site down returns every part that was put in.
+- **A city helps.** If the owner has a colony of over 1,500 people in the system, each stage takes 25% less time. This rests on the stages of the [colony plan](colonisation.md#4-life-in-a-colony).
+- The hull itself has no job fee. Its components have the usual one: 5% a step, or 2.5% at the pilot's own station.
+- Limits: one Leviathan, two class 5 ships and four class 4 ships a pilot, built or in building.
+
+Class 4+ ships are not crates and cannot be sold. Their components and heavy parts can.
+
+## Where a big ship is
+
+Small ships stay as they are: board any you own at any shipyard. **A class 4+ ship is somewhere.** It has a system and a place, shows on your map, and you go to it.
+
+- **It moors instead of docking.** Close to any station, a **Moor** button lays it alongside, and a shuttle does the rest. Moored counts as docked: safe, with the station's market, fuel and workshop. NPC stations allow it too.
+- Repairs work wherever they work today. Fitting heavy parts needs a Dry Dock or a Great Slip.
+- **Leaving it.** Board another ship from its hangar, or at a station while moored. An empty ship away from a station goes dark: drones ignore it, nothing harms it, and it does nothing. It can wait for months.
+- In a crowded system each client draws at most 3 moored big ships at a station, and a number for the rest.
+
+## Travelling
+
+| | Class 3 | Class 4 | Class 5 | Class 6 |
+|---|---|---|---|---|
+| Fuel for a light year, against today | 1.3 times | 2 times | 4 times | 6 times |
+| Built-in fuel | 420 | 1,500 | 3,000 | 4,500 |
+| Fuel for a 55 LY jump | – | 462 (924 cr) | 924 (1,848 cr) | 1,386 (2,772 cr) |
+| Charging a jump | 1.2 s | 4 s | 10 s | 20 s |
+| Crew wages, for each hour in flight | – | 150 cr | 400 cr | 900 cr |
+
+- Big ships use jump relays like anyone, for the same toll and 35% of the fuel. Roads therefore matter more to a captain, and captains matter to relay owners.
+- Fuel is worth making on the way: 77 Deuterium cover a Leviathan's jump. Caravans can fill other ships from their own tanks.
+- Wages stop while you are moored, away from the ship or offline. If you cannot pay, the ship flies on at 70% of its speed, damage and recharge. There is never a debt.
+- **Crew** is a number, not a list of people. It is hired once, for 50 cr a head at any market, or for nothing from your own colonies, whose population drops by as many. Nobody dies with a ship: the crew takes the lifeboats and is still yours.
+
+## Flying one, on a phone too
+
+Class 3 flies like today's ships. From class 4 the ship no longer turns to where you aim.
+
+| Control | Phone | Computer |
+|---|---|---|
+| Heading and speed | Left thumbstick. Letting go keeps the course. | `W` `A` `S` `D` |
+| Stop | A **Stop** button by the stick | `X` |
+| Aim the batteries | Right thumbstick, or tap a target to follow it | Mouse, or click |
+| Fire | Push the stick, or the **Fire** button while following | Left button |
+| **Brace** | Button | `1` |
+| **Launch** | Button | `2` |
+
+- **Batteries turn slowly**, 40 degrees a second. A faint line shows where they point now, and a bright one where they are going. They fire only once lined up, all together or, by a switch, one after another.
+- **Brace:** for 6 seconds the ship takes half damage and cannot fire. Then it needs 30 seconds. That is the answer to a big warning beam, which this ship cannot dodge.
+- **Point defence** fires by itself at drones and missiles within 220 of the hull: 30 damage a second for class 4, 60 for class 5, 100 for class 6. This does not break the rule that idle ships only fire back, because it is far too weak to win a fight of its class.
+- **Screen.** The combat view already zooms out to 0.5. There a Leviathan is 170 pixels long, under half the width of a phone held upright. At the closest normal zoom it would not fit, so the camera's nearest zoom depends on the length of the ship.
+- Buttons sit above the thumbsticks, at least 44 pixels wide. Brace and Launch are the only new ones. Hangar, fuel and crew are on a **Bridge** tab.
+
+## Fighting
+
+**Heavy batteries are for big targets.**
+
+| Target | Damage of a battery |
+|---|---|
+| Small: under 20 in radius, which is every drone except the Sentinel and the carrier | 35% |
+| Sentinels and Hive carriers | 100% |
+| Things that cannot move, such as strongholds | 200% |
+
+Damage a second against a pylon of 12,000 hull and 40% armour, the size the late game plan uses for Hive strongholds, with railguns that ignore armour and hit hulls 30% harder:
+
+| Ship | On paper | On the pylon | Time for one pylon |
+|---|---|---|---|
+| Aegis, 4 guns | 152 | 198 | 61 s |
+| Halberd | 190 | 247 | 49 s |
+| Rampart | 270 | 702 | 17 s |
+| Monolith | 360 | 936 | 13 s |
+| Leviathan | 476 | 1,238 | 10 s |
+
+The paper figures include the bonus of the chassis: 1.25 for the Rampart, 1.45 for the Monolith and 1.7 for the Leviathan. Caravan and Haven have none. These are perfect hits, before shields and defenders.
+
+**How the small ships stay needed**
+
+- A Leviathan costs about 30 times as much as a fully fitted Aegis but does 3 times its damage to moving targets. It wins by lasting, and by bringing others.
+- Small drones get under its guns. It wants escorts: friends, its own hangar or AI ships.
+- Landing on planets, mining by hand, wrecks, derelicts and convoys need a ship of class 1 to 3. The Auger mines, and nothing larger does.
+- Fuel and wages cost more than a small derelict or bounty pays.
+
+**Big ships count for more.** Nests, convoys and later strongholds grow with the number of pilots. A ship counts as this many: class 3 1.5, class 4 2.5, class 5 4, class 6 6. A Leviathan alone therefore meets a nest carrier 2.35 times as tough. Rewards stay one share for each pilot.
+
+**Drones** keep their distance from the hull, not from its centre. Otherwise a drone circling at 80 would fly through a ship 340 long. Hits, mines and beams use the ship's real outline: a line along its length with a width.
+
+**The Hive notices** (step 10). While a class 5 or 6 ship is in flight outside the Core, a *notice* meter rises, full after about 40 minutes. Then a Hive carrier with escorts comes for it, with 60 seconds' warning, using the ambush rules. Mooring, or jumping three times, lowers it. This gives captains fights of their size anywhere. It pays Combat Data and Aetherite but no Hive cores, or it would replace the nests.
+
+**Players still cannot attack each other.** Nothing here changes that.
+
+## A ship as a home
+
+What Caravan, Haven and Leviathan do for others is what makes them more than big guns.
+
+| Service | Caravan | Haven | Leviathan |
+|---|---|---|---|
+| Friends dock, and jump along | 2 | 6 | 4 |
+| Fuel and repairs for those aboard, from its own tanks and hold | Yes | Yes | Yes |
+| Making goods | Refinery and Assembly Plant, at station speed | – | Refinery |
+| Changing ordinary parts | – | Yes | Yes |
+| Waking here after losing a small ship | – | Yes | Yes |
+| Hangar | 1 small ship | 3 | 2 |
+
+- The captain chooses who may dock: nobody, chosen pilots or everyone.
+- **Launch** puts you in a ship from the hangar, and the big ship goes dark unless a friend is aboard to see it guarded. Services run only while the captain is online in the same system.
+- A friend aboard stays aboard when the captain logs out, and can leave in their own ship at any time. Nobody can be trapped: if the ship is crippled, all aboard are launched safely.
+- **Expeditions** with a crew of 3 a trip, as the living colonies plan needs:
+
+| Ship | Landers | Crew for trips | Supplies |
+|---|---|---|---|
+| Class 1 and 2 | 1 | 3 | 1 trip |
+| Freighter, class 3 | 1 | 6 | 2 trips |
+| Caravan, from its hangar ship | 1 | 12 | 6 trips |
+| Haven, from its hangar ships | 3 | 24 | 12 trips |
+| Leviathan, from its hangar ships | 2 | 24 | 12 trips |
+
+Rampart and Monolith bring none of their own. What supplies are, and how trips use them, belongs to that plan.
+
+## Losing one
+
+Class 3 is lost like today's ships, with insurance. From class 4:
+
+1. At no hull the ship is **crippled**, not destroyed. Drones leave it alone, its cargo spills as a wreck, and everyone aboard gets away.
+2. You wake in a hangar ship beside it, or, without one, in a Vesper at Cradle.
+3. The wreck stays where it is, for as long as it takes. Only you can use it, and the map shows it.
+4. **Bring it home** in one of two ways. Fly there with 5% of its components, which gets it going at a quarter of its hull. Or pay a tow to the nearest Dry Dock or Great Slip: 1% of the ship's ore value and 20 cr a light year.
+5. **Restore it** with another 10% of its components. Fitted parts that can wear drop to 70% condition, and maintenance parts restore them as usual. Drives keep their range, tanks their size and wards their protection.
+
+| | Rampart | Monolith | Leviathan |
+|---|---|---|---|
+| Ore value of the 15% | 26,500 | 91,600 | 304,000 |
+
+There is no insurance from class 4 up. Goods are used up instead of credits created, and losing a ship on purpose earns nothing.
+
+## Effect on the economy
+
+| Goes out | Alone, up to a Leviathan | All made at your own station |
+|---|---|---|
+| Ship research | 894,000 cr | 894,000 cr |
+| Job fees, one ship of each big class with its parts | 549,000 cr | 275,000 cr |
+| Crew, tiles, slip | about 110,000 cr | about 110,000 cr |
+| **Before fuel and wages** | **about 1,550,000 cr** | **about 1,280,000 cr** |
+
+The fees come from the production plan. Its simulation has a lone pilot at 2 hours a day paying for everything up to the Leviathan after about **146 hours**. That leaves 34 hours of income, about 300,000 cr, before the 180-hour target.
+
+**Fuel and wages fit in that.** A captain who flies a big ship for half of their hours, with one full jump an hour, pays by hour 180:
+
+| | Hours flown | Wages | Fuel |
+|---|---|---|---|
+| Rampart, from hour 65 to 110 | 23 | 3,500 cr | 21,000 cr |
+| Monolith, from hour 110 to 180 | 35 | 14,000 cr | 65,000 cr |
+
+About 104,000 cr in all, and less along relay roads. Wages look high beside an AI ship's 60 cr an hour, but they stop when you stop flying, and an AI ship earns all day. A Leviathan at 900 cr an hour costs a tenth of what a pilot sells in an hour at the lowest allowance.
+
+- It is the largest sink in the game, and it uses goods as well as credits, for tier III builders, haulers and miners of rare ore.
+- A bigger hold does not raise what the exchange pays.
+- **Casual players** lose nothing. Nothing gets harder or dearer for class 1 and 2, nobody can be attacked, and a player with an hour a week can help at a building site or ride along in a friend's Haven.
+
+## Solo and server
+
+The rules are the same. In solo, "friends" are missing: docking places stay empty, and helping at a site is not shown. The Leviathan stays possible because nothing needs a second pilot. Simulated traders, if production builds them, may sell components.
+
+## Drawing them
+
+- **One picture, turned.** A picture 768 pixels wide takes 2.4 MB. Drawn like today's ships at high quality, in 36 directions, one Leviathan would take 85 MB of a 128 MB store, and more once damaged. Classes 4 to 6 therefore use 12 directions and two damage looks: 28 MB for each look at high, 7 MB at medium.
+- **Batteries and bays are small pictures laid on top.** They turn by themselves, and any fitting works without a new hull picture. Class 1 to 3 keep their fittings in the picture.
+- Pictures of the biggest ships are drawn over several frames, while a plain outline stands in.
+- Large ships throw no more than twice the sparks of a small one. Crippled ships, building sites and dark ships are still pictures.
+- Phones without a graphics chip get outlines, as today.
+
+## Server and data
+
+- **Load.** A pilot's big ship is still one ship. Outline tests cost a little more than circle tests. A battery fires one joint shot. Drones near a hull use the same steps as now.
+- **A ship without its pilot** is new: today a ship exists only as its pilot. Dark, moored and crippled ships become a `vessels` list in each system, `{ id, owner, chassis, x, y, state, mounts, bays }`. They have no moves to work out, and are sent once on arrival.
+- **Aboard** is a kind of docking. `dockedStationId` may name a vessel. When its captain jumps, everyone aboard jumps in the same step, saved together, so a restart cannot split them.
+- `ships` entries from the [first part](shipyard.md#data) gain `systemId`, `x`, `y`, `state`, `fuel`, `cargo` and `crew`, because a big ship keeps its hold when you leave it.
+- Building sites are stored with the station: `{ owner, chassis, stage, given, secLeft, open, helpers }`. If the station is taken down or its owner's account is deleted, a site belonging to someone else moves to Cradle's slip.
+- If a pilot deletes their account, their ships and sites are erased. Pilots aboard are launched, and their names go from helper lists.
+- **No new world is needed.** Nothing changes the map. All fields are additions with safe defaults, so classes 5 and 6 can arrive on a running server.
+
+| Command | Does |
+|---|---|
+| `LAY_KEEL { chassis, structureId }`, `GIVE_PARTS { siteId }`, `OPEN_SITE { siteId, open }`, `SCRAP_SITE { siteId }` | Building |
+| `MOOR { targetId }`, `LAUNCH_SHIP { shipId }`, `BOARD_VESSEL { vesselId }`, `LEAVE_VESSEL {}`, `SET_ACCESS { shipId, access }` | Moving between ships |
+| `HIRE_CREW { from }`, `BRACE {}`, `FOLLOW_TARGET { targetId }` | Flying |
+| `RECOVER_SHIP { shipId, tow }` | After a defeat |
+
+From class 4, `AIM` turns the batteries, and `MANUAL_THRUST` sets heading and speed.
+
+## Steps
+
+**Launch order, a proposal.** Jack decided that strangers join once production, ships and living colonies are done, and that the late game follows as updates. So steps 6 to 8 come **before launch**, and 9 and 10 arrive **with the late game**, which gives capital ships their purpose. Each step can be released alone.
+
+| Step | What is built, in order | Depends on | Tested by |
+|---|---|---|---|
+| **6. Frigates** | a. Ships of any length: outline for hits, drone distance, camera. b. Keel sections, main reactors, research 1 to 3. c. Halberd and Auger with models. | Shipyard steps 1 to 4 | Hit tests along the hull at 20 steps a second. The ladder test shows every ore can be reached with the ship before. Fights by scripted pilots. |
+| **7. Ships with a place** | a. The `vessels` list, mooring, dark ships. b. Dry Dock and building sites in stages. c. Helpers. | 6 | Restart in every state, with nothing lost or doubled. Two pilots giving the last part at once. Deleting the station's or the ship's owner. |
+| **8. Cruisers** | a. Bridge controls. b. Heavy parts, batteries, point defence, Brace. c. Fuel, crew, wages. d. Crippled ships. e. Rampart, then Caravan with its factory. | 7. Wards and wear from production. | A person on a phone wins a Sentinel fight with 200 ms delay. An idle Rampart loses to a hazard 3 group. Losing a ship on purpose never pays. |
+| **9. Capital ships** | a. Hangars, launching, docking aboard, jumping together. b. Great Slip, armour belts. c. Haven, then Monolith. d. Waking aboard. | 8, Neutronium, and the late game's strongholds for the Monolith | Six pilots aboard through a jump, a lost connection, a restart and a defeat. Two Havens and 30 pilots in one system. |
+| **10. The Leviathan** | a. Fleet Command. b. The Hive notices. c. Leviathan and its launch. | 9 | Load test: 5 Leviathans, 35 pilots and 40 drones. A year-old account loads. |
+
+The economy simulator gets a scripted captain in step 6, extended in each later step.
+
+| Check | Target |
+|---|---|
+| Hours alone to the first ship of classes 3, 4, 5 and 6 | 40, 65, 110 and 180, within 20% |
+| Share of a captain's income that fuel and wages take | 10–25% |
+| Growth in credits, last week, with captains | Lower than without them |
+| Leviathan alone at a deep nest | Wins more than half the time, in 3 to 6 minutes, and takes over a third of its hull in damage |
+| Same value in fitted Aegis ships against one Leviathan | The small ships win, if they are all flown well |
+| Full server update in the load test | Under 10 of the 50 ms |
+| Phone about 5 years old, medium quality, a Leviathan in a fight | 60 frames a second, 40 at worst |
+
+## What this needs from other plans
+
+| Plan | Need |
+|---|---|
+| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 0.5% an hour, half the normal rate, and 4 maintenance parts restore what 1 does on a small part. Only flying time counts, and range, tanks and hazard protection never wear. |
+| Late game | Tiers 4 to 7 in the tree. Strongholds sized for capital ships and for groups of small ones, using the pilot counts above. Whether raids can draw in a big ship. |
+| Living colonies | Crew taken from a colony's population, the city bonus on building time, NPC stations that allow mooring, and the crew and supplies table for expeditions. |
+| Launch | The load tests of steps 9 and 10, and deletion texts that name ships and building sites. |
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| Big ships make the rest of the game trivial | They cannot do small jobs, cost fuel and wages, and toughen the fights they join. The simulators check it before each release. |
+| Months of saving for a dull ship | Each class is useful on the way, and the Haven and Caravan are useful to others every day. Class 5 waits until there are targets for it. |
+| Slow ships are boring to steer | Speeds stay high enough to cross a fight in seconds. If a phone test of step 8 is dull, turning gets faster before anything else is built. |
+| People feel they must own one | No ordinary goal needs class 4 or above, and rides and helping are free. |
+| A ship without a pilot is the largest change to the server | It comes alone, in step 7, before any ship depends on it. |
+| Most numbers are guesses | Every one of them sits in the shared data files, and nothing depends on an exact value. |
