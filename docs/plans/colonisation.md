@@ -166,6 +166,6 @@ These are estimates, to be measured in step 1 and again in step 6:
 | It becomes a chore | Everything pauses after 8 hours away, stock lasts 5 days, and repeat orders and governors do the routine work. |
 | Too much for new players | A camp has 4 building places and one need. Each stage adds one or two ideas. |
 | Nobody sells supplies on a quiet server | NPC colonies and Cradle sell the first three at twice their value. |
-| Cities create too many credits | Wages follow the automatic allowance, and a city costs more in goods than it earns in wages. |
+| Cities create too many credits | Upkeep takes most of the wages, and [six cities](living-colonies.md#what-a-city-does-to-the-money-supply) roughly break even. Wages also follow the automatic allowance. |
 | Large maps feel empty | Regions, creatures and landmarks arrive with them or soon after. If step 4 feels empty in testing, giants wait for step 9. |
 | It is a very large phase | Each step stands alone, and stopping after step 6 still leaves a complete game. |

@@ -115,26 +115,36 @@ Its effect stays as built: 50% output and wages at 0, 100% at 71 and 120% at 100
 
 ## Wages
 
-**7 cr an hour for each 100 people**, as today, times morale, the planet and the Market Hall. A full city makes about 350 cr, or up to 550 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
+**4 cr an hour for each 100 people** (7 today), times morale, the planet and the Market Hall. A full city makes about 200 cr, or up to 315 with everything right. All colony wages also move with the [automatic allowance](economy.md#1-cap-the-money-supply), between 50% and 200%.
 
-**Upkeep** comes out of wages before you get them: 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city. A governor adds 40. It never takes more than the wages, so there is no debt.
+**Upkeep** comes out of wages before you get them: 1 cr an hour for each building level, so 10 for a new settlement, 40 for a level 2 town and 108 for a full city.
 
-A city therefore pays in what it **makes**: ore, food, research data and faster factories.
+- **Each colony after your first adds 15%** to the upkeep of all of them: 115% with two, 175% with six.
+- A governor adds 40 cr an hour, which does not rise.
+- Together they never take more than the wages, so there is no debt and a colony never drains your wallet.
+
+**Outposts and colonies never pay twice.** Founding a colony turns an outpost into one. From then on it pays building upkeep only, and is not counted as an outpost. Jack is deciding whether outposts cost 60 cr an hour each after a pilot's first two. If so, colonies neither pay that fee nor use up one of the two free places.
+
+So a city does not make you rich in credits. It pays in what it **makes**: ore, food, research data and faster factories.
 
 ### What a city does to the money supply
 
-| | Credits |
-|---|---|
-| Buildings and stages, over about two weeks | -235,000 |
-| Wages in the same two weeks, before upkeep | +9,000 |
-| A grand project | -150,000 |
-| Finished city, each 10-hour day: wages | +3,500, up to +5,500 |
-| Upkeep and governor | -1,500 |
-| Market fees on supplies, about 4% | -200 |
-| **Left each day** | **+1,800 to +3,800** |
+At the normal allowance, with a colony running 10 hours a day:
 
-- One city takes 60 to 130 days to put back what it took out, and about twice as long with a grand project. Supplies bought from NPCs take out up to twice their value on top.
-- Six finished cities would create 11,000 to 23,000 cr a day, which is too much to ignore. The levers are three single numbers in the data files: wages for each 100 people, upkeep for each level, and what NPC colonies may pay. The [production plan](production.md) checks them together in one ledger, and may lower them.
+| | Your only city | Six cities |
+|---|---|---|
+| Buildings and stages, once | -235,000 | -1,410,000 |
+| Wages while it grows, over two weeks | +5,000 | +30,000 |
+| A grand project each, once | -150,000 | -900,000 |
+| Each day: wages | +2,000 to +3,150 | +12,000 to +18,900 |
+| Each day: upkeep and governors | -1,480 | -12,000 to -13,740 |
+| Each day: market fees on supplies, about 4% | -200 | -1,200 |
+| **Left each day** | **+320 to +1,470** | **-1,200 to +3,960** |
+
+- **One city** takes from 160 days, with everything right, to about 2 years to put back what it took out. **Six cities** take a year at best, and in the ordinary case never do. Cities take credits out of the game for good.
+- With the allowance at its lowest, wages halve and upkeep takes nearly all of them.
+- Supplies come on top: about 4,600 cr of goods a day for a full city. Those credits go to other pilots, or out of the game if bought from an NPC. A city that makes nothing useful is a loss, so its mines, farms and factories have to earn its keep.
+- The levers are single numbers in the data files: wages for each 100 people, upkeep for each level, the 15%, and what NPC colonies may pay. These values come from the production plan's shared ledger.
 
 ## Events
 
@@ -155,7 +165,7 @@ Events come every 10 to 20 running hours from Town on, not 5 to 10, because larg
 Both need Colony Specialisation research.
 
 - **Speciality**, from Town: mining, farming, industry, science or trade. That group gives 25% more and the others 10% less. Changing it costs 5,000 cr and takes a day.
-- **Governor**, from Town: three candidates, each with a strength and a flaw, such as "+15% food, dislikes factories". Pay is 40 cr an hour.
+- **Governor**, from Town: three candidates, each with a strength and a flaw, such as "+15% food, dislikes factories". Pay is 40 cr an hour, out of [wages](#wages).
 - **Standing orders** for a governor: answer events safely, boldly or up to a price, keep supplies stocked, and move workers. The colony then only calls for you on a stage change or a shortage.
 
 ## Grand projects
@@ -179,7 +189,8 @@ The late game plan sets when raids come, how strong they are, what they take and
 
 - **Defence level, 0 to 3:** the levels of its Turrets added together, up to 3. Each level is worth 3 defence points in a raid. One level 3 Turret and three level 1 Turrets count the same.
 - **Wards** go into a level 3 Storm Shield. A Voidglass ward is worth 4 points and a Neutronium ward 9, besides cancelling hazard levels. A colony at hazard 4 or 5 therefore needs both: Turrets for raids, and the Storm Shield for the hazard and the ward.
-- **Damage** slows the whole colony by 25% or 50% until it is repaired, and never below half. No building is singled out or lost, and people, supplies, stage and grand projects are safe.
+- **What a raid takes:** up to 25% of the stored ore. While you are away, Jack decided on **at most 3 raids for each absence**, so an undefended colony can lose up to 58% of its ore. Supplies, food, people, buildings, stage and grand projects are safe.
+- **Damage** slows the whole colony by 25% or 50% until it is repaired. Several raids don't add up: 50% is the worst, and one repair fixes everything. Slower work never causes a shortage by itself, because farms feeding their own colony are not slowed.
 - **On the ground,** smoke, scorch marks and dark windows show on buildings near the edge. Everyone can see them, and they go when the colony is repaired.
 - The colony sheet shows its points against the strongest raid its system can get, with what to build if it falls short.
 
