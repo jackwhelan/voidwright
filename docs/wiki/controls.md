@@ -76,4 +76,8 @@ Under **Graphics** you can choose:
 - **Quality**: Low, Medium or High. **Automatic** picks one for your device, and lowers it if the game runs slowly. Try **Low** if your phone gets hot.
 - **Less shaking and flashing**: no camera shake, and softer explosions and jumps. It starts switched on if your device asks for reduced motion.
 
-If your device cannot draw the detailed pictures, the game shows plain shapes instead. Everything else works the same.
+The detailed pictures need your device's graphics card. If the browser is not using it, the game shows plain shapes and says so on the main menu. Everything else works the same. To fix it on a computer:
+
+1. Open the browser's settings and search for "acceleration".
+2. Turn on **graphics acceleration** or **hardware acceleration**.
+3. Close the browser completely and open it again.

@@ -65,7 +65,7 @@ import {
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { PLANET_ORBIT, describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet, moduleIcon } from './icons';
-import { GraphicsSettings, graphicsSettingsHtml } from './graphics-settings';
+import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
@@ -566,7 +566,7 @@ export class VoidwrightApp {
   private renderStart(): void {
     const body = document.getElementById('start-body');
     if (!body || !this.start.open) return;
-    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp);
+    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp) + (this.renderer.art.works ? '' : PLAIN_SHAPES_NOTE);
     body.querySelector('#start-continue')?.addEventListener('click', () => {
       const session = loadSession();
       if (session) this.enterShard(session);
