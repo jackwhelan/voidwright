@@ -1,0 +1,94 @@
+# Handover
+
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 21:20 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+
+Whoever finishes or starts a piece of work updates this page in the same pull request.
+
+## Where to look
+
+| For | Read |
+|---|---|
+| Rules for working in this repository, and the checks to run | [CLAUDE.md](../CLAUDE.md) |
+| All plans, the build order and Jack's 42 numbered decisions | [Plans](plans/README.md) |
+| What is in the game now | [Player wiki](wiki/README.md) |
+| Running the server, the Android app, and operator commands | [Deployment](DEPLOYMENT.md) |
+| How client and server talk | [Protocol](PROTOCOL.md) |
+
+## Where the game stands
+
+Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phases 5A, 6, 7 and 8 are planned in depth, and otherwise not started.
+
+The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
+
+## Open work
+
+| Work | State | What is left |
+|---|---|---|
+| **Plans' front page and this page**, [pull request 52](https://github.com/jackwhelan/voidwright/pull/52) | Documents only | Jack's OK to merge. Jack has not given it yet. |
+| **Solo on the server's rules**, [pull request 53](https://github.com/jackwhelan/voidwright/pull/53) | A trial mode is built beside the old solo. Jack agreed to merge it once the checks pass. | [Picking this up](plans/one-engine.md#picking-this-up) says what is built, tested and left. That page arrives with the pull request. No phone has been tried, and iPhone is untested. |
+| **A better economy simulator** | In progress, with no pull request when this was written. Look for a newer one on GitHub. Jack chose it as the first thing to build. | Scripted captains (big ships) and mayors (colonies) that pay the planned costs, then several runs of each case. It tests the prices in [the ledger](plans/ledger.md), where today's figures are single runs. |
+
+## What comes next
+
+Only the simulator's place at the front is Jack's choice. The rest of this order is Claude's proposal:
+
+1. Finish the simulator, and correct [the ledger](plans/ledger.md) with what it finds.
+2. Finish moving solo to [the server's rules](plans/one-engine.md), before the next big gameplay phase. Until then every rule must be written twice.
+3. [Ship slots](plans/shipyard.md#steps), step 1 of ship building, before [gear wear](plans/wear-and-wards.md#build-steps), so that wear is built once.
+4. The rest of production, then ship building, living colonies, launch and the late game, as in the [build order](plans/README.md#build-order).
+
+These wait for nothing and can be done at any time:
+
+- [Launch steps 1, 3 and 4](plans/launch.md): backups and alerts, moderation, and privacy. The public server has no automatic backups today.
+- Reporting for station names and contract titles, which is part of [launch step 3](plans/launch.md#step-3-moderation). Only chat can be reported now.
+- Load tests with realistic play: [issue 12](https://github.com/jackwhelan/voidwright/issues/12), planned in [launch step 2](plans/launch.md#step-2-load-tests).
+
+## What only Jack can do
+
+- **Keep safe copies of the server's `AUTH_SECRET`.** Without it, a restored database has different ground under every colony, and guests cannot sign in. See [backups](plans/launch.md#backups).
+- **Keep two safe copies of the Android signing key and its password.** Without them, players must uninstall the app to get a new version. See [the signing key](DEPLOYMENT.md#signing-key).
+- Try the new offline mode on a Galaxy S25 Ultra, the only phone the game has been tried on.
+- Open the store accounts and find testers, when the [app store plan](plans/app-stores.md#who-does-what-and-what-it-costs) gets there.
+
+Never put the value of a secret in the repository, a pull request or a chat.
+
+## Questions waiting for Jack
+
+- Merge pull request 52?
+- When the new offline mode replaces the old one, should old solo saves be converted or start fresh? Claude leans to fresh, because phase 6 starts a fresh world anyway.
+- The gaps under [Still to settle](plans/README.md#still-to-settle). None blocks the next steps.
+- The launch proposals: 13 and over, chat only for pilots with a password, reports answered within 24 hours, alerts to a private Discord channel, iPhone before iPad, and phone notifications without email.
+
+## Decided by Jack, or only proposed
+
+**The [decision list](plans/README.md#decisions-made) and anything marked "decided by Jack" is settled.** Everything else in the plans is Claude's proposal, and so is nearly every number. Change a proposal when a test shows a better value, and say so. Ask Jack before changing a decision.
+
+Said by Jack, and not on the plan pages as such:
+
+- Keep the present technology: Go, PostgreSQL, TypeScript and Capacitor. Solo should run the server's rules.
+- Players need no warning before changes, because the game is still in development.
+- Making the Meridian quicker to reach was agreed. The tier III drive is still slower than planned, and its fix is [planned, not built](plans/ledger.md#relics-and-grav-forging).
+
+Easily mistaken for decisions, but chosen by Claude:
+
+- Colony upkeep, the rising price of further colonies, governor margins, and how long a neglected colony lasts. Jack decided only that these things exist and what they should achieve.
+- The names, classes and numbers of big ships, and the budget for ship research.
+- Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
+- Raids 4 days apart while a player is away. Jack set the limits: 3 raids, 25% of the ore, and slower work until repaired.
+- Solo keeps the normal selling limit, and the daily adjustment measures what active players hold.
+- Stations of a deleted player stay public without an owner until NPCs are built.
+
+## Working with Jack
+
+- Jack prefers one question at a time, each with clear options, over a long list to approve.
+- Jack watches the usage of the Claude plan. Say so before starting several pieces of work at once.
+- Work arrives as pull requests. Merge one only when Jack has said yes to that one.
+- Deleting data, changing the live server and publishing to a store always need Jack's yes.
+
+## Known problems
+
+- **Growth in credits misses its target** of under 5% a week. The selling limit falls to its lowest by day 12, and players who own everything stop spending. A lower limit was [tried and made things swing](plans/README.md#the-automatic-allowance). The answer planned is more to spend on.
+- **The ledger's simulations came from a test copy of the simulator** that is not in the repository. The simulator work above is meant to replace it.
+- **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
+- **No phone about 5 years old has been tried**, although the graphics are meant for one.
+- Sign-ins never expire, and a new password does not end old ones. The Compose file opens port 8080 to every network. Fixes are in the [launch plan](plans/launch.md).
