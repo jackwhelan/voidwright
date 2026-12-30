@@ -1,4 +1,5 @@
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
+import { generateGalaxy, MAP_VERSION, starList } from '../sim-core/galaxy';
 import { VoidwrightSim } from '../sim-core/simulation';
 import type {
   ChatMessage,
@@ -172,11 +173,15 @@ export function hydrateWireSnapshot(
   const knownStars =
     Array.isArray(base.knownStars) && base.knownStars.length > 0
       ? base.knownStars
-      : fallbackStars ?? [];
+      : fallbackStars?.length || !base.worldSeed
+        ? fallbackStars ?? []
+        : starList(generateGalaxy(base.worldSeed));
   const clusters =
     Array.isArray(base.clusters) && base.clusters.length > 0
       ? base.clusters
-      : fallbackClusters ?? [];
+      : fallbackClusters?.length || !base.worldSeed
+        ? fallbackClusters ?? []
+        : generateGalaxy(base.worldSeed).clusters;
   return {
     ...base,
     knownStars,
@@ -368,8 +373,6 @@ export class RemoteWsTransport implements SimTransport {
     this.token = token;
     this.compress = compress;
     this.latestSnapshot = fallbackSnapshot;
-    if (fallbackSnapshot.knownStars.length > 0) this.cachedStars = fallbackSnapshot.knownStars;
-    if (fallbackSnapshot.clusters.length > 0) this.cachedClusters = fallbackSnapshot.clusters;
     this.playerDisplay = {
       systemId: fallbackSnapshot.currentSystemId,
       x: fallbackSnapshot.player.x,
@@ -437,7 +440,7 @@ export class RemoteWsTransport implements SimTransport {
     this.connectionState = this.reconnectAttempts > 0 ? 'reconnecting' : 'connecting';
     try {
       const sep = this.wsUrl.includes('?') ? '&' : '?';
-      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1${this.compress ? '&z=1' : ''}`;
+      const url = `${this.wsUrl}${sep}token=${encodeURIComponent(this.token)}&d=1&map=${MAP_VERSION}${this.compress ? '&z=1' : ''}`;
       const ws = new WebSocket(url);
       this.ws = ws;
       this.mirror = null;

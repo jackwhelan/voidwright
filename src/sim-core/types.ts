@@ -28,7 +28,7 @@ export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
 export type HazardType = 'NONE' | 'RADIATION' | 'GRAV_SHEAR' | 'ION_STORM';
 
-export type InsuranceTierId = 'none' | 'near_gulf' | 'deep_frontier' | 'uncharted_void';
+export type InsuranceTierId = 'none' | 'near_gulf' | 'deep_frontier' | 'uncharted_void' | 'outer_arms' | 'far_reaches';
 
 export interface ResourceDef {
   id: ResourceId;
@@ -38,6 +38,15 @@ export interface ResourceDef {
   keep?: boolean;
   /** Zones where AI miners can work it. */
   mineableIn: SecurityZone[];
+  /** Zones where any planet can hold some of it. */
+  groundIn?: SecurityZone[];
+  /** The share of systems with it in their belts, for each ring outside the Core. */
+  spread?: Record<Ring, number>;
+  /** The least and most units in an asteroid, near home and past the Frontier. */
+  vein?: [number, number];
+  farVein?: [number, number];
+  /** How long an empty vein takes to grow back. Without it, a few minutes. */
+  refillHours?: number;
   name: string;
   shortName: string;
   volumePerUnit: number;
@@ -120,7 +129,15 @@ export interface StarSystemDef {
   hasCoreStation: boolean;
   neighbors: string[]; // Intra-cluster star links
   seed: number;
+  region?: string; // none near Cradle
+  trait?: RegionTrait;
 }
+
+/** A band of the galaxy around Cradle Prime. */
+export type Ring = 'FRONTIER' | 'DEEP_VOID' | 'OUTER_ARMS' | 'FAR_REACHES';
+
+/** The character of a part of the outer galaxy. */
+export type RegionTrait = 'rich' | 'hive' | 'ruins' | 'stormy' | 'calm' | 'quiet';
 
 export interface ClusterSummary {
   id: string;
@@ -133,6 +150,8 @@ export interface ClusterSummary {
   security: SecurityZone;
   hazardLevel: number;
   starIds: string[];
+  region?: string;
+  trait?: RegionTrait;
 }
 
 export interface PlanetBody {
@@ -482,6 +501,7 @@ export interface SystemDelta {
   charted: boolean;
   firstChartedAt: number | null;
   asteroidAmounts: Record<string, number>;
+  asteroidsAt?: number; // Unix ms at which the amounts were right
   destroyedDroneIds: string[];
   salvagedDerelictIds: string[];
   returnedDerelictIds?: string[];
@@ -589,6 +609,8 @@ export interface ModularStructure {
   storage: Partial<Record<ResourceId, number>>;
   /** What the owner takes from sales between players here (multiplayer). */
   marketTaxPercent?: number;
+  /** How far the relay links. None for one built before links had a limit. */
+  relayRangeLY?: number;
 }
 
 export type ResearchId =

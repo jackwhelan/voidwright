@@ -156,6 +156,8 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Nobody in a simulation goes past the Deep Void, and looking through the whole galaxy is slow.
+	w.starList = slices.DeleteFunc(slices.Clone(w.starList), func(st catalog.StarSystemDef) bool { return st.DistanceLY > catalog.Rules.Galaxy.OuterLY })
 	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed)))}
 	w.now = func() time.Time { return time.Unix(int64(s.now), 0) }
 	for i := range opts.Players {
@@ -583,7 +585,10 @@ func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, want
 // system catches a belt up with the refill the server gives every system each 30 seconds.
 func (s *simulation) system(id string) *SystemInstance {
 	inst, cycle := s.w.ensureSystem(id), int(s.now/30)
-	for i := s.refilled[id]; i < cycle && universe.ReplenishSystemAsteroids(&inst.State, nil); i++ {
+	for i := s.refilled[id]; i < cycle; i++ {
+		if _, full := universe.ReplenishSystemAsteroids(&inst.State, nil, i+1); full {
+			break
+		}
 	}
 	s.refilled[id] = cycle
 	return inst
@@ -622,8 +627,8 @@ func (s *simulation) relicsIn(sysID string) int {
 
 func (s *simulation) relicsLeft() int {
 	n := 0
-	for id := range s.w.stars {
-		n += s.relicsIn(id)
+	for _, st := range s.w.starList {
+		n += s.relicsIn(st.ID)
 	}
 	return n
 }

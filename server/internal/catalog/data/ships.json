@@ -484,9 +484,23 @@
     {
       "id": "uncharted_void",
       "name": "Uncharted Void Syndicate Bond",
-      "unlimitedDistance": true,
+      "maxDistanceLY": 350,
       "premiumRate": 0.48,
-      "description": "Unlimited distance coverage across all Void Gulfs (48% of ship value)."
+      "description": "Covers hull & fitted modules through the whole Deep Void, up to 350 LY (48% of ship value)."
+    },
+    {
+      "id": "outer_arms",
+      "name": "Outer Arms Charter",
+      "maxDistanceLY": 1000,
+      "premiumRate": 0.7,
+      "description": "Covers hull & fitted modules up to 1,000 LY from Core (70% of ship value)."
+    },
+    {
+      "id": "far_reaches",
+      "name": "Far Reaches Pledge",
+      "unlimitedDistance": true,
+      "premiumRate": 0.9,
+      "description": "Covers hull & fitted modules at any distance, to the rim (90% of ship value)."
     }
   ],
   "fleetShips": [

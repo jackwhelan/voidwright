@@ -59,7 +59,7 @@ Before you go:
 - [ ] The hold is empty, since dying outside the Core leaves your cargo behind
 - [ ] You have insurance if losing the ship would hurt (**Service** tab)
 
-Frontier asteroids hold **Helion-3**, worth nine times as much as Ferrite. Bring it back to Cradle, where it sells above its base price. Drones patrol out here, so read [Combat](combat.md) first.
+Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much as Ferrite. Bring it back to Cradle, where it sells above its base price. That includes the closest, Boreal Relay. Caldera Vigil and Verge Relay have none. Drones patrol out here, so read [Combat](combat.md) first.
 
 ## 7. Build an income
 

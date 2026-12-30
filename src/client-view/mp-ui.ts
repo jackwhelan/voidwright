@@ -1,3 +1,5 @@
+import { starById, starsNear } from '../sim-core/galaxy';
+import { chartedStars } from './starmap';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
@@ -134,7 +136,7 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to trade on player order books.</p>';
 
   const here = snap.currentSystemId;
-  const systemName = (id: string) => snap.knownStars.find((s) => s.id === id)?.name ?? id;
+  const systemName = (id: string) => starById(snap.knownStars, id)?.name ?? id;
   const orderLine = (o: MarketOrder) =>
     `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side === 'buy' ? 'WANTED' : 'FOR SALE'}</strong>
           ${hasIcon(o.resourceId) ? icon(o.resourceId) : ''} ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
@@ -226,17 +228,25 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
 
 type ContractKind = ContractItem['kind'];
 
+/** Chart jobs offer the uncharted systems closest to you. */
+const CHART_JOB_LY = 200;
+const CHART_JOB_CHOICES = 100;
+
 /** Systems the server will accept as a target for this contract kind. */
 export function contractTargetStars(snap: SimStateSnapshot, kind: ContractKind): StarSystemDef[] {
   const publicDocks = new Set(
     (snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId),
   );
-  return snap.knownStars.filter((s) => {
-    const charted = snap.chartedSystemIds.has(s.id);
-    if (kind === 'chart') return !charted;
-    if (kind === 'haul') return charted && (s.hasCoreStation || publicDocks.has(s.id));
-    if (kind === 'bounty') return charted && s.security !== 'CORE';
-    return charted && s.id !== snap.currentSystemId;
+  if (kind === 'chart') {
+    const here = snap.activeSystem.star;
+    const near = starsNear(snap.knownStars, here.x, here.y, CHART_JOB_LY).filter((s) => !snap.chartedSystemIds.has(s.id));
+    return near.slice(0, CHART_JOB_CHOICES);
+  }
+  const charted = chartedStars(snap).sort((a, b) => a.distanceLY - b.distanceLY);
+  return charted.filter((s) => {
+    if (kind === 'haul') return (s.hasCoreStation || publicDocks.has(s.id));
+    if (kind === 'bounty') return s.security !== 'CORE';
+    return s.id !== snap.currentSystemId;
   });
 }
 

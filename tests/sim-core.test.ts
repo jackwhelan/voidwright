@@ -274,7 +274,7 @@ describe('Voidwright sim-core Phase 0 invariants', () => {
     expect(past?.leavingCoverage).toBe(true);
     expect(getInsuranceWarning(flying('aegis', 'near_gulf', at(30)), at(35))?.leavingCoverage).toBe(false);
     expect(getInsuranceWarning(flying('aegis', 'none'), at(20))?.message).toContain('No insurance');
-    expect(getInsuranceWarning(flying('aegis', 'uncharted_void'), at(500))).toBeNull();
+    expect(getInsuranceWarning(flying('aegis', 'far_reaches'), at(500))).toBeNull();
     expect(getInsuranceWarning(flying('aegis', 'none'), { ...frontier, security: 'CORE' })).toBeNull();
     // Nothing to lose in the free starter ship.
     expect(getInsuranceWarning(flying('vesper', 'none'), at(20))).toBeNull();

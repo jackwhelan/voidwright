@@ -1,11 +1,12 @@
 import { RULES } from './rules';
-import { RESOURCES } from './catalog';
+import { RESOURCE_LIST, RESOURCES } from './catalog';
 import { guards } from './drones';
 import { hashCoords, hashString, SeededRng } from './prng';
 import type {
   ActiveSystemState,
   AsteroidNode,
   ClusterSummary,
+  Ring,
   DerelictEntity,
   DroneEntity,
   HazardType,
@@ -29,7 +30,7 @@ const STAR_SUFFIXES = [
   'Anchor', 'Point', 'Vigil', 'Step', 'Crown', 'Watch',
 ];
 
-const CLUSTER_NAMES = [
+export const CLUSTER_NAMES = [
   'Vela Reach',
   'Ashen Drift',
   'Kestrel Rim',
@@ -47,6 +48,9 @@ const CLUSTER_NAMES = [
 const STAR_COLORS = ['#f4d58d', '#f6b36b', '#d9e6f2', '#9ec5e8', '#e88b6d'];
 const PLANET_COLORS = ['#7c8fa3', '#b8865b', '#56787e', '#9c6654', '#5c7c9e', '#8f7d64'];
 const PLANET_CLASSES = ['Rocky Barren', 'Silicate Rim', 'Cryo-Crust', 'Gas Dwarf', 'Iron Core', 'Tidal Arid'];
+
+/** How far apart clusters are. */
+export const CELL_LY = 54;
 
 export const CORE_HOME_SYSTEM_ID = 'core-0';
 
@@ -234,13 +238,12 @@ export function generateArchipelago(worldSeed: number, cellRadius = RULES.map.ce
   }
 
   // 3. Outer procedural archipelago macro-cells (truly infinite extensible grid)
-  const cellSizeLY = 54;
   for (let gx = -cellRadius; gx <= cellRadius; gx++) {
     for (let gy = -cellRadius; gy <= cellRadius; gy++) {
       if (gx === 0 && gy === 0) continue;
       const cellRng = new SeededRng(hashCoords(worldSeed, gx, gy, 991));
-      const centerX = gx * cellSizeLY + cellRng.range(-8, 8);
-      const centerY = gy * cellSizeLY + cellRng.range(-8, 8);
+      const centerX = gx * CELL_LY + cellRng.range(-8, 8);
+      const centerY = gy * CELL_LY + cellRng.range(-8, 8);
       const dist = Math.hypot(centerX, centerY);
       if (dist < 48) continue; // Keep clear Void Gulf around inner clusters
 
@@ -344,7 +347,7 @@ function generateCoreCluster(worldSeed: number): { stars: StarSystemDef[]; summa
   };
 }
 
-function generateClusterAt(
+export function generateClusterAt(
   worldSeed: number,
   clusterId: string,
   clusterName: string,
@@ -482,8 +485,107 @@ const RELIC_SALT_SENTINEL = 7718;
  * moves nothing else on the map.
  */
 function holdsRelics(star: StarSystemDef, i: number, salt: number): boolean {
-  const chance = (RULES.map.relicChance as Partial<Record<SecurityZone, number>>)[star.security] ?? 0;
+  const { relicChance, regionRelicChance } = RULES.map;
+  const chance = !star.trait
+    ? ((relicChance as Partial<Record<SecurityZone, number>>)[star.security] ?? 0)
+    : star.trait === 'ruins'
+      ? regionRelicChance.ruins
+      : regionRelicChance.other;
   return hashCoords(star.seed, i, 0, salt) / 4294967296 < chance;
+}
+
+const ORE_SALT = 7720;
+
+/** The band of the galaxy a system outside the Core lies in. */
+export function ringOf(star: StarSystemDef): Ring {
+  if (star.security === 'FRONTIER') return 'FRONTIER';
+  const { outerLY, farLY } = RULES.galaxy;
+  return star.distanceLY < outerLY ? 'DEEP_VOID' : star.distanceLY < farLY ? 'OUTER_ARMS' : 'FAR_REACHES';
+}
+
+/**
+ * The ores in a system's belts, dearest first. Each has its own roll, which leaves the system's
+ * random sequence alone.
+ */
+export function oresIn(star: StarSystemDef): ResourceId[] {
+  if (star.security === 'CORE') return ['deuterium', 'silicate', 'ferrite'];
+  const ring = ringOf(star);
+  const ores: ResourceId[] = [];
+  for (let i = RESOURCE_LIST.length - 1; i >= 0; i--) {
+    const def = RESOURCE_LIST[i];
+    const more = star.trait === 'rich' && def.refillHours ? RULES.map.richVeinMult : 1;
+    if (hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more) ores.push(def.id);
+  }
+  return ores;
+}
+
+/** Replaces what a planet would hold with ores its system has. */
+function groundOres(star: StarSystemDef, planet: number, first: ResourceId, second: ResourceId): [ResourceId, ResourceId] {
+  const ores = oresIn(star);
+  if (ores.length === 1) ores.push('ferrite'); // the ground holds iron anywhere
+  const pick = (id: ResourceId, other: ResourceId | null, slot: number): ResourceId => {
+    if (ores.includes(id) && id !== other) return id;
+    const choice = ores.filter((o) => o !== other);
+    return choice[hashCoords(star.seed, planet, slot, ORE_SALT + 1) % choice.length];
+  };
+  const primary = pick(first, null, 0);
+  return [primary, pick(second, primary, 1)];
+}
+
+export const REFILL_SEC = 30;
+
+/**
+ * How much of a slow vein comes back between two moments, in seconds. Short steps add up to the
+ * same as one long one.
+ */
+function grown(maxAmount: number, hours: number, from: number, to: number): number {
+  const perSec = maxAmount / (hours * 3600);
+  return Math.max(0, Math.floor(to * perSec) - Math.floor(from * perSec));
+}
+
+/**
+ * Grows belts back, and is called every 30 seconds; `cycle` counts the calls. Common ore comes back
+ * in a few minutes, up to two empty veins at a time, and dearer ore slowly.
+ */
+export function replenishBelt(sys: Pick<ActiveSystemState, 'star' | 'asteroids'>, miningId: string | null, cycle: number): void {
+  const existing = new Set<string>();
+  const slow = (a: AsteroidNode) => {
+    const hours = RESOURCES[a.resourceId].refillHours;
+    return hours ? grown(a.maxAmount, hours, (cycle - 1) * REFILL_SEC, cycle * REFILL_SEC) : null;
+  };
+  for (const a of sys.asteroids) {
+    existing.add(a.id);
+    if (a.id === miningId || a.amount >= a.maxAmount) continue;
+    a.amount = Math.min(a.maxAmount, a.amount + (slow(a) ?? Math.max(2, Math.round(a.maxAmount * RULES.map.beltRefillShare))));
+  }
+  let respawned = 0;
+  for (const fa of hydrateStarSystem(sys.star).asteroids) {
+    if (existing.has(fa.id)) continue;
+    let amount = slow(fa);
+    if (amount === null) {
+      if (respawned >= 2) continue;
+      respawned++;
+      amount = Math.min(fa.maxAmount, Math.max(12, Math.round(fa.maxAmount * 0.45)));
+    }
+    if (amount > 0) sys.asteroids.push({ ...fa, amount });
+  }
+}
+
+/** Adds what grew back while nobody kept count, to a system about to be loaded. */
+export function catchUpBelts(star: StarSystemDef, delta: SystemDelta | undefined, now: number): void {
+  if (!delta?.asteroidsAt || now <= delta.asteroidsAt) return;
+  const from = delta.asteroidsAt / 1000;
+  const to = now / 1000;
+  for (const a of hydrateStarSystem(star).asteroids) {
+    const left = delta.asteroidAmounts[a.id];
+    if (left === undefined) continue;
+    const hours = RESOURCES[a.resourceId].refillHours;
+    const add = hours
+      ? grown(a.maxAmount, hours, from, to)
+      : Math.round(a.maxAmount * RULES.map.beltRefillShare * Math.floor((to - from) / REFILL_SEC));
+    delta.asteroidAmounts[a.id] = Math.min(a.maxAmount, left + add);
+  }
+  delta.asteroidsAt = now;
 }
 
 /** Relics left to find in a system. */
@@ -521,11 +623,9 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
     const classification = rng.pick(PLANET_CLASSES);
 
     const planetRng = new SeededRng(hashString(`${star.seed}:planet:${i}`));
-    const { primaryResource, secondaryResource, richness } = derivePlanetResources(
-      star.security,
-      classification,
-      planetRng,
-    );
+    const derived = derivePlanetResources(star.security, classification, planetRng);
+    const { richness } = derived;
+    const [primaryResource, secondaryResource] = groundOres(star, i, derived.primaryResource, derived.secondaryResource);
 
     planets.push({
       id: `${star.id}-p${i}`,
@@ -555,15 +655,11 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
     });
   }
 
-  // Resource pool based on distance & zone
-  const beltResources: ResourceId[] =
-    star.security === 'CORE'
-      ? star.hasCoreStation
-        ? ['ferrite', 'ferrite', 'silicate', 'deuterium', 'silicate']
-        : ['ferrite', 'silicate', 'deuterium', 'deuterium', 'silicate']
-      : star.security === 'FRONTIER'
-        ? ['helion3', 'helion3', 'deuterium', 'silicate', 'helion3']
-        : ['aetherite', 'aetherite', 'helion3', 'deuterium', 'aetherite'];
+  const beltResources: ResourceId[] = star.hasCoreStation
+    ? ['ferrite', 'ferrite', 'silicate', 'deuterium', 'silicate']
+    : star.security === 'CORE'
+      ? ['ferrite', 'silicate', 'deuterium', 'deuterium', 'silicate']
+      : oresIn(star);
 
   const asteroidCount = star.hasCoreStation ? 6 : rng.int(5, 8);
   for (let i = 0; i < asteroidCount; i++) {
@@ -579,14 +675,13 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
         : (i / asteroidCount) * Math.PI * 2 + rng.range(-0.3, 0.3);
 
     const resId = beltResources[i % beltResources.length];
-    const maxAmount =
-      resId === 'aetherite'
-        ? rng.int(22, 36)
-        : resId === 'helion3'
-          ? rng.int(30, 48)
-          : rng.int(45, 75);
+    const def = RESOURCES[resId];
+    const vein = star.security === 'DEEP_VOID' ? def.farVein! : def.vein!;
+    const rolled = rng.int(vein[0], vein[1]);
+    const maxAmount = star.trait === 'rich' ? Math.round(rolled * RULES.map.richVeinMult) : rolled;
     const persistedAmount = delta?.asteroidAmounts[aid];
-    const amount = persistedAmount !== undefined ? persistedAmount : maxAmount;
+    const amount = Math.min(persistedAmount ?? maxAmount, maxAmount);
+    const radius = rng.range(13, 21); // drawn for empty veins too, so that nothing after them moves
 
     if (amount > 0) {
       asteroids.push({
@@ -595,7 +690,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
         resourceId: resId,
         x: Math.cos(angle) * beltRadius,
         y: Math.sin(angle) * beltRadius,
-        radius: rng.range(13, 21),
+        radius,
         amount,
         maxAmount,
       });

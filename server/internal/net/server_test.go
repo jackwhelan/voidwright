@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 func TestHTTPAndWebSocketGateway(t *testing.T) {
@@ -250,6 +252,18 @@ func TestAppsCanSignInAndCompress(t *testing.T) {
 		}
 		if _, data, err := conn.ReadMessage(); err != nil || !strings.Contains(string(data), `"type":"welcome"`) {
 			t.Fatalf("welcome with %q: %v", query, err)
+		}
+		_ = conn.Close()
+	}
+
+	// A client that makes this version of the map is not sent it.
+	for query, want := range map[string]bool{"": true, "&map=0": true, fmt.Sprintf("&map=%d", universe.MapVersion): false} {
+		conn, _, err := dialer.Dial(wsURL+guest["token"]+query, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, data, err := conn.ReadMessage(); err != nil || strings.Contains(string(data), `"knownStars"`) != want {
+			t.Fatalf("map with %q: %v, want sent %v", query, err, want)
 		}
 		_ = conn.Close()
 	}

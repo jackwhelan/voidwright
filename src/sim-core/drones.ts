@@ -64,7 +64,8 @@ export function guards(
   returnedIds: readonly string[] = [],
 ): DroneEntity[] {
   const rng = new SeededRng(hashCoords(star.seed, g, 0, GUARD_SALT));
-  const hazard = g === 0 ? Math.min(Math.max(star.hazardLevel, 1), 3) : 1;
+  const hive = star.trait === 'hive';
+  const hazard = Math.min(5, (g === 0 || hive ? Math.max(star.hazardLevel, 1) : 1) + (g === 0 && hive ? 1 : 0));
   return crew(rng, pickGroup(rng, DRONES.groups, hazard), `${star.id}-drn`, firstId, x, y, x, y).map((dr, i) => {
     if (dr.variant === 'sentinel' && !returnedIds.includes(dr.id) && holdsRelic(firstId + i)) dr.loot.relic = 1;
     return dr;

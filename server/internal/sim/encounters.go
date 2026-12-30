@@ -236,11 +236,11 @@ func (w *World) callSiteLocked(ps *PlayerSession) string {
 		busy[n.SystemID] = true
 	}
 	var sites []string
-	for _, s := range w.starList {
-		if !busy[s.ID] && s.Security == here.Security && math.Hypot(s.X-here.X, s.Y-here.Y) <= near {
+	w.starIndex.Near(here.X, here.Y, near, func(s catalog.StarSystemDef, _ float64) {
+		if !busy[s.ID] && s.Security == here.Security {
 			sites = append(sites, s.ID)
 		}
-	}
+	})
 	if len(sites) == 0 {
 		return ""
 	}

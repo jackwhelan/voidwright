@@ -794,6 +794,27 @@ body {
   padding-right: 2px;
 }
 
+.vw-star-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  margin-bottom: 4px;
+}
+.vw-star-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vw-route ol {
+  margin: 4px 0;
+  padding-left: 20px;
+  font-size: 12px;
+}
+.vw-route li {
+  margin: 2px 0;
+}
+
 .vw-contact-row {
   display: flex;
   align-items: center;

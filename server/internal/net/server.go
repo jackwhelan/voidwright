@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -19,6 +20,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 type Envelope struct {
@@ -64,6 +66,7 @@ type wsClient struct {
 	done     chan struct{} // closed on disconnect; send is never closed, as other goroutines may still enqueue
 	closed   atomic.Bool
 	feed     *sim.Feed   // for clients that ask for changes only; nil sends whole snapshots
+	hasMap   bool        // makes the map itself, so it is not sent one
 	ready    atomic.Bool // has been sent the welcome that changes build on
 }
 
@@ -394,6 +397,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.SetReadDeadline(time.Time{})
 	}
 
+	client.hasMap = r.URL.Query().Get("map") == strconv.Itoa(universe.MapVersion)
 	if r.URL.Query().Get("d") == "1" {
 		client.feed = &sim.Feed{PlayerID: client.playerID}
 	}
@@ -430,7 +434,7 @@ func (s *Server) snapshotJSON(playerID string, includeStatic bool) (json.RawMess
 }
 
 func (s *Server) sendWelcome(c *wsClient) {
-	snap, err := s.snapshotJSON(c.playerID, true)
+	snap, err := s.snapshotJSON(c.playerID, !c.hasMap)
 	if err != nil {
 		return
 	}
