@@ -224,7 +224,7 @@ A warning arrives: Hive drones will reach your mining colony in 20 minutes. You 
 
 | | You can lose | You can never lose |
 |---|---|---|
-| **Stored goods** | Up to 25% of the ore in the stores of one holding | Goods in warehouses, on ships or in transit. Relics, data, crates and components. |
+| **Stored goods** | Up to 25% of the ore in the stores of one holding | Goods in warehouses, on ships or in transit. Food and other supplies, relics, data, crates and components. |
 | **Work** | One holding works 25% or 50% slower until repaired | Research, building jobs, and the income of other holdings |
 | **Buildings** | Nothing | Upgrade levels, tiles, buildings, people, the colony itself |
 | **Services** | Nothing | Docking, markets and relays keep working for everyone |
@@ -254,6 +254,8 @@ Jack's rule is at most 3 raids for each absence. Everything else here is a propo
 - For a basic outpost, which fills its stores in a little over an hour, 58% is about 40 minutes of digging. One raid takes about 17 minutes.
 - With several holdings the raids spread out, because the same one is not hit twice in a row.
 - **Defences are never weakened by damage**, so a first lost raid does not make the next one worse. What is enough on the day you leave stays enough.
+
+**No raid causes a food shortage.** Farms that feed their own colony are not slowed by damage, and raids take ore, never food or other supplies.
 
 **Slower work does not add up.** After several raids the holding has the worst slowdown of them, 50% at most. A new raid starts the 24 working hours of repair again, and one **Repair now** fixes everything at the price of one repair. A holding pauses after 8 hours without you, so damage from later raids costs no output until you are back.
 
