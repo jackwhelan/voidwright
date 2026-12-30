@@ -1,0 +1,561 @@
+package sim
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
+)
+
+// A pilot's ships and what is fitted to them. docs/plans/shipyard.md explains the choices made.
+
+const (
+	placeMount = "mount"
+	placeBay   = "bay"
+)
+
+// partPlace is a place on a ship: a core slot by its name, or a numbered mount or bay.
+type partPlace struct {
+	Slot  string `json:"slot"`
+	Index int    `json:"index"`
+}
+
+func newShip(id int, chassis catalog.HullID) catalog.Ship {
+	h := catalog.Hulls[chassis]
+	return catalog.Ship{ID: id, Chassis: chassis, Core: map[catalog.ModuleSlot]string{}, Mounts: make([]string, h.Mounts), Bays: make([]string, h.Bays)}
+}
+
+// addShip gives the pilot a ship without parts.
+func addShip(p *catalog.PlayerState, chassis catalog.HullID) int {
+	p.NextShipID++
+	p.Ships = append(p.Ships, newShip(p.NextShipID, chassis))
+	syncOwned(p)
+	return p.NextShipID
+}
+
+func hangarFull() *CmdError {
+	return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your hangar is full. You can own %d ships.", catalog.Rules.Fitting.MaxShips)}
+}
+
+// loadShips makes a pilot's ships fit the catalog, and builds them from saves that had one set of modules
+// for all hulls. A new pilot gets the free ship.
+func loadShips(p *catalog.PlayerState) {
+	if p.Parts == nil {
+		p.Parts = map[string]int{}
+	}
+	if p.Tuning == nil {
+		p.Tuning = map[string]string{}
+	}
+	if len(p.Ships) == 0 {
+		shipsFromModules(p)
+	}
+	for i := range p.Ships {
+		s := &p.Ships[i]
+		h := catalog.Hulls[s.Chassis]
+		if s.Core == nil {
+			s.Core = map[catalog.ModuleSlot]string{}
+		}
+		s.Mounts, s.Bays = resized(p, s.Mounts, h.Mounts), resized(p, s.Bays, h.Bays)
+		p.NextShipID = max(p.NextShipID, s.ID)
+	}
+	if p.ShipOf(catalog.HullVesper) == nil {
+		p.NextShipID++
+		p.Ships = append(p.Ships, newShip(p.NextShipID, catalog.HullVesper))
+	}
+	if p.Flown() == nil {
+		p.ShipID = p.ShipOf(catalog.HullVesper).ID
+	}
+	syncOwned(p)
+}
+
+// resized gives a ship as many places as its chassis has. Parts without a place become spares.
+func resized(p *catalog.PlayerState, places []string, n int) []string {
+	for _, id := range places[min(n, len(places)):] {
+		addSpare(p, id)
+	}
+	out := make([]string, n)
+	copy(out, places)
+	return out
+}
+
+// shipsFromModules is for saves from before ships had slots. The ship flown gets the modules that were
+// fitted, and the rest become spares.
+func shipsFromModules(p *catalog.PlayerState) {
+	bought := func(id string) bool { _, ok := catalog.Modules[id]; return ok && !catalog.IsStarter(id) }
+	for _, id := range p.OwnedModules {
+		if m := catalog.Modules[id]; bought(id) && id != p.Equipped[m.Slot] {
+			p.Parts[id] = 1
+		}
+	}
+	hulls := p.OwnedHulls
+	if !slices.Contains(hulls, p.HullID) {
+		hulls = append(slices.Clone(hulls), p.HullID)
+	}
+	for _, id := range hulls {
+		if _, ok := catalog.Hulls[id]; !ok || p.ShipOf(id) != nil {
+			continue
+		}
+		p.NextShipID++
+		s := newShip(p.NextShipID, id)
+		if id == p.HullID {
+			p.ShipID = s.ID
+			for _, slot := range catalog.CoreSlots {
+				if bought(p.Equipped[slot]) {
+					s.Core[slot] = p.Equipped[slot]
+				}
+			}
+			for i, slot := range []catalog.ModuleSlot{catalog.SlotWeapon, catalog.SlotMining} {
+				if bought(p.Equipped[slot]) {
+					s.Mounts[i] = p.Equipped[slot]
+				}
+			}
+			if bought(p.Equipped[catalog.SlotTank]) {
+				s.Bays[0] = p.Equipped[catalog.SlotTank]
+			}
+		}
+		p.Ships = append(p.Ships, s)
+	}
+}
+
+// syncOwned fills in the fields that clients from before slots read. Call it after any change to ships or spares.
+func syncOwned(p *catalog.PlayerState) {
+	ship := p.Flown()
+	p.HullID, p.OwnedHulls = ship.Chassis, []catalog.HullID{}
+	owned := map[string]bool{}
+	for id, n := range p.Parts {
+		owned[id] = n > 0
+	}
+	for i := range p.Ships {
+		if s := &p.Ships[i]; !slices.Contains(p.OwnedHulls, s.Chassis) {
+			p.OwnedHulls = append(p.OwnedHulls, s.Chassis)
+		}
+		for _, id := range p.Ships[i].Fitted() {
+			owned[id] = true
+		}
+	}
+	p.OwnedModules = []string{}
+	for _, id := range catalog.ModuleOrder {
+		if owned[id] || catalog.IsStarter(id) {
+			p.OwnedModules = append(p.OwnedModules, id)
+		}
+	}
+	p.Equipped = map[catalog.ModuleSlot]string{}
+	for _, slot := range catalog.SlotOrder {
+		p.Equipped[slot] = catalog.StarterModule(slot)
+		if at := firstOf(ship, slot); at != nil && *partAt(ship, *at) != "" {
+			p.Equipped[slot] = *partAt(ship, *at)
+		}
+	}
+}
+
+func addSpare(p *catalog.PlayerState, id string) {
+	if id != "" {
+		p.Parts[id]++
+	}
+}
+
+func takeSpare(p *catalog.PlayerState, id string) bool {
+	if p.Parts[id] < 1 {
+		return false
+	}
+	if p.Parts[id]--; p.Parts[id] == 0 {
+		delete(p.Parts, id)
+	}
+	return true
+}
+
+// takePart takes a part from the spares, or else out of another ship than the one given.
+func takePart(p *catalog.PlayerState, id string, not int) bool {
+	if takeSpare(p, id) {
+		return true
+	}
+	for i := range p.Ships {
+		if s := &p.Ships[i]; s.ID != not && removePart(s, id) {
+			return true
+		}
+	}
+	return false
+}
+
+func removePart(s *catalog.Ship, id string) bool {
+	for _, slot := range catalog.CoreSlots {
+		if s.Core[slot] == id {
+			delete(s.Core, slot)
+			return true
+		}
+	}
+	for _, places := range [][]string{s.Mounts, s.Bays} {
+		if i := slices.Index(places, id); i >= 0 {
+			places[i] = ""
+			return true
+		}
+	}
+	return false
+}
+
+// partAt reads a place on a ship, or returns nil if the ship has no such place.
+func partAt(s *catalog.Ship, at partPlace) *string {
+	places := s.Mounts
+	switch at.Slot {
+	case placeMount:
+	case placeBay:
+		places = s.Bays
+	default:
+		if !slices.Contains(catalog.CoreSlots, catalog.ModuleSlot(at.Slot)) {
+			return nil
+		}
+		id := s.Core[catalog.ModuleSlot(at.Slot)]
+		return &id
+	}
+	if at.Index < 0 || at.Index >= len(places) {
+		return nil
+	}
+	return &places[at.Index]
+}
+
+func setPart(s *catalog.Ship, at partPlace, id string) {
+	if at.Slot == placeMount || at.Slot == placeBay {
+		*partAt(s, at) = id
+	} else if id == "" {
+		delete(s.Core, catalog.ModuleSlot(at.Slot))
+	} else {
+		s.Core[catalog.ModuleSlot(at.Slot)] = id
+	}
+}
+
+// kindOfPlace is where a module goes.
+func kindOfPlace(slot catalog.ModuleSlot) string {
+	switch slot {
+	case catalog.SlotWeapon, catalog.SlotMining:
+		return placeMount
+	case catalog.SlotTank:
+		return placeBay
+	}
+	return string(slot)
+}
+
+// firstOf is the place of a ship's first module of a kind, else the first empty place for one, else nil.
+func firstOf(s *catalog.Ship, slot catalog.ModuleSlot) *partPlace {
+	kind := kindOfPlace(slot)
+	if kind == string(slot) {
+		return &partPlace{Slot: kind}
+	}
+	places := s.Mounts
+	if kind == placeBay {
+		places = s.Bays
+	}
+	i := slices.IndexFunc(places, func(id string) bool { return catalog.Modules[id].Slot == slot })
+	if i < 0 {
+		i = slices.Index(places, "")
+	}
+	if i < 0 {
+		return nil
+	}
+	return &partPlace{Slot: kind, Index: i}
+}
+
+// checkPlace says why a module cannot go in a place, or nil.
+func checkPlace(s *catalog.Ship, at partPlace, m catalog.ModuleDef) *CmdError {
+	if partAt(s, at) == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
+	}
+	if kindOfPlace(m.Slot) != at.Slot {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("The %s does not fit there.", m.Name)}
+	}
+	if m.Slot == catalog.SlotWeapon {
+		for i, id := range s.Mounts {
+			if i != at.Index && catalog.Modules[id].Slot == catalog.SlotWeapon {
+				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("A ship can use one weapon. Take off the %s first.", catalog.Modules[id].Name)}
+			}
+		}
+	}
+	return nil
+}
+
+// fitInPlaceOf puts a spare module where the flown ship's first of its kind is. It stays a spare if there is no place.
+func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) {
+	ship := p.Flown()
+	at := firstOf(ship, m.Slot)
+	if at == nil || !takeSpare(p, m.ID) {
+		return
+	}
+	addSpare(p, *partAt(ship, *at))
+	setPart(ship, *at, m.ID)
+}
+
+// refittedLocked brings the pilot's numbers in line after the ship flown has changed.
+func (w *World) refittedLocked(ps *PlayerSession) {
+	syncOwned(&ps.Player)
+	stats := w.computeStats(ps)
+	ps.Player.Shield, ps.Player.Fuel = stats.MaxShield, math.Min(ps.Player.Fuel, stats.MaxFuel)
+}
+
+// boardShipLocked moves the pilot into another ship. Each ship keeps its own damage. With bring, the parts and
+// tuning come along, what was on the other ship is taken off, and what finds no place becomes a spare.
+func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError {
+	p := &ps.Player
+	from, to := p.Flown(), p.ShipByID(id)
+	if to == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+	}
+	tuning, h := to.Tuning, catalog.Hulls[to.Chassis]
+	if bring || from == to {
+		tuning = p.Tuning
+	}
+	if hold := holdSize(tuning, h); modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 {
+		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, hold)}
+	}
+	if from == to {
+		return nil
+	}
+	from.Damage = 1 - p.Hull/w.computeStats(ps).MaxHull
+	if bring {
+		w.movePartsLocked(ps, from, to)
+		from.Tuning = to.Tuning
+	} else {
+		from.Tuning = p.Tuning
+	}
+	if tuning == nil {
+		tuning = map[string]string{}
+	}
+	p.ShipID, p.Tuning = to.ID, tuning
+	left := 1 - to.Damage
+	to.Tuning, to.Damage = nil, 0
+	w.refittedLocked(ps)
+	p.Hull = left * w.computeStats(ps).MaxHull
+	return nil
+}
+
+func (w *World) movePartsLocked(ps *PlayerSession, from, to *catalog.Ship) {
+	p := &ps.Player
+	for _, id := range to.Fitted() {
+		addSpare(p, id)
+	}
+	old, left := *from, 0
+	for _, s := range []*catalog.Ship{from, to} {
+		empty := newShip(s.ID, s.Chassis)
+		s.Core, s.Mounts, s.Bays = empty.Core, empty.Mounts, empty.Bays
+	}
+	for _, slot := range catalog.CoreSlots {
+		if id := old.Core[slot]; id != "" {
+			to.Core[slot] = id
+		}
+	}
+	// The weapon and the best parts first, in case the other ship has fewer places.
+	fit := func(parts, places []string) {
+		parts = slices.DeleteFunc(slices.Clone(parts), func(id string) bool { return id == "" })
+		rank := func(id string) int {
+			m := catalog.Modules[id]
+			if m.Slot == catalog.SlotWeapon {
+				return -10
+			}
+			return -m.Tier
+		}
+		if len(parts) > len(places) {
+			slices.SortStableFunc(parts, func(a, b string) int { return rank(a) - rank(b) })
+		}
+		for i, id := range parts {
+			if i < len(places) {
+				places[i] = id
+			} else {
+				addSpare(p, id)
+				left++
+			}
+		}
+	}
+	fit(old.Mounts, to.Mounts)
+	fit(old.Bays, to.Bays)
+	if left > 0 {
+		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, left))
+	}
+}
+
+func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, head string, raw json.RawMessage) *CmdError {
+	var c struct {
+		ModuleID   string         `json:"moduleId"`
+		PartID     string         `json:"partId"`
+		HullID     catalog.HullID `json:"hullId"`
+		ShipID     int            `json:"shipId"`
+		BringParts bool           `json:"bringParts"`
+		Another    bool           `json:"another"`
+		partPlace
+	}
+	if json.Unmarshal(raw, &c) != nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid fitting command."}
+	}
+	p := &ps.Player
+	switch head {
+	case "BUY_MODULE", "EQUIP_MODULE":
+		if !w.hasDockedMarket(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to change modules."}
+		}
+		m, ok := catalog.Modules[c.ModuleID]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
+		}
+		if head == "EQUIP_MODULE" || (c.Slot == "" && containsStr(p.OwnedModules, m.ID)) {
+			return w.equipModuleLocked(ps, m)
+		}
+		return w.buyModuleLocked(ps, m, c.partPlace)
+	case "FIT_PART":
+		if !w.hasDockedMarket(ps, inst) && !w.hasDockedShipyard(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange or a shipyard to change parts."}
+		}
+		return w.fitPartLocked(ps, c.ShipID, c.partPlace, c.PartID)
+	}
+	if !w.hasDockedShipyard(ps, inst) {
+		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
+	}
+	if head == "BOARD_SHIP" {
+		return w.boardShipLocked(ps, c.ShipID, c.BringParts)
+	}
+	h, ok := catalog.Hulls[c.HullID]
+	if !ok {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
+	}
+	if own := p.ShipOf(h.ID); own != nil && !c.Another {
+		if p.HullID == h.ID {
+			own = p.Flown()
+		}
+		return w.boardShipLocked(ps, own.ID, true)
+	}
+	if head == "EQUIP_HULL" {
+		return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
+	}
+	return w.buyHullLocked(ps, h, !c.Another)
+}
+
+// equipModuleLocked swaps an owned module for the first of its kind on the ship flown.
+func (w *World) equipModuleLocked(ps *PlayerSession, m catalog.ModuleDef) *CmdError {
+	p, ship := &ps.Player, ps.Player.Flown()
+	if !containsStr(p.OwnedModules, m.ID) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Module not owned."}
+	}
+	at := firstOf(ship, m.Slot)
+	if at == nil {
+		if catalog.IsStarter(m.ID) {
+			return nil
+		}
+		return &CmdError{Code: "FORBIDDEN", Message: "Every slot for it is taken. Take a part off first."}
+	}
+	if !catalog.IsStarter(m.ID) && slices.Contains(ship.Fitted(), m.ID) {
+		return nil
+	}
+	return w.fitPartLocked(ps, ship.ID, *at, m.ID)
+}
+
+// fitPartLocked puts an owned part in a place, and what was there with the spares. No part, or a starter
+// module, leaves the place empty.
+func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id string) *CmdError {
+	p, ship := &ps.Player, ps.Player.ShipByID(shipID)
+	if ship == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+	}
+	old := partAt(ship, at)
+	if old == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
+	}
+	was := *old
+	if id != "" {
+		m, ok := catalog.Modules[id]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
+		}
+		if err := checkPlace(ship, at, m); err != nil {
+			return err
+		}
+		if catalog.IsStarter(id) {
+			id = ""
+		}
+	}
+	if id == was {
+		return nil
+	}
+	if id != "" && !takePart(p, id, ship.ID) {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You have no spare %s.", catalog.Modules[id].Name)}
+	}
+	addSpare(p, was)
+	setPart(ship, at, id)
+	w.refittedLocked(ps) // the part may have come out of the ship flown
+	return nil
+}
+
+// buyModuleLocked buys a module and fits it in a place, or in that of the first of its kind.
+func (w *World) buyModuleLocked(ps *PlayerSession, m catalog.ModuleDef, at partPlace) *CmdError {
+	p, ship := &ps.Player, ps.Player.Flown()
+	if at.Slot == "" {
+		if first := firstOf(ship, m.Slot); first != nil {
+			at = *first
+		} else {
+			return &CmdError{Code: "FORBIDDEN", Message: "Every slot for it is taken. Take a part off first."}
+		}
+	}
+	if err := checkPlace(ship, at, m); err != nil {
+		return err
+	}
+	if catalog.IsStarter(m.ID) || *partAt(ship, at) == m.ID { // also a second tap on the button
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("The %s is already fitted there.", m.Name)}
+	}
+	if m.BuiltOnly {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shop sells the %s. Make it in a workshop.", m.Name)}
+	}
+	if p.Credits < m.Cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+	}
+	cores := map[catalog.ResourceID]int{catalog.ResourceHiveCore: m.Cores}
+	if m.From != "" && !containsStr(p.OwnedModules, m.From) {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You need a %s to make this from.", catalog.Modules[m.From].Name)}
+	}
+	if !w.canAffordPooledLocked(ps, cores, true) {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("You need %d Hive cores in your hold or stores here.", m.Cores)}
+	}
+	p.Credits -= m.Cost
+	entries := append(moveEntries("player:"+ps.ID, "npc:exchange", "credits", m.Cost), w.consumePooledLocked(ps, cores, true, "npc:exchange")...)
+	if m.From != "" { // the one in that place, else a spare, else from this ship, else from another
+		if *partAt(ship, at) == m.From {
+			setPart(ship, at, "")
+		} else if !takeSpare(p, m.From) && !removePart(ship, m.From) {
+			takePart(p, m.From, ship.ID)
+		}
+	}
+	addSpare(p, *partAt(ship, at))
+	setPart(ship, at, m.ID)
+	w.recordLedger(context.Background(), "buy_module", entries)
+	w.refittedLocked(ps)
+	if m.Tier >= 2 {
+		ps.MilestonesFlags["m2"] = true
+	}
+	return nil
+}
+
+func (w *World) buyHullLocked(ps *PlayerSession, h catalog.HullDef, board bool) *CmdError {
+	p := &ps.Player
+	if h.BuiltOnly {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shipyard sells the %s. Make it in a workshop.", h.Name)}
+	}
+	if h.Cost == 0 {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Every pilot gets one %s.", h.Name)}
+	}
+	if len(p.Ships) >= catalog.Rules.Fitting.MaxShips {
+		return hangarFull()
+	}
+	if p.Credits < h.Cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+	}
+	id := addShip(p, h.ID)
+	if board {
+		if err := w.boardShipLocked(ps, id, true); err != nil {
+			p.Ships = p.Ships[:len(p.Ships)-1]
+			syncOwned(p)
+			return err
+		}
+	}
+	p.Credits -= h.Cost
+	ps.MilestonesFlags["m2"] = true
+	w.recordLedger(context.Background(), "buy_hull", moveEntries("player:"+ps.ID, "npc:exchange", "credits", h.Cost))
+	return nil
+}

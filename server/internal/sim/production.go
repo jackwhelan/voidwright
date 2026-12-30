@@ -145,7 +145,8 @@ func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
 	ps.Jobs = kept
 }
 
-// unpackGearLocked turns a crate into a module, which is fitted, or into a hull to board at a shipyard.
+// unpackGearLocked turns a crate into a module or a ship. The first module of its type is fitted, any
+// other becomes a spare. A ship is boarded at a shipyard.
 func (w *World) unpackGearLocked(ps *PlayerSession, inst *SystemInstance, rid catalog.ResourceID) *CmdError {
 	if !w.hasDockedMarket(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to unpack a crate."}
@@ -159,8 +160,8 @@ func (w *World) unpackGearLocked(ps *PlayerSession, inst *SystemInstance, rid ca
 	if !isModule {
 		name = catalog.Hulls[hull].Name
 	}
-	if containsStr(ps.Player.OwnedModules, res.Unpacks) || slices.Contains(ps.Player.OwnedHulls, hull) {
-		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You already own a %s. You can sell this crate to another pilot.", name)}
+	if !isModule && len(ps.Player.Ships) >= catalog.Rules.Fitting.MaxShips {
+		return hangarFull()
 	}
 	one := map[catalog.ResourceID]int{rid: 1}
 	if !w.canAffordPooledLocked(ps, one, true) {
@@ -169,15 +170,19 @@ func (w *World) unpackGearLocked(ps *PlayerSession, inst *SystemInstance, rid ca
 	w.recordLedger(context.Background(), "unpack", w.consumePooledLocked(ps, one, true, "npc:workshop"))
 	ps.MilestonesFlags["m2"] = true
 	if !isModule {
-		ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, hull)
+		addShip(&ps.Player, hull)
 		w.pushEvent(ps, "success", fmt.Sprintf("Your new %s is ready. Board it at a shipyard.", name))
 		return nil
 	}
-	ps.Player.OwnedModules = append(ps.Player.OwnedModules, m.ID)
-	ps.Player.Equipped[m.Slot] = m.ID
-	ns := w.computeStats(ps)
-	ps.Player.Shield = ns.MaxShield
-	ps.Player.Fuel = math.Min(ps.Player.Fuel, ns.MaxFuel)
+	again := containsStr(ps.Player.OwnedModules, m.ID)
+	ps.Player.Parts[m.ID]++
+	if again {
+		syncOwned(&ps.Player)
+		w.pushEvent(ps, "success", "Unpacked another "+name+". It is with your spare parts.")
+		return nil
+	}
+	fitInPlaceOf(&ps.Player, m)
+	w.refittedLocked(ps)
 	w.pushEvent(ps, "success", "Unpacked and fitted "+name+".")
 	return nil
 }

@@ -1,0 +1,220 @@
+package sim
+
+import (
+	"encoding/json"
+	"math"
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// fitForTest puts a module in the ship flown, out of nowhere.
+func fitForTest(p *catalog.PlayerState, id string) {
+	ship := p.Flown()
+	at := firstOf(ship, catalog.Modules[id].Slot)
+	if catalog.IsStarter(id) {
+		id = ""
+	}
+	setPart(ship, *at, id)
+	syncOwned(p)
+}
+
+func docked(t *testing.T) (*World, *PlayerSession) {
+	w := newContractWorld(t)
+	dockAt(w, "worker", "core-0", cradleDock)
+	w.players["worker"].Player.Credits = 1e6
+	return w, w.players["worker"]
+}
+
+// count is how many of a part the pilot has anywhere.
+func count(p *catalog.PlayerState, id string) int {
+	n := p.Parts[id]
+	for i := range p.Ships {
+		for _, f := range p.Ships[i].Fitted() {
+			if f == id {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+func TestSpareSlotsTakeTanksAndLasers(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel"}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"mining_t2","slot":"mount","index":1}`)
+	one := w.computeStats(ps)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"mining_t2","slot":"mount","index":2}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2","slot":"bay","index":0}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2","slot":"bay","index":4}`)
+	two := w.computeStats(ps)
+	if math.Abs(two.MiningYieldPerSec-one.MiningYieldPerSec*1.35) > 1e-9 || two.MaxFuel != 480 {
+		t.Fatalf("two lasers mine %.3f against %.3f, tanks hold %.0f", two.MiningYieldPerSec, one.MiningYieldPerSec, two.MaxFuel)
+	}
+	if two.TotalAssetValue != one.TotalAssetValue+catalog.GearValue("mining_t2")+2*catalog.GearValue("tank_t2") {
+		t.Fatalf("insured for %d", two.TotalAssetValue)
+	}
+
+	credits := p.Credits
+	for _, cmd := range []string{
+		`{"type":"BUY_MODULE","moduleId":"mining_t2","slot":"mount","index":2}`, // a second tap
+		`{"type":"BUY_MODULE","moduleId":"mining_t2","slot":"mount","index":3}`,
+		`{"type":"BUY_MODULE","moduleId":"mining_t2","slot":"mount","index":-1}`,
+		`{"type":"BUY_MODULE","moduleId":"tank_t2","slot":"mount","index":0}`,
+		`{"type":"BUY_MODULE","moduleId":"drive_t2","slot":"shield"}`,
+		`{"type":"BUY_MODULE","moduleId":"drive_t2","slot":"engine"}`,
+		`{"type":"FIT_PART","shipId":2,"slot":"mount","index":0,"partId":"railgun_t1"}`, // not owned
+		`{"type":"FIT_PART","shipId":9,"slot":"mount","index":0,"partId":null}`,
+		`{"type":"BUY_HULL","hullId":"vesper","another":true}`,
+	} {
+		refuse(t, w, "worker", cmd)
+	}
+	if p.Credits != credits {
+		t.Fatal("a refused command took credits")
+	}
+
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"railgun_t1","slot":"mount","index":0}`)
+	refuse(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"lance_t1","slot":"mount","index":1}`) // one weapon a ship
+	do(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"mount","index":2,"partId":null}`)
+	if p.Parts["mining_t2"] != 1 || count(p, "mining_t2") != 2 {
+		t.Fatalf("a part taken off is not with the spares: %v", p.Parts)
+	}
+	p.Fuel = 480
+	do(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"bay","index":0,"partId":null}`)
+	if p.Fuel != 240 {
+		t.Fatalf("%.0f fuel in one tank of 240", p.Fuel)
+	}
+	p.DockedStationID = nil
+	refuse(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"bay","index":0,"partId":"tank_t2"}`)
+}
+
+func TestShipsKeepTheirPartsTuningAndDamage(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"shield_t2"}`)
+	do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+	do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+	if len(p.Ships) != 3 || p.HullID != catalog.HullVesper {
+		t.Fatalf("after buying two for the hangar: %v, in the %s", p.Ships, p.HullID)
+	}
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"drive_t2"}`)
+	p.Tuning["drive"], p.Hull = "drive_reach", 30
+	vesper := w.computeStats(ps)
+
+	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":2}`)
+	if s := w.computeStats(ps); p.Hull != s.MaxHull || p.Equipped[catalog.SlotShield] != "shield_t1" || len(p.Tuning) != 0 {
+		t.Fatalf("a bare ship came with %v, tuning %v, hull %.0f", p.Equipped, p.Tuning, p.Hull)
+	}
+	do(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"shield","partId":"shield_t2"}`) // out of the Vesper
+	do(t, w, "worker", `{"type":"FIT_PART","shipId":1,"slot":"shield","partId":"shield_t2"}`) // and back
+	if p.Equipped[catalog.SlotShield] != "shield_t1" || count(p, "shield_t2") != 1 || p.Shield != w.computeStats(ps).MaxShield {
+		t.Fatalf("moving a part between ships: %v, shield %.0f", p.Equipped, p.Shield)
+	}
+	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":1}`)
+	if s := w.computeStats(ps); s != vesper || math.Abs(p.Hull-30) > 1e-9 {
+		t.Fatalf("the Vesper changed in the hangar: hull %.0f, %+v, want %+v", p.Hull, s, vesper)
+	}
+	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":3,"bringParts":true}`)
+	if p.Equipped[catalog.SlotShield] != "shield_t2" || p.Tuning["drive"] != "drive_reach" || len(p.ShipByID(1).Fitted()) != 0 {
+		t.Fatalf("bringing the parts: %v, tuning %v, left %v", p.Equipped, p.Tuning, p.ShipByID(1))
+	}
+	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":1}`)
+	if math.Abs(p.Hull-30) > 1e-9 {
+		t.Fatalf("leaving the damaged ship repaired it to %.0f", p.Hull)
+	}
+	refuse(t, w, "worker", `{"type":"BOARD_SHIP","shipId":7}`)
+	for len(p.Ships) < catalog.Rules.Fitting.MaxShips {
+		do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+	}
+	refuse(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+}
+
+func TestASmallerShipLeavesPartsWithTheSpares(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	p.ShipID = addShip(p, catalog.HullMeridian)
+	ship := p.Flown()
+	ship.Mounts = []string{"mining_t2", "mining_t3", "weapon_t2"}
+	ship.Bays = []string{"tank_t2", "tank_t2", "tank_t3", "", "tank_t2"}
+	p.Ships[0].Bays[1] = "tank_t2"
+	syncOwned(p)
+	want := map[string]int{"mining_t2": 1, "mining_t3": 1, "weapon_t2": 1, "tank_t2": 4, "tank_t3": 1}
+	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":1,"bringParts":true}`)
+	v := p.Flown()
+	if !slices.Equal(v.Mounts, []string{"weapon_t2", "mining_t3"}) || !slices.Equal(v.Bays, []string{"tank_t3", "tank_t2"}) {
+		t.Fatalf("took along %v and %v", v.Mounts, v.Bays)
+	}
+	for id, n := range want {
+		if count(p, id) != n {
+			t.Errorf("%d %s, want %d", count(p, id), id, n)
+		}
+	}
+}
+
+func TestLosingAShipTakesOnlyWhatWasFitted(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+	p.Ships[0].Bays[0], p.Ships[0].Tuning = "tank_t2", map[string]string{"drive": "drive_reach"}
+	p.ShipID = 2
+	p.Ships[1].Bays = []string{"tank_t2", "tank_t2", "", "", ""}
+	p.Tuning = map[string]string{"shield": "shield_heavy"}
+	p.Parts["tank_t2"] = 1
+	loseShip(p)
+	if len(p.Ships) != 1 || p.ShipID != 1 || count(p, "tank_t2") != 2 || p.Tuning["drive"] == "" || p.Tuning["shield"] != "" {
+		t.Fatalf("left with %+v, spares %v, tuning %v", p.Ships, p.Parts, p.Tuning)
+	}
+	loseShip(p)
+	if len(p.Ships) != 1 || count(p, "tank_t2") != 1 || len(p.Tuning) != 0 {
+		t.Fatalf("after losing the Vesper: %+v, spares %v, tuning %v", p.Ships, p.Parts, p.Tuning)
+	}
+}
+
+func TestHiveModulesUseUpOneOfSeveral(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	p.ShipID = addShip(p, catalog.HullKestrel)
+	p.Flown().Mounts = []string{"mining_t3", "mining_t3", ""}
+	syncOwned(p)
+	p.Cargo[catalog.ResourceHiveCore] = 30
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"mining_t4","slot":"mount","index":1}`)
+	if !slices.Equal(p.Flown().Mounts, []string{"mining_t3", "mining_t4", ""}) || len(p.Parts) != 0 {
+		t.Fatalf("fitted %v, spares %v", p.Flown().Mounts, p.Parts)
+	}
+}
+
+func TestOldSavesGetShips(t *testing.T) {
+	const old = `{"hullId":"aegis","ownedHulls":["vesper","kestrel","aegis"],"hull":100,
+		"equipped":{"drive":"drive_t2","tank":"tank_t2","scanner":"scanner_t1","shield":"shield_t3","mining":"mining_t1","weapon":"lance_t2"},
+		"ownedModules":["drive_t1","tank_t1","scanner_t1","shield_t1","mining_t1","weapon_t1","drive_t2","tank_t2","shield_t3","shield_t2","lance_t2","weapon_t2"],
+		"tuning":{"weapon":"weapon_power"}}`
+	var p catalog.PlayerState
+	if err := json.Unmarshal([]byte(old), &p); err != nil {
+		t.Fatal(err)
+	}
+	loadShips(&p)
+	s := p.Flown()
+	if len(p.Ships) != 3 || s.Chassis != catalog.HullAegis || p.Hull != 100 || p.Tuning["weapon"] == "" ||
+		!slices.Equal(s.Fitted(), []string{"drive_t2", "shield_t3", "lance_t2", "tank_t2"}) ||
+		!reflect.DeepEqual(p.Parts, map[string]int{"shield_t2": 1, "weapon_t2": 1}) {
+		t.Fatalf("loaded %+v, spares %v", p.Ships, p.Parts)
+	}
+	var was catalog.PlayerState // older clients still find what they knew
+	_ = json.Unmarshal([]byte(old), &was)
+	slices.Sort(was.OwnedModules)
+	got := slices.Sorted(slices.Values(p.OwnedModules))
+	if !slices.Equal(got, was.OwnedModules) || !reflect.DeepEqual(p.Equipped, was.Equipped) || p.HullID != was.HullID || !slices.Equal(p.OwnedHulls, was.OwnedHulls) {
+		t.Fatalf("the old fields became %v, %v, %v", got, p.Equipped, p.OwnedHulls)
+	}
+	raw, _ := json.Marshal(p)
+	var again catalog.PlayerState
+	if err := json.Unmarshal(raw, &again); err != nil {
+		t.Fatal(err)
+	}
+	if loadShips(&again); !reflect.DeepEqual(again, p) {
+		t.Fatalf("saving and loading changed\n%+v into\n%+v", p, again)
+	}
+}
