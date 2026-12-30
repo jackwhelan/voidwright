@@ -24,6 +24,7 @@ Solo runs entirely on your device and needs no connection. It uses the same map,
 | Internet | Not needed | Needed |
 | Pause and 2× speed | Yes | No |
 | Player orders, contracts between players, chat and tolls | No | Yes |
+| [Selling allowance](trading.md#your-allowance) | Always the normal amount | Changes with how many credits players hold |
 | Saved | On this device only | On the server |
 | What lies on each planet | Different | Different |
 

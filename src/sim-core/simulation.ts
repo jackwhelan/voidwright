@@ -3999,6 +3999,9 @@ export class VoidwrightSim {
       statsTracker: { ...this.statsTracker },
       warehouses: this.warehouses,
       exchangeAllowance: Math.floor(this.exchangeAllowance),
+      // Solo has no shared money supply to keep steady, so these never move.
+      allowanceMax: RULES.market.allowanceMax,
+      allowancePerHour: RULES.market.allowancePerHour,
       fleetLimit: getFleetLimit(this.unlockedResearch),
       fleetUnpaid: this.upkeep.unpaid,
       oreReserves: this.getFleetReserves(),

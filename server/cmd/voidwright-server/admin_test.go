@@ -82,13 +82,16 @@ func TestGiveCredits(t *testing.T) {
 		{"railgun_t4", []string{"list-items", "railgun"}},
 		{"Ace now jumps instantly", []string{"instant-jump", "Ace", "on"}},
 		{"Ace now jumps as normal.", []string{"instant-jump", "Ace", "off"}},
+		{"The exchange buys up to 12,000 cr from each player, refilling by 3,000 an hour: 50% of normal, fixed by an operator.", []string{"exchange-allowance", "50"}},
+		{"50% of normal, fixed by an operator.", []string{"economy-report"}},
+		{"50% of normal, adjusted automatically.", []string{"exchange-allowance", "auto"}},
 	} {
 		if out, err := other(c.args...); err != nil || !strings.Contains(out, c.want) {
 			t.Errorf("%v = %q, %v", c.args, out, err)
 		}
 	}
 	for _, args := range [][]string{{"give-item", "Ace", "nothing"}, {"give-item", "Nobody", "ferrite"}, {"give-item", "Ace", "meridian", "2"},
-		{"give-item", "Ace", "ferrite", "0"}, {"give-item", "Ace", "ferrite", "1000001"}, {"give-item", "Ace"}, {"reveal-map", "Nobody"}, {"reveal-map", "Ace", "maybe"}, {"list-items", "zzz"}} {
+		{"give-item", "Ace", "ferrite", "0"}, {"give-item", "Ace", "ferrite", "1000001"}, {"give-item", "Ace"}, {"reveal-map", "Nobody"}, {"reveal-map", "Ace", "maybe"}, {"exchange-allowance", "49"}, {"exchange-allowance", "201"}, {"exchange-allowance", "0"}, {"exchange-allowance"}, {"list-items", "zzz"}} {
 		if out, err := other(args...); err == nil {
 			t.Errorf("%v: accepted: %s", args, out)
 		}
