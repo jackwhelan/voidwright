@@ -66,7 +66,7 @@ Very rare ores are placed with the server's secret, not the map seed, so nobody 
 | Hull frame | 4 plate, 4 Carbon, 1 glass | 224 |
 | Circuitry | 2 glass, 1 Cobalt | 167 |
 | Maintenance parts (makes 2) | 1 plate, 1 circuitry, 1 Carbon | 209 |
-| Keel section ([big ships](shipyard.md)) | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 |
+| Keel section ([big ships](capital-ships.md#cost-and-time)) | 12 heavy frames, 2 reactor cells, 6 circuitry | 9,760 |
 | Main reactor | 8 reactor cells, 2 grav coils, 10 coolant | 10,572 |
 | Armour belt | 36 alloy, 4 heavy frames | 8,596 |
 | Power unit | 1 fusion core, 1 circuitry | 515 |
@@ -172,7 +172,7 @@ Each step is playable and released by itself.
 4. **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [Plan](wear-and-wards.md#build-steps).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
-Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, ledger 2 with wear, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
+Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, [ship slots](shipyard.md#steps) (step 1 of ship building, so that wear is built only once), ledger 2 with wear, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
 
 Cradle stops selling in the same release that adds the recipes, never before.
 

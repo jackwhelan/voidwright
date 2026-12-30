@@ -1,20 +1,43 @@
 # Expansion plans
 
-Ten plans that are really one system, and one for publishing the game:
+**Picking up the work?** The [handover page](../HANDOVER.md) says what is open and what comes next.
+
+Plans that are really one system, and one for publishing the game. Indented pages belong to the plan above them.
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
-- [Research](research.md): grows from 6 projects to 48 (26 are built), and pushes players to specialise.
-- [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other.
-- [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind. Not built.
-- [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
-- [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
+  - [The ledger](ledger.md): what pilots earn, every cost, and how to reach the growth target. It holds the shared prices.
+  - [Markets](markets.md): haul contracts, prices that show their age, the guest gift limit and simulated traders.
+- [Production](production.md): refining, components and player-built gear. Steps 1 and 2 are built.
+  - [Wear, wards and very rare ores](wear-and-wards.md): upkeep for gear, and protection for the outer galaxy.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
-- [Production](production.md): refining, components, player-built gear, wear, and protection for the outer galaxy.
+- [Research](research.md): what is built, 29 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62.
 - [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Not built.
+  - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. Not built.
+- [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Phase 6 is planned on these pages, and not built:
+  - [Living colonies](living-colonies.md): buildings on the ground, supplies, and growing from camp to city.
+  - [Planets](planets.md): sizes, regions, creatures and landmarks.
+  - [Expeditions](expeditions.md): crew, equipment, camps and going underground.
+  - [Expanding without a limit](expansion.md): many colonies, provinces, and land kept for new players.
+  - [Governors](governors.md): from demanding with high margins to hands-off with thin ones.
+  - [Maintenance, revolt and ruin](maintenance.md): what colonies need, and what happens to neglected ones.
+  - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
+- [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. A trial mode is the first step.
+- [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
+- [Late game](late-game.md): drone raids, Hive strongholds, doctrines, and how long everything takes. Not built.
+- [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
-- [App stores](app-stores.md): what Google Play and Apple's App Store need. Account deletion and chat reporting are built.
+- [Getting ready for strangers](launch.md): backups, load tests, moderation, privacy and older phones. Not built.
+  - [App stores](app-stores.md): what Google Play and Apple's App Store need. Account deletion and chat reporting are built.
 
-Phases 0 to 4, 4A and 4C are built, and so is most of 4B. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
+Phases 0 to 4, 4A and 4C are built, and so are most of 4B and the first two steps of 5. Prices, times and rates are starting points to be tuned with the economy simulator.
+
+**Where shared numbers live.** If two pages differ, these are right:
+
+| Numbers | Page |
+|---|---|
+| Income, prices, fees, upkeep and what expansion costs | [The ledger](ledger.md) |
+| The research tree, and hours of play to each milestone | [Late game](late-game.md#the-progression-timeline) |
+| What must be finished before strangers join | [Getting ready for strangers](launch.md#which-phases-come-first) |
 
 ## How they fit together
 
@@ -51,7 +74,7 @@ Measured by running the server code on the default map (seed 42077), or read fro
 
 ## Build order
 
-Each phase is playable by itself and can be released separately.
+Each phase is playable by itself and can be released separately. The rows are in order. Phase 8 comes before phase 7, and keeps its number because other pages use it.
 
 | Phase | Contents | Size |
 |---|---|---|
@@ -63,13 +86,26 @@ Each phase is playable by itself and can be released separately.
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
-| **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
-| **6. Living colonies** | Much more impressive planets ([decisions](colonisation.md#more-impressive-planets)), surface building, supplies, expeditions with a crew, more events, and [NPC colonies and relays](npcs.md). | Large |
-| **7. Late game** | Station taxes, raids, research tiers 4–5, and [much bigger ships](shipyard.md#later-much-bigger-ships). | Large |
-| **8. App stores** ([plan](app-stores.md)) | Account deletion and chat reporting (both built), a privacy policy, then Google Play and Apple's App Store. | Large |
+| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits. Left: [wear](wear-and-wards.md#wear), after [ship slots](shipyard.md#steps) (step 1 of 5A, proposed), then [wards](wear-and-wards.md#wards) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
+| **5A. Ship building** ([plan](shipyard.md#steps)) | Step 1, slots, comes before wear (proposed). Steps 1 to 5: chassis with slots, a shipyard screen, parts that show on the ship, and the Freighter. Steps 6 to 8: [frigates and cruisers](capital-ships.md#steps). | Large |
+| **6. Living colonies** ([plan](colonisation.md#build-order)) | Bigger planets, building on the ground, supplies, maintenance, governors, expeditions with a crew, and [NPC colonies and relays](npcs.md). **Starts a new world**, solo too. | Large |
+| **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
+| *Strangers join* | | |
+| **7. Late game** ([plan](late-game.md#build-order)) | Updates to the live world: raids, Hive strongholds, the rest of the research tree, doctrines, salvage choices, relay passes, and [capital ships and the flagship](capital-ships.md#steps) (steps 9 and 10). | Large |
 
-Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding 48 projects and dozens of recipes by hand in both would guarantee mismatches. The data will live in JSON files that both sides load, with a test that runs the same scenario through each and compares results.
+Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
+
+Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding dozens of projects and recipes by hand in both would guarantee mismatches. So the data lives in JSON files that both sides load, and a test runs the same scenario through each and compares results.
+
+### Still to settle
+
+The plans disagree here, or leave a gap:
+
+| Question | What the pages say |
+|---|---|
+| What is the Orbital Berth for? | [Living colonies](living-colonies.md#grand-projects) offers it for building the largest ships. [Bigger ships](capital-ships.md#building-one) uses a Great Slip and never mentions it. |
+| How many lander slots does each ship have? | [Expeditions](expeditions.md#equipment) expects 8 to 16 from the ship plan, which gives only landers, crew and supplies |
+| What does the Prototype Bureau doctrine allow? | The [late game](late-game.md#doctrines) leaves its rules to the ship plan, which has none |
 
 ## Where the rules live
 
@@ -112,7 +148,7 @@ The same 30 days on today's map, before and after the exchange's allowance began
 
 **The growth target is still missed.** Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
 
-A lower limit was tried with 20 players. At 10% of normal, growth in the last week fell to 24%, still a miss. The allowance swung between 10% and 40%, and a pilot could then sell as little as 2,400 cr of ore at a time. So the limit stays at half, and the rest has to come from more to spend on.
+A lower limit was tried with 20 players. At 10% of normal, growth in the last week fell to 24%, still a miss. The allowance swung between 10% and 40%, and a pilot could then sell as little as 2,400 cr of ore at a time. So the limit stays at half, and the rest has to come from more to spend on. [The ledger](ledger.md#the-growth-target) plans that: in its test runs growth stayed under 5% a week while pilots kept expanding, and missed when they stopped.
 
 Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
 
@@ -122,8 +158,8 @@ Scripted players found colonies and answer their events, but never explore for l
 |---|---|---|
 | 1 | Reset player wallets when the new economy launches? | **No.** There are no active players yet. |
 | 2 | How much should an empire earn while its owner is offline? | **Up to 8 hours**, then it pauses. |
-| 3 | Can one player learn everything? | **Almost.** Tiers 1–4 are open to all, but each player holds only 2 of the 6 doctrines, to encourage different builds. |
-| 4 | Can players attack each other's colonies? | **Not at first.** Drone raids first. Player raids may come in phase 7. |
+| 3 | Can one player learn everything? | **Almost.** Everything is open to all, ships up to the flagship included, except the 6 doctrines. Each player holds only 2 of those, to encourage different builds. |
+| 4 | Can players attack each other's colonies? | **No.** Only drones raid, and other pilots can help you defend. See [raids](late-game.md#raids). |
 | 5 | How does planet exploration work? | **A hex map**, in the style of Civilization, with settlements founded on hexes. |
 | 6 | Does solo follow the same rules? | **Yes**, with simulated traders standing in for other players. |
 | 7 | Do AI ships have a hard limit as well as running costs? | **Yes, both.** |
@@ -147,10 +183,25 @@ Scripted players found colonies and answer their events, but never explore for l
 | 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map, with the biggest planets several times today's size. See [all the answers](colonisation.md#more-impressive-planets). |
 | 26 | What happens to a deleted player's holdings? | **An NPC takes over** stations, relays and colonies with over 100 people, under new names. See [NPCs](npcs.md). |
 | 27 | How common are NPC colonies and relays? | **Common near the Core, rare far out**, and always protected to suit where they are. |
+| 28 | When do strangers join? | **After production, ship building and living colonies.** The late game follows as updates. |
+| 29 | How is the game published? | **Under Jack's own name, free, with nothing to buy.** See [app stores](app-stores.md#decisions). |
+| 30 | Will there be another new world? | **Yes, once**, when phase 6 brings bigger planets and NPCs, solo too. |
+| 31 | Where should spare wealth go? | **Into further expansion.** The plan has no fixed limit on colonies, and each one [costs more than the last](ledger.md#expansion). |
+| 32 | What do outposts cost to keep? | **60 cr an hour each** after a pilot's first two. |
+| 33 | What happens to neglected colonies? | They need **maintenance**, partly automated. Without it they fall into disarray, then [revolt or fall into ruin](maintenance.md). |
+| 34 | How do governors differ? | **The most active owners get the highest margins**, the least active the smallest. See [governors](governors.md). |
+| 35 | How long does a camp take to become a city? | **About two weeks** for a regular player. |
+| 36 | What happens to expedition crew when things go badly? | **They are injured and recover, with a small chance of dying.** |
+| 37 | What can raids do while you are away? | **At most 3 for each absence.** Each takes up to 25% of the ore stored, and the holding works slower until repaired. |
+| 38 | Can one player build the biggest ships alone? | **Yes, but friends make it faster.** |
+| 39 | What happens to a beaten ship of cruiser size or larger? | **It is crippled, and you recover it** for about 15% of its parts. |
+| 40 | Who flies a big ship? | **One captain, and friends ride along.** |
+| 41 | What are the biggest ships for? | **Destroying [Hive strongholds](late-game.md#hive-strongholds)**, which send the raids. |
+| 42 | How do colonies supply crew for big ships? | **Straight from the population**, at once and for free. The colony shrinks by as many people. |
 
 ## Design notes for later phases
 
-- **Planetary conflict comes later.** Players share planets peacefully for now. Fighting over them fits with raids in phase 7.
+- **Players share planets peacefully**, in the late game too. What threatens a colony is drones and neglect, not other players.
 - **AI miners spread out.** Miners working the same resource in the same system each take their own asteroid. They double up only when there are more miners than asteroids of that resource. This is visual only: all miners keep drawing on one shared deposit per resource, by decision.
 
 ## Map size

@@ -128,7 +128,7 @@ Manufacturing runs as timed jobs at a refinery or factory. A player can start wi
 - Derelicts reappear in random deep void systems. They return very slowly: about 1 relic per active player per week across the server. [Proposed](ledger.md#relics-and-grav-forging): 2.
 - The open map of 408 systems starts with 140 relics, about as many as the old 53 held. Deep-space scans name the nearest systems that have some.
 - Relics also come from precursor planet sites.
-- Relics can be traded. Only research tiers 4–5 use them.
+- Relics can be traded. Only research from tier 4 up uses them.
 
 ## 8. Preventing abuse
 

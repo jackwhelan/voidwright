@@ -22,7 +22,7 @@ This page also owns two things the other plans share: [the shape of the research
 | Strangers join after production, ships and living colonies. The late game follows as updates. | 2026-12-30 |
 | Almost everything can be researched by one player, who then holds 2 of 6 doctrines | [Overview](README.md#decisions-made), 3 |
 | **Only drones raid.** Other pilots can help you defend. Players cannot attack each other's holdings. | 2026-12-30 |
-| **A colony whose owner stops managing it falls into disarray**, then revolts and becomes an NPC colony, or falls into ruin. Some of its upkeep can be automated. | 2026-12-30. Rules in the maintenance page of the colonies plan ([PR 48](https://github.com/jackwhelan/voidwright/pull/48)). |
+| **A colony whose owner stops managing it falls into disarray**, then revolts and becomes an NPC colony, or falls into ruin. Some of its upkeep can be automated. | 2026-12-30. The rules are in [maintenance, revolt and ruin](maintenance.md). |
 | **At most 3 raids while you are away.** Each can take up to 25% of the ore stored, and the holding works slower until repaired. | 2026-12-30 |
 | **The biggest ships are for destroying Hive strongholds**, which send the raids | 2026-12-30 |
 | An empire works for up to 8 hours without its owner | Overview, 2 |
@@ -98,7 +98,7 @@ These are the hours from a Meridian to the drive, against a target of 4 to 6. Th
 
 ### What a pilot can afford
 
-The production plan owns the full ledger, on its own page ([PR 51](https://github.com/jackwhelan/voidwright/pull/51)). What it settles for this one:
+The production plan owns the full ledger, on [its own page](ledger.md). What it settles for this one:
 
 - **Income:** 36,000 cr a day at the normal selling limit for a pilot at 2 hours a day, and half that at the lowest. That is 3.2 or 1.6 million cr in 180 hours.
 - **The limit does not tighten while active pilots hold less than 60,000 cr on average.** On a server it depends on everyone, so it can still fall while one pilot saves.
@@ -277,7 +277,7 @@ If you log off during a warning, that raid still comes, and counts as the first 
 
 ### Raids and neglected colonies
 
-Neglected colonies can revolt or fall into ruin, by the maintenance page of the colonies plan ([PR 48](https://github.com/jackwhelan/voidwright/pull/48)). Raids and neglect are kept apart:
+Neglected colonies can revolt or fall into ruin, by the [maintenance rules](maintenance.md). Raids and neglect are kept apart:
 
 - **A raid never pushes a colony towards revolt or ruin.** It takes ore and slows work, but does not touch condition, morale or supplies.
 - **Two weeks away is always safe**, even with 3 lost raids.
@@ -572,13 +572,3 @@ The ship line follows the ship plan's own steps.
 | The flagship takes much longer than 180 hours | The money leaves about 32 hours of slack at the normal limit, and none at the lowest. Cut research first, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 62 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
-
-## Changes to make elsewhere
-
-Not made here, because other plans or the coordinator own those pages:
-
-- **README, build order, phase 7:** "Raids, Hive strongholds, research tiers 4 to 7, doctrines, capital ships, salvage choices and relay passes ([plan](late-game.md))", without station taxes.
-- **README, list of plans:** add this page. Research grows to about 62 projects, not 48.
-- **README, decision 3:** say that ship research beyond tier 4 is open to all too. **Decision 4:** only drones raid, for good. **Design notes:** planetary conflict between players no longer waits for phase 7.
-- **Economy:** already settled in the production plan: turrets and pylons without coolant count half.
-- **NPCs:** say that raids never hit NPC holdings.

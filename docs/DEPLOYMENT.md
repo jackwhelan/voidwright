@@ -12,6 +12,8 @@ Voidwright ships in three modes from the same repository:
 
 `npm run build` puts the website in `./dist`. Any web server can host it as static files, over HTTPS.
 
+The build also compiles the server's rules for the browser, for the [new offline mode](plans/one-engine.md). It needs Go, or Docker where Go is missing. Without either, it prints a warning and leaves that mode out. Set `SOLO_RULES=required` to make it fail instead.
+
 - It opens on the main menu, where players sign in to a server or play offline. Solo games save in the player's browser.
 - Add `?server=wss://shard.example.com/ws` to the address to fill in the server. Without it, the menu offers `wss://voidwright.jackwhelan.dev/ws`, unless you build with `VITE_SERVER_URL`.
 - A site on HTTPS can only connect to a `wss://` server.

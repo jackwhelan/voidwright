@@ -112,7 +112,7 @@ Both are multiplied by **1 + light years from Cradle / 1,000**: 1.35 where the o
 - Unpaid administration is no debt. It counts as one missing need of the newest colony, under the colony plan's maintenance rules.
 - A colony that is lost or let go no longer counts, so the next one costs less.
 
-**Maintenance, checked with the rest.** The colony plan asks for 1 maintenance part a day for every 25 building levels, day and night. On top of administration that is too much. **1 part for every 40 levels** fits: 2.7 a day for a city, which is 570 cr at Cradle or 280 cr of ore, and 1 for a town. Its other prices fit as they are: repairs of up to 10 days of parts, 25% to win back a colony, half price on your own ruins.
+**Maintenance, checked with the rest.** A colony uses **1 maintenance part a day for every 40 building levels**, day and night. The first draft had 25 levels, which was too much on top of administration. That makes 2.7 a day for a city, which is 570 cr at Cradle or 280 cr of ore, and 1 for a town. Its other prices fit as they are: repairs of up to 10 days of parts, 25% to win back a colony, half price on your own ruins.
 
 What finished cities leave in a 10-hour day, at the normal limit, after market fees:
 
