@@ -184,7 +184,7 @@ func (w *World) legSecondsLocked(ps *PlayerSession, a, b catalog.StarSystemDef) 
 	if w.isRelayLinkedLocked(ps.ID, a.ID, b.ID) {
 		relayMult = r.HaulerRelayMult
 	}
-	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult))
+	return math.Max(r.HaulerLegMinSec, math.Round((r.HaulerLegBaseSec+starDist(a, b)*r.HaulerLegPerLYSec)*relayMult*ps.effect("haulTime")))
 }
 
 // isRecalled reports whether an AI ship is out of work: on its way home for good, or waiting there.

@@ -327,6 +327,10 @@ func parityState(w *World, ps *PlayerSession) object {
 	if landmark != nil {
 		drop(landmark, "helpers")
 	}
+	jobs := toJSON(ps.Jobs)
+	for _, j := range jobs.([]any) {
+		drop(j, "place")
+	}
 	return object{
 		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
 		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
@@ -334,7 +338,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
 		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": ps.Player.InsuranceTier,
-		"queue": ps.ResearchQueue, "tuning": ps.Player.Tuning, "oreMined": ps.StatsTracker.OreMined, "hullPoints": ps.Player.Hull,
+		"queue": ps.ResearchQueue, "jobs": jobs, "ownedModules": ps.Player.OwnedModules, "ownedHulls": ps.Player.OwnedHulls, "tuning": ps.Player.Tuning, "oreMined": ps.StatsTracker.OreMined, "hullPoints": ps.Player.Hull,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
 		"warehouses": ps.Warehouses, "allowance": ps.ExchangeAllowance, "fleetLimit": fleetLimit(ps),

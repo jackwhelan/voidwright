@@ -18,6 +18,9 @@ function byId<K extends string, T extends { id: K }>(list: readonly T[]): Record
 
 export const RESOURCE_LIST = resources as ResourceDef[];
 export const RESOURCES: Record<ResourceId, ResourceDef> = byId(RESOURCE_LIST);
+/** Whether goods only come from a recipe. The exchange does not trade them. */
+export const isMade = (r: ResourceDef): boolean => r.group === 'refined' || r.group === 'component' || r.group === 'gear';
+export const TRADED_IDS: readonly ResourceId[] = RESOURCE_LIST.filter((r) => !isMade(r)).map((r) => r.id);
 export const RESOURCE_IDS: readonly ResourceId[] = RESOURCE_LIST.map((r) => r.id);
 
 export const HULL_LIST = ships.hulls as HullDef[];

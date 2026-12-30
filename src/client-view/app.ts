@@ -10,6 +10,8 @@ import {
   MODULE_LIST,
   MODULES,
   REPAIR_PRICE_PER_HP,
+  isMade,
+  RESOURCE_IDS,
   RESOURCES,
   SLOT_LABELS,
   SLOT_ORDER,
@@ -72,6 +74,7 @@ import { icon, IconSheet, moduleIcon } from './icons';
 import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './graphics-settings';
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
+import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -90,7 +93,7 @@ import {
   type SimTransport,
 } from './transport';
 
-type StationTab = 'market' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
+type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
 interface BeforeInstallPromptEvent extends Event {
@@ -151,6 +154,7 @@ export class VoidwrightApp {
 
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
+  private workshopState = newWorkshopState();
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
   private mpModalOpen = false;
@@ -3239,8 +3243,9 @@ export class VoidwrightApp {
     const canDump = !p.dockedStationId && !p.jumpTransit;
     const button = (attrs: string, text: string, kind = 'ghost') =>
       `<button class="vw-btn vw-btn-xs vw-btn-${kind}" ${attrs} type="button">${text}</button>`;
-    return (Object.entries(p.cargo) as Array<[ResourceId, number]>)
+    return RESOURCE_IDS.map((id): [ResourceId, number] => [id, p.cargo[id] ?? 0])
       .filter(([, qty]) => qty > 0)
+      .sort(([a], [b]) => goodsRank(a) - goodsRank(b))
       .map(([id, qty]) => {
         const res = RESOURCES[id];
         const line = (right: string) =>
@@ -3260,7 +3265,9 @@ export class VoidwrightApp {
             ? button('data-cargo="refine"', '+18 Fuel', 'accent')
             : id === 'ferrite' && canFieldRepair(snap)
               ? button('data-cargo="repair"', 'Patch hull', 'accent')
-              : `<span class="vw-mono-dim">${value.toLocaleString()} cr</span>`) +
+              : isMade(res)
+                ? ''
+                : `<span class="vw-mono-dim">${value.toLocaleString()} cr</span>`) +
             (canDump ? button(`data-dump-open="${id}" aria-label="Dump ${escapeHtml(res.name)}"`, 'Dump') : ''),
         );
       })
@@ -3348,6 +3355,7 @@ export class VoidwrightApp {
       fTgt: this.empireState.fleetTargetId,
       fRes: this.empireState.fleetResource,
       mkt: snap.activeMarketPrices,
+      work: this.stationTab === 'workshop' ? workshopKey(snap, this.workshopState) : null,
       wh: snap.warehouses,
       allow: Math.floor(snap.exchangeAllowance / 50),
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
@@ -3398,6 +3406,9 @@ export class VoidwrightApp {
         this.dispatch(cmd);
         this.renderHud(this.transport.getSnapshot(), true);
       });
+    } else if (this.stationTab === 'workshop') {
+      content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket);
+      bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), () => this.renderHud(this.transport.getSnapshot(), true));
     } else if (this.stationTab === 'fitting') {
       if (!docked.hasMarket) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Module fitting requires a Trade Exchange Core (MKT) at this station.</p></div>`;

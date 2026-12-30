@@ -351,21 +351,37 @@ func RingOf(star catalog.StarSystemDef) catalog.Ring {
 	return catalog.RingFarReaches
 }
 
+// maxOres is how many kinds of ore a system can hold, so that each has an asteroid of its own.
+const maxOres = 5
+
 // OresIn lists the ores in a system's belts, dearest first. Each has its own roll, which leaves
 // the system's random sequence alone.
 func OresIn(star catalog.StarSystemDef) []catalog.ResourceID {
-	if star.Security == catalog.SecurityCore {
+	if star.HasCoreStation {
 		return []catalog.ResourceID{catalog.ResourceDeuterium, catalog.ResourceSilicate, catalog.ResourceFerrite}
 	}
+	ring := RingOf(star)
+	if star.Security == catalog.SecurityCore {
+		ring = catalog.RingCore
+	}
 	var ores []catalog.ResourceID
-	for i := len(catalog.ResourceOrder) - 1; i >= 0; i-- {
-		def := catalog.Resources[catalog.ResourceOrder[i]]
-		chance := def.Spread[RingOf(star)]
+	for i, id := range catalog.ResourceOrder {
+		def := catalog.Resources[id]
+		chance := def.Spread[ring]
 		if star.Trait == catalog.TraitRich && def.RefillHours > 0 {
 			chance *= catalog.Rules.Map.RichVeinMult
 		}
 		if float64(prng.HashCoords(star.Seed, int32(i), 0, oreSalt))/4294967296 < chance {
-			ores = append(ores, def.ID)
+			ores = append(ores, id)
+		}
+	}
+	slices.SortStableFunc(ores, func(a, b catalog.ResourceID) int {
+		return int(catalog.Resources[b].BasePrice - catalog.Resources[a].BasePrice)
+	})
+	// The cheapest give way, but never Deuterium, which keeps anyone from being stranded.
+	for i := len(ores) - 1; len(ores) > maxOres; i-- {
+		if ores[i] != catalog.ResourceDeuterium {
+			ores = slices.Delete(ores, i, i+1)
 		}
 	}
 	return ores
@@ -488,7 +504,10 @@ func HydrateStarSystem(star catalog.StarSystemDef, delta *catalog.SystemDelta) c
 	if star.HasCoreStation {
 		beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceSilicate}
 	} else if star.Security == catalog.SecurityCore {
-		beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceDeuterium, catalog.ResourceSilicate}
+		beltResources = []catalog.ResourceID{catalog.ResourceFerrite, catalog.ResourceSilicate, catalog.ResourceDeuterium, catalog.ResourceCarbon, catalog.ResourceSilicate}
+		if ores[0] == catalog.ResourceTitanite {
+			beltResources[4] = catalog.ResourceTitanite
+		}
 	}
 
 	asteroidCount := 6

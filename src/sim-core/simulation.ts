@@ -5,8 +5,10 @@ import {
   INSURANCE_POLICIES,
   MODULES,
   REPAIR_PRICE_PER_HP,
+  isMade,
   RESOURCE_IDS,
   RESOURCE_LIST,
+  TRADED_IDS,
   RESOURCES,
 } from './catalog';
 import {
@@ -50,6 +52,7 @@ import {
 } from './modular';
 import {
   FLEET_SHIP_DEFS,
+  GRID_TILES,
   getOutpostDeployCost,
   getColonyLimit,
   getOutpostUpgradeCost,
@@ -105,6 +108,9 @@ import type {
   OutpostUpgradeTrack,
   PlayerState,
   ResearchId,
+  HullId,
+  ProductionJob,
+  RecipeDef,
   ResearchJob,
   ResearchMultiplier,
   TuningSlot,
@@ -118,6 +124,7 @@ import type {
   WreckEntity,
 } from './types';
 import { generateGalaxy, MAP_VERSION, starList, starsNear } from './galaxy';
+import { planJob, RECIPES, stepJobs } from './production';
 import { catchUpBelts, CORE_HOME_SYSTEM_ID, hydrateStarSystem, countRelics, REFILL_SEC, replenishBelt, systemScale } from './universe';
 
 import {
@@ -316,6 +323,7 @@ export class VoidwrightSim {
   private upkeep: UpkeepState = { accum: 0, unpaid: false };
   private unlockedResearch: ResearchId[] = [];
   private researchQueue: ResearchJob[] = [];
+  private jobs: ProductionJob[] = [];
   private activeSystem: ActiveSystemState;
   private player: PlayerState;
   private simTime = 0;
@@ -865,6 +873,18 @@ export class VoidwrightSim {
         this.studyRelic();
         break;
 
+      case 'START_JOB':
+        this.startJob(cmd.makes, cmd.count, cmd.deep ?? false);
+        break;
+
+      case 'CANCEL_JOB':
+        this.cancelJob(cmd.jobId);
+        break;
+
+      case 'UNPACK_GEAR':
+        this.unpackGear(cmd.resourceId);
+        break;
+
       case 'TUNE_SHIP':
         this.tuneShip(cmd.slot, cmd.tuningId);
         break;
@@ -892,7 +912,7 @@ export class VoidwrightSim {
           this.pushEvent('warn', `${ship.name} has been recalled already.`);
           return;
         }
-        recallFleetShip(ship, this.stars, this.relayEnds());
+        recallFleetShip(ship, this.stars, this.relayEnds(), this.effect('haulTime'));
         const home = this.stars.get(ship.homeSystemId)!.name;
         this.pushEvent('info', ship.state === 'parked' ? `${ship.name} waits for you at ${home}.` : `${ship.name} is flying home to ${home}.`);
         break;
@@ -917,12 +937,17 @@ export class VoidwrightSim {
   private stepMacro(dt: number, suppressEvents = false): void {
     const m = RULES.market;
     this.exchangeAllowance = Math.min(m.allowanceMax, this.exchangeAllowance + (m.allowancePerHour * dt) / 3600);
-    if (!suppressEvents) this.stepResearch(dt); // time away is counted once, on loading
+    if (!suppressEvents) {
+      // Time away is counted once, on loading.
+      this.stepResearch(dt);
+      this.stepJobs(dt);
+    }
     stepEmpireMacro(
       {
         outposts: this.outposts,
         structures: this.structures,
         relays: this.relayEnds(),
+        haulTime: this.effect('haulTime'),
         fleetShips: this.fleetShips,
         markets: this.markets,
         stars: this.stars,
@@ -2562,6 +2587,10 @@ export class VoidwrightSim {
       return;
     }
     if (resourceId && !RESOURCES[resourceId]) return;
+    if (resourceId && isMade(RESOURCES[resourceId])) {
+      this.pushEvent('warn', 'The exchange does not buy things you make.');
+      return;
+    }
 
     const systemId = this.activeSystem.star.id;
     const goods = (from === 'warehouse' ? this.warehouses[systemId] : this.player.cargo) ?? {};
@@ -2570,7 +2599,7 @@ export class VoidwrightSim {
     let unsold = 0;
 
     // Relics and research data are too useful to sell without being asked to.
-    for (const id of resourceId ? [resourceId] : RESOURCE_IDS.filter((r) => !RESOURCES[r].keep)) {
+    for (const id of resourceId ? [resourceId] : TRADED_IDS.filter((r) => !RESOURCES[r].keep)) {
       const qty = goods[id] ?? 0;
       if (qty <= 0) continue;
       const sale = priceSale(id, market.multipliers[id], qty, this.exchangeAllowance);
@@ -3440,7 +3469,7 @@ export class VoidwrightSim {
       this.pushEvent('warn', check.error!);
       return;
     }
-    rerouteFleetShip(ship, homeSystemId, targetSystemId, this.stars, this.relayEnds());
+    rerouteFleetShip(ship, homeSystemId, targetSystemId, this.stars, this.relayEnds(), this.effect('haulTime'));
     ship.homeSystemId = homeSystemId;
     ship.targetSystemId = targetSystemId;
     ship.resourceId = check.resolvedResource;
@@ -3593,6 +3622,114 @@ export class VoidwrightSim {
     const stats = this.getComputedStats();
     this.player.shield = Math.min(stats.maxShield, Math.max(this.player.shield, stats.maxShield));
     this.player.fuel = Math.min(this.player.fuel, stats.maxFuel);
+  }
+
+  /** What the player can use here: the hold, and everything they store in the system. */
+  private pooled(id: ResourceId): number {
+    const here = this.activeSystem.star.id;
+    let have = (this.player.cargo[id] ?? 0) + (this.warehouses[here]?.[id] ?? 0);
+    for (const o of [...this.outposts, ...this.structures]) if (o.systemId === here) have += o.storage[id] ?? 0;
+    return have;
+  }
+
+  private startJob(makes: ResourceId, count: number, deep: boolean): void {
+    const R = RULES.production;
+    const recipe = RECIPES[makes];
+    if (!recipe || !Number.isInteger(count) || count < 1 || count > R.maxBatch) return;
+    const place = this.player.dockedStationId;
+    const own = this.structures.find((s) => s.id === place && s.systemId === this.activeSystem.star.id);
+    if (!place || !this.getDockedCapabilities().docked) {
+      this.pushEvent('warn', 'Dock at Cradle, or at a station with the right tile, to make things.');
+      return;
+    }
+    if (!this.unlockedResearch.includes(recipe.requires)) {
+      this.pushEvent('warn', `Research ${RESEARCH_TREE[recipe.requires].name} first.`);
+      return;
+    }
+    const hasTile = (r: RecipeDef) => !own || Object.values(own.grid).includes(r.at);
+    if (!hasTile(recipe)) {
+      this.pushEvent('warn', `This station has no ${GRID_TILES[recipe.at].name}.`);
+      return;
+    }
+    if (this.jobs.filter((j) => j.place === place).length >= R.lineSize) {
+      this.pushEvent('warn', `Your line here is full (${R.lineSize} jobs).`);
+      return;
+    }
+    const plan = planJob(makes, count, deep, (id) => this.pooled(id), (r) => hasTile(r) && this.unlockedResearch.includes(r.requires));
+    const short = RESOURCE_IDS.find((id) => plan.missing[id]);
+    if (short) {
+      this.pushEvent('warn', `${RESOURCES[makes].name} needs ${plan.missing[short]} more ${RESOURCES[short].name} in your hold or stores here.`);
+      return;
+    }
+    if (this.player.credits < plan.fee) {
+      this.pushEvent('warn', `This job costs ${plan.fee.toLocaleString()} cr.`);
+      return;
+    }
+    this.player.credits -= plan.fee;
+    this.consumePooledResources(plan.take, true);
+    const seconds = plan.seconds * (own ? 1 : R.cradleTimeMult);
+    this.jobs = [
+      ...this.jobs,
+      {
+        id: Math.max(0, ...this.jobs.map((j) => j.id)) + 1,
+        makes, count, place, systemId: this.activeSystem.star.id, seconds, secLeft: seconds, used: plan.take,
+      },
+    ];
+  }
+
+  private store(systemId: string, id: ResourceId, n: number): void {
+    const goods = (this.warehouses[systemId] ??= {});
+    goods[id] = (goods[id] ?? 0) + n;
+  }
+
+  /** Gives back what went in. The fee and the time are lost. */
+  private cancelJob(jobId: number): void {
+    const job = this.jobs.find((j) => j.id === jobId);
+    if (!job) return;
+    for (const [id, n] of Object.entries(job.used) as Array<[ResourceId, number]>) this.store(job.systemId, id, n);
+    this.jobs = this.jobs.filter((j) => j !== job);
+    this.pushEvent('info', `Cancelled ${job.count} ${RESOURCES[job.makes].name}. What went in is in your warehouse in ${this.stars.get(job.systemId)?.name}.`);
+  }
+
+  private stepJobs(dt: number): void {
+    if (this.jobs.length === 0) return;
+    const { left, done } = stepJobs(this.jobs, dt);
+    this.jobs = left;
+    for (const job of done) {
+      this.store(job.systemId, job.makes, job.count);
+      this.pushEvent('success', `Finished ${job.count} ${RESOURCES[job.makes].name}. In your warehouse in ${this.stars.get(job.systemId)?.name}.`);
+    }
+  }
+
+  /** Turns a crate into a module, which is fitted, or into a hull to board at a shipyard. */
+  private unpackGear(id: ResourceId): void {
+    const caps = this.getDockedCapabilities();
+    if (!caps.docked || !caps.hasMarket) {
+      this.pushEvent('warn', 'Dock at an Exchange to unpack a crate.');
+      return;
+    }
+    const inside = RESOURCES[id]?.unpacks;
+    if (!inside) return;
+    const mod = MODULES[inside];
+    const { name } = mod ?? HULLS[inside as HullId];
+    if (this.player.ownedModules.includes(inside) || this.player.ownedHulls.includes(inside as HullId)) {
+      this.pushEvent('warn', `You already own a ${name}.`);
+      return;
+    }
+    if (this.pooled(id) < 1) {
+      this.pushEvent('warn', 'You have no such crate here.');
+      return;
+    }
+    this.consumePooledResources({ [id]: 1 }, true);
+    this.milestonesFlags.upgradedShip = true;
+    if (!mod) {
+      this.player.ownedHulls.push(inside as HullId);
+      this.pushEvent('success', `Your new ${name} is ready. Board it at a shipyard.`);
+      return;
+    }
+    this.player.ownedModules.push(inside);
+    this.equipModule(inside);
+    this.pushEvent('success', `Unpacked and fitted ${name}.`);
   }
 
   private buyHull(hullId: PlayerState['hullId']): void {
@@ -3853,6 +3990,7 @@ export class VoidwrightSim {
       fleetShips: this.fleetShips,
       unlockedResearch: [...this.unlockedResearch],
       researchQueue: this.researchQueue,
+      jobs: this.jobs,
       labs: countLabs(this.structures),
       activeMarketPrices: getMarketQuotes(this.markets, this.activeSystem.star, this.outposts),
       scanPulse: this.scanPulse,
@@ -3914,6 +4052,7 @@ export class VoidwrightSim {
       fleetShips: this.fleetShips,
       unlockedResearch: this.unlockedResearch,
       researchQueue: this.researchQueue,
+      jobs: this.jobs,
       markets: marketsObj,
       warehouses: this.warehouses,
       reserves: this.reserves,
@@ -3950,6 +4089,7 @@ export class VoidwrightSim {
         fleetShips?: AutomatedShip[];
         unlockedResearch?: ResearchId[];
         researchQueue?: ResearchJob[];
+        jobs?: ProductionJob[];
         markets?: Record<string, LocalMarketState>;
         warehouses?: Warehouses;
         reserves?: Reserves;
@@ -3990,6 +4130,7 @@ export class VoidwrightSim {
         : [];
       if (data.researchQueue) sim.researchQueue = data.researchQueue.filter((j) => Boolean(RESEARCH_TREE[j.id]));
       else sim.unlockedResearch = upgradeResearch(sim.unlockedResearch); // from before research took time
+      if (Array.isArray(data.jobs)) sim.jobs = data.jobs.filter((j) => Boolean(RECIPES[j.makes]));
       sim.markets.clear();
       if (data.markets && typeof data.markets === 'object') {
         for (const [id, m] of Object.entries(data.markets)) {
@@ -4073,8 +4214,12 @@ export class VoidwrightSim {
       sim.nextStructureId = Math.max(1, typeof data.nextStructureId === 'number' ? data.nextStructureId : 1, maxStruct + 1);
       sim.nextFleetShipId = Math.max(1, typeof data.nextFleetShipId === 'number' ? data.nextFleetShipId : 1, maxFleet + 1);
 
-      // Research never stops while the player is away.
-      if (Number.isFinite(data.savedAtMs)) sim.stepResearch(Math.max(0, (Date.now() - data.savedAtMs!) / 1000));
+      // Research and workshops never stop while the player is away.
+      if (Number.isFinite(data.savedAtMs)) {
+        const away = Math.max(0, (Date.now() - data.savedAtMs!) / 1000);
+        sim.stepResearch(away);
+        sim.stepJobs(away);
+      }
 
       // Chunked offline catch-up (<= 4s per step, capped at offlineHours)
       const awaySec =

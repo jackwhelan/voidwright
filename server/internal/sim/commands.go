@@ -208,7 +208,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
 		Outposts: ps.Outposts, Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
-		ResearchQueue: slices.Clone(ps.ResearchQueue), Labs: w.labsLocked(ps.ID),
+		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance),
@@ -291,7 +291,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -307,6 +307,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if handled, err := w.dispatchResearchLocked(ps, inst, stats, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
+
+	if handled, err := w.dispatchProductionLocked(ps, inst, head.Type, raw); handled {
 		w.savePlayerLocked(context.Background(), ps)
 		return err
 	}
@@ -1058,27 +1063,30 @@ func (ps *PlayerSession) crossedGulf(jt *catalog.JumpTransitState, into catalog.
 	}
 }
 
-func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool) bool {
+// pooledLocked counts what the player can use here: the hold, and everything they store in the system.
+func (w *World) pooledLocked(ps *PlayerSession, rid catalog.ResourceID, allowLocal bool) int {
+	have := ps.Player.Cargo[rid]
+	if !allowLocal {
+		return have
+	}
 	sysID := ps.CurrentSystemID
+	have += ps.Warehouses[sysID][rid]
+	for _, op := range ps.Outposts {
+		if op.SystemID == sysID {
+			have += op.Storage[rid]
+		}
+	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.SystemID == sysID && st.OwnerID == ps.ID {
+			have += st.Storage[rid]
+		}
+	}
+	return have
+}
+
+func (w *World) canAffordPooledLocked(ps *PlayerSession, cost map[catalog.ResourceID]int, allowLocal bool) bool {
 	for rid, req := range cost {
-		if req <= 0 {
-			continue
-		}
-		have := ps.Player.Cargo[rid]
-		if allowLocal {
-			have += ps.Warehouses[sysID][rid]
-			for _, op := range ps.Outposts {
-				if op.SystemID == sysID {
-					have += op.Storage[rid]
-				}
-			}
-			for _, st := range w.sharedStructures {
-				if st.SystemID == sysID && st.OwnerID == ps.ID {
-					have += st.Storage[rid]
-				}
-			}
-		}
-		if have < req {
+		if req > 0 && w.pooledLocked(ps, rid, allowLocal) < req {
 			return false
 		}
 	}

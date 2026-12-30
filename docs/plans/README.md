@@ -1,6 +1,6 @@
 # Expansion plans
 
-Eight plans that are really one system:
+Nine plans that are really one system:
 
 - [Economy](economy.md): players make and trade almost everything, and the total money supply stays under control.
 - [Research](research.md): grows from 6 projects to 48 (21 are built), and pushes players to specialise.
@@ -9,6 +9,7 @@ Eight plans that are really one system:
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Production](production.md): refining, components, player-built gear, wear, and protection for the outer galaxy.
+- [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Not built.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 
 Phases 0 to 4, 4A and 4C are built, and so is most of 4B. Prices, times and rates are starting points to be tuned with the economy simulator in phase 1.
@@ -60,7 +61,8 @@ Each phase is playable by itself and can be released separately.
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (next, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
+| **5. Production** (step 1 of 5 built, [plan](production.md)) | 8 new ores, refining, components, player-made modules and hulls, wear, insurance in credits, wards for hazards 4 and 5, and the research they need. | Large |
+| **5A. Ship building** ([plan](shipyard.md)) | Chassis with their own look and slots, a shipyard screen, and parts for cargo, fuel, weapons and armour that show on the ship. | Large |
 | **6. Living colonies** | Much more impressive planets ([questions to settle first](colonisation.md#more-impressive-planets-requested-not-designed-yet)), surface building, supplies, crew, more events. | Large |
 | **7. Late game** | Station taxes, raids, research tiers 4–5. | Large |
 
@@ -121,6 +123,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 21 | How do ships survive hazards 4 and 5? | **With a ward**, a new slot that only adds protection. |
 | 22 | Does gear wear out? | **Yes, gently**: never below 70%, and it never breaks. |
 | 23 | What does insurance give back? | **Credits**, about 80% of the ship's value. |
+| 24 | How do players build ships? | **By filling slots on a chassis** with parts, after production. Each chassis keeps one strength of its own. |
 
 ## Design notes for later phases
 

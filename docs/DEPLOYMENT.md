@@ -104,16 +104,39 @@ Every item ID:
 | Goods | ID |
 |---|---|
 | Aetherite Alloy | `aetherite` |
-| Survey Data | `data` |
+| Carbon | `carbon` |
+| Circuitry | `circuitry` |
+| Cobalt | `cobalt` |
 | Combat Data | `data_combat` |
-| Industrial Data | `data_industrial` |
-| Precursor Data | `data_precursor` |
+| Coolant | `coolant` |
+| Cryo-Pressurized Tank II Crate | `packed_tank_t2` |
 | Deuterium Ice | `deuterium` |
 | Ferrite Ore | `ferrite` |
+| Ferrite Plate | `plate` |
+| Focused Lance II Crate | `packed_lance_t2` |
+| Fusion Core | `fusion_core` |
+| Graviton Array II Crate | `packed_scanner_t2` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
+| Hull Frame | `hull_frame` |
+| Industrial Data | `data_industrial` |
+| Iridium | `iridium` |
+| Kestrel Crate | `packed_kestrel` |
+| Optical Glass | `glass` |
+| Phase-Slip Drive II Crate | `packed_drive_t2` |
+| Plasma Extractor II Crate | `packed_mining_t2` |
+| Power Unit | `power_unit` |
+| Precursor Data | `data_precursor` |
 | Precursor Relic | `relic` |
+| Rad-Hardened Aegis II Crate | `packed_shield_t2` |
+| Rail-Pulse Turret II Crate | `packed_weapon_t2` |
+| Seeker Rack II Crate | `packed_missiles_t2` |
 | Silicate Crystal | `silicate` |
+| Survey Data | `data` |
+| Thorium | `thorium` |
+| Titan Alloy | `alloy` |
+| Titanite | `titanite` |
+| Twin Autocannon II Crate | `packed_autocannon_t2` |
 
 | Modules | ID |
 |---|---|

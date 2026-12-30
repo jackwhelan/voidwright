@@ -6,9 +6,14 @@
 |---|---|---|---|
 | **Ferrite Ore** | 8 cr | 1 m³ | Core, and many systems elsewhere |
 | **Silicate Crystal** | 14 cr | 1 m³ | Core, and many systems elsewhere |
+| **Carbon** | 10 cr | 1 m³ | Core except Cradle Prime, and many systems elsewhere |
 | **Deuterium Ice** | 20 cr | 1 m³ | Every system |
+| **Titanite** | 45 cr | 1.5 m³ | Many systems outside the Core |
+| **Cobalt** | 55 cr | 1.5 m³ | Many systems outside the Core |
 | **Helion-3 Isotope** | 72 cr | 1.5 m³ | Many systems outside the Core |
 | **Aetherite Alloy** | 165 cr | 2 m³ | Few systems, all past the Frontier |
+| **Iridium** | 180 cr | 2 m³ | Few systems, all past the Frontier |
+| **Thorium** | 210 cr | 2 m³ | Few systems, all past the Frontier |
 | **Precursor Relic** | 580 cr | 3 m³ | Not mined |
 | **Survey Data** | 40 cr | 0.1 m³ | Not mined |
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
@@ -16,19 +21,26 @@
 | **Precursor Data** | 120 cr | 0.1 m³ | Not mined |
 | **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
 
-Bulky goods fill your hold faster. Per cubic metre, Aetherite is still the best ore to carry.
+Bulky goods fill your hold faster. Per cubic metre, Thorium is the best ore to carry, then Iridium and Aetherite.
+
+You can also make goods from ore. See [Making things](crafting.md).
 
 ## Where ore is
 
-Outside the Core each system has its own mix. This is the share of systems that have each ore:
+Outside the Core each system has its own mix of up to 5 ores. This is roughly the share of systems that have each ore:
 
 | Ore | Frontier | Deep Void | Outer arms | Far reaches |
 |---|---|---|---|---|
 | Deuterium | All | All | All | All |
-| Ferrite | 60% | 45% | 40% | 35% |
-| Silicate | 60% | 45% | 40% | 35% |
-| Helion-3 | 80% | 50% | 50% | 50% |
-| Aetherite | None | 15% | 22% | 30% |
+| Ferrite | 60% | 32% | 28% | 23% |
+| Silicate | 50% | 42% | 36% | 31% |
+| Carbon | 40% | 35% | 34% | 29% |
+| Titanite | 80% | 49% | 46% | 40% |
+| Cobalt | 40% | 46% | 48% | 48% |
+| Helion-3 | 80% | 48% | 51% | 55% |
+| Aetherite | None | 15% | 23% | 33% |
+| Iridium | None | 15% | 19% | 27% |
+| Thorium | None | 13% | 18% | 24% |
 
 In [Rich veins regions](travel.md#regions), Helion-3 and Aetherite are in half as many systems again. In the Frontier, every system has Helion-3 except Caldera Vigil and Verge Relay. Bookmark a good Aetherite system when you find one.
 
@@ -54,9 +66,9 @@ Your speed is the mining laser's rate × your hull's bonus × research × tuning
 
 | Ore | Units in a vein | An empty vein is full again after |
 |---|---|---|
-| Ferrite, Silicate, Deuterium | 45–75, or 20–40 in the Deep Void and beyond | A few minutes |
-| Helion-3 | 30–48 | About 1 hour |
-| Aetherite | 20–35 | About 1 day |
+| Ferrite, Silicate, Carbon, Deuterium | 45–75, or 20–40 in the Deep Void and beyond | A few minutes |
+| Titanite, Cobalt, Helion-3 | 30–48 | About 1 hour |
+| Aetherite, Iridium, Thorium | 20–35 | About 1 day |
 
 They keep growing while nobody is there. On a server everyone shares the same asteroids.
 

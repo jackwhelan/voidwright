@@ -4,7 +4,7 @@ Your ship is a **hull** with six **modules** in it. Modules move with you when y
 
 ## Hulls
 
-Bought in the **Shipyard** tab. You keep every hull you buy and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
+Bought in the **Shipyard** tab. You can also [make a Kestrel](crafting.md#modules-and-ships). You keep every hull you buy and can swap at any shipyard. A new hull arrives undamaged, but swapping does not repair: a ship at half health stays at half in the next hull.
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ What each one is for:
 
 ## Modules
 
-Bought in the **Fitting** tab. You own a module for good unless you lose the ship it is fitted to.
+Bought in the **Fitting** tab. You can also [make tier II modules](crafting.md#modules-and-ships) for less. You own a module for good unless you lose the ship it is fitted to.
 
 | Slot | Module | Price | What it does |
 |---|---|---|---|

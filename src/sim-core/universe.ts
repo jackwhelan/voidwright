@@ -531,19 +531,24 @@ export function ringOf(star: StarSystemDef): Ring {
   return star.distanceLY < outerLY ? 'DEEP_VOID' : star.distanceLY < farLY ? 'OUTER_ARMS' : 'FAR_REACHES';
 }
 
+/** How many kinds of ore a system can hold, so that each has an asteroid of its own. */
+const MAX_ORES = 5;
+
 /**
  * The ores in a system's belts, dearest first. Each has its own roll, which leaves the system's
  * random sequence alone.
  */
 export function oresIn(star: StarSystemDef): ResourceId[] {
-  if (star.security === 'CORE') return ['deuterium', 'silicate', 'ferrite'];
-  const ring = ringOf(star);
-  const ores: ResourceId[] = [];
-  for (let i = RESOURCE_LIST.length - 1; i >= 0; i--) {
-    const def = RESOURCE_LIST[i];
+  if (star.hasCoreStation) return ['deuterium', 'silicate', 'ferrite'];
+  const ring = star.security === 'CORE' ? 'CORE' : ringOf(star);
+  const ores = RESOURCE_LIST.filter((def, i) => {
     const more = star.trait === 'rich' && def.refillHours ? RULES.map.richVeinMult : 1;
-    if (hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more) ores.push(def.id);
-  }
+    return hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more;
+  })
+    .sort((a, b) => b.basePrice - a.basePrice)
+    .map((def) => def.id);
+  // The cheapest give way, but never Deuterium, which keeps anyone from being stranded.
+  for (let i = ores.length - 1; ores.length > MAX_ORES; i--) if (ores[i] !== 'deuterium') ores.splice(i, 1);
   return ores;
 }
 
@@ -705,7 +710,7 @@ export function hydrateStarSystem(star: StarSystemDef, delta?: SystemDelta): Act
   const beltResources: ResourceId[] = star.hasCoreStation
     ? ['ferrite', 'ferrite', 'silicate', 'deuterium', 'silicate']
     : star.security === 'CORE'
-      ? ['ferrite', 'silicate', 'deuterium', 'deuterium', 'silicate']
+      ? ['ferrite', 'silicate', 'deuterium', 'carbon', oresIn(star)[0] === 'titanite' ? 'titanite' : 'silicate']
       : oresIn(star);
 
   const asteroidCount = star.hasCoreStation ? 6 : rng.int(5, 8);
