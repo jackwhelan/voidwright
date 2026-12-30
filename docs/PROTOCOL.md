@@ -17,6 +17,8 @@
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
+| `POST` | `/api/admin/item` | `{ callsign, itemId, quantity }` → `200 { result }`. Used by `give-item`; same token |
+| `POST` | `/api/admin/switch` | `{ callsign, name, on }`, where `name` is `map` or `jump` → `200 { result }`. Used by `reveal-map` and `instant-jump`; same token |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
 
 ## WebSocket Envelope (v1)
@@ -101,6 +103,7 @@ Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
   - With `map` equal to the server's map version, the snapshot has no `knownStars` and no `clusters`. The client makes them from `worldSeed` with the same generator (`src/sim-core/galaxy.ts`). Any other client gets the systems within 350 LY of Cradle and the ones it has charted, and new ones as it charts them. Raise `MAP_VERSION` in both engines whenever the generator changes. A server does not open a world made on another version (see [DEPLOYMENT.md](DEPLOYMENT.md#starting-a-new-world)).
+  - `allCharted` tells the client to treat every system as charted, and `instantJump` that jumps to them take no time, fuel or range. Only an operator can turn them on.
   - `multiplayer.discoveries` lists who first charted systems within 150 LY of the player.
   - A structure with a new relay has `relayRangeLY`. Without it, the relay is from before the limit and links at any distance.
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`). Only for clients that connected without `d=1`

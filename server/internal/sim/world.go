@@ -28,6 +28,8 @@ type PlayerSession struct {
 	CurrentSystemID   string
 	Player            catalog.PlayerState
 	Charted           map[string]bool
+	AllCharted        bool // an operator revealed the whole map to them
+	InstantJump       bool // an operator lets them jump anywhere they know, at once and for free
 	Outposts          []catalog.OutpostState
 	FleetShips        []catalog.AutomatedShip
 	UnlockedResearch  []catalog.ResearchID
@@ -290,6 +292,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if ps.Player.Equipped == nil {
 					ps.Player.Equipped = defaultEquipped()
 				}
+				ps.AllCharted, ps.InstantJump = saved.AllCharted, saved.InstantJump
 				if saved.Charted != nil {
 					ps.Charted = saved.Charted
 				}
@@ -365,6 +368,8 @@ type persistedPlayerState struct {
 	CurrentSystemID   string                                `json:"currentSystemId"`
 	Player            catalog.PlayerState                   `json:"player"`
 	Charted           map[string]bool                       `json:"charted"`
+	AllCharted        bool                                  `json:"allCharted,omitempty"`
+	InstantJump       bool                                  `json:"instantJump,omitempty"`
 	Outposts          []catalog.OutpostState                `json:"outposts"`
 	FleetShips        []catalog.AutomatedShip               `json:"fleetShips"`
 	UnlockedResearch  []catalog.ResearchID                  `json:"unlockedResearch"`
@@ -592,6 +597,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		CurrentSystemID:   ps.CurrentSystemID,
 		Player:            ps.Player,
 		Charted:           ps.Charted,
+		AllCharted:        ps.AllCharted,
+		InstantJump:       ps.InstantJump,
 		Outposts:          ps.Outposts,
 		FleetShips:        ps.FleetShips,
 		UnlockedResearch:  ps.UnlockedResearch,
@@ -959,6 +966,10 @@ func (w *World) Step(dt float64) {
 			ps.Player.JumpSpool.Remaining -= dt
 			if ps.Player.JumpSpool.Remaining <= 0 {
 				w.enterJumpTransitLocked(ps)
+				if ps.InstantJump {
+					w.escapeAmbushLocked(ps)
+					w.completeTransitArrivalLocked(ps)
+				}
 				continue
 			}
 		}

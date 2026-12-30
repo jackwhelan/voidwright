@@ -205,7 +205,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, Player: ps.Player,
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
-		ActiveMiningEstimate: est, ChartedSystemIDs: charted,
+		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
 		Outposts: ps.Outposts, Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Labs: w.labsLocked(ps.ID),
@@ -942,8 +942,17 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	// A black hole flings a ship to places its drive cannot reach, charted or not.
 	fling := !relayLinked && dist > stats.JumpRangeLY && dist <= catalog.Landmarks.BlackHole.FlingLY &&
 		w.landmarks.Sites[cur.ID] == catalog.LandmarkBlackHole
-	if !ps.Charted[targetID] && !fling {
+	if !ps.knows(targetID) && !fling {
 		return &CmdError{Code: "FORBIDDEN", Message: "Target system is uncharted."}
+	}
+	if ps.InstantJump && ps.knows(targetID) {
+		ps.Player.DockedStationID = nil
+		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
+		ps.Player.JumpSpool = &catalog.JumpSpoolState{
+			TargetSystemID: targetID, Duration: catalog.Rules.Travel.SpoolSec,
+			TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, false)),
+		}
+		return nil
 	}
 	if !relayLinked && !fling && dist > stats.JumpRangeLY {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Target out of jump range."}
@@ -1559,7 +1568,7 @@ func (w *World) validateFleetAssignmentLocked(ps *PlayerSession, role catalog.Au
 	if !okHome || !okTgt {
 		return catalog.ResourceFerrite, &CmdError{Code: "INVALID_INPUT", Message: "Unknown star system."}
 	}
-	if !ps.Charted[homeID] || !ps.Charted[targetID] {
+	if !ps.knows(homeID) || !ps.knows(targetID) {
 		return catalog.ResourceFerrite, &CmdError{Code: "FORBIDDEN", Message: "Both systems must be charted first."}
 	}
 	if far := max(w.stars[homeID].DistanceLY, target.DistanceLY); far > catalog.Rules.Galaxy.OuterLY {

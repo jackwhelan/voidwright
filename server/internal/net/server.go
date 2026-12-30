@@ -114,6 +114,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/auth/login", s.limitSignIns(s.handleLogin))
 	mux.HandleFunc("/api/admin/credits", s.handleAdminCredits)
 	mux.HandleFunc("/api/admin/economy", s.handleAdminEconomy)
+	mux.HandleFunc("/api/admin/item", s.handleAdminItem)
+	mux.HandleFunc("/api/admin/switch", s.handleAdminSwitch)
 	mux.HandleFunc("/metrics", s.handleMetrics)
 	mux.HandleFunc("/ws", s.handleWS)
 	return s.withCORS(mux)

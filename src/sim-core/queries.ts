@@ -291,7 +291,7 @@ export function getRelayToll(
 
 export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: string): JumpAssessment {
   const targetStar = starById(snap.knownStars, targetSystemId);
-  return assessJumpCore({
+  const assess = assessJumpCore({
     currentStar: snap.activeSystem.star,
     targetStar,
     player: snap.player,
@@ -302,6 +302,11 @@ export function assessJumpFromSnapshot(snap: SimStateSnapshot, targetSystemId: s
     atBlackHole: landmarksIn(snap).sites.get(snap.activeSystem.star.id) === 'black_hole',
     toll: getRelayToll(snap, snap.activeSystem.star.id, targetSystemId),
   });
+  if (!snap.instantJump || !snap.chartedSystemIds.has(targetSystemId) || targetSystemId === snap.activeSystem.star.id) return assess;
+  return {
+    ...assess, canJump: true, reason: null, reasons: [], fuelCost: 0, transitDurationSec: 0, durationSec: 0,
+    hasReturnFuel: true, hullCost: 0, tollCredits: 0, tollOwners: [],
+  };
 }
 
 export function estimateMiningFromSnapshot(

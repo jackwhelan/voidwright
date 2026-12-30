@@ -920,6 +920,10 @@ export interface SimStateSnapshot {
   activeMiningEstimate: MiningEstimate | null;
   knownStars: StarSystemDef[];
   chartedSystemIds: Set<string>;
+  /** The server's operator has revealed the whole map to this player. */
+  allCharted?: boolean;
+  /** The operator lets this player jump to any charted system at once and for free. */
+  instantJump?: boolean;
   clusters: ClusterSummary[];
   outposts: OutpostState[];
   structures: ModularStructure[];

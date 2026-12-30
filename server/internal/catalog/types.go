@@ -931,6 +931,8 @@ type SimStateSnapshot struct {
 	ActiveMiningEstimate *MiningEstimate                      `json:"activeMiningEstimate"`
 	KnownStars           []StarSystemDef                      `json:"knownStars,omitempty"`
 	ChartedSystemIDs     []string                             `json:"chartedSystemIds"`
+	AllCharted           bool                                 `json:"allCharted"`  // the client treats every system as charted
+	InstantJump          bool                                 `json:"instantJump"` // jumps take no time, fuel or range
 	Clusters             []ClusterSummary                     `json:"clusters,omitempty"`
 	Outposts             []OutpostState                       `json:"outposts"`
 	Structures           []ModularStructure                   `json:"structures"`

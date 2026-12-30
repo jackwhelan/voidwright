@@ -11,6 +11,8 @@ The game opens on the same menu in a browser and in the app:
 | **New account** | Make a pilot you can play anywhere |
 | **Play offline** | Play [solo](#solo) |
 
+If the menu says the server is not running, it is down for a moment, often for an update. Your progress is safe: try again in a few minutes, or play offline.
+
 Once you have a pilot online, the game takes you straight back to it next time. To return to the menu, press the **SOLO** or online label at the top, then **Main Menu**. You stay signed in, and **Continue as** your callsign takes you back. You cannot leave during combat.
 
 ## Solo
