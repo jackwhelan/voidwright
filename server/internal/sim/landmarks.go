@@ -14,7 +14,7 @@ import (
 )
 
 // Where landmarks are comes from the seed, in internal/universe. This is what players do with
-// them, and it mirrors src/sim-core/landmarks.ts and its use in simulation.ts.
+// them.
 
 const landmarksStateKey = "landmarks"
 

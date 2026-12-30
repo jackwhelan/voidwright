@@ -2,6 +2,7 @@ package sim
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"maps"
 	"math"
@@ -17,10 +18,12 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
-// The solo engine plays the same scenario in tests/parity.test.ts and records the
-// results this test must match. After changing a rule on purpose, record new ones with
+// The scenario's results are recorded in testdata/parity_expected.json, so that a rule never changes
+// unnoticed. tests/parity.test.ts holds the client's formulas and map to the tables among them.
+// After changing a rule on purpose, record new results, and look at what differs:
 //
-//	npx vitest run tests/parity.test.ts -u
+//	go test ./internal/sim -run TestRecordedResults -update
+var update = flag.Bool("update", false, "record new results in testdata/parity_expected.json")
 
 type parityStep struct {
 	Do        string                     `json:"do"`
@@ -62,13 +65,23 @@ func readTestdata(t *testing.T, name string, into interface{}) {
 	}
 }
 
-func TestSoloParity(t *testing.T) {
+func TestRecordedResults(t *testing.T) {
 	var sc parityScenario
 	var want struct{ Tables, Checks object }
 	readTestdata(t, "parity_scenario.json", &sc)
 	readTestdata(t, "parity_expected.json", &want)
 
-	t.Run("tables", func(t *testing.T) { diffJSON(t, "", toJSON(parityTables(sc.Seed)), want.Tables) })
+	got := object{"tables": parityTables(sc.Seed)}
+	checks := object{}
+	check := func(name string, state any) {
+		checks[name] = toJSON(state)
+		if !*update {
+			t.Run(name, func(t *testing.T) { diffJSON(t, "", checks[name], want.Checks[name]) })
+		}
+	}
+	if !*update {
+		t.Run("tables", func(t *testing.T) { diffJSON(t, "", toJSON(got["tables"]), want.Tables) })
+	}
 
 	w := newContractWorld(t)
 	delete(w.players, "issuer")
@@ -77,7 +90,6 @@ func TestSoloParity(t *testing.T) {
 	ps.Online = true // work stops for players who stay away
 	epochMs := int64(catalog.Planets.Rules.SiteDays) * 86_400_000
 	w.now = func() time.Time { return time.UnixMilli(1000 * epochMs) }
-	seen := 0
 	for _, step := range sc.Steps {
 		switch step.Do {
 		case "command":
@@ -122,7 +134,6 @@ func TestSoloParity(t *testing.T) {
 		case "setCredits":
 			ps.Player.Credits = step.Credits
 		case "fly":
-			seen++
 			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
 			step.Aim["type"] = "AIM"
 			for _, c := range []object{{"type": "MANUAL_THRUST", "x": step.Thrust[0], "y": step.Thrust[1]}, step.Aim} {
@@ -141,9 +152,8 @@ func TestSoloParity(t *testing.T) {
 				s := inst.State.Projectiles[n-1]
 				got["lastShot"] = []float64{s.VX, s.VY, s.Damage, s.Life}
 			}
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+			check(step.Name, got)
 		case "duel":
-			seen++
 			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
 			p.Equipped[catalog.SlotWeapon] = step.Weapon
 			p.X, p.Y, p.VX, p.VY, p.Hull = 2000, 0, 0, 0, 1e6
@@ -165,7 +175,7 @@ func TestSoloParity(t *testing.T) {
 			}
 			for range step.Seconds * 20 {
 				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
-				p.Shield = 0 // solo recharges it elsewhere
+				p.Shield = 0
 				w.stepDronesLocked(inst, 0.05)
 				w.stepSystemProjectiles(inst, 0.05)
 				w.simTime += 0.05
@@ -179,9 +189,8 @@ func TestSoloParity(t *testing.T) {
 				wrecks = append(wrecks, wr.Cargo[catalog.ResourceDataCombat])
 			}
 			got := object{"drones": left, "hits": 1e6 - p.Hull, "shots": len(inst.State.Projectiles), "wrecks": wrecks, "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+			check(step.Name, got)
 		case "ambush":
-			seen++
 			inst, p := parityPlace(w, ps, 2000)
 			p.AmbushSystemID, p.AmbushRisk = ps.CurrentSystemID, 0.9998
 			risks := []float64{}
@@ -191,7 +200,7 @@ func TestSoloParity(t *testing.T) {
 					risks = append(risks, p.AmbushRisk, p.AmbushIn)
 				}
 				w.stepPlayerPhysicsLocked(ps, inst, w.computeStats(ps), 0.05)
-				p.Shield = 0 // solo recharges it elsewhere, and applies the storm there
+				p.Shield = 0 // only the guns count here, not the storm
 				p.Hull += p.HazardDamageRate * 0.05
 				w.stepDronesLocked(inst, 0.05)
 				w.stepSystemProjectiles(inst, 0.05)
@@ -203,9 +212,8 @@ func TestSoloParity(t *testing.T) {
 				drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.LeaveIn})
 			}
 			got := object{"risks": risks, "drones": drones, "hits": 1e6 - p.Hull}
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+			check(step.Name, got)
 		case "convoy":
-			seen++
 			inst, _ := parityPlace(w, ps, 9000)
 			call := newCall(&inst.State, 7)
 			w.calls = []*distressCall{call}
@@ -231,9 +239,8 @@ func TestSoloParity(t *testing.T) {
 			call.damage[ps.ID] = 100
 			run(1)
 			got := object{"start": start, "waves": waves, "open": len(w.calls)}
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+			check(step.Name, got)
 		case "nest":
-			seen++
 			inst, p := parityPlace(w, ps, 9000)
 			n := newNest(&inst.State, step.Slot, 3)
 			w.nests = []*hiveNest{n}
@@ -268,17 +275,42 @@ func TestSoloParity(t *testing.T) {
 			inst.State.Drones = inst.State.Drones[1:]
 			run(1)
 			got := object{"start": start, "runs": runs, "left": len(inst.State.Drones), "beaten": n.State == catalog.NestReturning}
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(got), want.Checks[step.Name]) })
+			check(step.Name, got)
 		case "check":
-			seen++
-			t.Run(step.Name, func(t *testing.T) { diffJSON(t, "", toJSON(parityState(w, ps)), want.Checks[step.Name]) })
+			check(step.Name, parityState(w, ps))
 		default:
 			t.Fatalf("unknown step %q", step.Do)
 		}
 	}
-	if seen != len(want.Checks) {
-		t.Fatalf("compared %d checks, %d recorded", seen, len(want.Checks))
+	if *update {
+		got["checks"] = checks
+		raw, err := json.MarshalIndent(rounded(toJSON(got)), "", " ")
+		if err == nil {
+			err = os.WriteFile("testdata/parity_expected.json", append(raw, '\n'), 0o644)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	} else if len(checks) != len(want.Checks) {
+		t.Fatalf("compared %d checks, %d recorded", len(checks), len(want.Checks))
 	}
+}
+
+// rounded keeps six decimals: the last digits of a float can differ between machines.
+func rounded(v any) any {
+	switch x := v.(type) {
+	case float64:
+		return math.Round(x*1e6) / 1e6
+	case object:
+		for k := range x {
+			x[k] = rounded(x[k])
+		}
+	case []any:
+		for i := range x {
+			x[i] = rounded(x[i])
+		}
+	}
+	return v
 }
 
 // parityPlace puts the pilot far out with nothing else around.
@@ -593,7 +625,7 @@ func diffJSON(t *testing.T, at string, got, want interface{}) {
 		}
 		for k := range x {
 			if _, ok := g[k]; !ok {
-				t.Errorf("%s/%s: missing on the server, solo has %v", at, k, x[k])
+				t.Errorf("%s/%s: missing, recorded as %v", at, k, x[k])
 			}
 		}
 		return
@@ -611,5 +643,5 @@ func diffJSON(t *testing.T, at string, got, want interface{}) {
 			return
 		}
 	}
-	t.Errorf("%s: server %v, solo %v", at, got, want)
+	t.Errorf("%s: got %v, recorded %v", at, got, want)
 }

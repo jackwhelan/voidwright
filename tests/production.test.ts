@@ -4,12 +4,12 @@ import { offerJob, renderWorkshopHtml } from '../src/client-view/workshop-ui';
 import { MODULES, RESOURCES } from '../src/sim-core/catalog';
 import { generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { RECIPE_LIST } from '../src/sim-core/production';
-import { VoidwrightSim } from '../src/sim-core/simulation';
+import { newGameSnapshot } from '../src/sim-core/new-game';
 import type { ResearchId, SimStateSnapshot } from '../src/sim-core/types';
 import { hydrateStarSystem, oresIn } from '../src/sim-core/universe';
 
 const docked = (cargo: object, unlockedResearch: ResearchId[]): SimStateSnapshot => {
-  const snap = new VoidwrightSim(42077).getSnapshot();
+  const snap = newGameSnapshot(42077);
   return { ...snap, unlockedResearch, player: { ...snap.player, dockedStationId: 'station-cradle-exchange', credits: 1e6, cargo } };
 };
 const ALL: ResearchId[] = ['basic_refining', 'component_assembly', 'fusion_assembly', 'light_hull_yards'];

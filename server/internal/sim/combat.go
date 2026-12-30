@@ -12,8 +12,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 
-// Combat rules mirror src/sim-core (simulation.ts stepDronesAndProjectiles and
-// handlePlayerDestroyed, combat.ts, empire.ts stepActiveSystemDefenses). Keep them in step.
+// Flying drones, guns, shots, and what happens when a ship is lost.
 
 const (
 	playerHitRadius = 16.0

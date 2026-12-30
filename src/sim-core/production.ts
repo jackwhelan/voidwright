@@ -1,11 +1,11 @@
 import recipes from '../../server/internal/catalog/data/recipes.json';
 import { RESOURCE_IDS, RESOURCES } from './catalog';
 import { RULES } from './rules';
-import type { ProductionJob, RecipeDef, ResourceId } from './types';
+import type { RecipeDef, ResourceId } from './types';
 
 /**
- * Making goods. The server's copy is server/internal/catalog/recipes.go and
- * server/internal/sim/production.go, and both must give the same results.
+ * Making goods. The rules are in server/internal/catalog/recipes.go and
+ * server/internal/sim/production.go. This is only what the menus need to show.
  */
 
 export const RECIPE_LIST = recipes as RecipeDef[];
@@ -49,22 +49,4 @@ export function planJob(
   build(makes, count);
   plan.fee = Math.ceil(value * RULES.production.feeShare - 1e-9);
   return plan;
-}
-
-/** Works through the line at each place. Returns what is still being made, and what was finished. */
-export function stepJobs(jobs: readonly ProductionJob[], dt: number): { left: ProductionJob[]; done: ProductionJob[] } {
-  const spent = new Map<string, number>();
-  const left: ProductionJob[] = [];
-  const done: ProductionJob[] = [];
-  for (const job of jobs) {
-    const used = spent.get(job.place) ?? 0;
-    if (job.secLeft > dt - used) {
-      left.push({ ...job, secLeft: job.secLeft - (dt - used) });
-      spent.set(job.place, dt);
-    } else {
-      done.push(job);
-      spent.set(job.place, used + job.secLeft);
-    }
-  }
-  return { left, done };
 }

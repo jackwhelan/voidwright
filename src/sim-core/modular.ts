@@ -205,20 +205,6 @@ export function computeGridUpgradeDeltaCost(
   return { credits, ore };
 }
 
-/** Guards against removing Orbital Cargo Vaults when stored cargo volume would exceed the new capacity. */
-export function canResizeStructureStorage(
-  validation: StructureValidation,
-  storedVolume: number,
-): { ok: boolean; error: string | null } {
-  if (validation.storageCapacity + 1e-6 < storedVolume) {
-    return {
-      ok: false,
-      error: `Cannot shrink vault capacity to ${validation.storageCapacity} m³ while ${storedVolume.toFixed(1)} m³ of cargo is stored.`,
-    };
-  }
-  return { ok: true, error: null };
-}
-
 /** Computes the 50% salvage refund (rounded credits, floored ore) for decommissioning a modular station. */
 export function computeStructureSalvageRefund(
   grid: Record<string, GridTileType>,

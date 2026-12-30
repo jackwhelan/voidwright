@@ -13,7 +13,7 @@ import (
 )
 
 // Production turns goods into better goods over time. A job is paid for when it starts, and what
-// it makes waits in the player's warehouse in that system. Solo's copy is src/sim-core/production.ts.
+// it makes waits in the player's warehouse in that system. The menus preview jobs with src/sim-core/production.ts.
 
 // workshopLocked is the station ps is docked at. The station is nil at Cradle, which makes everything.
 func (w *World) workshopLocked(ps *PlayerSession, inst *SystemInstance) (string, *catalog.SharedModularStructure, bool) {

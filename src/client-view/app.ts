@@ -21,7 +21,6 @@ import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
-import { isOldMapSave } from '../sim-core/simulation';
 import { planetCount } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
@@ -89,16 +88,13 @@ import {
   deleteAccount,
   guestTokenKey,
   loadSession,
-  hasPlayedOldSolo,
-  LocalSimTransport,
+  MenuTransport,
   RemoteWsTransport,
-  SAVE_STORAGE_KEY,
   type SavedSession,
-  UNREADABLE_SAVE_KEY,
   saveSession,
   type SimTransport,
 } from './transport';
-import { canRunSoloRules, SoloRulesTransport } from './solo-transport';
+import { SoloRulesTransport, whyNoSolo } from './solo-transport';
 
 type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
@@ -145,9 +141,6 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
-  /** Whether the old offline mode is being played, and not only standing behind the main menu. */
-  private oldSoloOpen = false;
-  private saveNotice = ''; // for the main menu, the next time it opens
   private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
@@ -232,7 +225,7 @@ export class VoidwrightApp {
 
   constructor(worldSeed = 42077) {
     this.worldSeed = worldSeed;
-    this.transport = new LocalSimTransport(worldSeed); // only the backdrop of the main menu
+    this.transport = new MenuTransport(worldSeed);
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
     this.mpState = createInitialMpUiState();
 
@@ -282,38 +275,6 @@ export class VoidwrightApp {
   private applyGraphics(): void {
     this.renderer.setQuality(this.graphics.quality);
     this.renderer.effects.calm = this.graphics.calm;
-  }
-
-  private loadSoloTransport(worldSeed: number): LocalSimTransport {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(SAVE_STORAGE_KEY);
-    } catch {
-      // Ignore storage failures in private browsing
-    }
-    const solo = new LocalSimTransport(worldSeed, saved);
-    if (saved && !solo.restored) {
-      // The new game is about to be saved over it, so put it aside.
-      try {
-        window.localStorage.setItem(UNREADABLE_SAVE_KEY, saved);
-      } catch {
-        // Ignore storage errors
-      }
-      this.saveNotice = isOldMapSave(saved)
-        ? 'The galaxy has been redrawn, so solo starts fresh. A copy of your old save was kept.'
-        : 'Your solo save could not be read. A copy was kept, and a new game has started.';
-    }
-    return solo;
-  }
-
-  private persistSave(): void {
-    this.transport.save?.();
-    if (!this.oldSoloOpen || this.transport.mode !== 'solo' || !this.transport.exportSaveData) return;
-    try {
-      window.localStorage.setItem(SAVE_STORAGE_KEY, this.transport.exportSaveData());
-    } catch {
-      // Ignore storage quota or private mode errors
-    }
   }
 
   private buzz(ms = 10): void {
@@ -652,8 +613,7 @@ export class VoidwrightApp {
   }
 
   private enterShard(session: SavedSession): void {
-    this.persistSave();
-    this.oldSoloOpen = false;
+    this.transport.save?.();
     const fallback = this.transport.getSnapshot();
     this.transport.disconnect?.();
 
@@ -698,12 +658,13 @@ export class VoidwrightApp {
       this.closeStart();
       return;
     }
-    if (!canRunSoloRules()) {
-      this.playOldSolo();
+    const problem = whyNoSolo();
+    if (problem) {
+      if (this.start.open) this.openStart(problem);
+      else this.showToast(problem, 'warn');
       return;
     }
-    this.persistSave();
-    this.oldSoloOpen = false;
+    this.transport.save?.();
     const fallback = this.transport.getSnapshot();
     this.transport.disconnect?.();
     const solo = new SoloRulesTransport(this.worldSeed, fallback, startAgain);
@@ -755,7 +716,7 @@ export class VoidwrightApp {
   /** Leaves the current game for the main menu. Being signed in lasts. */
   private openMenu(message = ''): void {
     if (this.blockLeavingCombat()) return;
-    this.persistSave();
+    this.transport.save?.();
     if (this.transport.mode === 'multiplayer') this.showBackdrop();
     if (this.combat.active) this.combat.leave();
     this.closeMpModal();
@@ -765,8 +726,7 @@ export class VoidwrightApp {
   private openStart(message = '', busy = false): void {
     this.start.open = true;
     this.start.busy = busy;
-    this.start.message = message || this.saveNotice;
-    this.saveNotice = '';
+    this.start.message = message;
     document.getElementById('start-screen')?.classList.remove('hidden');
     this.renderStart();
   }
@@ -782,7 +742,7 @@ export class VoidwrightApp {
   private renderStart(): void {
     const body = document.getElementById('start-body');
     if (!body || !this.start.open) return;
-    body.innerHTML = renderStartHtml({ ...this.start, oldSolo: canRunSoloRules() && hasPlayedOldSolo() }, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp) + (this.renderer.art.works ? '' : PLAIN_SHAPES_NOTE);
+    body.innerHTML = renderStartHtml(this.start, this.mpState.callsign, this.mpState.serverUrl, loadSession()?.callsign ?? null, isNativeApp) + (this.renderer.art.works ? '' : PLAIN_SHAPES_NOTE);
     body.querySelector('#start-continue')?.addEventListener('click', () => {
       const session = loadSession();
       if (session) this.enterShard(session);
@@ -804,7 +764,6 @@ export class VoidwrightApp {
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo(true));
-    body.querySelector('#start-old-solo')?.addEventListener('click', () => this.playOldSolo());
   }
 
   /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
@@ -837,29 +796,11 @@ export class VoidwrightApp {
     return this.transport instanceof RemoteWsTransport ? this.transport : null;
   }
 
-  /** Leaves a game for the empty one that stands behind the main menu. */
+  /** Leaves a game for the still picture behind the main menu. */
   private showBackdrop(): void {
     this.transport.disconnect?.();
-    this.oldSoloOpen = false;
-    this.openLocal(new LocalSimTransport(this.worldSeed));
-  }
-
-  /** The offline mode from before solo ran the server's rules. */
-  private playOldSolo(): void {
-    if (!this.oldSoloOpen) {
-      this.persistSave();
-      this.transport.disconnect?.();
-      this.openLocal(this.loadSoloTransport(this.worldSeed));
-      this.oldSoloOpen = true;
-    }
-    this.closeStart();
-    if (this.saveNotice) this.showToast(this.saveNotice, 'warn');
-    this.saveNotice = '';
-  }
-
-  private openLocal(local: LocalSimTransport): void {
-    this.transport = local;
-    this.empireState = createInitialEmpireState(local.getSnapshot().currentSystemId);
+    this.transport = new MenuTransport(this.worldSeed);
+    this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
     if (this.stationTab === 'orders') {
       this.stationTab = 'market';
       this.syncStationTabActive();
@@ -908,13 +849,13 @@ export class VoidwrightApp {
 
   private bindEvents(canvas: HTMLCanvasElement): void {
     window.addEventListener('resize', () => this.renderer.resize());
-    window.addEventListener('pagehide', () => this.persistSave());
+    window.addEventListener('pagehide', () => this.transport.save?.());
     window.addEventListener('beforeunload', (e) => {
       if (this.combatSecondsLeft() > 0) e.preventDefault();
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        this.persistSave();
+        this.transport.save?.();
         void this.updateWakeLock(false);
         // A quick look at another app keeps the connection. Longer than that would only use up data.
         if (isNativeApp) this.suspendTimer = window.setTimeout(() => this.remote()?.suspend(), BACKGROUND_GRACE_MS);
@@ -1054,7 +995,7 @@ export class VoidwrightApp {
     document.getElementById('btn-undock')?.addEventListener('click', () => {
       this.dispatch({ type: 'UNDOCK' });
       this.stationModalManuallyClosed = false;
-      this.persistSave();
+      this.transport.save?.();
       this.renderHud(this.transport.getSnapshot(), true);
     });
 
@@ -1770,7 +1711,7 @@ export class VoidwrightApp {
       this.lastModalKey = '';
       this.audio.playDock();
       this.buzz(14);
-      this.persistSave();
+      this.transport.save?.();
     }
     this.wasDocked = isDocked;
 
@@ -1801,7 +1742,7 @@ export class VoidwrightApp {
     this.saveAccumulator += dt;
     if (this.saveAccumulator >= 5) {
       this.saveAccumulator = 0;
-      this.persistSave();
+      this.transport.save?.();
     }
 
     if (snap.worldSeed !== this.bookmarkSeed) {
@@ -1889,7 +1830,7 @@ export class VoidwrightApp {
     const modePill = document.getElementById('btn-mode-pill');
     if (modePill) {
       if (!isMp) {
-        modePill.textContent = this.oldSoloOpen && canRunSoloRules() ? 'OLD SOLO' : 'SOLO';
+        modePill.textContent = 'SOLO';
         modePill.className = 'vw-mode-pill mode-solo';
       } else if (this.combatSecondsLeft() > 0) {
         modePill.textContent = `${isNarrow ? 'COMBAT' : 'IN COMBAT'} · ${this.combatSecondsLeft()}s`;
@@ -2326,32 +2267,13 @@ export class VoidwrightApp {
       if (this.mobileSheet === 'ship') this.renderMobileSheet(this.transport.getSnapshot(), true);
       return;
     }
-    if (this.transport instanceof SoloRulesTransport) {
-      this.transport.erase();
-      this.mpState.resetArmed = false;
-      this.closeMobileSheet();
-      this.closeMpModal();
-      this.showBackdrop();
-      this.playSolo();
-      return;
-    }
-    try {
-      window.localStorage.removeItem(SAVE_STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-    this.transport.disconnect?.();
-    this.transport = new LocalSimTransport(this.worldSeed);
-    this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
+    if (!(this.transport instanceof SoloRulesTransport)) return;
+    this.transport.erase();
     this.mpState.resetArmed = false;
-    this.cameraFollow = true;
-    const fresh = this.transport.getSnapshot();
-    this.cam.sysX = fresh.player.x;
-    this.cam.sysY = fresh.player.y;
-    this.selectedStarId = fresh.currentSystemId;
     this.closeMobileSheet();
     this.closeMpModal();
-    this.renderHud(fresh, true);
+    this.showBackdrop();
+    this.playSolo();
   }
 
   private findAnyStructure(snap: SimStateSnapshot, id: string | null) {
@@ -3393,7 +3315,7 @@ export class VoidwrightApp {
     const refresh = () => this.renderHud(this.transport.getSnapshot(), true);
     box.querySelector('[data-cargo="refine"]')?.addEventListener('click', () => {
       this.dispatch({ type: 'REFINE_DEUTERIUM', units: 1 });
-      this.persistSave();
+      this.transport.save?.();
       refresh();
     });
     box.querySelector('[data-cargo="repair"]')?.addEventListener('click', () => {
@@ -3410,7 +3332,7 @@ export class VoidwrightApp {
       b.addEventListener('click', () => {
         this.dumpOpen = null;
         this.dispatch({ type: 'DUMP_CARGO', resourceId: b.dataset.dump as ResourceId, units: Number(b.dataset.units) });
-        this.persistSave();
+        this.transport.save?.();
         refresh();
       }),
     );

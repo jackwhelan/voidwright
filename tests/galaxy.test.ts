@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { listStars, planRoute, relayRoad, tankRunsShort, toggleStop } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
-import { computeRelayLinks, isRelayLinked, isSystemInRelayNetwork } from '../src/sim-core/empire';
+import { isRelayLinked } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
+import { newGameSnapshot } from '../src/sim-core/new-game';
 import { assessJumpFromSnapshot } from '../src/sim-core/queries';
 import { RULES } from '../src/sim-core/rules';
-import { isOldMapSave, VoidwrightSim } from '../src/sim-core/simulation';
 import type { ModularStructure, SimStateSnapshot, StarSystemDef } from '../src/sim-core/types';
-import { catchUpBelts, generateArchipelago, hydrateStarSystem, oresIn, planetCount, planetReach, replenishBelt } from '../src/sim-core/universe';
+import { generateArchipelago, hydrateStarSystem, oresIn, planetCount, planetReach } from '../src/sim-core/universe';
 
 const galaxy = generateGalaxy(42077);
 const stars = starList(galaxy);
@@ -100,36 +100,6 @@ describe('the galaxy', () => {
   });
 });
 
-describe('slow veins', () => {
-  const star = stars.find((s) => s.security === 'DEEP_VOID' && oresIn(s).includes('aetherite'))!;
-  const emptied = () => ({
-    charted: true, firstChartedAt: 0, destroyedDroneIds: [], salvagedDerelictIds: [], wrecks: [],
-    asteroidAmounts: Object.fromEntries(hydrateStarSystem(star).asteroids.map((a) => [a.id, 0])),
-    asteroidsAt: 1e12,
-  });
-  const amount = (list: { resourceId: string; amount: number }[], id: string) =>
-    list.filter((a) => a.resourceId === id).reduce((n, a) => n + a.amount, 0);
-  const full = amount(hydrateStarSystem(star).asteroids, 'aetherite');
-
-  it('grow back in a day while someone is there', () => {
-    const sys = hydrateStarSystem(star, emptied());
-    expect(sys.asteroids).toHaveLength(0);
-    for (let cycle = 1; cycle <= 1440; cycle++) replenishBelt(sys, null, cycle);
-    expect(amount(sys.asteroids, 'deuterium')).toBe(amount(hydrateStarSystem(star).asteroids, 'deuterium'));
-    expect(amount(sys.asteroids, 'aetherite') / full).toBeCloseTo(0.5, 1);
-    for (let cycle = 1441; cycle <= 2900; cycle++) replenishBelt(sys, null, cycle);
-    expect(amount(sys.asteroids, 'aetherite')).toBe(full);
-  });
-
-  it('and just as fast while nobody is', () => {
-    const delta = emptied();
-    catchUpBelts(star, delta, 1e12 + 12 * 3600_000);
-    expect(amount(hydrateStarSystem(star, delta).asteroids, 'aetherite') / full).toBeCloseTo(0.5, 1);
-    catchUpBelts(star, delta, 1e12 + 25 * 3600_000);
-    expect(amount(hydrateStarSystem(star, delta).asteroids, 'aetherite')).toBe(full);
-  });
-});
-
 describe('relays', () => {
   const home = galaxy.stars.get('core-0')!;
   const at = (ly: number) => stars.find((s) => Math.abs(s.distanceLY - ly) < 5)!;
@@ -141,18 +111,10 @@ describe('relays', () => {
     expect(isRelayLinked(home, far, [relay(far, 150)])).toBe(false);
     expect(isRelayLinked(home, far, [relay(far)])).toBe(true);
   });
-
-  it('join a system to Cradle Prime through others', () => {
-    const middle = starsNear(stars, far.x / 2, far.y / 2, 30)[0];
-    const alone = computeRelayLinks([relay(far, 150)], galaxy.stars);
-    const chain = computeRelayLinks([relay(far, 150), relay(middle, 150)], galaxy.stars);
-    expect(isSystemInRelayNetwork(far.id, alone)).toBe(false);
-    expect(isSystemInRelayNetwork(far.id, chain)).toBe(true);
-  });
 });
 
 describe('the map', () => {
-  const base = new VoidwrightSim(42077).getSnapshot();
+  const base = newGameSnapshot(42077);
   const withCharts = (ids: string[], over: Partial<SimStateSnapshot> = {}) =>
     ({ ...base, chartedSystemIds: new Set(['core-0', ...ids]), stats: { ...base.stats, jumpRangeLY: 30, maxFuel: 100, fuelPerLY: 2 }, ...over }) as SimStateSnapshot;
 
@@ -184,7 +146,11 @@ describe('the map', () => {
     const aside = closest(150, 80);
     const ids = [...row, aside].map((s) => s.id);
     const shared = ids.map((systemId) => ({ systemId, hasJumpRelay: true, accessMode: 'PUBLIC', tollCredits: 10, ownerCallsign: 'Ace' }));
-    const links = computeRelayLinks(ids.map((systemId) => ({ systemId, hasJumpRelay: true, relayRangeLY: 150 })) as ModularStructure[], galaxy.stars);
+    const joined = ['core-0', ...ids].map((id) => galaxy.stars.get(id)!);
+    const links = joined.flatMap((a, i) => joined.slice(i + 1).flatMap((b) => {
+      const distanceLY = Math.hypot(a.x - b.x, a.y - b.y);
+      return distanceLY <= 150 ? [{ fromSystemId: a.id, toSystemId: b.id, distanceLY }] : [];
+    }));
     const snap = (over: object = {}, player: object = {}) =>
       withCharts(ids, {
         relayLinks: links, multiplayer: { sharedStructures: shared } as never, player: { ...base.player, fuel: 9999, credits: 1000, ...player },
@@ -231,28 +197,19 @@ describe('the map', () => {
   });
 
   it('finds charted systems by how many planets they have', () => {
-    const s = new VoidwrightSim(42077).getSnapshot();
+    const s = newGameSnapshot(42077);
     const { rows } = listStars({ ...s, chartedSystemIds: new Set(stars.slice(0, 3000).map((o) => o.id)) }, '10 planets', new Set());
     expect(rows.length).toBeGreaterThan(3);
     expect(rows.every((o) => planetCount(o) === 10)).toBe(true);
   });
 
   it('shows a revealed map, and lets instant jumps go anywhere on it', () => {
-    const { knownStars: _stars, clusters: _clusters, ...wire } = new VoidwrightSim(42077).getSnapshot() as unknown as Record<string, unknown>;
+    const { knownStars: _stars, clusters: _clusters, ...wire } = newGameSnapshot(42077) as unknown as Record<string, unknown>;
     const far = stars.find((s) => s.distanceLY > 1900)!.id;
     const at = (over: object) => hydrateWireSnapshot({ ...wire, chartedSystemIds: ['core-0'], ...over });
     expect(at({ allCharted: true }).chartedSystemIds.size).toBe(stars.length);
     expect(assessJumpFromSnapshot(at({ allCharted: true }), far).canJump).toBe(false);
     expect(assessJumpFromSnapshot(at({ instantJump: true }), far).canJump).toBe(false);
     expect(assessJumpFromSnapshot(at({ allCharted: true, instantJump: true }), far)).toMatchObject({ canJump: true, fuelCost: 0, durationSec: 0 });
-  });
-
-  it('does not load a solo game from another map', () => {
-    const save = JSON.parse(new VoidwrightSim(42077).exportSaveData()) as Record<string, unknown>;
-    expect(VoidwrightSim.fromSaveData(JSON.stringify(save))).not.toBeNull();
-    delete save.mapVersion;
-    expect(isOldMapSave(JSON.stringify(save))).toBe(true);
-    expect(VoidwrightSim.fromSaveData(JSON.stringify(save))).toBeNull();
-    expect(isOldMapSave('not a save')).toBe(false);
   });
 });

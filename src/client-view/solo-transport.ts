@@ -4,13 +4,11 @@ import { RemoteWsTransport, type GameSocket, type TransportMode } from './transp
 /** Whether this build has the server's rules in it. scripts/build-solo.mjs makes them. */
 const HAS_SOLO_RULES = typeof __SOLO_RULES__ !== 'undefined' && __SOLO_RULES__;
 
-/** Whether this build and this browser can play them. Browsers from before 2023 lack something. */
-export function canRunSoloRules(): boolean {
-  return (
-    HAS_SOLO_RULES &&
-    [typeof Worker, typeof WebAssembly, typeof DecompressionStream, typeof indexedDB].every((t) => t !== 'undefined') &&
-    Boolean(navigator.locks)
-  );
+/** Why this copy of the game cannot be played offline, or '' if it can. Browsers from before 2023 lack something. */
+export function whyNoSolo(): string {
+  if (!HAS_SOLO_RULES) return 'This copy of the game was made without offline play.';
+  const needs = [typeof Worker, typeof WebAssembly, typeof DecompressionStream, typeof indexedDB, typeof navigator.locks];
+  return needs.includes('undefined') ? "This browser can't play offline. Update it, or use another one." : '';
 }
 
 export type ToSolo =

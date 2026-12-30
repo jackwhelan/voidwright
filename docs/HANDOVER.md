@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 22:00 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 23:15 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -24,17 +24,16 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 | Work | State | What is left |
 |---|---|---|
-| **Solo on the server's rules** | "Play offline" runs the server's rules. The old copy is still in the code. | Removing that copy. [Picking this up](plans/one-engine.md#picking-this-up) says how, and what was tested. iPhone is untested. |
-| **A better economy simulator**, [pull request 54](https://github.com/jackwhelan/voidwright/pull/54) | Done, and the plans are corrected with its results. | [Its page](plans/simulator.md) says how to run it, what it found and what changed. |
-| **Ship slots**, step 1 of ship building | Chosen by Jack as the next thing to build. Designed, no code yet. | It waits for the old copy of the rules to go. Then build it from [step 1 in detail](plans/shipyard.md#step-1-in-detail). What the first version lets players do is asked and not answered. |
+| **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
+| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Chosen by Jack as the next thing to build. Being designed. | The game code, after the old copy of the rules is gone. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
 
-Only the simulator's place at the front is Jack's choice. The rest of this order is Claude's proposal:
+Jack chose the simulator first and ship slots next. The rest of this order is Claude's proposal:
 
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
-2. Finish moving solo to [the server's rules](plans/one-engine.md), before the next big gameplay phase. Until then every rule must be written twice.
+2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
 3. [Ship slots](plans/shipyard.md#steps), step 1 of ship building, before [gear wear](plans/wear-and-wards.md#build-steps), so that wear is built once.
 4. The rest of production, then ship building, living colonies, launch and the late game, as in the [build order](plans/README.md#build-order).
 
@@ -54,7 +53,6 @@ Never put the value of a secret in the repository, a pull request or a chat.
 
 ## Questions waiting for Jack
 
-- Should old solo saves be converted, or start fresh? Built as a fresh start with a link to the old game, because phase 6 starts a fresh world anyway.
 - The gaps under [Still to settle](plans/README.md#still-to-settle). None blocks the next steps.
 - The launch proposals: 13 and over, chat only for pilots with a password, reports answered within 24 hours, alerts to a private Discord channel, iPhone before iPad, and phone notifications without email.
 
@@ -64,7 +62,7 @@ Never put the value of a secret in the repository, a pull request or a chat.
 
 Said by Jack, and not on the plan pages as such:
 
-- Keep the present technology: Go, PostgreSQL, TypeScript and Capacitor. Solo should run the server's rules.
+- Keep the present technology: Go, PostgreSQL, TypeScript and Capacitor. Solo runs the server's rules, and old solo saves were not converted.
 - Players need no warning before changes, because the game is still in development.
 - Making the Meridian quicker to reach was agreed. The tier III drive is still slower than planned, and its fix is [planned, not built](plans/ledger.md#relics-and-grav-forging).
 
@@ -87,7 +85,7 @@ Easily mistaken for decisions, but chosen by Claude:
 ## Known problems
 
 - **Growth in credits misses its target** of under 5% a week. The selling limit falls to its lowest by day 12, and players who own everything stop spending. A lower limit was [tried and made things swing](plans/README.md#the-automatic-allowance). The answer planned is more to spend on.
-- **The ledger's simulations came from a test copy of the simulator** that is not in the repository. Pull request 54 replaces it, and nothing from the old copy is needed.
+- **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
 - Sign-ins never expire, and a new password does not end old ones. The Compose file opens port 8080 to every network. Fixes are in the [launch plan](plans/launch.md).

@@ -407,7 +407,6 @@ func feesPaid(t *testing.T, w *World) (fees, sales int64) {
 	return r.TotalDestroyed(), r.PlayerTrade
 }
 
-// Rates match stepEmpireMacro in src/sim-core/empire.ts.
 func TestOutpostProducesBothResources(t *testing.T) {
 	w := marketWorld(t)
 	ps := w.players["worker"]

@@ -294,7 +294,7 @@ Over 90 days a pilot's share is 26 relics, against about 13 for the ships, wards
 | Step | What | Depends on | Tested by |
 |---|---|---|---|
 | **1** | Simulator: scripted captains and mayors who pay real costs, a 28-day measure, credits by kind of pilot, 90 days | – | The ledger still explains every credit |
-| **2** | The floor, Grav-Forging, relics, AI ship cost with [wear](wear-and-wards.md) | 1 | Shared scenario on both engines. A 20-pilot, 60-day run. |
+| **2** | The floor, Grav-Forging, relics, AI ship cost with [wear](wear-and-wards.md) | 1 | Shared scenario. A 20-pilot, 60-day run. |
 | **3** | Outpost upkeep, new rates for outposts and AI miners, half fee at your own station | 1 | An unpaid outpost pauses, keeps its ore and starts again. No debt. |
 | **4** | Rising costs for stations and relays, with distance | 3 | Stations built before keep their place in the order. Removing one lowers the next price, and never pays more than it cost. |
 | **5** | Founding and administration of colonies, wages, upkeep, the NPC pot | Living colonies | A scripted pilot who only expands ends with fewer credits than one who stops |

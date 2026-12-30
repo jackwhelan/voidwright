@@ -120,7 +120,7 @@ Research this phase needs. Places are those in the late game plan, which also se
 
 ## Data
 
-Each game rule is written twice, in `src/sim-core/` and `server/internal/sim/`, and numbers live in `server/internal/catalog/data/`. New data files: `buildings.json`, `expeditions.json`, `npcs.json`. `planets.json` gains regions, creatures and landmarks.
+Game rules are in `server/internal/sim/`, and numbers live in `server/internal/catalog/data/`. New data files: `buildings.json`, `expeditions.json`, `npcs.json`. `planets.json` gains regions, creatures and landmarks.
 
 | New table | Holds | Saved |
 |---|---|---|
@@ -150,7 +150,7 @@ These are estimates, to be measured in step 1 and again in step 6:
 
 ## How we know it works
 
-- **Parity:** the shared scenario gains founding, building, a supply shortage, a stage change, a full expedition and an NPC sale.
+- **Recorded results:** the shared scenario gains founding, building, a supply shortage, a stage change, a full expedition and an NPC sale.
 - **Simulator:** the scripted colonists build to a plan, buy supplies and sell ore. Targets after 30 days with 20 players:
 
 | Measure | Now | Target |

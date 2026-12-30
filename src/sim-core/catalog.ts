@@ -65,5 +65,4 @@ export const INSURANCE_POLICIES: Record<InsuranceTierId, InsurancePolicyDef> = b
 
 export const FUEL_PRICE_PER_UNIT = RULES.services.fuelPricePerUnit;
 export const REPAIR_PRICE_PER_HP = RULES.services.repairPricePerHP;
-export const DEUTERIUM_FUEL_YIELD = RULES.services.deuteriumFuelYield;
 export const BASE_FUEL_PER_LY = RULES.travel.baseFuelPerLY;

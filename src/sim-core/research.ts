@@ -3,12 +3,10 @@ import { RESEARCH_TREE } from './phase1-catalog';
 import { RULES } from './rules';
 import type {
   HullDef,
-  ModularStructure,
   PlayerState,
   ResearchBonus,
   ResearchDef,
   ResearchId,
-  ResearchJob,
   ResearchMultiplier,
   ResourceId,
   TuningDef,
@@ -37,32 +35,7 @@ export function researchGoods(def: ResearchDef): Partial<Record<ResourceId, numb
   return def.costRelics > 0 ? { ...def.data, relic: def.costRelics } : { ...def.data };
 }
 
-/** Owners of Autonomous Fleet Cores keep the two projects that were split from it. */
-export function upgradeResearch(done: ResearchId[]): ResearchId[] {
-  if (!done.includes('fleet_ai')) return done;
-  return [...new Set<ResearchId>([...done, 'patrol_escorts', 'automated_freight'])];
-}
-
-export function countLabs(structures: readonly ModularStructure[]): number {
-  return Math.min(R.maxLabs, structures.filter((s) => Object.values(s.grid).includes('lab')).length);
-}
-
 export const researchSpeed = (labs: number) => 1 + labs * R.labSpeed;
-
-/** Works through the queue, and returns what was finished. */
-export function stepResearch(queue: ResearchJob[], labs: number, dt: number): ResearchId[] {
-  const finished: ResearchId[] = [];
-  let left = dt * researchSpeed(labs);
-  while (left > 0 && queue.length > 0) {
-    if (queue[0].secLeft > left) {
-      queue[0].secLeft -= left;
-      break;
-    }
-    left -= queue[0].secLeft;
-    finished.push(queue.shift()!.id);
-  }
-  return finished;
-}
 
 /** Multiplies together what the ship's tunings do to one stat. */
 export function tune(tuning: PlayerState['tuning'] | undefined, stat: TuningStat): number {

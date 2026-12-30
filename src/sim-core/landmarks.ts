@@ -2,8 +2,7 @@ import data from '../../server/internal/catalog/data/landmarks.json';
 import { generateGalaxy, starList, starsNear } from './galaxy';
 import { hashCoords, SeededRng } from './prng';
 import { RULES } from './rules';
-import type { LandmarkKind, Nebula, ResourceId, StarSystemDef, TraderOffer } from './types';
-import { ringOf, systemScale } from './universe';
+import type { LandmarkKind, Nebula, ResourceId } from './types';
 
 // Landmarks mirror server/internal/universe/landmarks.go. Keep them in step.
 // They come from the seed and stand in systems that are there anyway, so no star moves for them.
@@ -29,19 +28,10 @@ export const LANDMARKS = data as Omit<typeof data, 'trader' | 'relay'> & {
   trader: Omit<(typeof data)['trader'], 'swaps'> & { swaps: TraderSwap[] };
 };
 
-/** What players have changed, by system ID. `sold` counts the swaps of each offer on `day`. */
-export interface LandmarkState {
-  relays: Record<string, { given: Partial<Record<ResourceId, number>>; done?: boolean }>;
-  day: number;
-  sold: Record<string, number[]>;
-}
-
 const HOLE_SALT = 50021;
 const RELAY_SALT = 50023;
 const TRADER_SALT = 50033;
 const NEBULA_SALT = 50047;
-const SPOT_SALT = 50051;
-const OFFER_SALT = 50053;
 
 export interface Landmarks {
   /** By system ID. */
@@ -97,34 +87,4 @@ export function landmarksOf(worldSeed: number): Landmarks {
   const all = { sites, nebulae, clouded };
   made.set(worldSeed, all);
   return all;
-}
-
-/** Where a relay or trader floats in its system. */
-export function landmarkSpot(star: StarSystemDef): { x: number; y: number } {
-  const rng = new SeededRng(hashCoords(star.seed, 0, 0, SPOT_SALT));
-  const angle = rng.range(0, Math.PI * 2);
-  const r = rng.range(300, 360) * systemScale(star);
-  return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
-}
-
-/** What it takes to repair the dead relay in a system. */
-export function relayGoods(star: StarSystemDef): Partial<Record<ResourceId, number>> {
-  const mult = LANDMARKS.relay.ringMult[ringOf(star)];
-  return Object.fromEntries(Object.entries(LANDMARKS.relay.goods).map(([id, n]) => [id, Math.round(n! * mult)]));
-}
-
-export const traderName = (star: StarSystemDef): string => LANDMARKS.trader.names[star.seed % LANDMARKS.trader.names.length];
-
-/** What a trader swaps on a day, counted from 1970 in UTC. */
-export function traderOffers(star: StarSystemDef, day: number): TraderOffer[] {
-  const rng = new SeededRng(hashCoords(star.seed, day, 0, OFFER_SALT));
-  const left = [...LANDMARKS.trader.swaps];
-  const offers: TraderOffer[] = [];
-  while (offers.length < LANDMARKS.trader.offers) {
-    let roll = rng.next() * left.reduce((n, s) => n + s.weight, 0);
-    const at = left.findIndex((s) => (roll -= s.weight) < 0);
-    const { give, units, get, gets, stock } = left.splice(at < 0 ? left.length - 1 : at, 1)[0];
-    offers.push({ give, units, get, gets, left: stock });
-  }
-  return offers;
 }
