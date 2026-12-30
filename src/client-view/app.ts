@@ -3639,7 +3639,7 @@ export class VoidwrightApp {
     let now = '';
     if (INSURANCE_POLICIES[insuranceTier].premiumRate > 0) {
       now = insuredFor > 0
-        ? ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong> now.`
+        ? ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong>.`
         : ' Yours is from before the change, and gives back the whole ship once.';
     }
     const wait = claimWaitSec > 0 ? ` <span class="text-danger">After your last claim, it pays again in ${Math.ceil(claimWaitSec / 3600)} h.</span>` : '';
@@ -3650,6 +3650,10 @@ export class VoidwrightApp {
   private openWorkshopFor(gear: string): void {
     this.workshopState = { item: CRATES.get(gear)!, count: 1 };
     this.stationTab = 'workshop';
+    this.syncStationTabActive();
+    this.lastModalKey = '';
+    this.renderStationModal(this.transport.getSnapshot(), true);
+    document.querySelector('[data-testid="workshop-item"]')?.scrollIntoView({ block: 'start' });
   }
 
   private setText(id: string, text: string): void {
