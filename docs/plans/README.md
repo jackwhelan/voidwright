@@ -92,6 +92,8 @@ Each phase is playable by itself and can be released separately. The rows are in
 
 Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
 
+Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding dozens of projects and recipes by hand in both would guarantee mismatches. So the data lives in JSON files that both sides load, and a test runs the same scenario through each and compares results.
+
 ### Still to settle
 
 The plans disagree here, or leave a gap:
@@ -103,8 +105,6 @@ The plans disagree here, or leave a gap:
 | What is the Orbital Berth for? | [Living colonies](living-colonies.md#grand-projects) offers it for building the largest ships. [Bigger ships](capital-ships.md#building-one) uses a Great Slip and never mentions it. |
 | How many lander slots does each ship have? | [Expeditions](expeditions.md#equipment) expects 8 to 16 from the ship plan, which gives only landers, crew and supplies |
 | What does the Prototype Bureau doctrine allow? | The [late game](late-game.md#doctrines) leaves its rules to the ship plan, which has none |
-
-Phase 1 matters because every rule currently exists twice, once in TypeScript for solo and once in Go for the server. Adding dozens of projects and recipes by hand in both would guarantee mismatches. So the data lives in JSON files that both sides load, and a test runs the same scenario through each and compares results.
 
 ## Where the rules live
 
