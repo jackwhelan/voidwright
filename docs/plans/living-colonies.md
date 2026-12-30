@@ -168,7 +168,7 @@ Both need Colony Specialisation research.
 | **Great Dome** | Morale never falls below 60, and the city can hold 6,500 |
 | **University** | Research is 10% faster, and crew hired here start at skill 2 |
 | **Deep Core** | Mines dig one size larger |
-| **Aegis Spire** | 6 defence points for every holding in the system |
+| **Aegis Spire** | 6 defence points for every holding in the system. They don't add to the Warden doctrine's 6: only one of the two counts. |
 | **Orbital Berth** | A place to build the largest ships, if the ship building plan wants one |
 
 They are drawn large on the surface and can be seen from orbit. They are the main thing to spend on for players who own everything else.
@@ -232,7 +232,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 2. The Hub, Habitat, Generator, Mine, Warehouse and Storm Shield replace upgrade levels.
 3. Neighbour rules, roads and workers.
 4. The build screen.
-5. Stages up to Town, and borders.
+5. Stages up to Town, borders, and Extreme Habitats research.
 6. The other buildings, except Spaceport and Market Hall.
 
 **Step 5, supplies**
@@ -243,7 +243,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 4. City stage, Market Hall, and 18 events.
 5. Simulator run and tuning.
 
-**Step 7:** Spaceports. **Step 10:** specialities, governors, then grand projects one at a time, then Climate Works and Worldshaper.
+**Step 7:** Spaceports. **Step 10:** Colony Specialisation research with specialities, governors, then grand projects one at a time, then Climate Works and Worldshaper.
 
 ## Tests
 

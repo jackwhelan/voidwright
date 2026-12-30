@@ -124,6 +124,7 @@ Same rules. In solo, food and life support come from Cradle at twice their value
 3. Camps, stopping halfway, waiting and rescue.
 4. 20 new sites and 15 camp events.
 5. Goals, saved packing lists, **Pack for me**.
+6. Expedition Rovers research, with its extra slots, crew and camp.
 
 **Step 9**
 

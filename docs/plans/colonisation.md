@@ -77,13 +77,13 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **1. Groundwork** | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
 | **2. NPC owner** | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
-| **4. The new world** | Big planets with regions, building on hexes, stages up to Town, NPC relays. | 1, 2, 3 | Large |
+| **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** | Five supplies, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
 | **6. NPC colonies** | They buy and sell, and take over from deleted players. | 5 | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
-| **8. Expeditions** | Crew, equipment and camps. | 4, food and life support from 5 | Large |
+| **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |
-| **10. Governors, specialisation, grand projects** | | 5 | Medium |
+| **10. Governors, specialisation, grand projects** | Colony Specialisation research first | 5 | Medium |
 
 Jack decided on 2026-12-30 that strangers join after living colonies, so this phase, with its new world, comes before launch.
 
