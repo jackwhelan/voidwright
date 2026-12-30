@@ -73,7 +73,7 @@ Hours of play, for one pilot who heads for the next ship. Days assume 2 hours a 
 | First near stronghold beaten | 65–80 | 33–40 | From the fight below |
 | Capital ship | 110 | 55 | Ship plan |
 | First far stronghold beaten | 110–130 | 55–65 | From the fight below |
-| **Flagship** | **180** | **90** | Ship plan |
+| **Flagship** | **180** | **90** | Ship plan. [200 or more](#what-a-pilot-can-afford) at the lowest allowance unless job fees fall. |
 | Every open project and 2 doctrines | 200–250 | 100–125 | Budget below |
 
 Three playing styles, by when they get there:
@@ -111,20 +111,24 @@ Measured with the simulator: one pilot, 2 hours a day, with the exchange allowan
 | 120 hours | 1,261,000 cr |
 | 180 hours | 1,784,000 cr |
 
-That is about **8,700 cr an hour** in the late game. At the normal allowance it would be about twice that. What has to fit into 180 hours at the lowest rate:
+That is about **8,700 cr an hour** in the late game. At the normal allowance it would be about twice that. What a flagship asks for, with the numbers of the capital ship plan ([PR 49](https://github.com/jackwhelan/voidwright/pull/49)):
 
 | Cost | Credits |
 |---|---|
 | The 29 projects built today | 205,000 |
-| Ship research, tiers 4 to 7 | 900,000 at most |
+| Ship research | 894,000 |
 | Other projects the ship line needs: Deep Wards, Siege Shielding | 90,000 |
-| Building fees on about 2.8M cr of ship parts, at about 15% | 420,000 |
-| **Total** | **1,615,000** |
-| Left for fuel, repairs, crew and everything else | 169,000 |
+| Job fees for one hull of each class, 2.8M cr of ore value | about 545,000 |
+| Job fees for their parts, 1.26M cr of ore value | about 240,000 |
+| **Total** | **1,974,000** |
 
-- **The flagship in 180 hours only just fits**, for a pilot who builds little else. A city (225,000 cr) or a doctrine (120,000 cr) pushes it back by 14 to 26 hours each, unless the allowance is above its lowest.
+Fees are 5% of the value of every job, and each part passes through several. Worked out from today's recipes, that comes to about 19% of the ore value of a big ship, not the 15% the production plan speaks of.
+
+- **At the lowest allowance the money is about 190,000 cr short**, before fuel, repairs and wages. The flagship then takes at least 200 hours. Skipping the capital ship saves about 180,000 cr.
+- **Proposal:** a job fee of 3% instead of 5% for ships and parts of class 3 and up. The total falls to about 1,660,000 cr and leaves 120,000 for running costs. The production plan decides.
+- **A city or a doctrine comes on top.** A city (225,000 cr) takes about 26 hours of income, a doctrine (120,000 cr) about 14. At the normal allowance all of it fits.
 - **A full AI fleet does not fit.** 12 ships cost 150 cr an hour each for about 10 working hours a day. That is 18,000 cr a day, all that the exchange pays a 2-hour player at the lowest allowance. In the simulator such a pilot stops saving for good. The production plan should look at upkeep or at the lowest allowance.
-- These new costs should also pull the allowance up by themselves, because it rises when players' credits shrink. The simulator has to show that.
+- These costs should also pull the allowance up by themselves, because it rises when players' credits shrink. The simulator has to show that.
 
 ## The research tree from tier 3 up
 
@@ -162,18 +166,19 @@ Tiers 1 and 2 stay as they are. This table replaces tiers 3 to 5 of the [researc
 
 A long lane of its own at the end of Shipwright. The ship plan owns its ships and projects. This page sets where it joins the tree and what it may cost.
 
-| Tier | Class | Ready by | Joins the tree at | Research budget for the whole tier |
+| Tier | Class | Ready by | Needs from other branches | Research for the whole tier |
 |---|---|---|---|---|
-| 4 | Frigates | 40 h | Explorer Hull Yards, Grav-Forging | 135,000 cr, 900 data, 1 relic |
-| 5 | Cruisers | 65 h | Deep Wards | 180,000 cr, 1,400 data, 1 relic |
-| 6 | Capital ships | 110 h | Siege Shielding | 250,000 cr, 2,000 data, 1 relic |
-| 7 | Flagship | 180 h | Precursor Slipstream Matrix | 335,000 cr, 2,700 data, 2 relics |
-| | **Total** | | | **900,000 cr, 7,000 data, 5 relics** |
+| 3 | Freighter | – | – | 14,000 cr |
+| 4 | Frigates | 40 h | Grav-Forging | 170,000 cr |
+| 5 | Cruisers | 65 h | **Deep Wards** | 250,000 cr, 1 relic |
+| 6 | Capital ships | 110 h | **Siege Shielding** | 280,000 cr, 2 relics, 4 Hive cores |
+| 7 | Flagship | 180 h | **Precursor Slipstream Matrix** | 180,000 cr, 2 relics, 12 Hive cores |
+| | **Total** | | | **894,000 cr, 5 relics, 16 Hive cores** |
 
 - With Grav-Forging's own relic that makes the agreed 6.
-- **Each class needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill.
-- **Data** should be about half Industrial, a quarter Combat, and the rest Survey and Precursor. 7,000 over 160 hours is about 45 an hour. Mining alone gives about 75, a near stronghold 120.
-- **Time:** at most 24 hours for one project, so that no wait is longer than a day.
+- **Each class from cruisers up needs one project from another branch.** The way to the flagship then passes through mining, exploring and defending, instead of being one long bar to fill. The ship plan does not have these three needs yet.
+- **Data** comes to about 8,300, of which 5,500 Industrial. That is 73 hours of mining, spread over the 160 hours after the tier III drive.
+- **Time:** at most 24 hours for one project, except 72 for the last.
 - **Frigates and cruisers** come before strangers join, so tiers 4 and 5 of this line, Deep Wards and Grav-Forging must be ready by then. Capital ships and the flagship come with this phase.
 
 ### Doctrines
@@ -318,18 +323,26 @@ Raids come from somewhere. Every raid gives a bearing to the stronghold that sen
 |---|---|---|
 | Where | 150–350 LY from Cradle, hazard 3 | 350–900 LY, hazard 4 |
 | Meant for | A cruiser, or 4 pilots with tier III | A capital ship, or 8 pilots with tier III |
-| 4 pylons, which cover the rest | 12,000 hull each | 30,000 each |
-| 2 hangars, which launch drones | 20,000 hull each | 50,000 each |
-| The heart | 60,000 hull, 10,000 shield | 150,000 hull, 25,000 shield |
-| Armour | 40% | 50% |
+| 4 pylons, which cover the rest | 12,000 hull each | 40,000 each |
+| 2 hangars, which launch drones | 30,000 hull each | 70,000 each |
+| The heart | 120,000 hull, 10,000 shield | 240,000 hull, 30,000 shield |
+| Armour | 40% | 40% |
 | Returns after | 7 days, elsewhere | 7 days, elsewhere |
 
 - **One of each at a time.** Every holding outside the Core belongs to the closest one.
 - **Order:** pylons first, then hangars, then the heart. Each part has its own drones, at most 14 at once as in nests.
 - **What you destroy stays destroyed** for 3 days after the last visit. Only the part you were shooting recovers when you leave. A lone pilot can therefore finish it over several evenings.
 - **Heavy attacks** are the marked beams that players know, bigger and slower: 3 seconds of warning, so a large ship can turn away.
-- **More pilots** bring 2 more drones in each group, up to 15 pilots. Larger ships count for more, by class, as set in the ship plan.
-- **Length, estimated:** a tier III railgun does about 86 damage a second to armoured hull. The near one has 158,000 to get through, so 31 minutes of steady fire alone, or 8 with four pilots, plus the drones. The far one has 395,000: 77 minutes alone, or 10 with eight. The ship plan's guns decide how long it takes a capital ship. The aim is 15 to 20 minutes.
+- **More pilots** bring 2 more drones in each group, up to 15 pilots. Larger ships count for more: 1.5, 2.5, 4 and 6 pilots for classes 3 to 6, as in the ship plan.
+- **Length, estimated** from the ship plan's damage to things that cannot move. "Real" assumes 60% of shots hit, and leaves out the drones, which add more:
+
+| | Near: 238,000 in all | Far: 570,000 in all |
+|---|---|---|
+| Meridian, tier III railgun (86 a second), alone | 46 min perfect, 77 real | 110 min perfect, 3 hours real |
+| Four of them / eight of them | 12 min perfect, 19 real | 14 min perfect, 23 real |
+| Cruiser, Rampart (702) | 6 min perfect, 9 real | 14 min perfect, 23 real |
+| Capital ship, Monolith (936) | 4 min perfect, 7 real | 10 min perfect, 17 real |
+| Flagship, Leviathan (1,238) | 3 min perfect, 5 real | 8 min perfect, 13 real |
 
 ### Rewards
 
@@ -450,8 +463,8 @@ The rules live in both engines, with numbers in `server/internal/catalog/data/`.
 
 | Plan | Needed |
 |---|---|
-| **Production and economy** | A decision on Grav-Forging and early relics. Maintenance parts, for repairs. Deep Wards. A look at AI ship upkeep against the lowest allowance. The final ledger with the numbers above. |
-| **Ship building** | Ship research within the budget above. Guns that make a stronghold take 15 to 20 minutes. How much a large ship counts for in a fight. |
+| **Production and economy** | A decision on Grav-Forging and early relics. Maintenance parts, for repairs. Deep Wards. A 3% job fee for big ships. A look at AI ship upkeep against the lowest allowance. The final ledger with the numbers above. |
+| **Ship building** | Ship research kept within the budget above. The three needs from other branches added to its projects: Deep Wards, Siege Shielding and Slipstream. |
 | **Living colonies** | Wards for colonies, and defences placed as buildings that still add up to levels 0 to 3. Damage shown on the surface. The rules of Climate Works and Worldshaper. Colonies must keep working at 50% or more. |
 | **App stores and launch** | A load test of a stronghold with 15 large ships. A decision on notifications. |
 
@@ -497,7 +510,7 @@ The ship line follows the ship plan's own steps.
 | Players bait raids for rewards | One payment a day, and the owner's clock cannot be hurried |
 | Strongholds become a job for the strongest few | Rewards are once a week, pylons need no big ship, and everyone nearby gets the peace |
 | Nobody online to help | Everything can be done alone, over several visits |
-| The flagship takes much longer than 180 hours | The budget has little to spare. Cut research first, because ore and building time still set a pace. |
+| The flagship takes much longer than 180 hours | At the lowest allowance it does today. Cut job fees first, then research, because ore and building time still set a pace. |
 | Doctrines unbalance markets | Bonuses are small, and the sale fee never goes away |
 | 61 projects overwhelm new players | Tiers 5 to 7 stay folded until a pilot owns a Meridian |
 
