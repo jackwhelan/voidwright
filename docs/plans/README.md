@@ -12,7 +12,7 @@ Plans that are really one system, and one for publishing the game. Indented page
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Research](research.md): what is built, 29 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62.
 - [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Not built.
-  - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. Not built.
+  - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. Not built, but there are [concept pictures](ship-concepts/README.md).
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Phase 6 is planned on these pages, and not built:
   - [Living colonies](living-colonies.md): buildings on the ground, supplies, and growing from camp to city.
   - [Planets](planets.md): sizes, regions, creatures and landmarks.
