@@ -60,7 +60,7 @@ More chassis can follow, since each is one row of data and one model.
 
 ## Look
 
-The new ship designs are drawn as chassis, with places for mounts and bays. Weapons, cargo holds, tanks and armour show on the hull, for other pilots' ships too. Pictures are drawn once and reused, so a new fitting costs one drawing and nothing after that. The server sends each ship's fitted parts once, not every tick.
+The ships in the game are drawn as chassis (the "Ironclads"), with places for mounts and bays that can be drawn empty or filled. Weapons, cargo holds, tanks and armour show on the hull, for other pilots' ships too. Pictures are drawn once and reused, so a new fitting costs one drawing and nothing after that. The server sends each ship's fitted parts once, not every tick.
 
 ## Moving players over
 
