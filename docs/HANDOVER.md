@@ -26,6 +26,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Chosen by Jack as the next thing to build. Being designed. | The game code, after the old copy of the rules is gone. |
+| **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
 
