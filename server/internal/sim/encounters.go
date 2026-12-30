@@ -42,6 +42,9 @@ func (w *World) raiseAmbushRiskLocked(ps *PlayerSession, star catalog.StarSystem
 	if p.AmbushSystemID != star.ID {
 		p.AmbushSystemID, p.AmbushRisk = star.ID, 0
 	}
+	if w.inNebulaLocked(star.ID) {
+		dt *= catalog.Landmarks.Nebula.AmbushMult
+	}
 	if p.AmbushRisk += dt / fill; p.AmbushRisk >= 1 {
 		p.AmbushRisk, p.AmbushIn = 1, a.WarnSec
 		w.pushEvent(ps, "danger", fmt.Sprintf("Drones are closing in on you! They arrive in %.0f seconds.", a.WarnSec))

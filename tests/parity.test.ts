@@ -24,6 +24,7 @@ import {
 import { DRONE_TYPES, type DroneVariant } from '../src/sim-core/drones';
 import { boardJobs, ENCOUNTERS, newCall } from '../src/sim-core/encounters';
 import { newNest, nestSite } from '../src/sim-core/nests';
+import { landmarkSpot, landmarksOf, relayGoods, traderName, traderOffers } from '../src/sim-core/landmarks';
 import { createProfile, createSites, createSurface, createVault, planetSeed } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { VoidwrightSim } from '../src/sim-core/simulation';
@@ -36,6 +37,7 @@ type Step =
   | { do: 'command'; command: Record<string, unknown> & { type: string }; refused?: boolean }
   | { do: 'wait'; seconds: number }
   | { do: 'orbit'; planetId: string }
+  | { do: 'visit'; distance: number }
   | { do: 'goto'; systemId: string; stationId: string | null }
   | { do: 'setCargo'; cargo: Partial<Record<ResourceId, number>> }
   | { do: 'setCredits'; credits: number }
@@ -90,6 +92,12 @@ function readState(sim: VoidwrightSim) {
     fleetLimit: snap.fleetLimit,
     fleetUnpaid: snap.fleetUnpaid,
     reserves: snap.oreReserves,
+    fuel: p.fuel,
+    spool: p.jumpSpool && { target: p.jumpSpool.targetSystemId, fuel: p.jumpSpool.fuelCost, hull: p.jumpSpool.hullCost ?? 0, seconds: p.jumpSpool.transitDuration },
+    systemsCharted: snap.statsTracker.systemsCharted,
+    landmark: snap.landmark && { ...snap.landmark, helpers: undefined, repaired: snap.landmark.repaired || undefined, given: Object.keys(snap.landmark.given ?? {}).length ? snap.landmark.given : undefined },
+    relays: snap.relayLinks,
+    repairedRelays: snap.repairedRelays,
     markets: Object.fromEntries(Object.entries(save.markets as any).map(([id, m]: any) => [id, m.multipliers])),
   };
 }
@@ -115,6 +123,11 @@ function playScenario(sc: Scenario) {
       case 'orbit':
         new Explorer(sim).place(step.planetId);
         break;
+      case 'visit': {
+        const spot = landmarkSpot(sim.getSnapshot().activeSystem.star);
+        sim = edit(sim, (s) => Object.assign(s.player, { x: spot.x + step.distance, y: spot.y, dockedStationId: null }));
+        break;
+      }
       case 'goto':
         sim = edit(sim, (s) => {
           s.currentSystemId = step.systemId;
@@ -299,6 +312,23 @@ const GRIDS: Record<string, Record<string, GridTileType>> = {
 };
 
 /** Costs, stats and the map, which need no time to pass. */
+function readLandmarks(seed: number) {
+  const { sites, nebulae, clouded } = landmarksOf(seed);
+  const { stars } = generateGalaxy(seed);
+  const ids = [...sites.keys()].sort();
+  return {
+    count: ids.length,
+    clouded: clouded.size,
+    nebulae: nebulae.length,
+    first: nebulae.slice(0, 5),
+    sites: ids.filter((_, i) => i % 10 === 0).map((id) => {
+      const star = stars.get(id)!;
+      const { x, y } = landmarkSpot(star);
+      return { id, kind: sites.get(id), x, y, goods: relayGoods(star), name: traderName(star), offers: traderOffers(star, 20000 + ids.length) };
+    }),
+  };
+}
+
 function readTables(seed: number) {
   const all = RESEARCH_LIST.map((r) => r.id);
   const stats: Record<string, unknown> = {};
@@ -393,6 +423,7 @@ function readTables(seed: number) {
     nests: ENCOUNTERS.nest.slots.map((_, slot) =>
       Array.from({ length: 6 }, (_, n) => nestSite(seed, slot, n, generateArchipelago(seed).stars.values(), [])),
     ),
+    landmarks: readLandmarks(seed),
     boards: Array.from({ length: 12 }, (_, day) => boardJobs(seed, 20000 + day).map((j) => j.title)),
     jumpSeconds: [0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150].map((ly) => [
       computeJumpDurationSec(ly, false),

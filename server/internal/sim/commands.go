@@ -206,6 +206,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, ColonyLimit: colonyLimit(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),
+		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft,
@@ -347,6 +348,26 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		ps.Player.ManualThrust = catalog.ManualThrust{X: clamp(c.X, -1, 1), Y: clamp(c.Y, -1, 1)}
 	case "WAKE_NEST":
 		if err := w.wakeNestLocked(ps); err != nil {
+			return err
+		}
+	case "REPAIR_RELAY":
+		if err := w.repairRelayLocked(ps); err != nil {
+			return err
+		}
+	case "TRADER_FUEL", "TRADER_REPAIR":
+		if err := w.traderServiceLocked(ps, stats, head.Type == "TRADER_REPAIR"); err != nil {
+			return err
+		}
+	case "TRADER_SWAP":
+		var c struct {
+			Offer int                `json:"offer"`
+			Give  catalog.ResourceID `json:"give"`
+			Get   catalog.ResourceID `json:"get"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid swap."}
+		}
+		if err := w.traderSwapLocked(ps, c.Offer, c.Give, c.Get); err != nil {
 			return err
 		}
 	case "SCAN_DEEP_SPACE":
@@ -784,42 +805,53 @@ func (w *World) hasSystemMarket(ps *PlayerSession, sysID string) bool {
 
 func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats) {
 	cur := w.stars[ps.CurrentSystemID]
-	ps.ScanPulse = &catalog.ScanPulseEffect{X: cur.X, Y: cur.Y, Duration: 1.8, MaxRangeLY: stats.ScanRangeLY}
+	rangeLY := w.scanRangeLocked(ps, stats)
+	ps.ScanPulse = &catalog.ScanPulseEffect{X: cur.X, Y: cur.Y, Duration: 1.8, MaxRangeLY: rangeLY}
 	newly := 0
-	w.starIndex.Near(cur.X, cur.Y, stats.ScanRangeLY, func(star catalog.StarSystemDef, _ float64) {
-		if !ps.Charted[star.ID] {
-			ps.Charted[star.ID] = true
+	w.starIndex.Near(cur.X, cur.Y, rangeLY, func(star catalog.StarSystemDef, _ float64) {
+		if w.surveyLocked(ps, star) {
 			newly++
-			ps.StatsTracker.SystemsCharted++
-			if star.Security != catalog.SecurityCore {
-				ps.MilestonesFlags["m3"] = true
-				if _, exists := w.discoveries[star.ID]; !exists {
-					disc := catalog.SystemDiscovery{SystemID: star.ID, FirstChartedBy: ps.Callsign, FirstChartedAt: time.Now().UnixMilli()}
-					inserted := true
-					if w.store != nil {
-						inserted, _ = w.store.RecordDiscovery(context.Background(), disc)
-					}
-					if inserted {
-						w.discoveries[star.ID] = disc
-						if w.broadcastFn != nil {
-							w.broadcastFn(BroadcastEvent{
-								Type: "event",
-								Payload: map[string]interface{}{
-									"id": w.genID("ev"), "category": "discovery",
-									"message": fmt.Sprintf("%s first charted %s (%s)!", ps.Callsign, star.Name, star.ClusterName),
-									"ts":      time.Now().UnixMilli(),
-								},
-							})
-						}
-					}
-				}
-			}
 		}
 	})
 	w.pushEvent(ps, "success", fmt.Sprintf("Ping resolved %d new system(s).", newly))
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
-	w.reportRelicSignalsLocked(ps, cur, stats.ScanRangeLY)
-	w.scanForNestsLocked(ps, cur, stats.ScanRangeLY)
+	w.reportRelicSignalsLocked(ps, cur, rangeLY)
+	w.scanForNestsLocked(ps, cur, rangeLY)
+}
+
+// surveyLocked charts a system through a pilot's own work, and reports whether it was new to them.
+func (w *World) surveyLocked(ps *PlayerSession, star catalog.StarSystemDef) bool {
+	if ps.Charted[star.ID] {
+		return false
+	}
+	ps.Charted[star.ID] = true
+	ps.StatsTracker.SystemsCharted++
+	w.landmarkNewsLocked(ps, star.ID)
+	if star.Security == catalog.SecurityCore {
+		return true
+	}
+	ps.MilestonesFlags["m3"] = true
+	if _, exists := w.discoveries[star.ID]; exists {
+		return true
+	}
+	disc := catalog.SystemDiscovery{SystemID: star.ID, FirstChartedBy: ps.Callsign, FirstChartedAt: time.Now().UnixMilli()}
+	if w.store != nil {
+		if inserted, _ := w.store.RecordDiscovery(context.Background(), disc); !inserted {
+			return true
+		}
+	}
+	w.discoveries[star.ID] = disc
+	if w.broadcastFn != nil {
+		w.broadcastFn(BroadcastEvent{
+			Type: "event",
+			Payload: map[string]interface{}{
+				"id": w.genID("ev"), "category": "discovery",
+				"message": fmt.Sprintf("%s first charted %s (%s)!", ps.Callsign, star.Name, star.ClusterName),
+				"ts":      time.Now().UnixMilli(),
+			},
+		})
+	}
+	return true
 }
 
 // reportRelicSignalsLocked names the nearest systems in scan range that hold relics.
@@ -870,16 +902,27 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	if !ok || target.ID == cur.ID {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid jump target."}
 	}
-	if !ps.Charted[targetID] {
-		return &CmdError{Code: "FORBIDDEN", Message: "Target system is uncharted."}
-	}
 	dist := math.Hypot(target.X-cur.X, target.Y-cur.Y)
 	isGulf := target.ClusterID != cur.ClusterID
 	relayLinked := w.isRelayLinkedLocked(ps.ID, cur.ID, targetID)
-	if !relayLinked && dist > stats.JumpRangeLY {
+	// A black hole flings a ship to places its drive cannot reach, charted or not.
+	fling := !relayLinked && dist > stats.JumpRangeLY && dist <= catalog.Landmarks.BlackHole.FlingLY &&
+		w.landmarks.Sites[cur.ID] == catalog.LandmarkBlackHole
+	if !ps.Charted[targetID] && !fling {
+		return &CmdError{Code: "FORBIDDEN", Message: "Target system is uncharted."}
+	}
+	if !relayLinked && !fling && dist > stats.JumpRangeLY {
 		return &CmdError{Code: "OUT_OF_RANGE", Message: "Target out of jump range."}
 	}
 	fuelCost := catalog.JumpFuelCost(dist, stats.FuelPerLY, isGulf, relayLinked)
+	hullCost := 0.0
+	if fling { // the drive does its part, and the black hole the rest
+		fuelCost = catalog.JumpFuelCost(stats.JumpRangeLY, stats.FuelPerLY, isGulf, false)
+		hullCost = math.Round(stats.MaxHull * catalog.Landmarks.BlackHole.HullShare)
+		if ps.Player.Hull <= hullCost {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your hull would not survive. You need more than %.0f.", hullCost)}
+		}
+	}
 	var toll int64
 	if relayLinked {
 		toll = totalToll(w.relayTollsLocked(ps.ID, cur.ID, targetID))
@@ -898,8 +941,8 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	ps.Player.JumpSpool = &catalog.JumpSpoolState{
 		TargetSystemID: targetID, Remaining: catalog.Rules.Travel.SpoolSec,
 		Duration: catalog.Rules.Travel.SpoolSec, FuelCost: fuelCost,
-		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked)),
-		IsRelayJump:     relayLinked, TollCredits: toll,
+		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked || fling)),
+		IsRelayJump:     relayLinked, TollCredits: toll, HullCost: hullCost,
 	}
 	return nil
 }
@@ -914,6 +957,13 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	ps.Player.JumpSpool, ps.Player.Aim = nil, nil
 	if sp.IsRelayJump && !w.payRelayTollsLocked(ps, prev.ID, target.ID, sp.TollCredits) {
 		return
+	}
+	if sp.HullCost > 0 {
+		if ps.Player.Hull <= sp.HullCost {
+			w.pushEvent(ps, "warn", "Jump aborted: your hull would not survive the black hole.")
+			return
+		}
+		ps.Player.Hull -= sp.HullCost
 	}
 	ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
 	ps.Player.JumpTransit = &catalog.JumpTransitState{
@@ -951,6 +1001,9 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	}
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
 	w.collectStrandedGoodsLocked(ps)
+	if w.surveyLocked(ps, target) {
+		w.addDataLocked(ps, catalog.ResourceData, catalog.Rules.Research.DataPerChart, "world:survey")
+	}
 	w.savePlayerLocked(context.Background(), ps)
 }
 

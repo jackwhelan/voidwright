@@ -111,6 +111,8 @@ type World struct {
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
+	landmarks        *universe.Landmarks
+	landmarkState    landmarkState
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
@@ -154,6 +156,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		newRelics:        make(map[string]int),
 	}
 	if err := w.loadFromStore(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadLandmarksLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	if err := w.loadNestsLocked(context.Background()); err != nil {
@@ -789,18 +794,28 @@ func (w *World) getMarketQuotesLocked(sysID string) map[catalog.ResourceID]catal
 	return out
 }
 
-// relayEndsLocked lists the systems with a relay a player can use. True marks a relay from before
-// links had a limit, or the anchor at Cradle Prime: those still reach each other at any distance.
-func (w *World) relayEndsLocked(playerID string) map[string]bool {
-	ends := make(map[string]bool)
+// relayEndsLocked lists the systems with a relay a player can use, and how far it reaches. A link
+// needs both ends to reach. Relays from before the limit, and the anchor at Cradle Prime, reach
+// any distance.
+func (w *World) relayEndsLocked(playerID string) map[string]float64 {
+	ends := make(map[string]float64)
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
 		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
-			ends[st.SystemID] = ends[st.SystemID] || st.RelayRangeLY == 0
+			reach := st.RelayRangeLY
+			if reach == 0 {
+				reach = math.Inf(1)
+			}
+			ends[st.SystemID] = math.Max(ends[st.SystemID], reach)
+		}
+	}
+	for id, r := range w.landmarkState.Relays {
+		if r.Done {
+			ends[id] = math.Max(ends[id], catalog.Landmarks.Relay.RangeLY)
 		}
 	}
 	if len(ends) > 0 {
-		ends[catalog.CoreHomeSystemID] = true
+		ends[catalog.CoreHomeSystemID] = math.Inf(1)
 	}
 	return ends
 }
@@ -808,17 +823,22 @@ func (w *World) relayEndsLocked(playerID string) map[string]bool {
 // relayLinksLocked lists every pair of relays that are linked.
 func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
 	ends := w.relayEndsLocked(playerID)
-	ids := slices.Sorted(maps.Keys(ends))
+	// Looked up once each, as there can be hundreds of relays, and this runs often.
+	type end struct {
+		id          string
+		x, y, reach float64
+	}
+	list := make([]end, 0, len(ends))
+	for _, id := range slices.Sorted(maps.Keys(ends)) {
+		if s, ok := w.stars[id]; ok {
+			list = append(list, end{id, s.X, s.Y, ends[id]})
+		}
+	}
 	links := make([]catalog.RelayLink, 0)
-	for i := 0; i < len(ids); i++ {
-		for j := i + 1; j < len(ids); j++ {
-			a, okA := w.stars[ids[i]]
-			b, okB := w.stars[ids[j]]
-			if !okA || !okB {
-				continue
-			}
-			if ly := starDist(a, b); ly <= catalog.Rules.Travel.RelayRangeLY || (ends[a.ID] && ends[b.ID]) {
-				links = append(links, catalog.RelayLink{FromSystemID: a.ID, ToSystemID: b.ID, DistanceLY: ly})
+	for i, a := range list {
+		for _, b := range list[i+1:] {
+			if ly := math.Hypot(a.x-b.x, a.y-b.y); ly <= math.Min(a.reach, b.reach) {
+				links = append(links, catalog.RelayLink{FromSystemID: a.id, ToSystemID: b.id, DistanceLY: ly})
 			}
 		}
 	}

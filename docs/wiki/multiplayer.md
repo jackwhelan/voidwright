@@ -24,7 +24,7 @@ Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pil
 | Asteroids, drones, derelicts and wrecks | Warehouses, credits and cargo |
 | Vaults: the first to open one empties it | What you have scanned and explored |
 | Exchange prices | Your selling allowance |
-| Public stations and relays | Your outposts |
+| Public stations and relays, repaired Precursor relays, and the stock of lone traders | Your outposts |
 
 Several players can settle the same planet if they stay 6 hexes apart. Players cannot attack each other.
 

@@ -1649,6 +1649,21 @@ body {
 #mp-modal {
   z-index: 38;
 }
+#landmark-modal {
+  z-index: 34;
+}
+#landmark-body .vw-section-label { margin: 14px 0 6px; }
+.vw-landmark-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.vw-landmark-row .vw-bar-track { width: 100%; }
+#lm-give { width: 100%; margin-top: 12px; }
 
 .vw-subtabs {
   flex-shrink: 0;

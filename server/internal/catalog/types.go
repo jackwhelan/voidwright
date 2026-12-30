@@ -522,6 +522,8 @@ type JumpSpoolState struct {
 	IsRelayJump     bool    `json:"isRelayJump,omitempty"`
 	// TollCredits is the most this jump may charge; it is only paid on departure.
 	TollCredits int64 `json:"tollCredits,omitempty"`
+	// HullCost is what a fling by a black hole takes from the hull on departure.
+	HullCost float64 `json:"hullCost,omitempty"`
 }
 
 type JumpTransitState struct {
@@ -954,5 +956,7 @@ type SimStateSnapshot struct {
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
 	Nests       []HiveNest              `json:"nests"`
 	Board       BountyBoard             `json:"board"`
+	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
+	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays
 	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }

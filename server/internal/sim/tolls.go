@@ -14,13 +14,13 @@ type relayToll struct {
 }
 
 // relayTollsLocked lists the tolls due for a relay jump, one per end of the link.
-// An end is free when the player owns a relay there or it is the Cradle Prime anchor;
+// An end is free when the player owns a relay there, or it is the Cradle Prime anchor or a repaired Precursor relay;
 // otherwise the cheapest public relay in that system is used.
 // Mirrors getRelayToll in src/sim-core/queries.ts.
 func (w *World) relayTollsLocked(playerID, fromID, toID string) []relayToll {
 	var due []relayToll
 	for _, sysID := range [2]string{fromID, toID} {
-		if sysID == catalog.CoreHomeSystemID {
+		if sysID == catalog.CoreHomeSystemID || w.relayRepairedLocked(sysID) {
 			continue
 		}
 		var best *catalog.SharedModularStructure

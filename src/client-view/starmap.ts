@@ -1,7 +1,10 @@
+import { landmarkNote } from './landmark-ui';
 import { starById, starsNear } from '../sim-core/galaxy';
 import { computeJumpDurationSec, jumpFuelCost } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type { ClusterSummary, RegionTrait, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+
+export const NEBULA_COLORS = ['#8a5cff', '#2fa8b8', '#c8508f', '#5a78e0'];
 
 export const TRAIT_INFO: Record<RegionTrait, { label: string; color: string; text: string }> = {
   rich: { label: 'Rich veins', color: '#e5a445', text: 'Veins hold half as much again.' },
@@ -38,7 +41,7 @@ export function listStars(snap: SimStateSnapshot, search: string, bookmarks: Rea
   const here = snap.activeSystem.star;
   const far = (s: StarSystemDef) => Math.hypot(s.x - here.x, s.y - here.y);
   const q = search.trim().toLowerCase();
-  const has = (s: StarSystemDef) => [s.name, s.clusterName, s.region ?? ''].some((t) => t.toLowerCase().includes(q));
+  const has = (s: StarSystemDef) => [s.name, s.clusterName, s.region ?? '', (q && landmarkNote(snap, s.id)?.label) || ''].some((t) => t.toLowerCase().includes(q));
   const pool = q.length >= 3 ? snap.knownStars.filter(has) : chartedStars(snap).filter(has);
   const rank = (s: StarSystemDef) => (bookmarks.has(s.id) ? 0 : snap.chartedSystemIds.has(s.id) ? 1 : 2);
   const sorted = pool.map((s) => ({ s, rank: rank(s), ly: far(s) })).sort((a, b) => a.rank - b.rank || a.ly - b.ly);

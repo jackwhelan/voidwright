@@ -1,6 +1,6 @@
 # Plan: an open galaxy
 
-Phase **4B**, after [combat](combat.md). The map became a vast disc. **Built**, except for the landmarks under [Making it worth crossing](#making-it-worth-crossing) and what waits for production. How it works for players is in the [wiki](../wiki/travel.md).
+Phase **4B**, after [combat](combat.md). The map became a vast disc. **Built**, except for what waits for production. How it works for players is in the [wiki](../wiki/travel.md).
 
 ## What was wrong
 
@@ -45,7 +45,7 @@ What ores each ring holds is set out in the [resources plan](resources.md).
 
 **Regions** about 150 LY wide give each area a name and character: ore-rich, drone-held, full of ruins, stormy or unusually calm. The map shows a region's traits once you chart a system in it.
 
-New landmarks break up the travel: black holes that fling you further, nebulae that shorten scans and hide you, dead relays that can be repaired, and lone traders.
+Landmarks break up the travel: black holes that fling you further, nebulae that shorten scans and hide you, dead relays that can be repaired, and lone traders.
 
 ## What it does to the rest of the game
 
@@ -85,5 +85,5 @@ This replaces the earlier decision to grow the map to 1,120 systems.
 1. **Foundations** (done): the generator in both engines and a smaller login.
 2. **The disc** (done): arms, regions, map drawing, camera limits, search and route planning.
 3. **New travel rules** (done): relay range and time, insurance and relic rates.
-4. **Things to find**: regional traits are done. Landmarks (black holes, nebulae, dead relays, lone traders) are not started.
+4. **Things to find**: regional traits are done. Landmarks (black holes, nebulae, dead relays, lone traders) are done.
 5. **Outer rings**: hazards 4 and 5 and their drones are in. New ores and the gear that protects you there come with production.

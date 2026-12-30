@@ -237,10 +237,10 @@ export class Art {
     });
   }
 
-  /** Gas around a cluster on the map. A few shapes serve them all. Add it as light. */
-  cloud(color: string, shape: number): HTMLCanvasElement | null {
+  /** Gas around a cluster on the map, or a nebula, which has no stars in it. A few shapes serve them all. Add it as light. */
+  cloud(color: string, shape: number, nebula = false): HTMLCanvasElement | null {
     const size = this.quality === 'low' ? 160 : 256;
-    return this.get({ key: `cloud|${color}|${shape}`, shader: 'cloud', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0.13 + shape * 0.37, 0], t: 0 });
+    return this.get({ key: `cloud|${color}|${shape}|${nebula}`, shader: 'cloud', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0.13 + shape * 0.37, nebula ? 1 : 0], t: 0 });
   }
 
   /** One layer of the walls of a jump. Add it as light. */

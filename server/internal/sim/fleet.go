@@ -150,9 +150,9 @@ func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
 		return false
 	}
 	ends := w.relayEndsLocked(playerID)
-	oldA, okA := ends[sysA]
-	oldB, okB := ends[sysB]
-	return okA && okB && ((oldA && oldB) || starDist(w.stars[sysA], w.stars[sysB]) <= catalog.Rules.Travel.RelayRangeLY)
+	reachA, okA := ends[sysA]
+	reachB, okB := ends[sysB]
+	return okA && okB && starDist(w.stars[sysA], w.stars[sysB]) <= math.Min(reachA, reachB)
 }
 
 // stepPlayerFleetMacroLocked advances Tier-2 unobserved AI fleet cycles for a single player in deterministic role order.

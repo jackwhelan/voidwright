@@ -1,0 +1,30 @@
+{
+  "siteReachLY": 60,
+  "blackHole": { "everyLY": 330, "offset": 0.5, "jitterLY": 60, "flingLY": 150, "hullShare": 0.35 },
+  "relay": {
+    "everyLY": 180, "offset": 0, "jitterLY": 25, "rangeLY": 220,
+    "goods": { "ferrite": 240, "silicate": 160, "helion3": 80, "aetherite": 20 },
+    "ringMult": { "DEEP_VOID": 1, "OUTER_ARMS": 1.5, "FAR_REACHES": 2 }
+  },
+  "trader": {
+    "everyLY": 200, "offset": 0.5, "jitterLY": 45,
+    "fuelPrice": 6, "repairPrice": 7.5, "offers": 3,
+    "names": ["Old Marlow", "Sister Quill", "The Tinker", "Captain Osei", "Juniper Vane", "Grey Tomas", "Madame Orrin", "Pell and Daughter", "Quiet Anselm", "Nine-Lives Ruta"],
+    "swaps": [
+      { "give": "deuterium", "units": 40, "get": "helion3", "gets": 8, "stock": 4, "weight": 4 },
+      { "give": "ferrite", "units": 60, "get": "data_industrial", "gets": 8, "stock": 3, "weight": 4 },
+      { "give": "silicate", "units": 50, "get": "data", "gets": 12, "stock": 3, "weight": 4 },
+      { "give": "helion3", "units": 15, "get": "data_combat", "gets": 16, "stock": 3, "weight": 4 },
+      { "give": "helion3", "units": 20, "get": "aetherite", "gets": 6, "stock": 3, "weight": 3 },
+      { "give": "aetherite", "units": 10, "get": "data_precursor", "gets": 8, "stock": 2, "weight": 2 },
+      { "give": "aetherite", "units": 12, "get": "relic", "gets": 1, "stock": 1, "weight": 1 }
+    ]
+  },
+  "nebula": {
+    "everyLY": 260, "offset": 0.5, "jitterLY": 65, "chance": 0.75, "minLY": 45, "maxLY": 105,
+    "first": ["Lantern", "Widow's", "Shepherd's", "Cinder", "Moth", "Drifting", "Saint Elmo's", "Rust", "Sleeping", "Violet"],
+    "last": ["Veil", "Shroud", "Cloud", "Mantle", "Bloom"],
+    "scanMult": 0.5, "sightMult": 0.5, "ambushMult": 0.5, "contactRange": 500
+  },
+  "useRange": 260
+}

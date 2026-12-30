@@ -305,7 +305,7 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;float r=length(u);vec3 p=vec3(u*1.
 float a=atan(u.y,u.x)+r*2.6,n=fd(p*1.5+w*1.7),m=fd(p*2.6-w*1.4+7.),arm=.5+.5*cos(a*2.+V.x*5.+n*3.);
 float f=exp(-r*r*2.6)*smoothstep(1.,.55,r),d=f*(smoothstep(.34,.80,n)*.75+.16)*(.55+.45*arm);d*=1.-smoothstep(.50,.75,m)*.45;
 vec3 c=mix(C*C*1.2,C,n)*d+mix(C,vec3(1.),.45)*exp(-r*r*26.)*.20;
-vec2 g=floor(u*46.);float s=step(.965-.05*arm*f,h2(g+V.x*90.))*smoothstep(.5,.05,length(fract(u*46.)-.5));c+=mix(C,vec3(1.),.6)*s*f*.75;gl_FragColor=vec4(c,0.);}
+vec2 g=floor(u*46.);float s=step(.965-.05*arm*f,h2(g+V.x*90.))*smoothstep(.5,.05,length(fract(u*46.)-.5));c+=mix(C,vec3(1.),.6)*s*f*.75*(1.-V.y);gl_FragColor=vec4(c,0.);}
 `;
 
 /** Streaks of light around the way ahead of a jump, drawn over itself at growing sizes. C is its colour. */

@@ -5,12 +5,14 @@ import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import { assessJumpFromSnapshot, formatEta } from '../sim-core/queries';
+import { LANDMARKS } from '../sim-core/landmarks';
+import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import { galaxyGlow, GLOW_REACH, knownRegions, TRAIT_INFO } from './starmap';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import { repairShare } from './landmark-ui';
+import { galaxyGlow, GLOW_REACH, knownRegions, NEBULA_COLORS, TRAIT_INFO } from './starmap';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -183,6 +185,20 @@ export class TacticalRenderer {
     return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage);
   }
 
+  /** The gas of a nebula, seen from inside. */
+  private drawFog(color: string, cam: CameraState): void {
+    const size = Math.max(this.width, this.height) * 1.5;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.75;
+    for (const [shape, x, y, drift] of [[1, 0.25, 0.3, 0.03], [2, 0.8, 0.75, 0.05]]) {
+      const cloud = this.art.cloud(color, shape, true);
+      if (cloud) ctx.drawImage(cloud, this.width * x - size / 2 - cam.sysX * drift, this.height * y - size / 2 - cam.sysY * drift, size, size);
+    }
+    ctx.restore();
+  }
+
   private drawSky(id: string, zone: number, camX: number, camY: number, alpha = 1): void {
     const sky = this.art.sky(id, zone, this.width >= this.height);
     if (!sky) return;
@@ -239,6 +255,9 @@ export class TacticalRenderer {
     const { star: home } = snap.activeSystem;
     if (mode === 'system') this.drawSky(home.id, home.security === 'CORE' ? 0 : home.security === 'FRONTIER' ? 1 : 2, cam.sysX, cam.sysY);
     else this.drawSky('map', 1, cam.mapX * 8, cam.mapY * 8, 0.8);
+    const { nebulae, clouded } = landmarksIn(snap);
+    const around = mode === 'system' ? clouded.get(home.id) : undefined;
+    if (around) this.drawFog(NEBULA_COLORS[nebulae.indexOf(around) % NEBULA_COLORS.length], cam);
 
     // Subtle parallax background stars
     const px = mode === 'system' ? cam.sysX * 0.03 : cam.mapX * 1.4;
@@ -510,8 +529,11 @@ export class TacticalRenderer {
     }
 
     // Central Star & Corona
+    const { landmark } = snap;
     const starR = sys.star.starRadius * STAR_DRAW_SCALE;
-    if (!this.art.drawSun(ctx, sys.star.starColor, starR, snap.simTime, cam.sysZoom * this.dpr)) {
+    if (landmark?.kind === 'black_hole') {
+      this.drawBlackHole(starR, snap.simTime);
+    } else if (!this.art.drawSun(ctx, sys.star.starColor, starR, snap.simTime, cam.sysZoom * this.dpr)) {
       const starGlow = ctx.createRadialGradient(0, 0, starR * 0.4, 0, 0, starR * 4.5);
       starGlow.addColorStop(0, sys.star.starColor);
       starGlow.addColorStop(0.28, 'rgba(244, 213, 141, 0.28)');
@@ -792,6 +814,7 @@ export class TacticalRenderer {
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
+    if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
     if (this.art.works) this.effects.drawTrails(ctx, performance.now());
@@ -990,7 +1013,7 @@ export class TacticalRenderer {
     ctx.strokeStyle = 'rgba(229, 164, 69, 0.42)';
     ctx.lineWidth = 1.3 / cam.mapZoom;
     ctx.beginPath();
-    ctx.arc(currentStar.x, currentStar.y, snap.stats.scanRangeLY, 0, Math.PI * 2);
+    ctx.arc(currentStar.x, currentStar.y, scanRangeHere(snap), 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
@@ -1001,6 +1024,16 @@ export class TacticalRenderer {
     ctx.arc(currentStar.x, currentStar.y, snap.stats.jumpRangeLY, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // How far the black hole here can fling the ship
+    const marks = landmarksIn(snap);
+    const atHole = marks.sites.get(currentStar.id) === 'black_hole';
+    if (atHole) {
+      ctx.strokeStyle = 'rgba(255, 154, 74, 0.6)';
+      ctx.beginPath();
+      ctx.arc(currentStar.x, currentStar.y, LANDMARKS.blackHole.flingLY, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Expanding Deep-Space Scan Pulse on Map
     if (snap.scanPulse) {
@@ -1019,6 +1052,31 @@ export class TacticalRenderer {
     const inView = (x: number, y: number) => Math.abs(x - cam.mapX) <= halfW && Math.abs(y - cam.mapY) <= halfH;
     const showNames = cam.mapZoom >= MAP_NAMES_ZOOM;
     const starOf = (id: string) => starById(snap.knownStars, id);
+    for (const [i, n] of marks.nebulae.entries()) {
+      const half = n.radiusLY * 1.5;
+      if (Math.abs(n.x - cam.mapX) > halfW + half || Math.abs(n.y - cam.mapY) > halfH + half) continue;
+      const cloud = this.art.cloud(NEBULA_COLORS[i % NEBULA_COLORS.length], i % 4, true);
+      if (cloud) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.6;
+        ctx.translate(n.x, n.y);
+        ctx.rotate(i * 2.4);
+        ctx.drawImage(cloud, -half, -half, half * 2, half * 2);
+        ctx.restore();
+      } else {
+        const fog = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, half);
+        fog.addColorStop(0, `${NEBULA_COLORS[i % NEBULA_COLORS.length]}44`);
+        fog.addColorStop(1, `${NEBULA_COLORS[i % NEBULA_COLORS.length]}00`);
+        ctx.fillStyle = fog;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, half, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (cam.mapZoom > 0.75 && !showNames) {
+        this.drawLabel(n.x, n.y, `${n.name.toUpperCase()} NEBULA`, 'rgba(206, 190, 255, 0.72)', cam.mapZoom);
+      }
+    }
     const visible = starsInBox(snap.knownStars, cam.mapX - halfW, cam.mapY - halfH, cam.mapX + halfW, cam.mapY + halfH);
     const charted = visible.filter((s) => snap.chartedSystemIds.has(s.id));
     const clusterCenterMap = new Map<string, ClusterSummary>();
@@ -1152,7 +1210,7 @@ export class TacticalRenderer {
       const isHovered = star.id === hoveredStarId;
 
       if (!charted) {
-        if (!isSelected && Math.hypot(star.x - currentStar.x, star.y - currentStar.y) > 58) continue;
+        if (!isSelected && Math.hypot(star.x - currentStar.x, star.y - currentStar.y) > (atHole ? LANDMARKS.blackHole.flingLY : 58)) continue;
         ctx.fillStyle = 'rgba(124, 146, 172, 0.38)';
         ctx.beginPath();
         ctx.arc(star.x, star.y, 2.8 / cam.mapZoom, 0, Math.PI * 2);
@@ -1171,6 +1229,8 @@ export class TacticalRenderer {
         ctx.arc(star.x, star.y, r + 3.5 / cam.mapZoom, 0, Math.PI * 2);
         ctx.stroke();
       }
+      const kind = marks.sites.get(star.id);
+      if (kind) this.drawMapLandmark(star.x, star.y, r, kind, cam.mapZoom);
       if (relayStarIds.has(star.id)) {
         const d = r + 5.5 / cam.mapZoom;
         ctx.strokeStyle = '#5de0d6';
@@ -1350,7 +1410,7 @@ export class TacticalRenderer {
         const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
         const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
         const tag = assess.canJump
-          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits} cr` : ''}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
+          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} HULL` : ''}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
           : `${assess.distanceLY.toFixed(1)} LY · ${etaStr}${relayTag} · BLOCKED`;
         this.drawPillLabel(midX, midY - 12 / cam.mapZoom, tag, lineColor, cam.mapZoom);
       }
@@ -1484,6 +1544,148 @@ export class TacticalRenderer {
       ctx.fillRect(0, -width / 2, length, width);
     }
     ctx.restore();
+  }
+
+  /** A dark sphere in a disc of glowing gas, whose far side is bent up over the top. */
+  private drawBlackHole(r: number, time: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.rotate(-0.32);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.8;
+    const glow = this.art.glow('#ff8a3a');
+    ctx.drawImage(glow, -r * 5, -r * 3.2, r * 10, r * 6.4);
+    ctx.restore();
+    const ring = (inner: number, outer: number, from: number, to: number, alpha: number) => {
+      const g = ctx.createRadialGradient(0, 0, inner, 0, 0, outer);
+      g.addColorStop(0, `rgba(255, 246, 224, ${alpha})`);
+      g.addColorStop(0.25, `rgba(255, 184, 96, ${alpha * 0.85})`);
+      g.addColorStop(0.6, `rgba(226, 92, 40, ${alpha * 0.45})`);
+      g.addColorStop(1, 'rgba(120, 30, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, outer, from, to);
+      ctx.arc(0, 0, inner, to, from, true);
+      ctx.fill();
+    };
+    const disc = (from: number, to: number) => {
+      ctx.save();
+      ctx.scale(1, 0.24);
+      ring(r * 1.25, r * 3.9, from, to, 0.95);
+      // Clumps of gas, faster the closer they are.
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        const at = r * (1.45 + i * 0.24);
+        const a = (time * 1.6) / (1 + i * 0.3) + i * 2.4;
+        const start = Math.max(from, from + ((((a - from) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)));
+        if (start > to) continue;
+        ctx.strokeStyle = `rgba(255, 232, 190, ${0.5 - i * 0.045})`;
+        ctx.lineWidth = r * 0.09;
+        ctx.beginPath();
+        ctx.arc(0, 0, at, start, Math.min(to, start + 0.7));
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    disc(Math.PI, Math.PI * 2);
+    ring(r * 1.02, r * 1.75, 0, Math.PI * 2, 0.6);
+    ctx.fillStyle = '#020306';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 240, 214, 0.9)';
+    ctx.lineWidth = r * 0.05;
+    ctx.stroke();
+    disc(0, Math.PI);
+    ctx.restore();
+  }
+
+  private drawMapLandmark(x: number, y: number, r: number, kind: LandmarkKind, zoom: number): void {
+    const ctx = this.ctx;
+    const px = 1 / zoom;
+    ctx.save();
+    ctx.lineWidth = 1.5 * px;
+    if (kind === 'black_hole') {
+      ctx.fillStyle = '#04060a';
+      ctx.strokeStyle = '#ff9a4a';
+      ctx.beginPath();
+      ctx.arc(x, y, r + px, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y, r + 7 * px, r * 0.4 + px, -0.32, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === 'relay') {
+      // A repaired one has the mark of a working relay on top.
+      const d = r + 5.5 * px;
+      ctx.strokeStyle = '#9fb4c8';
+      ctx.setLineDash([3 * px, 2.5 * px]);
+      ctx.beginPath();
+      ctx.moveTo(x, y - d);
+      ctx.lineTo(x + d, y);
+      ctx.lineTo(x, y + d);
+      ctx.lineTo(x - d, y);
+      ctx.closePath();
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#8fd68a';
+      ctx.strokeRect(x - r - 3 * px, y - r - 3 * px, (r + 3 * px) * 2, (r + 3 * px) * 2);
+    }
+    ctx.restore();
+  }
+
+  /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */
+  private drawLandmark(l: LandmarkView, time: number, zoom: number): void {
+    const ctx = this.ctx;
+    const color = l.kind === 'trader' ? '#8fd68a' : l.repaired ? '#5de0d6' : '#9fb4c8';
+    ctx.save();
+    ctx.translate(l.x, l.y);
+    if (l.kind === 'trader') {
+      const sway = Math.sin(time * 0.4) * 0.08;
+      if (!this.picture('hauler', 0, 0, 40, 0.5 + sway, color, zoom)) {
+        ctx.fillStyle = '#1d2a36';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8 / zoom;
+        for (const x of [-34, -9, 16]) {
+          ctx.fillRect(x, -13, 20, 26);
+          ctx.strokeRect(x, -13, 20, 26);
+        }
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(time * 2.2);
+      ctx.drawImage(this.art.glow(color), -26, -26, 52, 52);
+    } else {
+      const share = repairShare(l);
+      const lit = l.repaired ? 12 : Math.floor(share * 12);
+      ctx.rotate(l.repaired ? time * 0.12 : 0.3);
+      if (l.repaired) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.55 + 0.15 * Math.sin(time * 1.7);
+        ctx.drawImage(this.art.glow(color), -78, -78, 156, 156);
+        ctx.restore();
+      }
+      ctx.lineCap = 'butt';
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        const on = i < lit;
+        ctx.strokeStyle = '#26323f';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.arc(0, 0, 62, a + 0.04, a + 0.46);
+        ctx.stroke();
+        ctx.strokeStyle = on ? '#5de0d6' : '#465668';
+        ctx.lineWidth = on ? 4 : 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 62, a + 0.1, a + 0.4);
+        if (on) this.strokeLight(10);
+        else ctx.stroke();
+      }
+    }
+    ctx.restore();
+    const note = l.kind === 'trader' ? 'LONE TRADER' : l.repaired ? '' : `${Math.floor(repairShare(l) * 100)}% REPAIRED`;
+    this.drawLabel(l.x, l.y + (l.kind === 'trader' ? 42 : 80) + 12 / Math.min(1, zoom), `${l.name.toUpperCase()}${note && ` · ${note}`}`, color, zoom);
   }
 
   private drawConvoy(call: DistressCall, zoom: number): void {
@@ -2046,11 +2248,13 @@ export class TacticalRenderer {
 
   /** Hit-tests charted stars in Archipelago View. */
   hitTestMap(mx: number, my: number, snap: SimStateSnapshot, cam: CameraState): StarSystemDef | null {
+    const here = snap.activeSystem.star;
+    const fling = landmarksIn(snap).sites.get(here.id) === 'black_hole' ? LANDMARKS.blackHole.flingLY : 0;
     const hitRadius = (this.width <= 900 ? 24 : 15) / cam.mapZoom;
     let best: StarSystemDef | null = null;
     let bestDist = hitRadius;
     for (const star of starsInBox(snap.knownStars, mx - hitRadius, my - hitRadius, mx + hitRadius, my + hitRadius)) {
-      if (!snap.chartedSystemIds.has(star.id)) continue;
+      if (!snap.chartedSystemIds.has(star.id) && Math.hypot(star.x - here.x, star.y - here.y) > fling) continue;
       const d = Math.hypot(star.x - mx, star.y - my);
       if (d < bestDist) {
         bestDist = d;

@@ -13,6 +13,7 @@ import {
   clampMarketMultiplier,
   createMarketMultipliers,
   computeRelayLinks,
+  type RelayEnd,
   getMarketQuotes,
   getOrCreateMarket,
   getStorageUsed,
@@ -62,6 +63,7 @@ import {
   isInsuredAt,
   quoteInsuranceFromSnapshot,
 } from './queries';
+import { landmarkSpot, LANDMARKS, type Landmarks, landmarksOf, type LandmarkState, relayGoods, traderName, traderOffers } from './landmarks';
 import { asleep, nestBoss, nestLaunch, type NestPlace, nestSite, nestWave, newNest } from './nests';
 import { ambushers, boardJobs, boardMs, convoyDps, convoyWave, ENCOUNTERS, newCall } from './encounters';
 import { RULES } from './rules';
@@ -70,6 +72,9 @@ import type {
   BountyBoard,
   DistressCall,
   HiveNest,
+  LandmarkKind,
+  LandmarkView,
+  TraderOffer,
   ActiveSystemState,
   AutomatedShip,
   AutomatedShipRole,
@@ -296,6 +301,8 @@ export class VoidwrightSim {
   /** One in each slot. `nest` is null while it is beaten and not back yet. */
   private nests: { place: NestPlace; nest: HiveNest | null; empty: number; launchIn: number }[] = [];
   private foundNests = new Set<string>();
+  /** What has been done to landmarks. `sold` counts the swaps of each offer on `day`. */
+  private landmarkState: LandmarkState = { relays: {}, day: 0, sold: {} };
   private bounties: { day: number; kills: number[] } = { day: -1, kills: [] };
   private viewedPlanetId: string | null = null;
   private surfaceCache: { key: string; view: SurfaceView } | null = null;
@@ -433,8 +440,24 @@ export class VoidwrightSim {
       player: this.player,
       stats: this.getComputedStats(),
       charted: this.isCharted(targetSystemId),
-      structures: this.structures,
+      structures: [],
+      relayLinks: computeRelayLinks(this.relayEnds(), this.stars),
+      atBlackHole: this.landmarks.sites.get(this.activeSystem.star.id) === 'black_hole',
     });
+  }
+
+  private get landmarks(): Landmarks {
+    return landmarksOf(this.worldSeed);
+  }
+
+  /** Everything that links relays: the player's own, and repaired Precursor ones. */
+  private relayEnds(): RelayEnd[] {
+    const repaired = this.repairedRelays().map((systemId) => ({ systemId, hasJumpRelay: true, relayRangeLY: LANDMARKS.relay.rangeLY }));
+    return [...this.structures, ...repaired];
+  }
+
+  private repairedRelays(): string[] {
+    return Object.keys(this.landmarkState.relays).filter((id) => this.landmarkState.relays[id].done).sort();
   }
 
   isCharted(systemId: string): boolean {
@@ -634,6 +657,18 @@ export class VoidwrightSim {
       case 'WAKE_NEST':
         this.wakeNest();
         break;
+      case 'REPAIR_RELAY':
+        this.repairRelay();
+        break;
+      case 'TRADER_FUEL':
+        this.traderService('fuel');
+        break;
+      case 'TRADER_REPAIR':
+        this.traderService('hull');
+        break;
+      case 'TRADER_SWAP':
+        this.traderSwap(cmd.offer, cmd.give, cmd.get);
+        break;
 
       case 'SCAN_DEEP_SPACE':
         this.runDeepSpaceScan();
@@ -829,6 +864,7 @@ export class VoidwrightSim {
       {
         outposts: this.outposts,
         structures: this.structures,
+        relays: this.relayEnds(),
         fleetShips: this.fleetShips,
         markets: this.markets,
         stars: this.stars,
@@ -1139,7 +1175,9 @@ export class VoidwrightSim {
 
   /** How far a drone notices the player: further once it has been shot. */
   private sightOf(drone: DroneEntity): number {
-    return drone.aggroRange * this.effect('droneSight') * ((drone.alertLeft ?? 0) > 0 ? RULES.combat.alertSight : 1);
+    const alert = (drone.alertLeft ?? 0) > 0 ? RULES.combat.alertSight : 1;
+    const cloud = this.landmarks.clouded.has(this.activeSystem.star.id) ? LANDMARKS.nebula.sightMult : 1;
+    return drone.aggroRange * this.effect('droneSight') * alert * cloud;
   }
 
   private shoot(angle: number, stats: ComputedShipStats): void {
@@ -1713,7 +1751,7 @@ export class VoidwrightSim {
       p.ambushSystemId = star.id;
       p.ambushRisk = 0;
     }
-    p.ambushRisk += dt / fill;
+    p.ambushRisk += ((this.landmarks.clouded.has(star.id) ? LANDMARKS.nebula.ambushMult : 1) * dt) / fill;
     if (p.ambushRisk < 1) return;
     p.ambushRisk = 1;
     p.ambushIn = ENCOUNTERS.ambush.warnSec;
@@ -2044,51 +2082,183 @@ export class VoidwrightSim {
 
   private runDeepSpaceScan(): void {
     const current = this.activeSystem.star;
-    const stats = this.getComputedStats();
+    const scanRangeLY =
+      this.getComputedStats().scanRangeLY * (this.landmarks.clouded.has(current.id) ? LANDMARKS.nebula.scanMult : 1);
     this.scanPulse = {
       x: current.x,
       y: current.y,
       age: 0,
       duration: 1.8,
-      maxRangeLY: stats.scanRangeLY,
+      maxRangeLY: scanRangeLY,
     };
 
     let newlyCharted = 0;
     let outerFound = false;
-    for (const star of starsNear(this.starList, current.x, current.y, stats.scanRangeLY)) {
-      if (!this.isCharted(star.id)) {
-        this.deltas.set(star.id, {
-          charted: true,
-          firstChartedAt: this.simTime,
-          asteroidAmounts: {},
-          destroyedDroneIds: [],
-          salvagedDerelictIds: [],
-          wrecks: [],
-        });
-        newlyCharted++;
-        this.statsTracker.systemsCharted++;
-        if (star.security !== 'CORE') outerFound = true;
-      }
+    for (const star of starsNear(this.starList, current.x, current.y, scanRangeLY)) {
+      if (!this.survey(star)) continue;
+      newlyCharted++;
+      if (star.security !== 'CORE') outerFound = true;
     }
 
     if (newlyCharted > 0) {
       if (outerFound) this.milestonesFlags.scannedOuterCluster = true;
       this.pushEvent(
         'success',
-        `Deep-Space Ping (${stats.scanRangeLY.toFixed(0)} LY) resolved ${newlyCharted} new star system${newlyCharted > 1 ? 's' : ''}!`,
+        `Deep-Space Ping (${scanRangeLY.toFixed(0)} LY) resolved ${newlyCharted} new star system${newlyCharted > 1 ? 's' : ''}!`,
       );
     } else {
       this.pushEvent(
         'info',
-        `Ping complete (${stats.scanRangeLY.toFixed(0)} LY radius). No uncharted stars in range — move to Core edge or upgrade Deep Scanner.`,
+        `Ping complete (${scanRangeLY.toFixed(0)} LY radius). No uncharted stars in range — move to Core edge or upgrade Deep Scanner.`,
       );
     }
     this.addData('data', newlyCharted * RULES.research.dataPerChart);
-    this.reportRelicSignals(stats.scanRangeLY);
+    this.reportRelicSignals(scanRangeLY);
     for (const { nest } of this.nests) {
       const star = nest && this.stars.get(nest.systemId)!;
-      if (star && Math.hypot(star.x - current.x, star.y - current.y) <= stats.scanRangeLY) this.findNest(nest);
+      if (star && Math.hypot(star.x - current.x, star.y - current.y) <= scanRangeLY) this.findNest(nest);
     }
+  }
+
+  /** Charts a system through the pilot's own work, and tells whether it was new. */
+  private survey(star: StarSystemDef): boolean {
+    if (this.isCharted(star.id)) return false;
+    this.chart(star);
+    this.statsTracker.systemsCharted++;
+    const kind = this.landmarks.sites.get(star.id);
+    if (kind && !this.landmarkState.relays[star.id]?.done) {
+      const what = { black_hole: 'a black hole', relay: 'a dead Precursor relay', trader: 'a lone trader' }[kind];
+      this.pushEvent('success', `You found ${what} in ${star.name}.`);
+    }
+    return true;
+  }
+
+  private landmarkView(): LandmarkView | null {
+    const { star } = this.activeSystem;
+    const kind = this.landmarks.sites.get(star.id);
+    if (!kind) return null;
+    if (kind === 'black_hole') return { kind, name: 'Black hole', x: 0, y: 0 };
+    if (kind === 'trader') return { kind, name: traderName(star), ...landmarkSpot(star), offers: this.traderOffers() };
+    const r = this.landmarkState.relays[star.id];
+    return {
+      kind,
+      name: r?.done ? 'Precursor relay' : 'Dead relay',
+      ...landmarkSpot(star),
+      need: relayGoods(star),
+      given: { ...r?.given },
+      helpers: [],
+      repaired: Boolean(r?.done),
+    };
+  }
+
+  /** A trader's swaps today, less those already made. */
+  private traderOffers(): TraderOffer[] {
+    const { star } = this.activeSystem;
+    const state = this.landmarkState;
+    const day = Math.floor(VoidwrightSim.now() / 86_400_000);
+    if (day !== state.day) {
+      state.day = day;
+      state.sold = {};
+    }
+    const sold = state.sold[star.id] ?? [];
+    return traderOffers(star, day).map((o, i) => ({ ...o, left: Math.max(0, o.left - (sold[i] ?? 0)) }));
+  }
+
+  /** Whether the pilot is close to a landmark of that kind. */
+  private atLandmark(kind: LandmarkKind, what: string): boolean {
+    const p = this.player;
+    const { star } = this.activeSystem;
+    const spot = landmarkSpot(star);
+    if (
+      this.landmarks.sites.get(star.id) === kind && !p.jumpTransit && !p.dockedStationId &&
+      Math.hypot(p.x - spot.x, p.y - spot.y) <= LANDMARKS.useRange
+    ) {
+      return true;
+    }
+    this.pushEvent('warn', `Fly close to ${what} first.`);
+    return false;
+  }
+
+  private repairRelay(): void {
+    if (!this.atLandmark('relay', 'a dead relay')) return;
+    const { star } = this.activeSystem;
+    const r = this.landmarkState.relays[star.id] ?? { given: {} };
+    if (r.done) {
+      this.pushEvent('warn', 'This relay works already.');
+      return;
+    }
+    const need = relayGoods(star);
+    let units = 0;
+    let done = true;
+    for (const id of RESOURCE_IDS) {
+      const n = Math.min(this.player.cargo[id] ?? 0, (need[id] ?? 0) - (r.given[id] ?? 0));
+      if (n > 0) {
+        takeGoods(this.player.cargo, id, n);
+        r.given[id] = (r.given[id] ?? 0) + n;
+        units += n;
+      }
+      done &&= (r.given[id] ?? 0) >= (need[id] ?? 0);
+    }
+    if (units === 0) {
+      this.pushEvent('warn', 'You carry nothing this relay still needs.');
+      return;
+    }
+    if (done) r.done = true;
+    this.landmarkState.relays[star.id] = r;
+    this.pushEvent(
+      'success',
+      done ? `You finished repairing the Precursor relay in ${star.name}.` : `Fitted ${units} units to the dead relay.`,
+    );
+  }
+
+  /** Sells fuel or repairs, as much as the pilot can pay for. */
+  private traderService(what: 'fuel' | 'hull'): void {
+    if (!this.atLandmark('trader', 'a trader')) return;
+    const p = this.player;
+    const stats = this.getComputedStats();
+    const { fuelPrice, repairPrice } = LANDMARKS.trader;
+    const [most, price] = what === 'fuel' ? [stats.maxFuel, fuelPrice] : [stats.maxHull, repairPrice];
+    let need = most - p[what];
+    if (need <= 0) return;
+    if (p.credits < Math.ceil(need * price)) {
+      need = Math.floor(p.credits / price);
+      if (need < 1) {
+        this.pushEvent('warn', 'Insufficient credits.');
+        return;
+      }
+    }
+    p.credits -= Math.ceil(need * price);
+    p[what] = Math.min(most, p[what] + need);
+  }
+
+  private traderSwap(offer: number, give: ResourceId, get: ResourceId): void {
+    if (!this.atLandmark('trader', 'a trader')) return;
+    const o = this.traderOffers()[offer];
+    // The goods are checked too, as the offers change at midnight.
+    if (!o || o.give !== give || o.get !== get) {
+      this.pushEvent('warn', 'The trader has other offers now.');
+      return;
+    }
+    const { cargo } = this.player;
+    if (o.left <= 0) {
+      this.pushEvent('warn', 'The trader has no more of that today.');
+      return;
+    }
+    if ((cargo[give] ?? 0) < o.units) {
+      this.pushEvent('warn', `You need ${o.units} ${RESOURCES[give].name}.`);
+      return;
+    }
+    takeGoods(cargo, give, o.units);
+    const free = this.getComputedStats().cargoCapacity - this.getCargoUsed();
+    if (Math.floor((free + 1e-9) / RESOURCES[get].volumePerUnit) < o.gets) {
+      cargo[give] = (cargo[give] ?? 0) + o.units;
+      this.pushEvent('warn', 'Make room in your hold first.');
+      return;
+    }
+    cargo[get] = (cargo[get] ?? 0) + o.gets;
+    const sold = (this.landmarkState.sold[this.activeSystem.star.id] ??= []);
+    sold[offer] = (sold[offer] ?? 0) + 1;
+    this.pushEvent('success', `Swapped ${o.units} ${RESOURCES[give].name} for ${o.gets} ${RESOURCES[get].name}.`);
   }
 
   private initiateJump(targetSystemId: string): void {
@@ -2110,6 +2280,7 @@ export class VoidwrightSim {
       fuelCost: assessment.fuelCost,
       transitDuration: assessment.transitDurationSec,
       isRelayJump: assessment.isRelayLinked,
+      ...(assessment.hullCost > 0 && { hullCost: assessment.hullCost }),
     };
     const target = this.stars.get(targetSystemId)!;
     const etaStr = formatEta(assessment.transitDurationSec);
@@ -2131,6 +2302,13 @@ export class VoidwrightSim {
     this.player.aim = null;
     if (!targetStar) return;
 
+    if (spool.hullCost) {
+      if (this.player.hull <= spool.hullCost) {
+        this.pushEvent('warn', 'Jump aborted: your hull would not survive the black hole.');
+        return;
+      }
+      this.player.hull -= spool.hullCost;
+    }
     this.player.fuel = Math.max(0, this.player.fuel - spool.fuelCost);
     this.leaveConvoy();
     this.persistCurrentSystemDelta();
@@ -2204,6 +2382,8 @@ export class VoidwrightSim {
         if (n > 0) this.pushEvent('success', `Recovered ${n} ${RESOURCES[id].name} left here by a closed market.`);
       }
     }
+
+    if (this.survey(targetStar)) this.addData('data', RULES.research.dataPerChart);
 
     const stats = this.getComputedStats();
     if (targetStar.hazardLevel > stats.hazardRating) {
@@ -2997,7 +3177,7 @@ export class VoidwrightSim {
   }
 
   private inRelayNetwork(systemId: string): boolean {
-    return isSystemInRelayNetwork(systemId, computeRelayLinks(this.structures, this.stars));
+    return isSystemInRelayNetwork(systemId, computeRelayLinks(this.relayEnds(), this.stars));
   }
 
   private validateFleetAssignment(
@@ -3515,7 +3695,7 @@ export class VoidwrightSim {
       clusters: this.clusters,
       outposts: this.outposts,
       structures: this.structures,
-      relayLinks: computeRelayLinks(this.structures, this.stars),
+      relayLinks: computeRelayLinks(this.relayEnds(), this.stars),
       fleetShips: this.fleetShips,
       unlockedResearch: [...this.unlockedResearch],
       researchQueue: this.researchQueue,
@@ -3538,6 +3718,8 @@ export class VoidwrightSim {
       colonyLimit: getColonyLimit(this.unlockedResearch),
       distress: this.calls,
       nests: this.nestsKnown(),
+      landmark: this.landmarkView(),
+      repairedRelays: this.repairedRelays(),
       board: this.board(),
     };
   }
@@ -3587,6 +3769,7 @@ export class VoidwrightSim {
       bounties: this.bounties,
       nests: this.nests.map((n) => n.place),
       foundNests: [...this.foundNests],
+      landmarks: this.landmarkState,
       nextWreckId: this.nextWreckId,
       nextOutpostId: this.nextOutpostId,
       nextStructureId: this.nextStructureId,
@@ -3621,6 +3804,7 @@ export class VoidwrightSim {
         bounties?: { day: number; kills: number[] };
         nests?: NestPlace[];
         foundNests?: string[];
+        landmarks?: LandmarkState;
         nextWreckId?: number;
         nextOutpostId?: number;
         nextStructureId?: number;
@@ -3673,6 +3857,7 @@ export class VoidwrightSim {
       sim.bounties = data.bounties ?? sim.bounties;
       if (Array.isArray(data.nests)) sim.placeNests(data.nests);
       sim.foundNests = new Set(data.foundNests ?? []);
+      if (data.landmarks?.relays) sim.landmarkState = data.landmarks;
       // Outposts from before planets had surfaces.
       sim.outposts = sim.outposts
         .filter((o) => sim.planetData(o.planetId))

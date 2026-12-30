@@ -58,16 +58,19 @@ function normalizeAngle(a: number): number {
   return out;
 }
 
+/** What links relays: a station with one, or a repaired Precursor relay. */
+export type RelayEnd = Pick<ModularStructure, 'systemId' | 'hasJumpRelay' | 'relayRangeLY'>;
+
 /**
- * The systems with a relay. True marks a relay from before links had a limit, or the anchor at
- * Cradle Prime: those still reach each other at any distance.
+ * The systems with a relay, and how far it reaches. A link needs both ends to reach. Relays from
+ * before the limit, and the anchor at Cradle Prime, reach any distance.
  */
-function relayEnds(structures: readonly ModularStructure[]): Map<string, boolean> {
-  const ends = new Map<string, boolean>();
+function relayEnds(structures: readonly RelayEnd[]): Map<string, number> {
+  const ends = new Map<string, number>();
   for (const st of structures) {
-    if (st.hasJumpRelay) ends.set(st.systemId, Boolean(ends.get(st.systemId)) || !st.relayRangeLY);
+    if (st.hasJumpRelay) ends.set(st.systemId, Math.max(ends.get(st.systemId) ?? 0, st.relayRangeLY || Infinity));
   }
-  if (ends.size > 0) ends.set(CORE_HOME_SYSTEM_ID, true);
+  if (ends.size > 0) ends.set(CORE_HOME_SYSTEM_ID, Infinity);
   return ends;
 }
 
@@ -90,7 +93,7 @@ export function isSystemInRelayNetwork(systemId: string, links: readonly RelayLi
  * Cradle Prime hosts a free Core Anchor Relay once the player builds their first Frontier Relay.
  */
 export function computeRelayLinks(
-  structures: readonly ModularStructure[],
+  structures: readonly RelayEnd[],
   stars: ReadonlyMap<string, StarSystemDef>,
 ): RelayLink[] {
   const ends = relayEnds(structures);
@@ -102,7 +105,7 @@ export function computeRelayLinks(
       const b = stars.get(ids[j]);
       if (!a || !b) continue;
       const distanceLY = Math.hypot(a.x - b.x, a.y - b.y);
-      if (distanceLY > RULES.travel.relayRangeLY && !(ends.get(a.id) && ends.get(b.id))) continue;
+      if (distanceLY > Math.min(ends.get(a.id)!, ends.get(b.id)!)) continue;
       links.push({ fromSystemId: a.id, toSystemId: b.id, distanceLY });
     }
   }
@@ -112,12 +115,11 @@ export function computeRelayLinks(
 export function isRelayLinked(
   a: StarSystemDef,
   b: StarSystemDef,
-  structures: readonly ModularStructure[],
+  structures: readonly RelayEnd[],
 ): boolean {
   if (a.id === b.id) return false;
   const ends = relayEnds(structures);
-  if (!ends.has(a.id) || !ends.has(b.id)) return false;
-  return Boolean(ends.get(a.id) && ends.get(b.id)) || Math.hypot(a.x - b.x, a.y - b.y) <= RULES.travel.relayRangeLY;
+  return Math.hypot(a.x - b.x, a.y - b.y) <= Math.min(ends.get(a.id) ?? -1, ends.get(b.id) ?? -1);
 }
 
 export function isResourceMineableInSystem(resourceId: ResourceId, star: StarSystemDef): boolean {
@@ -320,6 +322,8 @@ export interface EmpireMacroContext {
   markets: Map<string, LocalMarketState>;
   stars: ReadonlyMap<string, StarSystemDef>;
   unlockedResearch: readonly ResearchId[];
+  /** Everything that links relays. */
+  relays: readonly RelayEnd[];
   warehouses: Warehouses;
   reserves: Reserves;
   upkeep: UpkeepState;
@@ -598,7 +602,7 @@ function stepAutomatedShip(
 
   if (ship.role === 'hauler') {
     const distLY = Math.hypot(starA.x - starB.x, starA.y - starB.y);
-    const relayBoost = isRelayLinked(starA, starB, ctx.structures);
+    const relayBoost = isRelayLinked(starA, starB, ctx.relays);
     const legSeconds = Math.max(
       RULES.fleet.haulerLegMinSec,
       Math.round(

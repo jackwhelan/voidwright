@@ -85,6 +85,15 @@ Only nests have a command, `WAKE_NEST {}`: it starts the fight at the nest in th
 - `snapshot.nests` lists the Hive nests the player has found, and all that are awake: `{ id, systemId, name, level, x, y, state, secLeft, wave, waves, nextWaveIn, stage, stages, hull, maxHull, helpers, damageDone, damageNeed }`. `state` is `asleep`, `waking`, `waves` or `boss`. `secLeft` counts to the first wave while waking, and to when it can be woken again while asleep. `hull` is the carrier's. A restart ends a fight, but beaten nests and their return times are kept.
 - `snapshot.board` is `{ endsAtMs, jobs }`. Each job has `title`, `zone`, `variants` (absent for any drone), `count`, `credits`, `goods` and the player's `kills`.
 
+#### Landmarks
+Where landmarks are comes from the world seed (`landmarks.json`, `internal/universe/landmarks.go` and `src/sim-core/landmarks.ts`), so the server does not send it. What players change is saved with the world.
+
+- `REPAIR_RELAY {}` gives a dead relay everything in the hold that it still needs. `TRADER_FUEL {}` and `TRADER_REPAIR {}` sell as much as the player can pay for. `TRADER_SWAP { offer, give, get }` takes the offer with that number, and is refused if its goods are no longer `give` and `get`. All need the ship within `useRange`.
+- `JUMP_SYSTEM` from a black hole reaches any system within `blackHole.flingLY`, charted or not. `snapshot.player.jumpSpool.hullCost` is what a fling takes from the hull on departure.
+- `snapshot.landmark` is the one in the current system, or null: `{ kind, name, x, y }`, with `need`, `given`, `helpers` and `repaired` for a `relay`, and `offers` of `{ give, units, get, gets, left }` for a `trader`.
+- `snapshot.repairedRelays` lists the systems of working Precursor relays. `relayLinks` includes them. A server without this field has no landmarks.
+- In a nebula, clients hide pilots further away than `nebula.contactRange`. The server still sends them.
+
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 ### Server → Client

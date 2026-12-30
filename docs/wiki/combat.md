@@ -124,6 +124,8 @@ Mining and salvaging outside the Core attract drones. **Ambush risk** rises only
 
 At 100% you get a **20-second warning**. Dock or jump before it ends and they never arrive. Otherwise they appear close by and hunt you.
 
+Inside a [nebula](travel.md#nebulae) the risk rises at half the speed, and all drones notice you from half as far.
+
 - The risk belongs to one system. Selling your load and coming back does not lower it.
 - Working in another system starts again from zero. So does an ambush, or escaping one.
 - Ambushers leave 45 seconds after they lose you. If you destroy them, they leave wrecks as usual.
