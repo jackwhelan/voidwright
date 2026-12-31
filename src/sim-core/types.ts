@@ -754,7 +754,7 @@ export interface PlayerState {
   /** Set while flying in combat mode. */
   aim: { angle: number; firing: boolean; /** The drone that the guns of a heavy ship follow, instead of the angle. */ targetId?: string } | null;
   /** The course a heavy ship holds, and the share of full speed. */
-  helm?: { angle: number; speed: number };
+  helm?: { angle: number; speed: number } | null;
   /** Where the guns of a heavy ship point. */
   gunAngle?: number;
   /** Seconds left of bracing, and until a heavy ship can brace again. */

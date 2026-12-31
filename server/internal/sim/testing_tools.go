@@ -148,7 +148,7 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 		}
 	}
 	for _, id := range slices.Sorted(maps.Keys(catalog.Hulls)) {
-		if p.ShipOf(id) == nil && len(p.Ships) < catalog.Rules.Fitting.MaxShips {
+		if p.ShipOf(id) == nil && !catalog.Hulls[id].Heavy && len(p.Ships) < catalog.Rules.Fitting.MaxShips {
 			addShip(p, id)
 			fitForTrying(&p.Ships[len(p.Ships)-1])
 		}

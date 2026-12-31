@@ -740,18 +740,18 @@ type PlayerState struct {
 	SelectedTargetID *string            `json:"selectedTargetId"`
 	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest and has shots left
 	Aim              *AimState          `json:"aim"`
-	Helm             *Helm              `json:"helm,omitempty"`      // the course a heavy ship holds
-	GunAngle         float64            `json:"gunAngle,omitempty"`  // where the guns of a heavy ship point
-	Brace            float64            `json:"brace,omitempty"`     // seconds left of bracing
-	BraceWait        float64            `json:"braceWait,omitempty"` // seconds until it can brace again
-	WageDue          float64            `json:"-"`                   // credits, paid in small rounds
-	Unpaid           bool               `json:"unpaid,omitempty"`    // the crew of a heavy ship is waiting for its wages
+	Helm             *Helm              `json:"helm"`      // the course a heavy ship holds
+	GunAngle         float64            `json:"gunAngle"`  // where the guns of a heavy ship point
+	Brace            float64            `json:"brace"`     // seconds left of bracing
+	BraceWait        float64            `json:"braceWait"` // seconds until it can brace again
+	WageDue          float64            `json:"-"`         // credits, paid in small rounds
+	Unpaid           bool               `json:"unpaid"`    // the crew of a heavy ship is waiting for its wages
 	// Who may dock with a ship that takes guests: everyone, or those invited, by player ID.
-	OpenDocks        bool              `json:"openDocks,omitempty"`
-	Invited          []string          `json:"invited,omitempty"`
-	Sites            []Site            `json:"sites,omitempty"` // ships being built
-	Spin             float64           `json:"-"`               // radians a second a heavy ship turns now
-	WeaponHeat       float64           `json:"weaponHeat"`      // 0 to 1
+	OpenDocks        bool              `json:"openDocks"`
+	Invited          []string          `json:"invited"`
+	Sites            []Site            `json:"sites"`      // ships being built
+	Spin             float64           `json:"-"`          // radians a second a heavy ship turns now
+	WeaponHeat       float64           `json:"weaponHeat"` // 0 to 1
 	Overheated       bool              `json:"overheated"`
 	CoolDelay        float64           `json:"coolDelay"`
 	LanceFocus       float64           `json:"lanceFocus"` // 0 to 1

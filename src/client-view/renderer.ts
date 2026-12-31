@@ -2432,7 +2432,7 @@ export class TacticalRenderer {
     ctx.translate(v.x, v.y);
     ctx.rotate(v.angle);
     ctx.beginPath();
-    traceShip(ctx, v.hullId, SHIP_UNIT);
+    traceShip(ctx, v.hullId, reach);
     ctx.setLineDash([6 / zoom, 5 / zoom]);
     ctx.strokeStyle = '#c9b27f';
     ctx.lineWidth = 1.5 / zoom;

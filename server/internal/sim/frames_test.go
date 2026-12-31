@@ -257,6 +257,16 @@ func flyAbout(w *World, rng *rand.Rand, n int) {
 	}
 }
 
+// Frames only send what changed. A field that JSON leaves out when it is empty would never be seen to go back to that.
+func TestThePilotsOwnFieldsAreAlwaysSent(t *testing.T) {
+	typ := reflect.TypeFor[catalog.PlayerState]()
+	for i := range typ.NumField() {
+		if tag := typ.Field(i).Tag.Get("json"); strings.Contains(tag, "omitempty") {
+			t.Errorf("%s is left out when empty, so clients would keep its old value", typ.Field(i).Name)
+		}
+	}
+}
+
 func TestFramesRebuildTheSnapshot(t *testing.T) {
 	const n = 8
 	w, rng := crowd(t, n), rand.New(rand.NewSource(1))
