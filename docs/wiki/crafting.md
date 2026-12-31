@@ -58,6 +58,17 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Reactor Cell** | 1 Power Unit, 2 Thorium | 935 cr | 5 m³ | 4 min | Grav-Forging |
 | **Grav Coil** | 1 Aether Lattice, 1 Power Unit, 1 Iridium | 1,246 cr | 5 m³ | 5 min | Grav-Forging |
 
+## Supplies for colonies
+
+Both are made at an Assembly Plant, after Component Assembly. They make the people in your [colonies](colonies.md#supplies) happier. The exchange doesn't buy them, but other pilots may.
+
+| Supply | Needs | Worth | Size | Time |
+|---|---|---|---|---|
+| **Life Support** | 2 Coolant, 1 Optical Glass, 1 Ferrite Plate | 208 cr | 2 m³ | 60 s |
+| **Consumer Goods** | 1 Circuitry, 1 Ferrite Plate, 1 Optical Glass | 255 cr | 2 m³ | 60 s |
+
+Food is not made but grown, on [Farms](colonies.md#building).
+
 ## Tier II modules and the Kestrel
 
 | Item | Made from | Value | Shop price | Time | Research |

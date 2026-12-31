@@ -51,7 +51,7 @@ The [checklist is here](colonies.md#founding-a-colony). Most often the system ha
 A mine digs only the deposit under it, and only with enough workers. Open the colony and look at **Jobs filled**. If it is low, build a Habitat. Storage may also be full.
 
 **How do I raise morale?**
-Build Clinics and Parks, keep homes away from mines, and answer colony events. Event options that cost credits usually raise it.
+Bring [supplies](colonies.md#supplies), build Clinics and Parks, keep homes away from mines, and answer colony events. Event options that cost credits usually raise it.
 
 **Where do I find relics?**
 Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.

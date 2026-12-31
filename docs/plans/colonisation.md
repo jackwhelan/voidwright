@@ -84,7 +84,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **2. NPC owner** (built) | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** (built) | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** (built) | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
-| **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
+| **5. Supplies** (begun) | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
 | **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
@@ -113,6 +113,17 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 - **Building needs a visit** to the system, because goods come from your hold and stores there.
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credits grew by 37, 22 and 12% in the last week, against 16, 29 and 26% before. Both are far from the 5% target, and about equal on average. Colonies paid about 11,000 cr in wages where they had paid 175,000. A camp became a full town in 15 to 20 days for simulated pilots who come once a day, and in under 4 days if it never lacks anything. The City stage of step 5 comes after that, so two weeks from camp to city is not met for such pilots yet.
+
+**Step 5 so far:** the first three supplies, and Farms. Claude made them **a reward only**: having them raises the point where morale rests by up to 30, and lacking them costs nothing else. The plan's penalties (growth stops, people leave) would be a chore until supplies can be bought by themselves, which needs repeat orders and NPC sellers. Jack dropped wear on ships for being frustrating, so the penalties should wait for Jack's word. Other choices:
+
+- **One unit is bigger than planned** and costs the same for each person: 1 life support lasts 100 people 100 hours, and 1 consumer goods 120 hours. Recipes always make one of a thing.
+- **No separate store.** People use what the colony stores, then the owner's warehouse in the system. So a market order there already works as a repeat order, one at a time.
+- **Moving up a stage does not ask for supplies.**
+- The exchange does not buy supplies, so they make no new credits.
+
+In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, credits grew by 20, 10, -7 and -2% in the last week, 5% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
+
+**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, repeat orders, order groups for workers, and 18 events.
 
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 

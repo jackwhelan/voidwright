@@ -148,6 +148,9 @@ Every item ID:
 | Plasma Extractor II Crate | `packed_mining_t2` |
 | Plate Armour I Crate | `packed_armour_t1` |
 | Power Unit | `power_unit` |
+| Life Support | `life_support` |
+| Food | `food` |
+| Consumer Goods | `consumer_goods` |
 | Precursor Data | `data_precursor` |
 | Precursor Relic | `relic` |
 | Rad-Hardened Aegis II Crate | `packed_shield_t2` |
