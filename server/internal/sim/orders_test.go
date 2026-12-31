@@ -118,6 +118,23 @@ func TestOrdersMatchBestPriceThenOldest(t *testing.T) {
 	refuse(t, w, "worker", order("sell", 11, 1, "")) // their own order is in the way
 }
 
+func TestOwnOrderOnlyBlocksWhatReachesIt(t *testing.T) {
+	w := marketWorld(t)
+	setCargo(w, "issuer", 10)
+	setCargo(w, "worker", 20)
+	do(t, w, "worker", order("sell", 12, 10, ""))
+	do(t, w, "issuer", order("sell", 10, 10, ""))
+	refuse(t, w, "worker", order("buy", 12, 11, "")) // ten from the other pilot, then one from themselves
+	if w.orders[1].Remaining != 10 {
+		t.Fatal("the refused order traded")
+	}
+	do(t, w, "worker", order("buy", 12, 10, ""))
+	wantStored(t, w, "worker", 10)
+	if len(w.orders) != 1 || w.orders[0].OwnerID != "worker" {
+		t.Fatalf("left in the book: %+v", w.orders)
+	}
+}
+
 func TestImmediateOrdersNeverWait(t *testing.T) {
 	w := marketWorld(t)
 	refuse(t, w, "worker", order("buy", 10, 5, `,"immediate":true`))

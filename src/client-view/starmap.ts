@@ -167,6 +167,17 @@ function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: str
   return legs;
 }
 
+/** Everything in the game that a route and its cost depend on. While these stay the same, so does the route. */
+export function routeInputs(snap: SimStateSnapshot): unknown[] {
+  const { player, stats } = snap;
+  // The transport keeps lists that did not change, so comparing them is enough.
+  return [
+    snap.knownStars, snap.chartedSystemIds.size, snap.relayLinks, snap.repairedRelays, snap.structures, snap.multiplayer?.sharedStructures,
+    snap.currentSystemId, Boolean(player.jumpTransit), snap.instantJump, player.fuel, player.credits, player.cargo.deuterium ?? 0,
+    stats.jumpRangeLY, stats.fuelPerLY, stats.maxFuel, stats.hazardRating,
+  ];
+}
+
 export interface RelayRoad {
   legs: RouteLeg[];
   distanceLY: number;

@@ -327,6 +327,25 @@ describe('SimTransport & multiplayer helpers', () => {
       expect(FakeSocket.all).toHaveLength(2);
     });
 
+    it('ignores what a replaced connection still says', () => {
+      const t = open();
+      const old = FakeSocket.all[0];
+      const failed = vi.fn();
+      t.onError = failed;
+      t.suspend();
+      t.resume();
+      FakeSocket.all[1].onopen?.();
+      const frame = (planetId: string) => ({ data: JSON.stringify({ v: 1, type: 'surface', payload: { planetId } }) });
+      FakeSocket.all[1].onmessage?.(frame('new'));
+      old.onmessage?.(frame('old'));
+      old.onerror?.();
+      expect(t.getSnapshot().surface?.planetId).toBe('new');
+      expect(failed).not.toHaveBeenCalled();
+      t.disconnect();
+      FakeSocket.all[1].onopen?.();
+      expect(t.connectionState).toBe('disconnected');
+    });
+
     it('replaces a connection that has gone silent', () => {
       const t = open();
       vi.advanceTimersByTime(5000);
