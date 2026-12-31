@@ -365,4 +365,22 @@ type SurfaceView struct {
 	Passes      []string               `json:"passes"`
 	Epoch       int                    `json:"epoch"`
 	Settlements []SurfaceSettlement    `json:"settlements"`
+	Rev         int                    `json:"rev"` // counts what was sent since the planet was opened
+}
+
+// SurfaceChange turns the SurfaceView before it, with one Rev less, into the next.
+type SurfaceChange struct {
+	PlanetID    string              `json:"planetId"`
+	Rev         int                 `json:"rev"`
+	Hexes       []SurfaceHex        `json:"hexes"`
+	Passes      []string            `json:"passes"`
+	Epoch       int                 `json:"epoch"`
+	Settlements []SurfaceSettlement `json:"settlements"`
+}
+
+type SurfaceHex struct {
+	Hex     int             `json:"hex"`
+	Known   string          `json:"known"`
+	Tile    string          `json:"tile"`
+	Feature *SurfaceFeature `json:"feature,omitempty"` // none if left out
 }

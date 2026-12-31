@@ -95,6 +95,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		tradeDaysTable,
+		playerPartsTable,
 		worldStateTable,
 		chatReportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
@@ -219,14 +220,6 @@ func (s *SQLiteStore) GetPlayerByCallsign(ctx context.Context, callsign string) 
 
 func (s *SQLiteStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
 	_, err := s.db.ExecContext(ctx, `UPDATE players SET password_hash = ?, token_hash = ? WHERE id = ?`, passwordHash, tokenHash, id)
-	return err
-}
-
-func (s *SQLiteStore) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
-	_, err := s.db.ExecContext(ctx,
-		`UPDATE players SET current_system_id = ?, state_json = ?, in_transit_json = ?, updated_at_ms = ? WHERE id = ?`,
-		currentSystemID, stateJSON, inTransitJSON, updatedAtMs, id,
-	)
 	return err
 }
 

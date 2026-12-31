@@ -36,7 +36,7 @@ The numbers are in `server/internal/catalog/data/planets.json`.
 - **Morale.** It falls slowly by itself and changes output, growth and wages. An event comes every 5–10 hours. You have 12 hours to answer, from anywhere. If nobody does, the colony takes the safe option and loses 10 morale. All of this pauses once you've been offline for 8 hours.
 - **Secrecy.** The server works out the ground from `AUTH_SECRET`, because players know the map's seed. It never sends ground a player hasn't seen.
 
-Colonies are kept with the player's record for now, and borders don't grow yet.
+Outposts, colonies and explored ground each have a row of their own, in the table `player_parts` (step 1 below). Borders don't grow yet.
 
 ## More impressive planets
 
@@ -80,7 +80,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 
 | Step | Contents | Needs | Size |
 |---|---|---|---|
-| **1. Groundwork** | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
+| **1. Groundwork** (built) | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
 | **2. NPC owner** | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
@@ -92,6 +92,8 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **10. Governors, specialisation, grand projects** | Colony Specialisation research first | 5 | Medium |
 
 Jack decided on 2026-12-30 that strangers join after living colonies, so this phase, with its new world, comes before launch.
+
+**How step 1 was built** differs a little from the first plan: one table, `player_parts` (owner, kind, ID, JSON), holds colonies and explored ground. A player and the parts that changed are saved together or not at all. Pilots, not single colonies, take turns within each second. Explored ground is one row for each planet, not each region, because a giant's is under 4 KB and written only when it changes.
 
 Steps 3 and 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
@@ -121,6 +123,8 @@ Research this phase needs. Places are those in the late game plan, which also se
 ## Data
 
 Game rules are in `server/internal/sim/`, and numbers live in `server/internal/catalog/data/`. New data files: `buildings.json`, `expeditions.json`, `npcs.json`. `planets.json` gains regions, creatures and landmarks.
+
+The tables below were the first plan. The first two became `player_parts`.
 
 | New table | Holds | Saved |
 |---|---|---|

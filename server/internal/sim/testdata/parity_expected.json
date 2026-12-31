@@ -5731,7 +5731,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 461.333333,
+      "left": 461.344444,
       "max": 500
      }
     },
@@ -7218,13 +7218,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 400.666667,
+      "left": 400.677778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 9.8,
+      "left": 9.804,
       "max": 180
      }
     }
@@ -10782,19 +10782,19 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 430.333333,
+      "left": 430.344444,
       "max": 500
      }
     },
     "core-0": {
      "deuterium": {
-      "left": 177.103111,
+      "left": 177.109422,
       "max": 284
      }
     },
     "core-1": {
      "ferrite": {
-      "left": 260.344,
+      "left": 260.3504,
       "max": 288
      }
     }
@@ -11370,13 +11370,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 410.777778,
+      "left": 410.788889,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 88.92,
+      "left": 88.924,
       "max": 180
      }
     },
@@ -11985,13 +11985,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 403,
+      "left": 403.011111,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 94.12,
+      "left": 94.124,
       "max": 180
      }
     },
@@ -13288,13 +13288,13 @@
    "reserves": {
     "core-0": {
      "deuterium": {
-      "left": 259.849778,
+      "left": 259.856089,
       "max": 284
      }
     },
     "core-1": {
      "ferrite": {
-      "left": 263.904,
+      "left": 263.9104,
       "max": 288
      }
     }
@@ -13847,13 +13847,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 422.222222,
+      "left": 422.233333,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 116.4,
+      "left": 116.404,
       "max": 180
      }
     },
@@ -14850,13 +14850,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 402.966667,
+      "left": 402.977778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 94.108,
+      "left": 94.112,
       "max": 180
      }
     },
@@ -15465,13 +15465,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 422.522222,
+      "left": 422.533333,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 116.508,
+      "left": 116.512,
       "max": 180
      }
     },
@@ -16018,19 +16018,19 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 490.333333,
+      "left": 490.344444,
       "max": 500
      }
     },
     "core-0": {
      "deuterium": {
-      "left": 245.743111,
+      "left": 245.749422,
       "max": 284
      }
     },
     "core-1": {
      "ferrite": {
-      "left": 249.824,
+      "left": 249.8304,
       "max": 288
      }
     }
@@ -17445,13 +17445,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 205.666667,
+      "left": 205.677778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.8,
+      "left": 0.804,
       "max": 180
      }
     }
@@ -19810,13 +19810,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 381.666667,
+      "left": 381.677778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 55.4,
+      "left": 55.404,
       "max": 180
      }
     }
@@ -21261,13 +21261,13 @@
    "reserves": {
     "core-0": {
      "deuterium": {
-      "left": 273.325333,
+      "left": 273.331644,
       "max": 284
      }
     },
     "core-1": {
      "ferrite": {
-      "left": 277.344,
+      "left": 277.3504,
       "max": 288
      }
     }
@@ -23735,13 +23735,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 411,
+      "left": 411.011111,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 89,
+      "left": 89.004,
       "max": 180
      }
     },
@@ -24384,13 +24384,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 381.666667,
+      "left": 381.677778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 55.4,
+      "left": 55.404,
       "max": 180
      }
     }
@@ -30501,13 +30501,13 @@
    "reserves": {
     "core-0": {
      "deuterium": {
-      "left": 259.849778,
+      "left": 259.856089,
       "max": 284
      }
     },
     "core-1": {
      "ferrite": {
-      "left": 263.904,
+      "left": 263.9104,
       "max": 288
      }
     }
@@ -31746,13 +31746,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 411,
+      "left": 411.011111,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 89,
+      "left": 89.004,
       "max": 180
      }
     }
@@ -33588,7 +33588,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 476.888889,
+      "left": 476.9,
       "max": 500
      }
     },
@@ -34148,7 +34148,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 469.111111,
+      "left": 469.122222,
       "max": 500
      }
     },
@@ -34781,13 +34781,13 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 205.666667,
+      "left": 205.677778,
       "max": 500
      }
     },
     "cluster-vela-1": {
      "silicate": {
-      "left": 0.8,
+      "left": 0.804,
       "max": 180
      }
     }

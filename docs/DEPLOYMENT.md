@@ -53,6 +53,8 @@ git pull
 docker compose up --build -d
 ```
 
+**Going back to an earlier version:** back up first. Since 31 December 2026 outposts, colonies and explored ground have a table of their own, `player_parts`. An earlier server does not read it, so players seem to have lost them until you update again.
+
 ### Starting a New World
 
 **This deletes every account, ship, station and colony, for good.** It is needed when an update changes the galaxy map, as the systems have moved. Until then the server logs "this world was made on another version of the galaxy map" and stops, without touching the data.

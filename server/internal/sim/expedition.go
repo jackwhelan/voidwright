@@ -71,14 +71,11 @@ func (w *World) planetLocked(planetID string) *planetData {
 // keepOldOresLocked leaves a planet with an outpost on it as it was before ore was spread out, so
 // that nobody's mines stop.
 func (w *World) keepOldOresLocked(pl *catalog.PlanetBody) {
-	for _, ps := range w.players {
-		for i := range ps.Outposts {
-			if op := &ps.Outposts[i]; op.PlanetID == pl.ID && op.PrimaryResource != "" && op.SecondaryResource != "" {
-				pl.PrimaryResource, pl.SecondaryResource = op.PrimaryResource, op.SecondaryResource
-				return
-			}
+	w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, op *catalog.OutpostState) {
+		if op.PrimaryResource != "" && op.SecondaryResource != "" {
+			pl.PrimaryResource, pl.SecondaryResource = op.PrimaryResource, op.SecondaryResource
 		}
-	}
+	})
 }
 
 func (w *World) siteEpoch() int {
@@ -104,6 +101,7 @@ func (w *World) groundLocked(ps *PlayerSession, planetID string, create bool) *p
 	if ps.Expedition == nil || ps.Expedition.PlanetID != planetID {
 		planet.Refresh(rec, w.siteEpoch())
 	}
+	ps.touchedGround[planetID] = true
 	seed := d.profile.Seed
 	return &planet.Ground{
 		Planet: d.body, Profile: d.profile, Surface: d.surface, Record: rec, Sites: planet.Sites(d.profile, d.surface, rec.Epoch),
@@ -115,18 +113,17 @@ func (w *World) groundLocked(ps *PlayerSession, planetID string, create bool) *p
 
 func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
-	for _, other := range w.players {
-		for i := range other.Outposts {
-			if op := &other.Outposts[i]; op.PlanetID == planetID && op.Hex != nil {
-				out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: other.Callsign})
-			}
+	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
+		if op.Hex != nil {
+			out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign})
 		}
-	}
+	})
 	slices.SortFunc(out, func(a, b catalog.SurfaceSettlement) int { return a.Hex - b.Hex })
 	return out
 }
 
-// sendSurfaceLocked sends the planet a player has open. It is too big to go in every snapshot.
+// sendSurfaceLocked sends the planet a player has open: all of it after VIEW_PLANET, and then only
+// what changed. It is too big to go in every snapshot.
 func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	if ps.ViewedPlanet == "" || w.broadcastFn == nil {
 		return
@@ -136,8 +133,14 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	for i := range settled {
 		settled[i].Mine = settled[i].Owner == ps.Callsign
 	}
-	w.broadcastFn(BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true},
-		Payload: planet.View(g, w.openedVaults[ps.ViewedPlanet], settled)})
+	view, old := planet.View(g, w.openedVaults[ps.ViewedPlanet], settled), ps.sentSurface
+	ps.sentSurface = view
+	ev := BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true}, Payload: view}
+	if old != nil && old.PlanetID == view.PlanetID {
+		view.Rev = old.Rev + 1
+		ev.Type, ev.Payload = "surface_change", planet.Changes(old, view)
+	}
+	w.broadcastFn(ev)
 }
 
 func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
@@ -184,7 +187,7 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 	case "FOUND_SETTLEMENT":
 		return true, w.foundSettlementLocked(ps, c.OutpostID, hex)
 	case "VIEW_PLANET":
-		ps.ViewedPlanet = ""
+		ps.ViewedPlanet, ps.sentSurface = "", nil
 		if here >= 0 {
 			ps.ViewedPlanet = c.PlanetID
 		}

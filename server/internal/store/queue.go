@@ -99,10 +99,10 @@ func (q *Queue) run() {
 // The arguments must not change after these calls. The structs hold shared maps and
 // slices, but the stores read only their plain fields and take the rest as JSON.
 
-func (q *Queue) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
+func (q *Queue) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error {
 	ctx = context.WithoutCancel(ctx)
 	q.add("player", func() error {
-		err := q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs)
+		err := q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs, parts...)
 		if err != nil {
 			q.mu.Lock()
 			q.failed[id] = true

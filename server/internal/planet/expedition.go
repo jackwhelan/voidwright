@@ -352,6 +352,26 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 		Features: features, Passes: rec.Passes, Epoch: rec.Epoch, Settlements: settlements}
 }
 
+// Changes is what differs between two views of one planet.
+func Changes(old, now *catalog.SurfaceView) *catalog.SurfaceChange {
+	c := &catalog.SurfaceChange{PlanetID: now.PlanetID, Rev: now.Rev, Hexes: []catalog.SurfaceHex{},
+		Passes: now.Passes, Epoch: now.Epoch, Settlements: now.Settlements}
+	for i := range len(now.Tiles) {
+		was, isNow := old.Features[i], now.Features[i]
+		same := was.Vent == isNow.Vent && was.Fertile == isNow.Fertile && was.Site == isNow.Site && was.Used == isNow.Used &&
+			(was.Deposit == nil) == (isNow.Deposit == nil)
+		if same && old.Known[i] == now.Known[i] && old.Tiles[i] == now.Tiles[i] {
+			continue
+		}
+		h := catalog.SurfaceHex{Hex: i, Known: now.Known[i : i+1], Tile: now.Tiles[i : i+1]}
+		if isNow != (catalog.SurfaceFeature{}) {
+			h.Feature = &isNow
+		}
+		c.Hexes = append(c.Hexes, h)
+	}
+	return c
+}
+
 // HashLuck seeds an outcome from the planet alone, as solo does.
 func HashLuck(seed uint32, what string) uint32 {
 	return prng.HashString(fmt.Sprintf("%d:%s", seed, what))

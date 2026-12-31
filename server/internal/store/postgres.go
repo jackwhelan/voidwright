@@ -99,6 +99,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 			uncollected INTEGER NOT NULL DEFAULT 0
 		)`,
 		tradeDaysTable,
+		playerPartsTable,
 		worldStateTable,
 		chatReportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
@@ -214,14 +215,6 @@ func (s *PostgresStore) GetPlayerByCallsign(ctx context.Context, callsign string
 
 func (s *PostgresStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
 	_, err := s.pool.Exec(ctx, `UPDATE players SET password_hash=$1, token_hash=$2 WHERE id=$3`, passwordHash, tokenHash, id)
-	return err
-}
-
-func (s *PostgresStore) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
-	_, err := s.pool.Exec(ctx,
-		`UPDATE players SET current_system_id=$1, state_json=$2, in_transit_json=$3, updated_at_ms=$4 WHERE id=$5`,
-		currentSystemID, stateJSON, inTransitJSON, updatedAtMs, id,
-	)
 	return err
 }
 

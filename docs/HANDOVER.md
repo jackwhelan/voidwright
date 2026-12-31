@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 30 December 2026, 23:15 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 31 December 2026, 02:35 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -16,7 +16,7 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 ## Where the game stands
 
-Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phases 5A, 6, 7 and 8 are planned in depth, and otherwise not started.
+Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
 
 The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
@@ -26,6 +26,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Chosen by Jack as the next thing to build. Being designed. | The game code, after the old copy of the rules is gone. |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Step 1, groundwork, is built. | Steps 2 to 10. The next is the NPC owner. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
