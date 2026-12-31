@@ -41,7 +41,7 @@ Share of systems that hold each one. Rings are those in the [open galaxy](galaxy
 | **Thorium** (new) | Rare | – | – | 12% | 18% | 22% | 21% |
 | **Voidglass** (new) | Very rare | – | – | 2% | 4% | 6% | **5%** |
 | **Chronite** (new) | Very rare | – | – | 1% | 3% | 4% | **4%** |
-| **Neutronium** (new) | Legendary | – | – | – | 0.5% | 1.2% | **1%** |
+| **Neutronium** (new) | Legendary | – | – | – | 1% | 1.2% | **1%** |
 
 On today's map this leaves Aetherite in about 59 systems instead of 392, and Voidglass in about 8.
 

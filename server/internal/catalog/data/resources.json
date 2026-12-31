@@ -1120,7 +1120,7 @@
     "mineableIn": [],
     "hidden": true,
     "spread": {
-      "OUTER_ARMS": 0.005,
+      "OUTER_ARMS": 0.01,
       "FAR_REACHES": 0.012
     },
     "vein": [

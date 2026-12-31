@@ -178,6 +178,17 @@ One run each with 20 players gave -3.4% and 6.3%.
 - **AI ship upkeep takes out the most credits**, more than twice as much as research. The [ledger](ledger.md#running-costs) wants to lower it from 150 to 60 cr an hour. Measure again before doing that.
 - **The last week alone says little.** With so few credits about, it went from -12 to +83% in runs that differ only by chance. Judge by the 28 days, as the [ledger](ledger.md#the-growth-target) proposes. The first month always grows, because everyone starts with nothing.
 
+**With wards**, measured the same evening, 10 players for 90 days, 4 runs of each:
+
+| Pilots | Without wards | With wards |
+|---|---|---|
+| All keep building | -5.6 to 3.4% | **1.3 to 13.2%**, 3 of 4 runs miss the target |
+| Idle owners stop spending | 8.7 to 9.6% | **12.1 to 19.6%** |
+
+- Wards bring in no credits. Pilots even sell less, because they spend hours searching.
+- Pilots who search buy AI ships and found colonies later, and those take out the most credits. In a first version they bought none at all until they had the second ward, and growth reached 28.5%. Letting them buy meanwhile brought it down, so this explains at least part of it. The rest is not explained.
+- The pilots in these runs hold 20,000 to 65,000 cr each if all keep building, against 23,000 to 42,000 without wards.
+
 To repeat it, run `simulate-economy 10 90`, and `simulate-economy 10 90 stop` for idle owners who stop.
 
 Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.

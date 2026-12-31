@@ -101,11 +101,11 @@ func (k simKind) later(stop bool) []simGoal {
 	case k.name == "builder":
 		return farColonies
 	case k.name != "idle owner":
-		return slices.Concat(wards, frigates)
+		return slices.Concat(wards, afterWards)
 	case stop:
 		return nil
 	}
-	return slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, lateUpgrades, wards, frigates)
+	return slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, lateUpgrades, wards, afterWards)
 }
 
 // simGoal is one thing a player saves up for.
@@ -130,8 +130,10 @@ var (
 		project("patrol_escorts"), project("damage_types"), project("field_repairs"), project("module_tuning"), project("auxiliary_slot"),
 		project("surface_engineering"), project("hostile_suits"), project("precursor_overdrive"), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
 	}
-	wards    = []simGoal{project("anomaly_mapping"), project("deep_wards"), mod("ward_t2"), mod("ward_t3")}
-	frigates = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
+	wards = []simGoal{project("anomaly_mapping"), project("deep_wards"), mod("ward_t2")}
+	// Neutronium takes long to find, and meanwhile a player saves up for something else.
+	afterWards = slices.Concat(frigates, []simGoal{mod("ward_t3")})
+	frigates   = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
 	// farColonies is what it takes to live with the storms past 60 LY, where a third colony has to go.
 	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian), project("colony_specialisation")}
 	fleetFirst  = []simGoal{project("deposit_analysis"), project("outpost_automation"), project("fleet_ai")}
@@ -663,6 +665,9 @@ func (s *simulation) canInvest(b *simPlayer) bool {
 	}
 	if b.yard != nil && b.kind.plan[b.goal].big == b.yard.goal {
 		return b.ps.Player.Credits > planFloorCredits // the ship is paid for
+	}
+	if catalog.Modules[b.kind.plan[b.goal].module].Slot == catalog.SlotWard {
+		return b.ps.Player.Credits > planFloorCredits // it takes ore, not credits
 	}
 	def, ok := catalog.ResearchTree[b.kind.plan[b.goal].research]
 	missing := max(0, s.needed(b, catalog.ResourceRelic)-b.has(catalog.ResourceRelic))

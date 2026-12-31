@@ -100,7 +100,7 @@ Easily mistaken for decisions, but chosen by Claude:
 
 ## Known problems
 
-- **Growth in credits** meets its target of under 5% a week when pilots keep building and expanding, and misses it when some stop spending. [What was measured](plans/README.md#growth-with-everything-in-the-game). For pilots who stop, the answer is [more to spend on](plans/ledger.md#optional-extras), not less income (see below).
+- **Growth in credits** meets its target of under 5% a week when pilots keep building and expanding, and misses it when some stop spending. With wards in the game it misses in most simulated runs. [What was measured](plans/README.md#growth-with-everything-in-the-game). For pilots who stop, the answer is [more to spend on](plans/ledger.md#optional-extras), not less income (see below).
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.

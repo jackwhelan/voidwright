@@ -50,7 +50,7 @@ This is the plan. [What was built](#what-was-built) says where the game differs.
 |---|---|---|---|---|---|---|
 | **Voidglass** | 2%, about 12 systems | 4% | 6% | 8–15 | 1 week | 900 cr |
 | **Chronite** | 1% | 3%, about 130 | 4% | 8–15 | 1 week | 1,400 cr |
-| **Neutronium** | – | 0.5%, about 22 | 1.2%, about 170 | 3–6 | 1 month, in another system | 4,000 cr |
+| **Neutronium** | – | 0.5%, about 22 (built: 1%) | 1.2%, about 170 | 3–6 | 1 month, in another system | 4,000 cr |
 
 - Each takes 3 m³ a unit, and the exchange buys them at 50% like other rare ore. The daily limit applies, so other pilots pay more.
 - Mined by hand only, at **half speed**. A vein takes under a minute, but it raises the ambush risk three times as fast. The fun is in the search and the getaway.
@@ -143,14 +143,16 @@ Step 4, on 31 December 2026. The rules are in `server/internal/sim/deep_veins.go
 
 **Secrecy.** Each vein has a 256-bit key made from the server's secret. Its circles and the name it goes by in messages come from that key, so nobody can work back from them to the system. An AI miner without ore no longer circles a very rare vein, which would have shown its distant owner that one is there. Changing `AUTH_SECRET` moves all veins.
 
-**Hours of play**, by the scripted pilots of the simulator who make straight for the wards, 10 pilots, 2 runs of 50 days:
+**Hours of play**, by the scripted pilots of the simulator who make straight for the wards, 10 pilots, 3 runs of 50 days:
 
 | | Target | Measured |
 |---|---|---|
-| Tier III drive to Voidglass Ward | 8–15 | 4 and 16 |
-| Voidglass Ward to Neutronium Ward | 15–25 | 34 and 46, by the 3 pilots who got that far |
+| Tier III drive to Voidglass Ward | 8–15 | **12 to 14** |
+| Voidglass Ward to Neutronium Ward | 15–25 | **34 to 50**, by the 9 pilots who got that far |
 
-The second ward takes longer than planned. Most of it is the search: veins are far apart, and pilots empty the near ones for each other. It is left so, because hazard 5 is meant to be the far end of the game, and cruisers come at about 80 hours. If it feels too long, raise the `spread` of Neutronium first.
+The second ward takes longer than planned. With Neutronium at 0.5% in the outer arms, as planned, it took 34 and 46 hours, and only 3 pilots in 2 runs got there. It is **1% now**, which helped more of them get one, but not faster. So Neutronium alone is not what holds them up. It is left so, because hazard 5 is meant to be the far end of the game. If it feels too long on a phone, lower the number of units in the recipe next.
+
+**Credits grow faster** in the simulator with wards than without. [The figures](README.md#growth-with-everything-in-the-game).
 
 **Not tried:** a real phone, and many pilots after the same veins.
 

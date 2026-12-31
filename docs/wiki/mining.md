@@ -93,7 +93,7 @@ The list beside the map (**Contacts** on a phone) shows the nearest veins you kn
 |---|---|---|---|---|---|
 | **Voidglass** | 2% of systems | 4% | 6% | 8–15 | 1 week |
 | **Chronite** | 1% | 3% | 4% | 8–15 | 1 week |
-| **Neutronium** | None | 0.5% | 1.2% | 3–6 | Never. It moves to other systems every 30 days |
+| **Neutronium** | None | 1% | 1.2% | 3–6 | Never. It moves to other systems every 30 days |
 
 - **Clues in the sky.** Voidglass is twice as common inside [nebulae](travel.md#nebulae), and Chronite within 100 LY of a [black hole](travel.md#black-holes).
 - **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.
