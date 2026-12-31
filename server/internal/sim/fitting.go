@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 
@@ -22,6 +23,13 @@ const (
 type partPlace struct {
 	Slot  string `json:"slot"`
 	Index int    `json:"index"`
+}
+
+// shipLayout is what should be in every place of a ship.
+type shipLayout struct {
+	Core   map[catalog.ModuleSlot]string `json:"core"`
+	Mounts []string                      `json:"mounts"`
+	Bays   []string                      `json:"bays"`
 }
 
 func newShip(id int, chassis catalog.HullID) catalog.Ship {
@@ -387,6 +395,8 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		ShipID     int            `json:"shipId"`
 		BringParts bool           `json:"bringParts"`
 		Another    bool           `json:"another"`
+		shipLayout
+		Buy bool `json:"buy"`
 		partPlace
 	}
 	if json.Unmarshal(raw, &c) != nil {
@@ -411,6 +421,15 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange or a shipyard to change parts."}
 		}
 		return w.fitPartLocked(ps, c.ShipID, c.partPlace, c.PartID)
+	case "FIT_LAYOUT":
+		market := w.hasDockedMarket(ps, inst)
+		if !market && !w.hasDockedShipyard(ps, inst) {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange or a shipyard to change parts."}
+		}
+		if c.Buy && !market {
+			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to buy parts."}
+		}
+		return w.fitLayoutLocked(ps, c.ShipID, c.shipLayout, c.Buy)
 	}
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
@@ -486,6 +505,105 @@ func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id st
 	addSpare(p, was)
 	setPart(ship, at, id)
 	w.refittedLocked(ps) // the part may have come out of the ship flown
+	return nil
+}
+
+// fitLayoutLocked changes every place of a ship at once, or nothing. Parts come from the ship itself, the spares
+// and then the pilot's other ships. With buy, those still missing are bought.
+func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, buy bool) *CmdError {
+	p, ship := &ps.Player, ps.Player.ShipByID(shipID)
+	if ship == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+	}
+	if len(want.Mounts) != len(ship.Mounts) || len(want.Bays) != len(ship.Bays) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has other slots."}
+	}
+	next := newShip(ship.ID, ship.Chassis)
+	put := func(at partPlace, id string) *CmdError {
+		if id == "" {
+			return nil
+		}
+		m, ok := catalog.Modules[id]
+		if !ok {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
+		}
+		if err := checkPlace(&next, at, m); err != nil {
+			return err
+		}
+		if !catalog.IsStarter(id) {
+			setPart(&next, at, id)
+		}
+		return nil
+	}
+	for slot := range want.Core {
+		if !slices.Contains(catalog.CoreSlots, slot) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
+		}
+	}
+	for _, slot := range catalog.CoreSlots {
+		if err := put(partPlace{Slot: string(slot)}, want.Core[slot]); err != nil {
+			return err
+		}
+	}
+	for i, id := range want.Mounts {
+		if err := put(partPlace{Slot: placeMount, Index: i}, id); err != nil {
+			return err
+		}
+	}
+	for i, id := range want.Bays {
+		if err := put(partPlace{Slot: placeBay, Index: i}, id); err != nil {
+			return err
+		}
+	}
+
+	if maps.Equal(next.Core, ship.Core) && slices.Equal(next.Mounts, ship.Mounts) && slices.Equal(next.Bays, ship.Bays) {
+		return nil
+	}
+
+	have := maps.Clone(p.Parts)
+	for i := range p.Ships {
+		for _, id := range p.Ships[i].Fitted() {
+			have[id]++
+		}
+	}
+	missing, cost := []string{}, int64(0)
+	for _, id := range next.Fitted() {
+		if have[id] > 0 {
+			have[id]--
+			continue
+		}
+		m := catalog.Modules[id]
+		if !buy {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You have no spare %s.", m.Name)}
+		}
+		if m.BuiltOnly || m.From != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shop sells the %s.", m.Name)}
+		}
+		missing = append(missing, id)
+		cost += m.Cost
+	}
+	if p.Credits < cost {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
+	}
+
+	if cost > 0 {
+		p.Credits -= cost
+		w.recordLedger(context.Background(), "buy_module", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
+	}
+	for _, id := range missing {
+		addSpare(p, id)
+		if catalog.Modules[id].Tier >= 2 {
+			ps.MilestonesFlags["m2"] = true
+		}
+	}
+	for _, id := range ship.Fitted() {
+		addSpare(p, id)
+	}
+	for _, id := range next.Fitted() {
+		takePart(p, id, ship.ID)
+	}
+	ship.Core, ship.Mounts, ship.Bays = next.Core, next.Mounts, next.Bays
+	w.refittedLocked(ps)
 	return nil
 }
 

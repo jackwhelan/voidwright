@@ -558,6 +558,9 @@ export interface Ship {
   damage?: number;
 }
 
+/** What is in every place of a ship. */
+export type ShipLayout = Pick<Ship, 'core' | 'mounts' | 'bays'>;
+
 /** A core slot by its name, or a numbered mount or bay. */
 export interface PartPlace {
   slot: CoreSlot | 'mount' | 'bay';
@@ -1145,6 +1148,8 @@ export type SimCommand =
   | { type: 'REPAIR_HULL' }
   | ({ type: 'BUY_MODULE'; moduleId: string } & Partial<PartPlace>)
   | ({ type: 'FIT_PART'; shipId: number; partId: string | null } & PartPlace)
+  /** Changes every place of a ship at once, or nothing. With `buy`, parts the pilot does not have are bought. */
+  | ({ type: 'FIT_LAYOUT'; shipId: number; buy?: boolean } & ShipLayout)
   | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }

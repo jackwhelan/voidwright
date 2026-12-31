@@ -1,5 +1,5 @@
 import { HULLS, MODULE_LIST, MODULES } from './catalog';
-import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, SlotType } from './types';
+import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, SlotType } from './types';
 
 /** Mirrors catalog/ship.go on the server. */
 
@@ -59,4 +59,19 @@ export function partsFor(ship: Ship, at: PartPlace): ModuleDef[] {
 /** The other ship a part would come out of if there is no spare. */
 export function shipWith(p: Pick<PlayerState, 'ships' | 'parts'>, id: string, not: number): Ship | undefined {
   return p.parts[id] ? undefined : p.ships.find((s) => s.id !== not && fittedParts(s).includes(id));
+}
+
+export const sameLayout = (a: ShipLayout, b: ShipLayout): boolean =>
+  CORE_SLOTS.every((s) => (a.core[s] ?? '') === (b.core[s] ?? '')) && a.mounts.join() === b.mounts.join() && a.bays.join() === b.bays.join();
+
+/** The parts of a layout that the pilot does not have on the ship, spare or on another ship, by how many. */
+export function missingParts(p: Pick<PlayerState, 'ships' | 'parts'>, layout: ShipLayout): Record<string, number> {
+  const have: Record<string, number> = { ...p.parts };
+  for (const id of p.ships.flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
+  const missing: Record<string, number> = {};
+  for (const id of fittedParts(layout)) {
+    if (have[id]) have[id]--;
+    else missing[id] = (missing[id] ?? 0) + 1;
+  }
+  return missing;
 }

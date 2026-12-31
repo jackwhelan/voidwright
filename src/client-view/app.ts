@@ -17,7 +17,6 @@ import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
-import { flownShip } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
@@ -55,7 +54,7 @@ import {
   renderFleetCommissionCardHtml,
   fleetStateLabel,
 } from './empire-ui';
-import { isPicking, keepInputs } from './forms';
+import { isPicking, keepFocus, keepInputs } from './forms';
 import {
   bindMpStationEvents,
   createInitialMpUiState,
@@ -74,7 +73,7 @@ import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './gra
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
-import { bindFittingEvents, bindHangarEvents, newFittingPlace, renderFittingHtml, renderHangarHtml, resolvePlace } from './fitting-ui';
+import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -154,7 +153,7 @@ export class VoidwrightApp {
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
   private workshopState = newWorkshopState();
-  private fittingPlace = newFittingPlace();
+  private fitting = newFittingState();
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
   private mpModalOpen = false;
@@ -635,6 +634,7 @@ export class VoidwrightApp {
       this.signOut('Your sign-in is no longer valid. Please sign in again.');
     };
     this.transport = ws;
+    this.fitting = newFittingState();
     this.mpState.serverUrl = session.url;
     this.mpState.callsign = session.callsign;
     this.mpState.statusMsg = `Connected as ${session.callsign}`;
@@ -809,6 +809,7 @@ export class VoidwrightApp {
 
   /** Points the screen at the game that has just been opened. */
   private showFreshGame(): void {
+    this.fitting = newFittingState();
     const snap = this.transport.getSnapshot();
     this.cam.sysX = snap.player.x;
     this.cam.sysY = snap.player.y;
@@ -1014,6 +1015,7 @@ export class VoidwrightApp {
         this.syncStationTabActive();
         this.lastModalKey = '';
         this.renderStationModal(this.transport.getSnapshot(), true);
+        document.getElementById('modal-tab-content')!.scrollTop = 0;
       });
     });
 
@@ -1771,6 +1773,7 @@ export class VoidwrightApp {
       this.uiAccumulator = 0;
       this.renderHud(snap, false);
     }
+    paintYard(this.renderer.art); // after the HUD, which may just have made a new canvas
 
     requestAnimationFrame(this.loop);
   };
@@ -3374,7 +3377,7 @@ export class VoidwrightApp {
       hasJumpRelay: docked.hasJumpRelay,
       credits: Math.floor(snap.player.credits),
       cargo: snap.player.cargo,
-      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, this.fittingPlace],
+      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, this.fitting],
       tuning: snap.player.tuning,
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
@@ -3417,6 +3420,8 @@ export class VoidwrightApp {
     this.setText('modal-credits', `${Math.floor(p.credits).toLocaleString()} cr`);
 
     const summary = document.getElementById('modal-ship-summary');
+    // The Fitting tab lists the same numbers itself.
+    summary?.classList.toggle('hidden', this.stationTab === 'fitting');
     if (summary) {
       summary.innerHTML = `
         <span>HULL: <strong>${escapeHtml(HULLS[p.hullId].name)}</strong></span>
@@ -3447,20 +3452,35 @@ export class VoidwrightApp {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Fitting parts requires a Trade Exchange Core (MKT) or an Automated Shipyard Bay (SYD) at this station.</p></div>`;
         return;
       }
-      this.fittingPlace = resolvePlace(flownShip(p), this.fittingPlace);
-      content.innerHTML = renderFittingHtml(snap, this.fittingPlace, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
+      const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
+      const refocus = keepFocus(content);
+      settleTrial(p, this.fitting);
+      content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
+      const sheet = content.querySelector('.vw-yard-sheet-body');
+      if (sheet) sheet.scrollTop = scrolled;
+      refocus();
+      const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
       const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
-        this.renderHud(this.transport.getSnapshot(), true);
+        redraw();
       };
       bindTuningEvents(content, act);
-      bindFittingEvents(content, p.shipId, this.fittingPlace, {
-        dispatch: act,
+      bindFittingEvents(content, snap, this.fitting, {
+        dispatch: (cmd) => this.dispatch(cmd),
         make: (id) => this.openWorkshopFor(id),
-        pick: (at) => {
-          this.fittingPlace = at;
-          this.renderStationModal(this.transport.getSnapshot(), true);
-          document.querySelector('[data-testid="slot-parts"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        change: (what) => {
+          const small = window.matchMedia('(max-width: 900px) and (min-height: 501px)').matches;
+          // On a phone the parts cover the ship, so they make way once one is chosen.
+          if (small && what === 'parts') this.fitting.picked = null;
+          redraw();
+          const body = document.getElementById('modal-tab-content')!;
+          if (what === 'picked') {
+            const parts = body.querySelector('.vw-yard-sheet-body');
+            if (parts) parts.scrollTop = 0;
+            const slot = body.querySelector<HTMLElement>('.vw-yard-slot.active');
+            if (!small) body.querySelector('.vw-yard-sheet')?.scrollIntoView({ block: 'nearest' });
+            else if (slot) body.scrollTop += slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+          } else if (small) body.querySelector(this.fitting.trial ? '[data-testid="trial"]' : '[data-testid="ship-slots"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         },
       });
     } else if (this.stationTab === 'shipyard') {
