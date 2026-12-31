@@ -10,7 +10,7 @@
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |
 | 5 | [Cruisers](#5-cruisers) | |
-| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
+| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Grand projects done: [what was built](living-colonies.md#grand-projects-as-built). Monuments are next |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Both built: [wards](wear-and-wards.md#what-was-built), [haul contracts](markets.md#haul-contracts-between-warehouses). Haul contracts are not tried on a phone yet |
 | 8 | [Alerts](#8-alerts) | Done, without backups |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |

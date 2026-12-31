@@ -13,6 +13,7 @@ import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
 import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
+import { TOWN_LOOKS } from './art/town';
 import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
@@ -610,8 +611,9 @@ export class TacticalRenderer {
       const towns = snap.planetInfo?.[pl.id]?.towns;
       const map = towns && mapSize(pl.radius);
       if (map) {
-        const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage, look: t.look }));
+        const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage, look: t.look, project: t.project }));
         this.art.drawTowns(ctx, pl.id, lights, x, y, r, snap.simTime);
+        this.art.drawProjects(ctx, pl.id, lights, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
       }
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';

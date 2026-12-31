@@ -19,7 +19,7 @@ func BuildNPCTown(op *catalog.OutpostState, s *Surface, hazard int, others []*ca
 			continue
 		}
 		if slices.ContainsFunc(others, func(o *catalog.OutpostState) bool {
-			return o.Hex != nil && Distance(*o.Hex, hex, s.Width, true) < catalog.Planets.Settlement.MinDistance
+			return Occupied(o, hex, s.Width) || o.Hex != nil && Distance(*o.Hex, hex, s.Width, true) < catalog.Planets.Settlement.MinDistance
 		}) {
 			continue
 		}

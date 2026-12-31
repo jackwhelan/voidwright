@@ -2343,6 +2343,15 @@ body {
   gap: 4px;
   margin-top: 8px;
 }
+.vw-project-row,
+.vw-project-head {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+.vw-project-pic { width: 96px; height: 120px; }
 .vw-pass-line,
 .vw-build-row {
   display: flex;
