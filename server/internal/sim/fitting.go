@@ -278,13 +278,6 @@ func checkPlace(s *catalog.Ship, at partPlace, m catalog.ModuleDef) *CmdError {
 	if kindOfPlace(m.Slot) != at.Slot {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("The %s does not fit there.", m.Name)}
 	}
-	if m.Slot == catalog.SlotWeapon {
-		for i, id := range s.Mounts {
-			if i != at.Index && catalog.Modules[id].Slot == catalog.SlotWeapon {
-				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("A ship can use one weapon. Take off the %s first.", catalog.Modules[id].Name)}
-			}
-		}
-	}
 	return nil
 }
 
@@ -358,18 +351,27 @@ func (w *World) movePartsLocked(ps *PlayerSession, from, to *catalog.Ship) {
 			to.Core[slot] = id
 		}
 	}
-	// The weapon and the best parts first, in case the other ship has fewer places.
+	// If the other ship has fewer places, the best part of each kind goes first, weapons before others.
 	fit := func(parts, places []string) {
 		parts = slices.DeleteFunc(slices.Clone(parts), func(id string) bool { return id == "" })
-		rank := func(id string) int {
-			m := catalog.Modules[id]
-			if m.Slot == catalog.SlotWeapon {
-				return -10
-			}
-			return -m.Tier
-		}
 		if len(parts) > len(places) {
-			slices.SortStableFunc(parts, func(a, b string) int { return rank(a) - rank(b) })
+			tier := func(id string) int { return catalog.Modules[id].Tier }
+			slices.SortStableFunc(parts, func(a, b string) int { return tier(b) - tier(a) })
+			first := map[catalog.ModuleSlot]int{}
+			for i := len(parts) - 1; i >= 0; i-- {
+				first[catalog.Modules[parts[i]].Slot] = i
+			}
+			var order, rest []string
+			for i, id := range parts {
+				if slot := catalog.Modules[id].Slot; first[slot] != i {
+					rest = append(rest, id)
+				} else if slot == catalog.SlotWeapon {
+					order = slices.Insert(order, 0, id)
+				} else {
+					order = append(order, id)
+				}
+			}
+			parts = append(order, rest...)
 		}
 		for i, id := range parts {
 			if i < len(places) {

@@ -482,13 +482,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -762,6 +762,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -1271,15 +1281,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1,
     "tank_t2": 2
@@ -1516,6 +1526,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 12.6,
@@ -2061,15 +2081,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "tank_t2": 2
    },
@@ -2385,6 +2405,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 48.07,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -2918,15 +2948,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t1",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1
    },
@@ -3162,6 +3192,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.9,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 12.6,
@@ -3695,16 +3735,16 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t1",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1,
     "tank_t2": 1
@@ -3941,6 +3981,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.9,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 12.6,
@@ -4409,13 +4459,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -4674,6 +4724,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -4778,7 +4838,7 @@
     "scanner": "scanner_t3",
     "shield": "shield_t2",
     "tank": "tank_t3",
-    "weapon": "missiles_t3"
+    "weapon": "autocannon_t2"
    },
    "expedition": null,
    "fleet": [
@@ -5122,7 +5182,7 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3"
+    "autocannon_t2"
    ],
    "parts": {
     "drive_t2": 1,
@@ -5480,7 +5540,7 @@
      "id": 3,
      "mounts": [
       "mining_t2",
-      "missiles_t3",
+      "autocannon_t2",
       ""
      ]
     }
@@ -5489,10 +5549,20 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 45.54,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 2,
-    "hullDamage": 0.8,
+    "hullDamage": 0.68,
     "jumpRangeLY": 63.4,
-    "magazine": 8,
+    "magazine": 0,
     "maxFuel": 420,
     "maxHull": 290,
     "maxShield": 195,
@@ -5500,14 +5570,14 @@
     "miningRange": 155,
     "miningYieldPerSec": 2.134688,
     "scanRangeLY": 80.7,
-    "shieldDamage": 1.35,
+    "shieldDamage": 1.8,
     "shieldRegen": 14.375,
-    "totalAssetValue": 55526,
+    "totalAssetValue": 45680,
     "turnRate": 3.6,
-    "weaponDps": 83.49,
-    "weaponFireInterval": 1.25,
-    "weaponRange": 330,
-    "weaponType": "missiles"
+    "weaponDps": 45.54,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 280,
+    "weaponType": "autocannon"
    },
    "structures": [
     {
@@ -6013,13 +6083,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -6289,6 +6359,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -6826,13 +6906,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -7097,6 +7177,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -7197,7 +7287,7 @@
    "shots": 0,
    "vx": 205,
    "vy": 0,
-   "weaponCooldown": -0.05,
+   "weaponCooldown": 0,
    "weaponHeat": 0.6
   },
   "all researched": {
@@ -7761,6 +7851,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -8089,6 +8189,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -8323,6 +8433,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -8956,6 +9076,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -9663,6 +9793,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -10075,6 +10215,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -10433,6 +10583,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -10891,15 +11051,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1,
     "tank_t2": 2
@@ -11174,6 +11334,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 48.07,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 3,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -11642,7 +11812,7 @@
        "Hive Carrier",
        -464.437316,
        258.10363,
-       15000
+       22000
       ],
       [
        "swarm",
@@ -11674,7 +11844,7 @@
       ]
      ],
      "hits": 1787.8,
-     "hull": 15000,
+     "hull": 22000,
      "stage": 1,
      "state": "boss",
      "wave": 3
@@ -11686,7 +11856,7 @@
        "Hive Carrier",
        -477.426358,
        292.031039,
-       9107.55
+       13307.55
       ],
       [
        "swarm",
@@ -11753,7 +11923,7 @@
       ]
      ],
      "hits": 2640.4,
-     "hull": 9107.55,
+     "hull": 13307.55,
      "stage": 2,
      "state": "boss",
      "wave": 3
@@ -11765,7 +11935,7 @@
        "Hive Carrier",
        -479.957711,
        286.123831,
-       4608
+       6708
       ],
       [
        "swarm",
@@ -11832,7 +12002,7 @@
       ]
      ],
      "hits": 3463.4,
-     "hull": 4608,
+     "hull": 6708,
      "stage": 3,
      "state": "boss",
      "wave": 3
@@ -12112,6 +12282,16 @@
    "stats": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 61.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1,
     "jumpRangeLY": 40,
@@ -12762,6 +12942,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -13053,6 +13243,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -13611,6 +13811,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -14259,6 +14469,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -14934,6 +15154,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -15416,13 +15646,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -15677,6 +15907,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -15768,13 +16008,35 @@
     }
    }
   },
+  "four guns of one type": {
+   "drones": [
+    [
+     2176.903022,
+     30.237961,
+     128.25904,
+     0
+    ],
+    [
+     2240,
+     30,
+     150,
+     90
+    ]
+   ],
+   "hits": 56.1,
+   "lanceFocus": 0,
+   "missiles": 0,
+   "shots": 1,
+   "weaponHeat": 0.65,
+   "wrecks": []
+  },
   "frontier ambush": {
    "drones": [
     [
      "scout",
      2038.852223,
      -170.903813,
-     119.843333,
+     150,
      45
     ]
    ],
@@ -16352,6 +16614,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -16977,6 +17249,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -17232,7 +17514,7 @@
        "Hive Carrier",
        311.848441,
        1177.883437,
-       11000
+       16000
       ],
       [
        "swarm",
@@ -17264,7 +17546,7 @@
       ]
      ],
      "hits": 1340.3,
-     "hull": 11000,
+     "hull": 16000,
      "stage": 1,
      "state": "boss",
      "wave": 3
@@ -17276,7 +17558,7 @@
        "Hive Carrier",
        305.817362,
        1134.641116,
-       6707.55
+       9707.55
       ],
       [
        "swarm",
@@ -17343,7 +17625,7 @@
       ]
      ],
      "hits": 2208.1,
-     "hull": 6707.55,
+     "hull": 9707.55,
      "stage": 2,
      "state": "boss",
      "wave": 3
@@ -17355,7 +17637,7 @@
        "Hive Carrier",
        309.611541,
        1203.369034,
-       3408
+       4908
       ],
       [
        "swarm",
@@ -17422,7 +17704,7 @@
       ]
      ],
      "hits": 3027.1,
-     "hull": 3408,
+     "hull": 4908,
      "stage": 3,
      "state": "boss",
      "wave": 3
@@ -17448,6 +17730,28 @@
     "x": 310.200035,
     "y": 1139.534178
    }
+  },
+  "guns of every type": {
+   "drones": [
+    [
+     2213.429365,
+     -10.627696,
+     420,
+     13.554627
+    ],
+    [
+     2199.118127,
+     34.279222,
+     164.12933,
+     0
+    ]
+   ],
+   "hits": 286.8,
+   "lanceFocus": 0,
+   "missiles": 3.39,
+   "shots": 0,
+   "weaponHeat": 0.82,
+   "wrecks": []
   },
   "hauler back at work": {
    "allowance": 24000,
@@ -18040,6 +18344,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -18715,6 +19029,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -19328,6 +19652,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -19814,15 +20148,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "tank_t2": 2
    },
@@ -20096,6 +20430,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 48.07,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -20219,7 +20563,7 @@
    "shots": 0,
    "vx": 0.000096,
    "vy": -24.6,
-   "weaponCooldown": -0.05,
+   "weaponCooldown": 0,
    "weaponHeat": 0
   },
   "in a vault": {
@@ -20871,6 +21215,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -21376,15 +21730,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1,
     "tank_t2": 2
@@ -21638,6 +21992,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 12.6,
@@ -22171,15 +22535,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "shield_t2": 1,
     "tank_t2": 2
@@ -22416,6 +22780,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 12.6,
@@ -22754,6 +23128,16 @@
    "stats": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 16.2,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 0.85,
     "jumpRangeLY": 23,
@@ -23404,6 +23788,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -23539,7 +23933,7 @@
    "shots": 0,
    "vx": 0,
    "vy": -0.005101,
-   "weaponCooldown": -0.05,
+   "weaponCooldown": 0,
    "weaponHeat": 0
   },
   "making plate": {
@@ -23985,13 +24379,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -24267,6 +24661,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -24610,6 +25014,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -25033,6 +25447,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -25711,6 +26135,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -26091,6 +26525,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -26377,6 +26821,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -26842,13 +27296,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -27128,6 +27582,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -27422,6 +27886,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -28057,6 +28531,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -28760,6 +29244,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -29255,13 +29749,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -29504,6 +29998,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -29986,13 +30490,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -30242,6 +30746,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -30706,13 +31220,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -31031,6 +31545,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -31495,13 +32019,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -31767,6 +32291,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -32233,13 +32767,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -32550,6 +33084,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -33034,13 +33578,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -33290,6 +33834,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -33754,13 +34308,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -34071,6 +34625,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -34558,13 +35122,13 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
-    "missiles_t3",
+    "autocannon_t2",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "tank_t2": 1
    },
    "planetInfo": {
@@ -34814,6 +35378,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 101.2,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.04,
     "jumpRangeLY": 63.4,
@@ -35425,6 +35999,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 52.8,
@@ -35732,6 +36316,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -36026,6 +36620,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -36325,6 +36929,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -36907,6 +37521,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -37310,6 +37934,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.864,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 58.1,
@@ -37546,6 +38180,16 @@
    "stats": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -37845,6 +38489,16 @@
    "stats": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -38303,15 +38957,15 @@
     "mining_t1",
     "mining_t2",
     "weapon_t1",
+    "autocannon_t2",
     "lance_t2",
-    "missiles_t3",
     "railgun_t4"
    ],
    "parts": {
+    "autocannon_t2": 1,
     "drive_t2": 1,
     "lance_t2": 1,
     "mining_t2": 1,
-    "missiles_t3": 1,
     "railgun_t4": 1,
     "tank_t2": 2
    },
@@ -38582,6 +39236,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 48.07,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -39236,6 +39900,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -39856,6 +40530,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -40543,6 +41227,16 @@
    "stats": {
     "cargoCapacity": 155,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
@@ -40664,7 +41358,7 @@
    "shots": 0,
    "vx": 0.000799,
    "vy": -205,
-   "weaponCooldown": -0.05,
+   "weaponCooldown": 0,
    "weaponHeat": 0.07
   }
  },
@@ -47315,9 +48009,68 @@
    []
   ],
   "stats": {
+   "aegis armed": {
+    "cargoCapacity": 95,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 2,
+      "dps": 105,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     },
+     {
+      "count": 1,
+      "dps": 13.86,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 2.52,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 11,
+    "magazine": 8,
+    "maxFuel": 110,
+    "maxHull": 340,
+    "maxShield": 95,
+    "maxSpeed": 195,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.8,
+    "shieldRegen": 9.425,
+    "totalAssetValue": 36086,
+    "turnRate": 3.8,
+    "weaponDps": 121.38,
+    "weaponFireInterval": 1.2,
+    "weaponRange": 380,
+    "weaponType": "railgun"
+   },
    "aegis full": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 53.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 11,
@@ -47341,6 +48094,16 @@
    "aegis t1": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 25.2,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 11,
@@ -47364,6 +48127,16 @@
    "aegis t1 researched": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 27.72,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 13.2,
@@ -47387,6 +48160,16 @@
    "aegis t2": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 50.4,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 24.2,
@@ -47410,6 +48193,16 @@
    "aegis t2 researched": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 55.44,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 29,
@@ -47433,6 +48226,16 @@
    "aegis t3": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 95.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 42,
@@ -47456,6 +48259,16 @@
    "aegis t3 researched": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 104.72,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 50.4,
@@ -47476,9 +48289,68 @@
     "weaponRange": 240,
     "weaponType": "lance"
    },
+   "kestrel armed": {
+    "cargoCapacity": 150,
+    "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 59.4,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     },
+     {
+      "count": 1,
+      "dps": 14.85,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 2.43,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 110,
+    "maxHull": 210,
+    "maxShield": 95,
+    "maxSpeed": 165,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.975,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.8,
+    "shieldRegen": 6.825,
+    "totalAssetValue": 24163,
+    "turnRate": 3.1,
+    "weaponDps": 76.68,
+    "weaponFireInterval": 1.2,
+    "weaponRange": 380,
+    "weaponType": "railgun"
+   },
    "kestrel full": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 34.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -47502,6 +48374,16 @@
    "kestrel t1": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 16.2,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -47525,6 +48407,16 @@
    "kestrel t1 researched": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 17.82,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 12.6,
@@ -47548,6 +48440,16 @@
    "kestrel t2": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 32.4,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 23,
@@ -47571,6 +48473,16 @@
    "kestrel t2 researched": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 35.64,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 27.6,
@@ -47594,6 +48506,16 @@
    "kestrel t3": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 61.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 40,
@@ -47617,6 +48539,16 @@
    "kestrel t3 researched": {
     "cargoCapacity": 150,
     "fuelPerLY": 3.57,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 67.32,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 48,
@@ -47637,9 +48569,68 @@
     "weaponRange": 240,
     "weaponType": "lance"
    },
+   "meridian armed": {
+    "cargoCapacity": 135,
+    "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 75.9,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     },
+     {
+      "count": 1,
+      "dps": 18.975,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 3.105,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 13.9,
+    "magazine": 8,
+    "maxFuel": 110,
+    "maxHull": 290,
+    "maxShield": 95,
+    "maxSpeed": 205,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.7475,
+    "scanRangeLY": 14.9,
+    "shieldDamage": 0.8,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 43382,
+    "turnRate": 3.6,
+    "weaponDps": 97.98,
+    "weaponFireInterval": 1.2,
+    "weaponRange": 380,
+    "weaponType": "railgun"
+   },
    "meridian full": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 43.7,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1,
     "jumpRangeLY": 13.9,
@@ -47663,6 +48654,16 @@
    "meridian t1": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.7,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 0.85,
     "jumpRangeLY": 13.9,
@@ -47686,6 +48687,16 @@
    "meridian t1 researched": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 22.77,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 0.85,
     "jumpRangeLY": 16.6,
@@ -47709,6 +48720,16 @@
    "meridian t2": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 41.4,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.3,
     "jumpRangeLY": 30.4,
@@ -47732,6 +48753,16 @@
    "meridian t2 researched": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 45.54,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1.3,
     "jumpRangeLY": 36.4,
@@ -47755,6 +48786,16 @@
    "meridian t3": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 78.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 3,
     "hullDamage": 1,
     "jumpRangeLY": 52.8,
@@ -47778,6 +48819,16 @@
    "meridian t3 researched": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 86.02,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 3,
     "hullDamage": 1,
     "jumpRangeLY": 63.4,
@@ -47798,9 +48849,60 @@
     "weaponRange": 240,
     "weaponType": "lance"
    },
+   "vesper armed": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 66,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 4.5,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 0.9,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 11570,
+    "turnRate": 4.5,
+    "weaponDps": 70.5,
+    "weaponFireInterval": 1.25,
+    "weaponRange": 330,
+    "weaponType": "missiles"
+   },
    "vesper full": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 38,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -47824,6 +48926,16 @@
    "vesper t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -47847,6 +48959,16 @@
    "vesper t1 researched": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 12.6,
@@ -47870,6 +48992,16 @@
    "vesper t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 36,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 23,
@@ -47893,6 +49025,16 @@
    "vesper t2 researched": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 39.6,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 1,
     "hullDamage": 1.3,
     "jumpRangeLY": 27.6,
@@ -47916,6 +49058,16 @@
    "vesper t3": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 68,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 40,
@@ -47939,6 +49091,16 @@
    "vesper t3 researched": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 74.8,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 2,
     "hullDamage": 1,
     "jumpRangeLY": 48,
@@ -47962,6 +49124,16 @@
    "weapon autocannon_t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 36,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 280,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -47985,6 +49157,16 @@
    "weapon autocannon_t3": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 66,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 310,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -48008,6 +49190,16 @@
    "weapon autocannon_t4": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 80,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 320,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -48031,6 +49223,16 @@
    "weapon lance_t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48054,6 +49256,16 @@
    "weapon lance_t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 38,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48077,6 +49289,16 @@
    "weapon lance_t4": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 82,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 250,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48100,6 +49322,16 @@
    "weapon missiles_t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 22,
+      "fireInterval": 1.25,
+      "magazine": 6,
+      "range": 270,
+      "type": "missiles"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48123,6 +49355,16 @@
    "weapon missiles_t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 40,
+      "fireInterval": 1.25,
+      "magazine": 7,
+      "range": 300,
+      "type": "missiles"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48146,6 +49388,16 @@
    "weapon missiles_t3": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 66,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48169,6 +49421,16 @@
    "weapon missiles_t4": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 80,
+      "fireInterval": 1.25,
+      "magazine": 9,
+      "range": 345,
+      "type": "missiles"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,
@@ -48192,6 +49454,16 @@
    "weapon railgun_t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 1.4,
+      "magazine": 0,
+      "range": 300,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
@@ -48215,6 +49487,16 @@
    "weapon railgun_t3": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 66,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
@@ -48238,6 +49520,16 @@
    "weapon railgun_t4": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 80,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 395,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
@@ -48261,6 +49553,16 @@
    "weapon weapon_t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 0.85,
     "jumpRangeLY": 10.5,
@@ -48284,6 +49586,16 @@
    "weapon weapon_t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 36,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1.3,
     "jumpRangeLY": 10.5,
@@ -48307,6 +49619,16 @@
    "weapon weapon_t3": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 68,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
     "hazardRating": 0,
     "hullDamage": 1,
     "jumpRangeLY": 10.5,

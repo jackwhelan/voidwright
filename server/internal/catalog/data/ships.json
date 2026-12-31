@@ -355,7 +355,7 @@
       "weaponRange": 270,
       "weaponFireInterval": 1.25,
       "magazine": 6,
-      "description": "6 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 8 seconds."
+      "description": "6 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 5 seconds."
     },
     {
       "id": "missiles_t2",
@@ -368,7 +368,7 @@
       "weaponRange": 300,
       "weaponFireInterval": 1.25,
       "magazine": 7,
-      "description": "7 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 8 seconds."
+      "description": "7 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 5 seconds."
     },
     {
       "id": "missiles_t3",
@@ -382,7 +382,7 @@
       "weaponRange": 330,
       "weaponFireInterval": 1.25,
       "magazine": 8,
-      "description": "8 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 8 seconds."
+      "description": "8 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 5 seconds."
     },
     {
       "id": "drive_t4",

@@ -39,6 +39,7 @@ type parityStep struct {
 	Name      string                     `json:"name"`
 	Thrust    [2]float64                 `json:"thrust"`
 	Weapon    string                     `json:"weapon"`
+	Mounts    []string                   `json:"mounts"` // instead of the ship's own
 	Slot      int                        `json:"slot"`
 	Distance  float64                    `json:"distance"`
 	Drones    [][2]float64               `json:"drones"`
@@ -156,8 +157,13 @@ func TestRecordedResults(t *testing.T) {
 		case "duel":
 			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
 			fitForTest(p, step.Weapon)
+			ship := p.Flown()
+			mounts := ship.Mounts
+			if len(step.Mounts) > 0 {
+				ship.Mounts = step.Mounts
+			}
 			p.X, p.Y, p.VX, p.VY, p.Hull = 2000, 0, 0, 0, 1e6
-			p.WeaponCooldown, p.WeaponHeat, p.CoolDelay, p.LanceFocus, p.Overheated = 0, 0, 0, 0, false
+			ps.gunWait, p.WeaponHeat, p.CoolDelay, p.LanceFocus, p.Overheated = [4]float64{}, 0, 0, 0, false
 			p.ManualThrust, p.Order = catalog.ManualThrust{}, catalog.ShipOrder{Type: "IDLE"}
 			p.Missiles, w.simTime = w.computeStats(ps).Magazine, 1000
 			p.Aim = &catalog.AimState{Firing: true}
@@ -190,6 +196,7 @@ func TestRecordedResults(t *testing.T) {
 			}
 			got := object{"drones": left, "hits": 1e6 - p.Hull, "shots": len(inst.State.Projectiles), "wrecks": wrecks, "missiles": p.Missiles, "lanceFocus": p.LanceFocus, "weaponHeat": p.WeaponHeat}
 			check(step.Name, got)
+			ship.Mounts = mounts
 		case "ambush":
 			inst, p := parityPlace(w, ps, 2000)
 			p.AmbushSystemID, p.AmbushRisk = ps.CurrentSystemID, 0.9998
@@ -317,7 +324,7 @@ func rounded(v any) any {
 func parityPlace(w *World, ps *PlayerSession, x float64) (*SystemInstance, *catalog.PlayerState) {
 	inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
 	p.X, p.Y, p.VX, p.VY, p.Hull, p.Shield = x, 0, 0, 0, 1e6, 0
-	p.WeaponCooldown, p.WeaponHeat, p.CoolDelay, p.Overheated, p.Aim, p.DockedStationID = 0, 0, 0, false, nil, nil
+	ps.gunWait, p.WeaponHeat, p.CoolDelay, p.Overheated, p.Aim, p.DockedStationID = [4]float64{}, 0, 0, false, nil, nil
 	p.ManualThrust, p.Order = catalog.ManualThrust{}, catalog.ShipOrder{Type: "IDLE"}
 	w.simTime = 1000
 	inst.State.Projectiles, inst.State.Wrecks, inst.State.Drones = nil, nil, nil
@@ -433,6 +440,10 @@ func parityTables(seed uint32) object {
 		}
 		ps := &PlayerSession{Player: catalog.PlayerState{ShipID: 1, Ships: []catalog.Ship{ship}}}
 		stats[fmt.Sprintf("%s full", id)] = w.computeStats(ps)
+		guns := []string{"weapon_t1", "missiles_t3", "railgun_t3", "weapon_t2"} // of several types and tiers
+		copy(ps.Player.Ships[0].Mounts, guns)
+		ps.Player.Ships[0].Bays = nil
+		stats[fmt.Sprintf("%s armed", id)] = w.computeStats(ps)
 	}
 
 	upgrades := object{}

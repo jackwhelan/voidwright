@@ -224,6 +224,9 @@ const (
 	WeaponMissiles   WeaponType = "missiles"
 )
 
+// WeaponTypes lists them all.
+var WeaponTypes = [...]WeaponType{WeaponAutocannon, WeaponRailgun, WeaponLance, WeaponMissiles}
+
 type InsurancePolicyDef struct {
 	ID                InsuranceTierID `json:"id"`
 	Name              string          `json:"name"`
@@ -483,17 +486,19 @@ type ProjectileEntity struct {
 	Life       float64    `json:"life"`
 	Color      string     `json:"color"`
 	Damage     float64    `json:"damage"`
-	ShieldMult float64    `json:"-"` // player shots only
+	Barrels    int        `json:"barrels,omitempty"` // how many weapons fired it, if more than one
+	ShieldMult float64    `json:"-"`                 // player shots only
 	HullMult   float64    `json:"-"`
 }
 
 type BeamEffect struct {
-	Kind  string  `json:"kind"`
-	X1    float64 `json:"x1"`
-	Y1    float64 `json:"y1"`
-	X2    float64 `json:"x2"`
-	Y2    float64 `json:"y2"`
-	Color string  `json:"color"`
+	Kind    string  `json:"kind"`
+	X1      float64 `json:"x1"`
+	Y1      float64 `json:"y1"`
+	X2      float64 `json:"x2"`
+	Y2      float64 `json:"y2"`
+	Color   string  `json:"color"`
+	Barrels int     `json:"barrels,omitempty"` // how many lances burn together, if more than one
 }
 
 type SystemDelta struct {
@@ -597,6 +602,16 @@ type JumpTransitState struct {
 	FuelFrom string `json:"fuelFrom,omitempty"`
 }
 
+// Gun is all weapons of one type on a ship, which fire together.
+type Gun struct {
+	Type         WeaponType `json:"type"`
+	Count        int        `json:"count"`
+	DPS          float64    `json:"dps"`
+	Range        float64    `json:"range"`
+	FireInterval float64    `json:"fireInterval"`
+	Magazine     float64    `json:"magazine"` // missiles only
+}
+
 type ComputedShipStats struct {
 	MaxHull            float64    `json:"maxHull"`
 	MaxShield          float64    `json:"maxShield"`
@@ -610,11 +625,12 @@ type ComputedShipStats struct {
 	HazardRating       int        `json:"hazardRating"`
 	MiningYieldPerSec  float64    `json:"miningYieldPerSec"`
 	MiningRange        float64    `json:"miningRange"`
-	WeaponType         WeaponType `json:"weaponType"`
-	WeaponDPS          float64    `json:"weaponDps"`
-	WeaponRange        float64    `json:"weaponRange"`
+	Guns               []Gun      `json:"guns"`
+	WeaponType         WeaponType `json:"weaponType"`  // of the best gun, and so are its rate, shield and hull damage
+	WeaponDPS          float64    `json:"weaponDps"`   // of all guns
+	WeaponRange        float64    `json:"weaponRange"` // the longest
 	WeaponFireInterval float64    `json:"weaponFireInterval"`
-	Magazine           float64    `json:"magazine"` // missiles only
+	Magazine           float64    `json:"magazine"` // of the missile racks, if any
 	FuelPerLY          float64    `json:"fuelPerLY"`
 	ShieldDamage       float64    `json:"shieldDamage"` // multiplies weapon damage to shields
 	HullDamage         float64    `json:"hullDamage"`
@@ -641,7 +657,7 @@ type PlayerState struct {
 	ManualThrust     ManualThrust       `json:"manualThrust"`
 	DockedStationID  *string            `json:"dockedStationId"`
 	SelectedTargetID *string            `json:"selectedTargetId"`
-	WeaponCooldown   float64            `json:"weaponCooldown"`
+	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest and has shots left
 	Aim              *AimState          `json:"aim"`
 	WeaponHeat       float64            `json:"weaponHeat"` // 0 to 1
 	Overheated       bool               `json:"overheated"`
@@ -675,7 +691,7 @@ type Ship struct {
 	ID      int                   `json:"id"`
 	Chassis HullID                `json:"chassis"`
 	Core    map[ModuleSlot]string `json:"core"`   // drive, shield and scanner
-	Mounts  []string              `json:"mounts"` // one weapon at most, and mining lasers
+	Mounts  []string              `json:"mounts"` // weapons and mining lasers
 	Bays    []string              `json:"bays"`   // fuel tanks
 	// Only while parked. The pilot has those of the ship being flown.
 	Tuning map[string]string `json:"tuning,omitempty"`
