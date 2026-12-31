@@ -47,7 +47,8 @@ type PlayerSession struct {
 	Warehouses        map[string]map[catalog.ResourceID]int // system ID -> goods
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
 	NPCTrade          npcTrade
-	UpkeepAccum       float64 // seconds since AI ships were last paid for
+	boughtFrom        map[string]int // of what an NPC colony sold them, by colony and supply, to not count when it goes back
+	UpkeepAccum       float64        // seconds since AI ships were last paid for
 	FleetUnpaid       bool
 	HoldingsAccum     float64 // seconds since colonies and outposts were last paid for
 	HoldingsUnpaid    bool
@@ -122,7 +123,10 @@ type World struct {
 	players          map[string]*PlayerSession
 	settlers         map[string][]*PlayerSession // planet ID -> who has an outpost on it
 	lost             []*lostColony               // colonies that neglect took from players
-	npcColonies      map[string]npcColony        // system ID -> the colony NPCs have there
+	towns            map[string]*npcTown         // those that pilots have brought supplies, by colony ID
+	townsDirty       bool
+	townsSavedAt     float64              // simTime
+	npcColonies      map[string]npcColony // system ID -> the colony NPCs have there
 	markets          map[string]map[catalog.ResourceID]float64
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery
@@ -206,6 +210,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	}
 	w.adoptOwnerlessLocked()
 	if err := w.loadLandmarksLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadTownsLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	if err := w.loadLostLocked(context.Background()); err != nil {
@@ -782,6 +789,7 @@ func (w *World) FlushAll() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	ctx := context.Background()
+	w.saveTownsLocked()
 	for _, ps := range w.players {
 		w.savePlayerLocked(ctx, ps)
 	}
@@ -1095,6 +1103,7 @@ func (w *World) Step(dt float64) {
 		w.expireCallsLocked(mdt)
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
+		w.stepTownsLocked(2)
 	}
 
 	most, perHour := w.allowanceLocked()
@@ -1262,6 +1271,7 @@ func (w *World) stepMacroLocked(dt float64) {
 		w.stepPilotMacroLocked(ps, dt, most, perHour)
 	}
 	w.stepMarketsLocked(dt)
+	w.stepTownsLocked(math.MaxInt)
 }
 
 // stepPilotMacroLocked runs everything a player owns that works by itself. Allowances are the

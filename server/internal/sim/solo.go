@@ -160,6 +160,7 @@ func (w *World) SaveSolo(id string) {
 	if ps == nil || w.store == nil {
 		return
 	}
+	w.saveTownsLocked()
 	w.savePlayerLocked(ctx, ps)
 	w.saveSystemDeltaLocked(ctx, ps.CurrentSystemID)
 	js, _ := json.Marshal(soloState{SavedAtMs: w.now().UnixMilli(), Markets: w.markets, Reserves: w.reserves})

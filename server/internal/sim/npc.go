@@ -103,6 +103,7 @@ func (w *World) PlaceNPCs() {
 	zones := w.zonesLocked()
 	w.placeLostLocked() // first, so that no other colony takes their place
 	w.chooseColoniesLocked(zones)
+	w.placeTownsLocked()
 	names := map[string]bool{}
 	for zone, stars := range zones {
 		// A dead relay that players can repair would lose its worth beside a working one.

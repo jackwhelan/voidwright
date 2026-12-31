@@ -387,6 +387,11 @@ type PlanetInfo struct {
 	Towns        []TownLights `json:"towns,omitempty"` // whose lights everyone sees from orbit
 }
 
+type StageFounders struct {
+	Stage int      `json:"stage"`
+	Names []string `json:"names"`
+}
+
 type TownLights struct {
 	Hex   int `json:"hex"`
 	Stage int `json:"stage"`
@@ -395,6 +400,12 @@ type TownLights struct {
 	Owner  string `json:"owner,omitempty"`
 	People int    `json:"people,omitempty"`
 	Sells  bool   `json:"sells,omitempty"` // it sells supplies, and does not only buy them
+	// Of those that pilots have brought supplies: days that each lasts, days supplied in this stage,
+	// whether it has run out of land, and who brought most for each stage it reached.
+	Stock    map[ResourceID]float64 `json:"stock,omitempty"`
+	Supplied int                    `json:"supplied,omitempty"`
+	Full     bool                   `json:"full,omitempty"`
+	Founders []StageFounders        `json:"founders,omitempty"`
 }
 
 type Deposit struct {

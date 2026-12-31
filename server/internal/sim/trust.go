@@ -22,9 +22,14 @@ type trustToday struct {
 	Done   int     `json:"done,omitempty"`   // of the job
 }
 
+// trustTodayLocked starts a new day if it is time. What the colony asks for goes by its people then, and
+// stays the same all day.
 func (w *World) trustTodayLocked(l *lostColony) trustToday {
 	if day := int(l.daysAgo(w.now())); l.Today.Day != day {
-		return trustToday{Day: day}
+		l.Today = trustToday{Day: day}
+		if town := w.towns[l.Colony.ID]; town != nil {
+			l.Colony = *town.op
+		}
 	}
 	return l.Today
 }
@@ -123,6 +128,9 @@ func (w *World) helpColonyLocked(ps *PlayerSession, raw json.RawMessage) *CmdErr
 		return &CmdError{Code: "FORBIDDEN", Message: l.Name + " needs no more of that today."}
 	}
 	removeCargo(ps, c.ResourceID, used)
+	if town := w.towns[l.Colony.ID]; town != nil {
+		w.stockTownLocked(ps, town.op, c.ResourceID, used)
+	}
 	w.recordLedger(context.Background(), "colony_trust", moveEntries("player:"+ps.ID, "npc:exchange", string(c.ResourceID), int64(used)))
 	w.pushEvent(ps, "success", fmt.Sprintf("Gave %d %s to %s.", used, catalog.Resources[c.ResourceID].Name, l.Name))
 	l.Today = today
@@ -172,6 +180,10 @@ func (w *World) gainTrustLocked(ps *PlayerSession, l *lostColony, points float64
 // rejoinLocked gives a colony back to the pilot who has won its trust.
 func (w *World) rejoinLocked(ps *PlayerSession, l *lostColony) {
 	op := l.Colony
+	if town := w.towns[op.ID]; town != nil { // it may have changed since
+		op = *town.op
+		w.dropTownLocked(town)
+	}
 	// A planet has one outpost of each pilot. One without a Hub becomes part of the colony.
 	if at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }); at >= 0 {
 		if back := upgradesBack(ps, &ps.Outposts[at]); back > 0 {
@@ -181,9 +193,6 @@ func (w *World) rejoinLocked(ps *PlayerSession, l *lostColony) {
 		w.storeInWarehouseLocked(ps, &ps.Outposts[at])
 		ps.Outposts = slices.Delete(ps.Outposts, at, at+1)
 	}
-	w.settlers[op.PlanetID] = slices.DeleteFunc(slices.Clone(w.settlers[op.PlanetID]), func(o *PlayerSession) bool {
-		return isNPC(o.ID) && slices.ContainsFunc(o.Outposts, func(town catalog.OutpostState) bool { return town.ID == op.ID })
-	})
 	op.ID = fmt.Sprintf("outpost-%d", ps.NextOutpostID)
 	ps.NextOutpostID++
 	op.Founded = nextFounding(ps)
@@ -199,6 +208,7 @@ func (w *World) rejoinLocked(ps *PlayerSession, l *lostColony) {
 	// First, so that a colony is never with nobody if saving is cut off.
 	w.savePlayerLocked(context.Background(), ps)
 	w.forgetLostLocked([]*lostColony{l})
+	w.saveTownsLocked()
 	w.nudgeMarketTowardDemandLocked(op.SystemID)
 	w.sendGroundLocked(op.PlanetID)
 }

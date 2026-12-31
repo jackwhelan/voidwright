@@ -152,7 +152,7 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - They follow the same building rules as you. Scan and visit one to see how a working colony is laid out.
 - You can settle on the same planet, at least 6 hexes away. Their land stays theirs.
 - Their turrets shoot at drones near the planet, so one in a dangerous system is a place to run to. What they destroy without your help leaves no wreck.
-- Nothing can attack or destroy them, and they stay the size they are.
+- Nothing can attack or destroy them.
 
 **They buy supplies.** Fly there with [supplies](#supplies) in your hold, open the planet and press **Trade** (or **Sell**) beside one. Choose how many with the slider. You need not land.
 
@@ -162,6 +162,15 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
 **Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three and [Maintenance Parts](#condition-and-maintenance), at twice what they are worth. That helps a first colony along, but making your own is much cheaper.
+
+**They grow when pilots supply them.** Each makes half of what its people use. Sell it some of everything it wants, and the other half is covered: its card shows how many days each supply will last, up to 7 at a time.
+
+- **While it has some of everything,** it gains about 4% more people a day, and builds homes on free land around it. It never takes land from a player.
+- **After 14 supplied days** in a stage, and with 60% of the people its stage can have, it moves up: Settlement, Town, City. Each stage wants more kinds of supplies, and more of them. One pilot can keep a Town going, but a full City uses more than they buy from one pilot in a day.
+- **Your name goes on it.** The colony names up to 5 pilots as founders of its new stage: those who brought the most, each at least a tenth of the total by worth. It pays nothing extra.
+- **When something runs out,** it loses 1% of its people a day, but never falls below the size it had when pilots first supplied it, and never goes down a stage. One that nobody supplies stays as it is.
+- Goods that you bought from a colony don't count when you sell them back to it.
+- **Colonies that players had** work the same way. One that declared itself independent keeps at least half its people. One whose owner deleted their account has no such protection: it closes when it is down to 100 people, and its land is free again.
 
 ## What more colonies cost
 
@@ -309,6 +318,7 @@ Open its planet and use the card **Win back**. You have to be in its system to g
 | Every third day the job is to destroy 5 drones instead, anywhere outside the Core | 15 |
 | **Supplies its people use**, and Maintenance Parts: as much as the colony uses in a day | up to 8 a day |
 
+- The supplies you bring also last it, so it [grows](#colonies-that-are-already-there) instead of losing people.
 - You can bring a job's goods in several trips. A job lasts 24 hours, and then a new one comes.
 - With everything done every day, a colony is yours again on the fifth day. With supplies alone it takes about two weeks.
 - **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.

@@ -1,7 +1,7 @@
 import { isSystemInRelayNetwork } from '../sim-core/empire';
 import { RESOURCES } from '../sim-core/catalog';
 import { RULES } from '../sim-core/rules';
-import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type SurfaceView } from '../sim-core/expedition';
+import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type PlanetInfo, type SurfaceView } from '../sim-core/expedition';
 import { CAVE, CREW_GOALS, CREW_PLACES, crewMoveCost, isCrewTrip, mostOf, packFor, pickCrew, type CaveView } from '../sim-core/crew';
 import { researchBonus, researchEffect } from '../sim-core/research';
 import { getSettlementCost } from '../sim-core/phase1-catalog';
@@ -25,6 +25,7 @@ import {
   condition,
   needs,
   needsHardening,
+  NPC_GROWTH,
   NPC_TRADE,
   PART,
   partsDays,
@@ -112,6 +113,19 @@ export function describePlanet(snap: SimStateSnapshot, planetId: string): string
     `<div class="vw-mono-dim">${escapeHtml(`${t.name}: a ${TOWN.stages[t.stage].name} of ${(t.people ?? 0).toLocaleString()} people, run by ${t.owner}.`)}</div>`).join('');
   return `<div class="vw-kv-grid">${cells.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${escapeHtml(v)}</div>`).join('')}</div>
     <div class="vw-btn-row">${traits} ${hidden}</div>${neighbours}`;
+}
+
+type Town = NonNullable<PlanetInfo['towns']>[number];
+
+/** How an NPC colony is getting on, and what it needs to grow. */
+function growthText(town: Town): string {
+  const next = TOWN.stages[town.stage + 1];
+  const supplied = TOWN.needs.every((n) => n.stage > town.stage || (town.stock?.[n.id as ResourceId] ?? 0) > 0);
+  const wait = Math.max(0, NPC_GROWTH.stageDays - (town.supplied ?? 0));
+  if (!supplied) return 'It makes half of what its people use. Bring some of everything it wants, and it grows.';
+  if (!next) return 'It has all it wants.';
+  const until = `It becomes a ${next.name} ${wait ? `after ${wait} more supplied ${wait === 1 ? 'day' : 'days'}, and ` : ''}once it has ${Math.ceil(TOWN.stages[town.stage].people * NPC_GROWTH.leastFull).toLocaleString()} people.`;
+  return `It has all it wants${town.full ? ', but no land left for more homes' : ' and is growing'}. ${until}`;
 }
 
 /** One planet from above: scans, the rover, vaults and settling. */
@@ -594,10 +608,12 @@ export class PlanetScreen {
     }).join('');
   }
 
-  /** What the NPC colony on this planet buys and sells, if there is one. */
+  /** What each NPC colony on this planet buys and sells. */
   private tradeHtml(snap: SimStateSnapshot, planet: PlanetBody): string {
-    const town = snap.planetInfo?.[planet.id]?.towns?.find((t) => t.name);
-    if (!town) return '';
+    return (snap.planetInfo?.[planet.id]?.towns ?? []).filter((t) => t.name).map((t) => this.townTradeHtml(snap, t)).join('');
+  }
+
+  private townTradeHtml(snap: SimStateSnapshot, town: Town): string {
     const paid = snap.npcTradePaid ?? 0;
     const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - paid, snap.exchangeAllowance));
     const { cargo } = snap.player;
@@ -608,12 +624,15 @@ export class PlanetScreen {
       const one = priceColonySale(res.basePrice, 1, paid, Infinity).total;
       const sale = priceColonySale(res.basePrice, hold, paid, snap.exchangeAllowance);
       const cost = colonySells(res.basePrice);
-      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : n.stage < Infinity && 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
-      const { button, chooser } = this.amountParts(snap, `trade:${res.id}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
+      const days = town.stock?.[res.id] ?? 0;
+      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : n.stage < Infinity && 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`, wanted && n.stage < Infinity && (days ? `has enough for ${days < 1 ? 'less than a day' : `${Math.floor(days)} ${days < 2 ? 'day' : 'days'}`}` : 'needs some to grow')].filter(Boolean).join(', ');
+      const { button, chooser } = this.amountParts(snap, `trade:${res.id}:${town.hex}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
     return `<div class="vw-card"><div class="vw-card-title">Trade with ${escapeHtml(town.name!)}</div>
-      <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>${rows}</div>`;
+      <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>
+      <div class="vw-mono-dim">${escapeHtml(growthText(town))}</div>${rows}
+      ${(town.founders ?? []).map((f) => `<div class="vw-mono-dim">${escapeHtml(`Founders of the ${TOWN.stages[f.stage].name}: ${f.names.join(', ')}`)}</div>`).join('')}</div>`;
   }
 
   private surveyHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView): string {
@@ -707,13 +726,13 @@ export class PlanetScreen {
       if (most <= 0) return null;
       return { name: res.name, actions: [{ id: 'help', name: 'Give', most, start: Math.min(most, job || most), commands: (units) => [{ type: 'HELP_COLONY', colonyId: lost.id, resourceId, units }] }] };
     }
-    const town = snap.planetInfo?.[planetId]?.towns?.find((t) => t.name);
+    const town = snap.planetInfo?.[planetId]?.towns?.find((t) => t.name && t.hex === Number(key.split(':')[2]));
     if (!town) return null;
     const actions: AmountAction[] = [];
     const price = (n: number) => priceColonySale(res.basePrice, n, snap.npcTradePaid ?? 0, snap.exchangeAllowance);
     const most = price(hold).sold;
     if (most > 0 && TOWN.needs.some((n) => n.id === id && n.stage <= town.stage)) {
-      actions.push({ id: 'sell', name: 'Sell', most, start: most, worth: (n) => `for ${price(n).total.toLocaleString()} cr`, commands: (units) => [{ type: 'SELL_TO_COLONY', planetId, resourceId, units }] });
+      actions.push({ id: 'sell', name: 'Sell', most, start: most, worth: (n) => `for ${price(n).total.toLocaleString()} cr`, commands: (units) => [{ type: 'SELL_TO_COLONY', planetId, hex: town.hex, resourceId, units }] });
     }
     if (town.sells) {
       const cost = colonySells(res.basePrice);
@@ -722,7 +741,7 @@ export class PlanetScreen {
       actions.push({
         id: 'buy', name: 'Buy', most: can, start: 1, worth: (n) => `for ${(cost * n).toLocaleString()} cr`,
         note: can > 0 ? '' : fits === 0 ? 'Your hold is full.' : 'You need more credits.',
-        commands: (units) => [{ type: 'BUY_FROM_COLONY', planetId, resourceId, units }],
+        commands: (units) => [{ type: 'BUY_FROM_COLONY', planetId, hex: town.hex, resourceId, units }],
       });
     }
     return { name: res.name, actions };
