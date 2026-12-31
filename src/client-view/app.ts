@@ -1966,7 +1966,9 @@ export class VoidwrightApp {
       return own ? { id: 'deck', name: `Your ${HULLS[snap.player.hullId].name}`, ...none } : null;
     }
     const captain = captainOf(snap, id);
-    if (captain) return snap.player.jumpTransit ? null : { id, name: `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'Ship'}`, ...none };
+    // A captain who is offline is not in sight, but their guests must still be able to leave.
+    if (isAboard(snap.player))
+      return snap.player.jumpTransit ? null : { id, name: captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'Ship'}` : 'A friend’s ship', ...none };
     const core = snap.activeSystem.stations.find((s) => s.id === id);
     if (core) {
       return { id: core.id, name: core.name, hasMarket: true, hasShipyard: true, isCore: true };
@@ -2506,6 +2508,7 @@ export class VoidwrightApp {
     const recenterBtn = document.getElementById('btn-recenter');
     const pingFab = document.getElementById('btn-mob-ping');
     const p = snap.player;
+    if (!HULLS[p.hullId]?.hangar) this.deckOpen = false; // launched from its hangar
     const hideAll =
       window.innerWidth > 900 ||
       Boolean(p.jumpTransit) ||
@@ -2618,7 +2621,7 @@ export class VoidwrightApp {
     const vessel = vesselSpots(sys).find((x) => x.id === tid);
     const host = captainOf(snap, tid);
 
-    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl) {
+    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl && !vessel && !host) {
       bar.classList.add('hidden');
       setFabOffset(false);
       return;
@@ -2633,7 +2636,7 @@ export class VoidwrightApp {
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${vessel ? p.dockedStationId : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
+    const key = `tap:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -3188,7 +3191,7 @@ export class VoidwrightApp {
       : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel ?? host);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${vessel ? p.dockedStationId : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 

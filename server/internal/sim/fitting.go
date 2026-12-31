@@ -246,13 +246,19 @@ func takeSpare(p *catalog.PlayerState, id string) bool {
 	return true
 }
 
+// waitsElsewhere says whether a ship was left somewhere, or is in the hangar of one that was. Its parts stay with it.
+func waitsElsewhere(p *catalog.PlayerState, s *catalog.Ship) bool {
+	c := carrierOf(p, s.ID)
+	return s.Place != nil || c != nil && c.Place != nil
+}
+
 // takePart takes a part from the spares, or else out of another ship than the one given.
 func takePart(p *catalog.PlayerState, id string, not int) bool {
 	if takeSpare(p, id) {
 		return true
 	}
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s.ID != not && s.Place == nil && removePart(s, id) {
+		if s := &p.Ships[i]; s.ID != not && !waitsElsewhere(p, s) && removePart(s, id) {
 			return true
 		}
 	}
@@ -261,7 +267,9 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 
 // hasOther says whether takePart would find one.
 func hasOther(p *catalog.PlayerState, id string, not int) bool {
-	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool { return s.ID != not && s.Place == nil && slices.Contains(s.Fitted(), id) })
+	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool {
+		return s.ID != not && !waitsElsewhere(p, &s) && slices.Contains(s.Fitted(), id)
+	})
 }
 
 func removePart(s *catalog.Ship, id string) bool {
@@ -374,6 +382,11 @@ func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) bool {
 	return true
 }
 
+// parkedHold is the room for goods on a ship that waits somewhere.
+func parkedHold(s *catalog.Ship) float64 {
+	return math.Round((catalog.Hulls[s.Chassis].CargoCapacity + s.BayEffects().Cargo) * tuneBy(s.Tuning, "cargo"))
+}
+
 // refitLocked changes a pilot's ships and spares, and then brings the rest in line. Everything is put back
 // and refused if the cargo no longer fits in the hold. The hull keeps its share of damage.
 func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
@@ -391,6 +404,18 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 		p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
 		p.InsuranceTier, p.InsuredFor = tier, insured
 		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", hold)}
+	}
+	for i := range p.Ships {
+		s := &p.Ships[i]
+		if s.Place == nil {
+			continue
+		}
+		hold := parkedHold(s)
+		if modular.ComputeStorageVolume(s.Place.Cargo) > hold+1e-9 && (ships[i].Place == nil || hold < parkedHold(&ships[i])) {
+			p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
+			p.InsuranceTier, p.InsuredFor = tier, insured
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("The goods aboard your %s would not fit any more. Empty its hold to %.0f m³ first.", catalog.Hulls[s.Chassis].Name, hold)}
+		}
 	}
 	syncOwned(p)
 	if now.HazardRating > was.HazardRating && now.HazardRating > 3 {
@@ -468,6 +493,10 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	}
 	standDown(p)
+	if p.JumpSpool != nil { // it was charged for the other ship's drive and tank
+		p.JumpSpool = nil
+		w.pushEvent(ps, "info", "Jump called off, as you changed ships.")
+	}
 	if spared > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, spared))
 	}
@@ -773,7 +802,7 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 
 	have := maps.Clone(p.Parts)
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s == ship || s.Place == nil {
+		if s := &p.Ships[i]; s == ship || !waitsElsewhere(p, s) {
 			for _, id := range s.Fitted() {
 				have[id]++
 			}

@@ -2,7 +2,7 @@ import { starById } from '../sim-core/galaxy';
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, waitsElsewhere, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, HullId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
@@ -210,7 +210,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
   const missing = Object.entries(missingParts(p, trial)).map(([id, n]) => ({ m: MODULES[id], n }));
   const cost = missing.reduce((sum, { m, n }) => sum + (isSold(m) ? m.cost * n : 0), 0);
   const unsold = missing.some(({ m }) => !isSold(m));
-  const moved = p.ships.filter((s) => s.id !== trial.id && !s.place).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
+  const moved = p.ships.filter((s) => s.id !== trial.id && !waitsElsewhere(p.ships, s)).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
   // Spares go first, then what is on other ships.
   const own = fittedParts(flownShip(p));
   const taken: string[] = [];

@@ -95,7 +95,8 @@ Small ships can be boarded at any shipyard. A cruiser is somewhere. When you cha
 
 - To board it, dock at the station where it is moored, or fly up to it in open space. Tap it for the button.
 - The [map](travel.md) marks the system, and **Your Ships** in the Shipyard tab names it.
-- You cannot leave or board one in the middle of a fight.
+- You cannot leave or board one in the middle of a fight. Changing ships calls off a jump that is charging.
+- You cannot take a Heavy Hold out of a waiting cruiser while its goods need the room.
 
 ## Losing one
 
@@ -119,3 +120,5 @@ Press **Deck** while you fly it.
 - **Two docks for friends** on a server. Invite pilots who are in the same system, or let anyone dock. They tap your ship and press **Dock Aboard**.
 
 Guests jump along with you, even while they are offline, and nothing can harm them. Their hull is repaired for free, they may use the workshop without tax, and they can fill their tank from yours until a quarter of it is left. They can undock whenever you are not in a jump. If the Caravan is beaten or you leave it, they are launched beside it.
+
+A pilot you have blocked cannot dock. To deliver a [contract](multiplayer.md), a guest still has to dock at a station, if there is one.

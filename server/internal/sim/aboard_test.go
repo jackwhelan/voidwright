@@ -2,6 +2,7 @@ package sim
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -168,4 +169,95 @@ func TestAHangar(t *testing.T) {
 	}
 	p.X += 5000
 	refuse(t, w, captain.ID, board(small))
+}
+
+func TestChangingShipsCallsOffAJump(t *testing.T) {
+	w, captain, _ := aCaravan(t)
+	p := &captain.Player
+	p.JumpSpool = &catalog.JumpSpoolState{}
+	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries)+`}`)
+	if p.JumpSpool != nil {
+		t.Error("the small ship makes the Caravan's jump")
+	}
+}
+
+func TestAParkedShipKeepsRoomForItsGoods(t *testing.T) {
+	w, captain, _ := aCaravan(t)
+	p := &captain.Player
+	caravan, small := p.ShipID, p.Flown().Carries
+	bay := slices.IndexFunc(p.Flown().Bays, func(id string) bool { return catalog.Modules[id].CargoBonus > 0 })
+	if bay < 0 {
+		t.Fatalf("no hold among %v", p.Flown().Bays)
+	}
+	p.Cargo = map[catalog.ResourceID]int{"ferrite": int(w.computeStats(captain).CargoCapacity / catalog.Resources["ferrite"].VolumePerUnit)}
+	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(small)+`}`)
+	parts := len(p.Parts)
+	if err := w.fitPartLocked(captain, caravan, partPlace{Slot: placeBay, Index: bay}, ""); err == nil || err.Code != "CARGO_FULL" || len(p.Parts) != parts {
+		t.Errorf("took out the hold its goods are in: %v", err)
+	}
+	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(caravan)+`}`)
+}
+
+func TestAHangarShipsPartsStayWithIt(t *testing.T) {
+	w, captain, _ := aCaravan(t)
+	p := &captain.Player
+	s := p.ShipByID(p.Flown().Carries)
+	s.Core[catalog.SlotDrive] = "drive_t4"
+	if !hasOther(p, "drive_t4", p.ShipID) {
+		t.Fatal("not found in the hangar")
+	}
+	other := addShip(p, catalog.HullKestrel)
+	if err := w.boardShipLocked(captain, other, false); err != nil {
+		t.Fatal(err)
+	}
+	for i := range p.Ships { // the Kestrel came from the hangar's side, so the first ship is in there again
+		if h := catalog.Hulls[p.Ships[i].Chassis]; h.Heavy {
+			p.Ships[i].Carries = p.ShipOf(catalog.HullVesper).ID
+		}
+	}
+	if hasOther(p, "drive_t4", p.ShipID) {
+		t.Error("taken out of a ship that is far away")
+	}
+}
+
+func TestJobsAboardGoOnThroughAJump(t *testing.T) {
+	w, captain, _ := aCaravan(t)
+	at := aboardPrefix + captain.ID
+	for i := range 3 {
+		captain.Jobs = append(captain.Jobs, catalog.ProductionJob{ID: i + 1, Makes: "alloy", Count: 1, Place: at, SystemID: "core-0", Seconds: 100, SecLeft: 100})
+	}
+	captain.Player.JumpTransit = &catalog.JumpTransitState{TargetSystemID: "core-1", Duration: 1e9}
+	w.stepJobsLocked(captain, 250)
+	if len(captain.Jobs) != 3 || captain.Jobs[1].SecLeft != 0 || captain.Jobs[2].SecLeft != 50 {
+		t.Errorf("%+v", captain.Jobs)
+	}
+}
+
+func TestABlockedPilotIsNotWelcome(t *testing.T) {
+	w, captain, friend := aCaravan(t)
+	friend.Blocked = []catalog.BlockedPilot{{PlayerID: captain.ID}}
+	was := friend.NextEventID
+	do(t, w, captain.ID, `{"type":"INVITE_ABOARD","playerId":"friend","invite":true}`)
+	if friend.NextEventID != was {
+		t.Error("told of an invitation by a pilot they blocked")
+	}
+	captain.Blocked = []catalog.BlockedPilot{{PlayerID: "friend"}}
+	if w.welcomeLocked(friend, captain) == nil {
+		t.Error("a blocked pilot may dock")
+	}
+}
+
+func TestATowLeavesGuestsWithTheirRover(t *testing.T) {
+	w, captain, friend := aCaravan(t)
+	dockAboard(t, w, captain, friend)
+	from := friend.CurrentSystemID
+	friend.Expedition = &catalog.Expedition{}
+	if w.groundHoldsShipLocked(friend) == nil {
+		t.Fatal("nothing holds the ship")
+	}
+	captain.CurrentSystemID = "core-3"
+	w.rideLocked(friend, 0.1)
+	if isAboard(&friend.Player) || friend.CurrentSystemID != from {
+		t.Errorf("dragged to %s", friend.CurrentSystemID)
+	}
 }

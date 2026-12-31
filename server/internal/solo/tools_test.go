@@ -37,10 +37,16 @@ func TestTestTools(t *testing.T) {
 		t.Error("an unknown tool was not refused")
 	}
 
+	ordinary := 0 // cruisers have buttons of their own
+	for _, h := range catalog.Hulls {
+		if !h.Heavy {
+			ordinary++
+		}
+	}
 	use(sim.ToolEverything)
 	use(sim.ToolEverything) // a second time changes nothing
 	s := snapshot()
-	if len(s.UnlockedResearch) != len(catalog.ResearchTree) || len(s.Player.Ships) != len(catalog.Hulls) || !s.AllCharted {
+	if len(s.UnlockedResearch) != len(catalog.ResearchTree) || len(s.Player.Ships) != ordinary || !s.AllCharted {
 		t.Errorf("%d projects, %d ships, map %v", len(s.UnlockedResearch), len(s.Player.Ships), s.AllCharted)
 	}
 	for _, ship := range s.Player.Ships {
@@ -120,7 +126,7 @@ func TestTestTools(t *testing.T) {
 	if g, err = Open(42077, maps.Clone(disk)); err != nil {
 		t.Fatal(err)
 	}
-	if s = snapshot(); !s.InstantJump || len(s.Outposts) != 1 || len(s.Player.Ships) != len(catalog.Hulls) || s.Player.Fuel < s.Stats.MaxFuel {
+	if s = snapshot(); !s.InstantJump || len(s.Outposts) != 1 || len(s.Player.Ships) != ordinary || s.Player.Fuel < s.Stats.MaxFuel {
 		t.Errorf("after a restart: jumps %v, %d colonies, %d ships, fuel %.0f", s.InstantJump, len(s.Outposts), len(s.Player.Ships), s.Player.Fuel)
 	}
 }

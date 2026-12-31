@@ -218,3 +218,29 @@ func TestABeatenCruiserIsRepaired(t *testing.T) {
 	}
 	refuse(t, w, "p1", `{"type":"BUY_INSURANCE","tierId":"near_gulf"}`)
 }
+
+func TestSoloBuildsOnceForTimeAway(t *testing.T) {
+	w, err := NewWorld(42077, 20, store.NewLocalStore(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.EnterSolo("me", "Me"); err != nil {
+		t.Fatal(err)
+	}
+	p := &w.players["me"].Player
+	need := map[catalog.ResourceID]int{}
+	for id, n := range catalog.Hulls["caravan"].Yard.Goods {
+		need[id] = n
+	}
+	p.Sites = []catalog.Site{{ID: 1, Chassis: "caravan", SystemID: "core-0", SecLeft: 30000, Given: need}}
+	w.ResumeSolo("me", 3600)
+	if got := p.Sites[0].SecLeft; got != 30000-3600 {
+		t.Errorf("%.0f s left after an hour away, want 26400", got)
+	}
+	if err := w.UseTestTool("me", ToolShift); err != nil {
+		t.Fatal(err)
+	}
+	if s := p.Sites[0]; s.Stage != 1 {
+		t.Errorf("after 8 hours more: %+v", s)
+	}
+}

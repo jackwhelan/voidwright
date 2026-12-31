@@ -111,7 +111,7 @@ const goodsName = (id: ResourceId, n?: number) =>
 function lineHtml(snap: SimStateSnapshot): string {
   const jobs = snap.jobs ?? [];
   const waits = new Map<string, number>();
-  const here = snap.player.dockedStationId;
+  const here = snap.player.dockedStationId ?? flyingFactory(snap)?.id;
   const own = `aboard-${snap.multiplayer?.playerId ?? 'solo'}`;
   const placeName = (place: string, systemId: string) => {
     if (place.startsWith('aboard-')) return place === own ? 'Your ship' : `${captainOf(snap, place)?.callsign ?? 'A friend'}'s ship`;

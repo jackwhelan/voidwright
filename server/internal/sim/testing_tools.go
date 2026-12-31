@@ -103,6 +103,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.ageLostLocked(1)
 		w.ageHaulsLocked(ps, 1)
 		ageCrewLocked(ps, 24*3600)
+		w.stepSitesLocked(ps, 24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
 		said = "It is as if you had been away for a day."
 	case ToolAway:
@@ -110,6 +111,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)
 		// Used several times in a row, it is one absence.
+		w.stepSitesLocked(ps, 30*24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
 	default:

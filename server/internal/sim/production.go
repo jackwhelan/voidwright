@@ -160,7 +160,8 @@ func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
 		if strings.HasPrefix(job.Place, aboardPrefix) {
 			at, there := w.factoryAtLocked(job.Place)
 			if !there { // it hands over what it made when it arrives
-				job.SecLeft, spent[job.Place] = 0, dt
+				spent[job.Place] += job.SecLeft
+				job.SecLeft = 0
 				kept = append(kept, job)
 				continue
 			}

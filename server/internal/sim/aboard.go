@@ -56,7 +56,7 @@ func (w *World) welcomeLocked(ps, captain *PlayerSession) *CmdError {
 		return &CmdError{Code: "TOO_FAR", Message: "That ship is not here."}
 	case isHeavy(&ps.Player):
 		return &CmdError{Code: "FORBIDDEN", Message: "Your ship is too big to dock with another."}
-	case !captain.Player.OpenDocks && !slices.Contains(captain.Player.Invited, ps.ID):
+	case captain.blocks(ps.ID), !captain.Player.OpenDocks && !slices.Contains(captain.Player.Invited, ps.ID):
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("%s has not invited you aboard.", captain.Callsign)}
 	case w.guestsLocked(captain) >= h.Docks:
 		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("The %s has no free dock.", h.Name)}
@@ -112,6 +112,13 @@ func (w *World) rideLocked(ps *PlayerSession, dt float64) bool {
 		p.JumpTransit = &jt
 	} else if captain.CurrentSystemID != ps.CurrentSystemID {
 		at := p.DockedStationID
+		if p.JumpTransit == nil { // towed off without a jump
+			if w.groundHoldsShipLocked(ps) != nil {
+				launch()
+				return false
+			}
+			w.leaveCrewLocked(ps)
+		}
 		if p.JumpTransit == nil || p.JumpTransit.TargetSystemID != captain.CurrentSystemID {
 			p.JumpTransit = newTransit(w.stars[ps.CurrentSystemID], w.stars[captain.CurrentSystemID], 1, false, nil)
 		}
@@ -189,7 +196,7 @@ func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.Ra
 			return true, &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can invite %d pilots. Take one off your list first.", maxInvites)}
 		}
 		p.Invited = append(p.Invited, other.ID)
-		if h := catalog.Hulls[p.HullID]; h.Docks > 0 && other.CurrentSystemID == ps.CurrentSystemID {
+		if h := catalog.Hulls[p.HullID]; h.Docks > 0 && !other.blocks(ps.ID) && other.CurrentSystemID == ps.CurrentSystemID {
 			w.pushEvent(other, "info", fmt.Sprintf("%s invites you aboard their %s. Tap it to dock.", ps.Callsign, h.Name))
 		}
 	case "FUEL_ABOARD":
