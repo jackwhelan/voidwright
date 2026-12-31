@@ -440,7 +440,7 @@ func parityTables(seed uint32) object {
 		}
 		ps := &PlayerSession{Player: catalog.PlayerState{ShipID: 1, Ships: []catalog.Ship{ship}}}
 		stats[fmt.Sprintf("%s full", id)] = w.computeStats(ps)
-		guns := []string{"weapon_t1", "missiles_t3", "railgun_t3", "weapon_t2"} // of several types and tiers
+		guns := []string{"weapon_t1", "missiles_t3", "railgun_t3", "weapon_t2", "lance_t1"} // of several types and tiers
 		copy(ps.Player.Ships[0].Mounts, guns)
 		bays := []string{"armour_t1", "armour_t3", "hold_t3", "thrusters_t2", "thrusters_t3", "booster_t2", "booster_t1", "armour_t2"}
 		if h.Bays < 5 {

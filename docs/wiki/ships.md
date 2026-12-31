@@ -4,7 +4,7 @@ Your ship is a **hull** with **slots** for modules. Some slots are the same on e
 
 ## Hulls
 
-The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis, the Meridian and the Freighter are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
+The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The other ships are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** | **Freighter** |
 |---|---|---|---|---|---|
@@ -23,7 +23,24 @@ The Kestrel is sold in the **Shipyard** tab, and you can also [make one](craftin
 | Fuel use | – | -15% | – | -20% | -20% |
 | Hazard rating | – | – | – | +1 | – |
 
-From above you can tell them apart by their shape: the Vesper is small with a narrow bow, the Kestrel is wide with two prongs, the Aegis has broad shoulders, the Meridian is long and thin, and the Freighter is a row of containers.
+**Frigates** are the first big ships, almost twice as long as the others. They are not sold either, and take [much more to make](crafting.md#frigates).
+
+|  | **Halberd** | **Auger** |
+|---|---|---|
+| Role | Assault Frigate | Mining Frigate |
+| Hull points | 900 | 750 |
+| Hold | 140 m³ | 320 m³ |
+| Mounts | 5 | 4 |
+| Bays | 5 | 6 |
+| Speed | 170 | 140 |
+| Mining | – | +100% |
+| Weapon damage | +65% | – |
+| Shield strength | +100% | +50% |
+| Shield recharge | +60% | +25% |
+| Fuel use | +30% | +30% |
+| Fuel in the hull | 420 | 420 |
+
+From above you can tell them apart by their shape: the Vesper is small with a narrow bow, the Kestrel is wide with two prongs, the Aegis has broad shoulders, the Meridian is long and thin, and the Freighter is a row of containers. The Halberd has a long split bow, and the Auger two drill arms.
 
 What each one is for:
 
@@ -31,7 +48,18 @@ What each one is for:
 - **Kestrel**: mining and hauling.
 - **Aegis**: fighting drones.
 - **Meridian**: exploring. The only ship that can survive hazard 3.
-- **Freighter**: hauling. With a cargo hold in every bay it carries more than any other ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
+- **Freighter**: hauling. With a cargo hold in every bay it carries more than any other small ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
+- **Halberd**: big fights. It does more damage than an Aegis and survives far more, but it is slower and easier to hit.
+- **Auger**: mining at twice the speed, with a hold twice as big as a Kestrel's.
+
+### What is different about a frigate
+
+- **It uses ordinary parts**, so you can move them over from your other ships.
+- **Shots hit anywhere along the hull**, and mines go off near the bow too. Turn side-on only when you mean to.
+- **Its hull holds 420 fuel.** Tanks add to that. A jump burns 30% more than in an Aegis.
+- **The shield bonus counts for the shield itself**, not for boosters in the bays.
+- **The Hive takes it more seriously.** A frigate counts as one and a half pilots in a [nest](combat.md#hive-nests) or at a [convoy](combat.md#distress-calls). Your reward stays the same.
+- You can lose it like any other ship, so think about [insurance](#insurance).
 
 ## Slots
 
@@ -40,8 +68,8 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 | Slot | Takes | How many |
 |---|---|---|
 | **Core** | A drive, a shield and a scanner | One of each |
-| **Mount** | Weapons and mining lasers | 2 to 4 |
-| **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 5 |
+| **Mount** | Weapons and mining lasers | 2 to 5 |
+| **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 8 |
 
 - **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
 - **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20% and the fourth 10%. The range is that of the best one.
@@ -96,7 +124,7 @@ Tier I and II are sold in the **Fitting** tab. You can also [make tier II](craft
 | Drive | Pulse Jump Coil I | Free | Jumps 10.5 LY |
 | Drive | Phase-Slip Drive II | 2,400 cr | Jumps 23 LY |
 | Drive | Void-Fold Capacitor III | Made | Jumps 40 LY |
-| Tank | Standard Fuel Cell I | Free | 110 fuel, only while no other tank is fitted |
+| Tank | Standard Fuel Cell I | Free | 110 fuel, only while no other tank is fitted. [Frigates](#what-is-different-about-a-frigate) hold 420 without one |
 | Tank | Cryo-Pressurized Tank II | 1,400 cr | 240 fuel |
 | Tank | Zero-Boil Deep Reservoir III | Made | 420 fuel |
 | Scanner | Short-Band Array I | Free | Scans 11 LY |

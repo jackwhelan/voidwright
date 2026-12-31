@@ -159,7 +159,7 @@ The convoy has 1,200 hull and cannot be repaired. If it is destroyed, nobody is 
 | 2 | 2 | 600 cr, 30 Combat Data, 20 Helion-3 |
 | 3 | 3 | 1,000 cr, 50 Combat Data, 15 Aetherite |
 
-You count as a helper once you have done **100 damage** to the attackers. Shares are not split, so more pilots means more rewards. Each extra pilot also brings one more patrol drone in every wave, up to 4.
+You count as a helper once you have done **100 damage** to the attackers. Shares are not split, so more pilots means more rewards. Each extra pilot also brings one more patrol drone in every wave, up to 4. Two pilots in [frigates](ships.md#what-is-different-about-a-frigate) count as three.
 
 Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **✕** to hide a call you do not want.
 
@@ -185,7 +185,7 @@ The hardest fights in the game, and the only source of **Hive cores**. There are
 | Deep | 30–100 LY from the centre of the Core | A Meridian with shield III, and tier III weapons |
 | Far | 100–180 LY from the centre of the Core | The same |
 
-Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
+Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. A [frigate](ships.md#what-is-different-about-a-frigate) counts as one and a half pilots. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
 
 ### Finding and waking one
 
