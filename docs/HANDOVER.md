@@ -27,7 +27,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. Next are the [following steps](plans/shipyard.md#steps) towards frigates, in a thread of their own. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
-| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork) and 2 (the NPC owner) are built. | Steps 3 to 10. The next is drawing the ground. |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork), 2 (the NPC owner) and 3 (the ground drawn) are built. | Steps 4 to 10. The next is the new world. Step 3 was not tried on a phone yet. |
 
 ## What comes next
 

@@ -82,7 +82,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 |---|---|---|---|
 | **1. Groundwork** (built) | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
 | **2. NPC owner** (built) | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
-| **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
+| **3. The ground, drawn** (built) | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
 | **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
@@ -97,7 +97,9 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 
 **How step 2 was built** differs in one way: a station keeps its ID when the Free Settlers take it over. The ID is only a counter and says nothing about its first owner, and pilots docked there or making things there stay where they are. Numbers and names are in `npcs.json`.
 
-Steps 3 and 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
+**How step 3 was built:** as [planned](planets.md#how-the-ground-looks), in `src/client-view/art/ground.ts`, for today's maps. The far zoom, with one picture for each region, comes with the bigger maps of step 4. The high level's moving shadows are those of clouds.
+
+Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
 ## What other plans must provide
 

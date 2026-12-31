@@ -242,7 +242,7 @@ export class VoidwrightApp {
     this.selectedStarId = snap.currentSystemId;
     this.lastToastEventId = snap.events[0]?.id ?? 0;
 
-    this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd));
+    this.planetScreen = new PlanetScreen(() => this.transport.getSnapshot(), (cmd) => this.dispatch(cmd), this.renderer.art, () => this.graphics.calm);
     this.combat = new CombatControls(
       (cmd) => this.dispatch(cmd),
       (x, y) => {
@@ -1763,6 +1763,7 @@ export class VoidwrightApp {
     this.renderer.route = this.mode === 'archipelago' ? (roadAhead(snap)?.stars ?? this.route.stars) : [];
     this.renderer.via = this.via;
     this.renderer.bookmarks = this.bookmarks;
+    this.planetScreen.animate(now);
     this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.icons.update(this.renderer.art);

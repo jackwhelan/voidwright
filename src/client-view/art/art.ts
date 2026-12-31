@@ -274,6 +274,14 @@ export class Art {
     return this.get({ key: `portrait|${kind}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: 160, h: 160, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
   }
 
+  /** One hex of a planet's ground, `px` wide. Null until it is drawn. A picture for another zoom stands in for it. */
+  land(kind: number, color: string, variant: number, px: number): HTMLCanvasElement | null {
+    const size = this.sizeFor(Math.min(px, 256));
+    const prefix = `land|${kind}|${color}|${variant}|`;
+    return this.get({ key: prefix + size, shader: 'land', kind, w: size, h: size, q: 1.5, c: hexToRgb(color), v: [variant, 0], t: 0 })
+      ?? this.anySize(prefix)?.canvas ?? null;
+  }
+
   /** A soft round light, for flashes and trails. */
   glow(color: string): HTMLCanvasElement {
     let c = this.glows.get(color);
