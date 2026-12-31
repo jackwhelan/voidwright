@@ -842,8 +842,22 @@ type LostColony struct {
 	PlanetName string `json:"planetName"`
 	SystemID   string `json:"systemId"`
 	SystemName string `json:"systemName"`
-	Name       string `json:"name,omitempty"` // that it gave itself, if it did not fall into ruin
-	DaysLeft   int    `json:"daysLeft"`       // to settle its ruins again before others
+	Name       string `json:"name,omitempty"`  // that it gave itself, if it did not fall into ruin
+	DaysLeft   int    `json:"daysLeft"`        // to settle its ruins again before others, or to win it back
+	Trust      int    `json:"trust,omitempty"` // of 100
+	// Points for each unit of what its people use, and how many are left to earn that way today.
+	Wants     map[ResourceID]float64 `json:"wants,omitempty"`
+	WantsLeft float64                `json:"wantsLeft,omitempty"`
+	Job       *TrustJob              `json:"job,omitempty"`
+	Blocked   bool                   `json:"blocked,omitempty"` // by another colony of theirs on the planet
+}
+
+// TrustJob is what a colony that revolted asks of its former owner today: goods, or drones destroyed if there are none.
+type TrustJob struct {
+	ResourceID ResourceID `json:"resourceId,omitempty"`
+	Need       int        `json:"need"`
+	Done       int        `json:"done"`
+	HoursLeft  int        `json:"hoursLeft"` // until it asks for something else
 }
 
 // DeliveryPlan is how a colony gets its supplies by itself.

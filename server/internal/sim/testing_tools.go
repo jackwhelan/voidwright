@@ -21,6 +21,7 @@ const (
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
+	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
 	toolCredits = 100_000_000
@@ -68,7 +69,12 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolShift:
 		w.playOnLocked(8 * 3600)
 		said = "Eight hours have passed."
+	case ToolDay:
+		w.ageLostLocked(1)
+		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
+		said = "It is as if you had been away for a day."
 	case ToolAway:
+		w.ageLostLocked(30)
 		// Used several times in a row, it is one absence.
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
@@ -78,6 +84,14 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	w.pushEvent(ps, "success", said)
 	w.savePlayerLocked(context.Background(), ps)
 	return nil
+}
+
+// ageLostLocked makes it longer ago that colonies were lost.
+func (w *World) ageLostLocked(days int64) {
+	for _, l := range w.lost {
+		l.AtMs -= days * dayMs
+	}
+	w.saveLostLocked()
 }
 
 func (w *World) giveEverythingLocked(ps *PlayerSession) {
