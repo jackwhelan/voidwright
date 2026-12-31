@@ -113,6 +113,8 @@ A mine digs 10% more for each mine beside it. The planet, morale and events toge
 
 Press **Become a Settlement** or **Become a Town** once the colony is full for its stage. You need homes for that many people first. A Town on a planet with 1.8 g or more, or on a Volcanic World, also needs **Extreme Habitats** research.
 
+**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster.
+
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 
 ## What more colonies cost

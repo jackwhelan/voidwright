@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
-import { damageLevel, idNumber, lightDrift, QUALITY } from '../src/client-view/art/art';
+import { damageLevel, idNumber, lightDrift, onDisc, QUALITY } from '../src/client-view/art/art';
 import { darkness, DAY_MS, GROUND_LAYERS, GROUND_WORLDS, isUnexplored, weatherOn } from '../src/client-view/art/ground';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { Effects } from '../src/client-view/art/effects';
@@ -16,6 +16,22 @@ import { newGameSnapshot } from '../src/sim-core/new-game';
 const store = new Map<string, string>();
 Object.assign(globalThis, {
   window: { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } },
+});
+
+describe('places on a turning planet', () => {
+  it('stay on the globe, and come round again after one turn', () => {
+    for (const [around, up, turned] of [[0, 0, 0], [1, 0.8, 2], [4, -1, 5]]) {
+      const at = onDisc(around, up, turned);
+      expect(Math.hypot(at.x, at.y, at.z)).toBeCloseTo(1);
+      const later = onDisc(around, up, turned + Math.PI * 2);
+      expect(later.x).toBeCloseTo(at.x);
+      expect(onDisc(around, up, turned + Math.PI).z).toBeCloseTo(-at.z);
+    }
+    expect(onDisc(0, 1.2, 0).y).toBeLessThan(0); // north is up
+    const facing = -Math.PI / 2;
+    expect(onDisc(facing, 0, 0).z).toBeCloseTo(1);
+    expect(onDisc(facing + 0.5, 0, 0).x).toBeGreaterThan(0); // east is to the right, as on the ground map
+  });
 });
 
 describe('pictures', () => {

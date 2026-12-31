@@ -32,6 +32,7 @@ func town(t *testing.T) (*World, *PlayerSession, *catalog.OutpostState, *planet.
 	s.Deposits[*op.Hex+2] = catalog.Deposit{ResourceID: ferrite, Size: 2}
 	op.SiteGrowth, op.StorageCapacity = 100, 300
 	planet.Rebuild(op, s)
+	w.settleLocked(op.PlanetID, ps)
 	ps.Player.Credits = 1e6
 	stock(ps)
 	return w, ps, op, s
@@ -86,6 +87,9 @@ func TestTownRules(t *testing.T) {
 	must(orderTown(w, "ADVANCE_STAGE", 0, ""))
 	if op.Stage != 1 {
 		t.Fatalf("stage %d", op.Stage)
+	}
+	if seen := w.planetInfoLocked(w.newDefaultSession("q", "q"), w.ensureSystem(op.SystemID))[op.PlanetID].Towns; len(seen) != 1 || seen[0].Hex != hub || seen[0].Stage != 1 {
+		t.Errorf("another pilot sees %v from orbit", seen)
 	}
 
 	// People at work: 60 for 120 jobs, so everything runs at half speed.

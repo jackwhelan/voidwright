@@ -94,8 +94,10 @@ export const COLONY_EVENTS = Object.fromEntries((data.events as ColonyEventDef[]
 
 /** How big a planet is, by its radius on the system map. */
 export function planetSize(radius: number): string {
-  return data.rules.sizes.find((s) => radius < s.maxRadius)?.name ?? '';
+  return mapSize(radius)?.name ?? '';
 }
+
+export const mapSize = (radius: number) => data.rules.sizes.find((s) => radius < s.maxRadius);
 
 export function getWorldNote(world: string): string {
   return WORLDS.find((w) => w.name === world)?.note ?? '';

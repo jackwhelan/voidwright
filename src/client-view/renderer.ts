@@ -15,6 +15,7 @@ import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
+import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
 import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
@@ -604,6 +605,12 @@ export class TacticalRenderer {
           ctx.ellipse(x, y, r * 1.75, r * 0.55, 0.4, 0, Math.PI * 2);
           ctx.stroke();
         }
+      }
+      const towns = snap.planetInfo?.[pl.id]?.towns;
+      const map = towns && mapSize(pl.radius);
+      if (map) {
+        const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage }));
+        this.art.drawTowns(ctx, pl.id, lights, x, y, r, snap.simTime);
       }
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
