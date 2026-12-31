@@ -24,7 +24,7 @@ The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](ships.md#tier-iv-modules).
 
 **Why won't the exchange buy any more?**
-You have used your [allowance](trading.md#your-allowance). It normally refills by 6,000 cr an hour. In multiplayer the amount changes with how many credits players hold.
+You have used your [allowance](trading.md#your-allowance). It normally refills by 6,000 cr an hour. In multiplayer the amount changes with how many credits players hold, and gets smaller while you hold over 100,000 cr yourself.
 
 **Can I build my own gear?**
 Yes, tier II modules and the Kestrel, in the [Workshop](crafting.md).

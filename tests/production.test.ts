@@ -63,6 +63,8 @@ describe('workshop', () => {
     const some = docked({ plate: 2, packed_kestrel: 1 }, ALL);
     expect(renderMarketTabHtml(some)).toContain('Ferrite Plate');
     expect(renderMarketTabHtml({ ...some, allowanceMax: 12_000, allowancePerHour: 3_000 })).toContain('up to 12,000 cr from you, refilling by 3,000 cr an hour');
+    expect(renderMarketTabHtml(some)).not.toContain('of what others get');
+    expect(renderMarketTabHtml({ ...some, allowanceShare: 0.5 })).toContain('50% of what others get, because you hold over 100,000 cr');
     expect(renderMarketTabHtml(some)).not.toContain('data-sell-res="plate"');
     expect(renderWorkshopHtml(some, { item: 'plate', count: 1 }, true)).toContain('data-unpack="packed_kestrel"');
   });

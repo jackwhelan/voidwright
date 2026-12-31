@@ -1249,7 +1249,8 @@ func (w *World) stepMacroLocked(dt float64) {
 // stepPilotMacroLocked runs everything a player owns that works by itself. Allowances are the
 // exchange's for this moment.
 func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float64) {
-	ps.ExchangeAllowance = math.Min(most, ps.ExchangeAllowance+perHour*dt/3600)
+	share := w.heldShareLocked(ps)
+	ps.ExchangeAllowance = math.Min(most*share, ps.ExchangeAllowance+perHour*share*dt/3600)
 	if !ps.Online {
 		ps.OfflineSec += dt
 	}

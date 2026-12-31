@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -46,6 +47,8 @@ func TestAllowanceFollowsTheMoneySupply(t *testing.T) {
 		t.Errorf("kept %d samples, want 8", n)
 	}
 	w.players["worker"].ExchangeAllowance = 24000
+	grown := w.players["worker"].Player.Credits
+	w.players["worker"].Player.Credits = 1000 // rich pilots get less, see below
 	w.stepMacroLocked(1)
 	if got := w.players["worker"].ExchangeAllowance; got != 12000 {
 		t.Errorf("allowance at 50%% = %v", got)
@@ -55,6 +58,7 @@ func TestAllowanceFollowsTheMoneySupply(t *testing.T) {
 	if got := w.players["worker"].ExchangeAllowance; got != 3000 {
 		t.Errorf("an hour's refill at 50%% = %v", got)
 	}
+	w.players["worker"].Player.Credits = grown
 	if got := w.newDefaultSession("new", "new").ExchangeAllowance; got != 12000 {
 		t.Errorf("a new player starts with %v", got)
 	}
@@ -62,6 +66,31 @@ func TestAllowanceFollowsTheMoneySupply(t *testing.T) {
 		nextDay(w.players["worker"].Player.Credits * 9 / 10)
 	}
 	want("long decline", 200)
+}
+
+func TestExchangeBuysLessFromPilotsWhoHoldALot(t *testing.T) {
+	w := marketWorld(t)
+	ps := w.players["worker"]
+	for _, c := range []struct {
+		credits    int64
+		fixed      bool
+		most, hour float64
+	}{{100_000, false, 24000, 6000}, {200_000, false, 12000, 3000}, {400_000, false, 6000, 1500}, {400_000, true, 24000, 6000}} {
+		ps.Player.Credits, w.balance.Fixed = c.credits, c.fixed
+		ps.ExchangeAllowance = 24000
+		w.stepMacroLocked(1)
+		if got := ps.ExchangeAllowance; got != c.most {
+			t.Errorf("%+v: can sell for %v", c, got)
+		}
+		ps.ExchangeAllowance = 0
+		w.stepMacroLocked(3600)
+		if got := ps.ExchangeAllowance; math.Abs(got-c.hour) > 1e-6 {
+			t.Errorf("%+v: %v returned in an hour", c, got)
+		}
+		if s := w.ownSnapshotLocked(ps); s.AllowanceMax != c.most || s.AllowanceShare != c.most/24000 {
+			t.Errorf("%+v: shown %v, share %v", c, s.AllowanceMax, s.AllowanceShare)
+		}
+	}
 }
 
 func TestWhatCountsAsGrowth(t *testing.T) {

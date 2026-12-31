@@ -134,6 +134,7 @@ type GameRules struct {
 			StepPercent int     `json:"stepPercent"`
 			MinPercent  int     `json:"minPercent"`
 			MaxPercent  int     `json:"maxPercent"`
+			FullCredits float64 `json:"fullCredits"` // a pilot who holds more is bought from in proportion: half as much at twice this
 		} `json:"balance"`
 		WarehouseCapacity float64                                 `json:"warehouseCapacity"`
 		ListingFeeShare   float64                                 `json:"listingFeeShare"`

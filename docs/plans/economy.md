@@ -42,6 +42,7 @@ This is the most important change. Today every sale to the exchange creates new 
 
 - Players count as active if they were online in the last 7 days. Credits locked in their orders and contracts count. Credits an operator gives do not count as growth.
 - It uses what players hold instead of the ledger's totals, because it is an average per player and players come and go. The weakness is that a rich player leaving looks like shrinkage.
+- **Pilots who hold over 100,000 cr are bought from in proportion**: half as much at 200,000 cr, a quarter at 400,000. Without this, pilots who only save pile up credits without end. An amount fixed by an operator is not reduced. It counts credits in the wallet, so credits locked in buy orders or held by a second account escape it.
 - Solo keeps the normal amount: its prices are fixed, so there is no shared supply to protect.
 - On its own this does not reach the 5% target. See [the results](README.md#the-automatic-allowance), and [what is proposed](ledger.md#the-growth-target).
 

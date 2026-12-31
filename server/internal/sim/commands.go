@@ -206,6 +206,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		combatLeft = ps.CombatLeft
 	}
 	allowanceMax, allowancePerHour := w.allowanceLocked()
+	heldShare := w.heldShareLocked(ps)
 	return &catalog.SimStateSnapshot{
 		WorldSeed: w.worldSeed, SimTime: w.simTime, TimeScale: 1.0, Paused: false,
 		CurrentSystemID: ps.CurrentSystemID, Player: ps.Player,
@@ -216,7 +217,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
-		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
+		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: math.Floor(allowanceMax * heldShare), AllowancePerHour: math.Floor(allowancePerHour * heldShare), AllowanceShare: heldShare,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),

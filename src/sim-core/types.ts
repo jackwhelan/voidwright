@@ -1210,6 +1210,8 @@ export interface SimStateSnapshot {
   /** What the allowance refills to. A server moves this and the next with its money supply. */
   allowanceMax: number;
   allowancePerHour: number;
+  /** Below 1 for a pilot who holds a lot of credits. Both amounts above already count it. Older servers don't send it. */
+  allowanceShare?: number;
   fleetLimit: number;
   /** AI ships have stopped because upkeep could not be paid. */
   fleetUnpaid: boolean;

@@ -28,6 +28,8 @@ The exchange buys up to **24,000 cr** of goods from you, then stops. The allowan
 
 It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). The **Market** tab shows today's amounts. When the allowance is low, selling to other players matters more.
 
+**It also shrinks while you hold more than 100,000 cr.** At 200,000 cr the exchange buys half as much from you, and at 400,000 cr a quarter. Spend on ships, research or another colony and it goes back up. The **Market** tab says when this applies to you. Solo games have no such limit.
+
 ### Where to sell
 
 Normal price as a share of the base price:

@@ -169,10 +169,12 @@ Growth a week over the last 28 days, 10 players for 90 days, 4 runs of each:
 | Before the repair | 2.5 to 10.5% | 100,000 to 270,000 |
 | Repaired, all keep building | **-11.3 to 0.4%**, on target | 15,000 to 57,000 |
 | Repaired, but idle owners (2 of 10) stop spending | **3.2 to 8.8%**, mostly missed | 91,000 to 124,000 |
+| The same, with [the exchange buying less from pilots who hold a lot](economy.md#1-cap-the-money-supply) | **1.6 to 2.8%**, on target | 61,000 to 65,000 |
+| The same exchange, all keep building | **-4.1 to 1.7%**, on target | 23,000 to 43,000 |
 
-One run each with 20 players gave -3.4% and 6.3%.
+The last two rows are what the game has now. One run each with 20 players, before that change, gave -3.4% and 6.3%.
 
-- **The whole rise comes from pilots who stop spending.** Two of ten held about nine tenths of all credits at the end. They also keep the selling limit of everyone else at its lowest.
+- **The whole rise comes from pilots who stop spending.** Two of ten held about nine tenths of all credits at the end. They also keep the selling limit of everyone else at its lowest, and mostly still do: the exchange now buys less from them, but they go on holding most of the credits.
 - **AI ship upkeep takes out the most credits**, more than twice as much as research. The [ledger](ledger.md#running-costs) wants to lower it from 150 to 60 cr an hour. Measure again before doing that.
 - **The last week alone says little.** With so few credits about, it went from -12 to +83% in runs that differ only by chance. Judge by the 28 days, as the [ledger](ledger.md#the-growth-target) proposes. The first month always grows, because everyone starts with nothing.
 

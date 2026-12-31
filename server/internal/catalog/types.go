@@ -1131,6 +1131,7 @@ type SimStateSnapshot struct {
 	NPCTradePaid         float64                              `json:"npcTradePaid"` // credits that NPC colonies paid today
 	AllowanceMax         float64                              `json:"allowanceMax"` // what it refills to, and how fast
 	AllowancePerHour     float64                              `json:"allowancePerHour"`
+	AllowanceShare       float64                              `json:"allowanceShare"` // below 1 for a pilot who holds a lot, and already counted in both
 	FleetLimit           int                                  `json:"fleetLimit"`
 	FleetUnpaid          bool                                 `json:"fleetUnpaid"`
 	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work

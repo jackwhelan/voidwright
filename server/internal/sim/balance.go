@@ -65,6 +65,17 @@ func (w *World) allowanceLocked() (most, perHour float64) {
 	return m.AllowanceMax * share, m.AllowancePerHour * share
 }
 
+// heldShareLocked is how much of the allowance a pilot gets for the credits they hold. Those who only save would
+// otherwise pile up credits without end, and push down what everyone else can sell. It is part of the automatic
+// allowance, so solo and an operator's fixed amount leave it out.
+func (w *World) heldShareLocked(ps *PlayerSession) float64 {
+	full := catalog.Rules.Market.Balance.FullCredits
+	if w.balance.Fixed || float64(ps.Player.Credits) <= full {
+		return 1
+	}
+	return full / float64(ps.Player.Credits)
+}
+
 func (ps *PlayerSession) activeWithin(days int) bool {
 	return ps.Online || ps.OfflineSec < float64(days)*daySec
 }
