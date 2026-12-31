@@ -3259,8 +3259,8 @@
   "a saved build": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 155017,
-   "earned": 43675,
+   "credits": 153367,
+   "earned": 38525,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -3290,11 +3290,11 @@
     },
     {
      "cargo": {
-      "helion3": 1
+      "helion3": 9
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.5,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-3",
      "name": "AI Freighter Hauler #3",
@@ -3303,15 +3303,16 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3044
+     "totalUnitsMoved": 2878
     },
     {
      "cargo": {
-      "deuterium": 12
+      "deuterium": 16,
+      "silicate": 7
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.625,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -3320,7 +3321,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1984
+     "totalUnitsMoved": 2273
     },
     {
      "cargo": {
@@ -3328,7 +3329,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -3337,7 +3338,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1155
+     "totalUnitsMoved": 1324
     },
     {
      "cargo": {},
@@ -3459,22 +3460,22 @@
      "titanite": 1.05
     },
     "cluster-vela-0": {
-     "aetherite": 1.208716,
-     "carbon": 1.58776,
-     "cobalt": 1.059044,
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
      "data": 1.1,
      "data_combat": 1.1,
      "data_industrial": 1.1,
      "data_precursor": 1.1,
-     "deuterium": 1.41776,
-     "ferrite": 1.58776,
-     "helion3": 1.009044,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
      "hive_core": 1,
-     "iridium": 1.208716,
+     "iridium": 1.15,
      "relic": 1.15,
-     "silicate": 1.58776,
-     "thorium": 1.158716,
-     "titanite": 1.029044
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
     },
     "cluster-vela-1": {
      "aetherite": 1.15,
@@ -3561,9 +3562,10 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.394485,
-     "extractAccumSecondary": 0.161267,
+     "extractAccumPrimary": 0.831813,
+     "extractAccumSecondary": 0.106049,
      "extractorLevel": 3,
+     "founded": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
      "habitatLevel": 3,
@@ -3591,43 +3593,38 @@
      "tier": "colony"
     },
     {
-     "boostPercent": -40,
+     "boostPercent": 0,
      "boostSec": 0,
      "buildPercent": 109,
      "defenseLevel": 0,
-     "event": {
-      "id": "storm",
-      "secLeft": 31352
-     },
-     "eventCount": 5,
-     "extractAccumPrimary": 0.116854,
-     "extractAccumSecondary": 0.473473,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.00551,
+     "extractAccumSecondary": 0.03762,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
-     "habitatLevel": 2,
-     "hex": 60,
+     "habitatLevel": 0,
      "id": "outpost-2",
-     "morale": 9.452267,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "cluster-vela-0-p0",
      "planetName": "Arctis Reach I",
-     "population": 722,
+     "population": 0,
      "primaryResource": "helion3",
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
-     "siteOutput": 144,
+     "siteOutput": 100,
      "storage": {
-      "deuterium": 138,
-      "helion3": 228
+      "deuterium": 90,
+      "helion3": 100
      },
-     "storageCapacity": 480,
+     "storageCapacity": 240,
      "systemId": "cluster-vela-0",
      "systemName": "Arctis Reach",
-     "taxPoolCredits": 4.646302,
-     "tier": "colony"
+     "taxPoolCredits": 0,
+     "tier": "outpost"
     },
     {
      "boostPercent": 0,
@@ -3635,8 +3632,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.006716,
-     "extractAccumSecondary": 0.7309,
+     "extractAccumPrimary": 0.058099,
+     "extractAccumSecondary": 0.752057,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -3654,8 +3651,8 @@
      "siteGrowth": 100,
      "siteOutput": 100,
      "storage": {
-      "deuterium": 84,
-      "helion3": 104
+      "deuterium": 73,
+      "helion3": 111
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -4034,20 +4031,20 @@
    ],
    "warehouses": {
     "cluster-vela-1": {
-     "deuterium": 1077,
-     "helion3": 1282
+     "deuterium": 1207,
+     "helion3": 1195
     },
     "core-0": {
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 1691,
+     "deuterium": 1855,
      "heavy_frame": 2,
-     "helion3": 495,
+     "helion3": 335,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 575
+     "silicate": 651
     }
    }
   },
@@ -29492,8 +29489,8 @@
   "no saved build": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 155017,
-   "earned": 43675,
+   "credits": 153367,
+   "earned": 38525,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -29523,11 +29520,11 @@
     },
     {
      "cargo": {
-      "helion3": 1
+      "helion3": 9
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.5,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-3",
      "name": "AI Freighter Hauler #3",
@@ -29536,15 +29533,16 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 3044
+     "totalUnitsMoved": 2878
     },
     {
      "cargo": {
-      "deuterium": 12
+      "deuterium": 16,
+      "silicate": 7
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.5,
+     "cycleProgress": 0.625,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -29553,7 +29551,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1984
+     "totalUnitsMoved": 2273
     },
     {
      "cargo": {
@@ -29561,7 +29559,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -29570,7 +29568,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1155
+     "totalUnitsMoved": 1324
     },
     {
      "cargo": {},
@@ -29692,22 +29690,22 @@
      "titanite": 1.05
     },
     "cluster-vela-0": {
-     "aetherite": 1.208716,
-     "carbon": 1.58776,
-     "cobalt": 1.059044,
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
      "data": 1.1,
      "data_combat": 1.1,
      "data_industrial": 1.1,
      "data_precursor": 1.1,
-     "deuterium": 1.41776,
-     "ferrite": 1.58776,
-     "helion3": 1.009044,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
      "hive_core": 1,
-     "iridium": 1.208716,
+     "iridium": 1.15,
      "relic": 1.15,
-     "silicate": 1.58776,
-     "thorium": 1.158716,
-     "titanite": 1.029044
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
     },
     "cluster-vela-1": {
      "aetherite": 1.15,
@@ -29794,9 +29792,10 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.394485,
-     "extractAccumSecondary": 0.161267,
+     "extractAccumPrimary": 0.831813,
+     "extractAccumSecondary": 0.106049,
      "extractorLevel": 3,
+     "founded": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
      "habitatLevel": 3,
@@ -29824,43 +29823,38 @@
      "tier": "colony"
     },
     {
-     "boostPercent": -40,
+     "boostPercent": 0,
      "boostSec": 0,
      "buildPercent": 109,
      "defenseLevel": 0,
-     "event": {
-      "id": "storm",
-      "secLeft": 31352
-     },
-     "eventCount": 5,
-     "extractAccumPrimary": 0.116854,
-     "extractAccumSecondary": 0.473473,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.00551,
+     "extractAccumSecondary": 0.03762,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
-     "habitatLevel": 2,
-     "hex": 60,
+     "habitatLevel": 0,
      "id": "outpost-2",
-     "morale": 9.452267,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "cluster-vela-0-p0",
      "planetName": "Arctis Reach I",
-     "population": 722,
+     "population": 0,
      "primaryResource": "helion3",
      "refineryLevel": 1,
      "richness": 1.41,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
-     "siteOutput": 144,
+     "siteOutput": 100,
      "storage": {
-      "deuterium": 138,
-      "helion3": 228
+      "deuterium": 90,
+      "helion3": 100
      },
-     "storageCapacity": 480,
+     "storageCapacity": 240,
      "systemId": "cluster-vela-0",
      "systemName": "Arctis Reach",
-     "taxPoolCredits": 4.646302,
-     "tier": "colony"
+     "taxPoolCredits": 0,
+     "tier": "outpost"
     },
     {
      "boostPercent": 0,
@@ -29868,8 +29862,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.006716,
-     "extractAccumSecondary": 0.7309,
+     "extractAccumPrimary": 0.058099,
+     "extractAccumSecondary": 0.752057,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -29887,8 +29881,8 @@
      "siteGrowth": 100,
      "siteOutput": 100,
      "storage": {
-      "deuterium": 84,
-      "helion3": 104
+      "deuterium": 73,
+      "helion3": 111
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -30267,20 +30261,20 @@
    ],
    "warehouses": {
     "cluster-vela-1": {
-     "deuterium": 1077,
-     "helion3": 1282
+     "deuterium": 1207,
+     "helion3": 1195
     },
     "core-0": {
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 1691,
+     "deuterium": 1855,
      "heavy_frame": 2,
-     "helion3": 495,
+     "helion3": 335,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 575
+     "silicate": 651
     }
    }
   },
