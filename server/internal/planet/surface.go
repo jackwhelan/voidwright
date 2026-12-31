@@ -321,6 +321,7 @@ func Sites(p *Profile, s *Surface, epoch int) map[int]string {
 			out[hex] = def.ID
 		}
 	}
+	crewSites(p, s, epoch, out)
 	return out
 }
 

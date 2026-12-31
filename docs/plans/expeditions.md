@@ -1,6 +1,63 @@
 # Plan: full expeditions
 
-[Back to colonisation](colonisation.md). Steps 8 and 9 of phase 6. **Not built.** Jack decided on full expeditions with a crew and equipment, and that crew are injured and recover, with a small chance of dying. The rest is a proposal.
+[Back to colonisation](colonisation.md). Steps 8 and 9 of phase 6. **Built** on 31 December 2026. How it plays is in the [player wiki](../wiki/crew.md). The plan as it was starts at [What players do](#what-players-do), and [What was built](#what-was-built) wins where the two differ.
+
+## Decided by Jack
+
+- Full expeditions with a crew and equipment. Crew are injured and recover, with a small chance of dying.
+- Surface trips, caves, mines and halls all at once, not in steps.
+- Crew rest for **12 hours** between trips.
+- **A failed trip loses only the finds that were not stored at a camp, and costs 150 cr. Equipment comes home.** This replaces the plan's rule that equipment is lost.
+
+Everything else, and nearly every number, was chosen by Claude.
+
+## What was built
+
+Rules are in `server/internal/planet/crew.go` and `cave.go`, hiring, rest and waiting in `server/internal/sim/crew.go`, and all numbers and texts in `server/internal/catalog/data/expeditions.json`.
+
+| In the plan | In the game |
+|---|---|
+| 60 power, 20 from a camp | 50, and 16 from a camp, as trips were too long and too rich |
+| Drill digs 6 to 14 | 5 to 10 |
+| Each injury kills 3 in 100, and 10 in 100 for somebody already hurt | 2 in 100, and 6 in 100. Still 1 in 100 with a Medic or a medical kit |
+| Every dangerous choice gone wrong injures | 45% do, and half of that with a Medic |
+| Rare ore as common as any | Ore worth more than 45 cr a unit turns up in smaller amounts, so an Iridium planet does not pay ten times an iron one |
+| Hire at Cradle or a Spaceport | From anywhere |
+| Supplies at twice their value only in solo | Everywhere, for whatever the hold and the warehouse in that system lack |
+| Three saved packing lists | The last pack is remembered, and **Pack for me** fits the goal |
+| Guard: creatures keep away one hex. Creatures walk on the surface | Creatures are sites on the surface, and walk only underground |
+| Creatures underground hurt people | They cost air. Running out of air loses what was not stored, and the trip goes on |
+| 8 to 16 slots by ship | 12 on every ship, 16 with Expedition Rovers |
+| Goals from landmarks and scans | Four fixed goals, each paying Survey Data |
+| Separate commands for camping, waiting and recalling | `USE_ITEM`, jumping away, and `END_EXPEDITION` |
+
+Also chosen: the lander stores finds as a camp does. A way down can be used once until sites move, but a hall's core is taken once for everyone. A crew whose ship is destroyed stores what it carries and waits 7 days. Finds that do not fit in the hold go to the warehouse in that system. Nobody needs rest after a trip without a single step. Each planet with solid ground gets a way down where one fits.
+
+### What was measured
+
+A scripted explorer (`TestExplorersComeHome` in `server/internal/planet/crew_test.go`, with `-trips` for the report) played about 1,300 trips with six different teams and all four goals:
+
+| A trip | Measured |
+|---|---|
+| Finds, at base value | about 5,500 cr |
+| Supplies, all bought | about 1,400 cr, plus about 160 cr of used-up equipment |
+| Choices | 16 |
+| Steps | 68 |
+| Injuries | about 0.5 |
+| Deaths | about 1 in 60 trips |
+| Ended by a rescue | 2% |
+
+It scans everything first, never gives up early and knows all the odds, so a person will bring home less. No team did much better than the others. The plan aimed at 2,500 to 3,500 cr of goods, and a comparison with mining for the same time has not been made: watch this when Jack has played it. `oreWorth`, `power` and `hexesPerSite` in the data file are the easiest to turn down.
+
+### Left out
+
+- A cave under your colony as a Deep Mine, heat vents in lava tubes for a colony, landmarks and naming places.
+- Seeing other players' camps, and sharing an expedition.
+- The memorial is a list of names, without a morale bonus.
+- Any use for biosamples but selling them. Medicine comes later.
+- Creatures that roam the surface.
+
+It has not been tried on a real phone.
 
 ## What players do
 

@@ -184,11 +184,11 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 				res := catalog.Resources[a.ResourceID]
 				free := math.Max(0, stats.CargoCapacity-modular.ComputeStorageVolume(ps.Player.Cargo))
 				toFill := int(math.Floor(free / res.VolumePerUnit))
-				secFull := 0.0
+				perSec, secFull := stats.MiningYieldPerSec*miningSpeed(a.ResourceID), 0.0
 				if toFill > 0 {
-					secFull = float64(toFill) / stats.MiningYieldPerSec
+					secFull = float64(toFill) / perSec
 				}
-				secDep := float64(a.Amount) / stats.MiningYieldPerSec
+				secDep := float64(a.Amount) / perSec
 				est = &catalog.MiningEstimate{
 					TargetID: a.ID, InRange: math.Hypot(a.X-ps.Player.X, a.Y-ps.Player.Y) <= stats.MiningRange,
 					UnitsToFillCargo: toFill, SecondsToFull: secFull, SecondsToDeplete: secDep,
@@ -218,9 +218,9 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
-		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, Holdings: w.holdingCostsLocked(ps),
+		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),
-		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(),
+		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
@@ -303,7 +303,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -823,6 +823,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
+	w.deepPingLocked(ps, cur, rangeLY)
 }
 
 // surveyLocked charts a system through a pilot's own work, and reports whether it was new to them.
@@ -900,8 +901,8 @@ func (w *World) reportRelicSignalsLocked(ps *PlayerSession, cur catalog.StarSyst
 // initiateJumpLocked starts charging the drive. maxToll is the relay toll the player was
 // shown, if the client sent one; tolls themselves are only charged on departure.
 func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShipStats, targetID string, maxToll *int64) *CmdError {
-	if ps.Expedition != nil {
-		return &CmdError{Code: "CONFLICT", Message: "Bring your rover back aboard before jumping."}
+	if err := w.groundHoldsShipLocked(ps); err != nil {
+		return err
 	}
 	target, ok := w.stars[targetID]
 	cur := w.stars[ps.CurrentSystemID]
@@ -970,6 +971,10 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	prev := w.stars[ps.CurrentSystemID]
 	target := w.stars[sp.TargetSystemID]
 	ps.Player.JumpSpool, ps.Player.Aim = nil, nil
+	if err := w.groundHoldsShipLocked(ps); err != nil {
+		w.pushEvent(ps, "warn", "Jump aborted. "+err.Message)
+		return
+	}
 	if sp.IsRelayJump && !w.departByRelayLocked(ps, prev, target, sp.FuelCost, sp.FuelFrom, sp.TollCredits) {
 		return
 	}
@@ -985,6 +990,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	}
 	ps.Player.JumpTransit = newTransit(prev, target, sp.TransitDuration, sp.IsRelayJump, sp.Stops)
 	ps.Player.JumpTransit.FuelFrom = sp.FuelFrom
+	w.leaveCrewLocked(ps)
 	w.saveSystemDeltaLocked(context.Background(), prev.ID)
 	w.savePlayerLocked(context.Background(), ps)
 }
@@ -1006,10 +1012,12 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	ps.Player.EmergenceFlash = 1.0
 	ps.crossedGulf(jt, target)
 	w.pushEvent(ps, "success", "Arrived in "+target.Name+".")
+	w.meetCrewLocked(ps)
 	w.collectStrandedGoodsLocked(ps)
 	if w.surveyLocked(ps, target) {
 		w.addDataLocked(ps, catalog.ResourceData, catalog.Rules.Research.DataPerChart, "world:survey")
 	}
+	w.findDeepLocked(ps, target)
 	w.savePlayerLocked(context.Background(), ps)
 }
 
@@ -1273,6 +1281,9 @@ func (w *World) clearSiteLocked(sysID string, out, gap float64) (float64, float6
 				return s.SystemID == sysID && math.Hypot(s.X-x, s.Y-y) < gap-10
 			})
 		w.monumentsNearLocked(sysID, func(m catalog.SpaceMonument) { clear = clear && math.Hypot(m.X-x, m.Y-y) >= monumentGap })
+		if l := w.landmarkViewLocked(sysID); l != nil {
+			clear = clear && math.Hypot(l.X-x, l.Y-y) >= gap
+		}
 		if clear {
 			break
 		}

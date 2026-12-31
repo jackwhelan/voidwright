@@ -60,7 +60,7 @@ export function freeSpots(op: OutpostState, v: SurfaceView): Set<number> {
   const out = new Set<number>();
   if (op.hex === undefined || !op.works) return out;
   const others = v.settlements.filter((s) => s.hex !== op.hex);
-  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
+  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
   for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border, v.width, v.height)) {
     if (taken.has(hex) || !TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') continue;
     const mine = hexDistance(op.hex, hex, v.width);
@@ -74,7 +74,7 @@ export function projectSpots(op: OutpostState, v: SurfaceView): Set<number> {
   const out = new Set<number>();
   if (op.hex === undefined || op.project || (op.stage ?? 0) < PROJECT_RULES.stage) return out;
   const others = v.settlements.filter((s) => s.hex !== op.hex);
-  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
+  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]));
   const free = (h: number) => !taken.has(h) && v.features[h]?.site !== 'vault' && others.every((s) => hexDistance(s.hex, h, v.width) >= hexDistance(op.hex!, h, v.width));
   for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border + PROJECT_RULES.past, v.width, v.height)) {
     if (!TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable) continue;
@@ -83,6 +83,10 @@ export function projectSpots(op: OutpostState, v: SurfaceView): Set<number> {
   }
   return out;
 }
+
+/** Where a monument could stand: any free hex that touches the colony. */
+export const monumentSpots = (op: OutpostState, v: SurfaceView): Set<number> =>
+  new Set([...freeSpots(op, v)].filter((hex) => !tryTown({ ...op, monument: { kind: '', hex } }, v, op.buildings ?? [], op.roads ?? [])));
 
 /** What a building makes of power, or uses if below 0, on this ground. */
 export function getPower(def: BuildingDef, level: number, onVent: boolean): number {
@@ -100,7 +104,7 @@ export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[],
   if (mines.length > most) return `a ${stage.name} can have ${most === 1 ? 'one mine' : `${most} mines`}`;
   if (mines.filter((b) => RESOURCES[v.features[b.hex]!.deposit!.resourceId].tier === 3).length > data.rareMines) return 'only one mine of rare ore to a colony';
   if (buildings.some((b, i) => BUILDINGS_BY_ID[b.kind]?.one && buildings.findIndex((o) => o.kind === b.kind) !== i)) return 'one to a colony';
-  const loose = new Set([...buildings.map((b) => b.hex), ...roads, ...(op.project ? projectHexes(op.project.hex, v.width, v.height) : [])]);
+  const loose = new Set([...buildings.map((b) => b.hex), ...roads, ...(op.monument ? [op.monument.hex] : []), ...(op.project ? projectHexes(op.project.hex, v.width, v.height) : [])]);
   for (const next = [op.hex!]; next.length; ) {
     for (const h of hexNeighbors(next.pop()!, v.width, v.height)) if (loose.delete(h)) next.push(h);
   }

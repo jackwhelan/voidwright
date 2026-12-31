@@ -6,12 +6,18 @@ import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, Slo
 export const CORE_SLOTS: CoreSlot[] = ['drive', 'shield', 'scanner'];
 
 /** What goes in a bay. */
-export const BAY_SLOTS: SlotType[] = ['tank', 'hold', 'armour', 'booster', 'thrusters'];
+export const BAY_SLOTS: SlotType[] = ['tank', 'hold', 'armour', 'booster', 'thrusters', 'ward'];
 
 export const isStarter = (id: string): boolean => MODULES[id].tier === 1 && MODULES[id].cost === 0;
 
 export function corePart(ship: Pick<Ship, 'core'>, slot: CoreSlot): ModuleDef {
   return MODULES[ship.core[slot] ?? ''] ?? MODULES[`${slot}_t1`];
+}
+
+/** The shield, the hull and the best ward together. Further wards add nothing. */
+export function hazardRating(ship: Pick<Ship, 'chassis' | 'core' | 'bays'>): number {
+  const ward = Math.max(0, ...modulesOf(ship.bays, 'ward').map((m) => m.hazardRating!));
+  return (corePart(ship, 'shield').hazardRating ?? 0) + (HULLS[ship.chassis] ?? HULLS.vesper).innateHazardRating + ward;
 }
 
 export function modulesOf(places: readonly string[], slot: SlotType): ModuleDef[] {

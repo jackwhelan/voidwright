@@ -1,3 +1,4 @@
+import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
@@ -7,8 +8,10 @@ import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phas
 import { RULES } from '../sim-core/rules';
 import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
+import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
 import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
@@ -18,7 +21,7 @@ import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -50,7 +53,7 @@ interface WarpStreak {
 
 /** The furthest the map zooms out: a good part of the galaxy, but never all of it. */
 /** Further out than this the map shows the shape of the galaxy: small stars, few names. */
-const GALAXY_ZOOM = 1.2;
+export const GALAXY_ZOOM = 1.2;
 /** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 5.2;
 /** Below this zoom even cluster names would overlap. */
@@ -111,6 +114,11 @@ function systemReach(snap: SimStateSnapshot): number {
 
 /** How far from a planet's centre a ship circles it: just outside its edge. */
 const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DRAW_SCALE + 28);
+
+const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name.toUpperCase()} · ${m.by}`;
+
+/** How far a monument in space reaches from its middle, in the units of a system. */
+const MONUMENT_HALF = 120;
 
 export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'; targetId: string; radius?: number } {
   const pl = snap.activeSystem.planets.find((x) => x.id === id);
@@ -611,9 +619,13 @@ export class TacticalRenderer {
       const map = towns && mapSize(pl.radius);
       if (map) {
         const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage, look: t.look, project: t.project }));
+        // A monument beside whatever else the colony has.
+        const seen = [...lights, ...towns.flatMap((t, i) => (t.monument ? [{ ...lights[i], around: lights[i].around + (t.project ? 0.06 : 0), project: t.monument }] : []))];
         this.art.drawTowns(ctx, pl.id, lights, x, y, r, snap.simTime);
-        this.art.drawProjects(ctx, pl.id, lights, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
+        this.art.drawProjects(ctx, pl.id, seen, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
       }
+      const monuments = monumentsBySystem(snap).get(sys.star.id)?.filter((m) => m.planetId === pl.id) ?? [];
+      monuments.forEach((m, i) => this.drawLabel(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
         ctx.lineWidth = 1.8 / cam.sysZoom;
@@ -850,6 +862,7 @@ export class TacticalRenderer {
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
+    for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
     if (this.art.works) this.effects.drawTrails(ctx, performance.now());
@@ -1026,12 +1039,19 @@ export class TacticalRenderer {
     ctx.lineWidth = 1 / cam.mapZoom;
     // The label of a wide ring sits where the ring is in view.
     const heading = wide ? -Math.PI / 2 : Math.atan2(cam.mapY, cam.mapX);
+    // Past these two rings the hazards are 4 and 5. They turn green once the ship can live there.
+    const safe = (hazard: number) => snap.stats.hazardRating >= hazard;
+    const need = (hazard: number) => (safe(hazard) ? 'OPEN TO YOUR SHIP' : `NEEDS HAZARD RATING ${hazard}`);
+    const danger = (hazard: number) => {
+      const rgb = safe(hazard) ? '91, 189, 134' : hazard === 4 ? '201, 160, 255' : '255, 138, 122';
+      return { col: `rgba(${rgb}, ${safe(hazard) ? 0.3 : 0.2})`, textCol: `rgba(${rgb}, 0.68)` };
+    };
     const refRings = [
       { r: 10.5, label: '', angle: 0, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
       { r: 28, label: 'FIRST VOID GULF (28 LY)', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
       { r: 46, label: 'DEEP VOID RIM (46 LY)', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
-      { r: RULES.galaxy.outerLY, label: 'OUTER ARMS (350 LY)', angle: heading, col: 'rgba(201, 160, 255, 0.2)', textCol: 'rgba(201, 160, 255, 0.62)' },
-      { r: RULES.galaxy.farLY, label: 'FAR REACHES (1,000 LY)', angle: heading, col: 'rgba(255, 138, 122, 0.2)', textCol: 'rgba(255, 138, 122, 0.62)' },
+      { r: RULES.galaxy.outerLY, label: `OUTER ARMS (350 LY) · ${need(4)}`, angle: heading, ...danger(4) },
+      { r: RULES.galaxy.farLY, label: `FAR REACHES (1,000 LY) · ${need(5)}`, angle: heading, ...danger(5) },
       { r: RULES.galaxy.radiusLY, label: 'THE RIM (2,000 LY)', angle: heading, col: 'rgba(230, 237, 243, 0.16)', textCol: 'rgba(230, 237, 243, 0.6)' },
     ];
     for (const ring of refRings) {
@@ -1363,6 +1383,27 @@ export class TacticalRenderer {
       );
     }
 
+    // Monuments: a gold needle beside the star, and whose it is once there is room for names.
+    for (const [id, list] of monumentsBySystem(snap)) {
+      const star = starOf(id);
+      if (!star || !inView(star.x, star.y)) continue;
+      const m = Math.min(1, Math.max(0.55, cam.mapZoom / MAP_NAMES_ZOOM)) / cam.mapZoom;
+      ctx.save();
+      ctx.translate(star.x + 11 * m, star.y - 5 * m);
+      ctx.fillStyle = '#ffd98a';
+      ctx.strokeStyle = 'rgba(6, 9, 14, 0.9)';
+      ctx.lineWidth = m;
+      ctx.beginPath();
+      for (const [px, py] of [[-5, 3], [-5, 0], [-2, 0], [-1.4, -11], [0, -14], [1.4, -11], [2, 0], [5, 0], [5, 3]]) ctx.lineTo(px * m, py * m);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+      if (showNames || id === selectedStarId || id === snap.currentSystemId) {
+        this.drawLabel(star.x + 20 / cam.mapZoom, star.y - 24 / cam.mapZoom, `${list.slice(0, 2).map((v) => v.by).join(', ')}${list.length > 2 ? ` +${list.length - 2}` : ''}`, '#ffd98a', cam.mapZoom);
+      }
+    }
+
     // Distress calls stay visible however far out the map is.
     for (const call of snap.distress ?? []) {
       const star = starOf(call.systemId);
@@ -1392,6 +1433,38 @@ export class TacticalRenderer {
       }
       ctx.stroke();
       this.drawLabel(star.x, star.y - 26 / cam.mapZoom, awake ? 'HIVE NEST AWAKE' : 'HIVE NEST', '#e06fa8', cam.mapZoom);
+    }
+
+    // Very rare ore: a circle it is somewhere in, or a diamond on its system
+    for (const v of snap.readings ?? []) {
+      const reach = v.radiusLY || 14 / cam.mapZoom;
+      if (Math.abs(v.x - cam.mapX) > halfW + reach || Math.abs(v.y - cam.mapY) > halfH + reach) continue;
+      const color = readingColor(v);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.8 / cam.mapZoom;
+      if (v.radiusLY) {
+        ctx.setLineDash([6 / cam.mapZoom, 4 / cam.mapZoom]);
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, v.radiusLY, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.07;
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+      } else {
+        const d = (v.resourceId && v.left === 0 ? 9 : 11 + 2 * Math.sin(snap.simTime * 2.5)) / cam.mapZoom;
+        ctx.globalAlpha = v.resourceId && v.left === 0 ? 0.4 : 0.95;
+        ctx.beginPath();
+        ctx.moveTo(v.x, v.y - d);
+        ctx.lineTo(v.x + d, v.y);
+        ctx.lineTo(v.x, v.y + d);
+        ctx.lineTo(v.x - d, v.y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (!wide || v.radiusLY * cam.mapZoom > 30) this.drawLabel(v.x, v.radiusLY ? v.y : v.y - 20 / cam.mapZoom, readingText(v).toUpperCase(), color, cam.mapZoom);
     }
 
     // Active Lightspeed Transit Route & Live Gliding Ship Blip
@@ -1699,6 +1772,12 @@ export class TacticalRenderer {
       ctx.strokeRect(x - r - 3 * px, y - r - 3 * px, (r + 3 * px) * 2, (r + 3 * px) * 2);
     }
     ctx.restore();
+  }
+
+  /** A monument in space, with its owner's name. */
+  private drawMonument(m: MonumentView, snap: SimStateSnapshot, zoom: number): void {
+    if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 48, 0);
+    this.drawLabel(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
   }
 
   /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */

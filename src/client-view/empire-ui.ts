@@ -5,6 +5,7 @@ import { moraleLoss, restingMorale, moraleMult } from '../sim-core/expedition';
 import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
 import { hydrateStarSystem } from '../sim-core/universe';
+import { monumentsHtml } from './monument-ui';
 import { FLEET_ICONS, icon } from './icons';
 import { bindResearchEvents, renderResearchHtml } from './research-ui';
 import { getReserveMax } from '../sim-core/exchange';
@@ -57,7 +58,7 @@ import type {
   SimStateSnapshot,
 } from '../sim-core/types';
 
-export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet';
+export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments';
 
 export interface EmpireUiState {
   tab: EmpireTab;
@@ -66,6 +67,8 @@ export interface EmpireUiState {
   draftName: string;
   editingStructureId: string | null;
   confirmDecommStructId: string | null;
+  /** The system whose monument the player has pressed Take it down for once. */
+  confirmMonument: string | null;
   /** The waiting AI ship the player is choosing cargo from, before it is scrapped. */
   scrapShipId: string | null;
   /** The AI ship the fleet form is choosing a new job for. */
@@ -91,6 +94,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     draftName: 'Frontier Relay Hub',
     editingStructureId: null,
     confirmDecommStructId: null,
+    confirmMonument: null,
     confirmLetGo: null,
     scrapShipId: null,
     jobShipId: null,
@@ -572,6 +576,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       ['build', '5×5 Grid'],
       ['research', `Tech (${snap.unlockedResearch.length}/${RESEARCH_LIST.length})`],
       ['fleet', `Fleet (${snap.fleetShips.length})`],
+      ['monuments', 'Monuments'],
     ] as Array<[EmpireTab, string]>
   )
     .map(
@@ -758,6 +763,8 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const limits = `${unpaid ? `<div class="vw-card"><strong class="text-danger">You cannot pay for all your holdings. Those after your first ${RULES.colony.freeCount} colonies and ${RULES.outpost.freeCount} outposts have stopped until you can.</strong></div>` : ''}
       ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but dig little. A colony grows with what you build in it, and its people sometimes ask you to decide something.</p>`;
     body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
+  } else if (st.tab === 'monuments') {
+    body = monumentsHtml(snap, st.confirmMonument === star.id);
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId
       ? snap.structures.find((s) => s.id === st.editingStructureId && s.systemId === star.id) ?? null
@@ -897,14 +904,27 @@ export function bindEmpireEvents(
   st: EmpireUiState,
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
-  openPlanet: (planetId: string) => void,
+  openPlanet: (planetId: string, monument?: string) => void,
 ): void {
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-space]').forEach((btn) => {
+    btn.addEventListener('click', () => dispatch({ type: 'BUILD_MONUMENT', kind: btn.dataset.monumentSpace! }));
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-colony]').forEach((btn) => {
+    btn.addEventListener('click', () => openPlanet(btn.dataset.planet!, btn.dataset.monumentColony!));
+  });
+  container.querySelector('[data-monument-down]')?.addEventListener('click', () => {
+    const here = snap.currentSystemId;
+    if (st.confirmMonument === here) dispatch({ type: 'REMOVE_MONUMENT' });
+    st.confirmMonument = st.confirmMonument === here ? null : here;
+    rerender();
+  });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       st.tab = btn.dataset.empTab as EmpireTab;
       st.confirmDecommStructId = null;
       st.scrapShipId = null;
       st.jobShipId = null;
+      st.confirmMonument = null;
       rerender();
     });
   });

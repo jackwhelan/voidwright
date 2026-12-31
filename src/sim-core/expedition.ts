@@ -6,6 +6,7 @@ import {
   type PlanetProfile,
   type VaultState,
 } from './planets';
+import type { CaveView, CrewMember } from './crew';
 import type { Building, OutpostState, ProjectState, ResourceId } from './types';
 
 export const KNOW_TERRAIN = 2;
@@ -26,6 +27,19 @@ export interface Expedition {
   site: string | null; // waiting for a choice
   vault: VaultState | null;
   log: string;
+  // The rest is only there on a trip with a crew.
+  crew?: CrewMember[];
+  maxHull?: number;
+  capacity?: number;
+  items?: Record<string, number>; // what is left, in uses for those that have them
+  camps?: number[];
+  stored?: Partial<Record<ResourceId, number>>;
+  goal?: string;
+  done?: number;
+  dug?: number[];
+  flown?: boolean;
+  under?: CaveView | null;
+  waitHours?: number; // while the ship is away
 }
 
 // ---- What the player's screen is told. Hidden ground is left out, not just covered up.
@@ -48,6 +62,7 @@ export interface PlanetInfo {
     stage: number;
     look?: number;
     project?: string;
+    monument?: string;
     name?: string;
     owner?: string;
     people?: number;
@@ -75,6 +90,7 @@ export interface SurfaceSettlement {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectView;
+  monument?: { kind: string; hex: number };
 }
 /** What is left of a colony. */
 export interface SurfaceRuin {
@@ -83,6 +99,7 @@ export interface SurfaceRuin {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectView;
+  monument?: { kind: string; hex: number };
   claim?: number; // days in which only its former owner may settle here
   mine?: boolean; // that is this player
 }
@@ -97,6 +114,7 @@ export interface SurfaceView {
   epoch: number;
   settlements: SurfaceSettlement[];
   ruins?: SurfaceRuin[];
+  noWays?: boolean; // nothing to go down into
   rev: number;
   /** After the first scan. The smallest planets are one region without a name. */
   regions?: { kind: string; name: string }[];

@@ -345,6 +345,31 @@ type Expedition struct {
 	Site     *string            `json:"site"` // waiting for a choice
 	Vault    *VaultState        `json:"vault"`
 	Log      string             `json:"log"`
+
+	// The rest is only for trips with a crew.
+	Crew     []CrewMember       `json:"crew,omitempty"`
+	MaxHull  int                `json:"maxHull,omitempty"`
+	Capacity float64            `json:"capacity,omitempty"`
+	Packed   map[string]int     `json:"packed,omitempty"`
+	Items    map[string]int     `json:"items,omitempty"` // what is left, in uses for those that have them
+	Camps    []int              `json:"camps,omitempty"`
+	Stored   map[ResourceID]int `json:"stored,omitzero"` // at camps and the lander, and safe
+	Goal     string             `json:"goal,omitempty"`
+	Done     int                `json:"done,omitempty"` // towards the goal
+	Dug      []int              `json:"dug,omitempty"`  // deposits drilled
+	Flown    bool               `json:"flown,omitempty"`
+	Trip     int                `json:"trip,omitempty"`
+	Turn     int                `json:"turn,omitempty"` // counts what was left to luck
+	Steps    int                `json:"steps,omitempty"`
+	Under    *CaveState         `json:"under,omitempty"`
+	UntilMs  int64              `json:"untilMs,omitempty"` // how long they wait for a ship that has left
+}
+
+// ExpeditionView is an expedition as its player sees it: what is hidden underground is left out.
+type ExpeditionView struct {
+	Expedition
+	Under     *CaveView `json:"under,omitempty"`
+	WaitHours int       `json:"waitHours,omitempty"` // while the ship is away
 }
 
 type PlanetInfo struct {
@@ -427,6 +452,7 @@ type SurfaceView struct {
 	Epoch       int                    `json:"epoch"`
 	Settlements []SurfaceSettlement    `json:"settlements"`
 	Ruins       []SurfaceRuin          `json:"ruins,omitempty"`
+	NoWays      bool                   `json:"noWays,omitempty"`   // nothing to go down into, as on a gas dwarf
 	Rev         int                    `json:"rev"`                // counts what was sent since the planet was opened
 	Regions     []SurfaceRegion        `json:"regions,omitempty"`  // none before the first scan
 	RegionOf    string                 `json:"regionOf,omitempty"` // a letter for each hex, from 'a'

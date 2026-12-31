@@ -3,10 +3,10 @@
 ## Questions
 
 **Why does my ship keep taking damage?**
-The system's hazard is higher than your ship's rating. Leave, then fit a better shield. See [Hazards](travel.md#hazards).
+The system's hazard is higher than your ship's rating. Leave, then fit a better shield or a [ward](ships.md#wards). See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
-The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you.
+The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
 
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some, and [lone traders](travel.md#lone-traders) sell fuel. If your hold is full, press **Dump** beside something you can spare to make room.
@@ -91,7 +91,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Distress call** | A convoy under attack that you can save for a reward |
 | **DPS** | Damage a second |
 | **Exchange** | The game's own buyer and seller at a market |
-| **H0–H5** | Hazard level of a system, or hazard rating of a ship (up to H3) |
+| **H0–H5** | Hazard level of a system, or hazard rating of a ship (up to H5 with a [ward](ships.md#wards)) |
 | **LY** | Light years |
 | **m³** | Cubic metres of cargo space |
 | **Outpost** | An unmanned mine on a planet |

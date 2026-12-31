@@ -7,7 +7,7 @@ import {
   MODULES,
   RESOURCES,
 } from './catalog';
-import { corePart, fittedParts, flownShip, modulesOf } from './ships';
+import { corePart, fittedParts, flownShip, hazardRating, modulesOf } from './ships';
 import { isRelayLinked } from './empire';
 import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
 import { starById } from './galaxy';
@@ -184,7 +184,7 @@ export function computeShipStats(
     maxFuel: Math.max(fuel, MODULES.tank_t1.fuelCapacity!),
     jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
     scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
-    hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
+    hazardRating: hazardRating(ship),
     miningYieldPerSec: miningYield * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
     miningRange: lasers[0].miningRange! * tuned('miningRange'),
     guns,
@@ -401,6 +401,7 @@ export function estimateMiningFromSnapshot(
   const stats = snap.stats ?? computeShipStats(flownShip(snap.player), snap.player.tuning, snap.unlockedResearch);
   const cargoUsed = snap.cargoUsed ?? computeCargoUsed(snap.player.cargo);
   const res = RESOURCES[ast.resourceId];
+  const perSec = stats.miningYieldPerSec * (res.hidden ? RULES.deepVeins.mineShare : 1);
   const freeVol = Math.max(0, stats.cargoCapacity - cargoUsed);
   const unitsToFillCargo = Math.floor(freeVol / res.volumePerUnit);
   const dist = Math.hypot(ast.x - snap.player.x, ast.y - snap.player.y);
@@ -413,9 +414,9 @@ export function estimateMiningFromSnapshot(
   const secondsToFull =
     unitsToFillCargo <= 0
       ? 0
-      : approachSec + Math.max(0, unitsToFillCargo - remainder) / stats.miningYieldPerSec;
+      : approachSec + Math.max(0, unitsToFillCargo - remainder) / perSec;
   const secondsToDeplete =
-    approachSec + Math.max(0, ast.amount - remainder) / stats.miningYieldPerSec;
+    approachSec + Math.max(0, ast.amount - remainder) / perSec;
 
   return {
     targetId: ast.id,

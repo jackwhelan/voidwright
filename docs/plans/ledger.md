@@ -219,6 +219,16 @@ Jack is not against any of these. They come after expansion, and nobody needs th
 
 Build something that stays on everyone's map: a beacon, a great statue, an orbital ring. Each costs **100,000 cr** and goods worth 50,000, however many a pilot has. A price that rises stops pilots from buying after a few, and [credits then pile up](simulator.md#growth-in-credits). It carries your callsign, needs no upkeep and does nothing else. One to a system. Names come from a list, so nothing needs moderating. In solo they work the same.
 
+#### Monuments as built
+
+Built on 31 December 2026. How they work for players is in [the wiki](../wiki/colonies.md#monuments), the numbers are in `monuments.json` and the rules in `sim/monuments.go`. Chosen by Claude where the plan was silent or is changed:
+
+- **One for each pilot in each system**, not one to a system. Otherwise the first pilot at Cradle Prime would keep everyone else out. At most 6 float in one system, so that it stays readable.
+- **Five designs**, drawn as 3D models in the style of the cities: the same model stands in a colony, or on a platform in space.
+- **A colony of any stage** can have one, on one hex, without using a building place.
+- **Half comes back** when it is taken down, as for a grand project.
+- The list of all monuments goes to every client. With thousands of them, send only those near the pilot.
+
 ### Showing off
 
 Hull paint, engine trails, station styles and titles: from 2,000 to 250,000 cr, bought at any market. Never for real money without asking Jack. Never anything that changes a number.

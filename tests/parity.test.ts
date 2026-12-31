@@ -7,6 +7,8 @@ import recorded from '../server/internal/sim/testdata/parity_expected.json';
 import scenario from '../server/internal/sim/testdata/parity_scenario.json';
 import { BUILDINGS, getBuildingCost, getMoveCost, getRefund, getRoadCost, getStageCost } from '../src/sim-core/buildings';
 import { HULL_LIST, MODULE_LIST, RESOURCE_IDS } from '../src/sim-core/catalog';
+import { CREW_HABITS, CREW_PLACES, crewChoiceCost, crewChoices, crewMoveCost, crewOdds, crewRisk } from '../src/sim-core/crew';
+import type { Expedition } from '../src/sim-core/expedition';
 import { ensureRareOres, generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { landmarksOf } from '../src/sim-core/landmarks';
 import { computeGridUpgradeDeltaCost, computeStructureSalvageRefund, validateModularGrid } from '../src/sim-core/modular';
@@ -19,7 +21,7 @@ import {
   getOutpostUpgradeMaxLevel,
   RESEARCH_LIST,
 } from '../src/sim-core/phase1-catalog';
-import { createProfile, planetSeed } from '../src/sim-core/planets';
+import { createProfile, planetSeed, TERRAIN } from '../src/sim-core/planets';
 import { computeJumpDurationSec, computeShipStats } from '../src/sim-core/queries';
 import { shipsFromModules } from '../src/sim-core/ships';
 import type { ActiveSystemState, GridTileType, SecurityZone, SlotType } from '../src/sim-core/types';
@@ -74,6 +76,7 @@ function readTables(seed: number) {
     const parts = ['armour_t1', 'armour_t3', 'hold_t3', 'thrusters_t2', 'thrusters_t3', 'booster_t2', 'booster_t1', 'armour_t2'];
     const guns = ['weapon_t1', 'missiles_t3', 'railgun_t3', 'weapon_t2', 'lance_t1'];
     stats[`${hull.id} armed`] = computeShipStats({ chassis: hull.id, core: {}, mounts: guns.slice(0, hull.mounts), bays: (hull.bays < 5 ? parts.slice(2) : parts).slice(0, hull.bays) }, { auxiliary: 'aux_plating' });
+    stats[`${hull.id} warded`] = computeShipStats({ chassis: hull.id, core: {}, mounts: guns.slice(0, hull.mounts), bays: ['ward_t2', 'ward_t3'] }, { auxiliary: 'aux_plating' });
   }
   const upgrades: Record<string, number[]> = {};
   for (const track of ['extractor', 'refinery', 'defense'] as const) {
@@ -141,7 +144,19 @@ function readTables(seed: number) {
         }),
     ),
   };
+  const habits = Object.keys(CREW_HABITS);
+  const crew = Object.fromEntries([['geologist', 'engineer', 'medic'], ['guard', 'pilot'], ['medic']].map((roles, n) => {
+    const e = {
+      maxHull: 5, items: { climbing: n % 2 },
+      crew: roles.map((role, i) => ({ id: i, name: '', role, habit: habits[(i + 3 * n) % habits.length], face: 0, trips: 0, skill: 1 + ((i + n) % 3), hurt: n === 0 && i === 2 })),
+    } as unknown as Expedition;
+    return [roles.join(' '), {
+      moves: Object.fromEntries(TERRAIN.map((t) => [t.id, crewMoveCost(e, t)])),
+      choices: Object.fromEntries(Object.keys(CREW_PLACES).map((id) => [id, crewChoices(id).map((c) => [crewOdds(e, c), crewRisk(e, c), crewChoiceCost(e, c)])])),
+    }];
+  }));
   return {
+    crew,
     openMap,
     galaxy,
     landmarks: readLandmarks(seed),

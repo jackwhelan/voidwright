@@ -138,6 +138,17 @@ func (s *Ship) BayEffects() BayEffects {
 	return e
 }
 
+// HazardRating is the shield, the hull and the best ward together. Further wards add nothing.
+func (s *Ship) HazardRating() int {
+	ward := 0
+	for _, id := range s.Bays {
+		if m := Modules[id]; m.Slot == SlotWard {
+			ward = max(ward, m.HazardRating)
+		}
+	}
+	return s.CorePart(SlotShield).HazardRating + Hulls[s.Chassis].InnateHazardRating + ward
+}
+
 // repeated adds up what parts of one kind give, the best in full.
 func repeated(of []float64) float64 {
 	slices.SortFunc(of, func(a, b float64) int { return cmp.Compare(b, a) })

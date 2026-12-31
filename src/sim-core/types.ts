@@ -4,6 +4,7 @@
  */
 
 import type { DroneVariant } from './drones';
+import type { CrewView } from './crew';
 import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
 import type { VaultAction } from './planets';
 
@@ -19,11 +20,15 @@ export type ResourceId =
   | 'data_combat'
   | 'data_precursor'
   | 'hive_core'
+  | 'biosample'
   | 'carbon'
   | 'titanite'
   | 'cobalt'
   | 'iridium'
   | 'thorium'
+  | 'voidglass'
+  | 'chronite'
+  | 'neutronium'
   | 'plate'
   | 'glass'
   | 'coolant'
@@ -77,12 +82,14 @@ export type ResourceId =
   | 'packed_hold_t3'
   | 'packed_armour_t3'
   | 'packed_booster_t3'
-  | 'packed_thrusters_t3';
+  | 'packed_thrusters_t3'
+  | 'packed_ward_t2'
+  | 'packed_ward_t3';
 
 /** The kinds that every ship has something of, if only a free one. */
 export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
-export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters';
+export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
 export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger';
 
@@ -112,6 +119,8 @@ export interface ResourceDef {
   farVein?: [number, number];
   /** How long an empty vein takes to grow back. Without it, a few minutes. */
   refillHours?: number;
+  /** Not on the map that the seed makes: the server places it with its secret. */
+  hidden?: boolean;
   name: string;
   shortName: string;
   volumePerUnit: number;
@@ -756,6 +765,16 @@ export interface Governor {
   agenda?: string[]; // questions of the council that can be held now
 }
 
+/** A monument as everyone sees it. One in a colony has its planet, and no place in space. */
+export interface MonumentView {
+  systemId: string;
+  kind: string;
+  by: string;
+  x: number;
+  y: number;
+  planetId?: string;
+}
+
 /** A grand project, begun or finished. */
 export interface ProjectState {
   kind: string;
@@ -793,6 +812,7 @@ export interface OutpostState {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectState;
+  monument?: { kind: string; hex: number };
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
@@ -902,6 +922,8 @@ export type ResearchId =
   | 'auxiliary_slot'
   | 'signal_triangulation'
   | 'survey_probes'
+  | 'anomaly_mapping'
+  | 'deep_wards'
   | 'quiet_running'
   | 'precursor_overdrive'
   | 'target_analysis'
@@ -952,7 +974,7 @@ export interface LostColony {
   job?: { resourceId?: ResourceId; need: number; done: number; hoursLeft: number };
 }
 
-export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
+export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals' | 'landerSlots' | 'crewRoster' | 'crewCamps';
 
 export interface ResearchDef {
   id: ResearchId;
@@ -1220,6 +1242,21 @@ export interface MilestoneItem {
   done: boolean;
 }
 
+/** What the player knows of one very rare vein: a circle it is somewhere in, then its system, then what it is. */
+export interface DeepReading {
+  id: string;
+  x: number;
+  y: number;
+  /** 0 once the system is known. */
+  radiusLY: number;
+  systemId?: string;
+  /** Known once the player has been there. */
+  resourceId?: ResourceId;
+  /** Units there when they last looked. */
+  left: number;
+  seenAtMs: number;
+}
+
 export interface SimStateSnapshot {
   worldSeed: number;
   simTime: number;
@@ -1279,6 +1316,8 @@ export interface SimStateSnapshot {
   /** The planet map last asked for with VIEW_PLANET. */
   surface: SurfaceView | null;
   expedition: Expedition | null;
+  /** Missing from a server older than crews. */
+  crew?: CrewView;
   /** What the player's colonies and outposts cost an hour. */
   holdings: HoldingCosts;
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
@@ -1290,7 +1329,11 @@ export interface SimStateSnapshot {
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
+  /** Every pilot's. A server from before there were any sends none. */
+  monuments?: MonumentView[];
   board: BountyBoard;
+  /** The very rare veins the player knows of. Older servers do not send them. */
+  readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
 }
 
@@ -1346,6 +1389,9 @@ export type SimCommand =
   | { type: 'START_PROJECT'; outpostId: string; kind: string; hex: number }
   | { type: 'GIVE_TO_PROJECT'; planetId: string; hex: number; resourceId?: ResourceId; units?: number; credits?: number }
   | { type: 'CANCEL_PROJECT'; outpostId: string }
+  /** In space here, or on a hex of a colony here. */
+  | { type: 'BUILD_MONUMENT'; kind: string; outpostId?: string; hex?: number }
+  | { type: 'REMOVE_MONUMENT' }
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
@@ -1360,7 +1406,11 @@ export type SimCommand =
   | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
-  | { type: 'START_EXPEDITION'; planetId: string; hex: number }
+  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string }
+  | { type: 'HIRE_CREW' | 'DISMISS_CREW'; crewId: number }
+  | { type: 'USE_ITEM'; item: string }
+  | { type: 'MOVE_LANDER' }
+  | { type: 'MOVE_CREW'; hex: number }
   | { type: 'MOVE_ROVER'; hex: number }
   | { type: 'RESOLVE_SITE'; choice: number }
   | { type: 'VAULT_ACTION'; action: VaultAction | 'leave'; hex?: number }
@@ -1388,7 +1438,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'project' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

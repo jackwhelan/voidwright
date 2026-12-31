@@ -535,13 +535,14 @@ export function ringOf(star: StarSystemDef): Ring {
 const MAX_ORES = 5;
 
 /**
- * The ores in a system's belts, dearest first. Each has its own roll, which leaves the system's
+ * The ores in a system's belts, dearest first, without the hidden ones. Each has its own roll, which leaves the system's
  * random sequence alone.
  */
 export function oresIn(star: StarSystemDef): ResourceId[] {
   if (star.hasCoreStation) return ['deuterium', 'silicate', 'ferrite'];
   const ring = star.security === 'CORE' ? 'CORE' : ringOf(star);
   const ores = RESOURCE_LIST.filter((def, i) => {
+    if (def.hidden) return false;
     if (star.extraOres?.includes(def.id)) return true;
     const more = star.trait === 'rich' && def.refillHours ? RULES.map.richVeinMult : 1;
     return hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more;
@@ -570,6 +571,9 @@ const SYSTEM_SCALE_SALT = 7719;
 
 const PLANET_COUNT_SALT = 7830;
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/** The name of a planet in any system, from its ID. */
+export const planetName = (starName: string, planetId: string) => `${starName} ${NUMERALS[Number(planetId.slice(planetId.lastIndexOf('-p') + 2))] ?? ''}`.trim();
 
 /** How many planets a system has, from 1 to 10. Cradle Prime has 2. */
 export function planetCount(star: StarSystemDef): number {
