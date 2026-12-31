@@ -171,11 +171,11 @@ About 50 relays are run by the game. You can use them from the start, and each h
 
 | Where | How many | Run by | Toll at each end |
 |---|---|---|---|
-| Core | About 3 | Cradle Authority | 40 cr |
+| Core | About 3 | Cradle Authority | Free |
 | Frontier | 3 | Cradle Authority | 40 cr |
 | Deep Void near the Core | 7 | Deepway Company | 90 cr |
-| Further into the Deep Void | About 15 | Deepway Company | 90 cr |
-| Outer arms | About 15 | The Far Lanterns | 200 cr |
+| Further into the Deep Void | About 15 | Deepway Company | 90 cr, or 200 cr at hazard 4 or 5 |
+| Outer arms | About 15 | The Far Lanterns | 200 cr, or 90 cr at hazard 2 or 3 |
 | Far reaches | About 10 | The Far Lanterns | 200 cr |
 
 - Those near the Core are all joined to Cradle. Most of the others stand alone, until someone builds the relays between.

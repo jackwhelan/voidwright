@@ -129,6 +129,9 @@ func (w *World) PlaceNPCs() {
 func (w *World) placeRelayLocked(id, name string, star catalog.StarSystemDef, owner catalog.NPCOwner) {
 	hazard := w.hazardLocked(star.ID)
 	st := catalog.SharedModularStructure{OwnerID: owner.ID, OwnerCallsign: owner.Name, AccessMode: catalog.AccessPublic, TollCredits: catalog.NPCs.TollByHazard[hazard]}
+	if star.Security == catalog.SecurityCore {
+		st.TollCredits = 0 // new pilots cannot spare it, and their own drive reaches these systems
+	}
 	st.ID, st.Name, st.SystemID, st.RelayRangeLY = id, name, star.ID, relayRange(true)
 	st.X, st.Y = w.stationSiteLocked(star.ID)
 	st.Storage = map[catalog.ResourceID]int{}
@@ -142,6 +145,12 @@ func (w *World) placeRelayLocked(id, name string, star catalog.StarSystemDef, ow
 	st.HasJumpRelay, st.HasMarket, st.HasShipyard = v.HasJumpRelay, v.HasMarket, v.HasShipyard
 	st.MaxShield, st.Shield, st.TurretDPS, st.StorageCapacity = v.MaxShield, v.MaxShield, v.TurretDPS, v.StorageCapacity
 	w.sharedStructures = append(w.sharedStructures, st)
+	// It may have moved since the world was last open, if a player's station has gone or come.
+	for _, ps := range w.players {
+		if at := ps.Player.DockedStationID; at != nil && *at == id {
+			ps.Player.X, ps.Player.Y = st.X, st.Y
+		}
+	}
 }
 
 func (w *World) hazardLocked(sysID string) int {

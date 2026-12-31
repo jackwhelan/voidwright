@@ -148,7 +148,11 @@ func TestNPCRelays(t *testing.T) {
 			star := w.stars[st.SystemID]
 			zones[zoneOf[star.ID]]++
 			names[st.Name] = true
-			if !st.HasJumpRelay || !st.HasMarket || st.TollCredits != catalog.NPCs.TollByHazard[star.HazardLevel] || w.landmarks.Sites[star.ID] != "" {
+			toll := catalog.NPCs.TollByHazard[star.HazardLevel]
+			if star.Security == catalog.SecurityCore {
+				toll = 0
+			}
+			if !st.HasJumpRelay || !st.HasMarket || st.TollCredits != toll || w.landmarks.Sites[star.ID] != "" {
 				t.Errorf("a relay at hazard %d: %+v", star.HazardLevel, st)
 			}
 		}
@@ -168,5 +172,22 @@ func TestNPCRelays(t *testing.T) {
 		if again := place(seed); !reflect.DeepEqual(again.sharedStructures, w.sharedStructures) {
 			t.Error("the relays moved")
 		}
+	}
+}
+
+// A relay's spot depends on the stations already there, so a docked pilot goes with it.
+func TestPilotsStayWithAMovedRelay(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	w.PlaceNPCs()
+	st := w.sharedStructures[0]
+	w.sharedStructures = nil
+	if _, err := w.RegisterNewPlayer("p1", "Pilot"); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p1"]
+	ps.Player.DockedStationID, ps.Player.X, ps.Player.Y = &st.ID, 1, 2
+	w.PlaceNPCs()
+	if ps.Player.X != st.X || ps.Player.Y != st.Y {
+		t.Errorf("the pilot is at %v, %v and the relay at %v, %v", ps.Player.X, ps.Player.Y, st.X, st.Y)
 	}
 }
