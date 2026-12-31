@@ -219,6 +219,9 @@ func TestGrandProjectOutlivesItsOwner(t *testing.T) {
 	planetID := op.PlanetID
 	op.Project.Helpers = []catalog.RelayHelper{{ID: "helper", Name: "Helper"}}
 	l := w.releaseColonyLocked(ps, 0, ps.ID)
+	if w.renameProjectHelperLocked("helper", "helper", "Pilot-1"); l.Colony.Project.Helpers[0].Name != "Pilot-1" {
+		t.Error("a helper keeps a name that was taken away")
+	}
 	w.townsDirty = false
 	if w.forgetProjectHelperLocked("helper"); !w.townsDirty || l.Colony.Project.Helpers[0].ID != "" {
 		t.Error("a helper who left is still saved with the town")

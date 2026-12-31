@@ -286,6 +286,10 @@ func (w *World) liftGoodsLocked(ps *PlayerSession, op *catalog.OutpostState, dt 
 
 // forgetProjectHelperLocked leaves nothing of a deleted player on projects, theirs or not.
 func (w *World) forgetProjectHelperLocked(id string) {
+	w.renameProjectHelperLocked(id, "", store.FormerPilot)
+}
+
+func (w *World) renameProjectHelperLocked(id, newID, name string) {
 	forget := func(p *catalog.Project) bool {
 		if p == nil {
 			return false
@@ -294,7 +298,7 @@ func (w *World) forgetProjectHelperLocked(id string) {
 		if at < 0 {
 			return false
 		}
-		p.Helpers[at].ID, p.Helpers[at].Name = "", store.FormerPilot
+		p.Helpers[at].ID, p.Helpers[at].Name = newID, name
 		return true
 	}
 	for _, ps := range w.players {

@@ -474,6 +474,7 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 	if helped {
 		w.saveLandmarksLocked()
 	}
+	w.renameProjectHelperLocked(id, id, to)
 	for _, t := range w.towns {
 		for i := range t.Founders {
 			for j := range t.Founders[i].By {
