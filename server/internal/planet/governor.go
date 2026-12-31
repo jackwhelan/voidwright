@@ -61,16 +61,20 @@ func StepGovernor(op *catalog.OutpostState, p *Profile, days float64) string {
 	g.Since += days
 	g.Served += days
 	who := g.Name + " on " + op.PlanetName
+	late := before <= def.EveryDays && g.Since > def.EveryDays && (def.TrustStep > 0 || def.LateStep > 0)
+	if late && def.TrustStep > 0 {
+		g.Missed, g.Trust = true, 0
+	}
+	// A release may drop questions that somebody was about to answer.
+	if slices.ContainsFunc(g.Agenda, func(id string) bool { return catalog.Councils[id].ID == "" }) {
+		g.Agenda = nil
+	}
 	switch {
 	case Unrest(op) && !restless:
 		return "Unrest on " + op.PlanetName + ": the mines and Labs have stopped. Hold a council with " + g.Name + "."
 	case Asleep(op) && !asleep:
 		return "Nobody moves to " + op.PlanetName + " any more. Hold a council with " + g.Name + "."
-	case before <= def.EveryDays && g.Since > def.EveryDays && (def.TrustStep > 0 || def.LateStep > 0):
-		g.Missed = def.TrustStep > 0
-		if g.Missed {
-			g.Trust = 0
-		}
+	case late:
 		return who + " waited for you in vain, and the colony earns less for it. Hold the council soon."
 	case len(g.Agenda) == 0 && g.Since >= def.EveryDays/2:
 		g.Agenda = agenda(op, p)
@@ -150,13 +154,14 @@ func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result
 		}
 		op.Storage[most] -= ore
 	}
-	r, boost := Result{Severity: "success"}, 0
+	r, boost, boosts := Result{Severity: "success"}, 0, false
 	for i, id := range g.Agenda {
 		c := catalog.Councils[id].Choices[choices[i]]
 		op.Morale = math.Max(0, math.Min(100, op.Morale+c.Morale))
 		op.Population = math.Max(1, op.Population*(100+c.Population)/100)
 		op.Storage[catalog.ResourceData] += c.Data
 		boost += c.Boost
+		boosts = boosts || c.Boost != 0
 		if i > 0 {
 			r.Message += " "
 		}
@@ -165,8 +170,11 @@ func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result
 	if op.Storage[catalog.ResourceData] == 0 {
 		delete(op.Storage, catalog.ResourceData)
 	}
-	if boost != 0 {
+	if boosts { // in place of any that is running
 		op.BoostPercent, op.BoostSec = boost, catalog.Governors.BoostDays*daySec
+	}
+	if op.BoostPercent == 0 {
+		op.BoostSec = 0
 	}
 	def := catalog.GovernorTypes[g.Type]
 	switch {

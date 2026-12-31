@@ -10,7 +10,7 @@ On 31 December 2026, with the numbers below. All of these are Claude's choices:
 
 - **One governor for each colony, not each province**, because there are no provinces yet. At most 3 colonies can have a Tycoon.
 - **Nothing can be lost.** Condition and maintenance parts come with [maintenance](maintenance.md). Until then a Tycoon's unrest starts 13 days after the last council, when condition would have reached 50, and one council ends it at once.
-- **A council is two questions out of 18.** Four of them come up only when something is wrong: supplies missing, low morale, too few homes or too few workers. Three are only for Tycoons and three only for Caretakers. None comes back within three councils. Every effect is certain and shown.
+- **A council is two questions out of 18.** Four of them come up only when something is wrong: supplies missing, low morale, too few homes or too few workers. Three are only for Tycoons and three only for Caretakers. None comes back within two councils. Every effect is certain and shown.
 - **A Steward needs three colonies, but can run any of them.** One stays at -15% at worst.
 - **A Caretaker is free**, and can take over at any time. This stands in for "I'm going away", which matters once colonies can be lost.
 - **Wages pay the governor**, so a colony too small to pay 40 cr an hour pays what it has.

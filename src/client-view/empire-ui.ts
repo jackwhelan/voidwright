@@ -238,6 +238,7 @@ function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: Empire
             c.boost && `${signed(c.boost, '%')} mine output for ${span(GOVERNORS.boostDays)}`, c.data && `${signed(c.data)} Survey Data`].filter(Boolean).join(', ');
           return `<button type="button" class="vw-btn vw-btn-${chosen[i] === k ? 'accent' : 'ghost'} vw-council-choice" aria-pressed="${chosen[i] === k}" data-emp-council="${id}" data-question="${i}" data-choice="${k}">${chosen[i] === k ? '✓ ' : ''}${escapeHtml(c.label)}${price ? ` (${price})` : ''}<small>${does}</small></button>`;
         }).join('')}`).join('')}
+        ${op.boostSec > 0 && picked.some((c) => c.boost) ? row(`This replaces the ${signed(op.boostPercent, '%')} mine output that is running.`) : ''}
         <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-hold="${id}" ${picked.length < agenda.length || short ? 'disabled' : ''}>${
           picked.length < agenda.length ? 'Choose an answer to each' : short ? `You need ${cost}` : `Close the council${cost ? ` (${cost})` : ''}`}</button></div>`;
     }
@@ -897,6 +898,7 @@ export function bindEmpireEvents(
       const op = snap.outposts.find((o) => o.id === btn.dataset.empHold);
       if (!op) return;
       dispatch({ type: 'HOLD_COUNCIL', outpostId: op.id, choices: councilChoices(op, st) });
+      delete st.council[op.id]; // the same questions may come back one day
       rerender();
     });
   });

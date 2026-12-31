@@ -128,6 +128,24 @@ func TestGovernors(t *testing.T) {
 	}
 }
 
+func TestCouncilsAfterLongStepsAndNewReleases(t *testing.T) {
+	w, _, op, _ := town(t)
+	p := w.planetLocked(op.PlanetID).profile
+	op.Governor = &catalog.Governor{Type: "tycoon", Trust: 20, Agenda: []string{"gone", "seam"}}
+	planet.StepGovernor(op, p, 14)
+	if !op.Governor.Missed || op.Governor.Trust != 0 {
+		t.Errorf("one long step forgot that the council was late: %+v", op.Governor)
+	}
+	if planet.StepGovernor(op, p, 0.01); len(op.Governor.Agenda) != 2 || slices.Contains(op.Governor.Agenda, "gone") {
+		t.Errorf("still asks %v", op.Governor.Agenda)
+	}
+	op.BoostPercent, op.BoostSec = 35, 1000
+	op.Governor.Agenda = []string{"night_shift", "rival"} // +15 and -15
+	if r := planet.HoldCouncil(op, []int{0, 1}, testDay); r.Err != "" || op.BoostSec != 0 {
+		t.Errorf("%v, the old boost still runs: %d", r.Err, op.BoostPercent)
+	}
+}
+
 func TestStewardsLoseMarginSlowly(t *testing.T) {
 	op := &catalog.OutpostState{Governor: &catalog.Governor{Type: "steward"}}
 	for since, want := range map[float64]int{0: 0, 7: 0, 7.5: -5, 14.5: -10, 100: -15} {

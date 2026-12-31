@@ -277,9 +277,9 @@ A governor runs a colony for you. Instead of events every few hours, they ask yo
 | To appoint one | 1,000 cr | 1,000 cr | Free |
 | How many | 3 | Any | Any |
 
-Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Each is also paid 40 cr an hour out of the colony's wages.
+Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Each is also paid 40 cr an hour out of the colony's wages. A colony of under about 1,000 people doesn't earn that much, so its wages stop, but you never pay on top.
 
-- **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Pick an answer to each question and press **Close the council**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free.
+- **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Pick an answer to each question and press **Close the council**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free. A change in mine output lasts 2 days and replaces one that is still running.
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
