@@ -215,7 +215,10 @@ export class PlanetScreen {
       if (view && !rover && op?.hex !== undefined) this.goTo(op.hex, view.width, 24);
       else if (view && rover && !rover.vault && !rover.under) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
     }
-    if (view && rover && !rover.vault && !rover.under && rover.hex !== this.lastRoverHex) this.centerOn(rover.hex, view.width);
+    if (view && rover && !rover.vault && !rover.under && rover.hex !== this.lastRoverHex) {
+      if (this.lastRoverHex < 0) this.goTo(rover.hex, view.width, Math.max(20, this.cam.size)); // just landed
+      else this.centerOn(rover.hex, view.width);
+    }
     this.lastRoverHex = rover?.hex ?? -1;
     this.el('planet-title').textContent = planet.name;
     this.el('planet-sub').textContent = `${planetSize(planet.radius)} planet. ${getWorldNote(snap.planetInfo?.[planet.id]?.world ?? planet.classification)}`;
@@ -557,7 +560,7 @@ export class PlanetScreen {
     if (this.pack && snap.crew) {
       const t = ground(v.tiles[this.pack.hex]);
       const flat = 'rough' in t ? t.rough === 'L' : v.tiles[this.pack.hex] === 'L';
-      return news + (flat ? '' : '<p class="vw-muted-note text-amber">Too rough to land there. Tap flatter ground.</p>') + packHtml(snap, snap.crew, v, this.pack, this.letGo);
+      return (flat ? '' : '<p class="vw-muted-note text-amber">Too rough to land there. Tap flatter ground.</p>') + packHtml(snap, snap.crew, v, this.pack, this.letGo, news);
     }
     const founds = op && op.hex === undefined;
     if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
@@ -1244,19 +1247,19 @@ export class PlanetScreen {
       return;
     }
 
-    const people = (x: number, y: number) => {
+    const people = (x: number, y: number, r = size) => {
       for (const [i, color] of ['#e5a445', '#4cc9c0', '#5bbd86'].slice(0, e?.crew?.length ?? 3).entries()) {
-        const at = x + (i - 1) * size * 0.36;
+        const at = x + (i - 1) * r * 0.36;
         ctx.fillStyle = color;
         ctx.strokeStyle = '#06131c';
-        ctx.lineWidth = Math.max(1, size * 0.07);
+        ctx.lineWidth = Math.max(1, r * 0.07);
         ctx.beginPath();
-        ctx.arc(at, y + size * 0.36, size * 0.2, Math.PI, 0);
-        ctx.lineTo(at - size * 0.2, y + size * 0.36);
+        ctx.arc(at, y + r * 0.36, r * 0.2, Math.PI, 0);
+        ctx.lineTo(at - r * 0.2, y + r * 0.36);
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(at, y - size * 0.02, size * 0.17, 0, Math.PI * 2);
+        ctx.arc(at, y - r * 0.02, r * 0.17, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
@@ -1308,7 +1311,7 @@ export class PlanetScreen {
         if (near.has(hex) && t !== '#') ring(x, y, 'rgba(76,201,192,0.55)', 1.5);
         if (way.has(hex)) ring(x, y, 'rgba(230,237,243,0.6)', 1.5);
         if (u.creatures.includes(hex)) glyph(x, y, '✱', '#e05a4f', 1.3);
-        if (hex === u.hex) people(x, y);
+        if (hex === u.hex) people(x, y - size * 0.05, size * 1.35);
       });
       return;
     }
@@ -1451,10 +1454,10 @@ export class PlanetScreen {
 
 /** Rock, floor and slow ground. */
 const CAVE_COLORS: Record<string, [string, string, string]> = {
-  cave: ['#141c26', '#36465a', '#4a4238'],
-  mine: ['#1a1510', '#4a4032', '#3d4a2c'],
-  tube: ['#1c0f0c', '#4a302a', '#8a3a1c'],
-  hall: ['#0d1a1c', '#23474a', '#23474a'],
+  cave: ['#1a2532', '#43566e', '#5a4f41'],
+  mine: ['#241d15', '#5c4f3d', '#4b5c34'],
+  tube: ['#2a1612', '#5c3d35', '#a0441f'],
+  hall: ['#12262a', '#2d5a5e', '#2d5a5e'],
 };
 const CAVE_MARKS: Record<string, [string, string]> = {
   f: ['!', '#ffd98a'], a: ['+', '#7fe3dc'], c: ['●', '#4cc9c0'], X: ['◆', '#e5a445'], D: ['▮', '#ff9d92'], E: ['▲', '#8ff0b7'], '>': ['▼', '#e6edf3'],

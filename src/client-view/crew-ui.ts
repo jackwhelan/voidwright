@@ -94,7 +94,7 @@ export interface PackDraft extends CrewPack {
 /** The number on the ground button while a crew waits, or ''. */
 export const waitText = (e: Expedition) => (e.waitHours ? (e.waitHours > 48 ? `${Math.floor(e.waitHours / 24)} days` : `${e.waitHours} h`) : '');
 
-export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView, d: PackDraft, letGo: number): string {
+export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView, d: PackDraft, letGo: number, news: string): string {
   const { credits } = snap.player;
   const here = snap.warehouses[snap.currentSystemId] ?? {};
   const cost = packCost(view, d, (id) => (snap.player.cargo[id] ?? 0) + (here[id] ?? 0));
@@ -135,9 +135,10 @@ export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView,
       <div class="vw-btn-row">${btn('packforme', 'Pack for me')}${last ? btn('again', 'Same as last time') : ''}</div>
       <details data-keep="gear"><summary class="vw-mono-dim">Choose yourself</summary>${items}</details>
       <div class="vw-mono-dim">${cost.credits ? `${cost.credits.toLocaleString()} cr for what you lack${cost.lacking.length ? `, with ${cost.lacking.map(([id, n]) => `${n} ${RESOURCES[id].name}`).join(' and ')} at twice their value` : ''}.` : 'You have all of it.'} Unused equipment comes home.</div>
-      <div class="vw-btn-row">${btn('crewland', cost.credits ? `Land here (${cost.credits.toLocaleString()} cr)` : 'Land here', 'accent', Boolean(why))}</div>${why ? `<div class="vw-mono-dim text-amber">${why}</div>` : ''}</div>
+    </div>
     <details class="vw-card" data-keep="hire"><summary class="vw-card-title">Hire (${view.candidates.length} today)</summary>${hire}</details>
-    <details class="vw-card" data-keep="about"><summary class="vw-card-title">Your crew</summary>${about}${view.memorial?.length ? `<div class="vw-mono-dim">Remembered: ${view.memorial.map(escapeHtml).join('; ')}.</div>` : ''}</details>` : ''}`;
+    <details class="vw-card" data-keep="about"><summary class="vw-card-title">Your crew</summary>${about}${view.memorial?.length ? `<div class="vw-mono-dim">Remembered: ${view.memorial.map(escapeHtml).join('; ')}.</div>` : ''}</details>
+    <div class="vw-pack-go">${btn('crewland', cost.credits ? `Land here (${cost.credits.toLocaleString()} cr)` : 'Land here', 'accent', Boolean(why))}${why ? `<span class="vw-mono-dim text-amber">${why}</span>` : ''}</div>` : ''}${news}`;
 }
 
 const hullText = (e: Expedition) => `<span class="vw-mono-dim">HULL ${'■'.repeat(Math.max(0, e.hull))}${'□'.repeat(Math.max(0, (e.maxHull ?? PLANET_RULES.rover.hull) - e.hull))}</span>`;

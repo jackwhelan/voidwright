@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -71,6 +72,11 @@ func newCrewMember(seed string, id int, role string) catalog.CrewMember {
 	name := d.Names.First[rng.Int(0, len(d.Names.First)-1)] + " " + d.Names.Last[rng.Int(0, len(d.Names.Last)-1)]
 	return catalog.CrewMember{ID: id, Name: name, Role: role, Habit: d.Habits[rng.Int(0, len(d.Habits)-1)].ID,
 		Face: uint32(rng.Int(0, 1<<30)), Skill: 1}
+}
+
+func firstName(m catalog.CrewMember) string {
+	first, _, _ := strings.Cut(m.Name, " ")
+	return first
 }
 
 func (w *World) crewViewLocked(ps *PlayerSession) *catalog.CrewView {
@@ -360,6 +366,9 @@ func giveCrewLocked(ps *PlayerSession) {
 	for i, role := range catalog.Expeditions.Roles {
 		if !slices.ContainsFunc(ps.Crew.Members, func(m catalog.CrewMember) bool { return m.Role == role.ID }) {
 			m := newCrewMember(ps.ID+":tried:"+role.ID, i+1, role.ID)
+			for n := 0; slices.ContainsFunc(ps.Crew.Members, func(o catalog.CrewMember) bool { return firstName(o) == firstName(m) }); n++ {
+				m = newCrewMember(fmt.Sprintf("%s:tried:%s:%d", ps.ID, role.ID, n), i+1, role.ID)
+			}
 			m.Skill, m.Trips = 2, r.SkillTrips[0]
 			ps.Crew.Members = append(ps.Crew.Members, m)
 		}
