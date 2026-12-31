@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -89,12 +90,16 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	return nil
 }
 
-// ageLostLocked makes it longer ago that colonies were lost.
+// ageLostLocked makes it longer ago that colonies were lost, and that those run by NPCs were supplied.
 func (w *World) ageLostLocked(days int64) {
 	for _, l := range w.lost {
 		l.AtMs -= days * dayMs
 	}
 	w.saveLostLocked()
+	for _, t := range w.towns {
+		t.AtMs -= days * dayMs
+	}
+	w.stepTownsLocked(math.MaxInt)
 }
 
 func (w *World) giveEverythingLocked(ps *PlayerSession) {
