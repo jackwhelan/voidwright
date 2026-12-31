@@ -29,7 +29,9 @@ describe('PWA, Capacitor, Audio & sim-core hygiene', () => {
     expect(swSource).toContain("url.pathname.startsWith('/api/')");
     expect(swSource).toContain("url.pathname === '/ws'");
     expect(swSource).toContain("event.request.mode === 'navigate'");
+    // vite.config.ts replaces these two lines.
     expect(swSource).toContain('const BUILD_ASSETS = [];');
+    expect(swSource).toContain("const BUILD = '';");
   });
 
   it('capacitor.config.json is valid and points to dist/ with HTTPS scheme', () => {
