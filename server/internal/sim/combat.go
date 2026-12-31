@@ -751,6 +751,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	}
 	home := w.stars[catalog.CoreHomeSystemID]
 	station := w.ensureSystem(home.ID).State.Stations[0]
+	pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
 	switch {
 	case inCore:
 		w.pushEvent(ps, "warn", fmt.Sprintf("Hull critical in Core (%s). Emergency Core Tow recovered your ship & cargo.", source))
@@ -759,8 +760,11 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s reprinted your hull & fittings at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, station.Name))
 		p.InsuranceTier = catalog.InsuranceNone
+	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0 && pay == 0:
+		loseShip(p)
+		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! It had no value, so you keep your %s. You are in your %s at %s. Cargo left in your wreck!",
+			lostIn.Name, source, policy.Name, catalog.Hulls[catalog.HullVesper].Name, station.Name))
 	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0:
-		pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
 		loseShip(p)
 		p.Credits += pay
 		p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec = catalog.InsuranceNone, 0, catalog.Rules.Insurance.ClaimHours*3600

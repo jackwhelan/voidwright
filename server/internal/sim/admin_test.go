@@ -37,6 +37,12 @@ func TestOperatorGiftsLast(t *testing.T) {
 	before := w.players["p1"].Player.Cargo[catalog.ResourceFerrite]
 	for _, it := range catalog.Items() {
 		_, err := w.GrantItem("ACE", it.ID, 1)
+		if catalog.IsStarter(it.ID) || it.ID == string(catalog.HullVesper) {
+			if err == nil {
+				t.Errorf("gave a second free %s", it.ID)
+			}
+			continue
+		}
 		if err != nil {
 			t.Errorf("%s: %v", it.ID, err)
 		}

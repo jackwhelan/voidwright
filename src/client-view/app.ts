@@ -3455,7 +3455,7 @@ export class VoidwrightApp {
       const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
       const refocus = keepFocus(content);
       settleTrial(p, this.fitting);
-      content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap);
+      content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
       const sheet = content.querySelector('.vw-yard-sheet-body');
       if (sheet) sheet.scrollTop = scrolled;
       refocus();

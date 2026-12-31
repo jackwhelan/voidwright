@@ -283,3 +283,35 @@ func TestAnUnpackedWeaponWithoutAMountBecomesASpare(t *testing.T) {
 		t.Fatalf("spares %v, events %v", p.Parts, ps.Events)
 	}
 }
+
+func TestSavesFromOtherVersionsAreSafe(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	p.ShipID = addShip(p, "frigate_of_tomorrow")
+	p.Flown().Core[catalog.SlotDrive] = "drive_t2"
+	unknown := p.ShipID
+	if loadShips(p); p.HullID != catalog.HullVesper || p.ShipByID(unknown) == nil || count(p, "drive_t2") != 1 {
+		t.Fatalf("flying %s, ships %+v", p.HullID, p.Ships)
+	}
+	if err := w.boardShipLocked(ps, unknown, false); err == nil {
+		t.Fatal("boarded a ship this version does not know")
+	}
+	old := catalog.PlayerState{HullID: "gone", Equipped: map[catalog.ModuleSlot]string{catalog.SlotDrive: "drive_t2"}, OwnedModules: []string{"drive_t2"}}
+	if loadShips(&old); old.HullID != catalog.HullVesper || count(&old, "drive_t2") != 1 {
+		t.Fatalf("lost the drive: %+v", old.Ships)
+	}
+	p.Hull = math.NaN()
+	if _, _, err := w.marshalPlayerState(ps); err == nil {
+		t.Fatal("a state that cannot be written was not reported")
+	}
+}
+
+func TestAShipWithoutValueDoesNotUseUpAPolicy(t *testing.T) {
+	w, ps, _ := duel(t, 200)
+	p := &ps.Player
+	p.InsuranceTier, p.InsuredFor = catalog.InsuranceUnchartedVoid, 2741
+	w.damagePlayerLocked(ps, 1e6, "test")
+	if p.InsuranceTier != catalog.InsuranceUnchartedVoid || p.InsuredFor != 2741 || p.ClaimWaitSec != 0 {
+		t.Fatalf("left with %s for %d, waiting %.0f s", p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec)
+	}
+}

@@ -83,9 +83,18 @@ function trialOf(state: FittingState, ship: Ship): Ship | null {
   return t && t.id === ship.id && t.chassis === ship.chassis && !sameLayout(t, ship) ? t : null;
 }
 
-/** Forgets a tried layout that is now fitted, or was for another ship. Call it before drawing. */
+/** Forgets a tried layout that is now fitted, or was for another ship, and a picked slot that this ship lacks. Call it before drawing. */
 export function settleTrial(p: PlayerState, state: FittingState): void {
-  state.trial = trialOf(state, flownShip(p));
+  const ship = flownShip(p);
+  state.trial = trialOf(state, ship);
+  state.picked = placesOf(ship).find((x) => x.slot === state.picked?.slot && x.index === state.picked.index) ?? null;
+}
+
+/** The ship with a part in a place. An upgrade uses up the module it is made from, which may be in another place on it. */
+function withNew(p: PlayerState, ship: Ship, at: PartPlace, m: ModuleDef): Ship {
+  const used = m.from && !p.parts[m.id] && !shipWith(p, m.id, ship.id) && !p.parts[m.from];
+  const old = used && partAt(ship, at) !== m.from ? placesOf(ship).find((x) => partAt(ship, x) === m.from) : undefined;
+  return withPart(old ? withPart(ship, old, '') : ship, at, m.id);
 }
 
 /** The spares that are left while a layout is tried, with what it takes off the ship. */
@@ -124,6 +133,9 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const button = (act: string, text: string, kind: string, on = true) =>
     `<button type="button" class="vw-btn vw-btn-xs ${kind}" data-part-act="${act}" data-part-id="${escapeHtml(m.id)}" ${on ? '' : 'disabled'}>${escapeHtml(text)}</button>`;
   const tryIt = button('try', 'Try It', 'vw-btn-ghost');
+  const get = m.builtOnly
+    ? button('make', 'Make in Workshop', 'vw-btn-amber')
+    : button('buy', `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
   const actions = fitted
     ? button(trying ? 'try-off' : 'off', 'Take Off', 'vw-btn-ghost')
     : trying
@@ -131,9 +143,9 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
       : spare > 0
         ? button('fit', 'Fit', 'vw-btn-accent') + tryIt
         : other
-          ? button('fit', `Move from ${shipName(p, other)}`, 'vw-btn-accent') + tryIt
-          : (m.builtOnly ? button('make', 'Make in Workshop', 'vw-btn-amber') : button('buy', `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy)) + tryIt;
-  const changes = fitted ? [] : statChanges(statsWith(snap, ship), statsWith(snap, withPart(ship, at, m.id))).filter((c) => c.way);
+          ? button('fit', `Move from ${shipName(p, other)}`, 'vw-btn-accent') + get + tryIt
+          : get + tryIt;
+  const changes = fitted ? [] : statChanges(statsWith(snap, ship), statsWith(snap, trying ? withPart(ship, at, m.id) : withNew(p, ship, at, m))).filter((c) => c.way);
   return `
     <div class="vw-item-card ${fitted ? 'equipped' : ''}" data-part-card="${escapeHtml(m.id)}">
       <div>
@@ -142,7 +154,7 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
         ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
         ${changes.length > 0 ? `<div class="vw-stat-changes">${changes.map((c) => `<span>${c.name} ${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong></span>`).join('')}</div>` : fitted ? '' : '<p class="vw-item-desc">Changes nothing on this ship.</p>'}
-        ${from && !fitted && !spare && !other ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
+        ${from && !fitted && !spare ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
       </div>
       <div class="vw-part-actions">${actions}</div>
     </div>`;
@@ -369,7 +381,8 @@ export function paintYard(art: Art): void {
 export function renderHangarHtml(snap: SimStateSnapshot): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
-  const own = p.ships.map((ship) => {
+  // A newer server may know ships that this version does not.
+  const own = p.ships.filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const flying = ship.id === p.shipId;
     const hull = flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
