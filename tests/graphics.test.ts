@@ -4,6 +4,7 @@ import { damageLevel, idNumber, lightDrift, QUALITY } from '../src/client-view/a
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
+import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
@@ -30,6 +31,29 @@ describe('pictures', () => {
     expect(idNumber('core-0', 1)).toBe(idNumber('core-0', 1));
     expect(idNumber('core-0', 1)).not.toBe(idNumber('core-0', 2));
     expect(QUALITY.low.maxPx).toBeLessThan(QUALITY.high.maxPx);
+  });
+});
+
+describe('the look of a ship', () => {
+  it('shows each part in its own slot, and what the slots of every hull are for', () => {
+    expect(lookOf({ mounts: ['mining_t3', '', 'weapon_t2'], bays: ['tank_t2', '', '', 'tank_t3', ''] })).toBe('502|20020');
+    expect(lookNumbers('kestrel', '502|20020')).toEqual({ mounts: [5, 0, 2, 0, 0], bays: [2, 0, 0, 2, 0, 0] });
+    // A part from a newer server must not break the picture.
+    expect(lookOf({ mounts: ['unknown'], bays: [] })).toBe('0|');
+    for (const hull of Object.values(HULLS)) {
+      const source = shaderSource('object', OBJECT_KINDS.indexOf(hull.id));
+      const used = (list: string) => new Set([...source.matchAll(new RegExp(`${list}\\[(\\d)\\](?!;)`, 'g'))].map((m) => Number(m[1])));
+      expect([used('FM').size, used('FB').size], hull.id).toEqual([hull.mounts, hull.bays]);
+      expect([PART_SPOTS[hull.id].mounts.length, PART_SPOTS[hull.id].bays.length], hull.id).toEqual([hull.mounts, hull.bays]);
+    }
+  });
+
+  it('fits 20 different ships in view into the picture memory, turning all the way round', () => {
+    for (const q of Object.values(QUALITY)) {
+      const px = 39 * (3.1 / 2.6) * 0.92 * q.dpr;
+      const size = [48, 72, 108].find((s) => s >= px * 0.92)!;
+      expect((20 * q.headings * size * size * 4) / 1024 / 1024).toBeLessThan(q.cacheMb);
+    }
   });
 });
 

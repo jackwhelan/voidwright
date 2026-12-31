@@ -920,6 +920,9 @@ type RemotePeerState struct {
 	MaxHull         float64 `json:"maxHull"`
 	DockedStationID *string `json:"dockedStationId"`
 	FactionID       string  `json:"factionId,omitempty"`
+	// What shows on the ship. The lists belong to the pilot, so copy them to keep them.
+	Mounts []string `json:"mounts"`
+	Bays   []string `json:"bays"`
 }
 
 type SystemDiscovery struct {

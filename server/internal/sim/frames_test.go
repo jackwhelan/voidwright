@@ -328,6 +328,30 @@ func TestOrdersShowInTheNextFrame(t *testing.T) {
 	}
 }
 
+func TestOthersSeeARefit(t *testing.T) {
+	w := crowd(t, 2)
+	c := &frameClient{feed: Feed{PlayerID: "pilot-0"}}
+	see := func() (bool, []any) {
+		w.BeginFrame()
+		f := c.apply(t, w.EncodeFrame(&c.feed))
+		for _, p := range c.peers {
+			if p["playerId"] == "pilot-1" {
+				return len(f.Sys.Peers.Join) > 0, p["mounts"].([]any)
+			}
+		}
+		t.Fatal("the other ship is missing")
+		return false, nil
+	}
+	see()
+	if again, _ := see(); again {
+		t.Fatal("a ship that did not change was described again")
+	}
+	fitForTest(&w.players["pilot-1"].Player, "lance_t2")
+	if again, mounts := see(); !again || mounts[0] != "lance_t2" {
+		t.Fatalf("after a refit others see %v", mounts)
+	}
+}
+
 func BenchmarkCrowd(b *testing.B) {
 	for _, n := range []int{10, 100, 200} {
 		b.Run(fmt.Sprint(n), func(b *testing.B) {

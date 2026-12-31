@@ -71,7 +71,9 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
 		if other != ps && other.visibleIn(sysID) {
-			mp.Peers = append(mp.Peers, w.peerLocked(other))
+			peer := w.peerLocked(other)
+			peer.Mounts, peer.Bays = slices.Clone(peer.Mounts), slices.Clone(peer.Bays) // the snapshot outlives the lock
+			mp.Peers = append(mp.Peers, peer)
 		}
 	}
 	return snap, nil
@@ -122,9 +124,11 @@ func (ps *PlayerSession) visibleIn(sysID string) bool {
 
 func (w *World) peerLocked(ps *PlayerSession) catalog.RemotePeerState {
 	p, stats := &ps.Player, w.computeStats(ps)
+	ship := p.Flown()
 	return catalog.RemotePeerState{
 		PlayerID: ps.ID, Callsign: ps.Callsign, HullID: p.HullID, X: p.X, Y: p.Y, VX: p.VX, VY: p.VY, Angle: p.Angle,
 		Shield: p.Shield, MaxShield: stats.MaxShield, Hull: p.Hull, MaxHull: stats.MaxHull, DockedStationID: p.DockedStationID,
+		Mounts: ship.Mounts, Bays: ship.Bays,
 	}
 }
 

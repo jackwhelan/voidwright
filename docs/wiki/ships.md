@@ -58,6 +58,10 @@ Press **Try It** on any part, also one you do not own. Nothing is fitted or paid
 - **Make in Workshop** opens the recipe of a part no shop sells. Your layout is still there when you come back, until you close the game or board another ship.
 - **Stop Trying** goes back to your ship as it is.
 
+### What others see
+
+Weapons, mining lasers and tanks show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well, so you can tell a miner from a fighter before you fly up to them. Tiers look alike.
+
 ## Your ships
 
 The **Shipyard** tab lists your ships. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.

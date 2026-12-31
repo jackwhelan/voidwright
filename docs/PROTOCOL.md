@@ -152,7 +152,7 @@ Clients that connect with `d=1` keep their own copy of the snapshot from `welcom
 
 - `sys.set` and `own` hold whole new values by path, such as `scanPulse` or `activeSystem.asteroids`. Everything left out is unchanged. What changes rarely is checked 4 times a second, or at once after one of the player's own commands.
 - First move the copy forward by the change in `simTime`: planets by `orbitSpeed`, and other ships and shots by `vx` and `vy`. The server does the same sum and only sends a correction when the result is off.
-- `sys.peers` has `join: [[motion, info]]`, `move: [motion]` and `gone: [number]`. `motion` is `[number, x, y, vx, vy, angle, shield, hull]`, and the number stands for that ship while it is in the system. The list includes the player's own ship.
+- `sys.peers` has `join: [[motion, info]]`, `move: [motion]` and `gone: [number]`. `motion` is `[number, x, y, vx, vy, angle, shield, hull]`, and the number stands for that ship while it is in the system. The list includes the player's own ship. `info` also has `mounts` and `bays`, the parts that show on the hull, and is sent again after a refit.
 - `sys.drones` has `set`, with the `id` and changed fields of each drone (`null` removes a field), and `gone` with IDs.
 - `sys.shots` has `set`, with new or corrected shots, and `gone` with IDs.
 - `full: true` replaces all of the copy except `knownStars` and `clusters`. It comes first, after a jump, and when the client missed a message.

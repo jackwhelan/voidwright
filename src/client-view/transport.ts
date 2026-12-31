@@ -214,6 +214,8 @@ export function interpolatePeers(
         prev.angle = lerpAngle(prev.angle, target.angle, t);
       }
       prev.hullId = target.hullId;
+      prev.mounts = target.mounts;
+      prev.bays = target.bays;
       prev.callsign = target.callsign;
       prev.factionId = target.factionId;
       prev.vx = target.vx;

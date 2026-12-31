@@ -26,7 +26,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. |
-| **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | Next is [step 3](plans/shipyard.md#steps), parts that show on the ship. |
+| **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too. Next is [step 4](plans/shipyard.md#steps): several guns, new bay parts and the Freighter. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next

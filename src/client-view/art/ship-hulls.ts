@@ -3,6 +3,8 @@
  * Each has a shape and a surface of its own, and takes the same inputs as the other objects in shaders.ts.
  * Nose along +x, about 2.6 units long.
  */
+import { MODULES } from '../../sim-core/catalog';
+
 export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'hauler';
 
 // Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
@@ -12,22 +14,23 @@ float B(vec3 p,float x0,float x1,float w0,float w1,float z0,float z1,float c){fl
 float RB(vec3 p,float x0,float x1,float w0,float w1,float h,float e,float r){float s=(w1-w0)/(x1-x0);vec2 a=vec2(abs(p.x-(x0+x1)*.5)-(x1-x0)*.5,(abs(p.y)-w0-s*(p.x-x0))/sqrt(1.+s*s))+e;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-e;a=vec2(d,abs(p.z)-h)+r;return length(max(a,0.))+min(max(a.x,a.y),0.)-r;}
 float k(float d,vec3 p,vec2 a,vec2 b,float z1,float c){vec2 e=normalize(b-a);float h=dot(vec2(p.x,abs(p.y))-a,vec2(e.y,-e.x));return max(max(d,h),(h+p.z-z1+c)*.7071);}
 vec2 noz(vec2 m,vec3 p,float x,float w,float h){m=U(m,vec2(B(p,x,x+.3,w,w+.03,-h,h,.05),1.));return U(m,vec2(B(p,x-.012,x+.1,w-.04,w-.04,-h+.04,h-.04,.03),3.));}
-// A mount of size s: a flush ring when empty, else a turret (t 0) or a mining head (t 1).
+// What each mount (FM) and bay (FB) carries, by its number in MOUNT_LOOKS and BAY_LOOKS. Shapes are mirrored, so S picks a side: port first.
+uniform float FM[5];uniform float FB[6];
+#define S(a,b) (w.y>0.?a:b)
+// A mount of size s: a flush ring when empty, else a turret with the barrels of its weapon, or a mining head.
 vec2 mnt(vec2 m,vec3 p,float s,float t){p/=s;float r=length(p.xy);m=U(m,vec2(max(abs(r-.118)-.02,abs(p.z)-.022)*s,5.5));
-#if FIT==0
-return U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
-#else
-m=U(m,vec2(B(p,-.13,.11,.105,.075,-.1,.095,.045)*s,5.5));if(t>.5){m=U(m,vec2(B(p,.05,.27,.05,.035,.0,.07,.02)*s,1.));return U(m,vec2(B(p,.26,.29,.026,.026,.015,.055,.0)*s,3.));}p.y=abs(p.y)-.042;return U(m,vec2(B(p,.05,.36,.020,.020,.015,.055,.01)*s,1.));
-#endif
-}
-// A bay of half size a: a framed hatch when empty, else cargo (t 0), a fuel tank (t 1) or armour (t 2), h high.
+if(t<.5)return U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
+m=U(m,vec2(B(p,-.13,.11,.105,.075,-.1,.095,.045)*s,5.5));
+// The barrels: how far apart, how wide at the root and the tip, and how long.
+vec4 b=t<1.5?vec4(.042,.020,.020,.36):t<2.5?vec4(0.,.034,.026,.50):t<3.5?vec4(0.,.070,.030,.25):t<4.5?vec4(.056,.046,.046,.17):vec4(0.,.05,.035,.27);
+p.y=abs(p.y)-b.x;m=U(m,vec2(B(p,t>3.5&&t<4.5?-.09:.05,b.w,b.y,b.z,.0,t>3.5&&t<4.5?.13:.06,.012)*s,t>3.5&&t<4.5?0.:1.));
+return t<2.5||t>3.5&&t<4.5?m:U(m,vec2(B(p,b.w-.01,b.w+.02,.026,.026,.015,.055,.0)*s,3.));}
+// A bay of half size a: a framed hatch when empty, else cargo, a round tank, ribbed armour, a shield booster or thrusters, h high.
 vec2 bay(vec2 m,vec3 p,vec2 a,float h,float t){float d=B(p,-a.x,a.x,a.y,a.y,-.03,.016,.008);m=U(m,vec2(max(d,-B(p,-a.x+.022,a.x-.022,a.y-.022,a.y-.022,-1.,1.,0.)),5.5));a-=.026;
-#if FIT==0
-return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,.004,.002),7.));
-#else
-if(t<.5)return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,.015),6.));if(t<1.5)return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*.9,min(h,.05)),8.));return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,.035),9.));
-#endif
-}
+if(t<.5)return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,.004,.002),7.));
+if(t>1.5&&t<2.5)return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*.9,min(h,.05)),8.));
+m=U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,t<1.5?.015:.035),t<1.5?6.:t<3.5?9.:1.));if(t<3.5)return m;
+return U(m,vec2(t<4.5?B(p,-a.x*.7,a.x*.7,a.y*.22,a.y*.22,0.,h+.012,.01):B(p,-a.x-.02,-a.x*.45,a.y*.7,a.y*.7,0.,h+.012,.01),3.));}
 `;
 
 interface Hull {
@@ -45,7 +48,7 @@ const SHIPS: Record<ShipKind, Hull> = {
     shape: `float z=.16-.07*max(p.x-.2,0.),d=B(p,-.95,1.10,.38,.25,-.22,z,.10);d=k(d,p,vec2(1.10,.17),vec2(.96,.27),z,.09);d=max(d,-B(p,.66,1.4,.06,.09,-1.,1.,0.));m=vec2(d,0.);m=U(m,vec2(B(p,.4,.92,.13,.13,-.14,.02,.02),1.));
 d=B(p,-.86,.42,.58,.55,-.19,.08,.08);d=k(d,p,vec2(.42,.28),vec2(.06,.56),.08,.08);m=U(m,vec2(d,0.));d=B(p,-.72,.16,.45,.40,0.,.19,.07);m=U(m,vec2(d,0.));
 m=U(m,vec2(B(p,-1.10,-.74,.40,.47,-.24,.22,.08),0.));m=U(m,vec2(B(p,-.62,.30,.23,.14,.05,.28,.06),0.));m=U(m,vec2(B(p,-.50,-.08,.15,.11,.2,.40,.05),5.));m=noz(m,p-vec3(0,.235,0),-1.25,.20,.16);
-m=mnt(m,w-vec3(.50,0.,.142),.85,0.);m=mnt(m,w-vec3(-.92,0.,.22),.85,0.);m=bay(m,p-vec3(-.30,.325,.19),vec2(.25,.085),.05,1.);`,
+m=mnt(m,w-vec3(.50,0.,.142),.85,FM[0]);m=mnt(m,w-vec3(-.92,0.,.22),.85,FM[1]);m=bay(m,p-vec3(-.30,.325,.19),vec2(.25,.085),.05,S(FB[0],FB[1]));`,
     paint: `ac=bd(q.x+q.y*.4,.58,.67);wi=max(ws(q,-.55,.45,.31),ws(q,-.7,.0,.49));mk=bd(q.x,-1.0,-.82)*bd(q.y,.30,.33);lt=li(q,vec2(.0,.53))+li(q,vec2(1.02,.17));`,
     engine: 'vec3(-1.22,.21,0.)',
     scale: 1,
@@ -55,7 +58,7 @@ m=mnt(m,w-vec3(.50,0.,.142),.85,0.);m=mnt(m,w-vec3(-.92,0.,.22),.85,0.);m=bay(m,
 d=B(p,-.62,.72,.86,.80,-.21,.10,.09);d=k(d,p,vec2(.72,.38),vec2(.30,.82),.10,.09);d=k(d,p,vec2(-.38,.86),vec2(-.62,.62),.10,.09);m=U(m,vec2(d,0.));d=B(p,-.50,.46,.68,.62,0.,.20,.07);d=k(d,p,vec2(.46,.34),vec2(.20,.62),.20,.07);m=U(m,vec2(d,0.));
 m=U(m,vec2(B(p,-1.14,-.72,.58,.64,-.24,.23,.09),0.));m=U(m,vec2(B(p,-.80,.34,.31,.22,.1,.32,.07),0.));m=U(m,vec2(B(p,-.62,-.14,.20,.14,.25,.45,.05),5.));m=U(m,vec2(B(p,-.50,-.28,.10,.08,.4,.55,.03),5.));
 m=noz(m,p-vec3(0,.38,0),-1.24,.19,.15);m=noz(m,p,-1.22,.13,.15);
-m=mnt(m,p-vec3(.17,.49,.20),1.05,0.);m=mnt(m,p-vec3(-.93,.40,.23),.9,0.);m=bay(m,p-vec3(-.25,.49,.20),vec2(.20,.13),.06,2.);m=bay(m,w-vec3(-.96,0.,.23),vec2(.15,.20),.06,1.);`,
+m=mnt(m,p-vec3(.17,.49,.20),1.05,S(FM[0],FM[1]));m=mnt(m,p-vec3(-.93,.40,.23),.9,S(FM[2],FM[3]));m=bay(m,p-vec3(-.25,.49,.20),vec2(.20,.13),.06,S(FB[0],FB[1]));m=bay(m,w-vec3(-.96,0.,.23),vec2(.15,.20),.06,FB[2]);`,
     paint: `ac=bd(q.x+q.y*.95,.99,1.07)*step(.36,q.y);wi=max(ws(q,-.75,.3,.38),ws(q,-.45,.1,.75));mk=bd(q.x,-.28,-.08)*bd(q.y,.56,.60);lt=li(q,vec2(.24,.77))+li(q,vec2(1.0,.24))+li(q,vec2(-.50,.70));`,
     engine: 'vec3(-1.22,.40,0.)',
     scale: 1.35,
@@ -64,7 +67,7 @@ m=mnt(m,p-vec3(.17,.49,.20),1.05,0.);m=mnt(m,p-vec3(-.93,.40,.23),.9,0.);m=bay(m
     shape: `float d=B(p,-1.0,.60,.74,.72,-.26,.15,.10);d=k(d,p,vec2(.60,.56),vec2(.42,.74),.15,.10);m=vec2(d,0.);vec3 q=p-vec3(0,.43,0);d=B(q,.10,1.10,.25,.19,-.24,.22-.12*max(p.x-.5,0.),.09);d=k(d,q,vec2(1.10,.02),vec2(.86,.215),.17,.08);d=max(d,dot(p.xy-vec2(1.10,.32),normalize(vec2(.7,-1.))));m=U(m,vec2(d,0.));
 m=U(m,vec2(B(p,.3,.86,.3,.3,-.22,-.04,.02),1.));m=U(m,vec2(B(p,.60,.64,.17,.17,-.1,.0,.01),3.));q=p-vec3(0,.50,0);d=B(q,-.84,.06,.17,.17,0.,.23,.07);m=U(m,vec2(d,0.));
 m=U(m,vec2(B(p,-.86,.34,.26,.22,.0,.27,.06),0.));m=U(m,vec2(B(p,.0,.32,.20,.15,.2,.41,.05),5.));m=U(m,vec2(B(p,-1.12,-.86,.50,.56,-.23,.22,.07),0.));m=noz(m,p-vec3(0,.26,0),-1.21,.19,.14);
-m=mnt(m,p-vec3(.56,.43,.213),.95,1.);m=mnt(m,w-vec3(-.28,0.,.27),.95,0.);m=bay(m,p-vec3(-.60,.50,.23),vec2(.19,.135),.07,0.);m=bay(m,p-vec3(-.19,.50,.23),vec2(.19,.135),.07,0.);m=bay(m,w-vec3(-.70,0.,.27),vec2(.14,.18),.05,1.);`,
+m=mnt(m,p-vec3(.56,.43,.213),.95,S(FM[0],FM[1]));m=mnt(m,w-vec3(-.28,0.,.27),.95,FM[2]);m=bay(m,p-vec3(-.60,.50,.23),vec2(.19,.135),.07,S(FB[2],FB[3]));m=bay(m,p-vec3(-.19,.50,.23),vec2(.19,.135),.07,S(FB[0],FB[1]));m=bay(m,w-vec3(-.70,0.,.27),vec2(.14,.18),.05,FB[4]);`,
     paint: `ac=bd(q.x,.70,.78)*step(.2,q.y);wi=max(ws(q,-.75,.2,.30),ws(q,-.8,.3,.68));mk=0.;lt=li(q,vec2(1.03,.44))+li(q,vec2(-.90,.66));`,
     engine: 'vec3(-1.22,.26,0.)',
     scale: 1.1,
@@ -73,16 +76,16 @@ m=mnt(m,p-vec3(.56,.43,.213),.95,1.);m=mnt(m,w-vec3(-.28,0.,.27),.95,0.);m=bay(m
     shape: `float z=.13-.04*max(p.x-.3,0.),d=B(p,-1.0,1.36,.22,.16,-.24,z,.07);d=k(d,p,vec2(1.36,.09),vec2(1.24,.18),z,.07);d=max(d,-B(p,1.06,1.5,.035,.05,-1.,1.,0.));m=vec2(d,0.);m=U(m,vec2(B(p,.9,1.26,.08,.08,-.14,.0,.02),1.));
 d=B(p,-1.0,.66,.33,.28,-.22,.10,.07);d=k(d,p,vec2(.66,.20),vec2(.50,.30),.10,.07);m=U(m,vec2(d,0.));d=B(p,-1.0,.06,.44,.38,-.20,.13,.08);d=k(d,p,vec2(.06,.28),vec2(-.10,.41),.13,.08);m=U(m,vec2(d,0.));
 m=U(m,vec2(B(p,-1.16,-.70,.44,.50,-.25,.20,.08),0.));m=U(m,vec2(B(p,-.86,.86,.17,.10,.05,.22,.05),0.));m=U(m,vec2(B(p,-.74,-.14,.14,.10,.2,.35,.05),5.));m=U(m,vec2(B(p,-.62,-.36,.08,.06,.3,.45,.03),5.));m=U(m,vec2(B(p,.40,.72,.085,.06,.2,.31,.03),5.));m=noz(m,p-vec3(0,.22,0),-1.25,.17,.13);
-m=mnt(m,w-vec3(.98,0.,.103),.75,0.);m=mnt(m,p-vec3(-.92,.34,.20),.75,0.);m=bay(m,p-vec3(.32,.235,.10),vec2(.22,.06),.06,1.);m=bay(m,p-vec3(-.36,.285,.13),vec2(.26,.085),.06,0.);m=bay(m,w-vec3(-.98,0.,.20),vec2(.13,.16),.05,1.);`,
+m=mnt(m,w-vec3(.98,0.,.103),.75,FM[0]);m=mnt(m,p-vec3(-.92,.34,.20),.75,S(FM[1],FM[2]));m=bay(m,p-vec3(.32,.235,.10),vec2(.22,.06),.06,S(FB[0],FB[1]));m=bay(m,p-vec3(-.36,.285,.13),vec2(.26,.085),.06,S(FB[2],FB[3]));m=bay(m,w-vec3(-.98,0.,.20),vec2(.13,.16),.05,FB[4]);`,
     paint: `ac=bd(q.x,.88,.95)+bd(q.x,-.68,-.62)*step(.24,q.y);wi=max(max(ws(q,-.6,1.05,.185),ws(q,-.6,.42,.30)),ws(q,-.65,-.15,.405));mk=bd(q.x,-1.08,-.9)*bd(q.y,.30,.33);lt=li(q,vec2(1.28,.10))+li(q,vec2(-.02,.36));`,
     engine: 'vec3(-1.25,.22,0.)',
     scale: 1.45,
   },
   hauler: {
     shape: `float d=B(p,-1.0,.98,.44,.44,-.24,.10,.08);m=vec2(d,1.);float i=clamp(floor((p.x+.68)/.41+.5),0.,3.),x=p.x+.68-i*.41;d=B(vec3(x,p.y,p.z),-.19,.19,.50,.50,-.22,.21,.10);d=max(d,-B(p,-2.,2.,.05,.05,.15,1.,0.));m=U(m,vec2(d,0.));
-m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?1.:0.);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
+m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?2.:1.);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
 m=U(m,vec2(B(p,-1.24,-.88,.40,.48,-.24,.24,.08),0.));m=noz(m,p-vec3(0,.20,0),-1.33,.15,.14);
-m=mnt(m,p-vec3(-1.05,.29,.24),.95,0.);`,
+m=mnt(m,p-vec3(-1.05,.29,.24),.95,1.);`,
     paint: `ac=bd(q.x,1.12,1.17);wi=0.;mk=0.;lt=li(q,vec2(1.2,.24))+li(q,vec2(-1.,.44));`,
     engine: 'vec3(-1.33,.20,0.)',
     scale: 1.2,
@@ -123,12 +126,11 @@ vec3 c=b*(d*vec3(2.7,2.55,2.35)+vec3(.40,.50,.64)*(.35+.65*nv)*ao*.95+d2*vec3(.4
 gl_FragColor=vec4(tone(c+e),1.);}
 `;
 
-/** A ship's shape and surface, to follow the object shader's helpers. Its mounts and bays are drawn filled, or empty if it is not `fitted`. */
-export function shipSource(kind: ShipKind, fitted = true): string {
+/** A ship's shape and surface, to follow the object shader's helpers. */
+export function shipSource(kind: ShipKind): string {
   const hull = SHIPS[kind];
   return `#define METAL vec3(.062,.072,.086)
 #define ENGINE ${hull.engine}
-#define FIT ${fitted ? 1 : 0}
 #define DS ${hull.scale.toFixed(2)}
 #define FW (2.*Q/R.y)
 ${HELPERS}vec2 map(vec3 p){vec3 w=p;p.y=abs(p.y);vec2 m;
@@ -138,6 +140,26 @@ ${SURFACE.replace('PAINT', () => hull.paint)}`;
 }
 
 export const isShip = (kind: string): kind is ShipKind => kind in SHIPS;
+
+/** What a mount or a bay can look like. The place in the list is its number in the shapes above, and in a look. */
+const MOUNT_LOOKS = ['', 'autocannon', 'railgun', 'lance', 'missiles', 'mining'];
+const BAY_LOOKS = ['', 'hold', 'tank', 'armour', 'booster', 'thrusters'];
+
+/** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
+const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', hauler: '|' };
+
+/** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
+export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
+  const digits = (ids: readonly string[], looks: string[]) =>
+    ids.map((id) => Math.max(0, looks.indexOf(MODULES[id]?.weaponType ?? MODULES[id]?.slot ?? ''))).join('');
+  return `${digits(ship.mounts, MOUNT_LOOKS)}|${digits(ship.bays, BAY_LOOKS)}`;
+}
+
+/** The numbers of a look, for the shader. */
+export function lookNumbers(kind: ShipKind, look: string): { mounts: number[]; bays: number[] } {
+  const [mounts, bays] = (look || USUAL_LOOKS[kind]).split('|').map((part, i) => Array.from({ length: 5 + i }, (_, n) => Number(part[n] ?? 0)));
+  return { mounts, bays };
+}
 
 type Spot = [number, number];
 
