@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 and 2 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -145,7 +145,7 @@ Each step can be released alone.
 |---|---|---|---|
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
-| **3. Visible parts** | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
+| **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
@@ -202,11 +202,27 @@ Runs differ a lot, so the change in growth is too small to be sure of. The hours
 | Parts no shop sells | Each has its own button to the Workshop | A job makes one kind of thing. Planning all of them in one job is left for later. |
 | Suggestion | The best spare, else the best one sold. A ship that mines better than it fights gets a laser first, others a weapon. | Few parts exist yet. Step 4 needs a better rule for bays. |
 
-**What is not there yet:** the picture shows every mount and bay filled, whatever is fitted. That is step 3. Only the ship being flown can be changed here.
+**What is not there yet:** only the ship being flown can be changed here.
 
 **Effect on the economy:** none in the simulator, by its design. No price, income or stat changed, and its scripted pilots do not use the screen, so it was not run again. Real pilots may buy parts sooner, which takes credits out, but lasers bought sooner also bring more in. The growth target is missed as before, see [step 1](#step-1-in-detail).
 
 **Where it is:** `src/client-view/fitting-ui.ts`, `fitLayoutLocked` in `server/internal/sim/fitting.go`, tests in `tests/fitting.test.ts`.
+
+## Step 3 in detail
+
+**Built, 31 December 2026.** [The wiki](../wiki/ships.md#what-others-see) says what players see. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| How parts are drawn | One shader for each hull, which is told what is in each slot | A shader for each layout would have to be compiled whenever a new ship comes into view, which stalls phones |
+| What differs | The four kinds of weapon, mining lasers and tanks. Shapes for cargo holds, armour, boosters and thrusters are ready for step 4. Tiers look alike. | Fewer pictures, and tier is hard to see at 40 pixels |
+| Without a weapon, laser or tank | The slots show empty, though the free ones work | You see at once that something is still to be bought |
+| Automated ships and icons | A usual layout for each hull | They carry nothing of their own |
+| Other pilots | Their `mounts` and `bays` travel with the rest of what is sent when they arrive, about 100 bytes, and again after a refit | Nothing more is sent each tick |
+
+20 different ships that turn all the way round fit in the picture memory at every quality, which a test works out.
+
+**Where it is:** `lookOf` and the shapes in `src/client-view/art/ship-hulls.ts`, `peerLocked` in `server/internal/sim/commands.go`.
 
 ## Later: much bigger ships
 

@@ -4,7 +4,7 @@ import { RULES } from '../sim-core/rules';
 import { CORE_SLOTS, fittedParts, flownShip, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import type { Art } from './art/art';
-import { PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
+import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
 import { escapeHtml, pooledCount } from './empire-ui';
 import { icon, moduleIcon } from './icons';
 import { weaponPower } from './weapon-text';
@@ -241,7 +241,7 @@ function yardHtml(ship: Ship, real: Ship, at: PartPlace | null): string {
   });
   return `
     <div class="vw-yard" data-testid="ship-slots" style="height:${Math.round((ahead + behind) * YARD_SCALE)}px">
-      <canvas data-yard="${ship.chassis}" style="top:${Math.round((ahead - YARD_REACH) * YARD_SCALE)}px;height:${YARD_REACH * 2 * YARD_SCALE}px" width="1024" height="1024" aria-hidden="true"></canvas>
+      <canvas data-yard="${ship.chassis}" data-look="${lookOf(ship)}" style="top:${Math.round((ahead - YARD_REACH) * YARD_SCALE)}px;height:${YARD_REACH * 2 * YARD_SCALE}px" width="1024" height="1024" aria-hidden="true"></canvas>
       ${buttons.join('')}
     </div>
     <div class="vw-yard-key" aria-hidden="true"><span class="vw-yard-core">Core</span><span class="vw-yard-mount">Mount</span><span class="vw-yard-bay">Bay</span></div>`;
@@ -345,17 +345,22 @@ export function bindFittingEvents(
   click('[data-part-act]', (d) => (d.partAct === 'make' ? on.make(d.partId!) : press(d.partAct!, d.partId)));
 }
 
+/** Stands in while the picture of a new layout is drawn. */
+let lastYard: { kind: string; picture: HTMLCanvasElement } | null = null;
+
 /** Draws the ship under the slots: its outline at once, and the picture as soon as there is one. Call every frame. */
 export function paintYard(art: Art): void {
   const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-yard]');
   if (!canvas || canvas.dataset.drawn === 'picture') return;
   const kind = canvas.dataset.yard as Ship['chassis'];
   const ctx = canvas.getContext('2d')!;
-  const picture = art.works ? art.portrait(kind, '#4cc9c0', -Math.PI / 2, 0, YARD_REACH, art.quality === 'low' ? 384 : 768) : null;
+  const picture = art.works ? art.portrait(kind, '#4cc9c0', -Math.PI / 2, 0, YARD_REACH, art.quality === 'low' ? 384 : 768, canvas.dataset.look) : null;
+  if (picture) lastYard = { kind, picture };
   if (!picture && canvas.dataset.drawn) return;
+  const shown = picture ?? (lastYard?.kind === kind ? lastYard.picture : null);
   const size = canvas.width;
   ctx.clearRect(0, 0, size, size);
-  if (picture) ctx.drawImage(picture, 0, 0, size, size);
+  if (shown) ctx.drawImage(shown, 0, 0, size, size);
   else {
     ctx.save();
     ctx.translate(size / 2, size / 2);
