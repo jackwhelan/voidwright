@@ -56,6 +56,7 @@ type BuildingData struct {
 	Needs           []NeedDef  `json:"needs"`
 	NeedsMorale     float64    `json:"needsMorale"` // with everything there
 	SupplyHours     float64    `json:"supplyHours"` // of supplies that Collect leaves behind
+	FoodShare       float64    `json:"foodShare"`   // of its storage that a colony fills with Food
 	FarmBesideWater float64    `json:"farmBesideWater"`
 	FarmFertile     float64    `json:"farmFertile"`
 	RoadCredits     int64      `json:"roadCredits"`

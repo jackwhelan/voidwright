@@ -256,6 +256,11 @@ func TestSupplies(t *testing.T) {
 	planet.Rebuild(op, s)
 	op.Storage = map[catalog.ResourceID]int{}
 	hours(10)
+	defer func() {
+		if hours(100); op.Storage["food"] < 74 || op.Storage["food"] > 80 {
+			t.Errorf("%d food is stored, want a quarter of 300 m³", op.Storage["food"])
+		}
+	}()
 	grown := op.Works.Food * 10
 	if eaten := 10.0 / 12; op.Works.Food < 3 || math.Abs(float64(op.Storage["food"])-(grown-eaten)) > 1 || op.Supplied["food"] < 0 {
 		t.Errorf("a farm of %v left %v", op.Works.Food, op.Storage)

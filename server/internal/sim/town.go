@@ -72,9 +72,8 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 					delete(store, n.ID)
 				}
 				got += more
-			}
-			if got > 0 {
-				w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "npc:treasury", string(n.ID), int64(got)))
+				// What a colony stores is not in its owner's account until they collect it.
+				w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "npc:treasury", string(n.ID), int64(more)))
 			}
 			if got < short {
 				if met {
@@ -90,7 +89,8 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 		}
 		op.Supplied[n.ID] = left
 	}
-	if op.Works.Food > 0 {
+	// What people leave is stored, but never so much that there is no room for ore.
+	if most := op.StorageCapacity * catalog.Town.FoodShare; op.Works.Food > 0 && float64(op.Storage[catalog.ResourceFood])*catalog.Resources[catalog.ResourceFood].VolumePerUnit < most {
 		stepOutpostExtraction(op, catalog.ResourceFood, &op.FoodAccum, grown)
 	}
 }
@@ -116,6 +116,8 @@ func (w *World) supplyColonyLocked(ps *PlayerSession, outpostID string, rid cata
 		delete(ps.Player.Cargo, rid)
 	}
 	op.Storage[rid] += units
+	// Collecting them again credits them from the same account.
+	w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "world:salvage", string(rid), int64(units)))
 	w.pushEvent(ps, "success", fmt.Sprintf("%d %s unloaded at %s.", units, catalog.Resources[rid].Name, op.PlanetName))
 	return nil
 }

@@ -17,7 +17,7 @@ export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
 ];
 
 /** Where goods stand in a list. */
-export const goodsRank = (id: ResourceId): number => GOODS_GROUPS.findIndex(([group]) => group === RESOURCES[id].group);
+export const goodsRank = (id: ResourceId): number => GOODS_GROUPS.findIndex(([group]) => group === RESOURCES[id]?.group);
 
 /** Choices for a list of goods, under a heading for each kind. */
 export function goodsOptions(name: (r: ResourceDef) => string = (r) => r.name): string {

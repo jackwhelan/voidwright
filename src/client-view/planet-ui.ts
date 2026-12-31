@@ -450,7 +450,7 @@ export class PlanetScreen {
     const farms = (op.works?.food ?? 0) * staffed(op);
     return needs(op).map((n) => {
       const res = RESOURCES[n.id];
-      const store = (op.storage[n.id] ?? 0) + (here ? (snap.warehouses[op.systemId]?.[n.id] ?? 0) : 0);
+      const store = (op.storage[n.id] ?? 0) + (snap.warehouses[op.systemId]?.[n.id] ?? 0);
       const use = n.perHour - (n.id === 'food' ? farms : 0);
       const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : 'none';
       const hold = snap.player.cargo[n.id] ?? 0;

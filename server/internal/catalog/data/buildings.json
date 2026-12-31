@@ -11,6 +11,7 @@
   ],
   "needsMorale": 30,
   "supplyHours": 50,
+  "foodShare": 0.25,
   "farmBesideWater": 0.25,
   "farmFertile": 0.5,
   "roadCredits": 100,

@@ -86,7 +86,8 @@ export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[],
     for (const h of hexNeighbors(next.pop()!, v.width, v.height)) if (loose.delete(h)) next.push(h);
   }
   if (loose.size) return 'some buildings would not be joined to the Hub';
-  const power = buildings.reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent)));
+  // A newer server may have buildings that this version does not know.
+  const power = buildings.filter((b) => BUILDINGS_BY_ID[b.kind]).reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent)));
   return power < 0 ? 'not enough power' : '';
 }
 

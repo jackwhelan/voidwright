@@ -177,7 +177,7 @@ With everything people want by now, morale rests 30 higher. Each supply counts t
 
 - **To bring supplies,** fly there with them in your hold, open the planet and press **Unload**. The card shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
-- **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, for your other colonies or for sale to other pilots.
+- **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
 - **Collect Ore** leaves about 50 hours of supplies behind.
 - Nothing is used while the colony is paused.
 
