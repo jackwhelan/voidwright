@@ -50,7 +50,7 @@ There are four kinds, each in three tiers, and a fourth tier made with [Hive cor
 
 You can put a weapon in every [mount](ships.md#slots). They all fire together when you hold fire.
 
-- **Each one after the best adds less**: 25% of its damage for the second, 15% for the third and 10% for the fourth. Four equal weapons do 1.5 times the damage of one. Mixing kinds does not change that.
+- **Each one after the best adds less**: 25% of its damage for the second, 15% for the third and 10% each for the fourth and fifth. Four equal weapons do 1.5 times the damage of one, and five do 1.6 times. Mixing kinds does not change that.
 - **The best is the one with the most damage.** Missile racks count for less there, because they run empty. A short-range weapon that is your best still leaves the others weak when you fight from further away.
 - **Weapons of one kind fire as one**, at the range and rate of the best of them. Missile racks also share one magazine.
 - **Weapons of different kinds** each keep their own range and rate. A thin circle shows each range. An autocannon beside a railgun covers both shields and hulls.
@@ -159,7 +159,7 @@ The convoy has 1,200 hull and cannot be repaired. If it is destroyed, nobody is 
 | 2 | 2 | 600 cr, 30 Combat Data, 20 Helion-3 |
 | 3 | 3 | 1,000 cr, 50 Combat Data, 15 Aetherite |
 
-You count as a helper once you have done **100 damage** to the attackers. Shares are not split, so more pilots means more rewards. Each extra pilot also brings one more patrol drone in every wave, up to 4.
+You count as a helper once you have done **100 damage** to the attackers. Shares are not split, so more pilots means more rewards. Each extra pilot also brings one more patrol drone in every wave, up to 4. Two pilots in [frigates](ships.md#what-is-different-about-a-frigate) count as three.
 
 Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **✕** to hide a call you do not want.
 
@@ -185,7 +185,7 @@ The hardest fights in the game, and the only source of **Hive cores**. There are
 | Deep | 30–100 LY from the centre of the Core | A Meridian with shield III, and tier III weapons |
 | Far | 100–180 LY from the centre of the Core | The same |
 
-Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
+Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. A [frigate](ships.md#what-is-different-about-a-frigate) counts as one and a half pilots. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
 
 ### Finding and waking one
 

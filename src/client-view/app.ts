@@ -1980,7 +1980,7 @@ export class VoidwrightApp {
       else orderLabel = `MINE · FULL ${formatEta(est.secondsToFull / snap.timeScale)}`;
     }
     this.setText('hud-order-status', orderLabel);
-    this.setText('hud-shield-val', `${Math.ceil(p.shield)}/${stats.maxShield}`);
+    this.setText('hud-shield-val', `${Math.ceil(p.shield)}/${Math.ceil(stats.maxShield)}`);
     this.setText('hud-hull-val', `${Math.ceil(p.hull)}/${stats.maxHull}`);
     this.setText('hud-range-val', `${stats.jumpRangeLY.toFixed(1)} LY · H${stats.hazardRating}`);
 

@@ -110,6 +110,7 @@ export const OBJECT_KINDS = [
   // The tiles of a player's station, two units wide, and the gun that turns on a turret tile.
   'st_core', 'st_reactor', 'st_relay', 'st_vault', 'st_market', 'st_shield', 'st_turret', 'st_shipyard', 'st_lab', 'st_gun',
   'carbon', 'titanite', 'cobalt', 'iridium', 'thorium', 'st_refinery', 'st_assembly',
+  'halberd', 'auger',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 

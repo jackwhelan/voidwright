@@ -844,6 +844,870 @@
     }
    }
   },
+  "a frigate": {
+   "allowance": 24000,
+   "cargo": {},
+   "credits": 150392,
+   "earned": 29700,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "lance_t1"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.166667,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 570
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.75,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 4146
+    },
+    {
+     "cargo": {
+      "deuterium": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.125,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1092
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.555556,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 2623
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "halberd",
+   "hullPoints": 980,
+   "insurance": [
+    "none",
+    0,
+    86400
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
+    },
+    "core-0": {
+     "aetherite": 1.2368,
+     "carbon": 1.048,
+     "cobalt": 1.2112,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.048,
+     "ferrite": 1.048,
+     "helion3": 1.2112,
+     "hive_core": 1,
+     "iridium": 1.2368,
+     "relic": 1.22,
+     "silicate": 1.048,
+     "thorium": 1.2368,
+     "titanite": 1.1812
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": -60,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "buildings": [
+      {
+       "hex": 55,
+       "kind": "mine",
+       "level": 2
+      },
+      {
+       "hex": 58,
+       "kind": "generator",
+       "level": 1
+      }
+     ],
+     "defenseLevel": 0,
+     "event": {
+      "id": "chamber",
+      "secLeft": 42950
+     },
+     "eventCount": 6,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
+     "extractorLevel": 0,
+     "founded": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "hex": 56,
+     "id": "outpost-1",
+     "mineAccum": {
+      "deuterium": 0.002374
+     },
+     "morale": 40,
+     "nextEventSec": 0,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 100,
+     "primaryResource": "deuterium",
+     "refineryLevel": 0,
+     "richness": 1.18,
+     "roads": [
+      57
+     ],
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 300
+     },
+     "storageCapacity": 300,
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 8.769593,
+     "tier": "colony",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 100,
+      "jobs": 90,
+      "levels": 3,
+      "mines": {
+       "deuterium": 19.2
+      },
+      "morale": 0,
+      "powerMade": 14,
+      "powerUsed": 3
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.000962,
+     "extractAccumSecondary": 0.475377,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "id": "outpost-2",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 180,
+      "helion3": 40
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.848029,
+     "extractAccumSecondary": 0.78386,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "stage": 0,
+     "storage": {
+      "deuterium": 165,
+      "helion3": 50
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost",
+     "works": {
+      "data": 0,
+      "food": 0,
+      "hazard": 0,
+      "homes": 0,
+      "jobs": 0,
+      "levels": 0,
+      "mines": null,
+      "morale": 0,
+      "powerMade": 0,
+      "powerUsed": 0
+     }
+    }
+   ],
+   "ownedHulls": [
+    "vesper",
+    "halberd"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t1",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "????????????????????????????????????????????????????????????O??????????????????OOO????????OO???????OO????????OOO??????OOO?????????OOO??????O??????????OO????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+     "passes": [
+      "signals:0",
+      "terrain:0",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "OOOOOOO=======33333333333OOOOOOOO=======3333333333OOOOOOOOOO======33333333333OOOOOOOOOOOOO=333333333333O==OOOOOOOOOOO=333333333333==OOOOOOOOOOO33333333333333=====OOOOOOO=3333333333333=====OOOOOO=333333333333333============3333333333333============333333333333333============3333333333333============33333333333333=============3333333333333============33333333333333=============333333333333=============3333333333333",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:0"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      137,
+      140,
+      26
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111OOOO111111111111111111111111111111111111111111111111OOOOO11111111111111111111111111111111111111111111111OOOO1111111111111111111111111111111111111111111111111OOO111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 409,
+     "multiplier": 1.24,
+     "sellPrice": 102
+    },
+    "carbon": {
+     "buyPrice": 21,
+     "multiplier": 1.05,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 134,
+     "multiplier": 1.21,
+     "sellPrice": 33
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 42,
+     "multiplier": 1.05,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 17,
+     "multiplier": 1.05,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 175,
+     "multiplier": 1.21,
+     "sellPrice": 43
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 446,
+     "multiplier": 1.24,
+     "sellPrice": 111
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 353
+    },
+    "silicate": {
+     "buyPrice": 30,
+     "multiplier": 1.05,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 520,
+     "multiplier": 1.24,
+     "sellPrice": 129
+    },
+    "titanite": {
+     "buyPrice": 107,
+     "multiplier": 1.18,
+     "sellPrice": 26
+    }
+   },
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "basic_refining",
+    "component_assembly",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 5,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "halberd",
+     "core": {},
+     "id": 5,
+     "mounts": [
+      "lance_t1",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.733,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 34.485,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 980,
+    "maxShield": 190,
+    "maxSpeed": 176.256,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 60863,
+    "turnRate": 2.69568,
+    "weaponDps": 34.485,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 190,
+    "weaponType": "lance"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 16,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1906,
+     "helion3": 576,
+     "silicate": 230
+    },
+    "core-0": {
+     "aetherite": 40,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 2445,
+     "heavy_frame": 2,
+     "helion3": 301,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "relic": 27,
+     "silicate": 102
+    }
+   }
+  },
   "a full hold keeps its cargo hold": {
    "allowance": 24000,
    "cargo": {
@@ -5206,6 +6070,36 @@
      "silicate": 102
     }
    }
+  },
+  "a swarm around a frigate": {
+   "drones": [
+    [
+     1900.067525,
+     -47.327925,
+     20.22752,
+     0
+    ],
+    [
+     1999.218384,
+     -95.784015,
+     24.67064,
+     0
+    ],
+    [
+     2099.150861,
+     -48.45609,
+     38,
+     0
+    ]
+   ],
+   "hits": 112,
+   "lanceFocus": 0,
+   "missiles": 0,
+   "shots": 4,
+   "weaponHeat": 0.166925,
+   "wrecks": [
+    1
+   ]
   },
   "a whole layout bought": {
    "allowance": 24000,
@@ -30723,6 +31617,28 @@
      "relic": 27
     }
    }
+  },
+  "mines and a marksman against a frigate": {
+   "drones": [
+    [
+     2206.542412,
+     -210.220525,
+     140,
+     85.0184
+    ],
+    [
+     2347.043672,
+     -72.029915,
+     130,
+     80
+    ]
+   ],
+   "hits": 186.7,
+   "lanceFocus": 0,
+   "missiles": 0,
+   "shots": 10,
+   "weaponHeat": 0.208,
+   "wrecks": []
   },
   "missiles hit a group": {
    "drones": [
@@ -56719,6 +57635,286 @@
     "weaponRange": 240,
     "weaponType": "lance"
    },
+   "auger armed": {
+    "cargoCapacity": 375,
+    "fuelPerLY": 6.006,
+    "guns": [
+     {
+      "count": 2,
+      "dps": 75,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     },
+     {
+      "count": 1,
+      "dps": 9.9,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 1.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 420,
+    "maxHull": 1130,
+    "maxShield": 202.5,
+    "maxSpeed": 154.413,
+    "miningRange": 130,
+    "miningYieldPerSec": 1.3,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.8,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 91037,
+    "turnRate": 2.25492,
+    "weaponDps": 86.7,
+    "weaponFireInterval": 1.2,
+    "weaponRange": 380,
+    "weaponType": "railgun"
+   },
+   "auger full": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 38,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 2400,
+    "maxHull": 750,
+    "maxShield": 142.5,
+    "maxSpeed": 140,
+    "miningRange": 185,
+    "miningYieldPerSec": 6.005,
+    "scanRangeLY": 11,
+    "shieldDamage": 1,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 76417,
+    "turnRate": 2,
+    "weaponDps": 38,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
+    "weaponType": "lance"
+   },
+   "auger t1": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 750,
+    "maxShield": 142.5,
+    "maxSpeed": 140,
+    "miningRange": 130,
+    "miningYieldPerSec": 1.3,
+    "scanRangeLY": 11,
+    "shieldDamage": 1.2,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 52952,
+    "turnRate": 2,
+    "weaponDps": 18,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "auger t1 researched": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 19.8,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 750,
+    "maxShield": 142.5,
+    "maxSpeed": 140,
+    "miningRange": 130,
+    "miningYieldPerSec": 1.7875,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 52952,
+    "turnRate": 2,
+    "weaponDps": 19.8,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "auger t2": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 36,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 23,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 750,
+    "maxShield": 292.5,
+    "maxSpeed": 140,
+    "miningRange": 155,
+    "miningYieldPerSec": 2.7,
+    "scanRangeLY": 27,
+    "shieldDamage": 0.8,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 60410,
+    "turnRate": 2,
+    "weaponDps": 36,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "auger t2 researched": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 39.6,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 27.6,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 750,
+    "maxShield": 292.5,
+    "maxSpeed": 140,
+    "miningRange": 155,
+    "miningYieldPerSec": 3.7125,
+    "scanRangeLY": 31.1,
+    "shieldDamage": 0.8,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 60410,
+    "turnRate": 2,
+    "weaponDps": 39.6,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "auger t3": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 68,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 40,
+    "magazine": 0,
+    "maxFuel": 840,
+    "maxHull": 750,
+    "maxShield": 540,
+    "maxSpeed": 140,
+    "miningRange": 185,
+    "miningYieldPerSec": 4.8,
+    "scanRangeLY": 52,
+    "shieldDamage": 1,
+    "shieldRegen": 23.75,
+    "totalAssetValue": 97428,
+    "turnRate": 2,
+    "weaponDps": 68,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "auger t3 researched": {
+    "cargoCapacity": 320,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 74.8,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 48,
+    "magazine": 0,
+    "maxFuel": 840,
+    "maxHull": 750,
+    "maxShield": 540,
+    "maxSpeed": 140,
+    "miningRange": 185,
+    "miningYieldPerSec": 6.6,
+    "scanRangeLY": 59.8,
+    "shieldDamage": 1,
+    "shieldRegen": 23.75,
+    "totalAssetValue": 97428,
+    "turnRate": 2,
+    "weaponDps": 74.8,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
    "freighter armed": {
     "cargoCapacity": 215,
     "fuelPerLY": 3.696,
@@ -56987,6 +58183,294 @@
     "totalAssetValue": 59328,
     "turnRate": 2.2,
     "weaponDps": 52.36,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "halberd armed": {
+    "cargoCapacity": 195,
+    "fuelPerLY": 6.006,
+    "guns": [
+     {
+      "count": 2,
+      "dps": 123.75,
+      "fireInterval": 1.2,
+      "magazine": 0,
+      "range": 380,
+      "type": "railgun"
+     },
+     {
+      "count": 1,
+      "dps": 16.335,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 3.135,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     },
+     {
+      "count": 1,
+      "dps": 2.97,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 420,
+    "maxHull": 1318,
+    "maxShield": 190,
+    "maxSpeed": 187.5015,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.8,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 96331,
+    "turnRate": 2.931396,
+    "weaponDps": 146.19,
+    "weaponFireInterval": 1.2,
+    "weaponRange": 380,
+    "weaponType": "railgun"
+   },
+   "halberd full": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 62.7,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 1980,
+    "maxHull": 900,
+    "maxShield": 190,
+    "maxSpeed": 170,
+    "miningRange": 195,
+    "miningYieldPerSec": 4.075,
+    "scanRangeLY": 11,
+    "shieldDamage": 1,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 104400,
+    "turnRate": 2.6,
+    "weaponDps": 62.7,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
+    "weaponType": "lance"
+   },
+   "halberd t1": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 29.7,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 900,
+    "maxShield": 190,
+    "maxSpeed": 170,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 11,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 58362,
+    "turnRate": 2.6,
+    "weaponDps": 29.7,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "halberd t1 researched": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 32.67,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 900,
+    "maxShield": 190,
+    "maxSpeed": 170,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 10.4,
+    "totalAssetValue": 58362,
+    "turnRate": 2.6,
+    "weaponDps": 32.67,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "halberd t2": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 59.4,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 23,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 900,
+    "maxShield": 390,
+    "maxSpeed": 170,
+    "miningRange": 155,
+    "miningYieldPerSec": 1.35,
+    "scanRangeLY": 27,
+    "shieldDamage": 0.8,
+    "shieldRegen": 18.4,
+    "totalAssetValue": 65820,
+    "turnRate": 2.6,
+    "weaponDps": 59.4,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "halberd t2 researched": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 65.34,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 27.6,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 900,
+    "maxShield": 390,
+    "maxSpeed": 170,
+    "miningRange": 155,
+    "miningYieldPerSec": 1.85625,
+    "scanRangeLY": 31.1,
+    "shieldDamage": 0.8,
+    "shieldRegen": 18.4,
+    "totalAssetValue": 65820,
+    "turnRate": 2.6,
+    "weaponDps": 65.34,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "halberd t3": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 112.2,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 40,
+    "magazine": 0,
+    "maxFuel": 840,
+    "maxHull": 900,
+    "maxShield": 720,
+    "maxSpeed": 170,
+    "miningRange": 185,
+    "miningYieldPerSec": 2.4,
+    "scanRangeLY": 52,
+    "shieldDamage": 1,
+    "shieldRegen": 30.4,
+    "totalAssetValue": 102838,
+    "turnRate": 2.6,
+    "weaponDps": 112.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "halberd t3 researched": {
+    "cargoCapacity": 140,
+    "fuelPerLY": 5.46,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 123.42,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 48,
+    "magazine": 0,
+    "maxFuel": 840,
+    "maxHull": 900,
+    "maxShield": 720,
+    "maxSpeed": 170,
+    "miningRange": 185,
+    "miningYieldPerSec": 3.3,
+    "scanRangeLY": 59.8,
+    "shieldDamage": 1,
+    "shieldRegen": 30.4,
+    "totalAssetValue": 102838,
+    "turnRate": 2.6,
+    "weaponDps": 123.42,
     "weaponFireInterval": 0.1,
     "weaponRange": 240,
     "weaponType": "lance"

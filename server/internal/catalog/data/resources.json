@@ -616,6 +616,34 @@
     "mineableIn": []
   },
   {
+    "id": "keel_section",
+    "group": "component",
+    "name": "Keel Section",
+    "shortName": "KEL",
+    "volumePerUnit": 40,
+    "basePrice": 9760,
+    "color": "#a7b4c4",
+    "tier": 3,
+    "description": "A piece of a spine for ships too long to build in one go.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
+    "id": "main_reactor",
+    "group": "component",
+    "name": "Main Reactor",
+    "shortName": "MRX",
+    "volumePerUnit": 30,
+    "basePrice": 10572,
+    "color": "#8fe36a",
+    "tier": 3,
+    "description": "Eight reactor cells burning as one. It drives a frigate.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
     "id": "packed_drive_t3",
     "group": "gear",
     "name": "Void-Fold Capacitor III Crate",
@@ -794,6 +822,36 @@
     "keep": true,
     "mineableIn": [],
     "unpacks": "freighter"
+  },
+  {
+    "id": "packed_halberd",
+    "group": "gear",
+    "name": "Halberd Crate",
+    "shortName": "HLB",
+    "volumePerUnit": 160,
+    "basePrice": 58362,
+    "color": "#4cc9c0",
+    "tier": 3,
+    "description": "A new ship in its crate. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "halberd"
+  },
+  {
+    "id": "packed_auger",
+    "group": "gear",
+    "name": "Auger Crate",
+    "shortName": "AUG",
+    "volumePerUnit": 160,
+    "basePrice": 52952,
+    "color": "#e5a445",
+    "tier": 3,
+    "description": "A new ship in its crate. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "auger"
   },
   {
     "id": "packed_hold_t1",

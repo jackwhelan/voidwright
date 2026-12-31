@@ -208,6 +208,6 @@ You can pass several linked relays in one go, without stopping at each:
 - If a relay on the way closes, its toll goes up, or you run out of fuel, you come out at the one before it.
 - Nothing can attack you between relays.
 
-A tier III tank lasts for about 310 LY of relays in a Meridian, and less in other ships.
+A tier III tank lasts for about 310 LY of relays in a Meridian, and less in other small ships. A frigate's own fuel lasts for about 190 LY, and one tier III tank takes it to about 380 LY.
 
 You can build one yourself: see [Stations](stations.md#jump-relays).

@@ -1,6 +1,6 @@
 # Concepts: the big ships
 
-[Back to bigger ships](../capital-ships.md). Pictures of the seven ships of classes 3 to 6, drawn from the "Looks" paragraph of that plan. **Concepts only: none of these ships is in the game.**
+[Back to bigger ships](../capital-ships.md). Pictures of the seven ships of classes 3 to 6, drawn from the "Looks" paragraph of that plan. **Concepts only, except the two frigates, which are [in the game](../capital-ships.md#step-6-in-detail) with a shape for every part they carry.**
 
 Jack saw them on 30 December 2026 and said "They look great". That covers the looks. Names, classes and numbers are still proposals.
 

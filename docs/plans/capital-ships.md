@@ -1,6 +1,6 @@
 # Plan: bigger ships, up to capital ships
 
-[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Not built**, apart from [the groundwork of step 6](#step-6-in-detail).
+[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Step 6, the two frigates, [is built](#step-6-in-detail). The rest is not.**
 
 ## Decided by Jack
 
@@ -381,7 +381,9 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 
 ## Step 6 in detail
 
-**6a, ships of any length, built 31 December 2026.** Every chassis now says how long it is, and with it what the Hive sees of it. Today's five keep the values they had, so nothing changes for them. **Chosen while building it**, all by Claude:
+**Built, 31 December 2026.** [The wiki](../wiki/ships.md#what-is-different-about-a-frigate) says how it plays.
+
+**6a, ships of any length.** Every chassis now says how long it is, and with it what the Hive sees of it. Today's five keep the values they had, so nothing changes for them. **Chosen while building it**, all by Claude:
 
 | Point | Choice | Why |
 |---|---|---|
@@ -392,6 +394,37 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 | Pilot counts | They add up, then round down: one frigate at a convoy brings no extra drones, two bring two | Only whole drones can come |
 | Who earns a reward | One share for each pilot, whatever they fly | As the plan says |
 | Drawing | The picture, its glow, shield ring and name grow with the ship. In the jump tunnel all ships are drawn the same size. | Nothing gives a scale there |
+
+**6b and 6c, the Halberd and the Auger.** Costs, sizes and strengths are those of the tables above. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Shield | The chassis multiplies the shield generator (2 for the Halberd, 1.5 for the Auger), not boosters | That gives the 720 and 540 of the table, and keeps boosters worth the same everywhere |
+| Fuel | The hull holds 420, and tanks add to it | Bays are free for other parts. A 40 LY jump takes about half of it. |
+| How it is sold | As a crate of 160 m³, like smaller ships | Pilots can trade them. A plain Freighter carries one. |
+| Losing one | Like every small ship: the policy the pilot has pays 60% of its value | Nothing here depends on how [insurance](../wiki/ships.md#insurance) is counted |
+| Making one | Parts first, in several jobs | The ore for a whole Halberd takes 3,072 m³, and a warehouse holds 2,000 |
+| Carrying | With a hold in every bay, an Auger carries more than a Freighter (530 against 440 m³ with tier II parts) | It follows from the 320 m³ in the plan. It costs over three times as much and burns 60% more fuel. |
+| Aiming | The ship turns to where the pilot aims at once, as small ships do | Class 3 flies like today's ships |
+| Steps of light | 64 for each ray, as for other ships, not the 220 of the concepts | They look the same at the size of the game |
+
+**Measured**
+
+| | Aegis, 4 Mass Drivers | Halberd, 5 Mass Drivers |
+|---|---|---|
+| 4 swarm drones | 3.7 s | 3.7 s |
+| Warden, marksman and mender | 8.7 s | 3.8 s |
+| Sentinel with 4 helpers | 18.4 s | 14.7 s |
+| Level 1 nest, 2 pilots | 141 s | 119 s |
+| Level 1 nest, 3 pilots | 119 s | 130 s |
+| Level 2 nest, 2 pilots | 189 s | 156 s |
+| Level 2 nest, 3 pilots | 153 s | 168 s |
+
+A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
+
+`go test -v -run MeasuredFrigate ./internal/sim` prints these. The scripted captain of the [simulator](simulator.md) has a first frigate after 41 hours of play (40 and 42 in two runs of `simulate-plans captain-auger`), against the 45 planned.
+
+**Not tried yet:** a frigate on a real phone.
 
 ## What this needs from other plans
 

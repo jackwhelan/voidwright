@@ -1,6 +1,6 @@
 # Making things
 
-You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules, the Aegis, the Meridian and the Freighter are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
+You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules and the bigger ships, from the Aegis up, are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
 
 ## Your first job
 
@@ -57,6 +57,8 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Heavy Frame** | 1 Hull Frame, 2 Titan Alloy | 574 cr | 8 m³ | 2 min | Heavy Hull Yards |
 | **Reactor Cell** | 1 Power Unit, 2 Thorium | 935 cr | 5 m³ | 4 min | Grav-Forging |
 | **Grav Coil** | 1 Aether Lattice, 1 Power Unit, 1 Iridium | 1,246 cr | 5 m³ | 5 min | Grav-Forging |
+| **Keel Section** | 12 Heavy Frame, 2 Reactor Cell, 6 Circuitry | 9,760 cr | 40 m³ | 20 min | Sectional Hulls |
+| **Main Reactor** | 8 Reactor Cell, 2 Grav Coil, 10 Coolant | 10,572 cr | 30 m³ | 30 min | Sectional Hulls |
 
 ## Supplies for colonies
 
@@ -123,9 +125,24 @@ With every part made on the way, a Meridian takes about 9½ hours at a station w
 2. **Void-Fold Capacitor III** (the drive). A Meridian with a tier II drive can reach the Aetherite, Iridium and Thorium it needs.
 3. Everything else, in any order.
 
+## Frigates
+
+| Item | Made from | Value | Time | Research |
+|---|---|---|---|---|
+| **Halberd** | 4 Keel Section, 1 Main Reactor, 50 Titan Alloy | 58,362 cr | 12 h | Frigate Keels |
+| **Auger** | 4 Keel Section, 1 Main Reactor, 20 Circuitry | 52,952 cr | 12 h | Frigate Keels |
+
+A [frigate](ships.md#what-is-different-about-a-frigate) is a long project: about 40 hours of play from your very first flight, if you head straight for it. Get a Meridian and Grav-Forging first.
+
+1. Finish **Freight Hull Yards**, then **Sectional Hulls** and **Frigate Keels**. The last two cost 70,000 cr and 700 research data together.
+2. Make the **Main Reactor** and the four **Keel Sections** first, one at a time. All the ore for a frigate takes about 3,000 m³, more than a warehouse holds.
+3. Start the ship itself at a station with a Shipyard Bay and a market, because you unpack ships at a market. Without one there, bring a ship with 160 m³ of free hold to carry the crate away. Including every part, the work takes about 24 hours there and twice as long at Cradle. It goes on while you are away.
+
+The ore is the same as for tier III. A Halberd takes 32 Thorium, 6 Aetherite and 2 Iridium.
+
 ## Crates
 
-A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³ and the Freighter's 130 m³.
+A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³ and a frigate's 160 m³.
 
 - Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters and thrusters always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
 - You can own several of the same module, and up to 12 ships.
