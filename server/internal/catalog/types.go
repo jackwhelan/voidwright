@@ -799,6 +799,18 @@ type BountyBoard struct {
 	Jobs     []BountyProgress `json:"jobs"`
 }
 
+// Governor runs a colony for its owner. Days run on while the owner is away.
+type Governor struct {
+	Type   string   `json:"type"`
+	Name   string   `json:"name"`
+	Served float64  `json:"served"`           // days
+	Since  float64  `json:"since"`            // days since the last council
+	Trust  int      `json:"trust,omitempty"`  // percent on top of the usual margin
+	Missed bool     `json:"missed,omitempty"` // a council was late, and none has been on time since
+	Agenda []string `json:"agenda,omitempty"` // questions of the council that can be held now. Replaced as a whole, never changed.
+	Recent []string `json:"recent,omitempty"` // the last questions asked. The same goes for these.
+}
+
 // ColonyEvent is a decision a colony is waiting for.
 type ColonyEvent struct {
 	ID      string  `json:"id"`
@@ -811,6 +823,7 @@ type HoldingCosts struct {
 	NextColony     float64 `json:"nextColony"` // what one more colony would add, near Cradle
 	Outposts       float64 `json:"outposts"`
 	Unpaid         bool    `json:"unpaid"`           // those beyond the free ones have stopped
+	CouncilDaySec  float64 `json:"councilDaySec"`    // how long a governor's day is
 	NoRoom         string  `json:"noRoom,omitempty"` // why no colony can be founded in the current system
 }
 
@@ -864,6 +877,9 @@ type OutpostState struct {
 	EventCount            int                    `json:"eventCount"`
 	NextEventSec          float64                `json:"nextEventSec"`
 	Event                 *ColonyEvent           `json:"event,omitempty"` // waiting for the owner's decision
+	Governor              *Governor              `json:"governor,omitempty"`
+	OwnHand               bool                   `json:"ownHand,omitempty"` // the owner answered the last event
+	Margin                int                    `json:"margin,omitempty"`  // percent that whoever runs it adds to ore, food, data and wages
 }
 
 type ModularStructure struct {

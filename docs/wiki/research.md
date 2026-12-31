@@ -75,6 +75,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs, Component Assembly |
 | **Hostile Environment Suits** | 2 | Radiation and storms cost rovers half as much power | 60 Survey | Surface Engineering |
 | **Extreme Habitats** | 3 | [Towns](colonies.md#growing-up) on planets with 1.8 g or more, and on Volcanic Worlds | 120 Survey, 40 Industrial | Closed-Loop Colony Domes, Hostile Environment Suits |
+| **Colony Specialisation** | 3 | [Tycoons and Caretakers](colonies.md#governors) to run your colonies | 80 Survey, 80 Industrial | Closed-Loop Colony Domes |
 
 ### Commerce
 

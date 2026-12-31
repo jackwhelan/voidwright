@@ -431,6 +431,7 @@ func (w *World) resolveColonyEventLocked(ps *PlayerSession, outpostID string, ch
 	if r.Err != "" {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: r.Err}
 	}
+	op.OwnHand = true
 	if option.Credits > 0 {
 		ps.Player.Credits -= option.Credits
 		w.recordLedger(context.Background(), "colony_event", moveEntries("player:"+ps.ID, "npc:treasury", "credits", option.Credits))

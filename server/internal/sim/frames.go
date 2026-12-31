@@ -208,6 +208,11 @@ func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 	}
 	v.Population, v.FuelStock, v.Morale = roundTo(v.Population, 10), roundTo(v.FuelStock, 10), roundTo(v.Morale, 10)
 	v.BoostSec, v.NextEventSec = math.Ceil(v.BoostSec/60)*60, math.Ceil(v.NextEventSec/60)*60
+	if v.Governor != nil {
+		g := *v.Governor
+		g.Since, g.Served, g.Recent = roundTo(g.Since, 100), roundTo(g.Served, 100), nil
+		v.Governor = &g
+	}
 	if v.Event != nil {
 		ev := *v.Event
 		ev.SecLeft = math.Ceil(ev.SecLeft/60) * 60

@@ -2046,7 +2046,7 @@ export class VoidwrightApp {
     if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
     this.planetScreen.update(snap);
     document.getElementById('btn-rover')?.classList.toggle('hidden', !snap.expedition || this.planetScreen.isOpen);
-    const waiting = snap.outposts.some((o) => o.event);
+    const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     this.renderStationModal(snap, forceLists);
   }
@@ -2065,11 +2065,13 @@ export class VoidwrightApp {
       confirmDecomm: this.empireState.confirmDecommStructId,
       scrap: this.empireState.scrapShipId,
       job: this.empireState.jobShipId,
+      hire: this.empireState.hiringFor,
+      council: this.empireState.council,
       hold: this.empireState.scrapShipId ? snap.player.cargo : null,
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
-      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${Object.values(o.delivery ?? {})}:${Object.keys(o.supplied ?? {})}:${Object.values(o.short ?? {})}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
+      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.margin ?? 0}:${o.governor ? `${o.governor.type}:${o.governor.agenda}:${o.governor.missed}:${Math.floor((o.governor.since * (snap.holdings.councilDaySec ?? 0)) / 60)}` : ''}:${Object.values(o.delivery ?? {})}:${Object.keys(o.supplied ?? {})}:${Object.values(o.short ?? {})}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       rq: this.empireState.tab === 'research' ? researchKey(snap) : null,

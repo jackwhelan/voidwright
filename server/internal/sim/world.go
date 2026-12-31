@@ -103,6 +103,7 @@ type BroadcastEvent struct {
 
 type World struct {
 	mu               sync.RWMutex
+	solo             bool // one pilot on their own device, see solo.go
 	worldSeed        uint32
 	tickHz           int
 	simTime          float64
@@ -1255,6 +1256,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	}
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
+	w.stepGovernorsLocked(ps, dt)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
@@ -1301,6 +1303,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 			free = outposts <= r.FreeCount
 		}
 		if op.Tier == catalog.OutpostTierColony {
+			op.Margin = planet.Margin(op, free)
 			if msg := planet.StepColony(op, d.profile, d.body, dt); msg != "" {
 				w.pushEvent(ps, "warn", msg)
 			}

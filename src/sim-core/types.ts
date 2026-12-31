@@ -744,6 +744,17 @@ export interface ColonyWorks {
   hazard: number;
 }
 
+/** Who runs a colony for its owner. Times are in the governor's days, see `holdings.councilDaySec`. */
+export interface Governor {
+  type: string;
+  name: string;
+  served: number;
+  since: number; // days since the last council
+  trust?: number;
+  missed?: boolean; // a council was late, and none has been on time since
+  agenda?: string[]; // questions of the council that can be held now
+}
+
 export interface OutpostState {
   id: string;
   planetId: string;
@@ -781,6 +792,9 @@ export interface OutpostState {
   eventCount: number;
   nextEventSec: number;
   event?: { id: string; secLeft: number }; // waiting for the owner's decision
+  governor?: Governor;
+  ownHand?: boolean; // the owner answered the last event
+  margin?: number; // percent that whoever runs it adds to ore, food, data and wages
 }
 
 export type GridTileType =
@@ -855,6 +869,7 @@ export type ResearchId =
   | 'deposit_analysis'
   | 'fleet_ai'
   | 'deep_refining'
+  | 'colony_specialisation'
   | 'field_repairs'
   | 'basic_refining'
   | 'component_assembly'
@@ -898,6 +913,8 @@ export interface HoldingCosts {
   outposts: number;
   /** Those beyond the free ones have stopped. */
   unpaid: boolean;
+  /** How long a governor's day is: a real one, or a shorter one in solo. */
+  councilDaySec?: number;
   /** Why no colony can be founded in the current system. */
   noRoom?: string;
 }
@@ -1290,6 +1307,8 @@ export type SimCommand =
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
   | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }
+  | { type: 'APPOINT_GOVERNOR'; outpostId: string; governor: string }
+  | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
   | { type: 'START_EXPEDITION'; planetId: string; hex: number }
