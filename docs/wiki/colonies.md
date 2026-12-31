@@ -116,12 +116,13 @@ Press **Become a Settlement**, **Become a Town** or **Become a City** once the c
 
 **A City** is the last stage. When a full Town becomes one, it must have all three [supplies](#supplies). The frames and power units are [made](crafting.md) after Heavy Hull Yards and Fusion Assembly research, or bought from other pilots.
 
-A City fills up only if you plan its 36 places:
+What a full City needs of its 36 places:
 
-- **Homes:** 11 Habitats of level 3 are enough for 5,000 people.
-- **Food:** 5,000 people eat about 42 an hour. That is 9 Farms of level 3 on plain ground, or fewer beside water or on fertile soil. Buying that much costs over 2,000 cr an hour.
-- **Power:** about 5 Generators of level 3.
-- That leaves room for 4 mines, Clinics, Parks, a Warehouse or a Lab.
+- **Homes:** 11 Habitats of level 3 hold 5,000 people.
+- **Food:** 5,000 people eat about 4 an hour. One Farm of level 3 grows 5, if it has all its workers.
+- **Power:** 4 Generators of level 3 are enough for a mixed City.
+- **Storage:** a Warehouse, because 50 hours of supplies fill the Hub's own storage, and Mines stop when there is no room.
+- The rest is yours: 4 Mines, and Labs, Clinics, Parks and Turrets.
 
 **Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster, a City a web.
 

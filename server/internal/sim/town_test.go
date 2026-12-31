@@ -400,7 +400,7 @@ func TestCity(t *testing.T) {
 	for _, k := range []struct {
 		kind string
 		n    int
-	}{{"generator", 5}, {"habitat", 11}, {"farm", 9}, {"mine", 4}, {"clinic", 2}, {"park", 4}, {"warehouse", 1}} {
+	}{{"generator", 4}, {"habitat", 11}, {"farm", 1}, {"mine", 4}, {"clinic", 2}, {"park", 6}, {"warehouse", 1}, {"lab", 5}, {"turret", 2}} {
 		for range k.n {
 			kinds = append(kinds, k.kind)
 		}

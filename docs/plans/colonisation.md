@@ -137,9 +137,11 @@ With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on av
 **The City stage** has the plan's numbers: 5,000 people, 36 buildings, 4 mines, borders of 4 hexes, for 25,000 cr, 20 heavy frames and 10 power units. What differs:
 
 - **It wants the same three supplies as a Town.** Medicine and luxuries come with expeditions. To become a City, a Town must have all three at that moment, not for 12 hours.
-- **Food is the hard part.** A full City needs 9 of its 36 places for level 3 Farms on plain ground. A test builds one that feeds, powers and houses everyone.
+- **There is room for everything.** Homes, food, power, storage and 4 mines take 21 of the 36 places at level 3. A test builds a full City that houses, feeds and powers everyone.
 - **No Cities of NPCs**, which would change where things stand in worlds that exist.
 - **On the ground** a City looks like a bigger Town. Towers between the buildings are still to come.
+
+In the simulator, both Mayors' Towns became Cities within 30 days in 7 of 8 runs, with research that they now go on to. Credits grew by 15% on average in the last week, from -5 to 27%, and by -1 and 9% in 2 runs of 60 days. The target is under 5%.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), order groups for workers, and 18 events.
 

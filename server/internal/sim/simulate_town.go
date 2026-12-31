@@ -196,7 +196,7 @@ func (s *simulation) canMake(b *simPlayer, goods map[catalog.ResourceID]int) boo
 // buildings are upgraded.
 func (s *simulation) nextInCity(op *catalog.OutpostState, ground *planet.Surface, count map[string]int, build, upgrade func(string) *simWish) *simWish {
 	// About what 5,000 people need, with 4 mines and every building upgraded.
-	most := map[string]int{"generator": 5, "habitat": 11, "farm": 9, catalog.BuildingMine: 4, "clinic": 2, "park": 2, "warehouse": 1, "lab": 1}
+	most := map[string]int{"generator": 5, "habitat": 11, "farm": 2, catalog.BuildingMine: 4, "clinic": 2, "park": 4, "warehouse": 2, "lab": 4}
 	more := func(kind string) *simWish {
 		if count[kind] < most[kind] && len(op.Buildings) < catalog.Town.Stages[op.Stage].Places {
 			return build(kind)
