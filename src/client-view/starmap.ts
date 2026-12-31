@@ -3,7 +3,7 @@ import { starById, starsNear } from '../sim-core/galaxy';
 import { computeJumpDurationSec, fillRelay, getRelayToll, jumpFuelCost, relayLeg } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, RegionTrait, RelayFuelSource, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, RegionTrait, RelayFuelSource, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export const NEBULA_COLORS = ['#8a5cff', '#2fa8b8', '#c8508f', '#5a78e0'];
 
@@ -95,6 +95,26 @@ export function markRefuels(legs: readonly RouteLeg[], tank: number, maxFuel: nu
     if (leg.refuel) tank = maxFuel;
     tank -= leg.fuel;
   }
+}
+
+/**
+ * The relay links worth a line on the map. All pairs near the Core are linked, which would cover it
+ * in lines, so this is the shortest set that joins what is joined, and every link of the chosen system.
+ */
+export function shownRelayLinks(snap: Pick<SimStateSnapshot, 'relayLinks' | 'chartedSystemIds'>, selectedId: string | null): RelayLink[] {
+  const group = new Map<string, string>();
+  const root = (id: string): string => {
+    while (group.has(id)) id = group.get(id)!;
+    return id;
+  };
+  return snap.relayLinks
+    .filter((l) => snap.chartedSystemIds.has(l.fromSystemId) && snap.chartedSystemIds.has(l.toSystemId))
+    .sort((a, b) => a.distanceLY - b.distanceLY)
+    .filter((l) => {
+      const [a, b] = [root(l.fromSystemId), root(l.toSystemId)];
+      if (a !== b) group.set(a, b);
+      return a !== b || l.fromSystemId === selectedId || l.toSystemId === selectedId;
+    });
 }
 
 function quickestWay(snap: SimStateSnapshot, start: StarSystemDef, targetId: string, overTank: boolean): RouteLeg[] | null {

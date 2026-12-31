@@ -417,7 +417,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">POPULATION</span><strong>${totalPop.toLocaleString()}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">STATIONS</span><strong class="text-amber">${snap.structures.length}</strong></div>
-        <div class="vw-kpi"><span class="vw-kpi-lbl">RELAY LINKS</span><strong class="text-teal">${snap.relayLinks.length}</strong></div>
+        <div class="vw-kpi"><span class="vw-kpi-lbl">YOUR RELAY LINKS</span><strong class="text-teal">${snap.relayLinks.filter((l) => snap.structures.some((s) => s.hasJumpRelay && (s.systemId === l.fromSystemId || s.systemId === l.toSystemId))).length}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">AI FLEET</span><strong class="text-amber">${snap.fleetShips.length}</strong></div>
       </div>
       <div class="vw-card">

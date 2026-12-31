@@ -48,8 +48,9 @@ type PlayerSession struct {
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
 	UpkeepAccum       float64                               // seconds since AI ships were last paid for
 	FleetUnpaid       bool
-	OfflineSec        float64 // time away; production stops after Rules.Player.OfflineHours
-	Connections       int     // open sockets
+	relays            *relayWeb // with private relays of their own
+	OfflineSec        float64   // time away; production stops after Rules.Player.OfflineHours
+	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Expedition        *catalog.Expedition
 	ViewedPlanet      string                            // whose map the client has open
@@ -138,6 +139,7 @@ type World struct {
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
 	planets          map[string]*planetData // worked out when first needed
+	relays           *relayWeb              // of the public relays
 	openedVaults     map[string]bool        // planet ID -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
 	simulated        bool                   // by the economy simulator: only the ledger is kept
@@ -897,10 +899,37 @@ func (w *World) relayEndsLocked(playerID string) map[string]float64 {
 	return ends
 }
 
-// relayLinksLocked lists every pair of relays that are linked.
-func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
+// relayWeb is what the relays in ends amount to. Comparing every pair takes long with hundreds of
+// relays, and they rarely change, so the last answer is kept: one for all who use only public
+// relays, and one for each player with a private one.
+type relayWeb struct {
+	ends   map[string]float64
+	links  []catalog.RelayLink
+	joined map[string]bool // to Cradle Prime, through others if need be
+}
+
+func (w *World) relayWebLocked(playerID string) *relayWeb {
 	ends := w.relayEndsLocked(playerID)
-	// Looked up once each, as there can be hundreds of relays, and this runs often.
+	if w.relays != nil && maps.Equal(w.relays.ends, ends) {
+		return w.relays
+	}
+	ps := w.players[playerID]
+	if ps != nil && ps.relays != nil && maps.Equal(ps.relays.ends, ends) {
+		return ps.relays
+	}
+	web := w.makeRelayWeb(ends)
+	if public := w.relayEndsLocked(""); ps == nil || maps.Equal(public, ends) {
+		w.relays = web
+		if ps != nil {
+			ps.relays = nil
+		}
+	} else {
+		ps.relays = web
+	}
+	return web
+}
+
+func (w *World) makeRelayWeb(ends map[string]float64) *relayWeb {
 	type end struct {
 		id          string
 		x, y, reach float64
@@ -911,30 +940,33 @@ func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
 			list = append(list, end{id, s.X, s.Y, ends[id]})
 		}
 	}
-	links := make([]catalog.RelayLink, 0)
+	web := &relayWeb{ends: ends, links: make([]catalog.RelayLink, 0), joined: map[string]bool{catalog.CoreHomeSystemID: true}}
 	for i, a := range list {
 		for _, b := range list[i+1:] {
 			if ly := math.Hypot(a.x-b.x, a.y-b.y); ly <= math.Min(a.reach, b.reach) {
-				links = append(links, catalog.RelayLink{FromSystemID: a.id, ToSystemID: b.id, DistanceLY: ly})
+				web.links = append(web.links, catalog.RelayLink{FromSystemID: a.id, ToSystemID: b.id, DistanceLY: ly})
 			}
 		}
 	}
-	return links
-}
-
-// relayNetworkLocked is every system that relays join to Cradle Prime, through others if need be.
-func (w *World) relayNetworkLocked(playerID string) map[string]bool {
-	links := w.relayLinksLocked(playerID)
-	joined := map[string]bool{catalog.CoreHomeSystemID: true}
 	for grown := true; grown; {
 		grown = false
-		for _, l := range links {
-			if joined[l.FromSystemID] != joined[l.ToSystemID] {
-				joined[l.FromSystemID], joined[l.ToSystemID], grown = true, true, true
+		for _, l := range web.links {
+			if web.joined[l.FromSystemID] != web.joined[l.ToSystemID] {
+				web.joined[l.FromSystemID], web.joined[l.ToSystemID], grown = true, true, true
 			}
 		}
 	}
-	return joined
+	return web
+}
+
+// relayLinksLocked lists every pair of relays that are linked. Do not change what it returns.
+func (w *World) relayLinksLocked(playerID string) []catalog.RelayLink {
+	return w.relayWebLocked(playerID).links
+}
+
+// relayNetworkLocked is every system that relays join to Cradle Prime. Do not change what it returns.
+func (w *World) relayNetworkLocked(playerID string) map[string]bool {
+	return w.relayWebLocked(playerID).joined
 }
 
 func (w *World) Step(dt float64) {
@@ -1049,6 +1081,7 @@ func (w *World) Step(dt float64) {
 		w.returnDronesLocked(60, rand.Float64)
 		w.balanceEconomyLocked()
 		w.closeUnusedStationsLocked()
+		w.dropGroundLocked()
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path

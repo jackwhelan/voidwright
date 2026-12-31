@@ -1,6 +1,6 @@
 # Plan: NPC colonies and relays
 
-[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, is built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, and the [relays](#npc-relays) of step 4 are built.** Numbers are proposals, except where marked as decided.
 
 ## Goals
 
@@ -103,7 +103,8 @@ Each is a station with a relay and a market, so pilots can dock, refuel and repa
 
 | Zone | Toll at each end |
 |---|---|
-| Core and Frontier | 40 cr |
+| Core | Free |
+| Frontier | 40 cr |
 | Deep Void | 90 cr |
 | Outer arms and far reaches | 200 cr |
 
@@ -111,6 +112,8 @@ Each is a station with a relay and a market, so pilots can dock, refuel and repa
 - Near the Core, their relays join up, since all are within 150 LY. That makes colonies outside the Core possible before you build a relay of your own. Your own relay is still worth having: it is free for you, and it earns.
 - From the far Deep Void outwards most stand alone. Joining them up is left to players.
 - They follow the same reach of 150 LY, and can be used by anyone.
+
+**As built:** In the economy simulator, 10 pilots hold about 10% more credits after 30 days with these relays than without, which is within the spread between runs. Core relays are free (Claude's choice): a linked jump always uses the relay, and new pilots with 120 cr would pay for jumps their own drive can make. Tolls elsewhere follow the hazard level. Relays came ahead of the new world, because nothing has to move for them. The seed ranks the systems of each zone and takes the first of them, so the numbers never depend on luck. The near Deep Void is the 28 closest systems. A system with a landmark, such as a dead relay, never gets one. Escorts for hazard 4 and 5 and the mooring are left out. All relays show on the map from the start, like those of players.
 
 ## When a colony revolts
 
