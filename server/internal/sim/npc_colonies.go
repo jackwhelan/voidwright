@@ -58,6 +58,16 @@ func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
 			w.npcColonies[s.ID] = c
 		}
 	}
+}
+
+// placeTownsLocked puts the colonies that have changed on the ground when the world is opened, and builds
+// those of systems that are open already.
+func (w *World) placeTownsLocked() {
+	for sysID, c := range w.npcColonies {
+		if t := w.towns["npc-colony-"+sysID]; t != nil {
+			w.settleTownLocked(t, c.owner)
+		}
+	}
 	for _, inst := range w.systems {
 		w.placeColonyLocked(inst)
 	}
@@ -66,12 +76,15 @@ func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
 // placeColonyLocked builds the NPC colony of a system, if it has one, when the first pilot comes
 // near. The ground is always the same, so it stands in the same place each time, unless a player's
 // colony had that place first. Its owner is no player:
-// it is in no list, never steps and is never saved.
+// it is in no list, and only becomes an npcTown once pilots supply it.
 func (w *World) placeColonyLocked(inst *SystemInstance) {
 	star := inst.State.Star
 	c, ok := w.npcColonies[star.ID]
 	if !ok {
 		return
+	}
+	if w.towns["npc-colony-"+star.ID] != nil {
+		return // it has stood there since the world was opened
 	}
 	planets := slices.Clone(inst.State.Planets)
 	slices.SortStableFunc(planets, func(a, b catalog.PlanetBody) int {
@@ -87,7 +100,7 @@ func (w *World) placeColonyLocked(inst *SystemInstance) {
 		var others []*catalog.OutpostState
 		w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, o *catalog.OutpostState) { others = append(others, o) })
 		if planet.BuildNPCTown(&op, w.surfaceLocked(d), w.hazardLocked(star.ID), others) {
-			w.settleLocked(pl.ID, &PlayerSession{ID: c.owner.ID, Callsign: c.owner.Name, Outposts: []catalog.OutpostState{op}})
+			w.settleNPCLocked(op, c.owner)
 			return
 		}
 	}
