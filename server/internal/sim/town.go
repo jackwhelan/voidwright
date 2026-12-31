@@ -16,7 +16,7 @@ import (
 // stepTownLocked runs a colony's buildings and people. mult is what research, hazards and the number
 // of colonies do to what it makes.
 func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *planet.Profile, dt, mult float64) {
-	hours, staffed := dt/3600, planet.Staffed(op)*planet.WorkMult(op)
+	hours, staffed := dt/3600, planet.Staffed(op)*planet.DigMult(op)
 	if planet.Unrest(op) {
 		staffed = 0
 	}

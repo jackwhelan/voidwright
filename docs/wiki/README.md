@@ -21,6 +21,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Paid jobs to carry goods, for colonies and other pilots | [Hauling](hauling.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
+| Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | Hiring a crew, packing, camps, caves and Precursor halls | [Expeditions with a crew](crew.md) |
 | Outposts, colonies, morale, grand projects, monuments and the colonies that are already there | [Outposts and colonies](colonies.md) |

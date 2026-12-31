@@ -43,6 +43,8 @@ You can upgrade an outpost from anywhere. Costs vary with the planet, and Surfac
 
 **Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
+**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them.
+
 ## Founding a colony
 
 You need all of these:
@@ -128,8 +130,8 @@ A colony that is supplied and happy is bright, with traffic in its streets. Othe
 | What you see | What it means |
 |---|---|
 | Everything lit, busy streets | In order |
-| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour |
-| Half dark, hardly any traffic | Condition under 50 |
+| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour. Also after [a raid](raids.md) that slowed it a little |
+| Half dark, hardly any traffic | Condition under 50, or [a raid](raids.md) that halved its work |
 | All dark, even the Hub | Condition under 25: it will soon be lost |
 
 Everyone who looks at the planet sees this, also from orbit. It is only a sign: a dark building works as well as the others. A [colony run by the game](#colonies-that-are-already-there) has a fifth of its buildings dark while it loses people because its supplies ran out. Otherwise it looks well.
@@ -181,7 +183,7 @@ A City can build one **grand project**: a work so large that it covers seven hex
 | **Great Dome** | 700 Optical Glass, 120 Hull Frames, 120 Titan Alloy, 215 Coolant | Homes for 1,500 more people, up to 6,500 in the city. Morale never falls below 60 |
 | **University** | 300 Circuitry, 400 Optical Glass, 110 Consumer Goods | All your [research](research.md) is 25% faster. Labs in this city make twice as much Survey Data |
 | **Deep Core** | 90 Heavy Frames, 50 Power Units, 130 Titan Alloy | One Mine more in this city, and all its Mines dig 10% more |
-| **Aegis Spire** | 90 Power Units, 170 Circuitry, 145 Titan Alloy | Cancels 3 hazard levels for each colony and outpost you have in this system. It shoots at drones up to 900 around the planet, for 84 damage a second |
+| **Aegis Spire** | 90 Power Units, 170 Circuitry, 145 Titan Alloy | Cancels 3 hazard levels for each colony and outpost you have in this system. It shoots at drones up to 900 around the planet, for 84 damage a second, and is worth 6 points against [raids](raids.md#being-safe) |
 
 Each also costs **150,000 cr**.
 
@@ -455,4 +457,4 @@ Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Ea
 
 ## While you are away
 
-Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on.
+Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.

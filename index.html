@@ -104,7 +104,7 @@
         <div id="encounter-bar" class="vw-encounter-bar hidden" role="status">
           <span id="encounter-text"></span>
           <button id="btn-encounter" class="vw-btn vw-btn-xs vw-btn-amber" type="button"></button>
-          <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this distress call">✕</button>
+          <button id="btn-encounter-hide" class="vw-btn vw-btn-xs vw-btn-ghost" type="button" aria-label="Hide this">✕</button>
         </div>
 
         <!-- Lightspeed / Hyperspace Transit Telemetry Overlay -->
@@ -144,6 +144,9 @@
         <div id="combat-layer" class="vw-combat-layer hidden">
           <div id="stick-steer" class="vw-stick vw-stick-steer"><span></span><small>Steer</small></div>
           <div id="stick-aim" class="vw-stick vw-stick-aim"><span></span><small>Aim and fire</small></div>
+          <button id="btn-helm-stop" class="vw-btn vw-helm-btn vw-helm-stop" type="button" title="Stop the ship [X]">Stop</button>
+          <button id="btn-brace" class="vw-btn vw-btn-amber vw-helm-btn vw-helm-brace" type="button" title="Take half damage for a few seconds, without firing [1]">Brace</button>
+          <button id="btn-fire" class="vw-btn vw-btn-danger vw-helm-btn vw-helm-fire" type="button" title="Hold to fire at the drone your guns follow">Fire</button>
         </div>
         <button id="btn-combat" class="vw-btn vw-btn-danger vw-combat-btn hidden" type="button" title="Steer, aim and fire by hand [F]">Combat [F]</button>
 

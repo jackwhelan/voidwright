@@ -696,6 +696,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	}
 	w.recordLedger(ctx, "account_deleted", moveEntries("player:"+id, "npc:deleted", "credits", ps.Player.Credits))
 
+	w.dropRaidLocked(ps)
 	w.forgetProjectHelperLocked(id)
 	w.releaseHoldingsLocked(id)
 	w.forgetFormerLocked(id)

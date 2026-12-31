@@ -48,7 +48,7 @@ A hauler takes goods from your outposts, vaults and warehouse in one system to y
 
 ## Escorts
 
-An escort shoots drones in its system while a player is there. It also cancels one hazard level for your [outposts](colonies.md) there, all the time.
+An escort shoots drones in its system while a player is there. It also cancels one hazard level for your [outposts](colonies.md) there, all the time, and is worth 2 points against [drone raids](raids.md).
 
 ## A good first fleet
 

@@ -9,6 +9,54 @@ type DistressLevel struct {
 	Waves   [][][]string       `json:"waves"` // for each wave, the groups it may be
 }
 
+// RaidLevel is how strong a raid is at one hazard level.
+type RaidLevel struct {
+	Strength int                `json:"strength"` // the defence points that keep a holding safe
+	Credits  int64              `json:"credits"`  // for every pilot who helped
+	Goods    map[ResourceID]int `json:"goods"`
+	Waves    [][][]string       `json:"waves"`
+}
+
+// RaidLoss is what a raid does to a holding that is not defended well enough.
+type RaidLoss struct {
+	Ore    float64 `json:"ore"`    // share of what it stores
+	Slower int     `json:"slower"` // percent, until it is repaired
+	Parts  int     `json:"parts"`  // to repair it at once
+}
+
+type raidRules struct {
+	EveryHours   float64 `json:"everyHours"` // of a pilot's raid clock
+	AwayRate     float64 `json:"awayRate"`   // how fast the clock runs while they are away
+	MostAway     int     `json:"mostAway"`   // raids in one absence
+	WarnMin      float64 `json:"warnMin"`
+	LoginMin     float64 `json:"loginMin"` // no warning comes this soon after they return
+	RetrySec     float64 `json:"retrySec"` // while something else happens in every system it could hit
+	EmptySec     float64 `json:"emptySec"` // the fight is over once nobody has been there for this long
+	FightSec     float64 `json:"fightSec"`
+	RangeLY      float64 `json:"rangeLY"` // who is called to help
+	WaveGapSec   float64 `json:"waveGapSec"`
+	WaveDistance float64 `json:"waveDistance"`
+	AttackRange  float64 `json:"attackRange"`
+	MinDamage    float64 `json:"minDamage"`
+	ExtraDrone   string  `json:"extraDrone"`
+	MaxExtra     int     `json:"maxExtra"`
+	MaxReports   int     `json:"maxReports"`
+	PerHundredM3 float64 `json:"perHundredM3"` // how much stored ore draws raids, compared with one level
+	Points       struct {
+		Turret  int `json:"turret"`
+		Shield  int `json:"shield"`
+		Defence int `json:"defence"` // each level of an outpost or colony
+		Escort  int `json:"escort"`
+		Spire   int `json:"spire"` // an Aegis Spire, for all its owner has in the system
+	} `json:"points"`
+	Light       RaidLoss    `json:"light"` // with at least half of the points
+	Heavy       RaidLoss    `json:"heavy"`
+	RepairHours float64     `json:"repairHours"` // of work, until damage is gone by itself
+	RepairShare float64     `json:"repairShare"` // of what the holding cost, to repair it at once
+	RepairMost  int64       `json:"repairMost"`
+	Levels      []RaidLevel `json:"levels"` // by hazard, from 1
+}
+
 // Bounty is a job from the game's own board.
 type Bounty struct {
 	Title    string             `json:"title"`
@@ -82,6 +130,7 @@ type encounterData struct {
 			Launch   []string `json:"launch"`
 		} `json:"stages"`
 	} `json:"nest"`
+	Raid  raidRules `json:"raid"`
 	Board struct {
 		Hours     int        `json:"hours"`
 		KillShare float64    `json:"killShare"` // of a drone's strength a pilot must take for it to count
@@ -190,6 +239,34 @@ func validateEncounters() error {
 		}
 		if err := drones("nest", s.Launch); err != nil {
 			return err
+		}
+	}
+	r := Encounters.Raid
+	if err := requireNonZero(r); err != nil {
+		return fmt.Errorf("raid: %w", err)
+	}
+	if err := drones("raid", []string{r.ExtraDrone}); err != nil {
+		return err
+	}
+	if len(r.Levels) != 5 || r.Heavy.Ore > 0.25 || r.Light.Ore > r.Heavy.Ore || r.Heavy.Slower >= 100 || r.Light.Slower > r.Heavy.Slower || r.MostAway > 3 {
+		return fmt.Errorf("raids need five levels, and never take more than a quarter of the ore or come more than 3 times in an absence")
+	}
+	for i, l := range r.Levels {
+		if len(l.Waves) == 0 || l.Strength <= 0 || i > 0 && l.Strength <= r.Levels[i-1].Strength {
+			return fmt.Errorf("raid level %d has no waves, or is weaker than the one before", i+1)
+		}
+		if err := goods("raid", l.Credits, l.Goods); err != nil {
+			return err
+		}
+		for _, w := range l.Waves {
+			if len(w) == 0 {
+				return fmt.Errorf("raid level %d has a wave without groups", i+1)
+			}
+			for _, g := range w {
+				if err := drones("raid", g); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	if b.Hours <= 0 || b.KillShare <= 0 || b.KillShare > 1 || len(b.Slots) == 0 {

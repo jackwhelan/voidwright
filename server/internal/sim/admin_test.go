@@ -18,7 +18,24 @@ func TestItemsHaveTheirOwnIDs(t *testing.T) {
 		}
 		seen[it.ID] = true
 	}
-	if len(seen) != len(catalog.Resources)+len(catalog.Modules)+len(catalog.Hulls) {
+	planned := 0 // not in the game yet, so nobody can be given one
+	for id, m := range catalog.Modules {
+		if m.Planned {
+			planned++
+			if seen[id] {
+				t.Errorf("%s is only planned", id)
+			}
+		}
+	}
+	for id, h := range catalog.Hulls {
+		if h.Planned {
+			planned++
+			if seen[string(id)] {
+				t.Errorf("%s is only planned", id)
+			}
+		}
+	}
+	if len(seen) != len(catalog.Resources)+len(catalog.Modules)+len(catalog.Hulls)-planned {
 		t.Errorf("%d items", len(seen))
 	}
 }
@@ -35,7 +52,11 @@ func TestOperatorGiftsLast(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := w.players["p1"].Player.Cargo[catalog.ResourceFerrite]
+	ships := 0
 	for _, it := range catalog.Items() {
+		if it.Kind == catalog.ItemShip {
+			ships++
+		}
 		_, err := w.GrantItem("ACE", it.ID, 1)
 		if catalog.IsStarter(it.ID) || it.ID == string(catalog.HullVesper) {
 			if err == nil {
@@ -94,7 +115,7 @@ func TestOperatorGiftsLast(t *testing.T) {
 	}
 	ps = w.players["p1"]
 	total := ps.Player.Cargo[catalog.ResourceFerrite] + ps.Warehouses[catalog.CoreHomeSystemID][catalog.ResourceFerrite]
-	if total != before+5002 || !ps.AllCharted || !ps.InstantJump || len(ps.Player.OwnedHulls) != len(catalog.Hulls) || !slices.Contains(ps.Player.OwnedModules, "railgun_t4") {
+	if total != before+5002 || !ps.AllCharted || !ps.InstantJump || len(ps.Player.OwnedHulls) != ships || !slices.Contains(ps.Player.OwnedModules, "railgun_t4") {
 		t.Errorf("after a restart: %d ferrite, switches %v %v, ships %v", total, ps.AllCharted, ps.InstantJump, ps.Player.OwnedHulls)
 	}
 }

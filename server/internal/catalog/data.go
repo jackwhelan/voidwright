@@ -269,6 +269,20 @@ type GameRules struct {
 			RankShare   float64 `json:"rankShare"`  // of its damage, when weapons are ranked
 		} `json:"missile"`
 		DroneStrafeShare float64 `json:"droneStrafeShare"`
+		// Heavy ships
+		Heavy struct {
+			TurnEase     float64 `json:"turnEase"`     // how early a turn slows down
+			SpinUp       float64 `json:"spinUp"`       // radians a second, each second, until it turns at full rate
+			Push         float64 `json:"push"`         // share of the speed it gains in a second
+			GunTurn      float64 `json:"gunTurn"`      // radians a second
+			GunAlign     float64 `json:"gunAlign"`     // guns this close to their aim fire
+			SmallRadius  float64 `json:"smallRadius"`  // drones below this get under the guns
+			SmallShare   float64 `json:"smallShare"`   // and take this share of the damage
+			DefenceRange float64 `json:"defenceRange"` // of point defence, from the hull
+			BraceSec     float64 `json:"braceSec"`
+			BraceWaitSec float64 `json:"braceWaitSec"` // from the end of bracing until the next
+			BraceShare   float64 `json:"braceShare"`   // of the damage that still counts
+		} `json:"heavy"`
 	} `json:"combat"`
 	Structure struct {
 		DockRadius         float64 `json:"dockRadius"`
@@ -507,12 +521,15 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
 		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.ShieldMult <= 0 {
 			return fmt.Errorf("hull %q has a bad length, outline, pilot count or shield", id)
+		}
+		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy {
+			return fmt.Errorf("hull %q needs guns ahead of its centre, point defence and a time to charge jumps if it is heavy, and only then", id)
 		}
 		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots
 			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
@@ -541,7 +558,11 @@ func validate() error {
 	}
 	weapons := map[string]bool{}
 	for id, m := range Modules {
-		if id != fmt.Sprintf("%s_t%d", m.Slot, m.Tier) && id != fmt.Sprintf("%s_t%d", m.WeaponType, m.Tier) {
+		if m.Heavy {
+			if id != string(m.Slot)+"_h" && id != string(m.WeaponType)+"_h" || !m.BuiltOnly || m.Tier != 3 {
+				return fmt.Errorf("heavy module %q must be named after its slot or weapon type, be of tier 3 and not be sold", id)
+			}
+		} else if id != fmt.Sprintf("%s_t%d", m.Slot, m.Tier) && id != fmt.Sprintf("%s_t%d", m.WeaponType, m.Tier) {
 			return fmt.Errorf("module %q must be named after its slot or weapon type, and its tier", id)
 		}
 		if (m.Slot == SlotWeapon) != (m.WeaponType != "") || (m.WeaponType == WeaponMissiles) != (m.Magazine > 0) {

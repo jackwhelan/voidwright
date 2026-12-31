@@ -18,6 +18,7 @@ import (
 const (
 	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
 	ToolGoods      = "goods"      // fills the warehouse in this system
+	ToolCruiser    = "cruiser"    // puts the pilot in a cruiser, wherever they are
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
@@ -29,6 +30,8 @@ const (
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
+
+	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
 
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
@@ -55,6 +58,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolGoods:
 		fillStoreLocked(ps)
 		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolCruiser:
+		if err := w.boardCruiserLocked(ps); err != nil {
+			return err
+		}
+		said = "You fly a Rampart. Tap Helm to steer it and turn its guns."
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
@@ -100,6 +108,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		// Used several times in a row, it is one absence.
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolRaid:
+		var err *CmdError
+		if said, err = w.raidForTestLocked(ps); err != nil {
+			return err
+		}
 	default:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}
 	}
@@ -150,14 +163,37 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	w.restoreShipLocked(ps)
 }
 
+// boardCruiserLocked puts the pilot in a Rampart with heavy parts. They get one if they have none.
+func (w *World) boardCruiserLocked(ps *PlayerSession) *CmdError {
+	p := &ps.Player
+	own := p.ShipOf(catalog.HullRampart)
+	if own == nil {
+		if len(p.Ships) >= catalog.Rules.Fitting.MaxShips {
+			return hangarFull()
+		}
+		addShip(p, catalog.HullRampart)
+		own = &p.Ships[len(p.Ships)-1]
+		fitForTrying(own)
+		syncOwned(p)
+	}
+	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
+		return err
+	}
+	w.restoreShipLocked(ps)
+	return nil
+}
+
 // fitForTrying puts tier III parts in every place of a ship: lasers and holds on a miner, else mostly guns.
 func fitForTrying(s *catalog.Ship) {
+	heavy := catalog.Hulls[s.Chassis].Heavy
 	var guns []string
 	best := map[catalog.ModuleSlot]string{}
 	for _, id := range catalog.ModuleOrder {
-		if m := catalog.Modules[id]; m.Tier == 3 && m.Slot == catalog.SlotWeapon {
+		if m := catalog.Modules[id]; m.Tier != 3 || heavy && !fitsHeavy(m) || m.Heavy && !heavy {
+			continue
+		} else if m.Slot == catalog.SlotWeapon {
 			guns = append(guns, id)
-		} else if m.Tier == 3 {
+		} else {
 			best[m.Slot] = id
 		}
 	}
@@ -174,6 +210,9 @@ func fitForTrying(s *catalog.Ship) {
 	bays := []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotTank, catalog.SlotHold}
 	if miner {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotTank, catalog.SlotArmour, catalog.SlotHold}
+	}
+	if heavy {
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
 	}
 	for i := range s.Bays {
 		s.Bays[i] = best[bays[i%len(bays)]]

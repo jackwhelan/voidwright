@@ -1,5 +1,5 @@
 import { HULLS, MODULE_LIST, MODULES } from './catalog';
-import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, SlotType, StarterSlot } from './types';
+import type { CoreSlot, HullId, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, SlotType, StarterSlot } from './types';
 
 /** Mirrors catalog/ship.go on the server. */
 
@@ -56,9 +56,15 @@ export function withPart(ship: Ship, at: PartPlace, id: string): Ship {
   return { ...ship, core: { ...ship.core, [at.slot]: id } };
 }
 
-/** The modules that can go in a place. */
-export function partsFor(at: PartPlace): ModuleDef[] {
+export const isHeavy = (chassis: HullId): boolean => HULLS[chassis]?.heavy ?? false;
+
+/** Heavy ships take heavy parts, and no other ship does. Scanners and wards are the same for all. */
+const fitsChassis = (m: ModuleDef, chassis: HullId): boolean => (isHeavy(chassis) ? m.heavy || isStarter(m.id) || m.slot === 'scanner' || m.slot === 'ward' : !m.heavy);
+
+/** The modules that can go in a place of a ship. */
+export function partsFor(at: PartPlace, chassis: HullId): ModuleDef[] {
   return MODULE_LIST.filter((m) => {
+    if (!fitsChassis(m, chassis)) return false;
     if (at.slot === 'mount') return m.slot === 'mining' || m.slot === 'weapon';
     return at.slot === 'bay' ? BAY_SLOTS.includes(m.slot) : m.slot === at.slot;
   });

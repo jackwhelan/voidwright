@@ -129,6 +129,7 @@ func (w *World) peerLocked(ps *PlayerSession) catalog.RemotePeerState {
 		PlayerID: ps.ID, Callsign: ps.Callsign, HullID: p.HullID, X: p.X, Y: p.Y, VX: p.VX, VY: p.VY, Angle: p.Angle,
 		Shield: p.Shield, MaxShield: stats.MaxShield, Hull: p.Hull, MaxHull: stats.MaxHull, DockedStationID: p.DockedStationID,
 		Mounts: ship.Mounts, Bays: ship.Bays,
+		GunAngle: p.GunAngle,
 	}
 }
 
@@ -169,7 +170,9 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 	ownStructs := make([]catalog.ModularStructure, 0)
 	for i := range w.sharedStructures {
 		if st := &w.sharedStructures[i]; st.OwnerID == playerID {
-			ownStructs = append(ownStructs, st.ModularStructure)
+			own := st.ModularStructure
+			own.Raided.RepairSec = about(own.Raided.RepairSec, 600)
+			ownStructs = append(ownStructs, own)
 		}
 	}
 	relayLinks := w.relayLinksLocked(playerID)
@@ -219,7 +222,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -231,7 +234,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 
 // publicStructure is a station as others see it: what is in it is the owner's business.
 func publicStructure(st catalog.SharedModularStructure) catalog.SharedModularStructure {
-	st.Storage, st.LastUsedMs = map[catalog.ResourceID]int{}, 0
+	st.Storage, st.LastUsedMs, st.Raided = map[catalog.ResourceID]int{}, 0, catalog.RaidDamage{}
 	return st
 }
 
@@ -303,7 +306,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "REPAIR_HOLDING" && head.Type != "CLOSE_RAID_REPORTS" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -347,7 +350,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid MOVE_TO coordinates."}
 		}
 		ps.Player.DockedStationID = nil
-		ps.Player.JumpSpool = nil
+		ps.Player.JumpSpool, ps.Player.Helm = nil, nil
 		x, y := c.X, c.Y
 		ps.Player.Order = catalog.ShipOrder{Type: "MOVE_TO", X: &x, Y: &y}
 	case "ORBIT", "MINE", "ATTACK", "SALVAGE", "DOCK":
@@ -357,6 +360,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		}
 		if json.Unmarshal(raw, &c) != nil || c.TargetID == "" || len(c.TargetID) > maxTargetID {
 			return &CmdError{Code: "INVALID_INPUT", Message: "Missing targetId."}
+		}
+		if head.Type == "MINE" && isHeavy(&ps.Player) {
+			return &CmdError{Code: "FORBIDDEN", Message: "A ship this big carries no mining lasers. Mine in a smaller one."}
+		}
+		if head.Type != "ATTACK" {
+			ps.Player.Helm = nil
 		}
 		if head.Type != "DOCK" {
 			ps.Player.DockedStationID = nil
@@ -370,7 +379,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			ps.Player.DockedStationID = nil
 			ps.Player.X += 110
 		}
+	case "BRACE":
+		if err := brace(&ps.Player); err != nil {
+			return err
+		}
 	case "STOP":
+		ps.Player.Helm = nil
 		ps.Player.JumpSpool = nil
 		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 	case "MANUAL_THRUST":
@@ -385,7 +399,11 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			ps.Player.DockedStationID = nil
 			ps.Player.JumpSpool = nil
 		}
-		ps.Player.ManualThrust = catalog.ManualThrust{X: clamp(c.X, -1, 1), Y: clamp(c.Y, -1, 1)}
+		c.X, c.Y = clamp(c.X, -1, 1), clamp(c.Y, -1, 1)
+		if ps.Player.ManualThrust = (catalog.ManualThrust{X: c.X, Y: c.Y}); isHeavy(&ps.Player) {
+			ps.Player.ManualThrust = catalog.ManualThrust{}
+			setHelm(&ps.Player, c.X, c.Y)
+		}
 	case "WAKE_NEST":
 		if err := w.wakeNestLocked(ps); err != nil {
 			return err
@@ -638,6 +656,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.repairColonyLocked(ps, raw); err != nil {
 			return err
 		}
+	case "REPAIR_HOLDING":
+		if err := w.repairHoldingLocked(ps, raw); err != nil {
+			return err
+		}
+	case "CLOSE_RAID_REPORTS":
+		ps.Raids.Reports = nil
 	case "SET_DELIVERY":
 		if err := setDeliveryLocked(ps, raw); err != nil {
 			return err
@@ -761,7 +785,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	switch head.Type {
-	case "SELECT_TARGET", "MOVE_TO", "ORBIT", "MINE", "ATTACK", "SALVAGE", "DOCK", "STOP", "MANUAL_THRUST", "CANCEL_JUMP":
+	case "SELECT_TARGET", "MOVE_TO", "ORBIT", "MINE", "ATTACK", "SALVAGE", "DOCK", "STOP", "MANUAL_THRUST", "BRACE", "CANCEL_JUMP":
 		ps.Dirty = true
 		return nil
 	}
@@ -930,7 +954,7 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 		ps.Player.DockedStationID = nil
 		ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 		ps.Player.JumpSpool = &catalog.JumpSpoolState{
-			TargetSystemID: targetID, Duration: catalog.Rules.Travel.SpoolSec,
+			TargetSystemID: targetID, Duration: spoolSec(&ps.Player),
 			TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, false)),
 		}
 		return nil
@@ -963,8 +987,8 @@ func (w *World) initiateJumpLocked(ps *PlayerSession, stats catalog.ComputedShip
 	ps.Player.DockedStationID = nil
 	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 	ps.Player.JumpSpool = &catalog.JumpSpoolState{
-		TargetSystemID: targetID, Remaining: catalog.Rules.Travel.SpoolSec,
-		Duration: catalog.Rules.Travel.SpoolSec, FuelCost: fuelCost,
+		TargetSystemID: targetID, Remaining: spoolSec(&ps.Player),
+		Duration: spoolSec(&ps.Player), FuelCost: fuelCost,
 		TransitDuration: float64(catalog.ComputeJumpDurationSec(dist, isGulf, relayLinked || fling)),
 		IsRelayJump:     relayLinked, TollCredits: toll, HullCost: hullCost,
 	}
@@ -996,6 +1020,7 @@ func (w *World) enterJumpTransitLocked(ps *PlayerSession) {
 	if !sp.IsRelayJump {
 		ps.Player.Fuel = math.Max(0, ps.Player.Fuel-float64(sp.FuelCost))
 	}
+	standDown(&ps.Player)
 	ps.Player.JumpTransit = newTransit(prev, target, sp.TransitDuration, sp.IsRelayJump, sp.Stops)
 	ps.Player.JumpTransit.FuelFrom = sp.FuelFrom
 	w.leaveCrewLocked(ps)
