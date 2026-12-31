@@ -1048,6 +1048,122 @@
     "unpacks": "thrusters_t3"
   },
   {
+    "id": "voidglass",
+    "group": "ore",
+    "name": "Voidglass",
+    "shortName": "VGL",
+    "volumePerUnit": 3,
+    "basePrice": 900,
+    "color": "#7d6bff",
+    "tier": 3,
+    "description": "Black glass that light falls into. Ships can hide from storms behind it. Mined only by hand, in very few systems, and most often inside nebulae. A vein takes a week to grow back.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "hidden": true,
+    "spread": {
+      "DEEP_VOID": 0.02,
+      "OUTER_ARMS": 0.04,
+      "FAR_REACHES": 0.06
+    },
+    "vein": [
+      8,
+      15
+    ],
+    "farVein": [
+      8,
+      15
+    ],
+    "refillHours": 168
+  },
+  {
+    "id": "chronite",
+    "group": "ore",
+    "name": "Chronite",
+    "shortName": "CHR",
+    "volumePerUnit": 3,
+    "basePrice": 1400,
+    "color": "#ff9ec7",
+    "tier": 3,
+    "description": "Crystal in which time runs a little late. Mined only by hand, in very few systems, and most often near black holes. A vein takes a week to grow back.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "hidden": true,
+    "spread": {
+      "DEEP_VOID": 0.01,
+      "OUTER_ARMS": 0.03,
+      "FAR_REACHES": 0.04
+    },
+    "vein": [
+      8,
+      15
+    ],
+    "farVein": [
+      8,
+      15
+    ],
+    "refillHours": 168
+  },
+  {
+    "id": "neutronium",
+    "group": "ore",
+    "name": "Neutronium",
+    "shortName": "NTR",
+    "volumePerUnit": 3,
+    "basePrice": 4000,
+    "color": "#eef4ff",
+    "tier": 3,
+    "description": "A splinter of a dead star, too heavy for its size. Mined only by hand past 350 LY. Its veins drift, and turn up in other systems each month.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "hidden": true,
+    "spread": {
+      "OUTER_ARMS": 0.01,
+      "FAR_REACHES": 0.012
+    },
+    "vein": [
+      3,
+      6
+    ],
+    "farVein": [
+      3,
+      6
+    ],
+    "refillHours": 720
+  },
+  {
+    "id": "packed_ward_t2",
+    "group": "gear",
+    "name": "Voidglass Ward Crate",
+    "shortName": "W1",
+    "volumePerUnit": 8,
+    "basePrice": 19228,
+    "color": "#7d6bff",
+    "tier": 2,
+    "description": "A new module in its crate. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "ward_t2"
+  },
+  {
+    "id": "packed_ward_t3",
+    "group": "gear",
+    "name": "Neutronium Ward Crate",
+    "shortName": "W2",
+    "volumePerUnit": 8,
+    "basePrice": 60778,
+    "color": "#eef4ff",
+    "tier": 3,
+    "description": "A new module in its crate. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "ward_t3"
+  },
+  {
     "id": "biosample",
     "group": "other",
     "name": "Biosample",

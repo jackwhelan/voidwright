@@ -14,6 +14,9 @@
 | **Aetherite Alloy** | 165 cr | 2 m³ | Few systems, all past the Frontier |
 | **Iridium** | 180 cr | 2 m³ | Few systems, all past the Frontier |
 | **Thorium** | 210 cr | 2 m³ | Few systems, all past the Frontier |
+| **Voidglass** | 900 cr | 3 m³ | Hidden, past 35 LY. See [very rare ore](#very-rare-ore) |
+| **Chronite** | 1,400 cr | 3 m³ | Hidden, past 35 LY |
+| **Neutronium** | 4,000 cr | 3 m³ | Hidden, past 350 LY |
 | **Precursor Relic** | 580 cr | 3 m³ | Not mined |
 | **Biosample** | 60 cr | 0.5 m³ | Not mined. [Crews](crew.md) bring them back from living things. For now they are only for selling |
 | **Survey Data** | 40 cr | 0.1 m³ | Not mined |
@@ -22,7 +25,7 @@
 | **Precursor Data** | 120 cr | 0.1 m³ | Not mined |
 | **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
 
-Bulky goods fill your hold faster. Per cubic metre, Thorium is the best ore to carry, then Iridium and Aetherite.
+Bulky goods fill your hold faster. Per cubic metre, and apart from [very rare ore](#very-rare-ore), Thorium is the best ore to carry, then Iridium and Aetherite.
 
 You can also make goods from ore. See [Making things](crafting.md).
 
@@ -65,7 +68,7 @@ Your speed is that of your [mining lasers](ships.md#slots) × your hull's bonus 
 
 **Do not stay too long.** Outside the Core, mining and salvaging slowly raise the risk of an [ambush](combat.md#ambushes). Work in another system to reset it.
 
-**Asteroids grow back**, except the one you are mining. Dear ore takes its time, so visit more than one system:
+**Asteroids grow back**, except the one you are mining and [very rare ore](#very-rare-ore), which has its own times. Dear ore takes its time, so visit more than one system:
 
 | Ore | Units in a vein | An empty vein is full again after |
 |---|---|---|
@@ -74,6 +77,30 @@ Your speed is that of your [mining lasers](ships.md#slots) × your hull's bonus 
 | Aetherite, Iridium, Thorium | 20–35 | About 1 day |
 
 They keep growing while nobody is there. On a server everyone shares the same asteroids.
+
+## Very rare ore
+
+**Voidglass**, **Chronite** and **Neutronium** are what [wards](ships.md#wards) are made of, and wards let you live in the outer galaxy. No list says where they are. You find them by following clues.
+
+1. **Ping** in the Deep Void or beyond. If a vein lies within half your ping range, you get "unusual readings", with a direction and a circle on your map. The vein is somewhere in that circle.
+2. **Ping again from nearer.** The circle shrinks. Pinging twice from the same place tells you nothing new.
+3. **Fly there.** When you arrive in the right system you see what it is and how much there is. From then on your map marks the system, with what was left when you last looked.
+
+The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole ping range, and name the system. What the ore is stays a surprise.
+
+The list beside the map (**Contacts** on a phone) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
+
+| Ore | Near Deep Void to 350 LY | Outer arms | Far reaches | Units in a vein | An empty vein is full again after |
+|---|---|---|---|---|---|
+| **Voidglass** | 2% of systems | 4% | 6% | 8–15 | 1 week |
+| **Chronite** | 1% | 3% | 4% | 8–15 | 1 week |
+| **Neutronium** | None | 1% | 1.2% | 3–6 | Never. It moves to other systems every 30 days |
+
+- **Clues in the sky.** Voidglass is twice as common inside [nebulae](travel.md#nebulae), and Chronite within 100 LY of a [black hole](travel.md#black-holes).
+- **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.
+- **Only pilots can mine it**, by hand. AI miners, outposts and colonies cannot.
+- **Everyone on a server shares the same veins.** Whoever comes first gets it. Readings only show veins that have something left.
+- The exchange buys it at half its price, within your usual limit. Other pilots may pay more.
 
 ## Relics
 

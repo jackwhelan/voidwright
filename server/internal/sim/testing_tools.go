@@ -21,6 +21,7 @@ const (
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job
@@ -68,6 +69,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		if said, err = w.growColoniesLocked(ps); err != nil {
 			return err
 		}
+	case ToolVeins:
+		said = w.markVeinsLocked(ps)
 	case ToolHour:
 		w.playOnLocked(3600)
 		said = "One hour has passed."
@@ -153,9 +156,9 @@ func fitForTrying(s *catalog.Ship) {
 			s.Mounts[i] = best[catalog.SlotMining]
 		}
 	}
-	bays := []catalog.ModuleSlot{catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotTank, catalog.SlotHold}
+	bays := []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotTank, catalog.SlotHold}
 	if miner {
-		bays = []catalog.ModuleSlot{catalog.SlotHold, catalog.SlotHold, catalog.SlotTank, catalog.SlotArmour, catalog.SlotHold}
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotTank, catalog.SlotArmour, catalog.SlotHold}
 	}
 	for i := range s.Bays {
 		s.Bays[i] = best[bays[i%len(bays)]]
@@ -169,6 +172,29 @@ func fillStoreLocked(ps *PlayerSession) {
 			ps.addToWarehouse(ps.CurrentSystemID, rid, toolGoods-ps.Warehouses[ps.CurrentSystemID][rid])
 		}
 	}
+}
+
+// markVeinsLocked tells a pilot of the nearest vein of each very rare ore, as a ping from here would.
+func (w *World) markVeinsLocked(ps *PlayerSession) string {
+	here := w.stars[ps.CurrentSystemID]
+	nearest := map[catalog.ResourceID]*deepSite{}
+	away := func(s *deepSite) float64 { return starDist(here, s.star) }
+	for _, s := range w.deepLocked().list {
+		best := nearest[s.vein.ResourceID]
+		if s.star.ID != here.ID && w.deepUnitsLocked(s) > 0 && (best == nil || away(s) < away(best)) {
+			nearest[s.vein.ResourceID] = s
+		}
+	}
+	mapped := hasResearch(ps, catalog.ResearchAnomalyMapping)
+	for _, rid := range catalog.ResourceOrder {
+		if s := nearest[rid]; s != nil {
+			w.noteDeepLocked(ps, here, s, mapped)
+			if mapped {
+				ps.Charted[s.star.ID] = true
+			}
+		}
+	}
+	return "The nearest vein of each very rare ore is on your map."
 }
 
 func (w *World) restoreShipLocked(ps *PlayerSession) {

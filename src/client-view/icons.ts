@@ -19,6 +19,7 @@ const LINES: Record<string, string> = {
   armour: '<path d="M4 5h16v5H4zM4 12h7v7H4zM13 12h7v7h-7z"/><path d="M7 7.5h2M15 7.5h2M7 15.5h1M16 15.5h1"/>',
   booster: '<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9M12 6.5a5.5 5.5 0 0 1 5.5 5.5M12 17.5A5.5 5.5 0 0 1 6.5 12"/>',
   thrusters: '<path d="M8 4h8v6l2 4H6l2-4z"/><path d="M8.5 17v3M12 17v5M15.5 17v3"/>',
+  ward: '<path d="M12 2.5l8 4.7v9.6l-8 4.7-8-4.7V7.2z"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v5.3M12 16.2v5.3M4 7.2l4.4 2.6M15.6 14.2l4.4 2.6M20 7.2l-4.4 2.6M8.4 14.2L4 16.8"/>',
   data: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3M10 10h4v4h-4z"/>',
   ore: '<path d="M8 4l8 1 4 6-3 8-8 1-5-6 1-6z"/><path d="M8 4l3 7-7 3M11 11l9 0M11 11l-2 9"/>',
   relic: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6l4 6-4 6-4-6z"/>',
@@ -48,7 +49,7 @@ for (const res of RESOURCE_LIST) {
   if (!data && !isMade(res)) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
 }
 for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter', 'halberd', 'auger']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
-for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles', 'hold', 'armour', 'booster', 'thrusters']) {
+for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles', 'hold', 'armour', 'booster', 'thrusters', 'ward']) {
   for (let tier = 1; tier <= 4; tier++) DRAWN[`${kind}-${tier}`] = [LINES[kind], TIER_COLORS[tier]];
 }
 

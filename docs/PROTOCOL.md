@@ -151,13 +151,14 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 - `JUMP_SYSTEM { targetSystemId, via, maxTollCredits }` with `via` travels a chain of linked relays in one go: `via` lists those to pass, in order, and `maxTollCredits` is for the whole trip. `fuelFrom` (`"deuterium"` or `"credits"`) covers relay jumps when the tank runs short, with Deuterium from the hold or at `rules.travel.relayFuelPrice` a unit, and works for a single relay jump too. `rules.travel.maxRelayStops` is the most jumps in one. `jumpSpool.stops` and `jumpTransit.stops` list what comes after the current jump, as `{ systemId, tollCredits }`. `jumpTransit` is replaced as each relay is passed; `currentSystemId` changes only where the ship comes out. `CANCEL_JUMP` also works in transit, and drops the remaining stops.
 - `JUMP_SYSTEM` from a black hole reaches any system within `blackHole.flingLY`, charted or not. `snapshot.player.jumpSpool.hullCost` is what a fling takes from the hull on departure.
 - `snapshot.landmark` is the one in the current system, or null: `{ kind, name, x, y }`, with `need`, `given`, `helpers` and `repaired` for a `relay`, and `offers` of `{ give, units, get, gets, left }` for a `trader`.
+- `snapshot.readings` lists the very rare veins the player knows of: `{ id, x, y, radiusLY, systemId?, resourceId?, left, seenAtMs }`. While `radiusLY` is above 0, the vein is somewhere within that circle. `systemId` comes only once the player knows the system, and `resourceId` once they have been there. `left` is what they last saw. The `id` gives nothing away. No message says more about a vein the player has not found, and a server must keep it so: the places depend on its `AUTH_SECRET` (`server/internal/sim/deep_veins.go`). Older servers don't send the field.
 - `snapshot.repairedRelays` lists the systems of working Precursor relays. `relayLinks` includes them. A server without this field has no landmarks.
 - In a nebula, clients hide pilots further away than `nebula.contactRange`. The server still sends them.
 
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 #### Test tools
-- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `hour`, `shift`, `day` and `away`, described in `server/internal/sim/testing_tools.go`.
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `hour`, `shift`, `day` and `away`, described in `server/internal/sim/testing_tools.go`.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`

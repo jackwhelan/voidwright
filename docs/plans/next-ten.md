@@ -8,10 +8,10 @@
 | 2 | [Expeditions with crew](#2-expeditions-with-crew) | Done: [what was built](expeditions.md#what-was-built) |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Done: [what was built](npcs.md#growth-as-built) |
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
-| – | Wards, from item 7 | Before cruisers, which need Deep Wards and the very rare ores |
+| – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
-| 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
+| 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Wards are done. Haul contracts are left. |
 | 8 | [Alerts](#8-alerts) | Done, without backups |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
 | 10 | [Drone raids](#10-drone-raids) | |
@@ -67,6 +67,8 @@ Plan: [bigger ships](capital-ships.md).
 - Monuments are only for show. They stand in space or in your city, as you choose.
 
 ## 7. Wards and haul contracts
+
+**Wards and the very rare ores are built:** [what was built](wear-and-wards.md#what-was-built). Haul contracts are not.
 
 - You find very rare ores by following clues from the ping, which research sharpens.
 - NPC colonies offer haul jobs too, also offline, paid out of the credits they already spend each day.

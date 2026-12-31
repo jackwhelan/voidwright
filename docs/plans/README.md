@@ -12,7 +12,7 @@ Plans that are really one system, and one for publishing the game. Indented page
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Research](research.md): what is built, 32 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62.
 - **[The next ten builds](next-ten.md)**: what Jack wants next, in order, with the answers to the design questions.
-- [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Slots, the shipyard screen, parts that show, several guns, bay parts, the Freighter and saved builds are built. Wards are not.
+- [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Slots, the shipyard screen, parts that show, several guns, bay parts, wards, the Freighter and saved builds are built.
   - [Bigger ships](capital-ships.md): frigates, cruisers, capital ships and a flagship 340 units long. The two frigates are built, and the rest has [concept pictures](ship-concepts/README.md).
 - [Colonisation](colonisation.md): survey, land on, explore and build on planets that differ from each other. Phase 6 is planned on these pages, and not built:
   - [Living colonies](living-colonies.md): buildings on the ground, supplies, and growing from camp to city.
@@ -87,8 +87,8 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits. Left: [maintenance parts](wear-and-wards.md#maintenance-parts) for AI ships, then [wards](wear-and-wards.md#wards) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
-| **5A. Ship building** ([plan](shipyard.md#steps)) | Steps 1 to 3, slots, the shipyard screen and parts that show on the ship, are built, and several guns, bay parts and the Freighter from step 4, and saved builds from step 5. Left: wards. Step 6, the first two frigates, is built. Steps 7 and 8: [ships with a place, and cruisers](capital-ships.md#steps). | Large |
+| **5. Production** (steps 1, 2 and 4 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits, and [wards](wear-and-wards.md#what-was-built) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Left: [maintenance parts](wear-and-wards.md#maintenance-parts) for AI ships. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
+| **5A. Ship building** ([plan](shipyard.md#steps)) | Steps 1 to 3, slots, the shipyard screen and parts that show on the ship, are built, and several guns, bay parts and the Freighter from step 4, and saved builds from step 5. Wards are built too. Step 6, the first two frigates, is built. Steps 7 and 8: [ships with a place, and cruisers](capital-ships.md#steps). | Large |
 | **6. Living colonies** ([plan](colonisation.md#build-order)) | Bigger planets, building on the ground, supplies, maintenance, governors, expeditions with a crew, and [NPC colonies and relays](npcs.md). **Starts a new world**, solo too. | Large |
 | **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
 | *Strangers join* | | |
@@ -176,6 +176,17 @@ One run each with 20 players gave -3.4% and 6.3%.
 - **The whole rise comes from pilots who stop spending.** Two of ten held about nine tenths of all credits at the end. They also keep the selling limit of everyone else at its lowest.
 - **AI ship upkeep takes out the most credits**, more than twice as much as research. The [ledger](ledger.md#running-costs) wants to lower it from 150 to 60 cr an hour. Measure again before doing that.
 - **The last week alone says little.** With so few credits about, it went from -12 to +83% in runs that differ only by chance. Judge by the 28 days, as the [ledger](ledger.md#the-growth-target) proposes. The first month always grows, because everyone starts with nothing.
+
+**With wards**, measured the same evening, 10 players for 90 days, 4 runs of each:
+
+| Pilots | Without wards | With wards |
+|---|---|---|
+| All keep building | -5.6 to 3.4% | **1.3 to 13.2%**, 3 of 4 runs miss the target |
+| Idle owners stop spending | 8.7 to 9.6% | **12.1 to 19.6%** |
+
+- Wards bring in no credits. Pilots even sell less, because they spend hours searching.
+- Pilots who search buy AI ships and found colonies later, and those take out the most credits. In a first version they bought none at all until they had the second ward, and growth reached 28.5%. Letting them buy meanwhile brought it down, so this explains at least part of it. The rest is not explained.
+- The pilots in these runs hold 20,000 to 65,000 cr each if all keep building, against 23,000 to 42,000 without wards.
 
 To repeat it, run `simulate-economy 10 90`, and `simulate-economy 10 90 stop` for idle owners who stop.
 

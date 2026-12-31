@@ -134,6 +134,8 @@ Mining and salvaging outside the Core attract drones. **Ambush risk** rises only
 | Work until drones come | 7 minutes | 5 minutes |
 | Who comes | 1 or 2 patrol drones, 4 swarm drones, or a mix | 3 to 5 drones, usually led by a Warden or Sentinel far from the Core |
 
+Mining [very rare ore](mining.md#very-rare-ore) raises it five times as fast, so drones come after a minute.
+
 At 100% you get a **20-second warning**. Dock or jump before it ends and they never arrive. Otherwise they appear close by and hunt you.
 
 Inside a [nebula](travel.md#nebulae) the risk rises at half the speed, and all drones notice you from half as far.

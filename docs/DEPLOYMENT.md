@@ -159,11 +159,11 @@ Every item ID:
 | Bulwark Armour III Crate | `packed_armour_t3` |
 | Carbon | `carbon` |
 | Cargo Rack I Crate | `packed_hold_t1` |
+| Chronite | `chronite` |
 | Circuitry | `circuitry` |
 | Cobalt | `cobalt` |
 | Combat Data | `data_combat` |
 | Consumer Goods | `consumer_goods` |
-| Maintenance Parts | `maintenance_parts` |
 | Coolant | `coolant` |
 | Cryo-Pressurized Tank II Crate | `packed_tank_t2` |
 | Deuterium Ice | `deuterium` |
@@ -193,8 +193,11 @@ Every item ID:
 | Lattice Booster III Crate | `packed_booster_t3` |
 | Life Support | `life_support` |
 | Main Reactor | `main_reactor` |
+| Maintenance Parts | `maintenance_parts` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Meridian Crate | `packed_meridian` |
+| Neutronium | `neutronium` |
+| Neutronium Ward Crate | `packed_ward_t3` |
 | Optical Glass | `glass` |
 | Particle Lance III Crate | `packed_weapon_t3` |
 | Phase-Slip Drive II Crate | `packed_drive_t2` |
@@ -221,6 +224,8 @@ Every item ID:
 | Twin Autocannon II Crate | `packed_autocannon_t2` |
 | Void Interferometer III Crate | `packed_scanner_t3` |
 | Void-Fold Capacitor III Crate | `packed_drive_t3` |
+| Voidglass | `voidglass` |
+| Voidglass Ward Crate | `packed_ward_t2` |
 | Zero-Boil Deep Reservoir III Crate | `packed_tank_t3` |
 
 | Modules | ID |
@@ -228,49 +233,51 @@ Every item ID:
 | Alloy Armour II | `armour_t2` |
 | Bulwark Armour III | `armour_t3` |
 | Cargo Rack I | `hold_t1` |
+| Coil Railgun I | `railgun_t1` |
+| Cryo-Pressurized Tank II | `tank_t2` |
+| Cutting Lance I | `lance_t1` |
+| Dart Rack I | `missiles_t1` |
 | Expanded Hold II | `hold_t2` |
+| Focused Lance II | `lance_t2` |
 | Folded Hold III | `hold_t3` |
 | Fusion Thrusters II | `thrusters_t2` |
 | Grav Thrusters III | `thrusters_t3` |
+| Grav-Null Matrix III | `shield_t3` |
+| Graviton Array II | `scanner_t2` |
+| Hive Autocannon IV | `autocannon_t4` |
+| Hive Driver IV | `railgun_t4` |
+| Hive Fold Drive IV | `drive_t4` |
+| Hive Lance IV | `lance_t4` |
+| Hive Lattice IV | `shield_t4` |
+| Hive Rack IV | `missiles_t4` |
+| Hive Siphon IV | `mining_t4` |
+| Kinetic Deflector I | `shield_t1` |
 | Lattice Booster III | `booster_t3` |
+| Mass Driver III | `railgun_t3` |
+| Neutronium Ward | `ward_t3` |
+| Particle Lance III | `weapon_t3` |
+| PD Autocannon I | `weapon_t1` |
+| Phase-Slip Drive II | `drive_t2` |
+| Plasma Extractor II | `mining_t2` |
 | Plate Armour I | `armour_t1` |
+| Pulse Jump Coil I | `drive_t1` |
+| Rad-Hardened Aegis II | `shield_t2` |
+| Rail-Pulse Turret II | `weapon_t2` |
+| Resonance Siphon III | `mining_t3` |
+| Seeker Rack II | `missiles_t2` |
 | Shield Booster I | `booster_t1` |
 | Shield Booster II | `booster_t2` |
-| Side Thrusters I | `thrusters_t1` |
-| Twin Autocannon II | `autocannon_t2` |
-| Storm Autocannon III | `autocannon_t3` |
-| Hive Autocannon IV | `autocannon_t4` |
-| Pulse Jump Coil I | `drive_t1` |
-| Phase-Slip Drive II | `drive_t2` |
-| Void-Fold Capacitor III | `drive_t3` |
-| Hive Fold Drive IV | `drive_t4` |
-| Cutting Lance I | `lance_t1` |
-| Focused Lance II | `lance_t2` |
-| Hive Lance IV | `lance_t4` |
-| Thermal Bore Laser I | `mining_t1` |
-| Plasma Extractor II | `mining_t2` |
-| Resonance Siphon III | `mining_t3` |
-| Hive Siphon IV | `mining_t4` |
-| Dart Rack I | `missiles_t1` |
-| Seeker Rack II | `missiles_t2` |
-| Swarm Rack III | `missiles_t3` |
-| Hive Rack IV | `missiles_t4` |
-| Coil Railgun I | `railgun_t1` |
-| Mass Driver III | `railgun_t3` |
-| Hive Driver IV | `railgun_t4` |
 | Short-Band Array I | `scanner_t1` |
-| Graviton Array II | `scanner_t2` |
-| Void Interferometer III | `scanner_t3` |
-| Kinetic Deflector I | `shield_t1` |
-| Rad-Hardened Aegis II | `shield_t2` |
-| Grav-Null Matrix III | `shield_t3` |
-| Hive Lattice IV | `shield_t4` |
+| Side Thrusters I | `thrusters_t1` |
 | Standard Fuel Cell I | `tank_t1` |
-| Cryo-Pressurized Tank II | `tank_t2` |
+| Storm Autocannon III | `autocannon_t3` |
+| Swarm Rack III | `missiles_t3` |
+| Thermal Bore Laser I | `mining_t1` |
+| Twin Autocannon II | `autocannon_t2` |
+| Void Interferometer III | `scanner_t3` |
+| Void-Fold Capacitor III | `drive_t3` |
+| Voidglass Ward | `ward_t2` |
 | Zero-Boil Deep Reservoir III | `tank_t3` |
-| PD Autocannon I | `weapon_t1` |
-| Rail-Pulse Turret II | `weapon_t2` |
-| Particle Lance III | `weapon_t3` |
 
 | Ships | ID |
 |---|---|
@@ -368,7 +375,7 @@ The server stores data in SQLite unless told otherwise:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet, so changing it signs everyone out and redraws the ground under existing colonies. |
+| `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet and where the very rare ores are, so changing it signs everyone out, moves those ores and redraws the ground under existing colonies. |
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |

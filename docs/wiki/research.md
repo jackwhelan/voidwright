@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 35 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 37 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -56,6 +56,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Survey Probes** | 2 | 2 more close scans per planet, from anywhere in the system | 60 Survey | Signal Triangulation |
 | **Expedition Rovers** | 3 | For [crews](crew.md): 4 more lander slots, 2 more crew, and a third camp | 160 Survey | Survey Probes |
 | **Quiet Running** | 2 | Drones notice you at 30% shorter range | 40 Survey, 20 Combat | Signal Triangulation |
+| **Anomaly Mapping** | 3 | Pings find [very rare ore](mining.md#very-rare-ore) in their whole range, and name its system | 60 Survey | Survey Probes |
+| **Deep Wards** | 4 | Make both [wards](ships.md#wards), for hazards 4 and 5 | 120 Industrial, 200 Survey, 1 relic | Grav-Forging |
 | **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 15% less administration | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
 
 ### Defence
@@ -94,6 +96,7 @@ See [where to find each kind of data](mining.md#research-data).
 | Mining | Deposit Analysis, then Autonomous Fleet Cores |
 | Building an empire | Automated Extraction Rigs and Component Assembly, then Closed-Loop Colony Domes |
 | Exploring | Signal Triangulation, then Survey Probes and Expedition Rovers |
+| The outer galaxy | Anomaly Mapping and Deep Wards, once you have Grav-Forging |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
 | Making things | Basic Refining, then Component Assembly |
 | Getting a Meridian | Fusion Assembly, then Heavy Hull Yards and Explorer Hull Yards |
