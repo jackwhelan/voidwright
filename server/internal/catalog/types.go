@@ -1174,7 +1174,11 @@ type MultiplayerSnapshotExt struct {
 	BPCs              []BlueprintCopy            `json:"bpcs"`
 	MarketHistory     map[ResourceID][]TradeDay  `json:"marketHistory"` // this system
 	Chat              []ChatMessage              `json:"chat"`
-	Blocked           []BlockedPilot             `json:"blocked"` // the client leaves out what they say
+	Blocked           []BlockedPilot             `json:"blocked"`    // the client leaves out what they say
+	Guest             bool                       `json:"guest"`      // who can write and name nothing
+	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
+	MustRename        bool                       `json:"mustRename"`
+	ChatClosed        bool                       `json:"chatClosed"`
 }
 
 type SimStateSnapshot struct {

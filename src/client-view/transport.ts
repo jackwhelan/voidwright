@@ -180,6 +180,24 @@ export function hydrateWireSnapshot(
   };
 }
 
+/** Takes the names that blocked pilots chose out of what the player sees. Their chat is left out by readableChat. */
+export function hideBlockedNames(snap: SimStateSnapshot): SimStateSnapshot {
+  const mp = snap.multiplayer;
+  if (!mp?.blocked?.length) return snap;
+  const blocked = new Set(mp.blocked.map((b) => b.playerId));
+  const who = 'Blocked pilot';
+  return {
+    ...snap,
+    multiplayer: {
+      ...mp,
+      peers: mp.peers.map((p) => (blocked.has(p.playerId) ? { ...p, callsign: who } : p)),
+      sharedStructures: mp.sharedStructures.map((s) => (blocked.has(s.ownerId) ? { ...s, name: 'Station', ownerCallsign: who } : s)),
+      contracts: mp.contracts.map((c) => (blocked.has(c.issuerId) ? { ...c, title: `${c.kind.toUpperCase()} Contract`, issuerCallsign: who } : c)),
+      marketOrders: mp.marketOrders.map((o) => (blocked.has(o.ownerId) ? { ...o, ownerCallsign: who } : o)),
+    },
+  };
+}
+
 export function computeReconnectBackoffMs(attempt: number): number {
   return Math.min(15_000, Math.round(1000 * Math.pow(1.7, Math.max(0, attempt))));
 }
@@ -368,6 +386,8 @@ export class RemoteWsTransport implements SimTransport {
   onRejected: (() => void) | null = null;
   /** Called each time the server has accepted a connection and sent the world. */
   onWelcome: (() => void) | null = null;
+  /** The pilot is banned. The notice says for how long. */
+  onBanned: ((notice: string) => void) | null = null;
   private readonly compress: boolean;
   private lastFrameAt = 0;
   private suspended = false;
@@ -393,7 +413,7 @@ export class RemoteWsTransport implements SimTransport {
   }
 
   private applyIncomingSnapshot(raw: Record<string, unknown>): void {
-    const snap = hydrateWireSnapshot(raw, this.cachedStars, this.cachedClusters);
+    const snap = hideBlockedNames(hydrateWireSnapshot(raw, this.cachedStars, this.cachedClusters));
     if (snap.knownStars.length > 0) this.cachedStars = snap.knownStars;
     if (snap.clusters.length > 0) this.cachedClusters = snap.clusters;
 
@@ -456,6 +476,7 @@ export class RemoteWsTransport implements SimTransport {
       this.mirror = null;
 
       ws.onopen = () => {
+        if (this.ws !== ws) return; // replaced by a newer connection, here and below
         this.connectionState = 'connected';
         this.reconnectAttempts = 0;
         this.lastFrameAt = Date.now();
@@ -463,6 +484,7 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onmessage = (ev) => {
+        if (this.ws !== ws) return;
         this.lastFrameAt = Date.now();
         try {
           const env = JSON.parse(String(ev.data)) as { v: number; type: string; payload: Record<string, unknown> };
@@ -497,12 +519,18 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onclose = (ev) => {
-        if (this.ws !== ws) return; // already replaced by a newer connection
+        if (this.ws !== ws) return;
         this.ws = null;
         if (ev.code === CLOSE_SIGN_IN_AGAIN) {
           this.manuallyClosed = true;
           this.connectionState = 'disconnected';
           this.onRejected?.();
+          return;
+        }
+        if (ev.code === CLOSE_BANNED) {
+          this.manuallyClosed = true;
+          this.connectionState = 'disconnected';
+          this.onBanned?.(ev.reason || 'This pilot is banned.');
           return;
         }
         if (this.manuallyClosed || this.suspended) {
@@ -515,6 +543,7 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onerror = () => {
+        if (this.ws !== ws) return;
         this.onError?.('Connection to Voidwright server failed.');
       };
     } catch {
@@ -713,6 +742,7 @@ export class RemoteWsTransport implements SimTransport {
 
 /** WebSocket close code for a login the server no longer accepts. */
 const CLOSE_SIGN_IN_AGAIN = 4001;
+const CLOSE_BANNED = 4003;
 /** The server sends 20 updates a second, so this much silence means the connection is dead. */
 const SILENCE_MS = 6000;
 
@@ -803,12 +833,46 @@ export async function deleteAccount(wsUrl: string, callsign: string, password: s
   }
 }
 
+/** Keeps a login that has another callsign now, because the operator or the player changed it. */
+export function renameSession(session: SavedSession, callsign: string, token = session.token): SavedSession {
+  const next = { ...session, callsign, token };
+  const saved = loadSession(); // which can be another pilot's, from another tab
+  if (saved?.url === session.url && saved.token === session.token) saveSession(next);
+  try {
+    window.localStorage.removeItem(guestTokenKey(session.url, session.callsign));
+    if (next.guest) window.localStorage.setItem(guestTokenKey(next.url, callsign), token);
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
+
+/** Takes a new callsign after the operator took the old one away. Errors are ready to show. */
+export async function chooseCallsign(session: SavedSession, callsign: string): Promise<SavedSession> {
+  let resp: Response;
+  try {
+    resp = await fetch(`${httpBaseOf(session.url)}/api/auth/callsign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+      body: JSON.stringify({ callsign: callsign.trim() }),
+    });
+  } catch {
+    throw new Error("Can't reach the server. Try again in a moment.");
+  }
+  const data = (await resp.json().catch(() => ({}))) as { error?: string; callsign?: string; token?: string };
+  if (!resp.ok || !data.callsign || !data.token) {
+    throw new Error(data.error === 'callsign unavailable' ? 'That callsign is taken. Try another one.' : data.error || `HTTP ${resp.status}`);
+  }
+  return renameSession(session, data.callsign, data.token);
+}
+
 export async function authenticateServer(
   wsUrl: string,
   action: 'guest' | 'register' | 'login',
   callsign: string,
   password?: string,
   guestToken?: string | null,
+  rulesAccepted = 0,
 ): Promise<{ playerId: string; callsign: string; token: string }> {
   const httpBase = httpBaseOf(wsUrl);
   const endpoint =
@@ -823,7 +887,7 @@ export async function authenticateServer(
       'Content-Type': 'application/json',
       ...(action !== 'login' && guestToken ? { Authorization: `Bearer ${guestToken}` } : {}),
     },
-    body: JSON.stringify(action === 'guest' ? { callsign } : { callsign, password }),
+    body: JSON.stringify({ callsign, ...(action === 'guest' ? {} : { password }), ...(rulesAccepted ? { rulesAccepted } : {}) }),
   });
   // A proxy answers for a server that is down, and not in JSON.
   const data = (await resp.json().catch(() => ({}))) as { error?: string; playerId?: string; callsign?: string; token?: string };

@@ -110,6 +110,13 @@ func townUses(op *catalog.OutpostState, n catalog.NeedDef) float64 {
 	return planet.PerHour(op, n) * 24 * catalog.NPCs.Growth.Imports
 }
 
+// shrinks is whether a colony loses people because a supply has run out.
+func (t *npcTown) shrinks() bool {
+	return t.op != nil && t.op.Population > t.Base+0.5 && slices.ContainsFunc(planet.Needs(t.op), func(n catalog.NeedDef) bool {
+		return t.Stock[n.ID] <= 0
+	})
+}
+
 // stockTownLocked counts what a pilot brought, but not what they bought there. More than it can store is
 // of no use to it.
 func (w *World) stockTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, units int) {

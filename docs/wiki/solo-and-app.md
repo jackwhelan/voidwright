@@ -6,7 +6,7 @@ The game opens on the same menu in a browser and in the app:
 
 | Choose | To |
 |---|---|
-| **New pilot** | Start playing online straight away, without a password |
+| **New pilot** | Start playing online straight away, without a password. You can read chat, and write once you [set one](multiplayer.md#your-pilot) |
 | **Sign in** | Continue with your account |
 | **New account** | Make a pilot you can play anywhere |
 | **Play offline** | Play [solo](#solo) |
@@ -37,6 +37,8 @@ On the website, the first game downloads about 3 MB. After that, solo works with
 If your save can't be opened, the main menu says so and offers **Start a new offline game**, which keeps a copy of the old save on the device. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** "Reset Local Save" in settings also erases it.
+
+Once the game has loaded fully in your browser, you can start it and play solo without a connection, also if you never played solo before.
 
 A browser from before 2023 can't play offline. The menu says so if you try.
 

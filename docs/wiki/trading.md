@@ -66,6 +66,7 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 In the **Orders** tab, choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
 
 - It trades at once with the best matching orders, always at the price of the order that was already waiting.
+- It never trades with your own orders. If yours is next in line, cancel it first or trade less.
 - Whatever is left waits for up to **7 days**, and works while you are offline.
 - Sold goods come from your warehouse first, then your hold. Bought goods go to your warehouse **in that system**.
 - You can have **20** open orders (40 with Brokerage).

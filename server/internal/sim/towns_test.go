@@ -163,9 +163,23 @@ func TestNPCColonyKeepsWhatItGrew(t *testing.T) {
 	if strings.Contains(js, "Helper") || !strings.Contains(js, store.FormerPilot) || !strings.Contains(js, "Trader") {
 		t.Error(js)
 	}
-	// Left alone it shrinks to what it was, and no further.
+	// Left alone it shrinks to what it was, and no further. Everyone can see that while it lasts.
+	look := func(want int, when string) {
+		t.Helper()
+		w2.stepTownsLocked(math.MaxInt)
+		if got := w2.settlementsLocked(op.PlanetID)[0].Look; got != want {
+			t.Errorf("%s: look %d, want %d, with %.1f people of %.1f", when, got, want, w2.towns[op.ID].op.Population, base)
+		}
+	}
+	if _, err := w2.RegisterNewPlayer("Late", "Late"); err != nil {
+		t.Fatal(err)
+	}
+	supplied(w2, w2.players["Late"], w2.towns[op.ID].op)
+	look(0, "supplied")
+	now = now.Add(time.Duration(catalog.NPCs.Growth.StockDays+2) * 24 * time.Hour)
+	look(1, "out of supplies")
 	now = now.Add(300 * 24 * time.Hour)
-	w2.stepTownsLocked(math.MaxInt)
+	look(0, "as it was")
 	if got := w2.towns[op.ID].op; got.Population != base || got.Stage != 2 {
 		t.Errorf("%.0f people of %.0f, stage %d", got.Population, base, got.Stage)
 	}

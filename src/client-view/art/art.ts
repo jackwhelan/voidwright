@@ -1,4 +1,5 @@
 import { isShip, lookNumbers } from './ship-hulls';
+import { TOWN_KINDS } from './town-models';
 import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -27,6 +28,25 @@ export const QUALITY: Record<Quality, QualityRule> = {
 
 type Rgb = [number, number, number];
 
+/** How a world changes the look of its towns. */
+export interface TownStyle {
+  /** Towers, trees and open parks, or domes and armour. */
+  gentle: boolean;
+  /** The colour it lends the buildings, and what lies on their roofs, each with how much of it. */
+  tint: [string, number];
+  cap: [string, number];
+}
+
+/** What a building's picture shows. The Hub's level is its colony's stage, from 1 to 4. */
+export interface BuildingLook {
+  kind: string;
+  level: number;
+  /** Tells apart several of the same kind. */
+  seed: number;
+  /** Nobody looks after it: it is dark and grimy. */
+  worn: boolean;
+}
+
 interface Program {
   program: WebGLProgram;
   ready: boolean;
@@ -46,6 +66,8 @@ interface Job {
   t: number;
   /** What a ship carries, see `lookOf`. */
   look?: string;
+  /** How a building looks, for the shader of that name. */
+  town?: { night: boolean; level: number; seed: number; worn: boolean; style: TownStyle };
   /** Nothing stands in for it yet but the plain shape. */
   urgent?: boolean;
 }
@@ -73,6 +95,13 @@ export function damageLevel(hull: number, maxHull: number): number {
   const left = maxHull > 0 ? hull / maxHull : 1;
   return left > 0.75 ? 0 : left > 0.5 ? 1 : left > 0.25 ? 2 : 3;
 }
+
+/** How far a building's picture reaches from its middle, in hex sizes, and how far that is above the middle of the hex. */
+export const TOWN_REACH = 1.6;
+export const TOWN_RISE = 0.4;
+/** A building's model takes this many times the work of other pictures, and after one the chip rests for this long, as the time it takes can't be measured here. */
+const TOWN_WORK = 8;
+const TOWN_REST_MS = 24;
 
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
 
@@ -104,6 +133,45 @@ export function onDisc(around: number, up: number, turned: number): { x: number;
   return { x: ct * x + st * py, y: st * x - ct * py, z: ca * pz - sa * px };
 }
 
+/** The lights of a colony at each stage, how far they reach in radians on the globe, and how far their glow does in planet sizes. */
+const WEB_LIGHTS = [4, 20, 64, 170];
+const WEB_REACH = [0.045, 0.1, 0.19, 0.33];
+const WEB_GLOW = [0.07, 0.14, 0.24, 0.4];
+/** The share that is lit, by how the colony is doing. */
+const WEB_LIT = [1, 0.75, 0.45, 0.18];
+const webs = new Map<number, WebLight[]>();
+
+export interface WebLight {
+  /** East and north of the Hub, in radians on the globe. */
+  x: number;
+  y: number;
+  size: number;
+  /** The lights before it that streets join it to. */
+  to: number[];
+  /** From 0 to 1. Those with the highest go dark first. */
+  district: number;
+}
+
+/** A colony as its lights show it from orbit: a web of streets around the Hub, which comes first. */
+export function townWeb(stage: number): WebLight[] {
+  const step = Math.max(0, Math.min(WEB_LIGHTS.length - 1, stage));
+  let web = webs.get(step);
+  if (web) return web;
+  web = [{ x: 0, y: 0, size: 0.018, to: [], district: 0 }];
+  const count = WEB_LIGHTS[step];
+  for (let i = 1; i < count; i++) {
+    // Closer together in the middle.
+    const share = Math.pow(i / count, 0.62) * (0.9 + 0.2 * idNumber('web', i));
+    const turn = i * 2.39996 + 0.35 * idNumber('web', i + 500);
+    const [x, y] = [share * WEB_REACH[step] * Math.cos(turn), share * WEB_REACH[step] * Math.sin(turn)];
+    const far = (k: number) => Math.hypot(web![k].x - x, web![k].y - y);
+    const near = web.map((_, k) => k).sort((a, b) => far(a) - far(b)).slice(0, 2);
+    web.push({ x, y, size: 0.005 + 0.005 * idNumber('web', i + 900), to: near, district: 0.05 + 0.95 * (0.7 * ((turn / (Math.PI * 2)) % 1) + 0.3 * Math.min(1, share)) });
+  }
+  webs.set(step, web);
+  return web;
+}
+
 /** A steady number from 0 to 1 for an id, the same for every player. */
 export function idNumber(id: string, salt = 0): number {
   let h = 2166136261 ^ salt;
@@ -128,6 +196,7 @@ export class Art {
   /** The look last shown of each kind of thing, to stand in for one that is not drawn yet. */
   private lastBase = new Map<string, string>();
   private glows = new Map<string, HTMLCanvasElement>();
+  private blur: HTMLCanvasElement[] | null = null;
   private pixels = 0;
   private parallel = false;
   private restUntil = 0;
@@ -253,35 +322,67 @@ export class Art {
 
   /**
    * The lights of towns on the dark side of a planet, whose star is at 0, 0. `around` (eastwards) and `up` say where on the globe each is, from 0 to 1.
+   * `look` is how it is doing: whole districts go dark as it is neglected.
    * They turn even where the planet's picture stays still, or those on the far side would never be seen.
    */
-  drawTowns(ctx: CanvasRenderingContext2D, id: string, towns: { around: number; up: number; stage: number }[], x: number, y: number, r: number, time: number): void {
+  drawTowns(ctx: CanvasRenderingContext2D, id: string, towns: { around: number; up: number; stage: number; look?: number }[], x: number, y: number, r: number, time: number): void {
     const away = Math.hypot(x, y) || 1;
+    const turn = turned(id, time);
+    // On a small planet the streets would be thinner than a pixel.
+    const m = ctx.getTransform();
+    const [sx, sy, reach] = [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f, r * Math.hypot(m.a, m.b)];
+    if (sx < -reach || sy < -reach || sx > ctx.canvas.width + reach || sy > ctx.canvas.height + reach) return;
+    const fine = this.quality !== 'low' && reach > 45;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const town of towns) {
-      const sparks = [1, 4, 9][town.stage] ?? 20;
-      for (let i = 0; i < sparks; i++) {
-        // The first is the Hub, and the rest lie around it.
-        const out = i && 0.05 * Math.sqrt(i);
-        const at = onDisc(town.around * Math.PI * 2 + out * Math.cos(i * 2.4) * 1.4, (town.up - 0.5) * 2.1 + out * Math.sin(i * 2.4), turned(id, time));
-        const lit = (at.x * -x) / away * 0.82 + (at.y * -y) / away * 0.82 + at.z * 0.56;
-        const glow = Math.max(0, Math.min(1, (0.4 - lit) / 0.35)) * Math.min(1, at.z * 5);
-        if (glow <= 0) continue;
-        const size = r * (i ? 0.012 : 0.02);
-        ctx.globalAlpha = glow;
-        ctx.fillStyle = '#ffd58a';
-        ctx.beginPath();
-        ctx.arc(x + at.x * r, y + at.y * r, size, 0, Math.PI * 2);
-        ctx.fill();
-        if (i) continue;
-        const wide = r * 0.05 * (1.5 + town.stage);
-        const halo = ctx.createRadialGradient(x + at.x * r, y + at.y * r, 0, x + at.x * r, y + at.y * r, wide);
-        halo.addColorStop(0, 'rgba(255, 190, 100, 0.45)');
-        halo.addColorStop(1, 'rgba(255, 190, 100, 0)');
-        ctx.fillStyle = halo;
-        ctx.fillRect(x + at.x * r - wide, y + at.y * r - wide, wide * 2, wide * 2);
+      // A small planet needs only as many lights as can be told apart.
+      const all = townWeb(town.stage);
+      const web = fine ? all : all.filter((_, i) => i % Math.ceil(all.length / 48) === 0);
+      const lit = WEB_LIT[Math.max(0, Math.min(3, town.look ?? 0))];
+      const spots = web.map((n) => {
+        const at = onDisc(town.around * Math.PI * 2 + n.x * 1.4, (town.up - 0.5) * 2.1 + n.y, turn);
+        const light = ((at.x * -x) / away) * 0.82 + ((at.y * -y) / away) * 0.82 + at.z * 0.56;
+        const glow = n.district >= lit ? 0 : Math.max(0, Math.min(1, (0.4 - light) / 0.35)) * Math.max(0, Math.min(1, at.z * 5));
+        return { x: x + at.x * r, y: y + at.y * r, glow };
+      });
+      const hub = spots[0];
+      if (hub.glow > 0) {
+        const wide = r * WEB_GLOW[Math.min(3, town.stage)] * (0.5 + 0.5 * lit);
+        ctx.globalAlpha = 0.75 * hub.glow;
+        ctx.drawImage(this.glow('#ffb45e'), hub.x - wide, hub.y - wide, wide * 2, wide * 2);
       }
+      // Streets, then the lights along them, those of about the same brightness together.
+      const streets: Path2D[] = [];
+      const lamps: Path2D[] = [];
+      const step = (glow: number) => Math.ceil(glow * 5);
+      for (const [i, spot] of spots.entries()) {
+        if (spot.glow <= 0.02) continue;
+        for (const k of fine ? web[i].to : []) {
+          const both = Math.min(spot.glow, spots[k].glow);
+          if (both <= 0.02) continue;
+          const path = (streets[step(both)] ??= new Path2D());
+          path.moveTo(spots[k].x, spots[k].y);
+          path.lineTo(spot.x, spot.y);
+        }
+        const path = (lamps[step(spot.glow)] ??= new Path2D());
+        const size = r * web[i].size;
+        if (fine) {
+          path.moveTo(spot.x + size, spot.y);
+          path.arc(spot.x, spot.y, size, 0, Math.PI * 2);
+        } else path.rect(spot.x - size, spot.y - size, size * 2, size * 2);
+      }
+      ctx.strokeStyle = '#ffb45e';
+      ctx.lineWidth = r * 0.006;
+      ctx.fillStyle = '#ffe2a8';
+      streets.forEach((path, i) => {
+        ctx.globalAlpha = 0.45 * (i / 5);
+        ctx.stroke(path);
+      });
+      lamps.forEach((path, i) => {
+        ctx.globalAlpha = i / 5;
+        ctx.fill(path);
+      });
     }
     ctx.restore();
   }
@@ -341,6 +442,22 @@ export class Art {
     const own = this.get({ key: prefix + size, shader: 'land', kind, w: size, h: size, q: 1.5, c: hexToRgb(color), v: [variant, 0], t: 0 });
     const failed = !this.gl || this.programs.get(`land|${kind}|false`) === null;
     return { canvas: own ?? this.anySize(prefix, true)?.canvas ?? null, final: own !== null || failed };
+  }
+
+  /**
+   * A building by day or at night, `px` wide. Until it is drawn, another size of it stands in.
+   * `final` is false while a better one is on its way.
+   */
+  building(look: BuildingLook, style: TownStyle, night: boolean, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
+    const kind = TOWN_KINDS.indexOf(look.kind) + (style.gentle ? TOWN_KINDS.length : 0);
+    if (!TOWN_KINDS.includes(look.kind)) return { canvas: null, final: true }; // from a newer server
+    const size = this.sizeFor(Math.min(px, this.quality === 'high' ? 384 : 256));
+    const prefix = `town|${kind}|${look.level}|${look.seed}|${look.worn}|${night}|${style.tint}|${style.cap}|`;
+    const own = this.get({ key: prefix + size, shader: 'town', kind, w: size, h: size, q: 1, c: [0, 0, 0], v: [0, 0], t: 0, town: { ...look, night, style } });
+    const shown = own ?? this.anySize(prefix, true)?.canvas ?? null;
+    if (!shown && look.kind !== 'corner') this.hurry(prefix + size); // before the ground, which has its colour already
+    const failed = !this.gl || this.programs.get(`town|${kind}|false`) === null;
+    return { canvas: shown, final: own !== null || failed };
   }
 
   /** A soft round light, for flashes and trails. */
@@ -424,8 +541,9 @@ export class Art {
       this.queue.delete(job.key);
       this.paint(gl, program, job);
       if (again) redrawn++;
-      px += job.w * job.h;
+      px += job.w * job.h * (job.shader === 'town' ? TOWN_WORK : 1);
       const spent = performance.now() - started;
+      if (job.shader === 'town' && this.quality !== 'high') this.restUntil = started + TOWN_REST_MS;
       if (spent > BUDGET_MS) this.restUntil = started + spent * 3;
       if (spent > BUDGET_MS || px >= this.rule.framePx) break;
     }
@@ -447,7 +565,7 @@ export class Art {
           this.programs.set(id, null);
           return { program: null, isNew: false };
         }
-        for (const n of ['R', 'Q', 'T', 'C', 'V', 'FM', 'FB']) known.uniforms[n] = gl.getUniformLocation(known.program, n);
+        for (const n of job.shader === 'town' ? ['uRes', 'uNight', 'uSeed', 'uMode', 'uLevel', 'uWorn', 'uTint', 'uCap'] : ['R', 'Q', 'T', 'C', 'V', 'FM', 'FB']) known.uniforms[n] = gl.getUniformLocation(known.program, n);
         known.ready = true;
       }
       return { program: known, isNew: false };
@@ -474,7 +592,7 @@ export class Art {
 
   private paint(gl: WebGLRenderingContext, { program, uniforms: u }: Program, job: Job): void {
     // Drawn larger than kept, which smooths the edges.
-    const over = this.quality === 'low' || job.shader === 'sky' || Math.max(job.w, job.h) > 400 ? 1 : 1.5;
+    const over = this.quality === 'low' || job.shader === 'sky' || Math.max(job.w, job.h) > (job.shader === 'town' ? 200 : 400) ? 1 : 1.5;
     const w = Math.round(job.w * over);
     const h = Math.round(job.h * over);
     if (this.surface.width < w) this.surface.width = w;
@@ -483,18 +601,31 @@ export class Art {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
-    gl.uniform2f(u.R, w, h);
-    gl.uniform1f(u.Q, job.q);
+    const town = job.town;
+    if (town) {
+      gl.uniform2f(u.uRes, w, h);
+      gl.uniform1f(u.uNight, town.night ? 1 : 0);
+      gl.uniform1f(u.uSeed, town.seed);
+      gl.uniform1f(u.uMode, 0);
+      gl.uniform1f(u.uLevel, town.level);
+      gl.uniform1f(u.uWorn, town.worn ? 1 : 0);
+      gl.uniform4f(u.uTint, ...hexToRgb(town.style.tint[0]), town.style.tint[1]);
+      gl.uniform4f(u.uCap, ...hexToRgb(town.style.cap[0]), town.style.cap[1]);
+    } else {
+      gl.uniform2f(u.R, w, h);
+      gl.uniform1f(u.Q, job.q);
+      gl.uniform1f(u.T, job.t);
+      gl.uniform3f(u.C, ...job.c);
+      gl.uniform2f(u.V, ...job.v);
+    }
     const kind = job.shader === 'object' ? OBJECT_KINDS[job.kind] : '';
     if (isShip(kind)) {
       const { mounts, bays } = lookNumbers(kind, job.look ?? '');
       gl.uniform4fv(u.FM, mounts);
       gl.uniform4fv(u.FB, bays);
     }
-    gl.uniform1f(u.T, job.t);
-    gl.uniform3f(u.C, ...job.c);
-    gl.uniform2f(u.V, ...job.v);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (gl.isContextLost()) return; // or an empty picture would be kept
 
     const now = performance.now();
     let picture = this.pictures.get(job.key);
@@ -512,6 +643,33 @@ export class Art {
     ctx.clearRect(0, 0, job.w, job.h);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(this.surface, 0, this.surface.height - h, w, h, 0, 0, job.w, job.h);
+    if (town?.night && !town.worn) this.shine(gl, u, ctx, job.w);
+  }
+
+  /** Adds the glow round a building's lights, which are drawn alone, shrunk and stretched again. That blurs them on every device. */
+  private shine(gl: WebGLRenderingContext, u: Program['uniforms'], ctx: CanvasRenderingContext2D, size: number): void {
+    const px = Math.min(128, size);
+    gl.viewport(0, 0, px, px);
+    gl.uniform2f(u.uRes, px, px);
+    gl.uniform1f(u.uMode, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.blur ??= [64, 32].map((s) => Object.assign(document.createElement('canvas'), { width: s, height: s }));
+    const shrink = (to: HTMLCanvasElement, from: HTMLCanvasElement, y: number, s: number) => {
+      const c = to.getContext('2d')!;
+      c.clearRect(0, 0, to.width, to.height);
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(from, 0, y, s, s, 0, 0, to.width, to.height);
+    };
+    shrink(this.blur[0], this.surface, this.surface.height - px, px);
+    shrink(this.blur[1], this.blur[0], 0, 64);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(this.blur[0], 0, 0, size, size);
+    ctx.globalAlpha = 0.75;
+    ctx.drawImage(this.blur[1], 0, 0, size, size);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   private trim(): void {

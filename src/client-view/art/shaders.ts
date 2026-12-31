@@ -1,5 +1,6 @@
 /** The game's pictures, as shaders. Each draws one thing from code, so there are no image files. K picks the thing. */
 
+import { townSource } from './town-models';
 import { isShip, shipSource } from './ship-hulls';
 
 const COMMON = `precision highp float;
@@ -388,10 +389,11 @@ c*=.30+1.15*l;c+=g*pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),40.)*vec3(.8,.9,1
 gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.05)),1.)*a;}
 `;
 
-export type ShaderName = 'land' | 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
-const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT_HELPERS + THINGS, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL, land: LAND };
+export type ShaderName = 'land' | 'town' | 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
+const BODY: Record<Exclude<ShaderName, 'town'>, string> = { planet: PLANET, object: OBJECT_HELPERS + THINGS, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL, land: LAND };
 
 export function shaderSource(name: ShaderName, kind: number, ring = false): string {
+  if (name === 'town') return townSource(kind);
   const thing = OBJECT_KINDS[kind] ?? '';
   return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${isShip(thing) && name === 'object' ? OBJECT_HELPERS + shipSource(thing) : BODY[name]}`;
 }

@@ -7,13 +7,13 @@
 | 1 | [Revolts and ruins](#1-revolts-and-ruins) | Done: [what was built](maintenance.md#what-was-built) |
 | 2 | [Expeditions with crew](#2-expeditions-with-crew) | |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Done: [what was built](npcs.md#growth-as-built) |
-| 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | |
+| 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Wards are done. Haul contracts are left. |
-| 8 | [Alerts](#8-alerts) | |
-| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |
+| 8 | [Alerts](#8-alerts) | Done, without backups |
+| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
 | 10 | [Drone raids](#10-drone-raids) | |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
@@ -50,6 +50,8 @@ Plan: [NPC colonies](npcs.md#npc-colonies).
 - The ground view, and a bigger web of lights from orbit. Spaceports come later, as an item of their own.
 - The player's device draws it, so it costs the server nothing. The Clinic's sign must be the green cross, not the red one, which is a protected emblem.
 
+How it was built: [how towns are drawn](colonisation.md#how-towns-are-drawn).
+
 ## 5. Cruisers
 
 - A cruiser stays where you left it, and you travel back to it.
@@ -76,12 +78,16 @@ Plans: [wards and very rare ores](wear-and-wards.md), [markets](markets.md).
 
 ## 8. Alerts
 
+**Built** on 31 December 2026: [how to set them up](../DEPLOYMENT.md#alerts).
+
 - Alerts go to a private Discord channel that Jack creates. Its address goes into the server's settings, never into chat or the repository.
 - Backups: "for now leave backups out of scope". When they come back, at most 6 hours of play may be lost, so four a day.
 
 Plan: [getting ready for strangers](launch.md).
 
 ## 9. Moderation and privacy
+
+**Built** on 31 December 2026. The rules and the privacy policy are drafts until Jack has read them. [What is left](launch.md#step-4-privacy-rules-and-the-law).
 
 - Guests can read chat, but write and name nothing until they set a password.
 - The minimum age is 13.

@@ -10,18 +10,23 @@
 ## HTTP Endpoints
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
+| `GET` | `/healthz` | Health check (`{ ok, tickHz, uptimeSec }`). `503` with `ok: false` and a `problem` while the game is frozen for everyone, or has failed to save for a minute |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
-| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
-| `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/guest` | `{ callsign, rulesAccepted? }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
+| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `POST` | `/api/auth/callsign` | `{ callsign }` with a `Bearer` token → `200 { playerId, callsign, token }`. Only once, after the operator took the old callsign away (`snapshot.multiplayer.mustRename`), otherwise `409` |
 | `POST` | `/api/auth/delete` | `{ callsign, password }` → `200 { deleted: true }`. Erases the pilot for good. An account always needs its password; a guest needs their own token as `Bearer`, otherwise `403`. Open connections close with code `4001` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
 | `POST` | `/api/admin/allowance` | `{ percent }` (50–200, or 0 for automatic) → `200 { result }`. Used by the `exchange-allowance` server command; same token |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
 | `POST` | `/api/admin/item` | `{ callsign, itemId, quantity }` → `200 { result }`. Used by `give-item`; same token |
 | `POST` | `/api/admin/switch` | `{ callsign, name, on }`, where `name` is `map` or `jump` → `200 { result }`. Used by `reveal-map` and `instant-jump`; same token |
-| `POST` | `/api/admin/chat-reports` | `{}` → `200 { reports }`, newest first. Used by `chat-reports`; same token |
+| `POST` | `/api/admin/reports` | `{}` → `200 { reports }` of 30 days, newest first. `closedAtMs` is 0 for open ones. Used by `reports`; same token |
+| `POST` | `/api/admin/close-report` | `{ id }` → `200 { result }`. Used by `close-report`; same token |
+| `POST` | `/api/admin/rename` | `{ kind, id, name? }`, where `kind` is `station`, `contract` or `pilot`, and a pilot's `id` is the callsign → `200 { result }`. Used by `rename-station`, `rename-contract` and `rename-pilot`; same token |
+| `POST` | `/api/admin/ban` | `{ callsign, hours, reason }`, where `0` ends it and `-1` never does → `200 { result }`. Used by `ban`; same token |
+| `POST` | `/api/admin/chat` | `{ open }` → `200 { result }`. Used by `chat`; same token |
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
@@ -39,9 +44,15 @@
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
 
 #### Chat
-- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted.
+- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted, while chat is closed, or when the word filter objects.
 - `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
-- `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking.
+- `REPORT { kind, id, reason }`: the same for the name of a `station`, `contract` or `pilot`. Another name of the same thing can be reported again. Reports of both sorts share the limit.
+- `ACCEPT_RULES { version }`: the player is 13 or older and accepts the rules of conduct. `version` must be `conductVersion` from `rules.json`. `rulesAccepted` does the same at sign-up.
+- `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking. Clients also hide the names those pilots gave to stations and contracts.
+
+`snapshot.multiplayer` says what the player still has to do before they can write: `guest` (set a password), `mustAccept` (accept the rules) and `chatClosed` (nothing, as the operator closed chat). Until then the server refuses chat, and gives their stations and contracts plain names. A server without `guest` has none of this, and no `REPORT`.
+
+A banned player is refused with `403` and a notice when signing in, and connections close with code `4003` and the same notice.
 
 A station run by the game has an `ownerId` that starts with `npc:`, such as `npc:settlers`. Relays placed by the map have an ID that starts with `npc-relay-` and are never saved. The settlers take over the stations of players who delete their account. No player ID starts like that.
 
@@ -112,7 +123,7 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
 - `APPOINT_GOVERNOR { outpostId, governor }` puts a `tycoon`, `steward` or `caretaker` (see `governors.json`) in charge of a colony, or nobody if empty. `HOLD_COUNCIL { outpostId, choices }` answers the questions in the colony's `governor.agenda`, one number for each. Both work from anywhere. A colony's `governor` is `{ type, name, served, since, trust?, missed?, agenda? }`, with times in days, and `margin` is the percent that whoever runs the colony adds to its output and wages.
 
-`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system (each planet's `towns`, `{ hex, stage }`, are the colonies whose lights everyone sees. Those run by NPCs also have `name`, `owner`, `people` and `sells`, and once pilots have brought them supplies `stock` (days that each lasts), `supplied` (days supplied in this stage), `full` (no land left for homes) and `founders` (`{ stage, names }`), and `settlements` of a surface gives their `name` too), `expedition` and `holdings` (`{ administration, nextColony, outposts, unpaid, noRoom?, lost? }`: credits an hour, and why no colony can be founded in this system). Colonies carry `stage` (0 camp, 1 settlement, 2 town), `buildings`, `roads`, `works` (what the buildings add up to: `homes`, `jobs`, `powerMade`, `powerUsed`, `mines` in units an hour with everyone at work, `data`, `food`, `morale`, `hazard`), `supplied` (a key for each supply people have; what they want by now is under `needs` in `buildings.json`), `morale` and any `event` waiting for an answer.
+`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system (each planet's `towns`, `{ hex, stage, look? }`, are the colonies whose lights everyone sees. `look`, also on the `settlements` of a surface, says how a colony is doing: left out if it is in order, supplied and happy, 1 if it is worn, unhappy or short of something, 2 if neglected and 3 if nearly lost. One run by NPCs is at most 1, while it loses people for want of supplies. Those run by NPCs also have `name`, `owner`, `people` and `sells`, and once pilots have brought them supplies `stock` (days that each lasts), `supplied` (days supplied in this stage), `full` (no land left for homes) and `founders` (`{ stage, names }`), and `settlements` of a surface gives their `name` too), `expedition` and `holdings` (`{ administration, nextColony, outposts, unpaid, noRoom?, lost? }`: credits an hour, and why no colony can be founded in this system). Colonies carry `stage` (0 camp, 1 settlement, 2 town), `buildings`, `roads`, `works` (what the buildings add up to: `homes`, `jobs`, `powerMade`, `powerUsed`, `mines` in units an hour with everyone at work, `data`, `food`, `morale`, `hazard`), `supplied` (a key for each supply people have; what they want by now is under `needs` in `buildings.json`), `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
 `AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.

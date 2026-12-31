@@ -9,12 +9,14 @@
     "build": "npm run build:solo && tsc --noEmit && vite build",
     "build:solo": "node scripts/build-solo.mjs",
     "test": "vitest run",
+    "test:browser": "node tests/browser.mjs",
     "test:watch": "vitest",
     "android": "npm run build && cap sync android",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.2",
+    "playwright-core": "^1.63.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.6",
     "vitest": "^2.1.8"

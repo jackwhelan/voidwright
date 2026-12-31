@@ -610,7 +610,7 @@ export class TacticalRenderer {
       const towns = snap.planetInfo?.[pl.id]?.towns;
       const map = towns && mapSize(pl.radius);
       if (map) {
-        const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage }));
+        const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage, look: t.look }));
         this.art.drawTowns(ctx, pl.id, lights, x, y, r, snap.simTime);
       }
       if (op) {

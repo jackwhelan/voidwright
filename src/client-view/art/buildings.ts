@@ -148,7 +148,8 @@ const DRAW: Record<string, (ctx: Ctx, level: number, night: number) => void> = {
     block(ctx, -0.42, 0.08, 0.84, 0.28, 0.2 + level * 0.1, '#eef2f5');
     windows(ctx, -0.32, 0.26, 4, 0.18, night);
     const y = -0.04 - level * 0.1;
-    ctx.fillStyle = '#e0424d';
+    // Green, because the red cross is a protected emblem.
+    ctx.fillStyle = '#12a85c';
     ctx.fillRect(-0.05, y - 0.1, 0.1, 0.28);
     ctx.fillRect(-0.14, y - 0.01, 0.28, 0.1);
   },
