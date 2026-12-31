@@ -604,7 +604,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 		if ps.Connections == 0 {
 			ps.Player.Aim = nil
 			ps.Raids.Away = 0
-			ps.Raids.rest()
+			ps.Raids.rest(ps.OfflineSec)
 		}
 		ps.Connections++
 		welcomeBack(ps)

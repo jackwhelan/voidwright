@@ -9,7 +9,7 @@ Drones raid what you own outside the Core: outposts, colonies and stations. A ra
 | | |
 |---|---|
 | **Can be lost** | Part of the ore stored in the one place that is raided |
-| **Slows down for a while** | Digging at an outpost, the mines and Labs of a colony, or your own [workshop](crafting.md) jobs at a station |
+| **Slows down for a while** | Digging and making fuel at an outpost, the mines and Labs of a colony, or your own [workshop](crafting.md) jobs at a station |
 | **Always safe** | Your warehouses and hold, credits, food, supplies, relics, data and made goods. People, morale, [condition](colonies.md#condition-and-maintenance), buildings and upgrades. A raid can never cost you a colony. |
 
 Your **first raid takes nothing**, so you can see what one is like. The Core is never raided, and neither are colonies and stations run by the game.
@@ -58,7 +58,7 @@ You can also beat a raid yourself, however weak your defences are.
 2. Destroy 2 waves of drones, or 3 from H3 on. At H4 and H5 the last ones are led by two or three Sentinels. Your turrets shoot along with you.
 3. Every wave you destroy makes the raid weaker. If all are gone, nothing is lost. If you have to leave after some of them, your defences only need to beat the rest.
 
-The raid is over after 10 minutes, or once no pilot has been there for 1 minute. In multiplayer, **pilots within 60 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.
+The raid is over after 10 minutes, or once no pilot has been flying there for 1 minute. Being docked, or having closed the game, does not count. In multiplayer, **pilots within 60 light years are called to help** when your defences are not enough. Each extra pilot brings one more patrol drone in every wave, up to 4.
 
 If all waves are destroyed, everyone who did at least 100 damage is paid, once a day:
 

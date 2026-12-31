@@ -49,10 +49,11 @@ type raid struct {
 	Heard      map[string]bool    `json:"heard,omitempty"`  // pilots called to help
 }
 
-// rest keeps raids away from a pilot who has just come back.
-func (s *raidState) rest() {
-	if s.Clock > 0 {
-		s.Clock = math.Max(s.Clock, catalog.Encounters.Raid.LoginMin*60)
+// rest keeps raids away from a pilot who has just come back. A connection that was only lost for a
+// moment doesn't count, or raids could be put off for ever.
+func (s *raidState) rest(awaySec float64) {
+	if least := catalog.Encounters.Raid.LoginMin * 60; s.Clock > 0 && awaySec >= least {
+		s.Clock = math.Max(s.Clock, least)
 	}
 }
 
@@ -61,10 +62,10 @@ func (r *raid) level() catalog.RaidLevel { return catalog.Encounters.Raid.Levels
 // strength is what is left of a raid. Each wave destroyed takes its share.
 func (r *raid) strength() int {
 	l := r.level()
-	return int(math.Ceil(float64(l.Strength*(len(l.Waves)-r.Cleared)) / float64(len(l.Waves))))
+	return int(math.Ceil(float64(l.Strength*(max(0, len(l.Waves)-r.Cleared))) / float64(len(l.Waves))))
 }
 
-func (r *raid) beaten() bool { return r.Cleared == len(r.level().Waves) }
+func (r *raid) beaten() bool { return r.Cleared >= len(r.level().Waves) }
 
 // loss is what a raid does to a holding defended by some points, or nil if they drive it off.
 func (r *raid) loss(points int) *catalog.RaidLoss {
@@ -216,6 +217,9 @@ func (w *World) stepRaidClockLocked(ps *PlayerSession, dt float64) {
 		}
 		if w.holdingLocked(ps, r.HoldingID) == nil {
 			w.dropRaidLocked(ps)
+			if r.Free {
+				s.Number = 0 // it never happened, so the next one is free
+			}
 			w.pushEvent(ps, "info", "The drones on their way to "+r.Name+" turned around.")
 			continue
 		}
@@ -601,9 +605,13 @@ func (w *World) loadRaidsLocked(ps *PlayerSession, saved raidState) {
 	ps.Raids = saved
 	if r := saved.Now; r != nil {
 		if _, ok := w.stars[r.SystemID]; !ok || r.Hazard < 1 || r.Hazard > len(catalog.Encounters.Raid.Levels) || w.raids[r.SystemID] != nil {
+			if r.Free {
+				ps.Raids.Number = 0
+			}
 			ps.Raids.Now = nil
 			return
 		}
+		r.Cleared = min(r.Cleared, len(r.level().Waves)-1) // there may be fewer waves than there were
 		r.Wave = r.Cleared
 		if r.Damage == nil {
 			r.Damage = map[string]float64{}
@@ -660,7 +668,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		if !r.Arrived && r.SecLeft > 120 {
 			one.SecLeft = about(r.SecLeft, 60)
 		}
-		if loss != nil && !r.Free {
+		if mine && loss != nil && !r.Free { // what others store is their business
 			one.Slower = max(loss.Slower, h.damage.Slower)
 			_, one.OreAtRisk = oreTaken(h.storage, loss.Ore)
 		}

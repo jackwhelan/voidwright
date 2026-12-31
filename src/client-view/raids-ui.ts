@@ -24,14 +24,14 @@ export function raidStakes(r: Raid): string {
 
 /** The raid to show in the bar: one that is here, then the player's own, then one they are called to. */
 export function raidToShow(snap: SimStateSnapshot, hidden: Set<string>): Raid | undefined {
-  const all = (snap.raids?.raids ?? []).filter((r) => (r.systemId === snap.currentSystemId ? r.arrived || !raidSafe(r) || r.free : !hidden.has(r.id) && (!raidSafe(r) || r.free)));
+  const all = (snap.raids?.raids ?? []).filter((r) => (r.arrived && r.systemId === snap.currentSystemId) || (!hidden.has(r.id) && (!raidSafe(r) || r.free)));
   return all.find((r) => r.systemId === snap.currentSystemId && r.arrived) ?? all.find((r) => r.mine) ?? all.find((r) => r.systemId === snap.currentSystemId) ?? all[0];
 }
 
-export function raidText(r: Raid, here: boolean, away: string): string {
+export function raidText(r: Raid, here: boolean, away: string, docked = false): string {
   const what = r.mine ? r.name : `${r.owner}'s ${r.name}`;
   if (r.arrived) {
-    const share = !here ? '' : r.paid ? ' You were already paid for a raid today.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
+    const share = !here ? '' : docked ? ' Undock to fight them.' : r.paid ? ' You were already paid for a raid today.' : r.damageDone >= r.damageNeed ? ' Your reward is secured if every wave falls.' : ` Destroy every wave for ${r.credits.toLocaleString()} cr.`;
     return `Raid on ${what}${away} · ${r.wave ? `wave ${r.wave} of ${r.waves}` : 'they are here'} · defence ${r.points} of ${r.need}.${r.oreAtRisk && r.mine ? ` ${r.oreAtRisk.toLocaleString()} ore at stake.` : ''}${share}`;
   }
   return `Drones raid ${what} in ${until(r.secLeft)}${away}. ${raidStakes(r)}${r.mine ? '' : ' Help to fight them off.'}`;
@@ -66,7 +66,7 @@ export function renderDefenceHtml(snap: SimStateSnapshot, id: string, kind: 'out
   const raided = raidedOf(snap, id);
   return `<div data-testid="defence"><div class="vw-mono-dim vw-with-ico">${icon('st_shield')}<span>Against raids: <span class="${more <= 0 ? 'text-success' : half ? 'text-amber' : 'text-danger'}">${d.points} of ${d.need}${more <= 0 ? ', safe' : ''}</span>${
     more > 0 ? `. ${more} more keeps it safe: ${adds}, and an AI escort here ${points.escort}.` : ''}</span></div>
-    ${raided ? `<div class="vw-mono-dim ${raided.slower > light.slower ? 'text-danger' : 'text-amber'}">Damaged by a raid: ${kind === 'station' ? 'your workshop jobs here go' : kind === 'colony' ? 'mines and Labs work' : 'it digs'} ${raided.slower}% slower. Repairs itself in ${hours(raided.repairSec / 60)} of work.</div><div class="vw-btn-row">${repairButton(snap, id, escape)}</div>` : ''}</div>`;
+    ${raided ? `<div class="vw-mono-dim ${raided.slower > light.slower ? 'text-danger' : 'text-amber'}">Damaged by a raid: ${kind === 'station' ? 'your workshop jobs here go' : kind === 'colony' ? 'mines and Labs work' : 'it digs and makes fuel'} ${raided.slower}% slower. Repairs itself in ${hours(raided.repairSec / 60)} of work.</div><div class="vw-btn-row">${repairButton(snap, id, escape)}</div>` : ''}</div>`;
 }
 
 function reportText(r: RaidReport, damaged: boolean, escape: Escape): string {

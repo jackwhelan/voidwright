@@ -14,7 +14,7 @@ import {
 } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
-import { raidPlace, raidSafe, raidText, raidToShow } from './raids-ui';
+import { raidPlace, raidText, raidToShow } from './raids-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
@@ -147,6 +147,7 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
+  private hideId = '';
   private encounterAction: EncounterAction = null;
   private landmarkOpen = false;
   private lastLandmarkKey = '';
@@ -1200,7 +1201,7 @@ export class VoidwrightApp {
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
-      if (this.encounterAction && 'id' in this.encounterAction.to) this.hiddenCalls.add(this.encounterAction.to.id);
+      if (this.hideId) this.hiddenCalls.add(this.hideId);
       this.renderHud(this.transport.getSnapshot(), true);
     });
     document.getElementById('combat-layer')?.addEventListener(
@@ -1304,14 +1305,15 @@ export class VoidwrightApp {
     let text = '';
     let action = '';
     let danger = false;
+    let hide = ''; // a raid can be put aside even when there is nothing to press
     if (p.jumpSpool || p.jumpTransit) {
       // The jump has its own banner.
     } else if (p.ambushIn > 0) {
       danger = true;
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
-    } else if (raid && (raidHere || raid.mine) && (raidHere || !this.combat.active)) {
+    } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
-      danger = raid.arrived && (raidHere || (!raid.free && !raidSafe(raid)));
+      danger = true;
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1341,6 +1343,7 @@ export class VoidwrightApp {
       if (!p.dockedStationId && !this.combat.active && Math.hypot(call.x - p.x, call.y - p.y) > 350) action = 'Fly there';
     } else if (raid && !this.combat.active) {
       ({ text, action, next } = this.raidBar(snap, raid));
+      hide = raid.id;
     } else if (call && !this.combat.active) {
       const target = starById(snap.knownStars, call.systemId);
       if (target) {
@@ -1363,7 +1366,8 @@ export class VoidwrightApp {
     this.setText('encounter-text', text);
     this.setText('btn-encounter', action);
     document.getElementById('btn-encounter')?.classList.toggle('hidden', !action);
-    document.getElementById('btn-encounter-hide')?.classList.toggle('hidden', action !== 'Show on map');
+    document.getElementById('btn-encounter-hide')?.classList.toggle('hidden', !hide && action !== 'Show on map');
+    this.hideId = hide || (this.encounterAction && 'id' in this.encounterAction.to ? this.encounterAction.to.id : '');
     if (danger && !this.ambushWarned) this.audio.playAlert();
     this.ambushWarned = danger;
   }
@@ -1378,7 +1382,7 @@ export class VoidwrightApp {
     }
     const at = raidPlace(snap, raid);
     const far = at && !p.dockedStationId && !this.combat.active && Math.hypot(at.x - p.x, at.y - p.y) > 500;
-    return { text: raidText(raid, true, ''), action: far ? 'Fly there' : '', next: far ? { kind: 'fly', to: { id: raid.id, systemId: raid.systemId, x: at.x + 110, y: at.y } } : null };
+    return { text: raidText(raid, true, '', p.dockedStationId !== null), action: far ? 'Fly there' : '', next: far ? { kind: 'fly', to: { id: raid.id, systemId: raid.systemId, x: at.x + 110, y: at.y } } : null };
   }
 
   private followEncounter(): void {

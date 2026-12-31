@@ -142,6 +142,11 @@ func TestRaidsWhileAway(t *testing.T) {
 		// They come again after a visit, but not at once.
 		w.SetPlayerOnline(ps.ID, false)
 		ps.Raids.Clock = 1
+		w.SetPlayerOnline(ps.ID, true) // a moment later
+		if w.SetPlayerOnline(ps.ID, false); ps.Raids.Clock != 1 {
+			t.Error("a short break put the next raid off")
+		}
+		ps.OfflineSec = 3600
 		w.SetPlayerOnline(ps.ID, true)
 		if ps.Raids.Away != 0 || ps.Raids.Clock != 600 {
 			t.Errorf("after a login: %+v", ps.Raids)
@@ -202,6 +207,14 @@ func TestRaidIsCalledOff(t *testing.T) {
 	w.releaseColonyLocked(ps, 0, ps.ID)
 	if w.stepRaidClockLocked(ps, 1); ps.Raids.Now != nil || len(w.raids) != 0 || len(ps.Raids.Reports) != 0 {
 		t.Error("a raid went on for a colony that is lost")
+	}
+
+	w, ps, op = raided(t)
+	ps.Raids.Number = 0
+	w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 60)
+	ps.Outposts = nil
+	if w.stepRaidClockLocked(ps, 1); ps.Raids.Number != 0 {
+		t.Error("the free raid was used up by one that never came")
 	}
 
 	w, ps, op = raided(t)
@@ -306,7 +319,7 @@ func TestOthersAreCalled(t *testing.T) {
 	op.DefenseLevel = 0
 	w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 60)
 	v := w.raidsViewLocked(friend)
-	if len(v.Raids) != 1 || v.Raids[0].Mine || v.Raids[0].Owner != ps.Callsign {
+	if len(v.Raids) != 1 || v.Raids[0].Mine || v.Raids[0].Owner != ps.Callsign || v.Raids[0].OreAtRisk != 0 {
 		t.Fatalf("a friend sees %+v", v.Raids)
 	}
 	op.DefenseLevel = 3
