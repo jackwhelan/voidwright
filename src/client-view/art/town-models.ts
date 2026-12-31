@@ -249,8 +249,8 @@ void paint(vec3 p, vec3 n, float m, out vec3 a, out vec3 e, out float gloss){
   else if(m<23.5){ a=con*1.12*(.92+.12*g); if(p.z>.66&&p.z<.76) a=vec3(.95,.72,.12); if(p.z<.12) a*=.7; }
   else a=vec3(.76,.70,.56);
   // What the world does to it. Accents, plants and goods keep their colours, or the buildings would be hard to tell apart.
-  if(m<2.5||(m>3.5&&m<4.5)||(m>8.5&&m<9.5)||(m>13.8&&m<14.5)||(m>16.5&&m<17.5)||m>22.5) a=mix(a,uTint.rgb*(.35+dot(a,vec3(.8))),uTint.a);
-  if(m<4.5||(m>8.5&&m<14.5)||(m>16.5&&m<17.5)||m>22.5) a=mix(a,uCap.rgb*(.85+.25*g),uCap.a*smoothstep(.55,.95,n.z)*smoothstep(.12,.70,noise(p.xy*4.+p.z*3.)+.30*g));
+  if(m<2.5||(m>3.5&&m<4.5)||(m>8.5&&m<9.5)||(m>13.8&&m<14.5)||(m>16.5&&m<17.5)||m>22.5) a=mix(a,uTint.rgb*(.18+dot(a,vec3(.68))),uTint.a);
+  if(m<4.5||(m>8.5&&m<14.5)||(m>16.5&&m<17.5)||m>22.5) a=mix(a,uCap.rgb*(.85+.25*g),uCap.a*(m>1.5&&m<2.5?.25:1.)*smoothstep(.55,.95,n.z)*smoothstep(.12,.70,noise(p.xy*4.+p.z*3.)+.30*g));
   if(uWorn>.5){ float grime=noise(p.xy*8.+p.z*6.); a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.42)*(.38+.34*grime); a=mix(a,vec3(.23,.15,.10),smoothstep(.55,.8,grime)*.55); e=vec3(0.); gloss*=.15; }
 }
 void main(){
@@ -268,7 +268,7 @@ void main(){
     float s=shadow(p+n*.006);
     a=a*a; // to light
     vec3 l=a*(day*2.1*max(dot(n,SUN),0.)*s + sky*(.62+.38*n.z)*occ + vec3(.10,.09,.08)*max(-n.y,0.)*occ*(1.-uNight*.7));
-    vec3 r=reflect(rd,n); float fr=pow(1.-max(dot(n,-rd),0.),3.);
+    vec3 r=reflect(rd,n); float fr=pow(clamp(1.-dot(n,-rd),0.,1.),3.);
     l+=gloss*(day*pow(max(dot(r,SUN),0.),26.)*s*.9 + sky*fr*.55 + sky*max(r.z,0.)*.10);
     l+=e*e*mix(.06,1.35,uNight)*(.7+.3*occ);
     vec3 c=l/(l+.74)*1.40; c=pow(max(c,0.),vec3(.5)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.12);
@@ -282,7 +282,7 @@ void main(){
     vec3 c=vec3(0,0,.02); float r=.80; vec3 tint=vec3(.75,.90,.95);
     #endif
     vec3 q=ro-c; float b=dot(q,rd), d=b*b-dot(q,q)+r*r;
-    if(d>0.){ float tt=-b-sqrt(d); vec3 p=ro+rd*tt; if(p.z>0.&&(!hit||tt<t)){ vec3 n=(p-c)/r; float f=pow(1.-max(dot(n,-rd),0.),2.2); float el=asin(n.z), az=atan(n.y,n.x);
+    if(d>0.){ float tt=-b-sqrt(d); vec3 p=ro+rd*tt; if(p.z>0.&&(!hit||tt<t)){ vec3 n=(p-c)/r; float f=pow(clamp(1.-dot(n,-rd),0.,1.),2.2); float el=asin(clamp(n.z,-1.,1.)), az=atan(n.y,n.x);
       #if KIND==10
       vec2 hx=vec2(az*2.6,el*4.2); float cell=abs(fract(hx.x+floor(hx.y)*.5)-.5); float w=max(smoothstep(.45,.5,cell),smoothstep(.44,.5,abs(fract(hx.y)-.5))); float al=.05+.5*f+.16*w; vec3 col=tint*(.8+.5*f);
       if(uMode>.5) al*=.5; if(uWorn>.5) al=0.;

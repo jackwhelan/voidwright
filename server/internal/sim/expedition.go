@@ -192,7 +192,7 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 // showLooksLocked sends the planet a player has open again once a colony there is doing better or worse,
 // which no command tells them about.
 func (w *World) showLooksLocked(ps *PlayerSession) {
-	if ps.ViewedPlanet == "" || ps.sentSurface == nil {
+	if !ps.Online || ps.ViewedPlanet == "" || ps.sentSurface == nil {
 		return
 	}
 	sent := make(map[int]int, len(ps.sentSurface.Settlements))

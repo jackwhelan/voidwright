@@ -117,7 +117,7 @@ You can tell buildings apart on the ground without tapping them. Each keeps one 
 | **Turret** | A gun on a red ring | A second barrel and a wall, then bastions |
 | **Storm Shield** | A violet pylon in a bubble | More rings |
 
-**The style follows the planet.** Garden, Ocean, Tidal Arid and Precursor Worlds have towers, trees and open parks. The six harsher worlds have domes and greenhouses. Every world adds its own colours, such as snow on the roofs of a Cryo-Crust. On a Gas Dwarf the whole town floats.
+**The style follows the planet.** Garden, Ocean, Tidal Arid and Precursor Worlds have towers, trees and open parks. The six harsher worlds have domes and greenhouses. Most worlds add their own colours, such as snow on the roofs of a Cryo-Crust. On a Gas Dwarf the whole town floats.
 
 Tall towers cover a little of the hex behind them. A tap always goes to the hex you touch, not to the tower that reaches into it.
 
@@ -128,7 +128,7 @@ A colony that is supplied and happy is bright, with traffic in its streets. Othe
 | What you see | What it means |
 |---|---|
 | Everything lit, busy streets | In order |
-| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or people have gone without a [supply](#supplies) for an hour |
+| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour |
 | Half dark, hardly any traffic | Condition under 50 |
 | All dark, even the Hub | Condition under 25: it will soon be lost |
 

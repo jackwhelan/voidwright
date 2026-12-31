@@ -1112,12 +1112,13 @@ export class PlanetScreen {
     }
     for (const hex of [...built.keys(), ...centres.keys()]) ruined.delete(hex);
     const info = snap.planetInfo?.[v.planetId];
+    const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
+    const view = {
+      planetId: v.planetId, world: info?.world ?? '', air: info?.atmosphere ?? 'none', width: v.width, height: v.height, tiles: v.tiles,
+      known: v.known, towns: lit, storm: stormy?.hex ?? -1,
+    };
     if (asLand) {
-      const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
-      this.ground.paint(ctx, {
-        planetId: v.planetId, world: info?.world ?? '', air: info?.atmosphere ?? 'none', width: v.width, height: v.height, tiles: v.tiles,
-        known: v.known, towns: lit, storm: stormy?.hex ?? -1,
-      }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
+      this.ground.paint(ctx, view, this.cam, w, h, dpr, Date.now(), each);
     } else {
       each((hex, x, y) => {
         fill(x, y, ground(v.tiles[hex]).color);
@@ -1130,6 +1131,7 @@ export class PlanetScreen {
     this.towns.paint(ctx, {
       planetId: v.planetId, world: info?.world ?? '', width: v.width, height: v.height, settlements: v.settlements, ruins: v.ruins, nights: asLand,
     }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
+    if (asLand) this.ground.weather(ctx, view, this.cam, w, h, Date.now(), this.isCalm());
     const names: (() => void)[] = []; // over the buildings of the next row
     each((hex, x, y) => {
       if (asLand && this.selected >= 0 && size > 12) {

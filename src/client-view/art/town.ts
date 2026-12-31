@@ -1,4 +1,5 @@
 import type { SurfaceRuin, SurfaceSettlement } from '../../sim-core/expedition';
+import { TOWN } from '../../sim-core/buildings';
 import { hexNeighbors } from '../../sim-core/planets';
 import { type Art, type BuildingLook, idNumber, TOWN_REACH, TOWN_RISE, type TownStyle } from './art';
 import { drawBuilding, drawRoad } from './buildings';
@@ -11,6 +12,8 @@ const SQRT3 = Math.sqrt(3);
 const SMALLEST = 11;
 /** A town's night falls in this many steps, so that its kept picture lasts a while. */
 const NIGHTFALL = 24;
+/** Hexes from the Hub to the furthest plots. */
+const WIDEST = TOWN.stages[TOWN.stages.length - 1].border;
 /** The share of a colony that has gone dark, by how it is doing, and the share of its traffic that is left. */
 const DARK = [0, 0.2, 0.5, 1];
 const TRAFFIC = [1, 0.5, 0.2, 0];
@@ -35,7 +38,7 @@ export const TOWN_LOOKS: Record<string, Look> = {
   'Precursor World': { gentle: true, tint: ['#9d8cc0', 0.28], cap: NONE, cleared: '#5b5266', street: '#2c2838', marks: '#d9c8ff', lamps: '#c79bff' },
   'Rocky Barren': { gentle: false, tint: ['#a8967f', 0.3], cap: ['#7f7061', 0.5], cleared: '#4a4038', street: '#262322', marks: '#ffd9a0', lamps: '#ffb15c' },
   'Silicate Rim': { gentle: false, tint: ['#9ad6c8', 0.38], cap: ['#b9ad84', 0.4], cleared: '#5f6f5f', street: '#233031', marks: '#d8fff4', lamps: '#ffd08a' },
-  'Cryo-Crust': { gentle: false, tint: ['#a9cbe2', 0.4], cap: ['#eef5fc', 0.85], cleared: '#7f9aac', street: '#25313c', marks: '#dff3ff', lamps: '#ffc27a' },
+  'Cryo-Crust': { gentle: false, tint: ['#a9cbe2', 0.4], cap: ['#dfeaf4', 0.75], cleared: '#7f9aac', street: '#25313c', marks: '#dff3ff', lamps: '#ffc27a' },
   'Iron Core': { gentle: false, tint: ['#b0664a', 0.42], cap: ['#7c3f2c', 0.4], cleared: '#4d2e24', street: '#251d1c', marks: '#ffc39a', lamps: '#ff9a4c' },
   'Volcanic World': { gentle: false, tint: NONE, cap: NONE, cleared: '#2c2320', street: '#221f1f', marks: '#ffb15c', lamps: '#ff8a3a' },
   'Gas Dwarf': { gentle: false, tint: ['#b6a6d4', 0.34], cap: NONE, cleared: '#1b1428', street: '#3a3a4a', marks: '#ffe08a', lamps: '#ffc46b', floats: true },
@@ -120,8 +123,9 @@ export class Towns {
     }
     const turn = SQRT3 * v.width;
     const night = (x: number) => (v.nights ? darkness(((x - w / 2) / cam.size + cam.x) / turn, now, v.world) : 0);
-    // Night comes at another time to each colony, but takes as long everywhere.
-    const nights = v.nights ? v.settlements.map((s) => Math.round(NIGHTFALL * darkness(((s.hex % v.width) + (Math.floor(s.hex / v.width) % 2) / 2) / v.width, now, v.world))) : [];
+    // Night reaches the west of a colony before its east, so both ends count.
+    const nights = v.nights ? [...v.settlements, ...(v.ruins ?? [])].map((s) => [-WIDEST, 0, WIDEST].map((off) =>
+      Math.round(NIGHTFALL * darkness(((s.hex % v.width) + (Math.floor(s.hex / v.width) % 2) / 2 + off) / v.width, now, v.world)))) : [];
     const key = [v.planetId, v.world, v.width, cam.x, cam.y, cam.size, w, h, dpr, this.art.quality, this.art.works, nights].join('|');
     const same = this.shown?.settlements === v.settlements && this.shown.ruins === v.ruins;
     if (!same) this.lay(v);
@@ -312,10 +316,16 @@ export class Towns {
     const seen = new Set<string>();
     const corners = new Map<string, { x: number; y: number; plots: number; salt: number; dark: boolean }>();
     const place = (x: number, y: number) => `${Math.round(x)}|${Math.round(y)}`;
+    const standing = new Set(placed.map((p) => place(p.x, p.y)));
+    // Streets that look the same are drawn together: their markings, lit and dark, and their light by how deep the night is.
+    const marks = { lit: new Path2D(), dark: new Path2D() };
+    const lamps = new Map<number, Path2D>();
     for (const p of placed) {
       if (p.plot.ruin) continue;
       const at = Array.from({ length: 6 }, (_, i) => ({ x: p.x + size * Math.sin((i * Math.PI) / 3), y: p.y + size * Math.cos((i * Math.PI) / 3) }));
       const dark = night(p.x);
+      // Buildings that may hide a street round this plot: its own, and those of the next row.
+      const front = [p, ...[-1, 1].map((side) => ({ x: p.x + (side * SQRT3 * size) / 2, y: p.y + 1.5 * size })).filter((o) => standing.has(place(o.x, o.y)))];
       at.forEach((a, i) => {
         const corner = corners.get(place(a.x, a.y));
         if (corner) corner.plots++;
@@ -324,32 +334,40 @@ export class Towns {
         const middle = place((a.x + b.x) / 2, (a.y + b.y) / 2);
         if (seen.has(middle)) return;
         seen.add(middle);
-        const line = () => {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        };
-        ctx.lineCap = 'butt';
-        ctx.strokeStyle = look.marks;
-        ctx.globalAlpha = p.plot.worn ? 0.2 : 0.55;
-        ctx.lineWidth = size * 0.018;
-        ctx.setLineDash([size * 0.09, size * 0.08]);
-        line();
-        ctx.setLineDash([]);
-        if (dark > 0.02 && !p.plot.worn) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.strokeStyle = look.lamps;
-          ctx.lineWidth = size * 0.13;
-          ctx.globalAlpha = 0.3 * dark;
-          line();
-          ctx.globalCompositeOperation = 'source-over';
+        const paths = [p.plot.worn ? marks.dark : marks.lit];
+        const deep = Math.round(dark * 4) / 4;
+        if (deep && !p.plot.worn) {
+          if (!lamps.has(deep)) lamps.set(deep, new Path2D());
+          paths.push(lamps.get(deep)!);
         }
-        // Not where the building to the south hides the street.
-        const hidden = placed.some((o) => [0.25, 0.75].some((t) => Math.abs(o.x - a.x - (b.x - a.x) * t) < size * 0.7 && o.y - a.y - (b.y - a.y) * t > size * 0.6 && o.y - a.y - (b.y - a.y) * t < size * 1.5));
+        for (const path of paths) {
+          path.moveTo(a.x, a.y);
+          path.lineTo(b.x, b.y);
+        }
+        const hidden = front.some((o) => [0.25, 0.75].some((t) => {
+          const up = o.y - a.y - (b.y - a.y) * t;
+          return Math.abs(o.x - a.x - (b.x - a.x) * t) < size * 0.7 && up > size * 0.6 && up < size * 1.5;
+        }));
         if (!hidden && !p.plot.worn) this.addLane(a, b, p.hex * 6 + i + 5000, this.busy.get(p.hex) ?? 0, dark, id);
       });
     }
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = look.marks;
+    ctx.lineWidth = size * 0.018;
+    ctx.setLineDash([size * 0.09, size * 0.08]);
+    ctx.globalAlpha = 0.55;
+    ctx.stroke(marks.lit);
+    ctx.globalAlpha = 0.2;
+    ctx.stroke(marks.dark);
+    ctx.setLineDash([]);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = look.lamps;
+    ctx.lineWidth = size * 0.13;
+    for (const [deep, path] of lamps) {
+      ctx.globalAlpha = 0.3 * deep;
+      ctx.stroke(path);
+    }
+    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     if (this.art.quality === 'low') return [];
     const few = this.art.quality === 'high' ? 0.25 : 0.5;

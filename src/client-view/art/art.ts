@@ -99,8 +99,9 @@ export function damageLevel(hull: number, maxHull: number): number {
 /** How far a building's picture reaches from its middle, in hex sizes, and how far that is above the middle of the hex. */
 export const TOWN_REACH = 1.6;
 export const TOWN_RISE = 0.4;
-/** A building's model takes this many times the work of other pictures. */
-const TOWN_WORK = 4;
+/** A building's model takes this many times the work of other pictures, and after one the chip rests for this long, as the time it takes can't be measured here. */
+const TOWN_WORK = 8;
+const TOWN_REST_MS = 24;
 
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
 
@@ -328,12 +329,16 @@ export class Art {
     const away = Math.hypot(x, y) || 1;
     const turn = turned(id, time);
     // On a small planet the streets would be thinner than a pixel.
-    const fine = this.quality !== 'low' && r * ctx.getTransform().a > 45;
+    const m = ctx.getTransform();
+    const [sx, sy, reach] = [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f, r * Math.hypot(m.a, m.b)];
+    if (sx < -reach || sy < -reach || sx > ctx.canvas.width + reach || sy > ctx.canvas.height + reach) return;
+    const fine = this.quality !== 'low' && reach > 45;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
     for (const town of towns) {
-      const web = townWeb(town.stage);
+      // A small planet needs only as many lights as can be told apart.
+      const all = townWeb(town.stage);
+      const web = fine ? all : all.filter((_, i) => i % Math.ceil(all.length / 48) === 0);
       const lit = WEB_LIT[Math.max(0, Math.min(3, town.look ?? 0))];
       const spots = web.map((n) => {
         const at = onDisc(town.around * Math.PI * 2 + n.x * 1.4, (town.up - 0.5) * 2.1 + n.y, turn);
@@ -347,29 +352,37 @@ export class Art {
         ctx.globalAlpha = 0.75 * hub.glow;
         ctx.drawImage(this.glow('#ffb45e'), hub.x - wide, hub.y - wide, wide * 2, wide * 2);
       }
-      // Streets, then the lights along them.
-      ctx.strokeStyle = '#ffb45e';
-      ctx.lineWidth = r * 0.006;
-      ctx.fillStyle = '#ffe2a8';
+      // Streets, then the lights along them, those of about the same brightness together.
+      const streets: Path2D[] = [];
+      const lamps: Path2D[] = [];
+      const step = (glow: number) => Math.ceil(glow * 5);
       for (const [i, spot] of spots.entries()) {
         if (spot.glow <= 0.02) continue;
         for (const k of fine ? web[i].to : []) {
-          const from = spots[k];
-          if (from.glow <= 0.02) continue;
-          ctx.globalAlpha = 0.38 * Math.min(spot.glow, from.glow);
-          ctx.beginPath();
-          ctx.moveTo(from.x, from.y);
-          ctx.lineTo(spot.x, spot.y);
-          ctx.stroke();
+          const both = Math.min(spot.glow, spots[k].glow);
+          if (both <= 0.02) continue;
+          const path = (streets[step(both)] ??= new Path2D());
+          path.moveTo(spots[k].x, spots[k].y);
+          path.lineTo(spot.x, spot.y);
         }
-        ctx.globalAlpha = spot.glow;
+        const path = (lamps[step(spot.glow)] ??= new Path2D());
         const size = r * web[i].size;
         if (fine) {
-          ctx.beginPath();
-          ctx.arc(spot.x, spot.y, size, 0, Math.PI * 2);
-          ctx.fill();
-        } else ctx.fillRect(spot.x - size, spot.y - size, size * 2, size * 2);
+          path.moveTo(spot.x + size, spot.y);
+          path.arc(spot.x, spot.y, size, 0, Math.PI * 2);
+        } else path.rect(spot.x - size, spot.y - size, size * 2, size * 2);
       }
+      ctx.strokeStyle = '#ffb45e';
+      ctx.lineWidth = r * 0.006;
+      ctx.fillStyle = '#ffe2a8';
+      streets.forEach((path, i) => {
+        ctx.globalAlpha = 0.45 * (i / 5);
+        ctx.stroke(path);
+      });
+      lamps.forEach((path, i) => {
+        ctx.globalAlpha = i / 5;
+        ctx.fill(path);
+      });
     }
     ctx.restore();
   }
@@ -438,7 +451,7 @@ export class Art {
   building(look: BuildingLook, style: TownStyle, night: boolean, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
     const kind = TOWN_KINDS.indexOf(look.kind) + (style.gentle ? TOWN_KINDS.length : 0);
     if (!TOWN_KINDS.includes(look.kind)) return { canvas: null, final: true }; // from a newer server
-    const size = this.sizeFor(Math.min(px, 384));
+    const size = this.sizeFor(Math.min(px, this.quality === 'high' ? 384 : 256));
     const prefix = `town|${kind}|${look.level}|${look.seed}|${look.worn}|${night}|${style.tint}|${style.cap}|`;
     const own = this.get({ key: prefix + size, shader: 'town', kind, w: size, h: size, q: 1, c: [0, 0, 0], v: [0, 0], t: 0, town: { ...look, night, style } });
     const shown = own ?? this.anySize(prefix, true)?.canvas ?? null;
@@ -530,6 +543,7 @@ export class Art {
       if (again) redrawn++;
       px += job.w * job.h * (job.shader === 'town' ? TOWN_WORK : 1);
       const spent = performance.now() - started;
+      if (job.shader === 'town' && this.quality !== 'high') this.restUntil = started + TOWN_REST_MS;
       if (spent > BUDGET_MS) this.restUntil = started + spent * 3;
       if (spent > BUDGET_MS || px >= this.rule.framePx) break;
     }
@@ -578,7 +592,7 @@ export class Art {
 
   private paint(gl: WebGLRenderingContext, { program, uniforms: u }: Program, job: Job): void {
     // Drawn larger than kept, which smooths the edges.
-    const over = this.quality === 'low' || job.shader === 'sky' || Math.max(job.w, job.h) > 400 ? 1 : 1.5;
+    const over = this.quality === 'low' || job.shader === 'sky' || Math.max(job.w, job.h) > (job.shader === 'town' ? 200 : 400) ? 1 : 1.5;
     const w = Math.round(job.w * over);
     const h = Math.round(job.h * over);
     if (this.surface.width < w) this.surface.width = w;
@@ -611,6 +625,7 @@ export class Art {
       gl.uniform4fv(u.FB, bays);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (gl.isContextLost()) return; // or an empty picture would be kept
 
     const now = performance.now();
     let picture = this.pictures.get(job.key);

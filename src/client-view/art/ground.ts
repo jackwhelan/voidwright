@@ -126,7 +126,7 @@ export class Ground {
   }
 
   /** Draws everything under the markers. `each` visits the hexes in view, and `dpr` is the canvas's own. */
-  paint(ctx: CanvasRenderingContext2D, v: GroundView, cam: Camera, w: number, h: number, dpr: number, now: number, calm: boolean, each: EachHex): void {
+  paint(ctx: CanvasRenderingContext2D, v: GroundView, cam: Camera, w: number, h: number, dpr: number, now: number, each: EachHex): void {
     const key = [v.planetId, v.world, v.tiles, v.known, cam.x, cam.y, cam.size, w, h, dpr, this.art.quality].join('|');
     if (key !== this.landKey || this.missing) this.drawLand(v, cam, w, h, dpr, each);
     this.landKey = key;
@@ -147,7 +147,6 @@ export class Ground {
     });
     ctx.globalAlpha = 1;
     this.night(ctx, v, cam, w, h, now, each);
-    this.weather(ctx, v, cam, w, h, now, calm);
   }
 
   private drawLand(v: GroundView, cam: Camera, w: number, h: number, dpr: number, each: EachHex): void {
@@ -227,8 +226,8 @@ export class Ground {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /** Showers and dust drift east along the map, by the clock, so everyone sees them in the same place. */
-  private weather(ctx: CanvasRenderingContext2D, v: GroundView, cam: Camera, w: number, h: number, now: number, calm: boolean): void {
+  /** Showers and dust drift east along the map, by the clock, so everyone sees them in the same place. They go over the towns. */
+  weather(ctx: CanvasRenderingContext2D, v: GroundView, cam: Camera, w: number, h: number, now: number, calm: boolean): void {
     const kind = weatherOn(v.world, v.air);
     const turn = SQRT3 * v.width;
     const fronts: { x: number; y: number; r: number; heavy: boolean }[] = [];

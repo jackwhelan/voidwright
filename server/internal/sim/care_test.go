@@ -214,7 +214,7 @@ func TestLookOfAColony(t *testing.T) {
 			sent++
 		}
 	}
-	ps.ViewedPlanet, ps.sentSurface = op.PlanetID, nil
+	ps.Online, ps.ViewedPlanet, ps.sentSurface = true, op.PlanetID, nil
 	w.sendSurfaceLocked(ps)
 	w.showLooksLocked(ps)
 	op.Neglect = 60
