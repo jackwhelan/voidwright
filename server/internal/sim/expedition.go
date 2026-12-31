@@ -156,7 +156,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
 		if op.Hex != nil {
-			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
+			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project.View()}
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
 			}
@@ -260,7 +260,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
 			if op.Hex != nil {
-				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op)}
+				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op), Project: op.Project.Works().ID}
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
@@ -320,6 +320,8 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, co
 	case "VIEW_PLANET":
 		if here < 0 {
 			c.PlanetID = ""
+		} else {
+			w.showProjectGroundLocked(ps, c.PlanetID)
 		}
 		w.viewPlanetLocked(ps, conn, c.PlanetID)
 		return true, nil
@@ -499,7 +501,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	w.holdingsOnLocked(op.PlanetID, func(_ *PlayerSession, o *catalog.OutpostState) {
 		if o.Hex != nil {
 			taken = append(taken, *o.Hex)
-			inTown = inTown || slices.Contains(o.Roads, hex) || planet.BuildingAt(o, hex) != nil
+			inTown = inTown || planet.Occupied(o, hex, g.Surface.Width)
 		}
 	})
 	if why := planet.CheckSettlement(g, hex, taken); why != "" {

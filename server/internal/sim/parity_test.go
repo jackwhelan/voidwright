@@ -45,6 +45,7 @@ type parityStep struct {
 	Drones    [][2]float64               `json:"drones"`
 	Group     []string                   `json:"group"` // variants that fight as one group; patrol drones on their own if empty
 	Aim       map[string]interface{}     `json:"aim"`
+	Tool      string                     `json:"tool"`
 }
 
 type parityScenario struct {
@@ -97,9 +98,17 @@ func TestRecordedResults(t *testing.T) {
 			if step.Command["structureId"] == "$last" {
 				step.Command["structureId"] = w.sharedStructures[len(w.sharedStructures)-1].ID
 			}
+			if step.Command["hex"] == "$project" { // the nearest place for a grand project
+				op := ps.outpost(step.Command["outpostId"].(string))
+				step.Command["hex"] = planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
+			}
 			raw, _ := json.Marshal(step.Command)
 			if err := w.Dispatch(ps.ID, raw); (err != nil) != step.Refused {
 				t.Fatalf("%s: refused = %v (%v), want %v", raw, err != nil, err, step.Refused)
+			}
+		case "tool":
+			if err := w.UseTestTool(ps.ID, step.Tool); err != nil {
+				t.Fatalf("%s: %v", step.Tool, err)
 			}
 		case "wait":
 			for range step.Seconds {

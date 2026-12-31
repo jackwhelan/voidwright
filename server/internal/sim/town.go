@@ -25,7 +25,11 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 		if op.MineAccum == nil {
 			op.MineAccum = make(map[catalog.ResourceID]float64)
 		}
-		for rid, perHour := range op.Works.Mines {
+		for _, rid := range catalog.ResourceOrder { // always in turn, as they share what room there is
+			perHour, mined := op.Works.Mines[rid]
+			if !mined {
+				continue
+			}
 			left := op.MineAccum[rid]
 			stepOutpostExtraction(op, rid, &left, perHour*dig)
 			op.MineAccum[rid] = left

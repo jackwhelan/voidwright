@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Item 4, [the look of cities](plans/colonisation.md#how-towns-are-drawn), is built too, and waits for Jack to try it on a phone. Item 2, [expeditions with crew](plans/expeditions.md#what-was-built), is built too: surface trips, camps, caves, mines, lava tubes and Precursor halls.
+**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Item 4, [the look of cities](plans/colonisation.md#how-towns-are-drawn), is built too, and waits for Jack to try it on a phone. [Grand projects](plans/living-colonies.md#grand-projects-as-built) from item 6 are built, and monuments follow. Drone raids should count an Aegis Spire as 6 defence points. Item 2, [expeditions with crew](plans/expeditions.md#what-was-built), is built too: surface trips, camps, caves, mines, lava tubes and Precursor halls.
 
 ## Open work
 

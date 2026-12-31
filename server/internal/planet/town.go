@@ -31,11 +31,13 @@ func BuildingAt(op *catalog.OutpostState, hex int) *catalog.Building {
 // Settle shows a colony's owner all the ground it may ever build on.
 func Settle(g *Ground, hex int) {
 	stages := catalog.Town.Stages
-	learn(g.Record, Within(hex, stages[len(stages)-1].Border, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
+	reach := stages[len(stages)-1].Border + catalog.Projects.Past + 1 // where a grand project may stand
+	learn(g.Record, Within(hex, reach, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
 }
 
-func occupied(op *catalog.OutpostState, hex int) bool {
-	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex)
+// Occupied is whether something of a colony stands on a hex.
+func Occupied(op *catalog.OutpostState, hex, width int) bool {
+	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1
 }
 
 // CheckSpot returns why nothing can stand on a hex, or "". Land between two colonies belongs to the
@@ -50,11 +52,16 @@ func CheckSpot(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostSt
 	if s.VaultHex == hex {
 		return "A vault takes up that hex."
 	}
-	if occupied(op, hex) {
+	return checkFree(op, s, others, hex)
+}
+
+// checkFree is whether something stands on a hex, or another colony has a better claim to it.
+func checkFree(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState, hex int) string {
+	if Occupied(op, hex, s.Width) {
 		return "Something stands there already."
 	}
 	for _, o := range others {
-		if o.Hex != nil && o != op && (occupied(o, hex) || Distance(*o.Hex, hex, s.Width, true) < Distance(*op.Hex, hex, s.Width, true)) {
+		if o.Hex != nil && o != op && (Occupied(o, hex, s.Width) || Distance(*o.Hex, hex, s.Width, true) < Distance(*op.Hex, hex, s.Width, true)) {
 			return "That land belongs to the colony next door."
 		}
 	}
@@ -84,8 +91,8 @@ func TryTown(op *catalog.OutpostState, s *Surface) string {
 			rare++
 		}
 	}
-	if n := count[catalog.BuildingMine]; n > stage.Mines {
-		return fmt.Sprintf("A %s can have %s.", strings.ToLower(stage.Name), plural(stage.Mines, "mine"))
+	if n, most := count[catalog.BuildingMine], stage.Mines+op.Project.Works().Mines; n > most {
+		return fmt.Sprintf("A %s can have %s.", strings.ToLower(stage.Name), plural(most, "mine"))
 	}
 	if rare > catalog.Town.RareMines {
 		return fmt.Sprintf("A colony can have %s of rare ore.", plural(catalog.Town.RareMines, "mine"))
@@ -112,13 +119,17 @@ func connected(op *catalog.OutpostState, s *Surface) bool {
 		at := next[0]
 		next = next[1:]
 		for _, h := range Neighbors(at, s.Width, s.Height, true) {
-			if !reached[h] && occupied(op, h) {
+			if !reached[h] && Occupied(op, h, s.Width) {
 				reached[h] = true
 				next = append(next, h)
 			}
 		}
 	}
-	return len(reached) == 1+len(op.Buildings)+len(op.Roads)
+	n := 1 + len(op.Buildings) + len(op.Roads)
+	if op.Project != nil {
+		n += catalog.ProjectHexes
+	}
+	return len(reached) == n
 }
 
 // TownWorks adds up what a colony's buildings do.
@@ -197,6 +208,14 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 		}
 		out.Morale += morale
 	}
+	great := op.Project.Works()
+	out.Homes += great.Homes
+	if great.Labs > 0 {
+		out.Data *= great.Labs
+	}
+	for rid := range out.Mines {
+		out.Mines[rid] *= 1 + great.Digs
+	}
 	out.Morale = math.Max(-d.MostMorale, math.Min(d.MostMorale, out.Morale))
 	return out
 }
@@ -239,7 +258,7 @@ func Reserve(op *catalog.OutpostState, rid catalog.ResourceID) int {
 
 // PopulationCap is how many people a colony has homes for, within its stage.
 func PopulationCap(op *catalog.OutpostState) float64 {
-	return math.Min(stageOf(op).People, float64(op.Works.Homes))
+	return math.Min(stageOf(op).People+op.Project.Works().People, float64(op.Works.Homes))
 }
 
 // Staffed is the share of jobs that people fill, from 0 to 1.
