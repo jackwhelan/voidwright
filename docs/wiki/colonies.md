@@ -72,7 +72,7 @@ The founder sees all the ground the colony may ever build on.
 
 ## Building
 
-Fly to the system, then press **Build** in **Empire → Outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs.
+Fly to the system, then press **Build** in **Empire → Outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs. Tap a building to upgrade, move or remove it, or a road to remove it.
 
 - **Goods** come from your hold and your stores in that system. Most buildings need Ferrite Plate, Optical Glass, Coolant or Circuitry, which you [make](crafting.md) or buy from other pilots.
 - **Everything must touch** the Hub, another building or a road, in one group. A road costs 100 cr and takes no building place.
@@ -80,6 +80,8 @@ Fly to the system, then press **Build** in **Empire → Outposts**, or select th
 - **People** fill the jobs. 60 in 100 of them work. If half the jobs are filled, mines and Labs do half their work.
 - **Levels:** tap a building to upgrade it. Level 2 costs 1.6 times as many credits and twice the goods, level 3 costs 2.6 times and three times.
 - **Move** a building for 20% of the credits spent on it. **Remove** it and half of its credits and goods come back.
+- **Remove a road** by tapping it. Its 100 cr don't come back.
+- **What holds others together stays.** You can't remove a road or a building that is the only link between something else and the Hub, or a Generator whose power is in use. The card says why. Remove or move what depends on it first.
 
 Credits change with the planet's building cost, and Surface Engineering cuts them by 15%.
 
