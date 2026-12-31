@@ -276,7 +276,8 @@ func (w *World) checkMapLocked(ctx context.Context) error {
 			return err
 		}
 		if len(players) == 0 {
-			return w.store.SaveWorldState(ctx, key, now)
+			// At once, not queued: a world with a pilot and without this could never be opened again.
+			return w.store.Store.SaveWorldState(ctx, key, now)
 		}
 	}
 	return ErrOldMap
