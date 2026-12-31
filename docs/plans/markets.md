@@ -10,18 +10,19 @@ The point of all four: **where** something is should be worth money, and a quiet
 
 ### Does hauling pay?
 
-Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board offers on 60 days, in three worlds, each done alone and ending back at Cradle, after fuel and tolls. Mining is what the simulator's pilots dig near Cradle, while the exchange still buys it.
+Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board offers on 60 days, in three worlds, each done alone and ending back at Cradle, after fuel and tolls. Mining is what the simulator's pilots dig near Cradle, while the exchange still buys it. In credits an hour:
 
-| Ship | Mining, an hour | NPC jobs, an hour | Jobs that cost more than they pay |
-| --- | --- | --- | --- |
-| New Vesper | 9,100 to 10,800 cr | 1,500 to 6,200 cr | None |
-| Kestrel, tier III | 27,000 to 30,900 cr | 300 to 900 cr | 28 to 37% |
-| Freighter, tier III | 9,300 to 9,700 cr | 700 to 1,800 cr | 8 to 23% |
-| Auger, tier III | 30,000 to 34,600 cr | A loss | 75 to 86% |
+| Ship | Mining | NPC jobs at 6 cr a light year | At 12, as chosen | At 15 |
+| --- | --- | --- | --- | --- |
+| New Vesper | 9,100 to 10,800 | 1,500 to 6,200 | 3,500 to 8,300 | 4,500 to 9,300 |
+| Kestrel, tier III | 27,000 to 30,900 | 300 to 900 | 7,400 to 8,700 | 10,600 to 12,000 |
+| Freighter, tier III | 9,300 to 9,700 | 700 to 1,800 | 8,000 to 9,200 | 11,100 to 12,500 |
+| Auger, tier III | 30,000 to 34,600 | A loss | 2,800 to 4,300 | 6,100 to 7,700 |
 
-- **NPC jobs pay less than mining and don't speed up income.** A day's three jobs at Cradle take 4 to 15 minutes and leave a new pilot 180 to 450 cr. They also count towards the exchange's allowance and the 2,500 cr that colonies pay a day.
-- **The cause is fuel.** The pay adds 6 cr a light year, but fuel costs 7 to 11, also on the way to the pick-up and back.
-- **Jobs from other pilots can pay more than mining, if somebody posts them.** At the usual pay, a full hold of ferrite over 20 LY, returning empty, earns about 15,000 cr an hour in a tier III Kestrel and 51,000 in a Freighter, measured in one world. Those credits come from the other pilot, so none are added to the game.
+- **The first pay, 6 cr a light year, did not cover fuel**, which costs 7 to 11, also on the way to the pick-up and back. About a third of a Kestrel's jobs and four in five of an Auger's cost more than they paid. At 12 only an Auger still loses, on 13 to 20% of jobs.
+- **At 12 every ship stays below mining in all three worlds**, with one exception: all of a day's jobs taken together, in the best order. A Freighter then earns 11,600 to 14,600 an hour, and a new Vesper 10,800 against 9,100 from mining in one of the worlds.
+- **That does not speed up income much.** The jobs at Cradle take 4 to 7 minutes a day and pay at most 1,650 cr on average, before fuel. All colonies together pay a pilot 2,500 cr a day, which also counts towards the exchange's allowance.
+- **Jobs from other pilots can pay more than mining, if somebody posts them**, above all for ships with a big hold. Those credits come from the other pilot, so none are added to the game.
 
 ## What players do, and why
 
@@ -36,7 +37,7 @@ Measured on 2026-12-31 with the server's rules: the jobs that Cradle's board off
 
 | Rule | Number |
 |---|---|
-| Suggested reward | For each full load of 135 m³: 150 cr + 6 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
+| Suggested reward | For each full load of 135 m³: 150 cr + 12 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
 | Collateral | None. A hauler can load more only when what they took is delivered or in their hold, so at most one hold full can go missing. |
 | Record | Jobs delivered and missed. **Proven** from 5 delivered and 90% kept. An issuer can ask for proven haulers only. |
 | Goods | Everything except relics and Hive cores, also crates and research data |
@@ -173,7 +174,7 @@ Each comes with its wiki page: trading, multiplayer, and solo.
 
 | Risk | Answer |
 |---|---|
-| Nobody takes haul contracts | Likely for NPC jobs as they pay now, see [the measurement](#does-hauling-pay). NPC jobs teach pilots how it works. |
+| Nobody takes haul contracts | The pay for distance was [measured](#does-hauling-pay) and doubled, so that jobs cover their fuel. NPC jobs teach pilots how it works. |
 | Haulers run off with goods | See the record and limits above. If it happens a lot, bring back a collateral for dear goods. |
 | Several pilots pool their old prices outside the game | That is trade in information, and welcome |
 | Traders make other pilots needless | They are dearer and slower, and fade as people arrive |
