@@ -41,12 +41,19 @@ describe('haul jobs', () => {
     expect(haulBar(game([job]), new Set(['job:1']))!.action).toMatch(/^Load \d+$/); // there is something to do here
     const away = game([job], { at: 'core-1' });
     expect(haulBar(away, new Set())!.action).toBe('Show on map');
-    expect(haulBar(away, new Set(['job:1']))).toBeNull();
+    expect(haulBar(away, new Set(['job:1>core-0']))).toBeNull();
+    expect(haulBar(game([{ ...job, loaded: 100 }], { cargo: { food: 100 } }), new Set(['job:1>core-0']))!.text).toContain('deliver'); // the next leg
   });
 
   it('asks to dock for the goods of a player', () => {
     const snap = game([], { contracts: [{ ...move, status: 'accepted', assigneeId: 'me' }] });
     expect(haulBar(snap, new Set())).toMatchObject({ action: '', text: expect.stringContaining('Dock to load') });
+    // The only station of the target closed to others while the goods were on their way.
+    const there = game([], { at: 'core-1', cargo: { ferrite: 40 }, contracts: [{ ...move, status: 'accepted', assigneeId: 'me', loaded: 40 }] });
+    there.activeSystem = { ...there.activeSystem, star: there.knownStars.find((s) => s.id === 'core-1')! };
+    expect(haulBar(there, new Set())!.action).toBe('');
+    there.multiplayer!.sharedStructures = [];
+    expect(haulBar(there, new Set())!.action).toBe('Deliver 40');
     snap.player.dockedStationId = 'x';
     expect(haulBar(snap, new Set())!.action).toMatch(/^Load/);
   });
@@ -86,6 +93,8 @@ describe('haul jobs', () => {
     const [from, to] = ['core-0', 'core-1'].map((id) => snap.knownStars.find((s) => s.id === id)!);
     expect(a.commands(20)[0]).toMatchObject({ type: 'CREATE_CONTRACT', kind: 'move', fromSystemId: 'core-0', targetSystemId: 'core-1', resourceId: 'ferrite', quantity: 20, rewardCredits: payBetween('ferrite', 20, from, to), provenOnly: true });
     expect(postChoice(snap, { ...st, reward: '777' })!.actions[0].commands(20)[0]).toMatchObject({ rewardCredits: 777 });
+    expect(postChoice(snap, { ...st, reward: '5,000' })!.actions[0].commands(20)[0]).toMatchObject({ rewardCredits: 5000 });
+    expect(postChoice(snap, { ...st, reward: 'lots' })!.actions[0].commands(20)).toEqual([]);
     expect(postChoice({ ...snap, warehouses: {} }, st)).toBeNull();
   });
 });

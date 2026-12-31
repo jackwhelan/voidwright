@@ -74,7 +74,7 @@ import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
-import { bindHaulEvents, doStep, type Haul, haulBar, haulKey, type HaulStep, newHaulUiState, renderHaulsHtml } from './haul-ui';
+import { bindHaulEvents, doStep, type Haul, haulBar, haulKey, hintId, type HaulStep, newHaulUiState, renderHaulsHtml } from './haul-ui';
 import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
@@ -1198,7 +1198,8 @@ export class VoidwrightApp {
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
-      if (this.encounterAction && 'id' in this.encounterAction.to) this.hiddenCalls.add(this.encounterAction.to.id);
+      const next = this.encounterAction;
+      if (next && 'id' in next.to) this.hiddenCalls.add(next.kind === 'haul' ? hintId(next.to, next.step) : next.to.id);
       this.renderHud(this.transport.getSnapshot(), true);
     });
     document.getElementById('combat-layer')?.addEventListener(

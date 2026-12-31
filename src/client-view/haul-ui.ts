@@ -90,10 +90,15 @@ export function nextStep(snap: SimStateSnapshot, h: Haul): HaulStep {
 const stepLabel = (snap: SimStateSnapshot, s: HaulStep) =>
   s.what === 'load' ? `Load ${s.units}` : s.what === 'deliver' ? `Deliver ${s.units}` : s.what === 'go' ? `Show ${nameOf(snap, s.to)} on the map` : '';
 
+/** Names one leg of a job, so that hiding the way to the pick-up leaves the way to the target. */
+export const hintId = (h: Haul, step: HaulStep): string => (step.what === 'go' ? `${h.id}>${step.to}` : h.id);
+
+const openTo = (snap: SimStateSnapshot) => new Set((snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId));
+
 /** A line for the bar at the top of the screen, or null if no job is worth one. */
 export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { text: string; action: string; haul: Haul; step: HaulStep } | null {
   const jobs = ownHauls(snap).map((haul) => ({ haul, step: nextStep(snap, haul) }));
-  const next = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver') ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(j.haul.id));
+  const next = jobs.find((j) => j.step.what === 'load' || j.step.what === 'deliver') ?? jobs.find((j) => j.step.what === 'go' && !hidden.has(hintId(j.haul, j.step)));
   if (!next) return null;
   const { haul: h, step } = next;
   const what = `${RESOURCES[h.resourceId].name} for ${h.target}`;
@@ -104,7 +109,8 @@ export function haulBar(snap: SimStateSnapshot, hidden: ReadonlySet<string>): { 
     const ly = Math.hypot(target.x - star.x, target.y - star.y);
     return { text: `Haul: ${step.to === h.from ? 'load' : 'deliver'} ${what} in ${target.name} · ${ly.toFixed(0)} LY`, action: 'Show on map', haul: h, step };
   }
-  const mustDock = h.needsDock && !snap.player.dockedStationId;
+  // Once no station here is open to all, the server lets a ship load and unload in space.
+  const mustDock = h.needsDock && !snap.player.dockedStationId && (snap.activeSystem.star.hasCoreStation || openTo(snap).has(snap.currentSystemId));
   return { text: `Haul: ${what}.${mustDock ? ` Dock to ${step.what} it.` : ''}`, action: mustDock ? '' : stepLabel(snap, step), haul: h, step };
 }
 
@@ -203,7 +209,7 @@ function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState): string {
 
 /** The systems between which a player's goods can move: those with a station open to all. */
 function openStations(snap: SimStateSnapshot): StarSystemDef[] {
-  const shared = new Set((snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC').map((s) => s.systemId));
+  const shared = openTo(snap);
   return snap.knownStars.filter((s) => s.hasCoreStation || (shared.has(s.id) && snap.chartedSystemIds.has(s.id))).sort((a, b) => a.distanceLY - b.distanceLY);
 }
 
@@ -228,8 +234,12 @@ function postForm(snap: SimStateSnapshot, st: HaulUiState): PostForm {
   return { goods, chosen, targets, target: targets.find((s) => s.id === st.target) ?? targets[0] };
 }
 
-const rewardOf = (snap: SimStateSnapshot, st: HaulUiState, form: PostForm, n: number) =>
-  /^\d+$/.test(st.reward.trim()) ? Number(st.reward) : payBetween(form.chosen!.resourceId, n, starById(snap.knownStars, form.chosen!.from)!, form.target!);
+/** The pay as typed, the usual one if nothing is, or null for something that is no amount. */
+function rewardOf(snap: SimStateSnapshot, st: HaulUiState, form: PostForm, n: number): number | null {
+  const typed = st.reward.replace(/[\s,.]/g, '');
+  if (!typed) return payBetween(form.chosen!.resourceId, n, starById(snap.knownStars, form.chosen!.from)!, form.target!);
+  return /^\d+$/.test(typed) && Number(typed) > 0 ? Number(typed) : null;
+}
 
 /** How many to move, for the slider and button that every list of goods has. */
 export function postChoice(snap: SimStateSnapshot, st: HaulUiState): AmountChoice | null {
@@ -243,12 +253,19 @@ export function postChoice(snap: SimStateSnapshot, st: HaulUiState): AmountChoic
       name: 'Post job:',
       most: chosen.units,
       start: chosen.units,
-      worth: (n) => `for ${cr(rewardOf(snap, st, form, n))}`,
+      worth: (n) => {
+        const pay = rewardOf(snap, st, form, n);
+        return pay === null ? '(type the pay as a number)' : `for ${cr(pay)}`;
+      },
       note: `Posting costs ${RULES.market.listingFeeShare * 100}% of the pay. The goods and the pay are set aside until the job is done, for up to ${RULES.haul.openDays} days until someone takes it.`,
-      commands: (n) => [{
-        type: 'CREATE_CONTRACT', kind: 'move', fromSystemId: chosen.from, targetSystemId: target.id, resourceId: chosen.resourceId, quantity: n,
-        rewardCredits: rewardOf(snap, st, form, n), provenOnly: st.provenOnly,
-      }],
+      commands: (n) => {
+        const rewardCredits = rewardOf(snap, st, form, n);
+        if (rewardCredits === null) return [];
+        return [{
+          type: 'CREATE_CONTRACT', kind: 'move', fromSystemId: chosen.from, targetSystemId: target.id, resourceId: chosen.resourceId, quantity: n,
+          rewardCredits, provenOnly: st.provenOnly,
+        }];
+      },
     }],
   };
 }
