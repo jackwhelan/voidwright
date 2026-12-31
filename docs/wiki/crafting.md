@@ -1,6 +1,6 @@
 # Making things
 
-You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules, the Aegis and the Meridian are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
+You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules, the Aegis, the Meridian and the Freighter are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
 
 ## Your first job
 
@@ -83,7 +83,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 The time does not include making the parts.
 
-## Tier III modules, the Aegis and the Meridian
+## Tier III modules and ships
 
 | Item | Made from | Value | Time | Research |
 |---|---|---|---|---|
@@ -102,6 +102,7 @@ The time does not include making the parts.
 | **Grav Thrusters III** | 2 Reactor Cell, 2 Grav Coil | 4,362 cr | 2 h | Grav-Forging |
 | **Aegis** | 16 Heavy Frame, 6 Power Unit, 4 Circuitry | 12,942 cr | 2.5 h | Heavy Hull Yards |
 | **Meridian** | 24 Heavy Frame, 12 Power Unit, 12 Circuitry | 21,960 cr | 5 h | Explorer Hull Yards |
+| **Freighter** | 18 Heavy Frame, 8 Hull Frame, 4 Power Unit, 4 Circuitry | 14,852 cr | 4 h | Freight Hull Yards |
 
 With every part made on the way, a Meridian takes about 9½ hours at a station with a Refinery, an Assembly Plant and a Shipyard Bay, and about 19 hours at Cradle.
 
@@ -113,7 +114,7 @@ With every part made on the way, a Meridian takes about 9½ hours at a station w
 
 ## Crates
 
-A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³ and the Meridian's 120 m³.
+A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³ and the Freighter's 130 m³.
 
 - Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters and thrusters always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
 - You can own several of the same module, and up to 12 ships.
@@ -123,7 +124,7 @@ The exchange does not buy anything you make, so make things for yourself or for 
 
 ## Where to find the ore
 
-Everything for tier II, the tier III shield, the Aegis and the Meridian is in the Core and the Frontier:
+Everything for tier II, the tier III shield, the Aegis, the Meridian and the Freighter is in the Core and the Frontier:
 
 | Ore | Closest places |
 |---|---|
