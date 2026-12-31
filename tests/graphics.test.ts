@@ -37,7 +37,11 @@ describe('pictures', () => {
 describe('the look of a ship', () => {
   it('shows each part in its own slot, and what the slots of every hull are for', () => {
     expect(lookOf({ mounts: ['mining_t3', '', 'weapon_t2'], bays: ['tank_t2', '', '', 'tank_t3', ''] })).toBe('502|20020');
-    expect(lookNumbers('kestrel', '502|20020')).toEqual({ mounts: [5, 0, 2, 0, 0], bays: [2, 0, 0, 2, 0, 0] });
+    const { mounts, bays } = lookNumbers('kestrel', '502|20020');
+    const nth = (list: number[], i: number) => list.slice(i * 4, i * 4 + 4);
+    expect([mounts.length, bays.length]).toEqual([20, 24]);
+    expect([nth(mounts, 1)[3], nth(mounts, 0)[3] > 0, nth(mounts, 2)[3] > 0]).toEqual([0, true, true]);
+    expect([0, 1, 2, 3, 4].map((i) => nth(bays, i)[0])).toEqual([8, 7, 7, 8, 7]);
     // A part from a newer server must not break the picture.
     expect(lookOf({ mounts: ['unknown'], bays: [] })).toBe('0|');
     for (const hull of Object.values(HULLS)) {

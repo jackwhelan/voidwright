@@ -14,23 +14,17 @@ float B(vec3 p,float x0,float x1,float w0,float w1,float z0,float z1,float c){fl
 float RB(vec3 p,float x0,float x1,float w0,float w1,float h,float e,float r){float s=(w1-w0)/(x1-x0);vec2 a=vec2(abs(p.x-(x0+x1)*.5)-(x1-x0)*.5,(abs(p.y)-w0-s*(p.x-x0))/sqrt(1.+s*s))+e;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-e;a=vec2(d,abs(p.z)-h)+r;return length(max(a,0.))+min(max(a.x,a.y),0.)-r;}
 float k(float d,vec3 p,vec2 a,vec2 b,float z1,float c){vec2 e=normalize(b-a);float h=dot(vec2(p.x,abs(p.y))-a,vec2(e.y,-e.x));return max(max(d,h),(h+p.z-z1+c)*.7071);}
 vec2 noz(vec2 m,vec3 p,float x,float w,float h){m=U(m,vec2(B(p,x,x+.3,w,w+.03,-h,h,.05),1.));return U(m,vec2(B(p,x-.012,x+.1,w-.04,w-.04,-h+.04,h-.04,.03),3.));}
-// What each mount (FM) and bay (FB) carries, by its number in MOUNT_LOOKS and BAY_LOOKS. Shapes are mirrored, so S picks a side: port first.
-uniform float FM[5];uniform float FB[6];
+// What each mount (FM) and bay (FB) carries, from MOUNT_LOOKS and BAY_LOOKS. Shapes are mirrored, so S picks a side: port first.
+// Everything that differs comes in as numbers, because choices in here would cost time for every step of every pixel.
+uniform vec4 FM[5];uniform vec4 FB[6];
 #define S(a,b) (w.y>0.?a:b)
-// A mount of size s: a flush ring when empty, else a turret with the barrels of its weapon, or a mining head.
-vec2 mnt(vec2 m,vec3 p,float s,float t){p/=s;float r=length(p.xy);m=U(m,vec2(max(abs(r-.118)-.02,abs(p.z)-.022)*s,5.5));
-if(t<.5)return U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
-m=U(m,vec2(B(p,-.13,.11,.105,.075,-.1,.095,.045)*s,5.5));
-// The barrels: how far apart, how wide at the root and the tip, and how long.
-vec4 b=t<1.5?vec4(.042,.020,.020,.36):t<2.5?vec4(0.,.034,.026,.50):t<3.5?vec4(0.,.070,.030,.25):t<4.5?vec4(.056,.046,.046,.17):vec4(0.,.05,.035,.27);
-p.y=abs(p.y)-b.x;m=U(m,vec2(B(p,t>3.5&&t<4.5?-.09:.05,b.w,b.y,b.z,.0,t>3.5&&t<4.5?.13:.06,.012)*s,t>3.5&&t<4.5?0.:1.));
-return t<2.5||t>3.5&&t<4.5?m:U(m,vec2(B(p,b.w-.01,b.w+.02,.026,.026,.015,.055,.0)*s,3.));}
-// A bay of half size a: a framed hatch when empty, else cargo, a round tank, ribbed armour, a shield booster or thrusters, h high.
-vec2 bay(vec2 m,vec3 p,vec2 a,float h,float t){float d=B(p,-a.x,a.x,a.y,a.y,-.03,.016,.008);m=U(m,vec2(max(d,-B(p,-a.x+.022,a.x-.022,a.y-.022,a.y-.022,-1.,1.,0.)),5.5));a-=.026;
-if(t<.5)return U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,.004,.002),7.));
-if(t>1.5&&t<2.5)return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*.9,min(h,.05)),8.));
-m=U(m,vec2(B(p,-a.x,a.x,a.y,a.y,-.03,h,t<1.5?.015:.035),t<1.5?6.:t<3.5?9.:1.));if(t<3.5)return m;
-return U(m,vec2(t<4.5?B(p,-a.x*.7,a.x*.7,a.y*.22,a.y*.22,0.,h+.012,.01):B(p,-a.x-.02,-a.x*.45,a.y*.7,a.y*.7,0.,h+.012,.01),3.));}
+// A mount of size s: a ring, and on it a turret with one or two barrels, t.x apart, t.y and t.z wide and t.w long. A negative t.z makes the tip glow, and no length leaves the ring empty.
+vec2 mnt(vec2 m,vec3 p,float s,vec4 t){p/=s;float r=length(p.xy),no=step(t.w,0.)*9.;m=U(m,vec2(max(abs(r-.118)-.02,abs(p.z)-.022)*s,5.5));m=U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
+m=U(m,vec2(B(p,-.13,.11,.105,.075,-.1,.095,.045)*s+no,5.5));p.y=abs(p.y)-t.x;float l=abs(t.z);
+m=U(m,vec2(B(p,.05,t.w,t.y,l,.0,.035+t.y,.012)*s+no,1.));return U(m,vec2(B(p,t.w-.01,t.w+.02,.026,.026,.015,.055,.0)*s+no+step(0.,t.z)*9.,3.));}
+// A bay of half size a: a hatch in a frame, and in it a block of material t.x, with corners t.y and edges t.z, t.w of h high.
+vec2 bay(vec2 m,vec3 p,vec2 a,float h,vec4 t){float d=B(p,-a.x,a.x,a.y,a.y,-.03,.016,.008);m=U(m,vec2(max(d,-B(p,-a.x+.022,a.x-.022,a.y-.022,a.y-.022,-1.,1.,0.)),5.5));a-=.026;h*=t.w;
+return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*t.y,min(h,t.z)),t.x));}
 `;
 
 interface Hull {
@@ -83,9 +77,9 @@ m=mnt(m,w-vec3(.98,0.,.103),.75,FM[0]);m=mnt(m,p-vec3(-.92,.34,.20),.75,S(FM[1],
   },
   hauler: {
     shape: `float d=B(p,-1.0,.98,.44,.44,-.24,.10,.08);m=vec2(d,1.);float i=clamp(floor((p.x+.68)/.41+.5),0.,3.),x=p.x+.68-i*.41;d=B(vec3(x,p.y,p.z),-.19,.19,.50,.50,-.22,.21,.10);d=max(d,-B(p,-2.,2.,.05,.05,.15,1.,0.));m=U(m,vec2(d,0.));
-m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?2.:1.);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
+m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?FB[1]:FB[0]);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
 m=U(m,vec2(B(p,-1.24,-.88,.40,.48,-.24,.24,.08),0.));m=noz(m,p-vec3(0,.20,0),-1.33,.15,.14);
-m=mnt(m,p-vec3(-1.05,.29,.24),.95,1.);`,
+m=mnt(m,p-vec3(-1.05,.29,.24),.95,FM[0]);`,
     paint: `ac=bd(q.x,1.12,1.17);wi=0.;mk=0.;lt=li(q,vec2(1.2,.24))+li(q,vec2(-1.,.44));`,
     engine: 'vec3(-1.33,.20,0.)',
     scale: 1.2,
@@ -112,7 +106,7 @@ float sh=1.,s=.03;vec3 so=p+n*.01;if(dot(n,L)>0.)for(int i=0;i<9;i++){float d=ma
 float fine=smoothstep(.034,.012,px),ac=0.,mk=0.,wi=0.,lt=0.,top=step(.45,n.z);vec2 uv=n.z>.45?q.xy:abs(n.y)>abs(n.x)?q.xz:q.yz;if(id==1.)uv*=2.3;vec2 pn=pan(uv);
 vec3 b=METAL,e=vec3(0);float rg=.45,wear=fd(p*vec3(3.,7.,5.)+3.),dirt=fd(p*vec3(1.6,6.,4.)+11.);
 PAINT
-if(id==1.){b=vec3(.022,.025,.030);rg=.6;ac=mk=wi=0.;}else if(id>=5.&&id<6.){b=METAL*1.6;ac=mk=0.;lt=0.;}else if(id==7.){b=METAL*.55*(.75+.5*step(.5,fract(p.x*24.)));ac=mk=wi=lt=0.;}else if(id==8.){b=vec3(.13,.135,.13);rg=.25;ac=mk=wi=lt=0.;}else if(id==9.){b=METAL*2.1*(1.-.6*smoothstep(.40,.46,abs(fract(p.x*8.)-.5)));rg=.35;ac=mk=wi=lt=0.;}else if(id==6.){b=mix(C*C,vec3(dot(C*C,vec3(.33))),.45)*.20;ac=mk=wi=0.;float r=abs(fract(p.x*17.)-.5);b*=.72+.4*smoothstep(.12,.3,r);}
+if(id==1.){b=vec3(.022,.025,.030);rg=.6;ac=mk=wi=0.;}else if(id>=5.&&id<6.){b=METAL*1.6;ac=mk=0.;lt=0.;}else if(id==7.){b=METAL*.55*(.75+.5*step(.5,fract(p.x*24.)));ac=mk=wi=lt=0.;}else if(id==8.){b=vec3(.13,.135,.13);rg=.25;ac=mk=wi=lt=0.;}else if(id==9.){b=METAL*2.1*(1.-.6*smoothstep(.40,.46,abs(fract(p.x*8.)-.5)));rg=.35;ac=mk=wi=lt=0.;}else if(id>9.5){float r=abs(fract((id>10.5?p.y:p.x)*13.)-.5);b=METAL*.8;ac=mk=wi=lt=0.;e=mix(C,vec3(1.),.3)*smoothstep(.36,.44,r)*(id>10.5?1.:.6);}else if(id==6.){b=mix(C*C,vec3(dot(C*C,vec3(.33))),.45)*.20;ac=mk=wi=0.;float r=abs(fract(p.x*17.)-.5);b*=.72+.4*smoothstep(.12,.3,r);}
 if(id!=3.&&id<7.){vec2 k=vec2(max(.004,px*.5),0);float h=hgt(uv),hx=hgt(uv+k.xy)-h,hy=hgt(uv+k.yx)-h;vec3 d=n.z>.45?vec3(hx,hy*sign(p.y),0):abs(n.y)>abs(n.x)?vec3(hx,0,hy):vec3(0,hx*sign(p.y),hy);n=normalize(n-d/k.x*(id==6.?0.:id==1.?.9:.55)*fine);
 b*=1.+(pn.y-.5)*mix(.30,.42,fine);b*=1.-smoothstep(.009,.003,pn.x)*.42*fine;if(pn.y<.13)b*=.62;}
 b=mix(b,mix(C*C,vec3(dot(C*C,vec3(.33))),.25)*.30,clamp(ac,0.,1.)*top*smoothstep(.34,.42,wear));b=mix(b,vec3(.30,.32,.33),mk*top*smoothstep(.38,.46,wear)*.8);b*=mix(.62,1.12,dirt);
@@ -141,24 +135,42 @@ ${SURFACE.replace('PAINT', () => hull.paint)}`;
 
 export const isShip = (kind: string): kind is ShipKind => kind in SHIPS;
 
-/** What a mount or a bay can look like. The place in the list is its number in the shapes above, and in a look. */
-const MOUNT_LOOKS = ['', 'autocannon', 'railgun', 'lance', 'missiles', 'mining'];
-const BAY_LOOKS = ['', 'hold', 'tank', 'armour', 'booster', 'thrusters'];
+type Shape = [number, number, number, number];
+
+/** What a mount can carry, as the shape of its barrels in `mnt`. The place in the list is its digit in a look. */
+const MOUNT_LOOKS: [string, Shape][] = [
+  ['', [0, 0, 0, 0]],
+  ['autocannon', [0.042, 0.02, 0.02, 0.36]],
+  ['railgun', [0, 0.034, 0.026, 0.5]],
+  ['lance', [0, 0.07, -0.03, 0.25]],
+  ['missiles', [0.056, 0.05, 0.05, 0.17]],
+  ['mining', [0, 0.05, -0.035, 0.27]],
+];
+/** What a bay can carry, as the block in `bay`. */
+const BAY_LOOKS: [string, Shape][] = [
+  ['', [7, 0.02, 0.002, 0.08]],
+  ['hold', [6, 0.12, 0.015, 1]],
+  ['tank', [8, 0.9, 0.05, 1]],
+  ['armour', [9, 0.2, 0.035, 1]],
+  ['booster', [10, 0.45, 0.04, 1]],
+  ['thrusters', [11, 0.12, 0.03, 1]],
+];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
-const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', hauler: '|' };
+const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', hauler: '1|12' };
 
 /** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
 export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
-  const digits = (ids: readonly string[], looks: string[]) =>
-    ids.map((id) => Math.max(0, looks.indexOf(MODULES[id]?.weaponType ?? MODULES[id]?.slot ?? ''))).join('');
+  const digits = (ids: readonly string[], looks: [string, Shape][]) =>
+    ids.map((id) => Math.max(0, looks.findIndex(([name]) => name === (MODULES[id]?.weaponType ?? MODULES[id]?.slot ?? '')))).join('');
   return `${digits(ship.mounts, MOUNT_LOOKS)}|${digits(ship.bays, BAY_LOOKS)}`;
 }
 
 /** The numbers of a look, for the shader. */
 export function lookNumbers(kind: ShipKind, look: string): { mounts: number[]; bays: number[] } {
-  const [mounts, bays] = (look || USUAL_LOOKS[kind]).split('|').map((part, i) => Array.from({ length: 5 + i }, (_, n) => Number(part[n] ?? 0)));
-  return { mounts, bays };
+  const [mounts, bays] = (look || USUAL_LOOKS[kind]).split('|');
+  const shapes = (digits: string, looks: [string, Shape][], n: number) => Array.from({ length: n }, (_, i) => looks[Number(digits[i] ?? 0)][1]).flat();
+  return { mounts: shapes(mounts, MOUNT_LOOKS, 5), bays: shapes(bays, BAY_LOOKS, 6) };
 }
 
 type Spot = [number, number];

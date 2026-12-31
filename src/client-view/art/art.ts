@@ -423,8 +423,8 @@ export class Art {
     const kind = job.shader === 'object' ? OBJECT_KINDS[job.kind] : '';
     if (isShip(kind)) {
       const { mounts, bays } = lookNumbers(kind, job.look ?? '');
-      gl.uniform1fv(u.FM, mounts);
-      gl.uniform1fv(u.FB, bays);
+      gl.uniform4fv(u.FM, mounts);
+      gl.uniform4fv(u.FB, bays);
     }
     gl.uniform1f(u.T, job.t);
     gl.uniform3f(u.C, ...job.c);
