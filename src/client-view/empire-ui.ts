@@ -39,7 +39,7 @@ import {
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
-import { CARE, careStage, condition, deliveryPlan, freightShare, getDeliveryCost, holds, KEEPS, needs, PART, partsPerDay, repairCost, shortText, staffed, TOWN } from '../sim-core/buildings';
+import { CARE, careStage, condition, deliveryPlan, freightShare, getDeliveryCost, holds, KEEPS, needs, PART, partsDays, partsPerDay, repairCost, shortText, staffed, TOWN } from '../sim-core/buildings';
 import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { RULES } from '../sim-core/rules';
 import type {
@@ -208,7 +208,10 @@ const daysText = (n: number) => `${Math.floor(n)} ${Math.floor(n) === 1 ? 'day' 
 function holdsFor(snap: SimStateSnapshot, op: OutpostState) {
   const star = starById(snap.knownStars, op.systemId);
   const joined = star?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks);
-  return holds(op, snap.warehouses[op.systemId]?.[PART] ?? 0, joined && deliveryPlan(op).buy);
+  const plan = deliveryPlan(op);
+  // Buying goes on under a governor, as long as there are credits for a month of parts.
+  const month = 30 * partsPerDay(op) * RESOURCES[PART].basePrice * (TOWN.delivery.buysAt + freightShare(star?.distanceLY ?? 0));
+  return holds(op, partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0), joined && plan.buy && snap.player.credits - plan.keep >= month);
 }
 
 /** The parts a colony could be repaired with now. */

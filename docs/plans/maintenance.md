@@ -22,6 +22,7 @@ On 31 December 2026. Where this differs from the rest of the page, this is right
 - **Deliveries keep 14 days of parts there**, by the same switches as supplies. While the owner is away they go on only if a governor runs the colony.
 - **Each colony has its own days**, as there are no provinces yet.
 - **Every colony starts with 30 days of parts**, also those from before this was built.
+- **To watch:** falling costs nothing down to 75 and repairs are cheap, so someone who only repairs now and then uses about a quarter of the parts of someone who keeps a stock. That rewards care, but if parts turn out too cheap a use of credits, let Repair cost more.
 - **Raid damage, Caretaker Systems and the reserve fund** wait for their own steps.
 
 ## What players do, and why it is fun

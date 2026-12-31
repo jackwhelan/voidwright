@@ -25,7 +25,7 @@ import {
   needsHardening,
   NPC_TRADE,
   PART,
-  partsPerDay,
+  partsDays,
   priceColonySale,
   shortText,
   grows,
@@ -570,7 +570,7 @@ export class PlanetScreen {
   /** The maintenance parts a colony has, and what the ship could unload. */
   private partsHtml(snap: SimStateSnapshot, op: OutpostState, here: boolean): string {
     const store = (op.storage[PART] ?? 0) + (snap.warehouses[op.systemId]?.[PART] ?? 0);
-    const days = Math.floor((store + (op.partLeft ?? 0)) / partsPerDay(op));
+    const days = Math.floor(partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0));
     const { button, chooser } = here && (snap.player.cargo[PART] ?? 0) > 0 ? this.amountParts(snap, `supply:${PART}`, 'Unload') : { button: '', chooser: '' };
     return `<div class="vw-build-row"><div><strong>${escapeHtml(RESOURCES[PART].name)}</strong> <span class="${op.noParts ? 'text-danger' : 'text-success'} vw-mono-dim">${op.noParts ? 'none, it falls apart' : '✓'}</span><div class="vw-mono-dim">${store} stored${op.noParts ? '' : `, for about ${days} days`}</div></div>${button}</div>${chooser}`;
   }

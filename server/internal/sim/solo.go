@@ -113,6 +113,28 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	}
 }
 
+// ResumeSolo catches up on the time in which the device let the game sleep, or it was paused.
+func (w *World) ResumeSolo(id string, sec float64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if ps := w.players[id]; ps != nil {
+		sec = min(sec, soloMostAwaySec)
+		w.stepResearchLocked(ps, sec)
+		w.stepJobsLocked(ps, sec)
+		w.leaveSoloLocked(ps, 0, sec)
+	}
+}
+
+// leaveSoloLocked plays as if the pilot closed the game for a while, after being away for some time before.
+func (w *World) leaveSoloLocked(ps *PlayerSession, before, sec float64) (away float64) {
+	online := ps.Online
+	ps.Online, ps.OfflineSec = false, before
+	w.catchUpSoloLocked(ps, sec)
+	away = ps.OfflineSec
+	ps.Online, ps.OfflineSec = online, 0
+	return away
+}
+
 func awayText(sec float64) string {
 	if sec < 3600 {
 		return fmt.Sprintf("%.0f min", sec/60)

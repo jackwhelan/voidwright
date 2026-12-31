@@ -20,8 +20,9 @@ const (
 	callsign = "Pilot"
 	tickHz   = 20
 	step     = 1.0 / tickHz
-	maxTick  = 1.0 // seconds of game that one call may play
-	saveSec  = 10  // between full saves
+	sleepSec = 600.0 // without a Tick, after which the pilot counts as having been away
+	maxTick  = 1.0   // seconds of game that one call may play
+	saveSec  = 10    // between full saves
 )
 
 // notInSolo are commands that need other players.
@@ -42,6 +43,7 @@ type Game struct {
 	feed      sim.Feed
 	owed      float64 // time not yet played
 	sinceSave float64
+	ticked    time.Time // when Tick last ran
 	seq       int64
 	out       []string
 }
@@ -131,6 +133,11 @@ func (g *Game) Tick(sec float64) {
 	if !(sec > 0) {
 		return
 	}
+	now := time.Now().Round(0) // the wall clock, as others stop while a device sleeps
+	if gap := now.Sub(g.ticked).Seconds(); !g.ticked.IsZero() && gap >= sleepSec {
+		g.world.ResumeSolo(pilotID, gap)
+	}
+	g.ticked = now
 	g.owed += min(sec, maxTick)
 	played := false
 	for ; g.owed >= step; g.owed -= step {

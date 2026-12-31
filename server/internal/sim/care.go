@@ -35,15 +35,19 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 		}
 		op.PartLeft -= perDay * dt / (24 * 3600)
 		if op.PartLeft <= 0 {
-			op.PartLeft += float64(w.takePartsLocked(ps, op, int(math.Floor(-op.PartLeft))+1, false))
-			ps.Dirty = true
+			if got := w.takePartsLocked(ps, op, int(math.Floor(-op.PartLeft))+1, false); got > 0 {
+				op.PartLeft += float64(got)
+				ps.Dirty = true
+			}
 		}
 		noParts := op.PartLeft <= 0
 		op.PartLeft = math.Max(0, op.PartLeft)
 		if noParts && !op.NoParts {
 			w.pushEvent(ps, "warn", op.PlanetName+" has run out of Maintenance Parts, and starts to fall apart.")
 		}
-		op.NoParts, op.NoLeader = noParts, !planet.Led(op, ps.OfflineSec/(24*3600))
+		noLeader := !planet.Led(op, ps.OfflineSec/(24*3600))
+		ps.Dirty = ps.Dirty || noParts != op.NoParts || noLeader != op.NoLeader
+		op.NoParts, op.NoLeader = noParts, noLeader
 		point := math.Floor(op.Neglect)
 		if msg := planet.StepCare(op, dt); msg != "" {
 			w.pushEvent(ps, "warn", msg)
@@ -51,7 +55,11 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 		if math.Floor(op.Neglect) != point {
 			ps.Dirty = true // nothing else may change while its owner is away
 		}
-		switch days := (op.PartLeft + float64(op.Storage[c.Part]+ps.Warehouses[op.SystemID][c.Part])) / perDay; {
+		days := (op.PartLeft + float64(op.Storage[c.Part])) / perDay
+		if stock := ps.Warehouses[op.SystemID][c.Part]; stock > 0 {
+			days += float64(stock) / partsUsedIn(ps, op.SystemID)
+		}
+		switch {
 		case days >= c.WarnDays*1.2:
 			op.ToldParts = false
 		case days < c.WarnDays && !noParts && !op.ToldParts:
@@ -59,6 +67,16 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 			w.pushEvent(ps, "warn", fmt.Sprintf("%s will run out of Maintenance Parts in less than %.0f days.", op.PlanetName, c.WarnDays))
 		}
 	}
+}
+
+// partsUsedIn is how many parts a day a pilot's colonies in a system use together, as they share its warehouse.
+func partsUsedIn(ps *PlayerSession, sysID string) (perDay float64) {
+	for i := range ps.Outposts {
+		if op := &ps.Outposts[i]; op.SystemID == sysID && op.Hex != nil {
+			perDay += planet.PartsPerDay(op)
+		}
+	}
+	return perDay
 }
 
 // takePartsLocked takes maintenance parts from a colony's store, then from its owner's warehouse in the

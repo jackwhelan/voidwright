@@ -69,10 +69,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.playOnLocked(8 * 3600)
 		said = "Eight hours have passed."
 	case ToolAway:
-		online := ps.Online
-		ps.Online, ps.OfflineSec = false, ps.triedAwaySec // one absence, if used several times in a row
-		w.catchUpSoloLocked(ps, 30*24*3600)
-		ps.Online, ps.OfflineSec, ps.triedAwaySec = online, 0, ps.OfflineSec
+		// Used several times in a row, it is one absence.
+		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
 	default:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}

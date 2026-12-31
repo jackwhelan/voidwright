@@ -172,3 +172,23 @@ func TestSoloNeglect(t *testing.T) {
 	}
 	w.catchUpSoloLocked(ps, 1e12) // a wrong clock
 }
+
+// What a long absence must not do: save the player at every step, or count a shared warehouse twice.
+func TestNeglectedForGood(t *testing.T) {
+	w, ps, op, _ := town(t)
+	ps.Online, ps.OfflineSec, op.Stocked, op.Storage = false, 100*testDay, true, nil
+	op.Neglect, op.NoParts, op.NoLeader = 75, true, true
+	ps.Dirty = false
+	for range 100 {
+		w.stepCareLocked(ps, 1)
+	}
+	if ps.Dirty {
+		t.Error("a colony at its worst is saved again and again")
+	}
+
+	ps.Outposts = append(ps.Outposts, *op)
+	ps.Outposts[1].ID, ps.Outposts[1].Storage = "outpost-2", nil
+	if one, both := planet.PartsPerDay(&ps.Outposts[0]), partsUsedIn(ps, ps.Outposts[0].SystemID); both != 2*one {
+		t.Errorf("two colonies use %.3f, one %.3f", both, one)
+	}
+}
