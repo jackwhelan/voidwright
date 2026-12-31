@@ -836,6 +836,8 @@ type OutpostState struct {
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
 	Supplied              map[ResourceID]float64 `json:"supplied,omitempty"` // what is left of the unit in use. A need that is not here is not met.
+	Short                 map[ResourceID]float64 `json:"short,omitempty"`    // hours without a need, up to when people leave. They count back once it is met
+	ToldLow               map[ResourceID]bool    `json:"-"`                  // the owner knows that it is about to run out
 	Delivery              *DeliveryPlan          `json:"delivery,omitempty"` // replaced as a whole, never changed. Nil is the usual plan.
 	DeliveryWaitSec       float64                `json:"-"`                  // until it looks for supplies again
 	DefenseLevel          int                    `json:"defenseLevel"`

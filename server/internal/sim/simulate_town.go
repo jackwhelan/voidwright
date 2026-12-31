@@ -91,11 +91,8 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 	return credits
 }
 
-// nextWish is what a colony needs most: something to build, or else supplies.
+// nextWish is what a colony needs most: supplies, or else something to build.
 func (s *simulation) nextWish(b *simPlayer, op *catalog.OutpostState) *simWish {
-	if wish := s.nextBuilding(b, op); wish != nil {
-		return wish
-	}
 	goods := map[catalog.ResourceID]int{}
 	for _, n := range planet.Needs(op) {
 		if _, met := op.Supplied[n.ID]; !met && !catalog.Resources[n.ID].Grown {
@@ -103,6 +100,9 @@ func (s *simulation) nextWish(b *simPlayer, op *catalog.OutpostState) *simWish {
 		}
 	}
 	if len(goods) == 0 {
+		if wish := s.nextBuilding(b, op); wish != nil {
+			return wish
+		}
 		return nil
 	}
 	return &simWish{outpost: op.ID, kind: simSupplies, goods: goods}

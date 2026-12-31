@@ -100,6 +100,14 @@ export const needsHardening = (planet: { gravity?: number; world?: string } | un
 export const needs = (op: OutpostState) =>
   data.needs.filter((n) => n.stage <= (op.stage ?? 0)).map((n) => ({ id: n.id as ResourceId, perHour: op.population / 100 / n.hoursPer100, met: op.supplied?.[n.id as ResourceId] !== undefined }));
 
+/** What going without a supply does to a colony. */
+export function shortText(op: OutpostState, id: ResourceId): string {
+  const { without } = data.needs.find((n) => n.id === id)!;
+  if (op.population <= without + 0.5) return `needed to grow past ${without} people`;
+  const left = data.shortHours - (op.short?.[id] ?? 0);
+  return left > 0 ? `no growth, and people leave in ${left} ${left === 1 ? 'hour' : 'hours'}` : `people are leaving, down to ${without}`;
+}
+
 /** How a colony gets supplies by itself. `delivery` is unset until the owner changes it. */
 export const deliveryPlan = (op: OutpostState) => op.delivery ?? { own: true, buy: false, keep: data.delivery.keeps[0] };
 

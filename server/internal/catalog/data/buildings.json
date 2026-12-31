@@ -5,12 +5,15 @@
     {"id": "town", "name": "Town", "people": 1500, "places": 20, "border": 3, "mines": 3, "credits": 8000, "goods": {"hull_frame": 20}}
   ],
   "needs": [
-    {"id": "life_support", "stage": 0, "hoursPer100": 100},
-    {"id": "food", "stage": 1, "hoursPer100": 12},
-    {"id": "consumer_goods", "stage": 2, "hoursPer100": 120}
+    {"id": "life_support", "stage": 0, "hoursPer100": 100, "without": 50},
+    {"id": "food", "stage": 1, "hoursPer100": 12, "without": 100},
+    {"id": "consumer_goods", "stage": 2, "hoursPer100": 120, "without": 500}
   ],
   "needsMorale": 30,
   "supplyHours": 50,
+  "warnHours": 10,
+  "shortHours": 12,
+  "shortLeavePerHour": 0.01,
   "delivery": { "freight": 0.1, "freightPer100LY": 0.1, "buysAt": 2, "keeps": [1000, 10000, 100000, 0] },
   "foodShare": 0.25,
   "farmBesideWater": 0.25,

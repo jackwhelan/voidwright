@@ -169,7 +169,7 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 ## Running a colony
 
-**People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes. The planet, the ground nearby and morale change that. If homes are removed, those without one slowly leave.
+**People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes and [supplies](#supplies). The planet, the ground nearby and morale change that. If homes are removed, those without one slowly leave.
 
 **Wages** bring about 4 cr an hour for each 100 people, less 1 cr for each level of its buildings. The planet and morale change them. They go straight to your wallet. A colony is worth having for its ore and data, not for its wages.
 
@@ -194,15 +194,25 @@ Events can lift it higher for a while.
 
 ### Supplies
 
-Supplies make people happier, and happy people work and grow faster. **Nothing bad happens without them.** Morale just rests lower.
+Supplies make people happier, and happy people work and grow faster. **Without them a colony stops growing, and then people leave.** [Deliveries](#deliveries) can look after this for you.
 
-| Supply | Wanted from | One unit lasts 100 people | Where it comes from |
-|---|---|---|---|
-| **Life Support** | Camp | 100 hours | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
-| **Food** | Settlement | 12 hours | Farms |
-| **Consumer Goods** | Town | 120 hours | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
+| Supply | Wanted from | One unit lasts 100 people | Without it, a colony holds | Where it comes from |
+|---|---|---|---|---|
+| **Life Support** | Camp | 100 hours | 50 people | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
+| **Food** | Settlement | 12 hours | 100 people | Farms |
+| **Consumer Goods** | Town | 120 hours | 500 people | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
 
 With everything people want by now, morale rests 30 higher. Each supply counts the same, so a Settlement with one of its two gets 15.
+
+When a supply runs short:
+
+1. **About 10 hours before** it runs out, you get a message.
+2. **Once it is gone,** morale rests lower, and the colony can't grow past the number in the table.
+3. **After 12 hours without,** 1% of the people leave each hour, until the number in the table is left. If your Farms grow part of the Food, fewer leave. You get a message when that starts.
+
+As soon as the supply is there again, people stop leaving and the colony grows back. The 12 hours count back only as long as the supply is there, so a unit now and then is not enough. A shortage never ends a colony or takes its buildings, but Mines and other buildings do less without workers. Only hours in which the colony runs count, so nobody leaves while it is [paused](#while-you-are-away).
+
+New colonies start with one Life Support, which lasts a Camp about 100 hours or more. A Settlement needs Food to grow past 100 people, so build a Farm early.
 
 - **To get them,** make them, grow Food, or buy them from [a colony near the Core](#colonies-that-are-already-there).
 - **To have them sent,** see [deliveries](#deliveries).
