@@ -1,6 +1,6 @@
 # Handover
 
-Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 31 December 2026, 02:35 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
+Start here if you are picking up Voidwright without having seen the earlier conversations. It says what is open, what Jack decided and what comes next. **As of 31 December 2026, 02:40 UTC.** Pull requests move faster than this page, so check their state on GitHub first.
 
 Whoever finishes or starts a piece of work updates this page in the same pull request.
 
@@ -25,9 +25,9 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | Work | State | What is left |
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
-| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. Next is [step 2](plans/shipyard.md#steps), a picture of the ship, or gear wear. |
-| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Step 1, groundwork, is built. | Steps 2 to 10. The next is the NPC owner. |
+| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. Next are the [following steps](plans/shipyard.md#steps) towards frigates, in a thread of their own. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Step 1, groundwork, is built. | Steps 2 to 10. The next is the NPC owner. |
 
 ## What comes next
 
@@ -35,8 +35,9 @@ Jack chose the simulator first and ship slots next. The rest of this order is Cl
 
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
 2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
-3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. [Gear wear](plans/wear-and-wards.md#build-steps) can now be built on them.
-4. The rest of production, then ship building, living colonies, launch and the late game, as in the [build order](plans/README.md#build-order).
+3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
+4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. Step 4 of ship building needs [wards](plans/wear-and-wards.md#wards) from production first.
+5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
 
 These wait for nothing and can be done at any time:
 
@@ -64,6 +65,7 @@ Never put the value of a secret in the repository, a pull request or a chat.
 Said by Jack, and not on the plan pages as such:
 
 - Keep the present technology: Go, PostgreSQL, TypeScript and Capacitor. Solo runs the server's rules, and old solo saves were not converted.
+- **No wear on ships that players fly** (31 December 2026): "I feel like it'd be frustrating as a player". AI ships, colonies and raid repairs still use [maintenance parts](plans/wear-and-wards.md#maintenance-parts).
 - Players need no warning before changes, because the game is still in development.
 - Making the Meridian quicker to reach was agreed. The tier III drive is still slower than planned, and its fix is [planned, not built](plans/ledger.md#relics-and-grav-forging).
 

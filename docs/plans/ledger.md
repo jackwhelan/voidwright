@@ -176,8 +176,8 @@ The two other plans had 590,000 and 785,000. The gap is mostly a fee on the fina
 | Fees, at your own station | 275,000 |
 | Dry Dock, Great Slip, crew | about 120,000 |
 | Big ship fuel and wages, by the ship plan | 131,000 |
-| Six AI ships and wear, for 112 days | about 650,000 |
-| **Total** | **about 2,510,000** |
+| Six AI ships, for 112 days | about 600,000 |
+| **Total** | **about 2,460,000** |
 
 That is more than the 2.0 million cr at the lowest limit, and well under the 4.1 million at the normal one. It works because the limit follows the money: a pilot who spends pushes it up again. Someone stuck at the lowest limit has to skip a ship or run fewer AI ships.
 
@@ -191,9 +191,9 @@ That is more than the 2.0 million cr at the lowest limit, and well under the 4.1
 | Lowest limit throughout, six AI ships | – | 100 h | 190 h | **not within 300 h** |
 | Target | 45 h | 80 h | 135 h | 225 h |
 
-**All of these include every running cost:** six AI ships unless noted, wear and parts, outposts, crew, and the fuel and wages of the big ships. They also include all ship research, job fees at half price, and the research for wards. They include no colonies beyond the first two, so a pilot who also builds an empire takes longer.
+**All of these include every running cost:** six AI ships unless noted, outposts, crew, and the fuel and wages of the big ships. They also include all ship research, job fees at half price, and the research for wards. They include no colonies beyond the first two, so a pilot who also builds an empire takes longer.
 
-Only credits were counted. With ore, data, relics and building time, the [simulator](simulator.md#hours-to-each-big-ship) needs about 225 hours, which Jack accepted as the target on 2026-12-30.
+These runs still charged for wear on the pilot's own ship, about 1 part an hour, which was dropped later. Only credits were counted. With ore, data, relics and building time, the [simulator](simulator.md#hours-to-each-big-ship) needs about 225 hours, which Jack accepted as the target on 2026-12-30.
 
 ## Optional extras
 
@@ -270,7 +270,7 @@ The same with [governors](colonisation.md), where attentive pilots play 4 hours 
 
 ## Casual players
 
-Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. They pay nothing for two outposts, no administration for two colonies, about 100 cr an hour for an AI ship, and one maintenance part an hour of flying. Nothing here can put them in debt or take anything away.
+Someone who plays 20 minutes a day can still sell 13,000 to 26,000 cr a day. They pay nothing for two outposts, no administration for two colonies, and about 100 cr an hour for an AI ship. Nothing here can put them in debt or take anything away.
 
 ## Relics and Grav-Forging
 
@@ -294,7 +294,7 @@ Over 90 days a pilot's share is 26 relics, against about 13 for the ships, wards
 | Step | What | Depends on | Tested by |
 |---|---|---|---|
 | **1** | Simulator: scripted captains and mayors who pay real costs, a 28-day measure, credits by kind of pilot, 90 days | – | The ledger still explains every credit |
-| **2** | The floor, Grav-Forging, relics, AI ship cost with [wear](wear-and-wards.md) | 1 | Shared scenario. A 20-pilot, 60-day run. |
+| **2** | The floor, Grav-Forging, relics, AI ship cost with [maintenance parts](wear-and-wards.md#maintenance-parts) | 1 | Shared scenario. A 20-pilot, 60-day run. |
 | **3** | Outpost upkeep, new rates for outposts and AI miners, half fee at your own station | 1 | An unpaid outpost pauses, keeps its ore and starts again. No debt. |
 | **4** | Rising costs for stations and relays, with distance | 3 | Stations built before keep their place in the order. Removing one lowers the next price, and never pays more than it cost. |
 | **5** | Founding and administration of colonies, wages, upkeep, the NPC pot | Living colonies | A scripted pilot who only expands ends with fewer credits than one who stops |
