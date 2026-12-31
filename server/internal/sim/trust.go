@@ -61,8 +61,15 @@ func (w *World) showTrustLocked(l *lostColony, out *catalog.LostColony) {
 	now := w.trustTodayLocked(l)
 	rid, need := trustJob(l, now.Day)
 	out.Trust = int(l.Trust)
-	out.Wants, out.WantsLeft = trustWants(&l.Colony), math.Max(0, catalog.Town.Care.Trust.Supplies-now.Points)
+	out.Wants, out.WantsLeft = trustWants(&l.Colony), math.Max(0, math.Min(100-l.Trust, catalog.Town.Care.Trust.Supplies-now.Points))
 	out.Job = &catalog.TrustJob{ResourceID: rid, Need: need, Done: now.Done, HoursLeft: int(math.Ceil((float64(now.Day+1) - l.daysAgo(w.now())) * 24))}
+}
+
+// colonyOn is whether a pilot has a colony on a planet. There can be only one, so it stands in the way of another.
+func colonyOn(ps *PlayerSession, planetID string) bool {
+	return slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+		return o.PlanetID == planetID && o.Tier == catalog.OutpostTierColony
+	})
 }
 
 // canWinBack is whether a pilot may still win a colony back.
@@ -89,6 +96,9 @@ func (w *World) helpColonyLocked(ps *PlayerSession, raw json.RawMessage) *CmdErr
 	if l.Colony.SystemID != ps.CurrentSystemID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + l.Colony.SystemName + " to help " + l.Name + "."}
 	}
+	if colonyOn(ps, l.Colony.PlanetID) {
+		return &CmdError{Code: "FORBIDDEN", Message: l.Name + " cannot come back while you have another colony on " + l.Colony.PlanetName + "."}
+	}
 	have := ps.Player.Cargo[c.ResourceID]
 	if have <= 0 {
 		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is none in your hold."}
@@ -104,7 +114,7 @@ func (w *World) helpColonyLocked(ps *PlayerSession, raw json.RawMessage) *CmdErr
 			points += t.Job
 		}
 	}
-	if each, left := trustWants(&l.Colony)[c.ResourceID], t.Supplies-today.Points; each > 0 && left > 1e-9 && have > used {
+	if each, left := trustWants(&l.Colony)[c.ResourceID], math.Min(100-l.Trust-points, t.Supplies-today.Points); each > 0 && left > 1e-9 && have > used {
 		n := min(have-used, int(math.Ceil(left/each-1e-9)))
 		got := math.Min(left, float64(n)*each)
 		used, points, today.Points = used+n, points+got, today.Points+got
@@ -126,7 +136,7 @@ func (w *World) creditTrustKillLocked(ps *PlayerSession, star catalog.StarSystem
 		return
 	}
 	for _, l := range slices.Clone(w.lost) { // one that is won back leaves the list
-		if !w.canWinBack(ps, l) {
+		if !w.canWinBack(ps, l) || colonyOn(ps, l.Colony.PlanetID) {
 			continue
 		}
 		today := w.trustTodayLocked(l)
@@ -155,6 +165,7 @@ func (w *World) gainTrustLocked(ps *PlayerSession, l *lostColony, points float64
 	if math.Floor(l.Trust) > math.Floor(before) {
 		w.pushEvent(ps, "success", fmt.Sprintf("%s trusts you a little more: %d of 100.", l.Name, int(l.Trust)))
 	}
+	w.savePlayerLocked(context.Background(), ps) // first, so that goods are never back in the hold after they earned trust
 	w.saveLostLocked()
 }
 
@@ -163,10 +174,9 @@ func (w *World) rejoinLocked(ps *PlayerSession, l *lostColony) {
 	op := l.Colony
 	// A planet has one outpost of each pilot. One without a Hub becomes part of the colony.
 	if at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }); at >= 0 {
-		if ps.Outposts[at].Tier == catalog.OutpostTierColony {
-			w.pushEvent(ps, "warn", l.Name+" would come back to you, but you have another colony on "+op.PlanetName+".")
-			w.saveLostLocked()
-			return
+		if back := upgradesBack(ps, &ps.Outposts[at]); back > 0 {
+			ps.Player.Credits += back
+			w.recordLedger(context.Background(), "colony_removal", moveEntries("npc:treasury", "player:"+ps.ID, "credits", back))
 		}
 		w.storeInWarehouseLocked(ps, &ps.Outposts[at])
 		ps.Outposts = slices.Delete(ps.Outposts, at, at+1)

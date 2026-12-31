@@ -123,12 +123,19 @@ func TestWinningBackWithAnOutpostThere(t *testing.T) {
 	ps.Player.Cargo["food"] = 5
 	l.Trust = 99.9
 	ps.Outposts[0].Tier = catalog.OutpostTierColony
-	if err := help(w, "p", l, "food", 1); err != nil || len(w.lost) != 1 {
+	if err := help(w, "p", l, "food", 1); err == nil || l.Trust != 99.9 || ps.Player.Cargo["food"] != 5 || !w.lostByLocked(ps)[0].Blocked {
 		t.Fatal("two colonies on one planet", err)
 	}
-	ps.Outposts[0].Tier, l.Trust, l.Today = catalog.OutpostTierOutpost, 99.9, trustToday{}
-	if err := help(w, "p", l, "food", 1); err != nil {
+	ps.Outposts[0].Tier, ps.Outposts[0].ExtractorLevel = catalog.OutpostTierOutpost, 3
+	credits := ps.Player.Credits
+	if err := help(w, "p", l, "food", 0); err != nil {
 		t.Fatal(err)
+	}
+	if ps.Player.Cargo["food"] != 4 { // one was enough
+		t.Errorf("%d food left", ps.Player.Cargo["food"])
+	}
+	if ps.Player.Credits <= credits {
+		t.Error("nothing back for the upgrades of the outpost")
 	}
 	if len(w.lost) != 0 || len(ps.Outposts) != 1 || ps.Outposts[0].Hex == nil || ps.Warehouses[o.SystemID][ferrite] < 30 {
 		t.Errorf("%d colonies, warehouse %v", len(ps.Outposts), ps.Warehouses[o.SystemID])

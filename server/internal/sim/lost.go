@@ -159,6 +159,7 @@ func (w *World) lostByLocked(ps *PlayerSession) (out []catalog.LostColony) {
 			Name: l.Name, DaysLeft: int(math.Ceil(left))}
 		if !l.ruin() {
 			w.showTrustLocked(l, &one)
+			one.Blocked = colonyOn(ps, l.Colony.PlanetID)
 		}
 		out = append(out, one)
 	}

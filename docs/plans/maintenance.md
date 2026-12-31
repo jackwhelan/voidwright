@@ -26,6 +26,7 @@ On 31 December 2026. Where this differs from the rest of the page, this is right
 - **Coming back after a day or more** lifts every colony that is still there to at least 10. Otherwise someone could open the game to a colony at 0.1 and watch it go. Claude's choice.
 - **"I'm going away"** puts a free Caretaker in every colony and brings back the former governor, with their trust, on return. It needs Colony Specialisation, like the Caretaker.
 - **Winning back** follows Jack's words above, not the settlement in credits first planned. 100 points of trust are needed. The job of the day gives 15 and supplies up to 8 a day, so it takes 5 days at best and about 13 with supplies alone. Every third job is to destroy 5 drones, the others ask for goods worth 1,000 cr and 0.4 cr more for each person. Drones count anywhere outside the Core, as some systems have none. Nothing is paid. All numbers are Claude's, under `care.trust` in `buildings.json`.
+- **The limit on colonies near Cradle doesn't stop one from coming back**, as its land is taken already. Another colony of the same pilot on the planet does.
 - **Trust never falls**, and a missed job costs nothing. It keeps the strongest protection it had, its own or that of the NPCs.
 - **Letting go** also hands over what is stored. There is no way back from it, so no claim on the ruins.
 - **Nobody may found within the least distance** of ruins that are kept for their former owner. Otherwise a neighbour could make the claim worthless.

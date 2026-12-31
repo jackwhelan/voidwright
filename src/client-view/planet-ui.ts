@@ -422,6 +422,7 @@ export class PlanetScreen {
   /** Winning back a colony on this planet that left its owner. */
   private trustHtml(snap: SimStateSnapshot, planet: PlanetBody): string {
     return (snap.holdings.lost ?? []).filter((l) => l.planetId === planet.id && l.name && l.job).map((l) => {
+      if (l.blocked) return `<div class="vw-card" data-testid="trust"><div class="vw-card-title">Win back ${escapeHtml(l.name!)}</div><div class="vw-mono-dim">It can't come back while you have another colony on this planet. Trust ${l.trust ?? 0} of 100, ${l.daysLeft === 1 ? '1 day' : `${l.daysLeft} days`} left.</div></div>`;
       const job = l.job!;
       const row = (id: ResourceId, what: string) => {
         const { button, chooser } = this.amountParts(snap, `help:${id}:${l.id}`, 'Give');
@@ -548,7 +549,7 @@ export class PlanetScreen {
     }
     if (kind === 'help') {
       const lost = snap.holdings.lost?.find((l) => l.id === key.split(':')[2]);
-      if (!lost?.job) return null;
+      if (!lost?.job || lost.blocked) return null;
       const job = lost.job.resourceId === resourceId ? lost.job.need - lost.job.done : 0;
       const each = lost.wants?.[resourceId] ?? 0;
       const most = Math.min(hold, job + (each ? Math.ceil((lost.wantsLeft ?? 0) / each - 1e-9) : 0));

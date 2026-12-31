@@ -62,8 +62,6 @@ type CareStage struct {
 	Stuck  bool    `json:"stuck"` // nobody moves in, and it can't reach the next stage
 }
 
-// CareRules are how colonies wear down without maintenance parts, or without anyone in charge.
-// Days are real ones, whether or not the owner plays.
 // TrustRules say how the former owner of a colony that revolted wins it back: with 100 points of trust.
 type TrustRules struct {
 	Days              float64      `json:"days"`       // after which it is gone for good
@@ -78,6 +76,8 @@ type TrustRules struct {
 	Condition         float64      `json:"condition"`   // in which it comes back
 }
 
+// CareRules are how colonies wear down without maintenance parts, or without anyone in charge.
+// Days are real ones, whether or not the owner plays.
 type CareRules struct {
 	Part          ResourceID `json:"part"`
 	LevelsPerPart float64    `json:"levelsPerPart"` // building levels that use one part a day

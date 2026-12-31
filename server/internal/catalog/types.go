@@ -849,6 +849,7 @@ type LostColony struct {
 	Wants     map[ResourceID]float64 `json:"wants,omitempty"`
 	WantsLeft float64                `json:"wantsLeft,omitempty"`
 	Job       *TrustJob              `json:"job,omitempty"`
+	Blocked   bool                   `json:"blocked,omitempty"` // by another colony of theirs on the planet
 }
 
 // TrustJob is what a colony that revolted asks of its former owner today: goods, or drones destroyed if there are none.

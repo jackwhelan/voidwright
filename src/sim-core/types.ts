@@ -937,6 +937,7 @@ export interface LostColony {
   trust?: number; // of 100
   wants?: Partial<Record<ResourceId, number>>; // points for each unit
   wantsLeft?: number; // points today
+  blocked?: boolean; // by another colony of the player on the planet
   /** Drones to destroy, if it names no goods. */
   job?: { resourceId?: ResourceId; need: number; done: number; hoursLeft: number };
 }
