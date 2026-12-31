@@ -837,7 +837,7 @@ type OutpostState struct {
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
 	Supplied              map[ResourceID]float64 `json:"supplied,omitempty"` // what is left of the unit in use. A need that is not here is not met.
 	Delivery              *DeliveryPlan          `json:"delivery,omitempty"` // replaced as a whole, never changed. Nil is the usual plan.
-	NextDelivery          float64                `json:"-"`                  // when to look again, in simulated time
+	DeliveryWaitSec       float64                `json:"-"`                  // until it looks for supplies again
 	DefenseLevel          int                    `json:"defenseLevel"`
 	Population            float64                `json:"population"`
 	FuelStock             float64                `json:"fuelStock"`

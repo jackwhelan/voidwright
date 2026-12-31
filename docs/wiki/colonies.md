@@ -218,9 +218,11 @@ A colony that [relays](travel.md#jump-relays) join to Cradle Prime gets supplies
 
 Choose how in **Empire → Outposts**, from anywhere, for each colony:
 
-- **Send mine** takes supplies from your warehouses in other systems, the nearest first. You pay freight: 10% of what the goods are worth, and 10% more for each 100 LY. This is on from the start.
+- **Send mine** takes supplies from your warehouses in the Core and in other systems that relays join, the nearest first. It leaves what your colonies there need. You pay freight: 10% of what the goods are worth, and 10% more for each 100 LY. This is on from the start.
 - **Buy the rest** buys what your warehouses lack, at twice what it is worth plus freight from Cradle Prime. This is off until you turn it on. The card shows what it would cost an hour. Making your own is much cheaper.
 - **Keep at least** is the balance that buying never goes below: 1,000, 10,000, 100,000 or 0 cr. Press to change it. Freight for your own goods doesn't count here.
+
+Nothing smaller than about 12 hours of a supply is sent, so with few credits a colony may have to wait.
 
 A colony without relays gets nothing sent, so bring supplies yourself.
 

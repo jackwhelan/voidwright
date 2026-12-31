@@ -331,7 +331,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -348,7 +348,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -1190,7 +1190,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -1207,7 +1207,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -2071,7 +2071,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -2088,7 +2088,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -2603,7 +2603,7 @@
     "ferrite": 44,
     "silicate": 32
    },
-   "credits": 53992,
+   "credits": 54429,
    "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
@@ -2981,7 +2981,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -2998,7 +2998,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -3853,7 +3853,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -3870,7 +3870,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -4712,7 +4712,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -4729,7 +4729,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -5571,7 +5571,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -5588,7 +5588,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -6531,7 +6531,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -6548,7 +6548,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -7382,7 +7382,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -7399,7 +7399,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -8163,7 +8163,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -8180,7 +8180,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -8951,7 +8952,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -8968,7 +8969,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -9585,7 +9587,7 @@
     "ferrite": 44,
     "silicate": 32
    },
-   "credits": 53617,
+   "credits": 54054,
    "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
@@ -9913,7 +9915,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -9930,7 +9932,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -10798,7 +10800,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -10815,7 +10817,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -11342,7 +11345,7 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 229993,
+   "credits": 229556,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -11551,7 +11554,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.911002
@@ -12347,7 +12352,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -12364,7 +12369,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -13668,7 +13673,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -13685,7 +13690,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -14451,7 +14457,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 253
+      "deuterium": 253,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -15767,7 +15774,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 343650,
+   "credits": 343213,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -15868,6 +15875,7 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
@@ -16511,7 +16519,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -16528,7 +16536,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -18188,7 +18196,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -18205,7 +18213,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -18966,7 +18975,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315093,
+   "credits": 314656,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -19158,7 +19167,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.995137
@@ -19848,7 +19859,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 4
+      "deuterium": 4,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -20587,7 +20599,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.903297
@@ -21389,7 +21403,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -21406,7 +21420,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -22021,7 +22036,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 334268,
+   "credits": 333831,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -22168,6 +22183,7 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
@@ -22854,7 +22870,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.904404
@@ -23996,7 +24014,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.903305
@@ -24731,7 +24751,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.904335
@@ -25239,7 +25261,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315468,
+   "credits": 315031,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -25431,7 +25453,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.997747
@@ -26227,7 +26251,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -26244,7 +26268,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -27098,7 +27122,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 22
+      "deuterium": 22,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -27933,7 +27958,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -27950,7 +27975,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -28803,7 +28828,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -28820,7 +28845,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -29825,7 +29850,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.89987
@@ -30416,7 +30443,7 @@
     "ferrite": 32,
     "silicate": 8
    },
-   "credits": 58559,
+   "credits": 58996,
    "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
@@ -30754,7 +30781,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -30771,7 +30798,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -31614,7 +31641,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 338958,
+   "credits": 338521,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -31743,6 +31770,7 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
@@ -32448,7 +32476,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -32465,7 +32493,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -33220,7 +33248,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -33237,7 +33265,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -34727,7 +34756,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -34744,7 +34773,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -35764,7 +35794,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.901433
@@ -36497,7 +36529,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.89987
@@ -37340,7 +37374,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -37357,7 +37391,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -38140,7 +38175,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -38157,7 +38192,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -38929,7 +38965,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -38946,7 +38982,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -39787,7 +39824,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -39804,7 +39841,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -40600,7 +40638,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -40617,7 +40655,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -41470,7 +41509,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -41487,7 +41526,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -42259,7 +42299,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -42276,7 +42316,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -43132,7 +43173,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -43149,7 +43190,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -43652,7 +43694,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 325268,
+   "credits": 324831,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -43799,6 +43841,7 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
@@ -45418,7 +45461,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.901433
@@ -46835,7 +46880,7 @@
   "unpacked": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 53617,
+   "credits": 54054,
    "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
@@ -47163,7 +47208,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.001091
+      "deuterium": 0.003861
      },
      "morale": 70,
      "nextEventSec": 0,
@@ -47180,7 +47225,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300,
+      "deuterium": 298,
       "life_support": 1
      },
      "storageCapacity": 300,
@@ -47919,7 +47964,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
      "supplied": {
       "life_support": 0.90747
@@ -48599,7 +48646,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 1
+      "deuterium": 1,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {
@@ -49343,7 +49391,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 22
+      "deuterium": 22,
+      "life_support": 1
      },
      "storageCapacity": 300,
      "supplied": {

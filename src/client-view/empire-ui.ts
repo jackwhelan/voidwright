@@ -175,7 +175,7 @@ function renderDeliveryHtml(op: OutpostState, ly: number, joined: boolean): stri
   const freight = `${Math.round(freightShare(ly) * 100)}% of their value`;
   const cost = Math.round(getDeliveryCost(op, ly));
   const text = !joined ? 'No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies yourself.' : [
-    plan.own && `Sent from your other warehouses. From Cradle Prime that costs ${freight}.`,
+    plan.own && `Sent from your other warehouses that relays join. From Cradle Prime that costs ${freight}.`,
     plan.buy && `${plan.own ? 'What they lack is' : 'All of it is'} bought, for up to ${cost.toLocaleString()} cr an hour.`,
     !plan.own && !plan.buy && 'Nothing is sent. Bring supplies yourself.',
   ].filter(Boolean).join(' ');

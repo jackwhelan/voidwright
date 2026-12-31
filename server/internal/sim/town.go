@@ -47,7 +47,7 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 // stepSuppliesLocked lets people use what they need: what the farms just grew, then what the colony
 // stores, then the owner's warehouse in the system. Going without only makes them less happy.
 func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, hours, grown float64) {
-	w.deliverLocked(ps, op)
+	w.deliverLocked(ps, op, hours*3600)
 	for _, n := range planet.Needs(op) {
 		use := planet.PerHour(op, n) * hours
 		if n.ID == catalog.ResourceFood {

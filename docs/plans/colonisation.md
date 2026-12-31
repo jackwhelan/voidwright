@@ -119,10 +119,12 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credit
 - **One unit is bigger than planned** and costs the same for each person: 1 life support lasts 100 people 100 hours, and 1 consumer goods 120 hours. Recipes always make one of a thing.
 - **No separate store.** People use what the colony stores, then the owner's warehouse in the system. So a market order there already works as a repeat order, one at a time.
 - **Moving up a stage does not ask for supplies.**
-- **Deliveries instead of repeat orders**, so that supplies are no chore. Once less than half of 50 hours is left, a colony joined to Cradle by relays is filled up from its owner's other warehouses, for freight of 10% of the value and 10% for each 100 LY. If the owner turns it on, the rest is bought at twice its value plus freight, down to a balance they choose. They arrive at once and always fit. They don't place market orders: a pilot who wants a better price still sets one by hand in the system.
+- **Deliveries instead of repeat orders**, so that supplies are no chore. Once less than half of 50 hours is left, a colony joined to Cradle by relays is filled up from its owner's other warehouses, for freight of 10% of the value and 10% for each 100 LY. If the owner turns it on, the rest is bought at twice its value plus freight, down to a balance they choose. They arrive at once and always fit. Warehouses keep what colonies beside them need, and less than about 12 hours' worth is not sent. They don't place market orders: a pilot who wants a better price still sets one by hand in the system.
 - The exchange does not buy supplies, so they make no new credits.
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 more later, credits grew by between -7 and 26% in the last week, 10% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved: the target is under 5%. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
+
+With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on average, against 6% in 20 runs without deliveries. In 28 runs where Mayors also bought what they lacked, half stayed at 8% or less, but four went up by 65 to 132%. Those Mayors no longer make supplies, so they sell more ore, and they end with little more than the balance they keep. Buying takes credits out of the game, but saves more of a Mayor's time than it costs. Look at this again once people leave without supplies.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, the penalties, order groups for workers, and 18 events.
 
