@@ -1,7 +1,7 @@
 import './styles.css';
 import { escapeHtml } from './client-view/empire-ui';
 import { DELETION_FACTS } from './client-view/mp-ui';
-import { DEFAULT_SERVER_URL } from './client-view/native';
+import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './client-view/native';
 import { deleteAccount, loadSession } from './client-view/transport';
 
 // The page for deleting an account without the game, which the app stores ask for.
@@ -11,7 +11,7 @@ const session = loadSession();
 const serverUrl = new URLSearchParams(window.location.search).get('server') || session?.url || DEFAULT_SERVER_URL;
 const here = session?.url === serverUrl ? session : null;
 const body = document.getElementById('start-body')!;
-const back = '<a class="vw-start-link" href="./">Back to the game</a>';
+const back = `<a class="vw-start-link" href="./">Back to the game</a><p class="vw-start-link">${LEGAL_LINKS}</p>`;
 
 body.innerHTML = `
   <h2 class="vw-modal-title">Delete your account</h2>

@@ -43,6 +43,7 @@ import { formatEta } from '../sim-core/queries';
 import { CARE, careStage, collapses, condition, deliveryPlan, freightShare, getDeliveryCost, holds, KEEPS, needs, PART, partsDays, partsPerDay, repairCost, shortText, staffed, TOWN } from '../sim-core/buildings';
 import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { RULES } from '../sim-core/rules';
+import { plainNameNote, whyNoWriting } from './forms';
 import type {
   AutomatedShip,
   AutomatedShipRole,
@@ -802,7 +803,11 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     body = `
       <div class="vw-card" data-testid="grid-builder">
         <div class="vw-builder-top">
-          <input id="emp-struct-name" class="vw-input" type="text" maxlength="48" value="${escapeHtml(editingStruct ? editingStruct.name : st.draftName)}" placeholder="Station Name" ${editingStruct ? 'disabled' : ''} />
+          ${
+            !editingStruct && whyNoWriting(snap.multiplayer)
+              ? `<p class="vw-muted-note">${plainNameNote(snap.multiplayer, 'The station gets a plain name.')}</p>`
+              : `<input id="emp-struct-name" class="vw-input" type="text" maxlength="48" value="${escapeHtml(editingStruct ? editingStruct.name : st.draftName)}" placeholder="Station Name" ${editingStruct ? 'disabled' : ''} />`
+          }
           <div class="vw-btn-row">
             <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-preset="starter">Starter</button>
             <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-preset="relay">Relay Citadel</button>

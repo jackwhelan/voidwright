@@ -9,6 +9,10 @@ export const isNativeApp = Boolean(
 export const DEFAULT_SERVER_URL: string =
   import.meta.env.VITE_SERVER_URL || (import.meta.env.DEV ? 'ws://localhost:8080/ws' : 'wss://voidwright.jackwhelan.dev/ws');
 
+/** The rules and the privacy policy. The app shows them in the phone's browser, so that the game stays open. */
+const LEGAL_BASE = isNativeApp ? 'https://voidwright.jackwhelan.dev/' : './';
+export const LEGAL_LINKS = `<a href="${LEGAL_BASE}rules.html" target="_blank" rel="noopener">Game rules</a> · <a href="${LEGAL_BASE}privacy.html" target="_blank" rel="noopener">Privacy policy</a>`;
+
 /** Counts up with every published app. 0 when the app was not built for release. */
 const APP_BUILD = Number(import.meta.env.VITE_APP_BUILD ?? 0) || 0;
 const RELEASES = 'jackwhelan/voidwright';
