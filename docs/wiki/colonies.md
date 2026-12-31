@@ -305,7 +305,7 @@ Open its planet and use the card **Win back**. You have to be in its system to g
 
 | | Trust |
 |---|---|
-| **The job of the day**: a load of Maintenance Parts, Hull Plate, Circuitry or Titan Alloy | 15 |
+| **The job of the day**: a load of Maintenance Parts, Ferrite Plate, Circuitry or Titan Alloy | 15 |
 | Every third day the job is to destroy 5 drones instead, anywhere outside the Core | 15 |
 | **Supplies its people use**, and Maintenance Parts: as much as the colony uses in a day | up to 8 a day |
 
