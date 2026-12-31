@@ -40,6 +40,7 @@ import {
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
 import { deliveryPlan, freightShare, getDeliveryCost, KEEPS, needs, shortText, staffed, TOWN } from '../sim-core/buildings';
+import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShip,
@@ -47,6 +48,7 @@ import type {
   GridTileType,
   OutpostState,
   OutpostUpgradeTrack,
+  ResearchId,
   ResourceId,
   SimCommand,
   SimStateSnapshot,
@@ -215,11 +217,11 @@ function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: Empire
     const left = def.everyDays - g.since;
     const unrest = def.unrestDays !== undefined && g.since > def.unrestDays;
     const asleep = def.sleepDays !== undefined && g.since > def.sleepDays;
-    html += row(`${escapeHtml(g.name)}, ${def.name} · <span class="${(op.margin ?? 0) < 0 ? 'text-amber' : 'text-success'}">${signed(op.margin ?? 0, '%')} ore, Food, data and wages</span>`);
+    html += row(`${escapeHtml(g.name)}, ${def.name} · <span class="${(op.margin ?? 0) < 0 ? 'text-amber' : 'text-success'}">${signed(op.margin ?? 0, '%')} ore, Food, data and wages</span>`.replace('>0% ', '>Usual '));
     if (unrest) html += row('<span class="text-danger">Unrest: the mines and Labs have stopped until you hold a council.</span>');
     else if (asleep) html += row('<span class="text-amber">Nobody moves here until you hold a council.</span>');
     else if (left < 0 && !def.sleepDays) html += row('<span class="text-amber">The council is late, and the colony earns less for it.</span>');
-    if (left >= 0) html += row(`Council due in ${formatHours(left * daySec)}${g.agenda?.length ? '' : `, and you can hold it from halfway`}${g.missed ? '. This one on time wins back the usual margin' : ''}.`);
+    if (left >= 0) html += row(`Council due in ${formatHours(left * daySec)}${daySec < 86400 ? ' of play' : ''}${g.agenda?.length ? '' : `, and you can hold it from halfway`}${g.missed ? '. This one on time wins back the usual margin' : ''}.`);
     const agenda = (g.agenda ?? []).map((q) => COUNCILS[q]).filter(Boolean);
     if (agenda.length > 0 && agenda.length === g.agenda!.length) {
       const chosen = councilChoices(op, st);

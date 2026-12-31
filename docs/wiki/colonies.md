@@ -7,7 +7,7 @@ An **outpost** digs a little by itself and needs no attention. A **colony** is a
 | Cost | 1,600 cr in the Core, 2,320 elsewhere | [3,800 cr more](#what-more-colonies-cost), and then what you build |
 | Digs | A little of the planet's two ores | The deposits under its mines |
 | Earns credits | No | A little |
-| Events | None | One every few hours |
+| Events | None | One every few hours, unless a [governor](#governors) runs it |
 | Upkeep | Your first 2 are free, each further one costs 60 cr an hour | Your first 2 are free, then [administration](#what-more-colonies-cost) |
 | Limit | One for each planet | One for each planet |
 
@@ -260,6 +260,31 @@ A colony without relays gets nothing sent, so bring supplies yourself.
 Every 5 to 10 hours something happens, and you have **12 hours** to choose what to do. Restless planets have events more often. Answer in **Empire → Outposts**, from anywhere.
 
 Spending credits or ore from the colony's storage is usually the safe way to raise morale. Free options tend to risk it. If you don't answer, the colony picks for itself and loses 10 morale. All choices and odds are [listed here](sites-and-events.md) (spoilers).
+
+**Your own hand:** your first two colonies make 10% more ore, Food and research data, and pay 10% more wages, for as long as you answered their last event yourself. A colony with a [governor](#governors) has no events.
+
+### Governors
+
+A governor runs a colony for you. Instead of events every few hours, they ask you for a **council** now and then: two questions, answered from anywhere. Those who earn more want you more often, so pick the one who suits how often you play.
+
+| | **Tycoon** | **Steward** | **Caretaker** |
+|---|---|---|---|
+| Wants a council every | 2 days | 7 days | 30 days |
+| Ore, Food, research data and wages | **+10%, rising to +30%** | As usual | **-25%** |
+| If the council is late | The extra is gone | -5%, and 5 more each week, down to -15% | Nothing |
+| If you stay away longer | After 13 days: **unrest**. Mines and Labs stop | – | After 45 days nobody moves in any more |
+| You need | Colony Specialisation [research](research.md) | Three colonies | Colony Specialisation research |
+| To appoint one | 1,000 cr | 1,000 cr | Free |
+| How many | 3 | Any | Any |
+
+Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Each is also paid 40 cr an hour out of the colony's wages.
+
+- **Councils:** you can hold one once half the time has passed. Empire then shows a dot. Pick an answer to each question and press **Close the council**. Every answer shows what it does before you choose, nothing is left to chance, and one of them is always free.
+- **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
+- **One council puts things right:** unrest ends at once, and a Steward is back to normal.
+- **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
+- **The clock runs on while you are away**, also when the colony itself is paused. Nothing is ever lost, however late you are.
+- **In solo** a governor's day is 1.5 hours of play, and nothing passes while the game is closed. A Tycoon wants you every 3 hours of play, a Steward every 10.5 and a Caretaker every 45.
 
 ## While you are away
 

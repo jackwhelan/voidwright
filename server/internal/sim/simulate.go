@@ -131,7 +131,7 @@ var (
 	}
 	frigates = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
 	// farColonies is what it takes to live with the storms past 60 LY, where a third colony has to go.
-	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian)}
+	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian), project("colony_specialisation")}
 	fleetFirst  = []simGoal{project("deposit_analysis"), project("outpost_automation"), project("fleet_ai")}
 
 	simKinds = map[string]simKind{
@@ -998,6 +998,7 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 				s.do(b, "RESOLVE_COLONY_EVENT", map[string]any{"outpostId": op.ID, "choice": catalog.ColonyEvents[op.Event.ID].Safe})
 			}
 		}
+		s.govern(b, op, i)
 		if settles && op.Tier != catalog.OutpostTierColony && s.settle(b, op) {
 			return true
 		}
@@ -1018,6 +1019,29 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 		return s.scout(b)
 	}
 	return s.deployOutpost(b)
+}
+
+// govern keeps the first colonies in the pilot's own hand, which pays extra, and gives the others
+// a Tycoon or else a Steward. It holds the councils that are due.
+func (s *simulation) govern(b *simPlayer, op *catalog.OutpostState, at int) {
+	if op.Tier != catalog.OutpostTierColony {
+		return
+	}
+	if op.Governor == nil && colonyPlace(b.ps, at) >= catalog.Rules.Colony.FreeCount {
+		_ = s.do(b, "APPOINT_GOVERNOR", map[string]any{"outpostId": op.ID, "governor": "tycoon"}) ||
+			s.do(b, "APPOINT_GOVERNOR", map[string]any{"outpostId": op.ID, "governor": "steward"})
+	}
+	if op.Governor == nil || len(op.Governor.Agenda) == 0 {
+		return
+	}
+	b.spend(30)
+	first, free := make([]int, len(op.Governor.Agenda)), make([]int, len(op.Governor.Agenda))
+	for i, id := range op.Governor.Agenda {
+		free[i] = slices.IndexFunc(catalog.Councils[id].Choices, func(c catalog.CouncilChoice) bool { return c.Credits == 0 && c.Ore == 0 })
+	}
+	if !s.do(b, "HOLD_COUNCIL", map[string]any{"outpostId": op.ID, "choices": first}) {
+		s.do(b, "HOLD_COUNCIL", map[string]any{"outpostId": op.ID, "choices": free})
+	}
 }
 
 // wantsColony is false once administration would take more than half of what a pilot can sell in a day.

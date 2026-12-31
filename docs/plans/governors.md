@@ -1,8 +1,25 @@
 # Plan: governors
 
-[Back to colonisation](colonisation.md). Steps 5 and 10 of phase 6. **Not built.**
+[Back to colonisation](colonisation.md). Steps 5 and 10 of phase 6. **The three types and their councils are built**, see [what was built](#what-was-built).
 
 **Decided by Jack, 2026-12-30:** one type of governor needs a lot of care, or things go wrong. Another needs little care before anything goes wrong, but earns less. So the most active owners get the highest margins, and the least active the smallest. The three types and all numbers are proposals. The production plan has [checked the margins](ledger.md#expansion).
+
+## What was built
+
+On 31 December 2026, with the numbers below. All of these are Claude's choices:
+
+- **One governor for each colony, not each province**, because there are no provinces yet. At most 3 colonies can have a Tycoon.
+- **Nothing can be lost.** Condition and maintenance parts come with [maintenance](maintenance.md). Until then a Tycoon's unrest starts 13 days after the last council, when condition would have reached 50, and one council ends it at once.
+- **A council is two questions out of 18.** Four of them come up only when something is wrong: supplies missing, low morale, too few homes or too few workers. Three are only for Tycoons and three only for Caretakers. None comes back within three councils. Every effect is certain and shown.
+- **A Steward needs three colonies, but can run any of them.** One stays at -15% at worst.
+- **A Caretaker is free**, and can take over at any time. This stands in for "I'm going away", which matters once colonies can be lost.
+- **Wages pay the governor**, so a colony too small to pay 40 cr an hour pays what it has.
+- **Colony Specialisation** costs 14,000 cr, 80 Survey Data and 80 Industrial Data. Specialities are not built.
+- **In solo**, clocks stop while the game is closed, as planned.
+
+Measured in today's simulator, 10 pilots for 90 days, 8 runs each: credits grew by 1.9% a week with governors (from -3 to 15%) and by -2.6% without (from -16 to 6%). The target is under 5%. Runs differ so much by chance that the difference is not certain. Mayors gave their third and later colonies to Tycoons and kept them at +30%.
+
+Still to come: provinces, "I'm going away", a face, a strength and a flaw for each governor, haggling, reminders, and 6 more questions.
 
 ## What players do
 
