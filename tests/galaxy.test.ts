@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shownRelayLinks, listStars, planRoute, relayRoad, tankRunsShort, toggleStop } from '../src/client-view/starmap';
+import { shownRelayLinks, listStars, planRoute, relayRoad, routeInputs, tankRunsShort, toggleStop } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { isRelayLinked } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
@@ -137,6 +137,16 @@ describe('the map', () => {
     expect(planRoute(dry, goal.id)![0].refuel).toBe(true);
     expect(planRoute(withCharts([goal.id]), goal.id)).toBeNull();
     expect(planRoute(withCharts(vela), goal.id)).toBeNull();
+  });
+
+  it('plans again whenever a route or its cost could differ, and only then', () => {
+    const link = (to: string) => [{ fromSystemId: 'core-0', toSystemId: to, distanceLY: 9 }];
+    const snap = withCharts(['core-1'], { relayLinks: link('core-1') });
+    const same = (over: Partial<SimStateSnapshot>) => routeInputs({ ...snap, ...over }).every((v, i) => v === routeInputs(snap)[i]);
+    expect(same({ simTime: 5, player: { ...snap.player, x: 50 } })).toBe(true);
+    expect(same({ relayLinks: link('core-2') })).toBe(false);
+    expect(same({ stats: { ...snap.stats, maxFuel: 80 } })).toBe(false);
+    expect(same({ player: { ...snap.player, fuel: snap.player.fuel - 0.1 } })).toBe(false);
   });
 
   it('covers a chain of relays in one go, as far as fuel and credits last, along the path chosen', () => {

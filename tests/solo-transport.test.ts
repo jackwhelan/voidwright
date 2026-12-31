@@ -92,4 +92,17 @@ describe('Solo on the server rules', () => {
     expect(broken.worker.ended).toBe(true);
     expect(broken.solo.connectionState).toBe('disconnected');
   });
+
+  it('still says so when the last save fails, and leaves without saving for a new game', () => {
+    const { worker, solo, welcome } = start();
+    const heard: string[] = [];
+    solo.onError = (msg) => heard.push(msg);
+    welcome();
+    worker.take();
+    solo.leave();
+    solo.disconnect();
+    expect(worker.take()).toEqual([{ type: 'leave' }]);
+    worker.say({ type: 'warning', message: 'full' });
+    expect(heard).toEqual(['full']);
+  });
 });

@@ -78,7 +78,7 @@ import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
-import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
+import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -91,7 +91,7 @@ import {
   saveSession,
   type SimTransport,
 } from './transport';
-import { SoloRulesTransport, whyNoSolo } from './solo-transport';
+import { SoloRulesTransport, type StartAgain, whyNoSolo } from './solo-transport';
 
 type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
 type MobileSheetMode = 'contacts' | 'ship' | null;
@@ -208,7 +208,8 @@ export class VoidwrightApp {
   /** What this trip may use once the tank runs short. Asked anew for each destination. */
   private fuelFrom: RelayFuelSource | undefined;
   private lastTouchEnd = -Infinity;
-  private route: { key: string; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', legs: null, road: null, choice: false, stars: [] };
+  private routesPlanned = 0;
+  private route: { key: string; inputs: unknown[]; legs: RouteLeg[] | null; road: RelayRoad | null; choice: boolean; stars: StarSystemDef[] } = { key: '', inputs: [], legs: null, road: null, choice: false, stars: [] };
   private lastCargoKey = '';
   private lastMilestonesKey = '';
   private lastEventsKey = '';
@@ -343,9 +344,8 @@ export class VoidwrightApp {
       this.pickingPath = false;
       this.fuelFrom = undefined;
     }
-    const tolls = (snap.multiplayer?.sharedStructures ?? []).reduce((n, st) => n + (st.hasJumpRelay ? st.tollCredits : 0), 0);
-    const key = `${this.via.join()}:${this.pickingPath}:${this.fuelFrom}:${snap.player.cargo.deuterium ?? 0}:${tolls}:${Math.floor(snap.player.credits)}:${snap.currentSystemId}:${target?.id}:${snap.chartedSystemIds.size}:${snap.stats.jumpRangeLY}:${Math.floor(snap.player.fuel)}:${snap.relayLinks.length}:${Boolean(snap.player.jumpTransit)}:${snap.instantJump}`;
-    if (key !== this.route.key) {
+    const inputs = [this.via.join(), this.pickingPath, this.fuelFrom, target?.id, ...routeInputs(snap)];
+    if (inputs.some((v, i) => v !== this.route.inputs[i])) {
       const direct = !target || snap.player.jumpTransit || target.id === snap.currentSystemId || (this.via.length === 0 && assessJumpFromSnapshot(snap, target.id).canJump);
       const here = snap.currentSystemId;
       const byRelay = snap.relayLinks.some((l) => l.fromSystemId === here || l.toSystemId === here);
@@ -359,7 +359,7 @@ export class VoidwrightApp {
         for (const leg of road.legs) leg.refuel = false;
         markRefuels(way.slice(road.legs.length), road.tankLeft, snap.stats.maxFuel);
       }
-      this.route = { key, legs: way, road, choice, stars: way?.map((l) => l.to) ?? [] };
+      this.route = { key: String(++this.routesPlanned), inputs, legs: way, road, choice, stars: way?.map((l) => l.to) ?? [] };
     }
     return this.route.legs;
   }
@@ -653,8 +653,8 @@ export class VoidwrightApp {
     this.openStart('', true);
   }
 
-  /** Opens the offline game. With startAgain, a save that could not be read is set aside for a new one. */
-  private playSolo(startAgain = false): void {
+  /** Opens the offline game, or a new one: "aside" keeps a copy of a save that could not be read, "erase" keeps nothing. */
+  private playSolo(startAgain: StartAgain = false): void {
     if (this.blockLeavingCombat()) return;
     if (this.transport instanceof SoloRulesTransport) {
       this.closeStart();
@@ -765,7 +765,7 @@ export class VoidwrightApp {
       void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
-    body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo(true));
+    body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo('aside'));
   }
 
   /** Closes the topmost thing on screen. Returns false when only the game itself is left. */
@@ -2289,12 +2289,12 @@ export class VoidwrightApp {
       return;
     }
     if (!(this.transport instanceof SoloRulesTransport)) return;
-    this.transport.erase();
+    this.transport.leave();
     this.mpState.resetArmed = false;
     this.closeMobileSheet();
     this.closeMpModal();
     this.showBackdrop();
-    this.playSolo();
+    this.playSolo('erase');
   }
 
   private findAnyStructure(snap: SimStateSnapshot, id: string | null) {

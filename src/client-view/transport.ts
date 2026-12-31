@@ -456,6 +456,7 @@ export class RemoteWsTransport implements SimTransport {
       this.mirror = null;
 
       ws.onopen = () => {
+        if (this.ws !== ws) return; // replaced by a newer connection, here and below
         this.connectionState = 'connected';
         this.reconnectAttempts = 0;
         this.lastFrameAt = Date.now();
@@ -463,6 +464,7 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onmessage = (ev) => {
+        if (this.ws !== ws) return;
         this.lastFrameAt = Date.now();
         try {
           const env = JSON.parse(String(ev.data)) as { v: number; type: string; payload: Record<string, unknown> };
@@ -497,7 +499,7 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onclose = (ev) => {
-        if (this.ws !== ws) return; // already replaced by a newer connection
+        if (this.ws !== ws) return;
         this.ws = null;
         if (ev.code === CLOSE_SIGN_IN_AGAIN) {
           this.manuallyClosed = true;
@@ -515,6 +517,7 @@ export class RemoteWsTransport implements SimTransport {
       };
 
       ws.onerror = () => {
+        if (this.ws !== ws) return;
         this.onError?.('Connection to Voidwright server failed.');
       };
     } catch {
