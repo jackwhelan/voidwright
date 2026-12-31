@@ -2,6 +2,7 @@ package sim
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"reflect"
 	"slices"
@@ -77,7 +78,11 @@ func TestSpareSlotsTakeTanksAndLasers(t *testing.T) {
 	}
 
 	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"railgun_t1","slot":"mount","index":0}`)
-	refuse(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"lance_t1","slot":"mount","index":1}`) // one weapon a ship
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"lance_t1","slot":"mount","index":1}`)
+	if g := w.computeStats(ps).Guns; len(g) != 2 || g[0].Type != catalog.WeaponLance {
+		t.Fatalf("a second weapon does not work beside the first: %+v", g)
+	}
+	do(t, w, "worker", fmt.Sprintf(`{"type":"FIT_PART","shipId":%d,"slot":"mount","index":1,"partId":"mining_t2"}`, p.ShipID))
 	do(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"mount","index":2,"partId":null}`)
 	if p.Parts["mining_t2"] != 1 || count(p, "mining_t2") != 2 {
 		t.Fatalf("a part taken off is not with the spares: %v", p.Parts)
@@ -107,7 +112,7 @@ func TestAWholeLayoutIsFittedAtOnceOrNotAtAll(t *testing.T) {
 		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t2","mining_t2"],"bays":["",""]}`,                      // one is missing
 		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t3",""],"bays":["",""],"buy":true}`,                    // not sold
 		`{"type":"FIT_LAYOUT","shipId":1,"core":{"drive":"drive_t4"},"mounts":["",""],"bays":["",""],"buy":true}`, // only from another
-		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["weapon_t2","lance_t1"],"bays":["",""],"buy":true}`,            // two weapons
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["weapon_t2","tank_t2"],"bays":["",""],"buy":true}`,             // a tank in a mount
 		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["tank_t2",""],"bays":["",""]}`,
 		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["","",""],"bays":["",""]}`,
 		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["nonsense",""],"bays":["",""]}`,
@@ -164,7 +169,7 @@ func TestShipsKeepTheirPartsTuningAndDamage(t *testing.T) {
 		t.Fatalf("moving a part between ships: %v, shield %.0f", p.Equipped, p.Shield)
 	}
 	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":1}`)
-	if s := w.computeStats(ps); s != vesper || math.Abs(p.Hull-30) > 1e-9 {
+	if s := w.computeStats(ps); !reflect.DeepEqual(s, vesper) || math.Abs(p.Hull-30) > 1e-9 {
 		t.Fatalf("the Vesper changed in the hangar: hull %.0f, %+v, want %+v", p.Hull, s, vesper)
 	}
 	do(t, w, "worker", `{"type":"BOARD_SHIP","shipId":3,"bringParts":true}`)

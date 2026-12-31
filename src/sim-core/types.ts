@@ -429,6 +429,8 @@ export interface ProjectileEntity {
   life: number;
   color: string;
   damage: number;
+  /** How many weapons fired it, if more than one. */
+  barrels?: number;
   /** Player shots only. */
   shieldMult?: number;
   hullMult?: number;
@@ -441,6 +443,8 @@ export interface BeamEffect {
   x2: number;
   y2: number;
   color: string;
+  /** How many lances burn together, if more than one. */
+  barrels?: number;
 }
 
 export interface ScanPulseEffect {
@@ -460,6 +464,17 @@ export type ShipOrder =
   | { type: 'SALVAGE'; targetId: string }
   | { type: 'DOCK'; targetId: string };
 
+/** All weapons of one type on a ship, which fire together. */
+export interface Gun {
+  type: WeaponType;
+  count: number;
+  dps: number;
+  range: number;
+  fireInterval: number;
+  /** Missiles only, otherwise 0. */
+  magazine: number;
+}
+
 export interface ComputedShipStats {
   maxHull: number;
   maxShield: number;
@@ -473,11 +488,16 @@ export interface ComputedShipStats {
   hazardRating: number;
   miningYieldPerSec: number;
   miningRange: number;
+  /** One for each type of weapon on the ship, the best first. */
+  guns: Gun[];
+  /** Of the best gun, as are its rate, shield and hull damage. */
   weaponType: WeaponType;
+  /** Of all guns together. */
   weaponDps: number;
+  /** The longest. */
   weaponRange: number;
   weaponFireInterval: number;
-  /** Missiles only, otherwise 0. */
+  /** Of the missile racks, otherwise 0. */
   magazine: number;
   fuelPerLY: number;
   /** Multiply weapon damage. */

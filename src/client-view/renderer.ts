@@ -92,6 +92,15 @@ const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
   carrier: [[16, -3], [16, 3], [9, 5], [6, 13], [-1, 9], [-6, 15], [-14, 11], [-10, 4], [-15, 0], [-10, -4], [-14, -11], [-6, -15], [-1, -9], [6, -13], [9, -5]],
 };
 
+/** Where each of several shots fired together starts, beside the middle of them. dx and dy are their direction. */
+function sideBySide(n: number, dx: number, dy: number, gap = 7): [number, number][] {
+  const len = Math.hypot(dx, dy) || 1;
+  return Array.from({ length: n }, (_, i) => {
+    const off = (i - (n - 1) / 2) * gap;
+    return [(-dy / len) * off, (dx / len) * off];
+  });
+}
+
 /** Distance from the star to the furthest planet or asteroid. */
 function systemReach(snap: SimStateSnapshot): number {
   const { planets, asteroids } = snap.activeSystem;
@@ -897,7 +906,8 @@ export class TacticalRenderer {
       ctx.strokeStyle = beam.color;
       ctx.lineWidth = (beam.kind === 'mining' ? 2.4 : beam.kind === 'lance' ? 4.5 : 2.8) / cam.sysZoom;
       ctx.beginPath();
-      for (const [x, y] of this.muzzles(beam, localStructures)) {
+      const from = beam.barrels ? sideBySide(beam.barrels, beam.x2 - beam.x1, beam.y2 - beam.y1).map(([x, y]) => [beam.x1 + x, beam.y1 + y]) : this.muzzles(beam, localStructures);
+      for (const [x, y] of from) {
         ctx.moveTo(x, y);
         ctx.lineTo(beam.x2, beam.y2);
       }
@@ -914,7 +924,7 @@ export class TacticalRenderer {
     // Projectiles
     for (const proj of sys.projectiles) {
       if (proj.kind === 'missiles') {
-        this.drawMissile(proj, cam.sysZoom);
+        for (const [x, y] of sideBySide(proj.barrels ?? 1, proj.vx, proj.vy, 14)) this.drawMissile(proj, x, y, cam.sysZoom);
         continue;
       }
       if (proj.kind === 'mine') {
@@ -926,8 +936,10 @@ export class TacticalRenderer {
       ctx.strokeStyle = rail ? '#e8fbf9' : proj.color;
       ctx.lineWidth = (rail ? 4 : 2.4) / cam.sysZoom;
       ctx.beginPath();
-      ctx.moveTo(proj.x, proj.y);
-      ctx.lineTo(proj.x - proj.vx * tail, proj.y - proj.vy * tail);
+      for (const [x, y] of sideBySide(proj.barrels ?? 1, proj.vx, proj.vy)) {
+        ctx.moveTo(proj.x + x, proj.y + y);
+        ctx.lineTo(proj.x + x - proj.vx * tail, proj.y + y - proj.vy * tail);
+      }
       this.strokeLight(rail ? 9 : 6);
     }
 
@@ -1798,10 +1810,10 @@ export class TacticalRenderer {
     this.drawLabel(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `HIVE NEST ${nest.name.toUpperCase()}`, '#e06fa8', zoom);
   }
 
-  private drawMissile(proj: ProjectileEntity, zoom: number): void {
+  private drawMissile(proj: ProjectileEntity, dx: number, dy: number, zoom: number): void {
     const ctx = this.ctx;
     ctx.save();
-    ctx.translate(proj.x, proj.y);
+    ctx.translate(proj.x + dx, proj.y + dy);
     ctx.rotate(Math.atan2(proj.vy, proj.vx));
     ctx.scale(1 / zoom, 1 / zoom);
     ctx.strokeStyle = 'rgba(229, 164, 69, 0.7)';
@@ -1827,9 +1839,11 @@ export class TacticalRenderer {
     ctx.save();
     ctx.lineWidth = 1 / zoom;
     ctx.strokeStyle = 'rgba(76, 201, 192, 0.22)';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, range, 0, Math.PI * 2);
-    ctx.stroke();
+    for (const g of snap.stats.guns ?? []) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, g.range, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     const color = p.overheated ? '#e05a4f' : '#5de0d6';
     ctx.strokeStyle = color;
@@ -1848,15 +1862,19 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
       ctx.stroke();
-      if (p.overheated) this.drawLabel(p.x, p.y + 44, 'OVERHEATED', '#e05a4f', zoom);
     }
+    let line = 44;
+    const say = (text: string, col: string) => {
+      this.drawLabel(p.x, p.y + line, text, col, zoom);
+      line += 16 / zoom;
+    };
+    if (p.overheated) say('OVERHEATED', '#e05a4f');
 
     if (snap.stats.magazine > 0) {
       const left = Math.floor(p.missiles);
-      this.drawLabel(p.x, p.y + 44, `${left} / ${snap.stats.magazine} MISSILES`, left > 0 ? '#5de0d6' : '#e05a4f', zoom);
-    } else if (p.lanceFocus > 0 && !p.overheated) {
-      this.drawLabel(p.x, p.y + 44, `FOCUS ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6', zoom);
+      say(`${left} / ${snap.stats.magazine} MISSILES`, left > 0 ? '#5de0d6' : '#e05a4f');
     }
+    if (p.lanceFocus > 0 && !p.overheated) say(`FOCUS ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6');
 
     const halfW = this.width / 2 / zoom - 30 / zoom;
     const halfH = this.height / 2 / zoom - 70 / zoom;

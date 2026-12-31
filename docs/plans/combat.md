@@ -85,6 +85,8 @@ Measured with scripted pilots of mixed weapons, 4 fights each. They aim well, so
 
 Pilots who only circled and shot, without dodging beams or falling back, never won with 3 tier II ships, and won 2 of 4 with tier III. In the deep nests, tier II shields never won: the hazard there strips them.
 
+That was with one weapon a ship. Since ships can carry [several](shipyard.md#several-guns), the carrier is 45% tougher, so a pilot who still has one needs about a fifth longer.
+
 ## Decisions
 
 | # | Question | Decision |

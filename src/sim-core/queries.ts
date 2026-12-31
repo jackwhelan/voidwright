@@ -15,6 +15,8 @@ import { CORE_HOME_SYSTEM_ID } from './universe';
 import { RULES } from './rules';
 import type {
   ComputedShipStats,
+  Gun,
+  ModuleDef,
   InsuranceTierId,
   JumpAssessment,
   MiningEstimate,
@@ -108,6 +110,26 @@ function roundTenth(v: number): number {
   return Math.round(v * 10) / 10;
 }
 
+/** How much of a part counts, by how many better ones of its kind there are. */
+const shareOf = (shares: readonly number[], i: number): number => shares[Math.min(i, shares.length - 1)];
+
+/** Missiles rank lower than their damage, because a rack runs empty. */
+const weaponRank = (m: ModuleDef): number => m.weaponDps! * (m.magazine ? RULES.combat.missile.rankShare : 1);
+
+/** Joins the weapons of each type into one. Mirrors Ship.Guns on the server. */
+function gunsOf(mounts: readonly string[]): Gun[] {
+  const weapons = modulesOf(mounts, 'weapon').sort((a, b) => weaponRank(b) - weaponRank(a));
+  if (weapons.length === 0) weapons.push(MODULES.weapon_t1);
+  const guns: Gun[] = [];
+  weapons.forEach((m, i) => {
+    let gun = guns.find((g) => g.type === m.weaponType);
+    if (!gun) guns.push((gun = { type: m.weaponType!, count: 0, dps: 0, range: m.weaponRange!, fireInterval: m.weaponFireInterval!, magazine: m.magazine ?? 0 }));
+    gun.count++;
+    gun.dps += m.weaponDps! * shareOf(RULES.fitting.weaponShares, i);
+  });
+  return guns;
+}
+
 export function computeShipStats(
   ship: Pick<Ship, 'chassis' | 'core' | 'mounts' | 'bays'>,
   tuning: PlayerState['tuning'] = {},
@@ -117,16 +139,15 @@ export function computeShipStats(
   const drive = corePart(ship, 'drive');
   const scanner = corePart(ship, 'scanner');
   const shield = corePart(ship, 'shield');
-  const weapon = modulesOf(ship.mounts, 'weapon')[0] ?? MODULES.weapon_t1;
   const lasers = modulesOf(ship.mounts, 'mining').sort((a, b) => b.miningYieldPerSec! - a.miningYieldPerSec!);
   if (lasers.length === 0) lasers.push(MODULES.mining_t1);
-  const shares = RULES.fitting.repeatShares;
-  const miningYield = lasers.reduce((sum, m, i) => sum + m.miningYieldPerSec! * shares[Math.min(i, shares.length - 1)], 0);
+  const miningYield = lasers.reduce((sum, m, i) => sum + m.miningYieldPerSec! * shareOf(RULES.fitting.repeatShares, i), 0);
   const fuel = modulesOf(ship.bays, 'tank').reduce((sum, m) => sum + m.fuelCapacity!, 0);
 
-  const weaponType = weapon.weaponType ?? 'autocannon';
   const effect = (key: ResearchMultiplier) => researchEffect(unlockedResearch, key);
   const tuned = (stat: TuningStat) => tune(tuning, stat);
+
+  const guns = gunsOf(ship.mounts).map((g) => ({ ...g, dps: g.dps * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'), range: g.range * tuned('weaponRange') }));
 
   return {
     maxHull: hull.maxHull * tuned('maxHull'),
@@ -141,14 +162,15 @@ export function computeShipStats(
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
     miningYieldPerSec: miningYield * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
     miningRange: lasers[0].miningRange! * tuned('miningRange'),
-    weaponType,
-    weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'),
-    weaponRange: (weapon.weaponRange ?? 240) * tuned('weaponRange'),
-    weaponFireInterval: weapon.weaponFireInterval ?? 0.4,
-    magazine: weapon.magazine ?? 0,
+    guns,
+    weaponType: guns[0].type,
+    weaponDps: guns.reduce((sum, g) => sum + g.dps, 0),
+    weaponRange: Math.max(...guns.map((g) => g.range)),
+    weaponFireInterval: guns[0].fireInterval,
+    magazine: Math.max(...guns.map((g) => g.magazine)),
     fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
-    shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[weaponType],
-    hullDamage: tuned('hullDamage') * RULES.combat.hullMult[weaponType],
+    shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[guns[0].type],
+    hullDamage: tuned('hullDamage') * RULES.combat.hullMult[guns[0].type],
     totalAssetValue: fittedParts(ship).reduce((sum, id) => sum + gearValue(id), gearValue(hull.id)),
   };
 }

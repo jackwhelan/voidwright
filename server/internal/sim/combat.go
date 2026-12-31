@@ -97,12 +97,10 @@ func wardenOver(drones []catalog.DroneEntity, dr *catalog.DroneEntity) *catalog.
 	return nil
 }
 
-// stepWeaponLocked fires the player's weapon: by hand while they hold fire, otherwise back at
-// whatever hunts them, slowly and only once the weapon has cooled.
+// stepWeaponLocked fires the player's guns: by hand while they hold fire, otherwise back at whatever
+// hunts them, slowly and only once the guns have cooled. Each type of gun keeps its own rate.
 func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, dt float64) {
 	p, r := &ps.Player, catalog.Rules.Combat
-	// Time past zero carries over, so the rate of fire does not depend on the length of a step.
-	p.WeaponCooldown = math.Max(-dt, p.WeaponCooldown-dt)
 	p.CoolDelay = math.Max(0, p.CoolDelay-dt)
 	if p.CoolDelay == 0 {
 		p.WeaponHeat = math.Max(0, p.WeaponHeat-r.CoolPerSec*dt)
@@ -111,64 +109,74 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 		}
 	}
 	p.Missiles = math.Min(stats.Magazine, p.Missiles+dt/r.Missile.ReloadSec)
-	lance, byHand := stats.WeaponType == catalog.WeaponLance, p.Aim != nil && p.Aim.Firing
-	if byHand { // the long wait after returning fire does not apply
-		p.WeaponCooldown = math.Min(p.WeaponCooldown, stats.WeaponFireInterval)
-	}
-	if lance && (!byHand || p.Overheated) {
-		p.LanceFocus = math.Max(0, p.LanceFocus-2*dt/r.Lance.FocusSec)
-	}
-	if p.Overheated || (!lance && p.WeaponCooldown > 0) || (stats.Magazine > 0 && p.Missiles < 1) {
-		return
-	}
-	interval := stats.WeaponFireInterval
-	if lance {
-		interval = dt
-	}
-	if byHand {
-		p.CoolDelay = interval + r.CoolDelaySec
-		p.WeaponHeat = math.Min(1, p.WeaponHeat+r.HeatPerSec[stats.WeaponType]*interval)
-		p.Overheated = p.WeaponHeat >= 1
+	byHand := p.Aim != nil && p.Aim.Firing
+	burning := byHand && !p.Overheated
+	returning := !byHand && !p.Overheated && p.WeaponHeat == 0
+	quickest := math.Inf(1)
+	for _, g := range stats.Guns {
+		wait, interval := &ps.gunWait[slices.Index(catalog.WeaponTypes[:], g.Type)], g.FireInterval
+		// Time past zero carries over, so the rate of fire does not depend on the length of a step.
+		*wait = math.Max(-dt, *wait-dt)
+		if byHand { // the long wait after returning fire does not apply
+			*wait = math.Min(*wait, interval)
+		}
+		lance := g.Type == catalog.WeaponLance
 		if lance {
-			if w.lanceLocked(ps, inst, stats, p.Aim.Angle, dt*(1+p.LanceFocus*(r.Lance.FocusMult-1))) {
-				p.LanceFocus = math.Min(1, p.LanceFocus+dt/r.Lance.FocusSec)
-			} else {
+			interval = dt
+			if !burning {
 				p.LanceFocus = math.Max(0, p.LanceFocus-2*dt/r.Lance.FocusSec)
 			}
-			return
 		}
-		p.WeaponCooldown += interval
-		w.shootLocked(ps, inst, stats, p.Aim.Angle)
-		return
+		if (lance || *wait <= 0) && (g.Magazine == 0 || p.Missiles >= 1) {
+			if burning {
+				p.CoolDelay = math.Max(p.CoolDelay, interval+r.CoolDelaySec)
+				// The heat of all guns together is their average, weighed by the damage they do.
+				p.WeaponHeat = math.Min(1, p.WeaponHeat+r.HeatPerSec[g.Type]*interval*g.DPS/stats.WeaponDPS)
+				if !lance {
+					*wait += interval
+					w.shootLocked(ps, inst, g, p.Aim.Angle)
+				} else if w.lanceLocked(ps, inst, g, p.Aim.Angle, dt*(1+p.LanceFocus*(r.Lance.FocusMult-1))) {
+					p.LanceFocus = math.Min(1, p.LanceFocus+dt/r.Lance.FocusSec)
+				} else {
+					p.LanceFocus = math.Max(0, p.LanceFocus-2*dt/r.Lance.FocusSec)
+				}
+			} else if returning {
+				target := w.returnTargetLocked(ps, inst, g.Range)
+				if target != nil && lance {
+					w.lanceLocked(ps, inst, g, math.Atan2(target.Y-p.Y, target.X-p.X), dt*r.ReturnFireShare)
+				} else if target != nil {
+					*wait += interval / r.ReturnFireShare
+					w.shootLocked(ps, inst, g, interceptAngle(p.X, p.Y, target.X, target.Y, target.VX, target.VY, r.ShotSpeed[g.Type]))
+				}
+			}
+		}
+		if !lance && g.FireInterval < quickest && (g.Magazine == 0 || p.Missiles >= 1) {
+			quickest, p.WeaponCooldown = g.FireInterval, *wait
+		}
 	}
-	if p.WeaponHeat > 0 {
-		return
-	}
+	p.Overheated = p.Overheated || p.WeaponHeat >= 1
+}
+
+// returnTargetLocked is the drone a ship shoots back at: the one it was sent to attack, or else the nearest
+// that has noticed it. It is nil if there is none in range.
+func (w *World) returnTargetLocked(ps *PlayerSession, inst *SystemInstance, reach float64) *catalog.DroneEntity {
+	p := &ps.Player
 	var target *catalog.DroneEntity
-	best := stats.WeaponRange
+	best := reach
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
 		d := math.Hypot(dr.X-p.X, dr.Y-p.Y)
-		if d > stats.WeaponRange {
+		if d > reach {
 			continue
 		}
 		if p.Order.Type == "ATTACK" && p.Order.TargetID == dr.ID {
-			target = dr
-			break
+			return dr
 		}
 		if d <= best && d <= w.sightOf(dr, ps) {
 			target, best = dr, d
 		}
 	}
-	if target == nil {
-		return
-	}
-	if lance {
-		w.lanceLocked(ps, inst, stats, math.Atan2(target.Y-p.Y, target.X-p.X), dt*r.ReturnFireShare)
-		return
-	}
-	p.WeaponCooldown += interval / r.ReturnFireShare
-	w.shootLocked(ps, inst, stats, interceptAngle(p.X, p.Y, target.X, target.Y, target.VX, target.VY, r.ShotSpeed[stats.WeaponType]))
+	return target
 }
 
 // sightOf is how far a drone notices a player: further once that player has shot it.
@@ -183,28 +191,37 @@ func (w *World) sightOf(dr *catalog.DroneEntity, ps *PlayerSession) float64 {
 	return sight
 }
 
-func (w *World) shootLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, ang float64) {
-	p, speed := &ps.Player, catalog.Rules.Combat.ShotSpeed[stats.WeaponType]
+func (w *World) shootLocked(ps *PlayerSession, inst *SystemInstance, g catalog.Gun, ang float64) {
+	p, r := &ps.Player, catalog.Rules.Combat
+	speed := r.ShotSpeed[g.Type]
 	ps.CombatLeft = combatTimeoutSec
-	if stats.Magazine > 0 {
+	if g.Magazine > 0 {
 		p.Missiles--
 	}
 	w.nextProjID++
 	inst.State.Projectiles = append(inst.State.Projectiles, catalog.ProjectileEntity{
-		ID: fmt.Sprintf("proj-%d", w.nextProjID), Kind: stats.WeaponType, FromPlayer: true, OwnerID: ps.ID,
+		ID: fmt.Sprintf("proj-%d", w.nextProjID), Kind: g.Type, FromPlayer: true, OwnerID: ps.ID,
 		X: p.X + math.Cos(ang)*14, Y: p.Y + math.Sin(ang)*14,
 		VX: math.Cos(ang) * speed, VY: math.Sin(ang) * speed,
-		Life: (stats.WeaponRange / speed) * 1.25, Color: "#5de0d6",
-		Damage:     stats.WeaponDPS * stats.WeaponFireInterval,
-		ShieldMult: stats.ShieldDamage, HullMult: stats.HullDamage,
+		Life: (g.Range / speed) * 1.25, Color: "#5de0d6", Barrels: barrels(g),
+		Damage:     g.DPS * g.FireInterval,
+		ShieldMult: tune(p, "shieldDamage") * r.ShieldMult[g.Type], HullMult: tune(p, "hullDamage") * r.HullMult[g.Type],
 	})
 }
 
+// barrels is what a shot says about how many weapons fired it: nothing for one, as most ships have.
+func barrels(g catalog.Gun) int {
+	if g.Count > 1 {
+		return g.Count
+	}
+	return 0
+}
+
 // lanceLocked burns the first drone in line for some seconds' worth of damage, and reports whether it hit.
-func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, ang, seconds float64) bool {
+func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, g catalog.Gun, ang, seconds float64) bool {
 	p := &ps.Player
 	ps.CombatLeft = combatTimeoutSec
-	ex, ey := p.X+math.Cos(ang)*stats.WeaponRange, p.Y+math.Sin(ang)*stats.WeaponRange
+	ex, ey := p.X+math.Cos(ang)*g.Range, p.Y+math.Sin(ang)*g.Range
 	hit, best := -1, math.Inf(1)
 	for i := range inst.State.Drones {
 		dr := &inst.State.Drones[i]
@@ -214,11 +231,12 @@ func (w *World) lanceLocked(ps *PlayerSession, inst *SystemInstance, stats catal
 		}
 	}
 	if hit >= 0 {
-		best = math.Min(best, stats.WeaponRange)
+		best = math.Min(best, g.Range)
 		ex, ey = p.X+math.Cos(ang)*best, p.Y+math.Sin(ang)*best
-		w.hitDroneLocked(inst, hit, ps.ID, stats.WeaponType, stats.WeaponDPS*seconds, stats.ShieldDamage, stats.HullDamage)
+		r := catalog.Rules.Combat
+		w.hitDroneLocked(inst, hit, ps.ID, g.Type, g.DPS*seconds, tune(p, "shieldDamage")*r.ShieldMult[g.Type], tune(p, "hullDamage")*r.HullMult[g.Type])
 	}
-	inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "lance", X1: p.X, Y1: p.Y, X2: ex, Y2: ey, Color: "#5de0d6"})
+	inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "lance", X1: p.X, Y1: p.Y, X2: ex, Y2: ey, Color: "#5de0d6", Barrels: barrels(g)})
 	return hit >= 0
 }
 

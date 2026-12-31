@@ -419,7 +419,7 @@ func (s *simulation) fillMounts(b *simPlayer) bool {
 			empty++
 		}
 	}
-	if catalog.IsStarter(ship.Weapon().ID) {
+	if !slices.ContainsFunc(ship.Mounts, func(id string) bool { return catalog.Modules[id].Slot == catalog.SlotWeapon }) {
 		empty--
 	}
 	if empty < 1 || m.Tier != 2 || b.ps.Player.Credits < 3*m.Cost {

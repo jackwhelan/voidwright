@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and several guns from step 4**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -71,9 +71,9 @@ They need no research of their own: Component Assembly unlocks tier I, Fusion As
 
 ## Rules
 
-- **Extra parts of a kind give less.** The best one counts in full, the second 35%, the third 20% and any more 10%. This covers weapons, mining lasers, armour, shield boosters and thrusters. Cargo holds and tanks always count in full.
-- **All weapons count as one kind**, so four equal guns do 1.65 times the damage of one. On an Aegis at tier III that is about 150 a second, against 92 for its single gun today: a little less than one tier better, for four times the price.
-- **Heat is shared.** The gauge fills at the average rate of the fitted guns, so a pilot still watches one ring.
+- **Extra parts of a kind give less.** The best one counts in full, the second 35%, the third 20% and any more 10%. This covers mining lasers, armour, shield boosters and thrusters. Weapons after the first add 25%, 15% and 10%. Cargo holds and tanks always count in full.
+- **All weapons count as one kind**, so four equal guns do 1.5 times the damage of one. On an Aegis at tier III that is about 140 a second, against 92 for a single gun: less than one tier better, for four times the price.
+- **Heat is shared.** The gauge fills at the average rate of the fitted guns, weighed by their damage, so a pilot still watches one ring.
 - **Weapons fire together** at the point you aim at, each with its own range and rate. Mixing types covers shields and hull.
 - **Slowing down has a limit.** Bay parts never take more than 25% of speed or turning.
 - **Parts are real items.** Two tier II tanks means owning two. Parts move freely between ships you own.
@@ -146,7 +146,7 @@ Each step can be released alone.
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
-| **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
+| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
 | Check for step 4 | Target |
@@ -242,3 +242,33 @@ Runs differ a lot, so the change in growth is too small to be sure of. The hours
 | Much longer range breaks the map's hazard steps | Range comes from the drive alone. Tanks add fuel, not range. |
 | Many different ships on screen slow old phones | Pictures are shared by build, and distant ships use the bare chassis |
 | Too much to learn for new players | The Vesper comes fitted, and the screen marks a suggested part for empty slots |
+
+## Step 4 in detail
+
+### Several guns
+
+**Built, 31 December 2026.** [The wiki](../wiki/combat.md#several-weapons) says how it plays. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| What extra guns add | 25%, 15% and 10%, not the 35%, 20% and 10% of other parts | With the first shares four guns saved 42% of the time of a fight. With these it is 35%, inside the target of 25 to 40%. |
+| Guns of one type | Join into one, with the range, rate and magazine of the best | One shot to send and draw, however many guns |
+| Equal guns of different types | The one nearest the bow counts in full | Pilots can choose |
+| Heat | The average of all guns, weighed by their damage | With a plain average, three weak missile racks would nearly stop an autocannon from overheating |
+| Hive nests | The carrier's hull is 16,000 and 22,000, up from 11,000 and 15,000 | Keeps a nest at about 3 minutes for 3 pilots with four guns each. Real pilots take about half as long again as the ones measured below. |
+| Missile racks | Rank below other weapons when it is decided which one counts most: by 40% of their damage | They run empty. When they ranked first, adding one made long fights longer. |
+| Suggestions | One weapon and one laser first. Then more weapons of the same type for a ship that fights better than it mines, and lasers for others. | Few pilots want to compare every part |
+
+**Measured** by `TestMeasuredFights` and `TestMeasuredNests` in `fights_test.go`, on an Aegis with tier III guns. The pilot never dies and never tires, so compare the columns and not with real pilots:
+
+| Fight | 1 gun | 4 guns |
+|---|---|---|
+| Sentinel, Warden, Mender, 2 patrol drones: autocannon, railgun, lance, missiles | 33, 28, 17, 71 s | 23, 18, 12, 46 s |
+| Sentinel, Mender, swarm of 6: the same | 21, 21, 10, 41 s | 14, 15, 8, 25 s |
+| Frontier nest, 3 pilots | 154 s | 119 s |
+| Frontier nest with the old carrier | 125 s | 103 s |
+| Deep nest, 3 pilots | 210 s | 153 s |
+
+A server update with 40 pilots and 20 drones in one system takes the same time with four types of gun on each ship as with one (`BenchmarkLoad/crowd`).
+
+**Effect on the economy:** the simulator's pilots fight for a fixed time and keep one gun, so it shows none, and was not run again. For real pilots guns are one more thing to spend on: three more tier III guns take about 30,000 cr of ore.

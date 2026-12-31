@@ -117,6 +117,37 @@ func BenchmarkLoad(b *testing.B) {
 		}
 		return "core-0"
 	}
+	fight := func(w *World, ps *PlayerSession, rng *rand.Rand) {
+		ps.Player.Hull, ps.Player.Shield = 100, 100
+		if drones := w.systems[ps.CurrentSystemID].State.Drones; len(drones) > 0 {
+			d := drones[rng.Intn(len(drones))]
+			if math.Hypot(d.X-ps.Player.X, d.Y-ps.Player.Y) > 600 {
+				ps.Player.X, ps.Player.Y = d.X+250, d.Y
+			}
+			send(w, ps, `{"type":"AIM","angle":%f,"firing":true}`, math.Atan2(d.Y-ps.Player.Y, d.X-ps.Player.X))
+		}
+	}
+	// The first 40 pilots fight 20 drones that never fall in one system, and the others wait at home.
+	crowd := func(guns ...string) func(*World, *PlayerSession, int) {
+		return func(w *World, ps *PlayerSession, i int) {
+			if i >= 40 {
+				return
+			}
+			ps.CurrentSystemID = spread(w, 0, catalog.SecurityDeepVoid)
+			ps.Player.ShipID = addShip(&ps.Player, catalog.HullAegis)
+			copy(ps.Player.Flown().Mounts, guns)
+			syncOwned(&ps.Player)
+			if inst := w.systems[ps.CurrentSystemID]; i == 0 {
+				first := inst.State.Drones[0]
+				inst.State.Drones = nil
+				for n := range 20 {
+					first.ID, first.Slot, first.Y = fmt.Sprintf("crowd-%d", n), n, first.Y+20
+					first.Hull, first.MaxHull = 1e9, 1e9
+					inst.State.Drones = append(inst.State.Drones, first)
+				}
+			}
+		}
+	}
 	for _, c := range []struct {
 		name  string
 		start func(w *World, ps *PlayerSession, i int)
@@ -131,16 +162,9 @@ func BenchmarkLoad(b *testing.B) {
 				send(w, ps, `{"type":"MINE","targetId":%q}`, rocks[0].ID)
 			}
 		}},
-		{"combat", func(w *World, ps *PlayerSession, i int) { ps.CurrentSystemID = spread(w, i, catalog.SecurityDeepVoid) }, func(w *World, ps *PlayerSession, rng *rand.Rand) {
-			ps.Player.Hull, ps.Player.Shield = 100, 100
-			if drones := w.systems[ps.CurrentSystemID].State.Drones; len(drones) > 0 {
-				d := drones[rng.Intn(len(drones))]
-				if math.Hypot(d.X-ps.Player.X, d.Y-ps.Player.Y) > 600 {
-					ps.Player.X, ps.Player.Y = d.X+250, d.Y
-				}
-				send(w, ps, `{"type":"AIM","angle":%f,"firing":true}`, math.Atan2(d.Y-ps.Player.Y, d.X-ps.Player.X))
-			}
-		}},
+		{"combat", func(w *World, ps *PlayerSession, i int) { ps.CurrentSystemID = spread(w, i, catalog.SecurityDeepVoid) }, fight},
+		{"crowd, 1 gun", crowd("autocannon_t3"), fight},
+		{"crowd, 4 guns", crowd("autocannon_t3", "railgun_t3", "weapon_t3", "missiles_t3"), fight},
 		{"jumping", func(*World, *PlayerSession, int) {}, func(w *World, ps *PlayerSession, rng *rand.Rand) {
 			if ps.Player.JumpTransit == nil && ps.Player.JumpSpool == nil {
 				ps.Player.Fuel, ps.Player.Hull = 100, 100

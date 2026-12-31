@@ -47,11 +47,10 @@ export function withPart(ship: Ship, at: PartPlace, id: string): Ship {
   return { ...ship, core: { ...ship.core, [at.slot]: id } };
 }
 
-/** The modules that can go in a place, if the ship's one weapon is not in another mount. */
-export function partsFor(ship: Ship, at: PartPlace): ModuleDef[] {
-  const armed = at.slot === 'mount' && ship.mounts.some((id, i) => i !== at.index && MODULES[id]?.slot === 'weapon');
+/** The modules that can go in a place. */
+export function partsFor(at: PartPlace): ModuleDef[] {
   return MODULE_LIST.filter((m) => {
-    if (at.slot === 'mount') return m.slot === 'mining' || (m.slot === 'weapon' && !armed);
+    if (at.slot === 'mount') return m.slot === 'mining' || m.slot === 'weapon';
     return m.slot === (at.slot === 'bay' ? 'tank' : at.slot);
   });
 }

@@ -40,7 +40,7 @@ function emptyText(ship: Ship, at: PartPlace): string {
   if (at.slot === 'bay') return has('tank') ? 'Empty. Another tank adds all of its fuel.' : `Empty. Your ship has a basic tank for ${MODULES.tank_t1.fuelCapacity} fuel, until you fit one.`;
   if (at.slot !== 'mount') return `Your ship has the free ${MODULES[`${at.slot}_t1`].name}, until you fit something better.`;
   const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && MODULES.mining_t1.name].filter(Boolean);
-  return basic.length > 0 ? `Empty. Your ship works with the free ${basic.join(' and ')}, until you fit your own.` : 'Empty. Another mining laser adds part of its speed.';
+  return basic.length > 0 ? `Empty. Your ship works with the free ${basic.join(' and ')}, until you fit your own.` : 'Empty. Another weapon or mining laser adds part of its strength.';
 }
 
 const STATS: Array<[string, (s: ComputedShipStats) => number, string, number]> = [
@@ -112,15 +112,16 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
   if (partAt(ship, at)) return null;
   const has = (kind: string) => fittedParts(ship).some((id) => MODULES[id].slot === kind);
   const hull = HULLS[ship.chassis];
-  let parts = partsFor(ship, at).filter((m) => !isStarter(m.id));
+  let parts = partsFor(at).filter((m) => !isStarter(m.id));
   if (at.slot === 'mount') {
-    const miner = hull.miningSpeedMult > hull.weaponDamageMult;
-    const kind = has('weapon') || (miner && !has('mining')) ? 'mining' : 'weapon';
-    parts = parts.filter((m) => m.slot === kind);
+    // One of each first, then more of what the ship is good at. Another weapon is of the type it has.
+    const [first, second] = hull.miningSpeedMult > hull.weaponDamageMult ? ['mining', 'weapon'] : ['weapon', 'mining'];
+    const kind = !has(first) ? first : !has(second) ? second : hull.weaponDamageMult > hull.miningSpeedMult ? 'weapon' : 'mining';
+    const type = ship.mounts.map((id) => MODULES[id]?.weaponType).find(Boolean) ?? 'autocannon';
+    parts = parts.filter((m) => m.slot === kind && (!m.weaponType || m.weaponType === type || (!has('weapon') && p.parts[m.id])));
   }
   const best = (of: ModuleDef[]) => of.sort((a, b) => b.tier - a.tier)[0]?.id ?? null;
-  // Of the weapons sold, the one that handles like the free one.
-  return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m) && (m.slot !== 'weapon' || m.weaponType === 'autocannon'))) : null);
+  return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);
 }
 
 function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, m: ModuleDef, hasMarket: boolean, suggested: boolean): string {
@@ -251,8 +252,7 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
   const suggested = suggestedPart(p, ship, at, hasMarket);
-  const parts = partsFor(ship, at).filter((m) => !isStarter(m.id));
-  const gun = at.slot === 'mount' ? ship.mounts.findIndex((id, i) => i !== at.index && MODULES[id]?.slot === 'weapon') : -1;
+  const parts = partsFor(at).filter((m) => !isStarter(m.id));
   const isYours = (m: ModuleDef) => partAt(ship, at) === m.id || !!p.parts[m.id] || !!shipWith(p, m.id, ship.id);
   const groups: Array<[string, ModuleDef[]]> = [
     ['YOURS', parts.filter(isYours)],
@@ -266,7 +266,6 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
       <div class="vw-yard-sheet-head"><strong>${placeName(at)}</strong><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-yard-close>Close</button></div>
       <div class="vw-yard-sheet-body">
         ${partAt(ship, at) ? '' : `<p class="vw-muted-note">${escapeHtml(emptyText(ship, at))}</p>`}
-        ${gun >= 0 ? `<p class="vw-muted-note">A ship uses one weapon, and yours is on mount ${gun + 1}.</p>` : ''}
         ${groups
           .filter(([, of]) => of.length > 0)
           .map(([label, of]) => `<div class="vw-section-label">${label}</div>${of.map((m) => partCard(snap, ship, trying, at, m, hasMarket, m.id === suggested)).join('')}`)
