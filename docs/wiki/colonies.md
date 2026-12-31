@@ -99,6 +99,41 @@ Credits change with the planet's building cost, and Surface Engineering cuts the
 | **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones, 42 at most for a colony |
 | **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. One to a colony |
 
+### What each building looks like
+
+You can tell buildings apart on the ground without tapping them. Each keeps one colour on every world, and grows with its level.
+
+| Building | Look for | What higher levels add |
+|---|---|---|
+| **Hub** | A green beacon | It grows with the colony's stage, from a small hall in a Camp to the tallest tower or widest dome in a City |
+| **Habitat** | Homes with lit windows | Higher towers, or more domes |
+| **Generator** | A reactor with yellow rings | One cooling tower, then two, with steam |
+| **Mine** | An orange derrick over a pit | A deeper pit and a taller derrick, then a conveyor |
+| **Farm** | Fields, or greenhouses, with a silo | More of them |
+| **Warehouse** | Stacked containers | Higher stacks and a hall, then a yellow crane |
+| **Lab** | An observatory with a blue ring | A dish, then more buildings |
+| **Clinic** | A green cross | An ambulance, then a landing pad |
+| **Park** | Trees and grass | A pond, then a fountain and more trees |
+| **Turret** | A gun on a red ring | A second barrel and a wall, then bastions |
+| **Storm Shield** | A violet pylon in a bubble | More rings |
+
+**The style follows the planet.** Garden, Ocean, Tidal Arid and Precursor Worlds have towers, trees and open parks. The six harsher worlds have domes and greenhouses. Every world adds its own colours, such as snow on the roofs of a Cryo-Crust. On a Gas Dwarf the whole town floats.
+
+Tall towers cover a little of the hex behind them. A tap always goes to the hex you touch, not to the tower that reaches into it.
+
+### Seeing how a colony is doing
+
+A colony that is supplied and happy is bright, with traffic in its streets. Otherwise whole districts go dark, by day and at night:
+
+| What you see | What it means |
+|---|---|
+| Everything lit, busy streets | In order |
+| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or people have gone without a [supply](#supplies) for an hour |
+| Half dark, hardly any traffic | Condition under 50 |
+| All dark, even the Hub | Condition under 25: it will soon be lost |
+
+Everyone who looks at the planet sees this, also from orbit. It is only a sign: a dark building works as well as the others. Colonies run by the game always look well.
+
 ### Mines
 
 A level 1 mine with all its workers digs this much an hour, **for each size of its deposit**. Level 2 gives 1.6 times as much, and level 3 gives 2.2 times.
@@ -132,7 +167,7 @@ What a full City needs of its 36 places:
 - **Storage:** a Warehouse, because 50 hours of supplies fill the Hub's own storage, and Mines stop when there is no room.
 - The rest is yours: 4 Mines, and Labs, Clinics, Parks and Turrets.
 
-**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster, a City a web.
+**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a few sparks, and a City a wide web of streets. Parts of the web go dark when the colony [is not doing well](#seeing-how-a-colony-is-doing).
 
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 
@@ -288,7 +323,7 @@ A colony left alone in good order lasts about 64 days, or about 50 once its part
 
 At 0 one of two things happens. The colony's card says which, once it is falling apart:
 
-- **It declares itself independent** if it has more than 500 people, or more than 100 and [relays](travel.md#jump-relays) to Cradle Prime or a Tycoon. It takes a new name and runs itself, as [other colonies do](#colonies-that-are-already-there).
+- **It declares itself independent** if it has more than 500 people, or more than 100 and [relays](travel.md#jump-relays) to Cradle Prime or a Tycoon. It takes a new name and runs itself, as [other colonies do](#colonies-that-are-already-there). You can [win it back](#winning-a-colony-back).
 - **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, and founding a colony there costs you half. You need a new outpost on the planet first. Meanwhile nobody else can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
 
 What the colony had stored is lost. Your ships, credits, warehouses and other colonies are not touched.
@@ -296,6 +331,25 @@ What the colony had stored is lost. Your ships, credits, warehouses and other co
 - **Two weeks away never cost you a colony,** whatever state it was in.
 - **When you come back** after a day or more, every colony you still have is at 10 or higher, so you have time to press **Repair now**.
 - **At most one colony is lost every 3 days,** the smallest first.
+
+#### Winning a colony back
+
+A colony that declared itself independent can come back to you within **90 days**. Earn its **trust**, up to 100. **Empire** shows how far you are and how many days are left. Only you can win it back, and after that time it is gone for good.
+
+Open its planet and use the card **Win back**. You have to be in its system to give it goods. It pays for nothing, and takes only what earns trust.
+
+| | Trust |
+|---|---|
+| **The job of the day**: a load of Maintenance Parts, Ferrite Plate, Circuitry or Titan Alloy | 15 |
+| Every third day the job is to destroy 5 drones instead, anywhere outside the Core | 15 |
+| **Supplies its people use**, and Maintenance Parts: as much as the colony uses in a day | up to 8 a day |
+
+- You can bring a job's goods in several trips. A job lasts 24 hours, and then a new one comes.
+- With everything done every day, a colony is yours again on the fifth day. With supplies alone it takes about two weeks.
+- **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.
+- **Another colony of yours on the same planet** stands in its way. Limits on how many colonies you can found don't.
+
+A colony you [let go](#letting-a-colony-go), or one in ruins, can't be won back.
 
 #### Going away
 

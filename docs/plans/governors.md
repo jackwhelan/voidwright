@@ -94,7 +94,7 @@ Care is a **council**: one short meeting for a whole province, with **two or thr
 
 One council puts it right: decline stops, and condition rises again by 10 a day.
 
-**A colony lost under a Tycoon** always revolts if it has over 100 people, and winning it back costs half of what was spent instead of a quarter. They remember.
+**A colony lost under a Tycoon** always revolts if it has over 100 people. Winning it back is no harder than from anyone else, as it was built.
 
 ## Going away
 

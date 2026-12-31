@@ -14,6 +14,8 @@
     "part": "maintenance_parts", "levelsPerPart": 40, "stockDays": 14, "warnDays": 5, "firstDays": 30, "firstLeast": 5,
     "fallPerDay": 2, "risePerDay": 10, "leaderDays": 14, "safeDays": 14, "backAt": 10,
     "lossDays": 3, "collapsePeople": 100, "revoltPeople": 500, "claimDays": 30, "ruinDays": 90, "claimShare": 0.5,
+    "trust": { "days": 90, "supplies": 8, "leastWorth": 500, "job": 15, "goods": ["maintenance_parts", "plate", "circuitry", "alloy"], "jobWorth": 1000, "jobWorthPerPerson": 0.4,
+      "drones": 5, "dronesEvery": 3, "condition": 50 },
     "stages": [
       {"name": "In order", "least": 75, "output": 1, "wages": 1},
       {"name": "Worn", "least": 50, "output": 0.9, "wages": 0.9},

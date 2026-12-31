@@ -93,6 +93,7 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
 | *Strangers join* | | |
 | **7. Late game** ([plan](late-game.md#build-order)) | Updates to the live world: raids, Hive strongholds, the rest of the research tree, doctrines, salvage choices, relay passes, and [capital ships and the flagship](capital-ships.md#steps) (steps 9 and 10). | Large |
+| **9. A friendlier interface** ([list](#a-friendlier-interface)) | One pass over every screen of the game, to make it easier to use. When it comes is open. | Not sized |
 
 Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
 
@@ -227,6 +228,12 @@ Scripted players found colonies and answer their events, but never explore for l
 | 40 | Who flies a big ship? | **One captain, and friends ride along.** |
 | 41 | What are the biggest ships for? | **Destroying [Hive strongholds](late-game.md#hive-strongholds)**, which send the raids. |
 | 42 | How do colonies supply crew for big ships? | **Straight from the population**, at once and for free. The colony shrinks by as many people. |
+
+## A friendlier interface
+
+Jack, 31 December 2026: "we can maybe work on making the ui more user friendly in future, as part of a later phase to improve game wide ui". Nothing is designed yet. Add screens here as they come up:
+
+- **Governors.** They work, but choosing one and holding a council could be easier to follow.
 
 ## Design notes for later phases
 
