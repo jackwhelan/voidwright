@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -22,6 +23,7 @@ const (
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolProject    = "project"    // finishes a grand project in the pilot's City here, another each time
 	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
@@ -73,6 +75,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolColony:
 		var err *CmdError
 		if said, err = w.growColoniesLocked(ps); err != nil {
+			return err
+		}
+	case ToolProject:
+		var err *CmdError
+		if said, err = w.projectForTestLocked(ps); err != nil {
 			return err
 		}
 	case ToolVeins:
@@ -305,4 +312,41 @@ func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		return "Colony founded on " + pl.Name + ". Use this tool again to grow it.", nil
 	}
 	return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+}
+
+// projectForTestLocked finishes the grand project that was begun in the pilot's City here. If there is a
+// finished one, the next kind takes its place.
+func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+		return o.SystemID == ps.CurrentSystemID && o.Hex != nil && o.Stage >= catalog.Projects.Stage
+	})
+	if at < 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "You need a City here first. Use \"Found or grow a colony here\" until you have one."}
+	}
+	op, list := &ps.Outposts[at], catalog.Projects.Projects
+	if op.Project == nil || op.Project.Done {
+		was := op.Project
+		next := 0
+		if was != nil {
+			next = (slices.IndexFunc(list, func(p catalog.ProjectDef) bool { return p.ID == was.Kind }) + 1) % len(list)
+		}
+		op.Project = nil
+		if why := planet.TryTown(op, w.surfaceLocked(w.planetLocked(op.PlanetID))); was != nil && strings.Contains(why, "mine") {
+			op.Project = was
+			return "", &CmdError{Code: "FORBIDDEN", Message: "Remove a Mine first. Your City can have one fewer without the " + catalog.ProjectsByID[was.Kind].Name + "."}
+		}
+		hex := planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
+		if was != nil {
+			hex = was.Hex
+		}
+		if hex < 0 {
+			return "", &CmdError{Code: "FORBIDDEN", Message: "There is no room for a grand project around " + op.PlanetName + "'s City."}
+		}
+		op.Project = &catalog.Project{Kind: list[next].ID, Hex: hex, Helpers: []catalog.RelayHelper{{ID: ps.ID, Name: ps.Callsign}}}
+	}
+	def := catalog.ProjectsByID[op.Project.Kind]
+	op.Project.Credits, op.Project.Given = catalog.Projects.Credits, maps.Clone(def.Goods)
+	w.finishProjectLocked(ps, op, ps)
+	w.sendGroundLocked(op.PlanetID)
+	return "The " + def.Name + " on " + op.PlanetName + " is finished. Use this tool again for the next one.", nil
 }

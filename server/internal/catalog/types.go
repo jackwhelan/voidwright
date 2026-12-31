@@ -929,6 +929,8 @@ type OutpostState struct {
 	Buildings             []Building             `json:"buildings,omitempty"` // of a colony, beside its Hub
 	Roads                 []int                  `json:"roads,omitempty"`
 	Works                 ColonyWorks            `json:"works"`
+	Project               *Project               `json:"project,omitempty"` // the grand project of a city
+	LiftSec               float64                `json:"-"`                 // since a Space Elevator last took goods up
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
