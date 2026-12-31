@@ -24,6 +24,9 @@ export type ResourceId =
   | 'cobalt'
   | 'iridium'
   | 'thorium'
+  | 'voidglass'
+  | 'chronite'
+  | 'neutronium'
   | 'plate'
   | 'glass'
   | 'coolant'
@@ -77,12 +80,14 @@ export type ResourceId =
   | 'packed_hold_t3'
   | 'packed_armour_t3'
   | 'packed_booster_t3'
-  | 'packed_thrusters_t3';
+  | 'packed_thrusters_t3'
+  | 'packed_ward_t2'
+  | 'packed_ward_t3';
 
 /** The kinds that every ship has something of, if only a free one. */
 export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
 
-export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters';
+export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
 export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger';
 
@@ -112,6 +117,8 @@ export interface ResourceDef {
   farVein?: [number, number];
   /** How long an empty vein takes to grow back. Without it, a few minutes. */
   refillHours?: number;
+  /** Not on the map that the seed makes: the server places it with its secret. */
+  hidden?: boolean;
   name: string;
   shortName: string;
   volumePerUnit: number;
@@ -892,6 +899,8 @@ export type ResearchId =
   | 'auxiliary_slot'
   | 'signal_triangulation'
   | 'survey_probes'
+  | 'anomaly_mapping'
+  | 'deep_wards'
   | 'quiet_running'
   | 'precursor_overdrive'
   | 'target_analysis'
@@ -1200,6 +1209,21 @@ export interface MilestoneItem {
   done: boolean;
 }
 
+/** What the player knows of one very rare vein: a circle it is somewhere in, then its system, then what it is. */
+export interface DeepReading {
+  id: string;
+  x: number;
+  y: number;
+  /** 0 once the system is known. */
+  radiusLY: number;
+  systemId?: string;
+  /** Known once the player has been there. */
+  resourceId?: ResourceId;
+  /** Units there when they last looked. */
+  left: number;
+  seenAtMs: number;
+}
+
 export interface SimStateSnapshot {
   worldSeed: number;
   simTime: number;
@@ -1271,6 +1295,8 @@ export interface SimStateSnapshot {
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
   board: BountyBoard;
+  /** The very rare veins the player knows of. Older servers do not send them. */
+  readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
 }
 
@@ -1365,7 +1391,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

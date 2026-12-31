@@ -64,6 +64,7 @@ type PlayerSession struct {
 	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
+	DeepNotes         map[string]deepNote  // vein ID -> what they know of it
 	FoundNests        map[string]bool      // IDs of nests they know of
 	savedParts        map[partKey]uint64   // hash of each row as last saved
 	touchedGround     map[string]bool      // planets whose record may have changed since
@@ -84,6 +85,7 @@ type SystemInstance struct {
 	State      catalog.ActiveSystemState
 	TimeScale  float64               // Phase 4 TiDi hook (default 1.0)
 	nextRefill float64               // simTime at which its asteroids next grow back
+	deep       *deepSites            // the hidden ores its belt was last given
 	beltFull   bool                  // nothing to grow back until someone mines
 	dead       []catalog.DroneEntity // destroyed drones, as they were when new
 }
@@ -149,6 +151,8 @@ type World struct {
 	surfaceSecret    string
 	planets          map[string]*planetData // worked out when first needed
 	relays           *relayWeb              // of the public relays
+	deep             *deepSites             // where the hidden ores are, once someone needed to know
+	deepLeft         map[string]deepLeft    // vein ID -> what was left of it, until it is full again
 	openedVaults     map[string]bool        // planet ID -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
 	simulated        bool                   // by the economy simulator: only the ledger is kept
@@ -204,6 +208,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	}
 	w.adoptOwnerlessLocked()
 	if err := w.loadLandmarksLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadDeepLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	if err := w.loadLostLocked(context.Background()); err != nil {
@@ -353,7 +360,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				}
 				ps.Expedition = saved.Expedition
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
-				ps.FoundNests = saved.FoundNests
+				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
@@ -447,6 +454,7 @@ type persistedPlayerState struct {
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 }
@@ -506,12 +514,19 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 }
 
 func (w *World) ensureSystem(sysID string) *SystemInstance {
-	if inst, ok := w.systems[sysID]; ok {
+	inst, ok := w.systems[sysID]
+	if ok {
+		if inst.State.Star.Security == catalog.SecurityDeepVoid && (inst.deep == nil || inst.deep != w.deep) {
+			w.placeDeepLocked(inst)
+		}
 		return inst
 	}
 	star := w.stars[sysID]
-	inst := &SystemInstance{State: universe.HydrateStarSystem(star, nil), TimeScale: 1.0}
+	inst = &SystemInstance{State: universe.HydrateStarSystem(star, nil), TimeScale: 1.0}
 	w.systems[sysID] = inst
+	if star.Security == catalog.SecurityDeepVoid {
+		w.placeDeepLocked(inst)
+	}
 	w.placeColonyLocked(inst)
 	return inst
 }
@@ -676,6 +691,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
 	}
@@ -809,7 +825,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		MaxFuel:            ship.FuelCapacity(),
 		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
 		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,
-		HazardRating:       shield.HazardRating + hull.InnateHazardRating,
+		HazardRating:       ship.HazardRating(),
 		MiningYieldPerSec:  miningYield * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
 		MiningRange:        miningRange * tune(p, "miningRange"),
 		Guns:               guns,
@@ -1107,6 +1123,7 @@ func (w *World) Step(dt float64) {
 		w.balanceEconomyLocked()
 		w.closeUnusedStationsLocked()
 		w.dropGroundLocked()
+		w.growDeepLocked()
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
@@ -1480,8 +1497,12 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					return
 				}
 				inst.State.Beams = append(inst.State.Beams, catalog.BeamEffect{Kind: "mining", X1: p.X, Y1: p.Y, X2: ast.X, Y2: ast.Y, Color: res.Color})
-				w.raiseAmbushRiskLocked(ps, inst.State.Star, dt)
-				p.MiningRemainder += stats.MiningYieldPerSec * dt
+				risk := dt
+				if res.Hidden {
+					risk *= catalog.Rules.DeepVeins.AmbushMult
+				}
+				w.raiseAmbushRiskLocked(ps, inst.State.Star, risk)
+				p.MiningRemainder += stats.MiningYieldPerSec * miningSpeed(ast.ResourceID) * dt
 				whole := int(math.Floor(p.MiningRemainder))
 				if whole >= 1 {
 					p.MiningRemainder -= float64(whole)
@@ -1556,6 +1577,9 @@ func (w *World) mineAsteroidLocked(ps *PlayerSession, inst *SystemInstance, i, u
 	inst.beltFull = false
 	ps.Player.Cargo[ast.ResourceID] += units
 	w.recordLedger(context.Background(), "mine", moveEntries("world:belt", "player:"+ps.ID, string(ast.ResourceID), int64(units)))
+	if catalog.Resources[ast.ResourceID].Hidden {
+		w.deepMinedLocked(ps, ast.ID, units)
+	}
 	per, before := catalog.Rules.Research.OrePerData, ps.StatsTracker.OreMined
 	ps.StatsTracker.OreMined += units
 	w.addDataLocked(ps, catalog.ResourceDataIndustrial, (before+units)/per-before/per, "world:belt")

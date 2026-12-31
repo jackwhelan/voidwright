@@ -38,7 +38,9 @@ function climb(stars: readonly StarSystemDef[], name: string): void {
   };
   build(['drive_t2', 'shield_t2', 'kestrel', 'shield_t3', 'aegis', 'meridian']);
   ores = oresWithin(stars, ship('meridian', 'drive_t2', 'shield_t2'));
-  build([...CRATES.keys()]);
+  // Very rare ore is not on this map. TestVeryRareOreIsInReach in the server's rules looks after it.
+  const wards = Object.values(MODULES).filter((m) => m.slot === 'ward').map((m) => m.id);
+  build([...CRATES.keys()].filter((id) => !wards.includes(id)));
 }
 
 describe('the ladder to tier III', () => {
@@ -60,7 +62,7 @@ describe('the ladder to tier III', () => {
 
   it('sells nothing in a shop that has to be built, and can build all of it', () => {
     const built = [...Object.values(MODULES), ...Object.values(HULLS)].filter((x) => x.builtOnly).map((x) => x.id);
-    expect(built.sort()).toEqual([...Object.values(MODULES).filter((m) => m.tier === 3).map((m) => m.id), 'aegis', 'meridian', 'freighter', 'halberd', 'auger'].sort());
+    expect(built.sort()).toEqual([...Object.values(MODULES).filter((m) => m.tier === 3).map((m) => m.id), 'ward_t2', 'aegis', 'meridian', 'freighter', 'halberd', 'auger'].sort());
     for (const id of built) expect(CRATES.has(id), id).toBe(true);
   });
 });

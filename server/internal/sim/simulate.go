@@ -62,6 +62,7 @@ type SimulateResult struct {
 	// MeridianHours is the same for a Meridian, and Drive3Hours is from there to a tier 3 drive.
 	MeridianHours []float64
 	Drive3Hours   []float64
+	WardHours     [2][]float64 // from there to a Voidglass Ward, and on to a Neutronium Ward
 	RelicsLeft    int
 	RelicsAtStart int
 	RelicsFound   int // relics return, so this can be more than the difference
@@ -100,11 +101,11 @@ func (k simKind) later(stop bool) []simGoal {
 	case k.name == "builder":
 		return farColonies
 	case k.name != "idle owner":
-		return frigates
+		return slices.Concat(wards, frigates)
 	case stop:
 		return nil
 	}
-	return slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, lateUpgrades, frigates)
+	return slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, lateUpgrades, wards, frigates)
 }
 
 // simGoal is one thing a player saves up for.
@@ -129,6 +130,7 @@ var (
 		project("patrol_escorts"), project("damage_types"), project("field_repairs"), project("module_tuning"), project("auxiliary_slot"),
 		project("surface_engineering"), project("hostile_suits"), project("precursor_overdrive"), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
 	}
+	wards    = []simGoal{project("anomaly_mapping"), project("deep_wards"), mod("ward_t2"), mod("ward_t3")}
 	frigates = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
 	// farColonies is what it takes to live with the storms past 60 LY, where a third colony has to go.
 	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian), project("colony_specialisation")}
@@ -158,6 +160,8 @@ type simPlayer struct {
 	playedSec                  float64
 	driveMinutes               float64
 	meridianHours, drive3Hours float64            // playing time when they got each
+	wardHours                  [2]float64         // the same for both wards
+	deepScanned                map[string]float64 // when they last looked for very rare ore from a system
 	saving                     catalog.ResourceID // the crate they are gathering ore for
 	oreAgain                   float64            // when to look for ore again after finding none
 	wish                       *simWish           // what they build next in a colony
@@ -228,7 +232,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		if _, err := w.RegisterNewPlayer(id, id); err != nil {
 			return nil, err
 		}
-		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{},
+		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{}, deepScanned: map[string]float64{},
 			owed: map[string]float64{}, reached: map[string]float64{}, spent: map[string]float64{}}
 		if opts.Plan == nil {
 			b.kind.plan = slices.Concat(b.kind.plan, b.kind.later(opts.Stop))
@@ -386,7 +390,9 @@ func (s *simulation) unload(b *simPlayer) {
 	for _, rid := range slices.Backward(catalog.ResourceOrder) { // the most valuable first
 		if catalog.Resources[rid].Keep {
 			s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
-			s.offerSpare(b, rid)
+			if !catalog.Resources[rid].Hidden {
+				s.offerSpare(b, rid)
+			}
 			continue
 		}
 		if keep := s.reserved(b, rid); keep > 0 {
@@ -760,16 +766,16 @@ func (s *simulation) scan(b *simPlayer) {
 // survivable, through systems where the tank can be filled. It is nil if there is none.
 func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, wanted func(id string) bool) []string {
 	dist, from, done := map[string]float64{catalog.CoreHomeSystemID: 0}, map[string]string{}, map[string]bool{}
-	for {
-		at := ""
-		for _, st := range s.w.starList {
-			if d, ok := dist[st.ID]; ok && !done[st.ID] && (at == "" || d < dist[at]) {
-				at = st.ID
+	edge := []string{catalog.CoreHomeSystemID} // reached but not done, always few
+	for len(edge) > 0 {
+		n := 0
+		for i, id := range edge {
+			if dist[id] < dist[edge[n]] || dist[id] == dist[edge[n]] && id < edge[n] {
+				n = i
 			}
 		}
-		if at == "" {
-			return nil
-		}
+		at := edge[n]
+		edge = slices.Delete(edge, n, n+1)
 		if at != catalog.CoreHomeSystemID && wanted(at) {
 			var route []string
 			for id := at; id != catalog.CoreHomeSystemID; id = from[id] {
@@ -780,17 +786,21 @@ func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, want
 		}
 		done[at] = true
 		here := s.w.stars[at]
-		for _, st := range s.w.starList {
-			leg := starDist(here, st)
-			if done[st.ID] || !b.ps.Charted[st.ID] || leg > stats.JumpRangeLY || st.HazardLevel > stats.HazardRating+1 || s.iceIn(st.ID) < 0 ||
+		s.w.starIndex.Near(here.X, here.Y, stats.JumpRangeLY, func(st catalog.StarSystemDef, leg float64) {
+			if done[st.ID] || !b.ps.Charted[st.ID] || st.HazardLevel > stats.HazardRating+1 || s.iceIn(st.ID) < 0 ||
 				float64(catalog.JumpFuelCost(leg, stats.FuelPerLY, here.ClusterID != st.ClusterID, false)) > stats.MaxFuel {
-				continue
+				return
 			}
-			if d, ok := dist[st.ID]; !ok || dist[at]+leg < d {
+			d, seen := dist[st.ID]
+			if !seen {
+				edge = append(edge, st.ID)
+			}
+			if !seen || dist[at]+leg < d {
 				dist[st.ID], from[st.ID] = dist[at]+leg, at
 			}
-		}
+		})
 	}
+	return nil
 }
 
 // system catches a belt up with the refill the server gives every system each 30 seconds.
@@ -1229,11 +1239,20 @@ func (s *simulation) finish(res *SimulateResult) {
 		if b.meridianHours > 0 && b.drive3Hours > 0 {
 			res.Drive3Hours = append(res.Drive3Hours, b.drive3Hours-b.meridianHours)
 		}
+		since := b.drive3Hours
+		for i, h := range b.wardHours {
+			if h > 0 && since > 0 {
+				res.WardHours[i] = append(res.WardHours[i], h-since)
+			}
+			since = h
+		}
 		wallets[b.kind.name] = append(wallets[b.kind.name], b.ps.Player.Credits)
 	}
 	slices.Sort(res.DriveMinutes)
 	slices.Sort(res.MeridianHours)
 	slices.Sort(res.Drive3Hours)
+	slices.Sort(res.WardHours[0])
+	slices.Sort(res.WardHours[1])
 	for kind, list := range wallets {
 		slices.Sort(list)
 		res.Wealth = append(res.Wealth, SimWealth{kind, len(list), list[len(list)/2]})
@@ -1295,6 +1314,15 @@ func (r *SimulateResult) Print(out io.Writer) {
 		if n := len(r.Drive3Hours); n > 0 {
 			h := math.Round(r.Drive3Hours[n/2]*10) / 10
 			row("From there to a tier 3 drive", fmt.Sprintf("%.1f h", h), "4-6 h", h >= 4 && h <= 6)
+		}
+		for i, step := range []struct {
+			name     string
+			from, to float64
+		}{{"From there to a Voidglass Ward", 8, 15}, {"From there to a Neutronium Ward", 15, 25}} {
+			if n := len(r.WardHours[i]); n > 0 {
+				h := math.Round(r.WardHours[i][n/2]*10) / 10
+				row(fmt.Sprintf("%s (%d pilots)", step.name, n), fmt.Sprintf("%.1f h", h), fmt.Sprintf("%.0f-%.0f h", step.from, step.to), h >= step.from && h <= step.to)
+			}
 		}
 	})
 	fmt.Fprintln(out)

@@ -111,6 +111,7 @@ export const OBJECT_KINDS = [
   'st_core', 'st_reactor', 'st_relay', 'st_vault', 'st_market', 'st_shield', 'st_turret', 'st_shipyard', 'st_lab', 'st_gun',
   'carbon', 'titanite', 'cobalt', 'iridium', 'thorium', 'st_refinery', 'st_assembly',
   'halberd', 'auger',
+  'voidglass', 'chronite', 'neutronium',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -243,6 +244,12 @@ float r=poly(p,18.,.84),g=9.;for(int i=0;i<9;i++){float f=float(i);vec3 d=normal
 vec3 q=p-vec3(-.30,.28,.05);m=U(m,vec2(cz(q,.42,.42)-.03,0.));m=U(m,vec2(length(vec2(length(q.xy)-.45,q.z-.10))-.04,2.));m=U(m,vec2(cz(q-vec3(0,0,.44),.22,.06),1.));m=U(m,vec2(cz(q-vec3(0,0,.50),.13,.03),2.));q=p-vec3(.50,.36,.0);m=U(m,vec2(cz(q,.24,.34)-.02,12.));q=p-vec3(.48,-.42,.0);m=U(m,vec2(bx(q,vec3(.32,.30,.24),.03),1.));m=U(m,vec2(bx(q-vec3(0,0,.25),vec3(.20,.05,.02),.01),2.));m=U(m,vec2(cap(p,vec3(-.62,-.62,.12),vec3(.30,-.62,.12),.07),1.));m=U(m,vec2(cap(p,vec3(-.62,-.44,.12),vec3(.30,-.44,.12),.07),0.));
 #elif K==41
 m=U(m,vec2(bx(p-vec3(0,.30,.04),vec3(.78,.38,.24),.03),0.));float i=clamp(floor(p.x/.5+.5),-1.,1.);m=U(m,vec2(bx(p-vec3(i*.5,.30,.30),vec3(.14,.26,.05),.02),9.));m=U(m,vec2(bx(p-vec3(0,-.46,-.10),vec3(.80,.22,.08),.02),1.));m=U(m,vec2(bx(vec3(p.x,abs(p.y+.46)-.20,p.z),vec3(.76,.02,.02),.01),2.));m=U(m,vec2(bx(p-vec3(i*.5,-.46,.06),vec3(.13,.13,.09),.02),12.));m=U(m,vec2(cap(p,vec3(.25,.05,.34),vec3(.25,-.30,.52),.05),7.));m=U(m,vec2(cap(p,vec3(.25,-.30,.52),vec3(.25,-.46,.28),.04),0.));
+#elif K==44
+m=vec2(poly((p+vec3(0,0,.35))*vec3(1,1,1.5),21.,.68)*.6,14.);for(int i=0;i<5;i++){float f=float(i);vec3 q=p-vec3(cos(f*1.2566)*.34,sin(f*1.2566)*.34,.12);q.xy=mat2(cos(f*1.2566),sin(f*1.2566),-sin(f*1.2566),cos(f*1.2566))*q.xy;q.xz=mat2(.90,.44,-.44,.90)*q.xz;m=U(m,vec2(bx(q,vec3(.07,.24+.08*h1(f+3.),.62+.16*h1(f)),.01)*.9,7.));}
+#elif K==45
+m=vec2(poly(p,23.,.52)*.9,14.);for(int i=0;i<3;i++){float f=float(i),r=.90-.17*f;vec3 q=p;q.yz=mat2(cos(f*1.1+.3),sin(f*1.1+.3),-sin(f*1.1+.3),cos(f*1.1+.3))*q.yz;q.xz=mat2(cos(f*.9),sin(f*.9),-sin(f*.9),cos(f*.9))*q.xz;m=U(m,vec2(bx(vec3(length(q.xy)-r,q.z,0.),vec3(.035,.07,.1),.01),12.));}for(int i=0;i<4;i++){float f=float(i);vec3 d=vec3(cos(f*1.57+.4),sin(f*1.57+.4),.7);m=U(m,vec2(cry(p,d*.2,d,.52,.13),5.));}
+#elif K==46
+m=vec2(length(p)-.42,12.);float c=9.;for(int i=0;i<6;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+61.),h1(f+65.),h1(f+69.)*.8+.35)-.5);c=min(c,length(p-d*.80)-.34);}m=U(m,vec2(max(max(poly(p,25.,.86),.50-length(p)),-c)*.8,14.));m=U(m,vec2(length(vec2(length(p.xy)-.55,p.z))-.02,2.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}

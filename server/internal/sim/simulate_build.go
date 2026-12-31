@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -41,6 +42,8 @@ func (s *simulation) build(b *simPlayer, g simGoal, crate catalog.ResourceID) (a
 		case g.module == "drive_t3":
 			b.drive3Hours = b.playedSec / 3600
 			b.reach("Drive III")
+		case catalog.Modules[g.module].Slot == catalog.SlotWard:
+			s.fitWard(b, g.module)
 		}
 		return true, false
 	}
@@ -81,6 +84,11 @@ func (s *simulation) reserved(b *simPlayer, rid catalog.ResourceID) int {
 func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bool {
 	if s.now < b.oreAgain || s.broke(b) {
 		return false
+	}
+	for _, rid := range []catalog.ResourceID{catalog.ResourceVoidglass, catalog.ResourceChronite, catalog.ResourceNeutronium} {
+		if short[rid] > 0 {
+			return s.fetchHidden(b, rid, short)
+		}
 	}
 	stats := s.w.computeStats(b.ps)
 	if b.ps.Player.Fuel < 0.95*stats.MaxFuel {
@@ -141,6 +149,119 @@ func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bo
 	}
 	s.goHome(b)
 	if mined == 0 && len(route) == 0 {
+		b.oreAgain = s.now + 1800
+	}
+	return true
+}
+
+// fitWard puts a new ward in the last bay of the pilot's Meridian, the one ship that gets everywhere with it.
+func (s *simulation) fitWard(b *simPlayer, id string) {
+	ship := b.ps.Player.ShipOf(catalog.HullMeridian)
+	if ship == nil {
+		return
+	}
+	s.do(b, "FIT_PART", map[string]any{"shipId": ship.ID, "slot": "bay", "index": len(ship.Bays) - 1, "partId": id})
+	at := 0
+	if id == "ward_t3" {
+		at = 1
+	}
+	b.wardHours[at] = b.playedSec / 3600
+	b.reach(catalog.Modules[id].Name)
+}
+
+// fetchHidden looks for a very rare ore as a pilot with Anomaly Mapping does: they ping from system to system, fly
+// to what they find and mine it. They keep what they come across for the same ward.
+func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map[catalog.ResourceID]int) bool {
+	if s.now < b.oreAgain || s.broke(b) {
+		return false
+	}
+	p := &b.ps.Player
+	if best := p.ShipOf(catalog.HullMeridian); best != nil && best.ID != p.ShipID {
+		s.do(b, "DEPOSIT_GOODS", nil)
+		// It takes over the parts of the ship they flew. The ward stays in its last bay.
+		was := p.Flown()
+		core, mounts, bays := maps.Clone(was.Core), slices.Clone(was.Mounts), slices.Clone(was.Bays)
+		s.do(b, "BOARD_SHIP", map[string]any{"shipId": best.ID})
+		fit := func(slot string, index int, id string) {
+			if id != "" {
+				s.do(b, "FIT_PART", map[string]any{"shipId": best.ID, "slot": slot, "index": index, "partId": id})
+			}
+		}
+		for _, slot := range []catalog.ModuleSlot{catalog.SlotDrive, catalog.SlotShield, catalog.SlotScanner} {
+			fit(string(slot), 0, core[slot])
+		}
+		for i, id := range mounts[:min(len(mounts), len(best.Mounts))] {
+			fit("mount", i, id)
+		}
+		for i, id := range bays[:min(len(bays), len(best.Bays)-1)] {
+			fit("bay", i, id)
+		}
+	}
+	s.do(b, "REFUEL", nil)
+	stats := s.w.computeStats(b.ps)
+	if p.Fuel < 0.95*stats.MaxFuel {
+		return false
+	}
+	b.doing = "very rare ore"
+	safe := func(id string) bool { return s.w.stars[id].HazardLevel <= stats.HazardRating }
+	// The app shows these: systems with readings, or with a vein of this ore that had some left.
+	marked := map[string]bool{}
+	for _, r := range s.w.readingsLocked(b.ps) {
+		old := s.now*1000-float64(r.SeenAtMs) > catalog.Resources[rid].RefillHours*3600_000/2
+		if r.SystemID != "" && (r.Ore == "" || r.Ore == rid && (r.Left > 0 || old && rid != movingOre)) {
+			marked[r.SystemID] = true
+		}
+	}
+	route := s.routeTo(b, stats, func(id string) bool { return safe(id) && marked[id] })
+	if route == nil {
+		// The next place to ping from is half a ping away from the last ones.
+		route = s.routeTo(b, stats, func(id string) bool {
+			if !safe(id) || s.w.stars[id].Security != catalog.SecurityDeepVoid {
+				return false
+			}
+			for other, at := range b.deepScanned {
+				if s.now-at < 7*simDaySec && starDist(s.w.stars[id], s.w.stars[other]) < stats.ScanRangeLY/2 {
+					return false
+				}
+			}
+			return true
+		})
+	}
+	if route == nil {
+		b.oreAgain = s.now + 6*3600
+		return false
+	}
+	for i, id := range route {
+		if !s.jump(b, id) {
+			route = route[:i]
+			break
+		}
+		s.scan(b)
+		b.deepScanned[id] = s.now
+		s.refuelFromIce(b, stats)
+	}
+	inst := s.system(b.ps.CurrentSystemID)
+	for i := len(inst.State.Asteroids) - 1; i >= 0; i-- {
+		a := inst.State.Asteroids[i]
+		units := min(a.Amount, short[a.ResourceID]-p.Cargo[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
+		if units <= 0 {
+			continue
+		}
+		sec := float64(units) / stats.MiningYieldPerSec / miningSpeed(a.ResourceID)
+		if catalog.Resources[a.ResourceID].Hidden {
+			sec += simFightSec // drones come before it is done
+		}
+		b.spend(simApproachSec + sec)
+		s.w.mineAsteroidLocked(b.ps, inst, i, units)
+	}
+	for i := len(route) - 2; i >= 0; i-- {
+		if !s.jump(b, route[i]) {
+			break
+		}
+		s.refuelFromIce(b, stats)
+	}
+	s.goHome(b)
+	if len(route) == 0 {
 		b.oreAgain = s.now + 1800
 	}
 	return true

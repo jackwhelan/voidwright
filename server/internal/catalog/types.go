@@ -19,6 +19,10 @@ const (
 	ResourceHiveCore ResourceID = "hive_core"
 	ResourceCarbon   ResourceID = "carbon"
 	ResourceTitanite ResourceID = "titanite"
+
+	ResourceVoidglass  ResourceID = "voidglass"
+	ResourceChronite   ResourceID = "chronite"
+	ResourceNeutronium ResourceID = "neutronium"
 )
 
 type ModuleSlot string
@@ -31,6 +35,7 @@ const (
 	SlotArmour    ModuleSlot = "armour"
 	SlotBooster   ModuleSlot = "booster"
 	SlotThrusters ModuleSlot = "thrusters"
+	SlotWard      ModuleSlot = "ward"
 	SlotScanner   ModuleSlot = "scanner"
 	SlotShield    ModuleSlot = "shield"
 	SlotMining    ModuleSlot = "mining"
@@ -122,6 +127,8 @@ const (
 	ResearchAutomatedFreight   ResearchID = "automated_freight"
 	ResearchFieldRepairs       ResearchID = "field_repairs"
 	ResearchSurveyProbes       ResearchID = "survey_probes"
+	ResearchAnomalyMapping     ResearchID = "anomaly_mapping"
+	ResearchDeepWards          ResearchID = "deep_wards"
 )
 
 type AutomatedShipRole string
@@ -175,6 +182,9 @@ type ResourceDef struct {
 	FarVein [2]int `json:"farVein,omitempty"`
 	// RefillHours is how long an empty vein takes to grow back. 0 is a few minutes.
 	RefillHours float64 `json:"refillHours,omitempty"`
+	// Hidden ores are not on the map that the seed makes. The server places them with its secret,
+	// in internal/sim/deep_veins.go, and only a pilot in their system can mine them.
+	Hidden bool `json:"hidden,omitempty"`
 }
 
 type HullDef struct {
@@ -540,6 +550,19 @@ type SystemDelta struct {
 type OreReserve struct {
 	Left float64 `json:"left"`
 	Max  float64 `json:"max"`
+}
+
+// DeepReading is what a pilot knows of one very rare vein: a circle it is somewhere in, then its
+// system, and what it is once they have been there.
+type DeepReading struct {
+	ID       string     `json:"id"`
+	X        float64    `json:"x"`
+	Y        float64    `json:"y"`
+	RadiusLY float64    `json:"radiusLY"`             // 0 once the system is known
+	SystemID string     `json:"systemId,omitempty"`   // sent only once it is known
+	Ore      ResourceID `json:"resourceId,omitempty"` // empty until they have been there
+	Left     int        `json:"left"`                 // units there when they last looked
+	SeenAtMs int64      `json:"seenAtMs"`
 }
 
 type ActiveSystemState struct {
@@ -1199,6 +1222,7 @@ type SimStateSnapshot struct {
 	Nests       []HiveNest              `json:"nests"`
 	Board       BountyBoard             `json:"board"`
 	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
+	Readings    []DeepReading           `json:"readings"`       // very rare veins they know of
 	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays
 	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }

@@ -573,6 +573,14 @@
     {"do": "wait", "seconds": 432000},
     {"do": "check", "name": "a colony wears down while its council waits"},
     {"do": "command", "command": {"type": "REPAIR_COLONY", "outpostId": "outpost-1"}},
-    {"do": "check", "name": "a colony repaired"}
+    {"do": "check", "name": "a colony repaired"},
+    {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
+    {"do": "setCargo", "cargo": {"packed_ward_t2": 1}},
+    {"do": "command", "command": {"type": "UNPACK_GEAR", "resourceId": "packed_ward_t2"}},
+    {"do": "command", "command": {"type": "FIT_PART", "shipId": 6, "slot": "bay", "index": 2, "partId": "ward_t2"}},
+    {"do": "check", "name": "a ward fitted"},
+    {"do": "goto", "systemId": "cell_-3_0-3", "stationId": null},
+    {"do": "command", "command": {"type": "SCAN_DEEP_SPACE"}},
+    {"do": "check", "name": "unusual readings"}
   ]
 }

@@ -84,6 +84,7 @@ function renderDeleteAccountHtml(st: MpUiState, session: SavedSession): string {
 const TEST_TOOLS: [TestTool, string, string][] = [
   ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map and 1,000 of each good here'],
   ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
+  ['veins', 'Find very rare ore', 'Marks the nearest vein of Voidglass, Chronite and Neutronium on your map, as a ping would'],
   ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
   ['repair', 'Repair and refuel', 'Works anywhere'],
   ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],

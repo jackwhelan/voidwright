@@ -68,6 +68,7 @@ func (w *World) SetSurfaceSecret(secret string) {
 	defer w.mu.Unlock()
 	w.surfaceSecret = secret
 	w.planets = make(map[string]*planetData)
+	w.deep = nil
 }
 
 // surfaceSeed falls back to solo's seed when there is no secret.

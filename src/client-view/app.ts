@@ -1,3 +1,4 @@
+import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
 import { CombatControls } from './combat-controls';
@@ -527,6 +528,22 @@ export class VoidwrightApp {
       box = panel.querySelector<HTMLElement>('.vw-star-list')!;
     }
     return box;
+  }
+
+  /** Shows a vein on the map: its system, or the whole circle it is in. */
+  private bindReadings(panel: HTMLElement, snap: SimStateSnapshot): void {
+    panel.querySelectorAll<HTMLButtonElement>('[data-reading]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const r = snap.readings?.find((x) => x.id === btn.dataset.reading);
+        if (!r) return;
+        if (r.systemId) this.selectedStarId = r.systemId;
+        else this.cam.mapZoom = Math.min(this.cam.mapZoom, Math.max(0.1, (Math.min(window.innerWidth, window.innerHeight) * 0.35) / r.radiusLY));
+        this.cam.mapX = r.x;
+        this.cam.mapY = r.y;
+        this.closeMobileSheet();
+        this.renderHud(this.transport.getSnapshot(), true);
+      }),
+    );
   }
 
   private starListEnd(more: number, shown: number): string {
@@ -2350,7 +2367,9 @@ export class VoidwrightApp {
       const insWarn = assess.canJump ? getInsuranceWarning(snap, star) : null;
       const confirming = Boolean(insWarn) && this.confirmJumpStarId === star.id;
       const route = this.routeTo(snap);
-      const key = `tap-map:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+      const hazard = hazardWarning(snap, star);
+      const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
+      const key = `tap-map:${snap.stats.hazardRating}:${readingsKey(snap)}:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
       bar.classList.remove('hidden');
       setFabOffset(true);
       if (!force && key === this.lastTapBarKey) return;
@@ -2374,6 +2393,8 @@ export class VoidwrightApp {
           <div>
             <div class="vw-tap-bar-title">${escapeHtml(star.name)}${relayTag} <span class="vw-mono-dim">${escapeHtml(star.clusterName)}</span></div>
             <div class="vw-tap-bar-sub ${assess.canJump ? (assess.hasReturnFuel ? 'text-teal' : 'text-amber') : route ? 'text-amber' : 'text-danger'}">${escapeHtml(subText)}</div>
+            ${deep.map((r) => `<div class="vw-tap-bar-sub" data-testid="deep-reading" style="color:${readingColor(r)}">${escapeHtml(readingText(r))}${r.resourceId ? '' : '. Fly there to see what it is.'}</div>`).join('')}
+            ${hazard ? `<div class="vw-tap-bar-sub" data-testid="hazard-warning"><span class="text-danger">${escapeHtml(hazard)}</span></div>` : ''}
             ${insWarn ? `<div class="vw-tap-bar-sub"><span class="text-danger">${escapeHtml(insWarn.message)}</span></div>` : ''}
           </div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
@@ -2615,13 +2636,13 @@ export class VoidwrightApp {
       if (this.mode === 'archipelago') {
         const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
         const tolls = (snap.multiplayer?.sharedStructures ?? []).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
-        const key = `sh-map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}`;
+        const key = `sh-map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}:${readingsKey(snap)}`;
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;
 
         this.setText('sheet-title', 'Charted Star Systems');
         this.setText('sheet-subtitle', `${snap.chartedSystemIds.size} CHARTED · JUMP ${stats.jumpRangeLY.toFixed(1)} LY`);
-        this.starListBox(body).innerHTML = rows
+        this.starListBox(body).innerHTML = (this.starSearch ? '' : readingsHtml(snap)) + rows
           .map((star) => {
             const isCur = star.id === snap.currentSystemId;
             const assess = assessJumpFromSnapshot(snap, star.id);
@@ -2642,6 +2663,7 @@ export class VoidwrightApp {
               </div>`;
           })
           .join('') + this.starListEnd(more, rows.length);
+        this.bindReadings(body, snap);
         body.querySelectorAll<HTMLButtonElement>('[data-sh-star]').forEach((btn) =>
           btn.addEventListener('click', () => {
             this.selectedStarId = btn.dataset.shStar!;
@@ -2707,7 +2729,8 @@ export class VoidwrightApp {
       }
       for (const ast of sys.asteroids) {
         const res = RESOURCES[ast.resourceId];
-        items.push({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, icon: ast.resourceId, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
+        // Very rare ore comes first, as nobody flies there for anything else.
+        items[res.hidden ? 'unshift' : 'push']({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, icon: ast.resourceId, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
       }
 
       body.innerHTML = items
@@ -2844,26 +2867,28 @@ export class VoidwrightApp {
       const trait = star.trait ? TRAIT_INFO[star.trait] : null;
       const note = landmarkNote(snap, star.id);
       const nebula = landmarksIn(snap).clouded.get(star.id);
-      const key = `map:${star.id}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
+      const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
+      const key = `map:${star.id}:${snap.stats.hazardRating}:${readingsKey(snap)}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
       this.setText('inspector-heading', 'STAR NAVIGATION');
       this.setText('inspector-sub', star.clusterName.toUpperCase());
-      const hazardSafe = snap.stats.hazardRating >= star.hazardLevel;
+      const hazard = hazardWarning(snap, star);
       const etaStr = star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
 
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(star.name)}${assess.isRelayLinked ? ' <span class="vw-badge badge-safe">RELAY</span>' : ''}</div>
         ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
         ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
+        ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
         ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: pings reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">DIST FROM CORE</div>${star.distanceLY.toFixed(1)} LY</div>
           <div data-testid="planet-count"><div class="vw-kv-label">PLANETS</div>${snap.chartedSystemIds.has(star.id) ? planetCount(star) : 'Not charted'}</div>
           <div><div class="vw-kv-label">JUMP DIST</div>${assess.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">HAZARD</div><span class="${hazardSafe ? 'text-success' : 'text-danger'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
+          <div><div class="vw-kv-label">HAZARD</div><span class="${hazard ? 'text-danger' : 'text-success'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
           <div><div class="vw-kv-label">FUEL COST</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
           <div><div class="vw-kv-label">EST. TRANSIT</div><span class="text-teal">${etaStr}</span></div>
           <div><div class="vw-kv-label">CROSSING</div>${assess.hullCost > 0 ? 'Black Hole' : assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
@@ -2885,6 +2910,7 @@ export class VoidwrightApp {
                   ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring Deuterium Ice for return trip.</p>`
                   : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
         }
+        ${hazard ? `<p class="vw-muted-note text-danger" data-testid="hazard-warning">${escapeHtml(hazard)}</p>` : ''}
         ${insWarn ? `<p class="vw-muted-note" data-testid="insurance-warning"><span class="text-danger">${escapeHtml(insWarn.message)}</span></p>` : ''}
         <div class="vw-action-row">
           ${
@@ -3175,14 +3201,14 @@ export class VoidwrightApp {
 
     if (this.mode === 'archipelago') {
       const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
-      const key = `map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${snap.relayLinks.length}`;
+      const key = `map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${snap.relayLinks.length}:${readingsKey(snap)}`;
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
 
       this.setText('contacts-heading', 'CHARTED SYSTEMS');
       this.setText('contacts-count', `${snap.chartedSystemIds.size}`);
       const here = snap.activeSystem.star;
-      this.starListBox(container).innerHTML = rows
+      this.starListBox(container).innerHTML = (this.starSearch ? '' : readingsHtml(snap)) + rows
         .map((star) => {
           const isCur = star.id === snap.currentSystemId;
           const isSel = star.id === this.selectedStarId;
@@ -3197,6 +3223,7 @@ export class VoidwrightApp {
             </button>`;
         })
         .join('') + this.starListEnd(more, rows.length);
+      this.bindReadings(container, snap);
       container.querySelectorAll<HTMLButtonElement>('[data-star-id]').forEach((btn) =>
         btn.addEventListener('click', () => {
           this.selectedStarId = btn.dataset.starId!;
@@ -3250,7 +3277,7 @@ export class VoidwrightApp {
     for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
     for (const ast of sys.asteroids) {
       const res = RESOURCES[ast.resourceId];
-      rows.push({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, icon: ast.resourceId, meta: res.shortName, action: 'mine' });
+      rows[res.hidden ? 'unshift' : 'push']({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, icon: ast.resourceId, meta: res.shortName, action: 'mine' });
     }
 
     this.setText('contacts-count', `${rows.length}`);
