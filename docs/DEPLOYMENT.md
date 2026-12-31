@@ -316,7 +316,7 @@ docker compose exec voidwright-server /app/voidwright-server reports
 | `close-report <report>` | Nothing was wrong. It also closes the other reports about the same thing |
 | `remove-chat <message>` | Takes a message away from everyone |
 | `rename-station <station> [name]` | A plain name, or the one you give |
-| `rename-contract <contract>` | A plain title, such as "HAUL Contract" |
+| `rename-contract <contract>` | A plain title, such as "SUPPLY Contract". Haul jobs always have one |
 | `rename-pilot <callsign>` | They become `Pilot-` and a number, and may choose another callsign once. Until then, the old one still signs them in |
 | `mute <callsign> <hours\|off>` | Keeps a pilot out of chat, for up to 8,760 hours (a year) |
 | `ban <callsign> <hours\|forever\|off> [reason]` | Keeps a pilot out of the game. **They see the reason**, which can be 60 characters long |

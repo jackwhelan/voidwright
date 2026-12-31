@@ -1191,7 +1191,8 @@ export interface TradeDay {
 
 export interface ContractItem {
   id: string;
-  kind: 'haul' | 'bounty' | 'chart' | 'escort';
+  /** 'haul' asks for goods to be supplied. 'move' moves goods of the issuer. */
+  kind: 'haul' | 'bounty' | 'chart' | 'escort' | 'move';
   issuerId: string;
   issuerCallsign: string;
   assigneeId: string | null;
@@ -1205,6 +1206,45 @@ export interface ContractItem {
   status: 'open' | 'accepted' | 'completed' | 'cancelled';
   title: string;
   createdAtMs: number;
+  /** Of a 'move', like the rest. */
+  loaded?: number;
+  delivered?: number;
+  dueAtMs?: number;
+  provenOnly?: boolean;
+  assigneeRecord?: HaulRecord;
+}
+
+export interface HaulRecord {
+  done: number;
+  missed: number;
+}
+
+/** A job to move goods between two NPC colonies. */
+export interface HaulJob {
+  id: string;
+  fromSystemId: string;
+  toSystemId: string;
+  /** Names of the colonies. */
+  from: string;
+  to: string;
+  resourceId: ResourceId;
+  quantity: number;
+  loaded: number;
+  delivered: number;
+  rewardCredits: number;
+  /** Once it is taken. */
+  dueAtMs?: number;
+}
+
+export interface HaulView {
+  /** The jobs at the station where the pilot is docked. */
+  offers: HaulJob[];
+  taken: HaulJob[];
+  record: HaulRecord;
+  proven: boolean;
+  atOnce: number;
+  /** Colonies give the pilot no jobs until then. */
+  barredUntilMs?: number;
 }
 
 export interface BlueprintCopy {
@@ -1379,6 +1419,8 @@ export interface SimStateSnapshot {
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
   board: BountyBoard;
+  /** Missing on a server older than haul jobs. */
+  hauls?: HaulView;
   /** The very rare veins the player knows of. Older servers do not send them. */
   readings?: DeepReading[];
   multiplayer?: MultiplayerSnapshotExt;
@@ -1398,6 +1440,11 @@ export type SimCommand =
   | { type: 'WAKE_NEST' }
   /** Hands over everything in the hold that the dead relay here still needs. */
   | { type: 'REPAIR_RELAY' }
+  | { type: 'TAKE_HAUL'; jobId: string }
+  /** The next three are for jobs of colonies and of players. A player's job is named by its contract id. */
+  | { type: 'LOAD_HAUL'; jobId: string }
+  | { type: 'DELIVER_HAUL'; jobId: string }
+  | { type: 'DROP_HAUL'; jobId: string }
   | { type: 'TRADER_FUEL' }
   | { type: 'TRADER_REPAIR' }
   /** The goods are named as well, because the offers change at midnight. */
@@ -1503,6 +1550,7 @@ export type MultiplayerCommand =
       quantity?: number;
       title: string;
     }
+  | { type: 'CREATE_CONTRACT'; kind: 'move'; fromSystemId: string; targetSystemId: string; resourceId: ResourceId; quantity: number; rewardCredits: number; provenOnly?: boolean }
   | { type: 'ACCEPT_CONTRACT'; contractId: string }
   | { type: 'COMPLETE_CONTRACT'; contractId: string }
   | { type: 'CANCEL_CONTRACT'; contractId: string }

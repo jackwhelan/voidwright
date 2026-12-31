@@ -198,6 +198,8 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - Together they pay you up to **2,500 cr a day**. The day starts at midnight UTC.
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
+**They pay for transport.** Stations have [jobs](hauling.md) to bring goods from one colony to another. The pay comes out of the same 2,500 cr.
+
 **Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three and [Maintenance Parts](#condition-and-maintenance), at twice what they are worth. That helps a first colony along, but making your own is much cheaper.
 
 **They grow when pilots supply them.** Each makes half of what its people use. Sell it some of everything it wants, and the other half is covered: its card shows how many days each supply will last, up to 7 at a time.
@@ -206,7 +208,8 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - **After 14 supplied days** in a stage, and with 60% of the people its stage can have, it moves up: Settlement, Town, City. Each stage wants more kinds of supplies, and more of them. One pilot can keep a Town going, but a full City uses more than they buy from one pilot in a day.
 - **Your name goes on it.** The colony names up to 5 pilots as founders of its new stage: those who brought the most, each at least a tenth of the total by worth. It pays nothing extra.
 - **When something runs out,** it loses 1% of its people a day, but never falls below the size it had when pilots first supplied it, and never goes down a stage. One that nobody supplies stays as it is.
-- Goods that you bought from a colony don't count when you sell them back to it.
+- Supplies that you bring for a [haul job](hauling.md#jobs-from-colonies) count in full, also towards your name. The colony you took them from loses nothing.
+- Goods that you bought from a colony, or loaded there for a job, don't count when you sell them back to it.
 - **Colonies that players had** work the same way. One that declared itself independent keeps at least half its people. One whose owner deleted their account has no such protection: it closes when it is down to 100 people, and its land is free again.
 
 ## What more colonies cost

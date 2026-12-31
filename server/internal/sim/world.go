@@ -47,6 +47,8 @@ type PlayerSession struct {
 	Warehouses        map[string]map[catalog.ResourceID]int // system ID -> goods
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
 	NPCTrade          npcTrade
+	Haul              haulState
+	offers            haulOffers     // as last worked out
 	boughtFrom        map[string]int // of what an NPC colony sold them, by colony and supply, to not count when it goes back
 	UpkeepAccum       float64        // seconds since AI ships were last paid for
 	FleetUnpaid       bool
@@ -457,7 +459,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.ExchangeAllowance != nil {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
-				ps.NPCTrade = saved.NPCTrade
+				ps.NPCTrade, ps.Haul = saved.NPCTrade, saved.Haul
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 				ps.LossWaitSec = saved.LossWaitSec
@@ -480,6 +482,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	}
 	for id, ms := range savedAt {
 		w.catchUpTimersLocked(w.players[id], ms)
+	}
+	for _, ps := range w.players {
+		w.showRecordLocked(ps)
 	}
 	w.upgradeOrdersLocked(ctx)
 	return w.loadHistory(ctx)
@@ -505,6 +510,7 @@ type persistedPlayerState struct {
 	Warehouses        map[string]map[catalog.ResourceID]int `json:"warehouses,omitempty"`
 	ExchangeAllowance *float64                              `json:"exchangeAllowance,omitempty"` // nil in saves from before allowances
 	NPCTrade          npcTrade                              `json:"npcTrade,omitzero"`
+	Haul              haulState                             `json:"haul"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
@@ -752,6 +758,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Warehouses:        ps.Warehouses,
 		ExchangeAllowance: &ps.ExchangeAllowance,
 		NPCTrade:          ps.NPCTrade,
+		Haul:              ps.Haul,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
 		HoldingsAccum:     ps.HoldingsAccum,
@@ -1232,6 +1239,7 @@ func (w *World) Step(dt float64) {
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {
 		w.minuteAccum = 0
 		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
+		w.expireHaulsLocked(context.Background())
 		w.returnRelicLocked(60, rand.Float64())
 		w.returnDronesLocked(60, rand.Float64)
 		w.balanceEconomyLocked()
