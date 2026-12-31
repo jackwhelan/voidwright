@@ -776,7 +776,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 
 	return catalog.ComputedShipStats{
 		MaxHull:            math.Round((hull.MaxHull + bays.Hull) * tune(p, "maxHull")),
-		MaxShield:          (shield.ShieldMax + bays.Shield) * tune(p, "maxShield"),
+		MaxShield:          (shield.ShieldMax*hull.ShieldMult + bays.Shield) * tune(p, "maxShield"),
 		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
 		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed"),
 		TurnRate:           hull.TurnRate * bays.Turn,

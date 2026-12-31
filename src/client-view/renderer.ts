@@ -63,6 +63,8 @@ const PLANET_DRAW_SCALE = RULES.map.planetSize;
 const STAR_DRAW_SCALE = 2.8;
 /** World units to one of the picture shaders', for ships and for a drone of radius 16. */
 const SHIP_UNIT = 15;
+/** How long a ship is, against the 39 of the small ones. */
+const sizeOf = (hullId: HullId): number => (HULLS[hullId]?.length ?? 39) / 39;
 /** Ships are drawn larger than that inside the jump tunnel, where nothing gives a scale. */
 const TUNNEL_SHIP_UNIT = 19;
 const DRONE_UNIT = 13;
@@ -734,7 +736,7 @@ export class TacticalRenderer {
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
         this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '');
-        this.drawLabel(peer.x, peer.y - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
+        this.drawLabel(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -1860,10 +1862,10 @@ export class TacticalRenderer {
       ctx.strokeStyle = p.overheated || p.weaponHeat > 0.75 ? '#e05a4f' : '#e5a445';
       ctx.lineWidth = 4 / zoom;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
+      ctx.arc(p.x, p.y, 29 * sizeOf(p.hullId), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.weaponHeat);
       ctx.stroke();
     }
-    let line = 44;
+    let line = 44 * sizeOf(p.hullId);
     const say = (text: string, col: string) => {
       this.drawLabel(p.x, p.y + line, text, col, zoom);
       line += 16 / zoom;
@@ -2075,23 +2077,25 @@ export class TacticalRenderer {
     ctx.translate(x, y);
     ctx.rotate(angle);
 
-    this.drawMarker(0, 0, 0, SHIP_UNIT, color, zoom);
+    const size = sizeOf(hullId);
+    const unit = SHIP_UNIT * size;
+    this.drawMarker(0, 0, 0, unit, color, zoom);
 
     const lit = this.art.works;
     if (lit && speed > 18) {
-      const r = 7 + Math.min(7, speed * 0.04);
+      const r = (7 + Math.min(7, speed * 0.04)) * size;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(this.art.glow(color), -13 - r * 1.5, -r * 0.7, r * 3, r * 1.4);
+      ctx.drawImage(this.art.glow(color), -13 * size - r * 1.5, -r * 0.7, r * 3, r * 1.4);
       ctx.restore();
     }
     ctx.rotate(-angle);
-    if (this.picture(hullId, 0, 0, SHIP_UNIT, angle, color, zoom, 0, damage, look)) {
+    if (this.picture(hullId, 0, 0, unit, angle, color, zoom, 0, damage, look)) {
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
         ctx.lineWidth = 1.2 / zoom;
         ctx.beginPath();
-        ctx.arc(0, 0, SHIP_UNIT * 1.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, unit * 1.5, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -2101,12 +2105,12 @@ export class TacticalRenderer {
 
     // Thruster exhaust flame when moving
     if (speed > 18) {
-      const flameLen = Math.min(20, 6 + speed * 0.06);
+      const flameLen = Math.min(20, 6 + speed * 0.06) * size;
       ctx.fillStyle = 'rgba(76, 201, 192, 0.72)';
       ctx.beginPath();
-      ctx.moveTo(-10, -3.5);
-      ctx.lineTo(-10 - flameLen, 0);
-      ctx.lineTo(-10, 3.5);
+      ctx.moveTo(-10 * size, -3.5 * size);
+      ctx.lineTo(-10 * size - flameLen, 0);
+      ctx.lineTo(-10 * size, 3.5 * size);
       ctx.closePath();
       ctx.fill();
     }
@@ -2116,14 +2120,14 @@ export class TacticalRenderer {
     ctx.strokeStyle = '#e6edf3';
     ctx.lineWidth = 1.8 / zoom;
     ctx.beginPath();
-    traceShip(ctx, hullId, SHIP_UNIT);
+    traceShip(ctx, hullId, unit);
     ctx.fill();
     ctx.stroke();
 
     // Subtle cockpit / accent mark
     ctx.fillStyle = '#4cc9c0';
     ctx.beginPath();
-    ctx.arc(4, 0, 2.5, 0, Math.PI * 2);
+    ctx.arc(4 * size, 0, 2.5 * size, 0, Math.PI * 2);
     ctx.fill();
 
     // Shield faint ring
@@ -2131,7 +2135,7 @@ export class TacticalRenderer {
       ctx.strokeStyle = `rgba(76, 201, 192, ${0.14 + shieldPct * 0.25})`;
       ctx.lineWidth = 1.2 / zoom;
       ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.arc(0, 0, 21 * size, 0, Math.PI * 2);
       ctx.stroke();
     }
 

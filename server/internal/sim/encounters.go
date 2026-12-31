@@ -382,7 +382,7 @@ func (w *World) stepCallsLocked(inst *SystemInstance, dt float64) {
 	rng := prng.NewSeededRng(prng.HashCoords(inst.State.Star.Seed, c.number, int32(c.Wave), distressSalt))
 	choices := d.Levels[c.Hazard-1].Waves[c.Wave-1]
 	group := slices.Clone(choices[rng.Int(0, len(choices)-1)])
-	for range min(len(pilots)-1, d.MaxExtra) {
+	for range min(int(strengthOfAll(pilots)-1), d.MaxExtra) {
 		group = append(group, d.ExtraDrone)
 	}
 	from, dist := rng.Range(0, math.Pi*2), 0.0

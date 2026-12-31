@@ -1427,7 +1427,7 @@ export class VoidwrightApp {
   private fitCombatView(snap: SimStateSnapshot, k: number): void {
     if (this.combat.active && this.zoomBeforeCombat === null) {
       const { width, height } = this.renderer.getSize();
-      const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40);
+      const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40 + (HULLS[snap.player.hullId]?.hitLine ?? 0));
       this.zoomBeforeCombat = this.cam.sysZoom;
       this.zoomTarget = Math.max(0.5, Math.min(this.cam.sysZoom, fit));
     } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
