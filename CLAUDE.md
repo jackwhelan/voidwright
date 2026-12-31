@@ -7,4 +7,4 @@
 - `src/sim-core/` is only what the client works out itself: the galaxy from its seed, and previews of prices, routes and ship stats. When you change one of those formulas in Go, change it there too. `tests/parity.test.ts` fails if they differ.
 - Extend the scenario in `server/internal/sim/testdata/` with new rules. After changing a rule on purpose, record its results with `go test ./internal/sim -run TestRecordedResults -update` in `server/`, and check what differs.
 - Commands and messages between client and server are described in `docs/PROTOCOL.md`.
-- Checks: `npm test` and `npm run build`, then `go vet ./...` and `go test ./...` in `server/`.
+- Checks: `npm test` and `npm run build`, then `npm run test:browser` after changes to offline play or its save, then `go vet ./...` and `go test ./...` in `server/`.

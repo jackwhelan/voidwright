@@ -8,12 +8,14 @@ const CORE_ASSETS = [
   './icons/icon-maskable-512.png',
 ];
 const BUILD_ASSETS = [];
+// Changes with every build, so that browsers notice one in which only the offline rules differ.
+const BUILD = '';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll([...CORE_ASSETS, ...BUILD_ASSETS]))
+      .then((cache) => cache.addAll([...CORE_ASSETS, ...BUILD_ASSETS].map((url) => new Request(url, { cache: 'no-cache' }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -22,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('voidwright-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
