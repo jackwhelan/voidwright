@@ -28,6 +28,9 @@ describe('places on a turning planet', () => {
       expect(onDisc(around, up, turned + Math.PI).z).toBeCloseTo(-at.z);
     }
     expect(onDisc(0, 1.2, 0).y).toBeLessThan(0); // north is up
+    const facing = -Math.PI / 2;
+    expect(onDisc(facing, 0, 0).z).toBeCloseTo(1);
+    expect(onDisc(facing + 0.5, 0, 0).x).toBeGreaterThan(0); // east is to the right, as on the ground map
   });
 });
 
