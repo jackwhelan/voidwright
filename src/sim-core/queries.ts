@@ -181,7 +181,7 @@ export function computeShipStats(
     maxSpeed: hull.baseSpeed * bays.speed * tuned('maxSpeed'),
     turnRate: hull.turnRate * bays.turn,
     cargoCapacity: Math.round((hull.cargoCapacity + bays.cargo) * tuned('cargo')),
-    maxFuel: fuel || MODULES.tank_t1.fuelCapacity!,
+    maxFuel: Math.max(fuel, MODULES.tank_t1.fuelCapacity!),
     jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
     scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,

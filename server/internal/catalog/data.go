@@ -445,7 +445,7 @@ func validate() error {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
-		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.Pilots < 1 || h.ShieldMult <= 0 {
+		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.ShieldMult <= 0 {
 			return fmt.Errorf("hull %q has a bad length, outline, pilot count or shield", id)
 		}
 		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots

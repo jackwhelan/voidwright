@@ -11,7 +11,7 @@ import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '.
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import { lookOf, traceShip } from './art/ship-hulls';
+import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
@@ -63,8 +63,6 @@ const PLANET_DRAW_SCALE = RULES.map.planetSize;
 const STAR_DRAW_SCALE = 2.8;
 /** World units to one of the picture shaders', for ships and for a drone of radius 16. */
 const SHIP_UNIT = 15;
-/** How long a ship is, against the 39 of the small ones. */
-const sizeOf = (hullId: HullId): number => (HULLS[hullId]?.length ?? 39) / 39;
 /** Ships are drawn larger than that inside the jump tunnel, where nothing gives a scale. */
 const TUNNEL_SHIP_UNIT = 19;
 const DRONE_UNIT = 13;
@@ -481,7 +479,7 @@ export class TacticalRenderer {
     ctx.closePath();
     ctx.fill();
 
-    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)));
+    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)), 1);
     ctx.restore();
 
     this.flashOnEntry(now);
@@ -2069,6 +2067,7 @@ export class TacticalRenderer {
     color = '#4cc9c0',
     damage = 0,
     look = '',
+    size = sizeOf(hullId),
   ): void {
     // A newer server may know ships that this version does not.
     if (!HULLS[hullId]) [hullId, look] = ['vesper', ''];
@@ -2077,7 +2076,6 @@ export class TacticalRenderer {
     ctx.translate(x, y);
     ctx.rotate(angle);
 
-    const size = sizeOf(hullId);
     const unit = SHIP_UNIT * size;
     this.drawMarker(0, 0, 0, unit, color, zoom);
 
