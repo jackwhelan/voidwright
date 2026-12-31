@@ -35,6 +35,7 @@ const (
 	simLaserUnits     = 5
 	simFightSec       = 90 // clearing the drones around a derelict
 	simRelicPrice     = 1500
+	simPocketMoney    = 3000 // credits for fuel, tolls and fees
 	simHomeDock       = "station-cradle-exchange"
 )
 
@@ -44,6 +45,8 @@ type SimulateOptions struct {
 	Seed    uint32
 	// FleetSize is how many AI ships a player buys before they stop bothering.
 	FleetSize int
+	// Stop has idle owners buy a laser, three projects and AI ships, and then only save. Not with a plan.
+	Stop bool
 	// Run gives another set of dice and other hours of play in the same galaxy.
 	Run int
 	// Plan makes the pilots live by the prices in docs/plans/. Only SimulatePlans sets it, because the rules must match.
@@ -91,6 +94,19 @@ type simKind struct {
 	invest      func(s *simulation, b *simPlayer) bool
 }
 
+// later is what a kind of player goes on to in today's game, after their plan. Planned pilots have aims instead.
+func (k simKind) later(stop bool) []simGoal {
+	switch {
+	case k.name == "builder":
+		return farColonies
+	case k.name != "idle owner":
+		return frigates
+	case stop:
+		return nil
+	}
+	return slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, lateUpgrades, frigates)
+}
+
 // simGoal is one thing a player saves up for.
 type simGoal struct {
 	module   string
@@ -113,7 +129,10 @@ var (
 		project("patrol_escorts"), project("damage_types"), project("field_repairs"), project("module_tuning"), project("auxiliary_slot"),
 		project("surface_engineering"), project("hostile_suits"), project("precursor_overdrive"), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
 	}
-	fleetFirst = []simGoal{project("deposit_analysis"), project("outpost_automation"), project("fleet_ai")}
+	frigates = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
+	// farColonies is what it takes to live with the storms past 60 LY, where a third colony has to go.
+	farColonies = []simGoal{project("explorer_hull_yards"), mod("shield_t3"), project("hostile_suits"), project("extreme_habitats"), hull(catalog.HullMeridian)}
+	fleetFirst  = []simGoal{project("deposit_analysis"), project("outpost_automation"), project("fleet_ai")}
 
 	simKinds = map[string]simKind{
 		"miner": {"miner", 2, slices.Concat(
@@ -145,6 +164,7 @@ type simPlayer struct {
 	goal                       int
 	noneInReach                bool    // no relics left that this ship can get to
 	searchAgain                float64 // when to look for relics again after finding none
+	scoutAgain                 float64 // the same for places to build
 	scanned                    map[string]bool
 
 	// Only used with a plan.
@@ -210,7 +230,9 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		}
 		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{},
 			owed: map[string]float64{}, reached: map[string]float64{}, spent: map[string]float64{}}
-		if opts.Plan != nil {
+		if opts.Plan == nil {
+			b.kind.plan = slices.Concat(b.kind.plan, b.kind.later(opts.Stop))
+		} else {
 			b.aim = opts.Plan.aim(i + opts.Run)
 			if b.aim.expand {
 				b.kind.plan = dedupeGoals(slices.Concat(b.kind.plan, []simGoal{project(catalog.ResearchColonyHabitats)}, expeditionKit))
@@ -301,7 +323,7 @@ func (s *simulation) act(b *simPlayer) {
 		return
 	}
 	// Without fuel money an expedition cannot leave, so go and earn some.
-	if s.now >= b.searchAgain && (s.wantsRelics(b) || s.wantsCombatData(b)) && b.ps.Player.Fuel >= 0.95*s.w.computeStats(b.ps).MaxFuel {
+	if !s.broke(b) && s.now >= b.searchAgain && (s.wantsRelics(b) || s.wantsCombatData(b)) && b.ps.Player.Fuel >= 0.95*s.w.computeStats(b.ps).MaxFuel {
 		found := s.expedition(b)
 		b.noneInReach = !found
 		if found {
@@ -330,10 +352,16 @@ func (s *simulation) act(b *simPlayer) {
 	s.mineTrip(b)
 }
 
+// broke is true for a pilot short of credits while the exchange would still pay them for ore. They sell some
+// before they go looking for anything else.
+func (s *simulation) broke(b *simPlayer) bool {
+	return b.ps.Player.Credits < simPocketMoney && b.ps.ExchangeAllowance > simPocketMoney
+}
+
 // fullOfOre is true when the exchange has reached its limit for this player and their
 // warehouse already holds more than it will buy for hours.
 func (s *simulation) fullOfOre(b *simPlayer) bool {
-	return modular.ComputeStorageVolume(b.ps.Warehouses[b.ps.CurrentSystemID]) > catalog.Rules.Market.WarehouseCapacity*b.ps.effect("warehouse")/2
+	return b.ps.ExchangeAllowance < simPocketMoney && modular.ComputeStorageVolume(b.ps.Warehouses[b.ps.CurrentSystemID]) > catalog.Rules.Market.WarehouseCapacity*b.ps.effect("warehouse")/2
 }
 
 func (b *simPlayer) spend(sec float64) { b.busyUntil += sec }
@@ -946,7 +974,11 @@ func (s *simulation) buyMiner(b *simPlayer) bool {
 			best, value = rid, v
 		}
 	}
-	return best != "" && s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, best)
+	if best != "" && s.commission(b, catalog.RoleMiner, catalog.CoreHomeSystemID, best) {
+		return true
+	}
+	// With a full fleet and nothing left on their list, pilots found colonies.
+	return s.opts.Plan == nil && b.goal >= len(b.kind.plan) && !(s.opts.Stop && b.kind.name == "idle owner") && s.growColonies(b)
 }
 
 // growColonies builds outposts across the core, settles and upgrades them, and answers what
@@ -979,17 +1011,59 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 		return true
 	}
 	// More outposts than are free cost more than they dig, so they are only for the next colony.
-	if settles && (b.wish != nil || len(b.ps.Outposts) > b.settled) {
+	if settles && (b.wish != nil || len(b.ps.Outposts) > b.settled || !s.wantsColony(b)) {
 		return false
+	}
+	if settles && !slices.ContainsFunc(s.placesToBuild(b), func(star catalog.StarSystemDef) bool { return s.w.roomForColonyLocked(b.ps, star.ID) == "" }) {
+		return s.scout(b)
 	}
 	return s.deployOutpost(b)
 }
 
-// simMostColonies is where scripted pilots stop, as they have no use for more.
-const simMostColonies = 8
+// wantsColony is false once administration would take more than half of what a pilot can sell in a day.
+func (s *simulation) wantsColony(b *simPlayer) bool {
+	most, perHour := s.w.allowanceLocked()
+	costs := s.w.holdingCostsLocked(b.ps)
+	return (costs.Administration+costs.NextColony)*(b.kind.hoursPerDay+catalog.Rules.Player.OfflineHours) < (most+perHour*b.kind.hoursPerDay)/2
+}
+
+// settles is true for pilots who only build where they can found a colony.
+func (s *simulation) settles(b *simPlayer) bool {
+	return b.kind.name == "builder" || b.goal >= len(b.kind.plan)
+}
 
 func (s *simulation) canSettle(b *simPlayer, op *catalog.OutpostState) bool {
-	return op.Tier != catalog.OutpostTierColony && b.settled < simMostColonies && s.w.roomForColonyLocked(b.ps, op.SystemID) == ""
+	return op.Tier != catalog.OutpostTierColony && s.wantsColony(b) && s.w.roomForColonyLocked(b.ps, op.SystemID) == ""
+}
+
+// scout charts systems further out, to find a place for the next colony along the relays.
+func (s *simulation) scout(b *simPlayer) bool {
+	stats := s.w.computeStats(b.ps)
+	if s.now < b.scoutAgain || s.broke(b) || b.ps.Player.Fuel < 0.95*stats.MaxFuel {
+		return false
+	}
+	route := s.routeTo(b, stats, func(id string) bool { return !b.scanned[id] })
+	if route == nil {
+		b.scoutAgain = s.now + simDaySec
+		return false
+	}
+	b.doing = "scouting"
+	for i, id := range route {
+		if !s.jump(b, id) {
+			route = route[:i]
+			break
+		}
+		s.scan(b)
+		s.refuelFromIce(b, stats)
+	}
+	for i := len(route) - 2; i >= 0; i-- {
+		if !s.jump(b, route[i]) {
+			break
+		}
+		s.refuelFromIce(b, stats)
+	}
+	s.goHome(b)
+	return len(route) > 0
 }
 
 // placesToBuild are the core systems, and those that pilots know along the relays, nearest first.
@@ -1063,7 +1137,7 @@ func (s *simulation) deployOutpost(b *simPlayer) bool {
 		return false
 	}
 	for _, star := range s.placesToBuild(b) {
-		if s.opts.Plan == nil && b.kind.name == "builder" && s.w.roomForColonyLocked(b.ps, star.ID) != "" {
+		if s.opts.Plan == nil && s.settles(b) && s.w.roomForColonyLocked(b.ps, star.ID) != "" {
 			continue
 		}
 		for _, pl := range s.w.ensureSystem(star.ID).State.Planets {
@@ -1156,7 +1230,11 @@ func (r *SimulateResult) WeeklyGrowth() (float64, bool) {
 // Print compares the outcome with the targets in docs/plans/economy.md.
 func (r *SimulateResult) Print(out io.Writer) {
 	rep := r.Report
-	fmt.Fprintf(out, "%d players for %d days, up to %d AI ships each\n\n", r.Options.Players, r.Options.Days, r.Options.FleetSize)
+	stop := ""
+	if r.Options.Stop {
+		stop = ", idle owners stop spending"
+	}
+	fmt.Fprintf(out, "%d players for %d days, up to %d AI ships each%s\n\n", r.Options.Players, r.Options.Days, r.Options.FleetSize, stop)
 	table(out, func(p func(cells ...string)) {
 		p("Measure", "Result", "Target", "")
 		row := func(name, got, target string, ok bool) {
@@ -1168,6 +1246,9 @@ func (r *SimulateResult) Print(out io.Writer) {
 		}
 		if g, ok := r.WeeklyGrowth(); ok {
 			row("Growth in credits, last week", percent(g), "under 5%", g < 0.05)
+		}
+		if g, ok := r.MonthlyGrowth(); ok {
+			row("Growth a week, over 28 days", fmt.Sprintf("%.1f%%", g*100), "under 5%", g < 0.05)
 		}
 		sunk := share(rep.TotalDestroyed(), rep.TotalCreated())
 		row("Credits destroyed vs created", percent(sunk), "70-100%", sunk >= 0.7 && sunk <= 1)
@@ -1209,6 +1290,12 @@ func (r *SimulateResult) Print(out io.Writer) {
 				break
 			}
 			p("From "+reasonName(t.Reason), commas(t.Credits), percent(share(t.Credits, rep.TotalCreated())))
+		}
+		for i, t := range rep.Destroyed {
+			if i == 5 {
+				break
+			}
+			p("Spent on "+reasonName(t.Reason), commas(t.Credits), percent(share(t.Credits, rep.TotalDestroyed())))
 		}
 	})
 	if r.Unexplained != 0 {

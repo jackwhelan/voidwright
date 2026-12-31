@@ -148,9 +148,35 @@ The same 30 days on today's map, before and after the exchange's allowance began
 | Playing time to a tier 2 drive | 46 → 46 min | 67 → 67 min | 113 → 113 min | 45–90 min |
 | Projects finished per player | 9.3 → 9.3 of 26 | 13.8 → 13.8 | 13.8 → 13.8 | |
 
-**The growth target is still missed.** Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
+**The growth target was still missed here.** [Newer runs](#growth-with-everything-in-the-game) meet it. Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
 
 A lower limit was tried with 20 players. At 10% of normal, growth in the last week fell to 24%, still a miss. The allowance swung between 10% and 40%, and a pilot could then sell as little as 2,400 cr of ore at a time. So the limit stays at half, and the rest has to come from more to spend on. [The ledger](ledger.md#the-growth-target) plans that: in its test runs growth stayed under 5% a week while pilots kept expanding, and missed when they stopped.
+
+### Growth with everything in the game
+
+Measured on 31 December 2026, with frigates, cities and supplies in the game. The scripted pilots had three faults that made growth look worse:
+
+- Some ran out of credits and kept fetching ore to build with instead of selling any.
+- None ever wanted a frigate, and idle owners wanted nothing at all after four purchases and their AI ships.
+- None could found a third colony. The third has to stand past 60 LY, and they never charted that far. So the [rising costs of expansion](expansion.md#what-each-further-colony-costs), the main use for wealth, were never tested.
+
+Now they sell when they are short, build both frigates, and go on to found colonies until administration would take half of what they can sell in a day.
+
+Growth a week over the last 28 days, 10 players for 90 days, 4 runs of each:
+
+| Pilots | Growth a week | Credits for each pilot at the end |
+|---|---|---|
+| Before the repair | 2.5 to 10.5% | 100,000 to 270,000 |
+| Repaired, all keep building | **-11.3 to 0.4%**, on target | 15,000 to 57,000 |
+| Repaired, but idle owners (2 of 10) stop spending | **3.2 to 8.8%**, mostly missed | 91,000 to 124,000 |
+
+One run each with 20 players gave -3.4% and 6.3%.
+
+- **The whole rise comes from pilots who stop spending.** Two of ten held about nine tenths of all credits at the end. They also keep the selling limit of everyone else at its lowest.
+- **AI ship upkeep takes out the most credits**, more than twice as much as research. The [ledger](ledger.md#running-costs) wants to lower it from 150 to 60 cr an hour. Measure again before doing that.
+- **The last week alone says little.** With so few credits about, it went from -12 to +83% in runs that differ only by chance. Judge by the 28 days, as the [ledger](ledger.md#the-growth-target) proposes. The first month always grows, because everyone starts with nothing.
+
+To repeat it, run `simulate-economy 10 90`, and `simulate-economy 10 90 stop` for idle owners who stop.
 
 Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
 

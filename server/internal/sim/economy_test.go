@@ -73,16 +73,20 @@ func TestContractCollateralIsNotTrade(t *testing.T) {
 
 // Every credit in a simulated game must be explained by the ledger.
 func TestSimulationAccountsForEveryCredit(t *testing.T) {
-	for _, players := range []int{1, 5} {
-		r, err := Simulate(SimulateOptions{Players: players, Days: 10, Seed: 42077, FleetSize: 5})
+	for _, run := range []struct {
+		players int
+		stop    bool
+	}{{1, false}, {5, false}, {5, true}} {
+		players := run.players
+		r, err := Simulate(SimulateOptions{Players: players, Days: 10, Seed: 42077, FleetSize: 5, Stop: run.stop})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if r.Unexplained != 0 {
 			t.Errorf("%d players: %d credits unexplained", players, r.Unexplained)
 		}
-		// Alone, everything goes into a Meridian first, and AI ships come later.
-		if (players > 1 && r.Days[9].FleetShips == 0) || len(r.MeridianHours) == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 10 {
+		// Ships and research come first, and AI ships later, except for idle owners who want nothing else.
+		if (run.stop && r.Days[9].FleetShips == 0) || len(r.MeridianHours) == 0 || len(r.DriveMinutes) == 0 || r.Report.TotalDestroyed() == 0 || len(r.Days) != 10 {
 			t.Errorf("%d players did not play: %+v", players, r)
 		}
 		if players == 5 && r.RelicsFound == 0 {

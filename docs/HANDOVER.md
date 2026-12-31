@@ -91,7 +91,7 @@ Easily mistaken for decisions, but chosen by Claude:
 
 ## Known problems
 
-- **Growth in credits misses its target** of under 5% a week. The selling limit falls to its lowest by day 12, and players who own everything stop spending. A lower limit was [tried and made things swing](plans/README.md#the-automatic-allowance). The answer planned is more to spend on.
+- **Growth in credits** meets its target of under 5% a week when pilots keep building and expanding, and misses it when some stop spending. [What was measured](plans/README.md#growth-with-everything-in-the-game). An answer for pilots who stop is with Jack: the exchange would buy less from those who hold a lot.
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.

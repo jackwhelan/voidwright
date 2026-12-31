@@ -37,8 +37,10 @@ const usage = `usage:
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
                                                       percentage of normal, or let the server adjust it
-  voidwright-server simulate-economy [players] [days] test the game's economy with scripted players
-                                                      (default 3, 20 and 50 players for 30 days)
+  voidwright-server simulate-economy [players] [days] [stop]
+                                                      test the game's economy with scripted players
+                                                      (default 3, 20 and 50 players for 30 days). With
+                                                      stop, one in five soon buys nothing more
   voidwright-server simulate-plans <scenario|all> [runs]
                                                       test the prices planned in docs/plans/, which the
                                                       game does not have yet (default 3 runs)
@@ -117,12 +119,18 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			percent = nums[0]
 		}
 		return tellServer(baseURL+"/api/admin/allowance", secret, map[string]any{"percent": percent}, out)
-	case args[0] == "simulate-economy" && len(args) <= 3:
+	case args[0] == "simulate-economy" && len(args) <= 4:
+		stop := args[len(args)-1] == "stop"
+		if stop {
+			args = args[:len(args)-1]
+		} else if len(args) == 4 {
+			return errors.New(usage)
+		}
 		nums, err := numbers(args[1:], 0, 30)
 		if err != nil {
 			return err
 		}
-		return simulateEconomy(nums[0], nums[1], out)
+		return simulateEconomy(nums[0], nums[1], stop, out)
 	case args[0] == "simulate-plans" && len(args) <= 3:
 		if len(args) == 2 && args[1] == "governors" {
 			sim.PrintGovernors(out)
@@ -239,7 +247,7 @@ func numbers(args []string, defaults ...int) ([]int, error) {
 }
 
 // simulateEconomy never touches the running server or its database.
-func simulateEconomy(players, days int, out io.Writer) error {
+func simulateEconomy(players, days int, stop bool, out io.Writer) error {
 	sizes := []int{3, 20, 50}
 	if players > 0 {
 		sizes = []int{players}
@@ -251,7 +259,7 @@ func simulateEconomy(players, days int, out io.Writer) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			results[i], errs[i] = sim.Simulate(sim.SimulateOptions{Players: n, Days: days, Seed: catalog.DefaultWorldSeed, FleetSize: 20})
+			results[i], errs[i] = sim.Simulate(sim.SimulateOptions{Players: n, Days: days, Seed: catalog.DefaultWorldSeed, FleetSize: 20, Stop: stop})
 		}()
 	}
 	wg.Wait()
