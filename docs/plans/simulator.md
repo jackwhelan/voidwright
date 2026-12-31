@@ -118,3 +118,4 @@ As each ledger step is built, move its numbers from `simulate_plan.go` to `rules
 - The mining frigate is a shortcut: each load of building ore counts twice. Colonies hand ore straight to a building site, without hauling.
 - Stations, relays, raids on holdings, grand projects and doctrines are left out.
 - Pilots never lose a fight and do not trade crates.
+- The plan cases still charge for wear on the pilot's own ship, which Jack [dropped](wear-and-wards.md#no-wear-on-ships) on 31 December 2026 (`planWearPartsHour` and `planHeavyPartsHour`). Without it, in 3 runs of each case, the flagship took 220 hours instead of 223 (`captain-auger`), and growth a week, over 28 days, was 4.0% instead of 5.6% (`both`) and 6.9% instead of 3.9% (`mixed-extras`). The runs of one case differ by as much as that, so no price was changed. Take the two numbers out with the first [ledger](ledger.md#build-steps) step.

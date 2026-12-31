@@ -8,8 +8,8 @@ import (
 )
 
 type relayToll struct {
-	ownerID   string
-	amount    int64
+	ownerID string
+	amount  int64
 }
 
 // relayTollsLocked lists the tolls due for a relay jump, one per end of the link.

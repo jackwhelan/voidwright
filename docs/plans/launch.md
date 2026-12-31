@@ -24,7 +24,7 @@ Store and legal facts were checked on **30 December 2026** and are linked. They 
 
 | Phase | Before strangers arrive? | Why |
 |---|---|---|
-| **5. Production**, steps 3 and 4 | Yes | Wear and wards give players a reason to keep spending. Growth in credits still misses its target. |
+| **5. Production**, steps 3 and 4 | Yes | Wards, and maintenance parts for AI ships, give players a reason to keep spending. Growth in credits still misses its target. |
 | **Markets**: the [guest gift limit and haul contracts](markets.md#build-steps) | Yes | The limit stops people collecting credits from many guest accounts. Haul contracts give pilots a reason to work for each other. |
 | **5A. Ship building** | Yes | It changes how every ship is stored, and it is what the store pictures will show. |
 | **6. Living colonies** | Yes | It starts a fresh world, for bigger planets and NPC colonies. Strangers must not lose their progress to that. |
@@ -341,7 +341,7 @@ Each stage begins only when the one before has passed.
 | Plan | Needed |
 |---|---|
 | **All** | No forced new world once phase 6 has started its fresh one. Every new text field and stored field listed, for reporting and the privacy policy. New commands must keep the previous app version working. |
-| **Production and economy** | Wear and wards before stage B, and a check that a hundred new pilots at once don't break the markets near Cradle |
+| **Production and economy** | Wards before stage B, and a check that a hundred new pilots at once don't break the markets near Cradle |
 | **Ship building** | How many ships of which size can meet in one system, and what one costs to draw and send. Whether any capital ship comes before launch. |
 | **Living colonies** | New planet sizes, NPC colonies and the fresh world before stage B, their load for the "old world" test, and whether colonies get names. Colony updates spread over the second, and a pilot with 100 colonies sent only what changed. |
 | **Late game** | Everything arrives as an update without a new world. The largest group in a stronghold fight, for the load test. Raids must not punish someone for being asleep, or for having notifications off. |

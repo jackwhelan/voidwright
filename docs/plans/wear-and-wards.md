@@ -1,49 +1,22 @@
-# Plan: wear, wards and the very rare ores
+# Plan: maintenance parts, wards and the very rare ores
 
 [Back to production](production.md). Steps 3 and 4 of phase 5. **Not built.** Both should come before strangers join.
 
 | Status | What |
 |---|---|
-| **Decided by Jack** | Gear wears gently, never below 70%, and never breaks. Wards open hazards 4 and 5. Voidglass, Chronite and Neutronium are mined only by hand, and shared by everyone. |
+| **Decided by Jack** | **Parts on ships never wear out** (31 December 2026). Wards open hazards 4 and 5. Voidglass, Chronite and Neutronium are mined only by hand, and shared by everyone. |
 | **Proposed** | Everything else, with all numbers |
 | **Open** | Nothing that needs Jack |
 
-# Wear
+# Maintenance parts
 
-## What players do, and why
+## No wear on ships
 
-Now and then you press **Service** at a station and your ship is as good as new. It gives builders something everyone always needs, and it makes a well-kept ship feel like your own. It must never strand, kill or nag anyone.
+An earlier plan let the parts of a ship lose up to 30% with use, until the pilot had them serviced. Jack dropped it on 31 December 2026: "I feel like it'd be frustrating as a player". So a fitted part, a spare and a parked ship always work in full, and there is no Service button for parts. Don't bring it back without asking.
 
-## Rules
+AI ships, colonies and raid repairs still use maintenance parts. AI ships take them from your warehouse, colonies from their own reserve, and **Repair now** after a raid from your hold or a warehouse.
 
-- **Tier II parts and above lose 1% for each hour of flying**, down to 70%. Starter parts and hulls never wear.
-- **Flying** means undocked with the game open. A jump counts. Being docked, on a planet, offline or idle for over a minute does not.
-- **Stored parts keep their condition.** Parts in a ship you are not flying do too.
-- **One maintenance part gives back 5%** of one part. Heavy parts of class 4 ships and above need 4.
-
-| Part | What drops, by at most 30% | What never drops |
-|---|---|---|
-| Drive | Charging and jump time get longer, up to 1.43 times | **Range and fuel use** |
-| Scanner | Ping range, but never below your jump range | – |
-| Shield | Strength and recharge | **Hazard rating** |
-| Mining laser | Speed of mining | Range |
-| Weapon, battery | Damage | Range, heat |
-| Shield booster, thrusters | Their bonus | – |
-| Tank, cargo hold, armour, ward | Nothing: they never wear | – |
-
-So a worn ship is slower and weaker, but it always gets home. You see a warning at 80%, after about 20 hours of flying.
-
-## What it costs
-
-| Pilot | Parts an hour | At Cradle's price | Share of income |
-|---|---|---|---|
-| Small ship, 5 worn parts | 1 | 210 cr | 1–2% |
-| Aegis with 4 guns and 3 bay parts | up to 9 | 1,890 cr | about 13% |
-| Rampart with 2 batteries | about 5, or 20 for heavy parts | 4,200 cr | about 30%, too much |
-
-The last row breaks the ship plan's limit of 10 to 25% for running costs, wages included. So **heavy parts lose 0.5% an hour**, half as much, which brings it to about 2,100 cr, or 1,000 with parts you make yourself. The first scripted captain must check it.
-
-## Maintenance parts
+## The part
 
 | | |
 |---|---|
@@ -54,11 +27,7 @@ The last row breaks the ship plan's limit of 10 to 25% for running costs, wages 
 | Size | 1 m³ |
 | Price at Cradle | 210 cr, always in stock. It takes credits out of the game and caps what others can ask. |
 
-The same parts repair raid damage, as the late game plan needs.
-
-**Service** works at any station with a market. It uses parts from your hold, then your warehouse there, then buys the rest from the exchange, and shows the total first. With **Field Repairs** it also works in space, only with parts from your hold and never in a fight.
-
-**Colonies use them too**, 1 a day for every 40 building levels: 1 for a town, 2.7 for a city, half as many again under a demanding governor. See [the ledger](ledger.md#expansion). That makes parts the steady trade for anyone with a Factory.
+**Colonies use them**, 1 a day for every 40 building levels: 1 for a town, 2.7 for a city, half as many again under a demanding governor. See [the ledger](ledger.md#expansion). That makes parts a steady trade for anyone with a Factory. **Raid damage** is repaired with them too, as the [late game plan](late-game.md) says.
 
 ## AI ships
 
@@ -68,27 +37,9 @@ The same parts repair raid damage, as the late game plan needs.
 - Without parts they work at 70% and never stop.
 - While you are away they work for 8 hours, so each uses 2 parts. Keep 24 in the warehouse and 12 ships are covered for a day.
 
-## On a phone
+**Fleet** shows "Parts for 14 hours" and the switch. Solo works the same, and Cradle sells the parts there too.
 
-- **Fitting:** a thin bar under each part, green, amber from 80% and grey at 70%. Tapping a part says what the wear costs you, such as "Shield 312 of 360".
-- **Service** is one button with its price: "Service all: 6 parts, 210 cr". It hides when nothing is worn.
-- One message when a part passes 80%, once until it is serviced. No sound, no badge.
-- **Fleet** shows "Parts for 14 hours" and the switch.
-
-## Solo and server
-
-The same. In solo Cradle sells the parts too.
-
-## Data
-
-- A fitted part gains `wear`, from 0 to 30. Missing means new, so old saves load unchanged.
-- **Spares** are kept by kind and by wear in steps of 5. A part taken off is rounded to **more** wear, never less. Otherwise swapping parts would repair them for free.
-- AI ships gain `serviceLeft` in hours of work.
-- Wear is added once a second, not in every step.
-- Command: `SERVICE_SHIP { partId?, buy }`, and `SET_FLEET_SERVICE { buy }`.
-- Insurance ignores wear: a full service costs far less than any payout, so it is not worth abusing.
-
-If the ship builder's slots come first, wear goes on each part in a slot. If wear comes first, it goes on today's six places and moves along with them. **Proposed: wear after the slots**, to do this once.
+**Data.** AI ships gain `serviceLeft` in hours of work. Command: `SET_FLEET_SERVICE { buy }`.
 
 # Very rare ores
 
@@ -165,9 +116,7 @@ Past 350 LY your ship burns. A ward is the key to the rest of the galaxy: 97 of 
 
 | Step | What, in order | Depends on | Tested by |
 |---|---|---|---|
-| **3a. Wear** | Wear on parts, stats, spares | Ship builder's slots, if they come first | Shared scenario: fly 40 hours, stop at 70%, service. Range, fuel use and hazard rating are the same at 70% and 100%. |
-| **3b. Service** | Maintenance parts, the button, Field Repairs | 3a | Swapping a part 100 times never improves it |
-| **3c. AI ships** | Service hours, buying, the new upkeep | 3b | Eight hours away give the same as eight hours in steps |
+| **3. AI ships** | Maintenance parts, service hours, buying, the new upkeep | – | Eight hours away give the same as eight hours in steps |
 | **4a. Ores** | Placement with the secret, refill times, Neutronium moving | – | Ladder test on 200 secrets. No message holds an ore the pilot hasn't found. |
 | **4b. Hints** | Unusual readings, **Anomaly Mapping** | 4a | A reading always has a cause and never a name |
 | **4c. Wards** | **Deep Wards**, recipes, the place on the ship, map colours | 4a | A Meridian lives in hazard 5 with the second ward and dies without it |
@@ -176,7 +125,6 @@ Each comes with its wiki pages: mining, crafting, ships, fleet, travel and resea
 
 | Check in the simulator | Target |
 |---|---|
-| Wear, as a share of income, for a small ship with one gun | Under 3% |
 | Running costs of a class 4 ship or above | 10–25% |
 | Tier III drive to Voidglass ward | 8–15 hours |
 | Voidglass ward to Neutronium ward | 15–25 hours |
@@ -185,7 +133,6 @@ Each comes with its wiki pages: mining, crafting, ships, fleet, travel and resea
 
 | Risk | Answer |
 |---|---|
-| Wear is a chore | One button, once in 20 hours. If players find it dull, halve the rate before anything else. |
 | Someone writes down where the veins are | Neutronium moves each month. A group that shares a map has earned it. |
 | The search is bad luck | The guarantee above, and hints that reach further with research |
 | A few pilots empty every vein | Mining is by hand and refills in a week. Watch Voidglass prices in the monthly report. |
