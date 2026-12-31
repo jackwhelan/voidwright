@@ -1,6 +1,6 @@
 # Plan: NPC colonies and relays
 
-[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, the [relays](#npc-relays) of step 4 and the [first part of the colonies](#npc-colonies) are built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, the [relays](#npc-relays) of step 4 and the [colonies](#npc-colonies), with their growth, are built.** Numbers are proposals, except where marked as decided.
 
 ## Goals
 
@@ -85,8 +85,8 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 | | Rule |
 |---|---|
 | **Start** | Core: Town, 800 to 1,400 people. Frontier and near Deep Void: Settlement or Town. Further out: Settlement, 150 to 450. |
-| **Need** | They make half of each supply themselves. Pilots can sell them the other half, and up to 5 days of stock. |
-| **Supplied** | They grow 1% a day, up to their stage's limit, and move up a stage after 14 well-supplied days. |
+| **Need** | They make half of each supply themselves. Pilots can sell them the other half, and up to 7 days of stock. |
+| **Supplied** | They grow, up to their stage's limit, and move up a stage after 14 well-supplied days. |
 | **Neglected** | They shrink 1% a day, but never below their starting size. |
 | **Pay** | 120% of a supply's value, falling to 90% as their store fills. |
 | **Sell** | 60 units a day of their main ore at 160% of its value. In the Core and Frontier also life support, food and consumer goods at 200%. |
@@ -97,13 +97,13 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - Medicine and luxuries are never sold by NPCs, so those must come from players.
 - They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
 
-**As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. They [trade supplies](#npc-colonies), and otherwise never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
+**As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. They [trade supplies](#npc-colonies), and those that pilots supply [grow](#growth-as-built). The rest never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
 
 - **Core has 3, not 4**, as Cradle Prime itself is left free for players.
 - **The Free Settlers run those in the Deep Void**, as the Deepway Company is about relays.
 - **Wards are left out**, as they are not in the game yet. A Storm Shield of level 3 is the most.
 - **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
-- **No stores.** They buy whatever a pilot brings, up to the daily limit, and what they pay falls with what that pilot sold that day, not with how full they are. So nobody can fill a colony before others come, and there is nothing to save. They can't run short of anything yet.
+- **They never stop buying.** They buy whatever a pilot brings, up to the daily limit, and what they pay falls with what that pilot sold that day, not with how full they are. So nobody can fill a colony before others come. Only up to 7 days of it counts as stored.
 - **The daily limit also counts towards the exchange's allowance.** The plan wanted it to move with the allowance. This way trade with colonies can never let in more new credits than the exchange already could.
 - **They don't sell ore.**
 - **Their turrets shoot drones**, and leave a wreck only if a pilot helped.
@@ -111,7 +111,22 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 
 In the [simulator](simulator.md), as an upper bound, 10 pilots were given the full 2,500 cr on each day they played, for nothing. Over 4 runs of 30 days, credits grew by between -5 and 1% in the last week, where 4 runs without it gave between 0 and 26%, because the automatic allowance shrank to make up for it. It was 15 to 16% of all new credits, within the 20% this page allows. Real pilots will get less, as they must make and carry the goods.
 
-Left: growth and neglect, weekly deliveries, signs on the map, and the colonies of deleted players.
+### Growth, as built
+
+Built on 31 December 2026, in `server/internal/sim/towns.go`, with its numbers under `growth` in `npcs.json`. Jack decided that they grow up to City, only onto free land, that helpers are named as founders and get no credits, and that a deleted player's colony stays with the NPCs. Claude chose the rest:
+
+- **Growth is 4% a day, not 1%.** At 1%, a Town takes four months to fill, and no pilot would see what their deliveries did. A full City uses about 3,800 cr of supplies a day beyond what it makes, more than the 2,500 cr that one pilot can sell, so it takes two pilots to fill one. A Settlement of 200 becomes a Town in about two weeks, if it never runs out.
+- **A stage needs 14 supplied days and 60% of its people.** Waiting for a full colony would stop those that have little free land.
+- **Supplied means some of everything.** Half a day without one supply is half a day of shrinking, not a new start: the 14 days are added up.
+- **Founders** are up to 5 pilots who brought at least a tenth of the total by worth since the last stage. What a pilot bought from the same colony doesn't count until the server restarts.
+- **A stage is never lost** by shrinking.
+- **They step by the clock**, an hour or more at a time and at most two colonies a second, so 130 of them cost next to nothing. Those that changed are saved together, once a minute at most.
+- **A revolted colony** follows the same rules, so it loses 1% of its people a day unless someone supplies it, down to half. Won back, it returns as it is by then.
+- **A deleted player's colony** closes at 100 people. One of 1,000 takes about 230 days without supplies.
+
+In a test, 38 of 39 colonies that were always supplied became Cities within 240 days, all by the rules players build by.
+
+Left: weekly deliveries of building goods, signs on the map, and selling ore.
 
 ## NPC relays
 
@@ -152,7 +167,7 @@ A neglected colony can throw out its owner and become independent. It then follo
 - **They don't pile up.** A colony taken over closes if it shrinks to 100 people, which frees the land. Unlike placed NPC colonies, it has no starting size to protect it. A revolted one is protected at half its size. A station that nobody has docked at, traded at or passed through for 60 days closes too.
 - **It can't be used to cheat.** Goods and credits are gone, and an NPC pays each player the same limit however many NPCs there are.
 
-Account deletion erases all colonies, and gives stations to the Free Settlers. Stations left ownerless by earlier deletions are handed over when the server starts. Step 6 adds colonies. Both happen in one function, `releaseHoldingsLocked` in `server/internal/sim/moderation.go`.
+**As built:** as in the table. Stations left ownerless by earlier deletions are handed over when the server starts. Both happen in one function, `releaseHoldingsLocked` in `server/internal/sim/moderation.go`.
 
 ## On a phone
 

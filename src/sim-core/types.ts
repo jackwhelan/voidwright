@@ -1323,7 +1323,7 @@ export type SimCommand =
   | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
   | { type: 'PLACE_BUILDING'; outpostId: string; kind: string; hex: number }
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
-  | { type: 'SELL_TO_COLONY'; planetId: string; resourceId: ResourceId; units?: number }
+  | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
   | { type: 'GO_AWAY' | 'COME_BACK' }

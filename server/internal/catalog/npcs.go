@@ -31,6 +31,18 @@ type npcData struct {
 		PaysLeast     float64 `json:"paysLeast"`     // and with the last one of the day
 		SellsAt       float64 `json:"sellsAt"`
 	} `json:"trade"`
+	Growth struct {
+		Imports      float64 `json:"imports"`      // share of what its people use that pilots have to bring
+		StockDays    float64 `json:"stockDays"`    // most that counts as stored
+		GrowPerDay   float64 `json:"growPerDay"`   // with some of everything stored
+		ShrinkPerDay float64 `json:"shrinkPerDay"` // without, but never below what it started with
+		StageDays    float64 `json:"stageDays"`    // supplied before it can reach the next stage,
+		LeastFull    float64 `json:"leastFull"`    // and this share of the people its stage can have
+		RevoltKeeps  float64 `json:"revoltKeeps"`  // share of its people that one which revolted never falls below
+		ClosesAt     float64 `json:"closesAt"`     // people, for one that a deleted player left
+		FounderShare float64 `json:"founderShare"` // of all that was brought for a stage, to be named as a founder of it
+		Founders     int     `json:"founders"`     // at most
+	} `json:"growth"`
 	ColonyPeople   [][2]int `json:"colonyPeople"` // the fewest and most, by stage
 	TollByHazard   []int64  `json:"tollByHazard"`
 	StationDefence []struct {
