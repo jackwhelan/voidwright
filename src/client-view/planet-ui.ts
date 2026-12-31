@@ -506,7 +506,7 @@ export class PlanetScreen {
   /** What people need, what there is of it, and what the ship could unload. */
   private needsHtml(snap: SimStateSnapshot, op: OutpostState): string {
     const here = op.systemId === snap.currentSystemId;
-    const farms = (op.works?.food ?? 0) * staffed(op);
+    const farms = grows(op);
     return needs(op).map((n) => {
       const res = RESOURCES[n.id];
       const store = (op.storage[n.id] ?? 0) + (snap.warehouses[op.systemId]?.[n.id] ?? 0);

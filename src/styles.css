@@ -2675,3 +2675,16 @@ body {
 .vw-goods-pick span { flex: 1; min-width: 0; }
 .vw-goods-pick em { font-style: normal; font-size: 12px; opacity: 0.7; }
 .vw-goods-pick.locked span, .vw-goods-pick.locked .vw-ico { opacity: 0.55; }
+
+.vw-council-choice {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  text-align: left;
+  white-space: normal;
+}
+.vw-council-choice small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.8;
+}

@@ -118,7 +118,7 @@ export const KEEPS: number[] = data.delivery.keeps;
 
 /** Credits an hour to have everything people use bought and sent from Cradle, less what the farms grow. */
 export function getDeliveryCost(op: OutpostState, ly: number): number {
-  const farms = (op.works?.food ?? 0) * staffed(op);
+  const farms = grows(op);
   return needs(op).reduce((sum, n) => sum + Math.max(0, n.perHour - (n.id === 'food' ? farms : 0)) * RESOURCES[n.id].basePrice, 0) * (data.delivery.buysAt + freightShare(ly));
 }
 
@@ -135,6 +135,9 @@ export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: nu
 
 /** The share of jobs that people fill, from 0 to 1. */
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);
+
+/** The Food that farms grow in an hour. */
+export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100);
 
 /** What NPC colonies buy and sell supplies for. */
 export const NPC_TRADE = npcs.trade;

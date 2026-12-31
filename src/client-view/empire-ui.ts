@@ -65,6 +65,10 @@ export interface EmpireUiState {
   scrapShipId: string | null;
   /** The AI ship the fleet form is choosing a new job for. */
   jobShipId: string | null;
+  /** The colony a governor is being chosen for. */
+  hiringFor: string | null;
+  /** The choices made so far in each council, by colony, and the questions they belong to. */
+  council: Record<string, { asked: string; choices: number[] }>;
   fleetRole: AutomatedShipRole;
   fleetHomeId: string;
   fleetTargetId: string;
@@ -82,6 +86,8 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     confirmDecommStructId: null,
     scrapShipId: null,
     jobShipId: null,
+    hiringFor: null,
+    council: {},
     fleetRole: 'miner',
     fleetHomeId: currentSystemId,
     fleetTargetId: currentSystemId,
@@ -185,8 +191,85 @@ function renderDeliveryHtml(op: OutpostState, ly: number, joined: boolean): stri
       plan.buy ? toggle('keep', `Keep at least ${plan.keep.toLocaleString()} cr`, false) : ''}</div>`;
 }
 
+const signed = (n: number, unit = '') => `${n > 0 ? '+' : ''}${n}${unit}`;
+
+/** The choices made so far, unless the governor asks something else by now. -1 is none. */
+function councilChoices(op: OutpostState, st: EmpireUiState): number[] {
+  const agenda = op.governor?.agenda ?? [];
+  const made = st.council[op.id];
+  return agenda.map((_, i) => (made?.asked === String(agenda) ? (made.choices[i] ?? -1) : -1));
+}
+
+/** Who runs the colony, the council that is due, and choosing someone else. */
+function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: EmpireUiState): string {
+  const daySec = snap.holdings.councilDaySec;
+  if (!daySec || op.hex === undefined) return ''; // a server from before governors
+  const id = escapeHtml(op.id);
+  const span = (days: number) => (daySec < 86400 ? `${Number(((days * daySec) / 3600).toFixed(1))} hours of play` : `${days} days`);
+  const g = op.governor;
+  const def = g && GOVERNORS.types.find((t) => t.id === g.type);
+  const ore = mostOre(op);
+  const row = (html: string) => `<div class="vw-mono-dim">${html}</div>`;
+  let html = '';
+  if (g && def) {
+    const left = def.everyDays - g.since;
+    const unrest = def.unrestDays !== undefined && g.since > def.unrestDays;
+    const asleep = def.sleepDays !== undefined && g.since > def.sleepDays;
+    html += row(`${escapeHtml(g.name)}, ${def.name} · <span class="${(op.margin ?? 0) < 0 ? 'text-amber' : 'text-success'}">${signed(op.margin ?? 0, '%')} ore, Food, data and wages</span>`);
+    if (unrest) html += row('<span class="text-danger">Unrest: the mines and Labs have stopped until you hold a council.</span>');
+    else if (asleep) html += row('<span class="text-amber">Nobody moves here until you hold a council.</span>');
+    else if (left < 0 && !def.sleepDays) html += row('<span class="text-amber">The council is late, and the colony earns less for it.</span>');
+    if (left >= 0) html += row(`Council due in ${formatHours(left * daySec)}${g.agenda?.length ? '' : `, and you can hold it from halfway`}${g.missed ? '. This one on time wins back the usual margin' : ''}.`);
+    const agenda = (g.agenda ?? []).map((q) => COUNCILS[q]).filter(Boolean);
+    if (agenda.length > 0 && agenda.length === g.agenda!.length) {
+      const chosen = councilChoices(op, st);
+      const picked = agenda.map((q, i) => q.choices[chosen[i]]).filter(Boolean);
+      const credits = picked.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+      const oreCost = picked.reduce((sum, c) => sum + (c.ore ?? 0), 0);
+      const cost = [credits && `${credits.toLocaleString()} cr`, oreCost && `${oreCost} ${ore.shortName}`].filter(Boolean).join(', ');
+      const short = snap.player.credits < credits || (op.storage[ore.id] ?? 0) < oreCost;
+      html += `<div class="vw-colony-event" data-testid="council"><div class="vw-card-title">Council with ${escapeHtml(g.name)}</div>${agenda.map((q, i) => `
+        <p><strong>${escapeHtml(q.name)}.</strong> ${escapeHtml(q.text)}</p>
+        ${q.choices.map((c, k) => {
+          const price = [c.credits && `${c.credits.toLocaleString()} cr`, c.ore && `${c.ore} ${ore.shortName}`].filter(Boolean).join(', ');
+          const does = [c.morale && `${signed(c.morale)} morale`, c.population && `${signed(c.population, '%')} people`,
+            c.boost && `${signed(c.boost, '%')} mine output for ${span(GOVERNORS.boostDays)}`, c.data && `${signed(c.data)} Survey Data`].filter(Boolean).join(', ');
+          return `<button type="button" class="vw-btn vw-btn-${chosen[i] === k ? 'accent' : 'ghost'} vw-council-choice" aria-pressed="${chosen[i] === k}" data-emp-council="${id}" data-question="${i}" data-choice="${k}">${chosen[i] === k ? '✓ ' : ''}${escapeHtml(c.label)}${price ? ` (${price})` : ''}<small>${does}</small></button>`;
+        }).join('')}`).join('')}
+        <button type="button" class="vw-btn vw-btn-amber vw-btn-full" data-emp-hold="${id}" ${picked.length < agenda.length || short ? 'disabled' : ''}>${
+          picked.length < agenda.length ? 'Choose an answer to each' : short ? `You need ${cost}` : `Close the council${cost ? ` (${cost})` : ''}`}</button></div>`;
+    }
+  } else {
+    html += row(`No governor. ${op.ownHand && op.margin ? `<span class="text-success">${signed(op.margin, '%')} output and wages, because you answered the last event.</span>` : 'You run it yourself.'}`);
+  }
+  const open = st.hiringFor === op.id;
+  html += `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-hire="${id}" aria-expanded="${open}">${open ? 'Never mind' : g ? 'Change governor' : 'Choose a governor'}</button></div>`;
+  if (!open) return html;
+  const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
+  const demanding = snap.outposts.filter((o) => o.governor && GOVERNORS.types.find((t) => t.id === o.governor!.type)?.trustStep).length;
+  const bound = g && g.served < GOVERNORS.serveDays ? `after ${span(GOVERNORS.serveDays)} with the present one` : '';
+  html += GOVERNORS.types.filter((t) => t.id !== g?.type).map((t) => {
+    const why = t.research && !snap.unlockedResearch.includes(t.research as ResearchId) ? `needs ${RESEARCH_TREE[t.research as ResearchId].name}`
+      : colonies < (t.colonies ?? 0) ? `from your third colony on`
+      : t.trustStep && demanding >= GOVERNORS.mostDemanding ? `${GOVERNORS.mostDemanding} at most`
+      : t.credits > 0 ? bound : '';
+    const facts = [
+      t.trustStep ? `${signed(t.margin, '%')} output and wages, up to ${signed(t.margin + t.trustMost!, '%')} with councils on time` : t.margin ? `${signed(t.margin, '%')} output and wages` : 'Usual output and wages',
+      `Wants a council every ${span(t.everyDays)}`,
+      t.trustStep ? `Late: no extra. After ${span(t.unrestDays!)}: unrest, and the mines stop` : t.lateStep ? `Late: down to -${t.lateMost}%` : `After ${span(t.sleepDays!)} nobody moves in any more`,
+    ];
+    return `<div class="vw-build-row"><div><strong>${t.name}</strong> <span class="vw-mono-dim">${t.word}</span>${facts.map((f) => row(`${f}.`)).join('')}${why ? `<div class="vw-mono-dim text-amber">Not yet: ${escapeHtml(why)}.</div>` : ''}</div>
+      <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-appoint="${id}" data-kind="${t.id}" ${why || snap.player.credits < t.credits ? 'disabled' : ''}>${t.credits ? `${t.credits.toLocaleString()} cr` : 'Free'}</button></div>`;
+  }).join('') + row(`Each is paid ${GOVERNORS.payPerHour} cr an hour out of the colony's wages.`);
+  if (g) html += `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-appoint="${id}" data-kind="" ${bound ? 'disabled' : ''}>Run it yourself${bound ? ` (${bound})` : ''}</button></div>`;
+  return html;
+}
+
+/** The ore a colony has most of, which pays for some choices. */
+const mostOre = (op: OutpostState) => RESOURCE_LIST.filter((r) => r.group === 'ore').reduce((best, r) => ((op.storage[r.id] ?? 0) > (op.storage[best.id] ?? 0) ? r : best), RESOURCES[op.primaryResource]);
+
 /** Morale, and any decision the colony is waiting for. */
-function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
+function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState, st: EmpireUiState): string {
   const boost = op.boostSec > 0 ? ` · output ${op.boostPercent > 0 ? '+' : ''}${op.boostPercent}% for ${formatHours(op.boostSec)}` : '';
   const work = Math.round(moraleMult(op) * 100);
   const rest = restingMorale(op);
@@ -196,8 +279,7 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
     <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%${drift}) · people come ${op.siteGrowth}% as fast here${boost}</div>`;
   if (op.event) {
     const e = COLONY_EVENTS[op.event.id];
-    // It takes the ore that the colony has most of.
-    const ore = RESOURCE_LIST.filter((r) => r.group === 'ore').reduce((best, r) => ((op.storage[r.id] ?? 0) > (op.storage[best.id] ?? 0) ? r : best), RESOURCES[op.primaryResource]);
+    const ore = mostOre(op);
     html += `
       <div class="vw-colony-event" data-testid="colony-event">
         <div class="vw-card-title">${escapeHtml(e.name)} <span class="vw-mono-dim">${formatHours(op.event.secLeft)} to answer</span></div>
@@ -211,7 +293,7 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
           .join('')}</div>
       </div>`;
   }
-  return html;
+  return html + renderGovernorHtml(snap, op, st);
 }
 
 export const fleetStateLabel = (s: AutomatedShip): string =>
@@ -560,7 +642,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
             ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
-            ${op.tier === 'colony' ? renderColonyHtml(snap, op) : ''}
+            ${op.tier === 'colony' ? renderColonyHtml(snap, op, st) : ''}
             ${op.hex !== undefined && op.works ? renderDeliveryHtml(op, opStar?.distanceLY ?? 0, opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks)) : ''}
             <div class="vw-btn-row">
               ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
@@ -781,6 +863,38 @@ export function bindEmpireEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-emp-event]').forEach((btn) => {
     btn.addEventListener('click', () => {
       dispatch({ type: 'RESOLVE_COLONY_EVENT', outpostId: btn.dataset.empEvent!, choice: Number(btn.dataset.choice) });
+      rerender();
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-hire]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.hiringFor = st.hiringFor === btn.dataset.empHire ? null : btn.dataset.empHire!;
+      rerender();
+    });
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-appoint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      st.hiringFor = null;
+      dispatch({ type: 'APPOINT_GOVERNOR', outpostId: btn.dataset.empAppoint!, governor: btn.dataset.kind! });
+      rerender();
+    });
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-council]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const op = snap.outposts.find((o) => o.id === btn.dataset.empCouncil);
+      if (!op) return;
+      const choices = [...councilChoices(op, st)];
+      choices[Number(btn.dataset.question)] = Number(btn.dataset.choice);
+      st.council[op.id] = { asked: String(op.governor?.agenda), choices };
+      rerender();
+    });
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-hold]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const op = snap.outposts.find((o) => o.id === btn.dataset.empHold);
+      if (!op) return;
+      dispatch({ type: 'HOLD_COUNCIL', outpostId: op.id, choices: councilChoices(op, st) });
       rerender();
     });
   });
