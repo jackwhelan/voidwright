@@ -19,6 +19,7 @@ type frameClient struct {
 	tree          map[string]any
 	peers         map[float64]map[string]any
 	drones, shots map[string]map[string]any
+	outposts      map[string]map[string]any
 }
 
 type frame struct {
@@ -36,7 +37,28 @@ type frame struct {
 			Gone []string
 		}
 	}
-	Own map[string]any
+	Own      map[string]any
+	Outposts struct {
+		Set  []map[string]any
+		Gone []string
+	}
+}
+
+func setFields(into map[string]map[string]any, changes []map[string]any, gone []string) {
+	for _, d := range changes {
+		id := d["id"].(string)
+		if into[id] == nil {
+			into[id] = map[string]any{}
+		}
+		for key, v := range d {
+			if into[id][key] = v; v == nil {
+				delete(into[id], key)
+			}
+		}
+	}
+	for _, id := range gone {
+		delete(into, id)
+	}
 }
 
 func (c *frameClient) apply(t *testing.T, raw []byte) frame {
@@ -50,6 +72,7 @@ func (c *frameClient) apply(t *testing.T, raw []byte) frame {
 	if f.Full {
 		c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}}
 		c.peers = map[float64]map[string]any{}
+		c.outposts = map[string]map[string]any{}
 		c.drones, c.shots = map[string]map[string]any{}, map[string]map[string]any{}
 	} else {
 		for _, p := range c.tree["activeSystem"].(map[string]any)["planets"].([]any) {
@@ -99,20 +122,8 @@ func (c *frameClient) apply(t *testing.T, raw []byte) frame {
 	for _, id := range f.Sys.Shots.Gone {
 		delete(c.shots, id)
 	}
-	for _, d := range f.Sys.Drones.Set {
-		id := d["id"].(string)
-		if c.drones[id] == nil {
-			c.drones[id] = map[string]any{}
-		}
-		for key, v := range d {
-			if c.drones[id][key] = v; v == nil {
-				delete(c.drones[id], key)
-			}
-		}
-	}
-	for _, id := range f.Sys.Drones.Gone {
-		delete(c.drones, id)
-	}
+	setFields(c.drones, f.Sys.Drones.Set, f.Sys.Drones.Gone)
+	setFields(c.outposts, f.Outposts.Set, f.Outposts.Gone)
 	return f
 }
 
@@ -163,6 +174,8 @@ func (c *frameClient) check(t *testing.T, w *World) {
 	sys := want["activeSystem"].(map[string]any)
 	sameEntities(t, "drones", sys["drones"].([]any), c.drones, 0)
 	sameEntities(t, "shots", sys["projectiles"].([]any), c.shots, shotMaxDrift+0.1)
+	sameEntities(t, "outposts", want["outposts"].([]any), c.outposts, 0)
+	delete(want, "outposts")
 	delete(sys, "drones")
 	delete(sys, "projectiles")
 	planets := func(tree map[string]any) (out []float64) {
@@ -267,6 +280,14 @@ func TestFramesRebuildTheSnapshot(t *testing.T) {
 		case 700:
 			w.SetPlayerOnline("pilot-6", true)
 			clients[7].feed.Reset() // it missed a message
+		case 800: // a colony comes, has something to decide, and later goes
+			addColony(t, w, "pilot-4", "core-0")
+		case 850:
+			w.players["pilot-4"].Outposts[0].Event = &catalog.ColonyEvent{ID: catalog.Planets.Events[0].ID, SecLeft: 999}
+		case 870:
+			w.players["pilot-4"].Outposts[0].Event = nil
+		case 890:
+			w.players["pilot-4"].Outposts = nil
 		case 900:
 			// A fight, with drones, shots and a wreck.
 			ps := w.players["pilot-1"]

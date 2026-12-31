@@ -25,6 +25,7 @@ const (
 	localDiscovery = "discovery/"
 	localWorld     = "world/"
 	localStation   = "station/"
+	localPart      = "part/" // then the owner, the kind and the ID
 )
 
 // NewLocalStore opens a save from what TakeChanges has given before.
@@ -47,6 +48,10 @@ func (s *LocalStore) TakeChanges() map[string]*string {
 func (s *LocalStore) set(key, value string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.setLocked(key, value)
+}
+
+func (s *LocalStore) setLocked(key, value string) {
 	if old, ok := s.values[key]; ok && old == value {
 		return
 	}
@@ -64,6 +69,10 @@ func (s *LocalStore) put(key string, value any) error {
 func (s *LocalStore) remove(key string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.removeLocked(key)
+}
+
+func (s *LocalStore) removeLocked(key string) {
 	delete(s.values, key)
 	s.changes[key] = nil
 }
@@ -120,15 +129,6 @@ func (s *LocalStore) findPlayer(match func(PlayerRecord) bool) (*PlayerRecord, e
 // UpdatePlayerAuth does nothing: there is nobody to sign in to.
 func (s *LocalStore) UpdatePlayerAuth(context.Context, string, string, string) error { return nil }
 
-func (s *LocalStore) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
-	p, err := s.GetPlayerByID(ctx, id)
-	if err != nil {
-		return err
-	}
-	p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs = currentSystemID, stateJSON, inTransitJSON, updatedAtMs
-	return s.put(localPlayer+id, p)
-}
-
 func (s *LocalStore) ListPlayers(context.Context) ([]PlayerRecord, error) {
 	all, err := load[PlayerRecord](s, localPlayer)
 	out := make([]PlayerRecord, 0, len(all))
@@ -139,7 +139,14 @@ func (s *LocalStore) ListPlayers(context.Context) ([]PlayerRecord, error) {
 }
 
 func (s *LocalStore) DeletePlayer(_ context.Context, id, _ string) error {
-	s.remove(localPlayer + id)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.removeLocked(localPlayer + id)
+	for key := range s.values {
+		if strings.HasPrefix(key, localPart+id+"/") {
+			s.removeLocked(key)
+		}
+	}
 	return nil
 }
 

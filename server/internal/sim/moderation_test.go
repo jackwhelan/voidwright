@@ -124,7 +124,7 @@ func TestDeletePlayerLeavesNoTrace(t *testing.T) {
 		t.Fatalf("stations: %v", w2.sharedStructures)
 	}
 	s := w2.sharedStructures[0]
-	if s.OwnerID != "" || s.OwnerCallsign != store.FormerPilot || s.Name != unclaimedStation || s.AccessMode != catalog.AccessPublic || s.TollCredits != 0 || s.MarketTaxPercent != 0 || len(s.Storage) != 0 {
+	if s.OwnerID != catalog.NPCs.Settlers.ID || s.OwnerCallsign != "Free Settlers" || s.Name != npcName(s.ID) || s.AccessMode != catalog.AccessPublic || s.TollCredits != 40 || s.MarketTaxPercent != 0 || len(s.Storage) != 0 {
 		t.Errorf("station after the deletion: %+v", s)
 	}
 	if d := w2.discoveries["cluster-vela-0"].FirstChartedBy; d != store.FormerPilot {

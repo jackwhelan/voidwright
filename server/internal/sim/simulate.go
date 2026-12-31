@@ -1193,9 +1193,10 @@ func (s *simStore) RecordLedgerTx(_ context.Context, _, reason string, entries [
 	return nil
 }
 
-func (s *simStore) SavePlayerState(context.Context, string, string, string, string, int64) error {
+func (s *simStore) SavePlayerState(context.Context, string, string, string, string, int64, ...store.PlayerPart) error {
 	return nil
 }
+func (s *simStore) LoadPlayerParts(context.Context) ([]store.PlayerPart, error)        { return nil, nil }
 func (s *simStore) SaveSystemDelta(context.Context, string, string, int64) error       { return nil }
 func (s *simStore) SaveMarketOrder(context.Context, catalog.MarketOrder, string) error { return nil }
 func (s *simStore) SaveSharedStructure(context.Context, catalog.SharedModularStructure, string) error {

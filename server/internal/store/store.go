@@ -110,7 +110,10 @@ type Store interface {
 	GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error)
 	GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error)
 	UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error
-	SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error
+	// SavePlayerState saves the player and the parts that changed, all or nothing.
+	SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error
+	// LoadPlayerParts returns those of every player.
+	LoadPlayerParts(ctx context.Context) ([]PlayerPart, error)
 	ListPlayers(ctx context.Context) ([]PlayerRecord, error)
 	// DeletePlayer erases a player for good. What others still use, such as stations, stays without their name.
 	DeletePlayer(ctx context.Context, id, callsign string) error
@@ -190,7 +193,7 @@ const (
 		value_json TEXT NOT NULL
 	)`
 	// Every table there is. ClearWorld empties them.
-	clearedTables = "players ledger_entries system_deltas system_discoveries shared_structures market_orders contracts bpcs chat_messages " +
+	clearedTables = "players player_parts ledger_entries system_deltas system_discoveries shared_structures market_orders contracts bpcs chat_messages " +
 		"factions faction_members faction_diplomacy structure_sieges market_days world_state chat_reports"
 	saveWorldStateSQL = `INSERT INTO world_state (key, value_json) VALUES ($1, $2)
 		ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`

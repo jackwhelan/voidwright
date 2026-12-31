@@ -16,7 +16,7 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 ## Where the game stands
 
-Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phases 5A, 6, 7 and 8 are planned in depth, and otherwise not started.
+Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
 
 The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
@@ -28,6 +28,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Nothing. |
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too, and so are [several guns](plans/shipyard.md#several-guns) from step 4. Next are the new bay parts and the Freighter, then saved builds. Work goes on from there to the first frigates. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork) and 2 (the NPC owner) are built. | Steps 3 to 10. The next is drawing the ground. |
 
 ## What comes next
 
@@ -76,7 +77,7 @@ Easily mistaken for decisions, but chosen by Claude:
 - Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
 - Raids 4 days apart while a player is away. Jack set the limits: 3 raids, 25% of the ore, and slower work until repaired.
 - Solo keeps the normal selling limit, and the daily adjustment measures what active players hold.
-- Stations of a deleted player stay public without an owner until NPCs are built.
+- Relays that the Free Settlers take over charge a toll of 40 to 200 cr, by hazard. They close after 60 days without a visitor.
 
 ## Working with Jack
 

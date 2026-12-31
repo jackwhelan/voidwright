@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -25,8 +26,9 @@ type Queue struct {
 	added   int64
 	done    int64
 	running bool
-	failed  map[string]bool // players whose save failed
-	errAt   time.Time       // when run last logged a failure
+	failed  map[string]bool         // players whose save failed
+	unsaved map[string][]PlayerPart // parts from failed saves, which that player's next save takes along
+	errAt   time.Time               // when run last logged a failure
 }
 
 type queuedWrite struct {
@@ -35,7 +37,7 @@ type queuedWrite struct {
 }
 
 func NewQueue(st Store) *Queue {
-	q := &Queue{Store: st, failed: make(map[string]bool)}
+	q := &Queue{Store: st, failed: make(map[string]bool), unsaved: make(map[string][]PlayerPart)}
 	q.changed.L = &q.mu
 	return q
 }
@@ -99,18 +101,30 @@ func (q *Queue) run() {
 // The arguments must not change after these calls. The structs hold shared maps and
 // slices, but the stores read only their plain fields and take the rest as JSON.
 
-func (q *Queue) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64) error {
+func (q *Queue) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error {
 	ctx = context.WithoutCancel(ctx)
 	q.add("player", func() error {
-		err := q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs)
+		q.mu.Lock()
+		all := newestParts(q.unsaved[id], parts)
+		q.mu.Unlock()
+		err := q.Store.SavePlayerState(ctx, id, currentSystemID, stateJSON, inTransitJSON, updatedAtMs, all...)
+		q.mu.Lock()
+		defer q.mu.Unlock()
+		delete(q.unsaved, id)
 		if err != nil {
-			q.mu.Lock()
-			q.failed[id] = true
-			q.mu.Unlock()
+			q.failed[id], q.unsaved[id] = true, all
 		}
 		return err
 	})
 	return nil
+}
+
+// newestParts joins two lists. Where both have a part, the later list's counts.
+func newestParts(before, after []PlayerPart) []PlayerPart {
+	out := slices.DeleteFunc(slices.Clone(before), func(old PlayerPart) bool {
+		return slices.ContainsFunc(after, func(p PlayerPart) bool { return p.Kind == old.Kind && p.ID == old.ID })
+	})
+	return append(out, after...)
 }
 
 // RecordLedgerTx still refuses an unbalanced batch at once.

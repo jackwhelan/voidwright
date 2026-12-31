@@ -52,10 +52,15 @@ func TestSecretHidesTheGround(t *testing.T) {
 	must(t, w, "worker", map[string]any{"type": "VIEW_PLANET", "planetId": id})
 	must(t, w, "worker", map[string]any{"type": "SURVEY_PLANET", "planetId": id})
 	last := sent[len(sent)-1]
-	if last.Type != "surface" || !last.Recipients["worker"] || len(last.Recipients) != 1 {
+	if last.Type != "surface_change" || !last.Recipients["worker"] || len(last.Recipients) != 1 {
 		t.Fatalf("sent %+v", last)
 	}
-	view := last.Payload.(*catalog.SurfaceView)
+	view := w.players["worker"].sentSurface
+	for _, h := range last.Payload.(*catalog.SurfaceChange).Hexes {
+		if !strings.Contains("LHW", h.Tile) || h.Feature != nil {
+			t.Fatalf("a rough scan gave away %+v", h)
+		}
+	}
 	if strings.Trim(view.Tiles, "LHW") != "" || len(view.Features) != 0 {
 		t.Fatalf("a rough scan gave away %q and %v", view.Tiles, view.Features)
 	}

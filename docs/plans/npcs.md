@@ -1,6 +1,6 @@
 # Plan: NPC colonies and relays
 
-[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Not built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, is built.** Numbers are proposals, except where marked as decided.
 
 ## Goals
 
@@ -127,13 +127,13 @@ A neglected colony can throw out its owner and become independent. It then follo
 | A grand project | Stays with its city. Names of others who helped stay, the player's becomes "Former pilot". |
 | Part-finished projects | Stay as they are, and anyone may finish them |
 
-- **Nothing may point back to the player.** Each holding gets a new id, a new made-up name and an NPC owner. Names the player typed are dropped, for governors and colonies too.
+- **Nothing may point back to the player.** Each holding gets a new made-up name and an NPC owner. A station keeps its ID, which is only a counter. Names the player typed are dropped, for governors and colonies too.
 - **Players must be told.** The deletion screen, the web page and the privacy policy must say that these stay in the galaxy without their name.
 - Each is brought up to the protection its hazard needs, for free.
 - **They don't pile up.** A colony taken over closes if it shrinks to 100 people, which frees the land. Unlike placed NPC colonies, it has no starting size to protect it. A revolted one is protected at half its size. A station that nobody has docked at, traded at or passed through for 60 days closes too.
 - **It can't be used to cheat.** Goods and credits are gone, and an NPC pays each player the same limit however many NPCs there are.
 
-Account deletion is built, and today erases all colonies and leaves stations public with no owner. Step 2 gives those stations to Free Settlers, with a one-time pass over ownerless ones. Step 6 adds colonies. Both happen in one function, `releaseHoldingsLocked` in `server/internal/sim/moderation.go`.
+Account deletion erases all colonies, and gives stations to the Free Settlers. Stations left ownerless by earlier deletions are handed over when the server starts. Step 6 adds colonies. Both happen in one function, `releaseHoldingsLocked` in `server/internal/sim/moderation.go`.
 
 ## On a phone
 

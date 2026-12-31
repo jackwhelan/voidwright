@@ -183,11 +183,11 @@ type failingStore struct {
 
 var errDown = errors.New("database is down")
 
-func (f *failingStore) SavePlayerState(ctx context.Context, id, sys, js, transit string, at int64) error {
+func (f *failingStore) SavePlayerState(ctx context.Context, id, sys, js, transit string, at int64, parts ...store.PlayerPart) error {
 	if f.down {
 		return errDown
 	}
-	return f.Store.SavePlayerState(ctx, id, sys, js, transit, at)
+	return f.Store.SavePlayerState(ctx, id, sys, js, transit, at, parts...)
 }
 
 func (f *failingStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {

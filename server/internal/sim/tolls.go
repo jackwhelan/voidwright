@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 type relayToll struct {
@@ -72,15 +71,17 @@ func (w *World) payRelayTollsLocked(ps *PlayerSession, fromID, toID string, quot
 	ctx := context.Background()
 	for _, t := range tolls {
 		ps.Player.Credits -= t.amount
-		if owner, ok := w.players[t.ownerID]; ok {
-			owner.Player.Credits += t.amount
+		account, owner := w.payOwnerLocked(t.ownerID, t.amount)
+		if owner != nil {
 			w.pushEvent(owner, "info", fmt.Sprintf("%s paid your %d cr relay toll.", ps.Callsign, t.amount))
 			w.savePlayerLocked(ctx, owner)
 		}
-		w.recordLedger(ctx, "relay_toll", []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: t.amount},
-			{Account: "player:" + t.ownerID, Asset: "credits", Credit: t.amount},
-		})
+		w.recordLedger(ctx, "relay_toll", moveEntries("player:"+ps.ID, account, "credits", t.amount))
+	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.HasJumpRelay && (st.SystemID == fromID || st.SystemID == toID) {
+			w.useStationLocked(st)
+		}
 	}
 	if total > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("Paid %d cr in relay tolls.", total))

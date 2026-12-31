@@ -65,6 +65,7 @@ func oldWorld(tb testing.TB, pilots int) (*World, []*PlayerSession, *rand.Rand) 
 				Storage: map[catalog.ResourceID]int{}, StorageCapacity: 5000}
 			planet.InitOutpost(&op, w.planetLocked(pl.ID).profile)
 			ps.Outposts = append(ps.Outposts, op)
+			w.settleLocked(pl.ID, ps)
 		}
 		for f := range 6 {
 			role := []catalog.AutomatedShipRole{catalog.RoleMiner, catalog.RoleHauler, catalog.RoleEscort}[f%3]
