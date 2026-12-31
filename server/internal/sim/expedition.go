@@ -155,6 +155,8 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
+			} else {
+				s.Look = planet.Look(op)
 			}
 			out = append(out, s)
 		}
@@ -187,6 +189,24 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	w.broadcastFn(ev)
 }
 
+// showLooksLocked sends the planet a player has open again once a colony there is doing better or worse,
+// which no command tells them about.
+func (w *World) showLooksLocked(ps *PlayerSession) {
+	if ps.ViewedPlanet == "" || ps.sentSurface == nil {
+		return
+	}
+	sent := make(map[int]int, len(ps.sentSurface.Settlements))
+	for _, s := range ps.sentSurface.Settlements {
+		sent[s.Hex] = s.Look
+	}
+	for _, s := range w.settlementsLocked(ps.ViewedPlanet) {
+		if look, known := sent[s.Hex]; known && look != s.Look {
+			w.sendSurfaceLocked(ps)
+			return
+		}
+	}
+}
+
 func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
 	out := make(map[string]catalog.PlanetInfo, len(inst.State.Planets))
 	for _, pl := range inst.State.Planets {
@@ -197,6 +217,8 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
+				} else {
+					town.Look = planet.Look(op)
 				}
 				info.Towns = append(info.Towns, town)
 			}

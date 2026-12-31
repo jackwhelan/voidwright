@@ -43,7 +43,7 @@ export interface PlanetInfo {
   hiddenTraits: number;
   surveyed: boolean;
   /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. */
-  towns?: { hex: number; stage: number; name?: string; owner?: string; people?: number; sells?: boolean }[];
+  towns?: { hex: number; stage: number; look?: number; name?: string; owner?: string; people?: number; sells?: boolean }[];
 }
 export interface SurfaceSettlement {
   hex: number;
@@ -51,6 +51,8 @@ export interface SurfaceSettlement {
   name?: string; // of a colony that no player owns
   mine: boolean;
   stage?: number;
+  /** How it is doing: nothing if well, 1 strained, 2 neglected, 3 nearly lost. */
+  look?: number;
   buildings?: Building[];
   roads?: number[];
 }

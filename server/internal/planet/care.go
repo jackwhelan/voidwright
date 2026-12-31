@@ -24,6 +24,35 @@ func Care(op *catalog.OutpostState) catalog.CareStage {
 	return stages[len(stages)-1]
 }
 
+// unhappy is the morale under which a colony no longer looks like a happy one. Supplies and a few
+// buildings for the people lift it above this.
+const unhappy = 50
+
+// Look is what anyone can see of how a colony is doing: 0 if it is in order, supplied and happy, 1 if it
+// is worn, unhappy or people go without something, 2 if it is neglected and 3 if it will soon be lost.
+func Look(op *catalog.OutpostState) int {
+	stages := catalog.Town.Care.Stages
+	for i, s := range stages {
+		if Condition(op) >= s.Least {
+			if i == 0 && (op.Morale < unhappy || goesWithout(op)) {
+				return 1
+			}
+			return i
+		}
+	}
+	return len(stages) - 1
+}
+
+// goesWithout is whether more people live there than can without a supply that has been missing for an hour.
+func goesWithout(op *catalog.OutpostState) bool {
+	for _, n := range Needs(op) {
+		if _, met := op.Supplied[n.ID]; !met && op.Short[n.ID] >= 1 && op.Population > n.Without+0.5 {
+			return true
+		}
+	}
+	return false
+}
+
 // PartsPerDay is how many maintenance parts a colony uses. The Hub counts as one level.
 func PartsPerDay(op *catalog.OutpostState) float64 {
 	share := 1.0

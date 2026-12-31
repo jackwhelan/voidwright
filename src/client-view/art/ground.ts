@@ -75,7 +75,7 @@ export interface Camera {
   size: number;
 }
 
-type EachHex = (paint: (hex: number, x: number, y: number) => void) => void;
+export type EachHex = (paint: (hex: number, x: number, y: number) => void) => void;
 
 const noise = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -301,7 +301,7 @@ export class Ground {
   }
 }
 
-function hexagon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+export function hexagon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
   for (let i = 0; i < 6; i++) ctx.lineTo(x + r * Math.sin((i * Math.PI) / 3), y + r * Math.cos((i * Math.PI) / 3));
   ctx.closePath();
