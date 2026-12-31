@@ -104,8 +104,8 @@ export const TOWN_RISE = 0.4;
 const TOWN_WORK = 8;
 const TOWN_REST_MS = 24;
 
-/** What finished grand projects look like from orbit, and how far a Space Elevator reaches, in radii of its planet. */
-const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff' };
+/** The light of finished grand projects and of monuments from orbit, and how far a Space Elevator reaches, in radii of its planet. */
+const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff', beacon: '#ffdc73', colossus: '#8cebff', halo: '#4dd9ff', obelisk: '#bf80ff', flagship: '#59bfff' };
 const CABLE = 2.3;
 
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
@@ -392,7 +392,7 @@ export class Art {
     ctx.restore();
   }
 
-  /** Finished grand projects, which are large enough to be seen from orbit by day too. */
+  /** Finished grand projects and monuments, which are large enough to be seen from orbit by day too. */
   drawProjects(ctx: CanvasRenderingContext2D, id: string, towns: { around: number; up: number; look?: number; project?: string }[], style: TownStyle, x: number, y: number, r: number, time: number): void {
     for (const town of towns) {
       const color = PROJECT_LIGHTS[town.project ?? ''];
@@ -410,9 +410,10 @@ export class Art {
         ctx.drawImage(this.glow(color), px - wide, py - wide, wide * 2, wide * 2);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = Math.min(1, at.z * 6);
-        const half = r * 0.52;
+        const great = PROJECT_KINDS.includes(town.project!);
+        const half = r * (great ? 0.52 : 0.36);
         const m = ctx.getTransform();
-        const model = this.building({ kind: town.project!, level: 3, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b)).canvas;
+        const model = this.building({ kind: town.project!, level: great ? 3 : 1, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b)).canvas;
         ctx.translate(px, py);
         ctx.rotate(lean > 0.02 ? Math.atan2(at.y, at.x) + Math.PI / 2 : 0);
         ctx.scale(0.75 + 0.25 * at.z, 0.75 + 0.25 * lean);
@@ -495,6 +496,44 @@ export class Art {
   tunnel(color: string): HTMLCanvasElement | null {
     const size = this.quality === 'low' ? 256 : 512;
     return this.get({ key: `tunnel|${color}`, shader: 'tunnel', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0, 0], t: 0 });
+  }
+
+  /** A monument that floats in space, `half` as far from its middle to its edge. Its `light` colours the glow. */
+  drawMonument(ctx: CanvasRenderingContext2D, kind: string, style: TownStyle, x: number, y: number, half: number, time: number): boolean {
+    const light = PROJECT_LIGHTS[kind];
+    if (!light) return false;
+    const m = ctx.getTransform();
+    const { canvas } = this.building({ kind, level: 2, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b));
+    if (!canvas) return false;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(time * 0.6 + x) * half * 0.02);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.34 + 0.06 * Math.sin(time * 1.3 + y);
+    ctx.drawImage(this.glow(light), -half * 1.15, -half * 1.35, half * 2.3, half * 2.3);
+    if (kind === 'beacon') {
+      // Two beams that sweep round. The lamp is well above the middle of the picture.
+      for (const side of [0, Math.PI]) {
+        const turn = time * 0.5 + side;
+        const [tx, ty] = [Math.cos(turn) * half * 2.4, Math.sin(turn) * half * 1.3];
+        const [nx, ny] = [-Math.sin(turn) * half * 0.3, Math.cos(turn) * half * 0.18];
+        const top = -half * 0.82;
+        const beam = ctx.createLinearGradient(0, top, tx, top + ty);
+        beam.addColorStop(0, `${light}b0`);
+        beam.addColorStop(1, `${light}00`);
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(0, top);
+        ctx.lineTo(tx + nx, top + ty + ny);
+        ctx.lineTo(tx - nx, top + ty - ny);
+        ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(canvas, -half, -half * (1 + TOWN_RISE / TOWN_REACH), half * 2, half * 2);
+    ctx.restore();
+    return true;
   }
 
   /** A thing on its own for the menus, or null until it is drawn. */

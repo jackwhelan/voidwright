@@ -638,6 +638,9 @@ func validate() error {
 	if err := validatePlanets(); err != nil {
 		return err
 	}
+	if err := validateMonuments(); err != nil {
+		return err
+	}
 	if err := validateProjects(); err != nil {
 		return err
 	}

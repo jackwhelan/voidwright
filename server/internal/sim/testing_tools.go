@@ -24,6 +24,7 @@ const (
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
 	ToolProject    = "project"    // finishes a grand project in the pilot's City here, another each time
+	ToolMonument   = "monument"   // raises a monument in this system, another kind each time
 	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
@@ -79,6 +80,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		if said, err = w.growColoniesLocked(ps); err != nil {
 			return err
 		}
+	case ToolMonument:
+		said = w.monumentForTestLocked(ps)
 	case ToolProject:
 		var err *CmdError
 		if said, err = w.projectForTestLocked(ps); err != nil {

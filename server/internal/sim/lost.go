@@ -137,7 +137,7 @@ func (w *World) ruinsOnLocked(ps *PlayerSession, planetID string) (out []catalog
 		days := l.daysAgo(w.now())
 		r := catalog.SurfaceRuin{Hex: *l.Colony.Hex, Days: int(days)}
 		if days < c.RuinDays {
-			r.Buildings, r.Roads, r.Project = l.Colony.Buildings, l.Colony.Roads, l.Colony.Project.View()
+			r.Buildings, r.Roads, r.Project, r.Monument = l.Colony.Buildings, l.Colony.Roads, l.Colony.Project.View(), l.Colony.Monument
 		}
 		if days < c.ClaimDays && l.Former != "" {
 			r.Claim, r.Mine = int(math.Ceil(c.ClaimDays-days)), l.Former == ps.ID
@@ -209,7 +209,7 @@ func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collap
 	l.Colony = catalog.OutpostState{
 		ID: w.genID("lost"), PlanetID: op.PlanetID, PlanetName: op.PlanetName, SystemID: op.SystemID, SystemName: op.SystemName, Tier: op.Tier,
 		PrimaryResource: op.PrimaryResource, SecondaryResource: op.SecondaryResource, Richness: op.Richness, ExtractorLevel: op.ExtractorLevel, RefineryLevel: op.RefineryLevel,
-		Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project, Works: op.Works, StorageCapacity: op.StorageCapacity, BuildPercent: op.BuildPercent,
+		Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project, Monument: op.Monument, Works: op.Works, StorageCapacity: op.StorageCapacity, BuildPercent: op.BuildPercent,
 		Hex: op.Hex, SiteGrowth: op.SiteGrowth, Population: op.Population, Morale: catalog.Planets.Colony.StartMorale, Storage: map[catalog.ResourceID]int{},
 	}
 	ps.Outposts = slices.Delete(ps.Outposts, at, at+1)

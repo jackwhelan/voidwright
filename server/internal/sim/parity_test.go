@@ -102,6 +102,9 @@ func TestRecordedResults(t *testing.T) {
 				op := ps.outpost(step.Command["outpostId"].(string))
 				step.Command["hex"] = planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
 			}
+			if step.Command["hex"] == "$monument" { // the nearest place for a monument
+				step.Command["hex"] = monumentSpot(w, ps.outpost(step.Command["outpostId"].(string)))
+			}
 			raw, _ := json.Marshal(step.Command)
 			if err := w.Dispatch(ps.ID, raw); (err != nil) != step.Refused {
 				t.Fatalf("%s: refused = %v (%v), want %v", raw, err != nil, err, step.Refused)
