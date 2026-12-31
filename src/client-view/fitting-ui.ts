@@ -379,9 +379,8 @@ export function pressBuild(snap: SimStateSnapshot, state: FittingState, act: 'tr
   if (!b) return null;
   if (act === 'delete') return { type: 'DELETE_BUILD', chassis: b.chassis, name: b.name };
   const { core, mounts, bays } = b;
-  if (act === 'fit') return { type: 'FIT_LAYOUT', shipId: real.id, core, mounts, bays };
-  state.trial = { id: real.id, chassis: real.chassis, core, mounts, bays };
-  return null;
+  state.trial = { id: real.id, chassis: real.chassis, core, mounts, bays }; // also to fit it, in case the server refuses
+  return act === 'fit' ? { type: 'FIT_LAYOUT', shipId: real.id, core, mounts, bays } : null;
 }
 
 export function bindFittingEvents(
@@ -415,8 +414,16 @@ export function bindFittingEvents(
   root.querySelector<HTMLFormElement>('[data-build-save]')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const input = root.querySelector<HTMLInputElement>('#build-name')!;
-    const name = input.value.trim();
+    const name = input.value.trim().replace(/\s+/g, ' ');
     if (!name) return;
+    const { chassis } = flownShip(snap.player);
+    const same = (snap.player.builds ?? []).filter((b) => b.chassis === chassis);
+    if (same.length >= RULES.fitting.maxBuilds && !same.some((b) => b.name === name)) {
+      input.setCustomValidity('All places are taken. Use the name of a saved build, or delete one.');
+      input.reportValidity();
+      input.setCustomValidity('');
+      return;
+    }
     input.value = '';
     input.blur();
     build('save', name);

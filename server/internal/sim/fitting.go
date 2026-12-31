@@ -80,6 +80,9 @@ func loadShips(p *catalog.PlayerState) {
 		p.NextShipID++
 		p.Ships = append(p.Ships, newShip(p.NextShipID, catalog.HullVesper))
 	}
+	if p.Builds == nil {
+		p.Builds = []catalog.Build{} // never null for the client
+	}
 	// A build from another version stays only if its parts still go there.
 	p.Builds = slices.DeleteFunc(p.Builds, func(b catalog.Build) bool {
 		_, err := layoutFor(0, b.Chassis, shipLayout{Core: b.Core, Mounts: b.Mounts, Bays: b.Bays})

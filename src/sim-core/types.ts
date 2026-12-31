@@ -621,6 +621,7 @@ export interface PlayerState {
   ships: Ship[];
   /** Spare modules, by how many. */
   parts: Record<string, number>;
+  /** Missing from servers from before there were builds. */
   builds?: Build[];
   x: number;
   y: number;

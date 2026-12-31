@@ -689,7 +689,7 @@ type PlayerState struct {
 	AmbushRisk       float64            `json:"ambushRisk"`     // 0 to 1
 	AmbushIn         float64            `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
 
-	Builds []Build `json:"builds,omitempty"` // layouts the pilot saved
+	Builds []Build `json:"builds"` // layouts the pilot saved
 
 	// Worked out from the ships and spares, for clients from before ships had slots, and to load
 	// saves from then. Equipped names the starter module where nothing is fitted.

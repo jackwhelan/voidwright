@@ -1,4 +1,4 @@
-import { RESOURCES } from '../sim-core/catalog';
+import { HULLS, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { starById, starsInBox } from '../sim-core/galaxy';
@@ -2068,6 +2068,8 @@ export class TacticalRenderer {
     damage = 0,
     look = '',
   ): void {
+    // A newer server may know ships that this version does not.
+    if (!HULLS[hullId]) [hullId, look] = ['vesper', ''];
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(x, y);
