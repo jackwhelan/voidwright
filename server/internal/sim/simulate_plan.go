@@ -44,8 +44,6 @@ const (
 
 // planNeeds are the recipes from the plans that the game does not have yet.
 var planNeeds = map[catalog.ResourceID]map[catalog.ResourceID]int{
-	"keel_section":    {"heavy_frame": 12, "reactor_cell": 2, "circuitry": 6},
-	"main_reactor":    {"reactor_cell": 8, "grav_coil": 2, "coolant": 10},
 	"armour_belt":     {"alloy": 36, "heavy_frame": 4},
 	"heavy_drive":     {"packed_drive_t3": 3, "main_reactor": 1},
 	"heavy_shield":    {"packed_shield_t3": 3, "main_reactor": 1},
@@ -157,9 +155,6 @@ func planResearch() []catalog.ResearchDef {
 		return catalog.ResearchDef{ID: id, Name: string(id), CostCredits: credits, CostRelics: relics, Seconds: hours * 3600, Data: data, Requires: requires}
 	}
 	return []catalog.ResearchDef{
-		def("freight_yards", 14000, 2, 0, 60, 0, 0, 0, 0, "heavy_hull_yards"),
-		def("sectional_hulls", 30000, 8, 0, 300, 0, 0, 0, 0, "freight_yards", "grav_forging", "explorer_hull_yards"),
-		def("frigate_keels", 40000, 8, 0, 200, 0, 200, 0, 0, "sectional_hulls"),
 		def("deep_wards", 45000, 8, 1, 340, 0, 0, 60, 0, "grav_forging"),
 		def("dry_docks", 30000, 8, 0, 400, 0, 0, 0, 0, "frigate_keels"),
 		def("heavy_drives", 35000, 8, 0, 100, 300, 0, 0, 0, "frigate_keels"),
@@ -177,19 +172,29 @@ func planResearch() []catalog.ResearchDef {
 	}
 }
 
-// plannedResearch marks those projects. The game's own are not in it.
+// plannedResearch marks those projects and the ones before them. The rest of the game's own are not in it.
 var plannedResearch = func() map[catalog.ResearchID]bool {
 	out := map[catalog.ResearchID]bool{}
 	for _, def := range planResearch() {
 		out[def.ID] = true
 	}
+	for _, id := range frigateYards {
+		out[id] = true
+	}
 	return out
 }()
+
+// frigateYards are the projects on the way to a frigate that the game has.
+var frigateYards = []catalog.ResearchID{"freight_hull_yards", "sectional_hulls", "frigate_keels"}
 
 // planGoals is the way to a flagship, each ship as soon as it can be built.
 func planGoals() []simGoal {
 	var out []simGoal
-	for _, def := range planResearch() {
+	tree := planResearch()
+	for _, id := range slices.Backward(frigateYards) {
+		tree = slices.Insert(tree, 0, catalog.ResearchTree[id])
+	}
+	for _, def := range tree {
 		out = append(out, project(def.ID))
 		for _, ship := range planShips {
 			if ship.requires == def.ID {

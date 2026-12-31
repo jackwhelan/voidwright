@@ -6,7 +6,7 @@
 import { HULLS, MODULES } from '../../sim-core/catalog';
 import type { HullId } from '../../sim-core/types';
 
-export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter';
+export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger';
 
 // Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
 /** B is a tapered block from x0 to x1 with chamfered edges, k cuts a corner off it, RB is one with round corners (e) and edges (r). */
@@ -36,6 +36,8 @@ interface Hull {
   engine: string;
   /** Size of the plates. Finer plates make a bigger ship. */
   scale: number;
+  /** Windows in a unit of length, 30 unless given. */
+  windows?: number;
 }
 
 const SHIPS: Record<ShipKind, Hull> = {
@@ -85,12 +87,42 @@ m=mnt(m,p-vec3(-1.05,.29,.24),.95,S(FM[0],FM[1]));`,
     engine: 'vec3(-1.33,.20,0.)',
     scale: 1.2,
   },
+  halberd: {
+    shape: `float d=B(p,-1.0,.40,.32,.30,-.23,.15,.08);m=vec2(d,0.);
+vec3 q=p-vec3(0,.185,0);d=B(q,.0,1.34,.155,.075,-.20,.15-.07*max(p.x-.5,0.),.07);d=k(d,q,vec2(1.34,-.03),vec2(1.12,.10),.12,.07);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,.3,1.02,.06,.05,-.10,.03,.02),1.));m=U(m,vec2(B(p,.98,1.02,.03,.03,-.06,.0,.01),3.));
+d=B(p,-.30,.62,.60,.66,-.17,.09,.08);d=k(d,p,vec2(.62,.36),vec2(.44,.68),.09,.08);d=k(d,p,vec2(-.02,.62),vec2(-.30,.34),.09,.08);m=U(m,vec2(d,0.));
+d=B(p,-.12,.44,.46,.50,.0,.18,.06);d=k(d,p,vec2(.44,.30),vec2(.32,.50),.18,.06);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-1.14,-.62,.44,.50,-.25,.20,.08),0.));m=U(m,vec2(B(p,-.80,.26,.20,.14,.1,.27,.05),0.));m=U(m,vec2(B(p,-.52,-.04,.13,.09,.2,.40,.05),5.));m=U(m,vec2(B(p,-.42,-.20,.07,.05,.35,.48,.03),5.));
+m=noz(m,p-vec3(0,.34,0),-1.26,.11,.15);m=noz(m,p-vec3(0,.09,0),-1.24,.09,.12);
+m=mnt(m,p-vec3(.80,.19,.128),.72,S(FM[0],FM[1]));m=mnt(m,p-vec3(.20,.37,.18),.85,S(FM[2],FM[3]));m=mnt(m,w-vec3(-.71,0.,.27),.8,FM[4]);
+m=bay(m,p-vec3(-.40,.27,.15),vec2(.14,.055),.05,S(FB[0],FB[1]));m=bay(m,p-vec3(-.86,.34,.20),vec2(.17,.09),.05,S(FB[2],FB[3]));m=bay(m,w-vec3(-1.02,0.,.20),vec2(.10,.14),.05,FB[4]);`,
+    paint: `ac=bd(q.x-q.y*.5,.24,.30)*step(.30,q.y)*step(q.x,.62)+bd(q.x,1.08,1.13);wi=max(ws(q,-.5,.9,.265),ws(q,-.7,.2,.165));mk=bd(q.x,-.62,-.56)*bd(q.y,.16,.46);lt=li(q,vec2(1.27,.17))+li(q,vec2(.46,.62))+li(q,vec2(-1.05,.42));`,
+    engine: 'vec3(-1.27,.25,0.)',
+    scale: 1.7,
+    windows: 42,
+  },
+  auger: {
+    shape: `float d=B(p,-1.0,.50,.40,.34,-.25,.17,.10);d=k(d,p,vec2(.50,.16),vec2(.30,.36),.17,.09);m=vec2(d,0.);
+m=U(m,vec2(B(p,-.72,.02,.62,.58,-.18,.10,.07),0.));m=U(m,vec2(B(p,-.46,-.10,.60,.60,-.1,.17,.04),0.));
+vec3 q=p-vec3(0,.60,0);d=B(q,-.62,.62,.17,.15,-.17,.17,.07);m=U(m,vec2(d,0.));m=U(m,vec2(B(q,.52,.72,.12,.12,-.12,.12,.04),1.));
+q.x-=.72;float r=length(q.yz),a=atan(q.z,q.y),R0=.165*(1.-clamp(q.x/.60,0.,1.));d=max((r-R0-.020*sin(a*2.+q.x*46.)*step(.0,q.x))*.55,-q.x);d=max(d,q.x-.60);m=U(m,vec2(d,9.));
+m=U(m,vec2(max(abs(q.x+.03)-.018,abs(r-.150)-.03),3.));
+m=U(m,vec2(B(p,.32,.60,.10,.08,-.12,.06,.03),1.));m=U(m,vec2(B(p,-.02,.36,.22,.15,.1,.32,.06),5.));m=U(m,vec2(B(p,.06,.22,.12,.09,.3,.41,.03),5.));
+m=U(m,vec2(B(p,-1.13,-.80,.46,.52,-.25,.21,.08),0.));m=noz(m,p-vec3(0,.31,0),-1.26,.13,.15);m=noz(m,p-vec3(0,.06,0),-1.22,.07,.1);
+m=mnt(m,p-vec3(.28,.60,.17),.85,S(FM[0],FM[1]));m=mnt(m,p-vec3(-.30,.60,.17),.80,S(FM[2],FM[3]));
+m=bay(m,p-vec3(-.20,.17,.17),vec2(.16,.13),.09,S(FB[0],FB[1]));m=bay(m,p-vec3(-.56,.17,.17),vec2(.16,.13),.09,S(FB[2],FB[3]));m=bay(m,p-vec3(-.93,.22,.21),vec2(.13,.15),.07,S(FB[4],FB[5]));`,
+    paint: `ac=bd(q.x,.44,.52)*step(.40,q.y)+bd(q.x,-.60,-.55)*step(.45,q.y);wi=max(ws(q,-.7,.3,.365),ws(q,-.55,.5,.70));mk=bd(fract((q.x+q.y)*9.),.0,.5)*bd(q.x,.02,.09)*step(.46,q.y);lt=li(q,vec2(.42,.12))+li(q,vec2(-1.0,.42))+li(q,vec2(-.55,.70));`,
+    engine: 'vec3(-1.27,.24,0.)',
+    scale: 1.7,
+    windows: 42,
+  },
 };
 
 const SURFACE = `
 float bd(float v,float a,float b){float s=max(.004,FW);return smoothstep(a-s,a+s,v)*smoothstep(b+s,b-s,v);}
-float ws(vec3 q,float a,float b,float y){float w=max(.010,FW*.6);return step(a,q.x)*step(q.x,b)*smoothstep(w*1.5,w*.6,abs(q.y-y))*step(.35,h1(floor(q.x*30.)*3.1+y))*smoothstep(.1,.2,fract(q.x*30.))*smoothstep(.8,.7,fract(q.x*30.));}
-float li(vec3 q,vec2 a){float d=length(q.xy-a);return smoothstep(.026,.012,d)*1.5+exp(-d*26.)*.5;}
+float ws(vec3 q,float a,float b,float y){float w=max(.010,FW*.6);return step(a,q.x)*step(q.x,b)*smoothstep(w*1.5,w*.6,abs(q.y-y))*step(.35,h1(floor(q.x*WS)*3.1+y))*smoothstep(.1,.2,fract(q.x*WS))*smoothstep(.8,.7,fract(q.x*WS));}
+float li(vec3 q,vec2 a){float d=length(q.xy-a)*WS/30.;return smoothstep(.026,.012,d)*1.5+exp(-d*26.)*.5;}
 // Plates of many sizes: a cell is cut again and again. Gives the way to the nearest seam, and a number for the plate.
 vec2 pan(vec2 u){vec2 c=vec2(1.05,1.55)*DS;u*=c;u.x+=.37*floor(u.y);vec2 g=floor(u),f=u-g,lo=vec2(0),hi=vec2(1);float id=h2(g+.7);
 for(int i=0;i<5;i++){if(i>0&&id>.66)break;vec2 s=(hi-lo)/c;float t=.28+.44*h1(id*57.);id=h1(id*91.7+float(i));if(s.x>s.y*1.25){float x=mix(lo.x,hi.x,t);if(f.x<x)hi.x=x;else{lo.x=x;id=fract(id+.37);}}else{float y=mix(lo.y,hi.y,t);if(f.y<y)hi.y=y;else{lo.y=y;id=fract(id+.37);}}}
@@ -112,7 +144,7 @@ if(id!=3.&&id<7.){vec2 k=vec2(max(.004,px*.5),0);float h=hgt(uv),hx=hgt(uv+k.xy)
 b*=1.+(pn.y-.5)*mix(.30,.42,fine);b*=1.-smoothstep(.009,.003,pn.x)*.42*fine;if(pn.y<.13)b*=.62;}
 b=mix(b,mix(C*C,vec3(dot(C*C,vec3(.33))),.25)*.30,clamp(ac,0.,1.)*top*smoothstep(.34,.42,wear));b=mix(b,vec3(.30,.32,.33),mk*top*smoothstep(.38,.46,wear)*.8);b*=mix(.62,1.12,dirt);
 float edge=smoothstep(.35,1.3,cv);if(id!=3.)b=mix(b,b*2.1+vec3(.03),edge*smoothstep(.35,.6,wear)*.75);
-if(id>=5.&&id<5.4&&n.z<.93){float a=(abs(n.y)>abs(n.x)?q.x:q.y)*34.,z=p.z*30.;wi=step(.3,h2(vec2(floor(a),floor(z))+id))*step(.22,fract(a))*step(fract(a),.78)*step(.3,fract(z))*step(fract(z),.75);wi=mix(.30,wi,fine);}
+if(id>=5.&&id<5.4&&n.z<.93){float a=(abs(n.y)>abs(n.x)?q.x:q.y)*WS*1.13,z=p.z*WS;wi=step(.3,h2(vec2(floor(a),floor(z))+id))*step(.22,fract(a))*step(fract(a),.78)*step(.3,fract(z))*step(fract(z),.75);wi=mix(.30,wi,fine);}
 e+=vec3(1.,.80,.48)*wi*mix(.8,1.15,fine)*(id==1.?0.:1.);e+=mix(C,vec3(1.),.25)*lt*top;if(id==3.){b=vec3(.1);e=mix(C,vec3(1.),.55)*1.6;}
 e+=C*C*(1./(1.+pow(distance(q,EP)*7.,2.)))*.16*step(id,.5);
 float sc=0.;if(T>0.){float w=fd(p*2.3+7.),k=mix(.66,.45,T);sc=smoothstep(k,k+.05,w)*(id==3.?.4:1.);b=mix(b,vec3(.018,.016,.014),sc*.9);rg=mix(rg,.95,sc);e*=1.-sc;e+=mix(vec3(1.,.16,.02),vec3(1.,.62,.22),smoothstep(k+.20,k+.28,w))*smoothstep(k+.13,k+.21,w)*T*T*1.5;}
@@ -129,6 +161,7 @@ export function shipSource(kind: ShipKind): string {
 #define NM ${USUAL_LOOKS[kind].indexOf('|')}
 #define NB ${USUAL_LOOKS[kind].length - USUAL_LOOKS[kind].indexOf('|') - 1}
 #define DS ${hull.scale.toFixed(2)}
+#define WS ${(hull.windows ?? 30).toFixed(1)}
 #define FW (2.*Q/R.y)
 ${HELPERS}vec2 map(vec3 p){vec3 w=p;p.y=abs(p.y);vec2 m;
 ${hull.shape}
@@ -160,7 +193,7 @@ const BAY_LOOKS: [string, Shape][] = [
 ];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
-const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221' };
+const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221', halberd: '22112|34343', auger: '5511|111134' };
 
 /** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
 export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
@@ -190,6 +223,8 @@ export const PART_SPOTS: Record<ShipKind, { drive: Spot; shield: Spot; scanner: 
   aegis: { drive: [-1.3, 0], shield: [-0.1, 0], scanner: [0.6, 0], mounts: [[0.17, -0.49], [0.17, 0.49], [-0.93, -0.4], [-0.93, 0.4]], bays: [[-0.25, -0.49], [-0.25, 0.49], [-0.96, 0]] },
   meridian: { drive: [-1.32, 0], shield: [-0.02, 0], scanner: [0.65, 0], mounts: [[0.98, 0], [-0.92, -0.34], [-0.92, 0.34]], bays: [[0.32, -0.235], [0.32, 0.235], [-0.36, -0.285], [-0.36, 0.285], [-0.98, 0]] },
   freighter: { drive: [-1.36, 0], shield: [0.86, 0], scanner: [1.18, 0], mounts: [[-1.05, -0.29], [-1.05, 0.29]], bays: [[0.55, -0.26], [0.55, 0.26], [0.14, -0.26], [0.14, 0.26], [-0.27, -0.26], [-0.27, 0.26], [-0.68, -0.26], [-0.68, 0.26]] },
+  halberd: { drive: [-1.33, 0], shield: [0, 0], scanner: [1.15, 0], mounts: [[0.8, -0.19], [0.8, 0.19], [0.2, -0.37], [0.2, 0.37], [-0.71, 0]], bays: [[-0.4, -0.27], [-0.4, 0.27], [-0.86, -0.34], [-0.86, 0.34], [-1.02, 0]] },
+  auger: { drive: [-1.29, 0], shield: [0.15, 0], scanner: [0.47, 0], mounts: [[0.28, -0.6], [0.28, 0.6], [-0.3, -0.6], [-0.3, 0.6]], bays: [[-0.2, -0.17], [-0.2, 0.17], [-0.56, -0.17], [-0.56, 0.17], [-0.93, -0.22], [-0.93, 0.22]] },
 };
 
 /** Half of each ship's outline from above, from the bow to the stern. */
@@ -199,6 +234,8 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   aegis: [[0.6, 0.1], [1.08, 0.14], [1.08, 0.24], [0.88, 0.4], [0.72, 0.4], [0.3, 0.82], [-0.38, 0.86], [-0.62, 0.62], [-1.14, 0.58], [-1.24, 0.57], [-1.24, 0]],
   meridian: [[1.06, 0.035], [1.36, 0.05], [1.36, 0.09], [1.24, 0.17], [0.66, 0.2], [0.5, 0.29], [0.06, 0.29], [-0.1, 0.4], [-0.7, 0.5], [-1.16, 0.44], [-1.25, 0.39]],
   freighter: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
+  halberd: [[0.42, 0.03], [1.34, 0.1], [1.34, 0.22], [0.62, 0.32], [0.62, 0.4], [0.44, 0.66], [-0.02, 0.62], [-0.3, 0.45], [-0.62, 0.5], [-1.14, 0.44], [-1.27, 0.45], [-1.27, 0]],
+  auger: [[0.5, 0.16], [0.36, 0.43], [0.72, 0.45], [1.32, 0.6], [0.72, 0.76], [-0.62, 0.77], [-0.72, 0.52], [-1.13, 0.46], [-1.26, 0.46], [-1.26, 0]],
 };
 
 /** How long a ship is, against the 39 of the small ones. A newer server may know ships that this version does not. */

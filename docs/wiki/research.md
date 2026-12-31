@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 30 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 32 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -18,7 +18,7 @@ See [where to find each kind of data](mining.md#research-data).
 | 1 | 1,000 | 5 min |
 | 2 | 4,000 | 30 min |
 | 3 | 14,000 | 2 h |
-| 4 | 45,000 and 1 relic | 8 h |
+| 4 | 45,000 and 1 relic. Sectional Hulls 30,000 and Frigate Keels 40,000, without a relic | 8 h |
 
 ## Projects
 
@@ -45,6 +45,8 @@ See [where to find each kind of data](mining.md#research-data).
 | **Heavy Hull Yards** | 3 | Make heavy frames, and build the Aegis | 30 Industrial, 10 Combat | Light Hull Yards, Fusion Assembly |
 | **Explorer Hull Yards** | 3 | Build the Meridian | 30 Industrial, 20 Survey | Heavy Hull Yards |
 | **Freight Hull Yards** | 3 | Build the Freighter | 60 Industrial | Heavy Hull Yards |
+| **Sectional Hulls** | 4 | Make keel sections and main reactors | 300 Industrial | Freight Hull Yards, Explorer Hull Yards, Grav-Forging |
+| **Frigate Keels** | 4 | Build the [Halberd and the Auger](crafting.md#frigates) | 200 Industrial, 200 Combat | Sectional Hulls |
 
 ### Exploration
 
