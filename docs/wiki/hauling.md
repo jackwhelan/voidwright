@@ -1,0 +1,56 @@
+# Hauling
+
+[Back to the wiki](README.md)
+
+Get paid to carry goods that belong to someone else. You need no credits to start, only room in your hold. Colonies run by the game have jobs from your first day, also when you play offline. Online, other pilots have jobs too, and you can pay them to move goods of yours.
+
+All of it is on the **Contracts** tab of any station. Tap a job to see its route, how many trips your ship needs, and the hazard on the way.
+
+## Jobs from colonies
+
+Each station offers three jobs a day, from one [colony that is already there](colonies.md#colonies-that-are-already-there) to another. You only see jobs between systems on your map, so [scan](travel.md) to get more. New ones come at midnight UTC.
+
+1. Tap a job, then **Take the job**.
+2. Fly to the colony that has the goods. The bar at the top of the screen shows the way, and then a **Load** button. You need not dock or land.
+3. Fly to the colony that wants them and press **Deliver**. You are paid when all of it is there.
+
+- The first two jobs bring what a colony is running out of, so they also [help it grow](colonies.md#colonies-that-are-already-there), and count towards your name on it. The last one goes further, and brings goods to build with.
+- **Pay** comes out of the 2,500 cr that colonies pay you in a day, together with the supplies you sell them, and counts towards [what the exchange pays you](trading.md#your-allowance). It is set aside when you take the job.
+
+## Jobs from pilots (multiplayer)
+
+They work the same way, except that the goods wait in the other pilot's warehouse. So you have to **dock** in both systems. The best paid for each trip of your ship come first.
+
+## What is usual pay
+
+For every 135 m³, or part of it: 150 cr, and 6 cr for each light year from pick-up to target. That is a quarter more for each level of hazard. On top comes 2% of what the goods are worth.
+
+So 200 m³ of Cobalt over 30 LY at hazard 1 pays about 970 cr. Colonies pay exactly this. Pilots can offer what they like.
+
+## Rules for every job
+
+- **Time:** 48 hours, or 7 days if it goes further than 350 LY. The clock runs while you are away, also offline.
+- **More than one trip** is fine. You can load more once what you took is delivered, or still in your hold.
+- **Any goods of that kind count.** If you lose the ship, buy or mine the same and deliver those.
+- **Giving up** costs nothing before you load, or if you are back at the pick-up with everything still in your hold. If you delivered part of it and nothing is missing, you are paid for that part.
+- **If time runs out, or goods are missing when you give up,** you are paid for what arrived, and the job counts as missed on your record. After missing a job for a colony, no colony gives you another for 3 days.
+
+## Your record
+
+Nobody asks you for a deposit. Instead, everyone whose job you take sees how many jobs you delivered, out of all you finished or missed. Jobs from colonies count too.
+
+You are a **proven hauler** once you have delivered 5 jobs and at least 90% of all you took. Then you can have 3 jobs at once instead of 1, and take jobs that are only for proven haulers.
+
+## Pay someone to move your goods (multiplayer)
+
+1. [Store](trading.md#warehouses) the goods in a warehouse.
+2. On the **Contracts** tab, tap **Pay a pilot to move goods**.
+3. Pick the goods, where they should go, how many, and what you pay. Leave the pay empty for the usual amount.
+4. Press **Post job**.
+
+- Both systems need a station that is open to everyone. Relics and Hive cores can't be sent.
+- The goods and the pay are set aside. Posting costs 1% of the pay.
+- What arrives goes straight to your warehouse there. Your list shows who took the job, their record, and how much is on its way.
+- You can withdraw a job until something is loaded. One that nobody takes ends after 7 days, and you get everything back except the 1%.
+- **A pilot can run off with your goods.** They can take one hold full at most, they are not paid for it, and it stays on their record. For anything dear, tick **Only proven haulers**, or send it in several small jobs.
+- It counts towards the 10 [contracts](multiplayer.md#contracts) you can have posted.
