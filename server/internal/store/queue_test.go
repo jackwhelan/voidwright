@@ -113,6 +113,56 @@ func TestQueueSavesOnceWhenTheAnswerIsLost(t *testing.T) {
 	}
 }
 
+// The answer is lost on an attempt after which the queue doubts whether the database refuses the group.
+func TestQueueSavesOnceWhenALaterAnswerIsLost(t *testing.T) {
+	t.Parallel()
+	for lost := range 9 {
+		st := &trickyStore{Store: storetest.Open(t)}
+		groups := 0
+		st.attempt = func(_ int, save func() error) error {
+			if groups++; groups <= lost {
+				return errors.New("down")
+			} else if groups == lost+1 {
+				_ = save()
+				return errors.New("connection lost")
+			}
+			return save()
+		}
+		q := store.NewQueue(st)
+		pay(t, q, "tx-1")
+		pay(t, q, "tx-2")
+		q.Commit()
+		if err := q.WaitAtMost(20 * time.Second); err != nil {
+			t.Fatal(lost, err)
+		}
+		if n := ledgerCount(t, st); n != 4 {
+			t.Fatalf("%d failures first: %d ledger entries, want 4", lost, n)
+		}
+	}
+}
+
+// The database comes back after any number of failed attempts, also between one and the check that follows.
+func TestQueueLosesNothingWhenTheDatabaseComesBack(t *testing.T) {
+	t.Parallel()
+	for failures := range 9 {
+		st := &trickyStore{Store: storetest.Open(t), attempt: func(n int, save func() error) error {
+			if n <= failures {
+				return errors.New("down")
+			}
+			return save()
+		}}
+		q := store.NewQueue(st)
+		pay(t, q, "tx-1")
+		q.Commit()
+		if err := q.WaitAtMost(20 * time.Second); err != nil {
+			t.Fatal(failures, err)
+		}
+		if n := ledgerCount(t, st); n != 2 {
+			t.Fatalf("%d failures: %d ledger entries, want 2", failures, n)
+		}
+	}
+}
+
 func TestQueueGivesUpOnlyWhatIsRefused(t *testing.T) {
 	st := storetest.Open(t)
 	q := store.NewQueue(st)

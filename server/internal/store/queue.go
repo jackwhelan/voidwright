@@ -20,6 +20,7 @@ const (
 	// lastBatchKey names the world state that says which group was saved last. It is part of the
 	// group, so after an unclear failure it tells whether the group was saved after all.
 	lastBatchKey = "lastBatch"
+	probeKey     = "saveTest" // written to see whether the database takes anything
 )
 
 // Queue makes the writes of a running world return at once. The world makes them while
@@ -185,7 +186,7 @@ func (q *Queue) write(id string, group []*queuedWrite) {
 		}
 	}
 	q.mu.Unlock()
-	pause := 50 * time.Millisecond
+	pause, refused := 50*time.Millisecond, 0
 	for try := 1; ; try++ {
 		err := q.attempt(id, group, try > 1)
 		q.mu.Lock()
@@ -199,7 +200,21 @@ func (q *Queue) write(id string, group []*queuedWrite) {
 			q.finish(group, nil)
 			return
 		}
+		// The database may have come back just now, so being refused counts only while it works.
 		if try >= 3 && q.takesWrites() {
+			refused++
+			pause = 50 * time.Millisecond
+		} else {
+			refused = 0
+		}
+		if refused >= 3 {
+			if saved, lastErr := q.saved(id); saved {
+				q.finish(group, nil)
+				return
+			} else if lastErr != nil {
+				refused = 0
+				continue
+			}
 			if len(group) == 1 {
 				slog.Error("gave up saving a change", "what", group[0].what, "err", err)
 				q.finish(group, err)
@@ -218,9 +233,8 @@ func (q *Queue) write(id string, group []*queuedWrite) {
 func (q *Queue) attempt(id string, group []*queuedWrite, again bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), writeTime)
 	defer cancel()
-	if again { // the last attempt may have been saved, with only its answer lost
-		last, err := q.Store.LoadWorldState(ctx, lastBatchKey)
-		if err != nil || last == id {
+	if again {
+		if saved, err := q.saved(id); saved || err != nil {
 			return err
 		}
 	}
@@ -234,11 +248,19 @@ func (q *Queue) attempt(id string, group []*queuedWrite, again bool) error {
 	})
 }
 
+// saved reports whether a group was saved although only an error came back.
+func (q *Queue) saved(id string) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), writeTime)
+	defer cancel()
+	last, err := q.Store.LoadWorldState(ctx, lastBatchKey)
+	return err == nil && last == id, err
+}
+
 // takesWrites tells a database that is down from one that refuses what it was given.
 func (q *Queue) takesWrites() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), writeTime)
 	defer cancel()
-	return q.Store.Atomically(ctx, func(st Store) error { return st.SaveWorldState(ctx, lastBatchKey, "") }) == nil
+	return q.Store.Atomically(ctx, func(st Store) error { return st.SaveWorldState(ctx, probeKey, "") }) == nil
 }
 
 func (q *Queue) finish(group []*queuedWrite, err error) {
