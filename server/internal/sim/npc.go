@@ -1,14 +1,18 @@
 package sim
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
+	"github.com/jackwhelan/voidwright/server/internal/prng"
+	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
 func isNPC(ownerID string) bool { return strings.HasPrefix(ownerID, catalog.NPCPrefix) }
@@ -56,6 +60,95 @@ func (w *World) adoptOwnerlessLocked() {
 	for i := range w.sharedStructures {
 		if st := &w.sharedStructures[i]; st.OwnerID == "" {
 			w.giveToSettlersLocked(st)
+		}
+	}
+}
+
+// nearVoidSystems is how many Deep Void systems count as near. They are the clusters around the
+// Core, well within reach of a relay at Cradle, and get more NPCs than those further out.
+const nearVoidSystems = 28
+
+// zonesLocked sorts all systems but Cradle Prime into zones, from the Core outwards.
+func (w *World) zonesLocked() (zones [6][]catalog.StarSystemDef) {
+	nearest := slices.Clone(w.starList)
+	slices.SortFunc(nearest, func(a, b catalog.StarSystemDef) int {
+		return cmp.Or(cmp.Compare(a.DistanceLY, b.DistanceLY), cmp.Compare(a.ID, b.ID))
+	})
+	for _, s := range nearest {
+		zone := 5
+		if s.ID == catalog.CoreHomeSystemID {
+			continue
+		} else if s.Security == catalog.SecurityCore {
+			zone = 0
+		} else if ring := universe.RingOf(s); ring == catalog.RingFrontier {
+			zone = 1
+		} else if ring == catalog.RingDeepVoid && len(zones[2]) < nearVoidSystems {
+			zone = 2
+		} else if ring == catalog.RingDeepVoid {
+			zone = 3
+		} else if ring == catalog.RingOuterArms {
+			zone = 4
+		}
+		zones[zone] = append(zones[zone], s)
+	}
+	return zones
+}
+
+// PlaceNPCs builds the relays that NPCs run. The map's seed decides where, so they are the same for
+// everyone and each time the world is opened, and nothing about them is saved.
+func (w *World) PlaceNPCs() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	draw := func(id string) uint32 { return prng.HashString(fmt.Sprintf("%d:%s:npc-relay", w.worldSeed, id)) }
+	names := map[string]bool{}
+	for zone, stars := range w.zonesLocked() {
+		// A dead relay that players can repair would lose its worth beside a working one.
+		stars = slices.DeleteFunc(stars, func(s catalog.StarSystemDef) bool { return w.landmarks.Sites[s.ID] != "" })
+		slices.SortFunc(stars, func(a, b catalog.StarSystemDef) int {
+			return cmp.Or(cmp.Compare(draw(a.ID), draw(b.ID)), cmp.Compare(a.ID, b.ID))
+		})
+		owner := catalog.NPCs.Lanterns
+		if zone < 2 {
+			owner = catalog.NPCs.Authority
+		} else if zone < 4 {
+			owner = catalog.NPCs.Deepway
+		}
+		every := catalog.NPCs.RelayOneIn[zone]
+		for _, star := range stars[:(len(stars)+every/2)/every] {
+			id := "npc-relay-" + star.ID
+			name := npcName(id)
+			for i := 2; names[name]; i++ {
+				name = npcName(fmt.Sprint(id, i))
+			}
+			names[name] = true
+			w.placeRelayLocked(id, name+" Relay", star, owner)
+		}
+	}
+}
+
+func (w *World) placeRelayLocked(id, name string, star catalog.StarSystemDef, owner catalog.NPCOwner) {
+	hazard := w.hazardLocked(star.ID)
+	st := catalog.SharedModularStructure{OwnerID: owner.ID, OwnerCallsign: owner.Name, AccessMode: catalog.AccessPublic, TollCredits: catalog.NPCs.TollByHazard[hazard]}
+	if star.Security == catalog.SecurityCore {
+		st.TollCredits = 0 // new pilots cannot spare it, and their own drive reaches these systems
+	}
+	st.ID, st.Name, st.SystemID, st.RelayRangeLY = id, name, star.ID, relayRange(true)
+	st.X, st.Y = w.stationSiteLocked(star.ID)
+	st.Storage = map[catalog.ResourceID]int{}
+	st.Grid = map[string]catalog.GridTileType{"2,2": catalog.TileCore, "2,1": catalog.TileReactor, "2,3": catalog.TileRelay, "1,2": catalog.TileMarket}
+	protectStation(&st.ModularStructure, hazard)
+	all := make(map[catalog.ResearchID]bool)
+	for id := range catalog.ResearchTree {
+		all[id] = true
+	}
+	v := modular.ValidateModularGrid(st.Grid, all)
+	st.HasJumpRelay, st.HasMarket, st.HasShipyard = v.HasJumpRelay, v.HasMarket, v.HasShipyard
+	st.MaxShield, st.Shield, st.TurretDPS, st.StorageCapacity = v.MaxShield, v.MaxShield, v.TurretDPS, v.StorageCapacity
+	w.sharedStructures = append(w.sharedStructures, st)
+	// It may have moved since the world was last open, if a player's station has gone or come.
+	for _, ps := range w.players {
+		if at := ps.Player.DockedStationID; at != nil && *at == id {
+			ps.Player.X, ps.Player.Y = st.X, st.Y
 		}
 	}
 }
@@ -136,9 +229,9 @@ func besideTile(grid map[string]catalog.GridTileType, x, y int) bool {
 	return false
 }
 
-// useStationLocked notes that someone docked at an NPC's station or used its relay. The day is close enough.
+// useStationLocked notes that someone docked at a settlers' station or used its relay. The day is close enough.
 func (w *World) useStationLocked(st *catalog.SharedModularStructure) {
-	if now := w.now().UnixMilli(); isNPC(st.OwnerID) && now-st.LastUsedMs >= dayMs {
+	if now := w.now().UnixMilli(); st.OwnerID == catalog.NPCs.Settlers.ID && now-st.LastUsedMs >= dayMs {
 		st.LastUsedMs = now
 		w.saveStationLocked(st)
 	}

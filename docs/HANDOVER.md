@@ -28,7 +28,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Nothing. |
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too, and so are [several guns](plans/shipyard.md#several-guns) and [bay parts](plans/shipyard.md#bay-parts) and [the Freighter](plans/shipyard.md#the-freighter) from step 4. Wards wait for production step 4. [Saved builds](plans/shipyard.md#step-5-in-detail), step 5, are built. Work goes on from there to the first frigates. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
-| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork), 2 (the NPC owner) and 3 (the ground drawn) are built. | Steps 4 to 10. The next is the new world. Step 3 was not tried on a phone yet. |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork), 2 (the NPC owner) and 3 (the ground drawn) are built, and the NPC relays of step 4. | The rest of step 4, the new world, then steps 5 to 10. Step 3 was not tried on a phone yet. |
 
 ## What comes next
 
@@ -77,6 +77,7 @@ Easily mistaken for decisions, but chosen by Claude:
 - Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
 - Raids 4 days apart while a player is away. Jack set the limits: 3 raids, 25% of the ore, and slower work until repaired.
 - Solo keeps the normal selling limit, and the daily adjustment measures what active players hold.
+- Where the 50 or so NPC relays are, and their tolls of 40, 90 and 200 cr. Jack decided that they are common near the Core and rare far out.
 - Relays that the Free Settlers take over charge a toll of 40 to 200 cr, by hazard. They close after 60 days without a visitor.
 
 ## Working with Jack

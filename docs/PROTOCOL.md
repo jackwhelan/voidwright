@@ -43,7 +43,7 @@
 - `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
 - `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking.
 
-A station run by the game has an `ownerId` that starts with `npc:`, such as `npc:settlers`. The settlers take over the stations of players who delete their account. No player ID starts like that.
+A station run by the game has an `ownerId` that starts with `npc:`, such as `npc:settlers`. Relays placed by the map have an ID that starts with `npc-relay-` and are never saved. The settlers take over the stations of players who delete their account. No player ID starts like that.
 
 #### Contracts
 The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward:

@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -15,7 +16,11 @@ type NPCOwner struct {
 }
 
 type npcData struct {
-	Settlers       NPCOwner `json:"settlers"` // take over what players leave behind
+	Settlers       NPCOwner `json:"settlers"`   // take over what players leave behind
+	Authority      NPCOwner `json:"authority"`  // relays in the Core and Frontier
+	Deepway        NPCOwner `json:"deepway"`    // relays in the Deep Void
+	Lanterns       NPCOwner `json:"lanterns"`   // relays further out
+	RelayOneIn     []int    `json:"relayOneIn"` // one NPC relay to this many systems, by zone from the Core outwards
 	TollByHazard   []int64  `json:"tollByHazard"`
 	StationDefence []struct {
 		Shields int `json:"shields"`
@@ -33,8 +38,13 @@ var NPCs = mustLoad[npcData]("npcs.json")
 const hazardLevels = 6
 
 func validateNPCs() error {
-	if o := NPCs.Settlers; !strings.HasPrefix(o.ID, NPCPrefix) || !strings.Contains(o.Name, " ") {
-		return fmt.Errorf("NPC owner %q needs an ID that starts with %q and a name with a space", o.ID, NPCPrefix)
+	for _, o := range []NPCOwner{NPCs.Settlers, NPCs.Authority, NPCs.Deepway, NPCs.Lanterns} {
+		if !strings.HasPrefix(o.ID, NPCPrefix) || !strings.Contains(o.Name, " ") {
+			return fmt.Errorf("NPC owner %q needs an ID that starts with %q and a name with a space", o.ID, NPCPrefix)
+		}
+	}
+	if len(NPCs.RelayOneIn) != 6 || slices.Min(NPCs.RelayOneIn) < 1 {
+		return fmt.Errorf("NPC relays need a number of at least 1 for each of 6 zones")
 	}
 	if len(NPCs.TollByHazard) != hazardLevels || len(NPCs.StationDefence) != hazardLevels {
 		return fmt.Errorf("NPC tolls and defences need %d hazard levels", hazardLevels)

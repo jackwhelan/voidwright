@@ -177,12 +177,20 @@ func Distance(a, b, width int, wrap bool) int {
 	return best
 }
 
+// Within lists the hexes at most radius away, lowest first. It looks only at the rows and columns
+// nearby, because the biggest maps have thousands of hexes.
 func Within(hex, radius, width, height int) []int {
-	var out []int
-	for i := range width * height {
-		if Distance(hex, i, width, true) <= radius {
-			out = append(out, i)
+	row, col := hex/width, hex%width
+	from, span := col-radius, min(width, 2*radius+1)
+	out := make([]int, 0, 3*radius*(radius+1)+1)
+	for r := max(0, row-radius); r <= min(height-1, row+radius); r++ {
+		start := len(out)
+		for c := from; c < from+span; c++ {
+			if i := r*width + ((c%width)+width)%width; Distance(hex, i, width, true) <= radius {
+				out = append(out, i)
+			}
 		}
+		slices.Sort(out[start:])
 	}
 	return out
 }

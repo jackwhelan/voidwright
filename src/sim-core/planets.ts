@@ -206,10 +206,19 @@ export function hexDistance(a: number, b: number, width: number, wrap = true): n
   return best;
 }
 
+/** The hexes at most `radius` away. Looks only nearby, because the biggest maps have thousands. */
 export function hexesWithin(hex: number, radius: number, width: number, height: number): number[] {
+  const row = Math.floor(hex / width);
+  const from = (hex % width) - radius;
+  const span = Math.min(width, 2 * radius + 1);
   const out: number[] = [];
-  for (let i = 0; i < width * height; i++) if (hexDistance(hex, i, width) <= radius) out.push(i);
-  return out;
+  for (let r = Math.max(0, row - radius); r <= Math.min(height - 1, row + radius); r++) {
+    for (let c = from; c < from + span; c++) {
+      const i = r * width + (((c % width) + width) % width);
+      if (hexDistance(hex, i, width) <= radius) out.push(i);
+    }
+  }
+  return out.sort((a, b) => a - b);
 }
 
 /** The cheapest way between two hexes, without the first. Null if nothing leads there. */
@@ -222,18 +231,19 @@ export function findPath(
 ): { path: number[]; cost: number } | null {
   const best = new Map([[from, 0]]);
   const back = new Map<number, number>();
-  const open = new Set([from]);
-  while (open.size) {
-    let at = -1;
-    for (const h of open) if (at < 0 || best.get(h)! < best.get(at)!) at = h;
-    if (at === to) break;
-    open.delete(at);
-    for (const h of hexNeighbors(at, width, height)) {
-      const total = best.get(at)! + cost(h);
-      if (total < (best.get(h) ?? Infinity)) {
-        best.set(h, total);
-        back.set(h, at);
-        open.add(h);
+  // Costs are small whole numbers, so hexes wait in a row for each total instead of a sorted list.
+  const waiting: number[][] = [[from]];
+  search: for (let total = 0; total < waiting.length; total++) {
+    for (const at of waiting[total] ?? []) {
+      if (best.get(at)! < total) continue;
+      if (at === to) break search;
+      for (const h of hexNeighbors(at, width, height)) {
+        const next = total + cost(h);
+        if (next < (best.get(h) ?? Infinity)) {
+          best.set(h, next);
+          back.set(h, at);
+          (waiting[next] ??= []).push(h);
+        }
       }
     }
   }
