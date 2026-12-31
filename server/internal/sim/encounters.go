@@ -115,6 +115,7 @@ func (w *World) creditDroneHitsLocked(dr *catalog.DroneEntity, star catalog.Star
 	for id, dealt := range dr.HitBy {
 		if ps := w.players[id]; ps != nil && dealt >= (dr.MaxHull+dr.MaxShield)*catalog.Encounters.Board.KillShare {
 			w.countBountyLocked(ps, dr.Variant, star.Security)
+			w.creditTrustKillLocked(ps, star)
 		}
 	}
 }

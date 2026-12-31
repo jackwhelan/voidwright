@@ -24,6 +24,8 @@ type lostColony struct {
 	Name   string               `json:"name,omitempty"`   // that it gave itself. Ruins have none.
 	Former string               `json:"former,omitempty"` // player ID of who lost it, unless they gave it up or were deleted
 	AtMs   int64                `json:"atMs"`
+	Trust  float64              `json:"trust,omitempty"` // in its former owner, up to 100
+	Today  trustToday           `json:"today,omitzero"`
 }
 
 func (l *lostColony) ruin() bool                    { return l.Name == "" }
@@ -144,13 +146,21 @@ func (w *World) ruinsOnLocked(ps *PlayerSession, planetID string) (out []catalog
 // lostByLocked lists what a player lost for as long as they can do something about it.
 func (w *World) lostByLocked(ps *PlayerSession) (out []catalog.LostColony) {
 	for _, l := range w.lost {
-		left := catalog.Town.Care.ClaimDays - l.daysAgo(w.now())
+		days := catalog.Town.Care.ClaimDays
+		if !l.ruin() {
+			days = catalog.Town.Care.Trust.Days
+		}
+		left := days - l.daysAgo(w.now())
 		if l.Former != ps.ID || left <= 0 {
 			continue
 		}
 		op := &l.Colony
-		out = append(out, catalog.LostColony{ID: op.ID, PlanetID: op.PlanetID, PlanetName: op.PlanetName, SystemID: op.SystemID, SystemName: op.SystemName,
-			Name: l.Name, DaysLeft: int(math.Ceil(left))})
+		one := catalog.LostColony{ID: op.ID, PlanetID: op.PlanetID, PlanetName: op.PlanetName, SystemID: op.SystemID, SystemName: op.SystemName,
+			Name: l.Name, DaysLeft: int(math.Ceil(left))}
+		if !l.ruin() {
+			w.showTrustLocked(l, &one)
+		}
+		out = append(out, one)
 	}
 	return out
 }
@@ -175,7 +185,7 @@ func (w *World) loseColonyLocked(ps *PlayerSession) {
 	if l := w.releaseColonyLocked(ps, at, ps.ID); l.ruin() {
 		w.pushEvent(ps, "danger", fmt.Sprintf("Your colony on %s was neglected for too long, and its people have left. For %.0f days, only you can settle in its ruins, at half the price.", name, catalog.Town.Care.ClaimDays))
 	} else {
-		w.pushEvent(ps, "danger", fmt.Sprintf("Your colony on %s was neglected for too long, and has declared itself independent. It now calls itself %s.", name, l.Name))
+		w.pushEvent(ps, "danger", fmt.Sprintf("Your colony on %s was neglected for too long, and has declared itself independent. It now calls itself %s. Earn its trust within %.0f days to win it back.", name, l.Name, catalog.Town.Care.Trust.Days))
 	}
 	w.savePlayerLocked(context.Background(), ps)
 }
@@ -215,6 +225,16 @@ func (w *World) releaseColonyLocked(ps *PlayerSession, at int, former string) *l
 	return l
 }
 
+// storeInWarehouseLocked collects all that an outpost holds before it is gone.
+func (w *World) storeInWarehouseLocked(ps *PlayerSession, op *catalog.OutpostState) {
+	for _, rid := range catalog.ResourceOrder {
+		if n := op.Storage[rid]; n > 0 {
+			ps.addToWarehouse(op.SystemID, rid, n)
+			w.recordLedger(context.Background(), "salvage", moveEntries("world:salvage", "player:"+ps.ID, string(rid), int64(n)))
+		}
+	}
+}
+
 // letGoLocked gives up a colony at once, for its stores and half of the goods in its buildings.
 func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	var c struct {
@@ -234,10 +254,6 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	}
 	var entries []store.LedgerEntry
 	for _, rid := range catalog.ResourceOrder {
-		if n := op.Storage[rid]; n > 0 {
-			ps.addToWarehouse(op.SystemID, rid, n)
-			w.recordLedger(context.Background(), "salvage", moveEntries("world:salvage", "player:"+ps.ID, string(rid), int64(n)))
-		}
 		if n := back[rid]; n > 0 {
 			ps.addToWarehouse(op.SystemID, rid, n)
 			entries = append(entries, moveEntries("npc:treasury", "player:"+ps.ID, string(rid), int64(n))...)
@@ -246,6 +262,7 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	if len(entries) > 0 {
 		w.recordLedger(context.Background(), "colony_removal", entries)
 	}
+	w.storeInWarehouseLocked(ps, &op)
 	if l := w.releaseColonyLocked(ps, at, ""); l.ruin() {
 		w.pushEvent(ps, "info", "You gave up "+op.PlanetName+", and its people have left.")
 	} else {

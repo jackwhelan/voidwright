@@ -1,6 +1,6 @@
 # Plan: maintenance, revolt and ruin
 
-[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Parts, condition, repairs, revolt and ruin are built**, see [what was built](#what-was-built). Winning a colony back comes next.
+[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Parts, condition, repairs, revolt, ruin and winning back are built**, see [what was built](#what-was-built).
 
 **Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices were checked with the production plan's [ledger](ledger.md#expansion).
 
@@ -9,7 +9,7 @@
 - **About 50 days** of neglect before a colony in good order is lost, and about 110 with everything automated, as in [the table](#condition).
 - **Warnings in the game now, phone notifications later.** Colonies can be lost before notifications exist. They must work before strangers join.
 - **Offline games are the same as online.** Real days count, so a colony can be lost while the game is closed.
-- **A colony that revolted can be won back for a while**, "by earning their trust back by running supplies and doing jobs until it rejoins you. but after a longer period its gone for good and npcs own it". Claude suggested 90 days for that.
+- **A colony that revolted can be won back for a while**, "by earning their trust back by running supplies and doing jobs until it rejoins you. but after a longer period its gone for good and npcs own it". Claude suggested 90 days for that. The rules are under [what was built](#what-was-built).
 
 ## What was built
 
@@ -25,6 +25,8 @@ On 31 December 2026. Where this differs from the rest of the page, this is right
 - **Revolt and ruin**, by the table below. A lost colony gets a new id. All of them are saved together as one value of the world, `lost_colonies` (`server/internal/sim/lost.go`).
 - **Coming back after a day or more** lifts every colony that is still there to at least 10. Otherwise someone could open the game to a colony at 0.1 and watch it go. Claude's choice.
 - **"I'm going away"** puts a free Caretaker in every colony and brings back the former governor, with their trust, on return. It needs Colony Specialisation, like the Caretaker.
+- **Winning back** follows Jack's words above, not the settlement in credits first planned. 100 points of trust are needed. The job of the day gives 15 and supplies up to 8 a day, so it takes 5 days at best and about 13 with supplies alone. Every third job is to destroy 5 drones, the others ask for goods worth 1,000 cr and 0.4 cr more for each person. Drones count anywhere outside the Core, as some systems have none. Nothing is paid. All numbers are Claude's, under `care.trust` in `buildings.json`.
+- **Trust never falls**, and a missed job costs nothing. It keeps the strongest protection it had, its own or that of the NPCs.
 - **Letting go** also hands over what is stored. There is no way back from it, so no claim on the ruins.
 - **Nobody may found within the least distance** of ruins that are kept for their former owner. Otherwise a neighbour could make the claim worthless.
 - **There is no separate last event** in disarray. Repair now and Let go are always there and do the same.
@@ -156,13 +158,9 @@ The colony becomes an **independent colony**, run by Free Settlers under a new m
 - "Founded by" and the pilot's name stay on it, as part of its history, until that account is deleted.
 - It no longer counts towards the owner's number of colonies, so the next one costs less.
 
-**Winning it back.** Only the former owner can, within **one year**:
+**Winning it back.** Only the former owner can, within **90 days**, by earning its trust with supplies and a job each day. See [what was built](#what-was-built). It then returns, at condition 50, with whatever it has become.
 
-1. Deliver 10 days of parts and supplies for its present size.
-2. Pay a **settlement** of a quarter of the credits its buildings and stages cost: about 59,000 cr for a full city.
-3. Keep it supplied for 7 days. It then returns, at condition 50, with whatever it has become.
-
-There is no fighting, as only drones attack colonies. After a year it stays independent. Nobody else can take it over in this phase.
+There is no fighting, as only drones attack colonies. After that it stays independent. Nobody else can take it over in this phase.
 
 ## After a collapse
 
@@ -210,7 +208,7 @@ The same as online, as Jack decided. The time since the last save counts, up to 
 | Upkeep of a colony | 1 maintenance part a real day for each 40 building levels, on top of credit upkeep and supplies |
 | A full city, a day | 2.7 parts. At Cradle's 210 cr that is about 570 cr, or 280 cr of ore when made yourself. Half as many again under a Tycoon. |
 | Repair from 0 | 10 days of parts, 27 for a city |
-| Winning back | 10 days of parts and supplies, and 25% of the credits spent |
+| Winning back | About 4 days of supplies and parts, and 3 or 4 loads of goods. For a full city about 40,000 cr of goods, for a small town 5,000 |
 | Founding again on your own ruins | Half the founding price |
 | Letting go | Half of the building goods come back, no credits |
 | Reserve fund | Credits set aside, spent only on parts |
@@ -223,12 +221,12 @@ The production plan checked these. One city can still pay for its own parts in a
 - New fields for each colony: condition and when it was worked out, parts, and what it would become. New tables: `ruins`, and for revolted colonies the former owner in `npc_state`.
 - Revolt uses the same function as [taking over from a deleted player](npcs.md#when-a-player-deletes-their-account), except that the founder stays on record until the account is deleted.
 - If the server itself was down, the time does not count. An operator can also stop the clocks for everyone.
-- Commands still to come: `SET_RESERVE_FUND`, `SEARCH_RUIN`, and those for winning back.
+- Commands still to come: `SET_RESERVE_FUND`, `SEARCH_RUIN`.
 
 ## Small steps
 
 1. **Step 5:** parts, condition, the first three stages, days shown in Empire. (Done)
-2. **Step 6:** disarray, revolt, ruins as an outline and letting go (done), and winning back. Jack decided that this goes live with warnings in the game only. Phone notifications follow before strangers join.
+2. **Step 6:** disarray, revolt, ruins as an outline, winning back, letting go. (Done) Jack decided that this goes live with warnings in the game only. Phone notifications follow before strangers join.
 3. **Step 9:** ruins as places to explore. Until then a collapsed colony leaves only its outline.
 4. **Step 10:** Caretaker Systems and the reserve fund.
 

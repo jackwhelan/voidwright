@@ -933,7 +933,12 @@ export interface LostColony {
   systemName: string;
   /** That it gave itself, if it did not fall into ruin. */
   name?: string;
-  daysLeft: number;
+  daysLeft: number; // to settle its ruins, or to win it back
+  trust?: number; // of 100
+  wants?: Partial<Record<ResourceId, number>>; // points for each unit
+  wantsLeft?: number; // points today
+  /** Drones to destroy, if it names no goods. */
+  job?: { resourceId?: ResourceId; need: number; done: number; hoursLeft: number };
 }
 
 export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
@@ -1321,6 +1326,7 @@ export type SimCommand =
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
   | { type: 'GO_AWAY' | 'COME_BACK' }
+  | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
@@ -1358,7 +1364,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift' | 'away';
+export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

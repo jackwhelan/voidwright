@@ -89,6 +89,7 @@ const TEST_TOOLS: [TestTool, string, string][] = [
   ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
   ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
   ['shift', 'Skip 8 hours', 'The same, for longer'],
+  ['day', 'Be away for a day', 'A colony that left you has a new job, and trusts you for more supplies'],
   ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
 ];
 

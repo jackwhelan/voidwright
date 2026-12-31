@@ -46,6 +46,7 @@ import type {
   AutomatedShip,
   AutomatedShipRole,
   GridTileType,
+  LostColony,
   OutpostState,
   OutpostUpgradeTrack,
   ResearchId,
@@ -237,10 +238,14 @@ function renderLetGoHtml(snap: SimStateSnapshot, op: OutpostState, st: EmpireUiS
     <div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-emp-letgo="${id}">Let ${escapeHtml(op.planetName)} go</button><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-letgo="">Keep it</button></div></div>`;
 }
 
+/** The job a colony that left has for its former owner today. */
+export const jobText = (l: LostColony) => (l.job!.resourceId ? `bring ${l.job!.need} ${RESOURCES[l.job!.resourceId].name}` : `destroy ${l.job!.need} drones, anywhere outside the Core`) + (l.job!.done ? ` (${l.job!.done} done)` : '');
+
 /** Colonies that neglect took, and what can be done about it. */
 function renderLostHtml(snap: SimStateSnapshot): string {
+  const job = (l: LostColony) => (l.job && l.job.done < l.job.need ? `Today: ${jobText(l)}.` : `The next job comes in ${l.job?.hoursLeft ?? 0} h.`);
   return (snap.holdings.lost ?? []).map((l) => `<div class="vw-card" data-testid="lost"><div class="vw-card-title text-danger">You lost ${escapeHtml(l.planetName)}</div>
-    <div class="vw-mono-dim">${escapeHtml(l.systemName)} · ${l.name ? `It runs itself now, and calls itself ${escapeHtml(l.name)}.` : `It lies in ruins. For ${daysText(l.daysLeft)} more, only you can settle on them, at ${CARE.claimShare * 100}% of the price.`}</div>${l.systemId === snap.currentSystemId ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(l.planetId)}">See the planet</button></div>` : ''}</div>`).join('');
+    <div class="vw-mono-dim">${escapeHtml(l.systemName)} · ${l.name ? `It runs itself now, and calls itself ${escapeHtml(l.name)}. Earn its trust to win it back: ${daysText(l.daysLeft)} left.` : `It lies in ruins. For ${daysText(l.daysLeft)} more, only you can settle on them, at ${CARE.claimShare * 100}% of the price.`}</div>${l.name && l.job ? `<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${l.trust ?? 0}%"></div></div><div class="vw-mono-dim">Trust ${l.trust ?? 0} of 100. ${job(l)}${l.systemId === snap.currentSystemId ? '' : ` Fly to ${escapeHtml(l.systemName)} to bring goods.`}</div>` : ''}${l.systemId === snap.currentSystemId ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(l.planetId)}">See the planet</button></div>` : ''}</div>`).join('');
 }
 
 /** A colony's condition, what it lacks, and repairing it. */
