@@ -22,20 +22,14 @@ type partKey struct{ kind, id string }
 
 var partSeed = maphash.MakeSeed()
 
-const (
-	partUnsaved = 0 // to be saved again, whatever it is
-	partGone    = 1 // deleted, and its row too
-)
-
-func partHash(js []byte) uint64 { return max(2, maphash.Bytes(partSeed, js)) }
-
-// changedPartsLocked lists what differs from what was saved last, and counts it as saved.
+// changedPartsLocked lists what differs from what was saved last, and counts it as saved: if the
+// database fails, store.Queue saves it with the player's next save.
 func (ps *PlayerSession) changedPartsLocked() []store.PlayerPart {
 	var out []store.PlayerPart
 	check := func(key partKey, v any) {
 		js, _ := json.Marshal(v)
-		if h := partHash(js); ps.savedParts[key] != h {
-			ps.savedParts[key] = h
+		if old, ok := ps.savedParts[key]; !ok || old != maphash.Bytes(partSeed, js) {
+			ps.savedParts[key] = maphash.Bytes(partSeed, js)
 			out = append(out, store.PlayerPart{OwnerID: ps.ID, Kind: key.kind, ID: key.id, JSON: string(js)})
 		}
 	}
@@ -48,23 +42,13 @@ func (ps *PlayerSession) changedPartsLocked() []store.PlayerPart {
 		}
 	}
 	clear(ps.touchedGround)
-	for key, h := range ps.savedParts {
-		if h != partGone && key.kind == store.PartOutpost && ps.outpost(key.id) == nil {
-			ps.savedParts[key] = partGone
+	for key := range ps.savedParts {
+		if key.kind == store.PartOutpost && ps.outpost(key.id) == nil {
+			delete(ps.savedParts, key)
 			out = append(out, store.PlayerPart{OwnerID: ps.ID, Kind: key.kind, ID: key.id})
 		}
 	}
 	return out
-}
-
-// forgetSavedLocked makes the next save write everything again, because one has failed.
-func (ps *PlayerSession) forgetSavedLocked() {
-	for key := range ps.savedParts {
-		ps.savedParts[key] = partUnsaved
-	}
-	for id := range ps.PlanetRecords {
-		ps.touchedGround[id] = true
-	}
 }
 
 // loadPartsLocked adds the saved rows to their players. A save from before there were rows still
@@ -103,7 +87,7 @@ func (ps *PlayerSession) addPartsLocked(parts []store.PlayerPart) error {
 		if err != nil {
 			return fmt.Errorf("%s %s: %w", p.Kind, p.ID, err)
 		}
-		ps.savedParts[partKey{p.Kind, p.ID}] = partHash([]byte(p.JSON))
+		ps.savedParts[partKey{p.Kind, p.ID}] = maphash.Bytes(partSeed, []byte(p.JSON))
 	}
 	// In the order they were built, as rows come in any order.
 	slices.SortStableFunc(ps.Outposts, func(a, b catalog.OutpostState) int { return cmp.Compare(outpostNumber(a.ID), outpostNumber(b.ID)) })

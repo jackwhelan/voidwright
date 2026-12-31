@@ -302,7 +302,6 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				continue
 			} else {
 				ps.CurrentSystemID = saved.CurrentSystemID
-				savedAt[r.ID] = saved.SavedAtMs
 				ps.Player = saved.Player
 				if ps.Player.Cargo == nil {
 					ps.Player.Cargo = make(map[catalog.ResourceID]int)
@@ -330,6 +329,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 					slog.Error("a player's save cannot be read, so they cannot join until it is repaired", "player", r.ID, "err", err)
 					continue
 				}
+				savedAt[r.ID] = saved.SavedAtMs
 				for i := range ps.Outposts {
 					if op := &ps.Outposts[i]; op.BuildPercent == 0 { // from before planets had surfaces
 						if d := w.planetLocked(op.PlanetID); d != nil {
@@ -682,9 +682,6 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	stateJS, transitJS := w.marshalPlayerState(ps)
 	// A save that fails is tried again with the next flush, also if it fails in the queue.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli(), ps.changedPartsLocked()...))
-	if ps.Dirty {
-		ps.forgetSavedLocked()
-	}
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
@@ -1083,7 +1080,6 @@ func (w *World) Step(dt float64) {
 			for _, id := range w.store.TakeFailedPlayers() {
 				if ps := w.players[id]; ps != nil {
 					ps.Dirty = true
-					ps.forgetSavedLocked()
 				}
 			}
 		}

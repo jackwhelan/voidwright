@@ -111,16 +111,13 @@ func TestHoldingsAreSavedInTheirOwnRows(t *testing.T) {
 		t.Fatalf("one change wrote %v", got)
 	}
 
-	// A save that fails is made up for by the next, also for what has gone since.
+	// The save after one that fails makes up for it, also for what has gone since.
 	ps.Outposts[2].Storage[catalog.ResourceFerrite] = 9
 	st.fail = true
 	ps.Outposts = ps.Outposts[:n-1]
 	save()
 	st.fail = false
-	w.Step(0.05)
-	w.flushAccum = 3
-	w.Step(0.05)
-	w.WaitForSaves()
+	w.FlushAll()
 	want, _ := json.Marshal(ps.Outposts)
 	if err := st.Close(); err != nil {
 		t.Fatal(err)
@@ -152,6 +149,30 @@ func TestHoldingsAreSavedInTheirOwnRows(t *testing.T) {
 		t.Fatal("a deleted player still has a colony")
 	}
 	_ = st.Close()
+}
+
+func TestOneUnreadablePartLocksOutOnlyItsPlayer(t *testing.T) {
+	open := storetest.New(t)
+	w, st := partWorld(t, open)
+	ctx := context.Background()
+	for _, id := range []string{"p", "q"} {
+		js, _ := w.RegisterNewPlayer(id, id)
+		if err := st.CreatePlayer(ctx, store.PlayerRecord{ID: id, Callsign: id, CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+			t.Fatal(err)
+		}
+		addColony(t, w, id, "core-0")
+	}
+	w.FlushAll()
+	js, _ := w.marshalPlayerState(w.players["p"])
+	if err := st.SavePlayerState(ctx, "p", "core-0", js, "", 1, store.PlayerPart{Kind: store.PartOutpost, ID: "outpost-1", JSON: "{bad"}); err != nil {
+		t.Fatal(err)
+	}
+	_ = st.Close()
+	w, st = partWorld(t, open)
+	defer st.Close()
+	if w.HasPlayer("p") || !w.HasPlayer("q") {
+		t.Fatal("only the pilot whose save is broken should be locked out")
+	}
 }
 
 func (ps *PlayerSession) freePlanet(w *World, sysID string) bool {

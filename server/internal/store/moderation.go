@@ -176,6 +176,9 @@ func (q *Queue) DeletePlayerSoon(ctx context.Context, id, callsign string) <-cha
 	ctx = context.WithoutCancel(ctx)
 	result := make(chan error, 1)
 	q.add("account deletion", func() error {
+		q.mu.Lock()
+		delete(q.unsaved, id)
+		q.mu.Unlock()
 		err := q.Store.DeletePlayer(ctx, id, callsign)
 		result <- err
 		return err
