@@ -99,12 +99,12 @@ func (s *SQLiteStore) DeletePlayer(ctx context.Context, id, callsign string) err
 }
 
 func (s *SQLiteStore) SaveChatReport(ctx context.Context, r ChatReport) error {
-	_, err := s.db.ExecContext(ctx, saveChatReportSQL, r.values()...)
+	_, err := s.conn.ExecContext(ctx, saveChatReportSQL, r.values()...)
 	return err
 }
 
 func (s *SQLiteStore) LoadChatReports(ctx context.Context) ([]ChatReport, error) {
-	rows, err := s.db.QueryContext(ctx, loadChatReportsSQL)
+	rows, err := s.conn.QueryContext(ctx, loadChatReportsSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -113,13 +113,13 @@ func (s *SQLiteStore) LoadChatReports(ctx context.Context) ([]ChatReport, error)
 }
 
 func (s *SQLiteStore) DeleteChat(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, deleteChatSQL, id)
+	_, err := s.conn.ExecContext(ctx, deleteChatSQL, id)
 	return err
 }
 
 func (s *SQLiteStore) PruneChat(ctx context.Context, beforeMs int64) error {
 	for _, sql := range []string{pruneChatSQL, pruneChatReportsSQL} {
-		if _, err := s.db.ExecContext(ctx, sql, beforeMs); err != nil {
+		if _, err := s.conn.ExecContext(ctx, sql, beforeMs); err != nil {
 			return err
 		}
 	}
@@ -131,12 +131,12 @@ func (s *PostgresStore) DeletePlayer(ctx context.Context, id, callsign string) e
 }
 
 func (s *PostgresStore) SaveChatReport(ctx context.Context, r ChatReport) error {
-	_, err := s.pool.Exec(ctx, saveChatReportSQL, r.values()...)
+	_, err := s.conn.Exec(ctx, saveChatReportSQL, r.values()...)
 	return err
 }
 
 func (s *PostgresStore) LoadChatReports(ctx context.Context) ([]ChatReport, error) {
-	rows, err := s.pool.Query(ctx, loadChatReportsSQL)
+	rows, err := s.conn.Query(ctx, loadChatReportsSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -145,43 +145,41 @@ func (s *PostgresStore) LoadChatReports(ctx context.Context) ([]ChatReport, erro
 }
 
 func (s *PostgresStore) DeleteChat(ctx context.Context, id string) error {
-	_, err := s.pool.Exec(ctx, deleteChatSQL, id)
+	_, err := s.conn.Exec(ctx, deleteChatSQL, id)
 	return err
 }
 
 func (s *PostgresStore) PruneChat(ctx context.Context, beforeMs int64) error {
 	for _, sql := range []string{pruneChatSQL, pruneChatReportsSQL} {
-		if _, err := s.pool.Exec(ctx, sql, beforeMs); err != nil {
+		if _, err := s.conn.Exec(ctx, sql, beforeMs); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (q *Queue) SaveChatReport(ctx context.Context, r ChatReport) error {
-	ctx = context.WithoutCancel(ctx)
-	q.add("chat report", func() error { return q.Store.SaveChatReport(ctx, r) })
-	return nil
+func (q *Queue) SaveChatReport(_ context.Context, r ChatReport) error {
+	return q.add("chat report", func(ctx context.Context, st Store) error { return st.SaveChatReport(ctx, r) })
 }
 
-func (q *Queue) DeleteChat(ctx context.Context, id string) error {
-	ctx = context.WithoutCancel(ctx)
-	q.add("chat removal", func() error { return q.Store.DeleteChat(ctx, id) })
-	return nil
+func (q *Queue) DeleteChat(_ context.Context, id string) error {
+	return q.add("chat removal", func(ctx context.Context, st Store) error { return st.DeleteChat(ctx, id) })
 }
 
 // DeletePlayerSoon deletes a player once every write made before it is done, so that none of
 // those can bring anything back. The channel then gets the result.
-func (q *Queue) DeletePlayerSoon(ctx context.Context, id, callsign string) <-chan error {
-	ctx = context.WithoutCancel(ctx)
+func (q *Queue) DeletePlayerSoon(id, callsign string) <-chan error {
 	result := make(chan error, 1)
-	q.add("account deletion", func() error {
-		q.mu.Lock()
-		delete(q.unsaved, id)
-		q.mu.Unlock()
-		err := q.Store.DeletePlayer(ctx, id, callsign)
-		result <- err
-		return err
+	q.addWrite(&queuedWrite{
+		what: "account deletion",
+		do:   func(ctx context.Context, st Store) error { return st.DeletePlayer(ctx, id, callsign) },
+		doneLocked: func(err error) {
+			if err == nil {
+				delete(q.unsaved, id)
+				delete(q.failed, id)
+			}
+			result <- err
+		},
 	})
 	return result
 }

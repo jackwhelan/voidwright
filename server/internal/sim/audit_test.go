@@ -183,6 +183,10 @@ type failingStore struct {
 
 var errDown = errors.New("database is down")
 
+func (f *failingStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	return f.Store.Atomically(ctx, func(tx store.Store) error { return fn(&failingStore{tx, f.down}) })
+}
+
 func (f *failingStore) SavePlayerState(ctx context.Context, id, sys, js, transit string, at int64, parts ...store.PlayerPart) error {
 	if f.down {
 		return errDown

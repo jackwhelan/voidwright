@@ -163,7 +163,7 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 
 	// A restart remembers the vault and the rover.
 	w.FlushAll()
-	w2, err := NewWorld(42077, 20, w.store)
+	w2, err := NewWorld(42077, 20, w.store.Store)
 	if err != nil {
 		t.Fatal(err)
 	}

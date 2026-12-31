@@ -64,7 +64,9 @@ func (s *Server) handleAdminCredits(w http.ResponseWriter, r *http.Request) {
 		refuseAdmin(w, err)
 		return
 	}
-	s.world.WaitForSaves() // the operator is told it is done, so it must survive a crash
+	if !s.confirmSaved(w) {
+		return
+	}
 	if s.logger != nil {
 		s.logger.Info("admin granted credits", "callsign", callsign, "credits", req.Credits, "balance", balance)
 	}
@@ -174,12 +176,23 @@ func refuseAdmin(w http.ResponseWriter, err error) {
 	writeJSON(w, status, map[string]string{"error": err.Error()})
 }
 
+// confirmSaved makes sure that what an operator did survives a crash, before they are told it is done.
+func (s *Server) confirmSaved(w http.ResponseWriter) bool {
+	err := s.world.ConfirmSaves()
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "done, but not saved yet, so do not repeat it: " + err.Error()})
+	}
+	return err == nil
+}
+
 func (s *Server) finishAdmin(w http.ResponseWriter, what, result string, err error) {
 	if err != nil {
 		refuseAdmin(w, err)
 		return
 	}
-	s.world.WaitForSaves()
+	if !s.confirmSaved(w) {
+		return
+	}
 	if s.logger != nil {
 		s.logger.Info(what, "result", result)
 	}

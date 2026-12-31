@@ -272,6 +272,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	if !ok {
 		return &CmdError{Code: "FORBIDDEN", Message: "Player session not found."}
 	}
+	if w.store != nil && w.store.Stuck() {
+		return &CmdError{Code: "NOT_SAVING", Message: "The server can't save right now, so the game is paused. It goes on by itself."}
+	}
 	if head.Type != "AIM" && head.Type != "MANUAL_THRUST" {
 		ps.commands++
 	}

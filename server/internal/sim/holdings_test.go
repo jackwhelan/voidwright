@@ -55,6 +55,15 @@ type partStore struct {
 	fail  bool
 }
 
+func (s *partStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	return s.Store.Atomically(ctx, func(tx store.Store) error {
+		in := &partStore{Store: tx, fail: s.fail}
+		err := fn(in)
+		s.wrote = append(s.wrote, in.wrote...)
+		return err
+	})
+}
+
 func (s *partStore) SavePlayerState(ctx context.Context, id, sys, js, transit string, at int64, parts ...store.PlayerPart) error {
 	if s.fail {
 		return context.DeadlineExceeded

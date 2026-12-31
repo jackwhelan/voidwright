@@ -66,7 +66,7 @@ func (s *SQLiteStore) SavePlayerState(ctx context.Context, id, currentSystemID, 
 }
 
 func (s *SQLiteStore) LoadPlayerParts(ctx context.Context) ([]PlayerPart, error) {
-	rows, err := s.db.QueryContext(ctx, loadPartsSQL)
+	rows, err := s.conn.QueryContext(ctx, loadPartsSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -77,20 +77,17 @@ func (s *SQLiteStore) LoadPlayerParts(ctx context.Context) ([]PlayerPart, error)
 // runAll does all of the statements or none of them.
 func (s *SQLiteStore) runAll(ctx context.Context, list []statement) error {
 	if len(list) == 1 {
-		_, err := s.db.ExecContext(ctx, list[0].sql, list[0].args...)
+		_, err := s.conn.ExecContext(ctx, list[0].sql, list[0].args...)
 		return err
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	for _, st := range list {
-		if _, err := tx.ExecContext(ctx, st.sql, st.args...); err != nil {
-			return err
+	return s.Atomically(ctx, func(tx Store) error {
+		for _, st := range list {
+			if _, err := tx.(*SQLiteStore).conn.ExecContext(ctx, st.sql, st.args...); err != nil {
+				return err
+			}
 		}
-	}
-	return tx.Commit()
+		return nil
+	})
 }
 
 func (s *PostgresStore) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error {
@@ -98,7 +95,7 @@ func (s *PostgresStore) SavePlayerState(ctx context.Context, id, currentSystemID
 }
 
 func (s *PostgresStore) LoadPlayerParts(ctx context.Context) ([]PlayerPart, error) {
-	rows, err := s.pool.Query(ctx, loadPartsSQL)
+	rows, err := s.conn.Query(ctx, loadPartsSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -108,23 +105,13 @@ func (s *PostgresStore) LoadPlayerParts(ctx context.Context) ([]PlayerPart, erro
 
 // runAll does all of the statements or none of them.
 func (s *PostgresStore) runAll(ctx context.Context, list []statement) error {
-	if len(list) == 1 {
-		_, err := s.pool.Exec(ctx, list[0].sql, list[0].args...)
-		return err
-	}
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
 	batch := &pgx.Batch{}
 	for _, st := range list {
 		batch.Queue(st.sql, st.args...)
 	}
-	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
+	return s.Atomically(ctx, func(tx Store) error {
+		return tx.(*PostgresStore).conn.SendBatch(ctx, batch).Close()
+	})
 }
 
 func (s *LocalStore) SavePlayerState(ctx context.Context, id, currentSystemID, stateJSON, inTransitJSON string, updatedAtMs int64, parts ...PlayerPart) error {
