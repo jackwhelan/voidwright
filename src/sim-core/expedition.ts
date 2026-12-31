@@ -5,7 +5,7 @@ import {
   type PlanetProfile,
   type VaultState,
 } from './planets';
-import type { OutpostState, ResourceId } from './types';
+import type { Building, OutpostState, ResourceId } from './types';
 
 export const KNOW_TERRAIN = 2;
 export const KNOW_DEPOSITS = 4;
@@ -46,6 +46,9 @@ export interface SurfaceSettlement {
   hex: number;
   owner: string;
   mine: boolean;
+  stage?: number;
+  buildings?: Building[];
+  roads?: number[];
 }
 export interface SurfaceView {
   planetId: string;
@@ -58,6 +61,9 @@ export interface SurfaceView {
   epoch: number;
   settlements: SurfaceSettlement[];
   rev: number;
+  /** After the first scan. The smallest planets are one region without a name. */
+  regions?: { kind: string; name: string }[];
+  regionOf?: string; // for each hex 'a' for the first region, 'b' for the second
 }
 
 /** What turns one SurfaceView into the next. */
@@ -68,6 +74,8 @@ export interface SurfaceChange {
   passes: string[];
   epoch: number;
   settlements: SurfaceSettlement[];
+  regions?: SurfaceView['regions'];
+  regionOf?: string;
 }
 
 /** Null if the change does not follow on from this view. */
@@ -82,11 +90,17 @@ export function applySurfaceChange(view: SurfaceView | null | undefined, c: Surf
     if (h.feature) features[h.hex] = h.feature;
     else delete features[h.hex];
   }
-  return { ...view, rev: c.rev, known: known.join(''), tiles: tiles.join(''), features, passes: c.passes, epoch: c.epoch, settlements: c.settlements };
+  return {
+    ...view, rev: c.rev, known: known.join(''), tiles: tiles.join(''), features, passes: c.passes, epoch: c.epoch, settlements: c.settlements,
+    ...(c.regions && { regions: c.regions, regionOf: c.regionOf }), // only sent when they become known
+  };
 }
 
 export const moraleMult = (op: OutpostState) =>
   op.tier === 'colony' ? PLANET_RULES.colony.outputAtZero + op.morale * PLANET_RULES.colony.outputPerMorale : 1;
+
+/** Where morale settles by itself. */
+export const restingMorale = (op: OutpostState) => PLANET_RULES.colony.moraleFloor + (op.works?.morale ?? 0);
 
 /** How much morale people lose each hour: less where life is comfortable. */
 export function moraleLoss(p: Pick<PlanetProfile, 'habitability'>): number {

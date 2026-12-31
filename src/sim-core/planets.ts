@@ -92,6 +92,11 @@ export const TRAITS = Object.fromEntries((data.traits as TraitDef[]).map((t) => 
 export const SITES = Object.fromEntries((data.sites as SiteDef[]).map((s) => [s.id, s])) as Record<string, SiteDef>;
 export const COLONY_EVENTS = Object.fromEntries((data.events as ColonyEventDef[]).map((e) => [e.id, e])) as Record<string, ColonyEventDef>;
 
+/** How big a planet is, by its radius on the system map. */
+export function planetSize(radius: number): string {
+  return data.rules.sizes.find((s) => radius < s.maxRadius)?.name ?? '';
+}
+
 export function getWorldNote(world: string): string {
   return WORLDS.find((w) => w.name === world)?.note ?? '';
 }
@@ -259,18 +264,15 @@ export interface GroundFeatures {
   fertile?: boolean;
 }
 
-/** What a colony gains from the ground inside its borders, in percent. */
-export function settlementBonus(tiles: readonly { char: string; features?: GroundFeatures }[]): { output: number; growth: number } {
+/** How fast people come to live on a spot, in percent, from the ground nearby. */
+export function groundGrowth(tiles: readonly { char: string; features?: GroundFeatures }[]): number {
   const s = data.settlement;
-  let output = 100;
   let growth = 100;
   for (const { char, features } of tiles) {
-    if (features?.deposit) output += features.deposit.size * s.depositOutput;
-    if (features?.vent) output += s.ventOutput;
     if (features?.fertile) growth += s.fertileGrowth;
     if (char === 'w') growth += s.waterGrowth;
   }
-  return { output: Math.min(s.maxOutput, output), growth: Math.min(s.maxGrowth, growth) };
+  return Math.min(s.maxGrowth, growth);
 }
 
 // ---- Vaults: a turn-based puzzle. Power cells open doors, and can be taken back out of them.

@@ -126,6 +126,15 @@ func BuildingWorth(def BuildingDef, level int) (credits float64) {
 	return credits
 }
 
+func MoveCost(def BuildingDef, level, buildPercent int, costMult float64) int64 {
+	return int64(math.Round(BuildingWorth(def, level) * Town.MoveShare * float64(buildPercent) * costMult / 100))
+}
+
+// BuildingRefund is the credits that come back for a building.
+func BuildingRefund(def BuildingDef, level, buildPercent int, costMult float64) int64 {
+	return int64(math.Floor(BuildingWorth(def, level) * Town.RefundShare * float64(buildPercent) * costMult / 100))
+}
+
 func RoadCost(buildPercent int, costMult float64) int64 {
 	return townCredits(float64(Town.RoadCredits), buildPercent, costMult)
 }

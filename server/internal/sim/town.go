@@ -127,7 +127,7 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 			return &CmdError{Code: "FORBIDDEN", Message: why}
 		}
 		b.Hex = *c.To
-		credits = int64(math.Round(catalog.BuildingWorth(def, b.Level) * catalog.Town.MoveShare * float64(op.BuildPercent) / 100 * costMult))
+		credits = catalog.MoveCost(def, b.Level, op.BuildPercent, costMult)
 		said = def.Name + " moved."
 	case "REMOVE_BUILDING":
 		if at := slices.Index(next.Roads, *c.Hex); at >= 0 {
@@ -146,7 +146,7 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 			}
 			goods[rid] = -int(float64(total) * catalog.Town.RefundShare)
 		}
-		credits = -int64(math.Floor(catalog.BuildingWorth(def, b.Level) * catalog.Town.RefundShare * float64(op.BuildPercent) / 100 * costMult))
+		credits = -catalog.BuildingRefund(def, b.Level, op.BuildPercent, costMult)
 		reason, said = "colony_removal", def.Name+" removed. Half of what it cost is back, and the goods are in your warehouse here."
 		next.Buildings = slices.DeleteFunc(next.Buildings, func(o catalog.Building) bool { return o.Hex == *c.Hex })
 	case "ADVANCE_STAGE":

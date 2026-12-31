@@ -2319,6 +2319,25 @@ body {
   gap: 4px;
   margin-top: 8px;
 }
+.vw-pass-line,
+.vw-build-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vw-build-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--border-hairline);
+}
+.vw-build-row .vw-btn,
+.vw-pass-line .vw-btn {
+  flex: 0 1 auto;
+  max-width: 48%;
+  height: auto;
+  white-space: normal;
+}
 .vw-planet-site {
   border-color: var(--accent-amber);
 }

@@ -101,7 +101,6 @@ export function getStorageUsed(storage: Partial<Record<ResourceId, number>>): nu
 
 export interface OutpostDefenseModifiers {
   hazardMitigationMult: number;
-  taxEfficiencyMult: number;
   orbitalTurretDps: number;
   orbitalTurretRange: number;
 }
@@ -117,7 +116,6 @@ export function getOutpostDefenseModifiers(
   const unmitigatedHazard = Math.max(0, hazardLevel - defLvl - Math.max(0, escortCount));
   return {
     hazardMitigationMult: Math.max(r.minHazardOutput, 1 - unmitigatedHazard * r.outputLossPerHazard),
-    taxEfficiencyMult: 1 + defLvl * RULES.colony.taxPerDefenseLevel,
     orbitalTurretDps: defLvl * r.turretDpsPerDefenseLevel,
     orbitalTurretRange: defLvl > 0 ? r.turretBaseRange + defLvl * r.turretRangePerDefenseLevel : 0,
   };
