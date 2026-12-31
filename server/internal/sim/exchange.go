@@ -160,7 +160,7 @@ func (ps *PlayerSession) takeFromWarehouse(sysID string, rid catalog.ResourceID,
 // fillWarehouse stores what fits and returns how much that was. Only deposits are limited:
 // goods bought or returned from an order are always kept.
 func (ps *PlayerSession) fillWarehouse(sysID string, rid catalog.ResourceID, qty int) int {
-	free := catalog.Rules.Market.WarehouseCapacity*ps.effect("warehouse") - modular.ComputeStorageVolume(ps.Warehouses[sysID])
+	free := ps.warehouseSize(sysID) - modular.ComputeStorageVolume(ps.Warehouses[sysID])
 	fit := max(0, min(qty, int(math.Floor((free+1e-9)/catalog.Resources[rid].VolumePerUnit))))
 	ps.addToWarehouse(sysID, rid, fit)
 	return fit

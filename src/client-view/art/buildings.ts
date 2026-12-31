@@ -29,9 +29,65 @@ export function drawBuilding(ctx: Ctx, kind: string, level: number, x: number, y
   ctx.restore();
 }
 
+/** The plain drawing of a grand project, on a hex and the six around it. */
+export function drawProject(ctx: Ctx, kind: string, level: number, x: number, y: number, size: number, night: number): void {
+  const color = COLORS[kind] ?? WALL;
+  const lit = night > 0.25 ? LIT : DARK;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = '#5c6670';
+  for (let i = -1; i < 6; i++) {
+    const [cx, cy] = i < 0 ? [0, 0] : [Math.cos((i * Math.PI) / 3) * Math.sqrt(3), Math.sin((i * Math.PI) / 3) * Math.sqrt(3)];
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) ctx.lineTo(cx + 0.98 * Math.sin((k * Math.PI) / 3), cy + 0.98 * Math.cos((k * Math.PI) / 3));
+    ctx.fill();
+  }
+  disc(ctx, 0, 0, 1.6, SHADE);
+  disc(ctx, 0, 0, 1.45, level < 3 ? DARK : '#9aa6b1');
+  const h = [0.6, 1.9, 3.4][Math.max(0, Math.min(2, level - 1))];
+  ctx.fillStyle = color;
+  if (kind === 'great_dome') {
+    disc(ctx, 0, 0, 1.35, '#5f8f4f');
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.09;
+    for (const r of level > 1 ? [1.4, 0.95, 0.5] : [1.4]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (kind === 'university') {
+    block(ctx, -1.2, -0.1, 2.4, 0.7, h * 0.12, '#dfe5ea');
+    windows(ctx, -1.05, 0.2, 9, 0.24, night);
+    if (level > 1) block(ctx, -0.16, -0.5, 0.32, 0.3, h * 0.55, '#33455f');
+    if (level > 2) disc(ctx, 0, -0.4, 0.62, color);
+  } else {
+    // A tower with a wide foot.
+    const wide = kind === 'deep_core' ? 1 : 0.55;
+    if (kind === 'deep_core') disc(ctx, 0, 0, 0.9, '#ff7a2a');
+    ctx.fillStyle = kind === 'space_elevator' ? '#e9eef2' : color;
+    ctx.beginPath();
+    ctx.moveTo(-wide, 0.45);
+    ctx.lineTo(-0.12, 0.45 - h);
+    ctx.lineTo(0.12, 0.45 - h);
+    ctx.lineTo(wide, 0.45);
+    ctx.fill();
+    ctx.fillStyle = lit;
+    ctx.fillRect(-0.05, 0.3 - h * 0.7, 0.1, h * 0.5);
+    if (level > 2) {
+      if (kind === 'space_elevator') {
+        ctx.fillStyle = color;
+        ctx.fillRect(-0.03, -h - 2.5, 0.06, 3);
+      } else disc(ctx, 0, 0.4 - h, 0.22, color);
+    }
+  }
+  ctx.restore();
+}
+
 export const COLORS: Record<string, string> = {
   hub: '#8ff0b7', habitat: '#d9e3ea', generator: '#ffd84d', mine: '#d08a4c', warehouse: '#9fb0bf', lab: '#7cc7ff',
   clinic: '#ff9aa2', park: '#7fcf7a', farm: '#b7d26a', turret: '#e05a4f', storm_shield: '#b79bff',
+  space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff9a4c', aegis_spire: '#a86bff',
 };
 
 /** Roads run from the middle of a hex to everything built beside it. */

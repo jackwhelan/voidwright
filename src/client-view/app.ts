@@ -2225,7 +2225,7 @@ export class VoidwrightApp {
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
-      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.margin ?? 0}:${o.governor ? `${o.governor.type}:${o.governor.agenda}:${o.governor.missed}:${Math.floor(o.governor.since * 1440)}` : ''}:${Math.floor(o.neglect ?? 0)}:${o.noParts}:${o.noLeader}:${o.standIn}:${Object.values(o.delivery ?? {})}:${Object.keys(o.supplied ?? {})}:${Object.values(o.short ?? {})}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
+      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${JSON.stringify(o.project ?? '')}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.margin ?? 0}:${o.governor ? `${o.governor.type}:${o.governor.agenda}:${o.governor.missed}:${Math.floor(o.governor.since * 1440)}` : ''}:${Math.floor(o.neglect ?? 0)}:${o.noParts}:${o.noLeader}:${o.standIn}:${Object.values(o.delivery ?? {})}:${Object.keys(o.supplied ?? {})}:${Object.values(o.short ?? {})}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       rq: this.empireState.tab === 'research' ? researchKey(snap) : null,

@@ -78,6 +78,7 @@ func StepColony(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, dt 
 	} else {
 		op.Morale = math.Min(rest, op.Morale+catalog.Town.MoraleGainPerHour*dt/3600)
 	}
+	op.Morale = math.Max(op.Morale, op.Project.Works().LeastMorale)
 	op.BoostSec = math.Max(0, op.BoostSec-dt)
 	if op.Governor != nil {
 		return "" // councils take the place of events

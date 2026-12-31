@@ -119,7 +119,7 @@ func (w *World) stepResearchLocked(ps *PlayerSession, dt float64) {
 	if len(ps.ResearchQueue) == 0 {
 		return
 	}
-	left := dt * (1 + float64(w.labsLocked(ps.ID))*catalog.Rules.Research.LabSpeed)
+	left := dt * (1 + float64(w.labsLocked(ps.ID))*catalog.Rules.Research.LabSpeed + schooling(ps))
 	for left > 0 && len(ps.ResearchQueue) > 0 {
 		job := &ps.ResearchQueue[0]
 		if job.SecLeft > left {

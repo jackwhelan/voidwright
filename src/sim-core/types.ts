@@ -831,6 +831,15 @@ export interface Governor {
   agenda?: string[]; // questions of the council that can be held now
 }
 
+/** A grand project, begun or finished. */
+export interface ProjectState {
+  kind: string;
+  hex: number; // its middle
+  credits?: number;
+  given?: Partial<Record<ResourceId, number>>;
+  done?: boolean;
+}
+
 export interface OutpostState {
   id: string;
   planetId: string;
@@ -858,6 +867,7 @@ export interface OutpostState {
   stage?: number; // of a colony: camp, settlement, town
   buildings?: Building[];
   roads?: number[];
+  project?: ProjectState;
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
@@ -1486,6 +1496,9 @@ export type SimCommand =
   | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
   | { type: 'PLACE_BUILDING'; outpostId: string; kind: string; hex: number }
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
+  | { type: 'START_PROJECT'; outpostId: string; kind: string; hex: number }
+  | { type: 'GIVE_TO_PROJECT'; planetId: string; hex: number; resourceId?: ResourceId; units?: number; credits?: number }
+  | { type: 'CANCEL_PROJECT'; outpostId: string }
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
@@ -1532,7 +1545,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
