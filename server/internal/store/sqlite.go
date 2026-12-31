@@ -12,7 +12,15 @@ import (
 )
 
 type SQLiteStore struct {
-	db *sql.DB
+	db   *sql.DB // nil inside Atomically
+	conn sqliteConn
+}
+
+// sqliteConn is the database, or one transaction on it.
+type sqliteConn interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
 func OpenSQLite(path string) (*SQLiteStore, error) {
@@ -25,7 +33,7 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	s := &SQLiteStore{db: db}
+	s := &SQLiteStore{db: db, conn: db}
 	if err := s.migrate(context.Background()); err != nil {
 		_ = db.Close()
 		return nil, err
@@ -35,6 +43,21 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 
 func (s *SQLiteStore) Close() error {
 	return s.db.Close()
+}
+
+func (s *SQLiteStore) Atomically(ctx context.Context, fn func(Store) error) error {
+	if s.db == nil {
+		return fn(s)
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := fn(&SQLiteStore{conn: tx}); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *SQLiteStore) migrate(ctx context.Context) error {
@@ -167,17 +190,17 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 		)`,
 	}
 	for _, stmt := range stmts {
-		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+		if _, err := s.conn.ExecContext(ctx, stmt); err != nil {
 			return err
 		}
 	}
 	// Databases created before orders could hold uncollected goods.
 	var hasColumn bool
-	if err := s.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('market_orders') WHERE name = 'uncollected')`).Scan(&hasColumn); err != nil {
+	if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('market_orders') WHERE name = 'uncollected')`).Scan(&hasColumn); err != nil {
 		return err
 	}
 	if !hasColumn {
-		if _, err := s.db.ExecContext(ctx, `ALTER TABLE market_orders ADD COLUMN uncollected INTEGER NOT NULL DEFAULT 0`); err != nil {
+		if _, err := s.conn.ExecContext(ctx, `ALTER TABLE market_orders ADD COLUMN uncollected INTEGER NOT NULL DEFAULT 0`); err != nil {
 			return err
 		}
 	}
@@ -185,7 +208,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 }
 
 func (s *SQLiteStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO players (id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.ID, p.Callsign, p.PasswordHash, p.TokenHash, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
@@ -209,22 +232,22 @@ func (s *SQLiteStore) scanPlayer(row *sql.Row) (*PlayerRecord, error) {
 }
 
 func (s *SQLiteStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error) {
-	return s.scanPlayer(s.db.QueryRowContext(ctx,
+	return s.scanPlayer(s.conn.QueryRowContext(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE id = ?`, id))
 }
 
 func (s *SQLiteStore) GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error) {
-	return s.scanPlayer(s.db.QueryRowContext(ctx,
+	return s.scanPlayer(s.conn.QueryRowContext(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE callsign = ?`, callsign))
 }
 
 func (s *SQLiteStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE players SET password_hash = ?, token_hash = ? WHERE id = ?`, passwordHash, tokenHash, id)
+	_, err := s.conn.ExecContext(ctx, `UPDATE players SET password_hash = ?, token_hash = ? WHERE id = ?`, passwordHash, tokenHash, id)
 	return err
 }
 
 func (s *SQLiteStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error) {
-	rows, err := s.db.QueryContext(ctx,
+	rows, err := s.conn.QueryContext(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players`)
 	if err != nil {
 		return nil, err
@@ -245,34 +268,17 @@ func (s *SQLiteStore) RecordLedgerTx(ctx context.Context, txID, reason string, e
 	if err := ValidateLedgerBatch(entries); err != nil {
 		return err
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	stmt, err := tx.PrepareContext(ctx,
-		`INSERT INTO ledger_entries (tx_id, account, asset, debit, credit, reason, created_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-	if err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	defer stmt.Close()
-	for _, e := range entries {
-		if _, err := stmt.ExecContext(ctx, txID, e.Account, e.Asset, e.Debit, e.Credit, reason, createdAtMs); err != nil {
-			_ = tx.Rollback()
-			return err
-		}
-	}
-	return tx.Commit()
+	return s.runAll(ctx, ledgerStatements(txID, reason, entries, createdAtMs))
 }
 
 func (s *SQLiteStore) LedgerCount(ctx context.Context) (int64, error) {
 	var count int64
-	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&count)
+	err := s.conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&count)
 	return count, err
 }
 
 func (s *SQLiteStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error) {
-	rows, err := s.db.QueryContext(ctx, creditFlowsSQL, fromMs, toMs)
+	rows, err := s.conn.QueryContext(ctx, creditFlowsSQL, fromMs, toMs)
 	if err != nil {
 		return nil, err
 	}
@@ -281,7 +287,7 @@ func (s *SQLiteStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]Cr
 }
 
 func (s *SQLiteStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO system_deltas (system_id, delta_json, updated_at_ms) VALUES (?, ?, ?)
 		 ON CONFLICT(system_id) DO UPDATE SET delta_json = excluded.delta_json, updated_at_ms = excluded.updated_at_ms`,
 		systemID, deltaJSON, updatedAtMs,
@@ -290,7 +296,7 @@ func (s *SQLiteStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON s
 }
 
 func (s *SQLiteStore) LoadAllSystemDeltas(ctx context.Context) (map[string]string, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT system_id, delta_json FROM system_deltas`)
+	rows, err := s.conn.QueryContext(ctx, `SELECT system_id, delta_json FROM system_deltas`)
 	if err != nil {
 		return nil, err
 	}
@@ -307,7 +313,7 @@ func (s *SQLiteStore) LoadAllSystemDeltas(ctx context.Context) (map[string]strin
 }
 
 func (s *SQLiteStore) RecordDiscovery(ctx context.Context, d catalog.SystemDiscovery) (bool, error) {
-	res, err := s.db.ExecContext(ctx,
+	res, err := s.conn.ExecContext(ctx,
 		`INSERT OR IGNORE INTO system_discoveries (system_id, first_charted_by, first_charted_at_ms) VALUES (?, ?, ?)`,
 		d.SystemID, d.FirstChartedBy, d.FirstChartedAt,
 	)
@@ -319,7 +325,7 @@ func (s *SQLiteStore) RecordDiscovery(ctx context.Context, d catalog.SystemDisco
 }
 
 func (s *SQLiteStore) LoadDiscoveries(ctx context.Context) (map[string]catalog.SystemDiscovery, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT system_id, first_charted_by, first_charted_at_ms FROM system_discoveries`)
+	rows, err := s.conn.QueryContext(ctx, `SELECT system_id, first_charted_by, first_charted_at_ms FROM system_discoveries`)
 	if err != nil {
 		return nil, err
 	}
@@ -336,7 +342,7 @@ func (s *SQLiteStore) LoadDiscoveries(ctx context.Context) (map[string]catalog.S
 }
 
 func (s *SQLiteStore) SaveSharedStructure(ctx context.Context, st catalog.SharedModularStructure, stateJSON string) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO shared_structures (id, owner_id, owner_callsign, system_id, access_mode, toll_credits, state_json)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT(id) DO UPDATE SET owner_id=excluded.owner_id, owner_callsign=excluded.owner_callsign, access_mode=excluded.access_mode, toll_credits=excluded.toll_credits, state_json=excluded.state_json`,
@@ -346,7 +352,7 @@ func (s *SQLiteStore) SaveSharedStructure(ctx context.Context, st catalog.Shared
 }
 
 func (s *SQLiteStore) LoadSharedStructures(ctx context.Context) ([]catalog.SharedModularStructure, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT owner_id, owner_callsign, access_mode, toll_credits, state_json FROM shared_structures`)
+	rows, err := s.conn.QueryContext(ctx, `SELECT owner_id, owner_callsign, access_mode, toll_credits, state_json FROM shared_structures`)
 	if err != nil {
 		return nil, err
 	}
@@ -372,12 +378,12 @@ func (s *SQLiteStore) LoadSharedStructures(ctx context.Context) ([]catalog.Share
 }
 
 func (s *SQLiteStore) DeleteSharedStructure(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM shared_structures WHERE id = ?`, id)
+	_, err := s.conn.ExecContext(ctx, `DELETE FROM shared_structures WHERE id = ?`, id)
 	return err
 }
 
 func (s *SQLiteStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms, uncollected)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT(id) DO UPDATE SET remaining=excluded.remaining, uncollected=excluded.uncollected, status=excluded.status`,
@@ -387,7 +393,7 @@ func (s *SQLiteStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder
 }
 
 func (s *SQLiteStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error) {
-	rows, err := s.db.QueryContext(ctx,
+	rows, err := s.conn.QueryContext(ctx,
 		`SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms, uncollected FROM market_orders WHERE status = 'open' AND (remaining > 0 OR uncollected > 0)`)
 	if err != nil {
 		return nil, err
@@ -414,7 +420,7 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 	if c.AssigneeCallsign != nil {
 		acs = *c.AssigneeCallsign
 	}
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status`,
@@ -424,7 +430,7 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 }
 
 func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.db.QueryContext(ctx,
+	rows, err := s.conn.QueryContext(ctx,
 		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
@@ -453,7 +459,7 @@ func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem
 }
 
 func (s *SQLiteStore) SaveBPC(ctx context.Context, ownerID string, b catalog.BlueprintCopy, gridJSON string, createdAtMs int64) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO bpcs (id, owner_id, hash, name, creator_callsign, grid_json, runs_remaining, max_runs, created_at_ms)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT(id) DO UPDATE SET owner_id=excluded.owner_id, runs_remaining=excluded.runs_remaining`,
@@ -463,7 +469,7 @@ func (s *SQLiteStore) SaveBPC(ctx context.Context, ownerID string, b catalog.Blu
 }
 
 func (s *SQLiteStore) LoadBPCs(ctx context.Context) (map[string][]catalog.BlueprintCopy, error) {
-	rows, err := s.db.QueryContext(ctx,
+	rows, err := s.conn.QueryContext(ctx,
 		`SELECT id, owner_id, hash, name, creator_callsign, grid_json, runs_remaining, max_runs FROM bpcs WHERE runs_remaining > 0`)
 	if err != nil {
 		return nil, err
@@ -483,7 +489,7 @@ func (s *SQLiteStore) LoadBPCs(ctx context.Context) (map[string][]catalog.Bluepr
 }
 
 func (s *SQLiteStore) AppendChat(ctx context.Context, m catalog.ChatMessage) error {
-	_, err := s.db.ExecContext(ctx,
+	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
@@ -494,7 +500,7 @@ func (s *SQLiteStore) LoadRecentChat(ctx context.Context, limit int) ([]catalog.
 	if limit <= 0 {
 		limit = 50
 	}
-	rows, err := s.db.QueryContext(ctx,
+	rows, err := s.conn.QueryContext(ctx,
 		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages ORDER BY ts DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, err
@@ -515,12 +521,12 @@ func (s *SQLiteStore) LoadRecentChat(ctx context.Context, limit int) ([]catalog.
 }
 
 func (s *SQLiteStore) SaveTradeDay(ctx context.Context, r TradeDayRow) error {
-	_, err := s.db.ExecContext(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
+	_, err := s.conn.ExecContext(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
 	return err
 }
 
 func (s *SQLiteStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error) {
-	rows, err := s.db.QueryContext(ctx, loadTradeDaysSQL, sinceMs)
+	rows, err := s.conn.QueryContext(ctx, loadTradeDaysSQL, sinceMs)
 	if err != nil {
 		return nil, err
 	}
@@ -529,13 +535,13 @@ func (s *SQLiteStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]Trade
 }
 
 func (s *SQLiteStore) SaveWorldState(ctx context.Context, key, valueJSON string) error {
-	_, err := s.db.ExecContext(ctx, saveWorldStateSQL, key, valueJSON)
+	_, err := s.conn.ExecContext(ctx, saveWorldStateSQL, key, valueJSON)
 	return err
 }
 
 func (s *SQLiteStore) LoadWorldState(ctx context.Context, key string) (string, error) {
 	var v string
-	err := s.db.QueryRowContext(ctx, loadWorldStateSQL, key).Scan(&v)
+	err := s.conn.QueryRowContext(ctx, loadWorldStateSQL, key).Scan(&v)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
@@ -543,15 +549,9 @@ func (s *SQLiteStore) LoadWorldState(ctx context.Context, key string) (string, e
 }
 
 func (s *SQLiteStore) ClearWorld(ctx context.Context) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
+	var list []statement
 	for _, table := range strings.Fields(clearedTables) {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table); err != nil {
-			return err
-		}
+		list = append(list, statement{"DELETE FROM " + table, nil})
 	}
-	return tx.Commit()
+	return s.runAll(ctx, list)
 }

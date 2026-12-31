@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -15,7 +16,16 @@ import (
 
 // PostgresStore provides production PostgreSQL ACID persistence implementing Store.
 type PostgresStore struct {
-	pool *pgxpool.Pool
+	pool *pgxpool.Pool // nil inside Atomically
+	conn postgresConn
+}
+
+// postgresConn is the database, or one transaction on it.
+type postgresConn interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+	SendBatch(ctx context.Context, b *pgx.Batch) pgx.BatchResults
 }
 
 func OpenPostgres(ctx context.Context, databaseURL string) (*PostgresStore, error) {
@@ -27,7 +37,7 @@ func OpenPostgres(ctx context.Context, databaseURL string) (*PostgresStore, erro
 		pool.Close()
 		return nil, err
 	}
-	s := &PostgresStore{pool: pool}
+	s := &PostgresStore{pool: pool, conn: pool}
 	if err := s.migrate(ctx); err != nil {
 		pool.Close()
 		return nil, err
@@ -38,6 +48,21 @@ func OpenPostgres(ctx context.Context, databaseURL string) (*PostgresStore, erro
 func (s *PostgresStore) Close() error {
 	s.pool.Close()
 	return nil
+}
+
+func (s *PostgresStore) Atomically(ctx context.Context, fn func(Store) error) error {
+	if s.pool == nil {
+		return fn(s)
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if err := fn(&PostgresStore{conn: tx}); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (s *PostgresStore) migrate(ctx context.Context) error {
@@ -172,7 +197,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		`ALTER TABLE market_orders ADD COLUMN IF NOT EXISTS uncollected INTEGER NOT NULL DEFAULT 0`,
 	}
 	for _, stmt := range stmts {
-		if _, err := s.pool.Exec(ctx, stmt); err != nil {
+		if _, err := s.conn.Exec(ctx, stmt); err != nil {
 			return err
 		}
 	}
@@ -180,7 +205,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 }
 
 func (s *PostgresStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO players (id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
 		p.ID, p.Callsign, p.PasswordHash, p.TokenHash, p.CurrentSystemID, p.StateJSON, p.InTransitJSON, p.UpdatedAtMs,
@@ -193,7 +218,7 @@ func (s *PostgresStore) CreatePlayer(ctx context.Context, p PlayerRecord) error 
 
 func (s *PostgresStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error) {
 	var p PlayerRecord
-	err := s.pool.QueryRow(ctx,
+	err := s.conn.QueryRow(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE id=$1`, id).
 		Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -204,7 +229,7 @@ func (s *PostgresStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRe
 
 func (s *PostgresStore) GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error) {
 	var p PlayerRecord
-	err := s.pool.QueryRow(ctx,
+	err := s.conn.QueryRow(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE LOWER(callsign)=LOWER($1)`, callsign).
 		Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -214,12 +239,12 @@ func (s *PostgresStore) GetPlayerByCallsign(ctx context.Context, callsign string
 }
 
 func (s *PostgresStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
-	_, err := s.pool.Exec(ctx, `UPDATE players SET password_hash=$1, token_hash=$2 WHERE id=$3`, passwordHash, tokenHash, id)
+	_, err := s.conn.Exec(ctx, `UPDATE players SET password_hash=$1, token_hash=$2 WHERE id=$3`, passwordHash, tokenHash, id)
 	return err
 }
 
 func (s *PostgresStore) ListPlayers(ctx context.Context) ([]PlayerRecord, error) {
-	rows, err := s.pool.Query(ctx,
+	rows, err := s.conn.Query(ctx,
 		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players`)
 	if err != nil {
 		return nil, err
@@ -240,30 +265,17 @@ func (s *PostgresStore) RecordLedgerTx(ctx context.Context, txID, reason string,
 	if err := ValidateLedgerBatch(entries); err != nil {
 		return err
 	}
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	for _, e := range entries {
-		if _, err := tx.Exec(ctx,
-			`INSERT INTO ledger_entries (tx_id, account, asset, debit, credit, reason, created_at_ms) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-			txID, e.Account, e.Asset, e.Debit, e.Credit, reason, createdAtMs,
-		); err != nil {
-			_ = tx.Rollback(ctx)
-			return err
-		}
-	}
-	return tx.Commit(ctx)
+	return s.runAll(ctx, ledgerStatements(txID, reason, entries, createdAtMs))
 }
 
 func (s *PostgresStore) LedgerCount(ctx context.Context) (int64, error) {
 	var c int64
-	err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&c)
+	err := s.conn.QueryRow(ctx, `SELECT COUNT(*) FROM ledger_entries`).Scan(&c)
 	return c, err
 }
 
 func (s *PostgresStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]CreditFlow, error) {
-	rows, err := s.pool.Query(ctx, creditFlowsSQL, fromMs, toMs)
+	rows, err := s.conn.Query(ctx, creditFlowsSQL, fromMs, toMs)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +284,7 @@ func (s *PostgresStore) CreditFlows(ctx context.Context, fromMs, toMs int64) ([]
 }
 
 func (s *PostgresStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON string, updatedAtMs int64) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO system_deltas (system_id, delta_json, updated_at_ms) VALUES ($1,$2,$3)
 		 ON CONFLICT(system_id) DO UPDATE SET delta_json=EXCLUDED.delta_json, updated_at_ms=EXCLUDED.updated_at_ms`,
 		systemID, deltaJSON, updatedAtMs,
@@ -281,7 +293,7 @@ func (s *PostgresStore) SaveSystemDelta(ctx context.Context, systemID, deltaJSON
 }
 
 func (s *PostgresStore) LoadAllSystemDeltas(ctx context.Context) (map[string]string, error) {
-	rows, err := s.pool.Query(ctx, `SELECT system_id, delta_json FROM system_deltas`)
+	rows, err := s.conn.Query(ctx, `SELECT system_id, delta_json FROM system_deltas`)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +310,7 @@ func (s *PostgresStore) LoadAllSystemDeltas(ctx context.Context) (map[string]str
 }
 
 func (s *PostgresStore) RecordDiscovery(ctx context.Context, d catalog.SystemDiscovery) (bool, error) {
-	tag, err := s.pool.Exec(ctx,
+	tag, err := s.conn.Exec(ctx,
 		`INSERT INTO system_discoveries (system_id, first_charted_by, first_charted_at_ms) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`,
 		d.SystemID, d.FirstChartedBy, d.FirstChartedAt,
 	)
@@ -309,7 +321,7 @@ func (s *PostgresStore) RecordDiscovery(ctx context.Context, d catalog.SystemDis
 }
 
 func (s *PostgresStore) LoadDiscoveries(ctx context.Context) (map[string]catalog.SystemDiscovery, error) {
-	rows, err := s.pool.Query(ctx, `SELECT system_id, first_charted_by, first_charted_at_ms FROM system_discoveries`)
+	rows, err := s.conn.Query(ctx, `SELECT system_id, first_charted_by, first_charted_at_ms FROM system_discoveries`)
 	if err != nil {
 		return nil, err
 	}
@@ -326,7 +338,7 @@ func (s *PostgresStore) LoadDiscoveries(ctx context.Context) (map[string]catalog
 }
 
 func (s *PostgresStore) SaveSharedStructure(ctx context.Context, st catalog.SharedModularStructure, stateJSON string) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO shared_structures (id, owner_id, owner_callsign, system_id, access_mode, toll_credits, state_json)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7)
 		 ON CONFLICT(id) DO UPDATE SET owner_id=EXCLUDED.owner_id, owner_callsign=EXCLUDED.owner_callsign, access_mode=EXCLUDED.access_mode, toll_credits=EXCLUDED.toll_credits, state_json=EXCLUDED.state_json`,
@@ -336,7 +348,7 @@ func (s *PostgresStore) SaveSharedStructure(ctx context.Context, st catalog.Shar
 }
 
 func (s *PostgresStore) LoadSharedStructures(ctx context.Context) ([]catalog.SharedModularStructure, error) {
-	rows, err := s.pool.Query(ctx, `SELECT owner_id, owner_callsign, access_mode, toll_credits, state_json FROM shared_structures`)
+	rows, err := s.conn.Query(ctx, `SELECT owner_id, owner_callsign, access_mode, toll_credits, state_json FROM shared_structures`)
 	if err != nil {
 		return nil, err
 	}
@@ -362,12 +374,12 @@ func (s *PostgresStore) LoadSharedStructures(ctx context.Context) ([]catalog.Sha
 }
 
 func (s *PostgresStore) DeleteSharedStructure(ctx context.Context, id string) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM shared_structures WHERE id = $1`, id)
+	_, err := s.conn.Exec(ctx, `DELETE FROM shared_structures WHERE id = $1`, id)
 	return err
 }
 
 func (s *PostgresStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrder, status string) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO market_orders (id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, status, created_at_ms, uncollected)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
 		 ON CONFLICT(id) DO UPDATE SET remaining=EXCLUDED.remaining, uncollected=EXCLUDED.uncollected, status=EXCLUDED.status`,
@@ -377,7 +389,7 @@ func (s *PostgresStore) SaveMarketOrder(ctx context.Context, o catalog.MarketOrd
 }
 
 func (s *PostgresStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.MarketOrder, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms, uncollected FROM market_orders WHERE status='open' AND (remaining > 0 OR uncollected > 0)`)
+	rows, err := s.conn.Query(ctx, `SELECT id, system_id, owner_id, owner_callsign, side, resource_id, price, quantity, remaining, created_at_ms, uncollected FROM market_orders WHERE status='open' AND (remaining > 0 OR uncollected > 0)`)
 	if err != nil {
 		return nil, err
 	}
@@ -396,7 +408,7 @@ func (s *PostgresStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.Mar
 }
 
 func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
 		 ON CONFLICT(id) DO UPDATE SET assignee_id=EXCLUDED.assignee_id, assignee_callsign=EXCLUDED.assignee_callsign, status=EXCLUDED.status`,
@@ -406,7 +418,7 @@ func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem
 }
 
 func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
+	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -425,7 +437,7 @@ func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractIt
 }
 
 func (s *PostgresStore) SaveBPC(ctx context.Context, ownerID string, b catalog.BlueprintCopy, gridJSON string, createdAtMs int64) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO bpcs (id, owner_id, hash, name, creator_callsign, grid_json, runs_remaining, max_runs, created_at_ms)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 		 ON CONFLICT(id) DO UPDATE SET owner_id=EXCLUDED.owner_id, runs_remaining=EXCLUDED.runs_remaining`,
@@ -435,7 +447,7 @@ func (s *PostgresStore) SaveBPC(ctx context.Context, ownerID string, b catalog.B
 }
 
 func (s *PostgresStore) LoadBPCs(ctx context.Context) (map[string][]catalog.BlueprintCopy, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, owner_id, hash, name, creator_callsign, grid_json, runs_remaining, max_runs FROM bpcs WHERE runs_remaining > 0`)
+	rows, err := s.conn.Query(ctx, `SELECT id, owner_id, hash, name, creator_callsign, grid_json, runs_remaining, max_runs FROM bpcs WHERE runs_remaining > 0`)
 	if err != nil {
 		return nil, err
 	}
@@ -454,7 +466,7 @@ func (s *PostgresStore) LoadBPCs(ctx context.Context) (map[string][]catalog.Blue
 }
 
 func (s *PostgresStore) AppendChat(ctx context.Context, m catalog.ChatMessage) error {
-	_, err := s.pool.Exec(ctx,
+	_, err := s.conn.Exec(ctx,
 		`INSERT INTO chat_messages (id, channel, system_id, from_player_id, from_callsign, text, ts) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 		m.ID, m.Channel, m.SystemID, m.FromPlayerID, m.FromCallsign, m.Text, m.TS,
 	)
@@ -465,7 +477,7 @@ func (s *PostgresStore) LoadRecentChat(ctx context.Context, limit int) ([]catalo
 	if limit <= 0 {
 		limit = 50
 	}
-	rows, err := s.pool.Query(ctx,
+	rows, err := s.conn.Query(ctx,
 		`SELECT id, channel, system_id, from_player_id, from_callsign, text, ts FROM chat_messages ORDER BY ts DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
@@ -486,12 +498,12 @@ func (s *PostgresStore) LoadRecentChat(ctx context.Context, limit int) ([]catalo
 }
 
 func (s *PostgresStore) SaveTradeDay(ctx context.Context, r TradeDayRow) error {
-	_, err := s.pool.Exec(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
+	_, err := s.conn.Exec(ctx, saveTradeDaySQL, r.SystemID, r.ResourceID, r.DayMs, r.Units, r.Value)
 	return err
 }
 
 func (s *PostgresStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]TradeDayRow, error) {
-	rows, err := s.pool.Query(ctx, loadTradeDaysSQL, sinceMs)
+	rows, err := s.conn.Query(ctx, loadTradeDaysSQL, sinceMs)
 	if err != nil {
 		return nil, err
 	}
@@ -500,13 +512,13 @@ func (s *PostgresStore) LoadTradeDays(ctx context.Context, sinceMs int64) ([]Tra
 }
 
 func (s *PostgresStore) SaveWorldState(ctx context.Context, key, valueJSON string) error {
-	_, err := s.pool.Exec(ctx, saveWorldStateSQL, key, valueJSON)
+	_, err := s.conn.Exec(ctx, saveWorldStateSQL, key, valueJSON)
 	return err
 }
 
 func (s *PostgresStore) LoadWorldState(ctx context.Context, key string) (string, error) {
 	var v string
-	err := s.pool.QueryRow(ctx, loadWorldStateSQL, key).Scan(&v)
+	err := s.conn.QueryRow(ctx, loadWorldStateSQL, key).Scan(&v)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", nil
 	}
@@ -514,6 +526,6 @@ func (s *PostgresStore) LoadWorldState(ctx context.Context, key string) (string,
 }
 
 func (s *PostgresStore) ClearWorld(ctx context.Context) error {
-	_, err := s.pool.Exec(ctx, "TRUNCATE "+strings.ReplaceAll(clearedTables, " ", ", "))
+	_, err := s.conn.Exec(ctx, "TRUNCATE "+strings.ReplaceAll(clearedTables, " ", ", "))
 	return err
 }

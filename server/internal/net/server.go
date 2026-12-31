@@ -229,11 +229,15 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
+	saves := s.world.SaveState()
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"uptime_sec":      time.Since(s.startedAt).Seconds(),
 		"online_players":  s.world.GetOnlineCount(),
 		"active_systems":  s.world.GetActiveSystemsCount(),
 		"ledger_tx_total": s.world.GetLedgerTxTotal(),
+		"saves_waiting":   saves.Waiting,
+		"saves_failing":   saves.Failing,
+		"saves_lost":      saves.Lost,
 	})
 }
 

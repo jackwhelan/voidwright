@@ -124,5 +124,8 @@ func main() {
 	shutCtx, shutCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shutCancel()
 	_ = httpSrv.Shutdown(shutCtx)
-	world.FlushAll()
+	if err := world.FlushAll(); err != nil {
+		logger.Error("stopped without saving everything", "err", err)
+		os.Exit(1)
+	}
 }
