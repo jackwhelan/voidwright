@@ -23,6 +23,7 @@ Solo runs entirely on your device and needs no connection. It uses the same map,
 |---|---|---|
 | Internet | Not needed | Needed |
 | Pause and 2× speed | Yes | No |
+| [Haul jobs](hauling.md) | From colonies | From colonies and pilots |
 | Player orders, contracts between players, chat and tolls | No | Yes |
 | [Selling allowance](trading.md#your-allowance) | Always the normal amount | Changes with how many credits players hold |
 | Saved | On this device only | On the server |
@@ -48,7 +49,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 
 | Button | What it does |
 |---|---|
-| **Give me everything** | 100 million credits, all research, every ship with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
+| **Give me everything** | 100 million credits, all research, every ship with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. You also become a [proven hauler](hauling.md#your-record). Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
@@ -57,7 +58,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |
 | **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long, and your crew rests |
-| **Be away for a day** | As if you had closed the game for one day. A colony that [left you](colonies.md#winning-a-colony-back) then has a new job for you |
+| **Be away for a day** | As if you had closed the game for one day. Stations have new [haul jobs](hauling.md), and those you took have a day less. A colony that [left you](colonies.md#winning-a-colony-back) then has a new job for you |
 | **Be away for 30 days** | As if you had closed the game for 30 days: eight hours of work, and then your colonies [wear down](colonies.md#condition-and-maintenance) and governors wait for you. Use it again straight away for another 30. A colony left alone for long enough is [lost](colonies.md#losing-a-colony) |
 
 To fly one of the new ships, dock at a shipyard such as Cradle Exchange and board it there.

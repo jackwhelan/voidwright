@@ -2188,6 +2188,19 @@ body {
   color: var(--text-secondary);
 }
 
+/* Paid jobs to move goods, on the Contracts tab */
+.vw-hauls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+/* Where a haul job goes, and what it takes */
+.vw-haul-route {
+  display: grid;
+  gap: 3px;
+}
+
 /* An open row: what to do, how many, and one button */
 .vw-amount {
   display: flex;

@@ -71,7 +71,7 @@ Between floor and ceiling, players decide. The NPC keeps selling tier 2 modules 
 
 **Player stations.** Owners set a market tax from 0–10%. Cheap, well-placed stations attract trade.
 
-**Hauling (not built yet).** Contracts already support collateral. [Haul contracts](markets.md#haul-contracts-between-warehouses) add "ship from my warehouse to that one", with a suggested reward based on distance and danger.
+**Hauling.** [Haul contracts](markets.md#haul-contracts-between-warehouses) mean "ship from my warehouse to that one", with a suggested reward based on distance and danger. NPC colonies offer such jobs too.
 
 ## 4. Things to make
 

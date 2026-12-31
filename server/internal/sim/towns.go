@@ -125,9 +125,13 @@ func (w *World) stockTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid
 	if own > 0 {
 		ps.boughtFrom[key] -= own
 	}
-	if units -= own; units <= 0 {
-		return
+	if units > own {
+		w.bringToTownLocked(ps, op, rid, units-own)
 	}
+}
+
+// bringToTownLocked counts goods that are known to come from elsewhere.
+func (w *World) bringToTownLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, units int) {
 	t := w.towns[op.ID]
 	if t == nil {
 		t = w.newTownLocked(op, op.Population)

@@ -121,6 +121,30 @@ type GameRules struct {
 		MaxBuilds    int `json:"maxBuilds"`
 		MaxBuildName int `json:"maxBuildName"`
 	} `json:"fitting"`
+	// Jobs to move goods. What one pays is a suggestion for players, and what NPC colonies pay.
+	Haul struct {
+		Load           float64 `json:"load"` // m³. A trip is paid for each one that is started:
+		Credits        float64 `json:"credits"`
+		PerLY          float64 `json:"perLY"`
+		PerHazard      float64 `json:"perHazard"`  // more for each hazard level
+		ValueShare     float64 `json:"valueShare"` // of the goods, on top
+		OpenDays       int64   `json:"openDays"`   // that a player's job waits for someone
+		Hours          int64   `json:"hours"`      // to do it in
+		FarHours       int64   `json:"farHours"`   // the same, from FarLY
+		FarLY          float64 `json:"farLY"`
+		AtOnce         int     `json:"atOnce"`         // jobs of one pilot
+		AtOnceUnproven int     `json:"atOnceUnproven"` // before they are proven:
+		ProvenJobs     int     `json:"provenJobs"`     // delivered,
+		ProvenShare    float64 `json:"provenShare"`    // and this share of all they took
+		Colonies       struct {
+			Jobs       int          `json:"jobs"` // on the board of a station each day
+			WithinLY   float64      `json:"withinLY"`
+			BarDays    int64        `json:"barDays"` // without jobs for a pilot who did not deliver
+			MostVolume float64      `json:"mostVolume"`
+			MostValue  float64      `json:"mostValue"`
+			Goods      []ResourceID `json:"goods"` // apart from supplies
+		} `json:"colonies"`
+	} `json:"haul"`
 	Market struct {
 		MultiplierMin float64 `json:"multiplierMin"`
 		MultiplierMax float64 `json:"multiplierMax"`
@@ -412,6 +436,15 @@ func validate() error {
 	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceBiosample, ResourceCarbon, ResourceTitanite, ResourceVoidglass, ResourceChronite, ResourceNeutronium} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
+		}
+	}
+	h := Rules.Haul
+	if h.Load <= 0 || h.Credits <= 0 || h.OpenDays <= 0 || h.Hours <= 0 || h.FarHours < h.Hours || h.AtOnceUnproven <= 0 || h.AtOnce < h.AtOnceUnproven || h.Colonies.Jobs <= 0 || len(h.Colonies.Goods) == 0 {
+		return fmt.Errorf("haul jobs need pay, times, a number at once and goods")
+	}
+	for _, id := range h.Colonies.Goods {
+		if _, ok := Resources[id]; !ok {
+			return fmt.Errorf("colonies want unknown goods %q moved", id)
 		}
 	}
 	for id, r := range Resources {
