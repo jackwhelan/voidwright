@@ -175,7 +175,7 @@
       "scanRangeMult": 1,
       "fuelEfficiencyMult": 1.3,
       "innateHazardRating": 0,
-      "description": "A frigate with two drill arms. It digs twice as fast and carries twice as much as a Kestrel."
+      "description": "A frigate with two drill arms. It digs a third faster than a Kestrel and carries twice as much."
     }
   ],
   "modules": [

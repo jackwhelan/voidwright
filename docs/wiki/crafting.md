@@ -125,7 +125,7 @@ A [frigate](ships.md#what-is-different-about-a-frigate) is a long project: about
 
 1. Finish **Freight Hull Yards**, then **Sectional Hulls** and **Frigate Keels**. The last two cost 70,000 cr and 700 research data together.
 2. Make the **Main Reactor** and the four **Keel Sections** first, one at a time. All the ore for a frigate takes about 3,000 m³, more than a warehouse holds.
-3. Start the ship itself at a station with a Shipyard Bay. Including every part, the work takes about 24 hours there and twice as long at Cradle. It goes on while you are away.
+3. Start the ship itself at a station with a Shipyard Bay and a market, because you unpack ships at a market. Without one there, bring a ship with 160 m³ of free hold to carry the crate away. Including every part, the work takes about 24 hours there and twice as long at Cradle. It goes on while you are away.
 
 The ore is the same as for tier III. A Halberd takes 32 Thorium, 6 Aetherite and 2 Iridium.
 

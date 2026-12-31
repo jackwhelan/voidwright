@@ -46,6 +46,9 @@ func TestOperatorGiftsLast(t *testing.T) {
 		if err != nil {
 			t.Errorf("%s: %v", it.ID, err)
 		}
+		if _, ship := catalog.Hulls[catalog.HullID(it.ID)]; ship && it.ID != string(catalog.HullKestrel) {
+			continue // two of each would not fit in the hangar
+		}
 		if _, err := w.GrantItem("Ace", it.ID, 1); err != nil {
 			t.Errorf("a second %s: %v", it.ID, err)
 		}

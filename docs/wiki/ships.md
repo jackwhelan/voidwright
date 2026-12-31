@@ -50,7 +50,7 @@ What each one is for:
 - **Meridian**: exploring. The only ship that can survive hazard 3.
 - **Freighter**: hauling. With a cargo hold in every bay it carries more than any other small ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
 - **Halberd**: big fights. It does more damage than an Aegis and survives far more, but it is slower and easier to hit.
-- **Auger**: mining at twice the speed, with a hold twice as big as a Kestrel's.
+- **Auger**: mining at twice a Vesper's speed, with a hold twice as big as a Kestrel's.
 
 ### What is different about a frigate
 
@@ -72,7 +72,7 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 | **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 8 |
 
 - **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
-- **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20% and the fourth 10%. The range is that of the best one.
+- **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20%, and the fourth and fifth 10% each. The range is that of the best one.
 - **Several tanks** add up: two of 240 hold 480 fuel. They give you more jumps, not longer ones.
 - **Cargo holds** add up as well. They save you trips.
 - **Armour, shield boosters and thrusters** add less each time, like mining lasers: 35% for the second, 20% for the third and 10% for any more.

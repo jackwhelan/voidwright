@@ -32,12 +32,12 @@ const LINES: Record<string, string> = {
 const TIER_COLORS = ['#a9bccf', '#a9bccf', '#4cc9c0', '#e5a445', '#e06fa8'];
 const SHIP_COLOR = '#4cc9c0';
 
-/** Things with a picture of their own: its kind, colour, heading and tilt. */
-const PORTRAITS: Record<string, [ObjectKind, string, number, number]> = {
+/** Things with a picture of their own: its kind, colour, heading and tilt, and how far it reaches if it needs more room. */
+const PORTRAITS: Record<string, [ObjectKind, string, number, number, number?]> = {
   ...Object.fromEntries((['vesper', 'kestrel', 'aegis', 'meridian'] as const).map((k) => [k, [k, SHIP_COLOR, -0.6, 0.55]])),
   freighter: ['freighter', '#e5a445', -0.6, 0.55],
   halberd: ['halberd', SHIP_COLOR, -0.6, 0.55],
-  auger: ['auger', SHIP_COLOR, -0.6, 0.55],
+  auger: ['auger', SHIP_COLOR, -0.6, 0.55, 1.5],
 };
 const DRAWN: Record<string, [string, string]> = {};
 for (const res of RESOURCE_LIST) {
