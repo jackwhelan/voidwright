@@ -42,18 +42,8 @@ func (s *simulation) growTown(b *simPlayer) bool {
 	if credits := s.wishCredits(b, op); b.ps.Player.Credits < credits*3/2 {
 		return false
 	}
-	for _, rid := range catalog.ResourceOrder {
-		n := b.wish.goods[rid] - b.has(rid)
-		if n <= 0 {
-			continue
-		}
-		if slices.ContainsFunc(b.ps.Jobs, func(j catalog.ProductionJob) bool { return j.Makes == rid }) {
-			return false
-		}
-		if plan := s.planGoods(b, rid, n, b.has); len(plan.Missing) > 0 {
-			return s.fetchOre(b, plan.Missing)
-		}
-		return s.do(b, "START_JOB", map[string]any{"makes": rid, "count": n, "deep": true})
+	if ready, acted := s.makeGoods(b, b.wish.goods); !ready {
+		return acted
 	}
 	s.carryWish(b, op)
 	return true
@@ -63,14 +53,14 @@ func (s *simulation) planGoods(b *simPlayer, rid catalog.ResourceID, n int, stoc
 	return catalog.PlanJob(rid, n, true, stock, func(r catalog.RecipeDef) bool { return hasResearch(b.ps, r.Requires) })
 }
 
-// wished is how much of something a pilot keeps for the building they are working towards.
+// wished is how much of something a pilot keeps for the building they are working towards, and for a monument.
 func (s *simulation) wished(b *simPlayer, rid catalog.ResourceID) int {
-	if b.wish == nil {
-		return 0
+	keep := 0
+	if b.wish != nil {
+		keep = s.keepFor(b, b.wish.goods, rid)
 	}
-	keep := b.wish.goods[rid]
-	for made, n := range b.wish.goods {
-		keep += s.planGoods(b, made, n, func(catalog.ResourceID) int { return 0 }).Missing[rid]
+	if b.statue != "" {
+		keep += s.keepFor(b, catalog.MonumentsByID[b.statue].Goods, rid)
 	}
 	return keep
 }
@@ -80,7 +70,7 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 	if w.kind == "" {
 		return catalog.StageCost(op.Stage+1, op.BuildPercent, b.ps.effect("buildCost"))
 	}
-	if w.kind == simSupplies {
+	if w.kind == simSupplies || w.kind == simProject {
 		return 0
 	}
 	level := 1
@@ -100,10 +90,12 @@ func (s *simulation) nextWish(b *simPlayer, op *catalog.OutpostState) *simWish {
 		}
 	}
 	if len(goods) == 0 {
-		if wish := s.nextBuilding(b, op); wish != nil {
-			return wish
+		// A project and the rest of the city take turns.
+		first, wish := s.projectWish(b, op), s.nextBuilding(b, op)
+		if wish == nil || first != nil && s.rng.Intn(2) == 0 {
+			return first
 		}
-		return nil
+		return wish
 	}
 	return &simWish{outpost: op.ID, kind: simSupplies, goods: goods}
 }
@@ -134,6 +126,14 @@ func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWi
 		return &simWish{outpost: op.ID, kind: kind, upgrade: true, goods: goods}
 	}
 	full := len(op.Buildings) >= stage.Places
+	if op.Stage > 0 && s.needsTurret(b, op) && op.Works.PowerMade-op.Works.PowerUsed > 0 {
+		if !full {
+			return build("turret")
+		}
+		if wish := upgrade("turret"); wish != nil {
+			return wish
+		}
+	}
 	if op.Stage == len(catalog.Town.Stages)-1 {
 		return s.nextInCity(op, ground, count, build, upgrade)
 	}
@@ -183,6 +183,9 @@ func lowest(op *catalog.OutpostState, kind string) int {
 // canMake is whether a pilot has the research for some goods and all their parts.
 func (s *simulation) canMake(b *simPlayer, goods map[catalog.ResourceID]int) bool {
 	for rid, n := range goods {
+		if !hasResearch(b.ps, catalog.Recipes[rid].Requires) {
+			return false
+		}
 		for missing := range s.planGoods(b, rid, n, func(catalog.ResourceID) int { return 0 }).Missing {
 			if _, made := catalog.Recipes[missing]; made {
 				return false
@@ -311,6 +314,10 @@ func (s *simulation) carryWish(b *simPlayer, op *catalog.OutpostState) {
 	case wish.kind == simSupplies:
 		for _, rid := range slices.Sorted(maps.Keys(wish.goods)) {
 			s.do(b, "SUPPLY_COLONY", map[string]any{"outpostId": op.ID, "resourceId": rid, "units": wish.goods[rid]})
+		}
+	case wish.kind == simProject:
+		for rid, n := range wish.goods {
+			s.do(b, "GIVE_TO_PROJECT", map[string]any{"planetId": op.PlanetID, "hex": *op.Hex, "resourceId": rid, "units": n})
 		}
 	case wish.kind == "":
 		s.do(b, "ADVANCE_STAGE", map[string]any{"outpostId": op.ID})

@@ -47,6 +47,10 @@ type SimulateOptions struct {
 	FleetSize int
 	// Stop has idle owners buy a laser, three projects and AI ships, and then only save. Not with a plan.
 	Stop bool
+	// Monuments has those idle owners save up for monuments, and nothing else.
+	Monuments bool
+	// NoWards leaves the wards out of everyone's plans, to see what they change.
+	NoWards bool
 	// Run gives another set of dice and other hours of play in the same galaxy.
 	Run int
 	// Plan makes the pilots live by the prices in docs/plans/. Only SimulatePlans sets it, because the rules must match.
@@ -69,6 +73,7 @@ type SimulateResult struct {
 	// Unexplained is any change in credits that the ledger does not account for. It must be 0.
 	Unexplained int64
 	Wealth      []SimWealth
+	Months      []SimMonth
 	Pilots      []SimPilot // only with a plan
 }
 
@@ -80,6 +85,12 @@ type SimDay struct {
 	Cities     int   `json:"cities"`
 	Allowance  int   `json:"allowance"` // percent of normal
 	Research   int   `json:"research"`  // projects finished by everyone
+}
+
+// SimMonth is 28 days of credits. The last month ends with the simulation.
+type SimMonth struct {
+	Created, Destroyed []ReasonTotal
+	Held               map[string]int64 // by each kind of pilot at the end of it
 }
 
 type SimWealth struct {
@@ -96,12 +107,18 @@ type simKind struct {
 }
 
 // later is what a kind of player goes on to in today's game, after their plan. Planned pilots have aims instead.
-func (k simKind) later(stop bool) []simGoal {
+func (k simKind) later(opts SimulateOptions) []simGoal {
+	stop, wards, afterWards := opts.Stop, wards, afterWards
+	if opts.NoWards {
+		wards, afterWards = nil, frigates
+	}
 	switch {
 	case k.name == "builder":
 		return farColonies
 	case k.name != "idle owner":
 		return slices.Concat(wards, afterWards)
+	case stop && opts.Monuments:
+		return monumentGoods
 	case stop:
 		return nil
 	}
@@ -131,6 +148,8 @@ var (
 		project("surface_engineering"), project("hostile_suits"), project("precursor_overdrive"), mod("weapon_t2"), mod("weapon_t3"), hull(catalog.HullAegis),
 	}
 	wards = []simGoal{project("anomaly_mapping"), project("deep_wards"), mod("ward_t2")}
+	// monumentGoods is what it takes to fetch the ore for a monument and make its goods.
+	monumentGoods = slices.Concat([]simGoal{hull(catalog.HullKestrel)}, expeditionKit, []simGoal{project("basic_refining"), project("component_assembly"), project("fusion_assembly")})
 	// Neutronium takes long to find, and meanwhile a player saves up for something else.
 	afterWards = slices.Concat(frigates, []simGoal{mod("ward_t3")})
 	frigates   = []simGoal{project("freight_hull_yards"), project("sectional_hulls"), project("frigate_keels"), hull("auger"), hull("halberd")}
@@ -186,6 +205,7 @@ type simPlayer struct {
 	full         bool
 	shown        int // things bought to show off
 	monuments    int
+	statue       string     // the monument they are making the goods for
 	dug          [3]float64 // ore from colonies by tier
 	debt         float64    // seconds of play that went into something the simulator does not act out
 	owed         map[string]float64
@@ -206,7 +226,10 @@ type simulation struct {
 	works    float64 // credits this week's public works still need
 }
 
-const maxSimDays = 180
+const (
+	maxSimDays = 180
+	simMonth   = 28 // days
+)
 
 // Simulate runs the whole period and reports on it.
 func Simulate(opts SimulateOptions) (*SimulateResult, error) {
@@ -238,7 +261,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 		b := &simPlayer{kind: simKinds[simRoster[i%len(simRoster)]], ps: w.players[id], scanned: map[string]bool{}, deepScanned: map[string]float64{},
 			owed: map[string]float64{}, reached: map[string]float64{}, spent: map[string]float64{}}
 		if opts.Plan == nil {
-			b.kind.plan = slices.Concat(b.kind.plan, b.kind.later(opts.Stop))
+			b.kind.plan = slices.Concat(b.kind.plan, b.kind.later(opts))
 		} else {
 			b.aim = opts.Plan.aim(i + opts.Run)
 			if b.aim.expand {
@@ -278,6 +301,9 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 			}
 		}
 		res.Days = append(res.Days, end)
+		if (opts.Days-1-day)%simMonth == 0 && day+1 >= simMonth {
+			res.Months = append(res.Months, s.month(day))
+		}
 	}
 	s.finish(res)
 	return res, nil
@@ -338,8 +364,11 @@ func (s *simulation) act(b *simPlayer) {
 		}
 		b.searchAgain = s.now + 3600
 	}
+	if s.dayTrips(b) {
+		return
+	}
 	if s.canInvest(b) {
-		if s.expand(b) || b.kind.invest(s, b) {
+		if s.expand(b) || s.showOff(b, true) || b.kind.invest(s, b) || s.showOff(b, false) {
 			b.spend(simPlayDelay)
 			return
 		}
@@ -401,9 +430,11 @@ func (s *simulation) unload(b *simPlayer) {
 		if keep := s.reserved(b, rid); keep > 0 {
 			s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 			if spare := b.has(rid) - keep; spare > 0 {
-				s.do(b, "WITHDRAW_GOODS", map[string]any{"resourceId": rid, "units": spare})
-				s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
+				s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid, "from": "warehouse", "units": spare})
 				s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
+			}
+			if s.broke(b) { // what the warehouse has no room for
+				s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
 			}
 			continue
 		}
@@ -666,7 +697,7 @@ func (s *simulation) canInvest(b *simPlayer) bool {
 	if b.yard != nil && b.kind.plan[b.goal].big == b.yard.goal {
 		return b.ps.Player.Credits > planFloorCredits // the ship is paid for
 	}
-	if catalog.Modules[b.kind.plan[b.goal].module].Slot == catalog.SlotWard {
+	if _, built := crateOf(b.kind.plan[b.goal]); built {
 		return b.ps.Player.Credits > planFloorCredits // it takes ore, not credits
 	}
 	def, ok := catalog.ResearchTree[b.kind.plan[b.goal].research]
@@ -1027,7 +1058,7 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 			}
 		}
 	}
-	if s.growTown(b) {
+	if s.mendRaided(b) || s.growTown(b) {
 		return true
 	}
 	// More outposts than are free cost more than they dig, so they are only for the next colony.
@@ -1219,6 +1250,21 @@ func (s *simulation) buyHaulRoute(b *simPlayer) bool {
 	return s.buyMiner(b)
 }
 
+func (s *simulation) month(last int) SimMonth {
+	flows := make([][]store.CreditFlow, simMonth)
+	for i := range flows {
+		for _, f := range s.ledger.days[last-i] {
+			flows[i] = append(flows[i], *f)
+		}
+	}
+	rep := sumFlows(make([]string, simMonth), flows)
+	m := SimMonth{Created: rep.Created, Destroyed: rep.Destroyed, Held: map[string]int64{}}
+	for _, b := range s.players {
+		m.Held[b.kind.name] += b.ps.Player.Credits
+	}
+	return m
+}
+
 func (s *simulation) finish(res *SimulateResult) {
 	dates := make([]string, len(s.ledger.days))
 	flows := make([][]store.CreditFlow, len(s.ledger.days))
@@ -1285,6 +1331,9 @@ func (r *SimulateResult) Print(out io.Writer) {
 	stop := ""
 	if r.Options.Stop {
 		stop = ", idle owners stop spending"
+		if r.Options.Monuments {
+			stop = ", idle owners only buy monuments"
+		}
 	}
 	fmt.Fprintf(out, "%d players for %d days, up to %d AI ships each%s\n\n", r.Options.Players, r.Options.Days, r.Options.FleetSize, stop)
 	table(out, func(p func(cells ...string)) {
@@ -1359,9 +1408,58 @@ func (r *SimulateResult) Print(out io.Writer) {
 			p("Spent on "+reasonName(t.Reason), commas(t.Credits), percent(share(t.Credits, rep.TotalDestroyed())))
 		}
 	})
+	r.printMonths(out)
 	if r.Unexplained != 0 {
 		fmt.Fprintf(out, "\nWARNING: %s credits changed hands without a ledger entry.\n", commas(r.Unexplained))
 	}
+}
+
+// printMonths shows what brought in and took out credits in each 28 days, for each pilot and day.
+func (r *SimulateResult) printMonths(out io.Writer) {
+	if len(r.Months) == 0 {
+		return
+	}
+	each := int64(simMonth * r.Options.Players)
+	rows := func(p func(...string), sign string, pick func(SimMonth) []ReasonTotal) {
+		totals := map[string][]int64{}
+		for i, m := range r.Months {
+			for _, t := range pick(m) {
+				if totals[t.Reason] == nil {
+					totals[t.Reason] = make([]int64, len(r.Months))
+				}
+				totals[t.Reason][i] = t.Credits / each
+			}
+		}
+		most := func(reason string) int64 { return slices.Max(totals[reason]) }
+		order := slices.SortedFunc(maps.Keys(totals), func(a, b string) int { return cmp.Or(cmp.Compare(most(b), most(a)), cmp.Compare(a, b)) })
+		for _, reason := range order {
+			if most(reason) < 50 {
+				continue
+			}
+			cells := []string{sign + " " + reasonName(reason)}
+			for _, n := range totals[reason] {
+				cells = append(cells, commas(n))
+			}
+			p(cells...)
+		}
+	}
+	fmt.Fprintln(out, "\nCredits for each pilot and day, by month")
+	table(out, func(p func(cells ...string)) {
+		head := []string{"Up to day"}
+		for i := range r.Months {
+			head = append(head, fmt.Sprint(r.Options.Days-simMonth*(len(r.Months)-1-i)))
+		}
+		p(head...)
+		rows(p, "+", func(m SimMonth) []ReasonTotal { return m.Created })
+		rows(p, "-", func(m SimMonth) []ReasonTotal { return m.Destroyed })
+		for _, kind := range slices.Sorted(maps.Keys(r.Months[0].Held)) {
+			cells := []string{"Held by every " + kind + " together"}
+			for _, m := range r.Months {
+				cells = append(cells, commas(m.Held[kind]))
+			}
+			p(cells...)
+		}
+	})
 }
 
 // simStore keeps the ledger totals and discards everything else.

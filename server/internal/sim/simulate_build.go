@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
@@ -32,7 +33,7 @@ func (s *simulation) build(b *simPlayer, g simGoal, crate catalog.ResourceID) (a
 			return false, true
 		}
 		if g.hull != "" {
-			s.do(b, "DEPOSIT_GOODS", nil)
+			s.store(b)
 			s.do(b, "EQUIP_HULL", map[string]any{"hullId": g.hull})
 		}
 		switch {
@@ -56,13 +57,17 @@ func (s *simulation) build(b *simPlayer, g simGoal, crate catalog.ResourceID) (a
 		}
 		b.saving = crate
 	}
+	parts := catalog.Recipes[crate].Needs
+	if slices.ContainsFunc(b.ps.Jobs, func(j catalog.ProductionJob) bool { return parts[j.Makes] > 0 }) {
+		return false, true
+	}
 	short := s.planCrate(b, crate, b.has).Missing
 	if s.now < b.hiddenAgain && slices.ContainsFunc(hiddenOres, func(rid catalog.ResourceID) bool { return short[rid] > 0 }) {
 		b.saving = "" // they build something else until it is worth looking again
 		return false, true
 	}
 	if len(short) > 0 {
-		return s.fetchOre(b, short), true
+		return s.makeSome(b, parts) || s.fetchOre(b, short), true
 	}
 	if !s.do(b, "START_JOB", map[string]any{"makes": crate, "count": 1, "deep": true}) {
 		return false, false
@@ -75,12 +80,40 @@ func (s *simulation) planCrate(b *simPlayer, crate catalog.ResourceID, stock fun
 	return catalog.PlanJob(crate, 1, true, stock, func(r catalog.RecipeDef) bool { return hasResearch(b.ps, r.Requires) })
 }
 
+// made is how much this player has of what comes out of a workshop.
+func (b *simPlayer) made(rid catalog.ResourceID) int {
+	if !catalog.Resources[rid].Made() {
+		return 0
+	}
+	return b.has(rid)
+}
+
+// makeSome makes what it can of some goods while there is not enough ore for all of them, once the ore fills
+// most of the warehouse.
+func (s *simulation) makeSome(b *simPlayer, goods map[catalog.ResourceID]int) bool {
+	home := catalog.CoreHomeSystemID
+	if modular.ComputeStorageVolume(b.ps.Warehouses[home]) < 0.6*b.ps.warehouseSize(home) {
+		return false
+	}
+	for _, rid := range catalog.ResourceOrder {
+		if _, ok := catalog.Recipes[rid]; !ok {
+			continue
+		}
+		for n := min(goods[rid]-b.has(rid), 100); n > 0; n /= 2 {
+			if len(s.planGoods(b, rid, n, b.has).Missing) == 0 {
+				return s.do(b, "START_JOB", map[string]any{"makes": rid, "count": n, "deep": true})
+			}
+		}
+	}
+	return false
+}
+
 // reserved is the ore this player keeps for what they are saving up to build.
 func (s *simulation) reserved(b *simPlayer, rid catalog.ResourceID) int {
 	if b.saving == "" {
 		return s.wished(b, rid)
 	}
-	return s.wished(b, rid) + s.planCrate(b, b.saving, func(catalog.ResourceID) int { return 0 }).Missing[rid]
+	return s.wished(b, rid) + s.planCrate(b, b.saving, b.made).Missing[rid]
 }
 
 // fetchOre flies to the nearest known system with ore that is short and fills the hold with it, or
@@ -133,17 +166,18 @@ func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bo
 		s.do(b, "UNDOCK", nil)
 	}
 	b.doing = "ore to build with"
-	mined := 0
+	mined, left := 0, maps.Clone(short) // short already allows for what is in the hold
 	inst := s.system(at)
 	for i := len(inst.State.Asteroids) - 1; i >= 0; i-- {
 		a := inst.State.Asteroids[i]
-		units := min(a.Amount, short[a.ResourceID]-b.ps.Player.Cargo[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
+		units := min(a.Amount, left[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
 		if units <= 0 {
 			continue
 		}
 		b.spend(simApproachSec + float64(units)/stats.MiningYieldPerSec)
 		s.w.mineAsteroidLocked(b.ps, inst, i, units)
 		mined += units
+		left[a.ResourceID] -= units
 	}
 	for i := len(route) - 2; i >= 0; i-- {
 		if !s.jump(b, route[i]) {
@@ -207,7 +241,7 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 	}
 	p := &b.ps.Player
 	if best := p.ShipOf(catalog.HullMeridian); best != nil && best.ID != p.ShipID {
-		s.do(b, "DEPOSIT_GOODS", nil)
+		s.store(b)
 		home := p.ShipID
 		s.boardWithParts(b, best)
 		defer func() {
@@ -259,10 +293,10 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 		b.deepScanned[id] = s.now
 		s.refuelFromIce(b, stats)
 	}
-	inst := s.system(b.ps.CurrentSystemID)
+	inst, left := s.system(b.ps.CurrentSystemID), maps.Clone(short)
 	for i := len(inst.State.Asteroids) - 1; i >= 0; i-- {
 		a := inst.State.Asteroids[i]
-		units := min(a.Amount, short[a.ResourceID]-p.Cargo[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
+		units := min(a.Amount, left[a.ResourceID], s.w.cargoFitLocked(b.ps, a.ResourceID))
 		if units <= 0 {
 			continue
 		}
@@ -272,6 +306,7 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 		}
 		b.spend(simApproachSec + sec)
 		s.w.mineAsteroidLocked(b.ps, inst, i, units)
+		left[a.ResourceID] -= units
 	}
 	for i := len(route) - 2; i >= 0; i-- {
 		if !s.jump(b, route[i]) {

@@ -152,7 +152,7 @@ Step 4, on 31 December 2026. The rules are in `server/internal/sim/deep_veins.go
 
 The second ward takes longer than planned. With Neutronium at 0.5% in the outer arms, as planned, it took 34 and 46 hours, and only 3 pilots in 2 runs got there. It is **1% now**, which helped more of them get one, but not faster. So Neutronium alone is not what holds them up. It is left so, because hazard 5 is meant to be the far end of the game. If it feels too long on a phone, lower the number of units in the recipe next.
 
-**Credits grow faster** in the simulator with wards than without. [The figures](README.md#growth-with-everything-in-the-game).
+**Credits grow faster for a while** in the simulator with wards than without, because pilots who search buy AI ships and colonies later. After 150 days the difference is gone. [The figures](README.md#growth-with-projects-monuments-and-wards).
 
 **Not tried:** a real phone, and many pilots after the same veins.
 
