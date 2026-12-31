@@ -1,6 +1,7 @@
 import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
+import { isHeavy } from '../sim-core/ships';
 import { CombatControls } from './combat-controls';
 import {
   FUEL_PRICE_PER_UNIT,
@@ -267,6 +268,7 @@ export class VoidwrightApp {
         const box = canvas.getBoundingClientRect();
         return this.renderer.screenToSystem(x - box.left, y - box.top, this.cam);
       },
+      () => this.cam.sysZoom,
     );
     this.bindEvents(canvas);
     this.renderHud(snap, true);
@@ -1300,6 +1302,10 @@ export class VoidwrightApp {
         runPing();
         return;
       }
+      if (k === '1' && isHeavy(this.transport.getSnapshot().player.hullId)) {
+        this.dispatch({ type: 'BRACE' });
+        return;
+      }
       if (k === 'x') {
         this.dispatch({ type: 'STOP' });
         return;
@@ -1573,11 +1579,12 @@ export class VoidwrightApp {
     const p = snap.player;
     const drones = snap.activeSystem.drones;
     const usable = this.mode === 'system' && !p.dockedStationId && !p.jumpTransit && !this.mobileSheet && !this.empireModalOpen;
-    btn.classList.toggle('hidden', !this.combat.active && !(usable && drones.length > 0));
+    const heavy = isHeavy(p.hullId); // which is steered from there without a fight too
+    btn.classList.toggle('hidden', !this.combat.active && !(usable && (heavy || drones.length > 0)));
     const hunted = drones.some((d) => Math.hypot(d.x - p.x, d.y - p.y) <= d.aggroRange);
     btn.classList.toggle('alert', !this.combat.active && (hunted || p.hitDelay > 0));
     const key = window.matchMedia('(pointer: coarse)').matches ? '' : ' [F]';
-    btn.textContent = `${this.combat.active ? 'Leave combat' : 'Combat'}${key}`;
+    btn.textContent = `${heavy ? (this.combat.active ? 'Leave helm' : 'Helm') : this.combat.active ? 'Leave combat' : 'Combat'}${key}`;
   }
 
   /** Sounds for the ship's own shots and for hits it takes. */
@@ -1608,6 +1615,7 @@ export class VoidwrightApp {
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
     if (x === this.lastManualThrust.x && y === this.lastManualThrust.y) return;
     this.lastManualThrust = { x, y };
+    if (!x && !y && this.combat.active && isHeavy(this.transport.getSnapshot().player.hullId)) return; // at the helm it holds its course
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
@@ -2574,14 +2582,15 @@ export class VoidwrightApp {
 
     if (ast) {
       const res = RESOURCES[ast.resourceId];
-      const etaTxt = !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
+      const heavy = isHeavy(p.hullId); // too big to mine
+      const etaTxt = heavy ? 'This ship is too big to mine' : !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
           <div><div class="vw-tap-bar-title" style="color:${res.color}">${icon(ast.resourceId)} ${escapeHtml(res.name)} <span class="vw-mono-dim">· ${ast.amount} left</span></div><div class="vw-tap-bar-sub">${dist} u · ${escapeHtml(etaTxt)}</div></div>
           <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
         </div>
         <div class="vw-tap-actions">
-          <button id="tap-mine" class="vw-btn vw-btn-amber" type="button">Mine Vein</button>
+          ${heavy ? '' : '<button id="tap-mine" class="vw-btn vw-btn-amber" type="button">Mine Vein</button>'}
           <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
         </div>
       `;
@@ -3108,8 +3117,9 @@ export class VoidwrightApp {
     if (ast) {
       const res = RESOURCES[ast.resourceId];
       const dist = Math.hypot(ast.x - p.x, ast.y - p.y);
-      const fillLabel = !astEst || astEst.unitsToFillCargo <= 0 ? 'Cargo Full' : formatEta(astEst.secondsToFull / snap.timeScale);
-      const depleteLabel = astEst ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
+      const heavy = isHeavy(p.hullId);
+      const fillLabel = heavy ? 'Too big to mine' : !astEst || astEst.unitsToFillCargo <= 0 ? 'Cargo Full' : formatEta(astEst.secondsToFull / snap.timeScale);
+      const depleteLabel = astEst && !heavy ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
       this.setText('inspector-sub', 'ASTEROID VEIN');
       body.innerHTML = `
         <div class="vw-target-title">${escapeHtml(ast.name)}</div>
@@ -3122,7 +3132,7 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">VEIN DEPLETES</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
         </div>
         <div class="vw-action-row">
-          <button id="act-mine" class="vw-btn vw-btn-amber">Mine Vein</button>
+          ${heavy ? '' : '<button id="act-mine" class="vw-btn vw-btn-amber">Mine Vein</button>'}
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;

@@ -59,6 +59,8 @@ How it was built: [how towns are drawn](colonisation.md#how-towns-are-drawn).
 - Flying one costs double fuel, and crew wages of 150 cr an hour in flight. Unpaid, it runs at 70%, and never makes debt.
 - The Rampart and the Caravan come together.
 
+**Built so far:** the Rampart and its steering, only in the [test tools](../wiki/solo-and-app.md#trying-the-rampart). [What was chosen](capital-ships.md#step-8-in-detail).
+
 Plan: [bigger ships](capital-ships.md).
 
 ## 6. Grand projects and monuments

@@ -12,15 +12,15 @@ import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '.
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
+import { apart, BATTERY_SIZES, lookOf, PART_SPOTS, sizeOf, traceShip } from './art/ship-hulls';
 import { TOWN_LOOKS } from './art/town';
-import { flownShip } from '../sim-core/ships';
+import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { raidPlace, raidSafe } from './raids-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -746,7 +746,7 @@ export class TacticalRenderer {
         if (peer.dockedStationId) continue;
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
-        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '');
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '', undefined, isHeavy(peer.hullId) ? (peer.gunAngle ?? 0) : undefined);
         this.drawLabel(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
@@ -977,7 +977,7 @@ export class TacticalRenderer {
     if (!p.dockedStationId) {
       if (combatAim === null) this.drawOrderOverlay(snap, cam.sysZoom);
       else this.drawCombatOverlay(snap, combatAim, cam.sysZoom);
-      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)));
+      this.drawPlayerShip(p.x, p.y, isHeavy(p.hullId) ? p.angle : (combatAim ?? p.angle), p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)), undefined, isHeavy(p.hullId) ? (p.gunAngle ?? 0) : undefined);
     }
 
     ctx.restore();
@@ -1918,26 +1918,40 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     const p = snap.player;
     const range = snap.stats.weaponRange;
+    const heavy = isHeavy(p.hullId);
+    // The guns of a big ship are not in its middle.
+    const ahead = heavy ? (HULLS[p.hullId].gunAt ?? 0) : 0;
+    const x = p.x + Math.cos(p.angle) * ahead;
+    const y = p.y + Math.sin(p.angle) * ahead;
     ctx.save();
     ctx.lineWidth = 1 / zoom;
     ctx.strokeStyle = 'rgba(76, 201, 192, 0.22)';
     for (const g of snap.stats.guns ?? []) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, g.range, 0, Math.PI * 2);
+      ctx.arc(x, y, g.range, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     const color = p.overheated ? '#e05a4f' : '#5de0d6';
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.55;
+    const ray = (angle: number, from: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(angle) * from, y + Math.sin(angle) * from);
+      ctx.lineTo(x + Math.cos(angle) * range, y + Math.sin(angle) * range);
+      ctx.stroke();
+    };
     ctx.setLineDash([6 / zoom, 6 / zoom]);
-    ctx.beginPath();
-    ctx.moveTo(p.x + Math.cos(aim) * 26, p.y + Math.sin(aim) * 26);
-    ctx.lineTo(p.x + Math.cos(aim) * range, p.y + Math.sin(aim) * range);
-    ctx.stroke();
+    if (heavy) {
+      // Faint: where the guns point now. Bright: where they are going.
+      ctx.globalAlpha = 0.35;
+      ray(p.gunAngle ?? p.angle, 40);
+    }
+    ctx.globalAlpha = heavy ? 0.8 : 0.55;
+    ray(aim, heavy ? 40 : 26);
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
 
+    if (heavy) this.drawCourse(p, zoom);
     if (p.weaponHeat > 0) {
       ctx.strokeStyle = p.overheated || p.weaponHeat > 0.75 ? '#e05a4f' : '#e5a445';
       ctx.lineWidth = 4 / zoom;
@@ -1977,6 +1991,25 @@ export class TacticalRenderer {
       ctx.fill();
       ctx.restore();
     }
+    ctx.restore();
+  }
+
+  /** An arrow round a big ship to the course it holds, longer the faster it goes. */
+  private drawCourse(p: PlayerState, zoom: number): void {
+    if (!p.helm) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.helm.angle);
+    ctx.translate(SHIP_UNIT * sizeOf(p.hullId) * 1.62, 0);
+    ctx.scale(1 / zoom, 1 / zoom);
+    ctx.fillStyle = '#e5a445';
+    ctx.beginPath();
+    ctx.moveTo(10 + 16 * p.helm.speed, 0);
+    ctx.lineTo(0, -8);
+    ctx.lineTo(4, 0);
+    ctx.lineTo(0, 8);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -2150,6 +2183,7 @@ export class TacticalRenderer {
     damage = 0,
     look = '',
     size = sizeOf(hullId),
+    gunAngle = angle,
   ): void {
     // A newer server may know ships that this version does not.
     if (!HULLS[hullId]) [hullId, look] = ['vesper', ''];
@@ -2170,7 +2204,13 @@ export class TacticalRenderer {
       ctx.restore();
     }
     ctx.rotate(-angle);
-    if (this.picture(hullId, 0, 0, unit, angle, color, zoom, 0, damage, look)) {
+    const [bare, batteries] = HULLS[hullId].heavy && look ? apart(look) : [look, []];
+    if (this.picture(hullId, 0, 0, unit, angle, color, zoom, 0, damage, bare)) {
+      batteries.forEach((of, i) => {
+        if (of.startsWith('0')) return;
+        const [ahead] = PART_SPOTS[hullId].mounts[i];
+        this.picture('battery', Math.cos(angle) * ahead * unit, Math.sin(angle) * ahead * unit, unit * BATTERY_SIZES[hullId]![i], gunAngle, color, zoom, 0, damage, of);
+      });
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
         ctx.lineWidth = 1.2 / zoom;
@@ -2203,6 +2243,15 @@ export class TacticalRenderer {
     traceShip(ctx, hullId, unit);
     ctx.fill();
     ctx.stroke();
+
+    ctx.lineWidth = 3 * size;
+    batteries.forEach((_, i) => {
+      const at = PART_SPOTS[hullId].mounts[i][0] * unit;
+      ctx.beginPath();
+      ctx.moveTo(at, 0);
+      ctx.lineTo(at + Math.cos(gunAngle - angle) * 9 * size, Math.sin(gunAngle - angle) * 9 * size);
+      ctx.stroke();
+    });
 
     // Subtle cockpit / accent mark
     ctx.fillStyle = '#4cc9c0';
