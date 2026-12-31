@@ -28,7 +28,7 @@ func BuildingAt(op *catalog.OutpostState, hex int) *catalog.Building {
 	return nil
 }
 
-// Settle shows a colony's founder all the ground it may ever build on.
+// Settle shows a colony's owner all the ground it may ever build on.
 func Settle(g *Ground, hex int) {
 	stages := catalog.Town.Stages
 	learn(g.Record, Within(hex, stages[len(stages)-1].Border, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
@@ -314,6 +314,13 @@ func CheckStage(op *catalog.OutpostState, p *Profile, hardened bool) string {
 	}
 	if op.Stage >= 1 && !hardened && NeedsHardening(p) {
 		return "Research Extreme Habitats to grow a town on a world like this."
+	}
+	if next := d.Stages[op.Stage+1]; next.Supplied {
+		for _, n := range Needs(op) {
+			if _, met := op.Supplied[n.ID]; !met {
+				return fmt.Sprintf("Its people need %s before it becomes a %s.", catalog.Resources[n.ID].Name, next.Name)
+			}
+		}
 	}
 	return ""
 }

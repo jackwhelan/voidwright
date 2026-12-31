@@ -298,6 +298,9 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 	op.Buildings, op.Roads, op.Stage = next.Buildings, next.Roads, next.Stage
 	planet.Rebuild(op, ground)
 	if command == "ADVANCE_STAGE" {
+		if g := w.groundLocked(ps, op.PlanetID, false); g != nil {
+			planet.Settle(g, *op.Hex) // colonies from before there were cities have not seen all of it
+		}
 		w.nudgeMarketTowardDemandLocked(op.SystemID)
 	}
 	if said != "" {

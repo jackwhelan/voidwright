@@ -73,6 +73,7 @@ type SimDay struct {
 	Supply     int64 `json:"supply"` // every credit in the game
 	FleetShips int   `json:"fleetShips"`
 	Colonies   int   `json:"colonies"`
+	Cities     int   `json:"cities"`
 	Allowance  int   `json:"allowance"` // percent of normal
 	Research   int   `json:"research"`  // projects finished by everyone
 }
@@ -119,7 +120,8 @@ var (
 			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, lateUpgrades), (*simulation).buyMiner},
 		"builder": {"builder", 1.5, slices.Concat(
 			[]simGoal{mod("mining_t2")}, expeditionKit,
-			[]simGoal{project("outpost_automation"), project("basic_refining"), project("component_assembly"), project("colony_habitats"), project("brokerage"), project("jump_relay_tech"), project("surface_engineering")}), (*simulation).growColonies},
+			[]simGoal{project("outpost_automation"), project("basic_refining"), project("component_assembly"), project("colony_habitats"), project("brokerage"), project("jump_relay_tech"), project("surface_engineering"),
+				project("fusion_assembly"), project("light_hull_yards"), project("heavy_hull_yards")}), (*simulation).growColonies},
 		"hauler": {"hauler", 2, slices.Concat(
 			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, []simGoal{project("brokerage"), project("automated_freight")}, lateUpgrades), (*simulation).buyHaulRoute},
 		"idle": {"idle owner", 0.33, slices.Concat([]simGoal{mod("mining_t2")}, fleetFirst), (*simulation).buyMiner},
@@ -240,6 +242,9 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 			for _, op := range b.ps.Outposts {
 				if op.Tier == catalog.OutpostTierColony {
 					end.Colonies++
+					if op.Stage == len(catalog.Town.Stages)-1 {
+						end.Cities++
+					}
 				}
 			}
 		}
@@ -1195,7 +1200,7 @@ func (r *SimulateResult) Print(out io.Writer) {
 		p("Relics left to find", fmt.Sprintf("%d of %d", r.RelicsLeft, r.RelicsAtStart))
 		p("Relics found", fmt.Sprint(r.RelicsFound))
 		p("projects per player", fmt.Sprintf("%.1f of %d", float64(end.Research)/float64(r.Options.Players), len(catalog.ResearchTree)))
-		p("AI ships / colonies", fmt.Sprintf("%d / %d", end.FleetShips, end.Colonies))
+		p("AI ships / colonies", fmt.Sprintf("%d / %d, %d of them cities", end.FleetShips, end.Colonies, end.Cities))
 		for _, w := range r.Wealth {
 			p("Median "+w.Kind, commas(w.MedianCredits)+" cr", fmt.Sprintf("(%d)", w.Players))
 		}

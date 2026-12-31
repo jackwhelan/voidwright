@@ -57,8 +57,8 @@ func validateNPCs() error {
 	if len(NPCs.RelayOneIn) != 6 || slices.Min(NPCs.RelayOneIn) < 1 {
 		return fmt.Errorf("NPC relays need a number of at least 1 for each of 6 zones")
 	}
-	if len(NPCs.Colonies) != 6 || len(NPCs.ColonyPeople) != len(Town.Stages) {
-		return fmt.Errorf("NPC colonies need 6 zones, and people for each stage")
+	if len(NPCs.Colonies) != 6 || len(NPCs.ColonyPeople) == 0 || len(NPCs.ColonyPeople) > len(Town.Stages) {
+		return fmt.Errorf("NPC colonies need 6 zones, and people for each stage they reach")
 	}
 	for stage, n := range NPCs.ColonyPeople {
 		if n[0] <= 0 || n[1] < n[0] || float64(n[1]) > Town.Stages[stage].People {

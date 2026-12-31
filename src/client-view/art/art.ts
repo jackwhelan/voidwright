@@ -260,7 +260,7 @@ export class Art {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const town of towns) {
-      const sparks = [1, 4, 9][town.stage] ?? 16;
+      const sparks = [1, 4, 9][town.stage] ?? 20;
       for (let i = 0; i < sparks; i++) {
         // The first is the Hub, and the rest lie around it.
         const out = i && 0.05 * Math.sqrt(i);

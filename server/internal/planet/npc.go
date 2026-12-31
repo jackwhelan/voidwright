@@ -47,7 +47,7 @@ func BuildNPCTown(op *catalog.OutpostState, s *Surface, hazard int, others []*ca
 
 // layOut places a colony's buildings, and reports whether its people have homes.
 func layOut(op *catalog.OutpostState, s *Surface, hazard int, others []*catalog.OutpostState) bool {
-	level := max(1, op.Stage)
+	level, best := max(1, op.Stage), min(op.Stage+1, catalog.BuildingLevels)
 	near := Borders(op, s)
 	slices.SortStableFunc(near, func(a, b int) int {
 		return cmp.Compare(Distance(*op.Hex, a, s.Width, true), Distance(*op.Hex, b, s.Width, true))
@@ -68,14 +68,14 @@ func layOut(op *catalog.OutpostState, s *Surface, hazard int, others []*catalog.
 	// Deposits are kept for mines, and everything gets a generator first if it needs one.
 	free := func(hex int) bool { return s.Deposits[hex].Size == 0 }
 	build := func(kind string, level int, ok func(hex int) bool) bool {
-		return place(kind, level, ok) || place("generator", op.Stage+1, free) && place(kind, level, ok)
+		return place(kind, level, ok) || place("generator", best, free) && place(kind, level, ok)
 	}
 	defence := min(hazard, catalog.BuildingLevels)
 	if defence > 0 && !(build("storm_shield", defence, free) && build("turret", defence, free)) {
 		return false
 	}
 	for float64(TownWorks(op, s).Homes) < math.Ceil(op.Population) {
-		if !build("habitat", op.Stage+1, free) {
+		if !build("habitat", best, free) {
 			return false
 		}
 	}
