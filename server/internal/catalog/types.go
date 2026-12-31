@@ -39,10 +39,11 @@ const (
 type HullID string
 
 const (
-	HullVesper   HullID = "vesper"
-	HullKestrel  HullID = "kestrel"
-	HullAegis    HullID = "aegis"
-	HullMeridian HullID = "meridian"
+	HullVesper    HullID = "vesper"
+	HullKestrel   HullID = "kestrel"
+	HullAegis     HullID = "aegis"
+	HullMeridian  HullID = "meridian"
+	HullFreighter HullID = "freighter"
 )
 
 type SecurityZone string

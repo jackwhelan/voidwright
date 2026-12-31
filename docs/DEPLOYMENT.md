@@ -125,6 +125,7 @@ Every item ID:
 | Ferrite Plate | `plate` |
 | Focused Lance II Crate | `packed_lance_t2` |
 | Folded Hold III Crate | `packed_hold_t3` |
+| Freighter Crate | `packed_freighter` |
 | Fusion Core | `fusion_core` |
 | Fusion Thrusters II Crate | `packed_thrusters_t2` |
 | Grav Coil | `grav_coil` |
@@ -221,6 +222,7 @@ Every item ID:
 | Ships | ID |
 |---|---|
 | Aegis | `aegis` |
+| Freighter | `freighter` |
 | Kestrel | `kestrel` |
 | Meridian | `meridian` |
 | Vesper Mk.I | `vesper` |

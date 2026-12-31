@@ -738,6 +738,21 @@
     "unpacks": "meridian"
   },
   {
+    "id": "packed_freighter",
+    "group": "gear",
+    "name": "Freighter Crate",
+    "shortName": "FRT",
+    "volumePerUnit": 130,
+    "basePrice": 14852,
+    "color": "#f0a94c",
+    "tier": 3,
+    "description": "A new ship in its crate. Unpack it at a market to own it.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": [],
+    "unpacks": "freighter"
+  },
+  {
     "id": "packed_hold_t1",
     "group": "gear",
     "name": "Cargo Rack I Crate",

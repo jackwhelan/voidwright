@@ -443,7 +443,7 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}

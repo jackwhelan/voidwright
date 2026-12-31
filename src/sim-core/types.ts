@@ -57,6 +57,7 @@ export type ResourceId =
   | 'packed_missiles_t3'
   | 'packed_aegis'
   | 'packed_meridian'
+  | 'packed_freighter'
   | 'packed_hold_t1'
   | 'packed_armour_t1'
   | 'packed_booster_t1'
@@ -75,7 +76,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -805,6 +806,7 @@ export type ResearchId =
   | 'light_hull_yards'
   | 'heavy_hull_yards'
   | 'explorer_hull_yards'
+  | 'freight_hull_yards'
   | 'grav_forging'
   | 'freight_handling'
   | 'module_tuning'

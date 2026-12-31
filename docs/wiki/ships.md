@@ -4,26 +4,26 @@ Your ship is a **hull** with **slots** for modules. Some slots are the same on e
 
 ## Hulls
 
-The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis and the Meridian are not sold: [make them](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
+The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The Aegis, the Meridian and the Freighter are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
 
-|  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** |
-|---|---|---|---|---|
-| Role | Light Scout | Industrial Miner | Frontier Corvette | Deep-Gulf Explorer |
-| Price | Free | 4,500 cr | Made | Made |
-| Hull points | 120 | 210 | 340 | 290 |
-| Hold | 60 m³ | 150 m³ | 95 m³ | 135 m³ |
-| Mounts | 2 | 3 | 4 | 3 |
-| Bays | 2 | 5 | 3 | 5 |
-| Speed | 220 | 165 | 195 | 205 |
-| Mining | – | +50% | – | +15% |
-| Weapon damage | – | -10% | +40% | +15% |
-| Shield recharge | – | +5% | +45% | +25% |
-| Jump range | – | – | +5% | +32% |
-| Scan range | +15% | – | – | +35% |
-| Fuel use | – | -15% | – | -20% |
-| Hazard rating | – | – | – | +1 |
+|  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** | **Freighter** |
+|---|---|---|---|---|---|
+| Role | Light Scout | Industrial Miner | Frontier Corvette | Deep-Gulf Explorer | Bulk Hauler |
+| Price | Free | 4,500 cr | Made | Made | Made |
+| Hull points | 120 | 210 | 340 | 290 | 260 |
+| Hold | 60 m³ | 150 m³ | 95 m³ | 135 m³ | 160 m³ |
+| Mounts | 2 | 3 | 4 | 3 | 2 |
+| Bays | 2 | 5 | 3 | 5 | 8 |
+| Speed | 220 | 165 | 195 | 205 | 130 |
+| Mining | – | +50% | – | +15% | – |
+| Weapon damage | – | -10% | +40% | +15% | -30% |
+| Shield recharge | – | +5% | +45% | +25% | – |
+| Jump range | – | – | +5% | +32% | – |
+| Scan range | +15% | – | – | +35% | – |
+| Fuel use | – | -15% | – | -20% | -20% |
+| Hazard rating | – | – | – | +1 | – |
 
-From above you can tell them apart by their shape: the Vesper is small with a narrow bow, the Kestrel is wide with two prongs, the Aegis has broad shoulders, and the Meridian is long and thin.
+From above you can tell them apart by their shape: the Vesper is small with a narrow bow, the Kestrel is wide with two prongs, the Aegis has broad shoulders, the Meridian is long and thin, and the Freighter is a row of containers.
 
 What each one is for:
 
@@ -31,6 +31,7 @@ What each one is for:
 - **Kestrel**: mining and hauling.
 - **Aegis**: fighting drones.
 - **Meridian**: exploring. The only ship that can survive hazard 3.
+- **Freighter**: hauling. With a cargo hold in every bay it carries more than any other ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
 
 ## Slots
 
@@ -78,7 +79,7 @@ Your first ship of a kind is boarded at once when you buy it, with your parts. A
 
 ## Modules
 
-Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-the-aegis-and-the-meridian), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is on. Tier I modules without a price are built into every ship.
+Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is on. Tier I modules without a price are built into every ship.
 
 | Slot | Module | Price | What it does |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-import { RESOURCES } from '../sim-core/catalog';
+import { HULLS, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { starById, starsInBox } from '../sim-core/galaxy';
@@ -707,7 +707,7 @@ export class TacticalRenderer {
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
       this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
-      const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'hauler' : 'kestrel';
+      const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'freighter' : 'kestrel';
       if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
       ctx.translate(ship.x, ship.y);
@@ -1698,7 +1698,7 @@ export class TacticalRenderer {
     ctx.translate(l.x, l.y);
     if (l.kind === 'trader') {
       const sway = Math.sin(time * 0.4) * 0.08;
-      if (!this.picture('hauler', 0, 0, 40, 0.5 + sway, color, zoom)) {
+      if (!this.picture('freighter', 0, 0, 40, 0.5 + sway, color, zoom)) {
         ctx.fillStyle = '#1d2a36';
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.8 / zoom;
@@ -1751,7 +1751,7 @@ export class TacticalRenderer {
     ctx.strokeStyle = '#f2cc8f';
     ctx.lineWidth = 1.8 / zoom;
     // A hauler with three containers.
-    if (!this.picture('hauler', 0, 0, 34, 0, '#f2cc8f', zoom)) {
+    if (!this.picture('freighter', 0, 0, 34, 0, '#f2cc8f', zoom)) {
       ctx.beginPath();
       for (const [i, [x, y]] of [[40, 0], [30, -9], [-36, -9], [-42, 0], [-36, 9], [30, 9]].entries()) {
         if (i) ctx.lineTo(x, y);
@@ -2068,6 +2068,8 @@ export class TacticalRenderer {
     damage = 0,
     look = '',
   ): void {
+    // A newer server may know ships that this version does not.
+    if (!HULLS[hullId]) [hullId, look] = ['vesper', ''];
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(x, y);

@@ -412,3 +412,52 @@ func TestAFullHoldKeepsItsCargoHold(t *testing.T) {
 		t.Fatal("the cargo hold did not come along")
 	}
 }
+
+// Each kind of work needs another chassis, whatever is bolted on. Parts are of tier II, which everyone can buy.
+func TestEveryJobHasItsOwnBestChassis(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	type score struct {
+		chassis catalog.HullID
+		value   float64
+	}
+	best := map[string]score{}
+	kinds := []string{"hold_t2", "armour_t2", "booster_t2", "thrusters_t2", "tank_t2"}
+	for id, hull := range catalog.Hulls {
+		for _, tool := range []string{"weapon_t2", "mining_t2"} {
+			var fill func(bays []string, from int)
+			fill = func(bays []string, from int) {
+				if len(bays) < hull.Bays {
+					for i := from; i < len(kinds); i++ {
+						fill(append(slices.Clone(bays), kinds[i]), i)
+					}
+					return
+				}
+				p.Ships = []catalog.Ship{{ID: 1, Chassis: id, Core: map[catalog.ModuleSlot]string{"drive": "drive_t2", "shield": "shield_t2"}, Mounts: repeat(tool, hull.Mounts), Bays: bays}}
+				p.ShipID = 1
+				s := w.computeStats(ps)
+				dps := 0.0
+				for _, g := range s.Guns {
+					dps += g.DPS
+				}
+				for job, v := range map[string]float64{
+					"fighting":  dps * (s.MaxHull + s.MaxShield + 20*s.ShieldRegen),
+					"mining":    s.MiningYieldPerSec,
+					"hauling":   s.CargoCapacity,
+					"exploring": s.JumpRangeLY * s.ScanRangeLY, // a Freighter full of tanks flies further, but cannot cross the gaps
+				} {
+					if v > best[job].value {
+						best[job] = score{id, v}
+					}
+				}
+			}
+			fill(nil, 0)
+		}
+	}
+	for job, want := range map[string]catalog.HullID{"fighting": catalog.HullAegis, "mining": catalog.HullKestrel, "hauling": catalog.HullFreighter, "exploring": catalog.HullMeridian} {
+		if best[job].chassis != want {
+			t.Errorf("%s is best in a %s, want a %s", job, best[job].chassis, want)
+		}
+	}
+	t.Log(best)
+}
