@@ -47,6 +47,7 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 // stepSuppliesLocked lets people use what they need: what the farms just grew, then what the colony
 // stores, then the owner's warehouse in the system. Going without only makes them less happy.
 func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, hours, grown float64) {
+	w.deliverLocked(ps, op, hours*3600)
 	for _, n := range planet.Needs(op) {
 		use := planet.PerHour(op, n) * hours
 		if n.ID == catalog.ResourceFood {
@@ -109,6 +110,7 @@ func (w *World) supplyColonyLocked(ps *PlayerSession, outpostID string, rid cata
 		units = have
 	}
 	fit := int(math.Floor((op.StorageCapacity - modular.ComputeStorageVolume(op.Storage) + 1e-9) / catalog.Resources[rid].VolumePerUnit))
+	fit = max(fit, planet.Reserve(op, rid)-op.Storage[rid]) // ore never keeps out what people need
 	if units = min(units, have, fit); units <= 0 {
 		return &CmdError{Code: "CARGO_FULL", Message: "There is nothing to unload, or no room for it."}
 	}

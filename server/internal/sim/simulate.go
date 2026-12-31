@@ -1042,6 +1042,7 @@ func (s *simulation) settle(b *simPlayer, op *catalog.OutpostState) bool {
 		}
 		if s.do(b, "FOUND_SETTLEMENT", map[string]any{"outpostId": op.ID, "hex": best}) {
 			b.settled++
+			s.do(b, "SET_DELIVERY", map[string]any{"outpostId": op.ID, "own": true, "buy": true, "keep": 10000})
 			return true
 		}
 	}

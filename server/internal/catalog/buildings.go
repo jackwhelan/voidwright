@@ -52,22 +52,28 @@ type NeedDef struct {
 }
 
 type BuildingData struct {
-	Stages          []StageDef `json:"stages"`
-	Needs           []NeedDef  `json:"needs"`
-	NeedsMorale     float64    `json:"needsMorale"` // with everything there
-	SupplyHours     float64    `json:"supplyHours"` // of supplies that Collect leaves behind
-	FoodShare       float64    `json:"foodShare"`   // of its storage that a colony fills with Food
-	FarmBesideWater float64    `json:"farmBesideWater"`
-	FarmFertile     float64    `json:"farmFertile"`
-	RoadCredits     int64      `json:"roadCredits"`
-	MoveShare       float64    `json:"moveShare"`
-	RefundShare     float64    `json:"refundShare"`
-	LevelCredits    []float64  `json:"levelCredits"`
-	LevelGoods      []int      `json:"levelGoods"`
-	WorkersShare    float64    `json:"workersShare"` // of the people
-	MinePerHour     []float64  `json:"minePerHour"`  // for each size of deposit, by how rare the ore is
-	MineLevels      []float64  `json:"mineLevels"`
-	RareMines       int        `json:"rareMines"`
+	Stages      []StageDef `json:"stages"`
+	Needs       []NeedDef  `json:"needs"`
+	NeedsMorale float64    `json:"needsMorale"` // with everything there
+	SupplyHours float64    `json:"supplyHours"` // of supplies that Collect leaves behind
+	Delivery    struct {
+		Freight         float64 `json:"freight"` // of the goods' value, and more by distance
+		FreightPer100LY float64 `json:"freightPer100LY"`
+		BuysAt          float64 `json:"buysAt"` // of their value, before freight
+		Keeps           []int64 `json:"keeps"`  // the balances an owner can choose to keep. The first is usual.
+	} `json:"delivery"`
+	FoodShare       float64   `json:"foodShare"` // of its storage that a colony fills with Food
+	FarmBesideWater float64   `json:"farmBesideWater"`
+	FarmFertile     float64   `json:"farmFertile"`
+	RoadCredits     int64     `json:"roadCredits"`
+	MoveShare       float64   `json:"moveShare"`
+	RefundShare     float64   `json:"refundShare"`
+	LevelCredits    []float64 `json:"levelCredits"`
+	LevelGoods      []int     `json:"levelGoods"`
+	WorkersShare    float64   `json:"workersShare"` // of the people
+	MinePerHour     []float64 `json:"minePerHour"`  // for each size of deposit, by how rare the ore is
+	MineLevels      []float64 `json:"mineLevels"`
+	RareMines       int       `json:"rareMines"`
 	// Percent for a mine beside another, and the most from that and from everything together.
 	BesideMine           float64 `json:"besideMine"`
 	MostBeside           float64 `json:"mostBeside"`
