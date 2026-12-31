@@ -182,6 +182,16 @@ Every item ID:
 | Graviton Array II Crate | `packed_scanner_t2` |
 | Halberd Crate | `packed_halberd` |
 | Heavy Frame | `heavy_frame` |
+| Heavy Armour Crate | `packed_armour_h` |
+| Heavy Booster Crate | `packed_booster_h` |
+| Heavy Fold Drive Crate | `packed_drive_h` |
+| Heavy Grav Shield Crate | `packed_shield_h` |
+| Heavy Hold Crate | `packed_hold_h` |
+| Heavy Tank Crate | `packed_tank_h` |
+| Lance Battery Crate | `packed_lance_h` |
+| Seeker Battery Crate | `packed_missiles_h` |
+| Siege Battery Crate | `packed_railgun_h` |
+| Storm Battery Crate | `packed_autocannon_h` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
 | Biosample | `biosample` |
@@ -278,15 +288,27 @@ Every item ID:
 | Void-Fold Capacitor III | `drive_t3` |
 | Voidglass Ward | `ward_t2` |
 | Zero-Boil Deep Reservoir III | `tank_t3` |
+| Heavy Armour | `armour_h` |
+| Heavy Booster | `booster_h` |
+| Heavy Fold Drive | `drive_h` |
+| Heavy Grav Shield | `shield_h` |
+| Heavy Hold | `hold_h` |
+| Heavy Tank | `tank_h` |
+| Lance Battery | `lance_h` |
+| Seeker Battery | `missiles_h` |
+| Siege Battery | `railgun_h` |
+| Storm Battery | `autocannon_h` |
 
 | Ships | ID |
 |---|---|
 | Aegis | `aegis` |
 | Auger | `auger` |
+| Caravan | `caravan` |
 | Freighter | `freighter` |
 | Halberd | `halberd` |
 | Kestrel | `kestrel` |
 | Meridian | `meridian` |
+| Rampart | `rampart` |
 | Vesper Mk.I | `vesper` |
 
 ### Testing Travel

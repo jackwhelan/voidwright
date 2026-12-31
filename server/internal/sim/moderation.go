@@ -483,6 +483,7 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 		w.saveLandmarksLocked()
 	}
 	w.renameProjectHelperLocked(id, id, to)
+	w.renameYardHelperLocked(id, id, to)
 	for _, t := range w.towns {
 		for i := range t.Founders {
 			for j := range t.Founders[i].By {
@@ -697,6 +698,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	w.recordLedger(ctx, "account_deleted", moveEntries("player:"+id, "npc:deleted", "credits", ps.Player.Credits))
 
 	w.forgetProjectHelperLocked(id)
+	w.renameYardHelperLocked(id, "", store.FormerPilot)
 	w.releaseHoldingsLocked(id)
 	w.forgetFormerLocked(id)
 	w.replaceCallsignLocked(ctx, ps, callsign, store.FormerPilot)

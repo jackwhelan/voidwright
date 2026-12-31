@@ -88,6 +88,7 @@ import { renderStartHtml, type StartMode, type StartState } from './start-screen
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
+import { bindYardEvents, canGive, listGoods, renderYardHtml, STAGE_NAMES, yardKey } from './yard-ui';
 import { aboardId, bindDeckEvents, captainOf, deckKey, docksOf, isAboard, renderDeckHtml } from './deck-ui';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
 import {
@@ -1602,7 +1603,23 @@ export class VoidwrightApp {
     const name = HULLS[v.hullId]?.name ?? 'Ship';
     const sub = v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
     const mine = v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
+    if (v.siteId) {
+      const missing = v.missing ?? {};
+      const wants = listGoods(missing);
+      const may = (mine || v.open) && canGive(snap, missing);
+      return {
+        title: `${mine ? 'Your' : `${v.callsign}'s`} ${name}, being built`,
+        sub: `${STAGE_NAMES[v.stage ?? 0] ?? ''}${wants ? `, needs ${wants}` : ''}`,
+        act: may ? { label: 'Give What I Have', cmd: { type: 'GIVE_PARTS', siteId: v.siteId, ownerId: v.ownerId } } : undefined,
+      };
+    }
     if (!mine) return { title: `${v.callsign}'s ${name}`, sub };
+    if (v.crippled) {
+      const by = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
+      const go = v.stationId ? ({ type: 'DOCK', targetId: v.stationId } as SimCommand) : ({ type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand);
+      const act = by ? { label: 'Repair', cmd: { type: 'REPAIR_SHIP', shipId: v.shipId } as SimCommand } : { label: 'Go to It', cmd: go };
+      return { title: `Your ${name}`, sub: 'Crippled', act };
+    }
     const near = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
     const act = near
       ? { label: 'Board', cmd: { type: 'BOARD_SHIP', shipId: v.shipId } as SimCommand }
@@ -3631,6 +3648,7 @@ export class VoidwrightApp {
       work: this.stationTab === 'workshop' ? workshopKey(snap, this.workshopState) : null,
       wh: snap.warehouses,
       deck: this.stationTab === 'deck' ? deckKey(snap) : null,
+      yard: this.stationTab === 'shipyard' ? yardKey(snap) : null,
       allow: Math.floor(snap.exchangeAllowance / 50),
       allowMax: snap.allowanceMax,
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
@@ -3736,14 +3754,24 @@ export class VoidwrightApp {
         },
       });
     } else if (this.stationTab === 'shipyard') {
+      const yard = renderYardHtml(snap);
+      const act = (cmd: SimCommand) => {
+        this.dispatch(cmd);
+        this.renderHud(this.transport.getSnapshot(), true);
+      };
       if (!docked.hasShipyard) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        const moored = p.ships.filter((s) => s.place?.stationId === p.dockedStationId);
+        content.innerHTML = yard || moored.length ? `${yard}${renderHangarHtml(snap, moored)}` : `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        bindHangarEvents(content, p, act, (id) => this.openWorkshopFor(id));
+        bindYardEvents(content, act);
         return;
       }
       content.innerHTML = `
         <div class="vw-section-label">AUTOMATED AI FLEET SHIPS</div>
         ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
+        ${yard}
         ${renderHangarHtml(snap)}`;
+      bindYardEvents(content, act);
       bindFleetCommissionEvents(
         content,
         snap,
@@ -3765,10 +3793,7 @@ export class VoidwrightApp {
       bindHangarEvents(
         content,
         p,
-        (cmd) => {
-          this.dispatch(cmd);
-          this.renderHud(this.transport.getSnapshot(), true);
-        },
+        act,
         (id) => this.openWorkshopFor(id),
       );
     } else if (this.stationTab === 'orders') {

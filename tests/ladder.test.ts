@@ -61,9 +61,9 @@ describe('the ladder to tier III', () => {
   });
 
   it('sells nothing in a shop that has to be built, and can build all of it', () => {
-    const built = [...Object.values(MODULES), ...Object.values(HULLS)].filter((x) => x.builtOnly && !x.planned).map((x) => x.id);
-    expect(built.sort()).toEqual([...Object.values(MODULES).filter((m) => m.tier === 3 && !m.planned).map((m) => m.id), 'ward_t2', 'aegis', 'meridian', 'freighter', 'halberd', 'auger'].sort());
-    for (const id of built) expect(CRATES.has(id), id).toBe(true);
+    const built = [...Object.values(MODULES), ...Object.values(HULLS)].filter((x) => x.builtOnly).map((x) => x.id);
+    expect(built.sort()).toEqual([...Object.values(MODULES).filter((m) => m.tier === 3).map((m) => m.id), 'ward_t2', 'aegis', 'meridian', 'freighter', 'halberd', 'auger', 'rampart', 'caravan'].sort());
+    for (const id of built) expect(CRATES.has(id) || HULLS[id as HullId]?.yard !== undefined, id).toBe(true);
   });
 });
 

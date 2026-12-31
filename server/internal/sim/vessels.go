@@ -95,12 +95,26 @@ func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
 				}
 				v := catalog.Vessel{
 					ID: fmt.Sprintf("vessel-%s-%d", ps.ID, s.ID), OwnerID: ps.ID, Callsign: ps.Callsign, ShipID: s.ID, HullID: s.Chassis,
-					X: at.X, Y: at.Y, Angle: at.Angle, Mounts: slices.Clone(s.Mounts), Bays: slices.Clone(s.Bays),
+					X: at.X, Y: at.Y, Angle: at.Angle, Mounts: slices.Clone(s.Mounts), Bays: slices.Clone(s.Bays), Crippled: s.Crippled,
 				}
 				if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
 					v.StationID = at.StationID
 				}
 				w.vessels[at.SystemID] = append(w.vessels[at.SystemID], v)
+			}
+			for i := range ps.Player.Sites {
+				s := &ps.Player.Sites[i]
+				if w.stars[s.SystemID].ID == "" || catalog.Hulls[s.Chassis].Yard == nil {
+					continue
+				}
+				v := catalog.Vessel{
+					ID: fmt.Sprintf("site-%s-%d", ps.ID, s.ID), OwnerID: ps.ID, Callsign: ps.Callsign, HullID: s.Chassis, X: s.X, Y: s.Y,
+					Mounts: []string{}, Bays: []string{}, SiteID: s.ID, Stage: s.Stage, Open: s.Open, Missing: siteMissing(s),
+				}
+				if w.stationThereLocked(s.SystemID, s.StationID) {
+					v.StationID = s.StationID
+				}
+				w.vessels[s.SystemID] = append(w.vessels[s.SystemID], v)
 			}
 		}
 		for _, list := range w.vessels {

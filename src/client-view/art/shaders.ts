@@ -115,7 +115,7 @@ export const OBJECT_KINDS = [
   'voidglass', 'chronite', 'neutronium',
   // A cruiser, and a battery of its, which turns by itself.
   'rampart', 'battery',
-  'caravan',
+  'caravan', 'st_dry_dock',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -254,6 +254,8 @@ m=vec2(poly((p+vec3(0,0,.35))*vec3(1,1,1.5),21.,.68)*.6,14.);for(int i=0;i<5;i++
 m=vec2(poly(p,23.,.52)*.9,14.);for(int i=0;i<3;i++){float f=float(i),r=.90-.17*f;vec3 q=p;q.yz=mat2(cos(f*1.1+.3),sin(f*1.1+.3),-sin(f*1.1+.3),cos(f*1.1+.3))*q.yz;q.xz=mat2(cos(f*.9),sin(f*.9),-sin(f*.9),cos(f*.9))*q.xz;m=U(m,vec2(bx(vec3(length(q.xy)-r,q.z,0.),vec3(.035,.07,.1),.01),12.));}for(int i=0;i<4;i++){float f=float(i);vec3 d=vec3(cos(f*1.57+.4),sin(f*1.57+.4),.7);m=U(m,vec2(cry(p,d*.2,d,.52,.13),5.));}
 #elif K==46
 m=vec2(length(p)-.42,12.);float c=9.;for(int i=0;i<6;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+61.),h1(f+65.),h1(f+69.)*.8+.35)-.5);c=min(c,length(p-d*.80)-.34);}m=U(m,vec2(max(max(poly(p,25.,.86),.50-length(p)),-c)*.8,14.));m=U(m,vec2(length(vec2(length(p.xy)-.55,p.z))-.02,2.));
+#elif K==50
+vec3 q=p;q.y=abs(p.y)-.80;m=U(m,vec2(bx(q,vec3(.92,.10,.16),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.18),vec3(.80,.03,.02),.01),2.));q=p;q.x=abs(abs(p.x)-.36)-.30;m=U(m,vec2(bx(q-vec3(0,0,.44),vec3(.05,.86,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.80,p.z-.28),vec3(.05,.05,.18),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.07,.74),12.));q=p;q.x=mod(p.x+.09,.18)-.09;m=U(m,vec2(max(bx(vec3(q.x,p.yz),vec3(.025,.40,.10),.01),abs(p.x)-.66),1.));m=U(m,vec2(bx(p-vec3(-.10,0,.06),vec3(.28,.30,.12),.04),10.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}

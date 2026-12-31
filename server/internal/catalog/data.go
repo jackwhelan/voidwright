@@ -362,6 +362,13 @@ var (
 				out[r.Unpacks] = r.BasePrice
 			}
 		}
+		for id, h := range Hulls {
+			if h.Yard != nil {
+				for rid, n := range h.Yard.Goods {
+					out[string(id)] += Resources[rid].BasePrice * int64(n)
+				}
+			}
+		}
 		return out
 	}()
 
@@ -602,7 +609,7 @@ func validate() error {
 			return fmt.Errorf("fleet ship %q is missing or incomplete", role)
 		}
 	}
-	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly} {
+	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly, TileDryDock} {
 		tile, ok := GridTiles[id]
 		if !ok {
 			return fmt.Errorf("station tile %q is missing", id)

@@ -178,6 +178,7 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 			at.StationID = *p.DockedStationID
 		}
 	}
+	own.Crew, own.Crippled = catalog.Hulls[chassis].Crew, false
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
 	}

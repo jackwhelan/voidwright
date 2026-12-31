@@ -121,6 +121,7 @@ func (w *World) ResumeSolo(id string, sec float64) {
 		sec = min(sec, soloMostAwaySec)
 		w.stepResearchLocked(ps, sec)
 		w.stepJobsLocked(ps, sec)
+		w.stepSitesLocked(ps, sec)
 		w.leaveSoloLocked(ps, 0, sec)
 	}
 }

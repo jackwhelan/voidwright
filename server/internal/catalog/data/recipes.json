@@ -53,5 +53,15 @@
   {"makes": "packed_booster_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 3, "grav_coil": 1, "circuitry": 4}, "requires": "grav_forging"},
   {"makes": "packed_thrusters_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 2, "grav_coil": 2}, "requires": "grav_forging"},
   {"makes": "packed_ward_t2", "at": "assembly", "seconds": 14400, "needs": {"voidglass": 12, "grav_coil": 4, "heavy_frame": 6}, "requires": "deep_wards"},
-  {"makes": "packed_ward_t3", "at": "assembly", "seconds": 28800, "needs": {"neutronium": 6, "chronite": 10, "voidglass": 8, "grav_coil": 8, "reactor_cell": 6}, "requires": "deep_wards"}
+  {"makes": "packed_ward_t3", "at": "assembly", "seconds": 28800, "needs": {"neutronium": 6, "chronite": 10, "voidglass": 8, "grav_coil": 8, "reactor_cell": 6}, "requires": "deep_wards"},
+  {"makes": "packed_drive_h", "at": "assembly", "seconds": 14400, "needs": {"packed_drive_t3": 3, "main_reactor": 1}, "requires": "heavy_drives"},
+  {"makes": "packed_shield_h", "at": "assembly", "seconds": 14400, "needs": {"packed_shield_t3": 3, "main_reactor": 1}, "requires": "heavy_batteries"},
+  {"makes": "packed_autocannon_h", "at": "assembly", "seconds": 14400, "needs": {"packed_autocannon_t3": 3, "main_reactor": 1}, "requires": "heavy_batteries"},
+  {"makes": "packed_railgun_h", "at": "assembly", "seconds": 14400, "needs": {"packed_railgun_t3": 3, "main_reactor": 1}, "requires": "heavy_batteries"},
+  {"makes": "packed_lance_h", "at": "assembly", "seconds": 14400, "needs": {"packed_weapon_t3": 3, "main_reactor": 1}, "requires": "heavy_batteries"},
+  {"makes": "packed_missiles_h", "at": "assembly", "seconds": 14400, "needs": {"packed_missiles_t3": 3, "main_reactor": 1}, "requires": "heavy_batteries"},
+  {"makes": "packed_hold_h", "at": "assembly", "seconds": 14400, "needs": {"packed_hold_t3": 4, "circuitry": 4}, "requires": "heavy_drives"},
+  {"makes": "packed_tank_h", "at": "assembly", "seconds": 14400, "needs": {"packed_tank_t3": 4, "circuitry": 4}, "requires": "heavy_drives"},
+  {"makes": "packed_armour_h", "at": "assembly", "seconds": 14400, "needs": {"packed_armour_t3": 4, "circuitry": 4}, "requires": "heavy_batteries"},
+  {"makes": "packed_booster_h", "at": "assembly", "seconds": 14400, "needs": {"packed_booster_t3": 4, "circuitry": 4}, "requires": "heavy_batteries"}
 ]

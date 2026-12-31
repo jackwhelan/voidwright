@@ -840,6 +840,12 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		ps.Expedition = nil
 		w.pushEvent(ps, "warn", "Your rover and its haul were left behind.")
 	}
+	if isHeavy(p) && !inCore {
+		w.crippleLocked(ps, source)
+		w.saveSystemDeltaLocked(ctx, lostIn.ID)
+		w.savePlayerLocked(ctx, ps)
+		return
+	}
 	home := w.stars[catalog.CoreHomeSystemID]
 	station := w.ensureSystem(home.ID).State.Stations[0]
 	pay, lost := insurancePayout(p, w.computeStats(ps).TotalAssetValue), p.HullID
@@ -878,23 +884,36 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 			lostIn.Name, source, catalog.Hulls[catalog.HullVesper].Name, station.Name, lostIn.Name))
 	}
 
-	ps.CurrentSystemID = home.ID
+	w.wakeAtHomeLocked(ps)
+
+	// Persist both sides together so a restart cannot duplicate or lose the cargo.
+	w.saveSystemDeltaLocked(ctx, lostIn.ID)
+	w.savePlayerLocked(ctx, ps)
+}
+
+// wakeAtHomeLocked puts a pilot who lost a fight back at Cradle.
+func (w *World) wakeAtHomeLocked(ps *PlayerSession) {
+	p := &ps.Player
+	station := w.ensureSystem(catalog.CoreHomeSystemID).State.Stations[0]
+	ps.CurrentSystemID = catalog.CoreHomeSystemID
 	w.meetCrewLocked(ps)
 	id := station.ID
 	p.DockedStationID = &id
-	p.X, p.Y, p.VX, p.VY = station.X, station.Y, 0, 0
+	p.X, p.Y = station.X, station.Y
 	stats := w.computeStats(ps)
 	p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, min(max(p.Fuel, stats.MaxFuel*0.5), stats.MaxFuel)
+	outOfFight(ps)
+}
+
+func outOfFight(ps *PlayerSession) {
+	p := &ps.Player
+	p.VX, p.VY = 0, 0
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
 	p.EmergenceFlash, p.HazardDamageRate, p.AmbushRisk, p.AmbushIn = 0, 0, 0, 0
 	p.Aim, p.WeaponHeat, p.Overheated, p.HitDelay, p.LanceFocus = nil, 0, false, 0, 0
 	ps.CombatLeft = 0
 	standDown(p)
-
-	// Persist both sides together so a restart cannot duplicate or lose the cargo.
-	w.saveSystemDeltaLocked(ctx, lostIn.ID)
-	w.savePlayerLocked(ctx, ps)
 }
 
 // quoteInsurance is what a policy costs now, and the ship value it will cover. What was paid for the

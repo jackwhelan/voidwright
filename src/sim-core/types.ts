@@ -144,6 +144,8 @@ export interface HullDef {
   crew?: number;
   /** Credits an hour for the crew, in flight. */
   wagePerHour?: number;
+  /** How a Dry Dock builds it, if no workshop does. Seconds count once the goods are there. */
+  yard?: { requires: ResearchId; seconds: number; goods: Partial<Record<ResourceId, number>> };
   /** Ordinary ships it carries. */
   hangar?: number;
   /** Friends who can dock with it. */
@@ -156,8 +158,6 @@ export interface HullDef {
   pointDefence?: number;
   /** To charge a jump, if not the usual time. */
   spoolSec?: number;
-  /** Nobody can get one yet, except with the test tools. */
-  planned?: boolean;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
   cost: number;
@@ -195,8 +195,6 @@ export interface ModuleDef {
   builtOnly?: boolean;
   /** Only for heavy ships. */
   heavy?: boolean;
-  /** Nobody can get one yet, except with the test tools. */
-  planned?: boolean;
   /** Module it is made from, which is used up. */
   from?: string;
   /** Hive cores it takes. */
@@ -657,6 +655,12 @@ export interface Ship {
   place?: ShipPlace;
   /** The ship in its hangar. */
   carries?: number;
+  /** Hired for a heavy ship. */
+  crew?: number;
+  /** Beaten, and of no use until it is repaired. */
+  crippled?: boolean;
+  /** Who brought parts when it was built. */
+  helpers?: Array<{ id: string; name: string; units: number }>;
 }
 
 /** Where a heavy ship was left, with what is aboard. */
@@ -672,6 +676,19 @@ export interface ShipPlace {
 }
 
 /** A heavy ship without its pilot, as everyone in the system sees it. */
+/** A ship being built, in stages from 0. */
+export interface ShipSite {
+  id: number;
+  chassis: HullId;
+  systemId: string;
+  stationId: string;
+  given: Partial<Record<ResourceId, number>>;
+  stage: number;
+  secLeft: number;
+  open: boolean;
+  helpers?: Array<{ id: string; name: string; units: number }>;
+}
+
 export interface Vessel {
   id: string;
   ownerId: string;
@@ -684,6 +701,12 @@ export interface Vessel {
   stationId?: string;
   mounts: string[];
   bays: string[];
+  crippled?: boolean;
+  /** Only of a ship being built. */
+  siteId?: number;
+  stage?: number;
+  open?: boolean;
+  missing?: Partial<Record<ResourceId, number>>;
 }
 
 /** What is in every place of a ship. */
@@ -740,6 +763,8 @@ export interface PlayerState {
   /** The crew of a heavy ship is waiting for its wages, and works less. */
   unpaid?: boolean;
   openDocks?: boolean;
+  /** Big ships being built. */
+  sites?: ShipSite[];
   /** Player IDs of those who may dock with this pilot's ship. */
   invited?: string[];
   /** 0 to 1. */
@@ -899,7 +924,8 @@ export type GridTileType =
   | 'shipyard'
   | 'lab'
   | 'refinery'
-  | 'assembly';
+  | 'assembly'
+  | 'dry_dock';
 
 export interface GridTileDef {
   type: GridTileType;
@@ -1463,6 +1489,14 @@ export type SimCommand =
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean; /** Heavy ships: the drone to follow instead. */ targetId?: string }
   | { type: 'BRACE' }
+  /** Big ships: building, crewing and repairing them. Without an owner, the site is your own. */
+  | { type: 'LAY_KEEL'; chassis: HullId }
+  | { type: 'GIVE_PARTS'; siteId: number; ownerId?: string }
+  | { type: 'OPEN_SITE'; siteId: number; open: boolean }
+  | { type: 'SCRAP_SITE'; siteId: number }
+  | { type: 'CREW_SHIP'; shipId: number; colony?: boolean }
+  | { type: 'REPAIR_SHIP'; shipId: number }
+  | { type: 'TOW_SHIP'; shipId: number }
   /** Whether anyone may dock with your ship, or only those invited. */
   | { type: 'OPEN_DOCKS'; open: boolean }
   | { type: 'INVITE_ABOARD'; playerId: string; invite: boolean }

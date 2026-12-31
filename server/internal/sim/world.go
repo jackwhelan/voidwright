@@ -1414,6 +1414,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	}
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
+	w.stepSitesLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
 	w.stepCrewLocked(ps)

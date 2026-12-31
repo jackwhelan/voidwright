@@ -8,6 +8,7 @@ import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
 import { escapeHtml, pooledCount } from './empire-ui';
 import { icon, moduleIcon } from './icons';
+import { renderShipNeedsHtml } from './yard-ui';
 import { weaponPower } from './weapon-text';
 
 const CORE_NAMES = { drive: 'Drive', shield: 'Shield', scanner: 'Scanner' } as const;
@@ -315,7 +316,7 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const groups: Array<[string, ModuleDef[]]> = [
     ['YOURS', parts.filter(isYours)],
     ['SOLD HERE', parts.filter((m) => !isYours(m) && isSold(m))],
-    ['MADE BY PILOTS', parts.filter((m) => !isYours(m) && !isSold(m) && !m.planned)],
+    ['MADE BY PILOTS', parts.filter((m) => !isYours(m) && !isSold(m))],
   ];
   if (!hasMarket) groups[1][0] = 'SOLD AT MARKETS';
   for (const [, of] of groups) of.sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested));
@@ -474,11 +475,12 @@ export function paintYard(art: Art): void {
 }
 
 /** Every ship the pilot owns, and those they can get. */
-export function renderHangarHtml(snap: SimStateSnapshot): string {
+export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
   // A newer server may know ships that this version does not.
-  const own = p.ships.filter((ship) => HULLS[ship.chassis]).map((ship) => {
+  const own = (only ?? p.ships).filter((ship) => HULLS[ship.chassis]).map((ship) => {
+    const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
     const hull = flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
@@ -498,7 +500,7 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
           </div>
         </div>
         ${
-          ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId)
+          needs ? needs : ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId)
             ? `<p class="vw-muted-note" data-testid="ship-place">Waits in ${escapeHtml(starById(snap.knownStars, ship.place.systemId)?.name ?? 'another system')}. Fly there to board it.</p>`
             : flying
             ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>You Fly This</button>'
@@ -507,7 +509,8 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
         }
       </div>`;
   });
-  const shop = HULL_LIST.filter((h) => h.cost > 0 && !h.planned).map((h) => {
+  if (only) return own.length ? `<div class="vw-section-label" style="margin-top:12px">MOORED HERE</div><div class="vw-grid-2">${own.join('')}</div>` : '';
+  const shop = HULL_LIST.filter((h) => h.cost > 0 && !h.yard).map((h) => {
     const owned = p.ownedHulls.includes(h.id);
     return `
       <div class="vw-item-card">

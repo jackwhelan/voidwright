@@ -2407,12 +2407,14 @@ export class TacticalRenderer {
   private drawVessels(snap: SimStateSnapshot, zoom: number): void {
     const own = snap.player.ships;
     for (const v of vesselSpots(snap.activeSystem)) {
-      const mine = own.some((s) => s.place && s.id === v.shipId) && v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
+      const mine = (v.siteId || own.some((s) => s.place && s.id === v.shipId)) && v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
       const color = mine ? '#4cc9c0' : '#8a9bb0';
-      this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
+      // A ship being built grows from bow to stern, inside its outline.
+      if (v.siteId) this.drawSite(v, zoom);
+      else this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, v.crippled ? 2 : 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
       const reach = SHIP_UNIT * sizeOf(v.hullId);
       if (snap.player.selectedTargetId === v.id) this.drawSelectionBrackets(v.x, v.y, reach, color, zoom);
-      this.drawLabel(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}`, color, zoom);
+      this.drawLabel(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
     }
     const more = new Map<string, number>();
     for (const v of snap.activeSystem.vessels ?? []) if (v.stationId) more.set(v.stationId, (more.get(v.stationId) ?? 0) + 1);
@@ -2420,6 +2422,29 @@ export class TacticalRenderer {
       const at = n > MOORED_SHOWN && this.findEntityPos(snap, id);
       if (at) this.drawLabel(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
     }
+  }
+
+  private drawSite(v: Vessel, zoom: number): void {
+    const { ctx } = this;
+    const reach = SHIP_UNIT * sizeOf(v.hullId);
+    const done = [0.2, 0.45, 0.7, 0.9, 1][v.stage ?? 0] ?? 1;
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.angle);
+    ctx.beginPath();
+    traceShip(ctx, v.hullId, SHIP_UNIT);
+    ctx.setLineDash([6 / zoom, 5 / zoom]);
+    ctx.strokeStyle = '#c9b27f';
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.rect(reach * (1 - 2 * done), -reach, reach * 2 * done, reach * 2);
+    ctx.clip();
+    ctx.rotate(-v.angle);
+    ctx.translate(-v.x, -v.y);
+    this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, '#c9b27f', 0, lookOf({ mounts: v.mounts, bays: v.bays }));
+    ctx.restore();
   }
 
   /** Hit-tests entities in local System View. */

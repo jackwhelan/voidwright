@@ -16,6 +16,10 @@ const (
 	ResourceDataCombat     ResourceID = "data_combat"
 	ResourceDataPrecursor  ResourceID = "data_precursor"
 
+	ResourceKeelSection ResourceID = "keel_section"
+	ResourceMainReactor ResourceID = "main_reactor"
+	ResourceCircuitry   ResourceID = "circuitry"
+
 	ResourceHiveCore  ResourceID = "hive_core"
 	ResourceBiosample ResourceID = "biosample"
 	ResourceCarbon    ResourceID = "carbon"
@@ -111,6 +115,7 @@ const (
 	TileShield   GridTileType = "shield"
 	TileTurret   GridTileType = "turret"
 	TileShipyard GridTileType = "shipyard"
+	TileDryDock  GridTileType = "dry_dock"
 	TileLab      GridTileType = "lab"
 	TileRefinery GridTileType = "refinery"
 	TileAssembly GridTileType = "assembly"
@@ -198,7 +203,7 @@ type HullDef struct {
 	HitLine            float64  `json:"hitLine,omitempty"`      // how far from the centre the line reaches, fore and aft, that hits are measured to
 	HitRadius          float64  `json:"hitRadius"`              // a shot this close to that line hits
 	Heavy              bool     `json:"heavy,omitempty"`        // takes heavy parts, holds its course and turns its guns by themselves
-	Planned            bool     `json:"planned,omitempty"`      // nobody can get one yet, except with the test tools
+	Yard               *YardDef `json:"yard,omitempty"`         // how a Dry Dock builds it, if no workshop does
 	GunAt              float64  `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
 	PointDefence       float64  `json:"pointDefence,omitempty"` // damage a second to whatever comes close
 	SpoolSec           float64  `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
@@ -228,6 +233,13 @@ type HullDef struct {
 	Description        string   `json:"description"`
 }
 
+// YardDef is what a ship too big for a workshop takes to build, in stages.
+type YardDef struct {
+	Requires ResearchID         `json:"requires"`
+	Seconds  float64            `json:"seconds"` // once the goods are there
+	Goods    map[ResourceID]int `json:"goods"`
+}
+
 type ModuleDef struct {
 	ID                 string     `json:"id"`
 	Slot               ModuleSlot `json:"slot"`
@@ -236,7 +248,6 @@ type ModuleDef struct {
 	Cost               int64      `json:"cost"`
 	BuiltOnly          bool       `json:"builtOnly,omitempty"` // no shop sells it
 	Heavy              bool       `json:"heavy,omitempty"`     // only for heavy ships
-	Planned            bool       `json:"planned,omitempty"`   // nobody can get one yet, except with the test tools
 	Description        string     `json:"description"`
 	JumpRangeLY        float64    `json:"jumpRangeLY,omitempty"`
 	FuelCapacity       float64    `json:"fuelCapacity,omitempty"`
@@ -738,8 +749,9 @@ type PlayerState struct {
 	// Who may dock with a ship that takes guests: everyone, or those invited, by player ID.
 	OpenDocks        bool              `json:"openDocks,omitempty"`
 	Invited          []string          `json:"invited,omitempty"`
-	Spin             float64           `json:"-"`          // radians a second a heavy ship turns now
-	WeaponHeat       float64           `json:"weaponHeat"` // 0 to 1
+	Sites            []Site            `json:"sites,omitempty"` // ships being built
+	Spin             float64           `json:"-"`               // radians a second a heavy ship turns now
+	WeaponHeat       float64           `json:"weaponHeat"`      // 0 to 1
 	Overheated       bool              `json:"overheated"`
 	CoolDelay        float64           `json:"coolDelay"`
 	LanceFocus       float64           `json:"lanceFocus"` // 0 to 1
@@ -786,6 +798,25 @@ type Ship struct {
 	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
 	Place   *ShipPlace `json:"place,omitempty"`
 	Carries int        `json:"carries,omitempty"` // the ship in its hangar
+	Crew    int        `json:"crew,omitempty"`    // of a heavy ship, once hired
+	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
+	Crippled bool          `json:"crippled,omitempty"`
+	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Site is a ship being built. It stays by itself, even if the station is taken down.
+type Site struct {
+	ID        int                `json:"id"`
+	Chassis   HullID             `json:"chassis"`
+	SystemID  string             `json:"systemId"`
+	StationID string             `json:"stationId"`
+	X         float64            `json:"x"`
+	Y         float64            `json:"y"`
+	Given     map[ResourceID]int `json:"given"`
+	Stage     int                `json:"stage"`   // being built, or waiting for parts, from 0
+	SecLeft   float64            `json:"secLeft"` // of that stage
+	Open      bool               `json:"open"`    // anyone may bring parts
+	Helpers   []RelayHelper      `json:"helpers,omitempty"`
 }
 
 // ShipPlace is where a heavy ship was left, with what is aboard.
@@ -812,6 +843,12 @@ type Vessel struct {
 	StationID string   `json:"stationId,omitempty"`
 	Mounts    []string `json:"mounts"`
 	Bays      []string `json:"bays"`
+	Crippled  bool     `json:"crippled,omitempty"`
+	// Only of a ship being built.
+	SiteID  int                `json:"siteId,omitempty"`
+	Stage   int                `json:"stage,omitempty"`
+	Open    bool               `json:"open,omitempty"`
+	Missing map[ResourceID]int `json:"missing,omitempty"`
 }
 
 // Build is a layout for a chassis under a name, unique for that chassis. It holds no parts, only which ones go where.

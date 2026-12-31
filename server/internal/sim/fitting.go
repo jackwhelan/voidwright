@@ -186,7 +186,7 @@ func shipsFromModules(p *catalog.PlayerState) {
 				}
 			}
 			for i, slot := range []catalog.ModuleSlot{catalog.SlotWeapon, catalog.SlotMining} {
-				if bought(p.Equipped[slot]) {
+				if i < len(s.Mounts) && bought(p.Equipped[slot]) {
 					s.Mounts[i] = p.Equipped[slot]
 				}
 			}
@@ -420,6 +420,11 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	}
 	if err := w.reachLocked(ps, to); err != nil {
 		return err
+	}
+	if name := catalog.Hulls[to.Chassis].Name; to.Crippled {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s is crippled. Repair it first.", name)}
+	} else if to.Crew < catalog.Hulls[to.Chassis].Crew {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s needs its crew first.", name)}
 	}
 	cargo, fuel, at := p.Cargo, p.Fuel, to.Place
 	place := w.partWaysLocked(ps, from, to)
