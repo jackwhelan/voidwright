@@ -84,8 +84,8 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 		return 0
 	}
 	level := 1
-	if w.upgrade {
-		level = 2
+	if at := lowest(op, w.kind); w.upgrade && at >= 0 {
+		level = op.Buildings[at].Level + 1
 	}
 	credits, _ := catalog.BuildingCost(catalog.BuildingsByID[w.kind], level, op.BuildPercent, b.ps.effect("buildCost"))
 	return credits
@@ -113,7 +113,7 @@ const simSupplies = "supplies"
 // nextBuilding is the next stage, power, homes, work or morale.
 func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWish {
 	d := s.w.planetLocked(op.PlanetID)
-	if planet.CheckStage(op, d.profile, hasResearch(b.ps, catalog.ResearchExtremeHabitats)) == "" {
+	if planet.CheckStage(op, d.profile, hasResearch(b.ps, catalog.ResearchExtremeHabitats)) == "" && s.canMake(b, catalog.Town.Stages[op.Stage+1].Goods) {
 		return &simWish{outpost: op.ID, goods: catalog.Town.Stages[op.Stage+1].Goods}
 	}
 	count, stage := map[string]int{}, catalog.Town.Stages[op.Stage]
@@ -126,13 +126,17 @@ func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWi
 		return &simWish{outpost: op.ID, kind: kind, goods: goods}
 	}
 	upgrade := func(kind string) *simWish {
-		if at := slices.IndexFunc(op.Buildings, func(bd catalog.Building) bool { return bd.Kind == kind && bd.Level == 1 }); at < 0 {
+		at := lowest(op, kind)
+		if at < 0 {
 			return nil
 		}
-		_, goods := catalog.BuildingCost(catalog.BuildingsByID[kind], 2, 100, 1)
+		_, goods := catalog.BuildingCost(catalog.BuildingsByID[kind], op.Buildings[at].Level+1, 100, 1)
 		return &simWish{outpost: op.ID, kind: kind, upgrade: true, goods: goods}
 	}
 	full := len(op.Buildings) >= stage.Places
+	if op.Stage == len(catalog.Town.Stages)-1 {
+		return s.nextInCity(op, ground, count, build, upgrade)
+	}
 	if op.Works.PowerMade-op.Works.PowerUsed < 3 {
 		if !full {
 			return build("generator")
@@ -160,6 +164,69 @@ func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWi
 	for _, kind := range []string{"clinic", "park", "warehouse", "lab"} {
 		if count[kind] <= op.Stage/2 {
 			return build(kind)
+		}
+	}
+	return nil
+}
+
+// lowest is the building of a kind with the fewest levels, or -1 if none can be upgraded.
+func lowest(op *catalog.OutpostState, kind string) int {
+	at := -1
+	for i, b := range op.Buildings {
+		if b.Kind == kind && b.Level < catalog.BuildingLevels && (at < 0 || b.Level < op.Buildings[at].Level) {
+			at = i
+		}
+	}
+	return at
+}
+
+// canMake is whether a pilot has the research for some goods and all their parts.
+func (s *simulation) canMake(b *simPlayer, goods map[catalog.ResourceID]int) bool {
+	for rid, n := range goods {
+		for missing := range s.planGoods(b, rid, n, func(catalog.ResourceID) int { return 0 }).Missing {
+			if _, made := catalog.Recipes[missing]; made {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// nextInCity is power, food, homes, mines or morale. A city has room for all of them only if most
+// buildings are upgraded.
+func (s *simulation) nextInCity(op *catalog.OutpostState, ground *planet.Surface, count map[string]int, build, upgrade func(string) *simWish) *simWish {
+	// About what 5,000 people need, with 4 mines and every building upgraded.
+	most := map[string]int{"generator": 5, "habitat": 11, "farm": 2, catalog.BuildingMine: 4, "clinic": 2, "park": 4, "warehouse": 2, "lab": 4}
+	more := func(kind string) *simWish {
+		if count[kind] < most[kind] && len(op.Buildings) < catalog.Town.Stages[op.Stage].Places {
+			return build(kind)
+		}
+		return upgrade(kind)
+	}
+	if op.Works.PowerMade-op.Works.PowerUsed < 4 {
+		return more("generator")
+	}
+	// Count the farms as if all their hands were there, or a city would build ever more of them.
+	if op.Works.Food < op.Population/100/catalog.Town.Needs[1].HoursPer100 {
+		if wish := more("farm"); wish != nil {
+			return wish
+		}
+	}
+	if op.Population > planet.PopulationCap(op)*0.9 && planet.PopulationCap(op) < catalog.Town.Stages[op.Stage].People {
+		return more("habitat")
+	}
+	if count[catalog.BuildingMine] < catalog.Town.Stages[op.Stage].Mines && s.mineSpot(op, ground) != nil {
+		return build(catalog.BuildingMine)
+	}
+	if planet.Staffed(op) < 0.9 {
+		return nil // no hands for more yet
+	}
+	for _, kind := range []string{"clinic", "park", "warehouse", "lab", catalog.BuildingMine} {
+		if kind == catalog.BuildingMine && count[kind] == 0 {
+			continue
+		}
+		if wish := more(kind); wish != nil {
+			return wish
 		}
 	}
 	return nil
@@ -248,8 +315,7 @@ func (s *simulation) carryWish(b *simPlayer, op *catalog.OutpostState) {
 	case wish.kind == "":
 		s.do(b, "ADVANCE_STAGE", map[string]any{"outpostId": op.ID})
 	case wish.upgrade:
-		at := slices.IndexFunc(op.Buildings, func(bd catalog.Building) bool { return bd.Kind == wish.kind && bd.Level == 1 })
-		if at >= 0 {
+		if at := lowest(op, wish.kind); at >= 0 {
 			s.do(b, "UPGRADE_BUILDING", map[string]any{"outpostId": op.ID, "hex": op.Buildings[at].Hex})
 		}
 	case wish.kind == catalog.BuildingMine:

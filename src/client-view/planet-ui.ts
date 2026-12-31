@@ -460,9 +460,10 @@ export class PlanetScreen {
       const cost = getStageCost((op.stage ?? 0) + 1, op.buildPercent, costMult);
       const full = op.population >= stage.people - 0.5;
       const text = `It can become a ${next.name} once ${stage.people} people live here: room for ${next.people.toLocaleString()} people, ${next.places} buildings and ${next.mines} mines.`;
+      const lacks = 'supplied' in next && next.supplied ? needs(op).filter((n) => !n.met).map((n) => RESOURCES[n.id].name) : [];
       const hard = (op.stage ?? 0) >= 1 && !snap.unlockedResearch.includes('extreme_habitats') && needsHardening(snap.planetInfo?.[op.planetId]);
-      grow = `<div class="vw-mono-dim">${text}${hard ? ' <span class="text-danger">On a world this harsh it needs Extreme Habitats research.</span>' : ''}</div><div class="vw-btn-row">${
-        btn('grow', `Become a ${next.name} (${price(cost, next.goods)})`, 'amber', hard || !full || !affordable(snap, op, cost, next.goods))}</div>`;
+      grow = `<div class="vw-mono-dim">${text}${hard ? ' <span class="text-danger">On a world this harsh it needs Extreme Habitats research.</span>' : ''}${lacks.length ? ` <span class="text-amber">It also needs ${escapeHtml(lacks.join(' and '))}.</span>` : ''}</div><div class="vw-btn-row">${
+        btn('grow', `Become a ${next.name} (${price(cost, next.goods)})`, 'amber', hard || lacks.length > 0 || !full || !affordable(snap, op, cost, next.goods))}</div>`;
     }
     const homes = w.homes < stage.people && op.population >= w.homes - 0.5 ? ' Build a Habitat for more.' : '';
     return `<div class="vw-card" data-testid="town-card"><div class="vw-card-head"><div class="vw-card-title">Your ${stage.name}</div><span class="text-success vw-mono-dim">${Math.floor(op.population).toLocaleString()} / ${cap.toLocaleString()} people</span></div>

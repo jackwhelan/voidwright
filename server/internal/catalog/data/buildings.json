@@ -2,7 +2,8 @@
   "stages": [
     {"id": "camp", "name": "Camp", "people": 100, "places": 4, "border": 2, "mines": 1, "credits": 0},
     {"id": "settlement", "name": "Settlement", "people": 500, "places": 10, "border": 2, "mines": 2, "credits": 2000},
-    {"id": "town", "name": "Town", "people": 1500, "places": 20, "border": 3, "mines": 3, "credits": 8000, "goods": {"hull_frame": 20}}
+    {"id": "town", "name": "Town", "people": 1500, "places": 20, "border": 3, "mines": 3, "credits": 8000, "goods": {"hull_frame": 20}},
+    {"id": "city", "name": "City", "people": 5000, "places": 36, "border": 4, "mines": 4, "credits": 25000, "goods": {"heavy_frame": 20, "power_unit": 10}, "supplied": true}
   ],
   "needs": [
     {"id": "life_support", "stage": 0, "hoursPer100": 100, "without": 50},
