@@ -65,6 +65,7 @@ type PlayerSession struct {
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
 	DeepNotes         map[string]deepNote  // vein ID -> what they know of it
+	minedLast         string               // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool      // IDs of nests they know of
 	savedParts        map[partKey]uint64   // hash of each row as last saved
 	touchedGround     map[string]bool      // planets whose record may have changed since
@@ -153,6 +154,7 @@ type World struct {
 	relays           *relayWeb              // of the public relays
 	deep             *deepSites             // where the hidden ores are, once someone needed to know
 	deepLeft         map[string]deepLeft    // vein ID -> what was left of it, until it is full again
+	deepPrepared     int64                  // the turn whose places have been worked out ahead of time
 	openedVaults     map[string]bool        // planet ID -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
 	simulated        bool                   // by the economy simulator: only the ledger is kept
@@ -203,14 +205,14 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if err := w.loadBalanceLocked(context.Background()); err != nil { // before players, who start with a full allowance
 		return nil, err
 	}
+	if err := w.loadDeepLocked(context.Background()); err != nil { // before players, whose systems open with them
+		return nil, err
+	}
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
 	}
 	w.adoptOwnerlessLocked()
 	if err := w.loadLandmarksLocked(context.Background()); err != nil {
-		return nil, err
-	}
-	if err := w.loadDeepLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	if err := w.loadLostLocked(context.Background()); err != nil {
@@ -576,6 +578,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	if online {
 		if ps.Connections == 0 {
 			ps.Player.Aim = nil
+			w.noticeDeepLocked(ps)
 		}
 		ps.Connections++
 		welcomeBack(ps)
@@ -1502,6 +1505,9 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					risk *= catalog.Rules.DeepVeins.AmbushMult
 				}
 				w.raiseAmbushRiskLocked(ps, inst.State.Star, risk)
+				if ps.minedLast != ast.ID { // or common ore would speed up digging a very rare one next to it
+					ps.minedLast, p.MiningRemainder = ast.ID, 0
+				}
 				p.MiningRemainder += stats.MiningYieldPerSec * miningSpeed(ast.ResourceID) * dt
 				whole := int(math.Floor(p.MiningRemainder))
 				if whole >= 1 {

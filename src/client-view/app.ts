@@ -80,7 +80,7 @@ import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
-import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
+import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
   deleteAccount,
@@ -536,8 +536,10 @@ export class VoidwrightApp {
       btn.addEventListener('click', () => {
         const r = snap.readings?.find((x) => x.id === btn.dataset.reading);
         if (!r) return;
-        if (r.systemId) this.selectedStarId = r.systemId;
-        else this.cam.mapZoom = Math.min(this.cam.mapZoom, Math.max(0.1, (Math.min(window.innerWidth, window.innerHeight) * 0.35) / r.radiusLY));
+        if (r.systemId) {
+          this.selectedStarId = r.systemId;
+          this.cam.mapZoom = Math.max(this.cam.mapZoom, GALAXY_ZOOM);
+        } else this.cam.mapZoom = Math.max(0.1, Math.min(8, (Math.min(window.innerWidth, window.innerHeight) * 0.35) / r.radiusLY));
         this.cam.mapX = r.x;
         this.cam.mapY = r.y;
         this.closeMobileSheet();
@@ -2369,7 +2371,7 @@ export class VoidwrightApp {
       const route = this.routeTo(snap);
       const hazard = hazardWarning(snap, star);
       const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
-      const key = `tap-map:${snap.stats.hazardRating}:${readingsKey(snap)}:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
+      const key = `tap-map:${hazard}:${readingsKey(snap)}:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
       bar.classList.remove('hidden');
       setFabOffset(true);
       if (!force && key === this.lastTapBarKey) return;
@@ -2868,13 +2870,13 @@ export class VoidwrightApp {
       const note = landmarkNote(snap, star.id);
       const nebula = landmarksIn(snap).clouded.get(star.id);
       const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
-      const key = `map:${star.id}:${snap.stats.hazardRating}:${readingsKey(snap)}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
+      const hazard = hazardWarning(snap, star);
+      const key = `map:${star.id}:${hazard}:${readingsKey(snap)}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
       this.setText('inspector-heading', 'STAR NAVIGATION');
       this.setText('inspector-sub', star.clusterName.toUpperCase());
-      const hazard = hazardWarning(snap, star);
       const etaStr = star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
 
       body.innerHTML = `

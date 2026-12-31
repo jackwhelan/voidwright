@@ -301,7 +301,7 @@ The server stores data in SQLite unless told otherwise:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet, so changing it signs everyone out and redraws the ground under existing colonies. |
+| `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet and where the very rare ores are, so changing it signs everyone out, moves those ores and redraws the ground under existing colonies. |
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |

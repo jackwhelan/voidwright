@@ -212,7 +212,9 @@ func TestVeryRareOreIsMinedByHandAndGrowsBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	other.now = w.now
-	clear(other.systems) // some were opened by the real clock
+	for _, inst := range other.systems {
+		inst.deep = nil // the real clock opened it
+	}
 	if at(other) != half {
 		t.Errorf("%d units after a restart, want %d", at(other), half)
 	}
@@ -280,5 +282,72 @@ func TestWardsOpenTheDeepHazards(t *testing.T) {
 		if got := hurt(c.hazard, c.bays...); got != c.hurt {
 			t.Errorf("hazard %d with %v: hurt is %v", c.hazard, c.bays, got)
 		}
+	}
+}
+
+func TestReloadingDoesNotRefillAVein(t *testing.T) {
+	w := newContractWorld(t)
+	s := w.deepLocked().of(catalog.ResourceVoidglass)[0]
+	ps := w.players["worker"]
+	arrive(w, ps, s.star)
+	w.ensureSystem(s.star.ID)
+	w.deepMinedLocked(ps, s.vein.ID, s.vein.MaxAmount)
+	w.savePlayerLocked(t.Context(), ps)
+	w.WaitForSaves()
+	other, err := NewWorld(w.worldSeed, 20, w.store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other.players["worker"].CurrentSystemID != s.star.ID {
+		t.Fatal("the pilot is elsewhere")
+	}
+	for _, a := range other.ensureSystem(s.star.ID).State.Asteroids {
+		if a.ID == s.vein.ID {
+			t.Errorf("%d units are back", a.Amount)
+		}
+	}
+}
+
+func TestCommonOreDoesNotSpeedUpAVein(t *testing.T) {
+	w := newContractWorld(t)
+	s := w.deepLocked().of(catalog.ResourceVoidglass)[0]
+	ps := w.players["worker"]
+	arrive(w, ps, s.star)
+	inst := w.ensureSystem(s.star.ID)
+	near := s.vein
+	near.ID, near.ResourceID, near.Amount = "near", catalog.ResourceCarbon, 1000
+	inst.State.Asteroids = append(inst.State.Asteroids, near)
+	ps.Player.X, ps.Player.Y, ps.Player.Fuel = s.vein.X, s.vein.Y, 100
+	stats := w.computeStats(ps)
+	stats.CargoCapacity = 1000
+	ps.Player.Order = catalog.ShipOrder{Type: "MINE", TargetID: "near"}
+	for ps.Player.MiningRemainder < 0.9 {
+		w.execOrderLocked(ps, inst, stats, 0.05)
+	}
+	ps.Player.Order.TargetID = s.vein.ID
+	w.execOrderLocked(ps, inst, stats, 0.05)
+	if ps.Player.MiningRemainder > 0.1 {
+		t.Errorf("%.2f of a unit came along", ps.Player.MiningRemainder)
+	}
+}
+
+func TestPilotNoticesOreThatMovesIn(t *testing.T) {
+	w := newContractWorld(t)
+	now := time.UnixMilli(1_800_000_000_000)
+	w.now = func() time.Time { return now }
+	month := time.Duration(catalog.Rules.DeepVeins.MoveDays) * 24 * time.Hour
+	now = now.Add(month)
+	s := w.deepLocked().of(catalog.ResourceNeutronium)[0]
+	now = now.Add(-month)
+	ps := w.players["worker"]
+	arrive(w, ps, s.star)
+	ps.Online = true
+	if ps.DeepNotes[s.vein.ID].Found {
+		t.Fatal("it is here early")
+	}
+	now = now.Add(month)
+	w.growDeepLocked()
+	if !ps.DeepNotes[s.vein.ID].Found {
+		t.Error("nobody told the pilot")
 	}
 }

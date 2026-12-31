@@ -50,7 +50,7 @@ interface WarpStreak {
 
 /** The furthest the map zooms out: a good part of the galaxy, but never all of it. */
 /** Further out than this the map shows the shape of the galaxy: small stars, few names. */
-const GALAXY_ZOOM = 1.2;
+export const GALAXY_ZOOM = 1.2;
 /** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 5.2;
 /** Below this zoom even cluster names would overlap. */
@@ -1027,7 +1027,7 @@ export class TacticalRenderer {
     const heading = wide ? -Math.PI / 2 : Math.atan2(cam.mapY, cam.mapX);
     // Past these two rings the hazards are 4 and 5. They turn green once the ship can live there.
     const safe = (hazard: number) => snap.stats.hazardRating >= hazard;
-    const need = (hazard: number) => (safe(hazard) ? 'SAFE FOR YOUR SHIP' : `NEEDS HAZARD RATING ${hazard}`);
+    const need = (hazard: number) => (safe(hazard) ? 'OPEN TO YOUR SHIP' : `NEEDS HAZARD RATING ${hazard}`);
     const danger = (hazard: number) => {
       const rgb = safe(hazard) ? '91, 189, 134' : hazard === 4 ? '201, 160, 255' : '255, 138, 122';
       return { col: `rgba(${rgb}, ${safe(hazard) ? 0.3 : 0.2})`, textCol: `rgba(${rgb}, 0.68)` };

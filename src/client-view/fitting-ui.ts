@@ -141,7 +141,8 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
     parts = parts.filter((m) => m.slot === left[0]);
   }
   // A spare ward that lets the ship go where it could not is worth more than anything else.
-  const ward = at.slot === 'bay' ? partsFor(at).filter((m) => m.slot === 'ward' && p.parts[m.id] && hazardRating(withPart(ship, at, m.id)) > hazardRating(ship)) : [];
+  const warded = ship.bays.some((id) => MODULES[id]?.slot === 'ward');
+  const ward = at.slot === 'bay' && !warded ? partsFor(at).filter((m) => m.slot === 'ward' && p.parts[m.id] && hazardRating(withPart(ship, at, m.id)) > hazardRating(ship)) : [];
   if (ward.length > 0) return ward.sort((a, b) => b.tier - a.tier)[0].id;
   const best = (of: ModuleDef[]) => of.sort((a, b) => b.tier - a.tier)[0]?.id ?? null;
   return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);

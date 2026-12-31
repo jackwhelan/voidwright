@@ -46,6 +46,7 @@ Normal price as a share of the base price:
 | Aetherite Alloy | 122% | 115% | 88% |
 | Iridium | 122% | 115% | 90% |
 | Thorium | 122% | 110% | 90% |
+| Voidglass, Chronite and Neutronium | 122% | 115% | 90% |
 | Precursor Relic | 122% | 115% | 105% |
 | Research data | 100% | 110% | 120% |
 

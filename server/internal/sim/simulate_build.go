@@ -57,6 +57,10 @@ func (s *simulation) build(b *simPlayer, g simGoal, crate catalog.ResourceID) (a
 		b.saving = crate
 	}
 	short := s.planCrate(b, crate, b.has).Missing
+	if s.now < b.hiddenAgain && slices.ContainsFunc(hiddenOres, func(rid catalog.ResourceID) bool { return short[rid] > 0 }) {
+		b.saving = "" // they build something else until it is worth looking again
+		return false, true
+	}
 	if len(short) > 0 {
 		return s.fetchOre(b, short), true
 	}
@@ -85,7 +89,7 @@ func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bo
 	if s.now < b.oreAgain || s.broke(b) {
 		return false
 	}
-	for _, rid := range []catalog.ResourceID{catalog.ResourceVoidglass, catalog.ResourceChronite, catalog.ResourceNeutronium} {
+	for _, rid := range hiddenOres {
 		if short[rid] > 0 {
 			return s.fetchHidden(b, rid, short)
 		}
@@ -169,6 +173,32 @@ func (s *simulation) fitWard(b *simPlayer, id string) {
 	b.reach(catalog.Modules[id].Name)
 }
 
+var hiddenOres = []catalog.ResourceID{catalog.ResourceVoidglass, catalog.ResourceChronite, catalog.ResourceNeutronium}
+
+// boardWithParts changes ships. The new one takes over the parts of the old, but keeps what is in its last bay.
+func (s *simulation) boardWithParts(b *simPlayer, to *catalog.Ship) {
+	was := b.ps.Player.Flown()
+	core, mounts, bays := maps.Clone(was.Core), slices.Clone(was.Mounts), slices.Clone(was.Bays)
+	id, places, last := to.ID, len(to.Mounts), len(to.Bays)-1
+	if !s.do(b, "BOARD_SHIP", map[string]any{"shipId": id}) {
+		return
+	}
+	fit := func(slot string, index int, part string) {
+		if part != "" && catalog.Modules[part].Slot != catalog.SlotWard {
+			s.do(b, "FIT_PART", map[string]any{"shipId": id, "slot": slot, "index": index, "partId": part})
+		}
+	}
+	for _, slot := range []catalog.ModuleSlot{catalog.SlotDrive, catalog.SlotShield, catalog.SlotScanner} {
+		fit(string(slot), 0, core[slot])
+	}
+	for i, part := range mounts[:min(len(mounts), places)] {
+		fit("mount", i, part)
+	}
+	for i, part := range bays[:min(len(bays), last)] {
+		fit("bay", i, part)
+	}
+}
+
 // fetchHidden looks for a very rare ore as a pilot with Anomaly Mapping does: they ping from system to system, fly
 // to what they find and mine it. They keep what they come across for the same ward.
 func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map[catalog.ResourceID]int) bool {
@@ -178,24 +208,13 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 	p := &b.ps.Player
 	if best := p.ShipOf(catalog.HullMeridian); best != nil && best.ID != p.ShipID {
 		s.do(b, "DEPOSIT_GOODS", nil)
-		// It takes over the parts of the ship they flew. The ward stays in its last bay.
-		was := p.Flown()
-		core, mounts, bays := maps.Clone(was.Core), slices.Clone(was.Mounts), slices.Clone(was.Bays)
-		s.do(b, "BOARD_SHIP", map[string]any{"shipId": best.ID})
-		fit := func(slot string, index int, id string) {
-			if id != "" {
-				s.do(b, "FIT_PART", map[string]any{"shipId": best.ID, "slot": slot, "index": index, "partId": id})
+		home := p.ShipID
+		s.boardWithParts(b, best)
+		defer func() {
+			if old := slices.IndexFunc(p.Ships, func(sh catalog.Ship) bool { return sh.ID == home }); old >= 0 && p.DockedStationID != nil {
+				s.boardWithParts(b, &p.Ships[old])
 			}
-		}
-		for _, slot := range []catalog.ModuleSlot{catalog.SlotDrive, catalog.SlotShield, catalog.SlotScanner} {
-			fit(string(slot), 0, core[slot])
-		}
-		for i, id := range mounts[:min(len(mounts), len(best.Mounts))] {
-			fit("mount", i, id)
-		}
-		for i, id := range bays[:min(len(bays), len(best.Bays)-1)] {
-			fit("bay", i, id)
-		}
+		}()
 	}
 	s.do(b, "REFUEL", nil)
 	stats := s.w.computeStats(b.ps)
@@ -228,7 +247,7 @@ func (s *simulation) fetchHidden(b *simPlayer, rid catalog.ResourceID, short map
 		})
 	}
 	if route == nil {
-		b.oreAgain = s.now + 6*3600
+		b.hiddenAgain = s.now + 6*3600
 		return false
 	}
 	for i, id := range route {

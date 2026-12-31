@@ -24,7 +24,7 @@
 | **Precursor Data** | 120 cr | 0.1 m³ | Not mined |
 | **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
 
-Bulky goods fill your hold faster. Per cubic metre, Thorium is the best ore to carry, then Iridium and Aetherite.
+Bulky goods fill your hold faster. Per cubic metre, and apart from [very rare ore](#very-rare-ore), Thorium is the best ore to carry, then Iridium and Aetherite.
 
 You can also make goods from ore. See [Making things](crafting.md).
 

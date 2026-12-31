@@ -69,7 +69,7 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 |---|---|---|
 | **Core** | A drive, a shield and a scanner | One of each |
 | **Mount** | Weapons and mining lasers | 2 to 5 |
-| **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 8 |
+| **Bay** | Fuel tanks, cargo holds, armour, shield boosters, thrusters and [wards](#wards) | 2 to 8 |
 
 - **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
 - **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20%, and the fourth and fifth 10% each. The range is that of the best one.

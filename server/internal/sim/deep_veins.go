@@ -83,23 +83,39 @@ func (w *World) deepTurnLocked() int64 {
 // deepLocked is where the hidden ores are now. Working it out takes a moment, so it waits until someone needs it.
 func (w *World) deepLocked() *deepSites {
 	turn := w.deepTurnLocked()
-	if w.deep != nil && w.deep.turn == turn {
-		return w.deep
+	if w.deep == nil || w.deep.turn != turn {
+		w.deep = deepOf(deepKey{w.worldSeed, w.surfaceSecret, turn}, w.starIndex)
 	}
+	return w.deep
+}
+
+func deepOf(key deepKey, index universe.StarIndex) *deepSites {
+	deepMu.Lock()
+	d := madeDeep[key]
+	deepMu.Unlock()
+	if d != nil {
+		return d
+	}
+	// Not the world's starList, of which the economy simulator keeps only the middle.
+	d = makeDeep(key, universe.GenerateGalaxy(key.seed).List, index)
 	deepMu.Lock()
 	defer deepMu.Unlock()
-	key := deepKey{w.worldSeed, w.surfaceSecret, turn}
-	d, ok := madeDeep[key]
-	if !ok {
-		// Not w.starList, of which the economy simulator keeps only the middle.
-		d = makeDeep(key, universe.GenerateGalaxy(w.worldSeed).List, w.starIndex)
-		if len(madeDeep) >= 4 {
-			clear(madeDeep)
-		}
-		madeDeep[key] = d
+	if len(madeDeep) >= 4 {
+		clear(madeDeep)
 	}
-	w.deep = d
+	madeDeep[key] = d
 	return d
+}
+
+// prepareDeepLocked works the next places out in the hour before the ore moves, so that no step has to wait for it.
+func (w *World) prepareDeepLocked() {
+	month := catalog.Rules.DeepVeins.MoveDays * 86_400_000
+	next := deepKey{w.worldSeed, w.surfaceSecret, w.deepTurnLocked() + 1}
+	if w.simulated || w.deepPrepared == next.turn || next.turn*month-w.now().UnixMilli() > 3600_000 {
+		return
+	}
+	w.deepPrepared = next.turn
+	go deepOf(next, w.starIndex)
 }
 
 func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarIndex) *deepSites {
@@ -250,11 +266,15 @@ func (w *World) placeDeepLocked(inst *SystemInstance) {
 	})
 	for _, s := range d.bySystem[st.Star.ID] {
 		units := w.deepUnitsLocked(s)
-		if at := slices.IndexFunc(st.Asteroids, func(a catalog.AsteroidNode) bool { return a.ID == s.vein.ID }); at >= 0 {
-			st.Asteroids[at].Amount = units
-		} else if units > 0 {
-			vein := s.vein
-			vein.Amount = units
+		vein := s.vein
+		vein.Amount = units
+		at := slices.IndexFunc(st.Asteroids, func(a catalog.AsteroidNode) bool { return a.ID == s.vein.ID })
+		switch {
+		case at >= 0 && units > 0:
+			st.Asteroids[at] = vein
+		case at >= 0:
+			st.Asteroids = slices.Delete(st.Asteroids, at, at+1)
+		case units > 0:
 			st.Asteroids = append(st.Asteroids, vein)
 		}
 	}
@@ -298,6 +318,12 @@ func (w *World) growDeepLocked() {
 	if changed {
 		w.saveDeepLocked()
 	}
+	for _, ps := range w.players {
+		if ps.Online {
+			w.noticeDeepLocked(ps)
+		}
+	}
+	w.prepareDeepLocked()
 }
 
 func (w *World) loadDeepLocked(ctx context.Context) error {
@@ -340,6 +366,9 @@ func (w *World) deepPingLocked(ps *PlayerSession, cur catalog.StarSystemDef, ran
 		}
 		for _, s := range w.deepLocked().bySystem[star.ID] {
 			if star.ID != cur.ID && w.deepUnitsLocked(s) > 0 {
+				if !mapped {
+					ly = 0 // the order they are told in must not say which is nearest
+				}
 				in = append(in, reading{s, ly})
 			}
 		}
@@ -350,7 +379,7 @@ func (w *World) deepPingLocked(ps *PlayerSession, cur catalog.StarSystemDef, ran
 		}
 		return
 	}
-	slices.SortFunc(in, func(a, b reading) int { return cmp.Or(cmp.Compare(a.ly, b.ly), cmp.Compare(a.s.vein.ID, b.s.vein.ID)) })
+	slices.SortFunc(in, func(a, b reading) int { return cmp.Or(cmp.Compare(a.ly, b.ly), cmp.Compare(a.s.name, b.s.name)) })
 	news := false
 	for _, r := range in {
 		news = w.noteDeepLocked(ps, cur, r.s, mapped) || news
@@ -428,12 +457,30 @@ func (w *World) findDeepLocked(ps *PlayerSession, star catalog.StarSystemDef) {
 		return
 	}
 	for _, s := range w.deepLocked().bySystem[star.ID] {
-		w.lookAtDeepLocked(ps, s)
-		ore := catalog.Resources[s.vein.ResourceID].Name
-		if units := w.deepUnitsLocked(s); units > 0 {
-			w.pushEvent(ps, "success", fmt.Sprintf("%s! There is a vein with %d units in this system. Mining it draws drones fast.", ore, units))
-		} else {
-			w.pushEvent(ps, "warn", ore+" was here, but someone has mined it all.")
+		w.meetDeepLocked(ps, s)
+	}
+}
+
+func (w *World) meetDeepLocked(ps *PlayerSession, s *deepSite) {
+	w.lookAtDeepLocked(ps, s)
+	ore := catalog.Resources[s.vein.ResourceID].Name
+	if units := w.deepUnitsLocked(s); units > 0 {
+		w.pushEvent(ps, "success", fmt.Sprintf("%s! There is a vein with %d units in this system. Mining it draws drones fast.", ore, units))
+	} else {
+		w.pushEvent(ps, "warn", ore+" was here, but someone has mined it all.")
+	}
+}
+
+// noticeDeepLocked is for a pilot who was there already: ore may have moved in, or grown, or been mined by others.
+func (w *World) noticeDeepLocked(ps *PlayerSession) {
+	if ps.Player.JumpTransit != nil || w.stars[ps.CurrentSystemID].Security != catalog.SecurityDeepVoid {
+		return
+	}
+	for _, s := range w.deepLocked().bySystem[ps.CurrentSystemID] {
+		if n := ps.DeepNotes[s.vein.ID]; !n.Found {
+			w.meetDeepLocked(ps, s)
+		} else if n.Left != w.deepUnitsLocked(s) {
+			w.lookAtDeepLocked(ps, s)
 		}
 	}
 }

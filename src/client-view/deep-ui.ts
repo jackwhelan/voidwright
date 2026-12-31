@@ -1,8 +1,10 @@
-import { MODULE_LIST, RESOURCES } from '../sim-core/catalog';
+import { HULLS, MODULE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { flownShip, modulesOf } from '../sim-core/ships';
 import type { DeepReading, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
 /** The colour of a very rare vein on the map, before anyone knows what it is. */
 export const READING_COLOR = '#d9b8ff';
@@ -35,18 +37,27 @@ export function readingsHtml(snap: SimStateSnapshot): string {
 
 export const readingsKey = (snap: SimStateSnapshot): string => (snap.readings ?? []).map((r) => `${r.id}${r.radiusLY}${r.left}`).join();
 
-/** Why a system would destroy this ship, and which ward would do, or null if it can stay there. */
+/** Why a system would destroy this ship, and the least that would change it, or null if it can stay there. */
 export function hazardWarning(snap: SimStateSnapshot, star: StarSystemDef): string | null {
   const has = snap.stats.hazardRating;
-  if (has >= star.hazardLevel) return null;
+  const need = star.hazardLevel;
+  if (has >= need) return null;
+  const danger = `This system wears down a ship with a hazard rating below ${need}, and yours has ${has}.`;
   const ship = flownShip(snap.player);
-  const danger = `This system wears down a ship with a hazard rating below ${star.hazardLevel}, and yours has ${has}.`;
-  if (star.hazardLevel <= 2) return `${danger} A better shield raises it.`;
-  const bare = has - Math.max(0, ...modulesOf(ship.bays, 'ward').map((m) => m.hazardRating!));
-  const wards = MODULE_LIST.filter((m) => m.slot === 'ward');
-  const ward = wards.find((m) => bare + m.hazardRating! >= star.hazardLevel);
-  if (ward) return `${danger} A ${ward.name} in one of its bays would do.`;
-  // With the best shield a small ship other than the Meridian gets to 4, and the Meridian everywhere.
-  const best = star.hazardLevel === 3 ? 'A Meridian with a tier III shield can live there.' : star.hazardLevel === 4 ? 'A Meridian with a tier III shield and a Voidglass Ward can live there.' : 'Only a Meridian with a tier III shield and a Neutronium Ward can live there.';
-  return `${danger} ${best}`;
+  const ward = Math.max(0, ...modulesOf(ship.bays, 'ward').map((m) => m.hazardRating!));
+  const hull = HULLS[ship.chassis].innateHazardRating;
+  const shield = has - ward - hull;
+  const parts = (slot: 'shield' | 'ward') => MODULE_LIST.filter((m) => m.slot === slot && !m.from).sort((a, b) => a.tier - b.tier);
+  const better = parts('shield').find((m) => hull + ward + (m.hazardRating ?? 0) >= need);
+  if (better) return `${danger} A tier ${ROMAN[better.tier]} shield would do.`;
+  const best = Math.max(...parts('shield').map((m) => m.hazardRating ?? 0));
+  const wards = (rating: number) => parts('ward').find((m) => rating + m.hazardRating! >= need);
+  const fits = wards(hull + best);
+  const over = best + HULLS.meridian.innateHazardRating;
+  const less = over >= need ? null : wards(over)!;
+  const meridian = `a Meridian with a tier III shield${less ? ` and a ${less.name}` : ''}`;
+  if (!fits) return `${danger} Only ${meridian} can live there.`;
+  // It needs less than other small ships do, and what a ship needs less of is closer to home.
+  const also = less === fits ? '' : ` So would ${meridian}.`;
+  return `${danger} ${shield < best ? 'A tier III shield and a' : 'A'} ${fits.name} in one of its bays would do.${also}`;
 }

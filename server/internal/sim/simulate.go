@@ -164,6 +164,7 @@ type simPlayer struct {
 	deepScanned                map[string]float64 // when they last looked for very rare ore from a system
 	saving                     catalog.ResourceID // the crate they are gathering ore for
 	oreAgain                   float64            // when to look for ore again after finding none
+	hiddenAgain                float64            // the same for very rare ore
 	wish                       *simWish           // what they build next in a colony
 	goal                       int
 	noneInReach                bool    // no relics left that this ship can get to

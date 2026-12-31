@@ -3,7 +3,7 @@
 ## Questions
 
 **Why does my ship keep taking damage?**
-The system's hazard is higher than your ship's rating. Leave, then fit a better shield. See [Hazards](travel.md#hazards).
+The system's hazard is higher than your ship's rating. Leave, then fit a better shield or a [ward](ships.md#wards). See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
 The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you.
