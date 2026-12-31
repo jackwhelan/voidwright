@@ -235,6 +235,35 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
     </div>`;
 }
 
+/** The layouts saved for this kind of ship, and a way to save the one that is shown. */
+function buildsHtml(snap: SimStateSnapshot, real: Ship, ship: Ship): string {
+  const p = snap.player;
+  const { maxBuilds, maxBuildName } = RULES.fitting;
+  const builds = (p.builds ?? []).filter((b) => b.chassis === real.chassis);
+  const shown = builds.find((b) => sameLayout(b, ship));
+  const rows = builds.map((b) => {
+    const at = p.builds!.indexOf(b);
+    const count = (ships: Ship[]) => Object.values(missingParts({ ships, parts: p.parts }, b)).reduce((sum, n) => sum + n, 0);
+    const missing = count(p.ships);
+    const note = missing > 0 ? `${missing} ${missing === 1 ? 'part' : 'parts'} missing` : count([real]) > 0 ? 'Needs parts from your other ships' : '';
+    const use = sameLayout(b, real)
+      ? '<span class="vw-mono-dim">Fitted</span>'
+      : note
+        ? `<span class="vw-mono-dim">${note}</span><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try It</button>`
+        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-build="fit" data-build-at="${at}">Fit</button><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try It</button>`;
+    return `<div class="vw-list-row" data-testid="build"><span>${escapeHtml(b.name)}</span><span class="vw-btn-row" style="align-items:center">${use}<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="delete" data-build-at="${at}" aria-label="Delete ${escapeHtml(b.name)}">Delete</button></span></div>`;
+  });
+  const save = shown
+    ? ''
+    : `<form class="vw-btn-row" data-build-save><input id="build-name" class="vw-input" maxlength="${maxBuildName}" placeholder="Name" aria-label="Name of the build" autocomplete="off" required /><button type="submit" class="vw-btn vw-btn-ghost">Save This Layout</button></form>${builds.length >= maxBuilds ? '<p class="vw-muted-note">All places are taken. Use the name of one of these to replace it.</p>' : ''}`;
+  return `
+    <div class="vw-card" data-testid="builds">
+      <div class="vw-card-title">Saved builds (${builds.length} of ${maxBuilds})</div>
+      ${builds.length === 0 ? `<p class="vw-muted-note">Save this layout to fit it again with one tap. Each build is for one kind of ship, here the ${escapeHtml(HULLS[real.chassis].name)}.</p>` : rows.join('')}
+      ${save}
+    </div>`;
+}
+
 /** Layout pixels to one unit of the ship's shape. At this size no two slots touch. */
 export const YARD_SCALE = 150;
 /** How far the picture reaches from the ship's middle, in the same units. */
@@ -313,6 +342,7 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
         <div class="vw-kv-grid" data-testid="ship-stats">
           ${stats.map((c) => `<div><div class="vw-kv-label">${c.name.toUpperCase()}</div>${c.way ? `${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong>` : c.now}</div>`).join('')}
         </div>
+        ${buildsHtml(snap, real, ship)}
       </div>
     </div>`;
 }
@@ -338,11 +368,26 @@ export function pressFitting(snap: SimStateSnapshot, state: FittingState, act: s
   return null;
 }
 
+/** Tries, fits or deletes a saved build, or saves the layout that is shown under a name. */
+export function pressBuild(snap: SimStateSnapshot, state: FittingState, act: 'try' | 'fit' | 'delete' | 'save', of: number | string): SimCommand | null {
+  const real = flownShip(snap.player);
+  if (act === 'save') {
+    const { chassis, core, mounts, bays } = trialOf(state, real) ?? real;
+    return { type: 'SAVE_BUILD', name: String(of), chassis, core, mounts, bays };
+  }
+  const b = snap.player.builds?.[Number(of)];
+  if (!b) return null;
+  if (act === 'delete') return { type: 'DELETE_BUILD', chassis: b.chassis, name: b.name };
+  const { core, mounts, bays } = b;
+  state.trial = { id: real.id, chassis: real.chassis, core, mounts, bays }; // also to fit it, in case the server refuses
+  return act === 'fit' ? { type: 'FIT_LAYOUT', shipId: real.id, core, mounts, bays } : null;
+}
+
 export function bindFittingEvents(
   root: HTMLElement,
   snap: SimStateSnapshot,
   state: FittingState,
-  on: { change: (what: 'picked' | 'parts') => void; dispatch: (cmd: SimCommand) => void; make: (id: string) => void },
+  on: { change: (what: 'picked' | 'parts' | 'builds') => void; dispatch: (cmd: SimCommand) => void; make: (id: string) => void },
 ): void {
   const press = (act: string, id?: string) => {
     const cmd = pressFitting(snap, state, act, id);
@@ -360,6 +405,29 @@ export function bindFittingEvents(
     on.change('parts');
   });
   click('[data-trial]', (d) => press(d.trial === 'fit' ? 'fit-all' : 'stop'));
+  const build = (act: Parameters<typeof pressBuild>[2], of: number | string) => {
+    const cmd = pressBuild(snap, state, act, of);
+    if (cmd) on.dispatch(cmd);
+    on.change(cmd ? 'builds' : 'parts');
+  };
+  click('[data-build]', (d) => build(d.build as 'try' | 'fit' | 'delete', Number(d.buildAt)));
+  root.querySelector<HTMLFormElement>('[data-build-save]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = root.querySelector<HTMLInputElement>('#build-name')!;
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    const { chassis } = flownShip(snap.player);
+    const same = (snap.player.builds ?? []).filter((b) => b.chassis === chassis);
+    if (same.length >= RULES.fitting.maxBuilds && !same.some((b) => b.name === name)) {
+      input.setCustomValidity('All places are taken. Use the name of a saved build, or delete one.');
+      input.reportValidity();
+      input.setCustomValidity('');
+      return;
+    }
+    input.value = '';
+    input.blur();
+    build('save', name);
+  });
   click('[data-part-act]', (d) => (d.partAct === 'make' ? on.make(d.partId!) : press(d.partAct!, d.partId)));
 }
 

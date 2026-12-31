@@ -3379,7 +3379,7 @@ export class VoidwrightApp {
       hasJumpRelay: docked.hasJumpRelay,
       credits: Math.floor(snap.player.credits),
       cargo: snap.player.cargo,
-      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, this.fitting],
+      ship: [snap.player.shipId, snap.player.ships, snap.player.parts, snap.player.builds, this.fitting],
       tuning: snap.player.tuning,
       fuel: Math.floor(snap.player.fuel),
       hull: Math.floor(snap.player.hull),
@@ -3456,11 +3456,13 @@ export class VoidwrightApp {
       }
       const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
       const refocus = keepFocus(content);
+      const restoreInputs = keepInputs(content);
       settleTrial(p, this.fitting);
       content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
       const sheet = content.querySelector('.vw-yard-sheet-body');
       if (sheet) sheet.scrollTop = scrolled;
       refocus();
+      restoreInputs();
       const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
       const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
@@ -3482,7 +3484,7 @@ export class VoidwrightApp {
             const slot = body.querySelector<HTMLElement>('.vw-yard-slot.active');
             if (!small) body.querySelector('.vw-yard-sheet')?.scrollIntoView({ block: 'nearest' });
             else if (slot) body.scrollTop += slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
-          } else if (small) body.querySelector(this.fitting.trial ? '[data-testid="trial"]' : '[data-testid="ship-slots"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          } else if (small && what === 'parts') body.querySelector(this.fitting.trial ? '[data-testid="trial"]' : '[data-testid="ship-slots"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         },
       });
     } else if (this.stationTab === 'shipyard') {

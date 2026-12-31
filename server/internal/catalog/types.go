@@ -689,6 +689,8 @@ type PlayerState struct {
 	AmbushRisk       float64            `json:"ambushRisk"`     // 0 to 1
 	AmbushIn         float64            `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
 
+	Builds []Build `json:"builds"` // layouts the pilot saved
+
 	// Worked out from the ships and spares, for clients from before ships had slots, and to load
 	// saves from then. Equipped names the starter module where nothing is fitted.
 	HullID       HullID                `json:"hullId"`
@@ -708,6 +710,15 @@ type Ship struct {
 	// Only while parked. The pilot has those of the ship being flown.
 	Tuning map[string]string `json:"tuning,omitempty"`
 	Damage float64           `json:"damage,omitempty"` // share of the hull that is missing
+}
+
+// Build is a layout for a chassis under a name, unique for that chassis. It holds no parts, only which ones go where.
+type Build struct {
+	Name    string                `json:"name"`
+	Chassis HullID                `json:"chassis"`
+	Core    map[ModuleSlot]string `json:"core"`
+	Mounts  []string              `json:"mounts"`
+	Bays    []string              `json:"bays"`
 }
 
 // DistressCall is a convoy under attack.
