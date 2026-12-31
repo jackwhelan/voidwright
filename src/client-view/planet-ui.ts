@@ -752,6 +752,19 @@ export class PlanetScreen {
     return best;
   }
 
+  private road(ctx: CanvasRenderingContext2D, v: SurfaceView, hex: number, x: number, y: number, leadsTo: (hex: number) => boolean): void {
+    const { size } = this.cam;
+    const row = Math.floor(hex / v.width);
+    const near = hexNeighbors(hex, v.width, v.height).filter(leadsTo).map((h) => {
+      const to = Math.floor(h / v.width);
+      // The neighbour's place on screen, also across the seam.
+      let dx = (h % v.width) + (to % 2) / 2 - (hex % v.width) - (row % 2) / 2;
+      dx -= Math.round(dx / v.width) * v.width;
+      return { x: x + SQRT3 * dx * size, y: y + 1.5 * (to - row) * size };
+    });
+    drawRoad(ctx, x, y, size, near);
+  }
+
   private draw(): void {
     const c = this.el('planet-canvas') as HTMLCanvasElement;
     const snap = this.getSnapshot();
@@ -840,7 +853,8 @@ export class PlanetScreen {
     const v = this.view(snap)!;
     const plan = e && this.selected >= 0 && !e.site && this.selected !== e.hex ? this.plan(v, e.hex, this.selected) : null;
     const path = new Set(this.route.length ? this.route : plan?.path);
-    const border = !e && this.selected >= 0 && bitsAt(v, this.selected) & KNOW_TERRAIN
+    const settled = snap.outposts.some((o) => o.planetId === v.planetId && o.hex !== undefined);
+    const border = !e && !settled && this.selected >= 0 && bitsAt(v, this.selected) & KNOW_TERRAIN
       ? new Set(hexesWithin(this.selected, PLANET_RULES.settlement.borderRadius, v.width, v.height))
       : null;
     const asLand = this.ground.works;
@@ -862,6 +876,12 @@ export class PlanetScreen {
         known: v.known, towns: [...centres.keys(), ...[...built].filter(([, b]) => b.kind !== 'road' && b.kind !== 'park').map(([hex]) => hex)], storm: stormy?.hex ?? -1,
       }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
     }
+    // Roads go under everything they lead to.
+    const roads: { hex: number; x: number; y: number }[] = [];
+    each((hex, x, y) => {
+      if (built.get(hex)?.kind === 'road') roads.push({ hex, x, y });
+    });
+    for (const { hex, x, y } of asLand ? roads : []) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
     each((hex, x, y) => {
       if (!asLand) {
         fill(x, y, ground(v.tiles[hex]).color);
@@ -888,16 +908,7 @@ export class PlanetScreen {
       if (on || centres.has(hex)) {
         const night = darkness((SQRT3 * ((hex % v.width) + (Math.floor(hex / v.width) % 2) / 2)) / (SQRT3 * v.width), Date.now(), snap.planetInfo?.[v.planetId]?.world ?? '');
         if (on?.kind === 'road') {
-          const row = Math.floor(hex / v.width);
-          const near = hexNeighbors(hex, v.width, v.height).flatMap((h) => {
-            if (!built.has(h) && !centres.has(h)) return [];
-            const to = Math.floor(h / v.width);
-            // The neighbour's place on screen, also across the seam.
-            let dx = (h % v.width) + (to % 2) / 2 - (hex % v.width) - (row % 2) / 2;
-            dx -= Math.round(dx / v.width) * v.width;
-            return [{ x: x + SQRT3 * dx * size, y: y + 1.5 * (to - row) * size }];
-          });
-          drawRoad(ctx, x, y, size, near);
+          if (!asLand) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
         } else drawBuilding(ctx, on?.kind ?? 'hub', on?.level ?? 1, x, y, size, asLand ? night : 0);
       }
       if (on && hex !== this.selected && hex !== this.moving) return;
@@ -918,7 +929,7 @@ export class PlanetScreen {
       const town = centres.get(hex);
       if (town) {
         ring(x, y, town.mine ? '#5bbd86' : '#c78bd8', 2.5);
-        if (size > 16) glyph(x, y + size * 1.15, town.owner, '#e6edf3', 0.5);
+        if (size > 16 && !town.mine) glyph(x, y + size * 1.15, town.owner, '#e6edf3', 0.5);
       }
       if (border?.has(hex)) ring(x, y, 'rgba(229,164,69,0.5)', 1.5);
       if (path.has(hex)) {

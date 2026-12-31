@@ -11,7 +11,7 @@ const DARK = '#3a4450';
 export function drawBuilding(ctx: Ctx, kind: string, level: number, x: number, y: number, size: number, night: number): void {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(size, size);
+  ctx.scale(size * 1.2, size * 1.2);
   ctx.lineJoin = 'round';
   // The plot it stands on, so that it reads on any ground.
   ctx.fillStyle = 'rgba(14,20,28,0.45)';
