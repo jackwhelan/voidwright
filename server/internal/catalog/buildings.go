@@ -62,6 +62,20 @@ type CareStage struct {
 	Stuck  bool    `json:"stuck"` // nobody moves in, and it can't reach the next stage
 }
 
+// TrustRules say how the former owner of a colony that revolted wins it back: with 100 points of trust.
+type TrustRules struct {
+	Days              float64      `json:"days"`       // after which it is gone for good
+	Supplies          float64      `json:"supplies"`   // points a day at most, for what its people use in a day
+	LeastWorth        float64      `json:"leastWorth"` // of those supplies, for small colonies
+	Job               float64      `json:"job"`        // points for the job of the day
+	Goods             []ResourceID `json:"goods"`      // that jobs ask for,
+	JobWorth          float64      `json:"jobWorth"`   // worth this much
+	JobWorthPerPerson float64      `json:"jobWorthPerPerson"`
+	Drones            int          `json:"drones"`
+	DronesEvery       int          `json:"dronesEvery"` // days, on which the job is to destroy drones
+	Condition         float64      `json:"condition"`   // in which it comes back
+}
+
 // CareRules are how colonies wear down without maintenance parts, or without anyone in charge.
 // Days are real ones, whether or not the owner plays.
 type CareRules struct {
@@ -83,8 +97,9 @@ type CareRules struct {
 	RevoltPeople   float64     `json:"revoltPeople"`
 	ClaimDays      float64     `json:"claimDays"`  // only the former owner may settle on ruins,
 	ClaimShare     float64     `json:"claimShare"` // at this share of the price
-	RuinDays       float64     `json:"ruinDays"`   // until the buildings are gone
-	Stages         []CareStage `json:"stages"`     // from the best
+	Trust          TrustRules  `json:"trust"`
+	RuinDays       float64     `json:"ruinDays"` // until the buildings are gone
+	Stages         []CareStage `json:"stages"`   // from the best
 }
 
 type BuildingData struct {
@@ -206,7 +221,7 @@ func StageCost(stage, buildPercent int, costMult float64) int64 {
 
 func validateBuildings() error {
 	d := Town
-	if len(d.Stages) == 0 || len(d.LevelCredits) != BuildingLevels || len(d.LevelGoods) != BuildingLevels || len(d.MineLevels) != BuildingLevels || len(d.MinePerHour) != 3 {
+	if len(d.Stages) == 0 || len(d.LevelCredits) != BuildingLevels || len(d.LevelGoods) != BuildingLevels || len(d.MineLevels) != BuildingLevels || len(d.MinePerHour) != 3 || Town.Care.Trust.Days <= 0 || len(Town.Care.Trust.Goods) == 0 || Town.Care.Trust.DronesEvery <= 0 {
 		return fmt.Errorf("buildings.json is missing a rule")
 	}
 	goods := func(list map[ResourceID]int) error {

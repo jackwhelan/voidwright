@@ -51,6 +51,7 @@ import {
 } from '../sim-core/planets';
 import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
+import { jobText } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountAction, type AmountChoice } from './goods-move';
 import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
@@ -190,7 +191,7 @@ export class PlanetScreen {
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
-      snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
+      snap.holdings.noRoom, snap.holdings.lost, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
@@ -413,9 +414,33 @@ export class PlanetScreen {
     const founds = op && op.hex === undefined;
     if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
     const chosen = this.hexHtml(snap, planet, v, op, null);
-    if (op?.hex !== undefined) return chosen + news + this.townHtml(snap, op) + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
-    if (founds) return this.foundingHtml(snap, planet, v, op) + chosen + news + (v.known[0] === '0' && !this.whyNoColony(snap, op) ? '' : this.surveyHtml(snap, planet, v)) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
-    return describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
+    if (op?.hex !== undefined) return chosen + news + this.townHtml(snap, op) + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + LEGEND;
+    if (founds) return this.foundingHtml(snap, planet, v, op) + chosen + news + (v.known[0] === '0' && !this.whyNoColony(snap, op) ? '' : this.surveyHtml(snap, planet, v)) + describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + LEGEND;
+    return describePlanet(snap, planet.id) + this.trustHtml(snap, planet) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
+  }
+
+  /** Winning back a colony on this planet that left its owner. */
+  private trustHtml(snap: SimStateSnapshot, planet: PlanetBody): string {
+    return (snap.holdings.lost ?? []).filter((l) => l.planetId === planet.id && l.name && l.job).map((l) => {
+      if (l.blocked) return `<div class="vw-card" data-testid="trust"><div class="vw-card-title">Win back ${escapeHtml(l.name!)}</div><div class="vw-mono-dim">It can't come back while you have another colony on this planet. Trust ${l.trust ?? 0} of 100, ${l.daysLeft === 1 ? '1 day' : `${l.daysLeft} days`} left.</div></div>`;
+      const job = l.job!;
+      const row = (id: ResourceId, what: string) => {
+        const { button, chooser } = this.amountParts(snap, `help:${id}:${l.id}`, 'Give');
+        const hold = snap.player.cargo[id] ?? 0;
+        return `<div class="vw-build-row"><div><strong>${escapeHtml(RESOURCES[id].name)}</strong><div class="vw-mono-dim">${what}, ${hold ? `${hold} in your hold` : 'none in your hold'}</div></div>${button}</div>${chooser}`;
+      };
+      const open = job.done < job.need;
+      const asked = open ? job.resourceId : undefined;
+      const left = l.wantsLeft ?? 0;
+      const wants = Object.entries(l.wants ?? {}).filter(([id]) => id !== asked && left > 0.01) as [ResourceId, number][];
+      return `<div class="vw-card" data-testid="trust"><div class="vw-card-title">Win back ${escapeHtml(l.name!)}</div>
+        <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${l.trust ?? 0}%"></div></div>
+        <div class="vw-mono-dim">Trust ${l.trust ?? 0} of 100. At 100 it is yours again. ${l.daysLeft === 1 ? '1 day' : `${l.daysLeft} days`} left. Nothing you give is paid for.</div>
+        <div class="vw-mono-dim">${open ? `Job, for ${CARE.trust.job} trust: ${escapeHtml(jobText(l))}. ${job.hoursLeft} h left.` : `Job done. The next one comes in ${job.hoursLeft} h.`}</div>
+        ${asked ? row(asked, `${job.need - job.done} to go`) : ''}
+        <div class="vw-mono-dim">${left > 0.01 ? `Supplies earn up to ${CARE.trust.supplies} trust a day, ${left < 0.1 ? 'less than 0.1' : Number(left.toFixed(1))} more today.` : 'It has all the supplies it can use today.'}</div>
+        ${wants.map(([id, each]) => row(id, `${Math.ceil(left / each - 1e-9)} would earn all of that`)).join('')}</div>`;
+    }).join('');
   }
 
   /** What the NPC colony on this planet buys and sells, if there is one. */
@@ -521,6 +546,15 @@ export class PlanetScreen {
       if (!op) return null;
       const note = 'If not all of it fits, the rest stays in your hold.';
       return { name: res.name, actions: [{ id: 'supply', name: 'Unload', most: hold, start: hold, note, commands: (units) => [{ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId, units }] }] };
+    }
+    if (kind === 'help') {
+      const lost = snap.holdings.lost?.find((l) => l.id === key.split(':')[2]);
+      if (!lost?.job || lost.blocked) return null;
+      const job = lost.job.resourceId === resourceId ? lost.job.need - lost.job.done : 0;
+      const each = lost.wants?.[resourceId] ?? 0;
+      const most = Math.min(hold, job + (each ? Math.ceil((lost.wantsLeft ?? 0) / each - 1e-9) : 0));
+      if (most <= 0) return null;
+      return { name: res.name, actions: [{ id: 'help', name: 'Give', most, start: Math.min(most, job || most), commands: (units) => [{ type: 'HELP_COLONY', colonyId: lost.id, resourceId, units }] }] };
     }
     const town = snap.planetInfo?.[planetId]?.towns?.find((t) => t.name);
     if (!town) return null;

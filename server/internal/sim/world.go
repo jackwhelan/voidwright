@@ -125,7 +125,8 @@ type World struct {
 	simTime          float64
 	macroAccum       float64
 	flushAccum       float64
-	store            *store.Queue // nil if nothing is saved
+	store            *store.Queue     // nil if nothing is saved
+	saveSoon         []*PlayerSession // to save at the end of this step, with what they traded goods with
 	stars            map[string]catalog.StarSystemDef
 	starList         []catalog.StarSystemDef
 	starIndex        universe.StarIndex
@@ -1159,6 +1160,13 @@ func (w *World) Step(dt float64) {
 		w.dropGroundLocked()
 	}
 
+	for i, ps := range w.saveSoon {
+		if w.players[ps.ID] == ps && !slices.Contains(w.saveSoon[:i], ps) {
+			w.savePlayerLocked(context.Background(), ps)
+		}
+	}
+	w.saveSoon = w.saveSoon[:0]
+
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
 	w.flushAccum += dt
 	if w.flushAccum >= 3.0 {
@@ -1571,6 +1579,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					der.Loot = make(map[catalog.ResourceID]int)
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
 					w.pushEvent(ps, "success", "Salvaged "+der.Name+"!")
+					w.saveSalvageLocked(ps)
 				}
 			}
 			return
@@ -1587,11 +1596,18 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					inst.State.Wrecks = append(inst.State.Wrecks[:i], inst.State.Wrecks[i+1:]...)
 				}
 				p.Order = catalog.ShipOrder{Type: "IDLE"}
+				w.saveSalvageLocked(ps)
 			}
 			return
 		}
 		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	}
+}
+
+// saveSalvageLocked saves a hold and the system it was filled from together, so that no crash doubles the goods.
+func (w *World) saveSalvageLocked(ps *PlayerSession) {
+	w.saveSystemDeltaLocked(context.Background(), ps.CurrentSystemID)
+	w.savePlayerLocked(context.Background(), ps)
 }
 
 // mineAsteroidLocked moves up to units of ore into the hold, and reports whether that
