@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Next is item 2, expeditions with crew.
+**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Item 4, [the look of cities](plans/colonisation.md#how-towns-are-drawn), is built too, and waits for Jack to try it on a phone. Item 2, expeditions with crew, is being built.
 
 ## Open work
 
