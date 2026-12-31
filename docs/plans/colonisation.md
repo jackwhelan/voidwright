@@ -85,7 +85,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **3. The ground, drawn** (built) | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** (built) | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** (begun) | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
-| **6. NPC colonies** ([placed](npcs.md#npc-colonies), no trade yet) | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
+| **6. NPC colonies** ([placed, and trading supplies](npcs.md#npc-colonies)) | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |

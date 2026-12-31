@@ -111,6 +111,7 @@ export function newGameSnapshot(worldSeed: number): SimStateSnapshot {
     statsTracker: { systemsCharted: 0, gulfsCrossed: 0, dronesDestroyed: 0, relicsRecovered: 0, totalCreditsEarned: 0, oreMined: 0 },
     warehouses: {},
     exchangeAllowance: RULES.market.allowanceMax,
+    npcTradePaid: 0,
     allowanceMax: RULES.market.allowanceMax,
     allowancePerHour: RULES.market.allowancePerHour,
     fleetLimit: RULES.fleet.baseLimit,

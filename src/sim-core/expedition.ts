@@ -42,8 +42,8 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
-  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, and people. */
-  towns?: { hex: number; stage: number; name?: string; owner?: string; people?: number }[];
+  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. */
+  towns?: { hex: number; stage: number; name?: string; owner?: string; people?: number; sells?: boolean }[];
 }
 export interface SurfaceSettlement {
   hex: number;

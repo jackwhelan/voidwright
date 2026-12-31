@@ -193,6 +193,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonies[op.SystemID].name, owner.Callsign, int(op.Population)
+					town.Sells = w.sellsSupplies(op.SystemID)
 				}
 				info.Towns = append(info.Towns, town)
 			}

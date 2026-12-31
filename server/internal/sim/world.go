@@ -46,7 +46,8 @@ type PlayerSession struct {
 	Dirty             bool
 	Warehouses        map[string]map[catalog.ResourceID]int // system ID -> goods
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
-	UpkeepAccum       float64                               // seconds since AI ships were last paid for
+	NPCTrade          npcTrade
+	UpkeepAccum       float64 // seconds since AI ships were last paid for
 	FleetUnpaid       bool
 	HoldingsAccum     float64 // seconds since colonies and outposts were last paid for
 	HoldingsUnpaid    bool
@@ -380,6 +381,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.ExchangeAllowance != nil {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
+				ps.NPCTrade = saved.NPCTrade
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 			}
@@ -425,6 +427,7 @@ type persistedPlayerState struct {
 	NextFleetID       int                                   `json:"nextFleetId"`
 	Warehouses        map[string]map[catalog.ResourceID]int `json:"warehouses,omitempty"`
 	ExchangeAllowance *float64                              `json:"exchangeAllowance,omitempty"` // nil in saves from before allowances
+	NPCTrade          npcTrade                              `json:"npcTrade,omitzero"`
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
@@ -652,6 +655,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		NextFleetID:       ps.NextFleetID,
 		Warehouses:        ps.Warehouses,
 		ExchangeAllowance: &ps.ExchangeAllowance,
+		NPCTrade:          ps.NPCTrade,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
 		HoldingsAccum:     ps.HoldingsAccum,

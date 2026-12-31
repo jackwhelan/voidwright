@@ -25,6 +25,12 @@ type npcData struct {
 		Share float64 `json:"share"` // of the systems in a zone, from the Core outwards, that have a colony
 		Town  float64 `json:"town"`  // the chance that it is a Town, and not a Settlement
 	} `json:"colonies"`
+	Trade struct {
+		CreditsPerDay float64 `json:"creditsPerDay"` // what all NPC colonies together pay one pilot in a day
+		PaysMost      float64 `json:"paysMost"`      // for a supply, as a share of its value: with the first credit
+		PaysLeast     float64 `json:"paysLeast"`     // and with the last one of the day
+		SellsAt       float64 `json:"sellsAt"`
+	} `json:"trade"`
 	ColonyPeople   [][2]int `json:"colonyPeople"` // the fewest and most, by stage
 	TollByHazard   []int64  `json:"tollByHazard"`
 	StationDefence []struct {
@@ -58,6 +64,10 @@ func validateNPCs() error {
 		if n[0] <= 0 || n[1] < n[0] || float64(n[1]) > Town.Stages[stage].People {
 			return fmt.Errorf("NPC colonies of stage %d cannot have %d to %d people", stage, n[0], n[1])
 		}
+	}
+	// Whoever buys supplies here must not gain by selling them back.
+	if t := NPCs.Trade; t.CreditsPerDay <= 0 || t.PaysLeast <= 0 || t.PaysMost < t.PaysLeast || t.SellsAt <= t.PaysMost {
+		return fmt.Errorf("NPC colonies need a daily limit, and must sell for more than they pay")
 	}
 	if len(NPCs.TollByHazard) != hazardLevels || len(NPCs.StationDefence) != hazardLevels {
 		return fmt.Errorf("NPC tolls and defences need %d hazard levels", hazardLevels)

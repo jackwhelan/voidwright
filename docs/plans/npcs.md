@@ -97,16 +97,21 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - Medicine and luxuries are never sold by NPCs, so those must come from players.
 - They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
 
-**As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. Nothing trades with them and they never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
+**As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. They [trade supplies](#npc-colonies), and otherwise never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
 
 - **Core has 3, not 4**, as Cradle Prime itself is left free for players.
 - **The Free Settlers run those in the Deep Void**, as the Deepway Company is about relays.
 - **Wards are left out**, as they are not in the game yet. A Storm Shield of level 3 is the most.
 - **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
+- **No stores.** They buy whatever a pilot brings, up to the daily limit, and what they pay falls with what that pilot sold that day, not with how full they are. So nobody can fill a colony before others come, and there is nothing to save. They can't run short of anything yet.
+- **The daily limit also counts towards the exchange's allowance.** The plan wanted it to move with the allowance. This way trade with colonies can never let in more new credits than the exchange already could.
+- **They don't sell ore.**
 - **Their turrets shoot drones**, and leave a wreck only if a pilot helped.
 - In a world that was already played, one keeps 6 hexes from every colony there, or takes the next best place.
 
-Left: buying and selling with the daily limit, growth and neglect, weekly deliveries, signs on the map, and the colonies of deleted players.
+In the [simulator](simulator.md), as an upper bound, 10 pilots were given the full 2,500 cr on each day they played, for nothing. Over 4 runs of 30 days, credits grew by between -5 and 1% in the last week, where 4 runs without it gave between 0 and 26%, because the automatic allowance shrank to make up for it. It was 15 to 16% of all new credits, within the 20% this page allows. Real pilots will get less, as they must make and carry the goods.
+
+Left: growth and neglect, weekly deliveries, signs on the map, and the colonies of deleted players.
 
 ## NPC relays
 

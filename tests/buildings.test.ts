@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { getFood, moraleFromNeeds, needs, tryTown, BUILDINGS_BY_ID } from '../src/sim-core/buildings';
+import { colonySells, getFood, moraleFromNeeds, priceColonySale, needs, tryTown, BUILDINGS_BY_ID } from '../src/sim-core/buildings';
 import type { SurfaceView } from '../src/sim-core/expedition';
 import type { OutpostState } from '../src/sim-core/types';
 
@@ -28,4 +28,11 @@ it('knows what people need, and what a farm grows on good ground', () => {
   const ground = { ...v, tiles: `${'p'.repeat(54)}w${'p'.repeat(105)}`, features: { 70: { fertile: true } } } as unknown as SurfaceView;
   expect(getFood(BUILDINGS_BY_ID.farm, 2, ground, 100)).toBe(3.5);
   expect(getFood(BUILDINGS_BY_ID.farm, 2, ground, 71)).toBe(3.5 * 1.75); // beside fertile soil and the water above
+});
+
+it('prices trade with NPC colonies as the server does', () => {
+  expect(priceColonySale(208, 8, 1000, 9000)).toEqual({ sold: 7, total: 1459 }); // as in npc_trade_test.go
+  expect(priceColonySale(208, 8, 2500, 9000).sold).toBe(0);
+  expect(priceColonySale(208, 8, 0, 100).sold).toBe(0);
+  expect(colonySells(25)).toBe(50);
 });

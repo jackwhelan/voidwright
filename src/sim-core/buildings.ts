@@ -1,5 +1,6 @@
 /** What the build screen shows before you build. The rules are in server/internal/planet/town.go. */
 import data from '../../server/internal/catalog/data/buildings.json';
+import npcs from '../../server/internal/catalog/data/npcs.json';
 import { RESOURCES } from './catalog';
 import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
 import type { SurfaceView } from './expedition';
@@ -112,3 +113,22 @@ export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: nu
 
 /** The share of jobs that people fill, from 0 to 1. */
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);
+
+/** What NPC colonies buy and sell supplies for. */
+export const NPC_TRADE = npcs.trade;
+
+export const colonySells = (value: number): number => Math.ceil(value * NPC_TRADE.sellsAt);
+
+/** Prices supplies sold to an NPC colony one by one, as `colonyPays` in Go does. */
+export function priceColonySale(value: number, units: number, paid: number, allowance: number): { sold: number; total: number } {
+  const t = NPC_TRADE;
+  const left = Math.max(0, Math.min(t.creditsPerDay - paid, allowance));
+  let sold = 0;
+  let sum = 0;
+  for (; sold < units; sold++) {
+    const price = value * (t.paysMost - ((t.paysMost - t.paysLeast) * (paid + sum)) / t.creditsPerDay);
+    if (sum + price > left) break;
+    sum += price;
+  }
+  return { sold, total: Math.floor(sum) };
+}

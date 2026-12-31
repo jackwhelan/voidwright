@@ -16,7 +16,7 @@ Dock at any station with a market and open the **Market** tab.
 
 ### Your allowance
 
-The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it.
+The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it. What [colonies run by the game](colonies.md#colonies-that-are-already-there) pay you for supplies does count.
 
 **In multiplayer these amounts change.** Once a day the server compares the credits each active player holds, on average, with a week earlier:
 

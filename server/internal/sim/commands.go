@@ -216,7 +216,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,
-		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
+		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),
@@ -586,6 +586,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Planet not found in current system."}
 	case "PLACE_BUILDING", "UPGRADE_BUILDING", "MOVE_BUILDING", "REMOVE_BUILDING", "BUILD_ROAD", "ADVANCE_STAGE":
 		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
+			return err
+		}
+	case "SELL_TO_COLONY", "BUY_FROM_COLONY":
+		if err := w.colonyTradeLocked(ps, head.Type == "SELL_TO_COLONY", raw); err != nil {
 			return err
 		}
 	case "SUPPLY_COLONY":

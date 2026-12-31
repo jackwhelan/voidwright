@@ -369,6 +369,7 @@ type TownLights struct {
 	Name   string `json:"name,omitempty"`
 	Owner  string `json:"owner,omitempty"`
 	People int    `json:"people,omitempty"`
+	Sells  bool   `json:"sells,omitempty"` // it sells supplies, and does not only buy them
 }
 
 type Deposit struct {

@@ -13,6 +13,7 @@
     { "share": 0.002, "town": 0 }
   ],
   "colonyPeople": [[80, 100], [150, 450], [800, 1400]],
+  "trade": { "creditsPerDay": 2500, "paysMost": 1.2, "paysLeast": 0.9, "sellsAt": 2 },
   "tollByHazard": [40, 40, 90, 90, 200, 200],
   "stationDefence": [
     { "shields": 0, "turrets": 0 },
