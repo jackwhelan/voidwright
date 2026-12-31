@@ -3,6 +3,7 @@ import { getStationChoice, newAmountState } from '../src/client-view/goods-move'
 import { renderMarketTabHtml } from '../src/client-view/market-ui';
 import { offerJob, renderWorkshopHtml } from '../src/client-view/workshop-ui';
 import { MODULES, RESOURCES } from '../src/sim-core/catalog';
+import { pricePurchase } from '../src/sim-core/exchange';
 import { generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { RECIPE_LIST } from '../src/sim-core/production';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -69,25 +70,38 @@ describe('workshop', () => {
   });
 });
 
-describe('moving goods between hold and warehouse', () => {
+describe('trading and moving goods at a station', () => {
+  const base = docked({ ferrite: 7 }, []);
+  const snap = { ...base, warehouses: { [base.currentSystemId]: { ferrite: 40 } } };
+  const choice = (of: SimStateSnapshot, hasMarket = true) => getStationChoice(of, 'ferrite', hasMarket).actions;
+
   it('takes any whole amount that is there and fits', () => {
-    const base = docked({ ferrite: 7 }, []);
-    const snap = { ...base, warehouses: { [base.currentSystemId]: { ferrite: 40 } } };
-    const most = (of: SimStateSnapshot, hasMarket = true) => Object.fromEntries(getStationChoice(of, 'ferrite', hasMarket).actions.map((a) => [a.id, a.most]));
-    expect(most(snap)).toEqual({ sell: 7, 'sell-stored': 40, store: 7, load: 40 });
-    expect(most({ ...snap, cargoUsed: snap.stats.cargoCapacity, exchangeAllowance: 0 })).toEqual({ sell: 0, 'sell-stored': 0, store: 7, load: 0 });
+    const most = (of: SimStateSnapshot, hasMarket = true) => Object.fromEntries(choice(of, hasMarket).map((a) => [a.id, a.most]));
+    const fits = Math.floor(snap.stats.cargoCapacity / RESOURCES.ferrite.volumePerUnit);
+    expect(most({ ...snap, cargoUsed: 0 })).toEqual({ sell: 47, buy: fits, store: 7, load: 40 });
+    expect(most({ ...snap, cargoUsed: snap.stats.cargoCapacity, exchangeAllowance: 0 })).toEqual({ sell: 0, buy: 0, store: 7, load: 0 });
     expect(most(snap, false)).toEqual({ load: 40 });
-    const html = (amount: string) => renderMarketTabHtml(snap, { open: 'ferrite', amount });
-    expect(html('8')).toContain('data-amount-go="store" disabled');
-    expect(html('8')).not.toContain('data-amount-go="load" disabled');
-    for (const bad of ['', '0', '-2', '1.5']) expect(html(bad)).toContain('data-amount-go="load" disabled');
   });
-  it('offers the amount only for the good that was picked', () => {
-    const snap = docked({ ferrite: 7, silicate: 2 }, []);
+  it('buys no more than the credits allow', () => {
+    const { multiplier } = snap.activeMarketPrices.ferrite!;
+    const poor = { ...snap, cargoUsed: 0, player: { ...snap.player, credits: pricePurchase('ferrite', multiplier, 4).credits } };
+    expect(choice(poor).find((a) => a.id === 'buy')!.most).toBe(4);
+  });
+  it('sells from the hold before the warehouse', () => {
+    const sell = choice(snap).find((a) => a.id === 'sell')!;
+    expect(sell.start).toBe(7);
+    expect(sell.commands(5)).toEqual([{ type: 'SELL_CARGO', resourceId: 'ferrite', from: 'hold', units: 5 }]);
+    expect(sell.commands(10)).toEqual([
+      { type: 'SELL_CARGO', resourceId: 'ferrite', from: 'hold', units: 7 },
+      { type: 'SELL_CARGO', resourceId: 'ferrite', from: 'warehouse', units: 3 },
+    ]);
+  });
+  it('opens one good at a time and refuses other amounts', () => {
     expect(renderMarketTabHtml(snap, newAmountState())).not.toContain('data-amount-panel');
-    const html = renderMarketTabHtml(snap, { open: 'ferrite', amount: '5' });
-    expect(html).toContain('data-amount-panel="ferrite"');
-    expect(html).not.toContain('data-amount-panel="silicate"');
-    expect(html).toContain('Store 5');
+    const html = (amount: string | null) => renderMarketTabHtml(snap, { open: 'ferrite', action: 'store', amount });
+    expect(html(null).match(/data-amount-panel/g)).toHaveLength(1);
+    expect(html(null)).toContain('>Store 7<');
+    expect(html('3')).toContain('>Store 3<');
+    for (const bad of ['', '0', '-2', '1.5', '8']) expect(html(bad)).toContain('data-amount-go="store" disabled');
   });
 });

@@ -45,8 +45,8 @@ import {
 } from '../sim-core/planets';
 import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { amountButtonHtml, amountChooserHtml, bindAmountEvents, newAmountState, type AmountChoice } from './goods-move';
-import { keepFocus, keepInputs } from './forms';
+import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountAction, type AmountChoice } from './goods-move';
+import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { darkness, Ground, isUnexplored } from './art/ground';
@@ -183,13 +183,13 @@ export class PlanetScreen {
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
-      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open,
+      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
     ]);
-    if (key === this.lastKey) return;
+    if (key === this.lastKey || isPicking(this.el('planet-panel'))) return;
     this.lastKey = key;
     const rover = this.rover(snap);
     const map = rover?.vault ?? view;
@@ -315,15 +315,6 @@ export class PlanetScreen {
         if (op && this.confirmRemove === this.selected) this.dispatch({ type: 'REMOVE_BUILDING', outpostId: op.id, hex: this.selected });
         this.confirmRemove = this.confirmRemove === this.selected ? -1 : this.selected;
         break;
-      case 'sell':
-        this.dispatch({ type: 'SELL_TO_COLONY', planetId: id, resourceId: a as ResourceId });
-        break;
-      case 'buy':
-        this.dispatch({ type: 'BUY_FROM_COLONY', planetId: id, resourceId: a as ResourceId, units: Number(b) });
-        break;
-      case 'supply':
-        if (op) this.dispatch({ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId: a as ResourceId });
-        break;
       case 'grow':
         if (op) this.dispatch({ type: 'ADVANCE_STAGE', outpostId: op.id });
         break;
@@ -419,7 +410,7 @@ export class PlanetScreen {
     if (!town) return '';
     const paid = snap.npcTradePaid ?? 0;
     const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - paid, snap.exchangeAllowance));
-    const { cargo, credits } = snap.player;
+    const { cargo } = snap.player;
     const rows = TOWN.needs.map((n) => {
       const res = RESOURCES[n.id as ResourceId];
       const hold = cargo[res.id] ?? 0;
@@ -428,9 +419,8 @@ export class PlanetScreen {
       const sale = priceColonySale(res.basePrice, hold, paid, snap.exchangeAllowance);
       const cost = colonySells(res.basePrice);
       const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
-      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div><div class="vw-btn-row">${
-        wanted && sale.sold ? btn(`sell:${res.id}`, `Sell ${sale.sold}`, 'accent') + amountButtonHtml(`sell:${res.id}`, this.amount) : ''
-      }${town.sells ? [1, 10].map((k) => btn(`buy:${res.id}:${k}`, `Buy ${k}`, 'ghost', credits < cost * k)).join('') : ''}</div></div>${wanted && sale.sold ? this.amountHtml(snap, `sell:${res.id}`) : ''}`;
+      const { button, chooser } = this.amountParts(snap, `trade:${res.id}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
+      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
     return `<div class="vw-card"><div class="vw-card-title">Trade with ${escapeHtml(town.name!)}</div>
       <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>${rows}</div>`;
@@ -503,35 +493,50 @@ export class PlanetScreen {
       <div class="vw-btn-row">${btn('town', 'Go to the Hub')}${btn('map', 'Whole planet')}</div></div>`;
   }
 
-  /** What a chosen amount of a supply can be used for: `sell` to the NPC colony here, or `supply` to one's own. */
+  /** What can be done with a supply here: `trade` it with the NPC colony, or `supply` one's own. */
   private amountChoice(snap: SimStateSnapshot, key: string): AmountChoice | null {
     const planetId = this.planetId;
-    const [act, id] = key.split(':');
+    const [kind, id] = key.split(':');
     const resourceId = id as ResourceId;
     const res = RESOURCES[resourceId];
     const hold = snap.player.cargo[resourceId] ?? 0;
     if (!planetId) return null;
-    if (act === 'supply') {
+    if (kind === 'supply') {
       const op = snap.outposts.find((o) => o.planetId === planetId);
       if (!op) return null;
-      return {
-        name: res.name,
-        note: `You have ${hold} in your hold. If not all of it fits, the rest stays there.`,
-        actions: [{ id: 'supply', most: hold, label: (n) => (n < 1 ? 'Unload' : `Unload ${n}`), command: (units) => ({ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId, units }) }],
-      };
+      const note = 'If not all of it fits, the rest stays in your hold.';
+      return { name: res.name, actions: [{ id: 'supply', name: 'Unload', most: hold, start: hold, note, commands: (units) => [{ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId, units }] }] };
     }
+    const town = snap.planetInfo?.[planetId]?.towns?.find((t) => t.name);
+    if (!town) return null;
+    const actions: AmountAction[] = [];
     const price = (n: number) => priceColonySale(res.basePrice, n, snap.npcTradePaid ?? 0, snap.exchangeAllowance);
     const most = price(hold).sold;
-    return {
-      name: res.name,
-      note: `At most: sell ${most}.`,
-      actions: [{ id: 'sell', most, label: (n) => (n < 1 ? 'Sell' : n > most ? `Sell ${n}` : `Sell ${n} for ${price(n).total.toLocaleString()} cr`), command: (units) => ({ type: 'SELL_TO_COLONY', planetId, resourceId, units }) }],
-    };
+    if (most > 0 && TOWN.needs.some((n) => n.id === id && n.stage <= town.stage)) {
+      actions.push({ id: 'sell', name: 'Sell', most, start: most, worth: (n) => `for ${price(n).total.toLocaleString()} cr`, commands: (units) => [{ type: 'SELL_TO_COLONY', planetId, resourceId, units }] });
+    }
+    if (town.sells) {
+      const cost = colonySells(res.basePrice);
+      const fits = holdFits(snap, resourceId);
+      const can = Math.min(fits, Math.floor(snap.player.credits / cost));
+      actions.push({
+        id: 'buy', name: 'Buy', most: can, start: 1, worth: (n) => `for ${(cost * n).toLocaleString()} cr`,
+        note: can > 0 ? '' : fits === 0 ? 'Your hold is full.' : 'You need more credits.',
+        commands: (units) => [{ type: 'BUY_FROM_COLONY', planetId, resourceId, units }],
+      });
+    }
+    return { name: res.name, actions };
   }
 
-  private amountHtml(snap: SimStateSnapshot, key: string): string {
+  /** A button that opens the choice of an amount, and the choice itself for below the row. Both empty if there is nothing to do. */
+  private amountParts(snap: SimStateSnapshot, key: string, label: string): { button: string; chooser: string } {
     const choice = this.amountChoice(snap, key);
-    return choice ? amountChooserHtml(key, choice, this.amount, key.replace(':', '-')) : '';
+    if (!choice?.actions.length) return { button: '', chooser: '' };
+    const open = this.amount.open === key;
+    return {
+      button: `<button type="button" class="vw-btn vw-btn-xs vw-btn-${open ? 'ghost' : 'accent'}" ${amountOpener(key, this.amount)}>${open ? 'Close' : label}</button>`,
+      chooser: amountChooserHtml(key, choice, this.amount),
+    };
   }
 
   /** What people need, what there is of it, and what the ship could unload. */
@@ -543,8 +548,8 @@ export class PlanetScreen {
       const store = (op.storage[n.id] ?? 0) + (snap.warehouses[op.systemId]?.[n.id] ?? 0);
       const use = n.perHour - (n.id === 'food' ? farms : 0);
       const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : `none, ${shortText(op, n.id)}`;
-      const hold = snap.player.cargo[n.id] ?? 0;
-      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${here && hold > 0 ? `<div class="vw-btn-row">${btn(`supply:${n.id}`, `Unload ${hold}`, 'accent')}${amountButtonHtml(`supply:${n.id}`, this.amount)}</div>` : ''}</div>${here && hold > 0 ? this.amountHtml(snap, `supply:${n.id}`) : ''}`;
+      const { button, chooser } = here && (snap.player.cargo[n.id] ?? 0) > 0 ? this.amountParts(snap, `supply:${n.id}`, 'Unload') : { button: '', chooser: '' };
+      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
   }
 

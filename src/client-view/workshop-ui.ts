@@ -5,7 +5,7 @@ import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
 import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { moveButtonsHtml, moveChooserHtml, type AmountState } from './goods-move';
+import { amountChooserHtml, amountOpener, getStationChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
 
 export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
@@ -149,7 +149,9 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
 function storedHtml(snap: SimStateSnapshot, move: AmountState): string {
   const stored = snap.warehouses[snap.currentSystemId] ?? {};
   const rows = RESOURCE_IDS.filter((id) => (stored[id] ?? 0) > 0)
-    .map((id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<div class="vw-btn-row">${moveButtonsHtml(snap, id, move, false)}</div></div>${moveChooserHtml(snap, id, move, 'stored', false)}`)
+    .map(
+      (id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<button type="button" class="vw-btn vw-btn-xs ${move.open === id ? 'vw-btn-ghost' : 'vw-btn-accent'}" ${amountOpener(id, move)}>${move.open === id ? 'Close' : 'Load'}</button></div>${amountChooserHtml(id, getStationChoice(snap, id, false), move)}`,
+    )
     .join('');
   return rows && `<div class="vw-card" data-testid="workshop-stored"><div class="vw-card-title">Your warehouse here</div>${rows}</div>`;
 }

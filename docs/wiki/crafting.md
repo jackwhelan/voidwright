@@ -32,7 +32,7 @@ You can turn ore into parts, and parts into modules and ships. Tier II modules a
 
 You can use any public station. If its owner has set a market tax, you also pay them that share of the item's value.
 
-If a station has no market, finished goods are listed in its Workshop tab. Press **Load all** to take them, or **Amount** to take only some.
+If a station has no market, finished goods are listed in its Workshop tab. Press **Load** and choose how many to take.
 
 ## Refined goods
 

@@ -12,7 +12,9 @@ Dock at any station with a market and open the **Market** tab.
 - Prices drift back to normal within a few minutes.
 - Prices stay between 65% and 175% of the base price.
 
-**Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident. To sell only some of a good, press **Amount** beside it.
+**Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident.
+
+Each good is one line. Tap it to open it, pick **Sell**, **Buy**, **Store** or **Load**, set how many with the slider or type a number, then press the button below. If you have some in your hold and some in your warehouse, the hold is sold first.
 
 ### Your allowance
 
@@ -53,8 +55,7 @@ So take the dearer ores back to the Core. Ferrite, Silicate and Carbon fetch mor
 
 You have a private warehouse in every system with a market. Each holds **2,000 m³** (3,000 with Brokerage).
 
-- **Store all** moves a good from your hold into the warehouse, and **Load all** takes it out. If not all of it fits, the button says how much will move.
-- To move only some, press **Amount**, type a number or use the − and + buttons, then press **Store** or **Load** below it. You can sell part of what you have in the same way.
+- **Store** moves goods in from your hold, and **Load** takes them out.
 - Goods stay where they are. To move them, carry them or use an [AI hauler](fleet.md).
 - Your warehouse is safe when you lose your ship.
 - If the market closes, you get your goods back when you next visit, as far as they fit in your hold.
