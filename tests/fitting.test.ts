@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { newFittingState, pressFitting, renderFittingHtml, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
+import { newGameSnapshot } from '../src/sim-core/new-game';
+import { missingParts } from '../src/sim-core/ships';
+import type { HullId, PartPlace, Ship, SimStateSnapshot } from '../src/sim-core/types';
+
+const bare = (id: number, chassis: HullId): Ship => ({
+  id,
+  chassis,
+  core: {},
+  mounts: Array(HULLS[chassis].mounts).fill(''),
+  bays: Array(HULLS[chassis].bays).fill(''),
+});
+
+function flying(chassis: HullId, credits = 10_000): SimStateSnapshot {
+  const snap = newGameSnapshot(1);
+  snap.player.ships = [bare(1, chassis)];
+  snap.player.shipId = 1;
+  snap.player.parts = {};
+  snap.player.credits = credits;
+  return snap;
+}
+
+const mount = (index: number): PartPlace => ({ slot: 'mount', index });
+
+describe('the picture of the ship', () => {
+  it('has room for a finger on every slot of every ship, on a phone 360 pixels wide', () => {
+    for (const hull of HULL_LIST) {
+      const places: PartPlace[] = [
+        ...(['drive', 'shield', 'scanner'] as const).map((slot) => ({ slot, index: 0 })),
+        ...Array.from({ length: hull.mounts }, (_, index) => mount(index)),
+        ...Array.from({ length: hull.bays }, (_, index) => ({ slot: 'bay' as const, index })),
+      ];
+      const spots = places.map((at) => spotOf({ chassis: hull.id }, at).map((v) => v * YARD_SCALE));
+      spots.forEach(([x, y], i) => {
+        expect(Math.abs(y) + 23, hull.id).toBeLessThanOrEqual(160);
+        for (const [x2, y2] of spots.slice(i + 1)) expect(Math.max(Math.abs(x - x2), Math.abs(y - y2)), `${hull.id} ${i}`).toBeGreaterThanOrEqual(46);
+      });
+    }
+  });
+});
+
+describe('trying parts', () => {
+  it('changes nothing until everything is fitted at once', () => {
+    const snap = flying('kestrel');
+    snap.player.parts = { mining_t2: 1 };
+    const state = newFittingState();
+    for (const index of [0, 1]) {
+      state.picked = mount(index);
+      expect(pressFitting(snap, state, 'try', 'mining_t2')).toBeNull();
+    }
+    expect(snap.player.ships[0].mounts).toEqual(['', '', '']);
+    expect(missingParts(snap.player, state.trial!)).toEqual({ mining_t2: 1 });
+    const html = renderFittingHtml(snap, state, true);
+    expect(html).toContain('Buy &amp; Fit All · 2,000 cr'.replace('&amp;', '&'));
+    expect(pressFitting(snap, state, 'fit-all')).toEqual({ type: 'FIT_LAYOUT', shipId: 1, core: {}, mounts: ['mining_t2', 'mining_t2', ''], bays: ['', '', '', '', ''], buy: true });
+    expect(state.trial).toBeNull();
+  });
+
+  it('says why a layout cannot be fitted', () => {
+    const fit = (part: string, slot: PartPlace, credits: number, market: boolean) => {
+      const snap = flying('vesper', credits);
+      const state = { ...newFittingState(), picked: slot };
+      pressFitting(snap, state, 'try', part);
+      return /data-trial="fit" (disabled)?>([^<]*)</.exec(renderFittingHtml(snap, state, market))!.slice(1);
+    };
+    expect(fit('mining_t2', mount(0), 100, true)).toEqual(['disabled', 'Not enough credits']);
+    expect(fit('mining_t2', mount(0), 5000, false)).toEqual(['disabled', 'Buying needs a market']);
+    expect(fit('drive_t3', { slot: 'drive', index: 0 }, 1e6, true)).toEqual(['disabled', 'Some parts are not sold']);
+  });
+
+  it('forgets a layout once another ship is flown', () => {
+    const snap = flying('kestrel');
+    const state = { ...newFittingState(), picked: mount(0) };
+    pressFitting(snap, state, 'try', 'mining_t2');
+    snap.player.ships.push(bare(2, 'vesper'));
+    snap.player.shipId = 2;
+    expect(renderFittingHtml(snap, state, true)).not.toContain('data-testid="trial"');
+  });
+
+  it('says which other ship loses a part', () => {
+    const snap = flying('kestrel');
+    snap.player.ships.push({ ...bare(2, 'vesper'), mounts: ['mining_t3', ''] });
+    const state = { ...newFittingState(), picked: mount(0) };
+    pressFitting(snap, state, 'try', 'mining_t3');
+    const html = renderFittingHtml(snap, state, true);
+    expect(html).toContain('Resonance Siphon III from your Vesper Mk.I');
+    expect(html).toContain('>Fit All<');
+  });
+});
+
+describe('the suggested part', () => {
+  it('suits the ship, and is a spare if there is one', () => {
+    const on = (chassis: HullId, parts = {}, market = true) => {
+      const snap = flying(chassis);
+      snap.player.parts = parts;
+      return suggestedPart(snap.player, snap.player.ships[0], mount(0), market);
+    };
+    expect(on('kestrel')).toBe('mining_t2');
+    expect(on('aegis')).toBe('autocannon_t2');
+    expect(on('aegis', { lance_t1: 1 })).toBe('lance_t1');
+    expect(on('aegis', {}, false)).toBeNull();
+  });
+});

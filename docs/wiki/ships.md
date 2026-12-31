@@ -34,7 +34,7 @@ What each one is for:
 
 ## Slots
 
-Open the **Fitting** tab, tap a slot, and pick a part for it. The parts you own come with a **Fit** button.
+Open the **Fitting** tab to see your ship from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. Empty slots come with one **suggested** part.
 
 | Slot | Takes | How many |
 |---|---|---|
@@ -49,6 +49,14 @@ Open the **Fitting** tab, tap a slot, and pick a part for it. The parts you own 
 - A part on another of your ships has a **Move** button.
 - Changing parts needs a station with a market or a shipyard. Buying them needs a market.
 - If you take off a tank, fuel that no longer fits is gone.
+
+### Trying parts first
+
+Press **Try It** on any part, also one you do not own. Nothing is fitted or paid for yet. Try as many as you like, and the numbers show what your ship would become. A box lists what you still miss and what it costs:
+
+- **Fit All**, or **Buy & Fit All**, changes everything at once.
+- **Make in Workshop** opens the recipe of a part no shop sells. Your layout is still there when you come back, until you close the game or board another ship.
+- **Stop Trying** goes back to your ship as it is.
 
 ## Your ships
 

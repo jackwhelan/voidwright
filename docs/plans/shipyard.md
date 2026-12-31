@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which is proposed before wear. **Step 1 is built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which is proposed before wear. **Steps 1 and 2 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -144,7 +144,7 @@ Each step can be released alone.
 | Step | What is built, in order | Depends on | Tested by |
 |---|---|---|---|
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
-| **2. The shipyard screen** | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
+| **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
@@ -188,6 +188,25 @@ Each step can be released alone.
 | To a Meridian | 12 h | 12 h |
 
 So faster mining puts about a quarter more credits in the game, and the growth target of 5%, which was already missed, is missed by more. If that is too much, lower `repeatShares`. The planned answer is more to spend on, as with [everything else](README.md#the-automatic-allowance).
+
+## Step 2 in detail
+
+**Built, 31 December 2026**, in the station's Fitting tab. [The wiki](../wiki/ships.md#slots) says how it plays. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Zooming in where slots would touch | Not needed. At 150 pixels to a unit, the buttons are 46 pixels wide and none touch, on any of the four ships | A test checks this for a phone 360 pixels wide. Bigger ships will need zooming. |
+| Slot positions | In `PART_SPOTS` in `art/ship-hulls.ts`, not in `ships.json` | They must match the shapes drawn there, and the server has no use for them |
+| Order of slots | From bow to stern, port side first | Step 3 can draw each part in its real place |
+| Trying | Kept in the open game only. Fitted by one command, `FIT_LAYOUT`, which does all or nothing | Fitting one by one could stop halfway, or spill fuel while tanks change places. Step 5 can use the same command for saved builds. |
+| Parts no shop sells | Each has its own button to the Workshop | A job makes one kind of thing. Planning all of them in one job is left for later. |
+| Suggestion | The best spare, else the best one sold. A ship that mines better than it fights gets a laser first, others a weapon. | Few parts exist yet. Step 4 needs a better rule for bays. |
+
+**What is not there yet:** the picture shows every mount and bay filled, whatever is fitted. That is step 3. Only the ship being flown can be changed here.
+
+**Effect on the economy:** none in the simulator, by its design. No price, income or stat changed, and its scripted pilots do not use the screen, so it was not run again. Real pilots may buy parts sooner, which takes credits out, but lasers bought sooner also bring more in. The growth target is missed as before, see [step 1](#step-1-in-detail).
+
+**Where it is:** `src/client-view/fitting-ui.ts`, `fitLayoutLocked` in `server/internal/sim/fitting.go`, tests in `tests/fitting.test.ts`.
 
 ## Later: much bigger ships
 
