@@ -1,8 +1,10 @@
 package sim
 
 import (
+	"cmp"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -360,5 +362,66 @@ func TestSupplyAndCollect(t *testing.T) {
 	}
 	if op.Storage["life_support"] != 1 || op.Storage[ferrite] != 0 || ps.Player.Cargo["food"] != 20 {
 		t.Errorf("a camp keeps %v and hands over %v", op.Storage, ps.Player.Cargo)
+	}
+}
+
+// A finished city fits in its borders, feeds its people and has power and mines for all its places.
+func TestCity(t *testing.T) {
+	w, ps, op, s := town(t)
+	stages := catalog.Town.Stages
+	last := len(stages) - 1
+	for _, h := range planet.Within(*op.Hex, stages[last].Border, s.Width, s.Height) {
+		terrain := []byte(s.Terrain)
+		terrain[h] = 'p'
+		s.Terrain = string(terrain)
+		delete(s.Deposits, h)
+		delete(s.Fertile, h)
+	}
+	op.Stage, op.Population = last-1, stages[last-1].People
+	ps.Player.Credits = 1e6
+	ps.Warehouses[catalog.CoreHomeSystemID] = map[catalog.ResourceID]int{"heavy_frame": 20, "power_unit": 10}
+	op.Supplied = map[catalog.ResourceID]float64{"life_support": 1, "food": 1}
+	advance := func() *CmdError {
+		return w.Dispatch("p", []byte(`{"type":"ADVANCE_STAGE","outpostId":"outpost-1"}`))
+	}
+	if err := advance(); err == nil || !strings.Contains(err.Message, "Consumer Goods") {
+		t.Fatalf("became a city without Consumer Goods: %v", err)
+	}
+	op.Supplied["consumer_goods"] = 1
+	if err := advance(); err != nil || op.Stage != last || ps.Player.Credits != 1e6-stages[last].Credits || ps.Warehouses[catalog.CoreHomeSystemID]["heavy_frame"] != 0 {
+		t.Fatalf("%v, stage %d, %d cr", err, op.Stage, ps.Player.Credits)
+	}
+	if err := advance(); err == nil {
+		t.Error("grew past the last stage")
+	}
+
+	hexes := planet.Borders(op, s)
+	var kinds []string
+	for _, k := range []struct {
+		kind string
+		n    int
+	}{{"generator", 5}, {"habitat", 11}, {"farm", 9}, {"mine", 4}, {"clinic", 2}, {"park", 4}, {"warehouse", 1}} {
+		for range k.n {
+			kinds = append(kinds, k.kind)
+		}
+	}
+	slices.SortFunc(hexes, func(a, b int) int {
+		return cmp.Or(cmp.Compare(planet.Distance(*op.Hex, a, s.Width, true), planet.Distance(*op.Hex, b, s.Width, true)), cmp.Compare(a, b))
+	})
+	op.Buildings, op.Roads = nil, nil
+	for i, kind := range kinds {
+		hex := hexes[i+1] // the first is the Hub
+		if kind == "mine" {
+			s.Deposits[hex] = catalog.Deposit{ResourceID: ferrite, Size: 2}
+		}
+		op.Buildings = append(op.Buildings, catalog.Building{Hex: hex, Kind: kind, Level: 3})
+	}
+	if why := planet.TryTown(op, s); why != "" || len(kinds) != stages[last].Places {
+		t.Fatalf("%d of %d buildings: %s", len(kinds), stages[last].Places, why)
+	}
+	planet.Rebuild(op, s)
+	op.Population = stages[last].People
+	if eats := op.Population / 100 / 12; planet.PopulationCap(op) != op.Population || planet.Staffed(op) != 1 || op.Works.Food < eats {
+		t.Errorf("room for %v, %v of jobs filled, %v food for %v", planet.PopulationCap(op), planet.Staffed(op), op.Works.Food, eats)
 	}
 }

@@ -54,7 +54,7 @@ You need all of these:
 - At least 6 hexes to the nearest colony, yours or anyone else's
 - [Room near Cradle](#what-more-colonies-cost), if you already have a colony there
 
-Open the planet, tap a hex and press **Found colony**. The **Hub** stands there for good, so choose well. Look for these within 2 hexes, or 3 once it is a Town:
+Open the planet, tap a hex and press **Found colony**. The **Hub** stands there for good, so choose well. Look for these within 2 hexes, 3 once it is a Town, or 4 once it is a City:
 
 - **Ore deposits** that you can build on. A mine digs only what is under it, and a deposit of size 3 gives three times as much as one of size 1.
 - **A heat vent**, where a Generator makes half as much power again.
@@ -110,10 +110,20 @@ A mine digs 10% more for each mine beside it. The planet, morale and events toge
 | **Camp** | 100 | 4 | 1 | 2 hexes | Found it |
 | **Settlement** | 500 | 10 | 2 | 2 hexes | 2,000 cr |
 | **Town** | 1,500 | 20 | 3 | 3 hexes | 8,000 cr and 20 Hull Frames |
+| **City** | 5,000 | 36 | 4 | 4 hexes | 25,000 cr, 20 Heavy Frames and 10 Power Units |
 
-Press **Become a Settlement** or **Become a Town** once the colony is full for its stage. You need homes for that many people first. A Town on a planet with 1.8 g or more, or on a Volcanic World, also needs **Extreme Habitats** research.
+Press **Become a Settlement**, **Become a Town** or **Become a City** once the colony is full for its stage. You need homes for that many people first. A Town on a planet with 1.8 g or more, or on a Volcanic World, also needs **Extreme Habitats** research.
 
-**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster.
+**A City** is the last stage. When a full Town becomes one, it must have all three [supplies](#supplies). The frames and power units are [made](crafting.md) after Heavy Hull Yards and Fusion Assembly research, or bought from other pilots.
+
+A City fills up only if you plan its 36 places:
+
+- **Homes:** 11 Habitats of level 3 are enough for 5,000 people.
+- **Food:** 5,000 people eat about 42 an hour. That is 9 Farms of level 3 on plain ground, or fewer beside water or on fertile soil. Buying that much costs over 2,000 cr an hour.
+- **Power:** about 5 Generators of level 3.
+- That leaves room for 4 mines, Clinics, Parks, a Warehouse or a Lab.
+
+**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster, a City a web.
 
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 

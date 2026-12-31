@@ -7,14 +7,15 @@ import (
 
 // StageDef is how far a colony has grown. Each stage gives it more people, places and land.
 type StageDef struct {
-	ID      string             `json:"id"`
-	Name    string             `json:"name"`
-	People  float64            `json:"people"`
-	Places  int                `json:"places"` // buildings beside the Hub
-	Border  int                `json:"border"`
-	Mines   int                `json:"mines"`
-	Credits int64              `json:"credits"` // to reach it
-	Goods   map[ResourceID]int `json:"goods"`
+	ID       string             `json:"id"`
+	Name     string             `json:"name"`
+	People   float64            `json:"people"`
+	Places   int                `json:"places"` // buildings beside the Hub
+	Border   int                `json:"border"`
+	Mines    int                `json:"mines"`
+	Credits  int64              `json:"credits"` // to reach it
+	Goods    map[ResourceID]int `json:"goods"`
+	Supplied bool               `json:"supplied"` // only a colony that has every supply can become one
 }
 
 // BuildingDef lists what a building does at each of its levels.

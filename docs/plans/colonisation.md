@@ -134,7 +134,14 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 
 
 With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on average, against 6% in 20 runs without deliveries. In 28 runs where Mayors also bought what they lacked, half stayed at 8% or less, but four went up by 65 to 132%. Those Mayors no longer make supplies, so they sell more ore, and they end with little more than the balance they keep. Buying takes credits out of the game, but saves more of a Mayor's time than it costs. Now that people leave without supplies, 12 more runs gave 18% on average, from -1 to 60%, so the penalties change little for Mayors who buy. The target of 5% is still missed.
 
-**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, order groups for workers, and 18 events.
+**The City stage** has the plan's numbers: 5,000 people, 36 buildings, 4 mines, borders of 4 hexes, for 25,000 cr, 20 heavy frames and 10 power units. What differs:
+
+- **It wants the same three supplies as a Town.** Medicine and luxuries come with expeditions. To become a City, a Town must have all three at that moment, not for 12 hours.
+- **Food is the hard part.** A full City needs 9 of its 36 places for level 3 Farms on plain ground. A test builds one that feeds, powers and houses everyone.
+- **No Cities of NPCs**, which would change where things stand in worlds that exist.
+- **On the ground** a City looks like a bigger Town. Towers between the buildings are still to come.
+
+**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), order groups for workers, and 18 events.
 
 **Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports are still to come.
 
