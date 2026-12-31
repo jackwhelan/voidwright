@@ -1,6 +1,6 @@
 # Plan: planets
 
-[Back to colonisation](colonisation.md). Steps 3, 4, 7 and 9 of phase 6. **Not built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 3, 4, 7 and 9 of phase 6. **Steps 3 and 4 are built** ([what differs](colonisation.md#build-order)), and the rest is not. Numbers are proposals, except where marked as decided.
 
 ## Sizes
 
@@ -50,7 +50,7 @@ Decided: a richer hex map, drawn by the engine the game has. No image files and 
 
 - **Terrain** is drawn as land, not coloured tiles. Neighbouring hexes blend, mountains cast shadows, water moves slowly. The hex grid shows only while you are choosing a hex.
 - **How:** the graphics chip draws each terrain in 6 variants for a planet's colours, once. The map copies them, as ships are copied today. Only hexes in view are drawn, about 150 on a phone.
-- **Far zoom** swaps to one picture for each region, so a whole giant is 18 pictures.
+- **Far zoom** swaps to one picture for each region, so a whole giant is 18 pictures. (Built more simply: plain colours, hex by hex.)
 - **Day and night** cross the map once every 20 real minutes, worked out from the clock, so every player sees the same. Tidal Arid worlds keep a fixed line. It is for looks only.
 - **Weather** follows the planet: dust, snow, rain, ash. Storm events show a real storm over the colony.
 - **Buildings** are models with 3 levels each, lit at night. Towns gain streets, and cities gain towers between the buildings.
@@ -113,7 +113,7 @@ Decided: only rare worlds have one, about 1 planet in 12. Three designs for each
 
 **Step 3 (built):** terrain pictures, blending, day and night, weather, quality levels, on today's maps.
 
-**Step 4**
+**Step 4 (built):**
 
 1. The two slow loops, and sending changes only.
 2. Sizes and regions, with a picture of 50 planets to check by eye.

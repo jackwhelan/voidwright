@@ -83,7 +83,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **1. Groundwork** (built) | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
 | **2. NPC owner** (built) | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** (built) | Terrain, weather, day and night on today's maps. | – | Medium |
-| **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
+| **4. The new world** (built) | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
 | **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
@@ -97,9 +97,22 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 
 **How step 2 was built** differs in one way: a station keeps its ID when the Free Settlers take it over. The ID is only a counter and says nothing about its first owner, and pilots docked there or making things there stay where they are. Numbers and names are in `npcs.json`.
 
-**How step 3 was built:** as [planned](planets.md#how-the-ground-looks), in `src/client-view/art/ground.ts`, for today's maps. The far zoom, with one picture for each region, comes with the bigger maps of step 4. The high level's moving shadows are those of clouds.
+**How step 3 was built:** as [planned](planets.md#how-the-ground-looks), in `src/client-view/art/ground.ts`, for today's maps. The far zoom, with one picture for each region, was not needed for the bigger maps of step 4: a whole giant is drawn hex by hex in plain colours, at 23 frames a second even without a graphics chip. The high level's moving shadows are those of clouds.
 
-**Step 4 so far:** the NPC relays, and two slow loops of the server that bigger maps would have made worse. Hexes near a point are found without looking at the whole map, and the ground of a planet leaves memory 10 minutes after anyone looked at it. A server tick with 20,000 running colonies takes 5 ms at the 99th percentile (`BenchmarkColonies`). Still to come: sizes, regions, buildings on hexes, stages and borders. They need `MAP_VERSION` raised, so they belong in one release.
+**How step 4 was built:** the NPC relays and two faster server loops came first, in releases of their own. Hexes near a point are found without looking at the whole map, and the ground of a planet leaves memory 10 minutes after anyone looked at it. The rest came in one release that raised `MAP_VERSION` to 3: planet sizes and regions, buildings on hexes, stages up to Town, borders and Extreme Habitats. Numbers follow [the plan](living-colonies.md#buildings) and are in `buildings.json` and `planets.json`. Claude chose these where the plan was silent or could not be followed yet:
+
+- **Left for later:** Farm (step 5, with food), Factory (it needs a place to work in), Market Hall and Spaceport (steps 5 and 7), work orders, and [land kept for first colonies](expansion.md).
+- **Stages need only people** until there are supplies. The plan also asks for 12 hours with all needs met.
+- **Morale rests at 40** plus parks, clinics and homes in good places, 25 at most. The plan's target of 45 plus needs comes with supplies.
+- **Contested land** goes to the nearer Hub, and at equal distance to whoever builds first. The plan gave it to whoever grew first.
+- **Outposts dig far less**: 20, 5 or 1.5 an hour of a common, uncommon or rare ore, where it was 153 of any. Upgrades add half as much as before. A full one stays below one good mine, as planned.
+- **Wages are 4 cr an hour for each 100 people**, less 1 cr for each building level.
+- **Founding on an upgraded outpost** pays half of its upgrades back.
+- **Closed-Loop Colony Domes also needs Component Assembly**, because nothing can be built without plate and circuitry. In the simulator, pilots without it had an empty camp for days.
+- **A founder sees all ground** the colony may ever build on, without scanning it.
+- **Building needs a visit** to the system, because goods come from your hold and stores there.
+
+In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credits grew by 37, 22 and 12% in the last week, against 16, 29 and 26% before. Both are far from the 5% target, and about equal on average. Colonies paid about 11,000 cr in wages where they had paid 175,000. A camp became a full town in 15 to 20 days for simulated pilots who come once a day, and in under 4 days if it never lacks anything. The City stage of step 5 comes after that, so two weeks from camp to city is not met for such pilots yet.
 
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 

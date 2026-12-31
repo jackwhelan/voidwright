@@ -72,7 +72,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 #### Planets
 Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server answers with `surface`, and then sends `surface_change` after every change to it. Send it again to get the whole `surface` once more.
-- `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over sector 0–2. The ship must be near the planet, unless its owner has researched Survey Probes.
+- `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over region `sector`, an index into `surface.regions`. The ship must be near the planet, unless its owner has researched Survey Probes.
 - `START_EXPEDITION { planetId, hex }`, `MOVE_ROVER { hex }` (one step), `END_EXPEDITION` (keeps the haul only at the landing hex)
 - `RESOLVE_SITE { choice }`: `-1` leaves the site alone. For a vault, `0` enters it.
 - `VAULT_ACTION { action, hex? }`: `move`, `power`, `wait` or `leave`
@@ -98,10 +98,12 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `RECALL_FLEET_SHIP { shipId }`: works from any system and in transit. The AI ship's `state` is `recalled` while it flies home and `parked` once it waits there. `REASSIGN_FLEET_SHIP` puts it back to work.
 - `DECOMMISSION_FLEET_SHIP { shipId, take? }`: only for a `parked` ship in the player's current system. `take` maps resource ids to units moved into the hold; the rest of the ship's cargo is lost. Refused as a whole with `CARGO_FULL` if that does not fit.
 - `FIELD_REPAIR {}`: patches the hull with Ferrite from the hold, away from drones and hazards.
-- `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
+- `FOUND_SETTLEMENT { outpostId, hex }`: turns an outpost into a colony with its Hub on that hex.
+- `PLACE_BUILDING { outpostId, kind, hex }`, `UPGRADE_BUILDING { outpostId, hex }`, `MOVE_BUILDING { outpostId, hex, to }`, `REMOVE_BUILDING { outpostId, hex }` (also a road), `BUILD_ROAD { outpostId, hex }` and `ADVANCE_STAGE { outpostId }` change a colony in the player's system. The kinds are in `buildings.json`. Goods come from the hold and the player's stores in the system. A command that would cut buildings off, or use more power than there is, is refused with `FORBIDDEN` and changes nothing.
+- `surface` has `regions` (`{ kind, name }`, `kind` empty on planets too small to have any) and `regionOf`, a letter for each hex from `a`, once the planet has been scanned. Each of its settlements has `stage`, `buildings` (`{ hex, kind, level }`) and `roads`.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
 
-`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system, `expedition` and `holdings` (`{ administration, nextColony, outposts, unpaid, noRoom? }`: credits an hour, and why no colony can be founded in this system). Colonies carry `morale` and any `event` waiting for an answer.
+`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system, `expedition` and `holdings` (`{ administration, nextColony, outposts, unpaid, noRoom? }`: credits an hour, and why no colony can be founded in this system). Colonies carry `stage` (0 camp, 1 settlement, 2 town), `buildings`, `roads`, `works` (what the buildings add up to: `homes`, `jobs`, `powerMade`, `powerUsed`, `mines` in units an hour with everyone at work, `data`, `morale`, `hazard`), `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
 `AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.

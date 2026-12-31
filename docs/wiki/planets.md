@@ -6,7 +6,7 @@ Every planet has its own hex map. Scan it from orbit, land a rover, and bring ba
 
 Fly within 220 units of the planet and press **Scan the planet**. This rough scan shows land, high ground and liquid.
 
-Then you get **3 close scans**. Each covers one third of the planet and one subject:
+Then you get a few **close scans**. Each covers one region of the planet and one subject:
 
 | Scan | Shows |
 |---|---|
@@ -14,7 +14,33 @@ Then you get **3 close scans**. Each covers one third of the planet and one subj
 | Minerals | Ore deposits |
 | Signals | Places worth visiting |
 
-Each close scan also gives 3 Survey Data. Scans refill, and sites move, every **3 days**. Survey Probes research adds 2 scans and removes the need to fly close.
+Each close scan also gives 3 Survey Data. You get 3 on small and medium planets, 5 on large ones and 8 on giants. Scans refill, and sites move, every **3 days**. Survey Probes research adds 2 scans and removes the need to fly close.
+
+### Sizes and regions
+
+| Size | Map | Regions | Close scans |
+|---|---|---|---|
+| Tiny | 16 × 10 hexes | 1 | 3 |
+| Small | 20 × 13 | 1 | 3 |
+| Medium | 26 × 16 | 2 | 3 |
+| Large | 52 × 32 | 8 | 5 |
+| Giant | 78 × 48 | 18 | 8 |
+
+The planet's size is shown before you scan it. Medium planets and bigger ones are split into regions, each with a name and a character:
+
+| Region | What it is like |
+|---|---|
+| **Highlands** | Mountains and hills, with many deposits, some of them large |
+| **Lowlands** | Open ground with fertile soil and few deposits. Good to build on |
+| **Sea** | Mostly liquid, with some deposits along its coasts |
+| **Badlands** | Broken ground, with twice as many sites as most regions |
+| **Rift** | Heat vents, and some deposits |
+| **Wilds** | Thick forest, and little flat ground |
+| **Calm Belt** (Gas Dwarfs) | Still air, good to build in |
+| **Storm Belt** (Gas Dwarfs) | Storm walls, with many deposits, some of them large |
+| **Deep Well** (Gas Dwarfs) | Heat vents, and many sites |
+
+Zoom out to see the names of the regions. Pick one from the list under **Close scans** to go there.
 
 ## 2. Land
 
@@ -104,7 +130,7 @@ Each planet has 1–3 traits. You can see the first. Find the others with terrai
 | Trait | Effect | Colony output, growth, building cost, wages |
 |---|---|---|
 | **Rich veins** | Mines produce 25% more. | 125%, 100%, 100%, 100% |
-| **Geothermal vents** | Heat vents dot the surface. A colony next to one refines more. | 100%, 100%, 100%, 100% |
+| **Geothermal vents** | Heat vents dot the surface. A [Generator](colonies.md#building) on one makes half as much power again. | 100%, 100%, 100%, 100% |
 | **Fertile basins** | Good soil. A colony next to it grows faster. | 100%, 100%, 100%, 100% |
 | **Magnetic storms** | Rovers carry 4 less power. More colony events. | 100%, 100%, 100%, 100% |
 | **Unstable crust** | Mines produce 15% more, with more colony events. | 115%, 100%, 100%, 100% |

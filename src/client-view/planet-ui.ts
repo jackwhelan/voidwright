@@ -265,7 +265,7 @@ export class PlanetScreen {
         break;
       case 'region':
         this.region = Number(a);
-        if (v) this.cam = { ...this.cam, ...this.middle(v, this.region) };
+        if (v) this.cam = { size: Math.max(16, this.cam.size), ...this.middle(v, this.region) };
         break;
       case 'town':
         if (v && op?.hex !== undefined) this.goTo(op.hex, v.width, Math.max(24, this.cam.size));
@@ -785,6 +785,7 @@ export class PlanetScreen {
     const { size } = this.cam;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; // no spikes around letters
     const each = (paint: (hex: number, x: number, y: number) => void) => {
       const left = this.cam.x - w / 2 / size - 1;
       const right = this.cam.x + w / 2 / size + 1;

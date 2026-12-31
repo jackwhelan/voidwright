@@ -240,7 +240,7 @@
     {
       "id": "geothermal",
       "name": "Geothermal vents",
-      "text": "Heat vents dot the surface. A colony next to one refines more.",
+      "text": "Heat vents dot the surface. A Generator on one makes half as much power again.",
       "weight": 12,
       "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
       "ventPercent": 7,

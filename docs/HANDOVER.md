@@ -18,7 +18,7 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
 
-The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
+The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. **The next update of the live server needs a [new world](DEPLOYMENT.md#starting-a-new-world)**, because planets have other sizes since 31 December 2026: every account, ship and colony on it starts again. Until someone does that, the new server refuses to start and leaves the old data alone. An old server and a new app don't fit together, so update both at once. Solo games start again when the app updates. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
 ## Open work
 
@@ -28,7 +28,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Nothing. |
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too, and so are [several guns](plans/shipyard.md#several-guns) and [bay parts](plans/shipyard.md#bay-parts) and [the Freighter](plans/shipyard.md#the-freighter) from step 4. Wards wait for production step 4. [Saved builds](plans/shipyard.md#step-5-in-detail), step 5, are built. Work goes on from there to the first frigates. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
-| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork), 2 (the NPC owner) and 3 (the ground drawn) are built, and the NPC relays of step 4. The fixed colony limit is gone: [each further colony costs more](plans/expansion.md#what-each-further-colony-costs). | The rest of step 4, the new world, then steps 5 to 10. Step 3 was not tried on a phone yet. |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order. Steps 1 to 4 are built: groundwork, the NPC owner, the ground drawn, NPC relays, [rising costs](plans/expansion.md#what-each-further-colony-costs) instead of a colony limit, and the new world with bigger planets and towns built hex by hex. [What was chosen and measured](plans/colonisation.md#build-order). | Steps 5 to 10, supplies first. Nobody has tried the drawn ground or the build screen on a real phone. |
 
 ## What comes next
 
@@ -72,6 +72,7 @@ Said by Jack, and not on the plan pages as such:
 
 Easily mistaken for decisions, but chosen by Claude:
 
+- Everything listed under [how step 4 was built](plans/colonisation.md#build-order): what outposts and mines dig, wages, morale, and who gets land between two colonies.
 - Colony upkeep, the rising price of further colonies, governor margins, and how long a neglected colony lasts. Jack decided only that these things exist and what they should achieve.
 - The names, classes and numbers of big ships, and the budget for ship research.
 - Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
