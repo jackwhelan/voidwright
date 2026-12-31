@@ -548,6 +548,10 @@ func parityTables(seed uint32) object {
 		mineable[string(z)] = ids
 		deploy = append(deploy, catalog.OutpostDeployCost(z))
 	}
+	var found []int64
+	for n := range 25 {
+		found = append(found, catalog.SettlementCost(80+n*3, 0.85, n, float64(n*83)))
+	}
 	jumps := [][3]int{}
 	for _, ly := range []float64{0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150} {
 		jumps = append(jumps, [3]int{
@@ -608,7 +612,7 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
-		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "mineable": mineable, "upgrades": upgrades,
+		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare,
 	}
 }

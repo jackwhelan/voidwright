@@ -28,7 +28,7 @@ See [where to find each kind of data](mining.md#research-data).
 |---|---|---|---|---|
 | **Deposit Analysis** | 1 | +10% mining speed | 20 Industrial | – |
 | **Autonomous Fleet Cores** | 2 | AI Miners and the Shipyard Bay | 60 Industrial | Deposit Analysis |
-| **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 2 more colonies | 160 Industrial | Autonomous Fleet Cores |
+| **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 15% less [administration](colonies.md#what-more-colonies-cost) | 160 Industrial | Autonomous Fleet Cores |
 | **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
 | **Component Assembly** | 2 | Make hull frames, circuitry, tank II, scanner II and tier I bay parts, and the Assembly Plant tile | 30 Industrial | Basic Refining |
 | **Fusion Assembly** | 3 | Make fusion cores, power units, the other tier II modules and shield III | 40 Industrial | Component Assembly |
@@ -53,7 +53,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Signal Triangulation** | 1 | +15% ping range, and pings name 8 relic signals instead of 3 | 20 Survey | – |
 | **Survey Probes** | 2 | 2 more close scans per planet, from anywhere in the system | 60 Survey | Signal Triangulation |
 | **Quiet Running** | 2 | Drones notice you at 30% shorter range | 40 Survey, 20 Combat | Signal Triangulation |
-| **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 2 more colonies | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
+| **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 15% less administration | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
 
 ### Defence
 

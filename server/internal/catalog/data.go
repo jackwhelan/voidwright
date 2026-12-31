@@ -143,6 +143,8 @@ type GameRules struct {
 		Baselines         map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
 	} `json:"market"`
 	Outpost struct {
+		FreeCount                    int                                  `json:"freeCount"` // outposts that cost no upkeep
+		UpkeepPerHour                float64                              `json:"upkeepPerHour"`
 		DeployCredits                int64                                `json:"deployCredits"`
 		DeployFrontierMult           float64                              `json:"deployFrontierMult"`
 		BaseStorage                  float64                              `json:"baseStorage"`
@@ -162,6 +164,17 @@ type GameRules struct {
 		Upgrades                     map[OutpostUpgradeTrack]UpgradeRules `json:"upgrades"`
 	} `json:"outpost"`
 	Colony struct {
+		FreeCount        int     `json:"freeCount"`   // colonies that need no administration
+		FoundGrowth      float64 `json:"foundGrowth"` // how much dearer each one is to found than the last
+		AdminPerHourStep float64 `json:"adminPerHourStep"`
+		AdminMaxPerHour  float64 `json:"adminMaxPerHour"`
+		DistanceLY       float64 `json:"distanceLY"`   // from Cradle, where both cost twice as much
+		FullOreCount     int     `json:"fullOreCount"` // colonies past this dig half as much
+		MaxCount         int     `json:"maxCount"`
+		MaxInner         int     `json:"maxInner"` // in the Core and Frontier together
+		MaxNear          int     `json:"maxNear"`  // within NearLY of Cradle
+		NearLY           float64 `json:"nearLY"`
+
 		EvolveCredits               int64   `json:"evolveCredits"`
 		StartPopulation             float64 `json:"startPopulation"`
 		StorageBonus                float64 `json:"storageBonus"`
@@ -554,8 +567,8 @@ func validate() error {
 
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
-	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime"}
-	bonuses     = []string{"fleetSlots", "colonySlots", "scanPasses", "marketOrders", "relicSignals"}
+	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
+	bonuses     = []string{"fleetSlots", "scanPasses", "marketOrders", "relicSignals"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}
 	researchBranches = []string{"industry", "shipwright", "exploration", "defence", "planetary", "commerce"}

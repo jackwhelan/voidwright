@@ -1,7 +1,8 @@
 import { RESOURCES } from '../sim-core/catalog';
+import { RULES } from '../sim-core/rules';
 import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type SurfaceView } from '../sim-core/expedition';
 import { researchBonus, researchEffect } from '../sim-core/research';
-import { getColonyLimit, getSettlementCost } from '../sim-core/phase1-catalog';
+import { getSettlementCost } from '../sim-core/phase1-catalog';
 import {
   findPath,
   getWorldNote,
@@ -409,17 +410,18 @@ export class PlanetScreen {
     const unknown = near.filter((h) => (bitsAt(v, h) & (KNOW_TERRAIN | KNOW_DEPOSITS)) !== (KNOW_TERRAIN | KNOW_DEPOSITS)).length;
     const worth = `Land around here: output ${bonus.output}%, growth ${bonus.growth}%${unknown ? ` · ${unknown} hexes not scanned` : ''}`;
     const moving = op?.tier === 'colony';
-    const cost = op && !moving ? getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost')) : 0;
+    const { distanceLY } = snap.activeSystem.star;
     const t = TERRAIN_BY_CHAR[v.tiles[hex]];
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    const limit = snap.colonyLimit ?? getColonyLimit(snap.unlockedResearch);
+    const cost = op && !moving ? getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, distanceLY) : 0;
+    const administration = snap.holdings.nextColony * (1 + distanceLY / RULES.colony.distanceLY);
     const least = PLANET_RULES.settlement.minDistance;
     const why = !op
       ? 'Deploy an outpost on this planet before founding a colony.'
       : !moving && !snap.unlockedResearch.includes('colony_habitats')
         ? 'Research Closed-Loop Colony Domes to found colonies.'
-        : !moving && colonies >= limit
-          ? `You run ${colonies} of ${limit} colonies. Research allows more.`
+        : !moving && snap.holdings.noRoom
+          ? snap.holdings.noRoom
           : !(bitsAt(v, hex) & EXPLORED)
             ? 'Drive a rover past here first.'
             : !t.buildable
@@ -429,7 +431,11 @@ export class PlanetScreen {
                 : snap.player.credits < cost
                   ? `A colony here costs ${cost.toLocaleString()} cr.`
                   : '';
-    return `<div class="vw-mono-dim">${worth}</div>${
+    const keep = [
+      !moving && administration > 0 && `Your colony number ${colonies + 1} adds ${Math.round(administration)} cr an hour of administration.`,
+      !moving && colonies >= RULES.colony.fullOreCount && `It will dig half as much ore, as every colony after your number ${RULES.colony.fullOreCount} does.`,
+    ].filter(Boolean).join(' ');
+    return `<div class="vw-mono-dim">${worth}</div>${keep && !why ? `<div class="vw-mono-dim">${keep}</div>` : ''}${
       why ? `<div class="vw-mono-dim">${escapeHtml(why)}</div>` : `<div class="vw-btn-row">${btn(`found:${op!.id}`, moving ? 'Move the colony here (free)' : `Found colony (${cost.toLocaleString()} cr)`, 'amber')}</div>`
     }`;
   }

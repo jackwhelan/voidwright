@@ -779,6 +779,15 @@ type ColonyEvent struct {
 	SecLeft float64 `json:"secLeft"`
 }
 
+// HoldingCosts are what a player's colonies and outposts cost an hour.
+type HoldingCosts struct {
+	Administration float64 `json:"administration"`
+	NextColony     float64 `json:"nextColony"` // what one more colony would add, near Cradle
+	Outposts       float64 `json:"outposts"`
+	Unpaid         bool    `json:"unpaid"`           // those beyond the free ones have stopped
+	NoRoom         string  `json:"noRoom,omitempty"` // why no colony can be founded in the current system
+}
+
 type OutpostState struct {
 	ID                    string             `json:"id"`
 	PlanetID              string             `json:"planetId"`
@@ -805,8 +814,9 @@ type OutpostState struct {
 	Hex                   *int               `json:"hex,omitempty"` // where a colony was founded
 	SiteOutput            int                `json:"siteOutput"`    // percent, from the ground inside its borders
 	SiteGrowth            int                `json:"siteGrowth"`
-	Morale                float64            `json:"morale"`       // 0..100
-	BoostPercent          int                `json:"boostPercent"` // a temporary change in output
+	Founded               int                `json:"founded,omitempty"` // when it became a colony, among those of its owner
+	Morale                float64            `json:"morale"`            // 0..100
+	BoostPercent          int                `json:"boostPercent"`      // a temporary change in output
 	BoostSec              float64            `json:"boostSec"`
 	EventCount            int                `json:"eventCount"`
 	NextEventSec          float64            `json:"nextEventSec"`
@@ -1083,7 +1093,7 @@ type SimStateSnapshot struct {
 	// Planets in the current system, and the player's rover, as the player knows them.
 	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
 	Expedition  *Expedition             `json:"expedition"`
-	ColonyLimit int                     `json:"colonyLimit"`
+	Holdings    HoldingCosts            `json:"holdings"`
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
 	Nests       []HiveNest              `json:"nests"`
 	Board       BountyBoard             `json:"board"`

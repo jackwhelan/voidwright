@@ -161,8 +161,8 @@ func (c *simColony) run(day, hours float64, running, ownHand bool, share float64
 	return out
 }
 
-// administration is what holding colonies costs an hour, from the third on.
-func administration(colonies []*simColony) (perHour float64) {
+// planAdministration is what holding colonies costs an hour, from the third on.
+func planAdministration(colonies []*simColony) (perHour float64) {
 	for i, c := range colonies {
 		perHour += math.Min(planAdminMax, planAdminStep*math.Max(0, float64(i-1))) * (1 + c.distance/1000)
 	}
@@ -186,7 +186,7 @@ func (s *simulation) stepColonies(b *simPlayer, hours float64, running bool, sha
 	}
 	day, paid := s.now/simDaySec, true
 	if running {
-		paid = s.pay(b, "plan_administration", administration(b.colonies)*adminCut(b.ps)*share*hours)
+		paid = s.pay(b, "plan_administration", planAdministration(b.colonies)*adminCut(b.ps)*share*hours)
 	}
 	for i, c := range b.colonies {
 		out := c.run(day, hours, running, i < 2, share)
@@ -257,7 +257,7 @@ func (s *simulation) expand(b *simPlayer) bool {
 		next.governor = noGovernor
 	}
 	most := s.opts.Plan.MaxColonies
-	more := administration(append(slices.Clone(b.colonies), next))*adminCut(b.ps)*share*running < 0.6*income && (most == 0 || n < most)
+	more := planAdministration(append(slices.Clone(b.colonies), next))*adminCut(b.ps)*share*running < 0.6*income && (most == 0 || n < most)
 	cities := b.stageCount(stageCity)
 	b.full = !more && cities == n
 	switch {

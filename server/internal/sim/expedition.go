@@ -317,10 +317,6 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 	return nil
 }
 
-func colonyLimit(ps *PlayerSession) int {
-	return catalog.Planets.Colony.BaseLimit + ps.bonus("colonySlots")
-}
-
 func (ps *PlayerSession) outpost(id string) *catalog.OutpostState {
 	for i := range ps.Outposts {
 		if ps.Outposts[i].ID == id {
@@ -342,21 +338,15 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	}
 	moving, cost := op.Tier == catalog.OutpostTierColony, int64(0)
 	if !moving {
-		cost = catalog.SettlementCost(op.BuildPercent, ps.effect("buildCost"))
+		cost = w.foundingCostLocked(ps, op)
 		if !hasResearch(ps, catalog.ResearchColonyHabitats) {
 			return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
 		}
 		if w.stars[op.SystemID].Security != catalog.SecurityCore && !w.relayNetworkLocked(ps.ID)[op.SystemID] {
 			return &CmdError{Code: "FORBIDDEN", Message: "Link this system to your Jump Relay Network before founding a colony here."}
 		}
-		colonies := 0
-		for i := range ps.Outposts {
-			if ps.Outposts[i].Tier == catalog.OutpostTierColony {
-				colonies++
-			}
-		}
-		if limit := colonyLimit(ps); colonies >= limit {
-			return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can run %d colonies. Research allows more.", limit)}
+		if why := w.roomForColonyLocked(ps, op.SystemID); why != "" {
+			return &CmdError{Code: "LIMIT", Message: why}
 		}
 	}
 	g := w.groundLocked(ps, op.PlanetID, false)
@@ -378,6 +368,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	op.Hex = &hex
 	op.SiteOutput, op.SiteGrowth = planet.GroundBonus(g.Surface, hex)
 	if !moving {
+		op.Founded = nextFounding(ps)
 		op.Tier = catalog.OutpostTierColony
 		op.HabitatLevel = max(1, op.HabitatLevel)
 		op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)

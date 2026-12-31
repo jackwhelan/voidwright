@@ -18,8 +18,6 @@ const (
 	planPartFee        = 7   // credits in job fees for the same, at the pilot's own station
 	planOwnFeeShare    = 0.025
 	planAIHoursPerPart = 4
-	planOutpostsFree   = 2
-	planOutpostHour    = 60
 	planMaxOutposts    = 6 // what a sensible pilot builds once each costs credits
 	planFloorCredits   = 60000
 	planEnoughCredits  = 100000 // a pilot with this much digs for what they are building instead of selling
@@ -381,7 +379,6 @@ func (s *simulation) planTick(sec int) {
 		running := b.ps.Online || b.ps.OfflineSec < catalog.Rules.Player.OfflineHours*3600
 		if running {
 			s.useParts(b, "plan_ai_parts", float64(len(b.ps.FleetShips))*hours/planAIHoursPerPart)
-			s.pay(b, "plan_outposts", float64(max(0, len(b.ps.Outposts)-planOutpostsFree))*planOutpostHour*hours)
 		}
 		if b.ps.Online {
 			parts, big := planWearPartsHour, (*planProject)(nil)

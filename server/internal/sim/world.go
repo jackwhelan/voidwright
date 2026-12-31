@@ -48,6 +48,9 @@ type PlayerSession struct {
 	ExchangeAllowance float64                               // credits the exchange will still pay this player
 	UpkeepAccum       float64                               // seconds since AI ships were last paid for
 	FleetUnpaid       bool
+	HoldingsAccum     float64 // seconds since colonies and outposts were last paid for
+	HoldingsUnpaid    bool
+	holdingsWarned    time.Time
 	relays            *relayWeb // with private relays of their own
 	OfflineSec        float64   // time away; production stops after Rules.Player.OfflineHours
 	Connections       int       // open sockets
@@ -376,6 +379,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.ExchangeAllowance != nil {
 					ps.ExchangeAllowance = *saved.ExchangeAllowance
 				}
+				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
 			}
 		}
@@ -422,6 +426,8 @@ type persistedPlayerState struct {
 	ExchangeAllowance *float64                              `json:"exchangeAllowance,omitempty"` // nil in saves from before allowances
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
+	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
+	HoldingsUnpaid    bool                                  `json:"holdingsUnpaid,omitempty"`
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
@@ -646,6 +652,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		ExchangeAllowance: &ps.ExchangeAllowance,
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
+		HoldingsAccum:     ps.HoldingsAccum,
+		HoldingsUnpaid:    ps.HoldingsUnpaid,
 		OfflineSec:        ps.OfflineSec,
 		Expedition:        ps.Expedition,
 		BoardDay:          ps.BoardDay,
@@ -1242,7 +1250,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
-		w.stepPlayerOutpostsLocked(ps, dt)
+		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
 	}
 }
@@ -1259,7 +1267,8 @@ func (w *World) stepMarketsLocked(dt float64) {
 	w.refillReservesLocked(dt)
 }
 
-func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
+// stepPlayerOutpostsLocked runs outposts and colonies. Those that cost something only work if they are paid for.
+func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid bool) {
 	if len(ps.Outposts) == 0 {
 		return
 	}
@@ -1270,19 +1279,34 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {
 			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
 	}
+	outposts := 0
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		d := w.planetLocked(op.PlanetID)
+		free, share := false, 1.0
+		if op.Tier == catalog.OutpostTierColony {
+			place := colonyPlace(ps, i)
+			free = place < c.FreeCount
+			if place >= c.FullOreCount {
+				share = 0.5
+			}
+		} else {
+			outposts++
+			free = outposts <= r.FreeCount
+		}
 		if op.Tier == catalog.OutpostTierColony {
 			if msg := planet.StepColony(op, d.profile, d.body, dt); msg != "" {
 				w.pushEvent(ps, "warn", msg)
 			}
 		}
+		if !paid && !free {
+			continue
+		}
 		// Radiation and storms cut output unless defense levels or escorts cover them.
 		exposed := max(0, w.stars[op.SystemID].HazardLevel-op.DefenseLevel-escorts[op.SystemID])
 		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) *
 			(1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) * op.Richness * bonus *
-			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard) * planet.Output(op, d.profile)
+			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard) * planet.Output(op, d.profile) * share
 		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, r.PrimaryPerSec*rate*dt)
 		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, r.SecondaryPerSec*rate*dt)
 		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {

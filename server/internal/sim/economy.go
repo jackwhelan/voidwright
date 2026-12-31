@@ -213,7 +213,7 @@ func (r EconomyReport) Print(out io.Writer) {
 
 var reasonNames = map[string]string{
 	"fleet_miner_sell": "AI miner sales", "fleet_hauler_sell": "AI hauler sales", "fleet_escort_patrol": "AI escort patrols",
-	"fleet_escort_bounty": "AI escort kills", "fleet_upkeep": "AI ship upkeep", "listing_fee": "Market listing fees", "order_trade": "Market sale fees",
+	"fleet_escort_bounty": "AI escort kills", "fleet_upkeep": "AI ship upkeep", "administration": "Colony administration", "outpost_upkeep": "Outpost upkeep", "listing_fee": "Market listing fees", "order_trade": "Market sale fees",
 	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange",
 	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants", "account_deleted": "Deleted accounts",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
