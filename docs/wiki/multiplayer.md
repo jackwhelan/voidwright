@@ -80,13 +80,15 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 
 | What | Happens to it |
 |---|---|
-| Login, pilot, ships, credits, goods, colonies, AI ships and research | Erased |
+| Login, pilot, ships, credits, goods, outposts, AI ships and research | Erased |
 | Your chat messages, and reports about them | Erased |
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
 | Contracts you were working on | Dropped, so the issuer keeps your collateral |
 | Stations and relays you built | The [Free Settlers](stations.md#free-settlers) take them over, under a new name. What was stored in them is lost |
-| Systems you charted first, and relays you helped repair | They show "Former pilot" instead of your callsign |
+| Colonies with more than 100 people | The Free Settlers take them over with their land and buildings, under a new name. What was stored in them is lost. No player can take them over, and [they close](colonies.md#colonies-that-are-already-there) if nobody supplies them for long |
+| Smaller colonies | Erased, and their land is free |
+| Systems you charted first, relays you helped repair, and colonies you helped grow | They show "Former pilot" instead of your callsign |
 
 Your callsign is free for anyone to take. Solo games are not affected.
 
