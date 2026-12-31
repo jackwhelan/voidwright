@@ -90,6 +90,20 @@ docker compose exec voidwright-server /app/voidwright-server give-credits <calls
 ```
 Without Docker, run `voidwright-server give-credits <callsign> <amount>` with the same `AUTH_SECRET` and `PORT` as the server. Grants are recorded in the ledger as `admin_grant`.
 
+### When the Database Fails
+
+What each command changes is saved together or not at all, so a crash never keeps half of a trade. While the database is down the game goes on, and the server keeps trying to save. Restart the database and everything that waited is saved in order.
+
+Don't restart the game server meanwhile: what waits is only in its memory. If more than 4,096 changes wait, the game pauses until saving works again.
+
+`/metrics` shows how it goes:
+
+| Name | Meaning |
+|---|---|
+| `saves_waiting` | Changes not saved yet. Normally close to 0. |
+| `saves_failing` | `true` while the database does not take them. The log says why. |
+| `saves_lost` | Changes the database refused although it took others, since the server started. Should stay 0. Look for "gave up saving a change" in the log. |
+
 ### Giving Players Items
 
 Give goods, a module or a ship by its ID. Leave out the quantity for one:

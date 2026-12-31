@@ -103,8 +103,22 @@ type BroadcastEvent struct {
 	Payload    interface{}
 }
 
+// worldLock guards a World. What the world saves while it is held is saved together or not at all,
+// so a command that changes several players and orders cannot be kept halfway.
+type worldLock struct {
+	sync.RWMutex
+	commit func()
+}
+
+func (l *worldLock) Unlock() {
+	if l.commit != nil {
+		l.commit()
+	}
+	l.RWMutex.Unlock()
+}
+
 type World struct {
-	mu               sync.RWMutex
+	mu               worldLock
 	solo             bool // one pilot on their own device, see solo.go
 	worldSeed        uint32
 	tickHz           int
@@ -193,6 +207,13 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if st != nil {
 		w.store = store.NewQueue(st)
 	}
+	w.mu.commit = func() {
+		if w.store != nil {
+			w.store.Commit()
+		}
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	if err := w.checkMapLocked(context.Background()); err != nil {
 		return nil, err
 	}
@@ -636,8 +657,7 @@ func (w *World) recordLedger(ctx context.Context, reason string, entries []store
 }
 
 // saved reports whether a write was accepted. Most are queued, and the queue logs those that
-// fail later. Failures are logged, at most every ten
-// seconds, because a database that is down fails many times a second.
+// fail later. Failures are logged at most every ten seconds.
 func (w *World) saved(what string, err error) bool {
 	if err != nil && time.Since(w.storeErrAt) > 10*time.Second {
 		w.storeErrAt = time.Now()
@@ -698,7 +718,7 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		ps.Dirty = !w.saved("player", err)
 		return
 	}
-	// A save that fails is tried again with the next flush, also if it fails in the queue.
+	// A save that the database refuses is tried again with the next flush.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli(), ps.changedPartsLocked()...))
 }
 
@@ -762,16 +782,43 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	w.saved("system", w.store.SaveSystemDelta(ctx, sysID, string(js), time.Now().UnixMilli()))
 }
 
-// WaitForSaves returns once everything saved so far is in the database.
+// WaitForSaves returns once the database has everything saved so far, or has refused it.
 func (w *World) WaitForSaves() {
 	if w.store != nil {
+		w.commitSaves()
 		w.store.Wait()
 	}
 }
 
-// FlushAll saves everything, and returns once it is in the database.
-func (w *World) FlushAll() {
-	defer w.WaitForSaves()
+// ConfirmSaves waits up to 20 seconds, and returns an error unless everything so far is in the database.
+func (w *World) ConfirmSaves() error {
+	if w.store == nil {
+		return nil
+	}
+	w.commitSaves()
+	return w.store.WaitAtMost(20 * time.Second)
+}
+
+func (w *World) commitSaves() {
+	w.mu.Lock()
+	defer w.mu.Unlock() // which commits
+}
+
+// SaveState tells how saving goes.
+func (w *World) SaveState() store.QueueState {
+	if w.store == nil {
+		return store.QueueState{}
+	}
+	return w.store.State()
+}
+
+// FlushAll saves everything, and returns an error unless it is all in the database.
+func (w *World) FlushAll() error {
+	w.saveAll()
+	return w.ConfirmSaves()
+}
+
+func (w *World) saveAll() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	ctx := context.Background()
@@ -1000,6 +1047,9 @@ func (w *World) Step(dt float64) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if w.store != nil && w.store.Stuck() {
+		return // the game stands still until it can be saved again
+	}
 	w.simTime += dt
 	w.macroAccum += dt
 

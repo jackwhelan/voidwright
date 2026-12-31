@@ -138,7 +138,7 @@ func TestBountyPaysOnFinalKillAndSurvivesRestart(t *testing.T) {
 	credits(t, w, 600, 1000)
 
 	w.FlushAll()
-	w2, err := NewWorld(42077, 20, w.store)
+	w2, err := NewWorld(42077, 20, w.store.Store)
 	if err != nil {
 		t.Fatalf("reload: %v", err)
 	}

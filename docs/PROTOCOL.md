@@ -25,7 +25,7 @@
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
-| `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`) |
+| `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`, and [how saving goes](DEPLOYMENT.md#when-the-database-fails): `saves_waiting, saves_failing, saves_lost`) |
 
 ## WebSocket Envelope (v1)
 ```json
@@ -178,7 +178,7 @@ Clients that connect with `d=1` keep their own copy of the snapshot from `welcom
 If the server falls behind, it takes up to 5 steps between two messages so that game time keeps pace with real time.
 
 ## Error Codes
-`INVALID_INPUT`, `FORBIDDEN`, `NOT_DOCKED`, `NOT_FOUND`, `INSUFFICIENT_FUNDS`, `INSUFFICIENT_ORE`, `INSUFFICIENT_FUEL`, `OUT_OF_RANGE`, `CARGO_FULL`, `GRID_INVALID`, `IN_TRANSIT`, `RATE_LIMITED`.
+`INVALID_INPUT`, `FORBIDDEN`, `NOT_DOCKED`, `NOT_FOUND`, `INSUFFICIENT_FUNDS`, `INSUFFICIENT_ORE`, `INSUFFICIENT_FUEL`, `OUT_OF_RANGE`, `CARGO_FULL`, `GRID_INVALID`, `IN_TRANSIT`, `RATE_LIMITED`, `NOT_SAVING` (the game is paused until the database works again).
 
 ## Phase 3+ Schema Foundations
 SQLite and PostgreSQL schemas already include foundational tables for Factions (`factions`, `faction_members` with RBAC bitflags, `faction_diplomacy` with `ALLY/TRUCE/NEUTRAL/ENEMY`), Orbital Siege states (`structure_sieges`), and per-system `TimeScale` (TiDi) hooks.

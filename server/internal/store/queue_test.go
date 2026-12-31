@@ -2,57 +2,169 @@ package store_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
-// stuckStore holds every write until gate closes.
-type stuckStore struct {
+// trickyStore is a real database that can be slow, down or unclear about what it did.
+type trickyStore struct {
 	store.Store
-	gate   chan struct{}
-	writes []string
+	attempt func(n int, save func() error) error // n counts from 1
+	n       int
 }
 
-func (s *stuckStore) SaveWorldState(ctx context.Context, key, _ string) error {
-	<-s.gate
-	if ctx.Err() != nil {
-		key = "cancelled"
+func (s *trickyStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	s.n++
+	return s.attempt(s.n, func() error { return s.Store.Atomically(ctx, fn) })
+}
+
+func pay(t *testing.T, q *store.Queue, id string) {
+	t.Helper()
+	if err := q.RecordLedgerTx(t.Context(), id, "test", []store.LedgerEntry{
+		{Account: "a", Asset: "credits", Debit: 1}, {Account: "b", Asset: "credits", Credit: 1},
+	}, 0); err != nil {
+		t.Fatal(err)
 	}
-	s.writes = append(s.writes, key)
-	return nil
+}
+
+func ledgerCount(t *testing.T, st store.Store) int64 {
+	t.Helper()
+	n, err := st.LedgerCount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
 }
 
 func TestQueueKeepsOrderAndWaits(t *testing.T) {
-	st := &stuckStore{gate: make(chan struct{})}
+	gate := make(chan struct{})
+	st := &trickyStore{Store: storetest.Open(t), attempt: func(_ int, save func() error) error {
+		<-gate
+		return save()
+	}}
 	q := store.NewQueue(st)
 	ctx, cancel := context.WithCancel(t.Context())
-	var want []string
 	for i := range 100 {
-		want = append(want, fmt.Sprint(i))
-		_ = q.SaveWorldState(ctx, want[i], "") // returns although the store is stuck
+		_ = q.SaveWorldState(ctx, "k", fmt.Sprint(i)) // returns although the store is stuck
+		q.Commit()
 	}
 	cancel() // the request that caused a write may end before it is done
-	waited := make(chan struct{})
-	go func() { q.Wait(); close(waited) }()
-	select {
-	case <-waited:
-		t.Fatal("Wait returned before the writes were done")
-	case <-time.After(50 * time.Millisecond):
+	if q.WaitAtMost(50*time.Millisecond) == nil {
+		t.Fatal("reported everything saved before it was")
 	}
-	close(st.gate)
-	<-waited
-	if !slices.Equal(st.writes, want) {
-		t.Fatalf("wrote %v", st.writes)
+	close(gate)
+	q.Wait()
+	if v, err := st.LoadWorldState(t.Context(), "k"); v != "99" || err != nil {
+		t.Fatalf("the last write is %q, %v", v, err)
 	}
 }
 
 func TestQueueRefusesUnbalancedLedger(t *testing.T) {
-	q := store.NewQueue(&stuckStore{})
+	q := store.NewQueue(nil)
 	if q.RecordLedgerTx(t.Context(), "tx", "test", []store.LedgerEntry{{Account: "a", Asset: "credits", Debit: 1}}, 0) == nil {
 		t.Fatal("accepted a debit without a credit")
 	}
+}
+
+func TestQueueOutlastsAnOutage(t *testing.T) {
+	st := &trickyStore{Store: storetest.Open(t), attempt: func(n int, save func() error) error {
+		if n <= 5 { // long enough that the queue also checks whether the database takes anything
+			return errors.New("down")
+		}
+		return save()
+	}}
+	q := store.NewQueue(st)
+	pay(t, q, "tx-1")
+	_ = q.SaveWorldState(t.Context(), "k", "1")
+	q.Commit()
+	_ = q.SaveWorldState(t.Context(), "k", "2")
+	q.Commit()
+	if err := q.WaitAtMost(20 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := st.LoadWorldState(t.Context(), "k"); v != "2" || ledgerCount(t, st) != 2 {
+		t.Fatalf("saved %q and %d ledger entries", v, ledgerCount(t, st))
+	}
+}
+
+func TestQueueSavesOnceWhenTheAnswerIsLost(t *testing.T) {
+	st := &trickyStore{Store: storetest.Open(t), attempt: func(n int, save func() error) error {
+		err := save()
+		if n == 1 && err == nil {
+			err = errors.New("connection lost")
+		}
+		return err
+	}}
+	q := store.NewQueue(st)
+	pay(t, q, "tx-1")
+	q.Commit()
+	if err := q.WaitAtMost(20 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if n := ledgerCount(t, st); n != 2 {
+		t.Fatalf("%d ledger entries, want 2", n)
+	}
+}
+
+func TestQueueGivesUpOnlyWhatIsRefused(t *testing.T) {
+	st := storetest.Open(t)
+	q := store.NewQueue(st)
+	chat := []string{"m1", "m1", "m2"} // the second has an ID that is taken
+	for _, id := range chat {
+		_ = q.AppendChat(t.Context(), chatMessage(id))
+	}
+	_ = q.SaveWorldState(t.Context(), "k", "1")
+	q.Commit()
+	if q.WaitAtMost(20*time.Second) == nil {
+		t.Error("did not report the refused write")
+	}
+	if s := q.State(); s.Lost != 1 || s.Waiting != 0 {
+		t.Errorf("state %+v", s)
+	}
+	got, _ := st.LoadRecentChat(t.Context(), 10)
+	var ids []string
+	for _, m := range got {
+		ids = append(ids, m.ID)
+	}
+	slices.Sort(ids)
+	if v, _ := st.LoadWorldState(t.Context(), "k"); v != "1" || !slices.Equal(ids, []string{"m1", "m2"}) {
+		t.Errorf("saved %v and %q", ids, v)
+	}
+}
+
+func TestQueueSaysWhenTooMuchWaits(t *testing.T) {
+	down := make(chan struct{})
+	st := &trickyStore{Store: storetest.Open(t), attempt: func(_ int, save func() error) error {
+		select {
+		case <-down:
+			return save()
+		default:
+			return errors.New("down")
+		}
+	}}
+	q := store.NewQueue(st)
+	for range 5000 {
+		_ = q.SaveWorldState(t.Context(), "k", "1")
+	}
+	q.Commit()
+	for start := time.Now(); !q.Stuck(); time.Sleep(time.Millisecond) {
+		if time.Since(start) > 10*time.Second {
+			t.Fatal("never stuck")
+		}
+	}
+	close(down)
+	if err := q.WaitAtMost(30 * time.Second); err != nil || q.Stuck() {
+		t.Fatal("still stuck", err)
+	}
+}
+
+func chatMessage(id string) catalog.ChatMessage {
+	return catalog.ChatMessage{ID: id, Channel: "global", FromPlayerID: "p", FromCallsign: "P", Text: "hi", TS: 1}
 }

@@ -169,13 +169,18 @@ func (w *World) DeletePlayer(ctx context.Context, id, callsign string) error {
 	w.settleDeletedLocked(ctx, id, callsign)
 	var result <-chan error
 	if w.store != nil {
-		result = w.store.DeletePlayerSoon(ctx, id, callsign)
+		result = w.store.DeletePlayerSoon(id, callsign)
 	}
 	w.mu.Unlock()
 	if result == nil {
 		return nil
 	}
-	return <-result
+	select {
+	case err := <-result:
+		return err
+	case <-time.After(20 * time.Second): // it still happens once the database is back
+		return errors.New("the database does not answer")
+	}
 }
 
 func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
