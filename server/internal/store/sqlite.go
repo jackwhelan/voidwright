@@ -194,14 +194,22 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			return err
 		}
 	}
-	// Databases created before orders could hold uncollected goods.
-	var hasColumn bool
-	if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('market_orders') WHERE name = 'uncollected')`).Scan(&hasColumn); err != nil {
-		return err
-	}
-	if !hasColumn {
-		if _, err := s.conn.ExecContext(ctx, `ALTER TABLE market_orders ADD COLUMN uncollected INTEGER NOT NULL DEFAULT 0`); err != nil {
+	// Databases from before some columns existed.
+	for _, c := range [][3]string{
+		{"market_orders", "uncollected", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "loaded", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "delivered", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "due_at_ms", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "proven_only", "BOOLEAN NOT NULL DEFAULT 0"},
+	} {
+		var has bool
+		if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('`+c[0]+`') WHERE name = '`+c[1]+`')`).Scan(&has); err != nil {
 			return err
+		}
+		if !has {
+			if _, err := s.conn.ExecContext(ctx, `ALTER TABLE `+c[0]+` ADD COLUMN `+c[1]+` `+c[2]); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -421,17 +429,18 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 		acs = *c.AssigneeCallsign
 	}
 	_, err := s.conn.ExecContext(ctx,
-		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status`,
-		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, aid, acs, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs,
+		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status,
+		 loaded=excluded.loaded, delivered=excluded.delivered, due_at_ms=excluded.due_at_ms`,
+		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, aid, acs, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs, c.Loaded, c.Delivered, c.DueAtMs, c.ProvenOnly,
 	)
 	return err
 }
 
 func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
+		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -441,7 +450,7 @@ func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem
 		var c catalog.ContractItem
 		var aid, acs sql.NullString
 		var rid string
-		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &aid, &acs, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs); err != nil {
+		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &aid, &acs, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs, &c.Loaded, &c.Delivered, &c.DueAtMs, &c.ProvenOnly); err != nil {
 			return nil, err
 		}
 		if aid.Valid {

@@ -87,6 +87,9 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.RewardCredits, 1, maxContractCredits) {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid contract reward."}
 	}
+	if c.Kind == "move" {
+		return w.createMoveLocked(ctx, ps, raw)
+	}
 	if !isWholeInRange(c.CollateralCredits, 0, maxContractCredits) {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid contract collateral."}
 	}
@@ -131,14 +134,8 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown contract kind."}
 	}
 
-	posted := 0
-	for _, ct := range w.contracts {
-		if ct.IssuerID == ps.ID {
-			posted++
-		}
-	}
-	if posted >= maxOpenContracts {
-		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d contracts at a time. Cancel one first.", maxOpenContracts)}
+	if err := w.canPostLocked(ps); err != nil {
+		return err
 	}
 
 	reward := int64(c.RewardCredits)
@@ -160,6 +157,19 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	}
 	w.contracts = append(w.contracts, ct)
 	w.saveContractLocked(ctx, &ct)
+	return nil
+}
+
+func (w *World) canPostLocked(ps *PlayerSession) *CmdError {
+	posted := 0
+	for _, ct := range w.contracts {
+		if ct.IssuerID == ps.ID {
+			posted++
+		}
+	}
+	if posted >= maxOpenContracts {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can have %d contracts at a time. Cancel one first.", maxOpenContracts)}
+	}
 	return nil
 }
 
@@ -185,6 +195,9 @@ func (w *World) acceptContractLocked(ctx context.Context, ps *PlayerSession, raw
 	if ct.Status != "open" || ct.IssuerID == ps.ID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Contract cannot be accepted."}
 	}
+	if ct.Kind == "move" {
+		return w.acceptMoveLocked(ctx, ps, ct)
+	}
 	if ps.Player.Credits < ct.CollateralCredits {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr collateral to accept.", ct.CollateralCredits)}
 	}
@@ -205,6 +218,9 @@ func (w *World) completeContractLocked(ctx context.Context, ps *PlayerSession, r
 	}
 	if ct.Status != "accepted" || ct.AssigneeID == nil || *ct.AssigneeID != ps.ID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Not assigned to this contract."}
+	}
+	if ct.Kind == "move" {
+		return w.workOnHaulLocked(ctx, ps, "DELIVER_HAUL", raw)
 	}
 	issuer := w.players[ct.IssuerID]
 	if issuer == nil {
@@ -277,6 +293,9 @@ func (w *World) cancelContractLocked(ctx context.Context, ps *PlayerSession, raw
 	ct, cerr := w.findContractLocked(raw)
 	if cerr != nil {
 		return cerr
+	}
+	if ct.Kind == "move" {
+		return w.cancelMoveLocked(ctx, ps, ct)
 	}
 	var assignee *PlayerSession
 	if ct.Status == "accepted" && ct.AssigneeID != nil {

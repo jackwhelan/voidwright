@@ -95,6 +95,12 @@
       "DEEP_VOID": { "carbon": 1.6, "titanite": 1.05, "cobalt": 1, "iridium": 0.9, "thorium": 0.9, "ferrite": 1.6, "silicate": 1.6, "deuterium": 1.45, "helion3": 1.05, "aetherite": 0.88, "relic": 1.05, "data": 1.2, "data_industrial": 1.2, "data_combat": 1.2, "data_precursor": 1.2, "hive_core": 1 }
     }
   },
+  "haul": {
+    "load": 135, "credits": 150, "perLY": 6, "perHazard": 0.25, "valueShare": 0.02,
+    "openDays": 7, "hours": 48, "farHours": 168, "farLY": 350,
+    "atOnce": 3, "atOnceUnproven": 1, "provenJobs": 5, "provenShare": 0.9,
+    "colonies": { "jobs": 3, "withinLY": 100, "barDays": 3, "mostVolume": 120, "mostValue": 2000, "goods": ["ferrite", "silicate", "carbon", "plate", "glass"] }
+  },
   "outpost": {
     "freeCount": 2,
     "upkeepPerHour": 60,

@@ -196,7 +196,9 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 		}
 	}
 	for _, ct := range slices.Clone(w.contracts) {
-		if ct.IssuerID == id || ct.AssigneeID != nil && *ct.AssigneeID == id {
+		if ct.Kind == "move" {
+			w.leaveMoveLocked(ctx, id, ct.ID)
+		} else if ct.IssuerID == id || ct.AssigneeID != nil && *ct.AssigneeID == id {
 			raw, _ := json.Marshal(map[string]string{"contractId": ct.ID})
 			w.cancelContractLocked(ctx, ps, raw)
 		}
