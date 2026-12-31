@@ -474,6 +474,7 @@ export class PlanetScreen {
       <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
       ${op.systemId === snap.currentSystemId ? '' : '<div class="vw-mono-dim">Fly here to build.</div>'}
       ${this.needsHtml(snap, op)}
+      <div class="vw-mono-dim">Set up deliveries in Empire, under Outposts.</div>
       ${grow}
       <div class="vw-btn-row">${btn('town', 'Go to the Hub')}${btn('map', 'Whole planet')}</div></div>`;
   }

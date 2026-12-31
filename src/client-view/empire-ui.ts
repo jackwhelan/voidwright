@@ -39,7 +39,7 @@ import {
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
-import { staffed, TOWN } from '../sim-core/buildings';
+import { deliveryPlan, freightShare, getDeliveryCost, KEEPS, needs, staffed, TOWN } from '../sim-core/buildings';
 import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShip,
@@ -164,6 +164,25 @@ function moraleLossAt(snap: SimStateSnapshot, op: OutpostState): number {
     moraleLossCache.set(op.planetId, loss);
   }
   return loss;
+}
+
+/** How a colony gets its supplies by itself, and what it has of them. */
+function renderDeliveryHtml(op: OutpostState, ly: number, joined: boolean): string {
+  const plan = deliveryPlan(op);
+  const toggle = (what: string, label: string, on: boolean) =>
+    `<button type="button" class="vw-btn vw-btn-xs vw-btn-${on ? 'accent' : 'ghost'}" data-emp-delivery="${escapeHtml(op.id)}" data-what="${what}" aria-pressed="${on}">${label}</button>`;
+  const has = needs(op).map((n) => `${escapeHtml(RESOURCES[n.id].name)} <span class="${n.met ? 'text-success' : 'text-amber'}">${n.met ? '✓' : 'wanted'}</span>`).join(' · ');
+  const freight = `${Math.round(freightShare(ly) * 100)}% of their value`;
+  const cost = Math.round(getDeliveryCost(op, ly));
+  const text = !joined ? 'No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies yourself.' : [
+    plan.own && `Sent from your other warehouses. From Cradle Prime that costs ${freight}.`,
+    plan.buy && `${plan.own ? 'What they lack is' : 'All of it is'} bought, for up to ${cost.toLocaleString()} cr an hour.`,
+    !plan.own && !plan.buy && 'Nothing is sent. Bring supplies yourself.',
+  ].filter(Boolean).join(' ');
+  return `<div class="vw-mono-dim">Supplies: ${has}</div>
+    <div class="vw-mono-dim">${text}</div>
+    <div class="vw-btn-row">${toggle('own', `Send mine: ${plan.own ? 'on' : 'off'}`, plan.own)}${toggle('buy', `Buy the rest: ${plan.buy ? 'on' : 'off'}`, plan.buy)}${
+      plan.buy ? toggle('keep', `Keep at least ${plan.keep.toLocaleString()} cr`, false) : ''}</div>`;
 }
 
 /** Morale, and any decision the colony is waiting for. */
@@ -542,6 +561,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
             ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
             ${op.tier === 'colony' ? renderColonyHtml(snap, op) : ''}
+            ${op.hex !== undefined && op.works ? renderDeliveryHtml(op, opStar?.distanceLY ?? 0, opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks)) : ''}
             <div class="vw-btn-row">
               ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
               ${inSystem && op.refineryLevel > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-refuel="${escapeHtml(op.id)}">Refuel</button>` : ''}
@@ -738,6 +758,22 @@ export function bindEmpireEvents(
     });
   });
 
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-delivery]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const op = snap.outposts.find((o) => o.id === btn.dataset.empDelivery);
+      if (!op) return;
+      const plan = { ...deliveryPlan(op) };
+      const what = btn.dataset.what;
+      if (what === 'keep') plan.keep = KEEPS[(KEEPS.indexOf(plan.keep) + 1) % KEEPS.length];
+      dispatch({
+        type: 'SET_DELIVERY',
+        outpostId: op.id,
+        own: what === 'own' ? !plan.own : plan.own,
+        buy: what === 'buy' ? !plan.buy : plan.buy,
+        keep: plan.keep,
+      });
+    });
+  });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-planet]').forEach((btn) => {
     btn.addEventListener('click', () => openPlanet(btn.dataset.empPlanet!));
   });

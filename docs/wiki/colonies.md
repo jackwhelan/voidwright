@@ -205,11 +205,24 @@ Supplies make people happier, and happy people work and grow faster. **Nothing b
 With everything people want by now, morale rests 30 higher. Each supply counts the same, so a Settlement with one of its two gets 15.
 
 - **To get them,** make them, grow Food, or buy them from [a colony near the Core](#colonies-that-are-already-there).
+- **To have them sent,** see [deliveries](#deliveries).
 - **To bring supplies,** fly there with them in your hold, open the planet and press **Unload**. The card shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
 - **Collect Ore** leaves about 50 hours of supplies behind.
 - Nothing is used while the colony is paused.
+
+#### Deliveries
+
+A colony that [relays](travel.md#jump-relays) join to Cradle Prime gets supplies sent by itself. When it has less than about 25 hours of something left, it is filled up to about 50 hours. There is always room for this, even if ore has filled the storage.
+
+Choose how in **Empire → Outposts**, from anywhere, for each colony:
+
+- **Send mine** takes supplies from your warehouses in other systems, the nearest first. You pay freight: 10% of what the goods are worth, and 10% more for each 100 LY. This is on from the start.
+- **Buy the rest** buys what your warehouses lack, at twice what it is worth plus freight from Cradle Prime. This is off until you turn it on. The card shows what it would cost an hour. Making your own is much cheaper.
+- **Keep at least** is the balance that buying never goes below: 1,000, 10,000, 100,000 or 0 cr. Press to change it. Freight for your own goods doesn't count here.
+
+A colony without relays gets nothing sent, so bring supplies yourself.
 
 ### Events
 

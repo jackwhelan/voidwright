@@ -114,16 +114,17 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credits grew by 37, 22 and 12% in the last week, against 16, 29 and 26% before. Both are far from the 5% target, and about equal on average. Colonies paid about 11,000 cr in wages where they had paid 175,000. A camp became a full town in 15 to 20 days for simulated pilots who come once a day, and in under 4 days if it never lacks anything. The City stage of step 5 comes after that, so two weeks from camp to city is not met for such pilots yet.
 
-**Step 5 so far:** the first three supplies, and Farms. Claude made them **a reward only**: having them raises the point where morale rests by up to 30, and lacking them costs nothing else. The plan's penalties (growth stops, people leave) would be a chore until supplies can be bought by themselves, which needs repeat orders and NPC sellers. Jack dropped wear on ships for being frustrating, so the penalties should wait for Jack's word. Other choices:
+**Step 5 so far:** the first three supplies, and Farms. Claude made them **a reward only**: having them raises the point where morale rests by up to 30, and lacking them costs nothing else. The plan's penalties (growth stops, people leave) would be a chore until supplies can be bought by themselves, which needs repeat orders and NPC sellers. Jack was asked, and chose on 31 December 2026 that **people leave, as first planned**, after deliveries are built. Deliveries are in. The penalties come next. Other choices:
 
 - **One unit is bigger than planned** and costs the same for each person: 1 life support lasts 100 people 100 hours, and 1 consumer goods 120 hours. Recipes always make one of a thing.
 - **No separate store.** People use what the colony stores, then the owner's warehouse in the system. So a market order there already works as a repeat order, one at a time.
 - **Moving up a stage does not ask for supplies.**
+- **Deliveries instead of repeat orders**, so that supplies are no chore. Once less than half of 50 hours is left, a colony joined to Cradle by relays is filled up from its owner's other warehouses, for freight of 10% of the value and 10% for each 100 LY. If the owner turns it on, the rest is bought at twice its value plus freight, down to a balance they choose. They arrive at once and always fit. They don't place market orders: a pilot who wants a better price still sets one by hand in the system.
 - The exchange does not buy supplies, so they make no new credits.
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 more later, credits grew by between -7 and 26% in the last week, 10% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved: the target is under 5%. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
 
-**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, repeat orders, order groups for workers, and 18 events.
+**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, the penalties, order groups for workers, and 18 events.
 
 **Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports are still to come.
 

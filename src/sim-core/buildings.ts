@@ -100,6 +100,20 @@ export const needsHardening = (planet: { gravity?: number; world?: string } | un
 export const needs = (op: OutpostState) =>
   data.needs.filter((n) => n.stage <= (op.stage ?? 0)).map((n) => ({ id: n.id as ResourceId, perHour: op.population / 100 / n.hoursPer100, met: op.supplied?.[n.id as ResourceId] !== undefined }));
 
+/** How a colony gets supplies by itself. `delivery` is unset until the owner changes it. */
+export const deliveryPlan = (op: OutpostState) => op.delivery ?? { own: true, buy: false, keep: data.delivery.keeps[0] };
+
+/** What freight costs, as a share of the goods' value. */
+export const freightShare = (ly: number): number => data.delivery.freight + (data.delivery.freightPer100LY * ly) / 100;
+
+export const KEEPS: number[] = data.delivery.keeps;
+
+/** Credits an hour to have everything people use bought and sent from Cradle, less what the farms grow. */
+export function getDeliveryCost(op: OutpostState, ly: number): number {
+  const farms = (op.works?.food ?? 0) * staffed(op);
+  return needs(op).reduce((sum, n) => sum + Math.max(0, n.perHour - (n.id === 'food' ? farms : 0)) * RESOURCES[n.id].basePrice, 0) * (data.delivery.buysAt + freightShare(ly));
+}
+
 export function moraleFromNeeds(op: OutpostState): number {
   const all = needs(op);
   return (data.needsMorale * all.filter((n) => n.met).length) / Math.max(1, all.length);

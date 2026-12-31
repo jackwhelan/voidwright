@@ -809,6 +809,13 @@ type HoldingCosts struct {
 	NoRoom         string  `json:"noRoom,omitempty"` // why no colony can be founded in the current system
 }
 
+// DeliveryPlan is how a colony gets its supplies by itself.
+type DeliveryPlan struct {
+	Own  bool  `json:"own"`  // from the owner's warehouses in other systems
+	Buy  bool  `json:"buy"`  // what they don't have is bought
+	Keep int64 `json:"keep"` // buying never leaves the owner with less than this
+}
+
 type OutpostState struct {
 	ID                    string                 `json:"id"`
 	PlanetID              string                 `json:"planetId"`
@@ -829,6 +836,8 @@ type OutpostState struct {
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	FoodAccum             float64                `json:"foodAccum,omitempty"`
 	Supplied              map[ResourceID]float64 `json:"supplied,omitempty"` // what is left of the unit in use. A need that is not here is not met.
+	Delivery              *DeliveryPlan          `json:"delivery,omitempty"` // replaced as a whole, never changed. Nil is the usual plan.
+	NextDelivery          float64                `json:"-"`                  // when to look again, in simulated time
 	DefenseLevel          int                    `json:"defenseLevel"`
 	Population            float64                `json:"population"`
 	FuelStock             float64                `json:"fuelStock"`
