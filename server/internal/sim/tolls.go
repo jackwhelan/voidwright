@@ -8,7 +8,6 @@ import (
 )
 
 type relayToll struct {
-	stationID string
 	ownerID   string
 	amount    int64
 }
@@ -38,7 +37,7 @@ func (w *World) relayTollsLocked(playerID, fromID, toID string) []relayToll {
 			}
 		}
 		if best != nil && best.TollCredits > 0 {
-			due = append(due, relayToll{stationID: best.ID, ownerID: best.OwnerID, amount: best.TollCredits})
+			due = append(due, relayToll{ownerID: best.OwnerID, amount: best.TollCredits})
 		}
 	}
 	return due
@@ -78,10 +77,10 @@ func (w *World) payRelayTollsLocked(ps *PlayerSession, fromID, toID string, quot
 			w.savePlayerLocked(ctx, owner)
 		}
 		w.recordLedger(ctx, "relay_toll", moveEntries("player:"+ps.ID, account, "credits", t.amount))
-		for i := range w.sharedStructures {
-			if st := &w.sharedStructures[i]; st.ID == t.stationID {
-				w.useStationLocked(st)
-			}
+	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.HasJumpRelay && (st.SystemID == fromID || st.SystemID == toID) {
+			w.useStationLocked(st)
 		}
 	}
 	if total > 0 {

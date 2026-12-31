@@ -146,23 +146,37 @@ func (w *World) useStationLocked(st *catalog.SharedModularStructure) {
 
 // closeUnusedStationsLocked removes stations taken over from players that nobody has used for a long time.
 func (w *World) closeUnusedStationsLocked() {
-	oldest := w.now().UnixMilli() - int64(catalog.NPCs.UnusedDays)*dayMs
+	now := w.now().UnixMilli()
 	for i := len(w.sharedStructures) - 1; i >= 0; i-- {
-		if st := &w.sharedStructures[i]; st.OwnerID == catalog.NPCs.Settlers.ID && st.LastUsedMs < oldest && !w.inUseLocked(st.ID) {
+		st := &w.sharedStructures[i]
+		if st.OwnerID != catalog.NPCs.Settlers.ID || now-st.LastUsedMs < dayMs {
+			continue
+		}
+		if w.inUseLocked(st) {
+			w.useStationLocked(st)
+		} else if now-st.LastUsedMs > int64(catalog.NPCs.UnusedDays)*dayMs {
 			w.removeStationLocked(i, "")
 		}
 	}
 }
 
-// inUseLocked is true if a pilot is docked at the station or has work waiting there, however long they have been away.
-func (w *World) inUseLocked(stationID string) bool {
+// inUseLocked is true if a pilot is docked at the station or has work waiting there, however long
+// they have been away, or if AI ships or a haul contract may need it.
+func (w *World) inUseLocked(st *catalog.SharedModularStructure) bool {
 	for _, ps := range w.players {
-		if at := ps.Player.DockedStationID; at != nil && *at == stationID ||
-			slices.ContainsFunc(ps.Jobs, func(j catalog.ProductionJob) bool { return j.Place == stationID }) {
+		if at := ps.Player.DockedStationID; at != nil && *at == st.ID ||
+			slices.ContainsFunc(ps.Jobs, func(j catalog.ProductionJob) bool { return j.Place == st.ID }) {
+			return true
+		}
+		if !ps.FleetUnpaid && slices.ContainsFunc(ps.FleetShips, func(s catalog.AutomatedShip) bool {
+			return !isRecalled(&s) && (s.HomeSystemID == st.SystemID || s.TargetSystemID == st.SystemID)
+		}) {
 			return true
 		}
 	}
-	return false
+	return slices.ContainsFunc(w.contracts, func(c catalog.ContractItem) bool {
+		return c.Kind == "haul" && c.TargetSystemID == st.SystemID && (c.Status == "open" || c.Status == "accepted")
+	})
 }
 
 // removeStationLocked takes a station out of the world, and undocks whoever is there. The one who
@@ -193,10 +207,6 @@ func (w *World) removeStationLocked(idx int, by string) catalog.SharedModularStr
 		}
 		if other.Player.Order.TargetID == st.ID {
 			other.Player.Order = catalog.ShipOrder{Type: "IDLE"}
-			changed = true
-		}
-		if st.HasJumpRelay && other.Player.JumpSpool != nil && other.Player.JumpSpool.IsRelayJump && other.CurrentSystemID == st.SystemID {
-			other.Player.JumpSpool = nil
 			changed = true
 		}
 		if changed && other.ID != by {

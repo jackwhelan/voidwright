@@ -93,17 +93,22 @@ func TestUnusedNPCStationsClose(t *testing.T) {
 	npcRelay(w, "visited", "core-3")
 	npcRelay(w, "owned", "core-4")
 	w.sharedStructures[3].OwnerID = "p"
+	npcRelay(w, "served", "core-5")
+	w.players["p"].FleetShips = []catalog.AutomatedShip{{ID: "a", HomeSystemID: "core-5", TargetSystemID: "core-5", State: "mining"}, {ID: "b", HomeSystemID: "core-1", TargetSystemID: "core-1", State: "parked"}}
 	w.adoptOwnerlessLocked()
 	id := "docked"
 	w.players["p"].Player.DockedStationID = &id
 	now = now.AddDate(0, 0, 59)
 	w.closeUnusedStationsLocked()
-	if len(w.sharedStructures) != 4 {
+	if len(w.sharedStructures) != 5 {
 		t.Fatal("a station closed too early")
 	}
 	w.useStationLocked(&w.sharedStructures[2])
+	w.sharedStructures[1].LastUsedMs = 0
 	now = now.AddDate(0, 0, 2)
 	w.closeUnusedStationsLocked()
+	w.players["p"].Player.DockedStationID = nil
+	w.closeUnusedStationsLocked() // a pilot who leaves after a long stay must not close it
 	w.WaitForSaves()
 	_ = st.Close()
 
@@ -115,7 +120,7 @@ func TestUnusedNPCStationsClose(t *testing.T) {
 	for _, s := range w.sharedStructures {
 		left[s.ID] = true
 	}
-	if len(left) != 2 || !left["docked"] || !left["visited"] { // "owned" was never saved
+	if len(left) != 3 || !left["docked"] || !left["served"] || !left["visited"] { // "owned" was never saved
 		t.Fatalf("left after 61 days: %v", left)
 	}
 	_ = w.store.Close()

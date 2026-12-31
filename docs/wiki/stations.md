@@ -68,10 +68,10 @@ If the station has a market, dock there and open **Orders** to set a **tax** of 
 The **Free Settlers** are run by the game, not by a player. When a pilot deletes their account, the settlers take over their stations and give them new names.
 
 - Anyone can dock there and use the market, with no market tax.
-- If the station has a jump relay, each end you use costs a toll: 40 cr at hazard 0 or 1, 90 cr at hazard 2 or 3, and 200 cr at hazard 4 or 5.
+- If the station has a jump relay, it charges a [toll](travel.md#jump-relays) like any other: 40 cr at hazard 0 or 1, 90 cr at hazard 2 or 3, and 200 cr at hazard 4 or 5.
 - In dangerous systems they add turrets and shield pylons.
 - Nobody else can change or recycle these stations.
-- A station that nobody docks at or jumps through for 60 days closes. It stays open while a pilot is docked or has something being made there.
+- A station that nobody uses for 60 days closes. Docking, relay jumps, AI ships working in its system, things being made there and haul contracts to its system all count as use.
 
 ## Recycling
 
