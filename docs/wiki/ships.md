@@ -34,7 +34,7 @@ What each one is for:
 
 ## Slots
 
-Open the **Fitting** tab to see your ship from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. Empty slots come with one **suggested** part.
+Open the **Fitting** tab to see your ship from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. If something suits an empty slot, one part is marked as **suggested**.
 
 | Slot | Takes | How many |
 |---|---|---|

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newFittingState, pressFitting, renderFittingHtml, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { newFittingState, pressFitting, renderFittingHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
 import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import { missingParts } from '../src/sim-core/ships';
@@ -55,6 +55,9 @@ describe('trying parts', () => {
     const html = renderFittingHtml(snap, state, true);
     expect(html).toContain('Buy &amp; Fit All · 2,000 cr'.replace('&amp;', '&'));
     expect(pressFitting(snap, state, 'fit-all')).toEqual({ type: 'FIT_LAYOUT', shipId: 1, core: {}, mounts: ['mining_t2', 'mining_t2', ''], bays: ['', '', '', '', ''], buy: true });
+    expect(state.trial).not.toBeNull(); // the server may refuse
+    snap.player.ships[0] = { ...state.trial! };
+    settleTrial(snap.player, state);
     expect(state.trial).toBeNull();
   });
 
@@ -88,6 +91,22 @@ describe('trying parts', () => {
     expect(html).toContain('Resonance Siphon III from your Vesper Mk.I');
     expect(html).toContain('>Fit All<');
   });
+});
+
+it('offers a spare once, and an upgrade where its part is', () => {
+  const snap = flying('kestrel');
+  snap.player.parts = { mining_t3: 1 };
+  const state = { ...newFittingState(), picked: mount(0) };
+  pressFitting(snap, state, 'try', 'mining_t3');
+  state.picked = mount(1);
+  expect(renderFittingHtml(snap, state, true)).not.toContain('1 spare');
+  snap.player.ships[0].core.drive = 'drive_t3';
+  snap.player.ownedModules = ['drive_t3'];
+  state.trial = null;
+  state.picked = { slot: 'drive', index: 0 };
+  pressFitting(snap, state, 'try', 'drive_t4');
+  expect(renderFittingHtml(snap, state, true)).toContain('Needs 10 Hive cores, you have 0');
+  expect(pressFitting(snap, state, 'upgrade', 'drive_t4')).toEqual({ type: 'BUY_MODULE', moduleId: 'drive_t4', slot: 'drive', index: 0 });
 });
 
 describe('the suggested part', () => {

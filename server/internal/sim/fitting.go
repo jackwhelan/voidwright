@@ -552,6 +552,10 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 		}
 	}
 
+	if maps.Equal(next.Core, ship.Core) && slices.Equal(next.Mounts, ship.Mounts) && slices.Equal(next.Bays, ship.Bays) {
+		return nil
+	}
+
 	have := maps.Clone(p.Parts)
 	for i := range p.Ships {
 		for _, id := range p.Ships[i].Fitted() {

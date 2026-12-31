@@ -46,3 +46,14 @@ export function isPicking(el: HTMLElement): boolean {
     return false; // a browser from before 2025 cannot tell
   }
 }
+
+/** Remembers which button has the focus before a panel is drawn anew, so that keyboard users keep their place. */
+export function keepFocus(el: HTMLElement): () => void {
+  const was = document.activeElement;
+  if (!(was instanceof HTMLElement) || !el.contains(was)) return () => {};
+  // A button on a part may do something else afterwards, but it stays on that part.
+  const keys = was.dataset.partId ? ['data-part-id'] : was.getAttributeNames().filter((n) => n.startsWith('data-'));
+  if (keys.length === 0) return () => {};
+  const selector = keys.map((n) => `[${n}="${CSS.escape(was.getAttribute(n)!)}"]`).join('');
+  return () => el.querySelector<HTMLElement>(`button${selector}`)?.focus({ preventScroll: true });
+}

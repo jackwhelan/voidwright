@@ -1207,11 +1207,43 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 460px;
+  max-height: min(460px, 55vh);
   overflow-y: auto;
 }
 .vw-yard-sheet-body > * {
   flex-shrink: 0;
+}
+/* A phone held upright: the parts slide in over the ship. Held sideways, they stay beside it. */
+@media (max-width: 900px) and (min-height: 501px) {
+  .vw-yard-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Room to scroll any slot above the parts. */
+  .vw-yard-cols.picked {
+    padding-bottom: 60vh;
+  }
+  .vw-yard-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 14px 0;
+    background: var(--bg-panel-solid);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
+  }
+  .vw-yard-sheet-body {
+    max-height: 34vh;
+    padding-bottom: 14px;
+  }
+}
+@media (max-height: 500px) {
+  .vw-yard-sheet-body {
+    max-height: none;
+    overflow: visible;
+  }
 }
 .vw-stat-changes {
   display: flex;
@@ -1682,29 +1714,8 @@ body {
     padding: 12px 14px 18px;
   }
   .vw-slot-row,
-  .vw-grid-2,
-  .vw-yard-cols {
+  .vw-grid-2 {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* Room to scroll any slot above the parts. */
-  .vw-yard-cols.picked {
-    padding-bottom: 60vh;
-  }
-  .vw-yard-sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    padding: 10px 14px 0;
-    background: var(--bg-panel-solid);
-    border-top: 1px solid var(--border-strong);
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
-  }
-  .vw-yard-sheet-body {
-    max-height: 34vh;
-    padding-bottom: 14px;
   }
   .vw-market-table th:nth-child(2),
   .vw-market-table td:nth-child(2) {

@@ -83,6 +83,19 @@ function trialOf(state: FittingState, ship: Ship): Ship | null {
   return t && t.id === ship.id && t.chassis === ship.chassis && !sameLayout(t, ship) ? t : null;
 }
 
+/** Forgets a tried layout that is now fitted, or was for another ship. Call it before drawing. */
+export function settleTrial(p: PlayerState, state: FittingState): void {
+  state.trial = trialOf(state, flownShip(p));
+}
+
+/** The spares that are left while a layout is tried, with what it takes off the ship. */
+function partsLeft(p: PlayerState, real: Ship, trial: Ship): Record<string, number> {
+  const left: Record<string, number> = { ...p.parts };
+  for (const id of fittedParts(real)) left[id] = (left[id] ?? 0) + 1;
+  for (const id of fittedParts(trial)) if (left[id]) left[id]--;
+  return left;
+}
+
 const isSold = (m: ModuleDef) => !m.builtOnly && !m.from;
 
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */
@@ -135,6 +148,21 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
     </div>`;
 }
 
+/** The way to a part made from another. It is fitted at once, as an upgrade can't be a spare. */
+function upgradeHtml(snap: SimStateSnapshot, m: ModuleDef, hasMarket: boolean): string {
+  const from = MODULES[m.from!];
+  const cores = pooledCount(snap, 'hive_core', true);
+  const text = !snap.player.ownedModules.includes(from.id)
+    ? `Needs a ${from.name}`
+    : cores < m.cores!
+      ? `Needs ${m.cores} Hive cores, you have ${cores}`
+      : !hasMarket
+        ? 'Needs a market'
+        : null;
+  if (text) return `<span class="vw-mono-dim">${escapeHtml(text)}</span>`;
+  return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="upgrade" data-part-id="${escapeHtml(m.id)}" ${snap.player.credits < m.cost ? 'disabled' : ''}>Upgrade Now · ${m.cost.toLocaleString()} cr, ${m.cores} cores</button>`;
+}
+
 /** What is being tried, what it still takes, and the way out. */
 function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): string {
   const p = snap.player;
@@ -160,7 +188,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
     const how = isSold(m)
       ? `<span class="vw-mono-dim">${(m.cost * n).toLocaleString()} cr</span>`
       : m.from
-        ? `<span class="vw-mono-dim">Upgrade your ${escapeHtml(MODULES[m.from].name)} first</span>`
+        ? upgradeHtml(snap, m, hasMarket)
         : `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="make" data-part-id="${escapeHtml(m.id)}">${packed > 0 ? 'Unpack It' : 'Make in Workshop'}</button>`;
     return `<div class="vw-list-row"><span class="vw-with-ico">${moduleIcon(m)}${n > 1 ? `${n} × ` : ''}${escapeHtml(m.name)}</span>${how}</div>`;
   });
@@ -207,8 +235,9 @@ function yardHtml(ship: Ship, real: Ship, at: PartPlace | null): string {
     <div class="vw-yard-key" aria-hidden="true"><span class="vw-yard-core">Core</span><span class="vw-yard-mount">Mount</span><span class="vw-yard-bay">Bay</span></div>`;
 }
 
-function partsHtml(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean): string {
-  const p = snap.player;
+function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean): string {
+  const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
+  const snap = { ...all, player: p };
   const suggested = suggestedPart(p, ship, at, hasMarket);
   const parts = partsFor(ship, at).filter((m) => !isStarter(m.id));
   const gun = at.slot === 'mount' ? ship.mounts.findIndex((id, i) => i !== at.index && MODULES[id]?.slot === 'weapon') : -1;
@@ -265,9 +294,12 @@ export function pressFitting(snap: SimStateSnapshot, state: FittingState, act: s
   const at = state.picked;
   if (act === 'stop') state.trial = null;
   if (act === 'fit-all') {
-    const { core, mounts, bays } = ship;
-    state.trial = null;
+    const { core, mounts, bays } = ship; // it stays on trial until the ship has it, in case the server refuses
     return { type: 'FIT_LAYOUT', shipId: ship.id, core, mounts, bays, buy: Object.keys(missingParts(snap.player, ship)).length > 0 };
+  }
+  if (act === 'upgrade') {
+    const had = placesOf(real).find((x) => partAt(real, x) === MODULES[id].from);
+    return { type: 'BUY_MODULE', moduleId: id, ...(had ?? placesOf(ship).find((x) => partAt(ship, x) === id)!) };
   }
   if (!at) return null;
   if (act === 'try' || act === 'try-off') state.trial = withPart(ship, at, act === 'try' ? id : '');

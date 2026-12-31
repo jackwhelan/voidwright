@@ -54,7 +54,7 @@ import {
   renderFleetCommissionCardHtml,
   fleetStateLabel,
 } from './empire-ui';
-import { isPicking, keepInputs } from './forms';
+import { isPicking, keepFocus, keepInputs } from './forms';
 import {
   bindMpStationEvents,
   createInitialMpUiState,
@@ -73,7 +73,7 @@ import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './gra
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
-import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml } from './fitting-ui';
+import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -634,6 +634,7 @@ export class VoidwrightApp {
       this.signOut('Your sign-in is no longer valid. Please sign in again.');
     };
     this.transport = ws;
+    this.fitting = newFittingState();
     this.mpState.serverUrl = session.url;
     this.mpState.callsign = session.callsign;
     this.mpState.statusMsg = `Connected as ${session.callsign}`;
@@ -808,6 +809,7 @@ export class VoidwrightApp {
 
   /** Points the screen at the game that has just been opened. */
   private showFreshGame(): void {
+    this.fitting = newFittingState();
     const snap = this.transport.getSnapshot();
     this.cam.sysX = snap.player.x;
     this.cam.sysY = snap.player.y;
@@ -1766,12 +1768,12 @@ export class VoidwrightApp {
     this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.icons.update(this.renderer.art);
-    paintYard(this.renderer.art);
     this.uiAccumulator += dt;
     if (this.uiAccumulator >= 0.12) {
       this.uiAccumulator = 0;
       this.renderHud(snap, false);
     }
+    paintYard(this.renderer.art); // after the HUD, which may just have made a new canvas
 
     requestAnimationFrame(this.loop);
   };
@@ -3451,9 +3453,12 @@ export class VoidwrightApp {
         return;
       }
       const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
+      const refocus = keepFocus(content);
+      settleTrial(p, this.fitting);
       content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap);
       const sheet = content.querySelector('.vw-yard-sheet-body');
       if (sheet) sheet.scrollTop = scrolled;
+      refocus();
       const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
       const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
@@ -3464,7 +3469,7 @@ export class VoidwrightApp {
         dispatch: (cmd) => this.dispatch(cmd),
         make: (id) => this.openWorkshopFor(id),
         change: (what) => {
-          const small = window.matchMedia('(max-width: 900px)').matches;
+          const small = window.matchMedia('(max-width: 900px) and (min-height: 501px)').matches;
           // On a phone the parts cover the ship, so they make way once one is chosen.
           if (small && what === 'parts') this.fitting.picked = null;
           redraw();
@@ -3473,7 +3478,8 @@ export class VoidwrightApp {
             const parts = body.querySelector('.vw-yard-sheet-body');
             if (parts) parts.scrollTop = 0;
             const slot = body.querySelector<HTMLElement>('.vw-yard-slot.active');
-            if (small && slot) body.scrollTop += slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+            if (!small) body.querySelector('.vw-yard-sheet')?.scrollIntoView({ block: 'nearest' });
+            else if (slot) body.scrollTop += slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
           } else if (small) body.querySelector(this.fitting.trial ? '[data-testid="trial"]' : '[data-testid="ship-slots"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         },
       });
