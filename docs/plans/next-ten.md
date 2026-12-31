@@ -10,7 +10,7 @@
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Before cruisers, which need Deep Wards and the very rare ores |
 | 5 | [Cruisers](#5-cruisers) | |
-| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
+| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Grand projects done: [what was built](living-colonies.md#grand-projects-as-built). Monuments are next |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
 | 8 | [Alerts](#8-alerts) | |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |

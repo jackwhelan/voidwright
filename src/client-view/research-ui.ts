@@ -1,6 +1,7 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { RESEARCH_LIST, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { researchGoods, researchSpeed, TUNING_LIST, TUNING_SLOTS } from '../sim-core/research';
+import { projectWorks } from '../sim-core/projects';
 import { RULES } from '../sim-core/rules';
 import type { ResearchBranch, ResearchId, ResourceId, SimCommand, SimStateSnapshot, TuningSlot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
@@ -39,11 +40,14 @@ export function researchRoute(snap: SimStateSnapshot, id: ResearchId): ResearchI
   return route;
 }
 
+/** How much faster research is for a University. */
+const schooling = (snap: SimStateSnapshot) => Math.max(0, ...snap.outposts.map((o) => projectWorks(o).research ?? 0));
+
 /** What changes on the tab without a click, so it knows when to redraw. */
 export function researchKey(snap: SimStateSnapshot): unknown {
   return [
     snap.labs,
-    (snap.researchQueue ?? []).map((j) => `${j.id}:${Math.ceil(j.secLeft / researchSpeed(snap.labs ?? 0) / 60)}`),
+    (snap.researchQueue ?? []).map((j) => `${j.id}:${Math.ceil(j.secLeft / researchSpeed(snap.labs ?? 0, schooling(snap)) / 60)}`),
     [...DATA_KINDS.map(([id]) => id), 'relic' as const].map((id) => pooledCount(snap, id, snap.player.jumpTransit === null)),
   ];
 }
@@ -53,7 +57,8 @@ export function renderResearchHtml(snap: SimStateSnapshot): string {
   const have = (id: ResourceId) => pooledCount(snap, id, local);
   const queue = snap.researchQueue ?? [];
   const labs = snap.labs ?? 0;
-  const speed = researchSpeed(labs);
+  const school = schooling(snap);
+  const speed = researchSpeed(labs, school);
   const { queueSize, maxLabs, dataPerRelic } = RULES.research;
 
   let wait = 0;
@@ -74,7 +79,8 @@ export function renderResearchHtml(snap: SimStateSnapshot): string {
     <div class="vw-card" data-testid="research-queue">
       <div class="vw-card-title">Queue ${queue.length} of ${queueSize}</div>
       ${jobs || '<p class="vw-muted-note">Nothing in progress. Projects are paid for up front and keep going while you are away.</p>'}
-      <div class="vw-mono-dim">${labs > 0 ? `${labs} research lab${labs > 1 ? 's' : ''}: ${Math.round((speed - 1) * 100)}% faster` : `A Research Lab on a station you own makes this faster, up to ${maxLabs} of them`}</div>
+      <div class="vw-mono-dim">${labs > 0 ? `${labs} research lab${labs > 1 ? 's' : ''}: ${Math.round((speed - 1 - school) * 100)}% faster` : `A Research Lab on a station you own makes this faster, up to ${maxLabs} of them`}</div>${school ? `
+      <div class="vw-mono-dim">Your University: ${Math.round(school * 100)}% faster</div>` : ''}
     </div>`;
 
   const relics = have('relic');

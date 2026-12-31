@@ -6,7 +6,7 @@ import {
   type PlanetProfile,
   type VaultState,
 } from './planets';
-import type { Building, OutpostState, ResourceId } from './types';
+import type { Building, OutpostState, ProjectState, ResourceId } from './types';
 
 export const KNOW_TERRAIN = 2;
 export const KNOW_DEPOSITS = 4;
@@ -42,11 +42,12 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
-  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. Once pilots have brought some: the days that each supply lasts, the days supplied in this stage, whether there is no land left, and who brought most for each stage. */
+  /** Whose lights everyone sees from orbit, with a finished grand project. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. Once pilots have brought some: the days that each supply lasts, the days supplied in this stage, whether there is no land left, and who brought most for each stage. */
   towns?: {
     hex: number;
     stage: number;
     look?: number;
+    project?: string;
     name?: string;
     owner?: string;
     people?: number;
@@ -56,6 +57,12 @@ export interface PlanetInfo {
     full?: boolean;
     founders?: { stage: number; names: string[] }[];
   }[];
+}
+/** What anyone can see of a grand project. */
+export interface ProjectView extends ProjectState {
+  level: number; // how far it is built: 1 for its foundations, 2 half way, 3 done
+  helpers?: string[]; // who gave something
+  more?: number; // how many others did
 }
 export interface SurfaceSettlement {
   hex: number;
@@ -67,6 +74,7 @@ export interface SurfaceSettlement {
   look?: number;
   buildings?: Building[];
   roads?: number[];
+  project?: ProjectView;
 }
 /** What is left of a colony. */
 export interface SurfaceRuin {
@@ -74,6 +82,7 @@ export interface SurfaceRuin {
   days: number; // since it was left
   buildings?: Building[];
   roads?: number[];
+  project?: ProjectView;
   claim?: number; // days in which only its former owner may settle here
   mine?: boolean; // that is this player
 }

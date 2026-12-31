@@ -1,3 +1,4 @@
+import { PROJECTS_BY_ID, projectShare } from '../sim-core/projects';
 import { starById } from '../sim-core/galaxy';
 import { chartedStars } from './starmap';
 import { moraleLoss, restingMorale, moraleMult } from '../sim-core/expedition';
@@ -733,6 +734,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
             ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
+            ${op.project && PROJECTS_BY_ID[op.project.kind] ? `<div class="vw-mono-dim">Grand project: ${escapeHtml(PROJECTS_BY_ID[op.project.kind].name)}, ${op.project.done ? 'finished' : `${Math.floor(projectShare(op.project) * 100)}% paid for`}</div>` : ''}
             ${op.tier === 'colony' ? renderColonyHtml(snap, op, st) : ''}
             ${op.hex !== undefined && op.works ? renderDeliveryHtml(op, opStar?.distanceLY ?? 0, opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks)) : ''}
             <div class="vw-btn-row">

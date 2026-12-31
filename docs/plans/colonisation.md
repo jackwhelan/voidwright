@@ -89,7 +89,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |
-| **10. Governors** ([built](governors.md#what-was-built)), **specialisation, grand projects** | Colony Specialisation research first | 5 | Medium |
+| **10. Governors** ([built](governors.md#what-was-built)), **specialisation, grand projects** ([built](living-colonies.md#grand-projects-as-built)) | Colony Specialisation research first | 5 | Medium |
 
 Jack decided on 2026-12-30 that strangers join after living colonies, so this phase, with its new world, comes before launch.
 

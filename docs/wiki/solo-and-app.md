@@ -50,6 +50,7 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 |---|---|
 | **Give me everything** | 100 million credits, all research, every ship with tier III parts, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
+| **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

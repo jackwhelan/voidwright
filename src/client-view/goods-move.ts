@@ -1,5 +1,6 @@
 import { isMade, RESOURCES } from '../sim-core/catalog';
 import { goodsVolume, pricePurchase, priceSale } from '../sim-core/exchange';
+import { projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
@@ -125,7 +126,8 @@ export function bindAmountEvents(
   });
 }
 
-export const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse');
+export const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse')
+  + snap.outposts.reduce((sum, o) => sum + (o.systemId === snap.currentSystemId ? projectWorks(o).warehouse ?? 0 : 0), 0);
 
 /** How many more of a good fit in the hold. */
 export const holdFits = (snap: SimStateSnapshot, id: ResourceId) =>
