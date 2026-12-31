@@ -464,7 +464,7 @@ type DroneEntity struct {
 	Visitor         bool               `json:"-"` // came for an encounter, and leaves instead of returning
 	LeaveIn         float64            `json:"-"` // for visitors with nobody to hunt
 	CallID          string             `json:"-"` // belongs to this distress call or nest, and stays until it ends
-	Launched        bool               `json:"-"` // by a Hive carrier; there is nothing to salvage
+	Launched        bool               `json:"-"` // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and

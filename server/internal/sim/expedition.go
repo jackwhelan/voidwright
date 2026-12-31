@@ -154,7 +154,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 		if op.Hex != nil {
 			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
 			if isNPC(owner.ID) {
-				s.Name = npcName(op.ID)
+				s.Name = w.npcColonies[op.SystemID].name
 			}
 			out = append(out, s)
 		}
@@ -192,7 +192,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 			if op.Hex != nil {
 				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
 				if isNPC(owner.ID) {
-					town.Name, town.Owner, town.People = npcName(op.ID), owner.Callsign, int(op.Population)
+					town.Name, town.Owner, town.People = w.npcColonies[op.SystemID].name, owner.Callsign, int(op.Population)
 				}
 				info.Towns = append(info.Towns, town)
 			}

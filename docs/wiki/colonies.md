@@ -132,6 +132,7 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 
 - They follow the same building rules as you. Scan and visit one to see how a working colony is laid out.
 - You can settle on the same planet, at least 6 hexes away. Their land stays theirs.
+- Their turrets shoot at drones near the planet, so one in a dangerous system is a place to run to. What they destroy without your help leaves no wreck.
 - Nothing can attack or destroy them, and they stay the size they are.
 - They don't trade with you.
 

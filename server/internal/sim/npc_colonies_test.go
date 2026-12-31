@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"math"
 	"reflect"
 	"testing"
 	"time"
@@ -55,6 +56,13 @@ func TestNPCColonies(t *testing.T) {
 		if len(towns) < len(w.npcColonies)*95/100 {
 			t.Errorf("only %d of %d found room", len(towns), len(w.npcColonies))
 		}
+		names := map[string]bool{}
+		for _, c := range w.npcColonies {
+			names[c.name] = true
+		}
+		if len(names) != len(w.npcColonies) {
+			t.Error("two colonies share a name")
+		}
 		kinds := map[string]int{}
 		for sys, op := range towns {
 			d := w.planetLocked(op.PlanetID)
@@ -77,4 +85,31 @@ func TestNPCColonies(t *testing.T) {
 			t.Error("the colonies moved")
 		}
 	}
+}
+
+func TestNPCTurretsShoot(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	w.PlaceNPCs()
+	for sys, op := range npcTowns(w) {
+		if op.DefenseLevel == 0 {
+			continue
+		}
+		inst := w.ensureSystem(sys)
+		for _, pl := range inst.State.Planets {
+			if pl.ID != op.PlanetID {
+				continue
+			}
+			dr := catalog.DroneEntity{ID: "d", Name: "Drone", Hull: 0.01, X: math.Cos(pl.OrbitAngle) * pl.OrbitRadius, Y: math.Sin(pl.OrbitAngle) * pl.OrbitRadius}
+			for wrecks, by := range []map[string]float64{nil, {"a pilot": 5}} {
+				dr.HitBy = by
+				inst.State.Drones, inst.State.Wrecks = []catalog.DroneEntity{dr}, nil
+				w.stepSystemDefensesLocked(inst, 1)
+				if len(inst.State.Drones) != 0 || len(inst.State.Wrecks) != wrecks {
+					t.Errorf("hit by %v: %d drones and %d wrecks", by, len(inst.State.Drones), len(inst.State.Wrecks))
+				}
+			}
+		}
+		return
+	}
+	t.Error("no colony has a turret")
 }

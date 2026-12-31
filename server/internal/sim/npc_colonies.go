@@ -12,6 +12,7 @@ import (
 
 // npcColony is a colony that the map's seed puts in a system. Nothing about it is saved.
 type npcColony struct {
+	name   string
 	owner  catalog.NPCOwner
 	stage  int
 	people int
@@ -24,6 +25,7 @@ func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
 	rng := func(id string) *prng.SeededRng {
 		return prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:%s:npc-colony", w.worldSeed, id)))
 	}
+	names := map[string]bool{}
 	for zone, stars := range zones {
 		def := catalog.NPCs.Colonies[zone]
 		draw := make(map[string]int, len(stars))
@@ -43,7 +45,11 @@ func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
 		n := int(float64(len(stars))*def.Share + 0.5)
 		towns := int(float64(n)*def.Town + 0.5)
 		for i, s := range stars[:n] {
-			c := npcColony{owner: owner, stage: 1}
+			c := npcColony{owner: owner, stage: 1, name: npcName("npc-colony-" + s.ID)}
+			for i := 2; names[c.name]; i++ {
+				c.name = npcName(fmt.Sprint("npc-colony-", s.ID, i))
+			}
+			names[c.name] = true
 			if i < towns {
 				c.stage = 2
 			}
@@ -58,7 +64,8 @@ func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
 }
 
 // placeColonyLocked builds the NPC colony of a system, if it has one, when the first pilot comes
-// near. The ground is always the same, so it always stands in the same place. Its owner is no player:
+// near. The ground is always the same, so it stands in the same place each time, unless a player's
+// colony had that place first. Its owner is no player:
 // it is in no list, never steps and is never saved.
 func (w *World) placeColonyLocked(inst *SystemInstance) {
 	star := inst.State.Star

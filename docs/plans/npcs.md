@@ -103,6 +103,7 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - **The Free Settlers run those in the Deep Void**, as the Deepway Company is about relays.
 - **Wards are left out**, as they are not in the game yet. A Storm Shield of level 3 is the most.
 - **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
+- **Their turrets shoot drones**, and leave a wreck only if a pilot helped.
 - In a world that was already played, one keeps 6 hexes from every colony there, or takes the next best place.
 
 Left: buying and selling with the daily limit, growth and neglect, weekly deliveries, signs on the map, and the colonies of deleted players.
