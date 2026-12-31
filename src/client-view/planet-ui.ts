@@ -452,7 +452,7 @@ export class PlanetScreen {
       const res = RESOURCES[n.id];
       const store = (op.storage[n.id] ?? 0) + (here ? (snap.warehouses[op.systemId]?.[n.id] ?? 0) : 0);
       const use = n.perHour - (n.id === 'food' ? farms : 0);
-      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${formatHours((store / use) * 3600)}` : n.met ? 'the last of it is in use' : 'none';
+      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : 'none';
       const hold = snap.player.cargo[n.id] ?? 0;
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${here && hold > 0 ? btn(`supply:${n.id}`, `Unload ${hold}`, 'accent') : ''}</div>`;
     }).join('');
