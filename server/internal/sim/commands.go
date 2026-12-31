@@ -296,7 +296,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && !buildsTown(head.Type) && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -582,6 +582,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			}
 		}
 		return &CmdError{Code: "INVALID_INPUT", Message: "Planet not found in current system."}
+	case "PLACE_BUILDING", "UPGRADE_BUILDING", "MOVE_BUILDING", "REMOVE_BUILDING", "BUILD_ROAD", "ADVANCE_STAGE":
+		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
+			return err
+		}
 	case "UPGRADE_OUTPOST":
 		var c struct {
 			OutpostID string                      `json:"outpostId"`
@@ -1082,6 +1086,9 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 	if op == nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found."}
 	}
+	if op.Tier == catalog.OutpostTierColony {
+		return &CmdError{Code: "INVALID_INPUT", Message: "A colony grows by building on its ground."}
+	}
 	maxLvl := catalog.OutpostUpgradeMaxLevel(track)
 	if maxLvl <= 0 {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown upgrade track."}
@@ -1094,11 +1101,6 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 		curLvl = op.RefineryLevel
 	case catalog.UpgradeDefense:
 		curLvl = op.DefenseLevel
-	case catalog.UpgradeHabitat:
-		if op.Tier != catalog.OutpostTierColony {
-			return &CmdError{Code: "FORBIDDEN", Message: "Evolve outpost into a Living Colony before upgrading habitats."}
-		}
-		curLvl = op.HabitatLevel
 	}
 	if curLvl >= maxLvl {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("%s already at max level.", track)}
@@ -1117,9 +1119,6 @@ func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track 
 		op.FuelCapacity = float64(op.RefineryLevel) * catalog.Rules.Outpost.FuelCapacityPerRefineryLevel
 	case catalog.UpgradeDefense:
 		op.DefenseLevel++
-	case catalog.UpgradeHabitat:
-		op.HabitatLevel++
-		w.nudgeMarketTowardDemandLocked(op.SystemID)
 	}
 	w.recordLedger(context.Background(), "upgrade_outpost", []store.LedgerEntry{
 		{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},

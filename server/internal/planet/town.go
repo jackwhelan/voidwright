@@ -1,0 +1,258 @@
+package planet
+
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Colonies are built hex by hex around their Hub. Every change is tried on a copy with TryTown, so a
+// colony never has buildings that are cut off or without power.
+
+func stageOf(op *catalog.OutpostState) catalog.StageDef { return catalog.Town.Stages[op.Stage] }
+
+// Borders lists the hexes a colony may build on.
+func Borders(op *catalog.OutpostState, s *Surface) []int {
+	return Within(*op.Hex, stageOf(op).Border, s.Width, s.Height)
+}
+
+func BuildingAt(op *catalog.OutpostState, hex int) *catalog.Building {
+	for i := range op.Buildings {
+		if op.Buildings[i].Hex == hex {
+			return &op.Buildings[i]
+		}
+	}
+	return nil
+}
+
+// Settle shows a colony's founder all the ground it may ever build on.
+func Settle(g *Ground, hex int) {
+	stages := catalog.Town.Stages
+	learn(g.Record, Within(hex, stages[len(stages)-1].Border, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
+}
+
+func occupied(op *catalog.OutpostState, hex int) bool {
+	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex)
+}
+
+// CheckSpot returns why nothing can stand on a hex, or "". Land between two colonies belongs to the
+// one whose Hub is nearer, and to whoever builds first if both are as near.
+func CheckSpot(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState, hex int) string {
+	if hex < 0 || hex >= len(s.Terrain) || !slices.Contains(Borders(op, s), hex) {
+		return "That is outside your borders."
+	}
+	if t := catalog.TerrainByChar[s.Terrain[hex]]; !t.Buildable {
+		return "You cannot build on " + strings.ToLower(t.Name) + "."
+	}
+	if s.VaultHex == hex {
+		return "A vault takes up that hex."
+	}
+	if occupied(op, hex) {
+		return "Something stands there already."
+	}
+	for _, o := range others {
+		if o.Hex != nil && o != op && (occupied(o, hex) || Distance(*o.Hex, hex, s.Width, true) < Distance(*op.Hex, hex, s.Width, true)) {
+			return "That land belongs to the colony next door."
+		}
+	}
+	return ""
+}
+
+// TryTown returns why a colony's buildings do not work together, or "".
+func TryTown(op *catalog.OutpostState, s *Surface) string {
+	stage := stageOf(op)
+	if len(op.Buildings) > stage.Places {
+		return fmt.Sprintf("A %s has room for %d buildings.", strings.ToLower(stage.Name), stage.Places)
+	}
+	count, rare := map[string]int{}, 0
+	for _, b := range op.Buildings {
+		def := catalog.BuildingsByID[b.Kind]
+		if count[b.Kind]++; def.One && count[b.Kind] > 1 {
+			return "A colony can have one " + def.Name + "."
+		}
+		if b.Kind != catalog.BuildingMine {
+			continue
+		}
+		d, ok := s.Deposits[b.Hex]
+		if !ok {
+			return "A mine needs a deposit under it."
+		}
+		if tier := catalog.Resources[d.ResourceID].Tier; tier == 3 {
+			rare++
+		}
+	}
+	if n := count[catalog.BuildingMine]; n > stage.Mines {
+		return fmt.Sprintf("A %s can have %s.", strings.ToLower(stage.Name), plural(stage.Mines, "mine"))
+	}
+	if rare > catalog.Town.RareMines {
+		return fmt.Sprintf("A colony can have %s of rare ore.", plural(catalog.Town.RareMines, "mine"))
+	}
+	if !connected(op, s) {
+		return "Every building must touch the Hub, another building or a road, in one group."
+	}
+	if w := TownWorks(op, s); w.PowerUsed > w.PowerMade {
+		return fmt.Sprintf("Not enough power: %d of %d. Build or upgrade a Generator first.", w.PowerUsed, w.PowerMade)
+	}
+	return ""
+}
+
+func plural(n int, what string) string {
+	if n == 1 {
+		return "one " + what
+	}
+	return fmt.Sprintf("%d %ss", n, what)
+}
+
+func connected(op *catalog.OutpostState, s *Surface) bool {
+	reached := map[int]bool{*op.Hex: true}
+	for next := []int{*op.Hex}; len(next) > 0; {
+		at := next[0]
+		next = next[1:]
+		for _, h := range Neighbors(at, s.Width, s.Height, true) {
+			if !reached[h] && occupied(op, h) {
+				reached[h] = true
+				next = append(next, h)
+			}
+		}
+	}
+	return len(reached) == 1+len(op.Buildings)+len(op.Roads)
+}
+
+// TownWorks adds up what a colony's buildings do.
+func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
+	d := catalog.Town
+	out := catalog.ColonyWorks{Mines: map[catalog.ResourceID]float64{}}
+	add := func(def catalog.BuildingDef, b catalog.Building) {
+		power := catalog.At(def.Power, b.Level)
+		if power > 0 {
+			if s.Vents[b.Hex] {
+				power += int(float64(power) * d.VentPower)
+			}
+			out.PowerMade += power
+		}
+		out.PowerUsed -= min(0, power)
+		out.Homes += catalog.At(def.Homes, b.Level)
+		out.Jobs += catalog.At(def.Jobs, b.Level)
+		out.Data += catalog.At(def.Data, b.Level)
+		out.Hazard += catalog.At(def.Hazard, b.Level)
+	}
+	hub := catalog.BuildingsByID[catalog.BuildingHub]
+	add(hub, catalog.Building{Hex: *op.Hex, Kind: hub.ID, Level: 1})
+	for _, b := range op.Buildings {
+		def := catalog.BuildingsByID[b.Kind]
+		add(def, b)
+		out.Levels += b.Level
+		mines, green, water := 0, 0, 0
+		for _, h := range Neighbors(b.Hex, s.Width, s.Height, true) {
+			if s.Terrain[h] == 'w' {
+				water++
+			}
+			if o := BuildingAt(op, h); o != nil {
+				switch o.Kind {
+				case catalog.BuildingMine:
+					mines++
+				case "park":
+					green++
+				case "habitat":
+					if b.Kind == "park" {
+						green++
+					}
+				}
+			}
+		}
+		morale := catalog.At(def.Morale, b.Level)
+		switch b.Kind {
+		case "park":
+			if green+water > 0 {
+				morale *= 2
+			}
+		case "habitat":
+			if green+water > 0 {
+				morale += d.MoraleBesideGreen
+			}
+			if mines > 0 {
+				morale += d.MoraleBesideIndustry
+			}
+		case catalog.BuildingMine:
+			dep := s.Deposits[b.Hex]
+			out.Mines[dep.ResourceID] += d.MinePerHour[catalog.Resources[dep.ResourceID].Tier-1] * float64(dep.Size) *
+				d.MineLevels[b.Level-1] * (1 + math.Min(d.MostBeside, float64(mines)*d.BesideMine)/100)
+		}
+		out.Morale += morale
+	}
+	out.Morale = math.Max(-d.MostMorale, math.Min(d.MostMorale, out.Morale))
+	return out
+}
+
+// Rebuild works out again what a colony's buildings do, after they changed.
+func Rebuild(op *catalog.OutpostState, s *Surface) {
+	op.Works = TownWorks(op, s)
+	op.StorageCapacity, op.DefenseLevel = 0, 0
+	for _, b := range append([]catalog.Building{{Kind: catalog.BuildingHub, Level: 1}}, op.Buildings...) {
+		def := catalog.BuildingsByID[b.Kind]
+		op.StorageCapacity += catalog.At(def.Storage, b.Level)
+		op.DefenseLevel += catalog.At(def.Defence, b.Level)
+	}
+	op.DefenseLevel = min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense))
+}
+
+// PopulationCap is how many people a colony has homes for, within its stage.
+func PopulationCap(op *catalog.OutpostState) float64 {
+	return math.Min(stageOf(op).People, float64(op.Works.Homes))
+}
+
+// Staffed is the share of jobs that people fill, from 0 to 1.
+func Staffed(op *catalog.OutpostState) float64 {
+	if op.Works.Jobs == 0 {
+		return 1
+	}
+	return math.Min(1, op.Population*catalog.Town.WorkersShare/float64(op.Works.Jobs))
+}
+
+// OutputBonus is what the planet, morale and events do to the mines. Together they add only so much.
+func OutputBonus(op *catalog.OutpostState, p *Profile) float64 {
+	bonus := float64(p.Effects.Output-100)/100 + MoraleMult(op) - 1
+	if op.BoostSec > 0 {
+		bonus += float64(op.BoostPercent) / 100
+	}
+	return math.Max(0, math.Min(1+catalog.Town.MostBonus/100, 1+bonus))
+}
+
+// Wages are what a colony earns its owner in an hour, after the upkeep of its buildings.
+func Wages(op *catalog.OutpostState, p *Profile) float64 {
+	d := catalog.Town
+	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)-float64(op.Works.Levels)*d.UpkeepPerLevel)
+}
+
+// StepPeople lets people come, or leave if there are more than there are homes for.
+func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
+	d, most := catalog.Town, PopulationCap(op)
+	if op.Population > most {
+		op.Population = math.Max(most, op.Population*(1-d.LeavePerHour*dt/3600))
+		return
+	}
+	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
+	op.Population = math.Min(most, op.Population+rate*dt/3600)
+}
+
+// Moving up to the next stage: why not, or "".
+func CheckStage(op *catalog.OutpostState, p *Profile, hardened bool) string {
+	d := catalog.Town
+	if op.Stage+1 >= len(d.Stages) {
+		return "This colony cannot grow any further yet."
+	}
+	if now := stageOf(op); op.Population < now.People-0.5 {
+		return fmt.Sprintf("A %s moves up once %.0f people live there.", strings.ToLower(now.Name), now.People)
+	}
+	if op.Stage >= 1 && !hardened && NeedsHardening(p) {
+		return "Research Extreme Habitats to grow a town on a world like this."
+	}
+	return ""
+}
+
+func NeedsHardening(p *Profile) bool {
+	return p.Gravity >= catalog.Town.HardGravity || p.World == catalog.Town.HardWorld
+}

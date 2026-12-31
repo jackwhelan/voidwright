@@ -72,10 +72,9 @@ func Refresh(rec *catalog.PlanetRecord, epoch int) {
 }
 
 // Survey without a focus is the first rough scan. After that, each pass covers one thing in
-// one third of the planet.
+// one region.
 func Survey(g *Ground, focus string, sector, extraPasses int) Result {
-	rec, r := g.Record, catalog.Planets.Rules
-	r.SurveyPasses += extraPasses
+	rec, passes := g.Record, g.Profile.Passes+extraPasses
 	hasRough := knows(rec, 0, knowRough)
 	if focus == "" {
 		if hasRough {
@@ -89,13 +88,13 @@ func Survey(g *Ground, focus string, sector, extraPasses int) Result {
 		return Result{Message: "Rough map of " + g.Planet.Name + " complete. Choose what to look at closely.", Severity: "success"}
 	}
 	covers, ok := passCovers[focus]
-	if !ok || sector < 0 || sector >= r.SurveySectors {
+	if !ok || sector < 0 || sector >= len(g.Surface.Regions) {
 		return refuse("Unknown survey pass.")
 	}
 	if !hasRough {
 		return refuse("Make a rough scan first.")
 	}
-	if len(rec.Passes) >= r.SurveyPasses {
+	if len(rec.Passes) >= passes {
 		return refuse("No detailed passes left until the sites change.")
 	}
 	key := fmt.Sprintf("%s:%d", focus, sector)
@@ -103,10 +102,9 @@ func Survey(g *Ground, focus string, sector, extraPasses int) Result {
 		return refuse("You have already scanned that.")
 	}
 	rec.Passes = append(rec.Passes, key)
-	from, to := sector*g.Profile.Width/r.SurveySectors, (sector+1)*g.Profile.Width/r.SurveySectors
 	var hexes []int
 	for i := range len(rec.Known) {
-		if col := i % g.Profile.Width; col >= from && col < to {
+		if int(g.Surface.RegionOf[i]) == sector {
 			hexes = append(hexes, i)
 		}
 	}
@@ -114,7 +112,7 @@ func Survey(g *Ground, focus string, sector, extraPasses int) Result {
 	if focus == "terrain" {
 		rec.TraitsKnown = min(len(g.Profile.Traits), rec.TraitsKnown+1)
 	}
-	return Result{Message: fmt.Sprintf("Detailed %s pass complete. %d left.", focus, r.SurveyPasses-len(rec.Passes)), Severity: "success"}
+	return Result{Message: fmt.Sprintf("Detailed %s pass complete. %d left.", focus, passes-len(rec.Passes)), Severity: "success"}
 }
 
 func (g *Ground) terrain(hex int) catalog.Terrain {
@@ -348,14 +346,35 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 			features[i] = f
 		}
 	}
-	return &catalog.SurfaceView{PlanetID: g.Planet.ID, Width: s.Width, Height: s.Height, Known: rec.Known, Tiles: string(tiles),
+	view := &catalog.SurfaceView{PlanetID: g.Planet.ID, Width: s.Width, Height: s.Height, Known: rec.Known, Tiles: string(tiles),
 		Features: features, Passes: rec.Passes, Epoch: rec.Epoch, Settlements: settlements}
+	if knows(rec, 0, knowRough) {
+		view.Regions, view.RegionOf = regionsSeen(s)
+	}
+	return view
+}
+
+func regionsSeen(s *Surface) ([]catalog.SurfaceRegion, string) {
+	out := make([]catalog.SurfaceRegion, len(s.Regions))
+	for i, r := range s.Regions {
+		if r.Def != nil {
+			out[i] = catalog.SurfaceRegion{Kind: r.Def.ID, Name: r.Name}
+		}
+	}
+	of := make([]byte, len(s.RegionOf))
+	for i, r := range s.RegionOf {
+		of[i] = 'a' + r
+	}
+	return out, string(of)
 }
 
 // Changes is what differs between two views of one planet.
 func Changes(old, now *catalog.SurfaceView) *catalog.SurfaceChange {
 	c := &catalog.SurfaceChange{PlanetID: now.PlanetID, Rev: now.Rev, Hexes: []catalog.SurfaceHex{},
 		Passes: now.Passes, Epoch: now.Epoch, Settlements: now.Settlements}
+	if len(old.Regions) == 0 {
+		c.Regions, c.RegionOf = now.Regions, now.RegionOf
+	}
 	for i := range len(now.Tiles) {
 		was, isNow := old.Features[i], now.Features[i]
 		same := was.Vent == isNow.Vent && was.Fertile == isNow.Fertile && was.Site == isNow.Site && was.Used == isNow.Used &&

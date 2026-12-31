@@ -583,8 +583,8 @@ func (s *simulation) surveyTrip(b *simPlayer) bool {
 			}
 			b.ps.Player.X, b.ps.Player.Y = math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
 			s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID})
-			for sector := range catalog.Planets.Rules.SurveyPasses {
-				s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID, "focus": "signals", "sector": sector})
+			for i := range s.w.planetLocked(pl.ID).profile.Passes {
+				s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID, "focus": []string{"signals", "minerals", "terrain"}[i%3], "sector": i / 3})
 			}
 			b.spend(simApproachSec + simPlayDelay*4 + simExpeditionSec)
 			s.w.addDataLocked(b.ps, catalog.ResourceData, simExpeditionData, "world:sites")

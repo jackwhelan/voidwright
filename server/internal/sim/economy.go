@@ -217,7 +217,7 @@ var reasonNames = map[string]string{
 	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange",
 	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants", "account_deleted": "Deleted accounts",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
-	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "build_structure": "Stations",
+	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "found_colony": "Colonies founded", "colony_building": "Colony buildings", "colony_stage": "Colony stages", "colony_removal": "Colony buildings removed", "build_structure": "Stations",
 	"upgrade_structure": "Station upgrades", "decommission_structure": "Stations recycled", "buy_module": "Modules",
 	"buy_hull": "Hulls", "buy_insurance": "Insurance", "insurance_payout": "Insurance payouts", "research": "Research", "refuel": "Fuel", "repair": "Repairs",
 }

@@ -40,6 +40,25 @@ type WorldDef struct {
 	FertilePercent int           `json:"fertilePercent"`
 }
 
+// RegionDef is the character of one part of a larger planet. Land, High and Liquid say how much of
+// that ground it has, in percent of what is usual on the planet.
+type RegionDef struct {
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Text           string `json:"text"`
+	Land           int    `json:"land"`
+	High           int    `json:"high"`
+	Liquid         int    `json:"liquid"`
+	Forest         int    `json:"forest"` // instead of Land, if set
+	DepositPercent int    `json:"depositPercent"`
+	LargeDeposits  bool   `json:"largeDeposits"`
+	VentPercent    int    `json:"ventPercent"`
+	FertilePercent int    `json:"fertilePercent"`
+	SitePercent    int    `json:"sitePercent"` // how likely each place is to stand here
+	Needs          string `json:"needs"`       // the terrain, or roughness, a planet must have for it
+	Gas            bool   `json:"gas"`         // only on Gas Dwarfs, which have no others
+}
+
 type TraitDef struct {
 	ID             string        `json:"id"`
 	Name           string        `json:"name"`
@@ -111,16 +130,18 @@ type PlanetData struct {
 	Rules struct {
 		RareWorldOneIn int `json:"rareWorldOneIn"`
 		SiteDays       int `json:"siteDays"`
-		HexesPerSite   int `json:"hexesPerSite"`
 		DepositPercent int `json:"depositPercent"`
 		Sizes          []struct {
-			MaxRadius float64 `json:"maxRadius"`
-			Width     int     `json:"width"`
-			Height    int     `json:"height"`
+			Name         string  `json:"name"`
+			MaxRadius    float64 `json:"maxRadius"`
+			Width        int     `json:"width"`
+			Height       int     `json:"height"`
+			Passes       int     `json:"passes"` // close scans until sites move
+			HexesPerSite int     `json:"hexesPerSite"`
 		} `json:"sizes"`
+		RegionWidth           int     `json:"regionWidth"`
+		RegionHeight          int     `json:"regionHeight"`
 		SurveyRange           float64 `json:"surveyRange"`
-		SurveyPasses          int     `json:"surveyPasses"`
-		SurveySectors         int     `json:"surveySectors"`
 		SurveyData            int     `json:"surveyData"`
 		TraitsKnownAfterHexes int     `json:"traitsKnownAfterHexes"`
 	} `json:"rules"`
@@ -135,11 +156,8 @@ type PlanetData struct {
 	Settlement struct {
 		MinDistance   int `json:"minDistance"`
 		BorderRadius  int `json:"borderRadius"`
-		DepositOutput int `json:"depositOutput"`
-		VentOutput    int `json:"ventOutput"`
 		WaterGrowth   int `json:"waterGrowth"`
 		FertileGrowth int `json:"fertileGrowth"`
-		MaxOutput     int `json:"maxOutput"`
 		MaxGrowth     int `json:"maxGrowth"`
 	} `json:"settlement"`
 	Colony struct {
@@ -154,7 +172,6 @@ type PlanetData struct {
 		EventMaxMinutes      int     `json:"eventMaxMinutes"`
 		EventAnswerHours     float64 `json:"eventAnswerHours"`
 		IgnoredMorale        float64 `json:"ignoredMorale"`
-		ProbeOutputShare     float64 `json:"probeOutputShare"`
 	} `json:"colony"`
 	Vault struct {
 		Width         int         `json:"width"`
@@ -168,11 +185,13 @@ type PlanetData struct {
 		CoreLoot      []LootRange `json:"coreLoot"`
 		OuterLoot     []LootRange `json:"outerLoot"`
 	} `json:"vault"`
-	Terrain []Terrain        `json:"terrain"`
-	Worlds  []WorldDef       `json:"worlds"`
-	Traits  []TraitDef       `json:"traits"`
-	Sites   []SiteDef        `json:"sites"`
-	Events  []ColonyEventDef `json:"events"`
+	Terrain     []Terrain        `json:"terrain"`
+	Regions     []RegionDef      `json:"regions"`
+	RegionNames []string         `json:"regionNames"`
+	Worlds      []WorldDef       `json:"worlds"`
+	Traits      []TraitDef       `json:"traits"`
+	Sites       []SiteDef        `json:"sites"`
+	Events      []ColonyEventDef `json:"events"`
 }
 
 var (
@@ -193,12 +212,20 @@ func SettlementCost(buildPercent int, costMult float64, colonies int, distanceLY
 
 func validatePlanets() error {
 	d := Planets
-	if d.Rules.SiteDays <= 0 || d.Rules.HexesPerSite <= 0 || d.Rules.RareWorldOneIn <= 0 || d.Rules.SurveySectors <= 0 ||
+	if d.Rules.SiteDays <= 0 || d.Rules.RegionWidth <= 0 || d.Rules.RegionHeight <= 0 || d.Rules.RareWorldOneIn <= 0 ||
 		d.Rover.Power <= 0 || d.Rover.Capacity <= 0 || d.Vault.Turns <= 0 || d.Colony.EventMinMinutes <= 0 || d.Settlement.MinDistance <= 0 {
 		return fmt.Errorf("planets.json is missing a rule")
 	}
 	if len(d.Rules.Sizes) == 0 || d.Rules.Sizes[len(d.Rules.Sizes)-1].MaxRadius < 99 {
 		return fmt.Errorf("planet sizes must cover every radius")
+	}
+	for _, s := range d.Rules.Sizes {
+		if s.Name == "" || s.Width <= 0 || s.Height <= 0 || s.Width%2 != 0 || s.Passes <= 0 || s.HexesPerSite <= 0 {
+			return fmt.Errorf("planet size %q is incomplete", s.Name)
+		}
+	}
+	if len(d.Regions) < 3 || len(d.RegionNames) < 18 {
+		return fmt.Errorf("planets need more kinds of region, or more names for them")
 	}
 	for _, class := range []string{"Rocky Barren", "Silicate Rim", "Cryo-Crust", "Gas Dwarf", "Iron Core", "Tidal Arid", "Precursor World"} {
 		if _, ok := Worlds[class]; !ok {
@@ -348,9 +375,12 @@ type SurfaceFeature struct {
 }
 
 type SurfaceSettlement struct {
-	Hex   int    `json:"hex"`
-	Owner string `json:"owner"`
-	Mine  bool   `json:"mine"`
+	Hex       int        `json:"hex"`
+	Owner     string     `json:"owner"`
+	Stage     int        `json:"stage"`
+	Buildings []Building `json:"buildings,omitempty"`
+	Roads     []int      `json:"roads,omitempty"`
+	Mine      bool       `json:"mine"`
 }
 
 // SurfaceView is one planet as one player knows it. Tiles: '?' unknown, L/H/W from a rough
@@ -365,7 +395,14 @@ type SurfaceView struct {
 	Passes      []string               `json:"passes"`
 	Epoch       int                    `json:"epoch"`
 	Settlements []SurfaceSettlement    `json:"settlements"`
-	Rev         int                    `json:"rev"` // counts what was sent since the planet was opened
+	Rev         int                    `json:"rev"`                // counts what was sent since the planet was opened
+	Regions     []SurfaceRegion        `json:"regions,omitempty"`  // none before the first scan
+	RegionOf    string                 `json:"regionOf,omitempty"` // a letter for each hex, from 'a'
+}
+
+type SurfaceRegion struct {
+	Kind string `json:"kind"` // empty on planets too small to have regions
+	Name string `json:"name"`
 }
 
 // SurfaceChange turns the SurfaceView before it, with one Rev less, into the next.
@@ -376,6 +413,8 @@ type SurfaceChange struct {
 	Passes      []string            `json:"passes"`
 	Epoch       int                 `json:"epoch"`
 	Settlements []SurfaceSettlement `json:"settlements"`
+	Regions     []SurfaceRegion     `json:"regions,omitempty"` // after the first scan
+	RegionOf    string              `json:"regionOf,omitempty"`
 }
 
 type SurfaceHex struct {
