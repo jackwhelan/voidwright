@@ -276,15 +276,16 @@ func checkPlace(s *catalog.Ship, at partPlace, m catalog.ModuleDef) *CmdError {
 	return nil
 }
 
-// fitInPlaceOf puts a spare module where the flown ship's first of its kind is. It stays a spare if there is no place.
-func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) {
+// fitInPlaceOf puts a spare module where the flown ship's first of its kind is, and reports whether there was a place.
+func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) bool {
 	ship := p.Flown()
 	at := firstOf(ship, m.Slot)
 	if at == nil || !takeSpare(p, m.ID) {
-		return
+		return false
 	}
 	addSpare(p, *partAt(ship, *at))
 	setPart(ship, *at, m.ID)
+	return true
 }
 
 // refittedLocked brings the pilot's numbers in line after the ship flown has changed.

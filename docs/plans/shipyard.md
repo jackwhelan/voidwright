@@ -178,16 +178,16 @@ Each step can be released alone.
 
 **Where it is:** `server/internal/catalog/ship.go` and `server/internal/sim/fitting.go`, mirrored for previews in `src/sim-core/ships.ts`. The screens are in `src/client-view/fitting-ui.ts`. The shares and the limit of 12 are under `fitting` in `rules.json`.
 
-**What the economy simulator says.** 5 runs before and 5 after, each with 20 players for 30 days. Scripted pilots now buy a second and third tier II laser. Middle values:
+**What the economy simulator says.** 4 runs before and 4 after, each with 20 players for 30 days. Scripted pilots now buy a second tier II laser, and a third where a mount is left beside their weapon. Middle values:
 
 | | Before | After |
 |---|---|---|
-| Credits in the game | 1.43m | 1.82m |
-| Growth in credits, last week | 77% | 124% |
+| Credits in the game | 1.40m | 1.59m |
+| Growth in credits, last week | 80% | 87% |
 | From a Meridian to a tier III drive | 16 h | 14 h |
 | To a Meridian | 12 h | 12 h |
 
-So faster mining puts about a quarter more credits in the game, and the growth target of 5%, which was already missed, is missed by more. If that is too much, lower `repeatShares`. The planned answer is more to spend on, as with [everything else](README.md#the-automatic-allowance).
+Runs differ a lot, so the change in growth is too small to be sure of. The hours to each big ship stay the same: 223 h to the flagship with the mining frigate, against 227 h (3 runs each). If faster mining proves too much, lower `repeatShares`.
 
 ## Later: much bigger ships
 

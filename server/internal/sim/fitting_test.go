@@ -218,3 +218,18 @@ func TestOldSavesGetShips(t *testing.T) {
 		t.Fatalf("saving and loading changed\n%+v into\n%+v", p, again)
 	}
 }
+
+func TestAnUnpackedWeaponWithoutAMountBecomesASpare(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	p.Flown().Mounts = []string{"mining_t2", "mining_t2"}
+	syncOwned(p)
+	p.Cargo["packed_lance_t2"] = 1
+	do(t, w, "worker", `{"type":"UNPACK_GEAR","resourceId":"packed_lance_t2"}`)
+	told := slices.ContainsFunc(ps.Events, func(e catalog.TelemetryEvent) bool {
+		return e.Message == "Unpacked Focused Lance II. It is with your spare parts."
+	})
+	if p.Parts["lance_t2"] != 1 || !told {
+		t.Fatalf("spares %v, events %v", p.Parts, ps.Events)
+	}
+}

@@ -176,12 +176,11 @@ func (w *World) unpackGearLocked(ps *PlayerSession, inst *SystemInstance, rid ca
 	}
 	again := containsStr(ps.Player.OwnedModules, m.ID)
 	ps.Player.Parts[m.ID]++
-	if again {
+	if again || !fitInPlaceOf(&ps.Player, m) {
 		syncOwned(&ps.Player)
-		w.pushEvent(ps, "success", "Unpacked another "+name+". It is with your spare parts.")
+		w.pushEvent(ps, "success", "Unpacked "+name+". It is with your spare parts.")
 		return nil
 	}
-	fitInPlaceOf(&ps.Player, m)
 	w.refittedLocked(ps)
 	w.pushEvent(ps, "success", "Unpacked and fitted "+name+".")
 	return nil

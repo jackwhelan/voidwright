@@ -408,10 +408,20 @@ func (s *simulation) offerSpare(b *simPlayer, rid catalog.ResourceID) {
 }
 
 // fillMounts buys another of the mining laser a pilot has for an empty mount, once it is a small expense.
+// It leaves a mount for a weapon, which the pilot could not buy otherwise.
 func (s *simulation) fillMounts(b *simPlayer) bool {
 	ship := b.ps.Player.Flown()
 	i, m := slices.Index(ship.Mounts, ""), catalog.Modules[b.ps.Player.Equipped[catalog.SlotMining]]
-	if i < 0 || m.Tier != 2 || b.ps.Player.Credits < 3*m.Cost {
+	empty := 0
+	for _, id := range ship.Mounts {
+		if id == "" {
+			empty++
+		}
+	}
+	if catalog.IsStarter(ship.Weapon().ID) {
+		empty--
+	}
+	if empty < 1 || m.Tier != 2 || b.ps.Player.Credits < 3*m.Cost {
 		return false
 	}
 	return s.do(b, "BUY_MODULE", map[string]any{"moduleId": m.ID, "slot": placeMount, "index": i})
