@@ -51,6 +51,7 @@ func Open(seed uint32, save map[string]string) (*Game, error) {
 	g := &Game{store: store.NewLocalStore(save), feed: sim.Feed{PlayerID: pilotID}}
 	var err error
 	if g.world, err = sim.NewWorld(seed, tickHz, g.store); err == nil {
+		g.world.PlaceNPCs()
 		err = g.world.EnterSolo(pilotID, callsign)
 	}
 	if errors.Is(err, sim.ErrOldMap) {

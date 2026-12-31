@@ -165,6 +165,24 @@ You can use your own relays and any public one. Owners may charge a toll of up t
 
 Repaired [Precursor relays](#dead-relays) reach 220 LY and never charge a toll.
 
+### Relays that are already there
+
+About 50 relays are run by the game. You can use them from the start, and each has a market where you can dock, refuel and repair.
+
+| Where | How many | Run by | Toll at each end |
+|---|---|---|---|
+| Core | About 3 | Cradle Authority | 40 cr |
+| Frontier | 3 | Cradle Authority | 40 cr |
+| Deep Void near the Core | 7 | Deepway Company | 90 cr |
+| Further into the Deep Void | About 15 | Deepway Company | 90 cr |
+| Outer arms | About 15 | The Far Lanterns | 200 cr |
+| Far reaches | About 10 | The Far Lanterns | 200 cr |
+
+- Those near the Core are all joined to Cradle. Most of the others stand alone, until someone builds the relays between.
+- You still need to chart a system before you can jump to it.
+- A relay of your own is free for you, and earns tolls. If yours is public and cheaper, everyone in that system uses it instead.
+- In dangerous systems they have turrets and shield pylons.
+
 ### Travelling a chain of relays
 
 You can pass several linked relays in one go, without stopping at each:

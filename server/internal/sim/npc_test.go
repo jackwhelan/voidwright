@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -124,4 +125,48 @@ func TestUnusedNPCStationsClose(t *testing.T) {
 		t.Fatalf("left after 61 days: %v", left)
 	}
 	_ = w.store.Close()
+}
+
+func TestNPCRelays(t *testing.T) {
+	place := func(seed uint32) *World {
+		w, err := NewWorld(seed, 20, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.PlaceNPCs()
+		return w
+	}
+	for _, seed := range []uint32{42077, 1, 99} {
+		w := place(seed)
+		zones, names, zoneOf := [6]int{}, map[string]bool{}, map[string]int{}
+		for zone, stars := range w.zonesLocked() {
+			for _, s := range stars {
+				zoneOf[s.ID] = zone
+			}
+		}
+		for _, st := range w.sharedStructures {
+			star := w.stars[st.SystemID]
+			zones[zoneOf[star.ID]]++
+			names[st.Name] = true
+			if !st.HasJumpRelay || !st.HasMarket || st.TollCredits != catalog.NPCs.TollByHazard[star.HazardLevel] || w.landmarks.Sites[star.ID] != "" {
+				t.Errorf("a relay at hazard %d: %+v", star.HazardLevel, st)
+			}
+		}
+		if zones[0] < 2 || zones[0] > 3 || zones[1] != 3 || zones[2] < 6 || zones[2] > 7 || zones[3] < 8 || zones[3] > 20 || zones[4] < 5 || zones[4] > 25 || zones[5] < 5 || zones[5] > 25 {
+			t.Errorf("seed %d has relays by zone: %v", seed, zones)
+		}
+		if len(names) != len(w.sharedStructures) {
+			t.Error("two relays share a name")
+		}
+		// Those near the Core are one network from the start.
+		joined := w.relayNetworkLocked("nobody")
+		for _, st := range w.sharedStructures {
+			if zoneOf[st.SystemID] < 3 && !joined[st.SystemID] {
+				t.Errorf("%s does not reach Cradle", st.SystemID)
+			}
+		}
+		if again := place(seed); !reflect.DeepEqual(again.sharedStructures, w.sharedStructures) {
+			t.Error("the relays moved")
+		}
+	}
 }

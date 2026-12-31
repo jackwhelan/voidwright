@@ -93,6 +93,7 @@ func main() {
 
 	// Players know the world seed, so a secret is what keeps unexplored ground hidden.
 	world.SetSurfaceSecret(authSecret)
+	world.PlaceNPCs()
 
 	srv := net.NewServer(world, st, auth.NewService(authSecret), shardName, corsOrigins, logger)
 	ctx, cancel := context.WithCancel(context.Background())

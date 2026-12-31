@@ -88,6 +88,7 @@ func oldWorld(tb testing.TB, pilots int) (*World, []*PlayerSession, *rand.Rand) 
 				Side: "sell", ResourceID: catalog.ResourceOrder[o], Price: 1e6, Quantity: 5, Remaining: 5, CreatedAtMs: time.Now().UnixMilli()})
 		}
 	}
+	w.PlaceNPCs()
 	return w, all, rng
 }
 

@@ -197,6 +197,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	w.simulated = true
 	// Nobody in a simulation goes past the Deep Void, and looking through the whole galaxy is slow.
 	w.starList = slices.DeleteFunc(slices.Clone(w.starList), func(st catalog.StarSystemDef) bool { return st.DistanceLY > catalog.Rules.Galaxy.OuterLY })
+	w.PlaceNPCs()
 	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed) + int64(opts.Run)))}
 	w.now = func() time.Time { return time.Unix(int64(s.now), 0) }
 	for i := range opts.Players {
