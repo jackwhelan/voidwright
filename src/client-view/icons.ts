@@ -35,7 +35,7 @@ const SHIP_COLOR = '#4cc9c0';
 /** Things with a picture of their own: its kind, colour, heading and tilt. */
 const PORTRAITS: Record<string, [ObjectKind, string, number, number]> = {
   ...Object.fromEntries((['vesper', 'kestrel', 'aegis', 'meridian'] as const).map((k) => [k, [k, SHIP_COLOR, -0.6, 0.55]])),
-  hauler: ['hauler', '#e5a445', -0.6, 0.55],
+  freighter: ['freighter', '#e5a445', -0.6, 0.55],
 };
 const DRAWN: Record<string, [string, string]> = {};
 for (const res of RESOURCE_LIST) {
@@ -43,7 +43,7 @@ for (const res of RESOURCE_LIST) {
   DRAWN[res.id] = [LINES[res.id] ?? (data ? LINES.data : (LINES[res.group] ?? LINES.ore)), res.color];
   if (!data && !isMade(res)) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
 }
-for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'hauler']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
+for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
 for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles', 'hold', 'armour', 'booster', 'thrusters']) {
   for (let tier = 1; tier <= 4; tier++) DRAWN[`${kind}-${tier}`] = [LINES[kind], TIER_COLORS[tier]];
 }
@@ -80,7 +80,7 @@ export function moduleIcon(m: ModuleDef): string {
 }
 
 /** Automated ships look like the hull they are drawn as in space. */
-export const FLEET_ICONS = { miner: 'kestrel', hauler: 'hauler', escort: 'vesper' } as const;
+export const FLEET_ICONS = { miner: 'kestrel', hauler: 'freighter', escort: 'vesper' } as const;
 
 const rule = (name: string, url: string) => `.vw-ico-${name}{background-image:url("${url}")}`;
 

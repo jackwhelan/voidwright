@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and several guns and bay parts from step 4**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and step 4 except wards**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -40,9 +40,9 @@ A chassis brings a basic hull, a hold and 110 fuel, so a ship with empty bays st
 | Kestrel | 3 | 5 | Mining |
 | Aegis | 4 | 3 | Fighting |
 | Meridian | 3 | 5 | Distance and hazards |
-| **Freighter** (new) | 2 | 8 | Hauling: slow and weakly armed |
+| **Freighter** | 2 | 8 | Hauling: slow and weakly armed |
 
-The Freighter: hull 260, speed 130, turning 2.2, hold 160 m³, 20% less fuel use, 30% less weapon damage. It is made in a Shipyard from 18 heavy frames, 8 hull frames, 4 power units and 4 circuitry (14,900 cr of ore, 4 hours).
+The Freighter (built): hull 260, speed 130, turning 2.2, hold 160 m³, 20% less fuel use, 30% less weapon damage. It is made in a Shipyard from 18 heavy frames, 8 hull frames, 4 power units and 4 circuitry (14,900 cr of ore, 4 hours).
 
 ## Parts
 
@@ -146,7 +146,7 @@ Each step can be released alone.
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
-| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, without wards). c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
+| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, without wards). c. The Freighter (built). d. Balancing (built). | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
 | Check for step 4 | Target |
@@ -289,3 +289,17 @@ A server update with 40 pilots and 20 drones in one system takes the same time w
 | Shop prices | 620 to 2,300 cr for tiers I and II | About 1.7 times the ore, like other modules |
 
 **Effect on the economy:** none that stands out from chance. With 20 scripted pilots for 30 days, who now buy cargo holds for their free bays, credits in the game came to 1.32 to 1.50 million before and 1.37 to 1.49 million after (3 runs each). Hours to the Meridian and to a tier III drive stay the same. Bigger holds only save trips, because the exchange limits what it buys, and the scripted pilots fill most bays with tier II parts that cost little.
+
+### The Freighter
+
+**Built, 31 December 2026**, with the numbers of the plan. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Looks | The AI haulers' ship, with eight bays on its four containers | It was already in the game, and AI haulers now visibly fly a Freighter |
+| Crate | 130 m³ | A Kestrel can carry one |
+| Research | Needs Heavy Hull Yards | It is made of heavy frames |
+
+`TestEveryJobHasItsOwnBestChassis` tries every mix of tier II bay parts. The Aegis fights best, the Kestrel mines fastest, the Freighter carries most (440 m³) and the Meridian jumps and scans furthest. A Freighter full of fuel tanks flies further on one filling than a Meridian, but its short jumps can't cross the gaps.
+
+**Effect on the economy:** something more to build, for 14,852 cr of ore and 14,000 cr of research. The exchange limits what it buys, whatever the hold, so the Freighter earns nothing extra by itself. The simulator's pilots do not use one.

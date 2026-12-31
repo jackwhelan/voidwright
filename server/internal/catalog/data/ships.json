@@ -81,6 +81,27 @@
       "fuelEfficiencyMult": 0.8,
       "innateHazardRating": 1,
       "description": "Long-range Void Gulf explorer with +32% jump range and innate +1 hazard resistance."
+    },
+    {
+      "id": "freighter",
+      "name": "Freighter",
+      "role": "Bulk Hauler",
+      "cost": 19000,
+      "builtOnly": true,
+      "maxHull": 260,
+      "baseSpeed": 130,
+      "turnRate": 2.2,
+      "cargoCapacity": 160,
+      "mounts": 2,
+      "bays": 8,
+      "miningSpeedMult": 1,
+      "weaponDamageMult": 0.7,
+      "shieldRegenMult": 1,
+      "jumpRangeMult": 1,
+      "scanRangeMult": 1,
+      "fuelEfficiencyMult": 0.8,
+      "innateHazardRating": 0,
+      "description": "Slow and weakly armed, with four containers that take whatever you bolt into them."
     }
   ],
   "modules": [

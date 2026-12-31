@@ -105,7 +105,7 @@ gl_FragColor=o;}
 export const OBJECT_KINDS = [
   'vesper', 'kestrel', 'aegis', 'meridian',
   'scout', 'swarm', 'marksman', 'warden', 'mender', 'minelayer', 'sentinel', 'carrier',
-  'station', 'hauler', 'derelict', 'wreck', 'mine', 'nest',
+  'station', 'freighter', 'derelict', 'wreck', 'mine', 'nest',
   'ferrite', 'silicate', 'deuterium', 'helion3', 'aetherite', 'relic', 'hive_core',
   // The tiles of a player's station, two units wide, and the gun that turns on a turret tile.
   'st_core', 'st_reactor', 'st_relay', 'st_vault', 'st_market', 'st_shield', 'st_turret', 'st_shipyard', 'st_lab', 'st_gun',

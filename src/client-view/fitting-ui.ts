@@ -116,6 +116,7 @@ const BAY_PLANS: Record<HullId, SlotType[]> = {
   kestrel: ['tank', 'hold', 'hold', 'hold', 'armour'],
   aegis: ['tank', 'armour', 'booster'],
   meridian: ['tank', 'tank', 'booster', 'hold', 'thrusters'],
+  freighter: ['tank', 'hold', 'hold', 'hold', 'hold', 'thrusters', 'hold', 'armour'],
 };
 
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */

@@ -5,7 +5,7 @@
  */
 import { MODULES } from '../../sim-core/catalog';
 
-export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'hauler';
+export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter';
 
 // Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
 /** B is a tapered block from x0 to x1 with chamfered edges, k cuts a corner off it, RB is one with round corners (e) and edges (r). */
@@ -75,11 +75,11 @@ m=mnt(m,w-vec3(.98,0.,.103),.75,FM[0]);m=mnt(m,p-vec3(-.92,.34,.20),.75,S(FM[1],
     engine: 'vec3(-1.25,.22,0.)',
     scale: 1.45,
   },
-  hauler: {
+  freighter: {
     shape: `float d=B(p,-1.0,.98,.44,.44,-.24,.10,.08);m=vec2(d,1.);float i=clamp(floor((p.x+.68)/.41+.5),0.,3.),x=p.x+.68-i*.41;d=B(vec3(x,p.y,p.z),-.19,.19,.50,.50,-.22,.21,.10);d=max(d,-B(p,-2.,2.,.05,.05,.15,1.,0.));m=U(m,vec2(d,0.));
-m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,mod(i+step(0.,w.y),4.)==1.?FB[1]:FB[0]);d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
+m=bay(m,vec3(x,p.y-.26,p.z-.21),vec2(.135,.155),.07,i>2.?S(FB[0],FB[1]):i>1.?S(FB[2],FB[3]):i>0.?S(FB[4],FB[5]):S(FB[6],FB[7]));d=B(p,.80,1.30,.46,.30,-.24,.24-.12*max(p.x-.95,0.),.10);d=k(d,p,vec2(1.30,.16),vec2(1.08,.38),.2,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,.86,1.08,.24,.18,.15,.36,.05),5.));
 m=U(m,vec2(B(p,-1.24,-.88,.40,.48,-.24,.24,.08),0.));m=noz(m,p-vec3(0,.20,0),-1.33,.15,.14);
-m=mnt(m,p-vec3(-1.05,.29,.24),.95,FM[0]);`,
+m=mnt(m,p-vec3(-1.05,.29,.24),.95,S(FM[0],FM[1]));`,
     paint: `ac=bd(q.x,1.12,1.17);wi=0.;mk=0.;lt=li(q,vec2(1.2,.24))+li(q,vec2(-1.,.44));`,
     engine: 'vec3(-1.33,.20,0.)',
     scale: 1.2,
@@ -159,7 +159,7 @@ const BAY_LOOKS: [string, Shape][] = [
 ];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
-const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', hauler: '1|12' };
+const USUAL_LOOKS: Record<ShipKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221' };
 
 /** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
 export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
@@ -183,11 +183,12 @@ type Spot = [number, number];
  * Where a pilot's ships carry their parts, seen from above: x to the bow and y to starboard. Mounts and bays go from the
  * bow to the stern, port side first, and lie where the shapes above have them. The core ones are free to choose.
  */
-export const PART_SPOTS: Record<Exclude<ShipKind, 'hauler'>, { drive: Spot; shield: Spot; scanner: Spot; mounts: Spot[]; bays: Spot[] }> = {
+export const PART_SPOTS: Record<ShipKind, { drive: Spot; shield: Spot; scanner: Spot; mounts: Spot[]; bays: Spot[] }> = {
   vesper: { drive: [-1.25, 0], shield: [0.06, 0], scanner: [0.9, 0], mounts: [[0.5, 0], [-0.92, 0]], bays: [[-0.3, -0.325], [-0.3, 0.325]] },
   kestrel: { drive: [-1.12, 0], shield: [0.12, 0], scanner: [0.56, 0], mounts: [[0.56, -0.43], [0.56, 0.43], [-0.28, 0]], bays: [[-0.19, -0.5], [-0.19, 0.5], [-0.6, -0.5], [-0.6, 0.5], [-0.7, 0]] },
   aegis: { drive: [-1.3, 0], shield: [-0.1, 0], scanner: [0.6, 0], mounts: [[0.17, -0.49], [0.17, 0.49], [-0.93, -0.4], [-0.93, 0.4]], bays: [[-0.25, -0.49], [-0.25, 0.49], [-0.96, 0]] },
   meridian: { drive: [-1.32, 0], shield: [-0.02, 0], scanner: [0.65, 0], mounts: [[0.98, 0], [-0.92, -0.34], [-0.92, 0.34]], bays: [[0.32, -0.235], [0.32, 0.235], [-0.36, -0.285], [-0.36, 0.285], [-0.98, 0]] },
+  freighter: { drive: [-1.36, 0], shield: [0.86, 0], scanner: [1.18, 0], mounts: [[-1.05, -0.29], [-1.05, 0.29]], bays: [[0.55, -0.26], [0.55, 0.26], [0.14, -0.26], [0.14, 0.26], [-0.27, -0.26], [-0.27, 0.26], [-0.68, -0.26], [-0.68, 0.26]] },
 };
 
 /** Half of each ship's outline from above, from the bow to the stern. */
@@ -196,7 +197,7 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   kestrel: [[0.6, 0.18], [1.1, 0.32], [1.1, 0.45], [0.86, 0.64], [0.42, 0.74], [-1, 0.74], [-1.12, 0.5], [-1.21, 0.45], [-1.21, 0.07], [-1.12, 0.07]],
   aegis: [[0.6, 0.1], [1.08, 0.14], [1.08, 0.24], [0.88, 0.4], [0.72, 0.4], [0.3, 0.82], [-0.38, 0.86], [-0.62, 0.62], [-1.14, 0.58], [-1.24, 0.57], [-1.24, 0]],
   meridian: [[1.06, 0.035], [1.36, 0.05], [1.36, 0.09], [1.24, 0.17], [0.66, 0.2], [0.5, 0.29], [0.06, 0.29], [-0.1, 0.4], [-0.7, 0.5], [-1.16, 0.44], [-1.25, 0.39]],
-  hauler: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
+  freighter: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
 };
 
 /** How far a ship reaches ahead of its middle, and behind it. */

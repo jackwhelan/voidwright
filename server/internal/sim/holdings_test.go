@@ -200,6 +200,7 @@ func TestOldSavesMoveToRows(t *testing.T) {
 	if err := st.CreatePlayer(ctx, store.PlayerRecord{ID: "p", Callsign: "Pilot", CurrentSystemID: "core-0", StateJSON: string(oldJS)}); err != nil {
 		t.Fatal(err)
 	}
+	w.WaitForSaves()
 	_ = st.Close()
 	for range 2 {
 		w, st = partWorld(t, open)

@@ -32,6 +32,7 @@
   {"makes": "packed_missiles_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 6, "alloy": 16, "grav_coil": 2, "circuitry": 4}, "requires": "grav_forging"},
   {"makes": "packed_aegis", "at": "shipyard", "seconds": 9000, "needs": {"heavy_frame": 16, "power_unit": 6, "circuitry": 4}, "requires": "heavy_hull_yards"},
   {"makes": "packed_meridian", "at": "shipyard", "seconds": 18000, "needs": {"heavy_frame": 24, "power_unit": 12, "circuitry": 12}, "requires": "explorer_hull_yards"},
+  {"makes": "packed_freighter", "at": "shipyard", "seconds": 14400, "needs": {"heavy_frame": 18, "hull_frame": 8, "power_unit": 4, "circuitry": 4}, "requires": "freight_hull_yards"},
   {"makes": "packed_hold_t1", "at": "assembly", "seconds": 600, "needs": {"hull_frame": 1, "alloy": 1}, "requires": "component_assembly"},
   {"makes": "packed_armour_t1", "at": "assembly", "seconds": 600, "needs": {"hull_frame": 1, "alloy": 1, "plate": 1}, "requires": "component_assembly"},
   {"makes": "packed_booster_t1", "at": "assembly", "seconds": 600, "needs": {"circuitry": 1, "coolant": 3}, "requires": "component_assembly"},

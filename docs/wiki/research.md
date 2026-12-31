@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 29 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 30 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -32,7 +32,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
 | **Component Assembly** | 2 | Make hull frames, circuitry, tank II, scanner II and tier I bay parts, and the Assembly Plant tile | 30 Industrial | Basic Refining |
 | **Fusion Assembly** | 3 | Make fusion cores, power units, the other tier II modules and shield III | 40 Industrial | Component Assembly |
-| **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-the-aegis-and-the-meridian) | 340 Industrial, 60 Precursor, 1 relic | Fusion Assembly |
+| **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-and-ships) | 340 Industrial, 60 Precursor, 1 relic | Fusion Assembly |
 
 ### Shipwright
 
@@ -44,6 +44,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Light Hull Yards** | 2 | Build the Kestrel | 20 Industrial | Component Assembly |
 | **Heavy Hull Yards** | 3 | Make heavy frames, and build the Aegis | 30 Industrial, 10 Combat | Light Hull Yards, Fusion Assembly |
 | **Explorer Hull Yards** | 3 | Build the Meridian | 30 Industrial, 20 Survey | Heavy Hull Yards |
+| **Freight Hull Yards** | 3 | Build the Freighter | 60 Industrial | Heavy Hull Yards |
 
 ### Exploration
 
