@@ -85,7 +85,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | **3. The ground, drawn** (built) | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** (built) | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** (begun) | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
-| **6. NPC colonies** | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
+| **6. NPC colonies** ([placed](npcs.md#npc-colonies), no trade yet) | They buy and sell, and take over from deleted players. Neglected colonies revolt or collapse. | 5. Revolt and collapse also need phone notifications, from the launch plan. | Medium |
 | **7. City lights and spaceports** | Colonies seen from orbit, and docking at a colony. | 4 | Medium |
 | **8. Expeditions** | Crew, equipment, camps, Expedition Rovers research. | 4, food and life support from 5 | Large |
 | **9. Underground, creatures and landmarks** | | 8 | Large |
@@ -121,11 +121,11 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credit
 - **Moving up a stage does not ask for supplies.**
 - The exchange does not buy supplies, so they make no new credits.
 
-In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, credits grew by 20, 10, -7 and -2% in the last week, 5% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
+In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 more later, credits grew by between -7 and 26% in the last week, 10% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved: the target is under 5%. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, repeat orders, order groups for workers, and 18 events.
 
-**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports, grand projects and NPC colonies are still to come.
+**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports are still to come.
 
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 

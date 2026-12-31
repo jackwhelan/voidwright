@@ -42,11 +42,13 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
-  towns?: { hex: number; stage: number }[]; // whose lights everyone sees from orbit
+  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, and people. */
+  towns?: { hex: number; stage: number; name?: string; owner?: string; people?: number }[];
 }
 export interface SurfaceSettlement {
   hex: number;
   owner: string;
+  name?: string; // of a colony that no player owns
   mine: boolean;
   stage?: number;
   buildings?: Building[];

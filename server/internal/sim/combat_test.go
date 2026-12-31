@@ -212,6 +212,7 @@ func TestStationAndOutpostDefenses(t *testing.T) {
 			d.X, d.Y = math.Cos(pl.OrbitAngle)*pl.OrbitRadius+100, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
 			d.AnchorX, d.AnchorY = d.X, d.Y
 			ps.Outposts = append(ps.Outposts, catalog.OutpostState{ID: "op", PlanetID: pl.ID, SystemID: frontierSys, DefenseLevel: 3, Storage: map[catalog.ResourceID]int{}})
+			w.settleLocked(pl.ID, ps)
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

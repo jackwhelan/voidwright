@@ -716,7 +716,7 @@ func (w *World) stepMineLocked(inst *SystemInstance, pr catalog.ProjectileEntity
 // stepSystemDefensesLocked runs outpost batteries, station shield regen and station turrets.
 func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 	sys := &inst.State
-	fire := func(x, y, dps, rng float64, color string, owner *PlayerSession) {
+	fire := func(x, y, dps, rng float64, color string, owner *PlayerSession, wreck bool) {
 		idx := nearestDrone(sys, x, y, rng)
 		if idx < 0 {
 			return
@@ -730,24 +730,20 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 		if owner != nil {
 			w.pushEvent(owner, "success", dr.Name+" neutralized by orbital defense!")
 		}
+		dr.Launched = dr.Launched || !wreck && len(dr.HitBy) == 0
 		w.destroyDroneLocked(inst, idx, owner)
 	}
 
-	for _, ps := range w.players {
-		for i := range ps.Outposts {
-			op := &ps.Outposts[i]
-			if op.SystemID != sys.Star.ID || op.DefenseLevel <= 0 {
-				continue
+	for _, pl := range sys.Planets {
+		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
+			if op.DefenseLevel <= 0 {
+				return
 			}
 			r, lvl := catalog.Rules.Outpost, float64(min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
-			for _, pl := range sys.Planets {
-				if pl.ID == op.PlanetID {
-					fire(math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius,
-						lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", ps)
-					break
-				}
-			}
-		}
+			// An NPC's turrets leave a wreck only if a pilot helped, so nobody can wait there to be fed.
+			fire(math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius,
+				lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
+		})
 	}
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
@@ -758,7 +754,7 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 			st.Shield = math.Min(st.MaxShield, st.Shield+st.MaxShield*catalog.Rules.Structure.ShieldRegenShare*dt)
 		}
 		if st.TurretDPS > 0 {
-			fire(st.X, st.Y, st.TurretDPS, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID])
+			fire(st.X, st.Y, st.TurretDPS, catalog.Rules.Structure.TurretRange, "#e5a445", w.players[st.OwnerID], true)
 		}
 	}
 }

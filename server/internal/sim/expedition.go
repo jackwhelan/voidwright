@@ -152,7 +152,11 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
 		if op.Hex != nil {
-			out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads})
+			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
+			if isNPC(owner.ID) {
+				s.Name = w.npcColonies[op.SystemID].name
+			}
+			out = append(out, s)
 		}
 	})
 	slices.SortFunc(out, func(a, b catalog.SurfaceSettlement) int { return a.Hex - b.Hex })
@@ -184,9 +188,13 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 	out := make(map[string]catalog.PlanetInfo, len(inst.State.Planets))
 	for _, pl := range inst.State.Planets {
 		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
-		w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, op *catalog.OutpostState) {
+		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
 			if op.Hex != nil {
-				info.Towns = append(info.Towns, catalog.TownLights{Hex: *op.Hex, Stage: op.Stage})
+				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
+				if isNPC(owner.ID) {
+					town.Name, town.Owner, town.People = w.npcColonies[op.SystemID].name, owner.Callsign, int(op.Population)
+				}
+				info.Towns = append(info.Towns, town)
 			}
 		})
 		out[pl.ID] = info

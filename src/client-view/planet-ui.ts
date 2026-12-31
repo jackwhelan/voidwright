@@ -91,8 +91,10 @@ export function describePlanet(snap: SimStateSnapshot, planetId: string): string
     .map((id) => `<span class="vw-tag" title="${escapeHtml(TRAITS[id].text)}">${escapeHtml(TRAITS[id].name)}</span>`)
     .join(' ');
   const hidden = info.hiddenTraits > 0 ? `<span class="vw-tag tag-warn">${info.hiddenTraits} more to find</span>` : '';
+  const neighbours = (info.towns ?? []).filter((t) => t.name).map((t) =>
+    `<div class="vw-mono-dim">${escapeHtml(`${t.name}: a ${TOWN.stages[t.stage].name} of ${(t.people ?? 0).toLocaleString()} people, run by ${t.owner}.`)}</div>`).join('');
   return `<div class="vw-kv-grid">${cells.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${escapeHtml(v)}</div>`).join('')}</div>
-    <div class="vw-btn-row">${traits} ${hidden}</div>`;
+    <div class="vw-btn-row">${traits} ${hidden}</div>${neighbours}`;
 }
 
 /** One planet from above: scans, the rover, vaults and settling. */
@@ -592,8 +594,8 @@ export class PlanetScreen {
       f?.vent && 'heat vent',
       f?.fertile && 'fertile soil',
       f?.site && (f.site === 'signal' ? 'unknown signal' : `${f.site === 'vault' ? 'Precursor vault' : SITES[f.site].name}${f.used ? ' (empty)' : ''}`),
-      settled && `${settled.mine ? 'your' : `${settled.owner}'s`} colony`,
-      ...v.settlements.filter((s) => !s.mine).flatMap((s) => (s.buildings ?? []).filter((b) => b.hex === hex).map((b) => `${s.owner}'s ${BUILDINGS_BY_ID[b.kind]?.name ?? 'building'}`)),
+      settled && (settled.name ? `${settled.name}, run by ${settled.owner}` : `${settled.mine ? 'your' : `${settled.owner}'s`} colony`),
+      ...v.settlements.filter((s) => !s.mine).flatMap((s) => (s.buildings ?? []).filter((b) => b.hex === hex).map((b) => `${s.name ?? s.owner}'s ${BUILDINGS_BY_ID[b.kind]?.name ?? 'building'}`)),
       bits & KNOW_DEPOSITS ? '' : 'deposits not scanned',
       bits & KNOW_SITES ? '' : 'signals not scanned',
     ].filter(Boolean);
@@ -910,6 +912,7 @@ export class PlanetScreen {
       if (built.get(hex)?.kind === 'road') roads.push({ hex, x, y });
     });
     for (const { hex, x, y } of asLand ? roads : []) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
+    const names: (() => void)[] = []; // over the buildings of the next row
     each((hex, x, y) => {
       if (!asLand) {
         fill(x, y, ground(v.tiles[hex]).color);
@@ -957,7 +960,7 @@ export class PlanetScreen {
       const town = centres.get(hex);
       if (town) {
         ring(x, y, town.mine ? '#5bbd86' : '#c78bd8', 2.5);
-        if (size > 16 && !town.mine) glyph(x, y + size * 1.15, town.owner, '#e6edf3', 0.5);
+        if (size > 16 && !town.mine) names.push(() => glyph(x, y + size * 1.15, town.name ?? town.owner, '#e6edf3', 0.5));
       }
       if (border?.has(hex)) ring(x, y, 'rgba(229,164,69,0.5)', 1.5);
       if (path.has(hex)) {
@@ -971,6 +974,7 @@ export class PlanetScreen {
       if (hex === this.selected) ring(x, y, '#ffffff', 2.5);
       if (e && hex === e.hex) rover(x, y);
     });
+    for (const write of names) write();
     if ((v.regions?.length ?? 0) < 2 || size > 22) return;
     // Names of the regions, on the way to one.
     const turn = SQRT3 * v.width;

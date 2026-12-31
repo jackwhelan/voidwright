@@ -115,6 +115,7 @@ type World struct {
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
 	settlers         map[string][]*PlayerSession // planet ID -> who has an outpost on it
+	npcColonies      map[string]npcColony        // system ID -> the colony NPCs have there
 	markets          map[string]map[catalog.ResourceID]float64
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery
@@ -499,6 +500,7 @@ func (w *World) ensureSystem(sysID string) *SystemInstance {
 	star := w.stars[sysID]
 	inst := &SystemInstance{State: universe.HydrateStarSystem(star, nil), TimeScale: 1.0}
 	w.systems[sysID] = inst
+	w.placeColonyLocked(inst)
 	return inst
 }
 
