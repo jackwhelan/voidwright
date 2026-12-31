@@ -424,7 +424,7 @@ A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
 
 `go test -v -run MeasuredFrigate ./internal/sim` prints these. The scripted captain of the [simulator](simulator.md) has a first frigate after 41 hours of play (40 and 42 in two runs of `simulate-plans captain-auger`), against the 45 planned.
 
-**Not tried yet:** a frigate on a real phone.
+**Tried by Jack** on 31 December 2026: both frigates "fly fine".
 
 ## What this needs from other plans
 
