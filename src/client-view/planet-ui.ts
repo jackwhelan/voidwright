@@ -10,12 +10,14 @@ import {
   type BuildingDef,
   freeSpots,
   getBuildingCost,
+  getFood,
   getMoveCost,
   getPower,
   getRefund,
   getRoadCost,
   getStageCost,
   MAX_LEVEL,
+  needs,
   needsHardening,
   staffed,
   TOWN,
@@ -37,7 +39,7 @@ import {
   type VaultState,
 } from '../sim-core/planets';
 import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
-import { escapeHtml, pooledCount } from './empire-ui';
+import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { darkness, Ground, isUnexplored } from './art/ground';
@@ -171,7 +173,7 @@ export class PlanetScreen {
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
-      op?.stage, op?.buildings, op?.roads, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
+      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
       snap.warehouses[snap.currentSystemId], snap.player.cargo,
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
@@ -296,6 +298,9 @@ export class PlanetScreen {
       case 'remove':
         if (op && this.confirmRemove === this.selected) this.dispatch({ type: 'REMOVE_BUILDING', outpostId: op.id, hex: this.selected });
         this.confirmRemove = this.confirmRemove === this.selected ? -1 : this.selected;
+        break;
+      case 'supply':
+        if (op) this.dispatch({ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId: a as ResourceId });
         break;
       case 'grow':
         if (op) this.dispatch({ type: 'ADVANCE_STAGE', outpostId: op.id });
@@ -434,8 +439,23 @@ export class PlanetScreen {
       </div>
       <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
       ${op.systemId === snap.currentSystemId ? '' : '<div class="vw-mono-dim">Fly here to build.</div>'}
+      ${this.needsHtml(snap, op)}
       ${grow}
       <div class="vw-btn-row">${btn('town', 'Go to the Hub')}${btn('map', 'Whole planet')}</div></div>`;
+  }
+
+  /** What people need, what there is of it, and what the ship could unload. */
+  private needsHtml(snap: SimStateSnapshot, op: OutpostState): string {
+    const here = op.systemId === snap.currentSystemId;
+    const farms = (op.works?.food ?? 0) * staffed(op);
+    return needs(op).map((n) => {
+      const res = RESOURCES[n.id];
+      const store = (op.storage[n.id] ?? 0) + (here ? (snap.warehouses[op.systemId]?.[n.id] ?? 0) : 0);
+      const use = n.perHour - (n.id === 'food' ? farms : 0);
+      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${formatHours((store / use) * 3600)}` : n.met ? 'the last of it is in use' : 'none';
+      const hold = snap.player.cargo[n.id] ?? 0;
+      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${here && hold > 0 ? btn(`supply:${n.id}`, `Unload ${hold}`, 'accent') : ''}</div>`;
+    }).join('');
   }
 
   /** What can be done with a hex inside one's own colony. Empty for any other hex. */
@@ -452,6 +472,7 @@ export class PlanetScreen {
         at(def.homes) && `homes for ${at(def.homes)}`,
         at(def.jobs) && `${at(def.jobs)} jobs`,
         at(def.storage) && `${at(def.storage)} m³`,
+        at(def.food) && `grows ${Number(getFood(def, level, v, hex).toFixed(1))} Food an hour`,
         at(def.data) && `${at(def.data)} Survey Data an hour`,
         at(def.morale) && `+${at(def.morale)} morale`,
         at(def.defence) && `defence ${at(def.defence)}`,

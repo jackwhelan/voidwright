@@ -32,6 +32,9 @@ export type ResourceId =
   | 'hull_frame'
   | 'circuitry'
   | 'power_unit'
+  | 'life_support'
+  | 'food'
+  | 'consumer_goods'
   | 'packed_drive_t2'
   | 'packed_tank_t2'
   | 'packed_scanner_t2'
@@ -86,7 +89,7 @@ export type InsuranceTierId = 'none' | 'near_gulf' | 'deep_frontier' | 'uncharte
 
 export interface ResourceDef {
   id: ResourceId;
-  group: 'ore' | 'refined' | 'component' | 'gear' | 'other';
+  group: 'ore' | 'refined' | 'component' | 'gear' | 'supply' | 'other';
   /** The module or hull in the crate. */
   unpacks?: string;
   /** Whether an exchange sells it. */
@@ -717,6 +720,7 @@ export interface ColonyWorks {
   levels: number;
   mines: Partial<Record<ResourceId, number>> | null; // units an hour with everyone at work
   data: number;
+  food?: number;
   morale: number;
   hazard: number;
 }
@@ -749,6 +753,7 @@ export interface OutpostState {
   buildings?: Building[];
   roads?: number[];
   works?: ColonyWorks; // a server from before buildings sends none
+  supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
   morale: number; // 0..100
   boostPercent: number; // a temporary change in output
   boostSec: number;
@@ -1253,6 +1258,7 @@ export type SimCommand =
   | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
   | { type: 'PLACE_BUILDING'; outpostId: string; kind: string; hex: number }
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
+  | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
   | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }

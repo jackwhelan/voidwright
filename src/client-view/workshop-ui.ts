@@ -11,6 +11,7 @@ export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
   ['ore', 'Ore'],
   ['refined', 'Refined goods'],
   ['component', 'Components'],
+  ['supply', 'Colony supplies'],
   ['gear', 'Ships and modules'],
   ['other', 'Other'],
 ];
@@ -163,7 +164,7 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
     .map(
       ([group, label]) => `
       <div class="vw-section-label">${label.toUpperCase()}</div>
-      <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group)
+      <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group && RECIPES[r.id])
         .map((r) => {
           const locked = !snap.unlockedResearch.includes(RECIPES[r.id]!.requires);
           const have = pooledCount(snap, r.id, true);

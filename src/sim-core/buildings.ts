@@ -18,6 +18,7 @@ export interface BuildingDef {
   homes?: number[];
   storage?: number[];
   data?: number[];
+  food?: number[];
   morale?: number[];
   defence?: number[];
   hazard?: number[];
@@ -92,6 +93,21 @@ export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[],
 /** Why a colony on this planet cannot become a town yet. */
 export const needsHardening = (planet: { gravity?: number; world?: string } | undefined) =>
   (planet?.gravity ?? 0) >= data.hardGravity || planet?.world === data.hardWorld;
+
+/** The supplies that people want by now, each with what they use in an hour. */
+export const needs = (op: OutpostState) =>
+  data.needs.filter((n) => n.stage <= (op.stage ?? 0)).map((n) => ({ id: n.id as ResourceId, perHour: op.population / 100 / n.hoursPer100, met: op.supplied?.[n.id as ResourceId] !== undefined }));
+
+export function moraleFromNeeds(op: OutpostState): number {
+  const all = needs(op);
+  return (data.needsMorale * all.filter((n) => n.met).length) / Math.max(1, all.length);
+}
+
+/** What a farm grows in an hour on this ground, with everyone at work. */
+export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: number): number {
+  const near = [hex, ...hexNeighbors(hex, v.width, v.height)];
+  return (def.food?.[level - 1] ?? 0) * (1 + (near.some((h) => v.tiles[h] === 'w') ? data.farmBesideWater : 0) + (near.some((h) => v.features[h]?.fertile) ? data.farmFertile : 0));
+}
 
 /** The share of jobs that people fill, from 0 to 1. */
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);

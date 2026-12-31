@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -79,6 +80,9 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 	if w.kind == "" {
 		return catalog.StageCost(op.Stage+1, op.BuildPercent, b.ps.effect("buildCost"))
 	}
+	if w.kind == simSupplies {
+		return 0
+	}
 	level := 1
 	if w.upgrade {
 		level = 2
@@ -87,8 +91,27 @@ func (s *simulation) wishCredits(b *simPlayer, op *catalog.OutpostState) int64 {
 	return credits
 }
 
-// nextWish is what a colony needs most: the next stage, power, homes, work or morale.
+// nextWish is what a colony needs most: something to build, or else supplies.
 func (s *simulation) nextWish(b *simPlayer, op *catalog.OutpostState) *simWish {
+	if wish := s.nextBuilding(b, op); wish != nil {
+		return wish
+	}
+	goods := map[catalog.ResourceID]int{}
+	for _, n := range planet.Needs(op) {
+		if _, met := op.Supplied[n.ID]; !met && !catalog.Resources[n.ID].Grown {
+			goods[n.ID] = planet.Reserve(op, n.ID)
+		}
+	}
+	if len(goods) == 0 {
+		return nil
+	}
+	return &simWish{outpost: op.ID, kind: simSupplies, goods: goods}
+}
+
+const simSupplies = "supplies"
+
+// nextBuilding is the next stage, power, homes, work or morale.
+func (s *simulation) nextBuilding(b *simPlayer, op *catalog.OutpostState) *simWish {
 	d := s.w.planetLocked(op.PlanetID)
 	if planet.CheckStage(op, d.profile, hasResearch(b.ps, catalog.ResearchExtremeHabitats)) == "" {
 		return &simWish{outpost: op.ID, goods: catalog.Town.Stages[op.Stage+1].Goods}
@@ -130,6 +153,9 @@ func (s *simulation) nextWish(b *simPlayer, op *catalog.OutpostState) *simWish {
 	}
 	if op.Population < stage.People/2 {
 		return nil // no hands for more yet
+	}
+	if op.Stage > 0 && count["farm"] == 0 {
+		return build("farm")
 	}
 	for _, kind := range []string{"clinic", "park", "warehouse", "lab"} {
 		if count[kind] <= op.Stage/2 {
@@ -215,6 +241,10 @@ func (s *simulation) carryWish(b *simPlayer, op *catalog.OutpostState) {
 	b.spend(60)
 	ground := s.w.surfaceLocked(s.w.planetLocked(op.PlanetID))
 	switch {
+	case wish.kind == simSupplies:
+		for _, rid := range slices.Sorted(maps.Keys(wish.goods)) {
+			s.do(b, "SUPPLY_COLONY", map[string]any{"outpostId": op.ID, "resourceId": rid, "units": wish.goods[rid]})
+		}
 	case wish.kind == "":
 		s.do(b, "ADVANCE_STAGE", map[string]any{"outpostId": op.ID})
 	case wish.upgrade:

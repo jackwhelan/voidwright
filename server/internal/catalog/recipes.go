@@ -5,9 +5,9 @@ import (
 	"math"
 )
 
-// Made is true for goods that only come from a recipe. The exchange does not trade them.
+// Made is true for goods that only come from a recipe or a farm. The exchange does not trade them.
 func (r ResourceDef) Made() bool {
-	return r.Group == "refined" || r.Group == "component" || r.Group == "gear"
+	return r.Group == "refined" || r.Group == "component" || r.Group == "gear" || r.Group == "supply"
 }
 
 // GearValue is what a module or hull is worth to an insurer: the goods it is made of, or its price
@@ -102,8 +102,8 @@ func validateRecipes() error {
 		}
 	}
 	for id, r := range Resources {
-		if _, ok := Recipes[id]; r.Made() != ok {
-			return fmt.Errorf("%q needs a recipe if it is made, and none if not", id)
+		if _, ok := Recipes[id]; (r.Made() && !r.Grown) != ok {
+			return fmt.Errorf("%q needs a recipe if it is made and not grown, and none if not", id)
 		}
 		_, module := Modules[r.Unpacks]
 		_, hull := Hulls[HullID(r.Unpacks)]

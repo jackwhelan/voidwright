@@ -352,6 +352,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -398,6 +399,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -442,6 +444,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -1195,6 +1198,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -1241,6 +1245,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -1285,6 +1290,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -2087,6 +2093,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -2133,6 +2140,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -2177,6 +2185,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -2941,6 +2950,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -2987,6 +2997,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -3031,6 +3042,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -3782,6 +3794,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -3828,6 +3841,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -3872,6 +3886,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -4623,6 +4638,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -4669,6 +4685,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -4713,6 +4730,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -5541,6 +5559,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -5587,6 +5606,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -5631,6 +5651,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -6374,6 +6395,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -6420,6 +6442,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -6464,6 +6487,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -7137,6 +7161,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -7183,6 +7208,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -7227,6 +7253,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -7908,6 +7935,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -7954,6 +7982,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -7998,6 +8027,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -8859,6 +8889,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -8905,6 +8936,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -8949,6 +8981,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -9726,6 +9759,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -9772,6 +9806,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -9816,6 +9851,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -10450,6 +10486,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -10493,6 +10530,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -10534,6 +10572,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -11247,6 +11286,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -11293,6 +11333,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -11337,6 +11378,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -12550,6 +12592,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -12596,6 +12639,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -12640,6 +12684,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -13299,6 +13344,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -13342,6 +13388,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -13383,6 +13430,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -13900,6 +13948,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 220,
       "jobs": 90,
@@ -14283,6 +14332,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 0,
@@ -14686,6 +14736,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 220,
       "jobs": 90,
@@ -15331,6 +15382,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -15377,6 +15429,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -15421,6 +15474,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -16990,6 +17044,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -17036,6 +17091,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -17080,6 +17136,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -17931,6 +17988,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -17974,6 +18032,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -18015,6 +18074,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -18605,6 +18665,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -18651,6 +18712,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -18695,6 +18757,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -19332,6 +19395,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -19377,6 +19441,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -19418,6 +19483,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -20141,6 +20207,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -20187,6 +20254,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -20231,6 +20299,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -20892,6 +20961,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -20937,6 +21007,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -20980,6 +21051,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -21566,6 +21638,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -21609,6 +21682,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -21650,6 +21724,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -22697,6 +22772,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -22742,6 +22818,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -22783,6 +22860,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -23421,6 +23499,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -23464,6 +23543,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -23507,6 +23587,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -24110,6 +24191,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -24153,6 +24235,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -24194,6 +24277,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -24907,6 +24991,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -24953,6 +25038,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -24997,6 +25083,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -25743,6 +25830,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -25786,6 +25874,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -25827,6 +25916,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -26584,6 +26674,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -26630,6 +26721,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -26674,6 +26766,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -27436,6 +27529,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -27482,6 +27576,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -27526,6 +27621,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -28422,6 +28518,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -28465,6 +28562,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -28506,6 +28604,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -29358,6 +29457,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -29404,6 +29504,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -29448,6 +29549,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -30312,6 +30414,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -30997,6 +31100,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -31043,6 +31147,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -31087,6 +31192,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -31751,6 +31857,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -31797,6 +31904,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -31841,6 +31949,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -32333,6 +32442,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -33246,6 +33356,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -33292,6 +33403,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -33336,6 +33448,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -34254,6 +34367,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -34297,6 +34411,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -34338,6 +34453,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -34976,6 +35092,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -35019,6 +35136,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -35060,6 +35178,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -35826,6 +35945,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -35872,6 +35992,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -35916,6 +36037,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -36615,6 +36737,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -36661,6 +36784,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -36705,6 +36829,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -37393,6 +37518,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -37439,6 +37565,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -37483,6 +37610,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -38240,6 +38368,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -38286,6 +38415,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -38330,6 +38460,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -39036,6 +39167,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -39082,6 +39214,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -39126,6 +39259,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -39895,6 +40029,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -39941,6 +40076,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -39985,6 +40121,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -40673,6 +40810,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -40719,6 +40857,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -40763,6 +40902,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -41535,6 +41675,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -41581,6 +41722,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -41625,6 +41767,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -42174,6 +42317,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -42219,6 +42363,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -42262,6 +42407,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -43781,6 +43927,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -43824,6 +43971,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -43865,6 +44013,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -44348,6 +44497,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -45526,6 +45676,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -45572,6 +45723,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -45616,6 +45768,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -46246,6 +46399,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -46289,6 +46443,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -46330,6 +46485,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -46910,6 +47066,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -46956,6 +47113,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -47000,6 +47158,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -47637,6 +47796,7 @@
      "tier": "colony",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 100,
       "jobs": 90,
@@ -47680,6 +47840,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -47721,6 +47882,7 @@
      "tier": "outpost",
      "works": {
       "data": 0,
+      "food": 0,
       "hazard": 0,
       "homes": 0,
       "jobs": 0,
@@ -63752,6 +63914,26 @@
      15,
      1199,
      2996
+    ]
+   ],
+   "farm": [
+    [
+     768,
+     6,
+     154,
+     384
+    ],
+    [
+     1229,
+     12,
+     400,
+     998
+    ],
+    [
+     1998,
+     18,
+     799,
+     1997
     ]
    ],
    "generator": [

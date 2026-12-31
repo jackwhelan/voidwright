@@ -1,4 +1,5 @@
 /** What the planet and colony screens show. The rules are in server/internal/planet. */
+import { moraleFromNeeds } from './buildings';
 import {
   PLANET_RULES,
   type GroundFeatures,
@@ -100,7 +101,7 @@ export const moraleMult = (op: OutpostState) =>
   op.tier === 'colony' ? PLANET_RULES.colony.outputAtZero + op.morale * PLANET_RULES.colony.outputPerMorale : 1;
 
 /** Where morale settles by itself. */
-export const restingMorale = (op: OutpostState) => PLANET_RULES.colony.moraleFloor + (op.works?.morale ?? 0);
+export const restingMorale = (op: OutpostState) => PLANET_RULES.colony.moraleFloor + (op.works?.morale ?? 0) + moraleFromNeeds(op);
 
 /** How much morale people lose each hour: less where life is comfortable. */
 export function moraleLoss(p: Pick<PlanetProfile, 'habitability'>): number {

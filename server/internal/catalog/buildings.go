@@ -29,6 +29,7 @@ type BuildingDef struct {
 	Homes   []int              `json:"homes"`
 	Storage []float64          `json:"storage"`
 	Data    []float64          `json:"data"` // an hour
+	Food    []float64          `json:"food"` // an hour
 	Morale  []float64          `json:"morale"`
 	Defence []int              `json:"defence"`
 	Hazard  []int              `json:"hazard"`
@@ -43,17 +44,29 @@ func At[T int | float64](list []T, level int) T {
 	return list[level-1]
 }
 
+// NeedDef is a supply that people use from a stage on. Having it only makes them happier.
+type NeedDef struct {
+	ID          ResourceID `json:"id"`
+	Stage       int        `json:"stage"`
+	HoursPer100 float64    `json:"hoursPer100"` // how long one unit lasts 100 people
+}
+
 type BuildingData struct {
-	Stages       []StageDef `json:"stages"`
-	RoadCredits  int64      `json:"roadCredits"`
-	MoveShare    float64    `json:"moveShare"`
-	RefundShare  float64    `json:"refundShare"`
-	LevelCredits []float64  `json:"levelCredits"`
-	LevelGoods   []int      `json:"levelGoods"`
-	WorkersShare float64    `json:"workersShare"` // of the people
-	MinePerHour  []float64  `json:"minePerHour"`  // for each size of deposit, by how rare the ore is
-	MineLevels   []float64  `json:"mineLevels"`
-	RareMines    int        `json:"rareMines"`
+	Stages          []StageDef `json:"stages"`
+	Needs           []NeedDef  `json:"needs"`
+	NeedsMorale     float64    `json:"needsMorale"` // with everything there
+	SupplyHours     float64    `json:"supplyHours"` // of supplies that Collect leaves behind
+	FarmBesideWater float64    `json:"farmBesideWater"`
+	FarmFertile     float64    `json:"farmFertile"`
+	RoadCredits     int64      `json:"roadCredits"`
+	MoveShare       float64    `json:"moveShare"`
+	RefundShare     float64    `json:"refundShare"`
+	LevelCredits    []float64  `json:"levelCredits"`
+	LevelGoods      []int      `json:"levelGoods"`
+	WorkersShare    float64    `json:"workersShare"` // of the people
+	MinePerHour     []float64  `json:"minePerHour"`  // for each size of deposit, by how rare the ore is
+	MineLevels      []float64  `json:"mineLevels"`
+	RareMines       int        `json:"rareMines"`
 	// Percent for a mine beside another, and the most from that and from everything together.
 	BesideMine           float64 `json:"besideMine"`
 	MostBeside           float64 `json:"mostBeside"`
@@ -101,6 +114,7 @@ type ColonyWorks struct {
 	Levels    int                    `json:"levels"`
 	Mines     map[ResourceID]float64 `json:"mines"` // units an hour with everyone at work and nothing else changing it
 	Data      float64                `json:"data"`  // an hour
+	Food      float64                `json:"food"`  // an hour
 	Morale    float64                `json:"morale"`
 	Hazard    int                    `json:"hazard"` // levels cancelled
 }
@@ -179,6 +193,11 @@ func validateBuildings() error {
 		}
 		if err := goods(b.Goods); err != nil {
 			return err
+		}
+	}
+	for _, n := range d.Needs {
+		if Resources[n.ID].Group != "supply" || n.HoursPer100 <= 0 || n.Stage >= len(d.Stages) {
+			return fmt.Errorf("colonies need a bad supply %q", n.ID)
 		}
 	}
 	if Worlds[d.HardWorld].Name == "" {

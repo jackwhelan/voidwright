@@ -6,6 +6,8 @@
   {"makes": "fusion_core", "at": "refinery", "seconds": 120, "needs": {"helion3": 4, "coolant": 1}, "requires": "fusion_assembly"},
   {"makes": "hull_frame", "at": "assembly", "seconds": 90, "needs": {"plate": 4, "carbon": 4, "glass": 1}, "requires": "component_assembly"},
   {"makes": "circuitry", "at": "assembly", "seconds": 60, "needs": {"glass": 2, "cobalt": 1}, "requires": "component_assembly"},
+  {"makes": "life_support", "at": "assembly", "seconds": 60, "needs": {"coolant": 2, "glass": 1, "plate": 1}, "requires": "component_assembly"},
+  {"makes": "consumer_goods", "at": "assembly", "seconds": 60, "needs": {"circuitry": 1, "plate": 1, "glass": 1}, "requires": "component_assembly"},
   {"makes": "power_unit", "at": "assembly", "seconds": 180, "needs": {"fusion_core": 1, "circuitry": 1}, "requires": "fusion_assembly"},
   {"makes": "packed_drive_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 2, "circuitry": 2}, "requires": "fusion_assembly"},
   {"makes": "packed_tank_t2", "at": "assembly", "seconds": 1200, "needs": {"alloy": 3, "coolant": 4}, "requires": "component_assembly"},
