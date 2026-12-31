@@ -1,0 +1,198 @@
+package planet
+
+import (
+	"math"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Governors run colonies for their owners. Instead of events, they ask for a council now and then:
+// a few questions, answered in one go. The more often one wants a council, the more it earns.
+
+// Margin is the percent that whoever runs a colony adds to what it makes. byHand is for the first
+// few colonies, which reward an owner who runs them without a governor.
+func Margin(op *catalog.OutpostState, byHand bool) int {
+	g := op.Governor
+	if g == nil {
+		if byHand && op.OwnHand {
+			return catalog.Governors.OwnHand
+		}
+		return 0
+	}
+	def := catalog.GovernorTypes[g.Type]
+	late := g.Since - def.EveryDays
+	switch {
+	case def.TrustStep > 0 && (late > 0 || g.Missed):
+		return 0
+	case late > 0 && def.LateStep > 0:
+		return def.Margin - min(def.LateMost, def.LateStep*int(math.Ceil(late/7)))
+	}
+	return def.Margin + g.Trust
+}
+
+func MarginMult(op *catalog.OutpostState) float64 { return 1 + float64(op.Margin)/100 }
+
+// Unrest is when nobody works in the mines and Labs, because a demanding governor was left alone.
+func Unrest(op *catalog.OutpostState) bool {
+	g := op.Governor
+	if g == nil {
+		return false
+	}
+	limit := catalog.GovernorTypes[g.Type].UnrestDays
+	return limit > 0 && g.Since > limit
+}
+
+// Asleep is when nobody moves to a colony any more, because a quiet governor was left alone.
+func Asleep(op *catalog.OutpostState) bool {
+	g := op.Governor
+	if g == nil {
+		return false
+	}
+	limit := catalog.GovernorTypes[g.Type].SleepDays
+	return limit > 0 && g.Since > limit
+}
+
+// StepGovernor runs a governor's clock. It returns a message when the owner should know something.
+func StepGovernor(op *catalog.OutpostState, p *Profile, days float64) string {
+	g := op.Governor
+	def := catalog.GovernorTypes[g.Type]
+	before, restless, asleep := g.Since, Unrest(op), Asleep(op)
+	g.Since += days
+	g.Served += days
+	who := g.Name + " on " + op.PlanetName
+	switch {
+	case Unrest(op) && !restless:
+		return "Unrest on " + op.PlanetName + ": the mines and Labs have stopped. Hold a council with " + g.Name + "."
+	case Asleep(op) && !asleep:
+		return "Nobody moves to " + op.PlanetName + " any more. Hold a council with " + g.Name + "."
+	case before <= def.EveryDays && g.Since > def.EveryDays && (def.TrustStep > 0 || def.LateStep > 0):
+		g.Missed = def.TrustStep > 0
+		if g.Missed {
+			g.Trust = 0
+		}
+		return who + " waited for you in vain, and the colony earns less for it. Hold the council soon."
+	case len(g.Agenda) == 0 && g.Since >= def.EveryDays/2:
+		g.Agenda = agenda(op, p)
+		return who + " would like to hold a council."
+	}
+	return ""
+}
+
+// goingOn is whether a question fits what is going on in a colony.
+func goingOn(op *catalog.OutpostState, when string) bool {
+	switch when {
+	case "short":
+		return len(op.Supplied) < len(Needs(op))
+	case "unhappy":
+		return op.Morale < 50
+	case "crowded":
+		return op.Population >= 0.95*PopulationCap(op) && float64(op.Works.Homes) < stageOf(op).People
+	case "idle":
+		return Staffed(op) < 0.75
+	}
+	return true
+}
+
+// agenda picks the questions for the next council: first what is going on, then the rest.
+func agenda(op *catalog.OutpostState, p *Profile) []string {
+	op.EventCount++
+	rng, g := eventRng(op, p, "council"), op.Governor
+	var out []string
+	for _, urgent := range []bool{true, false} {
+		var fit []string
+		for _, c := range catalog.Governors.Councils {
+			if (c.When != "") == urgent && !slices.Contains(g.Recent, c.ID) && goingOn(op, c.When) &&
+				(len(c.Governors) == 0 || slices.Contains(c.Governors, g.Type)) {
+				fit = append(fit, c.ID)
+			}
+		}
+		most := catalog.Governors.Questions
+		if urgent {
+			most = 1 // a council is never only about what is wrong
+		}
+		for len(fit) > 0 && len(out) < most {
+			i := rng.Int(0, len(fit)-1)
+			out = append(out, fit[i])
+			fit = slices.Delete(fit, i, i+1)
+		}
+	}
+	return out
+}
+
+// CouncilCost is what the choices cost together, and false if they don't answer the questions.
+func CouncilCost(g *catalog.Governor, choices []int) (credits int64, ore int, ok bool) {
+	if g == nil || len(g.Agenda) == 0 || len(choices) != len(g.Agenda) {
+		return 0, 0, false
+	}
+	for i, id := range g.Agenda {
+		options := catalog.Councils[id].Choices
+		if choices[i] < 0 || choices[i] >= len(options) {
+			return 0, 0, false
+		}
+		credits += options[choices[i]].Credits
+		ore += options[choices[i]].Ore
+	}
+	return credits, ore, true
+}
+
+// HoldCouncil acts on choices that CouncilCost allows. The caller takes the credits; ore comes out of
+// the colony's storage. daySec is how long a day is.
+func HoldCouncil(op *catalog.OutpostState, choices []int, daySec float64) Result {
+	g := op.Governor
+	_, ore, ok := CouncilCost(g, choices)
+	if !ok {
+		return refuse("There is no such council to hold.")
+	}
+	if most := mostOre(op); ore > 0 {
+		if op.Storage[most] < ore {
+			return refuse("The colony needs %d units of one ore in storage for that.", ore)
+		}
+		op.Storage[most] -= ore
+	}
+	r, boost := Result{Severity: "success"}, 0
+	for i, id := range g.Agenda {
+		c := catalog.Councils[id].Choices[choices[i]]
+		op.Morale = math.Max(0, math.Min(100, op.Morale+c.Morale))
+		op.Population = math.Max(1, op.Population*(100+c.Population)/100)
+		op.Storage[catalog.ResourceData] += c.Data
+		boost += c.Boost
+		if i > 0 {
+			r.Message += " "
+		}
+		r.Message += c.Text
+	}
+	if op.Storage[catalog.ResourceData] == 0 {
+		delete(op.Storage, catalog.ResourceData)
+	}
+	if boost != 0 {
+		op.BoostPercent, op.BoostSec = boost, catalog.Governors.BoostDays*daySec
+	}
+	def := catalog.GovernorTypes[g.Type]
+	switch {
+	case def.TrustStep == 0:
+	case g.Since > def.EveryDays: // late, and Missed stays until the next
+	case g.Missed:
+		g.Missed = false
+	default:
+		g.Trust = min(def.TrustMost, g.Trust+def.TrustStep)
+	}
+	recent := slices.Concat(g.Recent, g.Agenda)
+	g.Recent = recent[max(0, len(recent)-catalog.Governors.Recent):]
+	g.Agenda, g.Since = nil, 0
+	return r
+}
+
+// Appoint puts a new governor in charge.
+func Appoint(op *catalog.OutpostState, p *Profile, kind string) {
+	op.EventCount++
+	names := catalog.Governors.Names
+	op.Governor = &catalog.Governor{Type: kind, Name: names[eventRng(op, p, "governor").Int(0, len(names)-1)]}
+	op.Event, op.OwnHand = nil, false
+}
+
+// Dismiss leaves a colony to its owner again.
+func Dismiss(op *catalog.OutpostState, p *Profile) {
+	op.Governor, op.OwnHand = nil, false
+	ScheduleEvent(op, p)
+}

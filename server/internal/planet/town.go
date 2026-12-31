@@ -250,6 +250,9 @@ func Staffed(op *catalog.OutpostState) float64 {
 	return math.Min(1, op.Population*catalog.Town.WorkersShare/float64(op.Works.Jobs))
 }
 
+// Grows is the food that a colony's farms grow in an hour.
+func Grows(op *catalog.OutpostState) float64 { return op.Works.Food * Staffed(op) * MarginMult(op) }
+
 // OutputBonus is what the planet, morale and events do to the mines. Together they add only so much.
 func OutputBonus(op *catalog.OutpostState, p *Profile) float64 {
 	bonus := float64(p.Effects.Output-100)/100 + MoraleMult(op) - 1
@@ -259,10 +262,14 @@ func OutputBonus(op *catalog.OutpostState, p *Profile) float64 {
 	return math.Max(0, math.Min(1+catalog.Town.MostBonus/100, 1+bonus))
 }
 
-// Wages are what a colony earns its owner in an hour, after the upkeep of its buildings.
+// Wages are what a colony earns its owner in an hour, after the upkeep of its buildings and its governor's pay.
 func Wages(op *catalog.OutpostState, p *Profile) float64 {
 	d := catalog.Town
-	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)-float64(op.Works.Levels)*d.UpkeepPerLevel)
+	costs := float64(op.Works.Levels) * d.UpkeepPerLevel
+	if op.Governor != nil {
+		costs += catalog.Governors.PayPerHour
+	}
+	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)*MarginMult(op)-costs)
 }
 
 // SupplyCap is how many people a colony can grow to with the supplies it has.
@@ -290,12 +297,15 @@ func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 			if _, met := op.Supplied[n.ID]; !met && op.Short[n.ID] >= d.ShortHours && op.Population > n.Without {
 				lack := 1.0 // fewer leave if farms feed most people
 				if n.ID == catalog.ResourceFood {
-					lack = math.Max(0, 1-op.Works.Food*Staffed(op)/PerHour(op, n))
+					lack = math.Max(0, 1-Grows(op)/PerHour(op, n))
 				}
 				op.Population = math.Max(n.Without, op.Population*(1-d.ShortLeavePerHour*lack*dt/3600))
 				return // no faster if more is missing
 			}
 		}
+		return
+	}
+	if Asleep(op) {
 		return
 	}
 	most = math.Min(most, fed)

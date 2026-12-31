@@ -79,6 +79,9 @@ func StepColony(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, dt 
 		op.Morale = math.Min(rest, op.Morale+catalog.Town.MoraleGainPerHour*dt/3600)
 	}
 	op.BoostSec = math.Max(0, op.BoostSec-dt)
+	if op.Governor != nil {
+		return "" // councils take the place of events
+	}
 	if op.Event != nil {
 		if op.Event.SecLeft -= dt; op.Event.SecLeft > 0 {
 			return ""
@@ -86,6 +89,7 @@ func StepColony(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, dt 
 		def := catalog.ColonyEvents[op.Event.ID]
 		r := AnswerEvent(op, p, pl, def.Safe)
 		op.Morale = math.Max(0, op.Morale+c.IgnoredMorale)
+		op.OwnHand = false
 		return fmt.Sprintf("%s: nobody answered %q, and people noticed. %s", op.PlanetName, def.Name, r.Message)
 	}
 	if op.NextEventSec -= dt; op.NextEventSec > 0 {

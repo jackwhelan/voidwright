@@ -29,6 +29,9 @@ type soloState struct {
 // catches up on the time since the last SaveSolo.
 func (w *World) EnterSolo(id, callsign string) error {
 	ctx := context.Background()
+	w.mu.Lock()
+	w.solo = true
+	w.mu.Unlock()
 	if !w.HasPlayer(id) {
 		js, err := w.RegisterNewPlayer(id, callsign)
 		if err != nil {

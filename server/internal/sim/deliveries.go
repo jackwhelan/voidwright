@@ -70,7 +70,7 @@ func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, dt fl
 	for _, n := range planet.Needs(op) {
 		use := planet.PerHour(op, n)
 		if n.ID == catalog.ResourceFood {
-			use -= op.Works.Food * planet.Staffed(op)
+			use -= planet.Grows(op)
 		}
 		most := int(math.Ceil(use * catalog.Town.SupplyHours))
 		want := most - op.Storage[n.ID] - ps.Warehouses[op.SystemID][n.ID]

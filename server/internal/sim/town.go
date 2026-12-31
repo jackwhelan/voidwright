@@ -17,8 +17,11 @@ import (
 // stepTownLocked runs a colony's buildings and people. mult is what research, hazards and the number
 // of colonies do to what it makes.
 func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *planet.Profile, dt, mult float64) {
-	hours, staffed := dt/3600, planet.Staffed(op)
-	if len(op.Works.Mines) > 0 {
+	hours, staffed := dt/3600, planet.Staffed(op)*planet.MarginMult(op)
+	if planet.Unrest(op) {
+		staffed = 0
+	}
+	if len(op.Works.Mines) > 0 && staffed > 0 {
 		dig := planet.OutputBonus(op, p) * staffed * mult * hours
 		if op.MineAccum == nil {
 			op.MineAccum = make(map[catalog.ResourceID]float64)
@@ -29,10 +32,10 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 			op.MineAccum[rid] = left
 		}
 	}
-	if op.Works.Data > 0 {
+	if op.Works.Data > 0 && staffed > 0 {
 		stepOutpostExtraction(op, catalog.ResourceData, &op.DataAccum, op.Works.Data*staffed*hours)
 	}
-	w.stepSuppliesLocked(ps, op, hours, op.Works.Food*staffed*hours)
+	w.stepSuppliesLocked(ps, op, hours, planet.Grows(op)*hours)
 	planet.StepPeople(op, p, dt)
 	op.TaxPoolCredits += planet.Wages(op, p) * hours
 	if op.TaxPoolCredits >= catalog.Rules.Colony.TaxPayoutCredits {

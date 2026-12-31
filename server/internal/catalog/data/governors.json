@@ -1,0 +1,235 @@
+{
+  "payPerHour": 40,
+  "serveDays": 7,
+  "boostDays": 2,
+  "soloDayHours": 1.5,
+  "mostDemanding": 3,
+  "ownHand": 10,
+  "questions": 2,
+  "recent": 6,
+  "types": [
+    {
+      "id": "tycoon",
+      "name": "Tycoon",
+      "word": "Demanding",
+      "text": "Gets the most out of a colony, and wants you often.",
+      "research": "colony_specialisation",
+      "credits": 1000,
+      "everyDays": 2,
+      "margin": 10,
+      "trustStep": 5,
+      "trustMost": 20,
+      "unrestDays": 13
+    },
+    {
+      "id": "steward",
+      "name": "Steward",
+      "word": "Balanced",
+      "text": "Keeps things running, with a word from you each week.",
+      "colonies": 3,
+      "credits": 1000,
+      "everyDays": 7,
+      "margin": 0,
+      "lateStep": 5,
+      "lateMost": 15
+    },
+    {
+      "id": "caretaker",
+      "name": "Caretaker",
+      "word": "Hands-off",
+      "text": "Hardly needs you, and takes it slowly.",
+      "research": "colony_specialisation",
+      "credits": 0,
+      "everyDays": 30,
+      "margin": -25,
+      "sleepDays": 45
+    }
+  ],
+  "names": ["Ada Marlowe", "Bram Okafor", "Cato Lindqvist", "Dara Voss", "Edda Karimi", "Falk Moreau", "Greta Oyelaran", "Hugo Tanaka", "Ines Calloway", "Joss Petrov", "Kaia Brandt", "Lev Adeyemi", "Mira Solano", "Nils Haddad", "Orla Fenwick", "Pavel Nakamura", "Quin Delacroix", "Rhea Lindholm", "Soren Achebe", "Tilda Reyes", "Ulla Castellan", "Viktor Amari", "Wren Halloran", "Yara Eklund"],
+  "councils": [
+    {
+      "id": "seam",
+      "name": "A better seam",
+      "text": "The east seam is richer than the survey said.",
+      "choices": [
+        {"label": "Push it", "text": "Ore piles up, and so does the washing.", "boost": 20, "morale": -5},
+        {"label": "Keep the pace", "text": "Good work, home in time for dinner.", "boost": 5, "morale": 2}
+      ]
+    },
+    {
+      "id": "day_off",
+      "name": "A day off",
+      "text": "The crews have worked through three rest days and want one back.",
+      "choices": [
+        {"label": "Grant it", "text": "The whole place sleeps in.", "boost": -10, "morale": 8},
+        {"label": "Pay them instead", "text": "Nobody complains about the money.", "credits": 800, "morale": 6},
+        {"label": "Refuse", "text": "They work, and they remember.", "boost": 8, "morale": -7}
+      ]
+    },
+    {
+      "id": "school",
+      "name": "A classroom",
+      "text": "Parents ask for a proper classroom. The mine foreman asks for apprentices.",
+      "choices": [
+        {"label": "Build the classroom", "text": "The walls are covered in drawings within a week.", "credits": 700, "morale": 9},
+        {"label": "Train apprentices", "text": "More hands who know what they are doing.", "boost": 12, "morale": -3},
+        {"label": "Not this year", "text": "They take it well enough.", "morale": -1}
+      ]
+    },
+    {
+      "id": "anniversary",
+      "name": "A day to celebrate",
+      "text": "Someone counted the days. It is time for a party.",
+      "choices": [
+        {"label": "A real feast", "text": "People will talk about it for weeks.", "credits": 750, "morale": 12},
+        {"label": "Songs and an early night", "text": "Short and warm.", "morale": 3},
+        {"label": "Sell some ore for it", "text": "A good party, paid for by the mine.", "ore": 60, "morale": 9}
+      ]
+    },
+    {
+      "id": "families",
+      "name": "Families at the gate",
+      "text": "A transport is full of people looking for work.",
+      "choices": [
+        {"label": "Take them all", "text": "It is crowded, but every hand helps.", "population": 8, "morale": -4},
+        {"label": "Prepare rooms first", "text": "Everyone has a door to close.", "credits": 900, "population": 8, "morale": 3},
+        {"label": "Wave them on", "text": "The transport moves on.", "morale": -1}
+      ]
+    },
+    {
+      "id": "night_shift",
+      "name": "A night shift",
+      "text": "The machines stand still for eight hours a day.",
+      "choices": [
+        {"label": "Run them at night", "text": "The lights never go out.", "boost": 15, "morale": -6},
+        {"label": "Let people sleep", "text": "The nights stay quiet.", "morale": 3}
+      ]
+    },
+    {
+      "id": "scholars",
+      "name": "Visiting scholars",
+      "text": "Three scholars want to study the planet for a while.",
+      "choices": [
+        {"label": "Pay for their work", "text": "They leave crates of notes.", "credits": 600, "data": 12},
+        {"label": "Put them up in the homes", "text": "They pay with what they learn.", "data": 5, "morale": -4},
+        {"label": "Send them home", "text": "The spare beds stay free.", "morale": 2}
+      ]
+    },
+    {
+      "id": "machines",
+      "name": "Worn machines",
+      "text": "The drills sound worse every week.",
+      "choices": [
+        {"label": "Rebuild them from ore", "text": "They run like new.", "ore": 50, "boost": 15},
+        {"label": "Run them gently", "text": "Slower, and much quieter.", "boost": -5, "morale": 3},
+        {"label": "Hope for the best", "text": "They rattle on.", "morale": -2}
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "Double the quota",
+      "text": "“We could dig twice as hard. Say the word.”",
+      "governors": ["tycoon"],
+      "choices": [
+        {"label": "Say the word", "text": "The numbers are splendid. The faces are not.", "boost": 35, "morale": -12},
+        {"label": "Half of that", "text": "A hard week, with an end in sight.", "boost": 15, "morale": -4},
+        {"label": "Not this time", "text": "The governor sighs.", "morale": 4}
+      ]
+    },
+    {
+      "id": "rival",
+      "name": "A rival bid",
+      "text": "A competitor offers our best crew more money.",
+      "governors": ["tycoon"],
+      "choices": [
+        {"label": "Pay them more", "text": "They stay, and they bring friends.", "credits": 1500, "boost": 25, "morale": 5},
+        {"label": "Let them go", "text": "The work slows until others learn it.", "boost": -15},
+        {"label": "Lock the contracts", "text": "They stay. They are not happy about it.", "morale": -10}
+      ]
+    },
+    {
+      "id": "night_market",
+      "name": "A night market",
+      "text": "“People have money and nothing to spend it on. Let me change that.”",
+      "governors": ["tycoon"],
+      "choices": [
+        {"label": "Pay for the stalls", "text": "The square is full until morning.", "credits": 1200, "morale": 10, "population": 4},
+        {"label": "Let them open their own", "text": "A bit wild, and good fun.", "boost": -8, "morale": 7},
+        {"label": "Work comes first", "text": "The square stays dark.", "boost": 8, "morale": -5}
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "Where to put the bench",
+      "text": "A new bench is ready. The colony has talked about nothing else.",
+      "governors": ["caretaker"],
+      "choices": [
+        {"label": "By the window", "text": "Someone is always sitting there.", "morale": 5},
+        {"label": "Outside the workshop", "text": "Lunch breaks get longer, and better.", "morale": 3, "boost": 3}
+      ]
+    },
+    {
+      "id": "stray",
+      "name": "A stray animal",
+      "text": "It came in with the freight and will not leave.",
+      "governors": ["caretaker"],
+      "choices": [
+        {"label": "Give it a home", "text": "It sleeps in the control room.", "morale": 6},
+        {"label": "Give it a job", "text": "Nothing nibbles at the stores any more.", "morale": 3, "boost": 3}
+      ]
+    },
+    {
+      "id": "mural",
+      "name": "An empty wall",
+      "text": "The children would like to paint the long wall.",
+      "governors": ["caretaker"],
+      "choices": [
+        {"label": "Buy them paint", "text": "It has a very large sun on it.", "credits": 200, "morale": 8},
+        {"label": "Let them use chalk", "text": "It changes every day.", "morale": 4}
+      ]
+    },
+    {
+      "id": "rationing",
+      "name": "Empty shelves",
+      "text": "The colony is short of supplies, and people are counting.",
+      "when": "short",
+      "choices": [
+        {"label": "Buy what the traders have", "text": "It is dear, and it helps.", "credits": 1000, "morale": 10},
+        {"label": "Fair shares for all", "text": "Nobody has enough, and nobody has more.", "morale": 1},
+        {"label": "Miners eat first", "text": "The mines run. The rest look on.", "boost": 12, "morale": -8}
+      ]
+    },
+    {
+      "id": "grumbling",
+      "name": "Grumbling",
+      "text": "People are unhappy, and they say so at the meeting.",
+      "when": "unhappy",
+      "choices": [
+        {"label": "Pay a bonus", "text": "The mood turns within the day.", "credits": 1000, "morale": 16},
+        {"label": "Shorter shifts", "text": "Less ore, more smiles.", "boost": -15, "morale": 10},
+        {"label": "Hear them out", "text": "It helps a little.", "morale": 3}
+      ]
+    },
+    {
+      "id": "no_beds",
+      "name": "No free beds",
+      "text": "Every bed is taken, and some are taken twice.",
+      "when": "crowded",
+      "choices": [
+        {"label": "Rent cabins", "text": "Room to breathe, for now.", "credits": 800, "morale": 9},
+        {"label": "Ask for patience", "text": "They have heard that before.", "morale": -2}
+      ]
+    },
+    {
+      "id": "few_hands",
+      "name": "Too few hands",
+      "text": "Half the machines have nobody to run them.",
+      "when": "idle",
+      "choices": [
+        {"label": "Send out recruiters", "text": "New faces at breakfast.", "credits": 900, "population": 10},
+        {"label": "Share the shifts", "text": "Everyone does a bit more.", "boost": 12, "morale": -5},
+        {"label": "Wait for people to come", "text": "They will, in time.", "morale": 1}
+      ]
+    }
+  ]
+}
