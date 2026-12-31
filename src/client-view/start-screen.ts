@@ -1,5 +1,5 @@
 import { escapeHtml } from './empire-ui';
-import { APP_DOWNLOAD_URL } from './native';
+import { APP_DOWNLOAD_URL, LEGAL_LINKS } from './native';
 
 export type StartMode = 'guest' | 'login' | 'register';
 
@@ -11,6 +11,8 @@ export interface StartState {
   updateUrl: string | null;
   /** The offline save could not be opened, so a new game must be offered. */
   soloUnreadable: boolean;
+  /** Ticked that they are old enough and accept the rules. */
+  accepted: boolean;
 }
 
 const COPY: Record<StartMode, { button: string; note: string }> = {
@@ -59,6 +61,11 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
         <input id="start-password" class="vw-input" type="password" name="password" autocomplete="${st.mode === 'login' ? 'current-password' : 'new-password'}" />
       </label>`
       }
+      ${
+        st.mode === 'login'
+          ? ''
+          : `<label class="vw-start-accept"><input id="start-accept" type="checkbox" required ${st.accepted ? 'checked' : ''} /><span>I am 13 or older and accept the rules</span></label>`
+      }
       ${message}
       <button class="vw-btn ${signedInAs ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="submit">${COPY[st.mode].button}</button>
       <p class="vw-muted-note">${COPY[st.mode].note}</p>
@@ -68,6 +75,7 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
       </details>
     </form>
     ${offline}
+    <p class="vw-start-link">${LEGAL_LINKS}</p>
     ${st.mode === 'login' ? '<a class="vw-start-link" href="./delete-account.html">Delete an account</a>' : ''}
     ${native ? '' : `<a class="vw-start-link" href="${APP_DOWNLOAD_URL}">Download the Android app</a>`}`;
 }

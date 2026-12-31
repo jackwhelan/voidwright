@@ -224,6 +224,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
+			Guest: ps.Guest, MustAccept: !ps.acceptedRules(), MustRename: ps.MustRename, ChatClosed: w.chatClosed,
 		},
 	}
 }
@@ -1278,6 +1279,11 @@ func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[st
 	if trimmed == "" || utf8.RuneCountInString(trimmed) > maxStructureName {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Structure name must be 1-48 characters."}
 	}
+	if !w.mayNameLocked(ps) { // they can build, and the name comes from the game
+		trimmed = ""
+	} else if err := w.mayWriteLocked(ps, trimmed, TextName); err != nil {
+		return err
+	}
 	unlocked := make(map[catalog.ResearchID]bool, len(ps.UnlockedResearch))
 	for _, r := range ps.UnlockedResearch {
 		unlocked[r] = true
@@ -1316,6 +1322,9 @@ func (w *World) buildStructureLocked(ps *PlayerSession, name string, grid map[st
 			RelayRangeLY: relayRange(val.HasJumpRelay),
 		},
 		OwnerID: ps.ID, OwnerCallsign: ps.Callsign, AccessMode: catalog.AccessPublic, TollCredits: 0,
+	}
+	if trimmed == "" {
+		st.Name = plainName(st.ID)
 	}
 	w.sharedStructures = append(w.sharedStructures, st)
 	if w.store != nil {

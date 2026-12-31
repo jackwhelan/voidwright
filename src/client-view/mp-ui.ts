@@ -4,10 +4,11 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ChatMessage, ChatReportReason, ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
+import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { plainNameNote, whyNoWriting } from './forms';
 import { hasIcon, icon } from './icons';
-import { DEFAULT_SERVER_URL } from './native';
+import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './native';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
 export interface MpUiState {
@@ -21,9 +22,13 @@ export interface MpUiState {
   toolsOpen: boolean;
   /** The message whose report and block buttons are open. */
   chatMenuId: string | null;
+  /** The same for a name, as kind:id. */
+  nameMenuId: string | null;
+  showPilots: boolean;
   showBlocked: boolean;
   deleteOpen: boolean;
   deleteMsg: string;
+  renameMsg: string;
 }
 
 export function createInitialMpUiState(): MpUiState {
@@ -45,9 +50,12 @@ export function createInitialMpUiState(): MpUiState {
     resetArmed: false,
     toolsOpen: false,
     chatMenuId: null,
+    nameMenuId: null,
+    showPilots: false,
     showBlocked: false,
     deleteOpen: false,
     deleteMsg: '',
+    renameMsg: '',
   };
 }
 
@@ -77,6 +85,21 @@ function renderDeleteAccountHtml(st: MpUiState, session: SavedSession): string {
       <div class="vw-btn-row" style="margin-top:8px;">
         <button id="btn-mp-delete-confirm" type="button" class="vw-btn vw-btn-xs vw-btn-danger">Delete For Good</button>
         <button id="btn-mp-delete-cancel" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Keep Account</button>
+      </div>
+    </div>`;
+}
+
+function renderRenameHtml(st: MpUiState): string {
+  return `
+    <div class="vw-card" data-testid="rename-pilot">
+      <div class="vw-card-title">Choose a new callsign</div>
+      <p class="vw-muted-note">Your old one broke the rules, so you have a plain one for now. You can choose once.</p>
+      <div class="vw-form-grid" style="margin-top:8px;">
+        <input id="mp-new-callsign" class="vw-input" type="text" maxlength="24" autocapitalize="off" spellcheck="false" placeholder="Callsign (2-24 chars)" aria-label="New callsign" />
+      </div>
+      ${st.renameMsg ? `<div class="vw-mono-dim text-amber" role="status" style="margin:6px 0;">${escapeHtml(st.renameMsg)}</div>` : ''}
+      <div class="vw-btn-row" style="margin-top:8px;">
+        <button id="btn-mp-rename" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Use this callsign</button>
       </div>
     </div>`;
 }
@@ -118,6 +141,7 @@ export function renderMpSettingsHtml(
   st: MpUiState,
   session: SavedSession | null = null,
   native = false,
+  mustRename = false,
 ): string {
   const connBadge =
     mode === 'solo'
@@ -127,6 +151,7 @@ export function renderMpSettingsHtml(
         : `<span class="vw-badge badge-warn">${escapeHtml(connState.toUpperCase())}</span>`;
 
   return `
+    ${mustRename ? renderRenameHtml(st) : ''}
     <div class="vw-card">
       <div class="vw-card-head">
         <div class="vw-card-title">Universe Mode</div>
@@ -155,7 +180,7 @@ export function renderMpSettingsHtml(
       mode === 'multiplayer' && session?.guest
         ? `<div class="vw-card" data-testid="keep-pilot">
       <div class="vw-card-title">Keep ${escapeHtml(session.callsign)}</div>
-      <p class="vw-muted-note">This pilot only exists on this device. Set a password to play it anywhere.</p>
+      <p class="vw-muted-note">This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
       <div class="vw-form-grid" style="margin-top:8px;">
         <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password (6+ chars)" />
       </div>
@@ -176,6 +201,7 @@ export function renderMpSettingsHtml(
       ${!canInstallPwa && !native ? '<p class="vw-muted-note" style="margin-top:6px;">iOS Safari tip: tap Share → Add to Home Screen for fullscreen mobile play.</p>' : ''}
     </div>
     ${session ? renderDeleteAccountHtml(st, session) : ''}
+    <p class="vw-legal">${LEGAL_LINKS}</p>
   `;
 }
 
@@ -380,7 +406,7 @@ export function renderBountyBoardHtml(snap: SimStateSnapshot): string {
 /** What players see for each kind. A "haul" is named after what it asks for, since moving goods is its own kind. */
 const KIND_NAMES: Record<ContractKind, string> = { haul: 'Supply', bounty: 'Bounty', chart: 'Chart', escort: 'Escort', move: 'Move' };
 
-export function renderContractsTabHtml(snap: SimStateSnapshot): string {
+export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'> = { nameMenuId: null }): string {
   const mp = snap.multiplayer;
   if (!mp) return `${renderBountyBoardHtml(snap)}<p class="vw-muted-note">Contracts between players are part of multiplayer.</p>`;
 
@@ -399,9 +425,11 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
           ${c.status === 'open' && c.issuerId !== mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-accept-ctr="${escapeHtml(c.id)}">Accept</button>` : ''}
           ${c.status === 'accepted' && c.assigneeId === mp.playerId && c.kind !== 'bounty' ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-mp-complete-ctr="${escapeHtml(c.id)}">Complete</button>` : ''}
           ${c.status === 'accepted' && c.assigneeId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Abandon</button>` : ''}
+          ${nameMenuButton(mp, 'contract', c.id, c.issuerId, st.nameMenuId)}
           ${(c.status === 'open' || c.status === 'accepted') && c.issuerId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Cancel</button>` : ''}
         </div>
-      </div>`,
+      </div>
+      ${nameMenuActions(mp, 'contract', c.id, c.issuerId, c.issuerCallsign, st.nameMenuId)}`,
     )
     .join('');
 
@@ -410,7 +438,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
     <div class="vw-card" data-testid="contracts-panel">
       <div class="vw-card-title">Create Contract / Bounty</div>
       <div class="vw-form-grid">
-        <input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title" />
+        ${whyNoWriting(mp) ? '' : '<input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title (optional)" />'}
         <select id="mp-ctr-kind" class="vw-input"><option value="haul">Supply</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
         <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
         <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${goodsOptions()}</select>
@@ -418,6 +446,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot): string {
         <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" aria-label="Reward in credits" />
         <input id="mp-ctr-collateral" class="vw-input" type="number" min="0" placeholder="Collateral cr (optional)" aria-label="Collateral in credits" />
       </div>
+      ${whyNoWriting(mp) ? `<p class="vw-muted-note" style="margin-top:6px;">${plainNameNote(mp, 'The contract gets a plain title.')}</p>` : ''}
       <button id="btn-mp-create-ctr" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Post Contract</button>
     </div>
     <div class="vw-card">
@@ -442,13 +471,50 @@ export function readableChat(snap: SimStateSnapshot): ChatMessage[] {
   return (snap.multiplayer?.chat ?? []).filter((m) => !blocked.has(m.fromPlayerId));
 }
 
-const REPORT_REASONS: [ChatReportReason, string][] = [
+const NAME_LABELS: Record<NameKind, string> = { station: 'Report station name', contract: 'Report title', pilot: 'Report callsign' };
+
+function canReportName(mp: MultiplayerSnapshotExt | undefined, ownerId: string): mp is MultiplayerSnapshotExt {
+  return mp?.guest !== undefined && Boolean(ownerId) && ownerId !== mp.playerId && !ownerId.startsWith('npc:');
+}
+
+/** The button that opens what a player can do about another's name. nameMenuActions goes on a line of its own. */
+export function nameMenuButton(mp: MultiplayerSnapshotExt | undefined, kind: NameKind, id: string, ownerId: string, openId: string | null): string {
+  if (!canReportName(mp, ownerId)) return '';
+  const key = `${kind}:${id}`;
+  return `<button type="button" class="vw-chat-more" data-name-menu="${escapeHtml(key)}" aria-expanded="${openId === key}" aria-label="Report or block">⋯</button>`;
+}
+
+export function nameMenuActions(mp: MultiplayerSnapshotExt | undefined, kind: NameKind, id: string, ownerId: string, owner: string, openId: string | null): string {
+  if (!canReportName(mp, ownerId) || openId !== `${kind}:${id}`) return '';
+  const report = (k: NameKind, target: string) =>
+    `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-report-name="${k}" data-id="${escapeHtml(target)}">${NAME_LABELS[k]}</button>`;
+  const blocked = mp.blocked?.some((b) => b.playerId === ownerId);
+  return `<div class="vw-btn-row vw-chat-actions vw-name-actions">
+      ${kind === 'pilot' ? '' : report(kind, id)}
+      ${report('pilot', ownerId)}
+      ${blocked ? '' : `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-chat-block="${escapeHtml(ownerId)}">Block ${escapeHtml(owner)}</button>`}
+    </div>`;
+}
+
+export function bindNameMenus(root: HTMLElement, st: Pick<MpUiState, 'nameMenuId'>, dispatch: (cmd: MultiplayerCommand) => void, redraw: () => void): void {
+  root.querySelectorAll<HTMLButtonElement>('[data-name-menu], [data-report-name], .vw-name-actions [data-chat-block]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const { nameMenu, reportName, id, chatBlock } = b.dataset;
+      st.nameMenuId = nameMenu && nameMenu !== st.nameMenuId ? nameMenu : null;
+      if (reportName) dispatch({ type: 'REPORT', kind: reportName as NameKind, id: id!, reason: 'abuse' });
+      if (chatBlock) dispatch({ type: 'BLOCK_PLAYER', playerId: chatBlock, on: true });
+      redraw();
+    }),
+  );
+}
+
+const REPORT_REASONS: [ReportReason, string][] = [
   ['abuse', 'Report abuse'],
   ['spam', 'Report spam'],
   ['other', 'Report other'],
 ];
 
-function chatLineHtml(m: ChatMessage, canModerate: boolean, open: boolean): string {
+function chatLineHtml(m: ChatMessage, canModerate: boolean, canReportCallsign: boolean, open: boolean): string {
   const id = escapeHtml(m.id);
   const name = escapeHtml(m.fromCallsign);
   return `<div class="vw-chat-line">
@@ -458,6 +524,7 @@ function chatLineHtml(m: ChatMessage, canModerate: boolean, open: boolean): stri
       open
         ? `<div class="vw-btn-row vw-chat-actions">
       ${REPORT_REASONS.map(([reason, label]) => `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-report="${id}" data-reason="${reason}">${label}</button>`).join('')}
+      ${canReportCallsign ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-chat-report-pilot="${escapeHtml(m.fromPlayerId)}">Report callsign</button>` : ''}
       <button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-chat-block="${escapeHtml(m.fromPlayerId)}">Block ${name}</button>
     </div>`
         : ''
@@ -465,14 +532,25 @@ function chatLineHtml(m: ChatMessage, canModerate: boolean, open: boolean): stri
   </div>`;
 }
 
-export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatChannel' | 'chatMenuId' | 'showBlocked'>): string {
-  const channel = st.chatChannel;
+export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'chatChannel' | 'chatMenuId' | 'showBlocked' | 'showPilots' | 'nameMenuId'>): string {
+  const mp = snap.multiplayer;
+  const pilots = (mp?.peers ?? []).filter((p) => canReportName(mp, p.playerId) && !mp.blocked?.some((b) => b.playerId === p.playerId));
+  const pilotsHtml = pilots.length
+    ? `<button id="btn-chat-pilots" type="button" class="vw-link-btn" aria-expanded="${st.showPilots}">Pilots here (${pilots.length})</button>
+      ${
+        st.showPilots
+          ? `<div class="vw-chat-blocked">${pilots
+              .map((p) => `<div class="vw-chat-line"><span>${escapeHtml(p.callsign)}</span>${nameMenuButton(mp, 'pilot', p.playerId, p.playerId, st.nameMenuId)}${nameMenuActions(mp, 'pilot', p.playerId, p.playerId, p.callsign, st.nameMenuId)}</div>`)
+              .join('')}</div>`
+          : ''
+      }`
+    : '';
   const blocked = snap.multiplayer?.blocked;
   const rows = readableChat(snap)
     .slice(-18)
     .map((m) => {
       const canModerate = Boolean(blocked) && m.fromPlayerId !== snap.multiplayer?.playerId;
-      return chatLineHtml(m, canModerate, canModerate && st.chatMenuId === m.id);
+      return chatLineHtml(m, canModerate, canReportName(snap.multiplayer, m.fromPlayerId), canModerate && st.chatMenuId === m.id);
     })
     .join('');
   const blockedHtml = blocked?.length
@@ -489,22 +567,36 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
   return `
     <div class="vw-chat-wrap">
       <div class="vw-chat-log">${rows || '<div class="vw-mono-dim">No sector transmissions yet.</div>'}</div>
-      <div class="vw-chat-input-row">
+      ${chatInputHtml(mp, st.chatChannel)}
+      ${pilotsHtml}
+      ${blockedHtml}
+    </div>
+  `;
+}
+
+function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiState['chatChannel']): string {
+  if (mp?.chatClosed) return '<p class="vw-muted-note">Chat is closed for now. You can still read it.</p>';
+  if (mp?.guest) {
+    return `<p class="vw-muted-note">Guests can read chat. To write, set a password. You keep your pilot.</p>
+      <button id="btn-chat-password" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Set a password</button>`;
+  }
+  if (mp?.mustAccept) {
+    return `<p class="vw-muted-note">Before you write or name anything, please read these: ${LEGAL_LINKS}</p>
+      <button id="btn-chat-accept" type="button" class="vw-btn vw-btn-xs vw-btn-accent">I am 13 or older and accept the rules</button>`;
+  }
+  return `<div class="vw-chat-input-row">
         <select id="mp-chat-channel" class="vw-input" style="max-width:86px;">
           <option value="global" ${channel === 'global' ? 'selected' : ''}>Global</option>
           <option value="system" ${channel === 'system' ? 'selected' : ''}>System</option>
         </select>
         <input id="mp-chat-input" data-testid="chat-input" class="vw-input" type="text" maxlength="280" placeholder="Transmit message..." />
         <button id="btn-mp-send-chat" type="button" class="vw-btn vw-btn-xs vw-btn-accent">Send</button>
-      </div>
-      ${blockedHtml}
-    </div>
-  `;
+      </div>`;
 }
 
 export function bindChatModeration(
   body: HTMLElement,
-  st: Pick<MpUiState, 'chatMenuId' | 'showBlocked'>,
+  st: Pick<MpUiState, 'chatMenuId' | 'showBlocked' | 'showPilots' | 'nameMenuId'>,
   dispatch: (cmd: MultiplayerCommand) => void,
   redraw: () => void,
 ): void {
@@ -518,9 +610,16 @@ export function bindChatModeration(
   onClick('[data-chat-menu]', (b) => (st.chatMenuId = st.chatMenuId === b.dataset.chatMenu ? null : b.dataset.chatMenu!));
   onClick('[data-chat-report]', (b) => {
     st.chatMenuId = null;
-    dispatch({ type: 'REPORT_CHAT', messageId: b.dataset.chatReport!, reason: b.dataset.reason as ChatReportReason });
+    dispatch({ type: 'REPORT_CHAT', messageId: b.dataset.chatReport!, reason: b.dataset.reason as ReportReason });
   });
-  onClick('[data-chat-block]', (b) => {
+  onClick('[data-chat-report-pilot]', (b) => {
+    st.chatMenuId = null;
+    dispatch({ type: 'REPORT', kind: 'pilot', id: b.dataset.chatReportPilot!, reason: 'abuse' });
+  });
+  onClick('#btn-chat-accept', () => dispatch({ type: 'ACCEPT_RULES', version: RULES.conductVersion }));
+  onClick('#btn-chat-pilots', () => (st.showPilots = !st.showPilots));
+  bindNameMenus(body, st, dispatch, redraw);
+  onClick('.vw-chat-log [data-chat-block]', (b) => {
     st.chatMenuId = null;
     dispatch({ type: 'BLOCK_PLAYER', playerId: b.dataset.chatBlock!, on: true });
   });
@@ -578,7 +677,7 @@ export function bindMpStationEvents(
     qty.value = kind === 'bounty' ? '1' : '10';
   });
   container.querySelector('#btn-mp-create-ctr')?.addEventListener('click', () => {
-    const title = (container.querySelector('#mp-ctr-title') as HTMLInputElement)?.value ?? 'Contract';
+    const title = (container.querySelector('#mp-ctr-title') as HTMLInputElement)?.value ?? '';
     const kind = (container.querySelector('#mp-ctr-kind') as HTMLSelectElement)?.value as 'haul' | 'bounty' | 'chart' | 'escort';
     const rewardCredits = Number((container.querySelector('#mp-ctr-reward') as HTMLInputElement)?.value || 500);
     const targetSystemId = (container.querySelector('#mp-ctr-target') as HTMLSelectElement)?.value ?? '';

@@ -6,6 +6,8 @@ import {
   computeReconnectBackoffMs,
   deleteAccount,
   guestTokenKey,
+  hideBlockedNames,
+  renameSession,
   hydrateWireSnapshot,
   interpolatePeers,
   lerpAngle,
@@ -196,6 +198,19 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).not.toBe(guestTokenKey('wss://b.example/ws', 'Nav'));
   });
 
+  it('hides the names that blocked pilots chose', () => {
+    const theirs = { id: 'x', ownerId: 'rude', ownerCallsign: 'Rude', name: 'Rude base', issuerId: 'rude', issuerCallsign: 'Rude', title: 'Rude job', kind: 'haul', playerId: 'rude', callsign: 'Rude' };
+    const mine = Object.fromEntries(Object.entries(theirs).map(([k, v]) => [k, v.replace(/rude/i, 'nice')]));
+    const list = [theirs, mine] as never[];
+    const snap = { multiplayer: { blocked: [{ playerId: 'rude', callsign: 'Rude' }], chat: [], peers: list, sharedStructures: list, contracts: list, marketOrders: list } };
+    const { blocked: _, ...seen } = hideBlockedNames(snap as never).multiplayer!;
+    expect(seen.sharedStructures[0].name).toBe('Station');
+    expect(seen.contracts[0].title).toBe('HAUL Contract');
+    expect(seen.peers[0].callsign).toBe('Blocked pilot');
+    expect(seen.marketOrders[0].ownerCallsign).toBe('Blocked pilot');
+    expect(seen.contracts[1]).toBe(mine);
+  });
+
   describe('deleting an account', () => {
     const url = 'wss://a.example/ws';
     const kept = new Map<string, string>();
@@ -218,6 +233,18 @@ describe('SimTransport & multiplayer helpers', () => {
       vi.stubGlobal('fetch', fetch);
       return fetch;
     };
+
+    it('renames only the pilot it is about, not one that another tab signed in', () => {
+      const mine = loadSession()!;
+      kept.set(guestTokenKey(url, 'Other'), 'other');
+      saveSession({ url, callsign: 'Other', token: 'other', guest: true });
+      renameSession(mine, 'Pilot-1234');
+      expect(loadSession()?.callsign).toBe('Other');
+      expect(kept.get(guestTokenKey(url, 'Other'))).toBe('other');
+      expect(kept.get(guestTokenKey(url, 'Pilot-1234'))).toBe('tok');
+      saveSession(mine);
+      expect(renameSession(mine, 'New', 'tok2')).toEqual(loadSession());
+    });
 
     it('proves who a guest is, and forgets them once they are gone', async () => {
       const fetch = answer(200, { deleted: true });

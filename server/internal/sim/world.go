@@ -79,7 +79,13 @@ type PlayerSession struct {
 	chatFreeAt        float64              // simTime by which their messages so far are paid for
 	reportFreeAt      float64              // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
-	MutedUntilMs      int64   // until when an operator keeps them out of chat
+	MutedUntilMs      int64 // until when an operator keeps them out of chat
+	BannedUntilMs     int64 // the same for the whole game, or foreverMs
+	BanReason         string
+	MustRename        bool // an operator took their callsign, and they may choose another
+	Guest             bool // has no password
+	ConductVersion    int  // of the rules of conduct they accepted, and when
+	ConductAtMs       int64
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
 
@@ -176,6 +182,8 @@ type World struct {
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 	balance          balanceState
+	chatClosed       bool // by the operator, for everyone
+	textRule         func(text string, use TextUse) string
 }
 
 func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
@@ -330,6 +338,12 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		return err
 	}
 
+	closed, err := w.store.LoadWorldState(ctx, chatClosedKey)
+	if err != nil {
+		return err
+	}
+	w.chatClosed = closed == "true"
+
 	// Restore players (including IN_TRANSIT jumps surviving restart!)
 	recs, err := w.store.ListPlayers(ctx)
 	if err != nil {
@@ -342,6 +356,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
+		ps.Guest = r.PasswordHash == ""
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
 			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {
@@ -387,6 +402,8 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests = saved.FoundNests
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
+				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
+				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -485,6 +502,11 @@ type persistedPlayerState struct {
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
+	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
+	BanReason         string                                `json:"banReason,omitempty"`
+	MustRename        bool                                  `json:"mustRename,omitempty"`
+	ConductVersion    int                                   `json:"conductVersion,omitempty"`
+	ConductAtMs       int64                                 `json:"conductAtMs,omitempty"`
 }
 
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
@@ -714,6 +736,11 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		FoundNests:        ps.FoundNests,
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
+		BannedUntilMs:     ps.BannedUntilMs,
+		BanReason:         ps.BanReason,
+		MustRename:        ps.MustRename,
+		ConductVersion:    ps.ConductVersion,
+		ConductAtMs:       ps.ConductAtMs,
 	}
 	b, err := json.Marshal(st)
 	jt := ""

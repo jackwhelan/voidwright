@@ -134,6 +134,12 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown contract kind."}
 	}
 
+	title := strings.TrimSpace(c.Title)
+	if !w.mayNameLocked(ps) || title == "" || utf8.RuneCountInString(title) > 64 {
+		title = plainTitle(c.Kind)
+	} else if err := w.mayWriteLocked(ps, title, TextName); err != nil {
+		return err
+	}
 	if err := w.canPostLocked(ps); err != nil {
 		return err
 	}
@@ -141,10 +147,6 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	reward := int64(c.RewardCredits)
 	if ps.Player.Credits < reward {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits for contract escrow."}
-	}
-	title := strings.TrimSpace(c.Title)
-	if len(title) == 0 || utf8.RuneCountInString(title) > 64 {
-		title = fmt.Sprintf("%s Contract", strings.ToUpper(c.Kind))
 	}
 	ps.Player.Credits -= reward
 	w.recordLedger(ctx, "contract_escrow", moveEntries("player:"+ps.ID, contractEscrow, "credits", reward))

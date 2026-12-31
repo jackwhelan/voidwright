@@ -55,6 +55,36 @@ docker compose up --build -d
 
 **Going back to an earlier version:** back up first. Since 31 December 2026 outposts, colonies and explored ground have a table of their own, `player_parts`. An earlier server does not read it, so players seem to have lost them until you update again.
 
+### Alerts
+
+The server can write to a private Discord channel when something is wrong. Set it up once:
+
+1. In Discord, make a server of your own, and a private channel in it. On your phone, turn on notifications for that channel.
+2. On a computer, open **Server Settings → Integrations → Create Webhook**. Choose the channel, then press **Copy Webhook URL**.
+3. On the server's machine, open `.env` and add the address after `ALERT_URL=`. **Treat it like a password:** anyone who has it can write in your channel. Never put it in the repository or a chat.
+4. Restart the server and send a test message:
+   ```bash
+   docker compose up -d
+   docker compose exec voidwright-server /app/voidwright-server test-alert
+   ```
+
+If the address ever leaks, delete the webhook in Discord and make a new one.
+
+| Message | Sent when |
+| :--- | :--- |
+| The game cannot save | Saves have failed for a minute. Nothing is lost while the server keeps running, so repair the database first and don't restart |
+| The database refused changes | At most one an hour |
+| The game has frozen | Players got no update for 10 seconds |
+| The game is running slowly | Under three quarters of the usual updates a second, for 2 minutes |
+| The disk is more than 80% full | At once |
+| Reports are waiting | Players [reported](#reports-bans-and-names) something. At most one every 5 minutes. It says how many, never who or what |
+| Waiting for over 20 hours | A report is that old. Again each day until you deal with it |
+| Voidwright is running again | At every start. It says whether the server was stopped or went down by itself |
+
+Each problem gives one message when it starts and one when it is over. Messages never hold anything about players.
+
+**A server that is down cannot tell you so.** For that, have an outside service open `https://your-domain/healthz` every few minutes. [UptimeRobot](https://uptimerobot.com/pricing/) does so for free, every 5 minutes. `/healthz` answers with status `503` and the reason while the game is frozen or cannot save.
+
 ### Starting a New World
 
 **This deletes every account, ship, station and colony, for good.** It is needed when an update changes the galaxy map, as the systems have moved. Until then the server logs "this world was made on another version of the galaxy map" and stops, without touching the data.
@@ -265,20 +295,42 @@ Let a player jump to any system on their map at once, however far, without fuel 
 docker compose exec voidwright-server /app/voidwright-server instant-jump <callsign> [on|off]
 ```
 
-### Chat Reports
+### Reports, Bans and Names
 
-See the messages players reported in the last 30 days, newest first, with their IDs. The server also logs a line for each report, but nothing else tells you, so look regularly:
+Players are promised an answer within 24 hours. With [alerts](#alerts) set up, a message tells you when reports are waiting, and again once one is 20 hours old. See what is open, newest first, with the command that deals with each:
 ```bash
-docker compose exec voidwright-server /app/voidwright-server chat-reports
+docker compose exec voidwright-server /app/voidwright-server reports
 ```
-Keep a player out of chat for a number of hours (up to 8,760, a year), or let them back in with `off`. They are told. A guest can come back under another callsign:
+`reports all` shows everything from the last 30 days. The other commands work the same way:
+
+| Command | What it does |
+| :--- | :--- |
+| `close-report <report>` | Nothing was wrong. It also closes the other reports about the same thing |
+| `remove-chat <message>` | Takes a message away from everyone |
+| `rename-station <station> [name]` | A plain name, or the one you give |
+| `rename-contract <contract>` | A plain title, such as "SUPPLY Contract". Haul jobs always have one |
+| `rename-pilot <callsign>` | They become `Pilot-` and a number, and may choose another callsign once. Until then, the old one still signs them in |
+| `mute <callsign> <hours\|off>` | Keeps a pilot out of chat, for up to 8,760 hours (a year) |
+| `ban <callsign> <hours\|forever\|off> [reason]` | Keeps a pilot out of the game. **They see the reason**, which can be 60 characters long |
+| `chat <on\|off>` | Opens or closes chat for everyone, such as for a night when nobody can answer. They can still read it |
+
+Removing or renaming something also closes the reports about it. Reports keep a copy of the text for 30 days.
+
+Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
+
+A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
+
+**The word filter** refuses bad words and links in chat, and bad words in callsigns, station names and contract titles. Its list is in the server. Add your own words, or allow some, in `.env`, with commas between them, then restart. A word with stars around it, such as `*word*`, is also refused inside other words:
 ```bash
-docker compose exec voidwright-server /app/voidwright-server mute <callsign> <hours|off>
+BLOCKED_WORDS=
+ALLOWED_WORDS=
 ```
-Take a message away from everyone. The report keeps its copy:
-```bash
-docker compose exec voidwright-server /app/voidwright-server remove-chat <message>
-```
+
+### Rules and Privacy Policy
+
+`rules.html` and `privacy.html` are pages of the website. What both share is in `legal.json`: the public contact address, the date, and whether they are still drafts. Build the website again after a change.
+
+Players accept the rules before they write or name anything. To ask everyone again after a change that matters, raise `conductVersion` in `server/internal/catalog/data/rules.json`, and update the server, website and app together.
 
 ### Deleting an Account
 
@@ -319,6 +371,8 @@ The server stores data in SQLite unless told otherwise:
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
+| `ALERT_URL` | none | The secret address of a Discord channel, for [alerts](#alerts) |
+| `BLOCKED_WORDS`, `ALLOWED_WORDS` | none | Your changes to the [word filter](#reports-bans-and-names) |
 
 ```bash
 cd server

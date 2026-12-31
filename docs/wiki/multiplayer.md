@@ -10,8 +10,10 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 |---|---|---|
 | Password | None | At least 6 characters |
 | Plays on | One device only | Any device or browser |
+| Chat | Can read it | Can write too |
+| Stations and contracts | Get a plain name | You name them |
 
-Callsigns are 2–24 letters, digits, `_` or `-`.
+Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, press **Comms** to do it before you write or name anything.
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
 
@@ -19,16 +21,27 @@ Callsigns are 2–24 letters, digits, `_` or `-`.
 
 Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
+The game refuses links and bad words in chat, and bad words in the names of pilots, stations and contracts. If it says so about something harmless, change the word.
+
 ### Reporting and blocking
 
 Press **⋯** beside someone's message to:
 
-- **Report** it as abuse, spam or something else. The server's operator sees the message, who wrote it and who reported it. The other pilot is not told.
-- **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Blocking covers chat only, not trades or contracts.
+- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told.
+- **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
+
+The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
 
 To undo a block, press **Blocked pilots** below the chat, then **Unblock**.
 
-The operator can remove messages, and can keep a pilot out of chat for a time. If that happens to you, the game says how long is left when you try to write. Messages and reports are deleted after about 30 days.
+The operator can:
+
+- **Remove** a message, or give a station or contract a plain name.
+- **Take a callsign away.** You are then `Pilot-` and a number, and can choose another one once, in settings.
+- **Keep a pilot out of chat**, or out of the game, for a time or for good. The game then says how long is left.
+- **Close chat** for everyone for a while. You can still read it.
+
+Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
 
 ## What you share, and what is yours
 
@@ -83,7 +96,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 | What | Happens to it |
 |---|---|
 | Login, pilot, ships, credits, goods, outposts, AI ships and research | Erased |
-| Your chat messages, and reports about them | Erased |
+| Your chat messages, and reports about you | Erased |
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
 | Contracts you were working on | Dropped, so the issuer keeps your collateral |

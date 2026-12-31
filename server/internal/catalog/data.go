@@ -33,7 +33,10 @@ type UpgradeRules struct {
 }
 
 type GameRules struct {
-	Player struct {
+	// Of the rules of conduct, which players accept before they write or name anything. A higher
+	// number asks everyone again.
+	ConductVersion int `json:"conductVersion"`
+	Player         struct {
 		StarterCredits int64   `json:"starterCredits"`
 		OfflineHours   float64 `json:"offlineHours"`
 	} `json:"player"`

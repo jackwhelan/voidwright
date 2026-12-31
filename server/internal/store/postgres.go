@@ -126,7 +126,7 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		tradeDaysTable,
 		playerPartsTable,
 		worldStateTable,
-		chatReportsTable,
+		reportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -200,6 +200,13 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS delivered INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS due_at_ms BIGINT NOT NULL DEFAULT 0`,
 		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS proven_only BOOLEAN NOT NULL DEFAULT FALSE`,
+		// From before names could be reported, and pilots renamed.
+		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'chat'`,
+		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS target_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS closed_at_ms BIGINT NOT NULL DEFAULT 0`,
+		`UPDATE chat_reports SET target_id = message_id WHERE target_id = ''`,
+		`ALTER TABLE players ADD COLUMN IF NOT EXISTS renamed_from TEXT NOT NULL DEFAULT ''`,
+		`CREATE INDEX IF NOT EXISTS players_renamed_from ON players (LOWER(renamed_from)) WHERE renamed_from <> ''`,
 	}
 	for _, stmt := range stmts {
 		if _, err := s.conn.Exec(ctx, stmt); err != nil {
@@ -235,7 +242,7 @@ func (s *PostgresStore) GetPlayerByID(ctx context.Context, id string) (*PlayerRe
 func (s *PostgresStore) GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error) {
 	var p PlayerRecord
 	err := s.conn.QueryRow(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE LOWER(callsign)=LOWER($1)`, callsign).
+		playerByCallsignSQL, callsign).
 		Scan(&p.ID, &p.Callsign, &p.PasswordHash, &p.TokenHash, &p.CurrentSystemID, &p.StateJSON, &p.InTransitJSON, &p.UpdatedAtMs)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
@@ -416,7 +423,7 @@ func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem
 	_, err := s.conn.Exec(ctx,
 		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
-		 ON CONFLICT(id) DO UPDATE SET assignee_id=EXCLUDED.assignee_id, assignee_callsign=EXCLUDED.assignee_callsign, status=EXCLUDED.status,
+		 ON CONFLICT(id) DO UPDATE SET assignee_id=EXCLUDED.assignee_id, assignee_callsign=EXCLUDED.assignee_callsign, status=EXCLUDED.status, title=EXCLUDED.title,
 		 loaded=EXCLUDED.loaded, delivered=EXCLUDED.delivered, due_at_ms=EXCLUDED.due_at_ms`,
 		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, c.AssigneeID, c.AssigneeCallsign, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs, c.Loaded, c.Delivered, c.DueAtMs, c.ProvenOnly,
 	)

@@ -1,3 +1,5 @@
+import type { MultiplayerSnapshotExt } from '../sim-core/types';
+
 type Field = HTMLInputElement | HTMLSelectElement;
 
 const fieldsIn = (el: HTMLElement) => Array.from(el.querySelectorAll<Field>('input, select')).filter(keyOf);
@@ -64,4 +66,14 @@ export function keepFocus(el: HTMLElement): () => void {
   if (keys.length === 0) return () => {};
   const selector = keys.map((n) => `[${n}="${CSS.escape(was.getAttribute(n)!)}"]`).join('');
   return () => el.querySelector<HTMLElement>(`button${selector}`)?.focus({ preventScroll: true });
+}
+
+/** Why a player cannot write to others or name things yet, or null. */
+export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 'rules' | null {
+  return mp?.guest ? 'guest' : mp?.mustAccept ? 'rules' : null;
+}
+
+/** Said where a name would be typed. */
+export function plainNameNote(mp: MultiplayerSnapshotExt | undefined, what: string): string {
+  return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, press Comms and accept the rules.'}`;
 }

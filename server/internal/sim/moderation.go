@@ -2,13 +2,17 @@ package sim
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -21,12 +25,19 @@ const (
 	reportEverySec = 60.0
 	// MaxMuteHours is a year.
 	MaxMuteHours = 24 * 365
+	// Forever is for bans that do not end.
+	Forever      = -1
+	foreverMs    = math.MaxInt64
+	maxBanReason = 60 // so that the whole notice fits into the message that closes a connection
 )
 
 var (
-	reportReasons   = []string{"abuse", "spam", "other"}
-	ErrInvalidMute  = fmt.Errorf("hours must be between 1 and %d", MaxMuteHours)
-	ErrChatNotFound = errors.New("no message with that ID is shown to players any more")
+	reportReasons     = []string{"abuse", "spam", "other"}
+	ErrInvalidMute    = fmt.Errorf("hours must be between 1 and %d", MaxMuteHours)
+	ErrReportNotFound = errors.New("no report has that ID: run reports to see them")
+	ErrCallsignTaken  = errors.New("callsign unavailable")
+	errNoAnswer       = errors.New("the database does not answer")
+	ErrChatNotFound   = errors.New("no message with that ID is shown to players any more")
 )
 
 func hoursLeft(ms int64) string {
@@ -47,7 +58,7 @@ func (w *World) reportChatLocked(ctx context.Context, ps *PlayerSession, raw jso
 		MessageID string `json:"messageId"`
 		Reason    string `json:"reason"`
 	}
-	if json.Unmarshal(raw, &c) != nil || !slices.Contains(reportReasons, c.Reason) {
+	if json.Unmarshal(raw, &c) != nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid report."}
 	}
 	i := slices.IndexFunc(w.chat, func(m catalog.ChatMessage) bool {
@@ -57,7 +68,55 @@ func (w *World) reportChatLocked(ctx context.Context, ps *PlayerSession, raw jso
 		return &CmdError{Code: "NOT_FOUND", Message: "That message is gone."}
 	}
 	m := w.chat[i]
-	if m.FromPlayerID == ps.ID {
+	return w.fileReportLocked(ctx, ps, store.Report{
+		Kind: store.ReportChat, TargetID: m.ID, MessageID: m.ID, Channel: m.Channel, Text: m.Text, SentAtMs: m.TS,
+		ReportedID: m.FromPlayerID, ReportedCallsign: m.FromCallsign, Reason: c.Reason, CreatedAtMs: now,
+	})
+}
+
+// reportNameLocked files a complaint about what a player called a station, a contract or themselves.
+func (w *World) reportNameLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage, now int64) *CmdError {
+	var c struct {
+		Kind   string `json:"kind"`
+		ID     string `json:"id"`
+		Reason string `json:"reason"`
+	}
+	if json.Unmarshal(raw, &c) != nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid report."}
+	}
+	r := store.Report{Kind: c.Kind, TargetID: c.ID, Reason: c.Reason, CreatedAtMs: now, SentAtMs: now}
+	switch c.Kind {
+	case store.ReportStation:
+		for i := range w.sharedStructures {
+			if st := &w.sharedStructures[i]; st.ID == c.ID && (st.AccessMode == catalog.AccessPublic || st.OwnerID == ps.ID) && !isNPC(st.OwnerID) {
+				r.Text, r.ReportedID, r.ReportedCallsign = st.Name, st.OwnerID, st.OwnerCallsign
+			}
+		}
+	case store.ReportContract:
+		for i := range w.contracts {
+			if ct := &w.contracts[i]; ct.ID == c.ID {
+				r.Text, r.SentAtMs, r.ReportedID, r.ReportedCallsign = ct.Title, ct.CreatedAtMs, ct.IssuerID, ct.IssuerCallsign
+			}
+		}
+	case store.ReportPilot:
+		if other := w.players[c.ID]; other != nil {
+			r.Text, r.ReportedID, r.ReportedCallsign = other.Callsign, other.ID, other.Callsign
+		}
+	}
+	if r.ReportedID == "" {
+		return &CmdError{Code: "NOT_FOUND", Message: "There is nothing to report there any more."}
+	}
+	// Another name can be reported again, and the same one cannot.
+	sum := sha256.Sum256([]byte(r.Text))
+	r.MessageID = fmt.Sprintf("%s:%s:%x", r.Kind, r.TargetID, sum[:8])
+	return w.fileReportLocked(ctx, ps, r)
+}
+
+func (w *World) fileReportLocked(ctx context.Context, ps *PlayerSession, r store.Report) *CmdError {
+	if !slices.Contains(reportReasons, r.Reason) {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Invalid report."}
+	}
+	if r.ReportedID == ps.ID {
 		return &CmdError{Code: "INVALID_INPUT", Message: "You cannot report yourself."}
 	}
 	free := math.Max(ps.reportFreeAt, w.simTime)
@@ -65,16 +124,106 @@ func (w *World) reportChatLocked(ctx context.Context, ps *PlayerSession, raw jso
 		return &CmdError{Code: "RATE_LIMITED", Message: "You are reporting too fast. Wait a minute."}
 	}
 	ps.reportFreeAt = free + reportEverySec
+	r.ID, r.ReporterID, r.ReporterCallsign = w.genID("report"), ps.ID, ps.Callsign
 	if w.store != nil {
-		w.saved("chat report", w.store.SaveChatReport(ctx, store.ChatReport{
-			ID: w.genID("report"), MessageID: m.ID, Channel: m.Channel, Text: m.Text, SentAtMs: m.TS,
-			ReportedID: m.FromPlayerID, ReportedCallsign: m.FromCallsign,
-			ReporterID: ps.ID, ReporterCallsign: ps.Callsign, Reason: c.Reason, CreatedAtMs: now,
-		}))
+		w.saved("report", w.store.SaveReport(ctx, r))
 	}
-	slog.Info("a chat message was reported: see chat-reports", "message", m.ID, "reason", c.Reason)
-	w.pushEvent(ps, "success", "Report sent. The server's operator will look at the message.")
+	slog.Info("a player reported something: see reports", "kind", r.Kind, "id", r.ID)
+	w.pushEvent(ps, "success", "Report sent. The server's operator will look at it.")
 	return nil
+}
+
+// mayWriteLocked says why a player may not write or name something, or returns nil.
+func (w *World) mayWriteLocked(ps *PlayerSession, text string, use TextUse) *CmdError {
+	if w.solo {
+		return nil
+	}
+	if ps.Guest {
+		return &CmdError{Code: "FORBIDDEN", Message: "Guests can read, but not write. Open settings and set a password first."}
+	}
+	if !ps.acceptedRules() {
+		return &CmdError{Code: "FORBIDDEN", Message: "Read and accept the rules first. Press Comms to see them, or update the game."}
+	}
+	if w.textRule != nil {
+		if problem := w.textRule(text, use); problem != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: problem}
+		}
+	}
+	return nil
+}
+
+// mayNameLocked reports whether a player may give names. For others the game picks a plain one.
+func (w *World) mayNameLocked(ps *PlayerSession) bool {
+	return w.solo || !ps.Guest && ps.acceptedRules()
+}
+
+func (ps *PlayerSession) acceptedRules() bool {
+	return ps.ConductVersion >= catalog.Rules.ConductVersion
+}
+
+// AcceptRules records that a player is 13 or older and accepts the rules of conduct. It ignores a
+// version that is not the one in force.
+func (w *World) AcceptRules(id string, version int) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if ps := w.players[id]; ps != nil && w.acceptRulesLocked(ps, version) {
+		w.savePlayerLocked(context.Background(), ps)
+		ps.commands++
+	}
+}
+
+func (w *World) acceptRulesLocked(ps *PlayerSession, version int) bool {
+	if version != catalog.Rules.ConductVersion {
+		return false
+	}
+	ps.ConductVersion, ps.ConductAtMs = version, w.now().UnixMilli()
+	return true
+}
+
+// TextUse is what a text is for.
+type TextUse int
+
+const (
+	TextChat TextUse = iota
+	TextName
+	TextCallsign
+)
+
+// SetTextRule sets what decides whether players may write a text. It returns why not, or "".
+func (w *World) SetTextRule(rule func(text string, use TextUse) string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.textRule = rule
+}
+
+// CallsignProblem says why nobody may take a callsign, or returns "".
+func (w *World) CallsignProblem(callsign string) string {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	if w.textRule == nil {
+		return ""
+	}
+	return w.textRule(callsign, TextCallsign)
+}
+
+// SetGuest records whether a player has no password. Guests write and name nothing that others see.
+func (w *World) SetGuest(id string, guest bool) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if ps := w.players[id]; ps != nil {
+		ps.Guest = guest
+		ps.commands++ // so that they hear at once
+	}
+}
+
+// plainName is what something is called when its owner may not name it, or named it badly.
+func plainName(id string) string { return fmt.Sprintf("Station %d", 1000+hashShipID(id)%9000) }
+
+func plainTitle(kind string) string {
+	if kind == "haul" {
+		kind = "supply" // as players know it
+	}
+	return strings.ToUpper(kind) + " Contract"
 }
 
 func (w *World) blockPlayerLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
@@ -103,15 +252,355 @@ func (w *World) blockPlayerLocked(ps *PlayerSession, raw json.RawMessage) *CmdEr
 	return nil
 }
 
-// ChatReports returns the reports of the last chatDays days, newest first.
-func (w *World) ChatReports(ctx context.Context) ([]store.ChatReport, error) {
+// Reports returns those of the last chatDays days, newest first.
+func (w *World) Reports(ctx context.Context) ([]store.Report, error) {
 	if w.store == nil {
 		return nil, nil
 	}
 	w.WaitForSaves()
-	all, err := w.store.LoadChatReports(ctx)
+	return w.savedReports(ctx)
+}
+
+func (w *World) savedReports(ctx context.Context) ([]store.Report, error) {
+	all, err := w.store.LoadReports(ctx)
 	oldest := w.now().AddDate(0, 0, -chatDays).UnixMilli()
-	return slices.DeleteFunc(all, func(r store.ChatReport) bool { return r.CreatedAtMs < oldest }), err
+	return slices.DeleteFunc(all, func(r store.Report) bool { return r.CreatedAtMs < oldest }), err
+}
+
+// OpenReports returns those that the operator has not dealt with. Unlike Reports, it does not wait
+// for what is still being saved, or for the world.
+func (w *World) OpenReports(ctx context.Context) ([]store.Report, error) {
+	if w.store == nil {
+		return nil, nil
+	}
+	all, err := w.savedReports(ctx)
+	return slices.DeleteFunc(all, func(r store.Report) bool { return r.ClosedAtMs > 0 }), err
+}
+
+func (w *World) closeReportsLocked(kind, targetID string) {
+	if w.store != nil {
+		w.saved("closed reports", w.store.CloseReports(context.Background(), kind, targetID, w.now().UnixMilli()))
+	}
+}
+
+// CloseReport marks a report as dealt with, and all others about the same thing.
+func (w *World) CloseReport(ctx context.Context, id string) (string, error) {
+	all, err := w.Reports(ctx)
+	if err != nil {
+		return "", err
+	}
+	i := slices.IndexFunc(all, func(r store.Report) bool { return r.ID == id })
+	if i < 0 {
+		return "", ErrReportNotFound
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.closeReportsLocked(all[i].Kind, all[i].TargetID)
+	return "Closed the reports about what " + all[i].ReportedCallsign + " wrote", nil
+}
+
+// PruneChat deletes messages and reports that are too old to keep.
+func (w *World) PruneChat(ctx context.Context) error {
+	oldest := w.now().AddDate(0, 0, -chatDays).UnixMilli()
+	w.mu.Lock()
+	w.chat = slices.DeleteFunc(w.chat, func(m catalog.ChatMessage) bool { return m.TS < oldest })
+	w.mu.Unlock()
+	if w.store == nil {
+		return nil
+	}
+	return w.store.PruneChat(ctx, oldest)
+}
+
+const chatClosedKey = "chatClosed"
+
+// SetChat opens or closes chat for everyone.
+func (w *World) SetChat(open bool) string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.chatClosed = !open
+	if w.store != nil {
+		w.saved("chat switch", w.store.SaveWorldState(context.Background(), chatClosedKey, strconv.FormatBool(!open)))
+	}
+	for _, ps := range w.players {
+		ps.commands++
+	}
+	if open {
+		return "Chat is open"
+	}
+	return "Chat is closed for everyone. They can still read it"
+}
+
+// RenameStation gives a player's station another name, or a plain one if name is "".
+func (w *World) RenameStation(id, name string) (string, error) {
+	if name = strings.TrimSpace(name); name == "" {
+		name = plainName(id)
+	}
+	if utf8.RuneCountInString(name) > maxStructureName {
+		return "", fmt.Errorf("a station's name has up to %d characters", maxStructureName)
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.ID != id || isNPC(st.OwnerID) {
+			continue
+		}
+		st.Name = name
+		w.saveStationLocked(st)
+		if ps := w.players[st.OwnerID]; ps != nil {
+			w.pushEvent(ps, "warn", "Shard operator renamed one of your stations to "+name+", because its name broke the rules.")
+			w.savePlayerLocked(context.Background(), ps)
+		}
+		w.closeReportsLocked(store.ReportStation, id)
+		return st.OwnerCallsign + "'s station is now called " + name, nil
+	}
+	return "", errors.New("no player has a station with that ID")
+}
+
+// RenameContract gives a contract the title it would have had without one.
+func (w *World) RenameContract(id string) (string, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for i := range w.contracts {
+		ct := &w.contracts[i]
+		if ct.ID != id {
+			continue
+		}
+		if ct.Kind == "move" {
+			return "", errors.New("the game made that title, not the player")
+		}
+		ct.Title = plainTitle(ct.Kind)
+		w.saveContractLocked(context.Background(), ct)
+		if ps := w.players[ct.IssuerID]; ps != nil {
+			w.pushEvent(ps, "warn", "Shard operator removed the title of one of your contracts, because it broke the rules.")
+		}
+		w.closeReportsLocked(store.ReportContract, id)
+		return ct.IssuerCallsign + "'s contract is now called " + ct.Title, nil
+	}
+	return "", errors.New("no contract has that ID any more")
+}
+
+// RenamePilot takes a callsign away. The player gets a plain one and may choose another once. Until
+// then they can also sign in with the old one, which is all they may know.
+func (w *World) RenamePilot(callsign string) (string, error) {
+	w.mu.Lock()
+	ps := w.playerNamedLocked(callsign)
+	if ps == nil {
+		w.mu.Unlock()
+		return "", ErrPlayerNotFound
+	}
+	to := ""
+	for n := 1000 + hashShipID(ps.ID)%9000; to == "" || w.playerNamedLocked(to) != nil; n++ {
+		to = fmt.Sprintf("Pilot-%d", n)
+	}
+	from := ps.Callsign
+	err := w.renameLocked(ps, to, from)
+	if err != nil {
+		return "", err
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.closeReportsLocked(store.ReportPilot, ps.ID)
+	return from + " is now called " + to + ", and can choose another callsign once", nil
+}
+
+// ChooseCallsign lets a player replace the plain callsign that RenamePilot gave them.
+func (w *World) ChooseCallsign(id, callsign string) error {
+	w.mu.Lock()
+	ps := w.players[id]
+	switch {
+	case ps == nil:
+		w.mu.Unlock()
+		return ErrPlayerNotFound
+	case !ps.MustRename:
+		w.mu.Unlock()
+		return errors.New("your callsign cannot be changed")
+	case w.playerNamedLocked(callsign) != nil:
+		w.mu.Unlock()
+		return ErrCallsignTaken
+	}
+	return w.renameLocked(ps, callsign, "")
+}
+
+// renameLocked is called with the lock held, and lets go of it to wait for the database. The new name
+// must be free. With formerly, the player may choose another name later.
+func (w *World) renameLocked(ps *PlayerSession, to, formerly string) error {
+	ctx, from, could := context.Background(), ps.Callsign, ps.MustRename
+	change := func(from, to string, may bool) {
+		ps.Callsign, ps.MustRename = to, may
+		w.replaceCallsignLocked(ctx, ps, from, to)
+	}
+	change(from, to, formerly != "")
+	if formerly != "" {
+		w.pushEvent(ps, "warn", "Your callsign broke the rules, so you are now "+to+". You can choose another one in settings.")
+	}
+	w.savePlayerLocked(ctx, ps)
+	ps.commands++
+	if w.store == nil {
+		w.mu.Unlock()
+		return nil
+	}
+	saved, result := w.store.RenamePlayerSoon(ps.ID, from, to, formerly), make(chan error, 1)
+	w.mu.Unlock()
+	go func() {
+		err := <-saved
+		if err != nil { // most likely someone took the name in the same moment
+			w.mu.Lock()
+			change(to, from, could)
+			w.savePlayerLocked(ctx, ps)
+			w.mu.Unlock()
+			err = ErrCallsignTaken
+		}
+		result <- err
+	}()
+	select {
+	case err := <-result:
+		return err
+	case <-time.After(20 * time.Second): // it still happens once the database is back
+		return errNoAnswer
+	}
+}
+
+// replaceCallsignLocked changes a player's callsign wherever the world shows it, except in the rows
+// that store.RenamePlayer and store.DeletePlayer change by themselves in the database.
+func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, from, to string) {
+	id := ps.ID
+	for sysID, d := range w.discoveries {
+		if d.FirstChartedBy == from {
+			d.FirstChartedBy = to
+			w.discoveries[sysID] = d
+		}
+	}
+	helped := false
+	for _, r := range w.landmarkState.Relays {
+		for i := range r.Helpers {
+			if h := &r.Helpers[i]; h.ID == id {
+				h.Name, helped = to, true
+			}
+		}
+	}
+	if helped {
+		w.saveLandmarksLocked()
+	}
+	for _, t := range w.towns {
+		for i := range t.Founders {
+			for j := range t.Founders[i].By {
+				if f := &t.Founders[i].By[j]; f.ID == id {
+					f.Name, w.townsDirty = to, true
+				}
+			}
+		}
+	}
+	w.saveTownsLocked()
+	for sysID, inst := range w.systems {
+		renamed := false
+		for i := range inst.State.Wrecks {
+			if wr := &inst.State.Wrecks[i]; wr.Name == playerWreckName(from) {
+				wr.Name, renamed = playerWreckName(to), true
+			}
+		}
+		if renamed {
+			w.saveSystemDeltaLocked(ctx, sysID)
+		}
+	}
+	for i := range w.chat {
+		if w.chat[i].FromPlayerID == id {
+			w.chat[i].FromCallsign = to
+		}
+	}
+	for i := range w.orders {
+		if w.orders[i].OwnerID == id {
+			w.orders[i].OwnerCallsign = to
+		}
+	}
+	for i := range w.contracts {
+		ct := &w.contracts[i]
+		if ct.IssuerID == id {
+			ct.IssuerCallsign = to
+		}
+		if ct.AssigneeID != nil && *ct.AssigneeID == id {
+			ct.AssigneeCallsign = &to
+		}
+	}
+	for i := range w.sharedStructures {
+		if w.sharedStructures[i].OwnerID == id {
+			w.sharedStructures[i].OwnerCallsign = to
+		}
+	}
+	for i := range w.bpcs[id] {
+		w.bpcs[id][i].CreatorCallsign = to
+	}
+	for _, other := range w.players {
+		for i := range other.Blocked {
+			if b := &other.Blocked[i]; b.PlayerID == id {
+				b.Callsign = to
+				w.savePlayerLocked(ctx, other)
+			}
+		}
+	}
+}
+
+// Ban keeps a player out of the game for some hours, or until 0 lets them back in. With Forever it
+// does not end. It returns the player's ID, so that their connections can be closed.
+func (w *World) Ban(callsign string, hours int, reason string) (id, result string, err error) {
+	reason = strings.TrimSpace(reason)
+	switch {
+	case hours != Forever && (hours < 0 || hours > MaxMuteHours):
+		return "", "", ErrInvalidMute
+	case utf8.RuneCountInString(reason) > maxBanReason:
+		return "", "", fmt.Errorf("a reason has up to %d characters", maxBanReason)
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ps := w.playerNamedLocked(callsign)
+	if ps == nil {
+		return "", "", ErrPlayerNotFound
+	}
+	ps.BannedUntilMs, ps.BanReason = 0, ""
+	switch {
+	case hours == Forever:
+		ps.BannedUntilMs, ps.BanReason = foreverMs, reason
+		result = ps.Callsign + " is banned for good"
+	case hours > 0:
+		ps.BannedUntilMs, ps.BanReason = w.now().Add(time.Duration(hours)*time.Hour).UnixMilli(), reason
+		result = fmt.Sprintf("%s is banned for %s", ps.Callsign, plainHours(hours))
+	default:
+		result = ps.Callsign + " can play again"
+	}
+	w.savePlayerLocked(context.Background(), ps)
+	return ps.ID, result, nil
+}
+
+// BanNotice tells a banned player for how long and why, or is "" for everyone else.
+func (w *World) BanNotice(id string) string {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	ps := w.players[id]
+	if ps == nil {
+		return ""
+	}
+	left := ps.BannedUntilMs - w.now().UnixMilli()
+	if left <= 0 {
+		return ""
+	}
+	notice := "This pilot is banned"
+	if ps.BannedUntilMs != foreverMs {
+		notice += " for another " + hoursLeft(left)
+	}
+	if notice += "."; ps.BanReason != "" {
+		notice += " Reason: " + ps.BanReason
+	}
+	return notice
+}
+
+// CallsignOf returns a player's callsign now, which can differ from the one in their login.
+func (w *World) CallsignOf(id string) string {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	if ps := w.players[id]; ps != nil {
+		return ps.Callsign
+	}
+	return ""
 }
 
 // Mute keeps a player out of chat for some hours. 0 lets them back in.
@@ -158,6 +647,7 @@ func (w *World) RemoveChat(id string) (string, error) {
 	if w.store != nil {
 		w.saved("chat removal", w.store.DeleteChat(context.Background(), id))
 	}
+	w.closeReportsLocked(store.ReportChat, id)
 	return "Removed the message from " + from, nil
 }
 
@@ -179,7 +669,7 @@ func (w *World) DeletePlayer(ctx context.Context, id, callsign string) error {
 	case err := <-result:
 		return err
 	case <-time.After(20 * time.Second): // it still happens once the database is back
-		return errors.New("the database does not answer")
+		return errNoAnswer
 	}
 }
 
@@ -207,33 +697,17 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 
 	w.releaseHoldingsLocked(id)
 	w.forgetFormerLocked(id)
-	for sysID, d := range w.discoveries {
-		if d.FirstChartedBy == callsign {
-			d.FirstChartedBy = store.FormerPilot
-			w.discoveries[sysID] = d
-		}
-	}
+	w.replaceCallsignLocked(ctx, ps, callsign, store.FormerPilot)
 	helped := false
 	for _, r := range w.landmarkState.Relays {
 		for i := range r.Helpers {
 			if h := &r.Helpers[i]; h.ID == id {
-				h.ID, h.Name, helped = "", store.FormerPilot, true
+				h.ID, helped = "", true
 			}
 		}
 	}
 	if helped {
 		w.saveLandmarksLocked()
-	}
-	for sysID, inst := range w.systems {
-		renamed := false
-		for i := range inst.State.Wrecks {
-			if wr := &inst.State.Wrecks[i]; wr.Name == playerWreckName(callsign) {
-				wr.Name, renamed = playerWreckName(store.FormerPilot), true
-			}
-		}
-		if renamed {
-			w.saveSystemDeltaLocked(ctx, sysID)
-		}
 	}
 	w.chat = slices.DeleteFunc(w.chat, func(m catalog.ChatMessage) bool { return m.FromPlayerID == id })
 	delete(w.bpcs, id)

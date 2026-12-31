@@ -40,7 +40,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 | Area | Today | Missing |
 |---|---|---|
 | Backups | One command, run by hand before a new world | Automatic copies, kept elsewhere, and a practised restore |
-| Health check | `/healthz` says `ok` whenever the program answers | It doesn't notice failed saves, a full disk or a slow game |
+| Health check | `/healthz` notices a frozen game and failed saves, and [alerts](#alerts) go to Discord (built) | An outside service that watches it |
 | Updates | `voidwright-update` rebuilds the server and website | A trial copy, and a way back |
 | Crowds | 100 players flying in one system get 19.7 of 20 updates a second | Everything in [issue 12](https://github.com/jackwhelan/voidwright/issues/12) |
 | Chat | Report, block, mute and remove (built) | A filter, and an alert when a report arrives |
@@ -63,10 +63,13 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 
 ### Alerts
 
-- One setting, `ALERT_URL`, takes a web address that accepts messages. *Proposed: a private Discord channel*, as it is free and reaches a phone.
-- The server sends a message for: failed saves, no successful backup in 12 hours, a disk over 80% full, updates below 15 a second for 2 minutes, and [new reports](#step-3-moderation).
-- An **outside** service checks the website and `/healthz` every few minutes, because a dead server can't report itself.
-- `/healthz` starts to answer "not healthy" when the game loop has stalled for 10 seconds or saves have failed for a minute.
+**Built on 31 December 2026**, except for the backup alert, as backups are out of scope for now. [How to set them up](../DEPLOYMENT.md#alerts).
+
+- One setting, `ALERT_URL`, holds the address of a private Discord channel. *Decided by Jack.*
+- The server sends a message for: failed saves, changes that the database refused, a disk over 80% full, a game that has stood still for 10 seconds, and updates below three quarters of normal for 2 minutes. *Still to come:* no successful backup in 12 hours.
+- It also says when it starts, and whether it was stopped or went down by itself. The Compose file now starts it again after a crash.
+- An **outside** service checks the website and `/healthz` every few minutes, because a dead server can't report itself. Jack sets that up.
+- `/healthz` answers "not healthy" when the game loop has stalled for 10 seconds or saves have failed for a minute.
 - Each problem sends one message when it starts and one when it ends.
 
 ### Updates
@@ -89,7 +92,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 1. Private port, database password and `MAX_PLAYERS`.
 2. Backups and their check.
 3. A practised restore on another machine, timed and written into the deployment guide.
-4. Alerts and the better health check.
+4. (Built) Alerts and the better health check.
 5. The trial server and updates that can go back.
 
 **Tests:** restore the latest copy on a clean machine and sign in as a guest and a registered pilot. Delete an account, restore an older copy and check that the pilot is gone. Stop the database and check that one alert arrives. Release a version that cannot start and check that the old one returns.
@@ -172,6 +175,8 @@ This split follows the proposal that capital ships arrive with the late game. If
 
 ## Step 3: moderation
 
+> **Built on 31 December 2026**, all five small steps. How it works now: [reports, bans and names](../DEPLOYMENT.md#reports-bans-and-names), and the [wiki](../wiki/multiplayer.md#reporting-and-blocking). What differs from the plan: guests can still build stations and post contracts, which get plain names. A renamed pilot chooses another callsign in settings, and can sign in with the old one until then. The word list is in the public code, scrambled so that nobody reads it by accident, and the server's settings add to it. Mild swearing is allowed in chat, but not in names.
+
 **Before it starts:** `ALERT_URL` from step 1. **Who:** Claude builds it. Jack answers the reports. **Cost:** none, apart from Jack's time.
 
 Both stores require it. [Apple](https://developer.apple.com/app-store/review/guidelines/) asks for a filter, reporting with timely answers, blocking, and a published way to contact you. [Google](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en) asks for rules that players accept before they write anything, plus reporting, blocking and ongoing moderation.
@@ -239,6 +244,8 @@ A banned guest can start again under another name. *Proposed:* **guests can read
 
 ## Step 4: privacy, rules and the law
 
+> **Small steps 1 and 2 are built, as drafts**, on 31 December 2026: `rules.html`, `privacy.html`, and accepting the rules at sign-up or before the first message or name. **Still open:** Jack reads both texts, and creates the contact address, which goes in `legal.json`. Then set `draft` to `false` there. Jack also checks what the hosting company and Caddy log. Small steps 3 and 4 are not built: recovery codes, sign-ins that expire, longer passwords, `export-player` and the UK assessments. The table below, `privacy.html`, `DELETION_FACTS` in `src/client-view/mp-ui.ts` and the wiki must always agree.
+
 **Before it starts:** a contact address. The policy names Jack, who [publishes under their own name](app-stores.md#decisions). **Who:** Claude drafts it. Jack reads it, takes responsibility for it, and publishes it. **Cost:** none, unless Jack wants a lawyer to read it.
 
 ### What the game keeps
@@ -266,7 +273,7 @@ There are no ads, no trackers, no email addresses and no location. Today's app a
 - **Contact:** an address made for the game, not Jack's own. It appears in the stores, the policy and the game's settings.
 - **The rules screen:** before the first message or name, a pilot confirms that they are 13 or older and accept the rules. The server records the version and date. Existing pilots see it once. Solo play never asks.
 
-**The deletion text must change with phase 6.** Stations and relays already pass to the [Free Settlers](npcs.md), and the texts say so. Colonies with over 100 people now do too, and the deletion page, the game's own confirmation and the wiki say so. The policy must say it as well. Nothing left behind may carry the player's callsign, or a name they wrote.
+**The deletion text must change with phase 6.** Stations and relays already pass to the [Free Settlers](npcs.md), and the texts say so. Colonies with over 100 people now do too, and the deletion page, the game's own confirmation, the policy and the wiki say so. Nothing left behind may carry the player's callsign, or a name they wrote.
 
 **Names on a lost colony.** A colony that [revolts](colonisation.md) after long neglect belongs to an NPC, but "Founded by" keeps the pilot's callsign as part of its history. The policy must say so. The callsign goes when the account is deleted, and changes if the operator renames the pilot. A name the player typed, on a colony or its ruins, goes at deletion too, and can be reported like any other.
 

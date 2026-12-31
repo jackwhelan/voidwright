@@ -57,11 +57,14 @@ import {
 import { isPicking, keepFocus, keepInputs } from './forms';
 import {
   bindMpStationEvents,
+  bindNameMenus,
   createInitialMpUiState,
   type MpUiState,
   bindChatModeration,
   readableChat,
   renderChatPanelHtml,
+  nameMenuActions,
+  nameMenuButton,
   renderContractsTabHtml,
   renderMpSettingsHtml,
   renderOrdersTabHtml,
@@ -83,8 +86,10 @@ import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type R
 import { type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
+  chooseCallsign,
   deleteAccount,
   guestTokenKey,
+  renameSession,
   loadSession,
   MenuTransport,
   RemoteWsTransport,
@@ -115,7 +120,8 @@ const AUTH_ERRORS: Record<string, string> = {
 };
 
 function explainAuthError(message: string): string {
-  return AUTH_ERRORS[message] ?? `Couldn't sign in: ${message}`;
+  // The server's own sentences, such as about a ban, need nothing around them.
+  return AUTH_ERRORS[message] ?? (/^[A-Z].*\./.test(message) ? message : `Couldn't sign in: ${message}`);
 }
 
 /** How long the phone app stays online in the background. */
@@ -139,7 +145,9 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false };
+  /** The login of the pilot in this tab. Another tab may have saved another one since. */
+  private playing: SavedSession | null = null;
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
@@ -580,7 +588,7 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
-      const auth = await authenticateServer(url, action, callsign, password, guestToken);
+      const auth = await authenticateServer(url, action, callsign, password, guestToken, this.start.open && this.start.accepted ? RULES.conductVersion : 0);
       const session = { url, callsign: auth.callsign, token: auth.token, guest: action === 'guest' };
       try {
         if (session.guest) window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
@@ -633,12 +641,22 @@ export class VoidwrightApp {
       this.showToast(msg, 'warn');
       if (this.mpModalOpen) this.renderMpModal(true);
     };
-    ws.onWelcome = () => this.closeStart();
+    ws.onWelcome = () => {
+      this.closeStart();
+      const mp = this.transport.getSnapshot().multiplayer;
+      if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
+      if (mp?.mustRename) this.openMpModal();
+    };
+    ws.onBanned = (notice) => {
+      this.showBackdrop();
+      this.openMenu(notice);
+    };
     ws.onRejected = () => {
       this.showBackdrop();
       this.signOut('Your sign-in is no longer valid. Please sign in again.');
     };
     this.transport = ws;
+    this.playing = session;
     this.fitting = newFittingState();
     this.mpState.serverUrl = session.url;
     this.mpState.callsign = session.callsign;
@@ -700,6 +718,25 @@ export class VoidwrightApp {
     this.openMenu(message);
   }
 
+  private setCallsign(session: SavedSession): void {
+    this.playing = session;
+    this.mpState.callsign = session.callsign;
+    this.mpState.statusMsg = `Connected as ${session.callsign}`;
+  }
+
+  private async changeCallsign(callsign: string): Promise<void> {
+    if (!this.playing) return;
+    try {
+      this.setCallsign(await chooseCallsign(this.playing, callsign));
+      this.mpState.renameMsg = '';
+      this.closeMpModal();
+      this.showToast(`You are now ${this.mpState.callsign}`, 'success');
+    } catch (err) {
+      this.mpState.renameMsg = err instanceof Error ? err.message : String(err);
+      this.renderMpModal(true);
+    }
+  }
+
   /** Erases the signed-in pilot on their server, then returns to the main menu. */
   private async deletePilot(password: string): Promise<void> {
     const session = loadSession();
@@ -750,6 +787,8 @@ export class VoidwrightApp {
       const session = loadSession();
       if (session) this.enterShard(session);
     });
+    const accept = body.querySelector<HTMLInputElement>('#start-accept');
+    accept?.addEventListener('change', () => (this.start.accepted = accept.checked));
     const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
     const server = body.querySelector<HTMLInputElement>('#start-server');
     callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
@@ -2173,6 +2212,7 @@ export class VoidwrightApp {
       this.mpState,
       loadSession(),
       isNativeApp,
+      snap.multiplayer?.mustRename,
     );
     body.insertAdjacentHTML('beforeend', graphicsSettingsHtml(this.graphics, this.renderer.art.works));
     if (this.start.updateUrl) {
@@ -2218,6 +2258,7 @@ export class VoidwrightApp {
       (e.currentTarget as HTMLButtonElement).disabled = true;
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
+    body.querySelector('#btn-mp-rename')?.addEventListener('click', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#btn-toggle-audio')?.addEventListener('click', () => {
@@ -2254,8 +2295,9 @@ export class VoidwrightApp {
     const body = document.getElementById('comms-body');
     if (!body) return;
     const msgs = readableChat(snap);
-    const blocked = (snap.multiplayer?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}`;
+    const mp = snap.multiplayer;
+    const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
@@ -2272,6 +2314,10 @@ export class VoidwrightApp {
     const log = body.querySelector('.vw-chat-log')!;
     log.scrollTop = scrolled ?? log.scrollHeight;
     bindChatModeration(body, this.mpState, (cmd) => this.dispatch(cmd), () => this.renderCommsDrawer(this.transport.getSnapshot(), true));
+    body.querySelector('#btn-chat-password')?.addEventListener('click', () => {
+      this.toggleCommsDrawer();
+      this.openMpModal();
+    });
     const chSel = body.querySelector<HTMLSelectElement>('#mp-chat-channel');
     const input = body.querySelector<HTMLInputElement>('#mp-chat-input');
     const send = () => {
@@ -2315,6 +2361,10 @@ export class VoidwrightApp {
     if (shared) return shared;
     const own = snap.structures.find((x) => x.id === id && x.systemId === snap.currentSystemId);
     return own ?? null;
+  }
+
+  private bindNames(root: HTMLElement): void {
+    bindNameMenus(root, this.mpState, (cmd) => this.dispatch(cmd), () => this.renderHud(this.transport.getSnapshot(), true));
   }
 
   private renderTapActionBar(snap: SimStateSnapshot, force: boolean): void {
@@ -2445,7 +2495,7 @@ export class VoidwrightApp {
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
+    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -2493,6 +2543,7 @@ export class VoidwrightApp {
       const vaultUsed = getStorageUsed(modSt.storage);
       const refund = computeStructureSalvageRefund(modSt.grid);
       const confirming = this.confirmRecycleStructId === modSt.id;
+      const owner = 'ownerId' in modSt ? (modSt as SharedModularStructure) : null;
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
           <div><div class="vw-tap-bar-title text-teal">${escapeHtml(modSt.name)}</div><div class="vw-tap-bar-sub">${dist} u · ${modSt.hasJumpRelay ? 'RELAY ' : ''}${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD' : ''}</div></div>
@@ -2508,8 +2559,11 @@ export class VoidwrightApp {
                 : `<button id="tap-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}" type="button">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
               : ''
           }
+          ${owner ? nameMenuButton(snap.multiplayer, 'station', owner.id, owner.ownerId, this.mpState.nameMenuId) : ''}
         </div>
+        ${owner ? nameMenuActions(snap.multiplayer, 'station', owner.id, owner.ownerId, owner.ownerCallsign, this.mpState.nameMenuId) : ''}
       `;
+      this.bindNames(bar);
       bar.querySelector('#tap-dock')?.addEventListener('click', () => {
         if (p.dockedStationId === modSt.id) {
           this.stationModalManuallyClosed = false;
@@ -3043,8 +3097,11 @@ export class VoidwrightApp {
                 : `<button id="act-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
               : ''
           }
+          ${sharedInfo ? nameMenuButton(snap.multiplayer, 'station', modSt.id, sharedInfo.ownerId, this.mpState.nameMenuId) : ''}
         </div>
+        ${sharedInfo ? nameMenuActions(snap.multiplayer, 'station', modSt.id, sharedInfo.ownerId, sharedInfo.ownerCallsign, this.mpState.nameMenuId) : ''}
       `;
+      this.bindNames(body);
       body.querySelector('#act-dock')?.addEventListener('click', () => {
         if (p.dockedStationId === modSt.id) {
           this.stationModalManuallyClosed = false;
@@ -3429,7 +3486,8 @@ export class VoidwrightApp {
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
       board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
       hauls: this.stationTab === 'contracts' ? haulKey(snap, this.haulState) : null,
-      ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}`) ?? [],
+      ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}:${c.title}`) ?? [],
+      names: [this.mpState.nameMenuId, snap.multiplayer?.guest, snap.multiplayer?.mustAccept],
       bpcs: snap.multiplayer?.bpcs?.map((b) => `${b.id}:${b.runsRemaining}`),
     });
     const content = document.getElementById('modal-tab-content');
@@ -3565,7 +3623,8 @@ export class VoidwrightApp {
       });
       restoreInputs();
     } else if (this.stationTab === 'contracts') {
-      content.innerHTML = renderHaulsHtml(snap, this.haulState) + renderContractsTabHtml(snap);
+      content.innerHTML = renderHaulsHtml(snap, this.haulState, this.mpState.nameMenuId) + renderContractsTabHtml(snap, this.mpState);
+      this.bindNames(content);
       const act = (cmd: SimCommand | MultiplayerCommand) => {
         this.dispatch(cmd);
         this.lastModalKey = '';

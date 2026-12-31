@@ -7,6 +7,7 @@ import type { ContractItem, HaulJob, HaulRecord, MultiplayerCommand, ResourceId,
 import { escapeHtml } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
+import { nameMenuActions, nameMenuButton } from './mp-ui';
 
 // Jobs to move goods: the pilot's own, those of NPC colonies, and those between players.
 
@@ -25,6 +26,8 @@ export interface Haul {
   dueAtMs?: number;
   /** The colony or pilot who pays, for a line about them. */
   by: string;
+  /** If that is a pilot. */
+  issuerId?: string;
   /** A player's goods are in a warehouse, so the ship has to dock. */
   needsDock: boolean;
   provenOnly?: boolean;
@@ -58,7 +61,7 @@ const fromJob = (j: HaulJob): Haul => ({ ...j, from: j.fromSystemId, to: j.toSys
 
 const fromContract = (c: ContractItem): Haul => ({
   id: c.id, resourceId: c.resourceId!, quantity: c.quantity!, loaded: c.loaded ?? 0, delivered: c.delivered ?? 0, from: c.originSystemId, to: c.targetSystemId,
-  target: c.issuerCallsign, pay: c.rewardCredits, dueAtMs: c.dueAtMs, by: c.issuerCallsign, needsDock: true, provenOnly: c.provenOnly,
+  target: c.issuerCallsign, pay: c.rewardCredits, dueAtMs: c.dueAtMs, by: c.issuerCallsign, issuerId: c.issuerId, needsDock: true, provenOnly: c.provenOnly,
 });
 
 const moves = (snap: SimStateSnapshot) => (snap.multiplayer?.contracts ?? []).filter((c) => c.kind === 'move' && (c.status === 'open' || c.status === 'accepted'));
@@ -188,8 +191,12 @@ function offersHtml(snap: SimStateSnapshot, st: HaulUiState): string {
     }</p></div>`;
 }
 
+/** Reporting the callsign of a pilot, or blocking them. */
+const pilotMenu = (snap: SimStateSnapshot, id: string, name: string, openId: string | null) =>
+  nameMenuButton(snap.multiplayer, 'pilot', id, id, openId) + nameMenuActions(snap.multiplayer, 'pilot', id, id, name, openId);
+
 /** Jobs of other pilots, best paid for each load of this ship first. */
-function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState): string {
+function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: string | null): string {
   const me = snap.multiplayer!.playerId;
   const view = snap.hauls!;
   const trips = (h: Haul) => Math.ceil((h.quantity * RESOURCES[h.resourceId].volumePerUnit) / Math.max(1, snap.stats.cargoCapacity) - 1e-9);
@@ -198,7 +205,7 @@ function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   const rows = open.slice(0, MOST_LISTED).map((h) =>
     row(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), cr(h.pay), () => {
       const why = h.provenOnly && !view.proven ? 'Only for proven haulers.' : full ? 'Finish the job you have first.' : '';
-      return `<div class="vw-mono-dim">Posted by ${escapeHtml(h.by)}</div>${routeHtml(snap, h)}
+      return `<div class="vw-chat-line"><span class="vw-mono-dim">Posted by ${escapeHtml(h.by)}</span>${pilotMenu(snap, h.issuerId!, h.by, nameMenuId)}</div>${routeHtml(snap, h)}
         ${why ? `<div class="vw-mono-dim">${why}</div>` : `<button type="button" class="vw-btn vw-btn-accent vw-amount-go" data-haul-accept="${escapeHtml(h.id)}">Take the job for ${cr(h.pay)}</button>`}`;
     }),
   );
@@ -310,9 +317,9 @@ function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
     </div></div>`;
 }
 
-export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState): string {
+export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: string | null = null): string {
   if (!snap.hauls) return ''; // from a server older than haul jobs
-  return `<div data-testid="hauls" class="vw-hauls">${ownHtml(snap, st)}${offersHtml(snap, st)}${snap.multiplayer ? pilotJobsHtml(snap, st) + postHtml(snap, st) : ''}</div>`;
+  return `<div data-testid="hauls" class="vw-hauls">${ownHtml(snap, st)}${offersHtml(snap, st)}${snap.multiplayer ? pilotJobsHtml(snap, st, nameMenuId) + postHtml(snap, st) : ''}</div>`;
 }
 
 /** What makes the panel need drawing anew. */
