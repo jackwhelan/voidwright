@@ -194,6 +194,9 @@ func TestVeryRareOreIsMinedByHandAndGrowsBack(t *testing.T) {
 	if want := float64(s.vein.Amount) / stats.MiningYieldPerSec / catalog.Rules.DeepVeins.MineShare; math.Abs(seconds-want) > want*0.2 {
 		t.Errorf("the vein took %.0f s, want about %.0f", seconds, want)
 	}
+	if !slices.Contains(w.saveSoon, ps) {
+		t.Error("the hold is not saved with the vein")
+	}
 	if at(w) != 0 || ps.DeepNotes[s.vein.ID].Left != 0 {
 		t.Errorf("%d units left, noted %+v", at(w), ps.DeepNotes[s.vein.ID])
 	}

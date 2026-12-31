@@ -297,6 +297,9 @@ func (w *World) deepMinedLocked(ps *PlayerSession, id string, units int) {
 	}
 	w.deepLeft[id] = left
 	w.saveDeepLocked()
+	if w.store != nil && !w.simulated {
+		w.saveSoon = append(w.saveSoon, ps) // the hold together with the vein, so that no crash loses or doubles the ore
+	}
 	w.lookAtDeepLocked(ps, s)
 }
 
