@@ -165,7 +165,8 @@ func TestCrashNeverDoublesSalvageOrAIShipCargo(t *testing.T) {
 		t.Fatal(err)
 	}
 	ps := w.players["p"]
-	ps.Online, ps.Player.DockedStationID, ps.Player.Cargo = true, nil, map[catalog.ResourceID]int{}
+	w.SetPlayerOnline("p", true)
+	ps.Player.DockedStationID, ps.Player.Cargo = nil, map[catalog.ResourceID]int{}
 	inst := w.ensureSystem(ps.CurrentSystemID)
 	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{ID: "wr", X: ps.Player.X, Y: ps.Player.Y, Cargo: map[catalog.ResourceID]int{ferrite: 5}})
 	if err := w.FlushAll(); err != nil {
