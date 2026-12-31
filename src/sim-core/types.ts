@@ -856,6 +856,16 @@ export interface Governor {
   agenda?: string[]; // questions of the council that can be held now
 }
 
+/** A monument as everyone sees it. One in a colony has its planet, and no place in space. */
+export interface MonumentView {
+  systemId: string;
+  kind: string;
+  by: string;
+  x: number;
+  y: number;
+  planetId?: string;
+}
+
 /** A grand project, begun or finished. */
 export interface ProjectState {
   kind: string;
@@ -893,6 +903,7 @@ export interface OutpostState {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectState;
+  monument?: { kind: string; hex: number };
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
@@ -1454,6 +1465,8 @@ export interface SimStateSnapshot {
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
+  /** Every pilot's. A server from before there were any sends none. */
+  monuments?: MonumentView[];
   board: BountyBoard;
   /** Missing on a server older than haul jobs. */
   hauls?: HaulView;
@@ -1533,6 +1546,9 @@ export type SimCommand =
   | { type: 'START_PROJECT'; outpostId: string; kind: string; hex: number }
   | { type: 'GIVE_TO_PROJECT'; planetId: string; hex: number; resourceId?: ResourceId; units?: number; credits?: number }
   | { type: 'CANCEL_PROJECT'; outpostId: string }
+  /** In space here, or on a hex of a colony here. */
+  | { type: 'BUILD_MONUMENT'; kind: string; outpostId?: string; hex?: number }
+  | { type: 'REMOVE_MONUMENT'; outpostId?: string }
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
@@ -1579,7 +1595,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -197,6 +197,29 @@ Each also costs **150,000 cr**.
 - **Take it down** and half of the credits and goods come back, whether it is finished or not. If something needs it, such as a fifth Mine, remove that first.
 - **If you lose the City,** the project stays with it, and is yours again if you [win the City back](#winning-a-colony-back).
 
+### Monuments
+
+A **monument** is only for show. It does nothing, needs no upkeep, and stays on everyone's map with your callsign.
+
+| Monument | What it looks like | Goods |
+|---|---|---|
+| **Great Beacon** | A lighthouse for ships, with a lamp whose beams sweep through space | 40 Power Units, 90 Circuitry, 120 Optical Glass, 22 Fusion Cores |
+| **Colossus** | A pilot as tall as a tower, holding up a star | 160 Titan Alloy, 22 Heavy Frames, 56 Circuitry |
+| **Halo Ring** | A great ring around a small world | 80 Hull Frames, 30 Power Units, 100 Circuitry |
+| **Star Obelisk** | Black stone, covered in writing that shines | 90 Titan Alloy, 130 Circuitry, 36 Fusion Cores |
+| **Flagship Memorial** | A golden-winged ship that climbs away on its own light | 45 Heavy Frames, 25 Power Units, 32 Fusion Cores |
+
+Each also costs **100,000 cr**, however many you have.
+
+1. Bring the goods to the system. They can lie in your hold, and in your warehouse, colonies and stations there, so you can make several trips.
+2. Open **Empire → Monuments** and choose one. **Build in space** puts it in a clear place in the system. If you have a colony there, the button beside it opens your colony: tap a glowing hex and press **Build here**.
+
+- **One in each system,** in space or in a colony. Up to 6 pilots can have one floating in the same system. Colonies have no such limit.
+- **In a colony** it needs one free hex that touches the rest. It takes none of your building places and no power. Any stage will do, even a Camp.
+- **On the map** a gold needle marks each system with a monument, with the callsigns beside it. Select the system to read what stands there.
+- **Take it down** and half of what it cost comes back, the goods in your warehouse there. It can't be moved.
+- **If you lose the colony,** the monument stays there but leaves the map, until you [win the colony back](#winning-a-colony-back). It is gone for good if you let the colony go or it falls into ruin.
+
 ## Colonies that are already there
 
 About 130 colonies are run by the game, not by a player. Look for a name above a planet, and lights on its dark side. Select the planet to see how many people live there and who runs the place.

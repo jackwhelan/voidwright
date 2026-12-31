@@ -222,7 +222,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
-		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Readings: w.readingsLocked(ps),
+		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
@@ -620,6 +620,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Planet not found in current system."}
 	case "PLACE_BUILDING", "UPGRADE_BUILDING", "MOVE_BUILDING", "REMOVE_BUILDING", "BUILD_ROAD", "ADVANCE_STAGE":
 		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
+			return err
+		}
+	case "BUILD_MONUMENT", "REMOVE_MONUMENT":
+		if err := w.monumentCommandLocked(ps, head.Type, raw); err != nil {
 			return err
 		}
 	case "START_PROJECT", "GIVE_TO_PROJECT", "CANCEL_PROJECT":
@@ -1298,16 +1302,25 @@ func (w *World) refuelAtOutpostLocked(ps *PlayerSession, stats catalog.ComputedS
 
 // stationSiteLocked is a place clear of the star and of the stations already there.
 func (w *World) stationSiteLocked(sysID string) (float64, float64) {
+	return w.clearSiteLocked(sysID, 175, 150)
+}
+
+// clearSiteLocked finds one at least so far from the star, and from all else that stays in its place.
+func (w *World) clearSiteLocked(sysID string, out, gap float64) (float64, float64) {
 	sys := &w.ensureSystem(sysID).State
 	var x, y float64
 	for try := range 120 {
 		angle := 0.7 + float64(try)*0.42
-		r := sys.Star.StarRadius + 175 + float64(try%3)*85 + float64(try/15)*170
+		r := sys.Star.StarRadius + out + float64(try%3)*85 + float64(try/15)*170
 		x, y = math.Cos(angle)*r, math.Sin(angle)*r
-		clear := !slices.ContainsFunc(sys.Stations, func(s catalog.StationEntity) bool { return math.Hypot(s.X-x, s.Y-y) < 150 }) &&
+		clear := !slices.ContainsFunc(sys.Stations, func(s catalog.StationEntity) bool { return math.Hypot(s.X-x, s.Y-y) < gap }) &&
 			!slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool {
-				return s.SystemID == sysID && math.Hypot(s.X-x, s.Y-y) < 140
+				return s.SystemID == sysID && math.Hypot(s.X-x, s.Y-y) < gap-10
 			})
+		w.monumentsNearLocked(sysID, func(m catalog.SpaceMonument) { clear = clear && math.Hypot(m.X-x, m.Y-y) >= monumentGap })
+		if l := w.landmarkViewLocked(sysID); l != nil {
+			clear = clear && math.Hypot(l.X-x, l.Y-y) >= gap
+		}
 		if clear {
 			break
 		}

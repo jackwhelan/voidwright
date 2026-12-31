@@ -60,6 +60,7 @@ type PlayerSession struct {
 	LossWaitSec       float64   // until neglect can take another colony
 	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
+	Monuments         []catalog.SpaceMonument
 	Expedition        *catalog.Expedition
 	Crew              catalog.CrewState
 	offer             crewOffer
@@ -179,6 +180,8 @@ type World struct {
 	nests            []*hiveNest
 	landmarks        *universe.Landmarks
 	landmarkState    landmarkState
+	monuments        []catalog.MonumentView // of everyone, for the map. nil to make it again
+	monumentsAt      float64
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
@@ -412,6 +415,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 						}
 					}
 				}
+				ps.Monuments = saved.Monuments
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
@@ -511,6 +515,7 @@ type persistedPlayerState struct {
 	LossWaitSec       float64                               `json:"lossWaitSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
+	Monuments         []catalog.SpaceMonument               `json:"monuments,omitempty"`
 	Crew              catalog.CrewState                     `json:"crew,omitzero"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
@@ -755,6 +760,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		OfflineSec:        ps.OfflineSec,
 		LossWaitSec:       ps.LossWaitSec,
 		Expedition:        ps.Expedition,
+		Monuments:         ps.Monuments,
 		Crew:              ps.Crew,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
