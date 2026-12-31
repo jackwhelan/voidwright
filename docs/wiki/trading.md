@@ -56,7 +56,7 @@ So take the dearer ores back to the Core. Ferrite, Silicate and Carbon fetch mor
 You have a private warehouse in every system with a market. Each holds **2,000 m³** (3,000 with Brokerage).
 
 - **Store** moves goods in from your hold, and **Load** takes them out.
-- Goods stay where they are. To move them, carry them or use an [AI hauler](fleet.md).
+- Goods stay where they are. To move them, carry them, use an [AI hauler](fleet.md), or [pay a pilot](hauling.md#pay-someone-to-move-your-goods-multiplayer).
 - Your warehouse is safe when you lose your ship.
 - If the market closes, you get your goods back when you next visit, as far as they fit in your hold.
 

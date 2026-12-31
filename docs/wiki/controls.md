@@ -24,7 +24,7 @@ Ships and drones keep their real size next to planets and stations as you zoom. 
 
 ## Alerts
 
-A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls) [Hive nests](combat.md#hive-nests), and any [landmark](travel.md#landmarks) in the system. Its button shows the place on the map, flies you there, or opens what you can do once you are close.
+A bar at the top of the screen shows your [ambush risk](combat.md#ambushes), drones on their way, [distress calls](combat.md#distress-calls), [Hive nests](combat.md#hive-nests), your next step for a [haul job](hauling.md), and any [landmark](travel.md#landmarks) in the system. Its button shows the place on the map, flies you there, loads or delivers, or opens what you can do once you are close.
 
 ## Mouse and keyboard
 
@@ -56,7 +56,7 @@ Opens when you dock. **Close** puts it away so you can look around while you sta
 | **Shipyard** | Buy ships and AI ships, and change between the ships you own | Shipyard |
 | **Service** | Fuel, repairs and insurance | Market |
 | **Orders** | Trade with other players | Market, multiplayer |
-| **Contracts** | [Daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
+| **Contracts** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
 
 Cradle Exchange has everything. A player's station has only what its owner [built](stations.md).
 

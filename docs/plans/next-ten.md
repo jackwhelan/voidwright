@@ -11,7 +11,7 @@
 | – | Wards, from item 7 | Before cruisers, which need Deep Wards and the very rare ores |
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
-| 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
+| 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Haul contracts built: [what was chosen](markets.md#haul-contracts-between-warehouses). Not tried on a phone yet |
 | 8 | [Alerts](#8-alerts) | |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |
 | 10 | [Drone raids](#10-drone-raids) | |

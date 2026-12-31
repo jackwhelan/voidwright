@@ -295,7 +295,7 @@ function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
 
 export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   if (!snap.hauls) return ''; // from a server older than haul jobs
-  return `<div data-testid="hauls" style="display:contents">${ownHtml(snap, st)}${offersHtml(snap, st)}${snap.multiplayer ? pilotJobsHtml(snap, st) + postHtml(snap, st) : ''}</div>`;
+  return `<div data-testid="hauls" class="vw-hauls">${ownHtml(snap, st)}${offersHtml(snap, st)}${snap.multiplayer ? pilotJobsHtml(snap, st) + postHtml(snap, st) : ''}</div>`;
 }
 
 /** What makes the panel need drawing anew. */
@@ -341,7 +341,12 @@ export function bindHaulEvents(
     const h = ownHauls(getSnap()).find((x) => x.id === id);
     if (h) doStep(h, nextStep(getSnap(), h), dispatch, showOnMap);
   });
-  bindAmountEvents(el, st.post, () => postChoice(getSnap(), st), dispatch, redraw);
+  const post = (cmd: SimCommand | MultiplayerCommand) => {
+    dispatch(cmd);
+    Object.assign(st.post, newAmountState());
+    st.reward = ''; // the next job may be a very different one
+  };
+  bindAmountEvents(el, st.post, () => postChoice(getSnap(), st), post, redraw);
   const choose = (id: string, set: (value: string) => void) =>
     el.querySelector<HTMLSelectElement>(id)?.addEventListener('change', (e) => {
       const { value } = e.currentTarget as HTMLSelectElement;
