@@ -5,6 +5,7 @@ import { researchBonus, researchEffect } from '../sim-core/research';
 import { getSettlementCost } from '../sim-core/phase1-catalog';
 import {
   buildingAt,
+  colonySells,
   BUILDINGS,
   BUILDINGS_BY_ID,
   type BuildingDef,
@@ -19,6 +20,8 @@ import {
   MAX_LEVEL,
   needs,
   needsHardening,
+  NPC_TRADE,
+  priceColonySale,
   staffed,
   TOWN,
   tryTown,
@@ -176,7 +179,7 @@ export class PlanetScreen {
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.supplied, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
-      snap.warehouses[snap.currentSystemId], snap.player.cargo,
+      snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
     ]);
@@ -301,6 +304,12 @@ export class PlanetScreen {
         if (op && this.confirmRemove === this.selected) this.dispatch({ type: 'REMOVE_BUILDING', outpostId: op.id, hex: this.selected });
         this.confirmRemove = this.confirmRemove === this.selected ? -1 : this.selected;
         break;
+      case 'sell':
+        this.dispatch({ type: 'SELL_TO_COLONY', planetId: id, resourceId: a as ResourceId });
+        break;
+      case 'buy':
+        this.dispatch({ type: 'BUY_FROM_COLONY', planetId: id, resourceId: a as ResourceId, units: Number(b) });
+        break;
       case 'supply':
         if (op) this.dispatch({ type: 'SUPPLY_COLONY', outpostId: op.id, resourceId: a as ResourceId });
         break;
@@ -377,8 +386,31 @@ export class PlanetScreen {
     if (e?.vault) return this.vaultHtml(e, e.vault) + news;
     if (e) return this.roverHtml(v, e) + this.hexHtml(snap, planet, v, op, e) + news;
     const chosen = this.hexHtml(snap, planet, v, op, null);
-    if (op?.hex !== undefined) return this.townHtml(snap, op) + chosen + news + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + LEGEND;
-    return describePlanet(snap, planet.id) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
+    if (op?.hex !== undefined) return this.townHtml(snap, op) + chosen + news + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
+    return describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
+  }
+
+  /** What the NPC colony on this planet buys and sells, if there is one. */
+  private tradeHtml(snap: SimStateSnapshot, planet: PlanetBody): string {
+    const town = snap.planetInfo?.[planet.id]?.towns?.find((t) => t.name);
+    if (!town) return '';
+    const paid = snap.npcTradePaid ?? 0;
+    const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - paid, snap.exchangeAllowance));
+    const { cargo, credits } = snap.player;
+    const rows = TOWN.needs.map((n) => {
+      const res = RESOURCES[n.id as ResourceId];
+      const hold = cargo[res.id] ?? 0;
+      const wanted = n.stage <= town.stage;
+      const one = priceColonySale(res.basePrice, 1, paid, Infinity).total;
+      const sale = priceColonySale(res.basePrice, hold, paid, snap.exchangeAllowance);
+      const cost = colonySells(res.basePrice);
+      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : 'not wanted yet', town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
+      return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div><div class="vw-btn-row">${
+        wanted && sale.sold ? btn(`sell:${res.id}`, `Sell ${sale.sold} (+${sale.total.toLocaleString()} cr)`, 'accent') : ''
+      }${town.sells ? [1, 10].map((k) => btn(`buy:${res.id}:${k}`, `Buy ${k}`, 'ghost', credits < cost * k)).join('') : ''}</div></div>`;
+    }).join('');
+    return `<div class="vw-card"><div class="vw-card-title">Trade with ${escapeHtml(town.name!)}</div>
+      <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The price falls as they do.</div>${rows}</div>`;
   }
 
   private surveyHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView): string {

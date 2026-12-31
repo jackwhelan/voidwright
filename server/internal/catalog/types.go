@@ -1112,6 +1112,7 @@ type SimStateSnapshot struct {
 	StatsTracker         StatsTracker                         `json:"statsTracker"`
 	Warehouses           map[string]map[ResourceID]int        `json:"warehouses"`
 	ExchangeAllowance    float64                              `json:"exchangeAllowance"`
+	NPCTradePaid         float64                              `json:"npcTradePaid"` // credits that NPC colonies paid today
 	AllowanceMax         float64                              `json:"allowanceMax"` // what it refills to, and how fast
 	AllowancePerHour     float64                              `json:"allowancePerHour"`
 	FleetLimit           int                                  `json:"fleetLimit"`

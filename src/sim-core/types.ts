@@ -1199,6 +1199,8 @@ export interface SimStateSnapshot {
   warehouses: Record<string, Partial<Record<ResourceId, number>>>;
   /** Credits the exchange will still pay this player for now. */
   exchangeAllowance: number;
+  /** Credits that NPC colonies paid today. They count towards the allowance too. */
+  npcTradePaid: number;
   /** What the allowance refills to. A server moves this and the next with its money supply. */
   allowanceMax: number;
   allowancePerHour: number;
@@ -1275,6 +1277,8 @@ export type SimCommand =
   | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
   | { type: 'PLACE_BUILDING'; outpostId: string; kind: string; hex: number }
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
+  | { type: 'SELL_TO_COLONY'; planetId: string; resourceId: ResourceId; units?: number }
+  | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
