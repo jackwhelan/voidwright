@@ -214,9 +214,9 @@ If your ship is destroyed outside the Core, you lose the hull and its fitted mod
 
 - **Ship value** is that of the goods your hull and fitted modules are [made of](crafting.md), which is less than the shop price. Things nobody can make count at their price, and tier IV modules at their price plus the module they were made from. The **Service** tab shows your ship's value and what your policy would pay.
 - A policy covers the value your ship had when you bought it. After fitting something better, press **Raise Cover** to pay only the difference.
-- You have **one policy, not one for each ship**. It pays for the ship you are flying when you lose it, so a cheap ship can use up the cover you bought for an expensive one.
-- A policy pays out **once**. Buy it again after a loss. If the ship had no value, you are paid nothing and keep the policy.
-- Insurance pays **once a day**. If you lose another ship within 24 hours, you get nothing for it and keep the policy.
+- **Each ship has its own policy.** You buy it for the ship you are flying, and it stays with that ship while it is parked. **Your Ships** in the **Shipyard** tab shows which ones are insured. A ship you just got is not insured yet.
+- If you lose a ship, its policy is gone too, whether it paid or not. Only the free Vesper keeps a policy that did not pay.
+- Insurance pays **once a day for each kind of ship**. If you lose a second Kestrel within 24 hours, you only get back what its policy cost. A Halberd lost on the same day is paid in full.
 - Insurance never covers cargo, tuning or crates.
 - The free Vesper with free modules has no value, so there is nothing to insure.
 - A policy bought before insurance paid in credits still gives back the whole ship, once.

@@ -402,7 +402,7 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 | Shield | The chassis multiplies the shield generator (2 for the Halberd, 1.5 for the Auger), not boosters | That gives the 720 and 540 of the table, and keeps boosters worth the same everywhere |
 | Fuel | The hull holds 420, and tanks add to it | Bays are free for other parts. A 40 LY jump takes about half of it. |
 | How it is sold | As a crate of 160 m³, like smaller ships | Pilots can trade them. A plain Freighter carries one. |
-| Losing one | Like every small ship: the policy the pilot has pays 60% of its value | Nothing here depends on how [insurance](../wiki/ships.md#insurance) is counted |
+| Losing one | Like every small ship: its [policy](../wiki/ships.md#insurance) pays 60% of its value | Jack chose one policy for each ship, so a cheap ship cannot use up a frigate's cover |
 | Making one | Parts first, in several jobs | The ore for a whole Halberd takes 3,072 m³, and a warehouse holds 2,000 |
 | Carrying | With a hold in every bay, an Auger carries more than a Freighter (530 against 440 m³ with tier II parts) | It follows from the 320 m³ in the plan. It costs over three times as much and burns 60% more fuel. |
 | Aiming | The ship turns to where the pilot aims at once, as small ships do | Class 3 flies like today's ships |

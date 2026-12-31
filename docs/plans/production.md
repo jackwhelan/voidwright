@@ -134,7 +134,9 @@ Parts on ships never wear out. AI ships use 1 maintenance part for every 4 hours
 - Value is that of the goods a thing is made of, from the fixed list in the game's data. Market prices would be easy to rig, and shop prices are up to twice as high, so they would pay for losing ships.
 - Cover is limited to the ship's value when the policy was bought. Otherwise a policy for a cheap ship would pay for a dear one. Raising it costs the difference.
 - Premiums roughly halve: from 12 / 28 / 48 / 70 / 90% to **6 / 14 / 24 / 35 / 45%**.
-- One claim a day. `tests/ladder.test.ts` checks that losing ships on purpose never pays better than selling the ore at Cradle. At 80% it paid up to 45% better.
+- **Each ship has its own policy** (Jack, 31 December 2026). It stays with the ship and is gone with it.
+- One claim a day for each kind of ship. Another of that kind only gives back its premium. This limit and the refund are Claude's choice: insurance pays for any amount of ore, unlike the exchange, so losing ships must not become a trade.
+- `tests/ladder.test.ts` checks that losing ships on purpose never pays better than selling the ore at Cradle. At 80% it paid up to 45% better.
 - Policies bought before the change still give back the whole ship, once.
 
 ## Research

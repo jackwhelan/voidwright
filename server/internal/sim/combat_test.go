@@ -124,7 +124,7 @@ func TestInsuranceOnShipLoss(t *testing.T) {
 		tierLeft catalog.InsuranceTierID
 	}{
 		"uninsured":          {catalog.InsuranceNone, false, false, catalog.InsuranceNone},
-		"beyond coverage":    {catalog.InsuranceNearGulf, false, false, catalog.InsuranceNearGulf},
+		"beyond coverage":    {catalog.InsuranceNearGulf, false, false, catalog.InsuranceNone},
 		"covered":            {catalog.InsuranceDeepFrontier, false, true, catalog.InsuranceNone},
 		"unlimited":          {catalog.InsuranceUnchartedVoid, false, true, catalog.InsuranceNone},
 		"core tow is free":   {catalog.InsuranceNone, true, true, catalog.InsuranceNone},

@@ -526,3 +526,95 @@ func TestSavedBuilds(t *testing.T) {
 		t.Fatalf("builds after loading are %+v", p.Builds)
 	}
 }
+
+func TestEachShipHasItsOwnPolicy(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	p.Credits = 1_000_000
+	board := func(id int) {
+		t.Helper()
+		if err := w.boardShipLocked(ps, id, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lose := func() (paid int64) {
+		before := p.Credits
+		ps.CurrentSystemID = frontierSys
+		w.damagePlayerLocked(ps, 1e6, "test")
+		return p.Credits - before
+	}
+	insured := func(chassis catalog.HullID) (id int, value int64) {
+		t.Helper()
+		id = addShip(p, chassis)
+		board(id)
+		do(t, w, ps.ID, `{"type":"BUY_INSURANCE","tierId":"uncharted_void"}`)
+		return id, p.Flown().Value()
+	}
+	_, frigateValue := insured(catalog.HullHalberd)
+	frigate := p.ShipID
+	_, kestrelValue := insured(catalog.HullKestrel)
+	first := p.ShipID
+	second, _ := insured(catalog.HullKestrel)
+	if s := p.ShipByID(frigate); s.InsuranceTier != catalog.InsuranceUnchartedVoid || s.InsuredFor != frigateValue {
+		t.Fatalf("the parked frigate has %s for %d", s.InsuranceTier, s.InsuredFor)
+	}
+
+	// The hold is too full for the Vesper, so nothing changes.
+	p.Cargo[catalog.ResourceFerrite] = 140
+	if err := w.boardShipLocked(ps, p.ShipOf(catalog.HullVesper).ID, false); err == nil || p.InsuredFor != kestrelValue || p.Flown().InsuredFor != 0 {
+		t.Fatalf("refused with %v, insured for %d", err, p.InsuredFor)
+	}
+	p.Cargo = map[catalog.ResourceID]int{}
+
+	if paid := lose(); paid != kestrelValue*6/10 || p.InsuranceTier != catalog.InsuranceNone || p.ShipByID(second) != nil {
+		t.Fatalf("a Kestrel worth %d paid %d, and the Vesper has %s", kestrelValue, paid, p.InsuranceTier)
+	}
+	board(first)
+	if p.InsuranceTier != catalog.InsuranceUnchartedVoid || p.ClaimWaitSec <= 0 {
+		t.Fatalf("the other Kestrel has %s and waits %.0f s", p.InsuranceTier, p.ClaimWaitSec)
+	}
+	if paid, cost := lose(), premium(catalog.InsurancePolicies[catalog.InsuranceUnchartedVoid], kestrelValue); paid != cost {
+		t.Fatalf("a second Kestrel gave back %d of %d", paid, cost)
+	}
+	board(frigate)
+	if p.ClaimWaitSec != 0 || p.InsuredFor != frigateValue {
+		t.Fatalf("the frigate waits %.0f s and is insured for %d", p.ClaimWaitSec, p.InsuredFor)
+	}
+	if paid := lose(); paid != frigateValue*6/10 {
+		t.Fatalf("a frigate worth %d paid %d", frigateValue, paid)
+	}
+}
+
+func TestOldPolicyGoesToTheShipItWasBoughtFor(t *testing.T) {
+	kestrel, frigate := catalog.GearValue("kestrel"), catalog.GearValue("halberd")
+	for name, tc := range map[string]struct {
+		insuredFor int64
+		want       catalog.HullID
+	}{
+		"for the frigate":              {frigate - 5, catalog.HullHalberd},
+		"for the Kestrel":              {kestrel, catalog.HullKestrel},
+		"gives back whichever is lost": {0, catalog.HullHalberd},
+	} {
+		w, ps := docked(t)
+		p := &ps.Player
+		addShip(p, catalog.HullKestrel)
+		addShip(p, catalog.HullHalberd)
+		p.InsuranceTier, p.InsuredFor, p.ClaimWaits = catalog.InsuranceDeepFrontier, tc.insuredFor, nil
+		loadShips(p)
+		loadShips(p) // later loads change nothing
+		if s := p.ShipOf(tc.want); p.InsuranceTier != catalog.InsuranceNone || s.InsuranceTier != catalog.InsuranceDeepFrontier || s.InsuredFor != tc.insuredFor {
+			t.Errorf("%s: flying with %s, ships %+v", name, p.InsuranceTier, p.Ships)
+		}
+		if err := w.boardShipLocked(ps, p.ShipOf(tc.want).ID, false); err != nil {
+			t.Fatal(err)
+		}
+		// Better parts since then do not take it off the ship being flown.
+		p.Flown().Core[catalog.SlotShield] = "shield_t3"
+		addShip(p, tc.want)
+		p.ClaimWaits = nil
+		loadShips(p)
+		if p.InsuranceTier != catalog.InsuranceDeepFrontier || p.InsuredFor != tc.insuredFor {
+			t.Errorf("%s: boarded with %s", name, p.InsuranceTier)
+		}
+	}
+}

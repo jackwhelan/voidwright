@@ -800,23 +800,33 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	}
 	home := w.stars[catalog.CoreHomeSystemID]
 	station := w.ensureSystem(home.ID).State.Stations[0]
-	pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
+	pay, lost := insurancePayout(p, w.computeStats(ps).TotalAssetValue), p.HullID
+	covered := policy.CoversDistance(lostIn.DistanceLY)
 	switch {
 	case inCore:
 		w.pushEvent(ps, "warn", fmt.Sprintf("Hull critical in Core (%s). Emergency Core Tow recovered your ship & cargo.", source))
-	case policy.CoversDistance(lostIn.DistanceLY) && (policy.PremiumRate == 0 || p.InsuredFor == 0):
+	case covered && (policy.PremiumRate == 0 || p.InsuredFor == 0):
 		// The free tow, or a policy from when they gave back the whole ship.
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s reprinted your hull & fittings at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, station.Name))
 		p.InsuranceTier = catalog.InsuranceNone
-	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0 && pay == 0:
+	case covered && pay == 0: // only a Vesper without parts, which is not lost
 		loseShip(p)
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! It had no value, so you keep your %s. You are in your %s at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, catalog.Hulls[catalog.HullVesper].Name, station.Name))
-	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0:
+	case covered && p.ClaimWaits[lost] > 0:
+		// Losing ships must not become a trade, so a second one of a kind only gives back the premium.
+		paid := premium(policy, p.InsuredFor)
+		p.InsuranceTier, p.InsuredFor = catalog.InsuranceNone, 0
+		loseShip(p)
+		p.Credits += paid
+		w.recordLedger(ctx, "insurance_refund", moveEntries("npc:insurance", "player:"+ps.ID, "credits", paid))
+		w.pushEvent(ps, "danger", fmt.Sprintf("Ship destroyed in %s (%s)! Insurance already paid for a %s today, so %s gave you back its price of %d cr. You are in your %s at %s. Cargo left in your wreck!",
+			lostIn.Name, source, catalog.Hulls[lost].Name, policy.Name, paid, catalog.Hulls[catalog.HullVesper].Name, station.Name))
+	case covered:
+		p.InsuranceTier, p.InsuredFor, p.ClaimWaits[lost] = catalog.InsuranceNone, 0, catalog.Rules.Insurance.ClaimHours*3600
 		loseShip(p)
 		p.Credits += pay
-		p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec = catalog.InsuranceNone, 0, catalog.Rules.Insurance.ClaimHours*3600
 		w.recordLedger(ctx, "insurance_payout", moveEntries("npc:insurance", "player:"+ps.ID, "credits", pay))
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s paid you %d cr. You are in your %s at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, pay, catalog.Hulls[catalog.HullVesper].Name, station.Name))
@@ -849,12 +859,16 @@ func quoteInsurance(p *catalog.PlayerState, pol catalog.InsurancePolicyDef, valu
 	if pol.PremiumRate == 0 {
 		return 0, 0
 	}
-	premium := func(v int64) int64 { return int64(math.Round(float64(v) * pol.PremiumRate)) }
 	if p.InsuranceTier != pol.ID {
-		return premium(value), value
+		return premium(pol, value), value
 	}
 	insured = max(value, p.InsuredFor)
-	return premium(insured) - premium(p.InsuredFor), insured
+	return premium(pol, insured) - premium(pol, p.InsuredFor), insured
+}
+
+// premium is what cover for a ship value costs.
+func premium(pol catalog.InsurancePolicyDef, value int64) int64 {
+	return int64(math.Round(float64(value) * pol.PremiumRate))
 }
 
 // insurancePayout is a share of the ship's value, up to the value that was insured.
@@ -864,6 +878,7 @@ func insurancePayout(p *catalog.PlayerState, value int64) int64 {
 
 // loseShip permanently removes the ship flown and everything fitted to it. The pilot wakes in the free
 // Vesper, with what is fitted to that. Other ships and spares are kept.
+// A policy goes with its ship, but the Vesper keeps the one it has.
 func loseShip(p *catalog.PlayerState) {
 	ship := p.Flown()
 	if ship.Chassis == catalog.HullVesper {
@@ -874,6 +889,7 @@ func loseShip(p *catalog.PlayerState) {
 		p.Ships = slices.DeleteFunc(p.Ships, func(s catalog.Ship) bool { return s.ID == lost })
 		vesper := p.ShipOf(catalog.HullVesper)
 		p.ShipID, p.Tuning, vesper.Tuning, vesper.Damage = vesper.ID, vesper.Tuning, nil, 0
+		takePolicy(p, vesper)
 		if p.Tuning == nil {
 			p.Tuning = map[string]string{}
 		}
