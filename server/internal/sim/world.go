@@ -828,7 +828,7 @@ func (w *World) colonyDemandLocked() map[string]float64 {
 			if op.Tier != catalog.OutpostTierColony {
 				continue
 			}
-			out[op.SystemID] += d.PerColony + float64(op.HabitatLevel)*d.PerHabitatLevel +
+			out[op.SystemID] += d.PerColony + float64(op.Stage)*d.PerStage +
 				math.Min(1, op.Population/d.PopulationForMax)*d.MaxFromPopulation
 		}
 	}
@@ -1302,34 +1302,30 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 		if !paid && !free {
 			continue
 		}
-		// Radiation and storms cut output unless defense levels or escorts cover them.
-		exposed := max(0, w.stars[op.SystemID].HazardLevel-op.DefenseLevel-escorts[op.SystemID])
-		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) *
-			(1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) * op.Richness * bonus *
-			math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard) * planet.Output(op, d.profile) * share
-		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, r.PrimaryPerSec*rate*dt)
-		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, r.SecondaryPerSec*rate*dt)
+		// Radiation and storms cut output, unless something covers for them.
+		cover := op.DefenseLevel
+		if op.Tier == catalog.OutpostTierColony {
+			cover = op.Works.Hazard
+		}
+		exposed := max(0, w.stars[op.SystemID].HazardLevel-cover-escorts[op.SystemID])
+		weather := math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard)
+		if op.Tier == catalog.OutpostTierColony {
+			w.stepTownLocked(ps, op, d.profile, dt, weather*bonus*share)
+			continue
+		}
+		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) * (1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) *
+			op.Richness * bonus * weather * float64(d.profile.Effects.Output) / 100 * dt / 3600
+		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, digPerHour(op.PrimaryResource)*rate)
+		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, digPerHour(op.SecondaryResource)*r.SecondaryShare*rate)
 		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
 			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*dt)
 		}
-		if op.Tier != catalog.OutpostTierColony {
-			continue
-		}
-		hab := float64(op.HabitatLevel)
-		popCap := planet.PopulationCap(op, d.profile)
-		if op.Population < popCap {
-			op.Population = math.Min(popCap, op.Population+(c.GrowthPerSec+hab*c.GrowthPerHabitatLevelPerSec)*float64(d.profile.Effects.Growth)/100*float64(op.SiteGrowth)/100*planet.MoraleMult(op)*dt)
-		}
-		op.TaxPoolCredits += (op.Population / c.ResidentsPerCreditPerSec) * (1 + hab*c.TaxPerHabitatLevel) *
-			(1 + float64(op.DefenseLevel)*c.TaxPerDefenseLevel) * float64(d.profile.Effects.Wages) / 100 * planet.MoraleMult(op) * dt
-		if op.TaxPoolCredits >= c.TaxPayoutCredits {
-			payout := int64(math.Floor(op.TaxPoolCredits))
-			op.TaxPoolCredits -= float64(payout)
-			ps.Player.Credits += payout
-			ps.StatsTracker.TotalCreditsEarned += payout
-			w.recordLedger(context.Background(), "colony_tax", moveEntries("npc:treasury", "player:"+ps.ID, "credits", payout))
-		}
 	}
+}
+
+// digPerHour is what a new outpost digs of an ore in an hour.
+func digPerHour(rid catalog.ResourceID) float64 {
+	return catalog.At(catalog.Rules.Outpost.DigPerHour, catalog.Resources[rid].Tier)
 }
 
 func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, dt float64) {

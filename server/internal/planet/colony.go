@@ -12,7 +12,7 @@ import (
 
 // InitOutpost sets the part of an outpost's state that depends on where it stands.
 func InitOutpost(op *catalog.OutpostState, p *Profile) {
-	op.BuildPercent, op.SiteOutput, op.SiteGrowth, op.Morale = p.Effects.Build, 100, 100, catalog.Planets.Colony.StartMorale
+	op.BuildPercent, op.SiteGrowth, op.Morale = p.Effects.Build, 100, catalog.Planets.Colony.StartMorale
 }
 
 // CheckSettlement returns why a colony cannot go on a hex, or "".
@@ -40,25 +40,6 @@ func MoraleMult(op *catalog.OutpostState) float64 {
 	return catalog.Planets.Colony.OutputAtZero + op.Morale*catalog.Planets.Colony.OutputPerMorale
 }
 
-// Output is everything about the planet and its people that changes what a mine produces.
-func Output(op *catalog.OutpostState, p *Profile) float64 {
-	base := float64(p.Effects.Output) / 100
-	if op.Tier != catalog.OutpostTierColony {
-		return base * catalog.Planets.Colony.ProbeOutputShare
-	}
-	out := base * float64(op.SiteOutput) / 100 * MoraleMult(op)
-	if op.BoostSec > 0 {
-		out *= 1 + float64(op.BoostPercent)/100
-	}
-	return out
-}
-
-// PopulationCap is higher where the air is good.
-func PopulationCap(op *catalog.OutpostState, p *Profile) float64 {
-	c := catalog.Rules.Colony
-	return math.Round((c.BasePopulation + float64(op.HabitatLevel)*c.PopulationPerHabitatLevel) * float64(50+p.Habitability) / 100)
-}
-
 func eventRng(op *catalog.OutpostState, p *Profile, what string) *prng.SeededRng {
 	return prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:%s:%s:%d", p.Seed, op.ID, what, op.EventCount)))
 }
@@ -68,6 +49,11 @@ func ScheduleEvent(op *catalog.OutpostState, p *Profile) {
 	op.EventCount++
 	minutes := eventRng(op, p, "when").Int(c.EventMinMinutes, c.EventMaxMinutes)
 	op.NextEventSec = float64(minutes * 60 * (100 - p.Risk) / 100)
+}
+
+// RestingMorale is where morale settles by itself.
+func RestingMorale(op *catalog.OutpostState) float64 {
+	return catalog.Planets.Colony.MoraleFloor + op.Works.Morale
 }
 
 // MoraleLoss is how much morale people lose each hour: less where life is comfortable.
@@ -80,8 +66,10 @@ func MoraleLoss(p *Profile) float64 {
 // decided without them.
 func StepColony(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, dt float64) string {
 	c := catalog.Planets.Colony
-	if op.Morale > c.MoraleFloor {
-		op.Morale = math.Max(c.MoraleFloor, op.Morale-MoraleLoss(p)*dt/3600)
+	if rest := RestingMorale(op); op.Morale > rest {
+		op.Morale = math.Max(rest, op.Morale-MoraleLoss(p)*dt/3600)
+	} else {
+		op.Morale = math.Min(rest, op.Morale+catalog.Town.MoraleGainPerHour*dt/3600)
 	}
 	op.BoostSec = math.Max(0, op.BoostSec-dt)
 	if op.Event != nil {
@@ -119,17 +107,27 @@ func EventChoice(op *catalog.OutpostState, choice int) *catalog.EventChoice {
 	return &choices[choice]
 }
 
+// mostOre is the ore a colony has most of.
+func mostOre(op *catalog.OutpostState) (best catalog.ResourceID) {
+	for _, id := range catalog.ResourceOrder {
+		if catalog.Resources[id].Group == "ore" && op.Storage[id] > op.Storage[best] {
+			best = id
+		}
+	}
+	return best
+}
+
 // AnswerEvent acts on a choice. The caller takes its credits; ore comes out of the colony's own storage.
 func AnswerEvent(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, choice int) Result {
 	option := EventChoice(op, choice)
 	if option == nil {
 		return refuse("There is nothing to decide.")
 	}
-	if op.Storage[op.PrimaryResource] < option.Ore {
-		return refuse("The colony needs %d %s in storage for that.", option.Ore, catalog.Resources[op.PrimaryResource].Name)
-	}
-	if option.Ore > 0 {
-		op.Storage[op.PrimaryResource] -= option.Ore
+	if ore := mostOre(op); option.Ore > 0 {
+		if op.Storage[ore] < option.Ore {
+			return refuse("The colony needs %d units of one ore in storage for that.", option.Ore)
+		}
+		op.Storage[ore] -= option.Ore
 	}
 	rng := eventRng(op, p, fmt.Sprintf("answer%d", choice))
 	out := pickWeighted(rng, option.Outcomes, func(o catalog.EventOutcome) int { return o.Weight })

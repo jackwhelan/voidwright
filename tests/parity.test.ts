@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import recorded from '../server/internal/sim/testdata/parity_expected.json';
 import scenario from '../server/internal/sim/testdata/parity_scenario.json';
+import { BUILDINGS, getBuildingCost, getMoveCost, getRefund, getRoadCost, getStageCost } from '../src/sim-core/buildings';
 import { HULL_LIST, MODULE_LIST, RESOURCE_IDS } from '../src/sim-core/catalog';
 import { ensureRareOres, generateGalaxy, starList } from '../src/sim-core/galaxy';
 import { landmarksOf } from '../src/sim-core/landmarks';
@@ -75,7 +76,7 @@ function readTables(seed: number) {
     stats[`${hull.id} armed`] = computeShipStats({ chassis: hull.id, core: {}, mounts: guns.slice(0, hull.mounts), bays: (hull.bays < 5 ? parts.slice(2) : parts).slice(0, hull.bays) }, { auxiliary: 'aux_plating' });
   }
   const upgrades: Record<string, number[]> = {};
-  for (const track of ['extractor', 'refinery', 'defense', 'habitat'] as const) {
+  for (const track of ['extractor', 'refinery', 'defense'] as const) {
     upgrades[track] = Array.from({ length: getOutpostUpgradeMaxLevel(track) }, (_, lvl) => getOutpostUpgradeCost(track, lvl));
   }
   const grids: Record<string, unknown> = {};
@@ -150,6 +151,13 @@ function readTables(seed: number) {
       computeJumpDurationSec(ly, true, true),
     ]),
     deploy: ZONES.map(getOutpostDeployCost),
+    town: {
+      road: getRoadCost(113, 0.85), stage: getStageCost(2, 113, 0.85),
+      ...Object.fromEntries(BUILDINGS.map((def) => [def.id, [1, 2, 3].map((level) => {
+        const { credits, goods } = getBuildingCost(def, level, 113, 0.85);
+        return [credits, Object.values(goods).reduce((sum, n) => sum + n, 0), getMoveCost(def, level, 113, 0.85), getRefund(def, level, 113, 0.85)];
+      })])),
+    },
     found: Array.from({ length: 25 }, (_, n) => getSettlementCost(80 + n * 3, 0.85, n, n * 83)),
     mineable: Object.fromEntries(ZONES.map((z) => [z, RESOURCE_IDS.filter((r) => isResourceMineableInSecurity(r, z))])),
     upgrades,

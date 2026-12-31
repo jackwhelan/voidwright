@@ -62,7 +62,7 @@ func oldWorld(tb testing.TB, pilots int) (*World, []*PlayerSession, *rand.Rand) 
 			pl := planets[rng.Intn(len(planets))]
 			op := catalog.OutpostState{ID: fmt.Sprintf("op-%d", o), PlanetID: pl.ID, PlanetName: pl.Name, SystemID: s.ID, SystemName: s.Name,
 				Tier: catalog.OutpostTierColony, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource, Richness: 1,
-				ExtractorLevel: 2, RefineryLevel: 1, HabitatLevel: 2, DefenseLevel: 1, Population: 300, FuelCapacity: 100,
+				ExtractorLevel: 2, RefineryLevel: 1, DefenseLevel: 1, Population: 300, FuelCapacity: 100,
 				Storage: map[catalog.ResourceID]int{}, StorageCapacity: 5000}
 			planet.InitOutpost(&op, w.planetLocked(pl.ID).profile)
 			ps.Outposts = append(ps.Outposts, op)

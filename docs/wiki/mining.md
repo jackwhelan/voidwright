@@ -103,7 +103,7 @@ You collect data only if it fits in your hold. It takes 0.1 m³ a unit.
 
 ## What each planet produces
 
-Outposts dig up a planet's two ores. The table shows what each class usually has. If the asteroids of a system outside the Core lack one of these, its planets have an ore from the asteroids instead. So Aetherite planets are only found in Aetherite systems.
+Outposts dig up a planet's two ores, and a colony's mines dig its deposits. The table shows what each class usually has. If the asteroids of a system outside the Core lack one of these, its planets have an ore from the asteroids instead. So Aetherite planets are only found in Aetherite systems.
 
 | Planet class | Core | Frontier | Deep Void |
 |---|---|---|---|
@@ -113,7 +113,5 @@ Outposts dig up a planet's two ores. The table shows what each class usually has
 | Gas Dwarf | Deuterium, Ferrite | Helion-3, Deuterium | Helion-3, Aetherite |
 | Iron Core | Ferrite, Silicate | Helion-3, Silicate | Aetherite, Helion-3 |
 | Tidal Arid | Silicate, Deuterium | Helion-3, Silicate | Aetherite, Helion-3 |
-
-An outpost built before ore was spread out this way keeps digging what it did.
 
 The first ore is the main one. **Richness** (85–145%) multiplies both.

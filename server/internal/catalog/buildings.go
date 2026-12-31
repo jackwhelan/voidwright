@@ -1,0 +1,188 @@
+package catalog
+
+import (
+	"fmt"
+	"math"
+)
+
+// StageDef is how far a colony has grown. Each stage gives it more people, places and land.
+type StageDef struct {
+	ID      string             `json:"id"`
+	Name    string             `json:"name"`
+	People  float64            `json:"people"`
+	Places  int                `json:"places"` // buildings beside the Hub
+	Border  int                `json:"border"`
+	Mines   int                `json:"mines"`
+	Credits int64              `json:"credits"` // to reach it
+	Goods   map[ResourceID]int `json:"goods"`
+}
+
+// BuildingDef lists what a building does at each of its levels.
+type BuildingDef struct {
+	ID      string             `json:"id"`
+	Name    string             `json:"name"`
+	Text    string             `json:"text"`
+	Credits int64              `json:"credits"`
+	Goods   map[ResourceID]int `json:"goods"`
+	Power   []int              `json:"power"` // made, or used if below 0
+	Jobs    []int              `json:"jobs"`
+	Homes   []int              `json:"homes"`
+	Storage []float64          `json:"storage"`
+	Data    []float64          `json:"data"` // an hour
+	Morale  []float64          `json:"morale"`
+	Defence []int              `json:"defence"`
+	Hazard  []int              `json:"hazard"`
+	One     bool               `json:"one"` // to a colony
+}
+
+// At is a level's value from one of the lists above, or 0 where a building has none.
+func At[T int | float64](list []T, level int) T {
+	if level < 1 || level > len(list) {
+		return 0
+	}
+	return list[level-1]
+}
+
+type BuildingData struct {
+	Stages       []StageDef `json:"stages"`
+	RoadCredits  int64      `json:"roadCredits"`
+	MoveShare    float64    `json:"moveShare"`
+	RefundShare  float64    `json:"refundShare"`
+	LevelCredits []float64  `json:"levelCredits"`
+	LevelGoods   []int      `json:"levelGoods"`
+	WorkersShare float64    `json:"workersShare"` // of the people
+	MinePerHour  []float64  `json:"minePerHour"`  // for each size of deposit, by how rare the ore is
+	MineLevels   []float64  `json:"mineLevels"`
+	RareMines    int        `json:"rareMines"`
+	// Percent for a mine beside another, and the most from that and from everything together.
+	BesideMine           float64 `json:"besideMine"`
+	MostBeside           float64 `json:"mostBeside"`
+	MostBonus            float64 `json:"mostBonus"`
+	VentPower            float64 `json:"ventPower"`
+	MoraleBesideGreen    float64 `json:"moraleBesideGreen"`
+	MoraleBesideIndustry float64 `json:"moraleBesideIndustry"`
+	MostMorale           float64 `json:"mostMorale"` // buildings add or take this at most
+	WagePer100           float64 `json:"wagePer100"` // credits an hour
+	UpkeepPerLevel       float64 `json:"upkeepPerLevel"`
+	GrowthPerHour        float64 `json:"growthPerHour"`
+	LeastGrowthPerHour   float64 `json:"leastGrowthPerHour"`
+	LeavePerHour         float64 `json:"leavePerHour"` // of those without a home
+	MoraleGainPerHour    float64 `json:"moraleGainPerHour"`
+	// Colonies need Extreme Habitats to become a town in such gravity, or on such a world.
+	HardGravity int           `json:"hardGravity"`
+	HardWorld   string        `json:"hardWorld"`
+	Buildings   []BuildingDef `json:"buildings"`
+}
+
+var (
+	Town          = mustLoad[BuildingData]("buildings.json")
+	BuildingsByID = index(Town.Buildings, func(b BuildingDef) string { return b.ID })
+)
+
+const (
+	BuildingHub    = "hub"
+	BuildingMine   = "mine"
+	BuildingLevels = 3
+)
+
+// Building stands on one hex of a colony. The Hub is not in the list, as every colony has one.
+type Building struct {
+	Hex   int    `json:"hex"`
+	Kind  string `json:"kind"`
+	Level int    `json:"level"`
+}
+
+// ColonyWorks is what a colony's buildings add up to. It is worked out when they change.
+type ColonyWorks struct {
+	Homes     int                    `json:"homes"`
+	Jobs      int                    `json:"jobs"`
+	PowerMade int                    `json:"powerMade"`
+	PowerUsed int                    `json:"powerUsed"`
+	Levels    int                    `json:"levels"`
+	Mines     map[ResourceID]float64 `json:"mines"` // units an hour with everyone at work and nothing else changing it
+	Data      float64                `json:"data"`  // an hour
+	Morale    float64                `json:"morale"`
+	Hazard    int                    `json:"hazard"` // levels cancelled
+}
+
+// BuildingCost is what one level costs. Building is dearer on hard planets, in credits only.
+func BuildingCost(def BuildingDef, level, buildPercent int, costMult float64) (int64, map[ResourceID]int) {
+	goods := make(map[ResourceID]int, len(def.Goods))
+	for id, n := range def.Goods {
+		goods[id] = n * Town.LevelGoods[level-1]
+	}
+	return townCredits(float64(def.Credits)*Town.LevelCredits[level-1], buildPercent, costMult), goods
+}
+
+func townCredits(credits float64, buildPercent int, costMult float64) int64 {
+	return int64(math.Round(credits * float64(buildPercent) * costMult / 100))
+}
+
+// BuildingWorth is what all levels of a building cost in credits before discounts.
+func BuildingWorth(def BuildingDef, level int) (credits float64) {
+	for l := range level {
+		credits += float64(def.Credits) * Town.LevelCredits[l]
+	}
+	return credits
+}
+
+func MoveCost(def BuildingDef, level, buildPercent int, costMult float64) int64 {
+	return int64(math.Round(BuildingWorth(def, level) * Town.MoveShare * float64(buildPercent) * costMult / 100))
+}
+
+// BuildingRefund is the credits that come back for a building.
+func BuildingRefund(def BuildingDef, level, buildPercent int, costMult float64) int64 {
+	return int64(math.Floor(BuildingWorth(def, level) * Town.RefundShare * float64(buildPercent) * costMult / 100))
+}
+
+func RoadCost(buildPercent int, costMult float64) int64 {
+	return townCredits(float64(Town.RoadCredits), buildPercent, costMult)
+}
+
+func StageCost(stage, buildPercent int, costMult float64) int64 {
+	return townCredits(float64(Town.Stages[stage].Credits), buildPercent, costMult)
+}
+
+func validateBuildings() error {
+	d := Town
+	if len(d.Stages) == 0 || len(d.LevelCredits) != BuildingLevels || len(d.LevelGoods) != BuildingLevels || len(d.MineLevels) != BuildingLevels || len(d.MinePerHour) != 3 {
+		return fmt.Errorf("buildings.json is missing a rule")
+	}
+	goods := func(list map[ResourceID]int) error {
+		for id, n := range list {
+			if _, ok := Resources[id]; !ok || n <= 0 {
+				return fmt.Errorf("a building needs a bad amount of %q", id)
+			}
+		}
+		return nil
+	}
+	for i, s := range d.Stages {
+		if s.Name == "" || s.People <= 0 || i > 0 && (s.People <= d.Stages[i-1].People || s.Border < d.Stages[i-1].Border) {
+			return fmt.Errorf("stage %q is incomplete, or smaller than the one before", s.ID)
+		}
+		if err := goods(s.Goods); err != nil {
+			return err
+		}
+	}
+	for _, id := range []string{BuildingHub, BuildingMine} {
+		if _, ok := BuildingsByID[id]; !ok {
+			return fmt.Errorf("building %q is missing", id)
+		}
+	}
+	for _, b := range d.Buildings {
+		levels := BuildingLevels
+		if b.ID == BuildingHub {
+			levels = 1
+		}
+		if b.Name == "" || len(b.Power) != levels {
+			return fmt.Errorf("building %q is incomplete", b.ID)
+		}
+		if err := goods(b.Goods); err != nil {
+			return err
+		}
+	}
+	if Worlds[d.HardWorld].Name == "" {
+		return fmt.Errorf("unknown world %q", d.HardWorld)
+	}
+	return nil
+}

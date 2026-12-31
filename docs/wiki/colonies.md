@@ -1,12 +1,12 @@
 # Outposts and colonies
 
-An **outpost** mines a planet by itself and needs no attention. A **colony** is an outpost with people. It produces more and earns credits, but asks for decisions.
+An **outpost** digs a little by itself and needs no attention. A **colony** is a town that you build on the ground, one hex at a time. It digs much more, and its people sometimes ask you to decide something.
 
 | | Outpost | Colony |
 |---|---|---|
-| Cost | 1,600 cr in the Core, 2,320 elsewhere | [3,800 cr more](#what-more-colonies-cost), changed by the planet |
-| Output | Half | Full, changed by morale and location |
-| Tax | None | Yes |
+| Cost | 1,600 cr in the Core, 2,320 elsewhere | [3,800 cr more](#what-more-colonies-cost), and then what you build |
+| Digs | A little of the planet's two ores | The deposits under its mines |
+| Earns credits | No | A little |
 | Events | None | One every few hours |
 | Upkeep | Your first 2 are free, each further one costs 60 cr an hour | Your first 2 are free, then [administration](#what-more-colonies-cost) |
 | Limit | One for each planet | One for each planet |
@@ -19,44 +19,100 @@ An **outpost** mines a planet by itself and needs no attention. A **colony** is 
 
 Your first two outposts cost nothing to keep. Each further one costs **60 cr an hour**, wherever it is.
 
-A new outpost digs about **153** of its main ore and **63** of its second ore an hour, times richness and the planet's output. Storage holds 240 m³, so it fills in about an hour. Digging stops for an ore once there is no room for it.
+What a new outpost digs depends on how rare the planet's ores are:
+
+| Ore | As the main ore | As the second ore |
+|---|---|---|
+| Ferrite, Silicate, Carbon, Deuterium | 20 an hour | 8 an hour |
+| Titanite, Cobalt, Helion-3 | 5 an hour | 2 an hour |
+| Aetherite, Iridium, Thorium | 1.5 an hour | 0.6 an hour |
+
+Richness and the planet's output change this. Storage holds 240 m³. Digging stops for an ore once there is no room for it.
 
 To empty it, visit and press **Collect Ore**, or send an [AI hauler](fleet.md).
 
 ### Upgrades
 
-You can upgrade from anywhere. Costs vary with the planet, and Surface Engineering cuts them by 15%.
+You can upgrade an outpost from anywhere. Costs vary with the planet, and Surface Engineering cuts them by 15%.
 
 | Upgrade | Each level gives | Price of each level | Levels |
 |---|---|---|---|
-| **Extractor** | +65% output (of the first level), +120 m³ storage | 1,100, 1,750, 2,800 cr | 1 to 4 |
-| **Refinery** | +20% output, makes 24 fuel a minute, stores 120 fuel | 1,400, 2,250, 3,600 cr | 0 to 3 |
-| **Defence** | Cancels 1 hazard level, 14 damage a second to drones, +12% tax | 1,250, 2,000, 3,200 cr | 0 to 3 |
-| **Habitat (colonies)** | +350 people, +25% tax, +80 m³ storage, higher local prices | 3,500, 5,650, 9,000 cr | 1 to 4 |
+| **Extractor** | +30% output (of the first level), +120 m³ storage | 1,100, 1,750, 2,800 cr | 1 to 4 |
+| **Refinery** | +10% output, makes 24 fuel a minute, stores 120 fuel | 1,400, 2,250, 3,600 cr | 0 to 3 |
+| **Defence** | Cancels 1 hazard level, 14 damage a second to drones | 1,250, 2,000, 3,200 cr | 0 to 3 |
 
-**Hazards:** outside the Core, each hazard level cuts output by 15%. Each defence level or [AI escort](fleet.md) in the system cancels one.
+**Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
 ## Founding a colony
 
 You need all of these:
 
-- An outpost on the planet
+- An outpost on the planet. It becomes the colony, and you get half of what its upgrades cost back
 - **Closed-Loop Colony Domes** research
 - A system in the Core, or one with a [jump relay](stations.md#jump-relays) you can use that is joined to Cradle Prime, directly or through other relays. Some near the Core have [one from the start](travel.md#relays-that-are-already-there)
 - A buildable hex that your [rover](planets.md) has explored
 - At least 6 hexes to the nearest colony, yours or anyone else's
 - [Room near Cradle](#what-more-colonies-cost), if you already have a colony there
 
-Open the planet, tap a hex and press **Found colony**. You cannot move it later, so choose well. These count within 2 hexes, even if you have not found them yet:
+Open the planet, tap a hex and press **Found colony**. The **Hub** stands there for good, so choose well. Look for these within 2 hexes, or 3 once it is a Town:
 
-| Nearby | Bonus |
+- **Ore deposits** that you can build on. A mine digs only what is under it, and a deposit of size 3 gives three times as much as one of size 1.
+- **A heat vent**, where a Generator makes half as much power again.
+- **Water**, which makes homes and parks beside it more pleasant. Each hex of water within 2 hexes also gives +6% growth.
+- **Fertile soil**, +12% growth each. Growth stops at 160%.
+- **Room to build.** Nothing can stand on mountains, liquid, lava or storm walls.
+
+The founder sees all the ground the colony may ever build on.
+
+## Building
+
+Fly to the system, then press **Build** in **Empire → Outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs.
+
+- **Goods** come from your hold and your stores in that system. Most buildings need Ferrite Plate, Optical Glass or Circuitry, which you [make](crafting.md) or buy from other pilots.
+- **Everything must touch** the Hub, another building or a road, in one group. A road costs 100 cr and takes no building place.
+- **Power:** you can't build what the colony has no power for. Build a Generator first.
+- **People** fill the jobs. 60 in 100 of them work. If half the jobs are filled, mines and Labs do half their work.
+- **Levels:** tap a building to upgrade it. Level 2 costs 1.6 times as many credits and twice the goods, level 3 costs 2.6 times and three times.
+- **Move** a building for 20% of the credits spent on it. **Remove** it and half of its credits and goods come back.
+
+Credits change with the planet's building cost, and Surface Engineering cuts them by 15%.
+
+| Building | Level 1 costs | Power | Jobs | At level 1 / 2 / 3 |
+|---|---|---|---|---|
+| **Hub** | Comes with the colony | +6 | – | Homes for 100, 300 m³ of storage |
+| **Habitat** | 900 cr, 6 plate, 4 glass | -1 / -2 / -3 | – | Homes for 120 / 270 / 480 |
+| **Generator** | 900 cr, 4 plate, 1 circuitry | +8 / +14 / +20 | – | Half as much again on a heat vent |
+| **Mine** | 1,100 cr, 8 plate | -2 / -3 / -4 | 40 / 90 / 160 | [Digs what is under it](#mines) |
+| **Warehouse** | 700 cr, 8 plate | -1 | 40 / 90 / 160 | 400 / 900 / 1,600 m³ of storage |
+| **Lab** | 1,600 cr, 6 glass, 2 circuitry | -2 / -3 / -4 | 40 / 90 / 160 | 1 / 2 / 3 Survey Data an hour |
+| **Clinic** | 1,200 cr, 4 glass, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | +3 / 5 / 7 morale |
+| **Park** | 600 cr, 4 glass | None | – | +2 / 3 / 4 morale, double beside water or a Habitat |
+| **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones, 42 at most for a colony |
+| **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. One to a colony |
+
+### Mines
+
+A level 1 mine with all its workers digs this much an hour, **for each size of its deposit**. Level 2 gives 1.6 times as much, and level 3 gives 2.2 times.
+
+| Ore | Units |
 |---|---|
-| Ore deposit | +6% output for each size, 1 to 3 |
-| Heat vent | +8% output |
-| Fertile soil | +12% growth |
-| Water | +6% growth |
+| Ferrite, Silicate, Carbon, Deuterium | 12 |
+| Titanite, Cobalt, Helion-3 | 3 |
+| Aetherite, Iridium, Thorium | 1, and only one such mine to a colony |
 
-Each total stops at 160%.
+A mine digs 10% more for each mine beside it. The planet, morale and events together add at most 50%. Hazards cut the output, as for outposts.
+
+### Growing up
+
+| Stage | People | Buildings | Mines | Borders | To reach it |
+|---|---|---|---|---|---|
+| **Camp** | 100 | 4 | 1 | 2 hexes | Found it |
+| **Settlement** | 500 | 10 | 2 | 2 hexes | 2,000 cr |
+| **Town** | 1,500 | 20 | 3 | 3 hexes | 8,000 cr and 20 Hull Frames |
+
+Press **Become a Settlement** or **Become a Town** once the colony is full for its stage. You need homes for that many people first. A Town on a planet with 1.8 g or more, or on a Volcanic World, also needs **Extreme Habitats** research.
+
+**Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 
 ## What more colonies cost
 
@@ -74,7 +130,7 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 | 6th | 7,643 cr | 300 cr |
 | 12th | 17,679 cr | 1,350 cr |
 
-- **From the seventh on, a colony digs half as much ore.** Its taxes are not halved.
+- **From the seventh on, a colony digs half as much ore.** Its wages and research data are not halved.
 - Administration also rises and falls with what the [exchange](trading.md) is paying everyone. Cryo-Catalytic Refining and Precursor Slipstream Matrix each take 15% off.
 - Administration and [outpost](#outposts) upkeep are taken every 10 minutes while you play, and for 8 hours after. **Empire → Outposts** shows what yours cost.
 - **If you can't pay**, the two colonies you founded first and your first two outposts work on. The others stop until you can. You never go into debt, and nothing is lost.
@@ -83,30 +139,34 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 ## Running a colony
 
-**Population** starts at 50 and grows to 250, plus 350 for each habitat level. A comfortable planet raises that by up to half, and a harsh one lowers it by nearly half.
+**People** start at 50. They grow by 4% an hour, and by at least 5, as long as there are homes. The planet, the ground nearby and morale change that. If homes are removed, those without one slowly leave.
 
-**Tax** is about 7 cr an hour for each 100 people, plus 25% for each habitat level and 12% for each defence level. The planet's wages and morale also change it. It goes straight to your wallet.
+**Wages** bring about 4 cr an hour for each 100 people, less 1 cr for each level of its buildings. The planet and morale change them. They go straight to your wallet. A colony is worth having for its ore and data, not for its wages.
 
-**Market:** colonies raise ore prices in their system.
+**Market:** colonies raise ore prices in their system, more so as they grow.
 
 ### Morale
 
-Morale starts at 70 and falls by 0.6 to 1.6 an hour, more slowly on comfortable planets. It stops falling by itself at 40.
+Morale starts at 70 and moves towards a resting point. That is **40, plus what your buildings add**, up to 25 more. It falls by 0.6 to 1.6 an hour, more slowly on comfortable planets, and rises by 2.
 
-| Morale | Output and tax |
+- **Clinics and Parks** raise it.
+- **A Habitat beside a Park or water** adds 2.
+- **A Habitat beside a mine** takes 2 away.
+
+| Morale | Output, growth and wages |
 |---|---|
 | 100 | 120% |
 | 71 | 100% |
 | 40 | 78% |
 | 0 | 50% |
 
-Events are the only way to raise it.
+Events can lift it higher for a while.
 
 ### Events
 
 Every 5 to 10 hours something happens, and you have **12 hours** to choose what to do. Restless planets have events more often. Answer in **Empire → Outposts**, from anywhere.
 
-Spending credits or ore is usually the safe way to raise morale. Free options tend to risk it. If you don't answer, the colony picks for itself and loses 10 morale. All choices and odds are [listed here](sites-and-events.md) (spoilers).
+Spending credits or ore from the colony's storage is usually the safe way to raise morale. Free options tend to risk it. If you don't answer, the colony picks for itself and loses 10 morale. All choices and odds are [listed here](sites-and-events.md) (spoilers).
 
 ## While you are away
 

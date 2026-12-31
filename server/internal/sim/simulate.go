@@ -119,7 +119,7 @@ var (
 			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, lateUpgrades), (*simulation).buyMiner},
 		"builder": {"builder", 1.5, slices.Concat(
 			[]simGoal{mod("mining_t2")}, expeditionKit,
-			[]simGoal{project("outpost_automation"), project("colony_habitats"), project("brokerage"), project("jump_relay_tech"), project("surface_engineering")}), (*simulation).growColonies},
+			[]simGoal{project("outpost_automation"), project("basic_refining"), project("component_assembly"), project("colony_habitats"), project("brokerage"), project("jump_relay_tech"), project("surface_engineering")}), (*simulation).growColonies},
 		"hauler": {"hauler", 2, slices.Concat(
 			[]simGoal{mod("mining_t2"), hull(catalog.HullKestrel)}, expeditionKit, fleetFirst, []simGoal{project("brokerage"), project("automated_freight")}, lateUpgrades), (*simulation).buyHaulRoute},
 		"idle": {"idle owner", 0.33, slices.Concat([]simGoal{mod("mining_t2")}, fleetFirst), (*simulation).buyMiner},
@@ -139,6 +139,7 @@ type simPlayer struct {
 	meridianHours, drive3Hours float64            // playing time when they got each
 	saving                     catalog.ResourceID // the crate they are gathering ore for
 	oreAgain                   float64            // when to look for ore again after finding none
+	wish                       *simWish           // what they build next in a colony
 	goal                       int
 	noneInReach                bool    // no relics left that this ship can get to
 	searchAgain                float64 // when to look for relics again after finding none
@@ -593,8 +594,8 @@ func (s *simulation) surveyTrip(b *simPlayer) bool {
 			}
 			b.ps.Player.X, b.ps.Player.Y = math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
 			s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID})
-			for sector := range catalog.Planets.Rules.SurveyPasses {
-				s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID, "focus": "signals", "sector": sector})
+			for i := range s.w.planetLocked(pl.ID).profile.Passes {
+				s.do(b, "SURVEY_PLANET", map[string]any{"planetId": pl.ID, "focus": []string{"signals", "minerals", "terrain"}[i%3], "sector": i / 3})
 			}
 			b.spend(simApproachSec + simPlayDelay*4 + simExpeditionSec)
 			s.w.addDataLocked(b.ps, catalog.ResourceData, simExpeditionData, "world:sites")
@@ -963,11 +964,18 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 		if settles && op.Tier != catalog.OutpostTierColony && s.settle(b, op) {
 			return true
 		}
-		for _, track := range []catalog.OutpostUpgradeTrack{catalog.UpgradeHabitat, catalog.UpgradeExtractor, catalog.UpgradeDefense, catalog.UpgradeRefinery} {
+		for _, track := range []catalog.OutpostUpgradeTrack{catalog.UpgradeExtractor, catalog.UpgradeDefense, catalog.UpgradeRefinery} {
 			if s.do(b, "UPGRADE_OUTPOST", map[string]any{"outpostId": op.ID, "upgrade": track}) {
 				return true
 			}
 		}
+	}
+	if s.growTown(b) {
+		return true
+	}
+	// More outposts than are free cost more than they dig, so they are only for the next colony.
+	if settles && (b.wish != nil || len(b.ps.Outposts) > b.settled) {
+		return false
 	}
 	return s.deployOutpost(b)
 }
@@ -1024,8 +1032,12 @@ func (s *simulation) settle(b *simPlayer, op *catalog.OutpostState) bool {
 		s.do(b, "END_EXPEDITION", nil)
 		best, value := -1, 0
 		for _, h := range planet.Within(hex, 1, ground.Width, ground.Height) {
-			if out, growth := planet.GroundBonus(ground, h); out+growth > value {
-				best, value = h, out+growth
+			worth := planet.GroundGrowth(ground, h)
+			for _, near := range planet.Within(h, 2, ground.Width, ground.Height) {
+				worth += 20 * ground.Deposits[near].Size
+			}
+			if worth > value {
+				best, value = h, worth
 			}
 		}
 		if s.do(b, "FOUND_SETTLEMENT", map[string]any{"outpostId": op.ID, "hex": best}) {
@@ -1045,6 +1057,9 @@ func (s *simulation) deployOutpost(b *simPlayer) bool {
 		return false
 	}
 	for _, star := range s.placesToBuild(b) {
+		if s.opts.Plan == nil && b.kind.name == "builder" && s.w.roomForColonyLocked(b.ps, star.ID) != "" {
+			continue
+		}
 		for _, pl := range s.w.ensureSystem(star.ID).State.Planets {
 			if slices.ContainsFunc(b.ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID }) {
 				continue
@@ -1075,7 +1090,7 @@ func (s *simulation) buyHaulRoute(b *simPlayer) bool {
 			return s.commission(b, catalog.RoleHauler, op.SystemID, op.PrimaryResource)
 		}
 	}
-	if len(b.ps.Outposts) < 6 {
+	if len(b.ps.Outposts) < catalog.Rules.Outpost.FreeCount {
 		return s.deployOutpost(b)
 	}
 	return s.buyMiner(b)

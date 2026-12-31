@@ -2,12 +2,17 @@
   "rules": {
     "rareWorldOneIn": 12,
     "siteDays": 3,
-    "hexesPerSite": 11,
     "depositPercent": 9,
-    "sizes": [{"maxRadius": 18, "width": 16, "height": 10}, {"maxRadius": 23, "width": 20, "height": 13}, {"maxRadius": 99, "width": 26, "height": 16}],
+    "sizes": [
+      {"name": "Tiny", "maxRadius": 16, "width": 16, "height": 10, "passes": 3, "hexesPerSite": 11},
+      {"name": "Small", "maxRadius": 18.5, "width": 20, "height": 13, "passes": 3, "hexesPerSite": 11},
+      {"name": "Medium", "maxRadius": 22, "width": 26, "height": 16, "passes": 3, "hexesPerSite": 11},
+      {"name": "Large", "maxRadius": 26, "width": 52, "height": 32, "passes": 5, "hexesPerSite": 16},
+      {"name": "Giant", "maxRadius": 99, "width": 78, "height": 48, "passes": 8, "hexesPerSite": 16}
+    ],
+    "regionWidth": 13,
+    "regionHeight": 16,
     "surveyRange": 220,
-    "surveyPasses": 3,
-    "surveySectors": 3,
     "surveyData": 3,
     "traitsKnownAfterHexes": 40
   },
@@ -15,11 +20,8 @@
   "settlement": {
     "minDistance": 6,
     "borderRadius": 2,
-    "depositOutput": 6,
-    "ventOutput": 8,
     "waterGrowth": 6,
     "fertileGrowth": 12,
-    "maxOutput": 160,
     "maxGrowth": 160
   },
   "colony": {
@@ -32,8 +34,7 @@
     "eventMinMinutes": 300,
     "eventMaxMinutes": 600,
     "eventAnswerHours": 12,
-    "ignoredMorale": -10,
-    "probeOutputShare": 0.5
+    "ignoredMorale": -10
   },
   "vault": {
     "width": 13,
@@ -60,6 +61,18 @@
     {"id": "cloud", "char": "c", "name": "Calm cloud", "color": "#8f86a8", "rough": "L", "cost": 1, "buildable": true},
     {"id": "storm", "char": "s", "name": "Storm wall", "color": "#54497a", "rough": "H", "cost": 3, "buildable": false}
   ],
+  "regions": [
+    {"id": "highlands", "name": "Highlands", "text": "Mountains and hills, rich in large deposits.", "land": 60, "high": 260, "liquid": 30, "depositPercent": 16, "largeDeposits": true, "ventPercent": 0, "fertilePercent": 0, "sitePercent": 50},
+    {"id": "lowlands", "name": "Lowlands", "text": "Open ground with good soil and few deposits.", "land": 160, "high": 25, "liquid": 50, "depositPercent": 4, "ventPercent": 0, "fertilePercent": 7, "sitePercent": 50},
+    {"id": "sea", "name": "Sea", "text": "Mostly liquid, with rich coasts.", "land": 60, "high": 40, "liquid": 700, "depositPercent": 9, "ventPercent": 0, "fertilePercent": 3, "sitePercent": 40, "needs": "W"},
+    {"id": "badlands", "name": "Badlands", "text": "Broken ground with many places worth a stop.", "land": 100, "high": 140, "liquid": 40, "depositPercent": 8, "ventPercent": 0, "fertilePercent": 0, "sitePercent": 100},
+    {"id": "rift", "name": "Rift", "text": "Heat rises from deep cracks.", "land": 90, "high": 130, "liquid": 100, "depositPercent": 10, "ventPercent": 10, "fertilePercent": 0, "sitePercent": 60},
+    {"id": "wilds", "name": "Wilds", "text": "Thick growth, and little flat ground.", "land": 110, "high": 100, "liquid": 80, "depositPercent": 5, "ventPercent": 0, "fertilePercent": 5, "sitePercent": 60, "needs": "f", "forest": 400},
+    {"id": "calm_belt", "name": "Calm Belt", "text": "Still air, good to build in.", "land": 200, "high": 30, "liquid": 100, "depositPercent": 5, "ventPercent": 0, "fertilePercent": 0, "sitePercent": 50, "gas": true},
+    {"id": "storm_belt", "name": "Storm Belt", "text": "Storm walls that carry ore up from below.", "land": 50, "high": 220, "liquid": 100, "depositPercent": 13, "largeDeposits": true, "ventPercent": 0, "fertilePercent": 0, "sitePercent": 60, "gas": true},
+    {"id": "deep_well", "name": "Deep Well", "text": "A slow whirl with warm updraughts.", "land": 100, "high": 100, "liquid": 100, "depositPercent": 9, "ventPercent": 9, "fertilePercent": 0, "sitePercent": 90, "gas": true}
+  ],
+  "regionNames": ["Marrow", "Ashen", "Copper", "Silent", "Long", "Broken", "Pale", "Hollow", "Cinder", "Amber", "Widow", "Lantern", "Iron", "Salt", "Crooked", "Morning", "Ghost", "Thorn", "Sunken", "Red", "Drowsy", "Far", "Glass", "Winter"],
   "worlds": [
     {
       "name": "Rocky Barren",
@@ -227,7 +240,7 @@
     {
       "id": "geothermal",
       "name": "Geothermal vents",
-      "text": "Heat vents dot the surface. A colony next to one refines more.",
+      "text": "Heat vents dot the surface. A Generator on one makes half as much power again.",
       "weight": 12,
       "effects": {"output": 100, "growth": 100, "build": 100, "wages": 100},
       "ventPercent": 7,

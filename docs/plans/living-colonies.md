@@ -1,6 +1,6 @@
 # Plan: living colonies
 
-[Back to colonisation](colonisation.md). Steps 4, 5, 7 and 10 of phase 6. **Not built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 4, 5, 7 and 10 of phase 6. **Step 4 is built** ([what differs](colonisation.md#build-order)), and the rest is not. Numbers are proposals, except where marked as decided.
 
 ## What players do
 
@@ -263,7 +263,7 @@ The same rules run in both. In solo, NPC colonies and Cradle are the only trader
 
 ## Small steps
 
-**Step 4, with the new world**
+**Step 4, with the new world (built)**
 
 1. Building data, checks and costs, with tests.
 2. The Hub, Habitat, Generator, Mine, Warehouse and Storm Shield replace upgrade levels.

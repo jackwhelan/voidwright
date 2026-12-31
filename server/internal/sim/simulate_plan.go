@@ -211,8 +211,6 @@ func usePlannedRules() (restore func()) {
 	rules, tree, cycle := catalog.Rules, catalog.ResearchTree, minerCycleSec
 	r := &catalog.Rules
 	r.Map.RelicsPerPlayerWeek = 2
-	r.Outpost.PrimaryPerSec, r.Outpost.SecondaryPerSec = 0.0111, 0.0045
-	r.Outpost.OutputPerExtractorLevel, r.Outpost.OutputPerRefineryLevel = 0.3, 0.1
 	r.Fleet.UpkeepPerShipHour = 60
 	minerCycleSec = 360
 	catalog.ResearchTree = maps.Clone(tree)

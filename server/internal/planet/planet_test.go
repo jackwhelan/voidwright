@@ -35,24 +35,28 @@ func groundOf(p place) *Ground {
 }
 
 func TestEveryPlanetCanBeLandedOnAndSettled(t *testing.T) {
-	worlds, ruins := map[string]bool{}, 0
-	for _, p := range everyPlanet() {
+	worlds, sizes, ruins, all := map[string]bool{}, map[int]int{}, 0, everyPlanet()
+	for _, p := range all {
 		worlds[p.profile.World] = true
+		sizes[p.profile.Width]++
 		if p.star.Security != catalog.SecurityCore && slices.Contains(p.profile.Traits, "ruins") {
 			ruins++
 		}
-		land, build := 0, 0
+		land, build, good := 0, 0, 0
 		s := NewSurface(p.profile, p.planet, p.star.Security)
-		for _, c := range []byte(s.Terrain) {
+		for h, c := range []byte(s.Terrain) {
 			if catalog.TerrainByChar[c].Rough == "L" {
 				land++
 			}
 			if catalog.TerrainByChar[c].Buildable {
 				build++
+				if s.Deposits[h].Size >= 2 {
+					good++
+				}
 			}
 		}
-		if len(s.Terrain) != s.Width*s.Height || land <= 10 || build <= 10 {
-			t.Errorf("%s has %d hexes to land on and %d to build on", p.planet.ID, land, build)
+		if len(s.Terrain) != s.Width*s.Height || land <= 10 || build <= 12 || good == 0 {
+			t.Errorf("%s has %d hexes to land on, %d to build on and %d good deposits", p.planet.ID, land, build, good)
 		}
 	}
 	if len(worlds) != 10 {
@@ -60,6 +64,79 @@ func TestEveryPlanetCanBeLandedOnAndSettled(t *testing.T) {
 	}
 	if ruins <= 20 || ruins >= 140 {
 		t.Errorf("%d vaults outside the Core: they must be rare", ruins)
+	}
+	for _, s := range catalog.Planets.Rules.Sizes {
+		if share := 100 * sizes[s.Width] / len(all); share < 8 || share > 40 {
+			t.Errorf("%d%% of planets are %s", share, s.Name)
+		}
+	}
+}
+
+func giants(n int) []place {
+	out := make([]place, 0, n)
+	kinds := []string{"Rocky Barren", "Silicate Rim", "Cryo-Crust", "Gas Dwarf", "Iron Core", "Tidal Arid", "Precursor World"}
+	for i := range n {
+		pl := catalog.PlanetBody{ID: fmt.Sprint("giant-", i), Classification: kinds[i%len(kinds)], Radius: 27, PrimaryResource: "ferrite", SecondaryResource: "titanite"}
+		out = append(out, place{catalog.StarSystemDef{Security: catalog.SecurityDeepVoid}, pl, NewProfile(uint32(i)*7919+1, pl, catalog.SecurityDeepVoid)})
+	}
+	return out
+}
+
+func TestRegionsDiffer(t *testing.T) {
+	same, pairs := 0, 0
+	kinds := map[string]int{}
+	deposits, hexes := map[string]int{}, map[string]int{}
+	for _, p := range giants(300) {
+		s := NewSurface(p.profile, p.planet, p.star.Security)
+		cols := s.Width / catalog.Planets.Rules.RegionWidth
+		names, size := map[string]bool{}, map[uint8]int{}
+		for _, r := range s.RegionOf {
+			size[r]++
+		}
+		for i, r := range s.Regions {
+			kinds[r.Def.ID]++
+			names[r.Name] = true
+			if size[uint8(i)] < 90 {
+				t.Errorf("%s of %s has %d hexes", r.Name, p.planet.ID, size[uint8(i)])
+			}
+			for _, j := range []int{i - i%cols + (i+1)%cols, i + cols} {
+				if j < len(s.Regions) {
+					pairs++
+					if s.Regions[j].Def == r.Def {
+						same++
+					}
+				}
+			}
+		}
+		if len(s.Regions) != 18 || len(names) != 18 {
+			t.Errorf("%s has %d regions and %d names", p.planet.ID, len(s.Regions), len(names))
+		}
+		for h := range s.Terrain {
+			kind := s.Regions[s.RegionOf[h]].Def.ID
+			hexes[kind]++
+			if s.Deposits[h].Size > 0 {
+				deposits[kind]++
+			}
+		}
+	}
+	if same*3 > pairs {
+		t.Errorf("%d of %d neighbouring regions are the same", same, pairs)
+	}
+	if len(kinds) != len(catalog.Planets.Regions) {
+		t.Errorf("only these kinds of region were made: %v", kinds)
+	}
+	for _, def := range catalog.Planets.Regions {
+		if got := 100 * float64(deposits[def.ID]) / float64(hexes[def.ID]); got < float64(def.DepositPercent)-1 || got > float64(def.DepositPercent)+1 {
+			t.Errorf("%s has deposits on %.1f%% of its hexes, want %d", def.ID, got, def.DepositPercent)
+		}
+	}
+}
+
+func BenchmarkGiant(b *testing.B) {
+	p := giants(1)[0]
+	for b.Loop() {
+		s := NewSurface(p.profile, p.planet, p.star.Security)
+		Sites(p.profile, s, 1)
 	}
 }
 
@@ -142,13 +219,11 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 	if view := View(g, false, nil); strings.Trim(view.Tiles, "LHW") != "" || len(view.Features) != 0 {
 		t.Fatalf("a rough scan shows %q and %v", view.Tiles, view.Features)
 	}
-	for sector := range catalog.Planets.Rules.SurveyPasses {
-		if r := Survey(g, "signals", sector, 0); r.Err != "" {
-			t.Fatal(r.Err)
-		}
+	if r := Survey(g, "signals", 0, 0); r.Err != "" {
+		t.Fatal(r.Err)
 	}
-	if Survey(g, "terrain", 0, 0).Err == "" {
-		t.Fatal("more scans than allowed")
+	if Survey(g, "signals", len(g.Surface.Regions), 0).Err == "" {
+		t.Fatal("scanned a region that is not there")
 	}
 	found := View(g, false, nil).Features
 	if len(found) == 0 {
@@ -158,6 +233,12 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 		if f.Site != "signal" || f.Deposit != nil { // what a site is stays hidden
 			t.Fatalf("a signal scan shows %+v", f)
 		}
+	}
+	for range g.Profile.Passes - 1 {
+		g.Record.Passes = append(g.Record.Passes, "")
+	}
+	if Survey(g, "terrain", 0, 0).Err == "" {
+		t.Fatal("more scans than allowed")
 	}
 	Refresh(g.Record, 1001)
 	if len(g.Record.Passes) != 0 || len(View(g, false, nil).Features) != 0 {

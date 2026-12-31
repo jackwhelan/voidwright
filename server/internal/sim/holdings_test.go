@@ -26,7 +26,7 @@ func addColony(tb testing.TB, w *World, playerID, sysID string) *catalog.Outpost
 		hex := 0
 		op := catalog.OutpostState{ID: fmt.Sprintf("outpost-%d", ps.NextOutpostID), PlanetID: pl.ID, PlanetName: pl.Name, SystemID: sysID,
 			Tier: catalog.OutpostTierColony, Hex: &hex, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
-			Richness: 1, ExtractorLevel: 1, HabitatLevel: 1, Population: 60, Storage: map[catalog.ResourceID]int{}, StorageCapacity: 500}
+			Richness: 1, ExtractorLevel: 1, Population: 60, Storage: map[catalog.ResourceID]int{}, StorageCapacity: 500}
 		ps.NextOutpostID++
 		d := w.planetLocked(pl.ID)
 		planet.InitOutpost(&op, d.profile)
@@ -276,6 +276,9 @@ func TestSurfaceChangesRebuildTheView(t *testing.T) {
 				}
 			}
 			view.Known, view.Tiles, view.Passes, view.Epoch, view.Settlements, view.Rev = string(known), string(tiles), c.Passes, c.Epoch, c.Settlements, c.Rev
+			if len(c.Regions) > 0 {
+				view.Regions, view.RegionOf = c.Regions, c.RegionOf
+			}
 			if ps.Expedition != nil {
 				biggest = max(biggest, len(js))
 			}

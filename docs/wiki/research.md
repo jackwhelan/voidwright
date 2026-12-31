@@ -71,9 +71,10 @@ See [where to find each kind of data](mining.md#research-data).
 | Project | Tier | Gives | Data | Needs first |
 |---|---|---|---|---|
 | **Automated Extraction Rigs** | 1 | Planetary Outposts | 10 Industrial, 10 Survey | – |
-| **Surface Engineering** | 1 | Outpost upgrades and new colonies cost 15% less | 20 Survey | – |
-| **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs |
+| **Surface Engineering** | 1 | Outpost upgrades, colony buildings and new colonies cost 15% less | 20 Survey | – |
+| **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs, Component Assembly |
 | **Hostile Environment Suits** | 2 | Radiation and storms cost rovers half as much power | 60 Survey | Surface Engineering |
+| **Extreme Habitats** | 3 | [Towns](colonies.md#growing-up) on planets with 1.8 g or more, and on Volcanic Worlds | 120 Survey, 40 Industrial | Closed-Loop Colony Domes, Hostile Environment Suits |
 
 ### Commerce
 
@@ -89,7 +90,7 @@ See [where to find each kind of data](mining.md#research-data).
 | If you like… | Research |
 |---|---|
 | Mining | Deposit Analysis, then Autonomous Fleet Cores |
-| Building an empire | Automated Extraction Rigs, then Closed-Loop Colony Domes |
+| Building an empire | Automated Extraction Rigs and Component Assembly, then Closed-Loop Colony Domes |
 | Exploring | Signal Triangulation, then Survey Probes |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
 | Making things | Basic Refining, then Component Assembly |

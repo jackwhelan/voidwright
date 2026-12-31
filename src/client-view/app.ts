@@ -2064,7 +2064,7 @@ export class VoidwrightApp {
       grid: this.empireState.draftGrid,
       cr: Math.floor(snap.player.credits),
       sys: snap.currentSystemId,
-      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.habitatLevel}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
+      op: snap.outposts.map((o) => `${o.id}:${o.tier}:${o.extractorLevel}:${o.refineryLevel}:${o.defenseLevel}:${o.stage}:${o.works?.levels}:${o.roads?.length}:${Math.floor(o.population)}:${Math.floor(o.morale)}:${o.event?.id ?? ''}:${Math.floor((o.event?.secLeft ?? 0) / 60)}:${o.boostSec > 0}:${o.hex ?? ''}:${Object.values(o.storage).join(',')}`),
       st: snap.structures.map((s) => `${s.id}:${Math.round(s.shield)}:${s.storageCapacity}:${getStorageUsed(s.storage)}`),
       res: snap.unlockedResearch,
       rq: this.empireState.tab === 'research' ? researchKey(snap) : null,

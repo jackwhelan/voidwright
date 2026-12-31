@@ -126,6 +126,8 @@ func TestRecordedResults(t *testing.T) {
 		case "goto":
 			ps.CurrentSystemID, ps.Player.DockedStationID = step.SystemID, step.StationID
 			ps.Charted[step.SystemID] = true
+		case "loadShip": // the first of the fleet
+			ps.FleetShips[0].Cargo = step.Cargo
 		case "setCargo":
 			ps.Player.Cargo = step.Cargo
 		case "setHull":
@@ -452,7 +454,7 @@ func parityTables(seed uint32) object {
 	}
 
 	upgrades := object{}
-	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
+	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
 		for lvl := range costs {
 			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl, 100, 1)
@@ -552,6 +554,19 @@ func parityTables(seed uint32) object {
 	for n := range 25 {
 		found = append(found, catalog.SettlementCost(80+n*3, 0.85, n, float64(n*83)))
 	}
+	town := object{"road": catalog.RoadCost(113, 0.85), "stage": catalog.StageCost(2, 113, 0.85)}
+	for _, def := range catalog.Town.Buildings {
+		var costs [][4]int64
+		for level := 1; level <= catalog.BuildingLevels; level++ {
+			credits, goods := catalog.BuildingCost(def, level, 113, 0.85)
+			total := 0
+			for _, n := range goods {
+				total += n
+			}
+			costs = append(costs, [4]int64{credits, int64(total), catalog.MoveCost(def, level, 113, 0.85), catalog.BuildingRefund(def, level, 113, 0.85)})
+		}
+		town[def.ID] = costs
+	}
 	jumps := [][3]int{}
 	for _, ly := range []float64{0, 3, 8.5, 16, 22.7, 30, 41.3, 52.8, 100, 150} {
 		jumps = append(jumps, [3]int{
@@ -612,7 +627,7 @@ func parityTables(seed uint32) object {
 	}
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
-		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "mineable": mineable, "upgrades": upgrades,
+		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "town": town, "mineable": mineable, "upgrades": upgrades,
 		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare,
 	}
 }

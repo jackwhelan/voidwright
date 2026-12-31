@@ -1,0 +1,204 @@
+package sim
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+	"github.com/jackwhelan/voidwright/server/internal/store"
+)
+
+// stepTownLocked runs a colony's buildings and people. mult is what research, hazards and the number
+// of colonies do to what it makes.
+func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *planet.Profile, dt, mult float64) {
+	hours, staffed := dt/3600, planet.Staffed(op)
+	if len(op.Works.Mines) > 0 {
+		dig := planet.OutputBonus(op, p) * staffed * mult * hours
+		if op.MineAccum == nil {
+			op.MineAccum = make(map[catalog.ResourceID]float64)
+		}
+		for rid, perHour := range op.Works.Mines {
+			left := op.MineAccum[rid]
+			stepOutpostExtraction(op, rid, &left, perHour*dig)
+			op.MineAccum[rid] = left
+		}
+	}
+	if op.Works.Data > 0 {
+		stepOutpostExtraction(op, catalog.ResourceData, &op.DataAccum, op.Works.Data*staffed*hours)
+	}
+	planet.StepPeople(op, p, dt)
+	op.TaxPoolCredits += planet.Wages(op, p) * hours
+	if op.TaxPoolCredits >= catalog.Rules.Colony.TaxPayoutCredits {
+		payout := int64(math.Floor(op.TaxPoolCredits))
+		op.TaxPoolCredits -= float64(payout)
+		ps.Player.Credits += payout
+		ps.StatsTracker.TotalCreditsEarned += payout
+		w.recordLedger(context.Background(), "colony_tax", moveEntries("npc:treasury", "player:"+ps.ID, "credits", payout))
+	}
+}
+
+// townCommandLocked changes what stands in a colony. The owner must be in its system, where the goods
+// come out of their hold and stores.
+func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.RawMessage) *CmdError {
+	var c struct {
+		OutpostID string `json:"outpostId"`
+		Kind      string `json:"kind"`
+		Hex       *int   `json:"hex"`
+		To        *int   `json:"to"`
+	}
+	bad := &CmdError{Code: "INVALID_INPUT", Message: "Invalid colony command."}
+	if json.Unmarshal(raw, &c) != nil || command != "ADVANCE_STAGE" && c.Hex == nil || command == "MOVE_BUILDING" && c.To == nil {
+		return bad
+	}
+	op := ps.outpost(c.OutpostID)
+	if op == nil || op.Hex == nil {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Colony not found."}
+	}
+	if op.SystemID != ps.CurrentSystemID {
+		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + op.SystemName + " to build there."}
+	}
+	d := w.planetLocked(op.PlanetID)
+	ground, costMult := w.surfaceLocked(d), ps.effect("buildCost")
+	var others []*catalog.OutpostState
+	w.holdingsOnLocked(op.PlanetID, func(_ *PlayerSession, o *catalog.OutpostState) {
+		if o != op {
+			others = append(others, o)
+		}
+	})
+	// The change is made to a copy, and only kept if everything still works and is paid for.
+	next := *op
+	next.Buildings, next.Roads = slices.Clone(op.Buildings), slices.Clone(op.Roads)
+	var credits int64 // what it costs, or gives back if below 0
+	var goods map[catalog.ResourceID]int
+	reason, said := "colony_building", ""
+	building := func() (*catalog.Building, catalog.BuildingDef) {
+		b := planet.BuildingAt(&next, *c.Hex)
+		if b == nil {
+			return nil, catalog.BuildingDef{}
+		}
+		return b, catalog.BuildingsByID[b.Kind]
+	}
+
+	switch command {
+	case "PLACE_BUILDING":
+		def, ok := catalog.BuildingsByID[c.Kind]
+		if !ok || c.Kind == catalog.BuildingHub {
+			return bad
+		}
+		if why := planet.CheckSpot(op, ground, others, *c.Hex); why != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: why}
+		}
+		next.Buildings = append(next.Buildings, catalog.Building{Hex: *c.Hex, Kind: c.Kind, Level: 1})
+		credits, goods = catalog.BuildingCost(def, 1, op.BuildPercent, costMult)
+		said = def.Name + " built."
+	case "BUILD_ROAD":
+		if why := planet.CheckSpot(op, ground, others, *c.Hex); why != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: why}
+		}
+		next.Roads = append(next.Roads, *c.Hex)
+		credits = catalog.RoadCost(op.BuildPercent, costMult)
+	case "UPGRADE_BUILDING":
+		b, def := building()
+		if b == nil || b.Level >= catalog.BuildingLevels {
+			return &CmdError{Code: "INVALID_INPUT", Message: "There is nothing to upgrade there."}
+		}
+		b.Level++
+		credits, goods = catalog.BuildingCost(def, b.Level, op.BuildPercent, costMult)
+		said = fmt.Sprintf("%s is now level %d.", def.Name, b.Level)
+	case "MOVE_BUILDING":
+		b, def := building()
+		if b == nil {
+			return bad
+		}
+		if why := planet.CheckSpot(op, ground, others, *c.To); why != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: why}
+		}
+		b.Hex = *c.To
+		credits = catalog.MoveCost(def, b.Level, op.BuildPercent, costMult)
+		said = def.Name + " moved."
+	case "REMOVE_BUILDING":
+		if at := slices.Index(next.Roads, *c.Hex); at >= 0 {
+			next.Roads = slices.Delete(next.Roads, at, at+1)
+			break
+		}
+		b, def := building()
+		if b == nil {
+			return bad
+		}
+		goods = make(map[catalog.ResourceID]int)
+		for rid, n := range def.Goods {
+			total := 0
+			for level := range b.Level {
+				total += n * catalog.Town.LevelGoods[level]
+			}
+			goods[rid] = -int(float64(total) * catalog.Town.RefundShare)
+		}
+		credits = -catalog.BuildingRefund(def, b.Level, op.BuildPercent, costMult)
+		reason, said = "colony_removal", def.Name+" removed. Half of what it cost is back, and the goods are in your warehouse here."
+		next.Buildings = slices.DeleteFunc(next.Buildings, func(o catalog.Building) bool { return o.Hex == *c.Hex })
+	case "ADVANCE_STAGE":
+		if why := planet.CheckStage(op, d.profile, hasResearch(ps, catalog.ResearchExtremeHabitats)); why != "" {
+			return &CmdError{Code: "FORBIDDEN", Message: why}
+		}
+		next.Stage++
+		credits, goods = catalog.StageCost(next.Stage, op.BuildPercent, costMult), maps.Clone(catalog.Town.Stages[next.Stage].Goods)
+		reason, said = "colony_stage", op.PlanetName+" is now a "+catalog.Town.Stages[next.Stage].Name+"."
+	}
+	if why := planet.TryTown(&next, ground); why != "" {
+		return &CmdError{Code: "FORBIDDEN", Message: why}
+	}
+	if ps.Player.Credits < credits {
+		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("That costs %d cr.", credits)}
+	}
+	for _, rid := range catalog.ResourceOrder {
+		if n := goods[rid] - w.pooledLocked(ps, rid, true); goods[rid] > 0 && n > 0 {
+			return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("That needs %d more %s in your hold or stores here.", n, catalog.Resources[rid].Name)}
+		}
+	}
+
+	ps.Player.Credits -= credits
+	var entries []store.LedgerEntry
+	if credits > 0 {
+		entries = moveEntries("player:"+ps.ID, "npc:treasury", "credits", credits)
+	} else if credits < 0 {
+		entries = moveEntries("npc:treasury", "player:"+ps.ID, "credits", -credits)
+	}
+	if command == "REMOVE_BUILDING" {
+		for _, rid := range slices.Sorted(maps.Keys(goods)) {
+			if n := -goods[rid]; n > 0 {
+				ps.addToWarehouse(op.SystemID, rid, n)
+				entries = append(entries, moveEntries("npc:treasury", "player:"+ps.ID, string(rid), int64(n))...)
+			}
+		}
+	} else if len(goods) > 0 {
+		entries = append(entries, w.consumePooledLocked(ps, goods, true, "npc:treasury")...)
+	}
+	if len(entries) > 0 {
+		w.recordLedger(context.Background(), reason, entries)
+	}
+	// Not the whole copy: paying may have taken goods out of the colony's own store.
+	op.Buildings, op.Roads, op.Stage = next.Buildings, next.Roads, next.Stage
+	planet.Rebuild(op, ground)
+	if command == "ADVANCE_STAGE" {
+		w.nudgeMarketTowardDemandLocked(op.SystemID)
+	}
+	if said != "" {
+		w.pushEvent(ps, "success", said)
+	}
+	w.sendGroundLocked(op.PlanetID)
+	return nil
+}
+
+// sendGroundLocked shows everyone looking at a planet what changed there.
+func (w *World) sendGroundLocked(planetID string) {
+	for _, ps := range w.players {
+		if ps.ViewedPlanet == planetID {
+			w.sendSurfaceLocked(ps)
+		}
+	}
+}

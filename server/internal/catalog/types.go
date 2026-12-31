@@ -88,7 +88,6 @@ type OutpostUpgradeTrack string
 const (
 	UpgradeExtractor OutpostUpgradeTrack = "extractor"
 	UpgradeRefinery  OutpostUpgradeTrack = "refinery"
-	UpgradeHabitat   OutpostUpgradeTrack = "habitat"
 	UpgradeDefense   OutpostUpgradeTrack = "defense"
 )
 
@@ -115,6 +114,7 @@ const (
 	ResearchJumpRelayTech      ResearchID = "jump_relay_tech"
 	ResearchFleetAI            ResearchID = "fleet_ai"
 	ResearchColonyHabitats     ResearchID = "colony_habitats"
+	ResearchExtremeHabitats    ResearchID = "extreme_habitats"
 	ResearchDeepRefining       ResearchID = "deep_refining"
 	ResearchPrecursorOverdrive ResearchID = "precursor_overdrive"
 	ResearchPatrolEscorts      ResearchID = "patrol_escorts"
@@ -808,38 +808,42 @@ type HoldingCosts struct {
 }
 
 type OutpostState struct {
-	ID                    string             `json:"id"`
-	PlanetID              string             `json:"planetId"`
-	PlanetName            string             `json:"planetName"`
-	SystemID              string             `json:"systemId"`
-	SystemName            string             `json:"systemName"`
-	Tier                  OutpostTier        `json:"tier"`
-	PrimaryResource       ResourceID         `json:"primaryResource"`
-	SecondaryResource     ResourceID         `json:"secondaryResource"`
-	Richness              float64            `json:"richness"`
-	ExtractorLevel        int                `json:"extractorLevel"`
-	RefineryLevel         int                `json:"refineryLevel"`
-	HabitatLevel          int                `json:"habitatLevel"`
-	DefenseLevel          int                `json:"defenseLevel"`
-	Population            float64            `json:"population"`
-	FuelStock             float64            `json:"fuelStock"`
-	FuelCapacity          float64            `json:"fuelCapacity"`
-	Storage               map[ResourceID]int `json:"storage"`
-	StorageCapacity       float64            `json:"storageCapacity"`
-	ExtractAccumPrimary   float64            `json:"extractAccumPrimary"`
-	ExtractAccumSecondary float64            `json:"extractAccumSecondary"`
-	TaxPoolCredits        float64            `json:"taxPoolCredits"`
-	BuildPercent          int                `json:"buildPercent"`  // what building costs here
-	Hex                   *int               `json:"hex,omitempty"` // where a colony was founded
-	SiteOutput            int                `json:"siteOutput"`    // percent, from the ground inside its borders
-	SiteGrowth            int                `json:"siteGrowth"`
-	Founded               int                `json:"founded,omitempty"` // when it became a colony, among those of its owner
-	Morale                float64            `json:"morale"`            // 0..100
-	BoostPercent          int                `json:"boostPercent"`      // a temporary change in output
-	BoostSec              float64            `json:"boostSec"`
-	EventCount            int                `json:"eventCount"`
-	NextEventSec          float64            `json:"nextEventSec"`
-	Event                 *ColonyEvent       `json:"event,omitempty"` // waiting for the owner's decision
+	ID                    string                 `json:"id"`
+	PlanetID              string                 `json:"planetId"`
+	PlanetName            string                 `json:"planetName"`
+	SystemID              string                 `json:"systemId"`
+	SystemName            string                 `json:"systemName"`
+	Tier                  OutpostTier            `json:"tier"`
+	PrimaryResource       ResourceID             `json:"primaryResource"`
+	SecondaryResource     ResourceID             `json:"secondaryResource"`
+	Richness              float64                `json:"richness"`
+	ExtractorLevel        int                    `json:"extractorLevel"`
+	RefineryLevel         int                    `json:"refineryLevel"`
+	Stage                 int                    `json:"stage"`               // of a colony: camp, settlement, town
+	Buildings             []Building             `json:"buildings,omitempty"` // of a colony, beside its Hub
+	Roads                 []int                  `json:"roads,omitempty"`
+	Works                 ColonyWorks            `json:"works"`
+	DataAccum             float64                `json:"dataAccum,omitempty"`
+	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
+	DefenseLevel          int                    `json:"defenseLevel"`
+	Population            float64                `json:"population"`
+	FuelStock             float64                `json:"fuelStock"`
+	FuelCapacity          float64                `json:"fuelCapacity"`
+	Storage               map[ResourceID]int     `json:"storage"`
+	StorageCapacity       float64                `json:"storageCapacity"`
+	ExtractAccumPrimary   float64                `json:"extractAccumPrimary"`
+	ExtractAccumSecondary float64                `json:"extractAccumSecondary"`
+	TaxPoolCredits        float64                `json:"taxPoolCredits"`
+	BuildPercent          int                    `json:"buildPercent"`      // what building costs here
+	Hex                   *int                   `json:"hex,omitempty"`     // where a colony was founded
+	SiteGrowth            int                    `json:"siteGrowth"`        // percent, from the ground around it
+	Founded               int                    `json:"founded,omitempty"` // when it became a colony, among those of its owner
+	Morale                float64                `json:"morale"`            // 0..100
+	BoostPercent          int                    `json:"boostPercent"`      // a temporary change in output
+	BoostSec              float64                `json:"boostSec"`
+	EventCount            int                    `json:"eventCount"`
+	NextEventSec          float64                `json:"nextEventSec"`
+	Event                 *ColonyEvent           `json:"event,omitempty"` // waiting for the owner's decision
 }
 
 type ModularStructure struct {

@@ -1,0 +1,97 @@
+/** What the build screen shows before you build. The rules are in server/internal/planet/town.go. */
+import data from '../../server/internal/catalog/data/buildings.json';
+import { RESOURCES } from './catalog';
+import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
+import type { SurfaceView } from './expedition';
+import type { Building, OutpostState, ResourceId } from './types';
+
+type Goods = Partial<Record<ResourceId, number>>;
+
+export interface BuildingDef {
+  id: string;
+  name: string;
+  text: string;
+  credits: number;
+  goods?: Goods;
+  power: number[]; // made, or used if below 0
+  jobs?: number[];
+  homes?: number[];
+  storage?: number[];
+  data?: number[];
+  morale?: number[];
+  defence?: number[];
+  hazard?: number[];
+  one?: boolean;
+}
+
+export const TOWN = data;
+export const BUILDINGS = data.buildings as BuildingDef[];
+export const BUILDINGS_BY_ID = Object.fromEntries(BUILDINGS.map((b) => [b.id, b])) as Record<string, BuildingDef>;
+export const MAX_LEVEL = data.levelCredits.length;
+
+const credits = (n: number, buildPercent: number, costMult: number) => Math.round((n * buildPercent * costMult) / 100);
+
+/** What one level of a building costs. */
+export function getBuildingCost(def: BuildingDef, level: number, buildPercent: number, costMult: number): { credits: number; goods: Goods } {
+  const goods = Object.fromEntries(Object.entries(def.goods ?? {}).map(([id, n]) => [id, n * data.levelGoods[level - 1]]));
+  return { credits: credits(def.credits * data.levelCredits[level - 1], buildPercent, costMult), goods };
+}
+
+const worth = (def: BuildingDef, level: number) => data.levelCredits.slice(0, level).reduce((sum, l) => sum + def.credits * l, 0);
+
+export const getMoveCost = (def: BuildingDef, level: number, buildPercent: number, costMult: number) =>
+  Math.round((worth(def, level) * data.moveShare * buildPercent * costMult) / 100);
+
+/** The credits that come back for a building. */
+export const getRefund = (def: BuildingDef, level: number, buildPercent: number, costMult: number) =>
+  Math.floor((worth(def, level) * data.refundShare * buildPercent * costMult) / 100);
+
+export const getRoadCost = (buildPercent: number, costMult: number) => credits(data.roadCredits, buildPercent, costMult);
+export const getStageCost = (stage: number, buildPercent: number, costMult: number) => credits(data.stages[stage].credits, buildPercent, costMult);
+
+export const buildingAt = (op: Pick<OutpostState, 'buildings'>, hex: number): Building | undefined => op.buildings?.find((b) => b.hex === hex);
+
+/** The hexes of a colony that nothing stands on and that belong to it, whether or not a building there would touch the others. */
+export function freeSpots(op: OutpostState, v: SurfaceView): Set<number> {
+  const out = new Set<number>();
+  if (op.hex === undefined || !op.works) return out;
+  const others = v.settlements.filter((s) => s.hex !== op.hex);
+  const taken = new Set(v.settlements.flatMap((s) => [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? [])]));
+  for (const hex of hexesWithin(op.hex, data.stages[op.stage ?? 0].border, v.width, v.height)) {
+    if (taken.has(hex) || !TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') continue;
+    const mine = hexDistance(op.hex, hex, v.width);
+    if (others.every((s) => hexDistance(s.hex, hex, v.width) >= mine)) out.add(hex);
+  }
+  return out;
+}
+
+/** What a building makes of power, or uses if below 0, on this ground. */
+export function getPower(def: BuildingDef, level: number, onVent: boolean): number {
+  const power = def.power[level - 1] ?? 0;
+  return power > 0 && onVent ? power + Math.floor(power * data.ventPower) : power;
+}
+
+/** Why a colony's buildings would not work together with these buildings and roads, or ''. As TryTown on the server. */
+export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[], roads: number[]): string {
+  const stage = data.stages[op.stage ?? 0];
+  if (buildings.length > stage.places) return `a ${stage.name} has room for ${stage.places} buildings`;
+  const mines = buildings.filter((b) => b.kind === 'mine');
+  if (mines.some((b) => !v.features[b.hex]?.deposit)) return 'a mine needs a deposit under it';
+  if (mines.length > stage.mines) return `a ${stage.name} can have ${stage.mines === 1 ? 'one mine' : `${stage.mines} mines`}`;
+  if (mines.filter((b) => RESOURCES[v.features[b.hex]!.deposit!.resourceId].tier === 3).length > data.rareMines) return 'only one mine of rare ore to a colony';
+  if (buildings.some((b, i) => BUILDINGS_BY_ID[b.kind]?.one && buildings.findIndex((o) => o.kind === b.kind) !== i)) return 'one to a colony';
+  const loose = new Set([...buildings.map((b) => b.hex), ...roads]);
+  for (const next = [op.hex!]; next.length; ) {
+    for (const h of hexNeighbors(next.pop()!, v.width, v.height)) if (loose.delete(h)) next.push(h);
+  }
+  if (loose.size) return 'some buildings would not be joined to the Hub';
+  const power = buildings.reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent)));
+  return power < 0 ? 'not enough power' : '';
+}
+
+/** Why a colony on this planet cannot become a town yet. */
+export const needsHardening = (planet: { gravity?: number; world?: string } | undefined) =>
+  (planet?.gravity ?? 0) >= data.hardGravity || planet?.world === data.hardWorld;
+
+/** The share of jobs that people fill, from 0 to 1. */
+export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);

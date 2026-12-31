@@ -714,7 +714,27 @@ export interface SystemDelta {
 }
 
 export type OutpostTier = 'outpost' | 'colony';
-export type OutpostUpgradeTrack = 'extractor' | 'refinery' | 'habitat' | 'defense';
+export type OutpostUpgradeTrack = 'extractor' | 'refinery' | 'defense';
+
+/** Stands on one hex of a colony. The Hub is not in the list, as every colony has one. */
+export interface Building {
+  hex: number;
+  kind: string;
+  level: number;
+}
+
+/** What a colony's buildings add up to. */
+export interface ColonyWorks {
+  homes: number;
+  jobs: number;
+  powerMade: number;
+  powerUsed: number;
+  levels: number;
+  mines: Partial<Record<ResourceId, number>> | null; // units an hour with everyone at work
+  data: number;
+  morale: number;
+  hazard: number;
+}
 
 export interface OutpostState {
   id: string;
@@ -728,7 +748,6 @@ export interface OutpostState {
   richness: number;
   extractorLevel: number; // 1..4
   refineryLevel: number; // 0..3 (generates fuel depot & boosts extraction)
-  habitatLevel: number; // 0..4 (Living Colony population cap & tax income)
   defenseLevel: number; // 0..3
   population: number; // Grows in Living Colonies
   fuelStock: number;
@@ -740,8 +759,11 @@ export interface OutpostState {
   taxPoolCredits: number;
   buildPercent: number; // what building costs here
   hex?: number; // where a colony was founded
-  siteOutput: number; // percent, from the ground inside its borders
-  siteGrowth: number;
+  siteGrowth: number; // percent, from the ground around it
+  stage?: number; // of a colony: camp, settlement, town
+  buildings?: Building[];
+  roads?: number[];
+  works?: ColonyWorks; // a server from before buildings sends none
   morale: number; // 0..100
   boostPercent: number; // a temporary change in output
   boostSec: number;
@@ -847,6 +869,7 @@ export type ResearchId =
   | 'outpost_automation'
   | 'surface_engineering'
   | 'colony_habitats'
+  | 'extreme_habitats'
   | 'hostile_suits'
   | 'brokerage'
   | 'jump_relay_tech'
@@ -1245,6 +1268,10 @@ export type SimCommand =
   | { type: 'DEPLOY_OUTPOST'; planetId: string }
   | { type: 'UPGRADE_OUTPOST'; outpostId: string; upgrade: OutpostUpgradeTrack }
   | { type: 'FOUND_SETTLEMENT'; outpostId: string; hex: number }
+  | { type: 'PLACE_BUILDING'; outpostId: string; kind: string; hex: number }
+  | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
+  | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
+  | { type: 'ADVANCE_STAGE'; outpostId: string }
   | { type: 'RESOLVE_COLONY_EVENT'; outpostId: string; choice: number }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }

@@ -15,7 +15,7 @@ import (
 
 // MapVersion is the version of the map this code makes. Raise it, here and in galaxy.ts, with any
 // change to what is generated: clients that would make a different map are sent the stars instead.
-const MapVersion = 2
+const MapVersion = 3
 
 const (
 	regionSalt int32 = 40427

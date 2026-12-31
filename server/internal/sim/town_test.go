@@ -1,0 +1,221 @@
+package sim
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+)
+
+// town founds a colony on open ground, with a deposit two hexes away, for a pilot with plenty of everything.
+func town(t *testing.T) (*World, *PlayerSession, *catalog.OutpostState, *planet.Surface) {
+	w, ps := holder(t, 1, 0)
+	op := &ps.Outposts[0]
+	s := w.surfaceLocked(w.planetLocked(op.PlanetID))
+	for hex := range s.Terrain {
+		clear := true
+		for _, h := range planet.Within(hex, 2, s.Width, s.Height) {
+			_, deposit := s.Deposits[h]
+			clear = clear && catalog.TerrainByChar[s.Terrain[h]].Buildable && !deposit
+		}
+		if row := hex / s.Width; clear && row > 3 && row < s.Height-4 {
+			op.Hex = &hex
+			break
+		}
+	}
+	if op.Hex == nil {
+		t.Fatal("no open ground")
+	}
+	s.Deposits[*op.Hex+2] = catalog.Deposit{ResourceID: ferrite, Size: 2}
+	op.SiteGrowth, op.StorageCapacity = 100, 300
+	planet.Rebuild(op, s)
+	ps.Player.Credits = 1e6
+	stock(ps)
+	return w, ps, op, s
+}
+
+func stock(ps *PlayerSession) {
+	ps.Warehouses[catalog.CoreHomeSystemID] = map[catalog.ResourceID]int{"plate": 500, "glass": 500, "circuitry": 100, "hull_frame": 20}
+}
+
+func orderTown(w *World, kind string, hex int, more string) error {
+	if err := w.Dispatch("p", fmt.Appendf(nil, `{"type":%q,"outpostId":"outpost-1","hex":%d%s}`, kind, hex, more)); err != nil {
+		return err
+	}
+	return nil
+}
+
+func TestTownRules(t *testing.T) {
+	w, ps, op, s := town(t)
+	hub := *op.Hex
+	place := func(hex int, kind string) error {
+		return orderTown(w, "PLACE_BUILDING", hex, fmt.Sprintf(`,"kind":%q`, kind))
+	}
+	refused := func(err error, says string) {
+		t.Helper()
+		if err == nil || !strings.Contains(err.Error(), says) {
+			t.Fatalf("got %v, want a refusal with %q", err, says)
+		}
+	}
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	refused(place(hub+3, "habitat"), "outside your borders")
+	refused(place(hub+2, "mine"), "must touch")
+	refused(place(hub+1, "mine"), "needs a deposit")
+	refused(place(hub, "habitat"), "stands there")
+	refused(place(hub+1, "hub"), "Invalid")
+	must(orderTown(w, "BUILD_ROAD", hub+1, ""))
+	must(place(hub+2, "mine"))
+	refused(orderTown(w, "REMOVE_BUILDING", hub+1, ""), "must touch")
+	must(place(hub-1, "lab"))
+	must(place(hub-2, "lab")) // 6 of 6 power
+	refused(place(hub+1-s.Width, "habitat"), "Not enough power")
+	if op.Works.Mines[ferrite] != 24 || op.Works.Data != 2 || op.Works.Jobs != 120 {
+		t.Fatalf("it works out as %+v", op.Works)
+	}
+	op.Population = 99
+	refused(orderTown(w, "ADVANCE_STAGE", 0, ""), "100 people")
+	op.Population = 100
+	must(orderTown(w, "ADVANCE_STAGE", 0, ""))
+	if op.Stage != 1 {
+		t.Fatalf("stage %d", op.Stage)
+	}
+
+	// People at work: 60 for 120 jobs, so everything runs at half speed.
+	op.Morale, op.NextEventSec = 50, 1e9
+	before := planet.OutputBonus(op, w.planetLocked(op.PlanetID).profile) * planet.Staffed(op) * 24
+	op.Storage = map[catalog.ResourceID]int{}
+	for range 60 {
+		w.stepPilotMacroLocked(ps, 60, 0, 0)
+	}
+	if got := float64(op.Storage[ferrite]); math.Abs(got-before) > 1.5 || got == 0 {
+		t.Errorf("an hour dug %v, want about %v", got, before)
+	}
+	if op.Storage[catalog.ResourceData] != 1 {
+		t.Errorf("an hour made %d Survey Data", op.Storage[catalog.ResourceData])
+	}
+}
+
+// Building and pulling down again never pays, in credits or in goods.
+func TestTownRefundsLoseMoney(t *testing.T) {
+	w, ps, op, _ := town(t)
+	hub := *op.Hex
+	for _, def := range catalog.Town.Buildings {
+		if def.ID == catalog.BuildingHub || def.ID == catalog.BuildingMine {
+			continue
+		}
+		stock(ps)
+		op.Works.PowerMade = 100
+		credits, goods := ps.Player.Credits, ps.Warehouses[catalog.CoreHomeSystemID]["glass"]+ps.Warehouses[catalog.CoreHomeSystemID]["plate"]
+		if err := orderTown(w, "PLACE_BUILDING", hub+1, fmt.Sprintf(`,"kind":%q`, def.ID)); err != nil {
+			t.Fatalf("%s: %v", def.ID, err)
+		}
+		_ = orderTown(w, "UPGRADE_BUILDING", hub+1, "")
+		if err := orderTown(w, "MOVE_BUILDING", hub+1, fmt.Sprintf(`,"to":%d`, hub-1)); err != nil {
+			t.Fatalf("%s: %v", def.ID, err)
+		}
+		if err := orderTown(w, "REMOVE_BUILDING", hub-1, ""); err != nil {
+			t.Fatalf("%s: %v", def.ID, err)
+		}
+		if ps.Player.Credits >= credits || ps.Warehouses[catalog.CoreHomeSystemID]["glass"]+ps.Warehouses[catalog.CoreHomeSystemID]["plate"] >= goods {
+			t.Errorf("%s came back in full", def.ID)
+		}
+	}
+	if len(op.Buildings) != 0 || op.Works.Levels != 0 {
+		t.Errorf("left over: %+v", op.Buildings)
+	}
+}
+
+// What cannot be paid for changes nothing.
+func TestTownCosts(t *testing.T) {
+	w, ps, op, _ := town(t)
+	at := fmt.Sprintf(`,"kind":"habitat"`)
+	ps.Player.Credits = 10
+	if orderTown(w, "PLACE_BUILDING", *op.Hex+1, at) == nil || len(op.Buildings) != 0 {
+		t.Fatal("built without credits")
+	}
+	ps.Player.Credits, ps.Warehouses[catalog.CoreHomeSystemID] = 1e6, nil
+	if orderTown(w, "PLACE_BUILDING", *op.Hex+1, at) == nil || len(op.Buildings) != 0 || ps.Player.Credits != 1e6 {
+		t.Fatal("built without goods")
+	}
+	stock(ps)
+	ps.CurrentSystemID = "core-1"
+	if orderTown(w, "PLACE_BUILDING", *op.Hex+1, at) == nil {
+		t.Fatal("built from another system")
+	}
+}
+
+// Land between two colonies belongs to the nearer Hub.
+func TestTownBorders(t *testing.T) {
+	w, _, op, s := town(t)
+	if _, err := w.RegisterNewPlayer("q", "Other"); err != nil {
+		t.Fatal(err)
+	}
+	hub := *op.Hex + 3
+	w.players["q"].Outposts = []catalog.OutpostState{{ID: "outpost-1", PlanetID: op.PlanetID, SystemID: op.SystemID, Tier: catalog.OutpostTierColony, Hex: &hub}}
+	w.settleLocked(op.PlanetID, w.players["q"])
+	others := []*catalog.OutpostState{&w.players["q"].Outposts[0]}
+	if why := planet.CheckSpot(op, s, others, *op.Hex+2); !strings.Contains(why, "next door") {
+		t.Errorf("their side: %q", why)
+	}
+	if why := planet.CheckSpot(op, s, others, *op.Hex+1); why != "" {
+		t.Errorf("our side: %q", why)
+	}
+	if err := orderTown(w, "BUILD_ROAD", *op.Hex+2, ""); err == nil {
+		t.Error("built on their side")
+	}
+}
+
+func TestHardWorldsNeedResearch(t *testing.T) {
+	op := &catalog.OutpostState{Stage: 1, Population: 500}
+	if why := planet.CheckStage(op, &planet.Profile{Gravity: 200}, false); !strings.Contains(why, "Extreme Habitats") {
+		t.Errorf("without it: %q", why)
+	}
+	if why := planet.CheckStage(op, &planet.Profile{Gravity: 200}, true); why != "" {
+		t.Errorf("with it: %q", why)
+	}
+	op.Stage = 0
+	if why := planet.CheckStage(op, &planet.Profile{Gravity: 200}, false); why != "" {
+		t.Errorf("a camp: %q", why)
+	}
+}
+
+// A camp that is looked after fills a town of 1,500 within days, long before it could be a city.
+func TestTownGrowsInDays(t *testing.T) {
+	op := &catalog.OutpostState{Tier: catalog.OutpostTierColony, Population: catalog.Rules.Colony.StartPopulation, Morale: 60, SiteGrowth: 100}
+	op.Works.Homes = 2000
+	p := &planet.Profile{}
+	p.Effects.Growth, p.Effects.Output, p.Effects.Wages = 100, 100, 100
+	hours := 0
+	for ; op.Population < 1499 && hours < 1000; hours++ {
+		planet.StepPeople(op, p, 3600)
+		if planet.CheckStage(op, p, true) == "" {
+			op.Stage++
+		}
+	}
+	if days := float64(hours) / 24; days < 3 || days > 14 {
+		t.Errorf("it took %.1f days", days)
+	} else {
+		t.Logf("%.1f days", days)
+	}
+}
+
+func TestParksCountDoubleOnlyBesideHomesOrWater(t *testing.T) {
+	hub := 70
+	s := &planet.Surface{Width: 16, Height: 10, Terrain: strings.Repeat("p", 160)}
+	op := &catalog.OutpostState{Hex: &hub, Stage: 1, Buildings: []catalog.Building{{Hex: 71, Kind: "park", Level: 1}, {Hex: 72, Kind: "park", Level: 1}}}
+	if got := planet.TownWorks(op, s).Morale; got != 4 {
+		t.Errorf("two parks side by side add %v morale, want 4", got)
+	}
+	op.Buildings[1].Kind = "habitat"
+	if got := planet.TownWorks(op, s).Morale; got != 4+catalog.Town.MoraleBesideGreen {
+		t.Errorf("a park beside a habitat adds %v morale", got)
+	}
+}

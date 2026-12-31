@@ -151,8 +151,8 @@ type GameRules struct {
 		DeployCredits                int64                                `json:"deployCredits"`
 		DeployFrontierMult           float64                              `json:"deployFrontierMult"`
 		BaseStorage                  float64                              `json:"baseStorage"`
-		PrimaryPerSec                float64                              `json:"primaryPerSec"`
-		SecondaryPerSec              float64                              `json:"secondaryPerSec"`
+		DigPerHour                   []float64                            `json:"digPerHour"` // by how rare the ore is
+		SecondaryShare               float64                              `json:"secondaryShare"`
 		OutputPerExtractorLevel      float64                              `json:"outputPerExtractorLevel"`
 		OutputPerRefineryLevel       float64                              `json:"outputPerRefineryLevel"`
 		FuelPerRefineryLevelPerSec   float64                              `json:"fuelPerRefineryLevelPerSec"`
@@ -178,21 +178,13 @@ type GameRules struct {
 		MaxNear          int     `json:"maxNear"`  // within NearLY of Cradle
 		NearLY           float64 `json:"nearLY"`
 
-		EvolveCredits               int64   `json:"evolveCredits"`
-		StartPopulation             float64 `json:"startPopulation"`
-		StorageBonus                float64 `json:"storageBonus"`
-		BasePopulation              float64 `json:"basePopulation"`
-		PopulationPerHabitatLevel   float64 `json:"populationPerHabitatLevel"`
-		GrowthPerSec                float64 `json:"growthPerSec"`
-		GrowthPerHabitatLevelPerSec float64 `json:"growthPerHabitatLevelPerSec"`
-		ResidentsPerCreditPerSec    float64 `json:"residentsPerCreditPerSec"`
-		TaxPerHabitatLevel          float64 `json:"taxPerHabitatLevel"`
-		TaxPerDefenseLevel          float64 `json:"taxPerDefenseLevel"`
-		TaxPayoutCredits            float64 `json:"taxPayoutCredits"`
-		Demand                      struct {
+		EvolveCredits    int64   `json:"evolveCredits"`
+		StartPopulation  float64 `json:"startPopulation"`
+		TaxPayoutCredits float64 `json:"taxPayoutCredits"`
+		Demand           struct {
 			Weights           map[ResourceID]float64 `json:"weights"`
 			PerColony         float64                `json:"perColony"`
-			PerHabitatLevel   float64                `json:"perHabitatLevel"`
+			PerStage          float64                `json:"perStage"`
 			MaxFromPopulation float64                `json:"maxFromPopulation"`
 			PopulationForMax  float64                `json:"populationForMax"`
 			MaxTotal          float64                `json:"maxTotal"`
@@ -551,12 +543,15 @@ func validate() error {
 	if err := validateTunings(); err != nil {
 		return err
 	}
-	for _, track := range []OutpostUpgradeTrack{UpgradeExtractor, UpgradeRefinery, UpgradeDefense, UpgradeHabitat} {
+	for _, track := range []OutpostUpgradeTrack{UpgradeExtractor, UpgradeRefinery, UpgradeDefense} {
 		if u := Rules.Outpost.Upgrades[track]; u.MaxLevel <= u.StartLevel || u.BaseCredits <= 0 {
 			return fmt.Errorf("outpost upgrade %q is missing or incomplete", track)
 		}
 	}
 	if err := validatePlanets(); err != nil {
+		return err
+	}
+	if err := validateBuildings(); err != nil {
 		return err
 	}
 	if err := validateDrones(); err != nil {

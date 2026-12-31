@@ -25,6 +25,8 @@ type Profile struct {
 	Traits       []string // the first is plain to see, the others must be found
 	Width        int
 	Height       int
+	Passes       int // close scans until sites move
+	HexesPerSite int
 	Effects      catalog.GroundEffects
 	Risk         int // percent change in how often colony events come
 }
@@ -36,6 +38,8 @@ type Surface struct {
 	Vents         map[int]bool
 	Fertile       map[int]bool
 	VaultHex      int // -1 if none
+	Regions       []Region
+	RegionOf      []uint8
 }
 
 // pickWeighted takes a weight function because the definitions are different types.
@@ -139,7 +143,7 @@ func NewProfile(seed uint32, pl catalog.PlanetBody, zone catalog.SecurityZone) *
 
 	for _, s := range catalog.Planets.Rules.Sizes {
 		if pl.Radius < s.MaxRadius {
-			p.Width, p.Height = s.Width, s.Height
+			p.Width, p.Height, p.Passes, p.HexesPerSite = s.Width, s.Height, s.Passes, s.HexesPerSite
 			break
 		}
 	}
@@ -216,22 +220,25 @@ func NewSurface(p *Profile, pl catalog.PlanetBody, zone catalog.SecurityZone) *S
 		}
 		heights = next
 	}
-	order := make([]int, n)
-	for i := range order {
-		order[i] = i
-	}
-	slices.SortFunc(order, func(a, b int) int { return cmp.Or(cmp.Compare(heights[a], heights[b]), cmp.Compare(a, b)) })
-	total := 0
-	for _, s := range world.Shares {
-		total += s.Share
-	}
+	regions, regionOf := newRegions(p)
 	terrain := make([]byte, n)
-	for rank, hex := range order {
-		upTo := 0
+	order := make([][]int, len(regions))
+	for i := range n {
+		order[regionOf[i]] = append(order[regionOf[i]], i)
+	}
+	for r, hexes := range order {
+		slices.SortFunc(hexes, func(a, b int) int { return cmp.Or(cmp.Compare(heights[a], heights[b]), cmp.Compare(a, b)) })
+		total := 0
 		for _, s := range world.Shares {
-			if upTo += s.Share; rank*total < upTo*n {
-				terrain[hex] = catalog.TerrainByID[s.Terrain].Char[0]
-				break
+			total += s.Share * regions[r].much(s.Terrain)
+		}
+		for rank, hex := range hexes {
+			upTo := 0
+			for _, s := range world.Shares {
+				if upTo += s.Share * regions[r].much(s.Terrain); rank*total < upTo*len(hexes) {
+					terrain[hex] = catalog.TerrainByID[s.Terrain].Char[0]
+					break
+				}
 			}
 		}
 	}
@@ -247,15 +254,23 @@ func NewSurface(p *Profile, pl catalog.PlanetBody, zone catalog.SecurityZone) *S
 		ventPercent += catalog.Traits[id].VentPercent
 		fertilePercent += catalog.Traits[id].FertilePercent
 	}
-	s := &Surface{Width: p.Width, Height: p.Height, Terrain: string(terrain), VaultHex: -1,
+	s := &Surface{Width: p.Width, Height: p.Height, Terrain: string(terrain), VaultHex: -1, Regions: regions, RegionOf: regionOf,
 		Deposits: map[int]catalog.Deposit{}, Vents: map[int]bool{}, Fertile: map[int]bool{}}
 	for i := range n {
-		hasDeposit := rng.Int(1, 100) <= catalog.Planets.Rules.DepositPercent
+		deposits, vents, fertile := catalog.Planets.Rules.DepositPercent, ventPercent, fertilePercent
+		here := regions[regionOf[i]].Def
+		if here != nil {
+			deposits, vents, fertile = here.DepositPercent, vents+here.VentPercent, fertile+here.FertilePercent
+		}
+		hasDeposit := rng.Int(1, 100) <= deposits
 		kind := rng.Int(1, 100)
 		id := prng.Pick(rng, extra)
 		size := rng.Int(1, 3)
-		hasVent := rng.Int(1, 100) <= ventPercent
-		isFertile := rng.Int(1, 100) <= fertilePercent
+		if here != nil && here.LargeDeposits {
+			size = max(size, rng.Int(1, 3))
+		}
+		hasVent := rng.Int(1, 100) <= vents
+		isFertile := rng.Int(1, 100) <= fertile
 		rough := catalog.TerrainByChar[terrain[i]].Rough
 		switch {
 		case hasDeposit:
@@ -271,6 +286,7 @@ func NewSurface(p *Profile, pl catalog.PlanetBody, zone catalog.SecurityZone) *S
 			s.Fertile[i] = true
 		}
 	}
+	s.ensureDeposit(pl.PrimaryResource)
 	if slices.Contains(p.Traits, "ruins") {
 		s.VaultHex = rng.Int(0, n-1)
 		for !catalog.TerrainByChar[terrain[s.VaultHex]].Buildable {
@@ -294,8 +310,12 @@ func Sites(p *Profile, s *Surface, epoch int) map[int]string {
 	if s.VaultHex >= 0 {
 		out[s.VaultHex] = "vault"
 	}
-	for range n / catalog.Planets.Rules.HexesPerSite {
+	for left, tries := n/p.HexesPerSite, 0; left > 0 && tries < 20*n; tries++ {
 		hex := rng.Int(0, n-1)
+		if r := s.Regions[s.RegionOf[hex]].Def; r != nil && rng.Int(1, 100) > r.SitePercent {
+			continue
+		}
+		left--
 		def := pickWeighted(rng, defs, func(d catalog.SiteDef) int { return d.Weight })
 		if _, taken := out[hex]; !taken {
 			out[hex] = def.ID
@@ -304,16 +324,12 @@ func Sites(p *Profile, s *Surface, epoch int) map[int]string {
 	return out
 }
 
-// GroundBonus is what the land inside a settlement's borders is worth, in percent, including
-// anything its owner has not found yet.
-func GroundBonus(s *Surface, hex int) (output, growth int) {
+// GroundGrowth is how fast people come to live on a spot, in percent, from soil and water nearby. It
+// counts what its owner has not found yet.
+func GroundGrowth(s *Surface, hex int) int {
 	r := catalog.Planets.Settlement
-	output, growth = 100, 100
+	growth := 100
 	for _, h := range Within(hex, r.BorderRadius, s.Width, s.Height) {
-		output += s.Deposits[h].Size * r.DepositOutput
-		if s.Vents[h] {
-			output += r.VentOutput
-		}
 		if s.Fertile[h] {
 			growth += r.FertileGrowth
 		}
@@ -321,5 +337,5 @@ func GroundBonus(s *Surface, hex int) (output, growth int) {
 			growth += r.WaterGrowth
 		}
 	}
-	return min(r.MaxOutput, output), min(r.MaxGrowth, growth)
+	return min(r.MaxGrowth, growth)
 }

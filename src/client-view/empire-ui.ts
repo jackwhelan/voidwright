@@ -1,6 +1,6 @@
 import { starById } from '../sim-core/galaxy';
 import { chartedStars } from './starmap';
-import { moraleLoss, moraleMult } from '../sim-core/expedition';
+import { moraleLoss, restingMorale, moraleMult } from '../sim-core/expedition';
 import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
 import { hydrateStarSystem } from '../sim-core/universe';
@@ -39,6 +39,7 @@ import {
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
+import { staffed, TOWN } from '../sim-core/buildings';
 import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShip,
@@ -169,12 +170,15 @@ function moraleLossAt(snap: SimStateSnapshot, op: OutpostState): number {
 function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const boost = op.boostSec > 0 ? ` · output ${op.boostPercent > 0 ? '+' : ''}${op.boostPercent}% for ${formatHours(op.boostSec)}` : '';
   const work = Math.round(moraleMult(op) * 100);
+  const rest = restingMorale(op);
+  const drift = op.morale > rest + 0.5 ? `, falls ${moraleLossAt(snap, op).toFixed(1)} an hour towards ${rest}` : op.morale < rest - 0.5 ? `, rises towards ${rest}` : '';
   let html = `
     <div class="vw-bar-track"><div class="vw-bar-fill ${op.morale < 45 ? 'fill-red' : 'fill-teal'}" style="width:${op.morale}%"></div></div>
-    <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%, falls ${moraleLossAt(snap, op).toFixed(1)} an hour) · site output ${op.siteOutput}%, growth ${op.siteGrowth}%${boost}</div>`;
+    <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%${drift}) · people come ${op.siteGrowth}% as fast here${boost}</div>`;
   if (op.event) {
     const e = COLONY_EVENTS[op.event.id];
-    const ore = RESOURCES[op.primaryResource];
+    // It takes the ore that the colony has most of.
+    const ore = RESOURCE_LIST.filter((r) => r.group === 'ore').reduce((best, r) => ((op.storage[r.id] ?? 0) > (op.storage[best.id] ?? 0) ? r : best), RESOURCES[op.primaryResource]);
     html += `
       <div class="vw-colony-event" data-testid="colony-event">
         <div class="vw-card-title">${escapeHtml(e.name)} <span class="vw-mono-dim">${formatHours(op.event.secLeft)} to answer</span></div>
@@ -182,7 +186,7 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState): string {
         <div class="vw-btn-row">${e.choices
           .map((c, i) => {
             const cost = [c.credits && `${c.credits.toLocaleString()} cr`, c.ore && `${c.ore} ${ore.shortName}`].filter(Boolean).join(', ');
-            const short = snap.player.credits < (c.credits ?? 0) || (op.storage[op.primaryResource] ?? 0) < (c.ore ?? 0);
+            const short = snap.player.credits < (c.credits ?? 0) || (op.storage[ore.id] ?? 0) < (c.ore ?? 0);
             return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-event="${escapeHtml(op.id)}" data-choice="${i}" ${short ? 'disabled' : ''}>${escapeHtml(c.label)}${cost ? ` (${cost})` : ''}</button>`;
           })
           .join('')}</div>
@@ -521,7 +525,6 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         const upgBtn = (track: OutpostUpgradeTrack, label: string, lvl: number) => {
           const max = getOutpostUpgradeMaxLevel(track);
           if (lvl >= max) return `<span class="vw-tag tag-safe">${label} MAX</span>`;
-          if (track === 'habitat' && op.tier !== 'colony') return '';
           const c = getOutpostUpgradeCost(track, lvl, op.buildPercent, buildCost);
           return `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-upg="${escapeHtml(op.id)}:${track}" ${snap.player.credits < c ? 'disabled' : ''}>${label} L${lvl + 1} (${c.toLocaleString()})</button>`;
         };
@@ -530,22 +533,22 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
           <div class="vw-card">
             <div class="vw-card-head">
               <div>
-                <div class="vw-card-title">${escapeHtml(op.planetName)} <span class="vw-badge ${op.tier === 'colony' ? 'badge-safe' : 'badge-warn'}">${op.tier === 'colony' ? 'COLONY' : 'OUTPOST'}</span></div>
+                <div class="vw-card-title">${escapeHtml(op.planetName)} <span class="vw-badge ${op.tier === 'colony' ? 'badge-safe' : 'badge-warn'}">${op.tier === 'colony' ? (op.works ? TOWN.stages[op.stage ?? 0].name.toUpperCase() : 'COLONY') : 'OUTPOST'}</span></div>
                 <div class="vw-mono-dim">${escapeHtml(op.systemName)} · ${RESOURCES[op.primaryResource].shortName}/${RESOURCES[op.secondaryResource].shortName} · Richness ${(op.richness * 100).toFixed(0)}%${defMods.orbitalTurretDps > 0 ? ` · ${defMods.orbitalTurretDps} DPS` : ''}</div>
               </div>
               ${op.tier === 'colony' ? `<span class="text-success vw-mono-dim">POP ${Math.floor(op.population)}</span>` : ''}
             </div>
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
-            <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³ · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}</div>
+            <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
+            ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
             ${op.tier === 'colony' ? renderColonyHtml(snap, op) : ''}
             <div class="vw-btn-row">
               ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
               ${inSystem && op.refineryLevel > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-refuel="${escapeHtml(op.id)}">Refuel</button>` : ''}
-              ${upgBtn('extractor', 'Ext', op.extractorLevel)}
+              ${op.tier === 'colony' && op.works ? '' : `${upgBtn('extractor', 'Ext', op.extractorLevel)}
               ${upgBtn('refinery', 'Ref', op.refineryLevel)}
-              ${upgBtn('defense', 'Def', op.defenseLevel)}
-              ${upgBtn('habitat', 'Hab', op.habitatLevel)}
-              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent, buildCost, colonies, opStar?.distanceLY ?? 0).toLocaleString()})`}</button>` : ''}
+              ${upgBtn('defense', 'Def', op.defenseLevel)}`}
+              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Build' : op.tier === 'colony' ? 'Surface' : `Found colony (${getSettlementCost(op.buildPercent, buildCost, colonies, opStar?.distanceLY ?? 0).toLocaleString()})`}</button>` : ''}
             </div>
           </div>`;
       })
@@ -557,7 +560,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       fee > 0 && `Outposts after your first ${RULES.outpost.freeCount}: <strong>${Math.round(fee).toLocaleString()} cr an hour</strong>.`,
     ].filter(Boolean).join(' ');
     const limits = `${unpaid ? `<div class="vw-card"><strong class="text-danger">You cannot pay for all your holdings. Those after your first ${RULES.colony.freeCount} colonies and ${RULES.outpost.freeCount} outposts have stopped until you can.</strong></div>` : ''}
-      ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but produce half as much. A colony makes far more, as long as you answer when its people ask.</p>`;
+      ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but dig little. A colony grows with what you build in it, and its people sometimes ask you to decide something.</p>`;
     body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId

@@ -101,10 +101,10 @@
     "deployCredits": 1600,
     "deployFrontierMult": 1.45,
     "baseStorage": 240,
-    "primaryPerSec": 0.085,
-    "secondaryPerSec": 0.035,
-    "outputPerExtractorLevel": 0.65,
-    "outputPerRefineryLevel": 0.2,
+    "digPerHour": [20, 5, 1.5],
+    "secondaryShare": 0.41,
+    "outputPerExtractorLevel": 0.3,
+    "outputPerRefineryLevel": 0.1,
     "fuelPerRefineryLevelPerSec": 0.4,
     "fuelCapacityPerRefineryLevel": 120,
     "outputLossPerHazard": 0.15,
@@ -117,8 +117,7 @@
     "upgrades": {
       "extractor": { "startLevel": 1, "maxLevel": 4, "baseCredits": 1100, "storagePerLevel": 120 },
       "refinery": { "startLevel": 0, "maxLevel": 3, "baseCredits": 1400, "storagePerLevel": 0 },
-      "defense": { "startLevel": 0, "maxLevel": 3, "baseCredits": 1250, "storagePerLevel": 0 },
-      "habitat": { "startLevel": 0, "maxLevel": 4, "baseCredits": 2200, "storagePerLevel": 80 }
+      "defense": { "startLevel": 0, "maxLevel": 3, "baseCredits": 1250, "storagePerLevel": 0 }
     }
   },
   "colony": {
@@ -134,19 +133,11 @@
     "nearLY": 60,
     "evolveCredits": 3800,
     "startPopulation": 50,
-    "storageBonus": 160,
-    "basePopulation": 250,
-    "populationPerHabitatLevel": 350,
-    "growthPerSec": 0.4,
-    "growthPerHabitatLevelPerSec": 0.35,
-    "residentsPerCreditPerSec": 48600,
-    "taxPerHabitatLevel": 0.25,
-    "taxPerDefenseLevel": 0.12,
     "taxPayoutCredits": 25,
     "demand": {
       "weights": { "ferrite": 1, "carbon": 1, "titanite": 0.65, "cobalt": 0.65, "iridium": 0.35, "thorium": 0.35, "silicate": 1, "deuterium": 1, "helion3": 0.65, "aetherite": 0.35, "relic": 0, "data": 0, "data_industrial": 0, "data_combat": 0, "data_precursor": 0, "hive_core": 0 },
       "perColony": 0.04,
-      "perHabitatLevel": 0.035,
+      "perStage": 0.06,
       "maxFromPopulation": 0.12,
       "populationForMax": 1500,
       "maxTotal": 0.38,

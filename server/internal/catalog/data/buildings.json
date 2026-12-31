@@ -1,0 +1,43 @@
+{
+  "stages": [
+    {"id": "camp", "name": "Camp", "people": 100, "places": 4, "border": 2, "mines": 1, "credits": 0},
+    {"id": "settlement", "name": "Settlement", "people": 500, "places": 10, "border": 2, "mines": 2, "credits": 2000},
+    {"id": "town", "name": "Town", "people": 1500, "places": 20, "border": 3, "mines": 3, "credits": 8000, "goods": {"hull_frame": 20}}
+  ],
+  "roadCredits": 100,
+  "moveShare": 0.2,
+  "refundShare": 0.5,
+  "levelCredits": [1, 1.6, 2.6],
+  "levelGoods": [1, 2, 3],
+  "workersShare": 0.6,
+  "minePerHour": [12, 3, 1],
+  "mineLevels": [1, 1.6, 2.2],
+  "rareMines": 1,
+  "besideMine": 10,
+  "mostBeside": 30,
+  "mostBonus": 50,
+  "ventPower": 0.5,
+  "moraleBesideGreen": 2,
+  "moraleBesideIndustry": -2,
+  "mostMorale": 25,
+  "wagePer100": 4,
+  "upkeepPerLevel": 1,
+  "growthPerHour": 0.04,
+  "leastGrowthPerHour": 5,
+  "leavePerHour": 0.04,
+  "moraleGainPerHour": 2,
+  "hardGravity": 180,
+  "hardWorld": "Volcanic World",
+  "buildings": [
+    {"id": "hub", "name": "Hub", "text": "Where the colony began.", "credits": 0, "power": [6], "homes": [100], "storage": [300]},
+    {"id": "habitat", "name": "Habitat", "text": "Homes. People like a park or water beside them, and dislike a mine.", "credits": 900, "goods": {"plate": 6, "glass": 4}, "power": [-1, -2, -3], "homes": [120, 270, 480]},
+    {"id": "generator", "name": "Generator", "text": "Power for the other buildings. Half as much again on a heat vent.", "credits": 900, "goods": {"plate": 4, "circuitry": 1}, "power": [8, 14, 20]},
+    {"id": "mine", "name": "Mine", "text": "Digs the deposit it stands on. Mines beside each other work better.", "credits": 1100, "goods": {"plate": 8}, "power": [-2, -3, -4], "jobs": [40, 90, 160]},
+    {"id": "warehouse", "name": "Warehouse", "text": "Room for what the colony digs.", "credits": 700, "goods": {"plate": 8}, "power": [-1, -1, -1], "jobs": [40, 90, 160], "storage": [400, 900, 1600]},
+    {"id": "lab", "name": "Lab", "text": "Makes Survey Data.", "credits": 1600, "goods": {"glass": 6, "circuitry": 2}, "power": [-2, -3, -4], "jobs": [40, 90, 160], "data": [1, 2, 3]},
+    {"id": "clinic", "name": "Clinic", "text": "Keeps morale up.", "credits": 1200, "goods": {"glass": 4, "circuitry": 1}, "power": [-1, -2, -3], "jobs": [40, 90, 160], "morale": [3, 5, 7]},
+    {"id": "park", "name": "Park", "text": "Keeps morale up. Twice as well beside water or a Habitat.", "credits": 600, "goods": {"glass": 4}, "power": [0, 0, 0], "morale": [2, 3, 4]},
+    {"id": "turret", "name": "Turret", "text": "Shoots at drones in the system.", "credits": 1200, "goods": {"plate": 6, "circuitry": 1}, "power": [-1, -2, -3], "jobs": [40, 90, 160], "defence": [1, 2, 3]},
+    {"id": "storm_shield", "name": "Storm Shield", "text": "Each level cancels one hazard level.", "credits": 1500, "goods": {"glass": 6, "circuitry": 2}, "power": [-3, -4, -5], "jobs": [40, 90, 160], "hazard": [1, 2, 3], "one": true}
+  ]
+}

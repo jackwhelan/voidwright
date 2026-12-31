@@ -248,4 +248,4 @@ You are in combat for **15 seconds** after a drone last targeted you, hit you, o
 
 ## Automatic defences
 
-[Station turrets](stations.md), [outpost batteries](colonies.md#upgrades) and [AI escorts](fleet.md) shoot drones for you while a player is in the system. Their kills leave wrecks as usual.
+[Station turrets](stations.md), [outpost and colony turrets](colonies.md#upgrades) and [AI escorts](fleet.md) shoot drones for you while a player is in the system. Their kills leave wrecks as usual.

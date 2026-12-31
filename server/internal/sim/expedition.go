@@ -14,7 +14,6 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
@@ -153,7 +152,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
 		if op.Hex != nil {
-			out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign})
+			out = append(out, catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads})
 		}
 	})
 	slices.SortFunc(out, func(a, b catalog.SurfaceSettlement) int { return a.Hex - b.Hex })
@@ -326,67 +325,71 @@ func (ps *PlayerSession) outpost(id string) *catalog.OutpostState {
 	return nil
 }
 
-// foundSettlementLocked settles an outpost's people on a hex the player has explored. Colonies
-// from before there were maps move in for free.
+// foundSettlementLocked settles an outpost's people on a hex the player has explored. The outpost's
+// rigs are taken down, and half of what its upgrades cost comes back.
 func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex int) *CmdError {
 	op := ps.outpost(outpostID)
-	if op == nil || op.Hex != nil {
+	if op == nil || op.Tier == catalog.OutpostTierColony {
 		return &CmdError{Code: "INVALID_INPUT", Message: "There is no outpost here to settle."}
 	}
 	if op.SystemID != ps.CurrentSystemID {
 		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + op.SystemName + " to found a colony there."}
 	}
-	moving, cost := op.Tier == catalog.OutpostTierColony, int64(0)
-	if !moving {
-		cost = w.foundingCostLocked(ps, op)
-		if !hasResearch(ps, catalog.ResearchColonyHabitats) {
-			return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
-		}
-		if w.stars[op.SystemID].Security != catalog.SecurityCore && !w.relayNetworkLocked(ps.ID)[op.SystemID] {
-			return &CmdError{Code: "FORBIDDEN", Message: "Link this system to your Jump Relay Network before founding a colony here."}
-		}
-		if why := w.roomForColonyLocked(ps, op.SystemID); why != "" {
-			return &CmdError{Code: "LIMIT", Message: why}
-		}
+	if !hasResearch(ps, catalog.ResearchColonyHabitats) {
+		return &CmdError{Code: "FORBIDDEN", Message: "Research Closed-Loop Colony Domes first."}
+	}
+	if w.stars[op.SystemID].Security != catalog.SecurityCore && !w.relayNetworkLocked(ps.ID)[op.SystemID] {
+		return &CmdError{Code: "FORBIDDEN", Message: "Link this system to your Jump Relay Network before founding a colony here."}
+	}
+	if why := w.roomForColonyLocked(ps, op.SystemID); why != "" {
+		return &CmdError{Code: "LIMIT", Message: why}
 	}
 	g := w.groundLocked(ps, op.PlanetID, false)
 	if g == nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "Explore the ground with a rover before settling on it."}
 	}
 	var taken []int
-	for _, s := range w.settlementsLocked(op.PlanetID) {
-		taken = append(taken, s.Hex)
-	}
+	inTown := false
+	w.holdingsOnLocked(op.PlanetID, func(_ *PlayerSession, o *catalog.OutpostState) {
+		if o.Hex != nil {
+			taken = append(taken, *o.Hex)
+			inTown = inTown || slices.Contains(o.Roads, hex) || planet.BuildingAt(o, hex) != nil
+		}
+	})
 	if why := planet.CheckSettlement(g, hex, taken); why != "" {
 		return &CmdError{Code: "FORBIDDEN", Message: why}
+	}
+	if inTown {
+		return &CmdError{Code: "FORBIDDEN", Message: "Something stands there already."}
+	}
+	cost, back := w.foundingCostLocked(ps, op), int64(0)
+	for track, level := range map[catalog.OutpostUpgradeTrack]int{
+		catalog.UpgradeExtractor: op.ExtractorLevel, catalog.UpgradeRefinery: op.RefineryLevel, catalog.UpgradeDefense: op.DefenseLevel} {
+		for l := catalog.Rules.Outpost.Upgrades[track].StartLevel; l < level; l++ {
+			back += catalog.OutpostUpgradeCost(track, l, op.BuildPercent, ps.effect("buildCost")) / 2
+		}
 	}
 	if ps.Player.Credits < cost {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr to found a colony.", cost)}
 	}
 
-	ps.Player.Credits -= cost
-	op.Hex = &hex
-	op.SiteOutput, op.SiteGrowth = planet.GroundBonus(g.Surface, hex)
-	if !moving {
-		op.Founded = nextFounding(ps)
-		op.Tier = catalog.OutpostTierColony
-		op.HabitatLevel = max(1, op.HabitatLevel)
-		op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)
-		op.StorageCapacity += catalog.Rules.Colony.StorageBonus
-		planet.ScheduleEvent(op, g.Profile)
-		w.nudgeMarketTowardDemandLocked(op.SystemID)
-		ps.MilestonesFlags["m11"] = true
-		w.recordLedger(context.Background(), "found_colony", []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
-			{Account: "npc:treasury", Asset: "credits", Credit: cost},
-		})
+	ps.Player.Credits += back - cost
+	w.recordLedger(context.Background(), "evolve_colony", moveEntries("player:"+ps.ID, "npc:treasury", "credits", cost))
+	if back > 0 {
+		w.recordLedger(context.Background(), "colony_removal", moveEntries("npc:treasury", "player:"+ps.ID, "credits", back))
 	}
+	op.ExtractorLevel, op.RefineryLevel, op.FuelStock, op.FuelCapacity = 0, 0, 0, 0
+	op.Founded = nextFounding(ps)
+	op.Tier, op.Hex = catalog.OutpostTierColony, &hex
+	op.SiteGrowth = planet.GroundGrowth(g.Surface, hex)
+	op.Population = catalog.Rules.Colony.StartPopulation
+	planet.Rebuild(op, g.Surface)
+	planet.Settle(g, hex)
+	planet.ScheduleEvent(op, g.Profile)
+	w.nudgeMarketTowardDemandLocked(op.SystemID)
+	ps.MilestonesFlags["m11"] = true
 	w.pushEvent(ps, "success", "Colony founded on "+op.PlanetName+"!")
-	for _, other := range w.players {
-		if other.ViewedPlanet == op.PlanetID {
-			w.sendSurfaceLocked(other)
-		}
-	}
+	w.sendGroundLocked(op.PlanetID)
 	return nil
 }
 

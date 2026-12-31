@@ -47,8 +47,11 @@ You cannot pay its upkeep, its deposit is empty, or there is nowhere to put the 
 **Why can't I found a colony?**
 The [checklist is here](colonies.md#founding-a-colony). Most often the system has no relay joined to Cradle, or the hex has not been explored by a rover.
 
+**Why does my colony dig so little?**
+A mine digs only the deposit under it, and only with enough workers. Open the colony and look at **Jobs filled**. If it is low, build a Habitat. Storage may also be full.
+
 **How do I raise morale?**
-Answer colony events. Options that cost credits usually raise it.
+Build Clinics and Parks, keep homes away from mines, and answer colony events. Event options that cost credits usually raise it.
 
 **Where do I find relics?**
 Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
@@ -76,7 +79,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **BPC** | Blueprint copy: a station design you can build a few times |
 | **Crate** | A module or ship that was made but not unpacked yet, so it can be sold |
 | **Charted** | On your map, so you can jump there |
-| **Colony** | An outpost with people living in it |
+| **Colony** | A town you build on a planet |
 | **Combat mode** | Steering, aiming and firing by hand, on the **Combat** button or `F` |
 | **Comfort** | How pleasant a planet is to live on |
 | **Core** | The six safe systems around Cradle Prime |
@@ -92,7 +95,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Ping** | A long-range scan that charts systems |
 | **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |
-| **Richness** | How much ore a planet's mines give |
+| **Richness** | How much ore a planet's outpost digs |
 | **Sentinel** | A heavy drone that leads each group in the Deep Void |
 | **Warden** | A drone that shields the others in its group |
 | **Shard** | A multiplayer server |

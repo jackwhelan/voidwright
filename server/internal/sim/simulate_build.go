@@ -71,9 +71,9 @@ func (s *simulation) planCrate(b *simPlayer, crate catalog.ResourceID, stock fun
 // reserved is the ore this player keeps for what they are saving up to build.
 func (s *simulation) reserved(b *simPlayer, rid catalog.ResourceID) int {
 	if b.saving == "" {
-		return 0
+		return s.wished(b, rid)
 	}
-	return s.planCrate(b, b.saving, func(catalog.ResourceID) int { return 0 }).Missing[rid]
+	return s.wished(b, rid) + s.planCrate(b, b.saving, func(catalog.ResourceID) int { return 0 }).Missing[rid]
 }
 
 // fetchOre flies to the nearest known system with ore that is short and fills the hold with it, or
