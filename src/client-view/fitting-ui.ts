@@ -37,6 +37,7 @@ export function shipName(p: PlayerState, ship: Ship): string {
 /** What an empty place means for the ship. */
 function emptyText(ship: Ship, at: PartPlace): string {
   const has = (kind: string) => fittedParts(ship).some((id) => MODULES[id].slot === kind);
+  if (at.slot === 'bay' && HULLS[ship.chassis].builtInFuel) return `Empty. The hull itself holds ${HULLS[ship.chassis].builtInFuel} fuel, and tanks add to that.`;
   if (at.slot === 'bay') return has('tank') ? 'Empty.' : `Empty. Your ship has a basic tank for ${MODULES.tank_t1.fuelCapacity} fuel, until you fit one.`;
   if (at.slot !== 'mount') return `Your ship has the free ${MODULES[`${at.slot}_t1`].name}, until you fit something better.`;
   const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && MODULES.mining_t1.name].filter(Boolean);

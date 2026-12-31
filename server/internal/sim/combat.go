@@ -15,8 +15,6 @@ import (
 // Flying drones, guns, shots, and what happens when a ship is lost.
 
 const (
-	playerHitRadius = 16.0
-
 	combatTimeoutSec = 15.0 // since last being targeted, hit or firing
 	combatLingerSec  = 15.0 // how long a ship stays after its pilot disconnects mid-combat
 )
@@ -66,6 +64,39 @@ func segmentDistance(ax, ay, bx, by, px, py float64) float64 {
 		t = clamp(((px-ax)*dx+(py-ay)*dy)/l2, 0, 1)
 	}
 	return math.Hypot(ax+dx*t-px, ay+dy*t-py)
+}
+
+// hullLine is the line along a ship that hits and distances are measured to. For small ships it is only
+// their centre.
+func hullLine(p *catalog.PlayerState) (ax, ay, bx, by float64) {
+	reach := catalog.Hulls[p.HullID].HitLine
+	dx, dy := math.Cos(p.Angle)*reach, math.Sin(p.Angle)*reach
+	return p.X - dx, p.Y - dy, p.X + dx, p.Y + dy
+}
+
+// nearestOnHull is the point of a ship's line nearest to x, y.
+func nearestOnHull(p *catalog.PlayerState, x, y float64) (float64, float64) {
+	reach := catalog.Hulls[p.HullID].HitLine
+	if reach == 0 {
+		return p.X, p.Y
+	}
+	dx, dy := math.Cos(p.Angle), math.Sin(p.Angle)
+	at := clamp((x-p.X)*dx+(y-p.Y)*dy, -reach, reach)
+	return p.X + dx*at, p.Y + dy*at
+}
+
+// hullDistance is how far a ship's line is from the segment a-b.
+func hullDistance(p *catalog.PlayerState, ax, ay, bx, by float64) float64 {
+	if catalog.Hulls[p.HullID].HitLine == 0 {
+		return segmentDistance(ax, ay, bx, by, p.X, p.Y)
+	}
+	cx, cy, dx, dy := hullLine(p)
+	side := func(ox, oy, px, py, qx, qy float64) float64 { return (px-ox)*(qy-oy) - (py-oy)*(qx-ox) }
+	if side(ax, ay, bx, by, cx, cy)*side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay)*side(cx, cy, dx, dy, bx, by) < 0 {
+		return 0 // they cross
+	}
+	return min(segmentDistance(ax, ay, bx, by, cx, cy), segmentDistance(ax, ay, bx, by, dx, dy),
+		segmentDistance(cx, cy, dx, dy, ax, ay), segmentDistance(cx, cy, dx, dy, bx, by))
 }
 
 // damageDrone hurts one of a system's drones. The multipliers are the weapon's against shields
@@ -315,7 +346,7 @@ func (w *World) stepDroneBeamLocked(sys *catalog.ActiveSystemState, dr *catalog.
 	if before > 0 && dr.Beam.SecLeft <= 0 {
 		ex, ey := dr.X+math.Cos(dr.Beam.Angle)*r.Length, dr.Y+math.Sin(dr.Beam.Angle)*r.Length
 		for _, ps := range w.players {
-			if combatTarget(ps, sys.Star.ID) && segmentDistance(dr.X, dr.Y, ex, ey, ps.Player.X, ps.Player.Y) <= r.Width/2 {
+			if combatTarget(ps, sys.Star.ID) && hullDistance(&ps.Player, dr.X, dr.Y, ex, ey) <= r.Width/2 {
 				w.hitPlayerLocked(ps, r.Damage)
 			}
 		}
@@ -455,7 +486,8 @@ func (w *World) stepDronesLocked(inst *SystemInstance, dt float64) {
 			if !combatTarget(ps, sys.Star.ID) {
 				continue
 			}
-			if d := math.Hypot(ps.Player.X-dr.X, ps.Player.Y-dr.Y); d <= dist && d <= w.sightOf(dr, ps) {
+			hx, hy := nearestOnHull(&ps.Player, dr.X, dr.Y)
+			if d := math.Hypot(hx-dr.X, hy-dr.Y); d <= dist && d <= w.sightOf(dr, ps) {
 				target, targetPS, dist = &ps.Player, ps, d
 			}
 		}
@@ -561,10 +593,11 @@ func stepDroneSupport(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, d
 	}
 }
 
-// huntVelocity is where a drone wants to go while it hunts a player dist away.
+// huntVelocity is where a drone wants to go while it hunts a player whose hull is dist away.
 func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *catalog.DroneDef, target *catalog.PlayerState, dist, now float64) (float64, float64) {
 	d := math.Max(1, dist)
-	ux, uy := (target.X-dr.X)/d, (target.Y-dr.Y)/d
+	hx, hy := nearestOnHull(target, dr.X, dr.Y)
+	ux, uy := (hx-dr.X)/d, (hy-dr.Y)/d
 	side := 1.0
 	if dr.Slot%2 == 1 {
 		side = -1
@@ -578,7 +611,9 @@ func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *
 	switch def.Move {
 	case catalog.MoveSurround:
 		a := float64(dr.Slot)*math.Pi/3 + now*0.6
-		return goTo(target.X+math.Cos(a)*def.Standoff, target.Y+math.Sin(a)*def.Standoff)
+		// Round a long ship the circle is stretched along the hull.
+		along := catalog.Hulls[target.HullID].HitLine * math.Cos(a-target.Angle)
+		return goTo(target.X+math.Cos(a)*def.Standoff+math.Cos(target.Angle)*along, target.Y+math.Sin(a)*def.Standoff+math.Sin(target.Angle)*along)
 	case catalog.MoveCircuit:
 		a := math.Atan2(dr.Y-dr.AnchorY, dr.X-dr.AnchorX) + side*0.5
 		return goTo(dr.AnchorX+math.Cos(a)*def.Standoff, dr.AnchorY+math.Sin(a)*def.Standoff)
@@ -649,7 +684,7 @@ func (w *World) stepSystemProjectiles(inst *SystemInstance, dt float64) {
 		} else {
 			for _, ps := range w.players {
 				if combatTarget(ps, inst.State.Star.ID) &&
-					segmentDistance(ox, oy, pr.X, pr.Y, ps.Player.X, ps.Player.Y) <= playerHitRadius {
+					hullDistance(&ps.Player, ox, oy, pr.X, pr.Y) <= catalog.Hulls[ps.Player.HullID].HitRadius {
 					hit = true
 					w.hitPlayerLocked(ps, pr.Damage)
 					break
@@ -670,7 +705,7 @@ func (w *World) stepMineLocked(inst *SystemInstance, pr catalog.ProjectileEntity
 		return false
 	}
 	for _, ps := range w.players {
-		if combatTarget(ps, inst.State.Star.ID) && math.Hypot(ps.Player.X-pr.X, ps.Player.Y-pr.Y) <= m.Radius {
+		if combatTarget(ps, inst.State.Star.ID) && hullDistance(&ps.Player, pr.X, pr.Y, pr.X, pr.Y) <= m.Radius {
 			hit = true
 			w.hitPlayerLocked(ps, pr.Damage)
 		}

@@ -715,7 +715,7 @@ func (s *simulation) expedition(b *simPlayer) bool {
 		s.refuelFromIce(b, stats)
 	}
 	s.goHome(b)
-	return true
+	return len(route) > 0 // without credits for the relay toll they never left, and must earn some first
 }
 
 func (s *simulation) scan(b *simPlayer) {

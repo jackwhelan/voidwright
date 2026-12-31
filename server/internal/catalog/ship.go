@@ -97,9 +97,9 @@ func (s *Ship) Mining() (yield, reach float64) {
 	return yield, lasers[0].MiningRange
 }
 
-// FuelCapacity is that of all tanks together, or of the starter tank if there are none.
+// FuelCapacity is what the hull holds and all tanks together, or a starter tank if that is nothing.
 func (s *Ship) FuelCapacity() float64 {
-	fuel := 0.0
+	fuel := Hulls[s.Chassis].BuiltInFuel
 	for _, id := range s.Bays {
 		fuel += Modules[id].FuelCapacity
 	}

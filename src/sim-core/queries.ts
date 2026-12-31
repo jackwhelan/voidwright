@@ -165,7 +165,7 @@ export function computeShipStats(
   const lasers = modulesOf(ship.mounts, 'mining').sort((a, b) => b.miningYieldPerSec! - a.miningYieldPerSec!);
   if (lasers.length === 0) lasers.push(MODULES.mining_t1);
   const miningYield = lasers.reduce((sum, m, i) => sum + m.miningYieldPerSec! * shareOf(RULES.fitting.repeatShares, i), 0);
-  const fuel = modulesOf(ship.bays, 'tank').reduce((sum, m) => sum + m.fuelCapacity!, 0);
+  const fuel = modulesOf(ship.bays, 'tank').reduce((sum, m) => sum + m.fuelCapacity!, hull.builtInFuel ?? 0);
 
   const effect = (key: ResearchMultiplier) => researchEffect(unlockedResearch, key);
   const tuned = (stat: TuningStat) => tune(tuning, stat);
@@ -176,12 +176,12 @@ export function computeShipStats(
 
   return {
     maxHull: Math.round((hull.maxHull + bays.hull) * tuned('maxHull')),
-    maxShield: ((shield.shieldMax ?? 80) + bays.shield) * tuned('maxShield'),
+    maxShield: ((shield.shieldMax ?? 80) * hull.shieldMult + bays.shield) * tuned('maxShield'),
     shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult * tuned('shieldRegen'),
     maxSpeed: hull.baseSpeed * bays.speed * tuned('maxSpeed'),
     turnRate: hull.turnRate * bays.turn,
     cargoCapacity: Math.round((hull.cargoCapacity + bays.cargo) * tuned('cargo')),
-    maxFuel: fuel || MODULES.tank_t1.fuelCapacity!,
+    maxFuel: Math.max(fuel, MODULES.tank_t1.fuelCapacity!),
     jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
     scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,

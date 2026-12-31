@@ -1,6 +1,7 @@
 import { DRONE_TYPES } from '../../sim-core/drones';
 import type { SimStateSnapshot } from '../../sim-core/types';
 import type { Art } from './art';
+import { sizeOf } from './ship-hulls';
 
 interface Spark {
   kind: 'glow' | 'spark' | 'ring' | 'plate' | 'smoke';
@@ -113,14 +114,14 @@ export class Effects {
       this.follow(d.id, d.x, d.y, d.vx, d.vy, DRONE_ENGINE, d.variant === 'carrier' ? 14 : 5, now);
     }
     if (!p.dockedStationId && !p.jumpTransit) {
-      watch('me', { x: p.x, y: p.y, hull: p.hull, shield: p.shield, maxHull: snap.stats.maxHull, radius: 14 });
-      this.follow('me', p.x, p.y, p.vx, p.vy, SHIELD, 6, now);
+      watch('me', { x: p.x, y: p.y, hull: p.hull, shield: p.shield, maxHull: snap.stats.maxHull, radius: 14 * sizeOf(p.hullId) });
+      this.follow('me', p.x, p.y, p.vx, p.vy, SHIELD, 6 * sizeOf(p.hullId), now);
     }
     for (const peer of snap.multiplayer?.peers ?? []) {
       if (peer.dockedStationId) continue;
       const id = `peer:${peer.playerId}`;
-      watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 14 });
-      this.follow(id, peer.x, peer.y, peer.vx, peer.vy, '#e5a445', 6, now);
+      watch(id, { x: peer.x, y: peer.y, hull: peer.hull, shield: peer.shield, maxHull: peer.maxHull, radius: 14 * sizeOf(peer.hullId) });
+      this.follow(id, peer.x, peer.y, peer.vx, peer.vy, '#e5a445', 6 * sizeOf(peer.hullId), now);
     }
 
     // Other pilots who come or go by jump. Those who dock stay in the list.
@@ -312,7 +313,7 @@ export class Effects {
     let t = this.trails.get(id);
     if (speed < 18) return;
     if (!t) this.trails.set(id, (t = { color, width, points: [] }));
-    const back = id === 'me' || id.startsWith('peer:') ? 15 : width * 2;
+    const back = id === 'me' || id.startsWith('peer:') ? width * 2.5 : width * 2;
     const at: [number, number, number] = [x - (vx / speed) * back, y - (vy / speed) * back, now];
     const end = t.points[t.points.length - 1];
     if (end && Math.hypot(end[0] - at[0], end[1] - at[1]) > LEAP) t.points = [];
