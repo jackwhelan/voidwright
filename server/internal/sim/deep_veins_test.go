@@ -250,8 +250,8 @@ func TestNeutroniumMoves(t *testing.T) {
 			t.Error("the old vein is still on the map")
 		}
 	}
-	if w.deepLocked().byID[still.vein.ID] == nil {
-		t.Error("Voidglass moved too")
+	if now := w.deepLocked().byID[still.vein.ID]; now == nil || now.vein != still.vein || now.name != still.name {
+		t.Error("Voidglass moved or changed too")
 	}
 }
 

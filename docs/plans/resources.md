@@ -2,7 +2,7 @@
 
 [Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](production.md).
 
-10 of the 13 ores are **built**. The three very rare ones are not, and have [a plan of their own](wear-and-wards.md#very-rare-ores).
+All 13 ores are **built**. The three very rare ones have [a page of their own](wear-and-wards.md#very-rare-ores).
 
 ## What was wrong
 
@@ -107,4 +107,4 @@ The recipes are in the [production plan](production.md#recipes).
 
 1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
 2. (Done) Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
-3. Very rare ores, their hints, and wards. [Plan](wear-and-wards.md#build-steps).
+3. (Done) Very rare ores, their hints, and wards. [Plan](wear-and-wards.md#build-steps).

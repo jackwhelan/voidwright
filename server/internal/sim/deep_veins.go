@@ -154,7 +154,11 @@ func makeDeep(key deepKey, stars []catalog.StarSystemDef, index universe.StarInd
 	all := map[catalog.ResourceID][]candidate{}
 	moving := fmt.Sprintf("deep-veins-%d", key.turn)
 	add := func(ore catalog.ResourceID, s catalog.StarSystemDef) {
-		d.add(ore, s, draw(moving+"-key-"+string(ore), s.ID))
+		turn := "deep-veins"
+		if ore == movingOre {
+			turn = moving
+		}
+		d.add(ore, s, draw(turn+"-key-"+string(ore), s.ID))
 	}
 	for i := range stars {
 		s := &stars[i]

@@ -807,6 +807,9 @@ func (s *simulation) routeTo(b *simPlayer, stats catalog.ComputedShipStats, want
 // system catches a belt up with the refill the server gives every system each 30 seconds.
 func (s *simulation) system(id string) *SystemInstance {
 	inst, cycle := s.w.ensureSystem(id), int(s.now/30)
+	if inst.deep != nil && len(inst.deep.bySystem[id]) > 0 {
+		s.w.placeDeepLocked(inst) // very rare ore grows back too
+	}
 	for i := s.refilled[id]; i < cycle; i++ {
 		if _, full := universe.ReplenishSystemAsteroids(&inst.State, nil, i+1); full {
 			break

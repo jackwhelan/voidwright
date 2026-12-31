@@ -1,6 +1,6 @@
 # Plan: production
 
-[Back to overview](README.md). Phase **5**. **Steps 1 and 2 are built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. **The remaining steps have plans of their own:** [maintenance parts, wards and very rare ores](wear-and-wards.md), [markets and simulated traders](markets.md), and [the ledger](ledger.md), which holds all shared prices. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
+[Back to overview](README.md). Phase **5**. **Steps 1, 2 and 4 are built**, see [Making things](../wiki/crafting.md) for how it works now. The rest is not. [Ship building](shipyard.md#what-production-should-leave-ready) follows and reuses its recipes. **The remaining steps have plans of their own:** [maintenance parts, wards and very rare ores](wear-and-wards.md), [markets and simulated traders](markets.md), and [the ledger](ledger.md), which holds all shared prices. It joins up the [economy](economy.md#4-things-to-make), [resources](resources.md) and [research](research.md) plans, and replaces their recipes. All numbers are starting points for the economy simulator.
 
 ## Goals
 
@@ -14,7 +14,7 @@
 | # | Question | Decision |
 |---|---|---|
 | 1 | Does Cradle keep selling the best gear? | **No.** It stops selling tier III modules, the Aegis and the Meridian once players can build them. Everything already owned stays. Tier I and II and the Kestrel stay on sale. |
-| 2 | How do ships survive hazards 4 and 5? | **A new ward slot** that only adds hazard protection. |
+| 2 | How do ships survive hazards 4 and 5? | **With a ward** that only adds hazard protection. It takes a bay. |
 | 3 | Does gear wear out? | **No.** Jack first chose gentle wear, and dropped it on 31 December 2026 because it would frustrate players. |
 | 4 | What does insurance give back? | **Credits**, 60% of the ship's value, instead of the ship. It was 80% until step 2, when losing a built ship on purpose turned out to pay better than selling its ore. |
 
@@ -86,8 +86,8 @@ Very rare ores are placed with the server's secret, not the map seed, so nobody 
 | Scanner III | 3 grav coils, 10 circuitry | 5,408 | 9,000 |
 | Mining laser III | 3 grav coils, 3 reactor cells | 6,543 | 10,500 |
 | Weapon III | 6 reactor cells, 10 alloy, 2 grav coils | 9,852 | 16,000 |
-| **Voidglass ward** | 12 Voidglass, 4 grav coils, 6 heavy frames | 19,228 | new |
-| **Neutronium ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 | new |
+| **Voidglass ward** | 12 Voidglass, 4 grav coils, 6 heavy frames | 19,228 | built |
+| **Neutronium ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 grav coils, 6 reactor cells | 60,778 | built |
 
 **Colony supplies**, with living colonies. The [colony plan](colonisation.md) drafted these, and their values add up:
 
@@ -122,7 +122,7 @@ The exchange does not buy refined goods, components or modules. Making things is
 
 ## Wards
 
-The full plan is in [maintenance parts, wards and very rare ores](wear-and-wards.md#wards). A ward only adds to the hazard rating: Voidglass 1, Neutronium 2. With both shield III and the right ward, the Meridian reaches hazard 5 and other small hulls hazard 4.
+**Built.** The full plan is in [maintenance parts, wards and very rare ores](wear-and-wards.md#wards). A ward only adds to the hazard rating: Voidglass 1, Neutronium 2. With both shield III and the right ward, the Meridian reaches hazard 5 and other small hulls hazard 4.
 
 ## Maintenance parts
 
@@ -154,7 +154,7 @@ These arrive with the recipes that need them, at the usual price of their tier. 
 | 3 | Explorer Hull Yards | Meridian. Moved down from tier 4, because the ladder depends on it. |
 | 3 | Anomaly Mapping | Pings point towards unusual readings |
 | 4 | Grav-Forging | Lattice, grav coils, reactor cells, the rest of tier III |
-| 4 | Deep Wards (new) | Both wards |
+| 4 | Deep Wards | Both wards |
 
 The other tier 3 projects belong to exploring, defence, colonies and trade, and wait for phases 6 and 7.
 
@@ -170,10 +170,10 @@ Each step is playable and released by itself.
 1. (Done) **Refining and components**: the 5 new ores, Refinery and Assembly Plant tiles, jobs, the Workshop tab, the first research, and recipes for tier II and the Kestrel. Lattice, heavy frames, reactor cells and grav coils come with step 2, and maintenance parts with step 3, because nothing uses them before. Finished modules and ships are crates, so pilots can trade them.
 2. (Done) **Big gear**: tier III, Aegis and Meridian recipes, the ladder test, Cradle stops selling them, and the new insurance. The four tier III weapons have recipes of their own, close to the one above.
 3. **Maintenance parts** for AI fleets, with cheaper AI ship upkeep. [Plan](wear-and-wards.md#build-steps).
-4. **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [Plan](wear-and-wards.md#build-steps).
+4. (Done) **Wards**: the 3 very rare ores, their hints with **Anomaly Mapping**, and both wards with **Deep Wards**. [What was built](wear-and-wards.md#what-was-built).
 5. **Simulated traders** for solo and quiet servers. [Plan](markets.md#simulated-traders). Not needed before launch.
 
-Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, [ship slots](shipyard.md#steps) (built), ledger 2 with maintenance parts, guest gift limit, wards, ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
+Around them come the [ledger](ledger.md#build-steps) steps, whose simulator work goes first, and haul contracts and the guest gift limit from [markets](markets.md#build-steps). Suggested order: ledger 1, [ship slots](shipyard.md#steps) (built), ledger 2 with maintenance parts, guest gift limit, wards (built), ledger 3 and 4, haul contracts. Ledger 5 comes with living colonies, and public works after that.
 
 Cradle stops selling in the same release that adds the recipes, never before.
 

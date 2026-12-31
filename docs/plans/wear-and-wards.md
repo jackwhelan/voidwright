@@ -1,11 +1,12 @@
 # Plan: maintenance parts, wards and the very rare ores
 
-[Back to production](production.md). Steps 3 and 4 of phase 5. **Not built.** Both should come before strangers join.
+[Back to production](production.md). Steps 3 and 4 of phase 5. **The very rare ores and both wards are built**, on 31 December 2026: [what was built](#what-was-built). Maintenance parts exist too, but AI ships don't use them yet.
 
 | Status | What |
 |---|---|
 | **Decided by Jack** | **Parts on ships never wear out** (31 December 2026). Wards open hazards 4 and 5. Voidglass, Chronite and Neutronium are mined only by hand, and shared by everyone. |
-| **Proposed** | Everything else, with all numbers |
+| **Decided by Jack**, 31 December 2026 | You find the ores by following clues from the ping, which research sharpens |
+| **Chosen by Claude** | Everything else, with all numbers |
 | **Open** | Nothing that needs Jack |
 
 # Maintenance parts
@@ -42,6 +43,8 @@ AI ships, colonies and raid repairs still use maintenance parts. AI ships take t
 **Data.** AI ships gain `serviceLeft` in hours of work. Command: `SET_FLEET_SERVICE { buy }`.
 
 # Very rare ores
+
+This is the plan. [What was built](#what-was-built) says where the game differs. The [wiki](../wiki/mining.md#very-rare-ore) says how it plays.
 
 | Ore | Deep Void | Outer arms | Far reaches | Units in a vein | Full again after | Base price |
 |---|---|---|---|---|---|---|
@@ -112,14 +115,53 @@ Past 350 LY your ship burns. A ward is the key to the rest of the galaxy: 97 of 
 - The 4 grav coils and 6 heavy frames keep tier III builders in work. Deep Wards takes out 45,000 cr and a relic for each explorer.
 - Nothing a casual player does today needs a ward. The first is about 10 hours of play after a tier III drive, by estimate.
 
+# What was built
+
+Step 4, on 31 December 2026. The rules are in `server/internal/sim/deep_veins.go`, the numbers in `deepVeins` in `rules.json`. **The map itself did not change**, so no world has to start again.
+
+**Different from the plan**
+
+| | Plan | Built | Why |
+|---|---|---|---|
+| Mining speed | Half | A tenth | At half speed a vein took about 10 seconds with a tier III laser. That is no getaway. |
+| Ambush risk | 3 times as fast | 5 times | So that drones come before a full vein is mined, after about a minute |
+| Clues from a ping | A rough direction | A direction, and a circle on the map that shrinks as you ping from nearer by | A direction alone is gone once the message scrolls away |
+| Refilling | Full again at once | One unit at a time over a week | Taking a vein's last unit does not reset the wait for everyone |
+| Chart contracts | You can sell a place | Not built | They only name systems, so a buyer would have to trust the seller |
+| Colonies | Use wards in a Storm Shield | Not built | It belongs with [raids](late-game.md) |
+
+**Chosen while building**
+
+- "Dying stars" are black holes. Chronite is twice as likely within 100 LY of one.
+- A ping reports only veins with ore left, and never says what the ore is. You learn that by arriving.
+- A system you have been to stays on your map, with what was left when you last looked.
+- All Neutronium moves on the same day, every 30 days.
+- AI miners, outposts and colonies can't dig these ores, and the exchange never sells them.
+- The map's rings at 350 and 1,000 LY turn green once your ship can live there.
+- Solo has no secret, so the veins are in the same places in every solo game.
+- The test tools find the nearest vein of each ore.
+
+**Secrecy.** Each vein has a 256-bit key made from the server's secret. Its circles and the name it goes by in messages come from that key, so nobody can work back from them to the system. An AI miner without ore no longer circles a very rare vein, which would have shown its distant owner that one is there. Changing `AUTH_SECRET` moves all veins.
+
+**Hours of play**, by the scripted pilots of the simulator who make straight for the wards, 10 pilots, 2 runs of 50 days:
+
+| | Target | Measured |
+|---|---|---|
+| Tier III drive to Voidglass Ward | 8–15 | 4 and 16 |
+| Voidglass Ward to Neutronium Ward | 15–25 | 34 and 46, by the 3 pilots who got that far |
+
+The second ward takes longer than planned. Most of it is the search: veins are far apart, and pilots empty the near ones for each other. It is left so, because hazard 5 is meant to be the far end of the game, and cruisers come at about 80 hours. If it feels too long, raise the `spread` of Neutronium first.
+
+**Not tried:** a real phone, and many pilots after the same veins.
+
 # Build steps
 
 | Step | What, in order | Depends on | Tested by |
 |---|---|---|---|
 | **3. AI ships** | Maintenance parts, service hours, buying, the new upkeep | – | Eight hours away give the same as eight hours in steps |
-| **4a. Ores** | Placement with the secret, refill times, Neutronium moving | – | Ladder test on 200 secrets. No message holds an ore the pilot hasn't found. |
-| **4b. Hints** | Unusual readings, **Anomaly Mapping** | 4a | A reading always has a cause and never a name |
-| **4c. Wards** | **Deep Wards**, recipes, the place on the ship, map colours | 4a | A Meridian lives in hazard 5 with the second ward and dies without it |
+| **4a. Ores** (built) | Placement with the secret, refill times, Neutronium moving | – | Ladder test on 200 secrets. No message holds an ore the pilot hasn't found. |
+| **4b. Hints** (built) | Unusual readings, **Anomaly Mapping** | 4a | A reading always has a cause and never a name |
+| **4c. Wards** (built) | **Deep Wards**, recipes, the place on the ship, map colours | 4a | A Meridian lives in hazard 5 with the second ward and dies without it |
 
 Each comes with its wiki pages: mining, crafting, ships, fleet, travel and research.
 
