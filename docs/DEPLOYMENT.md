@@ -55,6 +55,34 @@ docker compose up --build -d
 
 **Going back to an earlier version:** back up first. Since 31 December 2026 outposts, colonies and explored ground have a table of their own, `player_parts`. An earlier server does not read it, so players seem to have lost them until you update again.
 
+### Alerts
+
+The server can write to a private Discord channel when something is wrong. Set it up once:
+
+1. In Discord, make a server of your own, and a private channel in it. On your phone, turn on notifications for that channel.
+2. On a computer, open **Server Settings → Integrations → Create Webhook**. Choose the channel, then press **Copy Webhook URL**.
+3. On the server's machine, open `.env` and add the address after `ALERT_URL=`. **Treat it like a password:** anyone who has it can write in your channel. Never put it in the repository or a chat.
+4. Restart the server and send a test message:
+   ```bash
+   docker compose up -d
+   docker compose exec voidwright-server /app/voidwright-server test-alert
+   ```
+
+If the address ever leaks, delete the webhook in Discord and make a new one.
+
+| Message | Sent when |
+| :--- | :--- |
+| The game cannot save | Saves have failed for a minute. Nothing is lost while the server keeps running, so repair the database first and don't restart |
+| The database refused changes | At most one an hour |
+| The game has frozen | Players got no update for 10 seconds |
+| The game is running slowly | Under three quarters of the usual updates a second, for 2 minutes |
+| The disk is more than 80% full | At once |
+| Voidwright is running again | At every start. It says whether the server was stopped or went down by itself |
+
+Each problem gives one message when it starts and one when it is over. Messages never hold anything about players.
+
+**A server that is down cannot tell you so.** For that, have an outside service open `https://your-domain/healthz` every few minutes. [UptimeRobot](https://uptimerobot.com/pricing/) does so for free, every 5 minutes. `/healthz` answers with status `503` and the reason while the game is frozen or cannot save.
+
 ### Starting a New World
 
 **This deletes every account, ship, station and colony, for good.** It is needed when an update changes the galaxy map, as the systems have moved. Until then the server logs "this world was made on another version of the galaxy map" and stops, without touching the data.
@@ -319,6 +347,7 @@ The server stores data in SQLite unless told otherwise:
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
+| `ALERT_URL` | none | The secret address of a Discord channel, for [alerts](#alerts) |
 
 ```bash
 cd server

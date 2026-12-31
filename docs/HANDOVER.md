@@ -34,6 +34,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. The two frigates are in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 8 of ship building](plans/capital-ships.md#steps). |
 | **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order. Steps 1 to 4 are built: groundwork, the NPC owner, the ground drawn, NPC relays, [rising costs](plans/expansion.md#what-each-further-colony-costs) instead of a colony limit, and the new world with bigger planets and towns built hex by hex. [What was chosen and measured](plans/colonisation.md#build-order). | The rest of [step 5](plans/colonisation.md#build-order) and steps 6 to 10. The first supplies are in, with automatic deliveries. People leave a colony that goes without, as Jack chose. Towns can become Cities. Also in: colony lights show from orbit (part of step 7), and about 130 [NPC colonies](plans/npcs.md#npc-colonies) stand on the ground and trade supplies (part of step 6). [Governors](plans/governors.md#what-was-built) run single colonies (part of step 10), which Jack picked next on 31 December. [Maintenance](plans/maintenance.md#what-was-built) is in too. Nobody has tried the drawn ground or the build screen on a real phone. |
 | **[The code review of 31 December](https://github.com/jackwhelan/voidwright/issues?q=is%3Aissue+Codex+review)** | 24 issues were opened. The ones about losing data are fixed: [what the server saves](DEPLOYMENT.md#when-the-database-fails) is all or nothing, and outlasts a database that is down. | The bugs in the client, then the improvements, which can wait. |
+| **[Alerts](DEPLOYMENT.md#alerts)**, from launch step 1 | Built: the server writes to a private Discord channel when it cannot save, freezes, slows down, fills its disk or restarts. | Jack makes the channel and puts its address in the server's `.env`, and sets up an outside check of `/healthz`. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -50,7 +51,7 @@ Later, Jack wants [the interface of the whole game](plans/README.md#a-friendlier
 
 These wait for nothing and can be done at any time:
 
-- [Launch steps 1, 3 and 4](plans/launch.md): backups and alerts, moderation, and privacy. The public server has no automatic backups today.
+- [Launch steps 1, 3 and 4](plans/launch.md): backups, moderation, and privacy. Backups are out of scope for now, so the public server has none that run by themselves.
 - Reporting for station names and contract titles, which is part of [launch step 3](plans/launch.md#step-3-moderation). Only chat can be reported now.
 - Load tests with realistic play: [issue 12](https://github.com/jackwhelan/voidwright/issues/12), planned in [launch step 2](plans/launch.md#step-2-load-tests).
 

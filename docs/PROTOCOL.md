@@ -10,7 +10,7 @@
 ## HTTP Endpoints
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/healthz` | Liveness check (`{ ok, tickHz, uptimeSec }`) |
+| `GET` | `/healthz` | Health check (`{ ok, tickHz, uptimeSec }`). `503` with `ok: false` and a `problem` while the game is frozen for everyone, or has failed to save for a minute |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
 | `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
 | `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |

@@ -40,7 +40,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 | Area | Today | Missing |
 |---|---|---|
 | Backups | One command, run by hand before a new world | Automatic copies, kept elsewhere, and a practised restore |
-| Health check | `/healthz` says `ok` whenever the program answers | It doesn't notice failed saves, a full disk or a slow game |
+| Health check | `/healthz` notices a frozen game and failed saves, and [alerts](#alerts) go to Discord (built) | An outside service that watches it |
 | Updates | `voidwright-update` rebuilds the server and website | A trial copy, and a way back |
 | Crowds | 100 players flying in one system get 19.7 of 20 updates a second | Everything in [issue 12](https://github.com/jackwhelan/voidwright/issues/12) |
 | Chat | Report, block, mute and remove (built) | A filter, and an alert when a report arrives |
@@ -63,10 +63,13 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 
 ### Alerts
 
-- One setting, `ALERT_URL`, takes a web address that accepts messages. *Proposed: a private Discord channel*, as it is free and reaches a phone.
-- The server sends a message for: failed saves, no successful backup in 12 hours, a disk over 80% full, updates below 15 a second for 2 minutes, and [new reports](#step-3-moderation).
-- An **outside** service checks the website and `/healthz` every few minutes, because a dead server can't report itself.
-- `/healthz` starts to answer "not healthy" when the game loop has stalled for 10 seconds or saves have failed for a minute.
+**Built on 31 December 2026**, except for the backup alert, as backups are out of scope for now. [How to set them up](../DEPLOYMENT.md#alerts).
+
+- One setting, `ALERT_URL`, holds the address of a private Discord channel. *Decided by Jack.*
+- The server sends a message for: failed saves, changes that the database refused, a disk over 80% full, a game that has stood still for 10 seconds, and updates below three quarters of normal for 2 minutes. *Still to come:* no successful backup in 12 hours.
+- It also says when it starts, and whether it was stopped or went down by itself. The Compose file now starts it again after a crash.
+- An **outside** service checks the website and `/healthz` every few minutes, because a dead server can't report itself. Jack sets that up.
+- `/healthz` answers "not healthy" when the game loop has stalled for 10 seconds or saves have failed for a minute.
 - Each problem sends one message when it starts and one when it ends.
 
 ### Updates
@@ -89,7 +92,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 1. Private port, database password and `MAX_PLAYERS`.
 2. Backups and their check.
 3. A practised restore on another machine, timed and written into the deployment guide.
-4. Alerts and the better health check.
+4. (Built) Alerts and the better health check.
 5. The trial server and updates that can go back.
 
 **Tests:** restore the latest copy on a clean machine and sign in as a guest and a registered pilot. Delete an account, restore an older copy and check that the pilot is gone. Stop the database and check that one alert arrives. Release a version that cannot start and check that the old one returns.

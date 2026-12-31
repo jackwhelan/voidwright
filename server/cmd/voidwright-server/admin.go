@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/jackwhelan/voidwright/server/internal/alert"
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
@@ -34,6 +36,7 @@ const usage = `usage:
   voidwright-server mute <callsign> <hours|off>       keep a player out of chat, or let them back
   voidwright-server remove-chat <message>             take a message away, by its ID in chat-reports
   voidwright-server delete-account <callsign> yes     erase a player for good, when they ask for it
+  voidwright-server test-alert                        send a test message to the channel in ALERT_URL
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
                                                       percentage of normal, or let the server adjust it
@@ -98,6 +101,8 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			return fmt.Errorf("this erases %s and everything they have, for good. To go on, run: voidwright-server delete-account %s yes", args[1], args[1])
 		}
 		return tellServer(baseURL+"/api/admin/delete-account", secret, map[string]any{"callsign": args[1]}, out)
+	case args[0] == "test-alert" && len(args) == 1:
+		return testAlert(os.Getenv("ALERT_URL"), out)
 	case args[0] == "economy-report" && len(args) <= 2:
 		nums, err := numbers(args[1:], 7)
 		if err != nil {
@@ -149,6 +154,21 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 		return newWorld(baseURL, out)
 	}
 	return errors.New(usage)
+}
+
+func testAlert(address string, out io.Writer) error {
+	channel, err := alert.Open(address)
+	if err != nil {
+		return err
+	}
+	if channel == nil {
+		return errors.New("ALERT_URL is not set, so the server sends no alerts: see docs/DEPLOYMENT.md")
+	}
+	if _, err := channel.SendNow(context.Background(), "👋 This is a test. Voidwright's alerts arrive here."); err != nil {
+		return err
+	}
+	fmt.Fprintln(out, "Sent. Look in the channel.")
+	return nil
 }
 
 // tellServer has the running server do something and prints what it says it did.

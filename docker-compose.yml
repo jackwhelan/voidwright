@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: voidwright
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voidwright_dev_pw}
@@ -15,6 +16,7 @@ services:
 
   voidwright-server:
     build: .
+    restart: unless-stopped # after a crash, or when the machine starts again
     stop_grace_period: 30s # time to save everything when it stops
     ports:
       - "8080:8080"
@@ -27,6 +29,7 @@ services:
       SHARD_NAME: "Voidwright Shard 1"
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env - see docs/DEPLOYMENT.md}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      ALERT_URL: ${ALERT_URL:-}
     depends_on:
       postgres:
         condition: service_healthy

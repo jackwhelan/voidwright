@@ -50,6 +50,9 @@ type Server struct {
 	seqCounter  atomic.Int64
 	idCounter   atomic.Int64
 	logger      *slog.Logger
+	updates     atomic.Int64 // sent to players since the start
+	updatedAt   atomic.Int64 // when the last one was, in Unix nanoseconds
+	trouble     atomic.Pointer[string]
 }
 
 // maxConnections is how many devices and tabs one player can have open at once.
@@ -210,11 +213,15 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]interface{}{
+	status, body := http.StatusOK, map[string]interface{}{
 		"ok":        true,
 		"tickHz":    s.world.GetTickHz(),
 		"uptimeSec": time.Since(s.startedAt).Seconds(),
-	})
+	}
+	if trouble := s.trouble.Load(); trouble != nil && *trouble != "" {
+		status, body["ok"], body["problem"] = http.StatusServiceUnavailable, false, *trouble
+	}
+	writeJSON(w, status, body)
 }
 
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
@@ -794,6 +801,8 @@ func (s *Server) StartTickLoop(ctx context.Context) {
 					next = time.Now()
 				}
 				s.BroadcastSnapshots()
+				s.updates.Add(1)
+				s.updatedAt.Store(time.Now().UnixNano())
 			}
 		}
 	}()
