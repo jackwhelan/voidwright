@@ -64,7 +64,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -317,8 +317,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -326,7 +326,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -663,6 +663,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -677,8 +679,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -831,13 +831,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -907,7 +907,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -1160,8 +1160,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -1169,7 +1169,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -1501,6 +1501,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -1515,8 +1517,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -1669,13 +1669,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -1688,7 +1688,7 @@
     "ferrite": 44,
     "silicate": 32
    },
-   "credits": 49429,
+   "credits": 54429,
    "earned": 29700,
    "equipped": {
     "drive": "drive_t3",
@@ -1749,7 +1749,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -2052,8 +2052,8 @@
       "secLeft": 33614
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -2061,7 +2061,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -2397,6 +2397,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -2411,8 +2413,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling"
    ],
    "reserves": {
@@ -2581,11 +2581,11 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "helion3": 301,
      "hive_core": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -2653,7 +2653,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -2906,8 +2906,8 @@
       "secLeft": 7814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -2915,7 +2915,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -3245,6 +3245,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -3259,8 +3261,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -3413,13 +3413,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -3494,7 +3494,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -3747,8 +3747,8 @@
       "secLeft": 31814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -3756,7 +3756,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -4135,6 +4135,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -4149,8 +4151,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards"
    ],
@@ -4339,12 +4339,12 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 2,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -4412,7 +4412,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -4665,8 +4665,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -4674,7 +4674,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -5003,6 +5003,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -5017,8 +5019,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -5171,13 +5171,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -5245,7 +5245,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -5498,8 +5498,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -5507,7 +5507,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -5838,6 +5838,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -5852,8 +5854,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -6006,13 +6006,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -6082,7 +6082,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -6261,8 +6261,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -6270,7 +6270,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -6594,6 +6594,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -6775,13 +6777,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -6851,7 +6853,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -7030,8 +7032,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -7039,7 +7041,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -7465,6 +7467,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -7646,13 +7650,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -7665,7 +7669,7 @@
     "ferrite": 44,
     "silicate": 32
    },
-   "credits": 49054,
+   "credits": 54054,
    "earned": 29700,
    "equipped": {
     "drive": "drive_t3",
@@ -7726,7 +7730,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -7979,8 +7983,8 @@
       "secLeft": 31814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -7988,7 +7992,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -8319,6 +8323,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -8333,8 +8339,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards"
    ],
@@ -8505,13 +8509,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 2,
      "plate": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -8585,7 +8589,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -8846,8 +8850,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -8855,7 +8859,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -9185,6 +9189,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -9366,13 +9372,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -9391,7 +9397,7 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 235430,
+   "credits": 230430,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -9454,7 +9460,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.875,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -9463,7 +9469,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1018
+     "totalUnitsMoved": 1034
     },
     {
      "cargo": {},
@@ -9570,8 +9576,8 @@
       "secLeft": 14588
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -9579,7 +9585,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.535708
+      "deuterium": 0.3274
      },
      "morale": 52.8625,
      "nextEventSec": 0,
@@ -9886,6 +9892,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -10037,12 +10045,12 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2327,
+     "deuterium": 2357,
      "glass": 2,
      "helion3": 240,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -10110,7 +10118,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -10363,8 +10371,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -10372,7 +10380,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -10707,6 +10715,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -10721,8 +10731,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -10875,13 +10883,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -11505,7 +11513,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -11666,8 +11674,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -11675,7 +11683,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -11997,6 +12005,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -12176,12 +12186,12 @@
      "silicate": 230
     },
     "core-0": {
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -12252,7 +12262,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -12413,8 +12423,8 @@
       "secLeft": 29918
      },
      "eventCount": 2,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -12422,7 +12432,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.4369
+      "deuterium": 0.228592
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -12439,7 +12449,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 160
+      "deuterium": 204
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -12752,6 +12762,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -12929,23 +12941,23 @@
      "silicate": 54
     },
     "core-0": {
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
   "colony built": {
-   "allowance": 21450,
+   "allowance": 24000,
    "cargo": {
     "circuitry": 5,
     "glass": 26,
     "plate": 26
    },
-   "credits": 349087,
+   "credits": 344087,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -13014,8 +13026,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -13037,8 +13049,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 187,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -13228,6 +13240,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -13339,14 +13353,14 @@
    }
   },
   "colony founded": {
-   "allowance": 21450,
+   "allowance": 24000,
    "cargo": {
     "data": 16,
     "deuterium": 17,
     "relic": 6,
     "silicate": 6
    },
-   "credits": 354669,
+   "credits": 349669,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -13398,8 +13412,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -13418,8 +13432,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 187,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -13607,6 +13621,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -13718,13 +13734,13 @@
    }
   },
   "colony grown": {
-   "allowance": 22450,
+   "allowance": 24000,
    "cargo": {
     "circuitry": 5,
     "glass": 26,
     "plate": 26
    },
-   "credits": 349087,
+   "credits": 344087,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -13793,8 +13809,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -13802,7 +13818,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.468185
+      "deuterium": 0
      },
      "morale": 69.775,
      "nextEventSec": 16488,
@@ -13819,8 +13835,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 188,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -14010,6 +14026,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -14184,7 +14202,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -14437,8 +14455,8 @@
       "secLeft": 7814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -14446,7 +14464,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -14782,6 +14800,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -14796,8 +14816,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -14991,13 +15009,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -15935,7 +15953,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -16096,8 +16114,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -16105,7 +16123,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -16441,6 +16459,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -16620,12 +16640,12 @@
      "silicate": 230
     },
     "core-0": {
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -16875,7 +16895,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 320530,
+   "credits": 315530,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -16940,7 +16960,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0.6,
+     "cycleProgress": 0.3,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -16949,7 +16969,7 @@
      "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 391
+     "totalUnitsMoved": 407
     },
     {
      "cargo": {},
@@ -17037,8 +17057,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -17046,7 +17066,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.499782
+      "deuterium": 0.291474
      },
      "morale": 68.725,
      "nextEventSec": 13688,
@@ -17353,6 +17373,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -17498,12 +17520,12 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 423,
+     "deuterium": 453,
      "glass": 2,
      "helion3": 9,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -17570,21 +17592,19 @@
      "totalUnitsMoved": 1711
     },
     {
-     "cargo": {
-      "deuterium": 1
-     },
+     "cargo": {},
      "cargoCapacity": 90,
-     "cycleDuration": 10,
-     "cycleProgress": 0,
+     "cycleDuration": 8,
+     "cycleProgress": 0.125,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "transit_back",
+     "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1054
+     "totalUnitsMoved": 1070
     },
     {
      "cargo": {},
@@ -17709,8 +17729,8 @@
       "secLeft": 10858
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -17718,7 +17738,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.424188
+      "deuterium": 0.21588
      },
      "morale": 51.46375,
      "nextEventSec": 0,
@@ -17735,7 +17755,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 3
+      "deuterium": 4
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -18047,6 +18067,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -18225,12 +18247,12 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2393,
+     "deuterium": 2423,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -18300,7 +18322,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.625,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -18309,7 +18331,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1053
+     "totalUnitsMoved": 1069
     },
     {
      "cargo": {},
@@ -18434,8 +18456,8 @@
       "secLeft": 11558
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -18443,7 +18465,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.655082
+      "deuterium": 0.446774
      },
      "morale": 51.72625,
      "nextEventSec": 0,
@@ -18768,6 +18790,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -18946,12 +18970,12 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2392,
+     "deuterium": 2422,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -19021,7 +19045,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -19241,8 +19265,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -19250,7 +19274,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -19565,6 +19589,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -19751,13 +19777,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -19868,13 +19894,13 @@
    ]
   },
   "frontier in radiation": {
-   "allowance": 23616.666667,
+   "allowance": 24000,
    "cargo": {
     "circuitry": 5,
     "glass": 26,
     "plate": 26
    },
-   "credits": 339705,
+   "credits": 334705,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -19989,8 +20015,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -19998,7 +20024,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.198368
+      "deuterium": 0
      },
      "morale": 69.5125,
      "nextEventSec": 15788,
@@ -20015,8 +20041,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 218,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -20336,6 +20362,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -20455,6 +20483,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
+     "deuterium": 28,
      "glass": 2,
      "plate": 3,
      "relic": 27
@@ -20524,19 +20553,21 @@
      "totalUnitsMoved": 1699
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 1
+     },
      "cargoCapacity": 90,
-     "cycleDuration": 8,
-     "cycleProgress": 0.375,
+     "cycleDuration": 10,
+     "cycleProgress": 0.7,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "loading",
+     "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1049
+     "totalUnitsMoved": 1064
     },
     {
      "cargo": {},
@@ -20661,8 +20692,8 @@
       "secLeft": 11988
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -20670,7 +20701,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.348107
+      "deuterium": 0.139799
      },
      "morale": 51.8875,
      "nextEventSec": 0,
@@ -20991,6 +21022,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -21169,12 +21202,12 @@
      "helion3": 8
     },
     "core-0": {
-     "deuterium": 2388,
+     "deuterium": 2417,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -21654,7 +21687,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.25,
+     "cycleProgress": 0.375,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -21663,7 +21696,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1053
+     "totalUnitsMoved": 1069
     },
     {
      "cargo": {},
@@ -21788,8 +21821,8 @@
       "secLeft": 11561
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -21797,7 +21830,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.638964
+      "deuterium": 0.430656
      },
      "morale": 51.727375,
      "nextEventSec": 0,
@@ -22122,6 +22155,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -22300,12 +22335,12 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2392,
+     "deuterium": 2422,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -22378,7 +22413,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.75,
+     "cycleProgress": 0.875,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -22387,7 +22422,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1049
+     "totalUnitsMoved": 1065
     },
     {
      "cargo": {},
@@ -22512,8 +22547,8 @@
       "secLeft": 11961
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -22521,7 +22556,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.492776
+      "deuterium": 0.284468
      },
      "morale": 51.877375,
      "nextEventSec": 0,
@@ -22844,6 +22879,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -23022,12 +23059,12 @@
      "helion3": 8
     },
     "core-0": {
-     "deuterium": 2388,
+     "deuterium": 2418,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -23037,7 +23074,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 320905,
+   "credits": 315905,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -23111,7 +23148,7 @@
      "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 306
+     "totalUnitsMoved": 322
     },
     {
      "cargo": {},
@@ -23199,8 +23236,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -23208,7 +23245,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.945556
+      "deuterium": 0.737248
      },
      "morale": 69.4,
      "nextEventSec": 15488,
@@ -23515,6 +23552,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -23660,12 +23699,12 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 246,
+     "deuterium": 276,
      "glass": 2,
      "helion3": 2,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -23739,7 +23778,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -23992,8 +24031,8 @@
       "secLeft": 7814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -24001,7 +24040,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -24335,6 +24374,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -24349,8 +24390,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -24544,13 +24583,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -24653,19 +24692,21 @@
      "totalUnitsMoved": 1850
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 1
+     },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.875,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "loading",
+     "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1081
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -24826,8 +24867,8 @@
       "secLeft": 6638
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -24835,7 +24876,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.496488
+      "deuterium": 0.28818
      },
      "morale": 49.88125,
      "nextEventSec": 0,
@@ -24851,7 +24892,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "deuterium": 4
+     },
      "storageCapacity": 300,
      "systemId": "core-0",
      "systemName": "Cradle Prime",
@@ -25163,6 +25206,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -25337,12 +25382,12 @@
      "helion3": 43
     },
     "core-0": {
-     "deuterium": 2420,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -25410,7 +25455,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -25663,8 +25708,8 @@
       "secLeft": 7814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -25672,7 +25717,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -26003,6 +26048,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -26017,8 +26064,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -26188,13 +26233,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -26262,7 +26307,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -26515,8 +26560,8 @@
       "secLeft": 42950
      },
      "eventCount": 6,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -26524,7 +26569,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -26854,6 +26899,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -26868,8 +26915,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards",
     "fusion_assembly",
@@ -27022,13 +27067,13 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "heavy_frame": 2,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 1,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -27351,7 +27396,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.625,
+     "cycleProgress": 0.125,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -27360,7 +27405,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1061
+     "totalUnitsMoved": 1077
     },
     {
      "cargo": {},
@@ -27503,8 +27548,8 @@
       "secLeft": 10238
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -27512,7 +27557,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.776497
+      "deuterium": 0.568189
      },
      "morale": 51.23125,
      "nextEventSec": 0,
@@ -27868,6 +27913,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -28061,12 +28108,12 @@
      "helion3": 19
     },
     "core-0": {
-     "deuterium": 2400,
+     "deuterium": 2430,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -28107,11 +28154,11 @@
   "making plate": {
    "allowance": 24000,
    "cargo": {
-    "data_industrial": 90,
+    "data_industrial": 140,
     "ferrite": 32,
     "silicate": 8
    },
-   "credits": 53996,
+   "credits": 58996,
    "earned": 29700,
    "equipped": {
     "drive": "drive_t3",
@@ -28172,7 +28219,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -28435,8 +28482,8 @@
       "secLeft": 35714
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -28444,7 +28491,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -28670,16 +28717,7 @@
      "used": []
     }
    },
-   "queue": [
-    {
-     "id": "component_assembly",
-     "secLeft": 1670
-    },
-    {
-     "id": "freight_handling",
-     "secLeft": 300
-    }
-   ],
+   "queue": [],
    "quotes": {
     "aetherite": {
      "buyPrice": 409,
@@ -28784,6 +28822,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -28798,7 +28838,7 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining"
+    "freight_handling"
    ],
    "reserves": {
     "cluster-vela-0": {
@@ -28966,13 +29006,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -29292,13 +29332,13 @@
    "wrecks": []
   },
   "miners": {
-   "allowance": 22950,
+   "allowance": 24000,
    "cargo": {
     "circuitry": 5,
     "glass": 26,
     "plate": 26
    },
-   "credits": 344395,
+   "credits": 339395,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -29395,8 +29435,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -29404,7 +29444,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.207416
+      "deuterium": 0
      },
      "morale": 69.6625,
      "nextEventSec": 16188,
@@ -29421,8 +29461,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 201,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -29612,6 +29652,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -29731,6 +29773,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
+     "deuterium": 12,
      "glass": 2,
      "plate": 3,
      "relic": 27
@@ -29830,7 +29873,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -29991,8 +30034,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -30000,7 +30043,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -30336,6 +30379,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -30515,12 +30560,12 @@
      "silicate": 230
     },
     "core-0": {
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -31233,7 +31278,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -31484,8 +31529,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -31493,7 +31538,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -31838,6 +31883,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -32019,13 +32066,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -32358,7 +32405,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0.7,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -32367,7 +32414,7 @@
      "state": "transit_out",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1055
+     "totalUnitsMoved": 1074
     },
     {
      "cargo": {},
@@ -32492,8 +32539,8 @@
       "secLeft": 10838
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -32501,7 +32548,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.532123
+      "deuterium": 0.323815
      },
      "morale": 51.45625,
      "nextEventSec": 0,
@@ -32517,9 +32564,7 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {
-      "deuterium": 3
-     },
+     "storage": {},
      "storageCapacity": 300,
      "systemId": "core-0",
      "systemName": "Cradle Prime",
@@ -32824,6 +32869,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -33002,12 +33049,12 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2394,
+     "deuterium": 2427,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -33062,7 +33109,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.625,
+     "cycleProgress": 0.125,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -33071,7 +33118,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1061
+     "totalUnitsMoved": 1077
     },
     {
      "cargo": {},
@@ -33214,8 +33261,8 @@
       "secLeft": 10238
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -33223,7 +33270,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.776497
+      "deuterium": 0.568189
      },
      "morale": 51.23125,
      "nextEventSec": 0,
@@ -33579,6 +33626,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -33772,12 +33821,12 @@
      "helion3": 19
     },
     "core-0": {
-     "deuterium": 2400,
+     "deuterium": 2430,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -33847,7 +33896,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -34060,8 +34109,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -34069,7 +34118,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -34377,6 +34426,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -34558,13 +34609,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -34632,7 +34683,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -34847,8 +34898,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -34856,7 +34907,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -35171,6 +35222,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -35352,13 +35405,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -35426,7 +35479,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -35623,8 +35676,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -35632,7 +35685,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -36008,6 +36061,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -36197,13 +36252,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -36271,7 +36326,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -36468,8 +36523,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -36477,7 +36532,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -36808,6 +36863,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -36989,13 +37046,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -37065,7 +37122,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -37262,8 +37319,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -37271,7 +37328,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -37647,6 +37704,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -37828,13 +37887,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -37904,7 +37963,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -38119,8 +38178,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -38128,7 +38187,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -38443,6 +38502,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -38624,13 +38685,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -38698,7 +38759,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -38895,8 +38956,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -38904,7 +38965,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -39280,6 +39341,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -39466,13 +39529,13 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -39540,7 +39603,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -39755,8 +39818,8 @@
       "secLeft": 36144
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -39764,7 +39827,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -40079,6 +40142,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -40260,23 +40325,23 @@
     "core-0": {
      "aetherite": 40,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 301,
      "hive_core": 3,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
   "relay station": {
-   "allowance": 23616.666667,
+   "allowance": 24000,
    "cargo": {
     "data": 9,
     "deuterium": 6
    },
-   "credits": 330705,
+   "credits": 325705,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -40391,8 +40456,8 @@
      ],
      "defenseLevel": 0,
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -40400,7 +40465,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.198368
+      "deuterium": 0
      },
      "morale": 69.5125,
      "nextEventSec": 15788,
@@ -40417,8 +40482,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 218,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -40759,6 +40824,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -40898,6 +40965,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
+     "deuterium": 28,
      "glass": 2,
      "plate": 3,
      "relic": 27
@@ -41864,7 +41932,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0.7,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -41873,7 +41941,7 @@
      "state": "transit_out",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1055
+     "totalUnitsMoved": 1074
     },
     {
      "cargo": {},
@@ -41998,8 +42066,8 @@
       "secLeft": 10838
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -42007,7 +42075,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.532123
+      "deuterium": 0.323815
      },
      "morale": 51.45625,
      "nextEventSec": 0,
@@ -42023,9 +42091,7 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {
-      "deuterium": 3
-     },
+     "storage": {},
      "storageCapacity": 300,
      "systemId": "core-0",
      "systemName": "Cradle Prime",
@@ -42316,6 +42382,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -42488,12 +42556,12 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2394,
+     "deuterium": 2427,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -42516,9 +42584,9 @@
    ]
   },
   "ship tuned": {
-   "allowance": 21450,
+   "allowance": 24000,
    "cargo": {},
-   "credits": 355838,
+   "credits": 350838,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -42570,8 +42638,8 @@
      "buildPercent": 113,
      "defenseLevel": 1,
      "eventCount": 0,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 3,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -42588,8 +42656,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 187,
-      "silicate": 76
+      "deuterium": 220,
+      "silicate": 90
      },
      "storageCapacity": 480,
      "systemId": "core-0",
@@ -42760,6 +42828,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -43425,7 +43495,7 @@
   "unpacked": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 49054,
+   "credits": 54054,
    "earned": 29700,
    "equipped": {
     "drive": "drive_t3",
@@ -43486,7 +43556,7 @@
      "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1120
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {
@@ -43739,8 +43809,8 @@
       "secLeft": 31814
      },
      "eventCount": 4,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -43748,7 +43818,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.003382
+      "deuterium": 0.002374
      },
      "morale": 40,
      "nextEventSec": 0,
@@ -44082,6 +44152,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -44096,8 +44168,6 @@
     "precursor_overdrive",
     "surface_engineering",
     "hostile_suits",
-    "basic_refining",
-    "component_assembly",
     "freight_handling",
     "light_hull_yards"
    ],
@@ -44268,12 +44338,12 @@
      "aetherite": 40,
      "circuitry": 2,
      "data_combat": 185,
-     "deuterium": 2459,
+     "deuterium": 2445,
      "helion3": 301,
      "hive_core": 3,
      "hull_frame": 2,
      "relic": 27,
-     "silicate": 88
+     "silicate": 102
     }
    }
   },
@@ -44345,7 +44415,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0,
+     "cycleProgress": 0.125,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -44354,7 +44424,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1034
+     "totalUnitsMoved": 1050
     },
     {
      "cargo": {},
@@ -44461,8 +44531,8 @@
       "secLeft": 13188
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -44470,7 +44540,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.94384
+      "deuterium": 0.735532
      },
      "morale": 52.3375,
      "nextEventSec": 0,
@@ -44777,6 +44847,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -44928,12 +45000,12 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2373,
+     "deuterium": 2403,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -45005,7 +45077,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0.2,
+     "cycleProgress": 0.3,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -45014,7 +45086,7 @@
      "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1024
+     "totalUnitsMoved": 1039
     },
     {
      "cargo": {},
@@ -45121,8 +45193,8 @@
       "secLeft": 13888
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -45130,7 +45202,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.231172
+      "deuterium": 0.022864
      },
      "morale": 52.6,
      "nextEventSec": 0,
@@ -45147,7 +45219,7 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 1
+      "deuterium": 2
      },
      "storageCapacity": 300,
      "systemId": "core-0",
@@ -45445,6 +45517,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -45596,12 +45670,12 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2344,
+     "deuterium": 2373,
      "glass": 2,
      "helion3": 242,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },
@@ -45671,19 +45745,21 @@
      "totalUnitsMoved": 1850
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 1
+     },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.875,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "loading",
+     "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1081
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -45844,8 +45920,8 @@
       "secLeft": 6638
      },
      "eventCount": 1,
-     "extractAccumPrimary": 0.37456,
-     "extractAccumSecondary": 0.82357,
+     "extractAccumPrimary": 0.81104,
+     "extractAccumSecondary": 0.532526,
      "extractorLevel": 0,
      "founded": 1,
      "fuelCapacity": 0,
@@ -45853,7 +45929,7 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.496488
+      "deuterium": 0.28818
      },
      "morale": 49.88125,
      "nextEventSec": 0,
@@ -45869,7 +45945,9 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "deuterium": 4
+     },
      "storageCapacity": 300,
      "systemId": "core-0",
      "systemName": "Cradle Prime",
@@ -46181,6 +46259,8 @@
     "target_analysis",
     "module_tuning",
     "field_repairs",
+    "basic_refining",
+    "component_assembly",
     "fleet_ai",
     "jump_relay_tech",
     "colony_habitats",
@@ -46357,12 +46437,12 @@
      "helion3": 43
     },
     "core-0": {
-     "deuterium": 2420,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
      "relic": 27,
-     "silicate": 76
+     "silicate": 90
     }
    }
   },

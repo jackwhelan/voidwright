@@ -8,7 +8,7 @@ import { CELL_LY, CLUSTER_NAMES, clusterSpot, generateArchipelago, generateClust
  * The version of the map this code makes. Raise it, here and in galaxy.go, with any change to what
  * is generated: the server sends its stars to clients that would make a different map.
  */
-export const MAP_VERSION = 2;
+export const MAP_VERSION = 3;
 
 const REGION_FIRST = ['Ember', 'Hollow', 'Silent', 'Gilded', 'Broken', 'Pale', 'Drowned', 'Iron', 'Glass', 'Wandering', 'Sunless', 'Amber', 'Forgotten', 'Burning'];
 const REGION_LAST = ['Reaches', 'Marches', 'Shoals', 'Veil', 'Expanse', 'Wilds', 'Deeps', 'Span', 'Coil', 'Fields', 'Narrows'];
