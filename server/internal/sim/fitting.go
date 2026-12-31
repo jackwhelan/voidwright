@@ -98,14 +98,15 @@ func loadShips(p *catalog.PlayerState) {
 		p.ShipID = vesper.ID
 	}
 	if p.ClaimWaits == nil {
-		p.ClaimWaits = map[catalog.HullID]float64{}
+		p.ClaimWaits = map[catalog.HullID]float64{} // a wait from then ends, as the save does not say for which ship
 		assignPolicy(p)
 	}
 	syncOwned(p)
 }
 
-// assignPolicy is for saves in which a pilot had one policy for all ships. It goes to the ship worth closest to
-// what was insured, or to the dearest if the policy is so old that it gives back the whole ship.
+// assignPolicy is for saves in which a pilot had one policy for all ships. It stays with the ship being flown if
+// that is worth what was insured. Otherwise it goes to the ship worth closest to that, or to the dearest if the
+// policy is so old that it gives back the whole ship.
 func assignPolicy(p *catalog.PlayerState) {
 	if p.InsuranceTier == "" || p.InsuranceTier == catalog.InsuranceNone {
 		return
@@ -117,6 +118,9 @@ func assignPolicy(p *catalog.PlayerState) {
 		return max(s.Value()-p.InsuredFor, p.InsuredFor-s.Value())
 	}
 	flown := p.Flown()
+	if flown.Value() >= max(p.InsuredFor, 1) {
+		return
+	}
 	best := flown
 	for i := range p.Ships {
 		if s := &p.Ships[i]; catalog.Hulls[s.Chassis].MaxHull > 0 && misses(s) < misses(best) {

@@ -236,7 +236,7 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 | Tuning | Kept | **Lost** | **Lost** |
 | Cargo | Kept | Left in your wreck | Left in your wreck |
 | Rover on the ground | Lost with its haul | Lost with its haul | Lost with its haul |
-| The ship's insurance | Kept | Used up | Lost with the ship |
+| The ship's insurance | Kept | Used up | Lost with the ship, but the Vesper keeps its own |
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 

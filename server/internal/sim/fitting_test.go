@@ -605,8 +605,16 @@ func TestOldPolicyGoesToTheShipItWasBoughtFor(t *testing.T) {
 		if s := p.ShipOf(tc.want); p.InsuranceTier != catalog.InsuranceNone || s.InsuranceTier != catalog.InsuranceDeepFrontier || s.InsuredFor != tc.insuredFor {
 			t.Errorf("%s: flying with %s, ships %+v", name, p.InsuranceTier, p.Ships)
 		}
-		if err := w.boardShipLocked(ps, p.ShipOf(tc.want).ID, false); err != nil || p.InsuranceTier != catalog.InsuranceDeepFrontier || p.InsuredFor != tc.insuredFor {
-			t.Errorf("%s: boarded with %s, %v", name, p.InsuranceTier, err)
+		if err := w.boardShipLocked(ps, p.ShipOf(tc.want).ID, false); err != nil {
+			t.Fatal(err)
+		}
+		// Better parts since then do not take it off the ship being flown.
+		p.Flown().Core[catalog.SlotShield] = "shield_t3"
+		addShip(p, tc.want)
+		p.ClaimWaits = nil
+		loadShips(p)
+		if p.InsuranceTier != catalog.InsuranceDeepFrontier || p.InsuredFor != tc.insuredFor {
+			t.Errorf("%s: boarded with %s", name, p.InsuranceTier)
 		}
 	}
 }

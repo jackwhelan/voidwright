@@ -3596,14 +3596,13 @@ export class VoidwrightApp {
   private insuranceNote(snap: SimStateSnapshot): string {
     const { insuranceTier, insuredFor, claimWaitSec } = snap.player;
     const share = Math.round(RULES.insurance.payShare * 100);
+    const { name } = HULLS[snap.player.hullId];
+    const insured = INSURANCE_POLICIES[insuranceTier].premiumRate > 0;
     let now = '';
-    if (INSURANCE_POLICIES[insuranceTier].premiumRate > 0) {
-      now = insuredFor > 0
-        ? ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong>.`
-        : ' Yours is from before the change, and gives back the whole ship once.';
-    }
-    const wait = claimWaitSec > 0 ? ` <span class="text-danger">It paid for a ${HULLS[snap.player.hullId].name} already. For the next ${Math.ceil(claimWaitSec / 3600)} h, losing another only gives back what its policy cost.</span>` : '';
-    return `Each ship has its own policy. This one is for the ${HULLS[snap.player.hullId].name} you fly. If you lose it, the policy pays ${share}% of its value in credits. Ship value is that of the goods it is made of.${now}${wait}`;
+    if (insured && insuredFor === 0) now = ' Yours is from before the change, and gives back the whole ship once.';
+    else if (claimWaitSec > 0) now = ` <span class="text-danger">Insurance already paid for a ${name}. For the next ${Math.ceil(claimWaitSec / 3600)} h, losing another only gives back what its policy cost.</span>`;
+    else if (insured) now = ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong>.`;
+    return `Each ship has its own policy. This one is for the ${name} you fly. If you lose it, the policy pays ${share}% of its value in credits. Ship value is that of the goods it is made of.${now}`;
   }
 
   /** Shows how to make a module or hull that no shop sells. */
