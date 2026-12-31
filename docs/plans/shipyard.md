@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which is proposed before wear. **Steps 1 and 2 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 and 2 are built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -217,10 +217,6 @@ Runs differ a lot, so the change in growth is too small to be sure of. The hours
 - Give every module and hull its own recipe, so they can become parts and chassis without new recipes. Only new parts, such as cargo holds and armour, need recipes added.
 - Keep the new ward place simple. It becomes a bay here, so a ward will compete with cargo and fuel. A ship that already has a ward gets it moved to a bay. If no bay is free, the ward becomes a spare part and the pilot is told.
 - Allow owning two of the same module, since a ship may fit two.
-
-## What this needs from production
-
-Wear belongs to each part and spare parts keep their condition, so two of a kind can differ. Keep them in groups by condition, rounded to 10%, or lists of spares will grow without end.
 
 ## Risks
 

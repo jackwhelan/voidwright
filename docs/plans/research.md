@@ -86,7 +86,7 @@ Each project needs one from the tier above it in the table, unless a different r
 
 | Tier | Project | Unlocks |
 |---|---|---|
-| 1 | Field Repairs | Repair hull in space using maintenance parts |
+| 1 | Field Repairs | Repair hull in space using Ferrite |
 | 1 | Module Tuning | Trade one stat for another, such as range for fuel use |
 | 2 | Light Hull Yards | Build Kestrel hulls |
 | 2 | Auxiliary Slot | One extra slot for utility modules (tractor beam, cargo scanner, decoys) |

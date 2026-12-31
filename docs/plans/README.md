@@ -8,7 +8,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [The ledger](ledger.md): what pilots earn, every cost, and how to reach the growth target. It holds the shared prices.
   - [Markets](markets.md): haul contracts, prices that show their age, the guest gift limit and simulated traders.
 - [Production](production.md): refining, components and player-built gear. Steps 1 and 2 are built.
-  - [Wear, wards and very rare ores](wear-and-wards.md): upkeep for gear, and protection for the outer galaxy.
+  - [Maintenance parts, wards and very rare ores](wear-and-wards.md): upkeep for AI ships, and protection for the outer galaxy.
 - [Resources](resources.md): 8 new ores, spread unevenly, with a few found in 5% of systems or fewer.
 - [Research](research.md): what is built, 29 projects so far. The [late game plan](late-game.md#the-research-tree-from-tier-3-up) takes the tree to about 62.
 - [Ship building](shipyard.md): buy a chassis and fill its slots with the parts you want. Slots and the shipyard screen are built, the rest is not.
@@ -86,7 +86,7 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **4A. Combat** (done) | Manual flying, aiming, four weapon types, eight kinds of drone, ambushes, distress calls, daily bounties and Hive nests. | Large |
 | **4C. Graphical overhaul** (built) | A picture engine with quality settings, combat effects, and detailed ships, drones, stations, planets and space are in, with a glowing map, jump tunnels, menu icons, visible ship damage and modelled station tiles. Left over: a shape for each weapon. | Large |
 | **4B. Open galaxy** (built) | A disc 2,000 LY in radius with arms and regions, relay roads, route planning, ore spread unevenly, and landmarks to find: black holes, nebulae, dead relays and lone traders. You can also [travel a chain of relays in one go](galaxy.md#relay-roads-in-one-go-built). | Large |
-| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits. Left: [wear](wear-and-wards.md#wear), after [ship slots](shipyard.md#steps) (step 1 of 5A, proposed), then [wards](wear-and-wards.md#wards) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
+| **5. Production** (steps 1 and 2 of 5 built, [plan](production.md#build-steps)) | Built: 5 new ores, refining, components, player-made modules and hulls, insurance in credits. Left: [maintenance parts](wear-and-wards.md#maintenance-parts) for AI ships, then [wards](wear-and-wards.md#wards) with the 3 very rare ores, Deep Wards and Anomaly Mapping. Beside them: the first four [ledger](ledger.md#build-steps) steps, the [guest gift limit and haul contracts](markets.md#build-steps). | Large |
 | **5A. Ship building** ([plan](shipyard.md#steps)) | Steps 1 and 2, slots and the shipyard screen, are built. Steps 1 to 5: chassis with slots, a shipyard screen, parts that show on the ship, and the Freighter. Steps 6 to 8: [frigates and cruisers](capital-ships.md#steps). | Large |
 | **6. Living colonies** ([plan](colonisation.md#build-order)) | Bigger planets, building on the ground, supplies, maintenance, governors, expeditions with a crew, and [NPC colonies and relays](npcs.md). **Starts a new world**, solo too. | Large |
 | **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
@@ -179,7 +179,7 @@ Scripted players found colonies and answer their events, but never explore for l
 | 19 | Can AI miners and outposts dig very rare ores? | **No, only by hand.** This covers Voidglass, Chronite and Neutronium. |
 | 20 | Does Cradle keep selling the best gear? | **No.** Once players can build tier III modules, the Aegis and the Meridian, it stops. |
 | 21 | How do ships survive hazards 4 and 5? | **With a ward**, a new slot that only adds protection. |
-| 22 | Does gear wear out? | **Yes, gently**: never below 70%, and it never breaks. |
+| 22 | Does gear wear out? | **No.** Gentle wear was chosen first, and dropped on 31 December 2026 because it would frustrate players. AI ships, colonies and raid repairs still use maintenance parts. |
 | 23 | What does insurance give back? | **Credits**, 60% of the ship's value. |
 | 24 | How do players build ships? | **By filling slots on a chassis** with parts, after production. Each chassis keeps one strength of its own. |
 | 25 | What matters most in living colonies? | **How grand a colony can become**, on a richer hex map, with the biggest planets several times today's size. See [all the answers](colonisation.md#more-impressive-planets). |

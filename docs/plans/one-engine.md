@@ -6,7 +6,7 @@
 
 ## Why
 
-Every rule used to be written twice: in TypeScript for solo and in Go for the server. Wear, ship building, living colonies and raids would each have been built twice, and then kept the same. Now they are built once, in `server/internal/sim/`.
+Every rule used to be written twice: in TypeScript for solo and in Go for the server. Ship building, living colonies and raids would each have been built twice, and then kept the same. Now they are built once, in `server/internal/sim/`.
 
 ## How it works
 
