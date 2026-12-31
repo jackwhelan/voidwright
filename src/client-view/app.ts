@@ -83,6 +83,9 @@ import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
+import { paintModels } from './monument-ui';
+import { TOWN_LOOKS } from './art/town';
+import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
@@ -1606,14 +1609,17 @@ export class VoidwrightApp {
     this.empireState.scrapShipId = null;
     this.empireState.jobShipId = null;
     this.empireState.confirmLetGo = null;
+    this.empireState.confirmMonument = null;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
 
-  private openPlanet(planetId: string): void {
+  private modelsWait = false; // pictures of monuments are still to be drawn
+
+  private openPlanet(planetId: string, monument?: string): void {
     this.closeEmpireModal();
     this.closeMobileSheet();
-    this.planetScreen.open(planetId);
+    this.planetScreen.open(planetId, monument);
   }
 
   private openMpModal(): void {
@@ -1862,6 +1868,7 @@ export class VoidwrightApp {
     this.renderer.via = this.via;
     this.renderer.bookmarks = this.bookmarks;
     this.planetScreen.animate(now);
+    if (this.modelsWait) this.paintMonuments();
     this.renderer.render(snap, this.mode, this.cam, this.selectedStarId, this.pickingPath ? null : this.hoveredStarId, this.combat.active ? this.combat.angle : null);
 
     this.icons.update(this.renderer.art);
@@ -2144,6 +2151,12 @@ export class VoidwrightApp {
     this.renderStationModal(snap, forceLists);
   }
 
+  /** The pictures in the Empire's list of monuments, until each is drawn. */
+  private paintMonuments(): void {
+    const body = document.getElementById('empire-modal-body');
+    this.modelsWait = this.empireModalOpen && Boolean(body) && paintModels(body!, this.renderer.art, TOWN_LOOKS['Rocky Barren']);
+  }
+
   private renderEmpireModal(snap: SimStateSnapshot, force: boolean): void {
     const body = document.getElementById('empire-modal-body');
     if (!body) return;
@@ -2156,6 +2169,7 @@ export class VoidwrightApp {
       brush: this.empireState.selectedBrush,
       edit: this.empireState.editingStructureId,
       confirmDecomm: this.empireState.confirmDecommStructId,
+      monument: this.empireState.tab === 'monuments' ? [this.empireState.confirmMonument, snap.monuments, snap.player.cargo, snap.warehouses[snap.currentSystemId], snap.expedition?.planetId] : null,
       scrap: this.empireState.scrapShipId,
       job: this.empireState.jobShipId,
       hire: this.empireState.hiringFor,
@@ -2222,8 +2236,9 @@ export class VoidwrightApp {
         this.renderEmpireModal(this.transport.getSnapshot(), true);
         this.renderHud(this.transport.getSnapshot(), true);
       },
-      (planetId) => this.openPlanet(planetId),
+      (planetId, monument) => this.openPlanet(planetId, monument),
     );
+    this.paintMonuments();
 
     body.querySelectorAll<HTMLButtonElement>('[data-mp-access-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2956,10 +2971,11 @@ export class VoidwrightApp {
       const marked = this.bookmarks.has(star.id);
       const trait = star.trait ? TRAIT_INFO[star.trait] : null;
       const note = landmarkNote(snap, star.id);
+      const monuments = monumentsBySystem(snap).get(star.id)?.map((m) => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`).join(', ');
       const nebula = landmarksIn(snap).clouded.get(star.id);
       const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
       const hazard = hazardWarning(snap, star);
-      const key = `map:${star.id}:${hazard}:${readingsKey(snap)}:${note?.label}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
+      const key = `map:${star.id}:${hazard}:${readingsKey(snap)}:${note?.label}:${monuments}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
       if (!force && key === this.lastInspectorKey) return;
       this.lastInspectorKey = key;
 
@@ -2972,6 +2988,7 @@ export class VoidwrightApp {
         ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
         ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
         ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
+        ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
         ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: pings reach half as far, and pilots are harder to find.</div>` : ''}
         ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
         <div class="vw-kv-grid">

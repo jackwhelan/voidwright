@@ -398,6 +398,8 @@ type TownLights struct {
 	Look  int `json:"look,omitempty"` // how it is doing, see planet.Look
 	// The grand project, which can be seen from orbit once it is finished.
 	Project string `json:"project,omitempty"`
+	// The kind of the monument that stands there, likewise.
+	Monument string `json:"monument,omitempty"`
 	// Only of colonies that no player owns.
 	Name   string `json:"name,omitempty"`
 	Owner  string `json:"owner,omitempty"`
@@ -433,6 +435,7 @@ type SurfaceSettlement struct {
 	Buildings []Building   `json:"buildings,omitempty"`
 	Roads     []int        `json:"roads,omitempty"`
 	Project   *ProjectView `json:"project,omitempty"`
+	Monument  *Monument    `json:"monument,omitempty"`
 	Mine      bool         `json:"mine"`
 }
 
@@ -460,6 +463,7 @@ type SurfaceRuin struct {
 	Hex       int          `json:"hex"`
 	Days      int          `json:"days"` // since it was left
 	Project   *ProjectView `json:"project,omitempty"`
+	Monument  *Monument    `json:"monument,omitempty"`
 	Buildings []Building   `json:"buildings,omitempty"`
 	Roads     []int        `json:"roads,omitempty"`
 	Claim     int          `json:"claim,omitempty"` // days in which only its former owner may settle here

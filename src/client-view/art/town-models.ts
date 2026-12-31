@@ -1,10 +1,11 @@
+import { MONUMENT_KINDS, MONUMENT_MAP, MONUMENT_SHAPES } from './monument-models';
 import { PROJECT_KINDS, PROJECT_MAP, PROJECT_SHAPES } from './project-models';
 
 /**
  * Buildings as 3D models. Each is traced once into a picture, in one of two styles: towers for gentle worlds and domes for harsh ones.
  * The ground is seen from straight above and height goes up the screen, so a model fills its hex exactly.
  */
-export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS];
+export const TOWN_KINDS = ['hub', 'habitat', 'generator', 'mine', 'warehouse', 'lab', 'clinic', 'park', 'farm', 'turret', 'storm_shield', 'corner', ...PROJECT_KINDS, ...MONUMENT_KINDS];
 const MODELS = `
 precision highp float;
 uniform vec2 uRes; uniform float uNight, uSeed, uMode;
@@ -14,7 +15,9 @@ uniform vec4 uTint, uCap; // the colour a world lends its buildings, and what li
 #define L2 (uLevel>1.5)
 #define L3 (uLevel>2.5)
 const float K = 0.78; // how far a unit of height moves up the screen
-#if KIND>=12
+#define GREAT (KIND>=12&&KIND<17)
+#define SPACE (KIND>=17&&uLevel>1.5) // a monument that floats
+#if GREAT
 #define TOP 2.75
 #define WS .42
 #else
@@ -68,12 +71,14 @@ void tree(vec3 p, float s){ if(length(p-vec3(0,0,s))>s*2.4+R.x) return; ADD(cyl(
 void house(vec3 p, vec3 b){ ADD(rbox(p-vec3(0,0,b.z),b,.012),TOWER); ADD(box(p-vec3(0,0,b.z*2.),vec3(b.x*.86,b.y*.86,.018)),ROOF); }
 void hdome(vec3 p, float r){ ADD(cyl(p-vec3(0,0,.05),r*1.04,.07),STEEL); ADD(domeS(p-vec3(0,0,.1),r),DOME); }
 
-#if KIND>=12
+#if GREAT
 ${PROJECT_SHAPES}
+#elif KIND>=17
+${MONUMENT_SHAPES}
 #endif
 vec2 map(vec3 p){
   R=vec2(9.,0.);
-#if KIND>=12
+#if GREAT
   float pad=max(flower(p.xy),abs(p.z+.6)-.63);
 #else
   float pad=hexp(p-vec3(0,0,-.28),.925,.31);
@@ -86,12 +91,20 @@ vec2 map(vec3 p){
 #elif KIND==15
   { float deep=L3?.95:L2?.55:.2; for(int i=0;i<5;i++){ float f=float(i); pad=max(pad,-cyl(p,.50-f*.065,deep*(.25+f*.1875))); }
   ADD(pad, length(p.xy)<.53&&p.z<.022?PIT:PAD); ADD(cyl(p-vec3(0,0,-deep*.97),.27,.02),MAGMA); ADD(max(abs(length(p.xy)-.52)-.012,abs(p.z-.05)-.03),13.5); }
-#elif KIND>=12
+#elif GREAT
   ADD(pad,PAD);
 #else
+#if KIND>=17
+  if(SPACE){ // a disc with a keel below it and lights round its rim
+    vec3 q=pol(p,12.,0.); ADD(cyl(p-vec3(0,0,-.05),.84,.05),STEEL); ADD(torus(p-vec3(0,0,-.05),.85,.028),GOLD); ADD(length(q-vec3(.86,0,-.05))-.034,ACC);
+    ADD(max(cone(p,vec3(0,0,-.12),vec3(0,0,-.52),.50,.10),p.z+.05)*.8,DARK); ADD(torus(p-vec3(0,0,-.34),.30,.025),ACC); ADD(length(p-vec3(0,0,-.66))-.075,ACC);
+  } else {
+#else
+  {
+#endif
   ADD(pad,PAD);
   // A kerb round every plot.
-  ADD(max(hexp(p-vec3(0,0,.03),.925,.03),-hexp(p-vec3(0,0,.03),.885,.1)),CON);
+  ADD(max(hexp(p-vec3(0,0,.03),.925,.03),-hexp(p-vec3(0,0,.03),.885,.1)),CON); }
 #endif
 #if KIND==0
   #if GENTLE
@@ -200,7 +213,7 @@ house(p-vec3(L3?-.12:0.,-.38,.02),vec3(L2?.42:.26,.14,L2?.13:.08)); ADD(box(p-ve
   ADD(cyl(p-vec3(-.04,.02,.12),.12,.13),STEEL); ADD(domeS(p-vec3(-.04,.02,.25),.12),STEEL); ADD(cap(p,vec3(.05,-.05,.08),vec3(.2,-.12,.02),.035),ORANGE);
   ADD(cap(p,vec3(.12,.12,0),vec3(.12,.12,.4),.013),DARK); ADD(length(p-vec3(.12,.12,.42))-.035,WARM);
   #endif
-${PROJECT_MAP}#endif
+${PROJECT_MAP}${MONUMENT_MAP}#endif
   return R;
 }
 vec3 normal(vec3 p){ vec2 e=vec2(.003,-.003); return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
@@ -227,6 +240,16 @@ vec3 accent(){
   return vec3(.2,.68,1.);
 #elif KIND==15
   return vec3(1.,.36,.10);
+#elif KIND==17
+  return vec3(1.,.86,.45);
+#elif KIND==18
+  return vec3(.55,.92,1.);
+#elif KIND==19
+  return vec3(.30,.85,1.);
+#elif KIND==20
+  return vec3(.75,.50,1.);
+#elif KIND==21
+  return vec3(.35,.75,1.);
 #else
   return vec3(1.,.75,.4);
 #endif
@@ -291,13 +314,19 @@ void paint(vec3 p, vec3 n, float m, out vec3 a, out vec3 e, out float gloss){
   // What the world does to it. Accents, plants and goods keep their colours, or the buildings would be hard to tell apart.
   if(m<2.5||(m>3.5&&m<4.5)||(m>8.5&&m<9.5)||(m>13.8&&m<14.5)||(m>16.5&&m<17.5)||(m>22.5&&m<24.5)||(m>26.5&&m<27.5)) a=mix(a,uTint.rgb*(.18+dot(a,vec3(.68))),uTint.a);
   if(m<4.5||(m>8.5&&m<14.5)||(m>16.5&&m<17.5)||(m>22.5&&m<24.5)||m>25.5) a=mix(a,uCap.rgb*(.85+.25*g),uCap.a*(m>1.5&&m<2.5?.25:1.)*smoothstep(.55,.95,n.z)*smoothstep(.12,.70,noise(p.xy*4.+p.z*3.)+.30*g));
+#if KIND==18
+  if(m>26.2&&m<26.4){ a=vec3(.86,.60,.30)*(.82+.3*g); e=vec3(.12,.07,.02); }
+  if(m>25.2&&m<25.8){ a=vec3(.42,.10,.13)*(.8+.3*g); e=vec3(0.); gloss=.2; } // the coat
+#elif KIND==19
+  if(m>27.2&&m<27.8){ float k=noise(p.xz*9.)*.6+noise(p.xz*21.)*.4; a=mix(vec3(.08,.32,.55),vec3(.32,.62,.30),smoothstep(.48,.58,k)); a=mix(a,vec3(.95),smoothstep(.62,.72,noise(p.xz*vec2(6.,17.)+4.))); e=a*.35; gloss=.6; }
+#endif
   if(uWorn>.5){ float grime=noise(p.xy*8.+p.z*6.); a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.42)*(.38+.34*grime); a=mix(a,vec3(.23,.15,.10),smoothstep(.55,.8,grime)*.55); e=vec3(0.); gloss*=.15; }
 }
 void main(){
   vec2 uv=(gl_FragCoord.xy/uRes*2.-1.)*1.6; uv.y+=.4;
   vec3 rd=normalize(vec3(0.,K,-1.)); vec3 ro=vec3(uv.x,uv.y-K*TOP,TOP);
   // The front faces of a plot reach below the ground, so stop there.
-  float t=0.; vec2 h; bool hit=false; float tg=TOP/-rd.z; bool deep=KIND==3&&length(uv-vec2(-.12,-.05))<.6||KIND==15&&length(uv)<.52; float far=deep?(TOP+(KIND==15?1.:.65))/-rd.z:tg;
+  float t=0.; vec2 h; bool hit=false; float tg=TOP/-rd.z; bool deep=KIND==3&&length(uv-vec2(-.12,-.05))<.6||KIND==15&&length(uv)<.52; float far=SPACE?(TOP+.8)/-rd.z:deep?(TOP+(KIND==15?1.:.65))/-rd.z:tg;
   for(int i=0;i<(KIND>=12?220:150);i++){ h=map(ro+rd*t); if(h.x<.0018){ hit=true; break; } t+=h.x*.86; if(t>far) break; }
   vec4 o=vec4(0.);
   vec3 day=vec3(1.06,1.0,.92)*1.18*(1.-uNight)+vec3(.24,.28,.44)*uNight*.7;
@@ -313,7 +342,7 @@ void main(){
     l+=e*e*mix(.06,1.35,uNight)*(.7+.3*occ);
     vec3 c=l/(l+.74)*1.40; c=pow(max(c,0.),vec3(.5)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.12);
     o=vec4(c,1.); if(uMode>.5){ o=vec4(pow(e,vec3(1.2)),max(e.x,max(e.y,e.z))); o.rgb*=1.; }
-  } else if(uMode<.5){ vec3 p=ro+rd*tg; float s=shadow(p+vec3(0,0,.01)); float edge=smoothstep(1.35,1.,length(p.xy)); o=vec4(vec3(.01,.02,.04)*.0,(1.-s)*.5*(1.-uNight*.5)*edge); }
+  } else if(uMode<.5&&!SPACE){ vec3 p=ro+rd*tg; float s=shadow(p+vec3(0,0,.01)); float edge=smoothstep(1.35,1.,length(p.xy)); o=vec4(vec3(.01,.02,.04)*.0,(1.-s)*.5*(1.-uNight*.5)*edge); }
 #if KIND==10 || (KIND==7 && !GENTLE) || KIND==13
   { // a bubble over the whole plot
     #if KIND==10

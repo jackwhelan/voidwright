@@ -8,8 +8,10 @@ import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phas
 import { RULES } from '../sim-core/rules';
 import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
+import { drawBuilding } from './art/buildings';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
 import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
@@ -19,7 +21,7 @@ import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -112,6 +114,11 @@ function systemReach(snap: SimStateSnapshot): number {
 
 /** How far from a planet's centre a ship circles it: just outside its edge. */
 const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DRAW_SCALE + 28);
+
+const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name.toUpperCase()} · ${m.by}`;
+
+/** How far a monument in space reaches from its middle, in the units of a system. */
+const MONUMENT_HALF = 120;
 
 export function orbitPlanet(snap: SimStateSnapshot, id: string): { type: 'ORBIT'; targetId: string; radius?: number } {
   const pl = snap.activeSystem.planets.find((x) => x.id === id);
@@ -612,9 +619,13 @@ export class TacticalRenderer {
       const map = towns && mapSize(pl.radius);
       if (map) {
         const lights = towns.map((t) => ({ around: (t.hex % map.width) / map.width, up: 1 - (Math.floor(t.hex / map.width) + 0.5) / map.height, stage: t.stage, look: t.look, project: t.project }));
+        // A monument beside whatever else the colony has.
+        const seen = [...lights, ...towns.flatMap((t, i) => (t.monument ? [{ ...lights[i], around: lights[i].around + (t.project ? 0.06 : 0), project: t.monument }] : []))];
         this.art.drawTowns(ctx, pl.id, lights, x, y, r, snap.simTime);
-        this.art.drawProjects(ctx, pl.id, lights, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
+        this.art.drawProjects(ctx, pl.id, seen, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
       }
+      const monuments = monumentsBySystem(snap).get(sys.star.id)?.filter((m) => m.planetId === pl.id) ?? [];
+      monuments.forEach((m, i) => this.drawLabel(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
         ctx.lineWidth = 1.8 / cam.sysZoom;
@@ -851,6 +862,7 @@ export class TacticalRenderer {
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
+    for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
     if (this.art.works) this.effects.drawTrails(ctx, performance.now());
@@ -1371,6 +1383,27 @@ export class TacticalRenderer {
       );
     }
 
+    // Monuments: a gold needle beside the star, and whose it is once there is room for names.
+    for (const [id, list] of monumentsBySystem(snap)) {
+      const star = starOf(id);
+      if (!star || !inView(star.x, star.y)) continue;
+      const m = Math.min(1, Math.max(0.55, cam.mapZoom / MAP_NAMES_ZOOM)) / cam.mapZoom;
+      ctx.save();
+      ctx.translate(star.x + 11 * m, star.y - 5 * m);
+      ctx.fillStyle = '#ffd98a';
+      ctx.strokeStyle = 'rgba(6, 9, 14, 0.9)';
+      ctx.lineWidth = m;
+      ctx.beginPath();
+      for (const [px, py] of [[-5, 3], [-5, 0], [-2, 0], [-1.4, -11], [0, -14], [1.4, -11], [2, 0], [5, 0], [5, 3]]) ctx.lineTo(px * m, py * m);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+      if (showNames || id === selectedStarId || id === snap.currentSystemId) {
+        this.drawLabel(star.x + 20 / cam.mapZoom, star.y - 24 / cam.mapZoom, `${list.slice(0, 2).map((v) => v.by).join(', ')}${list.length > 2 ? ` +${list.length - 2}` : ''}`, '#ffd98a', cam.mapZoom);
+      }
+    }
+
     // Distress calls stay visible however far out the map is.
     for (const call of snap.distress ?? []) {
       const star = starOf(call.systemId);
@@ -1739,6 +1772,12 @@ export class TacticalRenderer {
       ctx.strokeRect(x - r - 3 * px, y - r - 3 * px, (r + 3 * px) * 2, (r + 3 * px) * 2);
     }
     ctx.restore();
+  }
+
+  /** A monument in space, with its owner's name. */
+  private drawMonument(m: MonumentView, snap: SimStateSnapshot, zoom: number): void {
+    if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 48, 0);
+    this.drawLabel(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
   }
 
   /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */

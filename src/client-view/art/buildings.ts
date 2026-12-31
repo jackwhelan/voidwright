@@ -88,6 +88,7 @@ export const COLORS: Record<string, string> = {
   hub: '#8ff0b7', habitat: '#d9e3ea', generator: '#ffd84d', mine: '#d08a4c', warehouse: '#9fb0bf', lab: '#7cc7ff',
   clinic: '#ff9aa2', park: '#7fcf7a', farm: '#b7d26a', turret: '#e05a4f', storm_shield: '#b79bff',
   space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff9a4c', aegis_spire: '#a86bff',
+  beacon: '#ffdc73', colossus: '#ffc857', halo: '#5ad8ff', obelisk: '#bf80ff', flagship: '#e9eef2',
 };
 
 /** Roads run from the middle of a hex to everything built beside it. */
@@ -141,7 +142,30 @@ function dome(ctx: Ctx, x: number, y: number, r: number, color: string, night: n
   ctx.stroke();
 }
 
+/** A monument: something tall in its own colour on steps, or a ring. */
+const monument = (kind: string) => (ctx: Ctx): void => {
+  disc(ctx, 0, 0.2, 0.55, '#dfe5ea');
+  disc(ctx, 0, 0.14, 0.4, SHADE);
+  ctx.fillStyle = ctx.strokeStyle = COLORS[kind];
+  if (kind === 'halo') {
+    ctx.lineWidth = 0.14;
+    ctx.beginPath();
+    ctx.arc(0, -0.45, 0.45, 0, Math.PI * 2);
+    ctx.stroke();
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(-0.16, 0.16);
+  ctx.lineTo(-0.09, -0.9);
+  ctx.lineTo(0, -1.05);
+  ctx.lineTo(0.09, -0.9);
+  ctx.lineTo(0.16, 0.16);
+  ctx.fill();
+  if (kind !== 'obelisk') disc(ctx, 0, -1, 0.17, '#eafffb');
+};
+
 const DRAW: Record<string, (ctx: Ctx, level: number, night: number) => void> = {
+  beacon: monument('beacon'), colossus: monument('colossus'), halo: monument('halo'), obelisk: monument('obelisk'), flagship: monument('flagship'),
   hub(ctx, _level, night) {
     block(ctx, -0.55, 0.02, 1.1, 0.36, 0.12, '#aab7c2');
     dome(ctx, 0, -0.12, 0.4, '#dff3ea', night);
