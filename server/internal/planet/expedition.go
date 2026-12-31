@@ -352,7 +352,7 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 	if !knows(rec, 0, knowRough) {
 		for i := range settlements {
 			if !settlements[i].Mine {
-				settlements[i].Buildings, settlements[i].Roads = nil, nil
+				settlements[i].Buildings, settlements[i].Roads, settlements[i].Project = nil, nil, nil
 			}
 		}
 	}

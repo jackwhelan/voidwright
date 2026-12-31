@@ -152,7 +152,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
 		if op.Hex != nil {
-			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
+			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Project: op.Project.View()}
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
 			}
@@ -224,7 +224,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
 			if op.Hex != nil {
-				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op)}
+				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op), Project: op.Project.Works().ID}
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
@@ -277,6 +277,7 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 		ps.ViewedPlanet, ps.sentSurface = "", nil
 		if here >= 0 {
 			ps.ViewedPlanet = c.PlanetID
+			w.showProjectGroundLocked(ps, c.PlanetID)
 		}
 		w.sendSurfaceLocked(ps)
 		return true, nil

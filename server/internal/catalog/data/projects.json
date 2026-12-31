@@ -1,0 +1,25 @@
+{
+  "credits": 150000,
+  "stage": 3,
+  "past": 1,
+  "raisedAt": 0.5,
+  "refundShare": 0.5,
+  "names": 8,
+  "projects": [
+    {"id": "space_elevator", "name": "Space Elevator", "text": "A cable to the sky, with cars climbing it day and night.",
+      "effect": "What the city makes goes up to your warehouse in this system by itself, and that warehouse holds 10,000 m³ more.",
+      "goods": {"alloy": 200, "heavy_frame": 60, "circuitry": 100, "power_unit": 28}, "warehouse": 10000},
+    {"id": "great_dome", "name": "Great Dome", "text": "One roof of glass over gardens, lakes and streets.",
+      "effect": "Homes for 1,500 more people, up to 6,500 in the city, and morale never falls below 60.",
+      "goods": {"glass": 700, "hull_frame": 120, "alloy": 120, "coolant": 215}, "homes": 1500, "people": 1500, "leastMorale": 60},
+    {"id": "university", "name": "University", "text": "Towers around a great hall, with a library that never closes.",
+      "effect": "Your research is 25% faster, and Labs in this city make twice as much Survey Data.",
+      "goods": {"circuitry": 300, "glass": 400, "consumer_goods": 110}, "research": 0.25, "labs": 2},
+    {"id": "deep_core", "name": "Deep Core", "text": "A shaft through the crust, down to where the rock glows.",
+      "effect": "The city can have one Mine more, and all its Mines dig 10% more.",
+      "goods": {"heavy_frame": 90, "power_unit": 50, "alloy": 130}, "mines": 1, "digs": 0.1},
+    {"id": "aegis_spire", "name": "Aegis Spire", "text": "A tower that holds a shield over everything you own here.",
+      "effect": "Cancels 3 hazard levels for each of your colonies and outposts in this system, and shoots at drones far around the planet.",
+      "goods": {"power_unit": 90, "circuitry": 170, "alloy": 145}, "hazard": 3, "damage": 84, "range": 900}
+  ]
+}

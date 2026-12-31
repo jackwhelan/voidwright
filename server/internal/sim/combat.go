@@ -736,12 +736,16 @@ func (w *World) stepSystemDefensesLocked(inst *SystemInstance, dt float64) {
 
 	for _, pl := range sys.Planets {
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
+			x, y := math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius
+			if great := op.Project.Works(); great.Damage > 0 {
+				fire(x, y, great.Damage, great.Range, "#b79bff", w.players[owner.ID], !isNPC(owner.ID))
+			}
 			if op.DefenseLevel <= 0 {
 				return
 			}
 			r, lvl := catalog.Rules.Outpost, float64(min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
 			// An NPC's turrets leave a wreck only if a pilot helped, so nobody can wait there to be fed.
-			fire(math.Cos(pl.OrbitAngle)*pl.OrbitRadius, math.Sin(pl.OrbitAngle)*pl.OrbitRadius,
+			fire(x, y,
 				lvl*r.TurretDpsPerDefenseLevel, r.TurretBaseRange+lvl*r.TurretRangePerDefenseLevel, "#4cc9c0", w.players[owner.ID], !isNPC(owner.ID))
 		})
 	}

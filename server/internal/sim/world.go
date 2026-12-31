@@ -1368,7 +1368,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
 	}
-	outposts := 0
+	outposts, spires := 0, projectCover(ps)
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		d := w.planetLocked(op.PlanetID)
@@ -1397,10 +1397,12 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 		if op.Tier == catalog.OutpostTierColony {
 			cover = op.Works.Hazard
 		}
+		cover += spires[op.SystemID]
 		exposed := max(0, w.stars[op.SystemID].HazardLevel-cover-escorts[op.SystemID])
 		weather := math.Max(r.MinHazardOutput, 1-float64(exposed)*r.OutputLossPerHazard)
 		if op.Tier == catalog.OutpostTierColony {
 			w.stepTownLocked(ps, op, d.profile, dt, weather*bonus*share)
+			w.liftGoodsLocked(ps, op, dt)
 			continue
 		}
 		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) * (1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) *
