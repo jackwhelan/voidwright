@@ -1,3 +1,4 @@
+import { readingColor, readingText } from './deep-ui';
 import { HULLS, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, MINES, type DroneDef, type DroneVariant } from '../sim-core/drones';
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
@@ -50,7 +51,7 @@ interface WarpStreak {
 
 /** The furthest the map zooms out: a good part of the galaxy, but never all of it. */
 /** Further out than this the map shows the shape of the galaxy: small stars, few names. */
-const GALAXY_ZOOM = 1.2;
+export const GALAXY_ZOOM = 1.2;
 /** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 5.2;
 /** Below this zoom even cluster names would overlap. */
@@ -1026,12 +1027,19 @@ export class TacticalRenderer {
     ctx.lineWidth = 1 / cam.mapZoom;
     // The label of a wide ring sits where the ring is in view.
     const heading = wide ? -Math.PI / 2 : Math.atan2(cam.mapY, cam.mapX);
+    // Past these two rings the hazards are 4 and 5. They turn green once the ship can live there.
+    const safe = (hazard: number) => snap.stats.hazardRating >= hazard;
+    const need = (hazard: number) => (safe(hazard) ? 'OPEN TO YOUR SHIP' : `NEEDS HAZARD RATING ${hazard}`);
+    const danger = (hazard: number) => {
+      const rgb = safe(hazard) ? '91, 189, 134' : hazard === 4 ? '201, 160, 255' : '255, 138, 122';
+      return { col: `rgba(${rgb}, ${safe(hazard) ? 0.3 : 0.2})`, textCol: `rgba(${rgb}, 0.68)` };
+    };
     const refRings = [
       { r: 10.5, label: '', angle: 0, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
       { r: 28, label: 'FIRST VOID GULF (28 LY)', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
       { r: 46, label: 'DEEP VOID RIM (46 LY)', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
-      { r: RULES.galaxy.outerLY, label: 'OUTER ARMS (350 LY)', angle: heading, col: 'rgba(201, 160, 255, 0.2)', textCol: 'rgba(201, 160, 255, 0.62)' },
-      { r: RULES.galaxy.farLY, label: 'FAR REACHES (1,000 LY)', angle: heading, col: 'rgba(255, 138, 122, 0.2)', textCol: 'rgba(255, 138, 122, 0.62)' },
+      { r: RULES.galaxy.outerLY, label: `OUTER ARMS (350 LY) · ${need(4)}`, angle: heading, ...danger(4) },
+      { r: RULES.galaxy.farLY, label: `FAR REACHES (1,000 LY) · ${need(5)}`, angle: heading, ...danger(5) },
       { r: RULES.galaxy.radiusLY, label: 'THE RIM (2,000 LY)', angle: heading, col: 'rgba(230, 237, 243, 0.16)', textCol: 'rgba(230, 237, 243, 0.6)' },
     ];
     for (const ring of refRings) {
@@ -1404,6 +1412,38 @@ export class TacticalRenderer {
       }
       ctx.stroke();
       this.drawLabel(star.x, star.y - 26 / cam.mapZoom, awake ? 'HIVE NEST AWAKE' : 'HIVE NEST', '#e06fa8', cam.mapZoom);
+    }
+
+    // Very rare ore: a circle it is somewhere in, or a diamond on its system
+    for (const v of snap.readings ?? []) {
+      const reach = v.radiusLY || 14 / cam.mapZoom;
+      if (Math.abs(v.x - cam.mapX) > halfW + reach || Math.abs(v.y - cam.mapY) > halfH + reach) continue;
+      const color = readingColor(v);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.8 / cam.mapZoom;
+      if (v.radiusLY) {
+        ctx.setLineDash([6 / cam.mapZoom, 4 / cam.mapZoom]);
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, v.radiusLY, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.07;
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+      } else {
+        const d = (v.resourceId && v.left === 0 ? 9 : 11 + 2 * Math.sin(snap.simTime * 2.5)) / cam.mapZoom;
+        ctx.globalAlpha = v.resourceId && v.left === 0 ? 0.4 : 0.95;
+        ctx.beginPath();
+        ctx.moveTo(v.x, v.y - d);
+        ctx.lineTo(v.x + d, v.y);
+        ctx.lineTo(v.x, v.y + d);
+        ctx.lineTo(v.x - d, v.y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (!wide || v.radiusLY * cam.mapZoom > 30) this.drawLabel(v.x, v.radiusLY ? v.y : v.y - 20 / cam.mapZoom, readingText(v).toUpperCase(), color, cam.mapZoom);
     }
 
     // Active Lightspeed Transit Route & Live Gliding Ship Blip

@@ -535,13 +535,14 @@ export function ringOf(star: StarSystemDef): Ring {
 const MAX_ORES = 5;
 
 /**
- * The ores in a system's belts, dearest first. Each has its own roll, which leaves the system's
+ * The ores in a system's belts, dearest first, without the hidden ones. Each has its own roll, which leaves the system's
  * random sequence alone.
  */
 export function oresIn(star: StarSystemDef): ResourceId[] {
   if (star.hasCoreStation) return ['deuterium', 'silicate', 'ferrite'];
   const ring = star.security === 'CORE' ? 'CORE' : ringOf(star);
   const ores = RESOURCE_LIST.filter((def, i) => {
+    if (def.hidden) return false;
     if (star.extraOres?.includes(def.id)) return true;
     const more = star.trait === 'rich' && def.refillHours ? RULES.map.richVeinMult : 1;
     return hashCoords(star.seed, i, 0, ORE_SALT) / 4294967296 < (def.spread?.[ring] ?? 0) * more;

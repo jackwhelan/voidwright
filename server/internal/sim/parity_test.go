@@ -432,7 +432,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
 		"fleet": fleet, "structures": structures, "quotes": quotes, "markets": w.markets,
 		"warehouses": ps.Warehouses, "allowance": ps.ExchangeAllowance, "fleetLimit": fleetLimit(ps),
-		"fleetUnpaid": ps.FleetUnpaid, "reserves": w.fleetReservesLocked(ps),
+		"fleetUnpaid": ps.FleetUnpaid, "reserves": w.fleetReservesLocked(ps), "readings": w.readingsLocked(ps),
 	}
 }
 
@@ -497,6 +497,8 @@ func parityTables(seed uint32) object {
 		ps.Player.Ships[0].Bays = bays[:h.Bays]
 		ps.Player.Tuning = map[string]string{"auxiliary": "aux_plating"}
 		stats[fmt.Sprintf("%s armed", id)] = w.computeStats(ps)
+		ps.Player.Ships[0].Bays = []string{"ward_t2", "ward_t3"} // only the best one counts
+		stats[fmt.Sprintf("%s warded", id)] = w.computeStats(ps)
 	}
 
 	upgrades := object{}

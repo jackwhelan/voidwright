@@ -354,7 +354,7 @@ func RingOf(star catalog.StarSystemDef) catalog.Ring {
 // maxOres is how many kinds of ore a system can hold, so that each has an asteroid of its own.
 const maxOres = 5
 
-// OresIn lists the ores in a system's belts, dearest first. Each has its own roll, which leaves
+// OresIn lists the ores in a system's belts, dearest first, without the hidden ones. Each has its own roll, which leaves
 // the system's random sequence alone.
 func OresIn(star catalog.StarSystemDef) []catalog.ResourceID {
 	if star.HasCoreStation {
@@ -367,6 +367,9 @@ func OresIn(star catalog.StarSystemDef) []catalog.ResourceID {
 	var ores []catalog.ResourceID
 	for i, id := range catalog.ResourceOrder {
 		def := catalog.Resources[id]
+		if def.Hidden {
+			continue
+		}
 		chance := def.Spread[ring]
 		if star.Trait == catalog.TraitRich && def.RefillHours > 0 {
 			chance *= catalog.Rules.Map.RichVeinMult
@@ -757,6 +760,9 @@ func ReplenishSystemAsteroids(sys *catalog.ActiveSystemState, activeMiningIDs ma
 	}
 	for i := range sys.Asteroids {
 		a := &sys.Asteroids[i]
+		if catalog.Resources[a.ResourceID].Hidden {
+			continue // see internal/sim/deep_veins.go
+		}
 		existing[a.ID] = true
 		if a.Amount >= a.MaxAmount {
 			continue

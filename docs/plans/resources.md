@@ -2,7 +2,7 @@
 
 [Back to overview](README.md). Part of the [open galaxy](galaxy.md) phase, with uses for the new ores coming from [production](production.md).
 
-10 of the 13 ores are **built**. The three very rare ones are not, and have [a plan of their own](wear-and-wards.md#very-rare-ores).
+All 13 ores are **built**. The three very rare ones have [a page of their own](wear-and-wards.md#very-rare-ores).
 
 ## What was wrong
 
@@ -41,7 +41,7 @@ Share of systems that hold each one. Rings are those in the [open galaxy](galaxy
 | **Thorium** (new) | Rare | – | – | 12% | 18% | 22% | 21% |
 | **Voidglass** (new) | Very rare | – | – | 2% | 4% | 6% | **5%** |
 | **Chronite** (new) | Very rare | – | – | 1% | 3% | 4% | **4%** |
-| **Neutronium** (new) | Legendary | – | – | – | 0.5% | 1.2% | **1%** |
+| **Neutronium** (new) | Legendary | – | – | – | 1% | 1.2% | **1%** |
 
 On today's map this leaves Aetherite in about 59 systems instead of 392, and Voidglass in about 8.
 
@@ -107,4 +107,4 @@ The recipes are in the [production plan](production.md#recipes).
 
 1. (Done) Uneven spread and new refill times for today's 5 ores, with common ores further out.
 2. (Done) Carbon, Titanite, Cobalt, Iridium and Thorium, together with production recipes.
-3. Very rare ores, their hints, and wards. [Plan](wear-and-wards.md#build-steps).
+3. (Done) Very rare ores, their hints, and wards. [Plan](wear-and-wards.md#build-steps).

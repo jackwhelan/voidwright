@@ -48,9 +48,10 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 
 | Button | What it does |
 |---|---|
-| **Give me everything** | 100 million credits, all research, every ship with tier III parts, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
+| **Give me everything** | 100 million credits, all research, every ship with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
 | **Send drones to raid me** | Starts a [raid](raids.md) on your nearest outpost, colony or station outside the Core, and puts some ore in its store. The drones arrive after a minute, or at once if you tap again. If you own nothing outside the Core, it first founds a colony in the system you are in. In the Core, jump out first |
+| **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a ping would |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

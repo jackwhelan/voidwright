@@ -1,7 +1,7 @@
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, HullId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
@@ -140,6 +140,10 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
     for (const id of ship.bays) if (left.includes(MODULES[id]?.slot)) left.splice(left.indexOf(MODULES[id].slot), 1);
     parts = parts.filter((m) => m.slot === left[0]);
   }
+  // A spare ward that lets the ship go where it could not is worth more than anything else.
+  const warded = ship.bays.some((id) => MODULES[id]?.slot === 'ward');
+  const ward = at.slot === 'bay' && !warded ? partsFor(at).filter((m) => m.slot === 'ward' && p.parts[m.id] && hazardRating(withPart(ship, at, m.id)) > hazardRating(ship)) : [];
+  if (ward.length > 0) return ward.sort((a, b) => b.tier - a.tier)[0].id;
   const best = (of: ModuleDef[]) => of.sort((a, b) => b.tier - a.tier)[0]?.id ?? null;
   return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);
 }

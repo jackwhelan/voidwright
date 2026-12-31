@@ -186,11 +186,11 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 				res := catalog.Resources[a.ResourceID]
 				free := math.Max(0, stats.CargoCapacity-modular.ComputeStorageVolume(ps.Player.Cargo))
 				toFill := int(math.Floor(free / res.VolumePerUnit))
-				secFull := 0.0
+				perSec, secFull := stats.MiningYieldPerSec*miningSpeed(a.ResourceID), 0.0
 				if toFill > 0 {
-					secFull = float64(toFill) / stats.MiningYieldPerSec
+					secFull = float64(toFill) / perSec
 				}
-				secDep := float64(a.Amount) / stats.MiningYieldPerSec
+				secDep := float64(a.Amount) / perSec
 				est = &catalog.MiningEstimate{
 					TargetID: a.ID, InRange: math.Hypot(a.X-ps.Player.X, a.Y-ps.Player.Y) <= stats.MiningRange,
 					UnitsToFillCargo: toFill, SecondsToFull: secFull, SecondsToDeplete: secDep,
@@ -222,7 +222,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: ps.Expedition, Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps),
-		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(),
+		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
@@ -823,6 +823,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
+	w.deepPingLocked(ps, cur, rangeLY)
 }
 
 // surveyLocked charts a system through a pilot's own work, and reports whether it was new to them.
@@ -1010,6 +1011,7 @@ func (w *World) completeTransitArrivalLocked(ps *PlayerSession) {
 	if w.surveyLocked(ps, target) {
 		w.addDataLocked(ps, catalog.ResourceData, catalog.Rules.Research.DataPerChart, "world:survey")
 	}
+	w.findDeepLocked(ps, target)
 	w.savePlayerLocked(context.Background(), ps)
 }
 
