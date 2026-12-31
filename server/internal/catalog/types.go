@@ -177,6 +177,10 @@ type HullDef struct {
 	ID                 HullID  `json:"id"`
 	Name               string  `json:"name"`
 	Role               string  `json:"role"`
+	Length             float64 `json:"length"`            // from bow to stern, as drawn
+	HitLine            float64 `json:"hitLine,omitempty"` // how far from the centre the line reaches, fore and aft, that hits are measured to
+	HitRadius          float64 `json:"hitRadius"`         // a shot this close to that line hits
+	Pilots             float64 `json:"pilots"`            // Hive attacks count the ship as this many pilots
 	Cost               int64   `json:"cost"`
 	BuiltOnly          bool    `json:"builtOnly,omitempty"` // no shop sells it
 	MaxHull            float64 `json:"maxHull"`
@@ -187,7 +191,9 @@ type HullDef struct {
 	Bays               int     `json:"bays"`   // slots for fuel tanks
 	MiningSpeedMult    float64 `json:"miningSpeedMult"`
 	WeaponDamageMult   float64 `json:"weaponDamageMult"`
+	ShieldMult         float64 `json:"shieldMult"` // of the shield generator, not of boosters
 	ShieldRegenMult    float64 `json:"shieldRegenMult"`
+	BuiltInFuel        float64 `json:"builtInFuel,omitempty"` // tanks add to it
 	JumpRangeMult      float64 `json:"jumpRangeMult"`
 	ScanRangeMult      float64 `json:"scanRangeMult"`
 	FuelEfficiencyMult float64 `json:"fuelEfficiencyMult"`

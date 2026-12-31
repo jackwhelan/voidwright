@@ -1,6 +1,6 @@
 # Plan: bigger ships, up to capital ships
 
-[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Not built.**
+[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Not built**, apart from [the groundwork of step 6](#step-6-in-detail).
 
 ## Decided by Jack
 
@@ -378,6 +378,20 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 | Same value in fitted Aegis ships against one Leviathan | The small ships win, if they are all flown well |
 | Full server update in the load test | Under 10 of the 50 ms |
 | Phone about 5 years old, medium quality, a Leviathan in a fight | 60 frames a second, 40 at worst |
+
+## Step 6 in detail
+
+**6a, ships of any length, built 31 December 2026.** Every chassis now says how long it is, and with it what the Hive sees of it. Today's five keep the values they had, so nothing changes for them. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Outline | A line along the ship (`hitLine` each way from the centre) with a width (`hitRadius`). Today's ships have no line, only a width of 16. | It fits a long ship at any angle, and costs little to test |
+| Mines and beams | Measured to the same line | A mine by the bow should go off |
+| Where drones notice a ship from | The nearest part of the hull | A long ship is seen a little sooner |
+| Drones that surround a ship | Their circle is stretched along the hull | Otherwise a swarm would sit on the bow |
+| Pilot counts | They add up, then round down: one frigate at a convoy brings no extra drones, two bring two | Only whole drones can come |
+| Who earns a reward | One share for each pilot, whatever they fly | As the plan says |
+| Drawing | The picture, its glow, shield ring and name grow with the ship. In the jump tunnel all ships are drawn the same size. | Nothing gives a scale there |
 
 ## What this needs from other plans
 
