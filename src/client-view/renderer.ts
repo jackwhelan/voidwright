@@ -12,6 +12,7 @@ import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '.
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
+import { aboardId, captainOf, docksOf } from './deck-ui';
 import { apart, BATTERY_SIZES, lookOf, PART_SPOTS, sizeOf, traceShip } from './art/ship-hulls';
 import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
@@ -2379,7 +2380,8 @@ export class TacticalRenderer {
       s.drones.find((x) => x.id === id) ??
       s.derelicts.find((x) => x.id === id) ??
       s.wrecks.find((x) => x.id === id) ??
-      vesselSpots(s).find((x) => x.id === id);
+      vesselSpots(s).find((x) => x.id === id) ??
+      captainOf(snap, id);
     if (base) return base;
     const mod =
       snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === s.star.id) ??
@@ -2434,6 +2436,9 @@ export class TacticalRenderer {
     }
     for (const v of vesselSpots(s)) {
       if (Math.hypot(v.x - wx, v.y - wy) <= SHIP_UNIT * sizeOf(v.hullId) * 0.8 + pad) return { id: v.id, kind: 'vessel' };
+    }
+    for (const peer of snap.multiplayer?.peers ?? []) {
+      if (docksOf(peer.hullId) && !peer.dockedStationId && Math.hypot(peer.x - wx, peer.y - wy) <= SHIP_UNIT * sizeOf(peer.hullId) * 0.8 + pad) return { id: aboardId(peer.playerId), kind: 'host' };
     }
     for (const wr of s.wrecks) {
       if (Math.hypot(wr.x - wx, wr.y - wy) <= 16 + pad) return { id: wr.id, kind: 'wreck' };

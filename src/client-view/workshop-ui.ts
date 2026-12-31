@@ -4,6 +4,7 @@ import { GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
 import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import { captainOf, flyingFactory } from './deck-ui';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { amountChooserHtml, amountOpener, getStationChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -39,7 +40,20 @@ export const newWorkshopState = (): WorkshopState => ({ item: 'plate', count: 1 
 /** The station the player is docked at, and the tiles it has. Cradle can make everything. */
 function workshop(snap: SimStateSnapshot) {
   const id = snap.player.dockedStationId;
-  if (!id) return null;
+  const flying = flyingFactory(snap);
+  const docked = id ? stationWorkshop(snap, id) : null;
+  if (!flying) return docked && { ...docked, placeOf: () => docked.id, slowOf: () => docked.slow };
+  // A flying factory goes before Cradle, which is slower. The rules are in startJobLocked.
+  const aboard = (r: RecipeDef) => flying.tiles.includes(r.at) && !(docked && docked.slow === 1 && docked.can(r));
+  return {
+    can: (r: RecipeDef) => aboard(r) || (docked?.can(r) ?? false),
+    tax: docked?.tax ?? 0,
+    placeOf: (r: RecipeDef) => (aboard(r) ? flying.id : (docked?.id ?? flying.id)),
+    slowOf: (r: RecipeDef) => (aboard(r) ? 1 : (docked?.slow ?? 1)),
+  };
+}
+
+function stationWorkshop(snap: SimStateSnapshot, id: string) {
   if (snap.activeSystem.stations.some((s) => s.id === id)) return { id, can: () => true, slow: RULES.production.cradleTimeMult, tax: 0 };
   const shared = snap.multiplayer?.sharedStructures.find((s) => s.id === id);
   const st = shared ?? snap.structures.find((s) => s.id === id);
@@ -77,9 +91,9 @@ export function offerJob(snap: SimStateSnapshot, item: ResourceId, count: number
   if (!known(recipe)) problem = `Research ${RESEARCH_TREE[recipe.requires].name} first`;
   else if (!at.can(recipe)) problem = `Needs a station with ${/^[AEIOU]/.test(GRID_TILES[recipe.at].name) ? 'an' : 'a'} ${GRID_TILES[recipe.at].name}, or Cradle`;
   else if (Object.keys(best.missing).length > 0) problem = 'You need more goods';
-  else if ((snap.jobs ?? []).filter((j) => j.place === at.id).length >= RULES.production.lineSize) problem = 'Your line here is full';
+  else if ((snap.jobs ?? []).filter((j) => j.place === at.placeOf(recipe)).length >= RULES.production.lineSize) problem = 'Your line here is full';
   else if (snap.player.credits < cost) problem = 'Not enough credits';
-  return { plan: best, deep, seconds: best.seconds * at.slow, cost, problem };
+  return { plan: best, deep, seconds: best.seconds * at.slowOf(recipe), cost, problem };
 }
 
 /** What changes on the tab without a click, so it knows when to redraw. */
@@ -98,7 +112,9 @@ function lineHtml(snap: SimStateSnapshot): string {
   const jobs = snap.jobs ?? [];
   const waits = new Map<string, number>();
   const here = snap.player.dockedStationId;
+  const own = `aboard-${snap.multiplayer?.playerId ?? 'solo'}`;
   const placeName = (place: string, systemId: string) => {
+    if (place.startsWith('aboard-')) return place === own ? 'Your ship' : `${captainOf(snap, place)?.callsign ?? 'A friend'}'s ship`;
     const st = snap.structures.find((s) => s.id === place) ?? snap.multiplayer?.sharedStructures.find((s) => s.id === place);
     return st?.name ?? starById(snap.knownStars, systemId)?.name ?? systemId;
   };

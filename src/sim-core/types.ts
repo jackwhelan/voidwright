@@ -144,6 +144,12 @@ export interface HullDef {
   crew?: number;
   /** Credits an hour for the crew, in flight. */
   wagePerHour?: number;
+  /** Ordinary ships it carries. */
+  hangar?: number;
+  /** Friends who can dock with it. */
+  docks?: number;
+  /** Station tiles whose recipes it can make. */
+  makes?: string[];
   /** How far ahead of the centre those guns stand. */
   gunAt?: number;
   /** Damage a second to whatever comes close. */
@@ -649,6 +655,8 @@ export interface Ship {
   insuredFor?: number;
   /** Where a heavy ship waits while its pilot flies another. */
   place?: ShipPlace;
+  /** The ship in its hangar. */
+  carries?: number;
 }
 
 /** Where a heavy ship was left, with what is aboard. */
@@ -731,6 +739,9 @@ export interface PlayerState {
   braceWait?: number;
   /** The crew of a heavy ship is waiting for its wages, and works less. */
   unpaid?: boolean;
+  openDocks?: boolean;
+  /** Player IDs of those who may dock with this pilot's ship. */
+  invited?: string[];
   /** 0 to 1. */
   weaponHeat: number;
   overheated: boolean;
@@ -1442,6 +1453,11 @@ export type SimCommand =
   /** Aims and fires by hand. A null angle leaves combat mode. */
   | { type: 'AIM'; angle: number | null; firing: boolean; /** Heavy ships: the drone to follow instead. */ targetId?: string }
   | { type: 'BRACE' }
+  /** Whether anyone may dock with your ship, or only those invited. */
+  | { type: 'OPEN_DOCKS'; open: boolean }
+  | { type: 'INVITE_ABOARD'; playerId: string; invite: boolean }
+  /** Fills your tank from that of the ship you are aboard. */
+  | { type: 'FUEL_ABOARD' }
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
@@ -1516,7 +1532,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
