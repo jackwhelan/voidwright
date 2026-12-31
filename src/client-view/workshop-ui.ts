@@ -5,6 +5,7 @@ import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
 import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
+import { moveButtonsHtml, type MoveState } from './goods-move';
 import { icon } from './icons';
 
 export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
@@ -145,15 +146,15 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
 }
 
 /** Finished goods, at a station without a market tab to load them from. */
-function storedHtml(snap: SimStateSnapshot): string {
+function storedHtml(snap: SimStateSnapshot, move: MoveState): string {
   const stored = snap.warehouses[snap.currentSystemId] ?? {};
   const rows = RESOURCE_IDS.filter((id) => (stored[id] ?? 0) > 0)
-    .map((id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-take-res="${id}">Load</button></div>`)
+    .map((id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<div class="vw-btn-row">${moveButtonsHtml(snap, id, move, 'stored', false)}</div></div>`)
     .join('');
   return rows && `<div class="vw-card" data-testid="workshop-stored"><div class="vw-card-title">Your warehouse here</div>${rows}</div>`;
 }
 
-export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean): string {
+export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean, move: MoveState): string {
   const offer = offerJob(snap, state.item, state.count);
   if (!offer) return '<p class="vw-muted-note">Dock at a station to make things.</p>';
   const res = RESOURCES[state.item];
@@ -193,7 +194,7 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
 
   return `
     ${lineHtml(snap)}
-    ${hasMarket ? '' : storedHtml(snap)}
+    ${hasMarket ? '' : storedHtml(snap, move)}
     ${cratesHtml(snap, hasMarket)}
     <div class="vw-card" data-testid="workshop-item">
       <div class="vw-card-title">${icon(res.id, 'md')} ${escapeHtml(res.name)}</div>
@@ -228,6 +229,5 @@ export function bindWorkshopEvents(container: HTMLElement, state: WorkshopState,
   on('[data-make-count]', (d) => (state.count = Number(d.makeCount)));
   on('[data-make-start]', (d) => dispatch({ type: 'START_JOB', makes: state.item, count: state.count, deep: d.makeStart === 'true' }));
   on('[data-job-cancel]', (d) => dispatch({ type: 'CANCEL_JOB', jobId: Number(d.jobCancel) }));
-  on('[data-take-res]', (d) => dispatch({ type: 'WITHDRAW_GOODS', resourceId: d.takeRes as ResourceId }));
   on('[data-unpack]', (d) => dispatch({ type: 'UNPACK_GEAR', resourceId: d.unpack as ResourceId }));
 }

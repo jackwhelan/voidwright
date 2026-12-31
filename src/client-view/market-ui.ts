@@ -1,24 +1,21 @@
 import { starById } from '../sim-core/galaxy';
 import { isMade, RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume, priceSale, pricePurchase } from '../sim-core/exchange';
-import { researchEffect } from '../sim-core/research';
-import { RULES } from '../sim-core/rules';
 import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { bindMoveEvents, moveButtonsHtml, warehouseSize, type MoveState } from './goods-move';
 import { icon } from './icons';
 import { GOODS_GROUPS } from './workshop-ui';
 
-const warehouseSize = (snap: SimStateSnapshot) => RULES.market.warehouseCapacity * researchEffect(snap.unlockedResearch, 'warehouse');
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
 
-function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
+function goodsRow(snap: SimStateSnapshot, res: ResourceDef, move: MoveState) {
   const made = isMade(res);
   const quote = snap.activeMarketPrices[res.id] ?? { sellPrice: 0, buyPrice: 0, multiplier: 1 };
   const hold = snap.player.cargo[res.id] ?? 0;
   const stored = snap.warehouses[snap.currentSystemId]?.[res.id] ?? 0;
   const pct = Math.round((quote.multiplier - 1) * 100);
   const fits = Math.floor((snap.stats.cargoCapacity - snap.cargoUsed + 1e-6) / res.volumePerUnit);
-  const stockFull = goodsVolume(snap.warehouses[snap.currentSystemId]) + res.volumePerUnit > warehouseSize(snap);
 
   const sellBtn = (label: string, from: 'hold' | 'warehouse', qty: number) => {
     if (qty <= 0 || made) return '';
@@ -30,30 +27,24 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef) {
     const ok = fits >= qty && snap.player.credits >= pricePurchase(res.id, quote.multiplier, qty).credits;
     return `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-buy-res="${res.id}" data-buy-qty="${qty}" ${ok ? '' : 'disabled'}>Buy ${qty}</button>`;
   };
-  const actions = [
+  const trade = [
     sellBtn('Sell', 'hold', hold),
     sellBtn('Sell stored', 'warehouse', stored),
     res.buyable ? buyBtn(1) + buyBtn(10) : '',
-    hold > 0
-      ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-store-res="${res.id}" ${stockFull ? 'disabled' : ''}>Store</button>`
-      : '',
-    stored > 0
-      ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-take-res="${res.id}" ${fits > 0 ? '' : 'disabled'}>Load</button>`
-      : '',
   ].join('');
   return {
     res,
     hold,
     stored,
-    actions,
+    actions: (place: string) => trade + moveButtonsHtml(snap, res.id, move, place),
     pays: made ? '<span class="vw-mono-dim">Not bought</span>' : `${quote.sellPrice} cr <span class="${pct >= 0 ? 'vw-delta-up' : 'vw-delta-down'}">${pct >= 0 ? '+' : ''}${pct}%</span>`,
     charges: res.buyable ? `${quote.buyPrice} cr` : '',
   };
 }
 
 /** What the exchange pays and charges here, with the player's hold and warehouse. */
-export function renderMarketTabHtml(snap: SimStateSnapshot): string {
-  const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r));
+export function renderMarketTabHtml(snap: SimStateSnapshot, move: MoveState): string {
+  const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r, move));
   // Goods that players make are listed once you have some.
   const groups = GOODS_GROUPS.map(([group, label]) => ({
     label,
@@ -80,7 +71,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
           <td><span class="vw-with-ico">${icon(r.res.id)}<strong style="color:${r.res.color}">${escapeHtml(r.res.name)}</strong></span></td>
           <td>${r.hold}</td><td>${r.stored}</td><td>${r.pays}</td>
           <td>${r.charges || '<span class="vw-mono-dim">Not sold</span>'}</td>
-          <td><div class="vw-btn-row">${r.actions}</div></td>
+          <td><div class="vw-btn-row">${r.actions('table')}</div></td>
         </tr>`).join('')}`,
         )
         .join('')}</tbody>
@@ -94,7 +85,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
           <span class="vw-mono-dim">Hold ${r.hold} · Stored ${r.stored}</span>
         </div>
         <div class="vw-mono-dim">Pays ${r.pays}${r.charges ? ` · Charges ${r.charges}` : ''}</div>
-        <div class="vw-market-card-actions">${r.actions}</div>
+        <div class="vw-market-card-actions">${r.actions('card')}</div>
       </div>`).join('')}`,
       )
       .join('')}</div>
@@ -112,12 +103,20 @@ export function renderMarketTabHtml(snap: SimStateSnapshot): string {
   `;
 }
 
-export function bindMarketTabEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {
+export function bindMarketTabEvents(
+  container: HTMLElement,
+  move: MoveState,
+  getSnap: () => SimStateSnapshot,
+  dispatch: (cmd: SimCommand) => void,
+  rerender: () => void,
+): void {
   const on = (selector: string, run: (data: DOMStringMap) => SimCommand) =>
-    container.querySelectorAll<HTMLButtonElement>(selector).forEach((b) => b.addEventListener('click', () => dispatch(run(b.dataset))));
+    container.querySelectorAll<HTMLButtonElement>(selector).forEach((b) => b.addEventListener('click', () => {
+      dispatch(run(b.dataset));
+      rerender();
+    }));
   on('#btn-sell-all', () => ({ type: 'SELL_CARGO' }));
   on('[data-sell-res]', (d) => ({ type: 'SELL_CARGO', resourceId: d.sellRes as ResourceId, from: d.sellFrom as 'hold' | 'warehouse' }));
   on('[data-buy-res]', (d) => ({ type: 'BUY_CARGO', resourceId: d.buyRes as ResourceId, units: Number(d.buyQty) }));
-  on('[data-store-res]', (d) => ({ type: 'DEPOSIT_GOODS', resourceId: d.storeRes as ResourceId }));
-  on('[data-take-res]', (d) => ({ type: 'WITHDRAW_GOODS', resourceId: d.takeRes as ResourceId }));
+  bindMoveEvents(container, move, getSnap, dispatch, rerender);
 }
