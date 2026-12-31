@@ -428,9 +428,16 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		var c struct {
 			ResourceID catalog.ResourceID `json:"resourceId"`
 			From       string             `json:"from"`
+			Units      *float64           `json:"units"` // everything if absent
 		}
-		_ = json.Unmarshal(raw, &c)
-		if err := w.sellToExchangeLocked(ps, c.ResourceID, c.From == "warehouse"); err != nil {
+		if json.Unmarshal(raw, &c) != nil || (c.Units != nil && (c.ResourceID == "" || !isWholeInRange(*c.Units, 1, maxOrderQuantity))) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a whole number from 1 to 100,000, of one resource."}
+		}
+		units := math.MaxInt
+		if c.Units != nil {
+			units = int(*c.Units)
+		}
+		if err := w.sellToExchangeLocked(ps, c.ResourceID, c.From == "warehouse", units); err != nil {
 			return err
 		}
 	case "BUY_CARGO":

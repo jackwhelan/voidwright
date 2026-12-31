@@ -4,7 +4,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 147177,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -863,7 +863,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 14338,
-   "earned": 29775,
+   "earned": 29821,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -1750,7 +1750,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 147177,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -2631,7 +2631,7 @@
     "ferrite": 90
    },
    "credits": 150067,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -3491,7 +3491,7 @@
     "silicate": 32
    },
    "credits": 54429,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -4415,7 +4415,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 14338,
-   "earned": 29775,
+   "earned": 29821,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -5301,7 +5301,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 147177,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -6160,7 +6160,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 174057,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -7019,7 +7019,7 @@
     "titanite": 8
    },
    "credits": 50800,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -7981,7 +7981,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 151917,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t2",
@@ -8832,7 +8832,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 151917,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -9687,7 +9687,7 @@
     "hive_core": 1
    },
    "credits": 35000,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -10478,7 +10478,7 @@
     "ferrite": 25
    },
    "credits": 169150,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -11369,7 +11369,7 @@
     "silicate": 32
    },
    "credits": 54054,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -12248,7 +12248,7 @@
     "relic": 1
    },
    "credits": 2,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -13130,8 +13130,8 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 229993,
-   "earned": 23900,
+   "credits": 230039,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -13812,7 +13812,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 178557,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -14664,7 +14664,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 147177,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -15534,12 +15534,12 @@
    "wrecks": []
   },
   "boarded the bare Vesper": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 394438,
-   "earned": 23900,
+   "credits": 394484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -15572,7 +15572,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -15685,7 +15685,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -16081,7 +16081,7 @@
     "ferrite": 25
    },
    "credits": 163350,
-   "earned": 23925,
+   "earned": 23971,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -16852,7 +16852,7 @@
     "silicate": 24
    },
    "credits": 182425,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -17619,8 +17619,8 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 344087,
-   "earned": 23900,
+   "credits": 344133,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -18039,8 +18039,8 @@
     "relic": 6,
     "silicate": 6
    },
-   "credits": 349669,
-   "earned": 23900,
+   "credits": 349715,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -18431,8 +18431,8 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 343650,
-   "earned": 23900,
+   "credits": 343696,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -18851,7 +18851,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 145516,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -20320,12 +20320,12 @@
    }
   },
   "each ship keeps its damage": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 398438,
-   "earned": 23900,
+   "credits": 398484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -20358,7 +20358,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -20470,7 +20470,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -20624,7 +20624,7 @@
     "silicate": 24
    },
    "credits": 163350,
-   "earned": 23925,
+   "earned": 23971,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -21395,12 +21395,12 @@
    }
   },
   "exchange limit reached": {
-   "allowance": 100,
+   "allowance": 54,
    "cargo": {
     "relic": 29
    },
-   "credits": 423404,
-   "earned": 23900,
+   "credits": 423450,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -21433,7 +21433,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.74059,
+     "ferrite": 0.69659,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -21534,7 +21534,7 @@
     },
     "ferrite": {
      "buyPrice": 12,
-     "multiplier": 0.74,
+     "multiplier": 0.7,
      "sellPrice": 2
     },
     "helion3": {
@@ -21640,8 +21640,8 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315093,
-   "earned": 23900,
+   "credits": 315139,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -22301,7 +22301,7 @@
     "silicate": 8
    },
    "credits": 3,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -23042,7 +23042,7 @@
     "silicate": 8
    },
    "credits": 190050,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -23780,7 +23780,7 @@
     "deuterium": 27
    },
    "credits": 6846,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -24709,8 +24709,8 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 334268,
-   "earned": 23900,
+   "credits": 334314,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -25319,7 +25319,7 @@
     "silicate": 8
    },
    "credits": 190050,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -26465,7 +26465,7 @@
     "silicate": 8
    },
    "credits": 190050,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -27203,7 +27203,7 @@
     "silicate": 8
    },
    "credits": 190050,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -27942,8 +27942,8 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315468,
-   "earned": 23900,
+   "credits": 315514,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -28607,7 +28607,7 @@
     "thorium": 2
    },
    "credits": 152932,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -29522,7 +29522,7 @@
     "silicate": 24
    },
    "credits": 189925,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -30318,7 +30318,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 177297,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -31190,7 +31190,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 152817,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -32039,12 +32039,12 @@
    }
   },
   "kestrel": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 411301,
-   "earned": 23900,
+   "credits": 411347,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t2",
     "mining": "mining_t2",
@@ -32077,7 +32077,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -32182,7 +32182,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -32310,7 +32310,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 185325,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -33135,7 +33135,7 @@
     "silicate": 8
    },
    "credits": 58996,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -34013,12 +34013,12 @@
    }
   },
   "meridian": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 398438,
-   "earned": 23900,
+   "credits": 398484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -34051,7 +34051,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -34163,7 +34163,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -34336,8 +34336,8 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 338958,
-   "earned": 23900,
+   "credits": 339004,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -34846,7 +34846,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 147177,
-   "earned": 29750,
+   "earned": 29796,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -35710,7 +35710,7 @@
     "silicate": 24
    },
    "credits": 163350,
-   "earned": 23925,
+   "earned": 23971,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -36481,10 +36481,10 @@
    }
   },
   "outpost": {
-   "allowance": 1950,
+   "allowance": 1904,
    "cargo": {},
-   "credits": 389838,
-   "earned": 23900,
+   "credits": 389884,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -36826,12 +36826,12 @@
    }
   },
   "parts taken off": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 394438,
-   "earned": 23900,
+   "credits": 394484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -36864,7 +36864,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -36979,7 +36979,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -37134,7 +37134,7 @@
     "relic": 1
    },
    "credits": 2,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -38007,12 +38007,12 @@
    }
   },
   "price recovering": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 423404,
-   "earned": 23900,
+   "credits": 423450,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -38045,7 +38045,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -38146,7 +38146,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -38272,7 +38272,7 @@
     "silicate": 8
    },
    "credits": 199850,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -39007,7 +39007,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 185325,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -39796,7 +39796,7 @@
     "ferrite": 60
    },
    "credits": 34380,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -40597,7 +40597,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -41407,7 +41407,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -42268,7 +42268,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 33924,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -43084,7 +43084,7 @@
     "deuterium": 27
    },
    "credits": 33924,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -43939,7 +43939,7 @@
     "deuterium": 27
    },
    "credits": 7686,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -44749,7 +44749,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -45607,7 +45607,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -46419,8 +46419,8 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 325268,
-   "earned": 23900,
+   "credits": 325314,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -47065,12 +47065,12 @@
    }
   },
   "repaired": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 397838,
-   "earned": 23900,
+   "credits": 397884,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -47103,7 +47103,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -47215,7 +47215,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -47360,12 +47360,12 @@
    }
   },
   "research halfway": {
-   "allowance": 1250,
+   "allowance": 1204,
    "cargo": {
     "data_industrial": 60
    },
-   "credits": 391438,
-   "earned": 23900,
+   "credits": 391484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -47666,12 +47666,12 @@
    }
   },
   "research queued": {
-   "allowance": 416.666667,
+   "allowance": 370.666667,
    "cargo": {
     "data_industrial": 60
    },
-   "credits": 391438,
-   "earned": 23900,
+   "credits": 391484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -47704,7 +47704,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.994416,
+     "ferrite": 0.993469,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -47982,7 +47982,7 @@
     "deuterium": 20
    },
    "credits": 201150,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -48705,8 +48705,8 @@
   "ship tuned": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 350838,
-   "earned": 23900,
+   "credits": 350884,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -49301,6 +49301,246 @@
    "vaults": [],
    "warehouses": {}
   },
+  "sold some": {
+   "allowance": 23588,
+   "cargo": {
+    "ferrite": 30
+   },
+   "credits": 399916,
+   "earned": 412,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "weapon_t1"
+   },
+   "expedition": null,
+   "fleet": [],
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 120,
+   "insurance": [
+    "none",
+    0,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "core-0": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 0.69659,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [],
+   "ownedHulls": [
+    "vesper"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "tank_t1",
+    "scanner_t1",
+    "shield_t1",
+    "mining_t1",
+    "weapon_t1"
+   ],
+   "parts": {},
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 1,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": -108,
+     "traits": [
+      "geothermal"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {},
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 403,
+     "multiplier": 1.22,
+     "sellPrice": 100
+    },
+    "carbon": {
+     "buyPrice": 20,
+     "multiplier": 1,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 130,
+     "multiplier": 1.18,
+     "sellPrice": 32
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 40,
+     "multiplier": 1,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 12,
+     "multiplier": 0.7,
+     "sellPrice": 2
+    },
+    "helion3": {
+     "buyPrice": 170,
+     "multiplier": 1.18,
+     "sellPrice": 42
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 440,
+     "multiplier": 1.22,
+     "sellPrice": 109
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 353
+    },
+    "silicate": {
+     "buyPrice": 28,
+     "multiplier": 1,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 513,
+     "multiplier": 1.22,
+     "sellPrice": 128
+    },
+    "titanite": {
+     "buyPrice": 104,
+     "multiplier": 1.15,
+     "sellPrice": 25
+    }
+   },
+   "relays": [],
+   "repairedRelays": [],
+   "research": [],
+   "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 18,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 0,
+    "turnRate": 4.5,
+    "weaponDps": 18,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "structures": [],
+   "systemsCharted": 0,
+   "transit": null,
+   "tuning": {},
+   "vaults": [],
+   "warehouses": {}
+  },
   "swarm surrounds": {
    "drones": [
     [
@@ -49321,12 +49561,12 @@
    ]
   },
   "two lasers and two tanks": {
-   "allowance": 250,
+   "allowance": 204,
    "cargo": {
     "relic": 2
    },
-   "credits": 394438,
-   "earned": 23900,
+   "credits": 394484,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -49359,7 +49599,7 @@
      "data_industrial": 1,
      "data_precursor": 1,
      "deuterium": 1,
-     "ferrite": 0.957895,
+     "ferrite": 0.950753,
      "helion3": 1.18,
      "hive_core": 1,
      "iridium": 1.22,
@@ -49472,7 +49712,7 @@
     },
     "ferrite": {
      "buyPrice": 16,
-     "multiplier": 0.96,
+     "multiplier": 0.95,
      "sellPrice": 3
     },
     "helion3": {
@@ -49620,7 +49860,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 54054,
-   "earned": 29725,
+   "earned": 29771,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -50495,7 +50735,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 199700,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -51178,7 +51418,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 3,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -51872,7 +52112,7 @@
     "silicate": 24
    },
    "credits": 189925,
-   "earned": 23900,
+   "earned": 23946,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",

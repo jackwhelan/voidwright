@@ -14,6 +14,8 @@ Dock at any station with a market and open the **Market** tab.
 
 **Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident.
 
+Each good is one line. Tap it to open it, pick **Sell**, **Buy**, **Store** or **Load**, set how many with the slider or type a number, then press the button below. If you have some in your hold and some in your warehouse, the hold is sold first.
+
 ### Your allowance
 
 The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it. What [colonies run by the game](colonies.md#colonies-that-are-already-there) pay you for supplies does count.

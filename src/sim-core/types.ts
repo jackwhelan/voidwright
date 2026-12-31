@@ -1275,7 +1275,7 @@ export type SimCommand =
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
-  | { type: 'SELL_CARGO'; resourceId?: ResourceId; from?: 'hold' | 'warehouse' }
+  | { type: 'SELL_CARGO'; resourceId?: ResourceId; from?: 'hold' | 'warehouse'; units?: number }
   | { type: 'DEPOSIT_GOODS'; resourceId: ResourceId; units?: number }
   | { type: 'WITHDRAW_GOODS'; resourceId: ResourceId; units?: number }
   | { type: 'BUY_CARGO'; resourceId: ResourceId; units: number }
