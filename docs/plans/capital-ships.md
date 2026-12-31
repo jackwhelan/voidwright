@@ -93,7 +93,7 @@ Three new components, made in an Assembly Plant:
 
 ## Heavy parts
 
-Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, batteries and bay parts are **heavy**. They come in one tier, made from several tier III parts of the same kind, so tier III builders keep customers. They wear at half the normal rate, 0.5% an hour of flying.
+Class 3 uses ordinary parts and an ordinary drive. From class 4, core parts, batteries and bay parts are **heavy**. They come in one tier, made from several tier III parts of the same kind, so tier III builders keep customers.
 
 | Heavy part | Made from | Ore value | Gives |
 |---|---|---|---|
@@ -292,7 +292,7 @@ Class 3 is lost like today's ships, with insurance. From class 4:
 2. You wake in a hangar ship beside it, or, without one, in a Vesper at Cradle.
 3. The wreck stays where it is, for as long as it takes. Only you can use it, and the map shows it.
 4. **Bring it home** in one of two ways. Fly there with 5% of its components, which gets it going at a quarter of its hull. Or pay a tow to the nearest Dry Dock or Great Slip: 1% of the ship's ore value and 20 cr a light year.
-5. **Restore it** with another 10% of its components. Fitted parts that can wear drop to 70% condition, and maintenance parts restore them as usual. Drives keep their range, tanks their size and wards their protection.
+5. **Restore it** with another 10% of its components. Its fitted parts then work as before.
 
 | | Rampart | Monolith | Leviathan |
 |---|---|---|---|
@@ -363,7 +363,7 @@ From class 4, `AIM` turns the batteries, and `MANUAL_THRUST` sets heading and sp
 |---|---|---|---|
 | **6. Frigates** | a. Ships of any length: outline for hits, drone distance, camera. b. Keel sections, main reactors, research 1 to 3. c. Halberd and Auger with models. | Shipyard steps 1 to 4 | Hit tests along the hull at 20 steps a second. The ladder test shows every ore can be reached with the ship before. Fights by scripted pilots. |
 | **7. Ships with a place** | a. The `vessels` list, mooring, dark ships. b. Dry Dock and building sites in stages. c. Helpers. | 6 | Restart in every state, with nothing lost or doubled. Two pilots giving the last part at once. Deleting the station's or the ship's owner. |
-| **8. Cruisers** | a. Bridge controls. b. Heavy parts, batteries, point defence, Brace. c. Fuel, crew, wages. d. Crippled ships. e. Rampart, then Caravan with its factory. | 7. Wards and wear from production. | A person on a phone wins a Sentinel fight with 200 ms delay. An idle Rampart loses to a hazard 3 group. Losing a ship on purpose never pays. |
+| **8. Cruisers** | a. Bridge controls. b. Heavy parts, batteries, point defence, Brace. c. Fuel, crew, wages. d. Crippled ships. e. Rampart, then Caravan with its factory. | 7. Wards from production. | A person on a phone wins a Sentinel fight with 200 ms delay. An idle Rampart loses to a hazard 3 group. Losing a ship on purpose never pays. |
 | **9. Capital ships** | a. Hangars, launching, docking aboard, jumping together. b. Great Slip, armour belts. c. Haven, then Monolith. d. Waking aboard. | 8, Neutronium, and the late game's strongholds for the Monolith | Six pilots aboard through a jump, a lost connection, a restart and a defeat. Two Havens and 30 pilots in one system. |
 | **10. The Leviathan** | a. Fleet Command. b. The Hive notices. c. Leviathan and its launch. | 9 | Load test: 5 Leviathans, 35 pilots and 40 drones. A year-old account loads. |
 
@@ -383,7 +383,7 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 
 | Plan | Need |
 |---|---|
-| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. Wear on heavy parts: 0.5% an hour, half the normal rate, and 4 maintenance parts restore what 1 does on a small part. Only flying time counts, and range, tanks and hazard protection never wear. |
+| Production and economy | The three components. Neutronium before class 5. Wards as bay parts. [No part wears out](wear-and-wards.md#no-wear-on-ships). |
 | Late game | Tiers 4 to 7 in the tree. Strongholds sized for capital ships and for groups of small ones, using the pilot counts above. Whether raids can draw in a big ship. |
 | Living colonies | Crew taken from a colony's population, the city bonus on building time, NPC stations that allow mooring, and the crew and supplies table for expeditions. |
 | Launch | The load tests of steps 9 and 10, and deletion texts that name ships and building sites. |
