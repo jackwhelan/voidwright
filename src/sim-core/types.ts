@@ -91,7 +91,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -139,6 +139,16 @@ export interface HullDef {
   /** How far from the centre the line reaches, fore and aft, that hits are measured to. */
   hitLine?: number;
   hitRadius: number;
+  /** Takes heavy parts, holds its course and turns its guns by themselves. */
+  heavy?: boolean;
+  /** How far ahead of the centre those guns stand. */
+  gunAt?: number;
+  /** Damage a second to whatever comes close. */
+  pointDefence?: number;
+  /** To charge a jump, if not the usual time. */
+  spoolSec?: number;
+  /** Nobody can get one yet, except with the test tools. */
+  planned?: boolean;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
   cost: number;
@@ -174,6 +184,10 @@ export interface ModuleDef {
   cost: number;
   /** No shop sells it. */
   builtOnly?: boolean;
+  /** Only for heavy ships. */
+  heavy?: boolean;
+  /** Nobody can get one yet, except with the test tools. */
+  planned?: boolean;
   /** Module it is made from, which is used up. */
   from?: string;
   /** Hive cores it takes. */
@@ -675,7 +689,14 @@ export interface PlayerState {
   selectedTargetId: string | null;
   weaponCooldown: number;
   /** Set while flying in combat mode. */
-  aim: { angle: number; firing: boolean } | null;
+  aim: { angle: number; firing: boolean; /** The drone that the guns of a heavy ship follow, instead of the angle. */ targetId?: string } | null;
+  /** The course a heavy ship holds, and the share of full speed. */
+  helm?: { angle: number; speed: number };
+  /** Where the guns of a heavy ship point. */
+  gunAngle?: number;
+  /** Seconds left of bracing, and until a heavy ship can brace again. */
+  brace?: number;
+  braceWait?: number;
   /** 0 to 1. */
   weaponHeat: number;
   overheated: boolean;
@@ -1086,6 +1107,8 @@ export interface RemotePeerState {
   mounts?: string[];
   bays?: string[];
   factionId?: string;
+  /** Of a heavy ship. */
+  gunAngle?: number;
 }
 
 export interface SharedModularStructure extends ModularStructure {
@@ -1334,7 +1357,8 @@ export type SimCommand =
   | { type: 'TRADER_SWAP'; offer: number; give: ResourceId; get: ResourceId }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   /** Aims and fires by hand. A null angle leaves combat mode. */
-  | { type: 'AIM'; angle: number | null; firing: boolean }
+  | { type: 'AIM'; angle: number | null; firing: boolean; /** Heavy ships: the drone to follow instead. */ targetId?: string }
+  | { type: 'BRACE' }
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
@@ -1409,7 +1433,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

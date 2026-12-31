@@ -48,7 +48,7 @@ The [next ten builds](plans/next-ten.md) come first. This older list says how it
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
 2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
 3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
-4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. Wards are built, so [cruisers](plans/next-ten.md#5-cruisers) wait only for [ships with a place](plans/capital-ships.md#steps).
+4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. [Cruisers](plans/next-ten.md#5-cruisers) are being built: the Rampart flies from the test tools, so that Jack can try its steering. [Ships with a place](plans/capital-ships.md#steps) come next.
 5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
 
 Later, Jack wants [the interface of the whole game](plans/README.md#a-friendlier-interface) made more user friendly, governors among it. Not now.

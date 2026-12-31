@@ -75362,6 +75362,319 @@
     "weaponRange": 380,
     "weaponType": "railgun"
    },
+   "rampart armed": {
+    "cargoCapacity": 355,
+    "fuelPerLY": 9.24,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 82.5,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 5.625,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 1500,
+    "maxHull": 3193,
+    "maxShield": 178.75,
+    "maxSpeed": 126.83925,
+    "miningRange": 130,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.9,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 252511,
+    "turnRate": 1.352952,
+    "weaponDps": 88.125,
+    "weaponFireInterval": 1.25,
+    "weaponRange": 330,
+    "weaponType": "missiles"
+   },
+   "rampart full": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 47.5,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 215,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 3480,
+    "maxHull": 2400,
+    "maxShield": 118.75,
+    "maxSpeed": 115,
+    "miningRange": 130,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 11,
+    "shieldDamage": 1,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 241849,
+    "turnRate": 1.2,
+    "weaponDps": 47.5,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
+    "weaponType": "lance"
+   },
+   "rampart t1": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 22.5,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 1500,
+    "maxHull": 2400,
+    "maxShield": 118.75,
+    "maxSpeed": 115,
+    "miningRange": 130,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 11,
+    "shieldDamage": 1.2,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 226000,
+    "turnRate": 1.2,
+    "weaponDps": 22.5,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "rampart t1 researched": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 24.75,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 1500,
+    "maxHull": 2400,
+    "maxShield": 118.75,
+    "maxSpeed": 115,
+    "miningRange": 130,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 226000,
+    "turnRate": 1.2,
+    "weaponDps": 24.75,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "rampart t2": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 45,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 23,
+    "magazine": 0,
+    "maxFuel": 1740,
+    "maxHull": 2400,
+    "maxShield": 243.75,
+    "maxSpeed": 115,
+    "miningRange": 155,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 27,
+    "shieldDamage": 0.8,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 233458,
+    "turnRate": 1.2,
+    "weaponDps": 45,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "rampart t2 researched": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 49.5,
+      "fireInterval": 1.3,
+      "magazine": 0,
+      "range": 340,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 1,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 27.6,
+    "magazine": 0,
+    "maxFuel": 1740,
+    "maxHull": 2400,
+    "maxShield": 243.75,
+    "maxSpeed": 115,
+    "miningRange": 155,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 31.1,
+    "shieldDamage": 0.8,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 233458,
+    "turnRate": 1.2,
+    "weaponDps": 49.5,
+    "weaponFireInterval": 1.3,
+    "weaponRange": 340,
+    "weaponType": "railgun"
+   },
+   "rampart t3": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 85,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 40,
+    "magazine": 0,
+    "maxFuel": 1920,
+    "maxHull": 2400,
+    "maxShield": 450,
+    "maxSpeed": 115,
+    "miningRange": 185,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 52,
+    "shieldDamage": 1,
+    "shieldRegen": 23.75,
+    "totalAssetValue": 270476,
+    "turnRate": 1.2,
+    "weaponDps": 85,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "rampart t3 researched": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 93.5,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 240,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 48,
+    "magazine": 0,
+    "maxFuel": 1920,
+    "maxHull": 2400,
+    "maxShield": 450,
+    "maxSpeed": 115,
+    "miningRange": 185,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 59.8,
+    "shieldDamage": 1,
+    "shieldRegen": 23.75,
+    "totalAssetValue": 270476,
+    "turnRate": 1.2,
+    "weaponDps": 93.5,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "rampart warded": {
+    "cargoCapacity": 300,
+    "fuelPerLY": 8.4,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 82.5,
+      "fireInterval": 1.25,
+      "magazine": 8,
+      "range": 330,
+      "type": "missiles"
+     },
+     {
+      "count": 1,
+      "dps": 5.625,
+      "fireInterval": 0.2,
+      "magazine": 0,
+      "range": 250,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 1500,
+    "maxHull": 3000,
+    "maxShield": 118.75,
+    "maxSpeed": 115,
+    "miningRange": 130,
+    "miningYieldPerSec": 0,
+    "scanRangeLY": 11,
+    "shieldDamage": 0.9,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 317576,
+    "turnRate": 1.2,
+    "weaponDps": 88.125,
+    "weaponFireInterval": 1.25,
+    "weaponRange": 330,
+    "weaponType": "missiles"
+   },
    "vesper armed": {
     "cargoCapacity": 115,
     "fuelPerLY": 4.41,
@@ -75675,6 +75988,39 @@
     "weaponRange": 330,
     "weaponType": "missiles"
    },
+   "weapon autocannon_h": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 160,
+      "fireInterval": 0.5,
+      "magazine": 0,
+      "range": 496,
+      "type": "autocannon"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 51000,
+    "turnRate": 4.5,
+    "weaponDps": 160,
+    "weaponFireInterval": 0.5,
+    "weaponRange": 496,
+    "weaponType": "autocannon"
+   },
    "weapon autocannon_t2": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
@@ -75774,6 +76120,39 @@
     "weaponRange": 320,
     "weaponType": "autocannon"
    },
+   "weapon lance_h": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 160,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 384,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 51000,
+    "turnRate": 4.5,
+    "weaponDps": 160,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 384,
+    "weaponType": "lance"
+   },
    "weapon lance_t1": {
     "cargoCapacity": 60,
     "fuelPerLY": 4.2,
@@ -75872,6 +76251,39 @@
     "weaponFireInterval": 0.1,
     "weaponRange": 250,
     "weaponType": "lance"
+   },
+   "weapon missiles_h": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 160,
+      "fireInterval": 2.5,
+      "magazine": 8,
+      "range": 528,
+      "type": "missiles"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 8,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 0.9,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 51000,
+    "turnRate": 4.5,
+    "weaponDps": 160,
+    "weaponFireInterval": 2.5,
+    "weaponRange": 528,
+    "weaponType": "missiles"
    },
    "weapon missiles_t1": {
     "cargoCapacity": 60,
@@ -76004,6 +76416,39 @@
     "weaponFireInterval": 1.25,
     "weaponRange": 345,
     "weaponType": "missiles"
+   },
+   "weapon railgun_h": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 160,
+      "fireInterval": 2.4,
+      "magazine": 0,
+      "range": 608,
+      "type": "railgun"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1.3,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 0.8,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 51000,
+    "turnRate": 4.5,
+    "weaponDps": 160,
+    "weaponFireInterval": 2.4,
+    "weaponRange": 608,
+    "weaponType": "railgun"
    },
    "weapon railgun_t1": {
     "cargoCapacity": 60,

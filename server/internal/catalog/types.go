@@ -51,6 +51,7 @@ const (
 	HullAegis     HullID = "aegis"
 	HullMeridian  HullID = "meridian"
 	HullFreighter HullID = "freighter"
+	HullRampart   HullID = "rampart"
 	HullHalberd   HullID = "halberd"
 	HullAuger     HullID = "auger"
 )
@@ -192,10 +193,15 @@ type HullDef struct {
 	ID                 HullID  `json:"id"`
 	Name               string  `json:"name"`
 	Role               string  `json:"role"`
-	Length             float64 `json:"length"`            // from bow to stern, as drawn
-	HitLine            float64 `json:"hitLine,omitempty"` // how far from the centre the line reaches, fore and aft, that hits are measured to
-	HitRadius          float64 `json:"hitRadius"`         // a shot this close to that line hits
-	Pilots             float64 `json:"pilots"`            // Hive attacks count the ship as this many pilots
+	Length             float64 `json:"length"`                 // from bow to stern, as drawn
+	HitLine            float64 `json:"hitLine,omitempty"`      // how far from the centre the line reaches, fore and aft, that hits are measured to
+	HitRadius          float64 `json:"hitRadius"`              // a shot this close to that line hits
+	Heavy              bool    `json:"heavy,omitempty"`        // takes heavy parts, holds its course and turns its guns by themselves
+	Planned            bool    `json:"planned,omitempty"`      // nobody can get one yet, except with the test tools
+	GunAt              float64 `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
+	PointDefence       float64 `json:"pointDefence,omitempty"` // damage a second to whatever comes close
+	SpoolSec           float64 `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
+	Pilots             float64 `json:"pilots"`                 // Hive attacks count the ship as this many pilots
 	Cost               int64   `json:"cost"`
 	BuiltOnly          bool    `json:"builtOnly,omitempty"` // no shop sells it
 	MaxHull            float64 `json:"maxHull"`
@@ -223,6 +229,8 @@ type ModuleDef struct {
 	Name               string     `json:"name"`
 	Cost               int64      `json:"cost"`
 	BuiltOnly          bool       `json:"builtOnly,omitempty"` // no shop sells it
+	Heavy              bool       `json:"heavy,omitempty"`     // only for heavy ships
+	Planned            bool       `json:"planned,omitempty"`   // nobody can get one yet, except with the test tools
 	Description        string     `json:"description"`
 	JumpRangeLY        float64    `json:"jumpRangeLY,omitempty"`
 	FuelCapacity       float64    `json:"fuelCapacity,omitempty"`
@@ -522,6 +530,7 @@ type ProjectileEntity struct {
 	Barrels    int        `json:"barrels,omitempty"` // how many weapons fired it, if more than one
 	ShieldMult float64    `json:"-"`                 // player shots only
 	HullMult   float64    `json:"-"`
+	Heavy      bool       `json:"-"` // from the guns of a heavy ship
 }
 
 type BeamEffect struct {
@@ -595,6 +604,14 @@ type ManualThrust struct {
 type AimState struct {
 	Angle  float64 `json:"angle"`
 	Firing bool    `json:"firing"`
+	// The drone that the guns of a heavy ship follow, instead of the angle.
+	TargetID string `json:"targetId,omitempty"`
+}
+
+// Helm is the course of a heavy ship: where the bow should point, and the share of full speed.
+type Helm struct {
+	Angle float64 `json:"angle"`
+	Speed float64 `json:"speed"`
 }
 
 // What a pilot can choose to cover relay jumps with when the tank runs short.
@@ -705,7 +722,12 @@ type PlayerState struct {
 	SelectedTargetID *string            `json:"selectedTargetId"`
 	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest and has shots left
 	Aim              *AimState          `json:"aim"`
-	WeaponHeat       float64            `json:"weaponHeat"` // 0 to 1
+	Helm             *Helm              `json:"helm,omitempty"`      // the course a heavy ship holds
+	GunAngle         float64            `json:"gunAngle,omitempty"`  // where the guns of a heavy ship point
+	Brace            float64            `json:"brace,omitempty"`     // seconds left of bracing
+	BraceWait        float64            `json:"braceWait,omitempty"` // seconds until it can brace again
+	Spin             float64            `json:"-"`                   // radians a second a heavy ship turns now
+	WeaponHeat       float64            `json:"weaponHeat"`          // 0 to 1
 	Overheated       bool               `json:"overheated"`
 	CoolDelay        float64            `json:"coolDelay"`
 	LanceFocus       float64            `json:"lanceFocus"` // 0 to 1
@@ -1085,8 +1107,9 @@ type RemotePeerState struct {
 	DockedStationID *string `json:"dockedStationId"`
 	FactionID       string  `json:"factionId,omitempty"`
 	// What shows on the ship. The lists belong to the pilot, so copy them to keep them.
-	Mounts []string `json:"mounts"`
-	Bays   []string `json:"bays"`
+	Mounts   []string `json:"mounts"`
+	Bays     []string `json:"bays"`
+	GunAngle float64  `json:"gunAngle,omitempty"` // of a heavy ship
 }
 
 type SystemDiscovery struct {

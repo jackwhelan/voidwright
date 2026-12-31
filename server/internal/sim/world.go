@@ -64,6 +64,7 @@ type PlayerSession struct {
 	ViewedPlanet      string                            // whose map the client has open
 	CombatLeft        float64                           // seconds until the player counts as out of combat
 	LingerLeft        float64                           // seconds a disconnected ship remains in the world
+	defenceWait       float64                           // until point defence can shoot down another mine
 	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
@@ -632,7 +633,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	}
 	if online {
 		if ps.Connections == 0 {
-			ps.Player.Aim = nil
+			ps.Player.Aim, ps.Player.Helm = nil, nil
 			w.noticeDeepLocked(ps)
 		}
 		ps.Connections++
@@ -646,7 +647,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	if ps.Connections > 0 {
 		return
 	}
-	ps.Player.Aim = nil
+	ps.Player.Aim, ps.Player.Helm = nil, nil
 	if ps.inCombat() {
 		ps.LingerLeft = combatLingerSec
 		w.pushEvent(ps, "warn", fmt.Sprintf("Connection lost in combat. Your ship stayed in space, open to attack, for up to %.0fs.", combatLingerSec))
@@ -1493,8 +1494,12 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Shield = math.Min(stats.MaxShield, p.Shield+regen*dt)
 	}
 
+	p.Brace, p.BraceWait = math.Max(0, p.Brace-dt), math.Max(0, p.BraceWait-dt)
+
 	mag := math.Hypot(p.ManualThrust.X, p.ManualThrust.Y)
-	if mag > 0.01 {
+	if p.Helm != nil {
+		stepHelm(p, p.Helm.Angle, p.Helm.Speed*stats.MaxSpeed, dt, stats)
+	} else if mag > 0.01 {
 		nx, ny := p.ManualThrust.X/mag, p.ManualThrust.Y/mag
 		p.VX += nx * stats.MaxSpeed * 2.8 * dt
 		p.VY += ny * stats.MaxSpeed * 2.8 * dt
@@ -1508,18 +1513,20 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 	}
 	if p.DockedStationID != nil {
 		p.Aim = nil
+		standDown(p)
 		return
 	}
-	if p.Aim != nil {
+	if p.Aim != nil && !isHeavy(p) {
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
+	w.stepPointDefenceLocked(ps, inst, dt)
 	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt
 	p.Y += p.VY * dt
 	dStar := math.Hypot(p.X, p.Y)
-	minR := inst.State.Star.StarRadius + 24
+	minR := inst.State.Star.StarRadius + 24 + catalog.Hulls[p.HullID].HitLine/2
 	if dStar < minR && dStar > 0.001 {
 		p.X, p.Y = (p.X/dStar)*minR, (p.Y/dStar)*minR
 	}
@@ -1529,6 +1536,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 	p := &ps.Player
 	switch p.Order.Type {
 	case "IDLE":
+		if isHeavy(p) {
+			drift(p, dt)
+			return
+		}
 		p.VX *= math.Pow(0.12, dt)
 		p.VY *= math.Pow(0.12, dt)
 	case "MOVE_TO":
@@ -1631,6 +1642,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				continue
 			}
 			// The pilot does the flying. The ship only slows down and fires back.
+			if isHeavy(p) {
+				drift(p, dt)
+				return
+			}
 			p.VX *= math.Pow(0.12, dt)
 			p.VY *= math.Pow(0.12, dt)
 			return
@@ -1787,6 +1802,9 @@ func normalizeAngle(a float64) float64 {
 }
 
 func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catalog.ComputedShipStats) bool {
+	if isHeavy(p) {
+		return steerHeavy(p, tx, ty, stopR, dt, stats)
+	}
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Hypot(dx, dy)
 	if dist <= stopR {
@@ -1803,6 +1821,10 @@ func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catal
 }
 
 func steerOrbit(p *catalog.PlayerState, tx, ty, orbitR, dt float64, stats catalog.ComputedShipStats) {
+	if isHeavy(p) { // it lies beside things instead
+		steerHeavy(p, tx, ty, math.Max(orbitR, 100), dt, stats)
+		return
+	}
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Max(1, math.Hypot(dx, dy))
 	radial := math.Max(-1.6, math.Min(1.6, (dist-orbitR)/26))

@@ -426,6 +426,36 @@ A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
 
 **Tried by Jack** on 31 December 2026: both frigates "fly fine".
 
+## Step 8 in detail
+
+**8a and 8b, the helm, heavy parts, batteries, point defence and Brace, are built**, with the Rampart. They came before step 7 so that Jack can try the steering first. Until it can be built, the Rampart and heavy parts are marked `planned` in `ships.json`: only the [test tools](../wiki/solo-and-app.md#trying-the-rampart) have them, and no shop or list shows them.
+
+**Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Leaving the helm | The ship stops | Otherwise it flies out of the system while you read a menu |
+| Turning | Gathers and loses speed over about half a second, up to 1.2 radians a second | It feels heavy without being slow |
+| Orders such as docking | The ship slows down to turn, and lies beside things instead of circling them | It would circle for ever |
+| Where shots start | One point near the bow, for both batteries | They hit what the line points at |
+| After a target is gone | The guns take the nearest drone that hunts the ship | A phone has no thumb free to pick one |
+| Point defence | Only mines and small drones that already hunt | With all drones, an idle Rampart beat hazard 4 alone |
+| Idle batteries | Silent, unless there is an order to attack | The same reason |
+| Parts | Only heavy ones, scanners and wards. Changing between a heavy ship and an ordinary one never moves parts | Heavy parts are far stronger |
+| Mining | None. It does salvage wrecks | A fighting ship should bring home what it shot |
+| Brace | Halves damage from drones, not from the system's hazard | Wards are the answer to that |
+
+**Measured** by a scripted pilot who never misses a turn:
+
+| | Aegis, 4 Mass Drivers | Halberd, 5 Mass Drivers | Rampart, 2 Siege Batteries |
+|---|---|---|---|
+| 4 swarm drones | 3.7 s | 3.7 s | 4.0 s |
+| Warden, marksman and mender | 8.7 s | 3.8 s | 15.1 s |
+| Sentinel with 4 helpers | 18.4 s | 14.7 s | 17.6 s |
+| 3 Sentinels | 18.4 s | 14.7 s | 15.0 s |
+
+So today's groups are no reason to fly one; it lasts far longer instead. Left alone, it loses to a hazard 3 group in about 4 minutes, and to a hazard 4 group in 1.5. `go test -v -run MeasuredCruiser ./internal/sim` prints these.
+
 ## What this needs from other plans
 
 | Plan | Need |

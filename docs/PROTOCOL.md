@@ -134,6 +134,13 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 #### Combat and Disconnecting
 `AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.
 
+**Heavy ships** (`heavy` in `ships.json`) work differently, with the numbers in `combat.heavy`:
+
+- `AIM` turns the guns, not the ship. The player's `gunAngle` is where they point, and they fire only once lined up. With `targetId`, they follow that drone by themselves, and then the nearest one that hunts the ship. `aim.targetId` in the player's state says which.
+- `MANUAL_THRUST` sets a course that the ship keeps: `helm { angle, speed }`, with `speed` from 0 to 1. Zero, `STOP`, any other order and a lost connection end it.
+- `BRACE` halves the damage of drones for `braceSec`, with the guns silent. `brace` and `braceWait` count down.
+- Point defence fires by itself at mines and small drones. With no `AIM`, the batteries are silent, except at the target of an `ATTACK`.
+
 `snapshot.player` carries `aim`, `weaponHeat` (0–1), `overheated`, `lanceFocus` (0–1), `missiles` (left in the rack, with the fraction of the one being rebuilt) and `hitDelay` (seconds until shields recharge normally). A drone with a `beam { angle, secLeft }` strikes everyone on that line when `secLeft` reaches 0. Until `secLeft` falls below its type's `lockSec`, the angle still follows the target. A drone's `variant` names its type in `drones.json`, which has its beam, cover, repair, mines and armour. A mine is a projectile of kind `mine` that does not move: it has armed once `life` is at most `lifeSec - armSec`. A Mender at work sends a `beams` entry of kind `repair`. `snapshot.stats.guns` has an entry for each type of weapon on the ship, the best first: its `type` (`autocannon`, `railgun`, `lance` or `missiles`), how many there are (`count`), and their joint `dps`, `range`, `fireInterval` and `magazine`. `weaponType` and `weaponFireInterval` are those of the first, `weaponDps` is the total and `weaponRange` the longest. Weapons of one type fire one joint shot, which carries the type as `kind`, and their number as `barrels` if it is more than one; a lance sends no shots, only a `beams` entry of kind `lance` while it burns.
 
 #### Encounters
@@ -158,7 +165,7 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 #### Test tools
-- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `hour`, `shift`, `day` and `away`, described in `server/internal/sim/testing_tools.go`.
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `hour`, `shift`, `day`, `away` and `cruiser`, described in `server/internal/sim/testing_tools.go`.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
