@@ -7,6 +7,7 @@ import {
   deleteAccount,
   guestTokenKey,
   hideBlockedNames,
+  renameSession,
   hydrateWireSnapshot,
   interpolatePeers,
   lerpAngle,
@@ -232,6 +233,18 @@ describe('SimTransport & multiplayer helpers', () => {
       vi.stubGlobal('fetch', fetch);
       return fetch;
     };
+
+    it('renames only the pilot it is about, not one that another tab signed in', () => {
+      const mine = loadSession()!;
+      kept.set(guestTokenKey(url, 'Other'), 'other');
+      saveSession({ url, callsign: 'Other', token: 'other', guest: true });
+      renameSession(mine, 'Pilot-1234');
+      expect(loadSession()?.callsign).toBe('Other');
+      expect(kept.get(guestTokenKey(url, 'Other'))).toBe('other');
+      expect(kept.get(guestTokenKey(url, 'Pilot-1234'))).toBe('tok');
+      saveSession(mine);
+      expect(renameSession(mine, 'New', 'tok2')).toEqual(loadSession());
+    });
 
     it('proves who a guest is, and forgets them once they are gone', async () => {
       const fetch = answer(200, { deleted: true });

@@ -318,7 +318,7 @@ Removing or renaming something also closes the reports about it. Reports keep a 
 
 Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
 
-A banned pilot can come back as a guest under another callsign. Guests cannot write or name anything, though.
+A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
 
 **The word filter** refuses bad words and links in chat, and bad words in callsigns, station names and contract titles. Its list is in the server. Add your own words, or allow some, in `.env`, with commas between them, then restart. A word with stars around it, such as `*word*`, is also refused inside other words:
 ```bash

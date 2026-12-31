@@ -573,6 +573,9 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 	s.world.SetPlayerOnline(client.playerID, true)
 	s.addClient(client)
+	if notice := s.world.BanNotice(client.playerID); notice != "" { // it came in this very moment
+		s.disconnect(client.playerID, closeBanned, notice)
+	}
 
 	go client.writeLoop()
 	s.sendWelcome(client)

@@ -36,7 +36,7 @@ func TestInnocentTextPasses(t *testing.T) {
 func TestDisguisesAreSeenThrough(t *testing.T) {
 	f := New("", "")
 	for _, text := range []string{
-		"bastard", "BASTARD", "Bastards!", "The.Bastard", "b a s t a r d", "b.a.s.t.a.r.d", "bas-tard", "b4st4rd", "b@st@rd", "ba$tard", "baaastard", "bästard", "bаstаrd",
+		"bastard", "BASTARD", "Bastards!", "The.Bastard", "b a s t a r d", "b.a.s.t.a.r.d", "bas-tard", "b4st4rd", "b@st@rd", "ba$tard", "baaastard", "bästard", "bаstаrd", "BАSTАRD", "ΒΑSΤΑRD",
 		"bas\u200btard", "ｂａｓｔａｒｄ", "BigBastard99", "xX_bastard_Xx", "Bastard42", "a$$", "assss", "sh1t", "$h!t", "FuckThis", "ohfuckno", "s1ut"} {
 		if f.Problem(text, Name) == "" {
 			t.Errorf("%q got through", text)

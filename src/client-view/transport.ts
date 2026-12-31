@@ -833,11 +833,11 @@ export async function deleteAccount(wsUrl: string, callsign: string, password: s
 /** Keeps a login that has another callsign now, because the operator or the player changed it. */
 export function renameSession(session: SavedSession, callsign: string, token = session.token): SavedSession {
   const next = { ...session, callsign, token };
-  saveSession(next);
+  const saved = loadSession(); // which can be another pilot's, from another tab
+  if (saved?.url === session.url && saved.token === session.token) saveSession(next);
   try {
     window.localStorage.removeItem(guestTokenKey(session.url, session.callsign));
     if (next.guest) window.localStorage.setItem(guestTokenKey(next.url, callsign), token);
-    window.localStorage.setItem('voidwright_mp_callsign', callsign);
   } catch {
     // Ignore storage errors
   }

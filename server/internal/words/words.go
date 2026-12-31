@@ -104,8 +104,8 @@ func (f *Filter) read(text string) {
 var (
 	link = regexp.MustCompile(`(?i)(https?:|www\.|\b[a-z0-9-]+\.(com|net|org|gg|io|ru|xyz|info|link|shop|site|online|app|dev|co|tv|uk|de|cn|top|club|ly)\b)`)
 	// Letters of other alphabets that look like these.
-	lookAlikes = strings.NewReplacer("а", "a", "е", "e", "о", "o", "р", "p", "с", "c", "у", "y", "х", "x", "і", "i", "к", "k", "м", "m", "т", "t", "в", "b", "н", "h",
-		"α", "a", "ο", "o", "ε", "e", "ι", "i", "κ", "k", "ν", "v", "ρ", "p", "τ", "t", "υ", "u")
+	lookAlikes = withCapitals("а", "a", "е", "e", "о", "o", "р", "p", "с", "c", "у", "y", "х", "x", "і", "i", "ј", "j", "ѕ", "s", "к", "k", "м", "m", "т", "t", "в", "b", "н", "h",
+		"α", "a", "β", "b", "ο", "o", "ε", "e", "η", "h", "ι", "i", "κ", "k", "μ", "m", "ν", "v", "ρ", "p", "τ", "t", "υ", "u", "χ", "x")
 	leet  = strings.NewReplacer("0", "o", "1", "i", "3", "e", "4", "a", "5", "s", "7", "t", "@", "a", "$", "s", "!", "i", "|", "i", "€", "e")
 	leetL = strings.NewReplacer("1", "l", "!", "l", "|", "l")
 )
@@ -200,6 +200,18 @@ func plain(text string) string {
 		return r
 	}, norm.NFKD.String(text))
 	return lookAlikes.Replace(text)
+}
+
+// withCapitals also replaces the capitals, with capitals. Capital Nu is the only one that looks like another letter.
+func withCapitals(pairs ...string) *strings.Replacer {
+	all := []string{"Ν", "N"}
+	for i := 0; i < len(pairs); i += 2 {
+		all = append(all, pairs[i], pairs[i+1])
+		if up := strings.ToUpper(pairs[i]); up != "Ν" {
+			all = append(all, up, strings.ToUpper(pairs[i+1]))
+		}
+	}
+	return strings.NewReplacer(all...)
 }
 
 // humps splits a name such as RedDwarf into its words.

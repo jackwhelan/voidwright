@@ -12,8 +12,8 @@
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
-| 8 | [Alerts](#8-alerts) | |
-| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |
+| 8 | [Alerts](#8-alerts) | Done, without backups |
+| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
 | 10 | [Drone raids](#10-drone-raids) | |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.

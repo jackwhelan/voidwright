@@ -144,6 +144,8 @@ export class VoidwrightApp {
   private audio = new TacticalAudio();
   private empireState: EmpireUiState;
   private mpState: MpUiState;
+  /** The login of the pilot in this tab. Another tab may have saved another one since. */
+  private playing: SavedSession | null = null;
   private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
@@ -641,8 +643,7 @@ export class VoidwrightApp {
     ws.onWelcome = () => {
       this.closeStart();
       const mp = this.transport.getSnapshot().multiplayer;
-      const known = loadSession();
-      if (mp && known && known.callsign !== mp.callsign) this.mpState.callsign = renameSession(known, mp.callsign).callsign;
+      if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
       if (mp?.mustRename) this.openMpModal();
     };
     ws.onBanned = (notice) => {
@@ -654,6 +655,7 @@ export class VoidwrightApp {
       this.signOut('Your sign-in is no longer valid. Please sign in again.');
     };
     this.transport = ws;
+    this.playing = session;
     this.fitting = newFittingState();
     this.mpState.serverUrl = session.url;
     this.mpState.callsign = session.callsign;
@@ -715,11 +717,16 @@ export class VoidwrightApp {
     this.openMenu(message);
   }
 
+  private setCallsign(session: SavedSession): void {
+    this.playing = session;
+    this.mpState.callsign = session.callsign;
+    this.mpState.statusMsg = `Connected as ${session.callsign}`;
+  }
+
   private async changeCallsign(callsign: string): Promise<void> {
-    const session = loadSession();
-    if (!session) return;
+    if (!this.playing) return;
     try {
-      this.mpState.callsign = (await chooseCallsign(session, callsign)).callsign;
+      this.setCallsign(await chooseCallsign(this.playing, callsign));
       this.mpState.renameMsg = '';
       this.closeMpModal();
       this.showToast(`You are now ${this.mpState.callsign}`, 'success');
