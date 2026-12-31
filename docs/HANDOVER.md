@@ -68,6 +68,7 @@ Said by Jack, and not on the plan pages as such:
 
 - Keep the present technology: Go, PostgreSQL, TypeScript and Capacitor. Solo runs the server's rules, and old solo saves were not converted.
 - **No wear on ships that players fly** (31 December 2026): "I feel like it'd be frustrating as a player". AI ships, colonies and raid repairs still use [maintenance parts](plans/wear-and-wards.md#maintenance-parts).
+- **The exchange does not buy less from pilots who hold a lot** (31 December 2026). It was built and brought growth with pilots who stop spending down to 1.6 to 2.8% a week, but Jack chose to leave income alone. The code is in pull request 85, closed.
 - Players need no warning before changes, because the game is still in development.
 - Making the Meridian quicker to reach was agreed. The tier III drive is still slower than planned, and its fix is [planned, not built](plans/ledger.md#relics-and-grav-forging).
 
@@ -91,7 +92,7 @@ Easily mistaken for decisions, but chosen by Claude:
 
 ## Known problems
 
-- **Growth in credits** meets its target of under 5% a week when pilots keep building and expanding, and misses it when some stop spending. [What was measured](plans/README.md#growth-with-everything-in-the-game). An answer for pilots who stop is with Jack: the exchange would buy less from those who hold a lot.
+- **Growth in credits** meets its target of under 5% a week when pilots keep building and expanding, and misses it when some stop spending. [What was measured](plans/README.md#growth-with-everything-in-the-game). For pilots who stop, the answer is [more to spend on](plans/ledger.md#optional-extras), not less income (see below).
 - **The ledger's simulations came from a test copy of the simulator** that is not in the repository. [Its page](plans/simulator.md) describes the one that replaced it, and nothing from the old copy is needed.
 - **Server load:** in the benchmark with 100 simulated pilots, on a 4-core machine, a typical step took 8 to 12 ms of its 50 ms. The slowest 1% took about 27 to 35 ms, and a few went just over 50. Network and database were left out.
 - **No phone about 5 years old has been tried**, although the graphics are meant for one.
