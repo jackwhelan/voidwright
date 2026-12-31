@@ -415,10 +415,16 @@ The economy simulator gets a scripted captain in step 6, extended in each later 
 | 4 swarm drones | 3.7 s | 3.7 s |
 | Warden, marksman and mender | 8.7 s | 3.8 s |
 | Sentinel with 4 helpers | 18.4 s | 14.7 s |
+| Level 1 nest, 2 pilots | 141 s | 119 s |
+| Level 1 nest, 3 pilots | 119 s | 130 s |
+| Level 2 nest, 2 pilots | 189 s | 156 s |
+| Level 2 nest, 3 pilots | 153 s | 168 s |
+
+A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
 
 `go test -v -run MeasuredFrigate ./internal/sim` prints these. The scripted captain of the [simulator](simulator.md) has a first frigate after 41 hours of play (40 and 42 in two runs of `simulate-plans captain-auger`), against the 45 planned.
 
-**Not tried yet:** a frigate on a real phone, and a nest fought by frigates.
+**Not tried yet:** a frigate on a real phone.
 
 ## What this needs from other plans
 
