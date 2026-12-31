@@ -409,7 +409,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceCarbon, ResourceTitanite, ResourceVoidglass, ResourceChronite, ResourceNeutronium} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceBiosample, ResourceCarbon, ResourceTitanite, ResourceVoidglass, ResourceChronite, ResourceNeutronium} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -584,6 +584,9 @@ func validate() error {
 	if err := validatePlanets(); err != nil {
 		return err
 	}
+	if err := validateExpeditions(); err != nil {
+		return err
+	}
 	if err := validateBuildings(); err != nil {
 		return err
 	}
@@ -605,7 +608,7 @@ func validate() error {
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
 	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
-	bonuses     = []string{"fleetSlots", "scanPasses", "marketOrders", "relicSignals"}
+	bonuses     = []string{"fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}
 	researchBranches = []string{"industry", "shipwright", "exploration", "defence", "planetary", "commerce"}

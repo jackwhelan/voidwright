@@ -17,7 +17,7 @@ import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
-import { planetCount } from '../sim-core/universe';
+import { planetCount, planetName } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
@@ -82,6 +82,7 @@ import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
+import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
@@ -969,9 +970,11 @@ export class VoidwrightApp {
       if (e.target === e.currentTarget) this.closeEmpireModal();
     });
     document.getElementById('btn-rover')?.addEventListener('click', () => {
-      const id = this.transport.getSnapshot().expedition?.planetId;
-      if (id) this.openPlanet(id);
+      const e = this.transport.getSnapshot().expedition;
+      if (e?.waitHours) this.openCrewAway();
+      else if (e) this.openPlanet(e.planetId);
     });
+    document.getElementById('btn-close-crew')?.addEventListener('click', () => document.getElementById('crew-modal')?.classList.add('hidden'));
     document.getElementById('btn-close-landmark')?.addEventListener('click', () => this.closeLandmark());
     document.getElementById('landmark-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) this.closeLandmark();
@@ -1441,6 +1444,22 @@ export class VoidwrightApp {
       this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
     }
     this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** A crew on a planet far away, which can wait or be fetched. */
+  private openCrewAway(confirm = false): void {
+    const e = this.transport.getSnapshot().expedition;
+    const body = document.getElementById('crew-body');
+    if (!e || !body) return;
+    const systemId = e.planetId.slice(0, e.planetId.lastIndexOf('-p'));
+    const system = starById(this.transport.getSnapshot().knownStars, systemId)?.name ?? systemId;
+    body.innerHTML = awayHtml(e, planetName(system, e.planetId), system, confirm);
+    document.getElementById('crew-modal')?.classList.remove('hidden');
+    document.getElementById('btn-rescue-crew')?.addEventListener('click', () => {
+      if (!confirm) return this.openCrewAway(true);
+      this.dispatch({ type: 'END_EXPEDITION' });
+      document.getElementById('crew-modal')?.classList.add('hidden');
+    });
   }
 
   private openLandmark(): void {
@@ -2097,7 +2116,10 @@ export class VoidwrightApp {
     if (this.empireModalOpen) this.renderEmpireModal(snap, forceLists);
     if (this.commsOpen) this.renderCommsDrawer(snap, forceLists);
     this.planetScreen.update(snap);
-    document.getElementById('btn-rover')?.classList.toggle('hidden', !snap.expedition || this.planetScreen.isOpen);
+    const trip = snap.expedition;
+    document.getElementById('btn-rover')?.classList.toggle('hidden', !trip || this.planetScreen.isOpen);
+    this.setText('btn-rover', trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
+    if (!trip?.waitHours) document.getElementById('crew-modal')?.classList.add('hidden');
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     this.renderStationModal(snap, forceLists);

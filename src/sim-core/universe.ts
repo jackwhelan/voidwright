@@ -572,6 +572,9 @@ const SYSTEM_SCALE_SALT = 7719;
 const PLANET_COUNT_SALT = 7830;
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
+/** The name of a planet in any system, from its ID. */
+export const planetName = (starName: string, planetId: string) => `${starName} ${NUMERALS[Number(planetId.slice(planetId.lastIndexOf('-p') + 2))] ?? ''}`.trim();
+
 /** How many planets a system has, from 1 to 10. Cradle Prime has 2. */
 export function planetCount(star: StarSystemDef): number {
   if (star.hasCoreStation) return 2;

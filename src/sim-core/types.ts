@@ -4,6 +4,7 @@
  */
 
 import type { DroneVariant } from './drones';
+import type { CrewView } from './crew';
 import type { Expedition, PlanetInfo, SurfaceView, SurveyFocus } from './expedition';
 import type { VaultAction } from './planets';
 
@@ -19,6 +20,7 @@ export type ResourceId =
   | 'data_combat'
   | 'data_precursor'
   | 'hive_core'
+  | 'biosample'
   | 'carbon'
   | 'titanite'
   | 'cobalt'
@@ -951,7 +953,7 @@ export interface LostColony {
   job?: { resourceId?: ResourceId; need: number; done: number; hoursLeft: number };
 }
 
-export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
+export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals' | 'landerSlots' | 'crewRoster' | 'crewCamps';
 
 export interface ResearchDef {
   id: ResearchId;
@@ -1293,6 +1295,8 @@ export interface SimStateSnapshot {
   /** The planet map last asked for with VIEW_PLANET. */
   surface: SurfaceView | null;
   expedition: Expedition | null;
+  /** Missing from a server older than crews. */
+  crew?: CrewView;
   /** What the player's colonies and outposts cost an hour. */
   holdings: HoldingCosts;
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
@@ -1373,7 +1377,11 @@ export type SimCommand =
   | { type: 'HOLD_COUNCIL'; outpostId: string; choices: number[] }
   | { type: 'VIEW_PLANET'; planetId: string | null }
   | { type: 'SURVEY_PLANET'; planetId: string; focus?: SurveyFocus; sector?: number }
-  | { type: 'START_EXPEDITION'; planetId: string; hex: number }
+  | { type: 'START_EXPEDITION'; planetId: string; hex: number; crew?: number[]; items?: Record<string, number>; goal?: string }
+  | { type: 'HIRE_CREW' | 'DISMISS_CREW'; crewId: number }
+  | { type: 'USE_ITEM'; item: string }
+  | { type: 'MOVE_LANDER' }
+  | { type: 'MOVE_CREW'; hex: number }
   | { type: 'MOVE_ROVER'; hex: number }
   | { type: 'RESOLVE_SITE'; choice: number }
   | { type: 'VAULT_ACTION'; action: VaultAction | 'leave'; hex?: number }
@@ -1401,7 +1409,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'hour' | 'shift' | 'day' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

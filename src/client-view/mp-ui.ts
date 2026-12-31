@@ -107,6 +107,7 @@ function renderRenameHtml(st: MpUiState): string {
 const TEST_TOOLS: [TestTool, string, string][] = [
   ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map and 1,000 of each good here'],
   ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
+  ['crew', 'Give me a crew', 'A rested crew with one of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
   ['veins', 'Find very rare ore', 'Marks the nearest vein of Voidglass, Chronite and Neutronium on your map, as a ping would'],
   ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
   ['repair', 'Repair and refuel', 'Works anywhere'],

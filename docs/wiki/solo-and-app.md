@@ -50,11 +50,12 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 |---|---|
 | **Give me everything** | 100 million credits, all research, every ship with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
+| **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a ping would |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |
-| **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long |
+| **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long, and your crew rests |
 | **Be away for a day** | As if you had closed the game for one day. A colony that [left you](colonies.md#winning-a-colony-back) then has a new job for you |
 | **Be away for 30 days** | As if you had closed the game for 30 days: eight hours of work, and then your colonies [wear down](colonies.md#condition-and-maintenance) and governors wait for you. Use it again straight away for another 30. A colony left alone for long enough is [lost](colonies.md#losing-a-colony) |
 
