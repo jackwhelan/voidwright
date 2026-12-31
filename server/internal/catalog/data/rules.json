@@ -93,6 +93,8 @@
     }
   },
   "outpost": {
+    "freeCount": 2,
+    "upkeepPerHour": 60,
     "deployCredits": 1600,
     "deployFrontierMult": 1.45,
     "baseStorage": 240,
@@ -117,6 +119,16 @@
     }
   },
   "colony": {
+    "freeCount": 2,
+    "foundGrowth": 1.15,
+    "adminPerHourStep": 30,
+    "adminMaxPerHour": 180,
+    "distanceLY": 1000,
+    "fullOreCount": 6,
+    "maxCount": 100,
+    "maxInner": 1,
+    "maxNear": 2,
+    "nearLY": 60,
     "evolveCredits": 3800,
     "startPopulation": 50,
     "storageBonus": 160,

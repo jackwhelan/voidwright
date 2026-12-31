@@ -1,7 +1,6 @@
 import research from '../../server/internal/catalog/data/research.json';
 import ships from '../../server/internal/catalog/data/ships.json';
 import stations from '../../server/internal/catalog/data/stations.json';
-import { PLANET_RULES } from './planets';
 import { RULES } from './rules';
 import type {
   AutomatedShipDef,
@@ -72,11 +71,8 @@ export function createJumpRelayPresetGrid(): Record<string, GridTileType> {
   };
 }
 
-/** Founding a colony costs more where building is hard. */
-export function getSettlementCost(buildPercent: number, costMult = 1): number {
-  return Math.round((RULES.colony.evolveCredits * buildPercent * costMult) / 100);
-}
-
-export function getColonyLimit(research: readonly ResearchId[]): number {
-  return RESEARCH_LIST.reduce((n, r) => n + (research.includes(r.id) ? (r.effects?.colonySlots ?? 0) : 0), PLANET_RULES.colony.baseLimit);
+/** Founding a colony costs more where building is hard, far from Cradle, and for each colony the pilot has. */
+export function getSettlementCost(buildPercent: number, costMult: number, colonies: number, distanceLY: number): number {
+  const c = RULES.colony;
+  return Math.round(((c.evolveCredits * buildPercent * costMult) / 100) * c.foundGrowth ** colonies * (1 + distanceLY / c.distanceLY));
 }

@@ -143,7 +143,6 @@ type PlanetData struct {
 		MaxGrowth     int `json:"maxGrowth"`
 	} `json:"settlement"`
 	Colony struct {
-		BaseLimit         int     `json:"baseLimit"`
 		StartMorale       float64 `json:"startMorale"`
 		MoraleFloor       float64 `json:"moraleFloor"`       // how far it falls by itself
 		MoraleLossPerHour float64 `json:"moraleLossPerHour"` // on a planet with no comforts
@@ -186,9 +185,10 @@ var (
 	ColonyEvents  = index(Planets.Events, func(e ColonyEventDef) string { return e.ID })
 )
 
-// SettlementCost is higher where building is hard.
-func SettlementCost(buildPercent int, costMult float64) int64 {
-	return int64(math.Round(float64(Rules.Colony.EvolveCredits) * float64(buildPercent) * costMult / 100))
+// SettlementCost is higher where building is hard, far from Cradle, and for each colony the pilot has.
+func SettlementCost(buildPercent int, costMult float64, colonies int, distanceLY float64) int64 {
+	c := Rules.Colony
+	return int64(math.Round(float64(c.EvolveCredits) * float64(buildPercent) * costMult / 100 * math.Pow(c.FoundGrowth, float64(colonies)) * (1 + distanceLY/c.DistanceLY)))
 }
 
 func validatePlanets() error {

@@ -23,7 +23,6 @@
     "maxGrowth": 160
   },
   "colony": {
-    "baseLimit": 2,
     "startMorale": 70,
     "moraleFloor": 40,
     "moraleLossPerHour": 1.6,
