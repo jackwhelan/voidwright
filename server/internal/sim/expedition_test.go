@@ -124,9 +124,16 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 	w := newContractWorld(t)
 	id := ""
 	for _, st := range w.starList {
+		if id != "" {
+			break
+		}
+		if st.Security != catalog.SecurityDeepVoid {
+			continue
+		}
 		for _, p := range w.ensureSystem(st.ID).State.Planets {
-			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && w.surfaceLocked(d).VaultHex >= 0 && id == "" {
+			if w.surfaceLocked(w.planetLocked(p.ID)).VaultHex >= 0 {
 				id = p.ID
+				break
 			}
 		}
 	}
@@ -163,7 +170,7 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 
 	// A restart remembers the vault and the rover.
 	w.FlushAll()
-	w2, err := NewWorld(42077, 20, w.store)
+	w2, err := NewWorld(42077, 20, w.store.Store)
 	if err != nil {
 		t.Fatal(err)
 	}

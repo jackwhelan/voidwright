@@ -1366,6 +1366,8 @@ type simStore struct {
 	days []map[string]*store.CreditFlow
 }
 
+func (s *simStore) Atomically(_ context.Context, fn func(store.Store) error) error { return fn(s) }
+
 func (s *simStore) RecordLedgerTx(_ context.Context, _, reason string, entries []store.LedgerEntry, _ int64) error {
 	if err := store.ValidateLedgerBatch(entries); err != nil {
 		return err

@@ -133,6 +133,10 @@ type stuckStore struct {
 	gate chan struct{}
 }
 
+func (s *stuckStore) Atomically(ctx context.Context, fn func(store.Store) error) error {
+	return s.Store.Atomically(ctx, func(tx store.Store) error { return fn(&stuckStore{tx, s.gate}) })
+}
+
 func (s *stuckStore) SavePlayerState(ctx context.Context, id, systemID, stateJSON, transitJSON string, atMs int64, parts ...store.PlayerPart) error {
 	<-s.gate
 	return s.Store.SavePlayerState(ctx, id, systemID, stateJSON, transitJSON, atMs, parts...)

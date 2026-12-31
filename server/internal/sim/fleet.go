@@ -120,6 +120,7 @@ func (w *World) depositToPlayerDepotsLocked(ps *PlayerSession, sysID string, rid
 			if w.store != nil {
 				js, _ := json.Marshal(st.ModularStructure)
 				w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
+				w.saveSoon = append(w.saveSoon, ps) // once the ship's cargo has changed too
 			}
 		}
 	}
@@ -464,6 +465,7 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 						if pullFromStorage(st.Storage) && w.store != nil {
 							js, _ := json.Marshal(st.ModularStructure)
 							w.saved("station", w.store.SaveSharedStructure(context.Background(), *st, string(js)))
+							w.saveSoon = append(w.saveSoon, ps)
 						}
 					}
 				}

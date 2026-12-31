@@ -197,9 +197,10 @@ func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.M
 	}
 	fee, tax := feeOn(value, catalog.Rules.Market.SaleFeeShare), w.marketTaxLocked(ps, value)
 	entries := moveEntries(pays, "npc:market_fee", "credits", fee)
+	var taxed *PlayerSession
 	if tax > 0 {
-		st := w.dockedMarketStationLocked(ps)
-		account, _ := w.payOwnerLocked(st.OwnerID, tax)
+		var account string
+		account, taxed = w.payOwnerLocked(w.dockedMarketStationLocked(ps).OwnerID, tax)
 		entries = append(entries, moveEntries(pays, account, "credits", tax)...)
 	}
 	sellerID, buyerID := o.OwnerID, ps.ID
@@ -221,8 +222,10 @@ func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.M
 	}
 	o.Remaining -= units
 	w.recordTradeLocked(ctx, o.SystemID, o.ResourceID, units, value, now)
-	if owner != nil {
-		w.savePlayerLocked(ctx, owner)
+	for _, p := range []*PlayerSession{owner, taxed} {
+		if p != nil {
+			w.savePlayerLocked(ctx, p)
+		}
 	}
 }
 

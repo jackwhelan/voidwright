@@ -98,6 +98,10 @@ func load[T any](s *LocalStore, prefix string) (map[string]T, error) {
 
 func (s *LocalStore) Close() error { return nil }
 
+// Atomically undoes nothing: these writes go to memory and do not fail halfway, and solo takes the
+// changes only once the queue is empty.
+func (s *LocalStore) Atomically(_ context.Context, fn func(Store) error) error { return fn(s) }
+
 func (s *LocalStore) CreatePlayer(ctx context.Context, p PlayerRecord) error {
 	if _, err := s.GetPlayerByID(ctx, p.ID); err == nil {
 		return ErrAlreadyExists
