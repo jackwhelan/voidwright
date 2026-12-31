@@ -16,9 +16,10 @@ const (
 	ResourceDataCombat     ResourceID = "data_combat"
 	ResourceDataPrecursor  ResourceID = "data_precursor"
 
-	ResourceHiveCore ResourceID = "hive_core"
-	ResourceCarbon   ResourceID = "carbon"
-	ResourceTitanite ResourceID = "titanite"
+	ResourceHiveCore  ResourceID = "hive_core"
+	ResourceBiosample ResourceID = "biosample"
+	ResourceCarbon    ResourceID = "carbon"
+	ResourceTitanite  ResourceID = "titanite"
 )
 
 type ModuleSlot string
@@ -1179,7 +1180,8 @@ type SimStateSnapshot struct {
 	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work
 	// Planets in the current system, and the player's rover, as the player knows them.
 	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
-	Expedition  *Expedition             `json:"expedition"`
+	Expedition  *ExpeditionView         `json:"expedition"`
+	Crew        *CrewView               `json:"crew"`
 	Holdings    HoldingCosts            `json:"holdings"`
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
 	Nests       []HiveNest              `json:"nests"`

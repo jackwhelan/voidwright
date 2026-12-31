@@ -40,6 +40,8 @@ type Result struct {
 	Severity    string
 	Ended       string
 	VaultOpened bool
+	HallOpened  bool
+	Dead        []catalog.CrewMember
 }
 
 func refuse(format string, args ...any) Result { return Result{Err: fmt.Sprintf(format, args...)} }
@@ -122,6 +124,14 @@ func (g *Ground) terrain(hex int) catalog.Terrain {
 
 // Start lands the rover. strain is how much of the usual power radiation and storms cost.
 func Start(g *Ground, hex int, strain float64) (*catalog.Expedition, Result) {
+	e, res := land(g, hex, strain, catalog.Planets.Rover.Power)
+	if e != nil {
+		arrive(g, e)
+	}
+	return e, res
+}
+
+func land(g *Ground, hex int, strain float64, power int) (*catalog.Expedition, Result) {
 	r := catalog.Planets.Rover
 	if hex < 0 || hex >= len(g.Record.Known) {
 		return nil, refuse("Pick a place to land.")
@@ -136,10 +146,9 @@ func Start(g *Ground, hex int, strain float64) (*catalog.Expedition, Result) {
 	if slices.Contains(g.Profile.Traits, "magnetic_storms") {
 		lost += r.StormPower
 	}
-	power := r.Power - int(math.Round(float64(lost)*strain))
+	power -= int(math.Round(float64(lost) * strain))
 	e := &catalog.Expedition{PlanetID: g.Planet.ID, Landing: hex, Hex: hex, Power: power, MaxPower: power, Hull: r.Hull,
 		Haul: map[catalog.ResourceID]int{}, Log: "The rover rolls off the ramp."}
-	arrive(g, e)
 	return e, Result{Message: "Rover landed on " + g.Planet.Name + ".", Severity: "info"}
 }
 
@@ -148,7 +157,20 @@ func arrive(g *Ground, e *catalog.Expedition) {
 	if g.terrain(e.Hex).Rough == "H" {
 		radius = 2
 	}
-	learn(g.Record, Within(e.Hex, radius, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|knowSites|explored)
+	seesNow := Within(e.Hex, radius, g.Surface.Width, g.Surface.Height)
+	if isCrew(e) {
+		fresh := 0
+		for _, h := range seesNow {
+			if !knows(g.Record, h, explored) {
+				fresh++
+			}
+		}
+		reach(e, catalog.GoalFar, fresh)
+		if fit(e, catalog.RoleGeologist) != nil {
+			learn(g.Record, Within(e.Hex, radius+1, g.Surface.Width, g.Surface.Height), knowRough|knowDeposits|knowSites)
+		}
+	}
+	learn(g.Record, seesNow, knowRough|knowTerrain|knowDeposits|knowSites|explored)
 	seen := 0
 	for i := range len(g.Record.Known) {
 		if knows(g.Record, i, explored) {
@@ -159,13 +181,19 @@ func arrive(g *Ground, e *catalog.Expedition) {
 		g.Record.TraitsKnown = len(g.Profile.Traits)
 	}
 	e.Site = nil
-	if site, ok := g.Sites[e.Hex]; ok && !slices.Contains(g.Record.Used, e.Hex) {
+	if site, ok := g.Sites[e.Hex]; ok && !slices.Contains(g.Record.Used, e.Hex) && (isCrew(e) || catalog.CrewPlaces[site].ID == "") {
 		e.Site = &site
 	}
 }
 
+// isCrew tells an expedition with people from a rover on its own.
+func isCrew(e *catalog.Expedition) bool { return e.MaxHull > 0 }
+
 // checkRover ends the expedition if the rover is wrecked, or out of power away from the lander.
 func checkRover(g *Ground, e *catalog.Expedition) Result {
+	if isCrew(e) {
+		return checkCrew(g, e, Result{})
+	}
 	if e.Hull <= 0 {
 		return Result{Ended: "lost", Severity: "danger", Message: "The rover is wrecked. A recovery drone brings back the shell, not the haul."}
 	}
@@ -184,25 +212,42 @@ func Move(g *Ground, e *catalog.Expedition, hex int) Result {
 	if e.Vault != nil {
 		return refuse("The rover is inside a vault.")
 	}
+	if e.Under != nil {
+		return refuse("Your crew is underground.")
+	}
 	if !slices.Contains(Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true), hex) {
 		return refuse("The rover moves one hex at a time.")
 	}
 	t := g.terrain(hex)
-	if e.Power < t.Cost {
+	cost := t.Cost
+	if isCrew(e) {
+		cost = moveCost(g, e, hex)
+	}
+	if e.Power < cost {
 		return refuse("Not enough power to cross %s.", strings.ToLower(t.Name))
 	}
-	e.Power -= t.Cost
+	e.Power -= cost
 	e.Hex, e.Log = hex, ""
 	arrive(g, e)
+	if isCrew(e) {
+		e.Steps++
+		if g.atCamp(e) && store(e) {
+			e.Log = "Your finds are stored here."
+		}
+	}
 	return checkRover(g, e)
 }
 
 // load takes what fits and returns what that was, in words.
 func load(e *catalog.Expedition, loot []goods) string {
 	var got []string
+	room := catalog.Planets.Rover.Capacity
+	if isCrew(e) {
+		room = e.Capacity
+	}
 	for _, l := range loot {
 		res := catalog.Resources[l.id]
-		free := catalog.Planets.Rover.Capacity - modular.ComputeStorageVolume(e.Haul)
+		free := room - modular.ComputeStorageVolume(e.Haul)
 		take := min(l.n, int(math.Floor((free+1e-9)/res.VolumePerUnit)))
 		if take <= 0 {
 			continue
@@ -243,7 +288,16 @@ func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) R
 		e.Log = "The outer door grinds shut behind the rover."
 		return Result{}
 	}
+	if def := catalog.CrewPlaces[*e.Site]; def.Leads != "" {
+		if choice != 0 {
+			return refuse("Unknown choice.")
+		}
+		return enterCave(g, e, def.Leads)
+	}
 	choices := catalog.Sites[*e.Site].Choices
+	if more := crewChoices(*e.Site); isCrew(e) && choice >= len(choices) && choice < len(choices)+len(more) {
+		return resolveCrew(g, e, more[choice-len(choices)])
+	}
 	if choice < 0 || choice >= len(choices) {
 		return refuse("Unknown choice.")
 	}
@@ -258,6 +312,12 @@ func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) R
 	e.Log = out.Text + load(e, rollLoot(rng, out.Loot, g.Planet))
 	g.Record.Used = append(g.Record.Used, e.Hex)
 	e.Site = nil
+	if isCrew(e) {
+		reach(e, catalog.GoalSites, 1)
+		if g.atCamp(e) {
+			store(e)
+		}
+	}
 	return checkRover(g, e)
 }
 
@@ -317,7 +377,7 @@ func Info(p *Profile, rec *catalog.PlanetRecord) catalog.PlanetInfo {
 }
 
 // View leaves out ground the player has not seen, so a modified client cannot show it.
-func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *catalog.SurfaceView {
+func View(g *Ground, vaultOpen, hallOpen bool, settlements []catalog.SurfaceSettlement) *catalog.SurfaceView {
 	s, rec := g.Surface, g.Record
 	tiles := make([]byte, len(rec.Known))
 	features := map[int]catalog.SurfaceFeature{}
@@ -337,12 +397,15 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 		f.Vent = s.Vents[i] && knows(rec, i, knowTerrain)
 		f.Fertile = s.Fertile[i] && knows(rec, i, knowTerrain)
 		// Vaults stay where they are, so whoever saw one still knows it when the other sites have moved.
-		if site, ok := g.Sites[i]; ok && (knows(rec, i, knowSites) || i == s.VaultHex && knows(rec, i, explored)) {
+		if site, ok := g.Sites[i]; ok && (knows(rec, i, knowSites) || (i == s.VaultHex || site == catalog.WayHall) && knows(rec, i, explored)) {
 			f.Site = "signal"
+			if catalog.CrewPlaces[site].Leads != "" {
+				f.Site = "way"
+			}
 			if knows(rec, i, explored) {
 				f.Site = site
 			}
-			f.Used = slices.Contains(rec.Used, i) || (site == "vault" && vaultOpen)
+			f.Used = slices.Contains(rec.Used, i) || (site == "vault" && vaultOpen) || (site == catalog.WayHall && hallOpen)
 		}
 		if f != (catalog.SurfaceFeature{}) {
 			features[i] = f

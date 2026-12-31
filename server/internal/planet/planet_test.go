@@ -216,7 +216,7 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 		t.Fatal("a detailed scan before the rough one")
 	}
 	Survey(g, "", 0, 0)
-	if view := View(g, false, nil); strings.Trim(view.Tiles, "LHW") != "" || len(view.Features) != 0 {
+	if view := View(g, false, false, nil); strings.Trim(view.Tiles, "LHW") != "" || len(view.Features) != 0 {
 		t.Fatalf("a rough scan shows %q and %v", view.Tiles, view.Features)
 	}
 	if r := Survey(g, "signals", 0, 0); r.Err != "" {
@@ -225,12 +225,12 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 	if Survey(g, "signals", len(g.Surface.Regions), 0).Err == "" {
 		t.Fatal("scanned a region that is not there")
 	}
-	found := View(g, false, nil).Features
+	found := View(g, false, false, nil).Features
 	if len(found) == 0 {
 		t.Fatal("no signals")
 	}
 	for _, f := range found {
-		if f.Site != "signal" || f.Deposit != nil { // what a site is stays hidden
+		if f.Site != "signal" && f.Site != "way" || f.Deposit != nil { // what a site is stays hidden
 			t.Fatalf("a signal scan shows %+v", f)
 		}
 	}
@@ -241,7 +241,7 @@ func TestDetailedScansRunOutUntilSitesMove(t *testing.T) {
 		t.Fatal("more scans than allowed")
 	}
 	Refresh(g.Record, 1001)
-	if len(g.Record.Passes) != 0 || len(View(g, false, nil).Features) != 0 {
+	if len(g.Record.Passes) != 0 || len(View(g, false, false, nil).Features) != 0 {
 		t.Fatal("old signals and scans are left after the sites moved")
 	}
 }

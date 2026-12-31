@@ -345,6 +345,31 @@ type Expedition struct {
 	Site     *string            `json:"site"` // waiting for a choice
 	Vault    *VaultState        `json:"vault"`
 	Log      string             `json:"log"`
+
+	// The rest is only for trips with a crew.
+	Crew     []CrewMember       `json:"crew,omitempty"`
+	MaxHull  int                `json:"maxHull,omitempty"`
+	Capacity float64            `json:"capacity,omitempty"`
+	Packed   map[string]int     `json:"packed,omitempty"`
+	Items    map[string]int     `json:"items,omitempty"` // what is left, in uses for those that have them
+	Camps    []int              `json:"camps,omitempty"`
+	Stored   map[ResourceID]int `json:"stored,omitempty"` // at camps and the lander, and safe
+	Goal     string             `json:"goal,omitempty"`
+	Done     int                `json:"done,omitempty"` // towards the goal
+	Dug      []int              `json:"dug,omitempty"`  // deposits drilled
+	Flown    bool               `json:"flown,omitempty"`
+	Trip     int                `json:"trip,omitempty"`
+	Turn     int                `json:"turn,omitempty"` // counts what was left to luck
+	Steps    int                `json:"steps,omitempty"`
+	Under    *CaveState         `json:"under,omitempty"`
+	UntilMs  int64              `json:"untilMs,omitempty"` // how long they wait for a ship that has left
+}
+
+// ExpeditionView is an expedition as its player sees it: what is hidden underground is left out.
+type ExpeditionView struct {
+	Expedition
+	Under     *CaveView `json:"under,omitempty"`
+	WaitHours int       `json:"waitHours,omitempty"` // while the ship is away
 }
 
 type PlanetInfo struct {
