@@ -10,6 +10,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -21,7 +22,44 @@ type planetData struct {
 	star    catalog.StarSystemDef
 	body    catalog.PlanetBody
 	profile *planet.Profile
+	// The ground takes far more memory than the rest, so it is made when someone looks at it, and
+	// dropped once nobody has for a while. The seed always gives the same again.
 	surface *planet.Surface
+	sites   map[int]map[int]string // by epoch
+	usedAt  time.Time
+}
+
+// groundKept is how long the ground of a planet stays in memory after its last use.
+const groundKept = 10 * time.Minute
+
+func (w *World) surfaceLocked(d *planetData) *planet.Surface {
+	if d.usedAt = w.now(); d.surface == nil {
+		d.surface = planet.NewSurface(d.profile, d.body, d.star.Security)
+	}
+	return d.surface
+}
+
+// sitesLocked remembers the places on a planet, which every command about it needs.
+func (w *World) sitesLocked(d *planetData, epoch int) map[int]string {
+	s := w.surfaceLocked(d)
+	if _, ok := d.sites[epoch]; !ok {
+		if len(d.sites) > 2 { // a rover can still be out in an old one
+			clear(d.sites)
+		}
+		if d.sites == nil {
+			d.sites = map[int]map[int]string{}
+		}
+		d.sites[epoch] = planet.Sites(d.profile, s, epoch)
+	}
+	return d.sites[epoch]
+}
+
+func (w *World) dropGroundLocked() {
+	for _, d := range w.planets {
+		if d.surface != nil && w.now().Sub(d.usedAt) > groundKept {
+			d.surface, d.sites = nil, nil
+		}
+	}
 }
 
 // SetSurfaceSecret decides what lies on every planet. Players know the world seed, so without
@@ -61,7 +99,7 @@ func (w *World) planetLocked(planetID string) *planetData {
 		}
 		w.keepOldOresLocked(&pl)
 		p := planet.NewProfile(w.surfaceSeed(planet.Seed(star.Seed, planetID), planetID), pl, star.Security)
-		d := &planetData{star: star, body: pl, profile: p, surface: planet.NewSurface(p, pl, star.Security)}
+		d := &planetData{star: star, body: pl, profile: p}
 		w.planets[planetID] = d
 		return d
 	}
@@ -104,7 +142,7 @@ func (w *World) groundLocked(ps *PlayerSession, planetID string, create bool) *p
 	ps.touchedGround[planetID] = true
 	seed := d.profile.Seed
 	return &planet.Ground{
-		Planet: d.body, Profile: d.profile, Surface: d.surface, Record: rec, Sites: planet.Sites(d.profile, d.surface, rec.Epoch),
+		Planet: d.body, Profile: d.profile, Surface: w.surfaceLocked(d), Record: rec, Sites: w.sitesLocked(d, rec.Epoch),
 		Luck: func(what string) uint32 {
 			return w.surfaceSeed(planet.HashLuck(seed, what), ps.ID+":"+planetID+":"+what)
 		},

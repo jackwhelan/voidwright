@@ -1044,6 +1044,7 @@ func (w *World) Step(dt float64) {
 		w.returnDronesLocked(60, rand.Float64)
 		w.balanceEconomyLocked()
 		w.closeUnusedStationsLocked()
+		w.dropGroundLocked()
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path

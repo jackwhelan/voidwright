@@ -296,14 +296,14 @@ func TestSurfaceChangesRebuildTheView(t *testing.T) {
 	send(`{"type":"SURVEY_PLANET","planetId":%q,"focus":"signals","sector":0}`, id)
 	d := w.planetLocked(id)
 	land := 0
-	for catalog.TerrainByChar[d.surface.Terrain[land]].Rough != "L" {
+	for catalog.TerrainByChar[w.surfaceLocked(d).Terrain[land]].Rough != "L" {
 		land++
 	}
 	send(`{"type":"START_EXPEDITION","planetId":%q,"hex":%d}`, id, land)
 	for range 4 {
 		if e := ps.Expedition; e != nil && e.Site == nil {
-			for _, h := range planet.Neighbors(e.Hex, d.surface.Width, d.surface.Height, true) {
-				if catalog.TerrainByChar[d.surface.Terrain[h]].Cost <= e.Power {
+			for _, h := range planet.Neighbors(e.Hex, w.surfaceLocked(d).Width, w.surfaceLocked(d).Height, true) {
+				if catalog.TerrainByChar[w.surfaceLocked(d).Terrain[h]].Cost <= e.Power {
 					send(`{"type":"MOVE_ROVER","hex":%d}`, h)
 					break
 				}

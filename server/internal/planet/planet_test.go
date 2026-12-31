@@ -233,3 +233,23 @@ func TestColonyLeftAloneMakesFreeChoicesAndIsUnhappy(t *testing.T) {
 		t.Fatalf("morale is still %.0f after nobody answered", op.Morale)
 	}
 }
+
+// The quick way must find what checking the whole map does, also across the edges.
+func TestWithinFindsEveryHexNearby(t *testing.T) {
+	for _, size := range [][2]int{{16, 10}, {5, 4}, {78, 48}} {
+		width, height := size[0], size[1]
+		for _, hex := range []int{0, width - 1, width, width*height/2 + 3, width*height - 1} {
+			for radius := range 5 {
+				var want []int
+				for i := range width * height {
+					if Distance(hex, i, width, true) <= radius {
+						want = append(want, i)
+					}
+				}
+				if got := Within(hex, radius, width, height); !slices.Equal(got, want) {
+					t.Fatalf("%dx%d, %d from %d: got %v, want %v", width, height, radius, hex, got, want)
+				}
+			}
+		}
+	}
+}
