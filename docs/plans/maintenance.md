@@ -34,7 +34,7 @@ So holdings still pause after 8 hours. Only maintenance runs on real time. Outpo
 
 | Need | Rule |
 |---|---|
-| **Parts** | 1 [maintenance part](production.md#wear) a day for every 40 building levels |
+| **Parts** | 1 [maintenance part](production.md#maintenance-parts) a day for every 40 building levels |
 | **Basics** | Life support, and food from Settlement on, while it is running. Being without for 3 days counts as neglect. Consumer goods, medicine and luxuries never do. |
 | **Leadership** | The owner plays at least once in a while. Without a governor, logging in and flying is enough. A [governor](governors.md) wants a short council for the whole province now and then: every 2, 7 or 30 days, by type. |
 | **Administration** | From the third colony on, [a cost in credits](expansion.md#what-each-further-colony-costs). If it isn't paid, there is no debt, but the newest colony counts as neglected until it is. |

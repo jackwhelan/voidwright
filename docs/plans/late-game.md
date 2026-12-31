@@ -112,8 +112,8 @@ The production plan owns the full ledger, on [its own page](ledger.md). What it 
 | Job fees for one ship of each big class, at the pilot's own station (549,000 elsewhere) | 275,000 |
 | Dry Dock, Great Slip, crew | about 120,000 |
 | Fuel and wages of the big ships | 131,000 |
-| Six AI ships and wear, for 112 days | about 650,000 |
-| **Total** | **about 2,510,000** |
+| Six AI ships, for 112 days | about 600,000 |
+| **Total** | **about 2,460,000** |
 
 - **It fits, and money is not what takes longest.** With ore, data, relics and yard time counted, the [simulated pilot](simulator.md#hours-to-each-big-ship) needs 224 hours with the mining frigate, or 279 with the fighting one, and has credits to spare.
 - **At the lowest limit it does not fit.** With the fighting frigate the flagship was not built within 300 hours.
