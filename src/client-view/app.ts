@@ -74,6 +74,7 @@ import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
+import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -153,6 +154,7 @@ export class VoidwrightApp {
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
   private workshopState = newWorkshopState();
+  private moveState = newAmountState();
   private fitting = newFittingState();
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
@@ -3447,34 +3449,37 @@ export class VoidwrightApp {
       `;
     }
 
+    const getSnap = () => this.transport.getSnapshot();
+    const redraw = () => this.renderHud(getSnap(), true);
+    const refocus = keepFocus(content);
+    const restoreInputs = keepInputs(content);
     if (this.stationTab === 'market') {
       if (!docked.hasMarket) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">This station does not have a Trade Exchange Core installed. Add an <strong>MKT</strong> tile in the 5×5 Grid Builder to trade here.</p></div>`;
         return;
       }
-      content.innerHTML = renderMarketTabHtml(snap);
-      bindMarketTabEvents(content, (cmd) => {
-        this.dispatch(cmd);
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
+      content.innerHTML = renderMarketTabHtml(snap, this.moveState);
+      bindMarketTabEvents(content, this.moveState, getSnap, (cmd) => this.dispatch(cmd), redraw);
+      refocus();
+      restoreInputs();
     } else if (this.stationTab === 'workshop') {
-      content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket);
-      bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), () => this.renderHud(this.transport.getSnapshot(), true));
+      content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket, this.moveState);
+      bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), redraw);
+      bindAmountEvents(content, this.moveState, (id) => getStationChoice(getSnap(), id as ResourceId, docked.hasMarket), (cmd) => this.dispatch(cmd), redraw);
+      refocus();
+      restoreInputs();
     } else if (this.stationTab === 'fitting') {
       if (!docked.hasMarket && !docked.hasShipyard) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Fitting parts requires a Trade Exchange Core (MKT) or an Automated Shipyard Bay (SYD) at this station.</p></div>`;
         return;
       }
       const scrolled = content.querySelector('.vw-yard-sheet-body')?.scrollTop ?? 0;
-      const refocus = keepFocus(content);
-      const restoreInputs = keepInputs(content);
       settleTrial(p, this.fitting);
       content.innerHTML = renderFittingHtml(snap, this.fitting, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
       const sheet = content.querySelector('.vw-yard-sheet-body');
       if (sheet) sheet.scrollTop = scrolled;
       refocus();
       restoreInputs();
-      const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
       const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
         redraw();
@@ -3535,7 +3540,6 @@ export class VoidwrightApp {
         (id) => this.openWorkshopFor(id),
       );
     } else if (this.stationTab === 'orders') {
-      const restoreInputs = keepInputs(content);
       content.innerHTML = renderOrdersTabHtml(snap);
       bindMpStationEvents(content, snap, (cmd) => {
         this.dispatch(cmd);
@@ -3543,7 +3547,6 @@ export class VoidwrightApp {
       });
       restoreInputs();
     } else if (this.stationTab === 'contracts') {
-      const restoreInputs = keepInputs(content);
       content.innerHTML = renderContractsTabHtml(snap);
       bindMpStationEvents(content, snap, (cmd) => {
         this.dispatch(cmd);

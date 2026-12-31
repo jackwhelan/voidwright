@@ -1261,27 +1261,6 @@ body {
   border-color: rgba(76, 201, 192, 0.55);
 }
 
-.vw-market-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.vw-market-table th,
-.vw-market-table td {
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--border-hairline);
-  text-align: left;
-}
-
-.vw-market-table th {
-  font-size: 10px;
-  color: var(--text-muted);
-  letter-spacing: 0.08em;
-}
-
 /* Mobile-first elements hidden on wide desktop (> 900px) */
 .vw-mobile-stats,
 .vw-bottom-nav,
@@ -1716,10 +1695,6 @@ body {
   .vw-slot-row,
   .vw-grid-2 {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .vw-market-table th:nth-child(2),
-  .vw-market-table td:nth-child(2) {
-    display: none;
   }
 
   /* Thumb-Reach Bottom Navigation Bar */
@@ -2176,7 +2151,7 @@ body {
   display: none;
 }
 
-/* Stacked Mobile Market Commodity Cards */
+/* Goods in the Market tab, one line each until opened */
 .vw-market-cards {
   display: flex;
   flex-direction: column;
@@ -2186,26 +2161,69 @@ body {
   background: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
   border-radius: 6px;
-  padding: 9px 11px;
+  padding: 4px 11px;
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
-.vw-market-card-top {
+.vw-market-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
 }
-.vw-market-card-actions {
+.vw-market-row > .vw-with-ico {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.vw-market-arrow {
+  color: var(--text-secondary);
+}
+
+/* An open row: what to do, how many, and one button */
+.vw-amount {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+.vw-amount-tabs {
+  display: flex;
   gap: 6px;
 }
-.vw-market-card-actions .vw-btn {
-  flex: 1 1 auto;
-  min-height: 36px;
+.vw-amount-tabs .vw-btn {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding-inline: 4px;
+}
+.vw-amount-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vw-amount-slider {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--accent-teal);
+  touch-action: pan-y;
+}
+.vw-amount-field .vw-input {
+  flex: 0 0 84px;
+  text-align: center;
+  font-size: 16px; /* smaller text makes iPhones zoom in */
+}
+.vw-amount-go {
+  min-height: 44px;
 }
 
 .vw-delta-up {
@@ -2254,9 +2272,6 @@ body {
     width: auto;
     max-width: none;
   }
-  .vw-market-table-desktop {
-    display: none;
-  }
   .vw-modular-grid {
     max-width: 100%;
     gap: 5px;
@@ -2272,11 +2287,6 @@ body {
   }
 }
 
-@media (min-width: 901px) {
-  .vw-market-cards-mobile {
-    display: none;
-  }
-}
 
 
 /* Two short tiles that stay side by side on phones. */

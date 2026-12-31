@@ -44,8 +44,8 @@ func (w *World) purchaseCostLocked(sysID string, rid catalog.ResourceID, units i
 }
 
 // sellToExchangeLocked sells one resource, or everything but relics and research data when resID is empty, from the
-// hold or from the player's warehouse here.
-func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, fromWarehouse bool) *CmdError {
+// hold or from the player's warehouse here. It sells at most that many units of each.
+func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, fromWarehouse bool, units int) *CmdError {
 	if !w.hasDockedMarket(ps, w.ensureSystem(ps.CurrentSystemID)) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to sell cargo."}
 	}
@@ -64,7 +64,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 	left := 0
 	entries := make([]store.LedgerEntry, 0)
 	for _, rid := range keys {
-		have := goods[rid]
+		have := min(goods[rid], units)
 		if have <= 0 || (resID == "" && catalog.Resources[rid].Keep) {
 			continue
 		}
