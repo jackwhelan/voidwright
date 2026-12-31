@@ -469,10 +469,13 @@ export class PlanetScreen {
       case 'hire':
         this.dispatch({ type: 'HIRE_CREW', crewId: Number(a) });
         // Whoever was just hired goes along.
-        if (d && d.crew.length < 3) d.crew.push(Number(a));
+        if (d && d.crew.length < 3 && !d.crew.includes(Number(a))) d.crew.push(Number(a));
         return true;
       case 'letgo':
-        if (this.letGo === Number(a)) this.dispatch({ type: 'DISMISS_CREW', crewId: Number(a) });
+        if (this.letGo === Number(a)) {
+          this.dispatch({ type: 'DISMISS_CREW', crewId: Number(a) });
+          if (d) d.crew = d.crew.filter((id) => id !== Number(a));
+        }
         this.letGo = this.letGo === Number(a) ? -1 : Number(a);
         return true;
     }

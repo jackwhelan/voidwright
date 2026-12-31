@@ -44,7 +44,7 @@ A scripted explorer (`TestExplorersComeHome` in `server/internal/planet/crew_tes
 | Choices | 16 |
 | Steps | 68 |
 | Injuries | about 0.5 |
-| Deaths | about 1 in 70 trips |
+| Deaths | about 1 in 60 trips |
 | Ended by a rescue | 2% |
 
 It scans everything first, never gives up early and knows all the odds, so a person will bring home less. No team did much better than the others. The plan aimed at 2,500 to 3,500 cr of goods, and a comparison with mining for the same time has not been made: watch this when Jack has played it. `oreWorth`, `power` and `hexesPerSite` in the data file are the easiest to turn down.

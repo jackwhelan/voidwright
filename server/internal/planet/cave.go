@@ -298,18 +298,17 @@ func MoveCrew(g *Ground, e *catalog.Expedition, hex int, hallEmpty bool) Result 
 	}
 	l := u.level()
 	tile := l.Tiles[hex]
-	switch {
-	case tile == '#':
+	if tile == '#' {
 		return refuse("Solid rock.")
+	}
+	e.Steps++
+	switch {
 	case u.creatureAt(hex):
 		cost := rules.DriveOff
 		if fit(e, catalog.RoleGuard) != nil {
 			cost /= 2
 		}
-		if u.Air <= cost {
-			return refuse("Driving it off takes %d air.", cost)
-		}
-		u.Air -= cost
+		u.Air -= cost // even the last of it, or a crew in a dead end could never leave
 		for i := range l.Creatures {
 			l.Creatures[i].Gone = l.Creatures[i].Gone || l.Creatures[i].Hex == hex
 		}

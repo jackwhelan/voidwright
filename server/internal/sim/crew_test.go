@@ -242,6 +242,64 @@ func TestFullHoldKeepsFindsInTheWarehouse(t *testing.T) {
 	}
 }
 
+// A trip that is saved and loaded at any moment goes on as if nothing had happened.
+func TestATripSurvivesARestart(t *testing.T) {
+	const id = "core-0-p0"
+	w, ps, _ := crewWorld(t, id)
+	land(t, w, ps, id, map[string]int{"camp": 1})
+	walk(t, w, ps)
+	w.FlushAll()
+	w2, err := NewWorld(42077, 20, w.store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w2.now = w.now
+	ps = w2.players["worker"]
+	ps.Expedition.Haul["ferrite"] = 3
+	must(t, w2, "worker", map[string]any{"type": "USE_ITEM", "item": "camp"})
+	if ps.Expedition.Stored["ferrite"] != 3 {
+		t.Errorf("stored %v", ps.Expedition.Stored)
+	}
+	ps.Expedition.Stored, ps.Expedition.Goal, ps.Expedition.Done = nil, "far", 1000
+	ps.Expedition.UntilMs = 1
+	w2.stepCrewLocked(ps)
+	if ps.Expedition != nil || len(ps.Crew.Members) != 5 {
+		t.Error("the rescue did not come")
+	}
+}
+
+// Losing a vault's loot at the lander would lose it for good.
+func TestAVaultUnderTheLander(t *testing.T) {
+	w := newContractWorld(t)
+	id := ""
+	for _, st := range w.starList {
+		for _, p := range w.ensureSystem(st.ID).State.Planets {
+			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && w.surfaceLocked(d).VaultHex >= 0 && id == "" {
+				id = p.ID
+			}
+		}
+	}
+	ps := w.players["worker"]
+	orbitPlanet(w, ps, id)
+	giveCrewLocked(ps)
+	must(t, w, "worker", map[string]any{"type": "SURVEY_PLANET", "planetId": id})
+	land(t, w, ps, id, nil)
+	e, vault := ps.Expedition, "vault"
+	e.Hex = w.surfaceLocked(w.planetLocked(id)).VaultHex
+	e.Landing, e.Site = e.Hex, &vault
+	must(t, w, "worker", map[string]any{"type": "RESOLVE_SITE", "choice": 0})
+	core := strings.IndexByte(e.Vault.Tiles, 'X')
+	for _, h := range planet.Neighbors(core, e.Vault.Width, e.Vault.Height, false) {
+		if e.Vault.Tiles[h] == '.' {
+			e.Vault.Hex = h
+		}
+	}
+	must(t, w, "worker", map[string]any{"type": "VAULT_ACTION", "action": "move", "hex": core})
+	if e.Stored[catalog.ResourceRelic] != 1 {
+		t.Errorf("stored %v, carrying %v", e.Stored, e.Haul)
+	}
+}
+
 func TestTheDeadAreRemembered(t *testing.T) {
 	const id = "core-0-p0"
 	w, ps, _ := crewWorld(t, id)

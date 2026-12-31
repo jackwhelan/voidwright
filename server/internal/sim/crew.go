@@ -236,6 +236,9 @@ func (ps *PlayerSession) buryCrew(dead []catalog.CrewMember, where string) {
 // its lockers, and what they stored comes aboard. The haul has to be stored by now, or is lost.
 func (w *World) bringCrewHomeLocked(ps *PlayerSession, fee int64) {
 	e, r := ps.Expedition, catalog.Expeditions.Rules
+	if e.Stored == nil { // nothing was, when the game was last saved
+		e.Stored = map[catalog.ResourceID]int{}
+	}
 	ps.Expedition = nil
 	clinic := slices.ContainsFunc(ps.Outposts, func(op catalog.OutpostState) bool {
 		return slices.ContainsFunc(op.Buildings, func(b catalog.Building) bool { return b.Kind == "clinic" })
@@ -288,6 +291,9 @@ func (w *World) landFindsLocked(ps *PlayerSession, goods map[catalog.ResourceID]
 	at := ps.CurrentSystemID
 	if jt := ps.Player.JumpTransit; jt != nil {
 		at = jt.TargetSystemID
+		if n := len(jt.Stops); n > 0 {
+			at = jt.Stops[n-1].SystemID
+		}
 	}
 	for _, rid := range catalog.ResourceOrder {
 		if n := goods[rid]; n > 0 {

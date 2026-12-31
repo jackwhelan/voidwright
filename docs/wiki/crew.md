@@ -144,21 +144,21 @@ If your ship is destroyed while a crew is on the ground, nobody is lost. They st
 | Out of power, or no hull left | 150 cr | You keep what was stored |
 | Rescue ship, while your ship is away | 500 cr | You keep what was stored |
 
-If you have fewer credits than that, you pay what you have. Finds that don't fit in your hold go to your warehouse in that system. Where there is no market, they come aboard the next time you arrive there.
+If you have fewer credits than that, you pay what you have. Finds that don't fit in your hold go to your warehouse in the system your ship is in, or is flying to. Where there is no market, they come aboard the next time you arrive there.
 
-Then everyone who went **rests for 12 hours**. Somebody who came home hurt rests **3 days**, or 1 day if one of your colonies has a [Clinic](colonies.md#building). If the crew never took a step, nobody needs to rest, but the supplies are used.
+Then everyone who went **rests for 12 hours**. Somebody who came home hurt rests **3 days**, or 1 day if one of your colonies has a [Clinic](colonies.md#building). If the crew did nothing at all, nobody needs to rest, but the supplies are used.
 
 ## Underground
 
 Almost every planet with solid ground has a way down. Gas Dwarfs have none. Scans for signals show them, and a crew finds them by coming close. Going in costs **3 power**.
 
-You walk on foot over a map of small rooms, one to three levels deep. You see only the rooms you have been in. **Tap a hex next to the crew to take a step.**
+You walk on foot over a map of small rooms, one to three levels deep. You see only the rooms you have been in. **Tap a hex next to the crew to take a step**, or one further off to walk there.
 
 - You have **40 air**. A step takes 1, and bad or hot ground takes 3. The card shows how much air the way out takes.
 - **If the air runs out**, everyone makes it up, but you lose whatever you had not stored at a camp or the lander. The trip goes on.
 - Finds offer a choice, as sites do, but cost air instead of power. Each level down, they hold a quarter more.
 - Good air gives back 10.
-- Creatures move after every second step and come after you when you are close. One beside you costs you 5 air. **Tap a creature next to you to drive it off**, for 6 air.
+- Creatures move after every second step and come after you when you are close. One beside you costs you 5 air. **Tap a creature next to you to drive it off**, for 6 air, or whatever you have left.
 - Damage underground costs 5 air for each point, not hull.
 - Going back up to daylight ends the visit. Each way down can be used once until the sites move.
 

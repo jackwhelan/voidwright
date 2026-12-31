@@ -314,7 +314,7 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 	case "MOVE_ROVER":
 		r = planet.Move(g, e, hex)
 	case "RESOLVE_SITE":
-		r = planet.ResolveSite(g, e, choice, open)
+		r = planet.ResolveSite(g, e, choice, open, hallEmpty)
 	case "VAULT_ACTION":
 		r = planet.PlayVault(g, e, c.Action, hex, open, inst.State.Star.Security == catalog.SecurityCore)
 	case "USE_ITEM":
@@ -328,7 +328,7 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 		if len(e.Crew) > 0 {
 			r.Message = "Your crew is lifted out in a hurry. What they had not stored stays behind."
 		}
-		if e.Hex == e.Landing && e.Vault == nil {
+		if e.Hex == e.Landing && e.Vault == nil && e.Under == nil {
 			r = planet.Result{Ended: "home"}
 		}
 	}

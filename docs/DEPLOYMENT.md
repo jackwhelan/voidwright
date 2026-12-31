@@ -140,6 +140,7 @@ Every item ID:
 | Heavy Frame | `heavy_frame` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
+| Biosample | `biosample` |
 | Hull Frame | `hull_frame` |
 | Industrial Data | `data_industrial` |
 | Iridium | `iridium` |

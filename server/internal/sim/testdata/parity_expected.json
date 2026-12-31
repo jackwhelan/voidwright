@@ -4686,7 +4686,8 @@
     "planetId": "core-0-p0",
     "power": 46,
     "site": "f_seam",
-    "steps": 1,
+    "steps": 6,
+    "stored": {},
     "trip": 1,
     "turn": 3,
     "under": {

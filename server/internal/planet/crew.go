@@ -127,6 +127,9 @@ func store(e *catalog.Expedition) bool {
 	if len(e.Haul) == 0 {
 		return false
 	}
+	if e.Stored == nil {
+		e.Stored = map[catalog.ResourceID]int{}
+	}
 	for id, n := range e.Haul {
 		e.Stored[id] += n
 	}
@@ -217,6 +220,7 @@ func resolveCrew(g *Ground, e *catalog.Expedition, c catalog.CrewChoice) Result 
 	if e.Under == nil && e.Power < cost {
 		return refuse("That takes %d power.", cost)
 	}
+	e.Steps++ // enough to tire them
 	rng := luck(g, e)
 	out, well := c.Good, rng.Int(1, 100) <= Odds(e, c)
 	if !well {
@@ -398,6 +402,7 @@ func UseItem(g *Ground, e *catalog.Expedition, item string) Result {
 		}
 		e.Power -= r.DrillPower
 		e.Dug = append(e.Dug, e.Hex)
+		e.Steps++
 		n := luck(g, e).Int(r.DrillMin, r.DrillMax)
 		if fit(e, catalog.RoleGeologist) != nil {
 			n = percentOf(n, r.GeologistPercent)
@@ -482,14 +487,14 @@ func Unused(e *catalog.Expedition) map[string]int {
 }
 
 // crewSites adds the places only a crew can deal with. They have luck of their own, so that a
-// rover's sites stay where they are.
+// rover's sites stay where they are, except under a hall.
 func crewSites(p *Profile, s *Surface, epoch int, out map[int]string) {
 	r := catalog.Expeditions.Rules
 	rng := prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:crew-sites:%d", p.Seed, epoch)))
 	n := s.Width * s.Height
 	if slices.Contains(p.Traits, "ruins") { // like a vault, it stays where it is
 		if hex := hallHex(p, s); hex >= 0 {
-			out[hex] = catalog.WayHall
+			out[hex] = catalog.WayHall // in place of anything a rover could have found there
 		}
 	}
 	alive := slices.Contains(p.Traits, "native_life") || p.World == "Garden World" || p.World == "Ocean World"

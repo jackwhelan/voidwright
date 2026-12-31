@@ -177,7 +177,7 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 					}
 				}
 			}
-			r = count(ResolveSite(g, e, pick, false))
+			r = count(ResolveSite(g, e, pick, false, false))
 			out.injuries += max(0, hurt()-before) + len(r.Dead)
 			continue
 		}
@@ -219,11 +219,6 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 				t.Fatalf("stuck underground: %+v", v)
 			}
 			next := firstStep(to, want)
-			if u.creatureAt(next) && u.Air <= 6 { // nothing left to try: wait for the end
-				u.Air = 0
-				r = surfaceIfOutOfAir(g, e, Result{})
-				continue
-			}
 			r = count(MoveCrew(g, e, next, false))
 			out.steps++
 			continue
@@ -281,7 +276,6 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 		r = count(Move(g, e, next))
 		out.steps++
 	}
-	out.steps += e.Steps * 0
 	if r.Ended == "lost" {
 		out.lost = 1
 	} else {
@@ -513,5 +507,41 @@ func TestOddsAreHonest(t *testing.T) {
 				t.Errorf("%s, choice %d went well %.0f%% of the time, not %d%%", p.ID, i, got, odds)
 			}
 		}
+	}
+}
+
+// A crew in a dead end, with a creature in front of them and hardly any air, still gets out.
+func TestACrewIsNeverStuckUnderground(t *testing.T) {
+	g, e := crewTrip(t, nil, "geologist")
+	enterCave(g, e, "cave")
+	u := under(e)
+	l := u.level()
+	l.Tiles = strings.Repeat("#", len(l.Tiles))
+	u.Hex = 30
+	at := caveNear(30)[0]
+	l.set(30, '.')
+	l.set(at, '.')
+	l.Creatures, u.Air = []catalog.CaveCreature{{Hex: at}}, 2
+	if r := MoveCrew(g, e, at, false); r.Err != "" || e.Under != nil {
+		t.Errorf("%q, still underground: %v", r.Err, e.Under != nil)
+	}
+}
+
+// Whatever lies under the lander itself is stored, and tires the crew.
+func TestLandingOnAPlaceCounts(t *testing.T) {
+	g, e := crewTrip(t, nil, "geologist", "engineer")
+	site := "strongroom"
+	e.Site = &site
+	e.Stored = nil // as a save from before anything was stored
+	for i := 0; e.Site != nil && i < 3; i++ {
+		ResolveSite(g, e, 0, false, false)
+	}
+	if e.Steps == 0 || len(e.Stored) == 0 || len(e.Haul) != 0 {
+		t.Errorf("%d steps, stored %v, carrying %v", e.Steps, e.Stored, e.Haul)
+	}
+	hall := catalog.WayHall
+	e.Site = &hall
+	if ResolveSite(g, e, 0, false, true).Err == "" {
+		t.Error("an emptied hall was entered")
 	}
 }

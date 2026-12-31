@@ -353,7 +353,7 @@ type Expedition struct {
 	Packed   map[string]int     `json:"packed,omitempty"`
 	Items    map[string]int     `json:"items,omitempty"` // what is left, in uses for those that have them
 	Camps    []int              `json:"camps,omitempty"`
-	Stored   map[ResourceID]int `json:"stored,omitempty"` // at camps and the lander, and safe
+	Stored   map[ResourceID]int `json:"stored,omitzero"` // at camps and the lander, and safe
 	Goal     string             `json:"goal,omitempty"`
 	Done     int                `json:"done,omitempty"` // towards the goal
 	Dug      []int              `json:"dug,omitempty"`  // deposits drilled

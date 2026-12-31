@@ -230,7 +230,7 @@ export function caveHtml(e: Expedition, u: CaveView, walking: boolean): string {
   const actions = walking ? btn('stop', 'Stop', 'amber') : [
     ...near.filter((h) => u.creatures.includes(h)).map((h) => {
       const cost = guard ? Math.floor(CAVE.driveOff / 2) : CAVE.driveOff;
-      return btn(`cave:${h}`, `Drive it off (${cost} air)`, 'danger', u.air <= cost);
+      return btn(`cave:${h}`, `Drive it off (${cost} air)`, 'danger');
     }),
     ...near.filter((h) => u.tiles[h] === 'D').map((h) => (u.cells ? btn(`cave:${h}`, 'Open the door (1 cell)', 'amber') : engineer ? btn(`cave:${h}`, `Force the door (${CAVE.forceDoor} air)`, 'amber', u.air < CAVE.forceDoor) : '')),
     u.creatures.length > 0 && itemBtn(e, 'flares', 'Flare', 'amber'),

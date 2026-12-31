@@ -268,7 +268,7 @@ func load(e *catalog.Expedition, loot []goods) string {
 }
 
 // ResolveSite acts on the site the rover stands at. Choice -1 leaves it alone.
-func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) Result {
+func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen, hallOpen bool) Result {
 	if e.Site == nil || e.Vault != nil {
 		return refuse("There is nothing to decide here.")
 	}
@@ -295,6 +295,9 @@ func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) R
 		if choice != 0 {
 			return refuse("Unknown choice.")
 		}
+		if def.ID == catalog.WayHall && hallOpen {
+			return refuse("This hall has already been emptied.")
+		}
 		return enterCave(g, e, def.Leads)
 	}
 	choices := catalog.Sites[*e.Site].Choices
@@ -307,6 +310,9 @@ func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) R
 	option := choices[choice]
 	if e.Power < option.Power {
 		return refuse("That takes %d power.", option.Power)
+	}
+	if isCrew(e) {
+		e.Steps++
 	}
 	rng := prng.NewSeededRng(g.Luck(fmt.Sprintf("site:%d:%d:%d", g.Record.Epoch, e.Hex, choice)))
 	out := pickWeighted(rng, option.Outcomes, func(o catalog.SiteOutcome) int { return o.Weight })
@@ -351,6 +357,9 @@ func PlayVault(g *Ground, e *catalog.Expedition, action string, hex int, vaultOp
 			loot = d.CoreLoot
 		}
 		e.Log = "The core opens." + load(e, rollLoot(prng.NewSeededRng(g.Luck("vault-loot")), slices.Concat(loot, d.Loot), g.Planet))
+		if isCrew(e) && g.atCamp(e) {
+			store(e)
+		}
 		res := checkRover(g, e)
 		res.VaultOpened = true
 		return res
