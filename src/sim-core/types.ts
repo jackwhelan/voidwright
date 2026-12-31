@@ -1391,7 +1391,7 @@ export type SimCommand =
   | { type: 'CANCEL_PROJECT'; outpostId: string }
   /** In space here, or on a hex of a colony here. */
   | { type: 'BUILD_MONUMENT'; kind: string; outpostId?: string; hex?: number }
-  | { type: 'REMOVE_MONUMENT' }
+  | { type: 'REMOVE_MONUMENT'; outpostId?: string }
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }

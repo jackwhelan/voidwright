@@ -244,7 +244,7 @@ export class PlanetScreen {
       if (view && !rover && op?.hex !== undefined) this.goTo(op.hex, view.width, 24);
       else if (view && rover && !rover.vault && !rover.under) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
     }
-    if (this.placeSoon && view && op) {
+    if (this.placeSoon && view && op && !rover) {
       this.placeSoon = false;
       this.nearestPlace(view, op);
     }
@@ -435,7 +435,7 @@ export class PlanetScreen {
         this.dispatch({ type: 'GIVE_TO_PROJECT', planetId: id, hex: Number(a) });
         break;
       case 'take-down':
-        if (op && this.confirmTake) this.dispatch(a === 'monument' ? { type: 'REMOVE_MONUMENT' } : { type: 'CANCEL_PROJECT', outpostId: op.id });
+        if (op && this.confirmTake) this.dispatch(a === 'monument' ? { type: 'REMOVE_MONUMENT', outpostId: op.id } : { type: 'CANCEL_PROJECT', outpostId: op.id });
         this.confirmTake = !this.confirmTake;
         break;
       case 'grow':

@@ -67,7 +67,7 @@ export interface EmpireUiState {
   draftName: string;
   editingStructureId: string | null;
   confirmDecommStructId: string | null;
-  /** The system whose monument the player has pressed Take it down for once. */
+  /** The system and planet of the monument that the player has pressed Take it down for once. */
   confirmMonument: string | null;
   /** The waiting AI ship the player is choosing cargo from, before it is scrapped. */
   scrapShipId: string | null;
@@ -764,7 +764,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but dig little. A colony grows with what you build in it, and its people sometimes ask you to decide something.</p>`;
     body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
   } else if (st.tab === 'monuments') {
-    body = monumentsHtml(snap, st.confirmMonument === star.id);
+    body = monumentsHtml(snap, st.confirmMonument);
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId
       ? snap.structures.find((s) => s.id === st.editingStructureId && s.systemId === star.id) ?? null
@@ -912,11 +912,14 @@ export function bindEmpireEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-monument-colony]').forEach((btn) => {
     btn.addEventListener('click', () => openPlanet(btn.dataset.planet!, btn.dataset.monumentColony!));
   });
-  container.querySelector('[data-monument-down]')?.addEventListener('click', () => {
-    const here = snap.currentSystemId;
-    if (st.confirmMonument === here) dispatch({ type: 'REMOVE_MONUMENT' });
-    st.confirmMonument = st.confirmMonument === here ? null : here;
-    rerender();
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-down]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const planetId = btn.dataset.monumentDown!;
+      const key = `${snap.currentSystemId}:${planetId}`;
+      if (st.confirmMonument === key) dispatch({ type: 'REMOVE_MONUMENT', outpostId: snap.outposts.find((o) => o.planetId === planetId)?.id });
+      st.confirmMonument = st.confirmMonument === key ? null : key;
+      rerender();
+    });
   });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {

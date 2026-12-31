@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { colonySells, getFood, moraleFromNeeds, priceColonySale, needs, tryTown, BUILDINGS_BY_ID, freeSpots, monumentSpots, projectSpots } from '../src/sim-core/buildings';
 import { PROJECTS, projectShare } from '../src/sim-core/projects';
 import { TERRAIN } from '../src/sim-core/planets';
-import { monumentsBySystem, ownMonument } from '../src/sim-core/monuments';
+import { monumentsBySystem, ownMonuments } from '../src/sim-core/monuments';
 import type { SurfaceView } from '../src/sim-core/expedition';
 import type { OutpostState, SimStateSnapshot } from '../src/sim-core/types';
 
@@ -75,7 +75,7 @@ it('finds room for a monument, and whose stand where', () => {
   const one = (by: string, systemId: string, kind = 'halo') => ({ systemId, kind, by, x: 0, y: 0 });
   const snap = { currentSystemId: 'a', multiplayer: { callsign: 'Me' }, monuments: [one('Al', 'a'), one('Me', 'a', 'beacon'), one('Me', 'b', 'from a newer server')] } as unknown as SimStateSnapshot;
   expect(monumentsBySystem(snap).get('a')).toHaveLength(2);
-  expect(ownMonument(snap)?.kind).toBe('beacon');
-  expect(ownMonument(snap, 'b')).toBeUndefined();
+  expect(ownMonuments(snap).map((m) => m.kind)).toEqual(['beacon']);
+  expect(ownMonuments({ ...snap, currentSystemId: 'b' })).toEqual([]);
   expect(monumentsBySystem({}).size).toBe(0);
 });

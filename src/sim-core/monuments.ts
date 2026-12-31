@@ -37,7 +37,6 @@ export function monumentsBySystem(snap: Pick<SimStateSnapshot, 'monuments'>): Re
 /** Solo has no other pilots. */
 export const isOwnMonument = (snap: SimStateSnapshot, m: MonumentView): boolean => !snap.multiplayer || m.by === snap.multiplayer.callsign;
 
-/** The player's own monument in a system, or undefined. */
-export function ownMonument(snap: SimStateSnapshot, systemId = snap.currentSystemId): MonumentView | undefined {
-  return monumentsBySystem(snap).get(systemId)?.find((m) => isOwnMonument(snap, m));
-}
+/** The player's own monuments in the current system. There is one at most, unless a colony that was won back brought another. */
+export const ownMonuments = (snap: SimStateSnapshot): MonumentView[] =>
+  (monumentsBySystem(snap).get(snap.currentSystemId) ?? []).filter((m) => isOwnMonument(snap, m));

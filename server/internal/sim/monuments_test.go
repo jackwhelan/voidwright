@@ -110,6 +110,13 @@ func TestMonumentInColony(t *testing.T) {
 		t.Errorf("the tool left %+v, %v", op.Monument, err)
 	}
 
+	// A colony that is won back may bring a second one. Each is taken down by itself.
+	w.placeMonumentLocked(ps, "beacon")
+	if err := send(w, "p", `{"type":"REMOVE_MONUMENT","outpostId":%q}`, op.ID); err != nil || op.Monument != nil || len(ps.Monuments) != 1 {
+		t.Errorf("taking down the colony's: %v, %+v", err, op.Monument)
+	}
+	ps.Monuments, op.Monument = nil, &catalog.Monument{Kind: "halo", Hex: spot}
+
 	// It stays when its owner loses the colony, without their name on the map.
 	l := w.releaseAsLocked(ps, 0, ps.ID, false, 0)
 	w.simTime += monumentListSecs

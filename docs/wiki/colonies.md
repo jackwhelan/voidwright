@@ -218,7 +218,7 @@ Each also costs **100,000 cr**, however many you have.
 - **In a colony** it needs one free hex that touches the rest. It takes none of your building places and no power. Any stage will do, even a Camp.
 - **On the map** a gold needle marks each system with a monument, with the callsigns beside it. Select the system to read what stands there.
 - **Take it down** and half of what it cost comes back, the goods in your warehouse there. It can't be moved.
-- **If you lose the colony,** the monument stays there but leaves the map, until you win the colony back.
+- **If you lose the colony,** the monument stays there but leaves the map, until you [win the colony back](#winning-a-colony-back). It is gone for good if you let the colony go or it falls into ruin.
 
 ## Colonies that are already there
 

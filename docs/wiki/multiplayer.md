@@ -93,7 +93,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 
 | What | Happens to it |
 |---|---|
-| Login, pilot, ships, credits, goods, outposts, AI ships and research | Erased |
+| Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |

@@ -23,7 +23,7 @@ const (
 	monumentListSecs = 5     // how old the list of them all may be
 )
 
-// monumentHereLocked is a pilot's monument in a system: one of the two, or neither.
+// monumentHere is a pilot's monument in a system: one of the two, or neither.
 func monumentHere(ps *PlayerSession, sysID string) (*catalog.SpaceMonument, *catalog.OutpostState) {
 	for i := range ps.Monuments {
 		if ps.Monuments[i].SystemID == sysID {
@@ -39,16 +39,19 @@ func monumentHere(ps *PlayerSession, sysID string) (*catalog.SpaceMonument, *cat
 }
 
 func (w *World) monumentCommandLocked(ps *PlayerSession, command string, raw json.RawMessage) *CmdError {
-	if command == "REMOVE_MONUMENT" {
-		return w.removeMonumentLocked(ps)
-	}
 	var c struct {
 		Kind      string `json:"kind"`
 		OutpostID string `json:"outpostId"`
 		Hex       *int   `json:"hex"`
 	}
 	bad := &CmdError{Code: "INVALID_INPUT", Message: "Invalid monument command."}
-	if json.Unmarshal(raw, &c) != nil || (c.OutpostID == "") != (c.Hex == nil) {
+	if json.Unmarshal(raw, &c) != nil {
+		return bad
+	}
+	if command == "REMOVE_MONUMENT" {
+		return w.removeMonumentLocked(ps, c.OutpostID)
+	}
+	if (c.OutpostID == "") != (c.Hex == nil) {
 		return bad
 	}
 	def, known := catalog.MonumentsByID[c.Kind]
@@ -129,8 +132,15 @@ func (w *World) monumentsNearLocked(sysID string, see func(catalog.SpaceMonument
 }
 
 // removeMonumentLocked takes down the pilot's monument in the system they are in, for part of what it cost.
-func (w *World) removeMonumentLocked(ps *PlayerSession) *CmdError {
-	space, city := monumentHere(ps, ps.CurrentSystemID)
+// Without a colony it is the one in space. A colony that was won back may have brought another.
+func (w *World) removeMonumentLocked(ps *PlayerSession, outpostID string) *CmdError {
+	var space *catalog.SpaceMonument
+	var city *catalog.OutpostState
+	if outpostID == "" {
+		space, _ = monumentHere(ps, ps.CurrentSystemID)
+	} else if op := ps.outpost(outpostID); op != nil && op.Monument != nil && op.SystemID == ps.CurrentSystemID {
+		city = op
+	}
 	var kind string
 	switch {
 	case space != nil:
@@ -145,7 +155,7 @@ func (w *World) removeMonumentLocked(ps *PlayerSession) *CmdError {
 		kind, city.Monument = city.Monument.Kind, nil
 		w.sendGroundLocked(city.PlanetID)
 	default:
-		return &CmdError{Code: "INVALID_INPUT", Message: "You have no monument in this system."}
+		return &CmdError{Code: "INVALID_INPUT", Message: "You have no such monument in this system."}
 	}
 	def, share, me := catalog.MonumentsByID[kind], catalog.Monuments.RefundShare, "player:"+ps.ID
 	back := int64(float64(catalog.Monuments.Credits) * share)

@@ -1590,6 +1590,7 @@ export class VoidwrightApp {
     this.empireState.scrapShipId = null;
     this.empireState.jobShipId = null;
     this.empireState.confirmLetGo = null;
+    this.empireState.confirmMonument = null;
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
@@ -2149,7 +2150,7 @@ export class VoidwrightApp {
       brush: this.empireState.selectedBrush,
       edit: this.empireState.editingStructureId,
       confirmDecomm: this.empireState.confirmDecommStructId,
-      monument: this.empireState.tab === 'monuments' ? [this.empireState.confirmMonument, snap.monuments, snap.player.cargo, snap.warehouses[snap.currentSystemId]] : null,
+      monument: this.empireState.tab === 'monuments' ? [this.empireState.confirmMonument, snap.monuments, snap.player.cargo, snap.warehouses[snap.currentSystemId], snap.expedition?.planetId] : null,
       scrap: this.empireState.scrapShipId,
       job: this.empireState.jobShipId,
       hire: this.empireState.hiringFor,
