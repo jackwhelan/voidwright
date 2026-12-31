@@ -3,6 +3,7 @@ package net
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/sim"
@@ -137,6 +138,14 @@ func (s *Server) StartWatch(ctx context.Context, send func(string), disk func() 
 			s.world.MarkRunning()
 		}
 	}()
+	go s.watchReports(ctx, send)
+	go func() {
+		for ; ctx.Err() == nil; wait(ctx, time.Hour) {
+			if err := s.world.PruneChat(ctx); err != nil && ctx.Err() == nil {
+				s.logger.Error("could not delete old chat and reports", "err", err)
+			}
+		}
+	}()
 	go func() {
 		w := newWatch(s.world.GetTickHz())
 		s.updatedAt.Store(time.Now().UnixNano())
@@ -158,6 +167,80 @@ func (s *Server) StartWatch(ctx context.Context, send func(string), disk func() 
 			}
 		}
 	}()
+}
+
+const (
+	reportPause    = 5 * time.Minute // between two messages about new reports
+	reportLook     = time.Minute
+	reportReminder = 20 * time.Hour // players are promised an answer within 24
+)
+
+// reportWatch tells the operator about reports. The messages say how many there are, and nothing
+// about players, as they leave the server.
+type reportWatch struct {
+	newest   int64 // when the newest report that the operator knows of was made
+	toldAt   time.Time
+	reminded map[string]time.Time // text reported -> when the operator was last reminded
+}
+
+func (w *reportWatch) check(now time.Time, open []store.Report) (messages []string) {
+	first := map[string]store.Report{} // of each text
+	newest := w.newest
+	for _, r := range open {
+		if f, ok := first[r.MessageID]; !ok || r.CreatedAtMs < f.CreatedAtMs {
+			first[r.MessageID] = r
+		}
+		newest = max(newest, r.CreatedAtMs)
+	}
+	if newest > w.newest && now.Sub(w.toldAt) >= reportPause {
+		w.newest, w.toldAt = newest, now
+		messages = append(messages, "📨 Reports from players are waiting for you: "+countReports(first)+". To see them, run voidwright-server reports")
+	}
+	late, due := map[string]store.Report{}, false
+	for about, r := range first {
+		if now.Sub(time.UnixMilli(r.CreatedAtMs)) >= reportReminder {
+			late[about] = r
+			due = due || now.Sub(w.reminded[about]) >= 24*time.Hour
+		}
+	}
+	if due {
+		messages = append(messages, "⏰ Waiting for over 20 hours: "+countReports(late)+". Players are promised an answer within 24.")
+		w.reminded = map[string]time.Time{}
+		for about := range late {
+			w.reminded[about] = now
+		}
+	}
+	return messages
+}
+
+func countReports(by map[string]store.Report) string {
+	kinds := map[string]int{}
+	for _, r := range by {
+		kinds[r.Kind]++
+	}
+	var parts []string
+	for _, k := range [][2]string{{store.ReportChat, "chat message"}, {store.ReportStation, "station name"}, {store.ReportContract, "contract title"}, {store.ReportPilot, "callsign"}} {
+		if n := kinds[k[0]]; n > 1 {
+			parts = append(parts, fmt.Sprintf("%d %ss", n, k[1]))
+		} else if n == 1 {
+			parts = append(parts, "1 "+k[1])
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+// watchReports runs apart from the rest, as it waits for the database.
+func (s *Server) watchReports(ctx context.Context, send func(string)) {
+	w := &reportWatch{}
+	for ; ctx.Err() == nil; wait(ctx, reportLook) {
+		open, err := s.world.OpenReports(ctx)
+		if err != nil {
+			continue // that saving fails is a message of its own
+		}
+		for _, m := range w.check(time.Now(), open) {
+			send(m)
+		}
+	}
 }
 
 func wait(ctx context.Context, d time.Duration) {

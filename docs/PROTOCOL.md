@@ -12,16 +12,21 @@
 | :--- | :--- | :--- |
 | `GET` | `/healthz` | Health check (`{ ok, tickHz, uptimeSec }`). `503` with `ok: false` and a `problem` while the game is frozen for everyone, or has failed to save for a minute |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
-| `POST` | `/api/auth/guest` | `{ callsign }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
-| `POST` | `/api/auth/register` | `{ callsign, password }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/guest` | `{ callsign, rulesAccepted? }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
+| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `POST` | `/api/auth/callsign` | `{ callsign }` with a `Bearer` token → `200 { playerId, callsign, token }`. Only once, after the operator took the old callsign away (`snapshot.multiplayer.mustRename`), otherwise `409` |
 | `POST` | `/api/auth/delete` | `{ callsign, password }` → `200 { deleted: true }`. Erases the pilot for good. An account always needs its password; a guest needs their own token as `Bearer`, otherwise `403`. Open connections close with code `4001` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
 | `POST` | `/api/admin/allowance` | `{ percent }` (50–200, or 0 for automatic) → `200 { result }`. Used by the `exchange-allowance` server command; same token |
 | `POST` | `/api/admin/economy` | `{ days }` (1–90) → `200` economy report. Used by the `economy-report` server command; same token |
 | `POST` | `/api/admin/item` | `{ callsign, itemId, quantity }` → `200 { result }`. Used by `give-item`; same token |
 | `POST` | `/api/admin/switch` | `{ callsign, name, on }`, where `name` is `map` or `jump` → `200 { result }`. Used by `reveal-map` and `instant-jump`; same token |
-| `POST` | `/api/admin/chat-reports` | `{}` → `200 { reports }`, newest first. Used by `chat-reports`; same token |
+| `POST` | `/api/admin/reports` | `{}` → `200 { reports }` of 30 days, newest first. `closedAtMs` is 0 for open ones. Used by `reports`; same token |
+| `POST` | `/api/admin/close-report` | `{ id }` → `200 { result }`. Used by `close-report`; same token |
+| `POST` | `/api/admin/rename` | `{ kind, id, name? }`, where `kind` is `station`, `contract` or `pilot`, and a pilot's `id` is the callsign → `200 { result }`. Used by `rename-station`, `rename-contract` and `rename-pilot`; same token |
+| `POST` | `/api/admin/ban` | `{ callsign, hours, reason }`, where `0` ends it and `-1` never does → `200 { result }`. Used by `ban`; same token |
+| `POST` | `/api/admin/chat` | `{ open }` → `200 { result }`. Used by `chat`; same token |
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
@@ -39,9 +44,15 @@
 - `query`: `{ topic: "market_orders" | "contracts" | "discoveries" | "bpcs", systemId }`
 
 #### Chat
-- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted.
+- `SEND_CHAT { channel, text }`: `global` or `system`, 1–280 characters. Refused with `FORBIDDEN` while muted, while chat is closed, or when the word filter objects.
 - `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
-- `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking.
+- `REPORT { kind, id, reason }`: the same for the name of a `station`, `contract` or `pilot`. Another name of the same thing can be reported again. Reports of both sorts share the limit.
+- `ACCEPT_RULES { version }`: the player is 13 or older and accepts the rules of conduct. `version` must be `conductVersion` from `rules.json`. `rulesAccepted` does the same at sign-up.
+- `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking. Clients also hide the names those pilots gave to stations and contracts.
+
+`snapshot.multiplayer` says what the player still has to do before they can write: `guest` (set a password), `mustAccept` (accept the rules) and `chatClosed` (nothing, as the operator closed chat). Until then the server refuses chat, and gives their stations and contracts plain names. A server without `guest` has none of this, and no `REPORT`.
+
+A banned player is refused with `403` and a notice when signing in, and connections close with code `4003` and the same notice.
 
 A station run by the game has an `ownerId` that starts with `npc:`, such as `npc:settlers`. Relays placed by the map have an ID that starts with `npc-relay-` and are never saved. The settlers take over the stations of players who delete their account. No player ID starts like that.
 

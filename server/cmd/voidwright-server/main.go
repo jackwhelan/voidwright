@@ -19,6 +19,7 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/net"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/words"
 )
 
 func envOr(key, fallback string) string {
@@ -101,6 +102,9 @@ func main() {
 	// Players know the world seed, so a secret is what keeps unexplored ground hidden.
 	world.SetSurfaceSecret(authSecret)
 	world.PlaceNPCs()
+
+	filter := words.New(os.Getenv("BLOCKED_WORDS"), os.Getenv("ALLOWED_WORDS"))
+	world.SetTextRule(func(text string, use sim.TextUse) string { return filter.Problem(text, words.Kind(use)) })
 
 	srv := net.NewServer(world, st, auth.NewService(authSecret), shardName, corsOrigins, logger)
 	ctx, cancel := context.WithCancel(context.Background())

@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
+	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/store/storetest"
 )
 
@@ -147,4 +148,38 @@ func TestWatchRuns(t *testing.T) {
 	case <-time.After(20 * time.Second):
 		t.Error("no alert")
 	}
+}
+
+func TestReportMessages(t *testing.T) {
+	w, now := &reportWatch{}, time.Unix(1_800_000_000, 0)
+	report := func(kind, about string, ago time.Duration) store.Report {
+		return store.Report{Kind: kind, MessageID: about, Text: "secret", ReportedCallsign: "secret", CreatedAtMs: now.Add(-ago).UnixMilli()}
+	}
+	open := []store.Report{}
+	step := func(d time.Duration, want ...string) {
+		t.Helper()
+		now = now.Add(d)
+		got := w.check(now, open)
+		if len(got) != len(want) {
+			t.Fatalf("said %q, want %q", got, want)
+		}
+		for i := range got {
+			if !strings.Contains(got[i], want[i]) || strings.Contains(got[i], "secret") {
+				t.Errorf("said %q, want %q", got[i], want[i])
+			}
+		}
+	}
+	step(0)
+	open = append(open, report(store.ReportChat, "a", 0), report(store.ReportChat, "a", 0), report(store.ReportStation, "b", 0))
+	step(time.Minute, "1 chat message, 1 station name.")
+	open = append(open, report(store.ReportChat, "c", 0))
+	step(time.Minute) // too soon after the last
+	step(5*time.Minute, "2 chat messages, 1 station name.")
+	step(19 * time.Hour)
+	open = open[2:] // the first was dealt with
+	step(time.Hour, "Waiting for over 20 hours: 1 chat message, 1 station name.")
+	step(time.Hour)
+	step(23*time.Hour, "Waiting for over 20 hours")
+	open = nil
+	step(48 * time.Hour)
 }

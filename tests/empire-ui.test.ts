@@ -7,7 +7,7 @@ import {
   renderFleetCommissionCardHtml,
   scrapSummary,
 } from '../src/client-view/empire-ui';
-import { createInitialMpUiState, getFillableUnits, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import type { GridTileType, MarketOrder, ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
@@ -212,6 +212,33 @@ describe('chat moderation and deleting an account', () => {
 
   it('has no such buttons on an older server', () => {
     expect(renderChatPanelHtml(chatSnap(), st)).not.toContain('data-chat-menu');
+  });
+
+  it('says why someone cannot write yet, instead of offering a field', () => {
+    const panel = (state: Partial<NonNullable<SimStateSnapshot['multiplayer']>>) => {
+      const snap = chatSnap([]);
+      return renderChatPanelHtml({ ...snap, multiplayer: { ...snap.multiplayer!, ...state } }, st);
+    };
+    expect(panel({ guest: false, mustAccept: false })).toContain('mp-chat-input');
+    for (const [state, wanted] of [
+      [{ guest: true, mustAccept: true }, 'btn-chat-password'],
+      [{ guest: false, mustAccept: true }, 'btn-chat-accept'],
+      [{ guest: false, mustAccept: false, chatClosed: true }, 'closed for now'],
+    ] as const) {
+      expect(panel(state)).toContain(wanted);
+      expect(panel(state)).not.toContain('mp-chat-input');
+    }
+  });
+
+  it("offers to report another pilot's name, but not your own or the game's", () => {
+    const mp = { ...chatSnap([{ playerId: 'rude', callsign: 'Rude' }]).multiplayer!, guest: false };
+    const open = (owner: string) => nameMenuButton(mp, 'station', 's1', owner, null) + nameMenuActions(mp, 'station', 's1', owner, 'Them', 'station:s1');
+    for (const owner of ['me', 'npc:settlers', '']) expect(open(owner)).toBe('');
+    expect(open('nice')).toContain('data-report-name="station" data-id="s1"');
+    expect(open('nice')).toContain('data-report-name="pilot" data-id="nice"');
+    expect(open('nice')).toContain('data-chat-block="nice"');
+    expect(open('rude')).not.toContain('data-chat-block');
+    expect(nameMenuButton({ ...mp, guest: undefined }, 'station', 's1', 'nice', null)).toBe('');
   });
 
   it('asks an account for its password before deleting, and a guest for nothing', () => {

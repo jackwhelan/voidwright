@@ -6,6 +6,7 @@ import {
   computeReconnectBackoffMs,
   deleteAccount,
   guestTokenKey,
+  hideBlockedNames,
   hydrateWireSnapshot,
   interpolatePeers,
   lerpAngle,
@@ -194,6 +195,19 @@ describe('SimTransport & multiplayer helpers', () => {
     expect(auth).toEqual(['Bearer saved', null, 'Bearer saved', null]);
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).toBe(guestTokenKey('wss://a.example/ws', 'nav'));
     expect(guestTokenKey('wss://a.example/ws', 'Nav')).not.toBe(guestTokenKey('wss://b.example/ws', 'Nav'));
+  });
+
+  it('hides the names that blocked pilots chose', () => {
+    const theirs = { id: 'x', ownerId: 'rude', ownerCallsign: 'Rude', name: 'Rude base', issuerId: 'rude', issuerCallsign: 'Rude', title: 'Rude job', kind: 'haul', playerId: 'rude', callsign: 'Rude' };
+    const mine = Object.fromEntries(Object.entries(theirs).map(([k, v]) => [k, v.replace(/rude/i, 'nice')]));
+    const list = [theirs, mine] as never[];
+    const snap = { multiplayer: { blocked: [{ playerId: 'rude', callsign: 'Rude' }], chat: [], peers: list, sharedStructures: list, contracts: list, marketOrders: list } };
+    const { blocked: _, ...seen } = hideBlockedNames(snap as never).multiplayer!;
+    expect(seen.sharedStructures[0].name).toBe('Station');
+    expect(seen.contracts[0].title).toBe('HAUL Contract');
+    expect(seen.peers[0].callsign).toBe('Blocked pilot');
+    expect(seen.marketOrders[0].ownerCallsign).toBe('Blocked pilot');
+    expect(seen.contracts[1]).toBe(mine);
   });
 
   describe('deleting an account', () => {

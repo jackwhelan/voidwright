@@ -30,6 +30,8 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env - see docs/DEPLOYMENT.md}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       ALERT_URL: ${ALERT_URL:-}
+      BLOCKED_WORDS: ${BLOCKED_WORDS:-}
+      ALLOWED_WORDS: ${ALLOWED_WORDS:-}
     depends_on:
       postgres:
         condition: service_healthy

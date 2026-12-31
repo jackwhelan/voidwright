@@ -16,7 +16,7 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 ## Where the game stands
 
-Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
+Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion, moderation and alerts are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
 
 The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. **The next update of the live server needs a [new world](DEPLOYMENT.md#starting-a-new-world)**, because planets have other sizes since 31 December 2026: every account, ship and colony on it starts again. Until someone does that, the new server refuses to start and leaves the old data alone. [Back up first](DEPLOYMENT.md#starting-a-new-world). The last version that can still be put on the old world is the commit just before pull request 73 on main, `47c0324`. The new app still plays on an old server. Only building towns waits for the server's update. Solo games start again when the app updates. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
@@ -35,6 +35,8 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order. Steps 1 to 4 are built: groundwork, the NPC owner, the ground drawn, NPC relays, [rising costs](plans/expansion.md#what-each-further-colony-costs) instead of a colony limit, and the new world with bigger planets and towns built hex by hex. [What was chosen and measured](plans/colonisation.md#build-order). | The rest of [step 5](plans/colonisation.md#build-order) and steps 6 to 10. The first supplies are in, with automatic deliveries. People leave a colony that goes without, as Jack chose. Towns can become Cities. Also in: colony lights show from orbit (part of step 7), and about 130 [NPC colonies](plans/npcs.md#npc-colonies) stand on the ground and trade supplies (part of step 6). [Governors](plans/governors.md#what-was-built) run single colonies (part of step 10), which Jack picked next on 31 December. [Maintenance](plans/maintenance.md#what-was-built) is in too. Nobody has tried the drawn ground or the build screen on a real phone. |
 | **[The code review of 31 December](https://github.com/jackwhelan/voidwright/issues?q=is%3Aissue+Codex+review)** | 24 issues were opened. The ones about losing data are fixed: [what the server saves](DEPLOYMENT.md#when-the-database-fails) is all or nothing, and outlasts a database that is down. | The bugs in the client, then the improvements, which can wait. |
 | **[Alerts](DEPLOYMENT.md#alerts)**, from launch step 1 | Built: the server writes to a private Discord channel when it cannot save, freezes, slows down, fills its disk or restarts. | Jack makes the channel and puts its address in the server's `.env`, and sets up an outside check of `/healthz`. |
+| **[Moderation](DEPLOYMENT.md#reports-bans-and-names)**, launch step 3 | Built: a word filter, reports for names as well as chat, renaming, bans, closing chat, and messages on Discord about waiting reports. Guests can read chat, and write or name nothing until they set a password. | Nothing, once the Discord channel exists. |
+| **[Rules and privacy policy](plans/launch.md#step-4-privacy-rules-and-the-law)**, half of launch step 4 | Drafts are on the website, and players accept the rules before they write or name anything. | Jack reads both, and makes a public email address for the game, which goes in `legal.json`. When NPCs take over a deleted player's colonies, change what the policy, `DELETION_FACTS` and the wiki say about it. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -51,14 +53,16 @@ Later, Jack wants [the interface of the whole game](plans/README.md#a-friendlier
 
 These wait for nothing and can be done at any time:
 
-- [Launch steps 1, 3 and 4](plans/launch.md): backups, moderation, and privacy. Backups are out of scope for now, so the public server has none that run by themselves.
-- Reporting for station names and contract titles, which is part of [launch step 3](plans/launch.md#step-3-moderation). Only chat can be reported now.
+- Backups, from [launch step 1](plans/launch.md). They are out of scope for now, so the public server has none that run by themselves.
+- The rest of [launch step 4](plans/launch.md#step-4-privacy-rules-and-the-law): recovery codes, `export-player` and the UK assessments.
 - Load tests with realistic play: [issue 12](https://github.com/jackwhelan/voidwright/issues/12), planned in [launch step 2](plans/launch.md#step-2-load-tests).
 
 ## What only Jack can do
 
 - **Keep safe copies of the server's `AUTH_SECRET`.** Without it, a restored database has different ground under every colony, and guests cannot sign in. See [backups](plans/launch.md#backups).
 - **Keep two safe copies of the Android signing key and its password.** Without them, players must uninstall the app to get a new version. See [the signing key](DEPLOYMENT.md#signing-key).
+- **Create the Discord channel for [alerts](DEPLOYMENT.md#alerts)**, and a public email address for the game. Never use a private address of Jack's for it.
+- Read the drafts of the [rules](../rules.html) and the [privacy policy](../privacy.html).
 - Open the store accounts and find testers, when the [app store plan](plans/app-stores.md#who-does-what-and-what-it-costs) gets there.
 
 Never put the value of a secret in the repository, a pull request or a chat.

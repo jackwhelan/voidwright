@@ -74,12 +74,16 @@ Plans: [wards and very rare ores](wear-and-wards.md), [markets](markets.md).
 
 ## 8. Alerts
 
+**Built** on 31 December 2026: [how to set them up](../DEPLOYMENT.md#alerts).
+
 - Alerts go to a private Discord channel that Jack creates. Its address goes into the server's settings, never into chat or the repository.
 - Backups: "for now leave backups out of scope". When they come back, at most 6 hours of play may be lost, so four a day.
 
 Plan: [getting ready for strangers](launch.md).
 
 ## 9. Moderation and privacy
+
+**Built** on 31 December 2026. The rules and the privacy policy are drafts until Jack has read them. [What is left](launch.md#step-4-privacy-rules-and-the-law).
 
 - Guests can read chat, but write and name nothing until they set a password.
 - The minimum age is 13.

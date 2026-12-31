@@ -110,17 +110,76 @@ func (s *Server) handleAdminAllowance(w http.ResponseWriter, r *http.Request) {
 	s.finishAdmin(w, "admin set the exchange allowance", result, err)
 }
 
-func (s *Server) handleAdminChatReports(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleAdminReports(w http.ResponseWriter, r *http.Request) {
 	if !s.readAdminRequest(w, r, &struct{}{}) {
 		return
 	}
-	reports, err := s.world.ChatReports(r.Context())
+	reports, err := s.world.Reports(r.Context())
 	if err != nil {
-		s.logger.Error("could not read the chat reports", "err", err)
+		s.logger.Error("could not read the reports", "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the reports; see the server log"})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"reports": reports})
+}
+
+func (s *Server) handleAdminCloseReport(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID string `json:"id"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := s.world.CloseReport(r.Context(), req.ID)
+	s.finishAdmin(w, "admin closed a report", result, err)
+}
+
+// handleAdminRename takes a bad name away from a station, contract or pilot.
+func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Kind string `json:"kind"`
+		ID   string `json:"id"` // for a pilot, the callsign
+		Name string `json:"name"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	result, err := "", errors.New("unknown kind of name")
+	switch req.Kind {
+	case store.ReportStation:
+		result, err = s.world.RenameStation(req.ID, req.Name)
+	case store.ReportContract:
+		result, err = s.world.RenameContract(req.ID)
+	case store.ReportPilot:
+		result, err = s.world.RenamePilot(req.ID)
+	}
+	s.finishAdmin(w, "admin changed a name", result, err)
+}
+
+func (s *Server) handleAdminBan(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Callsign string `json:"callsign"`
+		Hours    int    `json:"hours"` // 0 ends it, and sim.Forever never does
+		Reason   string `json:"reason"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	id, result, err := s.world.Ban(req.Callsign, req.Hours, req.Reason)
+	if notice := s.world.BanNotice(id); notice != "" {
+		s.disconnect(id, closeBanned, notice)
+	}
+	s.finishAdmin(w, "admin changed a ban", result, err)
+}
+
+func (s *Server) handleAdminChat(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Open bool `json:"open"`
+	}
+	if !s.readAdminRequest(w, r, &req) {
+		return
+	}
+	s.finishAdmin(w, "admin opened or closed chat", s.world.SetChat(req.Open), nil)
 }
 
 func (s *Server) handleAdminMute(w http.ResponseWriter, r *http.Request) {

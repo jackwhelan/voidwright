@@ -32,9 +32,18 @@ const usage = `usage:
   voidwright-server reveal-map <callsign> [on|off]    show a player the whole map, or stop
   voidwright-server instant-jump <callsign> [on|off]  let a player jump anywhere on their map, at once
                                                       and without fuel, or stop
-  voidwright-server chat-reports                      messages players reported in the last 30 days
+  voidwright-server reports [all]                     what players reported and nobody has dealt with, or
+                                                      everything reported in the last 30 days
+  voidwright-server close-report <report>             mark a report as dealt with, by its ID in reports
+  voidwright-server remove-chat <message>             take a message away, by its ID in reports
+  voidwright-server rename-station <station> [name]   give a station another name, or a plain one
+  voidwright-server rename-contract <contract>        give a contract a plain title
+  voidwright-server rename-pilot <callsign>           give a pilot a plain callsign. They can choose another
   voidwright-server mute <callsign> <hours|off>       keep a player out of chat, or let them back
-  voidwright-server remove-chat <message>             take a message away, by its ID in chat-reports
+  voidwright-server ban <callsign> <hours|forever|off> [reason]
+                                                      keep a player out of the game, or let them back.
+                                                      They see the reason
+  voidwright-server chat <on|off>                     open or close chat for everyone
   voidwright-server delete-account <callsign> yes     erase a player for good, when they ask for it
   voidwright-server test-alert                        send a test message to the channel in ALERT_URL
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
@@ -82,8 +91,32 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 	case switches[args[0]] != "" && (len(args) == 2 || len(args) == 3 && (args[2] == "on" || args[2] == "off")):
 		on := len(args) == 2 || args[2] == "on"
 		return tellServer(baseURL+"/api/admin/switch", secret, map[string]any{"callsign": args[1], "name": switches[args[0]], "on": on}, out)
-	case args[0] == "chat-reports" && len(args) == 1:
-		return listReports(baseURL, secret, out)
+	case (args[0] == "reports" || args[0] == "chat-reports") && (len(args) == 1 || len(args) == 2 && args[1] == "all"):
+		return listReports(baseURL, secret, len(args) == 2, out)
+	case args[0] == "close-report" && len(args) == 2:
+		return tellServer(baseURL+"/api/admin/close-report", secret, map[string]any{"id": args[1]}, out)
+	case args[0] == "rename-station" && len(args) >= 2:
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportStation, "id": args[1], "name": strings.Join(args[2:], " ")}, out)
+	case args[0] == "rename-contract" && len(args) == 2:
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportContract, "id": args[1]}, out)
+	case args[0] == "rename-pilot" && len(args) == 2:
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportPilot, "id": args[1]}, out)
+	case args[0] == "ban" && len(args) >= 3:
+		hours := 0
+		switch args[2] {
+		case "off":
+		case "forever":
+			hours = sim.Forever
+		default:
+			nums, err := numbers(args[2:3], 0)
+			if err != nil {
+				return err
+			}
+			hours = nums[0]
+		}
+		return tellServer(baseURL+"/api/admin/ban", secret, map[string]any{"callsign": args[1], "hours": hours, "reason": strings.Join(args[3:], " ")}, out)
+	case args[0] == "chat" && len(args) == 2 && (args[1] == "on" || args[1] == "off"):
+		return tellServer(baseURL+"/api/admin/chat", secret, map[string]any{"open": args[1] == "on"}, out)
 	case args[0] == "mute" && len(args) == 3:
 		hours := 0
 		if args[2] != "off" {
@@ -183,31 +216,49 @@ func tellServer(url, secret string, body any, out io.Writer) error {
 	return nil
 }
 
-// listReports prints each reported message once, newest first, with everyone who reported it.
-func listReports(baseURL, secret string, out io.Writer) error {
+// listReports prints each reported text once, newest first, with everyone who reported it and what
+// can be done about it.
+func listReports(baseURL, secret string, all bool, out io.Writer) error {
 	var res struct {
-		Reports []store.ChatReport `json:"reports"`
+		Reports []store.Report `json:"reports"`
 	}
-	if err := callServer(baseURL+"/api/admin/chat-reports", secret, map[string]any{}, &res); err != nil {
+	if err := callServer(baseURL+"/api/admin/reports", secret, map[string]any{}, &res); err != nil {
 		return err
 	}
-	if len(res.Reports) == 0 {
-		fmt.Fprintln(out, "No reports in the last 30 days.")
-		return nil
-	}
 	var order []string
-	by := map[string][]store.ChatReport{}
+	by := map[string][]store.Report{}
 	for _, r := range res.Reports {
+		if r.ClosedAtMs > 0 && !all {
+			continue
+		}
 		if by[r.MessageID] == nil {
 			order = append(order, r.MessageID)
 		}
 		by[r.MessageID] = append(by[r.MessageID], r)
 	}
+	if len(order) == 0 {
+		fmt.Fprintln(out, map[bool]string{false: "No open reports.", true: "No reports in the last 30 days."}[all])
+		return nil
+	}
 	for _, id := range order {
 		m := by[id][0]
-		fmt.Fprintf(out, "%s  %s  %s (%s): %q\n", id, time.UnixMilli(m.SentAtMs).UTC().Format("2006-01-02 15:04 UTC"), m.ReportedCallsign, m.Channel, m.Text)
+		what, fix := "message in "+m.Channel+" chat", "remove-chat "+m.TargetID
+		switch m.Kind {
+		case store.ReportStation:
+			what, fix = "station name", "rename-station "+m.TargetID
+		case store.ReportContract:
+			what, fix = "contract title", "rename-contract "+m.TargetID
+		case store.ReportPilot:
+			what, fix = "callsign", "rename-pilot "+m.ReportedCallsign
+		}
+		fmt.Fprintf(out, "%s  %s, %s: %q\n", time.UnixMilli(m.CreatedAtMs).UTC().Format("2006-01-02 15:04 UTC"), m.ReportedCallsign, what, m.Text)
 		for _, r := range by[id] {
 			fmt.Fprintf(out, "    %s, reported by %s\n", r.Reason, r.ReporterCallsign)
+		}
+		if m.ClosedAtMs > 0 {
+			fmt.Fprintln(out, "    dealt with")
+		} else {
+			fmt.Fprintf(out, "    To act: %s    Or: close-report %s\n", fix, m.ID)
 		}
 	}
 	return nil

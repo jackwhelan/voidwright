@@ -22,6 +22,7 @@ func newContractWorld(t testing.TB) *World {
 	t.Cleanup(w.WaitForSaves) // before the store closes
 	for _, id := range []string{"issuer", "worker"} {
 		js, _ := w.RegisterNewPlayer(id, id)
+		w.AcceptRules(id, catalog.Rules.ConductVersion)
 		_ = st.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: id, CurrentSystemID: "core-0", StateJSON: js, UpdatedAtMs: 1})
 		w.players[id].Player.Credits = 1000
 	}

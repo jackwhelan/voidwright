@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gorilla/websocket"
 
@@ -71,7 +72,6 @@ type wsClient struct {
 	number   int64 // counts up, to tell which is oldest
 	conn     *websocket.Conn
 	playerID string
-	callsign string
 	send     chan []byte
 	server   *Server
 	done     chan struct{} // closed on disconnect; send is never closed, as other goroutines may still enqueue
@@ -116,13 +116,18 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/auth/guest", s.limitSignIns(s.handleGuestAuth))
 	mux.HandleFunc("/api/auth/register", s.limitSignIns(s.handleRegister))
 	mux.HandleFunc("/api/auth/login", s.limitSignIns(s.handleLogin))
+	mux.HandleFunc("/api/auth/callsign", s.limitSignIns(s.handleCallsign))
 	mux.HandleFunc("/api/auth/delete", s.limitSignIns(s.handleDeleteAccount))
 	mux.HandleFunc("/api/admin/allowance", s.handleAdminAllowance)
 	mux.HandleFunc("/api/admin/credits", s.handleAdminCredits)
 	mux.HandleFunc("/api/admin/economy", s.handleAdminEconomy)
 	mux.HandleFunc("/api/admin/item", s.handleAdminItem)
 	mux.HandleFunc("/api/admin/switch", s.handleAdminSwitch)
-	mux.HandleFunc("/api/admin/chat-reports", s.handleAdminChatReports)
+	mux.HandleFunc("/api/admin/reports", s.handleAdminReports)
+	mux.HandleFunc("/api/admin/close-report", s.handleAdminCloseReport)
+	mux.HandleFunc("/api/admin/rename", s.handleAdminRename)
+	mux.HandleFunc("/api/admin/ban", s.handleAdminBan)
+	mux.HandleFunc("/api/admin/chat", s.handleAdminChat)
 	mux.HandleFunc("/api/admin/mute", s.handleAdminMute)
 	mux.HandleFunc("/api/admin/remove-chat", s.handleAdminRemoveChat)
 	mux.HandleFunc("/api/admin/delete-account", s.handleAdminDeleteAccount)
@@ -166,7 +171,11 @@ func (s *Server) limitSignIns(next http.HandlerFunc) http.HandlerFunc {
 // createPlayer adds a new pilot to the world and the database, or to neither.
 func (s *Server) createPlayer(ctx context.Context, callsign, passwordHash string) (pid, token string, err error) {
 	pid = fmt.Sprintf("p-%d-%d", time.Now().UnixMilli(), s.idCounter.Add(1))
+	if _, err := s.store.GetPlayerByCallsign(ctx, callsign); err == nil { // also if it was taken from them
+		return "", "", sim.ErrCallsignTaken
+	}
 	stateJS, _ := s.world.RegisterNewPlayer(pid, callsign)
+	s.world.SetGuest(pid, passwordHash == "")
 	token = s.authSvc.IssueToken(pid, callsign)
 	err = s.store.CreatePlayer(ctx, store.PlayerRecord{
 		ID: pid, Callsign: callsign, PasswordHash: passwordHash, TokenHash: auth.HashToken(token),
@@ -254,7 +263,8 @@ func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Callsign string `json:"callsign"`
+		Callsign      string `json:"callsign"`
+		RulesAccepted int    `json:"rulesAccepted"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
@@ -276,17 +286,25 @@ func (s *Server) handleGuestAuth(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already in use"})
 			return
 		}
+		if s.refuseBanned(w, existing.ID) {
+			return
+		}
 		tok := s.authSvc.IssueToken(existing.ID, existing.Callsign)
 		_ = s.store.UpdatePlayerAuth(r.Context(), existing.ID, existing.PasswordHash, auth.HashToken(tok))
 		writeJSON(w, http.StatusCreated, map[string]string{"playerId": existing.ID, "callsign": existing.Callsign, "token": tok})
 		return
 	}
 
+	if problem := s.world.CallsignProblem(cs); problem != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
 	pid, tok, err := s.createPlayer(r.Context(), cs, "")
 	if err != nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
 		return
 	}
+	s.world.AcceptRules(pid, body.RulesAccepted)
 	writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
 }
 
@@ -296,8 +314,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Callsign string `json:"callsign"`
-		Password string `json:"password"`
+		Callsign      string `json:"callsign"`
+		Password      string `json:"password"`
+		RulesAccepted int    `json:"rulesAccepted"` // their version, once the player ticked that they accept them
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
@@ -316,26 +335,37 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 
 	// Upgrade guest if Bearer token matches existing player. The callsign stays the one the guest already has.
 	if hdr := r.Header.Get("Authorization"); strings.HasPrefix(hdr, "Bearer ") {
-		if pid, current, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil && strings.EqualFold(current, cs) {
+		if pid, current, verr := s.authSvc.VerifyToken(strings.TrimPrefix(hdr, "Bearer ")); verr == nil && (strings.EqualFold(current, cs) || strings.EqualFold(s.world.CallsignOf(pid), cs)) {
+			if s.refuseBanned(w, pid) {
+				return
+			}
 			// Whoever holds a session of a pilot with a password must not be able to change it.
-			if rec, err := s.store.GetPlayerByID(r.Context(), pid); err != nil || rec.PasswordHash != "" {
+			rec, err := s.store.GetPlayerByID(r.Context(), pid)
+			if err != nil || rec.PasswordHash != "" {
 				writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign already registered"})
 				return
 			}
-			cs = current
+			cs = rec.Callsign
 			tok := s.authSvc.IssueToken(pid, cs)
 			if err := s.store.UpdatePlayerAuth(r.Context(), pid, pwHash, auth.HashToken(tok)); err == nil {
+				s.world.SetGuest(pid, false)
+				s.world.AcceptRules(pid, body.RulesAccepted)
 				writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
 				return
 			}
 		}
 	}
 
+	if problem := s.world.CallsignProblem(cs); problem != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
 	pid, tok, err := s.createPlayer(r.Context(), cs, pwHash)
 	if err != nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "callsign unavailable"})
 		return
 	}
+	s.world.AcceptRules(pid, body.RulesAccepted)
 	writeJSON(w, http.StatusCreated, map[string]string{"playerId": pid, "callsign": cs, "token": tok})
 }
 
@@ -357,9 +387,65 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid credentials"})
 		return
 	}
+	if s.refuseBanned(w, rec.ID) {
+		return
+	}
 	tok := s.authSvc.IssueToken(rec.ID, rec.Callsign)
 	_ = s.store.UpdatePlayerAuth(r.Context(), rec.ID, rec.PasswordHash, auth.HashToken(tok))
 	writeJSON(w, http.StatusOK, map[string]string{"playerId": rec.ID, "callsign": rec.Callsign, "token": tok})
+}
+
+// refuseBanned answers a banned player, and returns false for everyone else.
+func (s *Server) refuseBanned(w http.ResponseWriter, pid string) bool {
+	notice := s.world.BanNotice(pid)
+	if notice != "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": notice})
+	}
+	return notice != ""
+}
+
+// handleCallsign lets a pilot whose callsign the operator took away choose another one.
+func (s *Server) handleCallsign(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	var body struct {
+		Callsign string `json:"callsign"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	pid, _, err := s.authSvc.VerifyToken(bearer)
+	if err != nil || !s.world.HasPlayer(pid) {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in again"})
+		return
+	}
+	if s.refuseBanned(w, pid) {
+		return
+	}
+	cs, err := auth.SanitizeCallsign(body.Callsign)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if problem := s.world.CallsignProblem(cs); problem != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
+	_, err = s.store.GetPlayerByCallsign(r.Context(), cs)
+	if err == nil {
+		err = sim.ErrCallsignTaken
+	} else if errors.Is(err, store.ErrNotFound) {
+		err = s.world.ChooseCallsign(pid, cs)
+	}
+	if err != nil {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"playerId": pid, "callsign": cs, "token": s.authSvc.IssueToken(pid, cs)})
 }
 
 // handleDeleteAccount erases a pilot for good. An account needs its password, even from a device that
@@ -406,23 +492,40 @@ func (s *Server) deleteAccount(ctx context.Context, rec *store.PlayerRecord) err
 		return err
 	}
 	s.logger.Info("deleted an account", "player", rec.ID)
+	s.disconnect(rec.ID, closeSignInAgain, "account deleted")
+	return nil
+}
+
+// disconnect closes everything a player has open, and tells their client why.
+func (s *Server) disconnect(pid string, code int, reason string) {
 	s.mu.RLock()
 	var open []*wsClient
 	for c := range s.clients {
-		if c.playerID == rec.ID {
+		if c.playerID == pid {
 			open = append(open, c)
 		}
 	}
 	s.mu.RUnlock()
 	for _, c := range open {
-		_ = c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeSignInAgain, "account deleted"), time.Now().Add(time.Second))
+		_ = c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(code, clip(reason)), time.Now().Add(time.Second))
 		s.removeClient(c)
 	}
-	return nil
 }
 
 // closeSignInAgain tells the client its saved login no longer works, so it should ask the player to sign in.
 const closeSignInAgain = 4001
+
+// clip shortens a text to what fits into a message that closes a connection.
+func clip(text string) string {
+	for len(text) > 120 {
+		_, n := utf8.DecodeLastRuneInString(text)
+		text = text[:len(text)-n]
+	}
+	return text
+}
+
+// closeBanned comes with the notice for the player.
+const closeBanned = 4003
 
 // If the pilot does exist, their save could not be read at start-up. The client must then keep the
 // login, which is all a guest has, and try again later.
@@ -459,6 +562,11 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if notice := s.world.BanNotice(client.playerID); notice != "" {
+		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(closeBanned, clip(notice)), time.Now().Add(time.Second))
+		_ = conn.Close()
+		return
+	}
 	client.hasMap = r.URL.Query().Get("map") == strconv.Itoa(universe.MapVersion)
 	if r.URL.Query().Get("d") == "1" {
 		client.feed = &sim.Feed{PlayerID: client.playerID}
@@ -508,13 +616,13 @@ func readMessage(conn *websocket.Conn) ([]byte, error) {
 // signInOver finds out who a connection belongs to, and closes it if that is nobody.
 func (s *Server) signInOver(conn *websocket.Conn, client *wsClient, token string) bool {
 	if token != "" {
-		pid, cs, verr := s.authSvc.VerifyToken(token)
+		pid, _, verr := s.authSvc.VerifyToken(token)
 		if verr != nil || !s.world.HasPlayer(pid) {
 			s.rejectLogin(conn, pid)
 			return false
 		}
 		client.playerID = pid
-		client.callsign = cs
+
 	} else {
 		// Wait for first-frame auth envelope
 		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
@@ -532,13 +640,13 @@ func (s *Server) signInOver(conn *websocket.Conn, client *wsClient, token string
 			Token string `json:"token"`
 		}
 		_ = json.Unmarshal(env.Payload, &payload)
-		pid, cs, verr := s.authSvc.VerifyToken(payload.Token)
+		pid, _, verr := s.authSvc.VerifyToken(payload.Token)
 		if verr != nil || !s.world.HasPlayer(pid) {
 			s.rejectLogin(conn, pid)
 			return false
 		}
 		client.playerID = pid
-		client.callsign = cs
+
 		_ = conn.SetReadDeadline(time.Time{})
 	}
 	return true
@@ -576,7 +684,7 @@ func (s *Server) sendWelcome(c *wsClient) {
 		"protocolVersion": 1,
 		"worldSeed":       s.world.GetSeed(),
 		"playerId":        c.playerID,
-		"callsign":        c.callsign,
+		"callsign":        s.world.CallsignOf(c.playerID),
 		"tickHz":          s.world.GetTickHz(),
 		"serverTimeMs":    time.Now().UnixMilli(),
 		"snapshot":        snap,

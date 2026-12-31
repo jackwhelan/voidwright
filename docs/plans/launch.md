@@ -175,6 +175,8 @@ This split follows the proposal that capital ships arrive with the late game. If
 
 ## Step 3: moderation
 
+> **Built on 31 December 2026**, all five small steps. How it works now: [reports, bans and names](../DEPLOYMENT.md#reports-bans-and-names), and the [wiki](../wiki/multiplayer.md#reporting-and-blocking). What differs from the plan: guests can still build stations and post contracts, which get plain names. A renamed pilot chooses another callsign in settings, and can sign in with the old one until then. The word list is in the public code, scrambled so that nobody reads it by accident, and the server's settings add to it. Mild swearing is allowed in chat, but not in names.
+
 **Before it starts:** `ALERT_URL` from step 1. **Who:** Claude builds it. Jack answers the reports. **Cost:** none, apart from Jack's time.
 
 Both stores require it. [Apple](https://developer.apple.com/app-store/review/guidelines/) asks for a filter, reporting with timely answers, blocking, and a published way to contact you. [Google](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en) asks for rules that players accept before they write anything, plus reporting, blocking and ongoing moderation.
@@ -241,6 +243,8 @@ A banned guest can start again under another name. *Proposed:* **guests can read
 **Done when** a report made on a phone reaches Jack's phone within 5 minutes, and Jack can act on it with one command.
 
 ## Step 4: privacy, rules and the law
+
+> **Small steps 1 and 2 are built, as drafts**, on 31 December 2026: `rules.html`, `privacy.html`, and accepting the rules at sign-up or before the first message or name. **Still open:** Jack reads both texts, and creates the contact address, which goes in `legal.json`. Then set `draft` to `false` there. Jack also checks what the hosting company and Caddy log. Small steps 3 and 4 are not built: recovery codes, sign-ins that expire, longer passwords, `export-player` and the UK assessments. The table below, `privacy.html`, `DELETION_FACTS` in `src/client-view/mp-ui.ts` and the wiki must always agree.
 
 **Before it starts:** a contact address. The policy names Jack, who [publishes under their own name](app-stores.md#decisions). **Who:** Claude drafts it. Jack reads it, takes responsibility for it, and publishes it. **Cost:** none, unless Jack wants a lawyer to read it.
 

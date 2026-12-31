@@ -23,6 +23,7 @@ func TestGiveCredits(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, _ := w.RegisterNewPlayer("p1", "Ace")
+	w.AcceptRules("p1", catalog.Rules.ConductVersion)
 	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p1", Callsign: "Ace", CurrentSystemID: "core-0", StateJSON: js}); err != nil {
 		t.Fatal(err)
 	}
@@ -98,10 +99,11 @@ func TestGiveCredits(t *testing.T) {
 	}
 
 	js, _ = w.RegisterNewPlayer("p2", "Rude")
+	w.AcceptRules("p2", catalog.Rules.ConductVersion)
 	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p2", Callsign: "Rude", CurrentSystemID: "core-0", StateJSON: js}); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, "No reports") {
+	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, "No open reports") {
 		t.Errorf("chat-reports = %q, %v", out, err)
 	}
 	if err := w.Dispatch("p2", []byte(`{"type":"SEND_CHAT","channel":"global","text":"rubbish\u001b[2J"}`)); err != nil {
@@ -113,7 +115,7 @@ func TestGiveCredits(t *testing.T) {
 		t.Fatal(err)
 	}
 	// What a player wrote is quoted, so that it cannot control the operator's terminal.
-	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, `Rude (global): "rubbish\x1b[2J"`) || !strings.Contains(out, "abuse, reported by Ace") {
+	if out, err := other("chat-reports"); err != nil || !strings.Contains(out, `Rude, message in global chat: "rubbish\x1b[2J"`) || !strings.Contains(out, "abuse, reported by Ace") {
 		t.Errorf("chat-reports = %q, %v", out, err)
 	}
 	for _, c := range []struct {
@@ -122,6 +124,11 @@ func TestGiveCredits(t *testing.T) {
 	}{
 		{"Rude cannot chat for 1 hour.", []string{"mute", "rude", "1"}},
 		{"Rude can chat again.", []string{"mute", "rude", "off"}},
+		{"Rude is banned for 1 hour.", []string{"ban", "rude", "1", "spam", "and", "more"}},
+		{"Rude is banned for good.", []string{"ban", "rude", "forever"}},
+		{"Rude can play again.", []string{"ban", "rude", "off"}},
+		{"Chat is closed for everyone.", []string{"chat", "off"}},
+		{"Chat is open.", []string{"chat", "on"}},
 		{"Removed the message from Rude.", []string{"remove-chat", message}},
 		{"Deleted Rude and everything they had.", []string{"delete-account", "rude", "yes"}},
 	} {
@@ -129,7 +136,8 @@ func TestGiveCredits(t *testing.T) {
 			t.Errorf("%v = %q, %v", c.args, out, err)
 		}
 	}
-	for _, args := range [][]string{{"mute", "Ace"}, {"mute", "Ace", "0"}, {"mute", "Ace", "9000"}, {"mute", "Nobody", "1"}, {"remove-chat", "chat-0"},
+	for _, args := range [][]string{{"mute", "Ace"}, {"mute", "Ace", "0"}, {"mute", "Ace", "9000"}, {"mute", "Nobody", "1"}, {"remove-chat", "chat-0"}, {"ban", "Ace"}, {"ban", "Ace", "0"}, {"ban", "Nobody", "off"}, {"chat"}, {"chat", "maybe"},
+		{"close-report", "report-0"}, {"rename-station", "nope"}, {"rename-contract", "nope"}, {"rename-pilot", "Nobody"},
 		{"delete-account", "Ace"}, {"delete-account", "Ace", "no"}, {"delete-account", "Rude", "yes"}} {
 		if out, err := other(args...); err == nil {
 			t.Errorf("%v: accepted: %s", args, out)

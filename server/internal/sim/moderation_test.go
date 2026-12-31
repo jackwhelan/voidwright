@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -17,11 +19,12 @@ import (
 func join(t *testing.T, w *World, st store.Store, id, callsign string) *PlayerSession {
 	t.Helper()
 	js, _ := w.RegisterNewPlayer(id, callsign)
-	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: callsign, CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+	if err := st.CreatePlayer(t.Context(), store.PlayerRecord{ID: id, Callsign: callsign, CurrentSystemID: "core-0", StateJSON: js, PasswordHash: "set"}); err != nil {
 		t.Fatal(err)
 	}
 	ps := w.players[id]
 	ps.Player.Credits = 10_000
+	ps.ConductVersion = catalog.Rules.ConductVersion
 	return ps
 }
 
@@ -130,7 +133,7 @@ func TestDeletePlayerLeavesNoTrace(t *testing.T) {
 	if d := w2.discoveries["cluster-vela-0"].FirstChartedBy; d != store.FormerPilot {
 		t.Errorf("first charted by %q", d)
 	}
-	reports, err := w2.ChatReports(t.Context())
+	reports, err := w2.Reports(t.Context())
 	if err != nil || len(reports) != 1 || reports[0].ReportedCallsign != "Other" || reports[0].ReporterCallsign != store.FormerPilot {
 		t.Errorf("reports: %+v, %v", reports, err)
 	}
@@ -234,7 +237,7 @@ func TestReportBlockAndMute(t *testing.T) {
 	if err := report("calm", local, "spam"); err == nil || err.Code != "RATE_LIMITED" {
 		t.Errorf("a flood of reports: %v", err)
 	}
-	reports, err := w.ChatReports(t.Context())
+	reports, err := w.Reports(t.Context())
 	if err != nil || len(reports) != 2 {
 		t.Fatalf("reports: %+v, %v", reports, err)
 	}
@@ -290,5 +293,226 @@ func TestReportBlockAndMute(t *testing.T) {
 	do(t, w2, "calm", `{"type":"BLOCK_PLAYER","playerId":"rude","on":false}`)
 	if w2.players["calm"].blocks("rude") {
 		t.Error("still blocked")
+	}
+}
+
+func TestGuestsNameNothing(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.WaitForSaves)
+	ps := join(t, w, st, "p", "Pilot")
+	w.SetGuest("p", true)
+	w.SetTextRule(func(text string, _ TextUse) string {
+		if strings.Contains(text, "bad") {
+			return "No."
+		}
+		return ""
+	})
+	const chat = `{"type":"SEND_CHAT","channel":"global","text":%q}`
+	const contract = `{"type":"CREATE_CONTRACT","kind":"escort","targetSystemId":"cluster-vela-0","rewardCredits":400,"collateralCredits":0,"title":%q}`
+	station := func(name string) *CmdError {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		ps.Player.Credits = 1e6
+		for _, r := range catalog.Resources {
+			ps.Player.Cargo[r.ID] = 1000
+		}
+		ps.UnlockedResearch = append(ps.UnlockedResearch, "modular-stations")
+		return w.buildStructureLocked(ps, name, map[string]catalog.GridTileType{"2,2": "core", "2,1": "reactor"})
+	}
+	refuse(t, w, "p", fmt.Sprintf(chat, "hello"))
+	do(t, w, "p", fmt.Sprintf(contract, "My title"))
+	if got := w.contracts[0].Title; got != "ESCORT Contract" {
+		t.Errorf("a guest's contract is called %q", got)
+	}
+	if err := station("My base"); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.sharedStructures[len(w.sharedStructures)-1]; got.Name != plainName(got.ID) {
+		t.Errorf("a guest's station is called %q", got.Name)
+	}
+
+	w.SetGuest("p", false)
+	ps.ConductVersion = 0
+	refuse(t, w, "p", fmt.Sprintf(chat, "hello"))
+	if err := station("My base"); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.sharedStructures[len(w.sharedStructures)-1]; got.Name != plainName(got.ID) {
+		t.Errorf("a station from before accepting the rules is called %q", got.Name)
+	}
+	if snap, _ := w.BuildSnapshot("p"); !snap.Multiplayer.MustAccept || snap.Multiplayer.Guest {
+		t.Errorf("told of the wrong things to do: %+v", snap.Multiplayer)
+	}
+	refuse(t, w, "p", `{"type":"ACCEPT_RULES","version":0}`)
+	do(t, w, "p", fmt.Sprintf(`{"type":"ACCEPT_RULES","version":%d}`, catalog.Rules.ConductVersion))
+	do(t, w, "p", fmt.Sprintf(chat, "hello"))
+	refuse(t, w, "p", fmt.Sprintf(chat, "bad"))
+	refuse(t, w, "p", fmt.Sprintf(contract, "bad"))
+	do(t, w, "p", fmt.Sprintf(contract, "My title"))
+	if err := station("bad"); err == nil || err.Message != "No." {
+		t.Errorf("a bad station name: %v", err)
+	}
+	w.SetChat(false)
+	refuse(t, w, "p", fmt.Sprintf(chat, "hello"))
+	w.SetChat(true)
+	do(t, w, "p", fmt.Sprintf(chat, "hello"))
+}
+
+func TestReportAndRename(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.WaitForSaves)
+	rude := join(t, w, st, "rude", "Rude")
+	join(t, w, st, "calm", "Calm")
+	base := catalog.SharedModularStructure{
+		ModularStructure: catalog.ModularStructure{ID: "base", Name: "Rude base", SystemID: "core-0"},
+		OwnerID:          "rude", OwnerCallsign: "Rude", AccessMode: catalog.AccessPublic,
+	}
+	hidden := base
+	hidden.ID, hidden.AccessMode = "hidden", catalog.AccessPrivate
+	for _, s := range []catalog.SharedModularStructure{base, hidden} {
+		w.sharedStructures = append(w.sharedStructures, s)
+		js, _ := json.Marshal(s.ModularStructure)
+		if err := w.store.SaveSharedStructure(t.Context(), s, string(js)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	do(t, w, "rude", `{"type":"CREATE_CONTRACT","kind":"escort","targetSystemId":"cluster-vela-0","rewardCredits":400,"collateralCredits":0,"title":"Rude title"}`)
+	say(t, w, "rude", "hello")
+	contract := w.contracts[0].ID
+	about := func(kind, id string) string {
+		return fmt.Sprintf(`{"type":"REPORT","kind":%q,"id":%q,"reason":"abuse"}`, kind, id)
+	}
+	refuse(t, w, "rude", about("station", "base"))
+	for _, bad := range []string{about("station", "hidden"), about("station", "nope"), about("ship", "base"), about("pilot", "nobody")} {
+		refuse(t, w, "calm", bad)
+	}
+	do(t, w, "calm", about("station", "base"))
+	do(t, w, "calm", about("contract", contract))
+	do(t, w, "calm", about("pilot", "rude"))
+	w.WaitForSaves()
+	open := func() (texts []string) {
+		t.Helper()
+		w.WaitForSaves()
+		rs, err := w.OpenReports(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rs {
+			texts = append(texts, r.Kind+" "+r.Text)
+		}
+		slices.Sort(texts)
+		return texts
+	}
+	if got := fmt.Sprint(open()); got != "[contract Rude title pilot Rude station Rude base]" {
+		t.Fatalf("open reports: %s", got)
+	}
+
+	if _, err := w.RenameStation("base", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.RenameContract(contract); err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(open()); got != "[pilot Rude]" {
+		t.Fatalf("open after two renames: %s", got)
+	}
+	if err := w.ChooseCallsign("rude", "Early"); err == nil {
+		t.Error("a pilot changed their callsign unasked")
+	}
+	if _, err := w.RenamePilot("rUDE"); err != nil {
+		t.Fatal(err)
+	}
+	plain := rude.Callsign
+	if !strings.HasPrefix(plain, "Pilot-") || !rude.MustRename || len(open()) > 0 {
+		t.Errorf("renamed to %q, may choose %v, open %v", plain, rude.MustRename, open())
+	}
+	for _, name := range []string{"Rude", plain} {
+		if rec, err := st.GetPlayerByCallsign(t.Context(), name); err != nil || rec.ID != "rude" || rec.Callsign != plain {
+			t.Errorf("signing in as %s: %+v, %v", name, rec, err)
+		}
+	}
+	if err := w.ChooseCallsign("rude", "calm"); !errors.Is(err, ErrCallsignTaken) {
+		t.Errorf("took another's callsign: %v", err)
+	}
+	if err := w.ChooseCallsign("rude", "Polite"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.GetPlayerByCallsign(t.Context(), "Rude"); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("the old callsign still works: %v", err)
+	}
+	w.FlushAll()
+
+	w2, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w2.WaitForSaves)
+	for _, s := range w2.sharedStructures {
+		if s.ID == "base" && (s.Name != plainName("base") || s.OwnerCallsign != "Polite") {
+			t.Errorf("station after a restart: %s of %s", s.Name, s.OwnerCallsign)
+		}
+	}
+	if c := w2.contracts[0]; c.Title != "ESCORT Contract" || c.IssuerCallsign != "Polite" {
+		t.Errorf("contract after a restart: %s of %s", c.Title, c.IssuerCallsign)
+	}
+	if m := w2.chat[0]; m.FromCallsign != "Polite" {
+		t.Errorf("chat after a restart is from %s", m.FromCallsign)
+	}
+	if ps := w2.players["rude"]; ps.Callsign != "Polite" || ps.MustRename {
+		t.Errorf("after a restart: %s, may choose %v", ps.Callsign, ps.MustRename)
+	}
+}
+
+func TestBan(t *testing.T) {
+	st := storetest.Open(t)
+	w, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.WaitForSaves)
+	join(t, w, st, "p", "Rude")
+	now := time.Unix(1_800_000_000, 0)
+	w.now = func() time.Time { return now }
+	ban := func(hours int, reason string) {
+		t.Helper()
+		if _, _, err := w.Ban("rude", hours, reason); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ban(24, "spam")
+	if got := w.BanNotice("p"); got != "This pilot is banned for another 24 hours. Reason: spam" {
+		t.Errorf("notice: %q", got)
+	}
+	now = now.Add(25 * time.Hour)
+	if got := w.BanNotice("p"); got != "" {
+		t.Errorf("after it ended: %q", got)
+	}
+	ban(Forever, "")
+	w.FlushAll()
+	w2, err := NewWorld(42077, 20, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w2.WaitForSaves)
+	if got := w2.BanNotice("p"); got != "This pilot is banned." {
+		t.Errorf("after a restart: %q", got)
+	}
+	ban(0, "")
+	if got := w.BanNotice("p"); got != "" {
+		t.Errorf("once let back in: %q", got)
+	}
+	if _, _, err := w.Ban("rude", MaxMuteHours+1, ""); !errors.Is(err, ErrInvalidMute) {
+		t.Errorf("a ban of over a year: %v", err)
+	}
+	if _, _, err := w.Ban("nobody", 1, ""); !errors.Is(err, ErrPlayerNotFound) {
+		t.Errorf("banning nobody: %v", err)
 	}
 }

@@ -208,6 +208,7 @@ func TestDatabaseTroubleLosesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, _ := w.RegisterNewPlayer("p1", "Ann")
+	w.AcceptRules("p1", catalog.Rules.ConductVersion)
 	_ = st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p1", Callsign: "Ann", CurrentSystemID: "core-0", StateJSON: js})
 	st.down = true
 	w.players["p1"].Player.Credits = 777

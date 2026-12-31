@@ -37,8 +37,14 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		if text == "" || utf8.RuneCountInString(text) > 280 {
 			return true, &CmdError{Code: "INVALID_INPUT", Message: "Chat message must be 1-280 chars."}
 		}
+		if w.chatClosed {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "Chat is closed for now."}
+		}
 		if ps.MutedUntilMs > now {
 			return true, &CmdError{Code: "FORBIDDEN", Message: "You are muted in chat for another " + hoursLeft(ps.MutedUntilMs-now) + "."}
+		}
+		if err := w.mayWriteLocked(ps, text, TextChat); err != nil {
+			return true, err
 		}
 		free := math.Max(ps.chatFreeAt, w.simTime)
 		if free > w.simTime+(chatBurst-1)*chatEverySec {
@@ -73,6 +79,16 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 
 	case "REPORT_CHAT":
 		return true, w.reportChatLocked(ctx, ps, raw, now)
+	case "ACCEPT_RULES":
+		var c struct {
+			Version int `json:"version"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !w.acceptRulesLocked(ps, c.Version) {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "The rules have changed. Update the game to read the new ones."}
+		}
+		return true, nil
+	case "REPORT":
+		return true, w.reportNameLocked(ctx, ps, raw, now)
 	case "BLOCK_PLAYER":
 		return true, w.blockPlayerLocked(ps, raw)
 
