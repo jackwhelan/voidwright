@@ -16,6 +16,7 @@ import { RULES } from './rules';
 import type {
   ComputedShipStats,
   Gun,
+  ModuleDef,
   InsuranceTierId,
   JumpAssessment,
   MiningEstimate,
@@ -112,9 +113,12 @@ function roundTenth(v: number): number {
 /** How much of a part counts, by how many better ones of its kind there are. */
 const shareOf = (shares: readonly number[], i: number): number => shares[Math.min(i, shares.length - 1)];
 
+/** Missiles rank lower than their damage, because a rack runs empty. */
+const weaponRank = (m: ModuleDef): number => m.weaponDps! * (m.magazine ? RULES.combat.missile.rankShare : 1);
+
 /** Joins the weapons of each type into one. Mirrors Ship.Guns on the server. */
 function gunsOf(mounts: readonly string[]): Gun[] {
-  const weapons = modulesOf(mounts, 'weapon').sort((a, b) => b.weaponDps! - a.weaponDps!);
+  const weapons = modulesOf(mounts, 'weapon').sort((a, b) => weaponRank(b) - weaponRank(a));
   if (weapons.length === 0) weapons.push(MODULES.weapon_t1);
   const guns: Gun[] = [];
   weapons.forEach((m, i) => {

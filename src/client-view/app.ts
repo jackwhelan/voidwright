@@ -1457,7 +1457,7 @@ export class VoidwrightApp {
     const p = snap.player;
     const health = p.hull + p.shield;
     // A lance burns without a pause, so it hums while it heats up.
-    const lance = p.weaponHeat > this.combatCue.heat && snap.stats.guns.some((g) => g.type === 'lance');
+    const lance = p.weaponHeat > this.combatCue.heat && snap.stats.guns?.some((g) => g.type === 'lance');
     const now = performance.now();
     if (this.combat.active && lance && now - this.combatCue.hum > 110) {
       this.audio.playLance(p.lanceFocus);

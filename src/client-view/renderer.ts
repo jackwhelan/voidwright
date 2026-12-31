@@ -91,7 +91,6 @@ const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
   carrier: [[16, -3], [16, 3], [9, 5], [6, 13], [-1, 9], [-6, 15], [-14, 11], [-10, 4], [-15, 0], [-10, -4], [-14, -11], [-6, -15], [-1, -9], [6, -13], [9, -5]],
 };
 
-/** Distance from the star to the furthest planet or asteroid. */
 /** Where each of several shots fired together starts, beside the middle of them. dx and dy are their direction. */
 function sideBySide(n: number, dx: number, dy: number, gap = 7): [number, number][] {
   const len = Math.hypot(dx, dy) || 1;
@@ -101,6 +100,7 @@ function sideBySide(n: number, dx: number, dy: number, gap = 7): [number, number
   });
 }
 
+/** Distance from the star to the furthest planet or asteroid. */
 function systemReach(snap: SimStateSnapshot): number {
   const { planets, asteroids } = snap.activeSystem;
   return Math.max(600, ...planets.map((pl) => pl.orbitRadius + 110), ...asteroids.map((a) => Math.hypot(a.x, a.y) + 40));
@@ -1831,7 +1831,7 @@ export class TacticalRenderer {
     ctx.save();
     ctx.lineWidth = 1 / zoom;
     ctx.strokeStyle = 'rgba(76, 201, 192, 0.22)';
-    for (const g of snap.stats.guns) {
+    for (const g of snap.stats.guns ?? []) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, g.range, 0, Math.PI * 2);
       ctx.stroke();

@@ -129,6 +129,19 @@ func TestMeasuredFightsWithSeveralGuns(t *testing.T) {
 	}
 }
 
+// Another weapon must never make a long fight longer.
+func TestAnotherWeaponNeverHurts(t *testing.T) {
+	for _, tc := range [][2]string{{"autocannon_t2", "missiles_t2"}, {"railgun_t1", "missiles_t1"}, {"weapon_t2", "missiles_t2"}, {"railgun_t3", "missiles_t3"}, {"weapon_t1", "missiles_t2"}, {"autocannon_t2", "railgun_t1"}} {
+		gun := tc[0]
+		one := clearTime(t, catalog.HullAegis, []string{gun}, 400, "sentinel", "warden", "mender", "scout", "scout")
+		for _, both := range [][]string{{gun, tc[1]}, {tc[1], gun}} {
+			if two := clearTime(t, catalog.HullAegis, both, 400, "sentinel", "warden", "mender", "scout", "scout"); two > one*1.05 {
+				t.Errorf("%v take %.0f s, and %s alone %.0f", both, two, gun, one)
+			}
+		}
+	}
+}
+
 // Pilots who dodge and fall back take about half as long again as these, who cannot die.
 func TestMeasuredNests(t *testing.T) {
 	for _, n := range []int{1, 2, 4} {

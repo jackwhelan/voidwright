@@ -59,12 +59,21 @@ func (s *Ship) mounted(slot ModuleSlot, does func(ModuleDef) float64) []ModuleDe
 // shareOf is how much of a part counts, by how many better ones of its kind there are.
 func shareOf(shares []float64, i int) float64 { return shares[min(i, len(shares)-1)] }
 
+// weaponRank decides which weapon counts most. Missiles rank lower than their damage, because a rack
+// runs empty: otherwise adding one would weaken a gun for the rest of a long fight.
+func weaponRank(m ModuleDef) float64 {
+	if m.Magazine > 0 {
+		return m.WeaponDps * Rules.Combat.Missile.RankShare
+	}
+	return m.WeaponDps
+}
+
 // Guns joins the weapons of each type into one, which fires them all at once. All weapons share one
-// ranking, whatever their type. The best of a type decides its range, rate and magazine, and the
+// ranking (weaponRank), whatever their type. The best of a type decides its range, rate and magazine, and the
 // type with the best weapon comes first.
 func (s *Ship) Guns() []Gun {
 	out := make([]Gun, 0, len(s.Mounts))
-	for i, m := range s.mounted(SlotWeapon, func(m ModuleDef) float64 { return m.WeaponDps }) {
+	for i, m := range s.mounted(SlotWeapon, weaponRank) {
 		at := slices.IndexFunc(out, func(g Gun) bool { return g.Type == m.WeaponType })
 		if at < 0 {
 			at = len(out)

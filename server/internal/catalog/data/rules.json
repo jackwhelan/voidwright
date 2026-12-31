@@ -175,7 +175,7 @@
     "pierce": { "autocannon": 0.1, "railgun": 1, "lance": 0.5, "missiles": 0.5 },
     "turretPierce": 0.5,
     "lance": { "focusSec": 2.5, "focusMult": 2, "width": 10 },
-    "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 5 },
+    "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 5, "rankShare": 0.4 },
     "droneStrafeShare": 0.45
   },
   "structure": {

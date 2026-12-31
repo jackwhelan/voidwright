@@ -657,7 +657,7 @@ type PlayerState struct {
 	ManualThrust     ManualThrust       `json:"manualThrust"`
 	DockedStationID  *string            `json:"dockedStationId"`
 	SelectedTargetID *string            `json:"selectedTargetId"`
-	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest
+	WeaponCooldown   float64            `json:"weaponCooldown"` // of the gun that fires quickest and has shots left
 	Aim              *AimState          `json:"aim"`
 	WeaponHeat       float64            `json:"weaponHeat"` // 0 to 1
 	Overheated       bool               `json:"overheated"`

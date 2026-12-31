@@ -51,6 +51,7 @@ There are four kinds, each in three tiers, and a fourth tier made with [Hive cor
 You can put a weapon in every [mount](ships.md#slots). They all fire together when you hold fire.
 
 - **Each one after the best adds less**: 25% of its damage for the second, 15% for the third and 10% for the fourth. Four equal weapons do 1.5 times the damage of one. Mixing kinds does not change that.
+- **The best is the one with the most damage.** Missile racks count for less there, because they run empty. A short-range weapon that is your best still leaves the others weak when you fight from further away.
 - **Weapons of one kind fire as one**, at the range and rate of the best of them. Missile racks also share one magazine.
 - **Weapons of different kinds** each keep their own range and rate. A thin circle shows each range. An autocannon beside a railgun covers both shields and hulls.
 - **They share one heat ring.** It fills at a rate between those of your weapons, mostly that of the strongest.

@@ -229,6 +229,7 @@ type GameRules struct {
 			BlastRadius float64 `json:"blastRadius"`
 			BlastShare  float64 `json:"blastShare"` // damage to drones near the one it hits
 			ReloadSec   float64 `json:"reloadSec"`  // to rebuild one missile
+			RankShare   float64 `json:"rankShare"`  // of its damage, when weapons are ranked
 		} `json:"missile"`
 		DroneStrafeShare float64 `json:"droneStrafeShare"`
 	} `json:"combat"`

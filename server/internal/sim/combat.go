@@ -111,10 +111,7 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 	p.Missiles = math.Min(stats.Magazine, p.Missiles+dt/r.Missile.ReloadSec)
 	byHand := p.Aim != nil && p.Aim.Firing
 	burning := byHand && !p.Overheated
-	var target *catalog.DroneEntity
-	if !byHand && !p.Overheated && p.WeaponHeat == 0 {
-		target = w.returnTargetLocked(ps, inst, stats.WeaponRange)
-	}
+	returning := !byHand && !p.Overheated && p.WeaponHeat == 0
 	quickest := math.Inf(1)
 	for _, g := range stats.Guns {
 		wait, interval := &ps.gunWait[slices.Index(catalog.WeaponTypes[:], g.Type)], g.FireInterval
@@ -143,17 +140,17 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 				} else {
 					p.LanceFocus = math.Max(0, p.LanceFocus-2*dt/r.Lance.FocusSec)
 				}
-			} else if target != nil && math.Hypot(target.X-p.X, target.Y-p.Y) <= g.Range {
-				if !lance {
+			} else if returning {
+				target := w.returnTargetLocked(ps, inst, g.Range)
+				if target != nil && lance {
+					w.lanceLocked(ps, inst, g, math.Atan2(target.Y-p.Y, target.X-p.X), dt*r.ReturnFireShare)
+				} else if target != nil {
 					*wait += interval / r.ReturnFireShare
 					w.shootLocked(ps, inst, g, interceptAngle(p.X, p.Y, target.X, target.Y, target.VX, target.VY, r.ShotSpeed[g.Type]))
-				} else {
-					w.lanceLocked(ps, inst, g, math.Atan2(target.Y-p.Y, target.X-p.X), dt*r.ReturnFireShare)
-					target = w.returnTargetLocked(ps, inst, stats.WeaponRange) // it may be gone now
 				}
 			}
 		}
-		if !lance && g.FireInterval < quickest {
+		if !lance && g.FireInterval < quickest && (g.Magazine == 0 || p.Missiles >= 1) {
 			quickest, p.WeaponCooldown = g.FireInterval, *wait
 		}
 	}

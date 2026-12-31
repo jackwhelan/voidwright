@@ -255,7 +255,8 @@ Runs differ a lot, so the change in growth is too small to be sure of. The hours
 | Guns of one type | Join into one, with the range, rate and magazine of the best | One shot to send and draw, however many guns |
 | Equal guns of different types | The one nearest the bow counts in full | Pilots can choose |
 | Heat | The average of all guns, weighed by their damage | With a plain average, three weak missile racks would nearly stop an autocannon from overheating |
-| Hive nests | The carrier's hull is 16,000 and 22,000, up from 11,000 and 15,000 | Keeps a nest at about 3 minutes for 3 pilots with four guns each |
+| Hive nests | The carrier's hull is 16,000 and 22,000, up from 11,000 and 15,000 | Keeps a nest at about 3 minutes for 3 pilots with four guns each. Real pilots take about half as long again as the ones measured below. |
+| Missile racks | Rank below other weapons when it is decided which one counts most: by 40% of their damage | They run empty. When they ranked first, adding one made long fights longer. |
 | Suggestions | One weapon and one laser first. Then more weapons of the same type for a ship that fights better than it mines, and lasers for others. | Few pilots want to compare every part |
 
 **Measured** by `TestMeasuredFights` and `TestMeasuredNests` in `fights_test.go`, on an Aegis with tier III guns. The pilot never dies and never tires, so compare the columns and not with real pilots:
