@@ -3,13 +3,13 @@ import { isMade, RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume, priceSale, pricePurchase } from '../sim-core/exchange';
 import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
-import { bindMoveEvents, moveButtonsHtml, warehouseSize, type MoveState } from './goods-move';
+import { bindMoveEvents, moveButtonsHtml, moveChooserHtml, warehouseSize, type AmountState } from './goods-move';
 import { icon } from './icons';
 import { GOODS_GROUPS } from './workshop-ui';
 
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
 
-function goodsRow(snap: SimStateSnapshot, res: ResourceDef, move: MoveState) {
+function goodsRow(snap: SimStateSnapshot, res: ResourceDef, move: AmountState) {
   const made = isMade(res);
   const quote = snap.activeMarketPrices[res.id] ?? { sellPrice: 0, buyPrice: 0, multiplier: 1 };
   const hold = snap.player.cargo[res.id] ?? 0;
@@ -36,14 +36,14 @@ function goodsRow(snap: SimStateSnapshot, res: ResourceDef, move: MoveState) {
     res,
     hold,
     stored,
-    actions: (place: string) => trade + moveButtonsHtml(snap, res.id, move, place),
+    actions: (place: string) => trade + moveButtonsHtml(snap, res.id, move) + moveChooserHtml(snap, res.id, move, place),
     pays: made ? '<span class="vw-mono-dim">Not bought</span>' : `${quote.sellPrice} cr <span class="${pct >= 0 ? 'vw-delta-up' : 'vw-delta-down'}">${pct >= 0 ? '+' : ''}${pct}%</span>`,
     charges: res.buyable ? `${quote.buyPrice} cr` : '',
   };
 }
 
 /** What the exchange pays and charges here, with the player's hold and warehouse. */
-export function renderMarketTabHtml(snap: SimStateSnapshot, move: MoveState): string {
+export function renderMarketTabHtml(snap: SimStateSnapshot, move: AmountState): string {
   const rows = RESOURCE_LIST.map((r) => goodsRow(snap, r, move));
   // Goods that players make are listed once you have some.
   const groups = GOODS_GROUPS.map(([group, label]) => ({
@@ -105,7 +105,7 @@ export function renderMarketTabHtml(snap: SimStateSnapshot, move: MoveState): st
 
 export function bindMarketTabEvents(
   container: HTMLElement,
-  move: MoveState,
+  move: AmountState,
   getSnap: () => SimStateSnapshot,
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
@@ -118,5 +118,5 @@ export function bindMarketTabEvents(
   on('#btn-sell-all', () => ({ type: 'SELL_CARGO' }));
   on('[data-sell-res]', (d) => ({ type: 'SELL_CARGO', resourceId: d.sellRes as ResourceId, from: d.sellFrom as 'hold' | 'warehouse' }));
   on('[data-buy-res]', (d) => ({ type: 'BUY_CARGO', resourceId: d.buyRes as ResourceId, units: Number(d.buyQty) }));
-  bindMoveEvents(container, move, getSnap, dispatch, rerender);
+  bindMoveEvents(container, move, true, getSnap, dispatch, rerender);
 }

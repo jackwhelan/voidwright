@@ -5,7 +5,7 @@ import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
 import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { moveButtonsHtml, type MoveState } from './goods-move';
+import { moveButtonsHtml, moveChooserHtml, type AmountState } from './goods-move';
 import { icon } from './icons';
 
 export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
@@ -146,15 +146,15 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
 }
 
 /** Finished goods, at a station without a market tab to load them from. */
-function storedHtml(snap: SimStateSnapshot, move: MoveState): string {
+function storedHtml(snap: SimStateSnapshot, move: AmountState): string {
   const stored = snap.warehouses[snap.currentSystemId] ?? {};
   const rows = RESOURCE_IDS.filter((id) => (stored[id] ?? 0) > 0)
-    .map((id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<div class="vw-btn-row">${moveButtonsHtml(snap, id, move, 'stored', false)}</div></div>`)
+    .map((id) => `<div class="vw-list-row">${goodsName(id, stored[id])}<div class="vw-btn-row">${moveButtonsHtml(snap, id, move, false)}</div></div>${moveChooserHtml(snap, id, move, 'stored', false)}`)
     .join('');
   return rows && `<div class="vw-card" data-testid="workshop-stored"><div class="vw-card-title">Your warehouse here</div>${rows}</div>`;
 }
 
-export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean, move: MoveState): string {
+export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState, hasMarket: boolean, move: AmountState): string {
   const offer = offerJob(snap, state.item, state.count);
   if (!offer) return '<p class="vw-muted-note">Dock at a station to make things.</p>';
   const res = RESOURCES[state.item];

@@ -2208,31 +2208,34 @@ body {
   min-height: 36px;
 }
 
-/* Choosing how many to store or load */
-.vw-move {
+/* Choosing how many to sell, store, load or unload */
+.vw-amount {
   flex: 1 1 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 230px;
 }
-.vw-move-amount,
-.vw-move-go {
+.vw-amount-field,
+.vw-amount-go {
   display: flex;
   gap: 6px;
 }
-.vw-move-amount .vw-btn {
+.vw-amount-field .vw-btn {
   flex: 0 0 44px;
   padding-inline: 0;
   min-height: 40px;
 }
-.vw-move-amount .vw-input {
+.vw-amount-field .vw-input {
   flex: 1 1 60px;
   text-align: center;
   font-size: 16px; /* smaller text makes iPhones zoom in */
 }
-.vw-move-go .vw-btn {
-  flex: 1 1 0;
+.vw-amount-go {
+  flex-wrap: wrap;
+}
+.vw-amount-go .vw-btn {
+  flex: 1 1 40%;
   min-height: 40px;
 }
 

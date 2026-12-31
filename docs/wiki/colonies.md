@@ -152,7 +152,7 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - Their turrets shoot at drones near the planet, so one in a dangerous system is a place to run to. What they destroy without your help leaves no wreck.
 - Nothing can attack or destroy them, and they stay the size they are.
 
-**They buy supplies.** Fly there with [supplies](#supplies) in your hold, open the planet and press **Sell**. You need not land.
+**They buy supplies.** Fly there with [supplies](#supplies) in your hold, open the planet and press **Sell**, or **Amount** to sell only some. You need not land.
 
 - A Settlement buys Life Support and Food. A Town also buys Consumer Goods.
 - They pay **120% of what a supply is worth**, falling to 90% as you sell more that day: about 250 cr down to 187 cr for a Life Support, and 306 cr down to 230 cr for Consumer Goods.
@@ -233,7 +233,7 @@ New colonies start with one Life Support, which lasts a Camp about 100 hours or 
 
 - **To get them,** make them, grow Food, or buy them from [a colony near the Core](#colonies-that-are-already-there).
 - **To have them sent,** see [deliveries](#deliveries).
-- **To bring supplies,** fly there with them in your hold, open the planet and press **Unload**. The card shows how long they last.
+- **To bring supplies,** fly there with them in your hold, open the planet and press **Unload**, or **Amount** to unload only some. The card shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
 - **Collect Ore** leaves about 50 hours of supplies behind.

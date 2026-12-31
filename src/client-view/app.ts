@@ -74,7 +74,7 @@ import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
-import { bindMoveEvents, newMoveState } from './goods-move';
+import { bindMoveEvents, newAmountState } from './goods-move';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -154,7 +154,7 @@ export class VoidwrightApp {
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
   private workshopState = newWorkshopState();
-  private moveState = newMoveState();
+  private moveState = newAmountState();
   private fitting = newFittingState();
   private mobileSheet: MobileSheetMode = null;
   private empireModalOpen = false;
@@ -3465,7 +3465,7 @@ export class VoidwrightApp {
     } else if (this.stationTab === 'workshop') {
       content.innerHTML = renderWorkshopHtml(snap, this.workshopState, docked.hasMarket, this.moveState);
       bindWorkshopEvents(content, this.workshopState, (cmd) => this.dispatch(cmd), redraw);
-      bindMoveEvents(content, this.moveState, getSnap, (cmd) => this.dispatch(cmd), redraw);
+      bindMoveEvents(content, this.moveState, docked.hasMarket, getSnap, (cmd) => this.dispatch(cmd), redraw);
       refocus();
       restoreInputs();
     } else if (this.stationTab === 'fitting') {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMove, newMoveState } from '../src/client-view/goods-move';
+import { getStationChoice, newAmountState } from '../src/client-view/goods-move';
 import { renderMarketTabHtml } from '../src/client-view/market-ui';
 import { offerJob, renderWorkshopHtml } from '../src/client-view/workshop-ui';
 import { MODULES, RESOURCES } from '../src/sim-core/catalog';
@@ -59,13 +59,13 @@ describe('workshop', () => {
 
   it('draws the tab, and lists made goods in the market once you have some', () => {
     const none = docked({}, []);
-    expect(renderWorkshopHtml(none, { item: 'plate', count: 1 }, true, newMoveState())).toContain('Research Basic Refining first');
-    expect(renderMarketTabHtml(none, newMoveState())).not.toContain('Ferrite Plate');
+    expect(renderWorkshopHtml(none, { item: 'plate', count: 1 }, true, newAmountState())).toContain('Research Basic Refining first');
+    expect(renderMarketTabHtml(none, newAmountState())).not.toContain('Ferrite Plate');
     const some = docked({ plate: 2, packed_kestrel: 1 }, ALL);
-    expect(renderMarketTabHtml(some, newMoveState())).toContain('Ferrite Plate');
-    expect(renderMarketTabHtml({ ...some, allowanceMax: 12_000, allowancePerHour: 3_000 }, newMoveState())).toContain('up to 12,000 cr from you, refilling by 3,000 cr an hour');
-    expect(renderMarketTabHtml(some, newMoveState())).not.toContain('data-sell-res="plate"');
-    expect(renderWorkshopHtml(some, { item: 'plate', count: 1 }, true, newMoveState())).toContain('data-unpack="packed_kestrel"');
+    expect(renderMarketTabHtml(some, newAmountState())).toContain('Ferrite Plate');
+    expect(renderMarketTabHtml({ ...some, allowanceMax: 12_000, allowancePerHour: 3_000 }, newAmountState())).toContain('up to 12,000 cr from you, refilling by 3,000 cr an hour');
+    expect(renderMarketTabHtml(some, newAmountState())).not.toContain('data-sell-res="plate"');
+    expect(renderWorkshopHtml(some, { item: 'plate', count: 1 }, true, newAmountState())).toContain('data-unpack="packed_kestrel"');
   });
 });
 
@@ -73,18 +73,21 @@ describe('moving goods between hold and warehouse', () => {
   it('takes any whole amount that is there and fits', () => {
     const base = docked({ ferrite: 7 }, []);
     const snap = { ...base, warehouses: { [base.currentSystemId]: { ferrite: 40 } } };
-    expect(describeMove(snap, 'ferrite', '3')).toMatchObject({ store: { label: 'Store 3', ok: true }, load: { label: 'Load 3', ok: true } });
-    expect(describeMove(snap, 'ferrite', '8')).toMatchObject({ store: { ok: false }, load: { ok: true } });
-    for (const bad of ['', '0', '-2', '1.5']) expect(describeMove(snap, 'ferrite', bad)).toMatchObject({ store: { ok: false }, load: { ok: false } });
-    const full = { ...snap, cargoUsed: snap.stats.cargoCapacity };
-    expect(describeMove(full, 'ferrite', '1').load.ok).toBe(false);
+    const most = (of: SimStateSnapshot, hasMarket = true) => Object.fromEntries(getStationChoice(of, 'ferrite', hasMarket).actions.map((a) => [a.id, a.most]));
+    expect(most(snap)).toEqual({ sell: 7, 'sell-stored': 40, store: 7, load: 40 });
+    expect(most({ ...snap, cargoUsed: snap.stats.cargoCapacity, exchangeAllowance: 0 })).toEqual({ sell: 0, 'sell-stored': 0, store: 7, load: 0 });
+    expect(most(snap, false)).toEqual({ load: 40 });
+    const html = (amount: string) => renderMarketTabHtml(snap, { open: 'ferrite', amount });
+    expect(html('8')).toContain('data-amount-go="store" disabled');
+    expect(html('8')).not.toContain('data-amount-go="load" disabled');
+    for (const bad of ['', '0', '-2', '1.5']) expect(html(bad)).toContain('data-amount-go="load" disabled');
   });
   it('offers the amount only for the good that was picked', () => {
     const snap = docked({ ferrite: 7, silicate: 2 }, []);
-    expect(renderMarketTabHtml(snap, newMoveState())).not.toContain('data-move-panel');
-    const html = renderMarketTabHtml(snap, { resourceId: 'ferrite', amount: '5' });
-    expect(html).toContain('data-move-panel="ferrite"');
-    expect(html).not.toContain('data-move-panel="silicate"');
+    expect(renderMarketTabHtml(snap, newAmountState())).not.toContain('data-amount-panel');
+    const html = renderMarketTabHtml(snap, { open: 'ferrite', amount: '5' });
+    expect(html).toContain('data-amount-panel="ferrite"');
+    expect(html).not.toContain('data-amount-panel="silicate"');
     expect(html).toContain('Store 5');
   });
 });
