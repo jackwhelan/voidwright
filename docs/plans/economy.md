@@ -110,7 +110,7 @@ Manufacturing runs as timed jobs at a refinery or factory. A player can start wi
 ## 5. Things get used up
 
 - **Ships lost without insurance** are already gone for good. Insurance should pay part of the value in credits, not hand back a free ship, so every loss creates a sale.
-- **Wear.** Modules lose condition with use, down to 70% performance at worst. Maintenance parts restore them. Modules never break outright.
+- **Modules never wear out.** That was planned once, and [dropped](wear-and-wards.md#no-wear-on-ships).
 - **AI ships** each need 1 maintenance part every 4 hours of work.
 - **Colonies** consume life support and other goods. See [colonisation](colonisation.md).
 - **Stations** outside the Core use [coolant](ledger.md#running-costs) to keep shields and turrets running.
