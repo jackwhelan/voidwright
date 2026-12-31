@@ -19,6 +19,7 @@ import (
 const (
 	slowEvery    = 5             // frames between checks of what changes rarely
 	bookEvery    = 4 * slowEvery // the same for other pilots' market orders, as the book can be long
+	farEvery     = 5 * bookEvery // the same for outposts in other systems
 	peerMinGap   = 2             // frames between two updates of one ship
 	peerMaxDrift = 1.0
 	peerMaxTurn  = 0.06
@@ -33,7 +34,8 @@ type Feed struct {
 	commands int
 	trades   int
 	pulse    bool
-	sent     map[string][]byte // field path -> JSON
+	sent     map[string][]byte            // field path -> JSON
+	outposts map[string]map[string][]byte // outpost ID -> field -> JSON
 }
 
 // Reset makes the next frame complete, for a client that missed one.
@@ -95,6 +97,7 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 	full := f.sys != sf || f.frame != w.frameNo-1
 	if full {
 		f.sent = make(map[string][]byte)
+		f.outposts = make(map[string]map[string][]byte)
 	}
 
 	out := make([]byte, 0, 1024+len(sf.delta))
@@ -136,8 +139,89 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 			out = appendChanged(out, start, f.sent, "fleetShips", w.enc.encode(&ps.FleetShips))
 		}
 	}
+	out = append(out, '}')
+	out = w.appendOutposts(out, f, ps, full || f.commands != ps.commands)
 	f.sys, f.frame, f.commands, f.pulse = sf, w.frameNo, ps.commands, ps.ScanPulse != nil
-	return append(out, "}}"...)
+	return append(out, '}')
+}
+
+// appendOutposts adds the fields of each outpost that changed, and the IDs of those that are gone. Their numbers move all the time, so those out of sight are sent less often.
+func (w *World) appendOutposts(out []byte, f *Feed, ps *PlayerSession, all bool) []byte {
+	turn := w.frameNo + int64(hashShipID(ps.ID))
+	if !all && turn%bookEvery != 0 {
+		return out
+	}
+	var set, gone []byte
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		sent := f.outposts[op.ID]
+		if !all && sent != nil && op.SystemID != ps.CurrentSystemID && turn%farEvery != 0 {
+			continue
+		}
+		if sent == nil {
+			sent = make(map[string][]byte)
+			f.outposts[op.ID] = sent
+		}
+		view := outpostView(op)
+		item := w.enc.appendItem(w.item[:0], sent, op.ID, &view)
+		w.item = item
+		if len(item) > 0 {
+			set = append(comma(set), item...)
+		}
+	}
+	for id := range f.outposts {
+		if ps.outpost(id) == nil {
+			delete(f.outposts, id)
+			gone = append(comma(gone), encode(id)...)
+		}
+	}
+	if len(set)+len(gone) == 0 {
+		return out
+	}
+	return append(appendLists(append(out, `,"outposts":{`...), list{"set", set}, list{"gone", gone}), '}')
+}
+
+func outpostViews(ps *PlayerSession) []catalog.OutpostState {
+	out := make([]catalog.OutpostState, len(ps.Outposts))
+	for i := range out {
+		out[i] = outpostView(&ps.Outposts[i])
+	}
+	return out
+}
+
+// outpostView is an outpost with its numbers rounded to what anyone can see, and without its bookkeeping.
+func outpostView(op *catalog.OutpostState) catalog.OutpostState {
+	v := *op
+	v.ExtractAccumPrimary, v.ExtractAccumSecondary, v.TaxPoolCredits = 0, 0, 0
+	v.Population, v.FuelStock, v.Morale = roundTo(v.Population, 10), roundTo(v.FuelStock, 10), roundTo(v.Morale, 10)
+	v.BoostSec, v.NextEventSec = math.Ceil(v.BoostSec/60)*60, math.Ceil(v.NextEventSec/60)*60
+	if v.Event != nil {
+		ev := *v.Event
+		ev.SecLeft = math.Ceil(ev.SecLeft/60) * 60
+		v.Event = &ev
+	}
+	return v
+}
+
+// appendItem writes an object with the ID and the changed fields of the struct v points to, or
+// nothing if none changed. A field that JSON leaves out now becomes null.
+func (e *encoder) appendItem(item []byte, sent map[string][]byte, id string, v any) []byte {
+	item = append(item, '{')
+	for _, fd := range e.fields(v) {
+		if fd.name == "id" {
+			continue
+		}
+		if val := e.field(v, fd); val != nil {
+			item = appendChanged(item, 1, sent, fd.name, val)
+		} else if _, had := sent[fd.name]; had {
+			delete(sent, fd.name)
+			item = appendField(item, 1, fd.name, []byte("null"))
+		}
+	}
+	if len(item) == 1 {
+		return item[:0]
+	}
+	return append(appendField(item, 1, "id", encode(id)), '}')
 }
 
 // encodeOrdersLocked writes the orders a pilot sees: all those here, and their own elsewhere.
@@ -195,7 +279,7 @@ func nextItem(list []byte) []byte {
 // notOwn are fields that never belong to one player, or that EncodeFrame adds in another way.
 var notOwn = map[string]bool{
 	"simTime": true, "activeSystem": true, "activeMarketPrices": true, "player": true, "multiplayer": true,
-	"multiplayer.sharedStructures": true, "multiplayer.marketOrders": true,
+	"outposts": true, "multiplayer.sharedStructures": true, "multiplayer.marketOrders": true,
 	"multiplayer.onlineCount": true, "multiplayer.peers": true, "multiplayer.discoveries": true,
 	"multiplayer.contracts": true, "multiplayer.marketHistory": true, "multiplayer.chat": true,
 }
@@ -257,24 +341,9 @@ func (sf *systemFeed) appendDrones(out []byte, enc *encoder, drones []catalog.Dr
 			sent = make(map[string][]byte)
 			sf.drones[dr.ID] = sent
 		}
-		item := append(sf.item[:0], '{')
-		for _, fd := range enc.fields(&dr) {
-			if fd.name == "id" {
-				continue
-			}
-			if val := enc.field(&dr, fd); val != nil {
-				item = appendChanged(item, 1, sent, fd.name, val)
-			} else if _, had := sent[fd.name]; had {
-				delete(sent, fd.name)
-				item = appendField(item, 1, fd.name, []byte("null"))
-			}
+		if sf.item = enc.appendItem(sf.item[:0], sent, dr.ID, &dr); len(sf.item) > 0 {
+			set = append(comma(set), sf.item...)
 		}
-		sf.item = item
-		if len(item) == 1 {
-			continue
-		}
-		item = appendField(item, 1, "id", encode(dr.ID))
-		set = append(append(comma(set), item...), '}')
 	}
 	for id := range sf.drones {
 		if !seen[id] {

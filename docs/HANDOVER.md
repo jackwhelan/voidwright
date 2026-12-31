@@ -16,7 +16,7 @@ Whoever finishes or starts a piece of work updates this page in the same pull re
 
 ## Where the game stands
 
-Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phases 5A, 6, 7 and 8 are planned in depth, and otherwise not started.
+Built: phases 0 to 4, 4A, 4B and 4C, and steps 1 and 2 of phase 5, production. So players can already make tier III gear, the Aegis and the Meridian. Account deletion and chat reporting are built too. Phase 6, living colonies, has begun. Phases 5A, 7 and 8 are planned in depth.
 
 The website is public at https://voidwright.jackwhelan.dev. Nobody recorded which version the live server runs. The server, website and app must be updated together, as [the deployment guide](DEPLOYMENT.md#updating) explains.
 
@@ -28,6 +28,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. |
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | Next is [step 3](plans/shipyard.md#steps), parts that show on the ship. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Step 1, groundwork, is built. | Steps 2 to 10. The next is the NPC owner. |
 
 ## What comes next
 

@@ -207,7 +207,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		CurrentSystemID: ps.CurrentSystemID, Player: ps.Player,
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
 		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
-		Outposts: ps.Outposts, Structures: ownStructs,
+		Outposts: outpostViews(ps), Structures: ownStructs,
 		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
@@ -567,6 +567,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: catalog.Rules.Outpost.BaseStorage,
 				})
 				planet.InitOutpost(&ps.Outposts[len(ps.Outposts)-1], w.planetLocked(pl.ID).profile)
+				w.settleLocked(pl.ID, ps)
 				ps.MilestonesFlags["m7"] = true
 				w.recordLedger(context.Background(), "deploy_outpost", []store.LedgerEntry{
 					{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},

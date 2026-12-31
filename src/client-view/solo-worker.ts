@@ -86,6 +86,8 @@ async function play(seed: number, base: string, startAgain: boolean): Promise<vo
   const db = await openDb();
   let writing: Promise<void> = Promise.resolve();
   let warned = false;
+  // What could not be written goes with the next write, as the rules will not hand it over again.
+  let unwritten: Answer['save'] = {};
   let finish = (): void => {};
   const finished = new Promise<void>((resolve) => (finish = resolve));
 
@@ -93,10 +95,13 @@ async function play(seed: number, base: string, startAgain: boolean): Promise<vo
   const deliver = (a: Answer): void => {
     if (a.error) throw new SaveError(a.error);
     for (const text of a.send) post({ type: 'message', text });
-    const entries = Object.entries(a.save);
-    if (entries.length === 0) return;
+    if (Object.keys(a.save).length === 0) return;
     writing = writing
-      .then(() => writeSave(db, (t) => entries.forEach(([k, v]) => (v === null ? t.delete(k) : t.put(v, k)))))
+      .then(async () => {
+        unwritten = { ...unwritten, ...a.save };
+        await writeSave(db, (t) => Object.entries(unwritten).forEach(([k, v]) => (v === null ? t.delete(k) : t.put(v, k))));
+        unwritten = {};
+      })
       .catch(() => {
         if (!warned) post({ type: 'warning', message: 'Your progress cannot be saved. This device may be out of space.' });
         warned = true;

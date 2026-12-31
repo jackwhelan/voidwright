@@ -79,6 +79,7 @@ type statement struct {
 func deletePlayerStatements(id, callsign string) []statement {
 	return []statement{
 		{`DELETE FROM players WHERE id = $1`, []any{id}},
+		{`DELETE FROM player_parts WHERE owner_id = $1`, []any{id}},
 		{`DELETE FROM chat_messages WHERE from_player_id = $1`, []any{id}},
 		{`DELETE FROM chat_reports WHERE reported_id = $1`, []any{id}},
 		// The report's own ID keeps it unique once the reporter is gone.
@@ -94,17 +95,7 @@ func deletePlayerStatements(id, callsign string) []statement {
 }
 
 func (s *SQLiteStore) DeletePlayer(ctx context.Context, id, callsign string) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	for _, st := range deletePlayerStatements(id, callsign) {
-		if _, err := tx.ExecContext(ctx, st.sql, st.args...); err != nil {
-			return err
-		}
-	}
-	return tx.Commit()
+	return s.runAll(ctx, deletePlayerStatements(id, callsign))
 }
 
 func (s *SQLiteStore) SaveChatReport(ctx context.Context, r ChatReport) error {
@@ -136,17 +127,7 @@ func (s *SQLiteStore) PruneChat(ctx context.Context, beforeMs int64) error {
 }
 
 func (s *PostgresStore) DeletePlayer(ctx context.Context, id, callsign string) error {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	for _, st := range deletePlayerStatements(id, callsign) {
-		if _, err := tx.Exec(ctx, st.sql, st.args...); err != nil {
-			return err
-		}
-	}
-	return tx.Commit(ctx)
+	return s.runAll(ctx, deletePlayerStatements(id, callsign))
 }
 
 func (s *PostgresStore) SaveChatReport(ctx context.Context, r ChatReport) error {
@@ -195,6 +176,9 @@ func (q *Queue) DeletePlayerSoon(ctx context.Context, id, callsign string) <-cha
 	ctx = context.WithoutCancel(ctx)
 	result := make(chan error, 1)
 	q.add("account deletion", func() error {
+		q.mu.Lock()
+		delete(q.unsaved, id)
+		q.mu.Unlock()
 		err := q.Store.DeletePlayer(ctx, id, callsign)
 		result <- err
 		return err

@@ -71,7 +71,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 
 #### Planets
 Hexes are numbered row by row. Ground the player has not seen is never sent.
-- `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server then sends `surface` after every change to it.
+- `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server answers with `surface`, and then sends `surface_change` after every change to it. Send it again to get the whole `surface` once more.
 - `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over sector 0–2. The ship must be near the planet, unless its owner has researched Survey Probes.
 - `START_EXPEDITION { planetId, hex }`, `MOVE_ROVER { hex }` (one step), `END_EXPEDITION` (keeps the haul only at the landing hex)
 - `RESOLVE_SITE { choice }`: `-1` leaves the site alone. For a vault, `0` enters it.
@@ -134,7 +134,8 @@ Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`
   - A structure with a new relay has `relayRangeLY`. Without it, the relay is from before the limit and links at any distance.
 - `snapshot`: `{ tick, serverTimeMs, snapshot }` (includes `snapshot.multiplayer`). Only for clients that connected without `d=1`
 - `delta`: what changed since the last one (see [Deltas](#deltas))
-- `surface`: the open planet as this player knows it: `{ planetId, width, height, known, tiles, features, passes, epoch, settlements }`
+- `surface`: the open planet as this player knows it: `{ planetId, width, height, known, tiles, features, passes, epoch, settlements, rev }`
+- `surface_change`: `{ planetId, rev, hexes, passes, epoch, settlements }` turns the open planet with one `rev` less into the next. `hexes` has only those that changed, as `{ hex, known, tile, feature }`, and one without `feature` has none now. If `rev` does not follow, a message was missed: ask with `VIEW_PLANET`.
 - `event`: `{ id, category, message, ts }` (e.g., global first-chart discovery broadcast)
 - `chat`: `{ id, channel, systemId, fromPlayerId, fromCallsign, text, ts }`
 - `query_result`: `{ topic, data }`
@@ -154,6 +155,7 @@ Clients that connect with `d=1` keep their own copy of the snapshot from `welcom
 - First move the copy forward by the change in `simTime`: planets by `orbitSpeed`, and other ships and shots by `vx` and `vy`. The server does the same sum and only sends a correction when the result is off.
 - `sys.peers` has `join: [[motion, info]]`, `move: [motion]` and `gone: [number]`. `motion` is `[number, x, y, vx, vy, angle, shield, hull]`, and the number stands for that ship while it is in the system. The list includes the player's own ship.
 - `sys.drones` has `set`, with the `id` and changed fields of each drone (`null` removes a field), and `gone` with IDs.
+- `outposts`, beside `own`, has `set` and `gone` in the same way, for the player's outposts and colonies. Their numbers are rounded, and sent once a second in the player's system, every 5 seconds elsewhere, and at once after a command.
 - `sys.shots` has `set`, with new or corrected shots, and `gone` with IDs.
 - `full: true` replaces all of the copy except `knownStars` and `clusters`. It comes first, after a jump, and when the client missed a message.
 

@@ -1,6 +1,7 @@
 import { getAutomatedShipVisibleSystemId } from '../sim-core/empire';
 import { generateGalaxy, MAP_VERSION, starList } from '../sim-core/galaxy';
 import { LANDMARKS } from '../sim-core/landmarks';
+import { applySurfaceChange, type SurfaceChange } from '../sim-core/expedition';
 import { landmarksIn } from '../sim-core/queries';
 import { newGameSnapshot } from '../sim-core/new-game';
 import { shipsFromModules } from '../sim-core/ships';
@@ -9,6 +10,7 @@ import type {
   ClusterSummary,
   DroneEntity,
   MultiplayerCommand,
+  OutpostState,
   ProjectileEntity,
   RemotePeerState,
   SimCommand,
@@ -250,6 +252,18 @@ export interface WireDelta {
     shots: { set?: ProjectileEntity[]; gone?: string[] };
   };
   own: Tree;
+  /** The player's outposts, like drones. */
+  outposts?: { set?: (Partial<OutpostState> & { id: string })[]; gone?: string[] };
+}
+
+/** Adds changed fields to the entities they belong to. A field that is null goes. */
+function mergeById<T extends { id: string }>(into: Map<string, T>, change: { set?: (Partial<T> & { id: string })[]; gone?: string[] }): void {
+  for (const item of change.set ?? []) {
+    const merged = { ...into.get(item.id), ...item } as T;
+    for (const [key, value] of Object.entries(item)) if (value === null) delete merged[key as keyof T];
+    into.set(item.id, merged);
+  }
+  for (const id of change.gone ?? []) into.delete(id);
 }
 
 /** Keeps a snapshot up to date from the changes the server sends. */
@@ -258,6 +272,7 @@ export class SnapshotMirror {
   private peers = new Map<number, RemotePeerState>();
   private drones = new Map<string, DroneEntity>();
   private shots = new Map<string, ProjectileEntity>();
+  private outposts = new Map<string, OutpostState>();
 
   constructor(welcome: Tree) {
     this.tree = welcome;
@@ -281,7 +296,7 @@ export class SnapshotMirror {
       }
     }
 
-    if (delta.full) for (const list of [this.peers, this.drones, this.shots]) list.clear();
+    if (delta.full) for (const list of [this.peers, this.drones, this.shots, this.outposts]) list.clear();
     for (const s of this.shots.values()) s.life -= dt;
     for (const p of [...this.peers.values(), ...this.shots.values()]) {
       p.x += p.vx * dt;
@@ -297,12 +312,11 @@ export class SnapshotMirror {
     groups.multiplayer.peers = [...this.peers.values()].filter((p) => p.playerId !== groups.multiplayer.playerId);
 
     const { drones, shots } = delta.sys;
-    for (const change of drones.set ?? []) {
-      const drone = { ...this.drones.get(change.id), ...change } as DroneEntity;
-      for (const [key, value] of Object.entries(change)) if (value === null) delete drone[key as keyof DroneEntity];
-      this.drones.set(change.id, drone);
+    mergeById(this.drones, drones);
+    if (delta.outposts || delta.full) {
+      mergeById(this.outposts, delta.outposts ?? {});
+      next.outposts = [...this.outposts.values()];
     }
-    for (const id of drones.gone ?? []) this.drones.delete(id);
     for (const shot of shots.set ?? []) this.shots.set(shot.id, shot);
     for (const id of shots.gone ?? []) this.shots.delete(id);
     groups.activeSystem.drones = [...this.drones.values()];
@@ -460,6 +474,11 @@ export class RemoteWsTransport implements SimTransport {
             this.applyIncomingSnapshot(this.mirror.apply(env.payload as unknown as WireDelta));
           } else if (env.type === 'surface') {
             this.surface = env.payload as unknown as SimStateSnapshot['surface'];
+          } else if (env.type === 'surface_change') {
+            const next = applySurfaceChange(this.surface, env.payload as unknown as SurfaceChange);
+            if (next) this.surface = next;
+            // One went missing, so ask for the whole planet again.
+            else if (this.viewedPlanetId) this.dispatch({ type: 'VIEW_PLANET', planetId: this.viewedPlanetId });
           } else if (env.type === 'pong') {
             const sent = Number(env.payload?.clientTimeMs ?? 0);
             if (sent > 0) this.rttMs = Math.max(0, Date.now() - sent);

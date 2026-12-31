@@ -95,6 +95,7 @@ func TestOldOutpostsKeepTheirOre(t *testing.T) {
 				continue
 			}
 			w.players["worker"].Outposts = []catalog.OutpostState{{PlanetID: pl.ID, PrimaryResource: catalog.ResourceAetherite, SecondaryResource: catalog.ResourceHelion3}}
+			w.settleLocked(pl.ID, w.players["worker"])
 			if got := w.planetLocked(pl.ID).body.PrimaryResource; got != catalog.ResourceAetherite {
 				t.Fatalf("ground turned to %s", got)
 			}

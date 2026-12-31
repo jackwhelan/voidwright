@@ -57,6 +57,32 @@ export interface SurfaceView {
   passes: string[];
   epoch: number;
   settlements: SurfaceSettlement[];
+  rev: number;
+}
+
+/** What turns one SurfaceView into the next. */
+export interface SurfaceChange {
+  planetId: string;
+  rev: number;
+  hexes: { hex: number; known: string; tile: string; feature?: SurfaceView['features'][string] }[];
+  passes: string[];
+  epoch: number;
+  settlements: SurfaceSettlement[];
+}
+
+/** Null if the change does not follow on from this view. */
+export function applySurfaceChange(view: SurfaceView | null | undefined, c: SurfaceChange): SurfaceView | null {
+  if (view?.planetId !== c.planetId || view.rev !== c.rev - 1) return null;
+  const known = view.known.split('');
+  const tiles = view.tiles.split('');
+  const features = { ...view.features };
+  for (const h of c.hexes) {
+    known[h.hex] = h.known;
+    tiles[h.hex] = h.tile;
+    if (h.feature) features[h.hex] = h.feature;
+    else delete features[h.hex];
+  }
+  return { ...view, rev: c.rev, known: known.join(''), tiles: tiles.join(''), features, passes: c.passes, epoch: c.epoch, settlements: c.settlements };
 }
 
 export const moraleMult = (op: OutpostState) =>

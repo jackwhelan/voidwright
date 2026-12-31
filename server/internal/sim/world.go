@@ -57,11 +57,16 @@ type PlayerSession struct {
 	LingerLeft        float64 // seconds a disconnected ship remains in the world
 	BoardDay          int64   // which day's bounties BoardKills counts for
 	BoardKills        []int
-	FoundNests        map[string]bool // IDs of nests they know of
-	commands          int             // counts orders, whose results are sent without delay
-	trades            int             // counts market orders placed or cancelled
-	chatFreeAt        float64         // simTime by which their messages so far are paid for
-	reportFreeAt      float64         // the same for reports of messages
+	FoundNests        map[string]bool      // IDs of nests they know of
+	savedParts        map[partKey]uint64   // hash of each row as last saved
+	touchedGround     map[string]bool      // planets whose record may have changed since
+	macroAt           float64              // simTime up to which stepPilotMacroLocked has run
+	macroDue          float64              // simTime at which it runs next
+	sentSurface       *catalog.SurfaceView // the planet they have open, as last sent
+	commands          int                  // counts orders, whose results are sent without delay
+	trades            int                  // counts market orders placed or cancelled
+	chatFreeAt        float64              // simTime by which their messages so far are paid for
+	reportFreeAt      float64              // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64   // until when an operator keeps them out of chat
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
@@ -104,6 +109,7 @@ type World struct {
 	clusters         []catalog.ClusterSummary
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
+	settlers         map[string][]*PlayerSession // planet ID -> who has an outpost on it
 	markets          map[string]map[catalog.ResourceID]float64
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
 	discoveries      map[string]catalog.SystemDiscovery
@@ -119,6 +125,7 @@ type World struct {
 	sysFeeds         map[string]*systemFeed // systems someone is watching
 	shared           map[string][]byte      // what several players get in this frame, by system or station
 	list             []byte                 // room to write a list
+	item             []byte                 // room to write one item of a list
 	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64
@@ -154,6 +161,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
 		players:          make(map[string]*PlayerSession),
+		settlers:         make(map[string][]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
 		planets:          make(map[string]*planetData),
 		openedVaults:     make(map[string]bool),
@@ -279,6 +287,10 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	parts, err := w.loadPartsLocked(ctx)
+	if err != nil {
+		return err
+	}
 	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
@@ -290,7 +302,6 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				continue
 			} else {
 				ps.CurrentSystemID = saved.CurrentSystemID
-				savedAt[r.ID] = saved.SavedAtMs
 				ps.Player = saved.Player
 				if ps.Player.Cargo == nil {
 					ps.Player.Cargo = make(map[catalog.ResourceID]int)
@@ -303,18 +314,26 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if saved.Charted != nil {
 					ps.Charted = saved.Charted
 				}
-				if saved.Outposts != nil {
+				if saved.Outposts != nil { // from before they had rows of their own
 					ps.Outposts = saved.Outposts
 				}
+				if saved.PlanetRecords != nil {
+					ps.PlanetRecords = saved.PlanetRecords
+					for id := range ps.PlanetRecords {
+						ps.touchedGround[id] = true
+					}
+				}
+				if err := ps.addPartsLocked(parts[r.ID]); err != nil {
+					slog.Error("a player's save cannot be read, so they cannot join until it is repaired", "player", r.ID, "err", err)
+					continue
+				}
+				savedAt[r.ID] = saved.SavedAtMs
 				for i := range ps.Outposts {
 					if op := &ps.Outposts[i]; op.BuildPercent == 0 { // from before planets had surfaces
 						if d := w.planetLocked(op.PlanetID); d != nil {
 							planet.InitOutpost(op, d.profile)
 						}
 					}
-				}
-				if saved.PlanetRecords != nil {
-					ps.PlanetRecords = saved.PlanetRecords
 				}
 				ps.Expedition = saved.Expedition
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
@@ -367,6 +386,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		}
 		w.ensureSystem(ps.CurrentSystemID)
 		w.players[ps.ID] = ps
+		for i := range ps.Outposts {
+			w.settleLocked(ps.Outposts[i].PlanetID, ps)
+		}
 	}
 	for id, ms := range savedAt {
 		w.catchUpTimersLocked(w.players[id], ms)
@@ -381,7 +403,7 @@ type persistedPlayerState struct {
 	Charted           map[string]bool                       `json:"charted"`
 	AllCharted        bool                                  `json:"allCharted,omitempty"`
 	InstantJump       bool                                  `json:"instantJump,omitempty"`
-	Outposts          []catalog.OutpostState                `json:"outposts"`
+	Outposts          []catalog.OutpostState                `json:"outposts,omitempty"` // only in saves from before PlayerPart
 	FleetShips        []catalog.AutomatedShip               `json:"fleetShips"`
 	UnlockedResearch  []catalog.ResearchID                  `json:"unlockedResearch"`
 	ResearchQueue     []catalog.ResearchJob                 `json:"researchQueue"` // nil in saves from before research took time
@@ -397,7 +419,7 @@ type persistedPlayerState struct {
 	UpkeepAccum       float64                               `json:"upkeepAccum,omitempty"`
 	FleetUnpaid       bool                                  `json:"fleetUnpaid,omitempty"`
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
-	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"`
+	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
@@ -449,6 +471,10 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		NextOutpostID:     1,
 		NextFleetID:       1,
 		PlanetRecords:     make(map[string]*catalog.PlanetRecord),
+		savedParts:        make(map[partKey]uint64),
+		touchedGround:     make(map[string]bool),
+		macroAt:           w.simTime,
+		macroDue:          w.simTime + float64(hashShipID(id)%macroTurns+1)/macroTurns,
 		Warehouses:        make(map[string]map[catalog.ResourceID]int),
 		ExchangeAllowance: allowance,
 	}
@@ -602,7 +628,6 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Charted:           ps.Charted,
 		AllCharted:        ps.AllCharted,
 		InstantJump:       ps.InstantJump,
-		Outposts:          ps.Outposts,
 		FleetShips:        ps.FleetShips,
 		UnlockedResearch:  ps.UnlockedResearch,
 		ResearchQueue:     ps.ResearchQueue,
@@ -618,7 +643,6 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		UpkeepAccum:       ps.UpkeepAccum,
 		FleetUnpaid:       ps.FleetUnpaid,
 		OfflineSec:        ps.OfflineSec,
-		PlanetRecords:     ps.PlanetRecords,
 		Expedition:        ps.Expedition,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
@@ -646,7 +670,7 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 		return
 	}
 	// A save that fails is tried again with the next flush, also if it fails in the queue.
-	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
+	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli(), ps.changedPartsLocked()...))
 }
 
 func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
@@ -996,11 +1020,20 @@ func (w *World) Step(dt float64) {
 	if w.macroAccum >= 1.0 {
 		mdt := w.macroAccum
 		w.macroAccum = 0
-		w.stepMacroLocked(mdt)
+		w.stepMarketsLocked(mdt)
 		w.refillBeltsLocked(activeMiningBySys)
 		w.expireCallsLocked(mdt)
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
+	}
+
+	most, perHour := w.allowanceLocked()
+	for _, ps := range w.players {
+		if w.simTime >= ps.macroDue {
+			w.stepPilotMacroLocked(ps, w.simTime-ps.macroAt, most, perHour)
+			ps.macroAt = w.simTime
+			ps.macroDue = math.Max(ps.macroDue+1, w.simTime) // late steps are not made up one by one
+		}
 	}
 
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {
@@ -1146,22 +1179,35 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 	}
 }
 
-// stepMacroLocked runs in the same order as solo's stepEmpireMacro: outposts, then
-// markets, then fleets.
+// macroTurns is how many turns players take within a second at stepPilotMacroLocked, so that a
+// server full of colonies has a little work in every step instead of all of it in one.
+const macroTurns = 20
+
+// stepMacroLocked does the slow part of the game for everyone at once.
 func (w *World) stepMacroLocked(dt float64) {
 	most, perHour := w.allowanceLocked()
-	working := make(map[string]bool, len(w.players))
-	for id, ps := range w.players {
-		ps.ExchangeAllowance = math.Min(most, ps.ExchangeAllowance+perHour*dt/3600)
-		if !ps.Online {
-			ps.OfflineSec += dt
-		}
-		w.stepResearchLocked(ps, dt)
-		w.stepJobsLocked(ps, dt)
-		if working[id] = ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600; working[id] {
-			w.stepPlayerOutpostsLocked(ps, dt)
-		}
+	for _, ps := range w.players {
+		w.stepPilotMacroLocked(ps, dt, most, perHour)
 	}
+	w.stepMarketsLocked(dt)
+}
+
+// stepPilotMacroLocked runs everything a player owns that works by itself. Allowances are the
+// exchange's for this moment.
+func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float64) {
+	ps.ExchangeAllowance = math.Min(most, ps.ExchangeAllowance+perHour*dt/3600)
+	if !ps.Online {
+		ps.OfflineSec += dt
+	}
+	w.stepResearchLocked(ps, dt)
+	w.stepJobsLocked(ps, dt)
+	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
+		w.stepPlayerOutpostsLocked(ps, dt)
+		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
+	}
+}
+
+func (w *World) stepMarketsLocked(dt float64) {
 	demand := w.colonyDemandLocked()
 	for sysID, mm := range w.markets {
 		star := w.stars[sysID]
@@ -1171,11 +1217,6 @@ func (w *World) stepMacroLocked(dt float64) {
 		}
 	}
 	w.refillReservesLocked(dt)
-	for id, ps := range w.players {
-		if working[id] {
-			w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
-		}
-	}
 }
 
 func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64) {

@@ -133,9 +133,9 @@ type stuckStore struct {
 	gate chan struct{}
 }
 
-func (s *stuckStore) SavePlayerState(ctx context.Context, id, systemID, stateJSON, transitJSON string, atMs int64) error {
+func (s *stuckStore) SavePlayerState(ctx context.Context, id, systemID, stateJSON, transitJSON string, atMs int64, parts ...store.PlayerPart) error {
 	<-s.gate
-	return s.Store.SavePlayerState(ctx, id, systemID, stateJSON, transitJSON, atMs)
+	return s.Store.SavePlayerState(ctx, id, systemID, stateJSON, transitJSON, atMs, parts...)
 }
 
 // Commands and disconnects save the player. The game must go on for everyone meanwhile.

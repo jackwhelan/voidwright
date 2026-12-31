@@ -231,6 +231,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	}
 	w.chat = slices.DeleteFunc(w.chat, func(m catalog.ChatMessage) bool { return m.FromPlayerID == id })
 	delete(w.bpcs, id)
+	w.unsettleLocked(ps)
 	delete(w.players, id)
 	for _, other := range w.players {
 		if other.blocks(id) {
