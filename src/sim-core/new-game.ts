@@ -119,7 +119,7 @@ export function newGameSnapshot(worldSeed: number): SimStateSnapshot {
     planetInfo: {},
     surface: null,
     expedition: null,
-    colonyLimit: 0,
+    holdings: { administration: 0, nextColony: 0, outposts: 0, unpaid: false },
     distress: [],
     nests: [],
     landmark: null,

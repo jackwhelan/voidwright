@@ -948,8 +948,8 @@ func (s *simulation) buyMiner(b *simPlayer) bool {
 func (s *simulation) growColonies(b *simPlayer) bool {
 	// Colonies come first, so save up for them once there is an outpost to settle.
 	settles := s.opts.Plan == nil // planned colonies are separate, see expand
-	if n := len(b.ps.Outposts); settles && n > b.settled && b.settled < colonyLimit(b.ps) &&
-		b.ps.Player.Credits < catalog.SettlementCost(b.ps.Outposts[n-1].BuildPercent, b.ps.effect("buildCost")) {
+	if n := len(b.ps.Outposts); settles && n > b.settled && s.canSettle(b, &b.ps.Outposts[n-1]) &&
+		b.ps.Player.Credits < s.w.foundingCostLocked(b.ps, &b.ps.Outposts[n-1]) {
 		return false
 	}
 	for i := range b.ps.Outposts {
@@ -972,10 +972,32 @@ func (s *simulation) growColonies(b *simPlayer) bool {
 	return s.deployOutpost(b)
 }
 
+// simMostColonies is where scripted pilots stop, as they have no use for more.
+const simMostColonies = 8
+
+func (s *simulation) canSettle(b *simPlayer, op *catalog.OutpostState) bool {
+	return op.Tier != catalog.OutpostTierColony && b.settled < simMostColonies && s.w.roomForColonyLocked(b.ps, op.SystemID) == ""
+}
+
+// placesToBuild are the core systems, and those that pilots know along the relays, nearest first.
+func (s *simulation) placesToBuild(b *simPlayer) []catalog.StarSystemDef {
+	out := s.coreByDistance()
+	if b.settled == 0 {
+		return out
+	}
+	var far []catalog.StarSystemDef
+	for id := range s.w.relayNetworkLocked(b.ps.ID) {
+		if star := s.w.stars[id]; star.Security == catalog.SecurityDeepVoid && b.ps.knows(id) {
+			far = append(far, star)
+		}
+	}
+	slices.SortFunc(far, func(x, y catalog.StarSystemDef) int { return cmp.Compare(x.DistanceLY, y.DistanceLY) })
+	return append(far, out...)
+}
+
 // settle scans an outpost's planet, explores part of it and founds a colony on the best spot found.
 func (s *simulation) settle(b *simPlayer, op *catalog.OutpostState) bool {
-	if !hasResearch(b.ps, catalog.ResearchColonyHabitats) || b.ps.Player.Credits < catalog.SettlementCost(op.BuildPercent, b.ps.effect("buildCost")) ||
-		b.settled >= colonyLimit(b.ps) {
+	if !hasResearch(b.ps, catalog.ResearchColonyHabitats) || b.ps.Player.Credits < s.w.foundingCostLocked(b.ps, op) || !s.canSettle(b, op) {
 		return false
 	}
 	if op.SystemID != b.ps.CurrentSystemID && !s.jump(b, op.SystemID) {
@@ -1022,7 +1044,7 @@ func (s *simulation) deployOutpost(b *simPlayer) bool {
 	if s.opts.Plan != nil && len(b.ps.Outposts) >= planMaxOutposts {
 		return false
 	}
-	for _, star := range s.coreByDistance() {
+	for _, star := range s.placesToBuild(b) {
 		for _, pl := range s.w.ensureSystem(star.ID).State.Planets {
 			if slices.ContainsFunc(b.ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID }) {
 				continue

@@ -172,6 +172,8 @@ export function hydrateWireSnapshot(
     ...base,
     // A server from before ships had slots does not send ships.
     player: base.player?.equipped && !base.player.ships ? { ...base.player, ...shipsFromModules(base.player) } : base.player,
+    // Nor does one from before colonies had rising costs send those.
+    holdings: base.holdings ?? { administration: 0, nextColony: 0, outposts: 0, unpaid: false },
     knownStars,
     clusters,
     chartedSystemIds: base.allCharted ? everySystem(knownStars) : chartedSet,

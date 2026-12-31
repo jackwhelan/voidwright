@@ -510,6 +510,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
         </div>`
       : '';
 
+    const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const outpostCards = snap.outposts
       .map((op) => {
         const opStar = starById(snap.knownStars, op.systemId);
@@ -544,14 +545,19 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
               ${upgBtn('refinery', 'Ref', op.refineryLevel)}
               ${upgBtn('defense', 'Def', op.defenseLevel)}
               ${upgBtn('habitat', 'Hab', op.habitatLevel)}
-              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent, buildCost).toLocaleString()})`}</button>` : ''}
+              ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Surface' : op.tier === 'colony' ? 'Choose a site (free)' : `Found colony (${getSettlementCost(op.buildPercent, buildCost, colonies, opStar?.distanceLY ?? 0).toLocaleString()})`}</button>` : ''}
             </div>
           </div>`;
       })
       .join('');
 
-    const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    const limits = `<p class="vw-muted-note">Colonies: ${colonies} of ${snap.colonyLimit}. Outposts look after themselves but produce half as much. A colony makes far more, as long as you answer when its people ask.</p>`;
+    const { administration, outposts: fee, unpaid } = snap.holdings;
+    const costs = [
+      administration > 0 && `Administration of ${colonies} colonies: <strong>${Math.round(administration).toLocaleString()} cr an hour</strong>.`,
+      fee > 0 && `Outposts after your first ${RULES.outpost.freeCount}: <strong>${Math.round(fee).toLocaleString()} cr an hour</strong>.`,
+    ].filter(Boolean).join(' ');
+    const limits = `${unpaid ? `<div class="vw-card"><strong class="text-danger">You cannot pay for all your holdings. Those after your first ${RULES.colony.freeCount} colonies and ${RULES.outpost.freeCount} outposts have stopped until you can.</strong></div>` : ''}
+      ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but produce half as much. A colony makes far more, as long as you answer when its people ask.</p>`;
     body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId

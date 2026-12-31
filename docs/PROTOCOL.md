@@ -101,7 +101,7 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `FOUND_SETTLEMENT { outpostId, hex }`: replaces `EVOLVE_COLONY`. Free for colonies that have no hex yet.
 - `RESOLVE_COLONY_EVENT { outpostId, choice }`: works from any system
 
-`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system, `expedition` and `colonyLimit`. Colonies carry `morale` and any `event` waiting for an answer.
+`snapshot` carries `researchQueue` (each with `secLeft` of work, before labs), `labs`, `jobs` (`{ id, makes, count, place, systemId, seconds, secLeft, used }`; the first job of each `place`, a station id, is the one being worked on), `player.tuning`, `planetInfo` for the current system, `expedition` and `holdings` (`{ administration, nextColony, outposts, unpaid, noRoom? }`: credits an hour, and why no colony can be founded in this system). Colonies carry `morale` and any `event` waiting for an answer.
 
 #### Combat and Disconnecting
 `AIM { angle, firing }` flies in combat mode: the ship points at `angle` (radians) and shoots while `firing` is true. `angle: null` leaves it. It is ignored while docked or in transit, and forgotten when a player's last connection closes, so clients send it again after reconnecting. Send it at most about 10 times a second; `MANUAL_THRUST` steers as usual. Without it, or while not firing, the ship returns fire at `combat.returnFireShare` of its rate and never steers itself, `ATTACK` included.

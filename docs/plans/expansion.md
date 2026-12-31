@@ -1,6 +1,6 @@
 # Plan: expanding without a limit
 
-[Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Not built.**
+[Back to colonisation](colonisation.md). Part of steps 4 to 10 of phase 6. **Built: [what each further colony costs](#what-each-further-colony-costs)**, and the first limit under [room for everyone](#room-for-everyone). The rest is not.
 
 **From Jack, 2026-12-30:** wealth should go into further expansion, and there is near endless space for it. **Proposed from that:** no fixed limit of 6 colonies. Each further colony costs more to found and keep than the last, and more with distance. [The prices](#what-each-further-colony-costs) come from the production plan's [shared ledger](ledger.md#expansion), which checked them with the simulator.
 
@@ -46,6 +46,8 @@ Digging alone would make a seventh colony a poorer copy of the first. Everything
 - **Reach.** A far colony is where you repair, refuel and set out from, and its relay carries other pilots who pay tolls.
 
 The founding screen suggests jobs that fit the planet, so nobody builds a seventh mining city by mistake. If testers still stop at six, the first thing to try is leaving **rare ore** out of the halving. An ordinary city digs only 8,100 cr of it a day.
+
+**How it was built** (Claude's choices): until there is [maintenance](maintenance.md), whoever cannot pay has everything beyond their first two colonies and first two outposts stopped, without debt. Outposts after the first two cost their 60 cr an hour at the same time. Colonies that pilots had before, in places that are now full, stay.
 
 ## Room for everyone
 

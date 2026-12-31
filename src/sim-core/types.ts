@@ -851,7 +851,18 @@ export type ResearchBranch = 'industry' | 'shipwright' | 'exploration' | 'defenc
 /** What research can multiply, and what it can allow more of. */
 export type ResearchMultiplier =
   | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime';
-export type ResearchBonus = 'fleetSlots' | 'colonySlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
+export interface HoldingCosts {
+  administration: number;
+  /** What one more colony would add, near Cradle. */
+  nextColony: number;
+  outposts: number;
+  /** Those beyond the free ones have stopped. */
+  unpaid: boolean;
+  /** Why no colony can be founded in the current system. */
+  noRoom?: string;
+}
+
+export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
 
 export interface ResearchDef {
   id: ResearchId;
@@ -1166,7 +1177,8 @@ export interface SimStateSnapshot {
   /** The planet map last asked for with VIEW_PLANET. */
   surface: SurfaceView | null;
   expedition: Expedition | null;
-  colonyLimit: number;
+  /** What the player's colonies and outposts cost an hour. */
+  holdings: HoldingCosts;
   oreReserves: Record<string, Partial<Record<ResourceId, OreReserve>>>;
   /** Calls the player can hear. */
   distress: DistressCall[];
