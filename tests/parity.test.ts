@@ -199,6 +199,9 @@ function strays(got: unknown, want: unknown, at = ''): string[] {
 
 describe("the client's formulas and map", () => {
   const got = JSON.parse(JSON.stringify(readTables(scenario.seed))) as Record<string, unknown>;
+  it('compare everything the server records, but for what only it works out', () => {
+    expect([...Object.keys(got), 'boards', 'nests', 'vaults'].sort()).toEqual(Object.keys(recorded.tables).sort());
+  });
   for (const [name, table] of Object.entries(got)) {
     it(`match the server: ${name}`, () => {
       expect(Object.keys(table as object).length).toBeGreaterThan(0);
