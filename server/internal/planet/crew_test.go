@@ -384,7 +384,10 @@ func crewTrip(t *testing.T, items map[string]int, roles ...string) (*Ground, *ca
 	t.Helper()
 	for _, p := range everyPlanet() {
 		g := groundOf(p)
-		if p.profile.World == "Gas Dwarf" {
+		if !hasWays(g) {
+			if p.profile.World != "Gas Dwarf" {
+				t.Errorf("nothing to go down into on %s", p.planet.Name)
+			}
 			continue
 		}
 		Survey(g, "", 0, 0)
@@ -397,6 +400,14 @@ func crewTrip(t *testing.T, items map[string]int, roles ...string) (*Ground, *ca
 	}
 	t.Fatal("no planet")
 	return nil, nil
+}
+
+func TestThereIsAWayDown(t *testing.T) {
+	for i, p := range everyPlanet() {
+		if i%7 == 0 && p.profile.World != "Gas Dwarf" && !hasWays(groundOf(p)) {
+			t.Errorf("nothing to go down into on %s, %s", p.planet.Name, p.profile.World)
+		}
+	}
 }
 
 // Every level can be left, and has its finds, cells, way down and core within reach.

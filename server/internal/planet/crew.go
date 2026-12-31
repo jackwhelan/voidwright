@@ -508,7 +508,7 @@ func crewSites(p *Profile, s *Surface, epoch int, out map[int]string) {
 		return d.Trait == "" || slices.Contains(p.Traits, d.Trait)
 	}
 	left := max(r.LeastSites, int(math.Round(float64(n)/(float64(p.HexesPerSite)*r.HexesPerSite))))
-	ways := len(out) // at least one way down, wherever there is ground to go under
+	ways := 0 // at least one way down, wherever there is ground to go under
 	for tries := 0; left > 0 && tries < 20*n; tries++ {
 		hex, way := rng.Int(0, n-1), rng.Int(1, 100) <= r.WayPercent || ways == 0 && tries < 4*n
 		if _, taken := out[hex]; taken {
