@@ -39,9 +39,10 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 | Slot | Takes | How many |
 |---|---|---|
 | **Core** | A drive, a shield and a scanner | One of each |
-| **Mount** | One weapon for each ship, and mining lasers | 2 to 4 |
+| **Mount** | Weapons and mining lasers | 2 to 4 |
 | **Bay** | Fuel tanks | 2 to 5 |
 
+- **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
 - **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20% and the fourth 10%. The range is that of the best one.
 - **Several tanks** add up: two of 240 hold 480 fuel. They give you more jumps, not longer ones.
 - **An empty slot is fine.** Every ship has the free tier I drive, shield and scanner built in, and a basic weapon, laser and tank that work until you fit your own.

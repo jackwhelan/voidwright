@@ -7,7 +7,6 @@ import {
   CRATES,
   INSURANCE_LIST,
   INSURANCE_POLICIES,
-  MODULES,
   REPAIR_PRICE_PER_HP,
   isMade,
   RESOURCE_IDS,
@@ -1454,15 +1453,17 @@ export class VoidwrightApp {
   }
 
   /** Sounds for the ship's own shots and for hits it takes. */
-  private playCombatCues(p: SimStateSnapshot['player']): void {
+  private playCombatCues(snap: SimStateSnapshot): void {
+    const p = snap.player;
     const health = p.hull + p.shield;
     // A lance burns without a pause, so it hums while it heats up.
-    const lance = p.weaponHeat > this.combatCue.heat && MODULES[p.equipped.weapon]?.weaponType === 'lance';
+    const lance = p.weaponHeat > this.combatCue.heat && snap.stats.guns.some((g) => g.type === 'lance');
     const now = performance.now();
     if (this.combat.active && lance && now - this.combatCue.hum > 110) {
       this.audio.playLance(p.lanceFocus);
       this.combatCue.hum = now;
-    } else if (this.combat.active && p.weaponCooldown > this.combatCue.cooldown + 0.01) this.audio.playShot();
+    }
+    if (this.combat.active && p.weaponCooldown > this.combatCue.cooldown + 0.01) this.audio.playShot();
     if (p.hitDelay > 0 && health < this.combatCue.health - 2) {
       this.audio.playHit();
       this.buzz(15);
@@ -1691,7 +1692,7 @@ export class VoidwrightApp {
     if (!this.start.open || this.transport.mode === 'multiplayer') this.transport.step(dt);
     const snap = this.transport.getSnapshot();
     this.combat.update(snap, now);
-    this.playCombatCues(snap.player);
+    this.playCombatCues(snap);
 
     if (this.mode === 'system' && !this.isDragging && this.cameraFollow) {
       const followK = 1 - Math.exp(-6.5 * dt);

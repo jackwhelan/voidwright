@@ -103,7 +103,7 @@
     ],
     "levels": [
       {
-        "bossHull": 11000, "bossShield": 1500, "cores": 1, "credits": 1500, "goods": { "data_combat": 40, "helion3": 40 },
+        "bossHull": 16000, "bossShield": 1500, "cores": 1, "credits": 1500, "goods": { "data_combat": 40, "helion3": 40 },
         "extra": ["scout", "swarm", "swarm"],
         "waves": [
           ["scout", "scout", "scout", "scout", "mender"],
@@ -112,7 +112,7 @@
         ]
       },
       {
-        "bossHull": 15000, "bossShield": 2500, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
+        "bossHull": 22000, "bossShield": 2500, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "waves": [
           ["sentinel", "mender", "scout", "scout", "scout", "minelayer"],

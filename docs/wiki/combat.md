@@ -46,7 +46,17 @@ There are four kinds, each in three tiers, and a fourth tier made with [Hive cor
 - **Lance**: the most damage, if you dare to get close. Damage doubles over 2.5 seconds on target, shown as **Focus**, and fades when you slip off. Dodge while holding the beam steady.
 - **Missiles**: they turn towards the nearest drone ahead of them, so rough aim is enough. A hit does half damage to other drones close by. The rack rebuilds one missile every 5 seconds and is filled when you dock. Wardens and Sentinels shoot some of them down.
 
-A ship uses one weapon at a time. You can own several and swap them in the **Fitting** tab of a station, or keep [several ships](ships.md#your-ships) ready.
+### Several weapons
+
+You can put a weapon in every [mount](ships.md#slots). They all fire together when you hold fire.
+
+- **Each one after the best adds less**: 25% of its damage for the second, 15% for the third and 10% for the fourth. Four equal weapons do 1.5 times the damage of one. Mixing kinds does not change that.
+- **Weapons of one kind fire as one**, at the range and rate of the best of them. Missile racks also share one magazine.
+- **Weapons of different kinds** each keep their own range and rate. A thin circle shows each range. An autocannon beside a railgun covers both shields and hulls.
+- **They share one heat ring.** It fills at a rate between those of your weapons, mostly that of the strongest.
+- A mount with a weapon in it is a mount without a mining laser.
+
+Change weapons in the **Fitting** tab of a station, or keep [several ships](ships.md#your-ships) ready.
 
 ## Drones
 
@@ -78,7 +88,7 @@ A Marksman or Mender hides behind a Warden if its group has one.
 | Mender | 110 | 60 | – | 4 | – | 320 | 140 | 360 |
 | Minelayer | 140 | 90 | – | 7 | 55 a mine | 280 | 185 | 380 |
 | Sentinel | 420 | 240 | 35% | 24 | 120 | 310 (beam 420) | 125 | 380 |
-| Hive carrier | 11,000 or 15,000 | 1,500 or 2,500 | 30% | 30 | 140 | 420 (beam 700) | 55 | 800 |
+| Hive carrier | 16,000 or 22,000 | 1,500 or 2,500 | 30% | 30 | 140 | 420 (beam 700) | 55 | 800 |
 
 **Armour** keeps out that share of damage to the hull. It does nothing for shields.
 
@@ -106,7 +116,8 @@ Fit **shield II** before you go looking for a fight, because Frontier radiation 
 **To do better:**
 
 - Fit a **tier II weapon** for twice the damage. A tier I weapon of another kind costs little, so try one first.
-- Fly an **Aegis** for 40% more damage.
+- Fly an **Aegis** for 40% more damage, and four mounts.
+- Fill your spare mounts with [more weapons](#several-weapons). Two of tier I cost less than one of tier II, but one of tier II hits harder.
 - Carry a railgun or lance against armour.
 - Use [research](research.md): Target Analysis, Point Defence, Quiet Running and Damage Types.
 - Ion rounds strip shields and breaching rounds crack hulls. You can load only one at a time.

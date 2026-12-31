@@ -123,6 +123,18 @@ describe('the suggested part', () => {
     expect(on('aegis', { lance_t1: 1 })).toBe('lance_t1');
     expect(on('aegis', {}, false)).toBeNull();
   });
+
+  it('fills spare mounts with what the ship is good at', () => {
+    const next = (chassis: HullId, ...mounts: string[]) => {
+      const snap = flying(chassis);
+      snap.player.ships[0].mounts = HULLS[chassis].mounts > mounts.length ? [...mounts, ...Array(HULLS[chassis].mounts - mounts.length).fill('')] : mounts;
+      return suggestedPart(snap.player, snap.player.ships[0], mount(mounts.length), true);
+    };
+    expect(next('aegis', 'lance_t2')).toBe('mining_t2');
+    expect(next('aegis', 'lance_t2', 'mining_t2')).toBe('lance_t2');
+    expect(next('kestrel', 'mining_t2')).toBe('autocannon_t2');
+    expect(next('kestrel', 'mining_t2', 'autocannon_t2')).toBe('mining_t2');
+  });
 });
 
 describe('the fitting screen', () => {

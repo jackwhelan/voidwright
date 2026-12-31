@@ -107,8 +107,10 @@ type GameRules struct {
 		DeuteriumFuelYield float64 `json:"deuteriumFuelYield"`
 	} `json:"services"`
 	Fitting struct {
-		// RepeatShares is what the best, second, third and any further part of a kind add.
+		// RepeatShares is what the best, second, third and any further part of a kind add. All weapons
+		// count as one kind, and have shares of their own.
 		RepeatShares []float64 `json:"repeatShares"`
+		WeaponShares []float64 `json:"weaponShares"`
 		MaxShips     int       `json:"maxShips"` // a pilot can own
 	} `json:"fitting"`
 	Market struct {
@@ -441,7 +443,7 @@ func validate() error {
 			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
 		}
 	}
-	if len(Rules.Fitting.RepeatShares) == 0 || Rules.Fitting.RepeatShares[0] != 1 || Rules.Fitting.MaxShips < len(Hulls) {
+	if len(Rules.Fitting.RepeatShares) == 0 || Rules.Fitting.RepeatShares[0] != 1 || len(Rules.Fitting.WeaponShares) == 0 || Rules.Fitting.WeaponShares[0] != 1 || Rules.Fitting.MaxShips < len(Hulls) {
 		return fmt.Errorf("the fitting rules are incomplete")
 	}
 	for _, slot := range SlotOrder {
@@ -468,7 +470,7 @@ func validate() error {
 			weapons[fmt.Sprintf("%s %d", m.WeaponType, m.Tier)] = true
 		}
 	}
-	for _, t := range []WeaponType{WeaponAutocannon, WeaponRailgun, WeaponLance, WeaponMissiles} {
+	for _, t := range WeaponTypes {
 		c := Rules.Combat
 		if c.HeatPerSec[t] <= 0 || c.ShieldMult[t] <= 0 || c.HullMult[t] <= 0 || c.Pierce[t] <= 0 || c.Pierce[t] > 1 || (t != WeaponLance && c.ShotSpeed[t] <= 0) {
 			return fmt.Errorf("combat rules for %q are incomplete", t)

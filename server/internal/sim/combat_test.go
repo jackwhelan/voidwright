@@ -610,3 +610,53 @@ func TestPointDefenceShootsDownMissiles(t *testing.T) {
 		t.Fatalf("%d missiles left, want 1: it needs time between shots", left)
 	}
 }
+
+func TestSeveralGunsFireTogether(t *testing.T) {
+	w, ps, inst := duel(t, -5000)
+	inst.State.Drones = nil
+	ship := ps.Player.Flown()
+	stats := func(mounts ...string) catalog.ComputedShipStats {
+		ship.Mounts = mounts
+		return w.computeStats(ps)
+	}
+	one, four := stats("railgun_t3"), stats("railgun_t3", "railgun_t3", "railgun_t3", "railgun_t3")
+	if math.Abs(four.WeaponDPS-1.5*one.WeaponDPS) > 1e-9 || len(four.Guns) != 1 || four.Guns[0].Count != 4 {
+		t.Fatalf("four guns do %.1f against %.1f for one: %+v", four.WeaponDPS, one.WeaponDPS, four.Guns)
+	}
+
+	// fire returns the shots of each type, the damage they carry, and the time until the guns overheat.
+	fire := func(mounts ...string) (map[catalog.WeaponType]int, float64, float64) {
+		ship.Mounts = mounts
+		ps.gunWait, ps.Player.WeaponHeat, ps.Player.CoolDelay, ps.Player.Overheated = [4]float64{}, 0, 0, false
+		ps.Player.Missiles = w.computeStats(ps).Magazine
+		shots, damage, sec := map[catalog.WeaponType]int{}, 0.0, 0.0
+		for !ps.Player.Overheated && sec < 30 {
+			ps.Player.Aim = &catalog.AimState{Firing: true}
+			inst.State.Projectiles = nil
+			w.stepWeaponLocked(ps, inst, w.computeStats(ps), 0.05)
+			for _, pr := range inst.State.Projectiles {
+				shots[pr.Kind]++
+				damage += pr.Damage
+			}
+			sec += 0.05
+		}
+		return shots, damage, sec
+	}
+	shots1, damage1, sec1 := fire("railgun_t3")
+	shots4, damage4, sec4 := fire("railgun_t3", "railgun_t3", "railgun_t3", "railgun_t3")
+	if shots1["railgun"] != shots4["railgun"] || sec1 != sec4 || math.Abs(damage4-1.5*damage1) > 1e-6 {
+		t.Fatalf("one: %v, %.0f in %.1f s; four: %v, %.0f in %.1f s", shots1, damage1, sec1, shots4, damage4, sec4)
+	}
+	mixed, _, sec := fire("railgun_t3", "autocannon_t3")
+	if mixed["autocannon"] < 30 || mixed["railgun"] < 5 {
+		t.Fatalf("each type should keep its own rate: %v in %.1f s", mixed, sec)
+	}
+	_, _, auto := fire("autocannon_t3")
+	if sec < sec1 || sec > auto {
+		t.Fatalf("a railgun overheats in %.1f s, an autocannon in %.1f, both in %.1f", sec1, auto, sec)
+	}
+	// Weak racks run cool, and must not cool a strong gun.
+	if _, _, sec := fire("autocannon_t3", "missiles_t1", "missiles_t1", "missiles_t1"); sec > 1.3*auto {
+		t.Fatalf("missile racks made the autocannon last %.1f s, against %.1f", sec, auto)
+	}
+}

@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"cmp"
 	"math"
 	"slices"
 )
@@ -39,38 +40,47 @@ func (s *Ship) CorePart(slot ModuleSlot) ModuleDef {
 	return Modules[StarterModule(slot)]
 }
 
-// Weapon is the one weapon a ship has.
-func (s *Ship) Weapon() ModuleDef {
+// mounted lists the modules of a kind in the mounts, or its starter module if there are none. The one
+// that does the most comes first, and of equals the one nearest the bow.
+func (s *Ship) mounted(slot ModuleSlot, does func(ModuleDef) float64) []ModuleDef {
+	out := make([]ModuleDef, 0, len(s.Mounts))
 	for _, id := range s.Mounts {
-		if m := Modules[id]; m.Slot == SlotWeapon {
-			return m
+		if m := Modules[id]; m.Slot == slot {
+			out = append(out, m)
 		}
 	}
-	return Modules[StarterModule(SlotWeapon)]
+	if len(out) == 0 {
+		return append(out, Modules[StarterModule(slot)])
+	}
+	slices.SortStableFunc(out, func(a, b ModuleDef) int { return cmp.Compare(does(b), does(a)) })
+	return out
+}
+
+// shareOf is how much of a part counts, by how many better ones of its kind there are.
+func shareOf(shares []float64, i int) float64 { return shares[min(i, len(shares)-1)] }
+
+// Guns joins the weapons of each type into one, which fires them all at once. All weapons share one
+// ranking, whatever their type. The best of a type decides its range, rate and magazine, and the
+// type with the best weapon comes first.
+func (s *Ship) Guns() []Gun {
+	out := make([]Gun, 0, len(s.Mounts))
+	for i, m := range s.mounted(SlotWeapon, func(m ModuleDef) float64 { return m.WeaponDps }) {
+		at := slices.IndexFunc(out, func(g Gun) bool { return g.Type == m.WeaponType })
+		if at < 0 {
+			at = len(out)
+			out = append(out, Gun{Type: m.WeaponType, Range: m.WeaponRange, FireInterval: m.WeaponFireInterval, Magazine: m.Magazine})
+		}
+		out[at].Count++
+		out[at].DPS += m.WeaponDps * shareOf(Rules.Fitting.WeaponShares, i)
+	}
+	return out
 }
 
 // Mining adds up the lasers. The best counts in full and decides the range.
 func (s *Ship) Mining() (yield, reach float64) {
-	lasers := make([]ModuleDef, 0, len(s.Mounts))
-	for _, id := range s.Mounts {
-		if m := Modules[id]; m.Slot == SlotMining {
-			lasers = append(lasers, m)
-		}
-	}
-	if len(lasers) == 0 {
-		lasers = append(lasers, Modules[StarterModule(SlotMining)])
-	}
-	slices.SortFunc(lasers, func(a, b ModuleDef) int {
-		if a.MiningYieldPerSec > b.MiningYieldPerSec {
-			return -1
-		} else if a.MiningYieldPerSec < b.MiningYieldPerSec {
-			return 1
-		}
-		return 0
-	})
-	shares := Rules.Fitting.RepeatShares
+	lasers := s.mounted(SlotMining, func(m ModuleDef) float64 { return m.MiningYieldPerSec })
 	for i, m := range lasers {
-		yield += m.MiningYieldPerSec * shares[min(i, len(shares)-1)]
+		yield += m.MiningYieldPerSec * shareOf(Rules.Fitting.RepeatShares, i)
 	}
 	return yield, lasers[0].MiningRange
 }

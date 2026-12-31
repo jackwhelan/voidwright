@@ -25,8 +25,8 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | Work | State | What is left |
 |---|---|---|
 | **Solo on the server's rules** | Done. Rules are written once, in Go. The pull request that brought this text removes the old copy. | Trying it on an iPhone and an older phone. [Picking this up](plans/one-engine.md#picking-this-up) says what was tested. |
-| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. |
-| **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too. Next is [step 4](plans/shipyard.md#steps): several guns, new bay parts and the Freighter. |
+| **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Nothing. |
+| **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too, and so are [several guns](plans/shipyard.md#several-guns) from step 4. Next are the new bay parts and the Freighter, then saved builds. Work goes on from there to the first frigates. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
 
 ## What comes next
@@ -36,7 +36,7 @@ Jack chose the simulator first and ship slots next. The rest of this order is Cl
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
 2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
 3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
-4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. Step 4 of ship building needs [wards](plans/wear-and-wards.md#wards) from production first.
+4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. Wards, one of the bay parts, wait for [production](plans/wear-and-wards.md#wards).
 5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
 
 These wait for nothing and can be done at any time:

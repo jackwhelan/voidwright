@@ -52,10 +52,11 @@ type PlayerSession struct {
 	Connections       int     // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Expedition        *catalog.Expedition
-	ViewedPlanet      string  // whose map the client has open
-	CombatLeft        float64 // seconds until the player counts as out of combat
-	LingerLeft        float64 // seconds a disconnected ship remains in the world
-	BoardDay          int64   // which day's bounties BoardKills counts for
+	ViewedPlanet      string                            // whose map the client has open
+	CombatLeft        float64                           // seconds until the player counts as out of combat
+	LingerLeft        float64                           // seconds a disconnected ship remains in the world
+	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
+	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
 	FoundNests        map[string]bool // IDs of nests they know of
 	commands          int             // counts orders, whose results are sent without delay
@@ -735,7 +736,14 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	ship := p.Flown()
 	hull := catalog.Hulls[ship.Chassis]
 	drive, scanner, shield := ship.CorePart(catalog.SlotDrive), ship.CorePart(catalog.SlotScanner), ship.CorePart(catalog.SlotShield)
-	weapon := ship.Weapon()
+	guns := ship.Guns()
+	main, dps, reach, magazine := guns[0], 0.0, 0.0, 0.0
+	for i := range guns {
+		g := &guns[i]
+		g.DPS *= hull.WeaponDamageMult * ps.effect("weapon") * tune(p, "weaponDps")
+		g.Range *= tune(p, "weaponRange")
+		dps, reach, magazine = dps+g.DPS, math.Max(reach, g.Range), math.Max(magazine, g.Magazine)
+	}
 	miningYield, miningRange := ship.Mining()
 
 	return catalog.ComputedShipStats{
@@ -751,14 +759,15 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		HazardRating:       shield.HazardRating + hull.InnateHazardRating,
 		MiningYieldPerSec:  miningYield * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
 		MiningRange:        miningRange * tune(p, "miningRange"),
-		WeaponType:         weapon.WeaponType,
-		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult * ps.effect("weapon") * tune(p, "weaponDps"),
-		WeaponRange:        weapon.WeaponRange * tune(p, "weaponRange"),
-		WeaponFireInterval: weapon.WeaponFireInterval,
-		Magazine:           weapon.Magazine,
+		Guns:               guns,
+		WeaponType:         main.Type,
+		WeaponDPS:          dps,
+		WeaponRange:        reach,
+		WeaponFireInterval: main.FireInterval,
+		Magazine:           magazine,
 		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
-		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[weapon.WeaponType],
-		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[weapon.WeaponType],
+		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[main.Type],
+		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[main.Type],
 		TotalAssetValue:    ship.Value(),
 	}
 }
