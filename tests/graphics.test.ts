@@ -39,7 +39,7 @@ describe('the look of a ship', () => {
     expect(lookOf({ mounts: ['mining_t3', '', 'weapon_t2'], bays: ['tank_t2', '', '', 'tank_t3', ''] })).toBe('502|20020');
     const { mounts, bays } = lookNumbers('kestrel', '502|20020');
     const nth = (list: number[], i: number) => list.slice(i * 4, i * 4 + 4);
-    expect([mounts.length, bays.length]).toEqual([20, 24]);
+    expect([mounts.length, bays.length]).toEqual([12, 20]);
     expect([nth(mounts, 1)[3], nth(mounts, 0)[3] > 0, nth(mounts, 2)[3] > 0]).toEqual([0, true, true]);
     expect([0, 1, 2, 3, 4].map((i) => nth(bays, i)[0])).toEqual([8, 7, 7, 8, 7]);
     // A part from a newer server must not break the picture.

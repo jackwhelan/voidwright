@@ -16,7 +16,7 @@ float k(float d,vec3 p,vec2 a,vec2 b,float z1,float c){vec2 e=normalize(b-a);flo
 vec2 noz(vec2 m,vec3 p,float x,float w,float h){m=U(m,vec2(B(p,x,x+.3,w,w+.03,-h,h,.05),1.));return U(m,vec2(B(p,x-.012,x+.1,w-.04,w-.04,-h+.04,h-.04,.03),3.));}
 // What each mount (FM) and bay (FB) carries, from MOUNT_LOOKS and BAY_LOOKS. Shapes are mirrored, so S picks a side: port first.
 // Everything that differs comes in as numbers, because choices in here would cost time for every step of every pixel.
-uniform vec4 FM[5];uniform vec4 FB[6];
+uniform vec4 FM[NM];uniform vec4 FB[NB];
 #define S(a,b) (w.y>0.?a:b)
 // A mount of size s: a ring, and on it a turret with one or two barrels, t.x apart, t.y and t.z wide and t.w long. A negative t.z makes the tip glow, and no length leaves the ring empty.
 vec2 mnt(vec2 m,vec3 p,float s,vec4 t){p/=s;float r=length(p.xy),no=step(t.w,0.)*9.;m=U(m,vec2(max(abs(r-.118)-.02,abs(p.z)-.022)*s,5.5));m=U(m,vec2(max(r-.10,abs(p.z)-.008)*s,1.));
@@ -125,6 +125,8 @@ export function shipSource(kind: ShipKind): string {
   const hull = SHIPS[kind];
   return `#define METAL vec3(.062,.072,.086)
 #define ENGINE ${hull.engine}
+#define NM ${USUAL_LOOKS[kind].indexOf('|')}
+#define NB ${USUAL_LOOKS[kind].length - USUAL_LOOKS[kind].indexOf('|') - 1}
 #define DS ${hull.scale.toFixed(2)}
 #define FW (2.*Q/R.y)
 ${HELPERS}vec2 map(vec3 p){vec3 w=p;p.y=abs(p.y);vec2 m;
@@ -169,8 +171,10 @@ export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[
 /** The numbers of a look, for the shader. */
 export function lookNumbers(kind: ShipKind, look: string): { mounts: number[]; bays: number[] } {
   const [mounts, bays] = (look || USUAL_LOOKS[kind]).split('|');
+  // As many as the shader has room for, which is few on old phones.
+  const usual = USUAL_LOOKS[kind].split('|');
   const shapes = (digits: string, looks: [string, Shape][], n: number) => Array.from({ length: n }, (_, i) => looks[Number(digits[i] ?? 0)][1]).flat();
-  return { mounts: shapes(mounts, MOUNT_LOOKS, 5), bays: shapes(bays, BAY_LOOKS, 6) };
+  return { mounts: shapes(mounts, MOUNT_LOOKS, usual[0].length), bays: shapes(bays, BAY_LOOKS, usual[1].length) };
 }
 
 type Spot = [number, number];

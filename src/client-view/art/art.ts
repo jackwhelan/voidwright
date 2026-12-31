@@ -114,6 +114,8 @@ export class Art {
   private programs = new Map<string, Program | null>();
   private pictures = new Map<string, Picture>();
   private queue = new Map<string, Job>();
+  /** The look last shown of each kind of thing, to stand in for one that is not drawn yet. */
+  private lastBase = new Map<string, string>();
   private glows = new Map<string, HTMLCanvasElement>();
   private pixels = 0;
   private parallel = false;
@@ -178,9 +180,14 @@ export class Art {
     const key = `${base}${size}|${step}`;
     let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: damage / DAMAGE_LEVELS, look });
     let shown = step;
-    // Until this one is drawn, turn the nearest heading that is, in any size. A ship that was just hit keeps its old look meanwhile.
-    for (let level = 0; !picture && level <= (damage ? DAMAGE_LEVELS : 0); level++) {
-      const stand = level ? `${style}${look}|${(damage + level) % (DAMAGE_LEVELS + 1)}|` : base;
+    if (picture) this.lastBase.set(style, base);
+    // Until this one is drawn, turn the nearest heading that is, in any size. A ship that was just hit or refitted keeps its old look meanwhile.
+    const stands = [base];
+    if (!picture && damage) for (let level = 1; level <= DAMAGE_LEVELS; level++) stands.push(`${style}${look}|${(damage + level) % (DAMAGE_LEVELS + 1)}|`);
+    const last = this.lastBase.get(style);
+    if (last) stands.push(last);
+    for (const stand of stands) {
+      if (picture) break;
       for (let off = 0; !picture && off <= steps / 2; off++) {
         for (const s of [(step + off) % steps, (step - off + steps) % steps]) {
           for (const other of SIZES) picture ??= this.pictures.get(`${stand}${other}|${s}`)?.canvas ?? null;

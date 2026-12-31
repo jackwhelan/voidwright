@@ -60,7 +60,7 @@ Press **Try It** on any part, also one you do not own. Nothing is fitted or paid
 
 ### What others see
 
-Weapons, mining lasers and tanks show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well, so you can tell a miner from a fighter before you fly up to them. Tiers look alike.
+Weapons, mining lasers and tanks show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well: zoom in to tell a miner from a fighter. Tiers look alike, and the free basic parts do not show.
 
 ## Your ships
 

@@ -467,7 +467,7 @@ export class TacticalRenderer {
     ctx.closePath();
     ctx.fill();
 
-    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size);
+    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)));
     ctx.restore();
 
     this.flashOnEntry(now);
