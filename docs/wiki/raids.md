@@ -33,13 +33,14 @@ Each place shows its points, such as "Against raids: 6 of 8", on its card in **E
 | **Defense Turret Array** on a station | 2 |
 | **Aegis Shield Pylon** on a station | 1 |
 | [AI escort](fleet.md#escorts) in the system | 2 |
+| An [Aegis Spire](colonies.md#grand-projects) in a City of the system | 6 |
 
 | Hazard of the system | Points to be safe | For example |
 |---|---|---|
 | H1 | 3 | Defence 1 |
 | H2 | 5 | Defence 2 |
 | H3 | 8 | Defence 3 |
-| H4 | 13 | Defence 3 and 2 escorts |
+| H4 | 13 | Defence 3 and 2 escorts, or Defence 3 and an Aegis Spire |
 | H5 | 18 | Defence 3 and 5 escorts, or Defence 3 on two planets of the system |
 
 | Your points | What happens |

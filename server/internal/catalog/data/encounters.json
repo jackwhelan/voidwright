@@ -75,7 +75,7 @@
     "maxExtra": 4,
     "maxReports": 5,
     "perHundredM3": 1,
-    "points": { "turret": 2, "shield": 1, "defence": 3, "escort": 2 },
+    "points": { "turret": 2, "shield": 1, "defence": 3, "escort": 2, "spire": 6 },
     "light": { "ore": 0.1, "slower": 25, "parts": 2 },
     "heavy": { "ore": 0.25, "slower": 50, "parts": 4 },
     "repairHours": 24,

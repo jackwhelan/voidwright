@@ -164,6 +164,9 @@ func (w *World) defencePointsLocked(ps *PlayerSession) map[string]int {
 			out[s.TargetSystemID] += p.Escort
 		}
 	}
+	for sysID := range projectCover(ps) {
+		out[sysID] += p.Spire
+	}
 	return out
 }
 

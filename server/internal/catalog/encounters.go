@@ -47,6 +47,7 @@ type raidRules struct {
 		Shield  int `json:"shield"`
 		Defence int `json:"defence"` // each level of an outpost or colony
 		Escort  int `json:"escort"`
+		Spire   int `json:"spire"` // an Aegis Spire, for all its owner has in the system
 	} `json:"points"`
 	Light       RaidLoss    `json:"light"` // with at least half of the points
 	Heavy       RaidLoss    `json:"heavy"`

@@ -596,6 +596,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
 			return err
 		}
+	case "START_PROJECT", "GIVE_TO_PROJECT", "CANCEL_PROJECT":
+		if err := w.projectCommandLocked(ps, head.Type, raw); err != nil {
+			return err
+		}
 	case "HELP_COLONY":
 		if err := w.helpColonyLocked(ps, raw); err != nil {
 			return err

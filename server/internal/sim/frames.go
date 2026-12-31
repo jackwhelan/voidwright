@@ -198,6 +198,11 @@ func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 	if v.StandIn != nil {
 		v.StandIn = &catalog.StandIn{}
 	}
+	if v.Project != nil { // who helped is on the ground, without their IDs
+		p := *v.Project
+		p.Helpers = nil
+		v.Project = &p
+	}
 	v.Neglect, v.PartLeft = math.Ceil(v.Neglect*10-1e-6)/10, roundTo(v.PartLeft, 10)
 	if len(op.Supplied) > 0 { // only which needs are met, as the rest changes all the time
 		v.Supplied = make(map[catalog.ResourceID]float64, len(op.Supplied))

@@ -227,7 +227,7 @@ That leaves about 10 to study or trade. [Strongholds](#hive-strongholds) give mo
 Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
 
 - **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
-- **Wards, the Aegis Spire and the Warden don't count yet.** Colony wards, grand projects and doctrines aren't built. At hazard 4 and 5, escorts, a second planet or a station make up the points. Whoever builds those adds them in `defencePointsLocked`.
+- **Colony wards and the Warden don't count yet**, because colony wards and doctrines aren't built. The Aegis Spire counts for 6. At hazard 4 and 5, escorts, a second planet or a station make up the points. Whoever builds those adds them in `defencePointsLocked`.
 - **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
 - **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest.
 - **Repair now** never costs more than 3,000 cr, and buys the parts that are missing. One button always works.
