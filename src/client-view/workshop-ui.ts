@@ -4,7 +4,7 @@ import { GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
 import { RULES } from '../sim-core/rules';
 import type { RecipeDef, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
-import { captainOf, flyingFactory } from './deck-ui';
+import { captainOf, flyingFactory, isAboard } from './deck-ui';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { amountChooserHtml, amountOpener, getStationChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -134,7 +134,7 @@ function lineHtml(snap: SimStateSnapshot): string {
   return `
     <div class="vw-card" data-testid="workshop-jobs">
       <div class="vw-card-title">Your line here: ${jobs.filter((j) => j.place === here).length} of ${RULES.production.lineSize}</div>
-      ${rows || '<p class="vw-muted-note">Nothing is being made. Jobs keep going while you are away, and finished goods wait in your warehouse in that system.</p>'}
+      ${rows || `<p class="vw-muted-note">Nothing is being made. Jobs keep going while you are away, and finished goods wait in your warehouse in that system${flyingFactory(snap) ? ' or in that ship’s hold' : ''}.</p>`}
     </div>`;
 }
 
@@ -212,7 +212,7 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
 
   return `
     ${lineHtml(snap)}
-    ${hasMarket ? '' : storedHtml(snap, move)}
+    ${hasMarket || !snap.player.dockedStationId || isAboard(snap.player) ? '' : storedHtml(snap, move)}
     ${cratesHtml(snap, hasMarket)}
     <div class="vw-card" data-testid="workshop-item">
       <div class="vw-card-title">${icon(res.id, 'md')} ${escapeHtml(res.name)}</div>
