@@ -182,6 +182,11 @@ func (w *World) stepWeaponLocked(ps *PlayerSession, inst *SystemInstance, stats 
 				}
 			} else if returning {
 				target := w.returnTargetLocked(ps, inst, g.Range)
+				if isHeavy(p) && p.Aim != nil { // only at what its guns follow
+					if target = w.followedLocked(ps, inst, g.Range); target != nil && math.Hypot(target.X-p.X, target.Y-p.Y) > g.Range {
+						target = nil
+					}
+				}
 				at := ang
 				if target != nil && !isHeavy(p) {
 					at = math.Atan2(target.Y-p.Y, target.X-p.X)

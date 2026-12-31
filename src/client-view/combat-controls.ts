@@ -122,6 +122,9 @@ export class CombatControls {
         const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < TAP_PX;
         if (this.heavy && e.type === 'pointerup' && still && performance.now() - tap.at < TAP_MS) this.followId = this.droneAt(tap.x, tap.y) || this.followId;
       }
+      // A heavy ship keeps the last course the stick showed, however quickly it was let go.
+      const { x, y } = this.steer.value;
+      if (this.heavy && this.active && this.steer.owns(e) && this.steer.pushed) this.setCourse(+x.toFixed(1), +y.toFixed(1));
       for (const s of [this.steer, this.aim]) if (s.owns(e)) s.release();
     };
     window.addEventListener('pointerup', release);
@@ -130,8 +133,13 @@ export class CombatControls {
 
     // The buttons must not reach the thumbsticks under them.
     for (const b of [this.stop, this.brace, this.fire]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.stop.addEventListener('click', () => this.setCourse(0, 0));
-    this.brace.addEventListener('click', () => this.dispatch({ type: 'BRACE' }));
+    // A second finger makes no click, so they act when pressed. A click without a press comes from the keyboard.
+    const press = (b: HTMLElement, act: () => void) => {
+      b.addEventListener('pointerdown', act);
+      b.addEventListener('click', (e) => e.detail === 0 && act());
+    };
+    press(this.stop, () => this.setCourse(0, 0));
+    press(this.brace, () => this.dispatch({ type: 'BRACE' }));
     this.fire.addEventListener('pointerdown', (e) => {
       this.fire.setPointerCapture(e.pointerId);
       this.firing = true;
@@ -147,7 +155,8 @@ export class CombatControls {
     this.heavy = isHeavy(p.hullId);
     const target = snap.activeSystem.drones.find((d) => d.id === targetId) ?? this.nearest();
     // A new order would cancel a jump that is charging.
-    if (target && (targetId || !p.jumpSpool)) this.dispatch({ type: 'ATTACK', targetId: target.id });
+    // A heavy ship is also steered from here in peace.
+    if (target && (targetId || (!p.jumpSpool && !this.heavy))) this.dispatch({ type: 'ATTACK', targetId: target.id });
     if (this.heavy && targetId && target) this.followId = target.id;
     if (this.active) return;
     if (!targetId) this.followId = '';
@@ -162,7 +171,9 @@ export class CombatControls {
     if (!this.active) return;
     this.letGo();
     this.active = false;
-    if (this.heavy || this.sentThrust.x || this.sentThrust.y) this.setCourse(0, 0); // nobody is at the helm
+    const p = this.snap?.player;
+    if (this.heavy && p?.order.type === 'ATTACK' && !p.jumpSpool) this.dispatch({ type: 'STOP' });
+    else if (this.heavy ? p?.helm && !p.jumpTransit && !p.dockedStationId : this.sentThrust.x || this.sentThrust.y) this.setCourse(0, 0); // nobody is at the helm
     this.sentThrust = { x: 0, y: 0, at: 0 };
     this.dispatch({ type: 'AIM', angle: null, firing: false });
     this.show();
@@ -188,6 +199,11 @@ export class CombatControls {
     else if (this.followId && this.sent.targetId === this.followId && !snap.activeSystem.drones.some((d) => d.id === this.followId)) {
       this.followId = this.sent.targetId = p.aim?.targetId ?? '';
     }
+    // Without a mouse to aim with, the guns turn to whatever hunts the ship.
+    if (this.heavy && !this.mouse && !this.aim.pushed && !this.followId) {
+      const near = this.nearest();
+      if (near && Math.hypot(near.x - p.x, near.y - p.y) <= near.aggroRange) this.followId = near.id;
+    }
     if (this.followId) this.angle = p.aim?.targetId === this.followId ? p.aim.angle : this.angle;
     else if (this.aim.pushed) this.angle = Math.atan2(this.aim.value.y, this.aim.value.x);
     else if (this.mouse) {
@@ -209,10 +225,7 @@ export class CombatControls {
       return;
     }
     const t = this.sentThrust;
-    if ((want.x !== t.x || want.y !== t.y) && now - t.at > SEND_EVERY_MS) {
-      this.sentThrust = { ...want, at: now };
-      this.dispatch({ type: 'MANUAL_THRUST', ...want });
-    }
+    if ((want.x !== t.x || want.y !== t.y) && now - t.at > SEND_EVERY_MS) this.setCourse(want.x, want.y);
   }
 
   private setCourse(x: number, y: number): void {

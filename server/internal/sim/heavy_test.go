@@ -215,3 +215,18 @@ func TestMeasuredCruiser(t *testing.T) {
 		t.Logf("%-28s idle: %d drones and %.0f hull left after %.0f s", name, len(inst.State.Drones), ps.Player.Hull, sec)
 	}
 }
+
+func TestAnUnaimedCruiserHoldsItsFire(t *testing.T) {
+	w, ps, inst := cruiserAmong(t, "sentinel")
+	do(t, w, ps.ID, `{"type":"ATTACK","targetId":"`+inst.State.Drones[0].ID+`"}`)
+	do(t, w, ps.ID, `{"type":"AIM","angle":2,"firing":false}`)
+	stepFor(w, 5, nil)
+	if d := inst.State.Drones[0]; d.HitBy != nil || ps.Player.WeaponCooldown > 0 {
+		t.Error("fired where nothing was")
+	}
+	do(t, w, ps.ID, `{"type":"AIM","angle":2,"firing":false,"targetId":"`+inst.State.Drones[0].ID+`"}`)
+	stepFor(w, 12, nil)
+	if d := inst.State.Drones[0]; d.Shield+d.Hull >= d.MaxShield+d.MaxHull {
+		t.Error("never shot back at the drone it follows")
+	}
+}

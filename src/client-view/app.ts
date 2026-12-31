@@ -1568,7 +1568,7 @@ export class VoidwrightApp {
     if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) x += 1;
     if (x === this.lastManualThrust.x && y === this.lastManualThrust.y) return;
     this.lastManualThrust = { x, y };
-    if (!x && !y && isHeavy(this.transport.getSnapshot().player.hullId)) return; // it holds its course
+    if (!x && !y && this.combat.active && isHeavy(this.transport.getSnapshot().player.hullId)) return; // at the helm it holds its course
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
