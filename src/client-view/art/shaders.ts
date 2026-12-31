@@ -306,8 +306,82 @@ float f=smoothstep(.10,.42,r)*smoothstep(1.,.62,r);float d=smoothstep(.40,.80,n)
 gl_FragColor=vec4((mix(C*C,C,s)+vec3(1.)*smoothstep(.66,.86,t)*.35)*d*f,0.);}
 `;
 
-export type ShaderName = 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
-const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT_HELPERS + THINGS, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL };
+/**
+ * One hex of ground from above, with soft edges that spill over its neighbours. K is the terrain in the
+ * order of planets.json, then low and high ground seen only from orbit. C is its colour, V.x the variant.
+ */
+const LAND = `
+float hexd(vec2 p){p=abs(p);return max(p.x*1.1547,p.x*.57735+p.y);}
+vec2 cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 o=vec2(h2(i+g),h2(i+g+17.3))*.7+.15;float d=length(g+o-f);if(d<a){a=d;b=h2(i+g+5.1);}}return vec2(a,b);}
+// Turned out of line with the noise's own grid, which would show as squares.
+vec3 at(vec2 u){return vec3(u.x*.80+u.y*.36,u.y*.74-u.x*.42,u.x*.42+u.y*.56)*1.3+vec3(V.x*7.31+2.,V.x*3.17,V.x*5.7);}
+float hgt(vec2 u){vec3 p=at(u);float in1=smoothstep(1.3,.35,length(u));
+#if K==0
+return fd(p*1.6)*.35;
+#elif K==1
+vec2 c=cell(u*1.7+V.x*3.1);return fd(p*2.)*.5-smoothstep(.34,.0,c.x)*.22*step(.55,c.y)+smoothstep(.12,.0,abs(c.x-.36))*.07*step(.55,c.y);
+#elif K==2
+float n=n3(p*1.2)*2.6;float s=fract((u.x*.45+u.y)*2.6+n);return (s<.72?s/.72:(1.-s)/.28)*.22+fd(p*3.)*.06;
+#elif K==3
+return fd(p*1.2)*.25-smoothstep(.80,.95,rid(p*1.3))*.12;
+#elif K==4
+vec2 c=cell(u*3.4+V.x*2.3+vec2(n3(p*2.),n3(p*2.+9.))*.35);return sqrt(max(0.,.36-c.x*c.x))*.5*(.45+.55*c.y)+fd(p)*.2;
+#elif K==5
+return n3(p*2.1)*.62*smoothstep(1.6,.8,length(u))+fd(p*4.)*.16;
+#elif K==6
+return (rid(p*1.05+fd(p*2.)*.3)*1.05+n3(p*1.9)*.55)*smoothstep(1.55,.75,length(u))+fd(p*5.)*.10;
+#elif K==7
+return fd(vec3(u*vec2(2.2,4.2),V.x*5.))*.10;
+#elif K==8
+return fd(p*2.4)*.3-smoothstep(.72,.92,rid(p*1.5))*.25;
+#elif K==9
+return fd(vec3(u.x*1.1,u.y*2.,V.x*3.+fd(p)*1.2))*.5;
+#elif K==10
+return fd(vec3(u.x*1.6,u.y*2.2,V.x*3.+fd(p*1.4)*2.))*1.1;
+#elif K==11
+return fd(p*.8)*.12;
+#else
+return fd(p*1.)*.45*in1;
+#endif
+}
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y*Q;vec3 p=at(u);float d=hexd(u)-clamp((fd(p*1.9+9.)-.42)*1.5,0.,.34);
+float a=smoothstep(1.16,1.03,d);if(a<=0.){gl_FragColor=vec4(0);return;}
+float e=.02,h=hgt(u),hx=hgt(u+vec2(e,0.)),hy=hgt(u+vec2(0.,e));vec3 n=normalize(vec3(h-hx,h-hy,e*1.6)),L=normalize(vec3(-.55,.6,.62));float l=max(dot(n,L),0.);
+vec3 c=C*C;float m=fd(p*2.1),g=0.;vec3 em=vec3(0);
+#if K==0
+c*=.75+.6*m;c=mix(c,c*vec3(1.25,1.12,.7),smoothstep(.5,.7,fd(p*.9+4.)));c*=.9+.2*h2(floor(u*26.));
+#elif K==1
+c*=.6+.85*m;
+#elif K==2
+c*=.8+.4*m;c=mix(c,c*vec3(1.2,1.08,.85),smoothstep(.1,.22,h));
+#elif K==3
+c*=.85+.35*m;c=mix(c,vec3(.10,.34,.55),smoothstep(.80,.95,rid(p*1.3))*.7);g=.35;
+#elif K==4
+vec2 q=cell(u*3.4+V.x*2.3+vec2(n3(p*2.),n3(p*2.+9.))*.35);c*=.35+1.1*smoothstep(.62,.05,q.x);c=mix(c,c*vec3(.8,1.15,1.35),q.y);em=vec3(.12,.75,.6)*smoothstep(.10,.0,q.x)*step(.72,q.y)*.5;
+#elif K==5
+c*=.6+.7*m;c=mix(c,c*1.25,smoothstep(.6,1.,h));
+#elif K==6
+c*=.55+.6*m;c=mix(c,vec3(.78,.83,.9),smoothstep(1.22,1.42,h+m*.2)*.8);c*=.42+.75*smoothstep(.25,1.15,h);
+#elif K==7
+c*=.72+.5*fd(p*.7);g=.9;
+#elif K==8
+c=mix(vec3(.05,.035,.03),vec3(.16,.09,.07),m);{float v=smoothstep(.70,.93,rid(p*1.5));em=mix(vec3(.9,.14,.02),vec3(1.,.72,.22),v)*v*1.25;}
+#elif K==9
+c*=.75+.7*h;
+#elif K==10
+c*=.45+.9*h;em=vec3(.35,.3,.8)*smoothstep(.72,.95,rid(p*1.2+3.))*.30;
+#else
+c*=.8+.35*m;
+#endif
+#if K==9||K==10
+l=.62+.3*l;
+#endif
+c*=.30+1.15*l;c+=g*pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),40.)*vec3(.8,.9,1.)*.5;c+=em*em;
+gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.05)),1.)*a;}
+`;
+
+export type ShaderName = 'land' | 'planet' | 'object' | 'sky' | 'sun' | 'cloud' | 'tunnel';
+const BODY: Record<ShaderName, string> = { planet: PLANET, object: OBJECT_HELPERS + THINGS, sky: SKY, sun: SUN, cloud: CLOUD, tunnel: TUNNEL, land: LAND };
 
 export function shaderSource(name: ShaderName, kind: number, ring = false): string {
   const thing = OBJECT_KINDS[kind] ?? '';

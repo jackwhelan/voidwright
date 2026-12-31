@@ -19,6 +19,8 @@ import {
 import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { orbitPlanet } from './renderer';
+import type { Art } from './art/art';
+import { Ground, isUnexplored } from './art/ground';
 
 const SQRT3 = Math.sqrt(3);
 const SECTORS = ['West', 'Middle', 'East'];
@@ -73,11 +75,17 @@ export class PlanetScreen {
   private cam = { x: 0, y: 0, size: 18 };
   private pointers = new Map<number, { x: number; y: number }>();
   private dragged = false;
+  private drawnAt = 0;
+  private wasLand = false;
+  private readonly ground: Ground;
 
   constructor(
     private readonly getSnapshot: () => SimStateSnapshot,
     private readonly dispatch: (cmd: SimCommand) => void,
+    private readonly art: Art,
+    private readonly isCalm: () => boolean,
   ) {
+    this.ground = new Ground(art);
     this.el('btn-close-planet').addEventListener('click', () => this.close());
     this.el('planet-panel').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pl]');
@@ -145,6 +153,17 @@ export class PlanetScreen {
     const scroll = panel.scrollTop;
     panel.innerHTML = this.panelHtml(snap, planet, view, op);
     panel.scrollTop = scroll;
+    this.draw();
+  }
+
+  /** Called every frame, before new pictures are drawn. Moves the water, the weather and the night. */
+  animate(now: number): void {
+    if (!this.isOpen) return;
+    const works = this.ground.works;
+    // When the quality drops, the last frame must not stay on screen.
+    if (works === this.wasLand && (!works || this.rover(this.getSnapshot())?.vault || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
+    this.wasLand = works;
+    this.drawnAt = now;
     this.draw();
   }
 
@@ -514,6 +533,7 @@ export class PlanetScreen {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = c.clientWidth;
     const h = c.clientHeight;
+    if (!w || !h) return;
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
@@ -597,12 +617,27 @@ export class PlanetScreen {
     const border = !e && this.selected >= 0 && bitsAt(v, this.selected) & KNOW_TERRAIN
       ? new Set(hexesWithin(this.selected, PLANET_RULES.settlement.borderRadius, v.width, v.height))
       : null;
+    const asLand = this.ground.works;
+    if (asLand) {
+      const info = snap.planetInfo?.[v.planetId];
+      const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
+      this.ground.paint(ctx, {
+        planetId: v.planetId, world: info?.world ?? '', air: info?.atmosphere ?? 'none', width: v.width, height: v.height, tiles: v.tiles,
+        known: v.known, towns: v.settlements.map((s) => s.hex), storm: stormy?.hex ?? -1,
+      }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
+    }
     each((hex, x, y) => {
-      const bits = bitsAt(v, hex);
-      fill(x, y, ground(v.tiles[hex]).color);
-      if (bits & KNOW_TERRAIN && !(bits & EXPLORED)) {
-        ctx.fillStyle = 'rgba(8,12,18,0.42)';
-        ctx.fill();
+      if (!asLand) {
+        fill(x, y, ground(v.tiles[hex]).color);
+        if (isUnexplored(v.known, hex)) {
+          ctx.fillStyle = 'rgba(8,12,18,0.42)';
+          ctx.fill();
+        }
+      } else if (this.selected >= 0) {
+        outline(x, y, size);
+        ctx.strokeStyle = 'rgba(200,215,230,0.13)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
       const f = v.features[hex];
       if (f?.fertile) glyph(x - size * 0.45, y + size * 0.3, '♣', '#8fdc8a', 0.55);
@@ -641,4 +676,4 @@ export class PlanetScreen {
 
 const LEGEND = `<details class="vw-planet-legend"><summary>Map key</summary>
   <div>${TERRAIN.map((t) => `<span><i style="background:${t.color}"></i>${escapeHtml(t.name)} (${t.cost})</span>`).join('')}</div>
-  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault, ⌂ a colony. Darker ground has been scanned but not explored.</p></details>`;
+  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault, ⌂ a colony. Faded ground has been scanned but not explored.</p></details>`;

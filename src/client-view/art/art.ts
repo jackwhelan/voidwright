@@ -285,6 +285,18 @@ export class Art {
     return this.get({ key: `portrait|${kind}|${size}|${look}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0, look });
   }
 
+  /**
+   * One hex of a planet's ground, `px` wide. A picture for another zoom stands in for it until it is drawn.
+   * `final` is false while a better one is on its way.
+   */
+  land(kind: number, color: string, variant: number, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
+    const size = this.sizeFor(Math.min(px, 256));
+    const prefix = `land|${kind}|${color}|${variant}|`;
+    const own = this.get({ key: prefix + size, shader: 'land', kind, w: size, h: size, q: 1.5, c: hexToRgb(color), v: [variant, 0], t: 0 });
+    const failed = !this.gl || this.programs.get(`land|${kind}|false`) === null;
+    return { canvas: own ?? this.anySize(prefix, true)?.canvas ?? null, final: own !== null || failed };
+  }
+
   /** A soft round light, for flashes and trails. */
   glow(color: string): HTMLCanvasElement {
     let c = this.glows.get(color);
@@ -321,8 +333,8 @@ export class Art {
     return c;
   }
 
-  private anySize(prefix: string): Picture | null {
-    for (const s of SIZES) {
+  private anySize(prefix: string, largest = false): Picture | null {
+    for (const s of largest ? [...SIZES].reverse() : SIZES) {
       const p = this.pictures.get(prefix + s);
       if (p) return p;
     }
