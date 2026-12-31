@@ -96,7 +96,7 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 	p, me := op.Project, "player:"+ps.ID
 	def := catalog.ProjectsByID[p.Kind]
 	var entries []store.LedgerEntry
-	worth := 0
+	worth, filled := 0, false
 	if credits > 0 {
 		if owner != ps {
 			return &CmdError{Code: "FORBIDDEN", Message: "Only the city's owner pays the credits. You can give goods."}
@@ -135,6 +135,7 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 				p.Given = map[catalog.ResourceID]int{}
 			}
 			p.Given[id] += n
+			filled = filled || p.Given[id] == def.Goods[id]
 			worth += n * int(catalog.Resources[id].BasePrice)
 			entries = append(entries, moveEntries(me, projectAccount, string(id), int64(n))...)
 		}
@@ -144,6 +145,7 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 	}
 	w.recordLedger(context.Background(), projectReason, entries)
 	at := slices.IndexFunc(p.Helpers, func(h catalog.RelayHelper) bool { return h.ID == ps.ID })
+	tell := at < 0 || filled // not for every single unit
 	if at < 0 {
 		p.Helpers, at = append(p.Helpers, catalog.RelayHelper{ID: ps.ID, Name: ps.Callsign}), len(p.Helpers)
 	}
@@ -152,7 +154,7 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 		w.finishProjectLocked(owner, op, ps)
 	} else {
 		w.pushEvent(ps, "success", fmt.Sprintf("Given to the %s. It is %d%% paid for.", def.Name, int(p.Share()*100)))
-		if owner != ps {
+		if owner != ps && tell {
 			w.pushEvent(owner, "success", fmt.Sprintf("%s brought goods for your %s on %s.", ps.Callsign, def.Name, op.PlanetName))
 		}
 	}
@@ -268,6 +270,9 @@ func (w *World) liftGoodsLocked(ps *PlayerSession, op *catalog.OutpostState, dt 
 		return
 	}
 	op.LiftSec = 0
+	if !w.hasSystemMarket(ps, op.SystemID) {
+		return // there is no warehouse to send them to
+	}
 	for _, rid := range catalog.ResourceOrder {
 		if rid == catalog.Town.Care.Part {
 			continue
@@ -303,6 +308,8 @@ func (w *World) forgetProjectHelperLocked(id string) {
 	for _, l := range w.lost {
 		changed = forget(l.Colony.Project) || changed
 	}
+	// A town may share its project with the lost colony it was.
+	w.townsDirty = w.townsDirty || changed
 	for _, t := range w.towns {
 		if t.op != nil && forget(t.op.Project) {
 			w.townsDirty = true

@@ -448,6 +448,7 @@ export class PlanetScreen {
     }
     this.selected = hex;
     this.confirmRemove = -1;
+    this.confirmTake = false;
     if (v.regionOf) this.region = v.regionOf.charCodeAt(hex) - 97;
     this.update(snap);
     // On a phone the card for what was tapped would often be out of sight.
@@ -612,7 +613,7 @@ export class PlanetScreen {
     if (kind === 'give') {
       const site = this.view(snap)?.settlements.find((s) => s.hex === Number(key.split(':')[2]));
       const p = site?.project;
-      if (!p || p.done) return null;
+      if (!p || p.done || site.name) return null;
       const command = { type: 'GIVE_TO_PROJECT' as const, planetId, hex: site.hex };
       if (id === 'credits') {
         const most = Math.min(PROJECT_RULES.credits - (p.credits ?? 0), Math.floor(snap.player.credits));
@@ -703,6 +704,7 @@ export class PlanetScreen {
     const down = op ? `<div class="vw-btn-row">${btn('take-down', this.confirmTake ? 'Really take it down?' : 'Take it down', this.confirmTake ? 'danger' : 'ghost')}</div>${this.confirmTake ? '<div class="vw-mono-dim text-amber">You get back half of what was given. The rest is lost.</div>' : ''}` : '';
     const top = `<div class="vw-project-head">${this.projectPicture(p.kind, p.level)}<div><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim ${p.done ? 'text-success' : ''}">${escapeHtml(def.effect)}</div></div></div>`;
     if (p.done) return top + by + down;
+    if (site.name) return `${top}<div class="vw-mono-dim">Work stopped when the city left its owner.</div>${by}`;
     const here = this.planetId !== null && snap.activeSystem.planets.some((pl) => pl.id === this.planetId);
     const line = (key: string, name: string, given: number, need: number, have: string) => {
       const { button, chooser } = here && given < need ? this.amountParts(snap, key, key.includes('credits') ? 'Pay' : 'Give') : { button: '', chooser: '' };
@@ -820,7 +822,7 @@ export class PlanetScreen {
     if (!spots.has(hex)) return '';
     const stage = TOWN.stages[op.stage ?? 0];
     const road = getRoadCost(op.buildPercent, costMult);
-    const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h));
+    const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h) || (op.project && projectHexes(op.project.hex, v.width, v.height).includes(h)));
     if (!touches) return '<div class="vw-mono-dim">Inside your borders. Build next to the Hub, a building or a road first.</div>';
     const roadRow = `<div class="vw-build-row"><div><strong>Road</strong><div class="vw-mono-dim">Joins buildings that do not touch.</div></div>${btn('build:road', `${road} cr`, 'ghost', !affordable(snap, op, road))}</div>`;
     if ((op.buildings?.length ?? 0) >= stage.places) return `<div class="vw-mono-dim">A ${stage.name} has room for ${stage.places} buildings.</div>${roadRow}`;

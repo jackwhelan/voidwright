@@ -7,7 +7,7 @@
   "names": 8,
   "projects": [
     {"id": "space_elevator", "name": "Space Elevator", "text": "A cable to the sky, with cars climbing it day and night.",
-      "effect": "What the city makes goes up to your warehouse in this system by itself, and that warehouse holds 10,000 m³ more.",
+      "effect": "What the city makes goes up to your warehouse in this system by itself, if there is a market here, and that warehouse holds 10,000 m³ more.",
       "goods": {"alloy": 200, "heavy_frame": 60, "circuitry": 100, "power_unit": 28}, "warehouse": 10000},
     {"id": "great_dome", "name": "Great Dome", "text": "One roof of glass over gardens, lakes and streets.",
       "effect": "Homes for 1,500 more people, up to 6,500 in the city, and morale never falls below 60.",

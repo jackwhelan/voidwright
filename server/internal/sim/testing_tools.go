@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -257,6 +258,10 @@ func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
 			next = (slices.IndexFunc(list, func(p catalog.ProjectDef) bool { return p.ID == was.Kind }) + 1) % len(list)
 		}
 		op.Project = nil
+		if why := planet.TryTown(op, w.surfaceLocked(w.planetLocked(op.PlanetID))); was != nil && strings.Contains(why, "mine") {
+			op.Project = was
+			return "", &CmdError{Code: "FORBIDDEN", Message: "Remove a Mine first. Your City can have one fewer without the " + catalog.ProjectsByID[was.Kind].Name + "."}
+		}
 		hex := planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
 		if was != nil {
 			hex = was.Hex

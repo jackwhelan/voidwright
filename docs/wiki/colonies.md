@@ -177,7 +177,7 @@ A City can build one **grand project**: a work so large that it covers seven hex
 
 | Project | Goods | What it does once finished |
 |---|---|---|
-| **Space Elevator** | 200 Titan Alloy, 60 Heavy Frames, 100 Circuitry, 28 Power Units | What the city makes goes up to your [warehouse](trading.md) in this system by itself, every 10 minutes. That warehouse holds 10,000 m³ more. Supplies for about 50 hours and all Maintenance Parts stay in the city |
+| **Space Elevator** | 200 Titan Alloy, 60 Heavy Frames, 100 Circuitry, 28 Power Units | What the city makes goes up to your [warehouse](trading.md) in this system by itself, every 10 minutes. The system needs a market that you can use, such as one on your own station. That warehouse holds 10,000 m³ more. Supplies for about 50 hours and all Maintenance Parts stay in the city |
 | **Great Dome** | 700 Optical Glass, 120 Hull Frames, 120 Titan Alloy, 215 Coolant | Homes for 1,500 more people, up to 6,500 in the city. Morale never falls below 60 |
 | **University** | 300 Circuitry, 400 Optical Glass, 110 Consumer Goods | All your [research](research.md) is 25% faster. Labs in this city make twice as much Survey Data |
 | **Deep Core** | 90 Heavy Frames, 50 Power Units, 130 Titan Alloy | One Mine more in this city, and all its Mines dig 10% more |
@@ -192,8 +192,8 @@ Each also costs **150,000 cr**.
 
 - **The ground:** it needs a hex you can build on and the six around it with nothing on them. Those six may be mountain or water, because the ground is levelled. The middle can be up to one hex outside your border, and it has to touch the rest of the city.
 - **It takes none of your 36 building places,** and no power.
-- **One to a City,** and you can have each kind once. It can't be moved.
-- **Other pilots can help.** Anyone in the system can tap the project and give goods, but only the owner pays credits. Goods given are a gift. The names of up to 8 helpers stay on it, in the order they first gave.
+- **One to a City,** and you can begin each kind once. It can't be moved.
+- **Other pilots can help.** Anyone in the system can tap the project and give goods, but only the owner pays credits. Goods given are a gift. Work stops if the City leaves its owner. The names of up to 8 helpers stay on it, in the order they first gave.
 - **Take it down** and half of the credits and goods come back, whether it is finished or not. If something needs it, such as a fifth Mine, remove that first.
 - **If you lose the City,** the project stays with it, and is yours again if you [win the City back](#winning-a-colony-back).
 

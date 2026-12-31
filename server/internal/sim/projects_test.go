@@ -217,7 +217,12 @@ func TestGrandProjectOutlivesItsOwner(t *testing.T) {
 	w, ps, op, hex := city(t)
 	finish(t, w, op, "great_dome", hex)
 	planetID := op.PlanetID
+	op.Project.Helpers = []catalog.RelayHelper{{ID: "helper", Name: "Helper"}}
 	l := w.releaseColonyLocked(ps, 0, ps.ID)
+	w.townsDirty = false
+	if w.forgetProjectHelperLocked("helper"); !w.townsDirty || l.Colony.Project.Helpers[0].ID != "" {
+		t.Error("a helper who left is still saved with the town")
+	}
 	seen := w.settlementsLocked(planetID)
 	if len(seen) != 1 || seen[0].Project == nil || !seen[0].Project.Done {
 		t.Fatalf("after a revolt: %+v", seen)
@@ -225,6 +230,21 @@ func TestGrandProjectOutlivesItsOwner(t *testing.T) {
 	w.rejoinLocked(ps, l)
 	if got := ps.Outposts[0].Project; got == nil || got.Kind != "great_dome" || ps.Outposts[0].Works.Homes < 1500 {
 		t.Errorf("won back with %+v", got)
+	}
+}
+
+func TestNobodySettlesOnAProject(t *testing.T) {
+	w, _, op, hex := city(t)
+	finish(t, w, op, "university", hex)
+	s := w.surfaceLocked(w.planetLocked(op.PlanetID))
+	for _, h := range append(planet.Neighbors(hex, s.Width, s.Height, true), hex) {
+		if !planet.Occupied(op, h, s.Width) {
+			t.Errorf("hex %d counts as free", h)
+		}
+	}
+	other := catalog.OutpostState{Stage: 1, Population: 200}
+	if planet.BuildNPCTown(&other, s, 0, []*catalog.OutpostState{op}) && planet.Occupied(op, *other.Hex, s.Width) {
+		t.Error("an NPC colony stands on it")
 	}
 }
 

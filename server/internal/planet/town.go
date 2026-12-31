@@ -35,7 +35,8 @@ func Settle(g *Ground, hex int) {
 	learn(g.Record, Within(hex, reach, g.Surface.Width, g.Surface.Height), knowRough|knowTerrain|knowDeposits|explored)
 }
 
-func occupied(op *catalog.OutpostState, hex, width int) bool {
+// Occupied is whether something of a colony stands on a hex.
+func Occupied(op *catalog.OutpostState, hex, width int) bool {
 	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1
 }
 
@@ -56,11 +57,11 @@ func CheckSpot(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostSt
 
 // checkFree is whether something stands on a hex, or another colony has a better claim to it.
 func checkFree(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState, hex int) string {
-	if occupied(op, hex, s.Width) {
+	if Occupied(op, hex, s.Width) {
 		return "Something stands there already."
 	}
 	for _, o := range others {
-		if o.Hex != nil && o != op && (occupied(o, hex, s.Width) || Distance(*o.Hex, hex, s.Width, true) < Distance(*op.Hex, hex, s.Width, true)) {
+		if o.Hex != nil && o != op && (Occupied(o, hex, s.Width) || Distance(*o.Hex, hex, s.Width, true) < Distance(*op.Hex, hex, s.Width, true)) {
 			return "That land belongs to the colony next door."
 		}
 	}
@@ -118,7 +119,7 @@ func connected(op *catalog.OutpostState, s *Surface) bool {
 		at := next[0]
 		next = next[1:]
 		for _, h := range Neighbors(at, s.Width, s.Height, true) {
-			if !reached[h] && occupied(op, h, s.Width) {
+			if !reached[h] && Occupied(op, h, s.Width) {
 				reached[h] = true
 				next = append(next, h)
 			}

@@ -415,7 +415,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	w.holdingsOnLocked(op.PlanetID, func(_ *PlayerSession, o *catalog.OutpostState) {
 		if o.Hex != nil {
 			taken = append(taken, *o.Hex)
-			inTown = inTown || slices.Contains(o.Roads, hex) || planet.BuildingAt(o, hex) != nil
+			inTown = inTown || planet.Occupied(o, hex, g.Surface.Width)
 		}
 	})
 	if why := planet.CheckSettlement(g, hex, taken); why != "" {
