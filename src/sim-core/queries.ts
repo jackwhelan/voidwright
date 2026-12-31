@@ -490,7 +490,7 @@ export function getInsuranceWarning(
     p.insuranceTier === 'none'
       ? 'No insurance'
       : isInsuredAt(star, p.insuranceTier)
-        ? `Your insurance pays again in ${Math.ceil(p.claimWaitSec / 3600)} h`
+        ? `Insurance pays for another ${HULLS[ship.chassis].name} in ${Math.ceil(p.claimWaitSec / 3600)} h`
       : `${policy.name} covers ${policy.maxDistanceLY} LY; ${star.name} is ${star.distanceLY.toFixed(1)} LY from Cradle Prime`;
   return {
     message: `${cause}. If destroyed there, your ship and its fittings are lost for good.`,

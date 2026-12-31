@@ -617,6 +617,9 @@ export interface Ship {
   tuning?: PlayerState['tuning'];
   /** Share of the hull that is missing, only while parked. */
   damage?: number;
+  /** Its policy, only while parked and if it has one. */
+  insuranceTier?: InsuranceTierId;
+  insuredFor?: number;
 }
 
 /** What is in every place of a ship. */
@@ -674,10 +677,11 @@ export interface PlayerState {
   /** Shields recharge slowly until it runs out. */
   hitDelay: number;
   miningRemainder: number;
+  /** Of the ship being flown. */
   insuranceTier: InsuranceTierId;
   /** Ship value when it was insured. 0 for a policy from before payouts in credits. */
   insuredFor: number;
-  /** Seconds until insurance pays again. */
+  /** Seconds until insurance pays again for a ship like the one being flown. */
   claimWaitSec: number;
   jumpSpool: {
     targetSystemId: string;
