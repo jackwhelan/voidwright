@@ -236,7 +236,7 @@ function postForm(snap: SimStateSnapshot, st: HaulUiState): PostForm {
 
 /** The pay as typed, the usual one if nothing is, or null for something that is no amount. */
 function rewardOf(snap: SimStateSnapshot, st: HaulUiState, form: PostForm, n: number): number | null {
-  const typed = st.reward.replace(/[\s,.]/g, '');
+  const typed = st.reward.replace(/[\s,]/g, '');
   if (!typed) return payBetween(form.chosen!.resourceId, n, starById(snap.knownStars, form.chosen!.from)!, form.target!);
   return /^\d+$/.test(typed) && Number(typed) > 0 ? Number(typed) : null;
 }
