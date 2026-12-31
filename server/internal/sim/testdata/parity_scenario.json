@@ -573,6 +573,25 @@
     {"do": "wait", "seconds": 432000},
     {"do": "check", "name": "a colony wears down while its council waits"},
     {"do": "command", "command": {"type": "REPAIR_COLONY", "outpostId": "outpost-1"}},
-    {"do": "check", "name": "a colony repaired"}
+    {"do": "check", "name": "a colony repaired"},
+    {"do": "goto", "systemId": "core-0"},
+    {"do": "command", "command": {"type": "START_PROJECT", "outpostId": "outpost-1", "kind": "deep_core", "hex": 56}, "refused": true},
+    {"do": "tool", "tool": "colony"},
+    {"do": "tool", "tool": "colony"},
+    {"do": "tool", "tool": "colony"},
+    {"do": "setCargo", "cargo": {"heavy_frame": 30, "alloy": 10, "glass": 5}},
+    {"do": "setCredits", "credits": 100000},
+    {"do": "command", "command": {"type": "START_PROJECT", "outpostId": "outpost-1", "kind": "deep_core", "hex": "$project"}},
+    {"do": "command", "command": {"type": "START_PROJECT", "outpostId": "outpost-1", "kind": "university", "hex": "$project"}, "refused": true},
+    {"do": "command", "command": {"type": "GIVE_TO_PROJECT", "planetId": "core-0-p0", "hex": 56, "resourceId": "glass", "units": 5}, "refused": true},
+    {"do": "command", "command": {"type": "GIVE_TO_PROJECT", "planetId": "core-0-p0", "hex": 56, "resourceId": "alloy", "units": 4}},
+    {"do": "command", "command": {"type": "GIVE_TO_PROJECT", "planetId": "core-0-p0", "hex": 56}},
+    {"do": "command", "command": {"type": "GIVE_TO_PROJECT", "planetId": "core-0-p0", "hex": 56, "credits": 60000}},
+    {"do": "check", "name": "a grand project begun"},
+    {"do": "tool", "tool": "project"},
+    {"do": "wait", "seconds": 1800},
+    {"do": "check", "name": "a grand project finished"},
+    {"do": "command", "command": {"type": "CANCEL_PROJECT", "outpostId": "outpost-1"}},
+    {"do": "check", "name": "a grand project taken down"}
   ]
 }
