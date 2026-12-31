@@ -345,6 +345,17 @@ func (ps *PlayerSession) outpost(id string) *catalog.OutpostState {
 
 // foundSettlementLocked settles an outpost's people on a hex the player has explored. The outpost's
 // rigs are taken down, and half of what its upgrades cost comes back.
+// upgradesBack is what a pilot gets for the upgrades of an outpost that becomes a colony.
+func upgradesBack(ps *PlayerSession, op *catalog.OutpostState) (back int64) {
+	for track, level := range map[catalog.OutpostUpgradeTrack]int{
+		catalog.UpgradeExtractor: op.ExtractorLevel, catalog.UpgradeRefinery: op.RefineryLevel, catalog.UpgradeDefense: op.DefenseLevel} {
+		for l := catalog.Rules.Outpost.Upgrades[track].StartLevel; l < level; l++ {
+			back += catalog.OutpostUpgradeCost(track, l, op.BuildPercent, ps.effect("buildCost")) / 2
+		}
+	}
+	return back
+}
+
 func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex int) *CmdError {
 	op := ps.outpost(outpostID)
 	if op == nil || op.Tier == catalog.OutpostTierColony {
@@ -380,7 +391,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	if inTown {
 		return &CmdError{Code: "FORBIDDEN", Message: "Something stands there already."}
 	}
-	cost, back := w.foundingCostLocked(ps, op), int64(0)
+	cost, back := w.foundingCostLocked(ps, op), upgradesBack(ps, op)
 	ruins := w.ruinsNearLocked(op.PlanetID, hex, g.Surface.Width)
 	for _, r := range ruins {
 		if r.Former == "" || r.daysAgo(w.now()) >= catalog.Town.Care.ClaimDays {
@@ -391,12 +402,6 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 		}
 		if *r.Colony.Hex == hex {
 			cost = int64(math.Round(float64(cost) * catalog.Town.Care.ClaimShare))
-		}
-	}
-	for track, level := range map[catalog.OutpostUpgradeTrack]int{
-		catalog.UpgradeExtractor: op.ExtractorLevel, catalog.UpgradeRefinery: op.RefineryLevel, catalog.UpgradeDefense: op.DefenseLevel} {
-		for l := catalog.Rules.Outpost.Upgrades[track].StartLevel; l < level; l++ {
-			back += catalog.OutpostUpgradeCost(track, l, op.BuildPercent, ps.effect("buildCost")) / 2
 		}
 	}
 	if ps.Player.Credits < cost {
