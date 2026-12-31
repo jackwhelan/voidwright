@@ -424,6 +424,12 @@ func TestReportAndRename(t *testing.T) {
 	if got := fmt.Sprint(open()); got != "[pilot Rude]" {
 		t.Fatalf("open after two renames: %s", got)
 	}
+	var town string
+	for id, tn := range w.towns {
+		town = id
+		tn.Founders = []townFounders{{By: []founder{{ID: "calm", Name: "Calm"}, {ID: "rude", Name: "Rude"}}}}
+		break
+	}
 	if err := w.ChooseCallsign("rude", "Early"); err == nil {
 		t.Error("a pilot changed their callsign unasked")
 	}
@@ -462,6 +468,9 @@ func TestReportAndRename(t *testing.T) {
 	}
 	if c := w2.contracts[0]; c.Title != "ESCORT Contract" || c.IssuerCallsign != "Polite" {
 		t.Errorf("contract after a restart: %s of %s", c.Title, c.IssuerCallsign)
+	}
+	if f := w2.towns[town].Founders[0].By; f[0].Name != "Calm" || f[1].Name != "Polite" {
+		t.Errorf("a colony names its founders %v", f)
 	}
 	if m := w2.chat[0]; m.FromCallsign != "Polite" {
 		t.Errorf("chat after a restart is from %s", m.FromCallsign)

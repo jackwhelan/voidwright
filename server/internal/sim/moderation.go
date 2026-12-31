@@ -474,6 +474,16 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 	if helped {
 		w.saveLandmarksLocked()
 	}
+	for _, t := range w.towns {
+		for i := range t.Founders {
+			for j := range t.Founders[i].By {
+				if f := &t.Founders[i].By[j]; f.ID == id {
+					f.Name, w.townsDirty = to, true
+				}
+			}
+		}
+	}
+	w.saveTownsLocked()
 	for sysID, inst := range w.systems {
 		renamed := false
 		for i := range inst.State.Wrecks {
@@ -702,7 +712,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 }
 
 // releaseHoldingsLocked decides what becomes of what a deleted player built. Stations and relays, which
-// others use, pass to the Free Settlers. Colonies are part of the player, so they go with them.
+// others use, pass to the Free Settlers, and so do colonies with enough people. The rest goes with the player.
 func (w *World) releaseHoldingsLocked(id string) {
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
@@ -710,6 +720,12 @@ func (w *World) releaseHoldingsLocked(id string) {
 			continue
 		}
 		w.giveToSettlersLocked(st)
+	}
+	ps := w.players[id]
+	for at := len(ps.Outposts) - 1; at >= 0; at-- {
+		if op := &ps.Outposts[at]; op.Hex != nil && op.Population > catalog.NPCs.Growth.ClosesAt {
+			w.releaseAsLocked(ps, at, "", false, 0)
+		}
 	}
 }
 
