@@ -77,6 +77,9 @@ func (w *World) GrantItem(callsign, itemID string, quantity int) (string, error)
 		if quantity != 1 {
 			return "", ErrOneOnly
 		}
+		if catalog.IsStarter(item.ID) || item.ID == string(catalog.HullVesper) {
+			return "", fmt.Errorf("every pilot already has a free %s", item.Name)
+		}
 		if item.Kind == catalog.ItemShip && len(ps.Player.Ships) >= catalog.Rules.Fitting.MaxShips {
 			return "", fmt.Errorf("%s has no room for another ship", ps.Callsign)
 		}

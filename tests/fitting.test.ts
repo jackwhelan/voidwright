@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { newFittingState, pressFitting, renderFittingHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { newFittingState, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { hydrateWireSnapshot, MenuTransport } from '../src/client-view/transport';
 import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
+import { computeShipStats } from '../src/sim-core/queries';
 import { missingParts } from '../src/sim-core/ships';
 import type { HullId, PartPlace, Ship, SimStateSnapshot } from '../src/sim-core/types';
 
@@ -120,5 +122,40 @@ describe('the suggested part', () => {
     expect(on('aegis')).toBe('autocannon_t2');
     expect(on('aegis', { lance_t1: 1 })).toBe('lance_t1');
     expect(on('aegis', {}, false)).toBeNull();
+  });
+});
+
+describe('the fitting screen', () => {
+  const buttonsFor = (html: string, id: string) => [...html.matchAll(/data-part-act="([\w-]+)" data-part-id="(\w+)"/g)].filter((m) => m[2] === id).map((m) => m[1]);
+
+  it('offers to buy a second part as well as to move the one on another ship', () => {
+    const snap = flying('vesper');
+    snap.player.ships.push({ ...bare(2, 'vesper'), core: { drive: 'drive_t2' } });
+    const state = { ...newFittingState(), picked: { slot: 'drive', index: 0 } as PartPlace };
+    expect(buttonsFor(renderFittingHtml(snap, state, true), 'drive_t2')).toEqual(['fit', 'buy', 'try']);
+  });
+
+  it('forgets the picked slot if the ship flown lacks it', () => {
+    const picked = (at: PartPlace) => {
+      const state = { ...newFittingState(), picked: at };
+      settleTrial(flying('vesper').player, state);
+      return state.picked;
+    };
+    expect(picked(mount(2))).toBeNull();
+    expect(picked(mount(1))).toEqual(mount(1));
+  });
+
+  it('previews an upgrade without the laser it uses up', () => {
+    const snap = flying('vesper');
+    snap.player.ships[0].mounts = ['mining_t3', ''];
+    snap.player.ownedModules = ['mining_t3'];
+    const after = computeShipStats({ ...bare(1, 'vesper'), mounts: ['', 'mining_t4'] }).miningYieldPerSec.toFixed(2);
+    expect(renderFittingHtml(snap, { ...newFittingState(), picked: mount(1) }, true)).toContain(`>${after}/s<`);
+  });
+
+  it('works with a server from before ships had slots, also on the first snapshot', () => {
+    const { ships: _ships, shipId: _shipId, parts: _parts, ...player } = structuredClone(new MenuTransport(42077).getSnapshot().player);
+    const snap = hydrateWireSnapshot({ ...new MenuTransport(42077).getSnapshot(), player });
+    expect(renderFittingHtml(snap, newFittingState(), true) + renderHangarHtml(snap)).toContain('You Fly This');
   });
 });

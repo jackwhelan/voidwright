@@ -472,7 +472,7 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 	ps := w.newDefaultSession(id, callsign)
 	w.pushEvent(ps, "info", fmt.Sprintf("Connected to persistent shard as %s.", callsign))
 	w.players[id] = ps
-	js, _ := w.marshalPlayerState(ps)
+	js, _, _ := w.marshalPlayerState(ps)
 	return js, nil
 }
 
@@ -595,7 +595,7 @@ func (w *World) saved(what string, err error) bool {
 	return err == nil
 }
 
-func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
+func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, err error) {
 	st := persistedPlayerState{
 		CurrentSystemID:   ps.CurrentSystemID,
 		Player:            ps.Player,
@@ -626,13 +626,13 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
 	}
-	b, _ := json.Marshal(st)
+	b, err := json.Marshal(st)
 	jt := ""
 	if ps.Player.JumpTransit != nil {
 		jb, _ := json.Marshal(ps.Player.JumpTransit)
 		jt = string(jb)
 	}
-	return string(b), jt
+	return string(b), jt, err
 }
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
@@ -640,7 +640,11 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	if w.store == nil || w.simulated {
 		return
 	}
-	stateJS, transitJS := w.marshalPlayerState(ps)
+	stateJS, transitJS, err := w.marshalPlayerState(ps)
+	if err != nil { // keep the last good save rather than write an empty one
+		ps.Dirty = !w.saved("player", err)
+		return
+	}
 	// A save that fails is tried again with the next flush, also if it fails in the queue.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli()))
 }

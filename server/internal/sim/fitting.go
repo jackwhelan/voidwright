@@ -59,6 +59,9 @@ func loadShips(p *catalog.PlayerState) {
 		p.Tuning = map[string]string{}
 	}
 	if len(p.Ships) == 0 {
+		if _, ok := catalog.Hulls[p.HullID]; !ok {
+			p.HullID = catalog.HullVesper
+		}
 		shipsFromModules(p)
 	}
 	for i := range p.Ships {
@@ -74,7 +77,8 @@ func loadShips(p *catalog.PlayerState) {
 		p.NextShipID++
 		p.Ships = append(p.Ships, newShip(p.NextShipID, catalog.HullVesper))
 	}
-	if p.Flown() == nil {
+	// A ship of a chassis this version does not know, from a newer one, stays parked until it does.
+	if ship := p.Flown(); ship == nil || catalog.Hulls[ship.Chassis].MaxHull == 0 {
 		p.ShipID = p.ShipOf(catalog.HullVesper).ID
 	}
 	syncOwned(p)
@@ -138,7 +142,7 @@ func syncOwned(p *catalog.PlayerState) {
 		owned[id] = n > 0
 	}
 	for i := range p.Ships {
-		if s := &p.Ships[i]; !slices.Contains(p.OwnedHulls, s.Chassis) {
+		if s := &p.Ships[i]; catalog.Hulls[s.Chassis].MaxHull > 0 && !slices.Contains(p.OwnedHulls, s.Chassis) {
 			p.OwnedHulls = append(p.OwnedHulls, s.Chassis)
 		}
 		for _, id := range p.Ships[i].Fitted() {
@@ -308,7 +312,7 @@ func (w *World) refittedLocked(ps *PlayerSession) {
 func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError {
 	p := &ps.Player
 	from, to := p.Flown(), p.ShipByID(id)
-	if to == nil {
+	if to == nil || catalog.Hulls[to.Chassis].MaxHull == 0 {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
 	tuning, h := to.Tuning, catalog.Hulls[to.Chassis]

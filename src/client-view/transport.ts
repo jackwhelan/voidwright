@@ -9,7 +9,6 @@ import type {
   ClusterSummary,
   DroneEntity,
   MultiplayerCommand,
-  PlayerState,
   ProjectileEntity,
   RemotePeerState,
   SimCommand,
@@ -169,6 +168,8 @@ export function hydrateWireSnapshot(
         : generateGalaxy(base.worldSeed).clusters;
   return {
     ...base,
+    // A server from before ships had slots does not send ships.
+    player: base.player?.equipped && !base.player.ships ? { ...base.player, ...shipsFromModules(base.player) } : base.player,
     knownStars,
     clusters,
     chartedSystemIds: base.allCharted ? everySystem(knownStars) : chartedSet,
@@ -306,8 +307,6 @@ export class SnapshotMirror {
     for (const id of shots.gone ?? []) this.shots.delete(id);
     groups.activeSystem.drones = [...this.drones.values()];
     groups.activeSystem.projectiles = [...this.shots.values()];
-    // A server from before ships had slots.
-    if (groups.player.nextShipId === undefined && groups.player.equipped) Object.assign(groups.player, shipsFromModules(groups.player as unknown as PlayerState));
     this.tree = next;
     return next;
   }

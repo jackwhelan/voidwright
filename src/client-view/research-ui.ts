@@ -154,7 +154,7 @@ export function canFieldRepair(snap: SimStateSnapshot): boolean {
 }
 
 /** The part of the fitting tab where modules are set up. */
-export function renderTuningHtml(snap: SimStateSnapshot): string {
+export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const cost = RULES.research.tuneCredits;
   const groups = TUNING_SLOTS.map((slot) => {
     const options = TUNING_LIST.filter((t) => t.slot === slot);
@@ -170,12 +170,12 @@ export function renderTuningHtml(snap: SimStateSnapshot): string {
           return `
             <div class="vw-item-card ${on ? 'equipped' : ''}">
               <div><span class="vw-item-name">${escapeHtml(t.name)}</span><p class="vw-item-desc">${escapeHtml(t.text)}</p></div>
-              <button type="button" class="vw-btn vw-btn-xs ${on ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-tune-slot="${slot}" data-tune-id="${on ? '' : t.id}" ${!on && snap.player.credits < cost ? 'disabled' : ''}>${on ? 'Remove' : `Set up · ${cost} cr`}</button>
+              <button type="button" class="vw-btn vw-btn-xs ${on ? 'vw-btn-ghost' : 'vw-btn-amber'}" data-tune-slot="${slot}" data-tune-id="${on ? '' : t.id}" ${!hasMarket || (!on && snap.player.credits < cost) ? 'disabled' : ''}>${on ? 'Remove' : `Set up · ${cost} cr`}</button>
             </div>`;
         })
         .join('')}</div>`;
   }).join('');
-  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">TUNING</div>${groups}</div>`;
+  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">TUNING</div>${hasMarket ? '' : '<p class="vw-muted-note">Changing it needs a market.</p>'}${groups}</div>`;
 }
 
 export function bindTuningEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {
