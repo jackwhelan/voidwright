@@ -385,6 +385,130 @@
       "description": "8 missiles that follow their target. The blast does half damage to others nearby. The rack rebuilds one every 5 seconds."
     },
     {
+      "id": "hold_t1",
+      "slot": "hold",
+      "tier": 1,
+      "name": "Cargo Rack I",
+      "cost": 700,
+      "cargoBonus": 20,
+      "speedCost": 0.02,
+      "description": "20 m³ more hold. Slows the ship by 2%."
+    },
+    {
+      "id": "armour_t1",
+      "slot": "armour",
+      "tier": 1,
+      "name": "Plate Armour I",
+      "cost": 780,
+      "hullBonus": 40,
+      "speedCost": 0.04,
+      "turnCost": 0.04,
+      "description": "40 more hull. Slows the ship and its turning by 4%."
+    },
+    {
+      "id": "booster_t1",
+      "slot": "booster",
+      "tier": 1,
+      "name": "Shield Booster I",
+      "cost": 620,
+      "shieldMax": 30,
+      "description": "30 more shield."
+    },
+    {
+      "id": "thrusters_t1",
+      "slot": "thrusters",
+      "tier": 1,
+      "name": "Side Thrusters I",
+      "cost": 590,
+      "speedBonus": 0.08,
+      "fuelCost": 0.05,
+      "description": "8% faster and quicker to turn. Burns 5% more fuel."
+    },
+    {
+      "id": "hold_t2",
+      "slot": "hold",
+      "tier": 2,
+      "name": "Expanded Hold II",
+      "cost": 1850,
+      "cargoBonus": 35,
+      "speedCost": 0.02,
+      "description": "35 m³ more hold. Slows the ship by 2%."
+    },
+    {
+      "id": "armour_t2",
+      "slot": "armour",
+      "tier": 2,
+      "name": "Alloy Armour II",
+      "cost": 2300,
+      "hullBonus": 80,
+      "speedCost": 0.04,
+      "turnCost": 0.04,
+      "description": "80 more hull. Slows the ship and its turning by 4%."
+    },
+    {
+      "id": "booster_t2",
+      "slot": "booster",
+      "tier": 2,
+      "name": "Shield Booster II",
+      "cost": 1850,
+      "shieldMax": 60,
+      "description": "60 more shield."
+    },
+    {
+      "id": "thrusters_t2",
+      "slot": "thrusters",
+      "tier": 2,
+      "name": "Fusion Thrusters II",
+      "cost": 1900,
+      "speedBonus": 0.13,
+      "fuelCost": 0.05,
+      "description": "13% faster and quicker to turn. Burns 5% more fuel."
+    },
+    {
+      "id": "hold_t3",
+      "slot": "hold",
+      "tier": 3,
+      "name": "Folded Hold III",
+      "cost": 6300,
+      "builtOnly": true,
+      "cargoBonus": 55,
+      "speedCost": 0.02,
+      "description": "55 m³ more hold. Slows the ship by 2%."
+    },
+    {
+      "id": "armour_t3",
+      "slot": "armour",
+      "tier": 3,
+      "name": "Bulwark Armour III",
+      "cost": 6700,
+      "builtOnly": true,
+      "hullBonus": 140,
+      "speedCost": 0.04,
+      "turnCost": 0.04,
+      "description": "140 more hull. Slows the ship and its turning by 4%."
+    },
+    {
+      "id": "booster_t3",
+      "slot": "booster",
+      "tier": 3,
+      "name": "Lattice Booster III",
+      "cost": 7500,
+      "builtOnly": true,
+      "shieldMax": 100,
+      "description": "100 more shield."
+    },
+    {
+      "id": "thrusters_t3",
+      "slot": "thrusters",
+      "tier": 3,
+      "name": "Grav Thrusters III",
+      "cost": 7000,
+      "builtOnly": true,
+      "speedBonus": 0.18,
+      "fuelCost": 0.05,
+      "description": "18% faster and quicker to turn. Burns 5% more fuel."
+    },
+    {
       "id": "drive_t4",
       "slot": "drive",
       "tier": 4,

@@ -2,7 +2,6 @@ import ships from '../../server/internal/catalog/data/ships.json';
 import { RESEARCH_TREE } from './phase1-catalog';
 import { RULES } from './rules';
 import type {
-  HullDef,
   PlayerState,
   ResearchBonus,
   ResearchDef,
@@ -40,9 +39,4 @@ export const researchSpeed = (labs: number) => 1 + labs * R.labSpeed;
 /** Multiplies together what the ship's tunings do to one stat. */
 export function tune(tuning: PlayerState['tuning'] | undefined, stat: TuningStat): number {
   return TUNING_SLOTS.reduce((m, slot: TuningSlot) => m * (TUNINGS[tuning?.[slot] ?? '']?.effects[stat] ?? 1), 1);
-}
-
-/** What the ship holds in a given hull. */
-export function holdSize(tuning: PlayerState['tuning'] | undefined, hull: HullDef): number {
-  return Math.round(hull.cargoCapacity * tune(tuning, 'cargo'));
 }

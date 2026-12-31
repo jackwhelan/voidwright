@@ -70,8 +70,9 @@ function readTables(seed: number) {
     const bays = Array.from({ length: hull.bays }, (_, i) => `tank_t${(i % 2) + 2}`);
     stats[`${hull.id} full`] = computeShipStats({ chassis: hull.id, core: {}, mounts, bays });
     // Weapons of every type and tier.
+    const parts = ['armour_t1', 'armour_t3', 'hold_t3', 'thrusters_t2', 'thrusters_t3', 'booster_t2', 'booster_t1', 'armour_t2'];
     const guns = ['weapon_t1', 'missiles_t3', 'railgun_t3', 'weapon_t2'];
-    stats[`${hull.id} armed`] = computeShipStats({ chassis: hull.id, core: {}, mounts: guns.slice(0, hull.mounts), bays: [] });
+    stats[`${hull.id} armed`] = computeShipStats({ chassis: hull.id, core: {}, mounts: guns.slice(0, hull.mounts), bays: (hull.bays < 5 ? parts.slice(2) : parts).slice(0, hull.bays) }, { auxiliary: 'aux_plating' });
   }
   const upgrades: Record<string, number[]> = {};
   for (const track of ['extractor', 'refinery', 'defense', 'habitat'] as const) {

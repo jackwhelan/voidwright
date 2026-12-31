@@ -111,7 +111,9 @@ type GameRules struct {
 		// count as one kind, and have shares of their own.
 		RepeatShares []float64 `json:"repeatShares"`
 		WeaponShares []float64 `json:"weaponShares"`
-		MaxShips     int       `json:"maxShips"` // a pilot can own
+		// MaxSlowdown is the most speed or turning that bay parts take, as a share.
+		MaxSlowdown float64 `json:"maxSlowdown"`
+		MaxShips    int     `json:"maxShips"` // a pilot can own
 	} `json:"fitting"`
 	Market struct {
 		MultiplierMin float64 `json:"multiplierMin"`
@@ -455,6 +457,14 @@ func validate() error {
 	for _, slot := range SlotOrder {
 		if _, ok := Modules[string(slot)+"_t1"]; !ok {
 			return fmt.Errorf("slot %q has no starter module", slot)
+		}
+	}
+	for _, slot := range []ModuleSlot{SlotHold, SlotArmour, SlotBooster, SlotThrusters} {
+		for tier := 1; tier <= 3; tier++ {
+			m := Modules[fmt.Sprintf("%s_t%d", slot, tier)]
+			if m.Slot != slot || m.Cost <= 0 || m.CargoBonus+m.HullBonus+m.ShieldMax+m.SpeedBonus <= 0 {
+				return fmt.Errorf("bay part %q of tier %d is missing or incomplete", slot, tier)
+			}
 		}
 	}
 	weapons := map[string]bool{}

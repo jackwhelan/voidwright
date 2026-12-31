@@ -428,9 +428,19 @@ func (s *simulation) fillMounts(b *simPlayer) bool {
 	return s.do(b, "BUY_MODULE", map[string]any{"moduleId": m.ID, "slot": placeMount, "index": i})
 }
 
+// fillBays buys cargo holds for the bays that the first tank leaves, once they are a small expense.
+func (s *simulation) fillBays(b *simPlayer) bool {
+	ship, m := b.ps.Player.Flown(), catalog.Modules["hold_t2"]
+	i := slices.Index(ship.Bays, "")
+	if i < 0 || b.ps.Player.Credits < 3*m.Cost || !slices.ContainsFunc(ship.Bays, func(id string) bool { return catalog.Modules[id].Slot == catalog.SlotTank }) {
+		return false
+	}
+	return s.do(b, "BUY_MODULE", map[string]any{"moduleId": m.ID, "slot": placeBay, "index": i})
+}
+
 // shop buys the next goal if it can be afforded.
 func (s *simulation) shop(b *simPlayer) bool {
-	if s.fillMounts(b) {
+	if s.fillMounts(b) || s.fillBays(b) {
 		return true
 	}
 	for b.goal < len(b.kind.plan) && s.owns(b, b.kind.plan[b.goal]) {

@@ -52,8 +52,13 @@ export const SLOT_LABELS: Record<SlotType, string> = {
   shield: 'Shield & Hazard',
   mining: 'Mining Rig',
   weapon: 'Weapon Mount',
+  hold: 'Cargo Hold',
+  armour: 'Armour',
+  booster: 'Shield Booster',
+  thrusters: 'Thrusters',
 };
 
+/** The kinds that every ship has something of, if only a free one. */
 export const SLOT_ORDER: SlotType[] = ['drive', 'tank', 'scanner', 'shield', 'mining', 'weapon'];
 
 export const INSURANCE_LIST: InsurancePolicyDef[] = ships.insurance.map(({ unlimitedDistance, ...p }) => ({

@@ -780,14 +780,15 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		dps, reach, magazine = dps+g.DPS, math.Max(reach, g.Range), math.Max(magazine, g.Magazine)
 	}
 	miningYield, miningRange := ship.Mining()
+	bays := ship.BayEffects()
 
 	return catalog.ComputedShipStats{
-		MaxHull:            hull.MaxHull * tune(p, "maxHull"),
-		MaxShield:          shield.ShieldMax * tune(p, "maxShield"),
+		MaxHull:            math.Round((hull.MaxHull + bays.Hull) * tune(p, "maxHull")),
+		MaxShield:          (shield.ShieldMax + bays.Shield) * tune(p, "maxShield"),
 		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
-		MaxSpeed:           hull.BaseSpeed * tune(p, "maxSpeed"),
-		TurnRate:           hull.TurnRate,
-		CargoCapacity:      holdSize(p.Tuning, hull),
+		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed"),
+		TurnRate:           hull.TurnRate * bays.Turn,
+		CargoCapacity:      math.Round((hull.CargoCapacity + bays.Cargo) * tune(p, "cargo")),
 		MaxFuel:            ship.FuelCapacity(),
 		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
 		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,
@@ -800,16 +801,11 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		WeaponRange:        reach,
 		WeaponFireInterval: main.FireInterval,
 		Magazine:           magazine,
-		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
+		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * bays.Fuel * tune(p, "fuelPerLY"),
 		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[main.Type],
 		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[main.Type],
 		TotalAssetValue:    ship.Value(),
 	}
-}
-
-// holdSize is what the ship holds in a given hull.
-func holdSize(tuning map[string]string, hull catalog.HullDef) float64 {
-	return math.Round(hull.CargoCapacity * tuneBy(tuning, "cargo"))
 }
 
 func hasResearch(ps *PlayerSession, id catalog.ResearchID) bool {

@@ -68,6 +68,7 @@
   "fitting": {
     "repeatShares": [1, 0.35, 0.2, 0.1],
     "weaponShares": [1, 0.25, 0.15, 0.1],
+    "maxSlowdown": 0.25,
     "maxShips": 12
   },
   "market": {

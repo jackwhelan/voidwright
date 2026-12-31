@@ -13,7 +13,10 @@ var CoreSlots = []ModuleSlot{SlotDrive, SlotShield, SlotScanner}
 func StarterModule(slot ModuleSlot) string { return string(slot) + "_t1" }
 
 // IsStarter is true for the modules that are free, never counted and never lost.
-func IsStarter(id string) bool { return id == StarterModule(Modules[id].Slot) }
+func IsStarter(id string) bool {
+	m := Modules[id]
+	return m.Tier == 1 && m.Cost == 0
+}
 
 // Flown is the ship the pilot is in.
 func (p *PlayerState) Flown() *Ship { return p.ShipByID(p.ShipID) }
@@ -101,6 +104,48 @@ func (s *Ship) FuelCapacity() float64 {
 		fuel += Modules[id].FuelCapacity
 	}
 	return math.Max(fuel, Modules[StarterModule(SlotTank)].FuelCapacity)
+}
+
+// BayEffects is what the parts in the bays do together, apart from fuel tanks.
+type BayEffects struct {
+	Cargo, Hull, Shield float64 // added
+	Speed, Turn, Fuel   float64 // multiplied
+}
+
+// BayEffects adds up the bays. Cargo holds count in full. Of the other kinds each further part adds
+// less, but slows the ship or burns as much as the first.
+func (s *Ship) BayEffects() BayEffects {
+	e := BayEffects{Fuel: 1}
+	var hull, shield, speed []float64
+	slow, stiff := 0.0, 0.0
+	for _, id := range s.Bays {
+		m := Modules[id]
+		e.Cargo += m.CargoBonus
+		e.Fuel += m.FuelCost
+		slow, stiff = slow+m.SpeedCost, stiff+m.TurnCost
+		switch m.Slot {
+		case SlotArmour:
+			hull = append(hull, m.HullBonus)
+		case SlotBooster:
+			shield = append(shield, m.ShieldMax)
+		case SlotThrusters:
+			speed = append(speed, m.SpeedBonus)
+		}
+	}
+	e.Hull, e.Shield = repeated(hull), repeated(shield)
+	push, most := 1+repeated(speed), Rules.Fitting.MaxSlowdown
+	e.Speed, e.Turn = push*(1-math.Min(slow, most)), push*(1-math.Min(stiff, most))
+	return e
+}
+
+// repeated adds up what parts of one kind give, the best in full.
+func repeated(of []float64) float64 {
+	slices.SortFunc(of, func(a, b float64) int { return cmp.Compare(b, a) })
+	sum := 0.0
+	for i, v := range of {
+		sum += v * shareOf(Rules.Fitting.RepeatShares, i)
+	}
+	return sum
 }
 
 // Fitted lists every module in the ship, without starter modules.
