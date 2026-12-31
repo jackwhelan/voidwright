@@ -8,6 +8,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -178,7 +179,7 @@ func TestUnreadablePlayerIsNotReset(t *testing.T) {
 // failingStore stands in for a database that has gone away.
 type failingStore struct {
 	store.Store
-	down bool
+	down *atomic.Bool
 }
 
 var errDown = errors.New("database is down")
@@ -188,39 +189,39 @@ func (f *failingStore) Atomically(ctx context.Context, fn func(store.Store) erro
 }
 
 func (f *failingStore) SavePlayerState(ctx context.Context, id, sys, js, transit string, at int64, parts ...store.PlayerPart) error {
-	if f.down {
+	if f.down.Load() {
 		return errDown
 	}
 	return f.Store.SavePlayerState(ctx, id, sys, js, transit, at, parts...)
 }
 
 func (f *failingStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	if f.down {
+	if f.down.Load() {
 		return nil, errDown
 	}
 	return f.Store.LoadContracts(ctx)
 }
 
 func TestDatabaseTroubleLosesNothing(t *testing.T) {
-	st := &failingStore{Store: storetest.Open(t)}
+	st := &failingStore{storetest.Open(t), &atomic.Bool{}}
 	w, err := NewWorld(42077, 20, st)
 	if err != nil {
 		t.Fatal(err)
 	}
 	js, _ := w.RegisterNewPlayer("p1", "Ann")
 	_ = st.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p1", Callsign: "Ann", CurrentSystemID: "core-0", StateJSON: js})
-	st.down = true
+	st.down.Store(true)
 	w.players["p1"].Player.Credits = 777
 	w.players["p1"].Dirty = true
 	run(w, 4, 0.05)
 	w.WaitForSaves()
-	st.down = false
+	st.down.Store(false)
 	run(w, 4, 0.05)
 	w.WaitForSaves()
 	if rec, _ := st.GetPlayerByID(t.Context(), "p1"); !strings.Contains(rec.StateJSON, `"credits":777`) {
 		t.Error("a save that failed was not tried again")
 	}
-	st.down = true
+	st.down.Store(true)
 	if _, err := NewWorld(42077, 20, st); err == nil {
 		t.Error("the world opened without its contracts")
 	}

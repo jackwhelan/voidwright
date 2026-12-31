@@ -124,9 +124,16 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 	w := newContractWorld(t)
 	id := ""
 	for _, st := range w.starList {
+		if id != "" {
+			break
+		}
+		if st.Security != catalog.SecurityDeepVoid {
+			continue
+		}
 		for _, p := range w.ensureSystem(st.ID).State.Planets {
-			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && w.surfaceLocked(d).VaultHex >= 0 && id == "" {
+			if w.surfaceLocked(w.planetLocked(p.ID)).VaultHex >= 0 {
 				id = p.ID
+				break
 			}
 		}
 	}
