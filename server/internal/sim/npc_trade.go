@@ -50,6 +50,7 @@ func colonyPays(rid catalog.ResourceID, units int, paid, left float64) (sold int
 func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawMessage) *CmdError {
 	var c struct {
 		PlanetID   string             `json:"planetId"`
+		Hex        *int               `json:"hex"` // of the colony. The first there without it.
 		ResourceID catalog.ResourceID `json:"resourceId"`
 		Units      int                `json:"units"`
 	}
@@ -58,7 +59,7 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	}
 	var town *catalog.OutpostState
 	w.holdingsOnLocked(c.PlanetID, func(owner *PlayerSession, op *catalog.OutpostState) {
-		if town == nil && isNPC(owner.ID) && op.SystemID == ps.CurrentSystemID {
+		if town == nil && isNPC(owner.ID) && op.SystemID == ps.CurrentSystemID && (c.Hex == nil || *op.Hex == *c.Hex) {
 			town = op
 		}
 	})
@@ -80,6 +81,10 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 		}
 		ps.Player.Credits -= cost
 		ps.Player.Cargo[c.ResourceID] += c.Units
+		if ps.boughtFrom == nil {
+			ps.boughtFrom = map[string]int{}
+		}
+		ps.boughtFrom[town.ID+":"+string(c.ResourceID)] += c.Units
 		w.recordLedger(context.Background(), "npc_colony", append(
 			moveEntries(account, "npc:exchange", "credits", cost), moveEntries("npc:exchange", account, string(c.ResourceID), int64(c.Units))...))
 		w.pushEvent(ps, "success", fmt.Sprintf("Bought %d %s from %s for %d cr.", c.Units, res.Name, name, cost))
@@ -105,6 +110,7 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now. Come back tomorrow, or sell to other pilots."}
 	}
 	removeCargo(ps, c.ResourceID, sold)
+	w.stockTownLocked(ps, town, c.ResourceID, sold)
 	ps.NPCTrade = npcTrade{Day: w.now().UnixMilli() / dayMs, Paid: paid + float64(total)}
 	ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(total))
 	ps.Player.Credits += total

@@ -172,6 +172,7 @@ export const collapses = (op: OutpostState, joined: boolean): boolean =>
 
 /** What NPC colonies buy and sell supplies for. */
 export const NPC_TRADE = npcs.trade;
+export const NPC_GROWTH = npcs.growth;
 
 export const colonySells = (value: number): number => Math.ceil(value * NPC_TRADE.sellsAt);
 

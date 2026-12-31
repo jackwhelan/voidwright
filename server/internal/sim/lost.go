@@ -74,8 +74,11 @@ func (w *World) placeLostLocked() {
 }
 
 func (w *World) placeIndependentLocked(l *lostColony) {
-	o := catalog.NPCs.Settlers
-	w.settleLocked(l.Colony.PlanetID, &PlayerSession{ID: o.ID, Callsign: o.Name, Outposts: []catalog.OutpostState{l.Colony}})
+	if t := w.towns[l.Colony.ID]; t != nil {
+		w.settleTownLocked(t, catalog.NPCs.Settlers)
+	} else {
+		w.settleNPCLocked(l.Colony, catalog.NPCs.Settlers)
+	}
 }
 
 func (w *World) npcColonyNameLocked(op *catalog.OutpostState) string {
@@ -94,6 +97,7 @@ func (w *World) forgetLostLocked(gone []*lostColony) {
 
 // forgetFormerLocked removes a deleted player from what they lost.
 func (w *World) forgetFormerLocked(id string) {
+	w.forgetFounderLocked(id)
 	changed := false
 	for _, l := range w.lost {
 		if l.Former == id {
@@ -193,6 +197,12 @@ func (w *World) loseColonyLocked(ps *PlayerSession) {
 
 // releaseColonyLocked takes a colony from its owner. It runs itself from now on, or falls into ruin.
 func (w *World) releaseColonyLocked(ps *PlayerSession, at int, former string) *lostColony {
+	return w.releaseAsLocked(ps, at, former, planet.Collapses(&ps.Outposts[at], w.joinedLocked(ps, ps.Outposts[at].SystemID)), catalog.NPCs.Growth.RevoltKeeps)
+}
+
+// releaseAsLocked does that once it is decided which. keeps is the share of its people that one which
+// runs itself never falls below.
+func (w *World) releaseAsLocked(ps *PlayerSession, at int, former string, collapses bool, keeps float64) *lostColony {
 	op := ps.Outposts[at]
 	l := &lostColony{Former: former, AtMs: w.now().UnixMilli()}
 	// Nothing about how its owner ran it, or that lay in its store, stays.
@@ -202,7 +212,6 @@ func (w *World) releaseColonyLocked(ps *PlayerSession, at int, former string) *l
 		Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads, Works: op.Works, StorageCapacity: op.StorageCapacity, BuildPercent: op.BuildPercent,
 		Hex: op.Hex, SiteGrowth: op.SiteGrowth, Population: op.Population, Morale: catalog.Planets.Colony.StartMorale, Storage: map[catalog.ResourceID]int{},
 	}
-	collapses := planet.Collapses(&op, w.joinedLocked(ps, op.SystemID))
 	ps.Outposts = slices.Delete(ps.Outposts, at, at+1)
 	if !slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == op.PlanetID }) {
 		w.settlers[op.PlanetID] = slices.DeleteFunc(slices.Clone(w.settlers[op.PlanetID]), func(o *PlayerSession) bool { return o == ps })
@@ -217,7 +226,8 @@ func (w *World) releaseColonyLocked(ps *PlayerSession, at int, former string) *l
 		}
 		// It gets the protection that its hazard calls for, like every colony run by NPCs.
 		l.Colony.DefenseLevel = max(op.DefenseLevel, min(w.hazardLocked(op.SystemID), catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense)))
-		w.placeIndependentLocked(l)
+		w.newTownLocked(w.settleNPCLocked(l.Colony, catalog.NPCs.Settlers), op.Population*keeps)
+		w.saveTownsLocked()
 	}
 	// First, so that a colony is never with nobody if saving is cut off.
 	w.saveLostLocked()

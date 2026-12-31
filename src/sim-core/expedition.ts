@@ -42,8 +42,20 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
-  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. */
-  towns?: { hex: number; stage: number; look?: number; name?: string; owner?: string; people?: number; sells?: boolean }[];
+  /** Whose lights everyone sees from orbit. Those that no player owns also have a name, who runs them, people, and whether they sell supplies. Once pilots have brought some: the days that each supply lasts, the days supplied in this stage, whether there is no land left, and who brought most for each stage. */
+  towns?: {
+    hex: number;
+    stage: number;
+    look?: number;
+    name?: string;
+    owner?: string;
+    people?: number;
+    sells?: boolean;
+    stock?: Partial<Record<ResourceId, number>>;
+    supplied?: number;
+    full?: boolean;
+    founders?: { stage: number; names: string[] }[];
+  }[];
 }
 export interface SurfaceSettlement {
   hex: number;

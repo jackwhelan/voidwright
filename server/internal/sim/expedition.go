@@ -155,9 +155,8 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
-			} else {
-				s.Look = planet.Look(op)
 			}
+			s.Look = w.lookLocked(owner, op)
 			out = append(out, s)
 		}
 	})
@@ -189,6 +188,18 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	w.broadcastFn(ev)
 }
 
+// lookLocked is what anyone sees of how a colony is doing. One that no player owns is only ever strained,
+// while it loses people for want of supplies.
+func (w *World) lookLocked(owner *PlayerSession, op *catalog.OutpostState) int {
+	if !isNPC(owner.ID) {
+		return planet.Look(op)
+	}
+	if t := w.towns[op.ID]; t != nil && t.shrinks() {
+		return 1
+	}
+	return 0
+}
+
 // showLooksLocked sends the planet a player has open again once a colony there is doing better or worse,
 // which no command tells them about.
 func (w *World) showLooksLocked(ps *PlayerSession) {
@@ -213,12 +224,11 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
 			if op.Hex != nil {
-				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
+				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op)}
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
-				} else {
-					town.Look = planet.Look(op)
+					w.showTownLocked(op.ID, &town)
 				}
 				info.Towns = append(info.Towns, town)
 			}

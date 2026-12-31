@@ -266,7 +266,7 @@ There are no ads, no trackers, no email addresses and no location. Today's app a
 - **Contact:** an address made for the game, not Jack's own. It appears in the stores, the policy and the game's settings.
 - **The rules screen:** before the first message or name, a pilot confirms that they are 13 or older and accept the rules. The server records the version and date. Existing pilots see it once. Solo play never asks.
 
-**The deletion text must change with phase 6.** Stations and relays already pass to the [Free Settlers](npcs.md), and the texts say so. Colonies are erased. Once NPC colonies are built, stations, relays and colonies with over 100 people live on under new names, run by the game. The same update must say so in the policy, on the deletion page, in the game's own confirmation and in the wiki. Nothing left behind may carry the player's callsign, or a name they wrote.
+**The deletion text must change with phase 6.** Stations and relays already pass to the [Free Settlers](npcs.md), and the texts say so. Colonies with over 100 people now do too, and the deletion page, the game's own confirmation and the wiki say so. The policy must say it as well. Nothing left behind may carry the player's callsign, or a name they wrote.
 
 **Names on a lost colony.** A colony that [revolts](colonisation.md) after long neglect belongs to an NPC, but "Founded by" keeps the pilot's callsign as part of its history. The policy must say so. The callsign goes when the account is deleted, and changes if the operator renames the pilot. A name the player typed, on a colony or its ruins, goes at deletion too, and can be reported like any other.
 
