@@ -205,3 +205,18 @@ func TestCrashNeverDoublesSalvageOrAIShipCargo(t *testing.T) {
 		t.Error("the station's goods are missing")
 	}
 }
+
+func TestNewWorldIsMarkedBeforeAnyoneJoins(t *testing.T) {
+	st := storetest.New(t)()
+	if _, err := NewWorld(42077, 20, noQueueStore{st}); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := st.LoadWorldState(t.Context(), "mapVersion"); err != nil || v == "" {
+		t.Fatalf("map version %q, %v", v, err)
+	}
+}
+
+// noQueueStore never saves what is queued.
+type noQueueStore struct{ store.Store }
+
+func (noQueueStore) Atomically(context.Context, func(store.Store) error) error { return errCrashed }
