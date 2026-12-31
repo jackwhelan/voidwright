@@ -165,6 +165,10 @@ You count as a helper once you have done **100 damage** to the attackers. Shares
 
 Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **✕** to hide a call you do not want.
 
+## Raids
+
+Drones also raid outposts, colonies and stations outside the Core. You can fight them off there for a reward: see [Drone raids](raids.md#fighting-a-raid).
+
 ## Daily bounties
 
 The **Contracts** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.

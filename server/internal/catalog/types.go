@@ -879,6 +879,63 @@ type DistressCall struct {
 	DamageNeed float64 `json:"damageNeed"`
 }
 
+// Raid is an attack of drones on a pilot's holding, as one player sees it.
+type Raid struct {
+	ID         string  `json:"id"`
+	HoldingID  string  `json:"holdingId"`
+	Name       string  `json:"name"`    // of the holding
+	PlaceID    string  `json:"placeId"` // the planet or station it is at
+	SystemID   string  `json:"systemId"`
+	Owner      string  `json:"owner"`
+	Mine       bool    `json:"mine"`
+	Hazard     int     `json:"hazard"`
+	Need       int     `json:"need"`   // the points that would drive off what is left of it
+	Points     int     `json:"points"` // that defend the holding
+	Free       bool    `json:"free"`   // a pilot's first raid takes nothing
+	Arrived    bool    `json:"arrived"`
+	SecLeft    float64 `json:"secLeft"` // until it arrives, and then until it is over
+	Wave       int     `json:"wave"`
+	Waves      int     `json:"waves"`
+	OreAtRisk  int     `json:"oreAtRisk"` // units it would take as things stand
+	Slower     int     `json:"slower"`    // percent, as things stand
+	Credits    int64   `json:"credits"`   // for each pilot who helps to destroy it
+	Paid       bool    `json:"paid"`      // this player was paid for a raid today
+	DamageDone float64 `json:"damageDone"`
+	DamageNeed float64 `json:"damageNeed"`
+}
+
+// RaidReport is how a raid ended, until its owner has read it.
+type RaidReport struct {
+	Name       string             `json:"name"`
+	SystemID   string             `json:"systemId"`
+	SystemName string             `json:"systemName"`
+	HoldingID  string             `json:"holdingId"`
+	Away       bool               `json:"away,omitempty"` // while its owner was
+	Points     int                `json:"points"`
+	Need       int                `json:"need"`
+	Free       bool               `json:"free,omitempty"`
+	Beaten     bool               `json:"beaten,omitempty"` // pilots destroyed every wave
+	Slower     int                `json:"slower,omitempty"` // percent. 0 if it was driven off
+	Lost       map[ResourceID]int `json:"lost,omitempty"`
+}
+
+// HoldingDefence is how well a holding outside the Core stands up to raids, and what repairs it.
+type HoldingDefence struct {
+	Points      int   `json:"points"`
+	Need        int   `json:"need"`
+	Credits     int64 `json:"credits,omitempty"` // to repair it at once, with parts that have to be bought
+	Parts       int   `json:"parts,omitempty"`
+	BoughtParts int   `json:"boughtParts,omitempty"` // that its owner does not have
+}
+
+type RaidsView struct {
+	Raids    []Raid                    `json:"raids"`   // on the player's holdings, and those they are called to
+	NextMin  int                       `json:"nextMin"` // minutes of play until the next warning, about. 0 if none will come
+	AwayMin  int                       `json:"awayMin"` // the same if the player stays away
+	Holdings map[string]HoldingDefence `json:"holdings"`
+	Reports  []RaidReport              `json:"reports"` // newest first
+}
+
 // NestState is what a Hive nest is doing.
 type NestState string
 
@@ -1048,6 +1105,7 @@ type OutpostState struct {
 	PartsWaitSec          float64                `json:"-"`                 // until it looks for parts again
 	OwnHand               bool                   `json:"ownHand,omitempty"` // the owner answered the last event
 	Margin                int                    `json:"margin,omitempty"`  // percent that whoever runs it adds to ore, food, data and wages
+	Raided                RaidDamage             `json:"raided,omitzero"`
 }
 
 type ModularStructure struct {
@@ -1071,8 +1129,18 @@ type ModularStructure struct {
 	// RelayRangeLY is how far the relay links. It is 0 for one built before links had a limit.
 	RelayRangeLY float64 `json:"relayRangeLY,omitempty"`
 	// LastUsedMs is the day someone last used an NPC's station.
-	LastUsedMs int64 `json:"lastUsedMs,omitempty"`
+	LastUsedMs int64      `json:"lastUsedMs,omitempty"`
+	Raided     RaidDamage `json:"raided,omitzero"`
 }
+
+// RaidDamage is what is left of a raid at a holding.
+type RaidDamage struct {
+	Slower    int     `json:"slower"`    // percent
+	RepairSec float64 `json:"repairSec"` // of work until it is gone
+}
+
+// Work is the share of its usual output that a holding makes.
+func (d RaidDamage) Work() float64 { return 1 - float64(d.Slower)/100 }
 
 // HasTile is true if any tile of the station is of this kind.
 func (s *ModularStructure) HasTile(kind GridTileType) bool {
@@ -1369,6 +1437,7 @@ type SimStateSnapshot struct {
 	Holdings    HoldingCosts            `json:"holdings"`
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
 	Nests       []HiveNest              `json:"nests"`
+	Raids       RaidsView               `json:"raids"`
 	Board       BountyBoard             `json:"board"`
 	Hauls       HaulView                `json:"hauls"`
 	Landmark    *LandmarkView           `json:"landmark"`       // of the current system

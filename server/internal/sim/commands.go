@@ -171,7 +171,9 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 	ownStructs := make([]catalog.ModularStructure, 0)
 	for i := range w.sharedStructures {
 		if st := &w.sharedStructures[i]; st.OwnerID == playerID {
-			ownStructs = append(ownStructs, st.ModularStructure)
+			own := st.ModularStructure
+			own.Raided.RepairSec = about(own.Raided.RepairSec, 600)
+			ownStructs = append(ownStructs, own)
 		}
 	}
 	relayLinks := w.relayLinksLocked(playerID)
@@ -221,7 +223,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -233,7 +235,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 
 // publicStructure is a station as others see it: what is in it is the owner's business.
 func publicStructure(st catalog.SharedModularStructure) catalog.SharedModularStructure {
-	st.Storage, st.LastUsedMs = map[catalog.ResourceID]int{}, 0
+	st.Storage, st.LastUsedMs, st.Raided = map[catalog.ResourceID]int{}, 0, catalog.RaidDamage{}
 	return st
 }
 
@@ -305,7 +307,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "REPAIR_HOLDING" && head.Type != "CLOSE_RAID_REPORTS" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" && head.Type != "HIRE_CREW" && head.Type != "DISMISS_CREW" && head.Type != "END_EXPEDITION" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -666,6 +668,12 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.repairColonyLocked(ps, raw); err != nil {
 			return err
 		}
+	case "REPAIR_HOLDING":
+		if err := w.repairHoldingLocked(ps, raw); err != nil {
+			return err
+		}
+	case "CLOSE_RAID_REPORTS":
+		ps.Raids.Reports = nil
 	case "SET_DELIVERY":
 		if err := setDeliveryLocked(ps, raw); err != nil {
 			return err

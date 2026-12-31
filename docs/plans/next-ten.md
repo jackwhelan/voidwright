@@ -14,7 +14,7 @@
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Both built: [wards](wear-and-wards.md#what-was-built), [haul contracts](markets.md#haul-contracts-between-warehouses). Haul contracts are not tried on a phone yet |
 | 8 | [Alerts](#8-alerts) | Done, without backups |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
-| 10 | [Drone raids](#10-drone-raids) | |
+| 10 | [Drone raids](#10-drone-raids) | Built: [what was built](late-game.md#raids-as-built). Not tried on a phone yet |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
 

@@ -450,6 +450,72 @@ export interface DistressCall {
   damageNeed: number;
 }
 
+/** Drones attacking a pilot's holding, or on their way. */
+export interface Raid {
+  id: string;
+  holdingId: string;
+  /** Of the holding. */
+  name: string;
+  /** The planet or station it is at. */
+  placeId: string;
+  systemId: string;
+  owner: string;
+  mine: boolean;
+  hazard: number;
+  /** The defence points that would drive off what is left of it, and those there are. */
+  need: number;
+  points: number;
+  /** A pilot's first raid takes nothing. */
+  free: boolean;
+  arrived: boolean;
+  /** Until it arrives, and then until it is over. */
+  secLeft: number;
+  wave: number;
+  waves: number;
+  /** What it would take as things stand. */
+  oreAtRisk: number;
+  slower: number;
+  credits: number;
+  /** This player was paid for a raid today. */
+  paid: boolean;
+  damageDone: number;
+  damageNeed: number;
+}
+
+export interface RaidReport {
+  name: string;
+  systemId: string;
+  systemName: string;
+  holdingId: string;
+  /** While its owner was. */
+  away?: boolean;
+  points: number;
+  need: number;
+  free?: boolean;
+  /** Pilots destroyed every wave. */
+  beaten?: boolean;
+  slower?: number;
+  lost?: Partial<Record<ResourceId, number>>;
+}
+
+export interface RaidsView {
+  raids: Raid[];
+  /** Minutes of play until about the next warning, and minutes if the player stays away. 0 if none will come. */
+  nextMin: number;
+  awayMin: number;
+  /** By outpost or station ID, outside the Core. The credits include parts that have to be bought. */
+  holdings: Record<string, { points: number; need: number; credits?: number; parts?: number; boughtParts?: number }>;
+  /** Newest first. */
+  reports: RaidReport[];
+}
+
+/** What is left of a raid at a holding. */
+export interface RaidDamage {
+  slower: number;
+  /** Of work, until it is gone. */
+  repairSec: number;
+}
+
 /** A job from the game's own board. */
 export interface Bounty {
   title: string;
@@ -922,6 +988,7 @@ export interface OutpostState {
   partLeft?: number; // of the maintenance part in use
   noParts?: boolean;
   noLeader?: boolean;
+  raided?: RaidDamage;
 }
 
 export type GridTileType =
@@ -991,6 +1058,7 @@ export interface ModularStructure {
   marketTaxPercent?: number;
   /** How far the relay links. None for one built before links had a limit. */
   relayRangeLY?: number;
+  raided?: RaidDamage;
 }
 
 export type ResearchId =
@@ -1461,6 +1529,8 @@ export interface SimStateSnapshot {
   distress: DistressCall[];
   /** Those the player has found, and any that are awake. */
   nests: HiveNest[];
+  /** Missing from servers from before there were raids. */
+  raids?: RaidsView;
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
@@ -1552,6 +1622,8 @@ export type SimCommand =
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
+  | { type: 'REPAIR_HOLDING'; holdingId: string }
+  | { type: 'CLOSE_RAID_REPORTS' }
   | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
@@ -1595,7 +1667,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

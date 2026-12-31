@@ -297,6 +297,52 @@ func TestRecordedResults(t *testing.T) {
 			run(1)
 			got := object{"start": start, "runs": runs, "left": len(inst.State.Drones), "beaten": n.State == catalog.NestReturning}
 			check(step.Name, got)
+		case "raid":
+			ps.CurrentSystemID = step.SystemID
+			// One that nobody fights, one of which two waves are, and one that is beaten.
+			inst, p := parityPlace(w, ps, 9000)
+			op := &ps.Outposts[0]
+			op.SystemID, op.PlanetID = inst.State.Star.ID, inst.State.Planets[0].ID
+			op.Storage = map[catalog.ResourceID]int{ferrite: 200, "aetherite": 41, catalog.ResourceFood: 30}
+			ps.Raids = raidState{Number: 1}
+			delete(w.raids, op.SystemID)
+			w.calls, w.nests = nil, nil
+			run := func(seconds int) {
+				for range seconds * 20 {
+					p.Hull = 1e6
+					w.stepDronesLocked(inst, 0.05)
+					w.stepSystemProjectiles(inst, 0.05)
+					stepVisitors(inst, 0.05)
+					w.stepRaidFightLocked(inst, 0.05)
+					w.simTime += 0.05
+				}
+			}
+			runs := []object{}
+			for _, waves := range []int{0, 1, 5} {
+				w.startRaidLocked(ps, w.holdingLocked(ps, op.ID), 60)
+				w.stepRaidClockLocked(ps, 60)
+				fight := []object{}
+				for i := 0; i < waves && ps.Raids.Now != nil; i++ {
+					run(step.Seconds)
+					drones := make([]interface{}, 0)
+					for _, d := range inst.State.Drones {
+						drones = append(drones, []interface{}{d.Variant, d.X, d.Y})
+					}
+					fight = append(fight, object{"raid": toJSON(w.raidsViewLocked(ps).Raids[0]), "drones": drones})
+					for _, d := range inst.State.Drones {
+						w.recordHitLocked(&d, ps.ID, 60)
+					}
+					inst.State.Drones = nil
+					run(7)
+				}
+				inst.State.Drones = nil
+				ps.Online = false
+				w.stepRaidClockLocked(ps, 60)
+				ps.Online = true
+				v := w.raidsViewLocked(ps)
+				runs = append(runs, object{"fight": fight, "report": toJSON(v.Reports[0]), "holding": toJSON(v.Holdings[op.ID]), "storage": toJSON(op.Storage), "raided": toJSON(op.Raided)})
+			}
+			check(step.Name, object{"runs": runs, "credits": ps.Player.Credits})
 		case "check":
 			check(step.Name, parityState(w, ps))
 		default:

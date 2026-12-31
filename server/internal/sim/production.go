@@ -147,12 +147,15 @@ func (w *World) stepJobsLocked(ps *PlayerSession, dt float64) {
 	if _, makes := w.factoryLocked(ps); len(makes) > 0 && !isAboard(&ps.Player) {
 		hold = w.computeStats(ps).CargoCapacity - modular.ComputeStorageVolume(ps.Player.Cargo)
 	}
-	spent := map[string]float64{}
+	spent, speed := map[string]float64{}, map[string]float64{}
 	kept := ps.Jobs[:0]
 	for _, job := range ps.Jobs {
-		if left := dt - spent[job.Place]; job.SecLeft > left {
+		if speed[job.Place] == 0 {
+			speed[job.Place] = w.stationWorkLocked(ps, job.Place)
+		}
+		if left := dt*speed[job.Place] - spent[job.Place]; job.SecLeft > left {
 			job.SecLeft -= left
-			spent[job.Place] = dt
+			spent[job.Place] = dt * speed[job.Place]
 			kept = append(kept, job)
 			continue
 		}

@@ -193,6 +193,9 @@ func TestWhatGrandProjectsDo(t *testing.T) {
 	if projectCover(ps)[op.SystemID] != 3 {
 		t.Error("a spire covers nothing")
 	}
+	if got := w.defencePointsLocked(ps)[op.SystemID] - 3*op.DefenseLevel; got != 6 {
+		t.Errorf("a spire is worth %d points against raids", got)
+	}
 
 	size := ps.warehouseSize(op.SystemID)
 	finish(t, w, op, "space_elevator", hex)
