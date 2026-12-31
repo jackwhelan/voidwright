@@ -23,9 +23,11 @@ They work the same way, except that the goods wait in the other pilot's warehous
 
 ## What is usual pay
 
-For every 135 m³, or part of it: 150 cr, and 6 cr for each light year from pick-up to target. That is a quarter more for each level of hazard. On top comes 2% of what the goods are worth.
+For every 135 m³, or part of it: 150 cr, and 12 cr for each light year from pick-up to target. That is a quarter more for each level of hazard. On top comes 2% of what the goods are worth.
 
-So 200 m³ of Cobalt over 30 LY at hazard 1 pays about 970 cr. Colonies pay exactly this. Pilots can offer what they like.
+So 200 m³ of Cobalt over 30 LY at hazard 1 pays about 1,420 cr. Colonies pay exactly this. Pilots can offer what they like.
+
+You pay for your own fuel, also on the way to the pick-up and back. An Auger burns the most, and can lose money on a long job. Mining usually earns more for the same time, but several jobs taken together on one trip can beat it, above all in a Freighter.
 
 ## Rules for every job
 
