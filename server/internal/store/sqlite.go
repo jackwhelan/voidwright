@@ -120,7 +120,7 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 		tradeDaysTable,
 		playerPartsTable,
 		worldStateTable,
-		chatReportsTable,
+		reportsTable,
 		`CREATE TABLE IF NOT EXISTS contracts (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -194,15 +194,26 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 			return err
 		}
 	}
-	// Databases created before orders could hold uncollected goods.
-	var hasColumn bool
-	if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info('market_orders') WHERE name = 'uncollected')`).Scan(&hasColumn); err != nil {
-		return err
-	}
-	if !hasColumn {
-		if _, err := s.conn.ExecContext(ctx, `ALTER TABLE market_orders ADD COLUMN uncollected INTEGER NOT NULL DEFAULT 0`); err != nil {
+	// Columns that came later than their tables.
+	for _, c := range [][3]string{
+		{"market_orders", "uncollected", "INTEGER NOT NULL DEFAULT 0"},
+		{"chat_reports", "kind", "TEXT NOT NULL DEFAULT 'chat'"},
+		{"chat_reports", "target_id", "TEXT NOT NULL DEFAULT ''"},
+		{"chat_reports", "closed_at_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"players", "renamed_from", "TEXT NOT NULL DEFAULT ''"},
+	} {
+		var has bool
+		if err := s.conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pragma_table_info(?) WHERE name = ?)`, c[0], c[1]).Scan(&has); err != nil {
 			return err
 		}
+		if !has {
+			if _, err := s.conn.ExecContext(ctx, "ALTER TABLE "+c[0]+" ADD COLUMN "+c[1]+" "+c[2]); err != nil {
+				return err
+			}
+		}
+	}
+	if _, err := s.conn.ExecContext(ctx, `UPDATE chat_reports SET target_id = message_id WHERE target_id = ''`); err != nil {
+		return err
 	}
 	return nil
 }
@@ -238,7 +249,7 @@ func (s *SQLiteStore) GetPlayerByID(ctx context.Context, id string) (*PlayerReco
 
 func (s *SQLiteStore) GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error) {
 	return s.scanPlayer(s.conn.QueryRowContext(ctx,
-		`SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms FROM players WHERE callsign = ?`, callsign))
+		playerByCallsignSQL, callsign))
 }
 
 func (s *SQLiteStore) UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error {
@@ -423,7 +434,7 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 	_, err := s.conn.ExecContext(ctx,
 		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status`,
+		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status, title=excluded.title`,
 		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, aid, acs, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs,
 	)
 	return err

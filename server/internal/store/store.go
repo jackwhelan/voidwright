@@ -26,6 +26,10 @@ type PlayerRecord struct {
 	UpdatedAtMs     int64  `json:"updatedAtMs"`
 }
 
+const playerByCallsignSQL = `SELECT id, callsign, password_hash, token_hash, current_system_id, state_json, in_transit_json, updated_at_ms
+	FROM players WHERE LOWER(callsign) = LOWER($1) OR renamed_from <> '' AND LOWER(renamed_from) = LOWER($1)
+	ORDER BY CASE WHEN LOWER(callsign) = LOWER($1) THEN 0 ELSE 1 END LIMIT 1`
+
 type LedgerEntry struct {
 	Account string
 	Asset   string // e.g., "credits", "ferrite", "helion3", "relic"
@@ -121,6 +125,7 @@ type Store interface {
 	// Players & auth
 	CreatePlayer(ctx context.Context, p PlayerRecord) error
 	GetPlayerByID(ctx context.Context, id string) (*PlayerRecord, error)
+	// GetPlayerByCallsign ignores case. It also finds a player whom the operator renamed by their old callsign.
 	GetPlayerByCallsign(ctx context.Context, callsign string) (*PlayerRecord, error)
 	UpdatePlayerAuth(ctx context.Context, id, passwordHash, tokenHash string) error
 	// SavePlayerState saves the player and the parts that changed, all or nothing.
@@ -128,6 +133,7 @@ type Store interface {
 	// LoadPlayerParts returns those of every player.
 	LoadPlayerParts(ctx context.Context) ([]PlayerPart, error)
 	ListPlayers(ctx context.Context) ([]PlayerRecord, error)
+	RenamePlayer(ctx context.Context, id, from, to, formerly string) error
 	// DeletePlayer erases a player for good. What others still use, such as stations, stays without their name.
 	DeletePlayer(ctx context.Context, id, callsign string) error
 
@@ -174,10 +180,12 @@ type Store interface {
 	PruneChat(ctx context.Context, beforeMs int64) error
 	LoadRecentChat(ctx context.Context, limit int) ([]catalog.ChatMessage, error)
 	DeleteChat(ctx context.Context, id string) error
-	// SaveChatReport ignores a second report of a message by the same player.
-	SaveChatReport(ctx context.Context, r ChatReport) error
-	// LoadChatReports returns all of them, newest first.
-	LoadChatReports(ctx context.Context) ([]ChatReport, error)
+	// SaveReport ignores a second report of a text by the same player.
+	SaveReport(ctx context.Context, r Report) error
+	// LoadReports returns all of them, newest first.
+	LoadReports(ctx context.Context) ([]Report, error)
+	// CloseReports marks the open ones about one thing as dealt with.
+	CloseReports(ctx context.Context, kind, targetID string, atMs int64) error
 }
 
 type TradeDayRow struct {

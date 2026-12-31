@@ -103,6 +103,7 @@ func TestGameTimeCatchesUpAfterADelay(t *testing.T) {
 	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
 		t.Fatal(err)
 	}
+	w.AcceptRules("p", catalog.Rules.ConductVersion)
 	srv := NewServer(w, st, auth.NewService("test-secret-0123456789"), "Test Shard", "*", nil)
 	simTime := func(hold time.Duration) (now float64) {
 		if err := w.WithSnapshot("p", false, func(s *catalog.SimStateSnapshot) {
@@ -152,6 +153,7 @@ func TestStalledDatabaseDoesNotStopTheGame(t *testing.T) {
 	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
 		t.Fatal(err)
 	}
+	w.AcceptRules("p", catalog.Rules.ConductVersion)
 	played := make(chan error, 1)
 	go func() {
 		w.SetPlayerOnline("p", true)
