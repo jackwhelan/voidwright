@@ -64,12 +64,13 @@ Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much a
 ## 7. Build an income
 
 - [Outposts](colonies.md) mine a planet for you, for 1,600 cr each in the Core.
+- [Haul jobs](hauling.md) from colonies pay for a trip, with nothing to buy first.
 - [AI ships](fleet.md) mine and haul for you.
 - [Stations](stations.md) give you a market, storage or a jump relay wherever you want one.
 - [Making things](crafting.md) turns your ore into tier II modules for less than the shop charges. It is also the way to tier III, which no shop sells.
 - [Exploring planets](planets.md) with a rover finds ore, data and sealed vaults.
 
-These keep working for **8 hours** after you leave. Research never stops.
+All but the haul jobs keep working for **8 hours** after you leave. Research never stops.
 
 ## Objectives
 

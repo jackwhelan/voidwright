@@ -197,6 +197,10 @@ func (s *SQLiteStore) migrate(ctx context.Context) error {
 	// Columns that came later than their tables.
 	for _, c := range [][3]string{
 		{"market_orders", "uncollected", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "loaded", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "delivered", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "due_at_ms", "INTEGER NOT NULL DEFAULT 0"},
+		{"contracts", "proven_only", "BOOLEAN NOT NULL DEFAULT 0"},
 		{"chat_reports", "kind", "TEXT NOT NULL DEFAULT 'chat'"},
 		{"chat_reports", "target_id", "TEXT NOT NULL DEFAULT ''"},
 		{"chat_reports", "closed_at_ms", "BIGINT NOT NULL DEFAULT 0"},
@@ -432,17 +436,18 @@ func (s *SQLiteStore) SaveContract(ctx context.Context, c catalog.ContractItem) 
 		acs = *c.AssigneeCallsign
 	}
 	_, err := s.conn.ExecContext(ctx,
-		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status, title=excluded.title`,
-		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, aid, acs, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs,
+		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		 ON CONFLICT(id) DO UPDATE SET assignee_id=excluded.assignee_id, assignee_callsign=excluded.assignee_callsign, status=excluded.status, title=excluded.title,
+		 loaded=excluded.loaded, delivered=excluded.delivered, due_at_ms=excluded.due_at_ms`,
+		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, aid, acs, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs, c.Loaded, c.Delivered, c.DueAtMs, c.ProvenOnly,
 	)
 	return err
 }
 
 func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
+		`SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -452,7 +457,7 @@ func (s *SQLiteStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem
 		var c catalog.ContractItem
 		var aid, acs sql.NullString
 		var rid string
-		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &aid, &acs, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs); err != nil {
+		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &aid, &acs, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs, &c.Loaded, &c.Delivered, &c.DueAtMs, &c.ProvenOnly); err != nil {
 			return nil, err
 		}
 		if aid.Valid {

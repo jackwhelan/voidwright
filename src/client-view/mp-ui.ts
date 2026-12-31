@@ -105,7 +105,7 @@ function renderRenameHtml(st: MpUiState): string {
 }
 
 const TEST_TOOLS: [TestTool, string, string][] = [
-  ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map and 1,000 of each good here'],
+  ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map, 1,000 of each good here, and a hauler record that lets you take 3 jobs'],
   ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
   ['crew', 'Give me a crew', 'A rested crew with one of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
   ['veins', 'Find very rare ore', 'Marks the nearest vein of Voidglass, Chronite and Neutronium on your map, as a ping would'],
@@ -114,7 +114,7 @@ const TEST_TOOLS: [TestTool, string, string][] = [
   ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
   ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
   ['shift', 'Skip 8 hours', 'The same, for longer'],
-  ['day', 'Be away for a day', 'A colony that left you has a new job, and trusts you for more supplies'],
+  ['day', 'Be away for a day', 'New haul jobs at stations. A colony that left you has a new job, and trusts you for more supplies'],
   ['away', 'Be away for 30 days', 'Your colonies are left alone, so you can see them wear down'],
 ];
 
@@ -366,6 +366,8 @@ export function describeContractTerms(c: ContractItem, stars: readonly StarSyste
       return c.resourceId && c.quantity
         ? `Deliver ${c.quantity} ${RESOURCES[c.resourceId]?.shortName ?? c.resourceId} to ${where}`
         : 'No delivery terms (cannot be completed)';
+    case 'move':
+      return `Move ${c.quantity} ${RESOURCES[c.resourceId!].name} to ${where}`;
     case 'bounty':
       return c.quantity
         ? `Destroy ${c.quantity} drone${c.quantity === 1 ? '' : 's'} in ${where} (pays on final kill)`
@@ -403,19 +405,22 @@ export function renderBountyBoardHtml(snap: SimStateSnapshot): string {
     </div>`;
 }
 
+/** What players see for each kind. A "haul" is named after what it asks for, since moving goods is its own kind. */
+const KIND_NAMES: Record<ContractKind, string> = { haul: 'Supply', bounty: 'Bounty', chart: 'Chart', escort: 'Escort', move: 'Move' };
+
 export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'> = { nameMenuId: null }): string {
   const mp = snap.multiplayer;
   if (!mp) return `${renderBountyBoardHtml(snap)}<p class="vw-muted-note">Contracts between players are part of multiplayer.</p>`;
 
   const active = mp.contracts
-    .filter((c) => c.status === 'open' || c.status === 'accepted');
+    .filter((c) => c.kind !== 'move' && (c.status === 'open' || c.status === 'accepted')); // those are among the hauls
   const list = active
     .map(
       (c) => `
       <div class="vw-list-row">
         <div>
           <strong>${escapeHtml(c.title)}</strong> <span class="vw-badge badge-warn">${escapeHtml(c.status.toUpperCase())}</span>
-          <div class="vw-mono-dim">${escapeHtml(c.kind.toUpperCase())} · ${c.rewardCredits.toLocaleString()} cr · by ${escapeHtml(c.issuerCallsign)}</div>
+          <div class="vw-mono-dim">${KIND_NAMES[c.kind].toUpperCase()} · ${c.rewardCredits.toLocaleString()} cr · by ${escapeHtml(c.issuerCallsign)}</div>
           <div class="vw-mono-dim">${escapeHtml(describeContractTerms(c, snap.knownStars))}${c.collateralCredits > 0 ? ` · ${c.collateralCredits.toLocaleString()} cr collateral` : ''}</div>
         </div>
         <div class="vw-btn-row">
@@ -436,7 +441,7 @@ export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiStat
       <div class="vw-card-title">Create Contract / Bounty</div>
       <div class="vw-form-grid">
         ${whyNoWriting(mp) ? '' : '<input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title (optional)" />'}
-        <select id="mp-ctr-kind" class="vw-input"><option value="haul">Haul</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
+        <select id="mp-ctr-kind" class="vw-input"><option value="haul">Supply</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
         <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
         <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${goodsOptions()}</select>
         <input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" />

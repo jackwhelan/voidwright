@@ -119,6 +119,7 @@ Built on 31 December 2026, in `server/internal/sim/towns.go`, with its numbers u
 - **A stage needs 14 supplied days and 60% of its people.** Waiting for a full colony would stop those that have little free land.
 - **Supplied means some of everything.** Half a day without one supply is half a day of shrinking, not a new start: the 14 days are added up.
 - **Founders** are up to 5 pilots who brought at least a tenth of the total by worth since the last stage. What a pilot bought from the same colony doesn't count until the server restarts.
+- **[Haul jobs](markets.md#jobs-from-npc-colonies)** bring supplies too. They count like supplies that were sold, and the colony they come from loses nothing.
 - **A stage is never lost** by shrinking.
 - **They step by the clock**, an hour or more at a time and at most two colonies a second, so 130 of them cost next to nothing. Those that changed are saved together, once a minute at most.
 - **A revolted colony** follows the same rules, so it loses 1% of its people a day unless someone supplies it, down to half. Won back, it returns as it is by then.
@@ -126,7 +127,7 @@ Built on 31 December 2026, in `server/internal/sim/towns.go`, with its numbers u
 
 In a test, 38 of 39 colonies that were always supplied became Cities within 240 days, all by the rules players build by.
 
-Left: weekly deliveries of building goods, signs on the map, and selling ore.
+Left: building goods that make a colony grow (haul jobs bring them, but only for pay), signs on the map, and selling ore.
 
 ## NPC relays
 
