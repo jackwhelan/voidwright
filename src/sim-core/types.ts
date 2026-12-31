@@ -35,6 +35,7 @@ export type ResourceId =
   | 'life_support'
   | 'food'
   | 'consumer_goods'
+  | 'maintenance_parts'
   | 'packed_drive_t2'
   | 'packed_tank_t2'
   | 'packed_scanner_t2'
@@ -744,7 +745,7 @@ export interface ColonyWorks {
   hazard: number;
 }
 
-/** Who runs a colony for its owner. Times are in the governor's days, see `holdings.councilDaySec`. */
+/** Who runs a colony for its owner. Times are in days. */
 export interface Governor {
   type: string;
   name: string;
@@ -795,6 +796,10 @@ export interface OutpostState {
   governor?: Governor;
   ownHand?: boolean; // the owner answered the last event
   margin?: number; // percent that whoever runs it adds to ore, food, data and wages
+  neglect?: number; // 100 less the condition
+  partLeft?: number; // of the maintenance part in use
+  noParts?: boolean;
+  noLeader?: boolean;
 }
 
 export type GridTileType =
@@ -913,8 +918,6 @@ export interface HoldingCosts {
   outposts: number;
   /** Those beyond the free ones have stopped. */
   unpaid: boolean;
-  /** How long a governor's day is: a real one, or a shorter one in solo. */
-  councilDaySec?: number;
   /** Why no colony can be founded in the current system. */
   noRoom?: string;
 }
@@ -1302,6 +1305,7 @@ export type SimCommand =
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
   | { type: 'SELL_TO_COLONY'; planetId: string; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
+  | { type: 'REPAIR_COLONY'; outpostId: string }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
@@ -1339,7 +1343,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift';
+export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift' | 'away';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

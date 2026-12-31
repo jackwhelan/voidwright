@@ -4,6 +4,7 @@ import npcs from '../../server/internal/catalog/data/npcs.json';
 import { RESOURCES } from './catalog';
 import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
 import type { SurfaceView } from './expedition';
+import { GOVERNORS } from './governors';
 import type { Building, OutpostState, ResourceId } from './types';
 
 type Goods = Partial<Record<ResourceId, number>>;
@@ -119,7 +120,7 @@ export const KEEPS: number[] = data.delivery.keeps;
 /** Credits an hour to have everything people use bought and sent from Cradle, less what the farms grow. */
 export function getDeliveryCost(op: OutpostState, ly: number): number {
   const farms = grows(op);
-  return needs(op).reduce((sum, n) => sum + Math.max(0, n.perHour - (n.id === 'food' ? farms : 0)) * RESOURCES[n.id].basePrice, 0) * (data.delivery.buysAt + freightShare(ly));
+  return (partsPerDay(op) / 24) * RESOURCES[PART].basePrice * (data.delivery.buysAt + freightShare(ly)) + needs(op).reduce((sum, n) => sum + Math.max(0, n.perHour - (n.id === 'food' ? farms : 0)) * RESOURCES[n.id].basePrice, 0) * (data.delivery.buysAt + freightShare(ly));
 }
 
 export function moraleFromNeeds(op: OutpostState): number {
@@ -137,7 +138,33 @@ export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: nu
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);
 
 /** The Food that farms grow in an hour. */
-export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100);
+export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).output;
+
+/** Condition and maintenance. The rules are in server/internal/planet/care.go. */
+export const CARE = data.care;
+export const PART = data.care.part as ResourceId;
+export const condition = (op: OutpostState): number => 100 - (op.neglect ?? 0);
+export const careStage = (op: OutpostState) => CARE.stages.find((s) => condition(op) >= s.least) ?? CARE.stages[CARE.stages.length - 1];
+const governorOf = (op: OutpostState) => GOVERNORS.types.find((t) => t.id === op.governor?.type);
+
+export const partsPerDay = (op: OutpostState): number => (((op.works?.levels ?? 0) + 1) / CARE.levelsPerPart) * (governorOf(op)?.parts ?? 1);
+
+/** How many days the parts of a colony last. Colonies in one system share the warehouse there. */
+export function partsDays(op: OutpostState, all: OutpostState[], warehouse: number): number {
+  const shared = all.filter((o) => o.systemId === op.systemId && o.hex !== undefined).reduce((sum, o) => sum + partsPerDay(o), 0);
+  return ((op.partLeft ?? 0) + (op.storage[PART] ?? 0)) / partsPerDay(op) + (shared ? warehouse / shared : 0);
+}
+
+/** The parts that bring a colony back into perfect order at once. */
+export const repairCost = (op: OutpostState): number =>
+  (op.neglect ?? 0) < 0.5 ? 0 : Math.max(1, Math.ceil((partsPerDay(op) * op.neglect!) / CARE.risePerDay - 1e-9));
+
+/** How many days a colony holds without its owner, by what runs out first. `stored` is how many days of parts there are. */
+export function holds(op: OutpostState, stored: number, resupplied: boolean): { days: number; first: 'parts' | 'leader' } {
+  const parts = resupplied && op.governor ? Infinity : stored;
+  const leader = op.governor ? Math.max(0, (governorOf(op)?.leadDays ?? 0) - op.governor.since) : CARE.leaderDays;
+  return parts < leader ? { days: parts, first: 'parts' } : { days: leader, first: 'leader' };
+}
 
 /** What NPC colonies buy and sell supplies for. */
 export const NPC_TRADE = npcs.trade;

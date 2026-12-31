@@ -251,7 +251,7 @@ func Staffed(op *catalog.OutpostState) float64 {
 }
 
 // Grows is the food that a colony's farms grow in an hour.
-func Grows(op *catalog.OutpostState) float64 { return op.Works.Food * Staffed(op) * MarginMult(op) }
+func Grows(op *catalog.OutpostState) float64 { return op.Works.Food * Staffed(op) * WorkMult(op) }
 
 // OutputBonus is what the planet, morale and events do to the mines. Together they add only so much.
 func OutputBonus(op *catalog.OutpostState, p *Profile) float64 {
@@ -269,7 +269,7 @@ func Wages(op *catalog.OutpostState, p *Profile) float64 {
 	if op.Governor != nil {
 		costs += catalog.Governors.PayPerHour
 	}
-	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)*MarginMult(op)-costs)
+	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)*MarginMult(op)*Care(op).Wages-costs)
 }
 
 // SupplyCap is how many people a colony can grow to with the supplies it has.
@@ -305,7 +305,7 @@ func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 		}
 		return
 	}
-	if Asleep(op) {
+	if Asleep(op) || Care(op).Stuck {
 		return
 	}
 	most = math.Min(most, fed)
@@ -321,6 +321,9 @@ func CheckStage(op *catalog.OutpostState, p *Profile, hardened bool) string {
 	}
 	if now := stageOf(op); op.Population < now.People-0.5 {
 		return fmt.Sprintf("A %s moves up once %.0f people live there.", strings.ToLower(now.Name), now.People)
+	}
+	if Care(op).Stuck {
+		return "This colony is too run-down to grow. Repair it first."
 	}
 	if op.Stage >= 1 && !hardened && NeedsHardening(p) {
 		return "Research Extreme Habitats to grow a town on a world like this."

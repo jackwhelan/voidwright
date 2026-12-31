@@ -19,9 +19,13 @@ import {
   getRoadCost,
   getStageCost,
   MAX_LEVEL,
+  careStage,
+  condition,
   needs,
   needsHardening,
   NPC_TRADE,
+  PART,
+  partsDays,
   priceColonySale,
   shortText,
   grows,
@@ -184,7 +188,7 @@ export class PlanetScreen {
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
-      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
+      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
@@ -420,14 +424,14 @@ export class PlanetScreen {
     const paid = snap.npcTradePaid ?? 0;
     const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - paid, snap.exchangeAllowance));
     const { cargo } = snap.player;
-    const rows = TOWN.needs.map((n) => {
+    const rows = [...TOWN.needs, ...(town.sells ? [{ id: PART, stage: Infinity }] : [])].map((n) => {
       const res = RESOURCES[n.id as ResourceId];
       const hold = cargo[res.id] ?? 0;
       const wanted = n.stage <= town.stage;
       const one = priceColonySale(res.basePrice, 1, paid, Infinity).total;
       const sale = priceColonySale(res.basePrice, hold, paid, snap.exchangeAllowance);
       const cost = colonySells(res.basePrice);
-      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
+      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : n.stage < Infinity && 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
       const { button, chooser } = this.amountParts(snap, `trade:${res.id}`, wanted && sale.sold ? (town.sells ? 'Trade' : 'Sell') : 'Buy');
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
     }).join('');
@@ -493,6 +497,7 @@ export class PlanetScreen {
         <div><div class="vw-kv-label">POWER</div>${w.powerUsed} / ${w.powerMade}</div>
         <div><div class="vw-kv-label">JOBS FILLED</div>${w.jobs ? `${at}% of ${w.jobs}` : 'no jobs yet'}</div>
         <div><div class="vw-kv-label">MORALE</div>${Math.floor(op.morale)}</div>
+        <div><div class="vw-kv-label">CONDITION</div>${Math.floor(condition(op))}, ${careStage(op).name.toLowerCase()}</div>
       </div>
       <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
       ${op.systemId === snap.currentSystemId ? '<div class="vw-mono-dim">Tap free ground to build. Tap a building to upgrade, move or remove it, or a road to remove it.</div>' : '<div class="vw-mono-dim">Fly here to build.</div>'}
@@ -559,7 +564,15 @@ export class PlanetScreen {
       const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : `none, ${shortText(op, n.id)}`;
       const { button, chooser } = here && (snap.player.cargo[n.id] ?? 0) > 0 ? this.amountParts(snap, `supply:${n.id}`, 'Unload') : { button: '', chooser: '' };
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${button}</div>${chooser}`;
-    }).join('');
+    }).join('') + this.partsHtml(snap, op, here);
+  }
+
+  /** The maintenance parts a colony has, and what the ship could unload. */
+  private partsHtml(snap: SimStateSnapshot, op: OutpostState, here: boolean): string {
+    const store = (op.storage[PART] ?? 0) + (snap.warehouses[op.systemId]?.[PART] ?? 0);
+    const days = Math.floor(partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0));
+    const { button, chooser } = here && (snap.player.cargo[PART] ?? 0) > 0 ? this.amountParts(snap, `supply:${PART}`, 'Unload') : { button: '', chooser: '' };
+    return `<div class="vw-build-row"><div><strong>${escapeHtml(RESOURCES[PART].name)}</strong> <span class="${op.noParts ? 'text-danger' : 'text-success'} vw-mono-dim">${op.noParts ? 'none, it falls apart' : '✓'}</span><div class="vw-mono-dim">${store} stored${op.noParts ? '' : `, for about ${days} days`}</div></div>${button}</div>${chooser}`;
   }
 
   /** What can be done with a hex inside one's own colony. Empty for any other hex. */

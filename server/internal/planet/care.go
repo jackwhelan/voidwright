@@ -1,0 +1,101 @@
+package planet
+
+import (
+	"math"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Every colony has a condition from 0 to 100. It falls while the colony has no maintenance parts or
+// nobody is in charge, and rises again once it has both.
+
+const careDaySec = 24 * 3600
+
+func Condition(op *catalog.OutpostState) float64 { return 100 - op.Neglect }
+
+// Care is what a colony's condition means for it.
+func Care(op *catalog.OutpostState) catalog.CareStage {
+	stages := catalog.Town.Care.Stages
+	for _, s := range stages {
+		if Condition(op) >= s.Least {
+			return s
+		}
+	}
+	return stages[len(stages)-1]
+}
+
+// PartsPerDay is how many maintenance parts a colony uses. The Hub counts as one level.
+func PartsPerDay(op *catalog.OutpostState) float64 {
+	share := 1.0
+	if op.Governor != nil {
+		if more := catalog.GovernorTypes[op.Governor.Type].Parts; more > 0 {
+			share = more
+		}
+	}
+	return float64(op.Works.Levels+1) / catalog.Town.Care.LevelsPerPart * share
+}
+
+// Led is whether somebody is in charge: a governor who had a council lately, or an owner who played lately.
+func Led(op *catalog.OutpostState, awayDays float64) bool {
+	if g := op.Governor; g != nil {
+		return g.Since <= catalog.GovernorTypes[g.Type].LeadDays
+	}
+	return awayDays <= catalog.Town.Care.LeaderDays
+}
+
+// StepCare moves a colony's condition. NoParts and NoLeader say what it lacks. It returns a message
+// when it falls into a worse stage.
+func StepCare(op *catalog.OutpostState, dt float64) string {
+	c := catalog.Town.Care
+	before, days := Care(op), dt/careDaySec
+	if !op.NoParts && !op.NoLeader {
+		op.Neglect = math.Max(0, op.Neglect-c.RisePerDay*days)
+		return ""
+	}
+	fall := c.FallPerDay
+	if op.Governor != nil {
+		if faster := catalog.GovernorTypes[op.Governor.Type].FallPerDay; faster > 0 {
+			fall = faster
+		}
+	}
+	op.Neglect = math.Min(math.Max(op.Neglect, 100-c.Lowest), op.Neglect+fall*days)
+	if now := Care(op); now.Name != before.Name {
+		return op.PlanetName + " is " + careWords[now.Name] + ". " + CareAdvice(op)
+	}
+	return ""
+}
+
+var careWords = map[string]string{"Worn": "getting worn, and makes less", "Neglected": "neglected, and nobody moves there", "Disarray": "in disarray"}
+
+// CareAdvice says what would stop a colony's decline.
+func CareAdvice(op *catalog.OutpostState) string {
+	parts := "It needs " + catalog.Resources[catalog.Town.Care.Part].Name + "."
+	switch {
+	case !op.NoLeader:
+		return parts
+	case op.Governor != nil && op.NoParts:
+		return parts + " " + op.Governor.Name + " also waits for a council."
+	case op.Governor != nil:
+		return op.Governor.Name + " waits for a council."
+	case op.NoParts:
+		return parts + " Nobody is in charge either."
+	}
+	return "Nobody is in charge."
+}
+
+// RepairCost is how many parts bring a colony back into perfect order at once.
+func RepairCost(op *catalog.OutpostState) int {
+	if op.Neglect < 0.5 {
+		return 0
+	}
+	return max(1, int(math.Ceil(PartsPerDay(op)*op.Neglect/catalog.Town.Care.RisePerDay-1e-9)))
+}
+
+// Repair uses up to that many parts.
+func Repair(op *catalog.OutpostState, parts int) {
+	if parts >= RepairCost(op) {
+		op.Neglect = 0
+		return
+	}
+	op.Neglect = math.Max(0, op.Neglect-float64(parts)/PartsPerDay(op)*catalog.Town.Care.RisePerDay)
+}

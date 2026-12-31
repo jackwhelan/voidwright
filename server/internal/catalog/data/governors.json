@@ -2,7 +2,6 @@
   "payPerHour": 40,
   "serveDays": 7,
   "boostDays": 2,
-  "soloDayHours": 1.5,
   "mostDemanding": 3,
   "ownHand": 10,
   "questions": 2,
@@ -19,7 +18,10 @@
       "margin": 10,
       "trustStep": 5,
       "trustMost": 20,
-      "unrestDays": 13
+      "unrestDays": 13,
+      "leadDays": 3,
+      "fallPerDay": 5,
+      "parts": 1.5
     },
     {
       "id": "steward",
@@ -31,7 +33,8 @@
       "everyDays": 7,
       "margin": 0,
       "lateStep": 5,
-      "lateMost": 15
+      "lateMost": 15,
+      "leadDays": 30
     },
     {
       "id": "caretaker",
@@ -42,7 +45,8 @@
       "credits": 0,
       "everyDays": 30,
       "margin": -25,
-      "sleepDays": 45
+      "sleepDays": 45,
+      "leadDays": 45
     }
   ],
   "names": ["Ada Marlowe", "Bram Okafor", "Cato Lindqvist", "Dara Voss", "Edda Karimi", "Falk Moreau", "Greta Oyelaran", "Hugo Tanaka", "Ines Calloway", "Joss Petrov", "Kaia Brandt", "Lev Adeyemi", "Mira Solano", "Nils Haddad", "Orla Fenwick", "Pavel Nakamura", "Quin Delacroix", "Rhea Lindholm", "Soren Achebe", "Tilda Reyes", "Ulla Castellan", "Viktor Amari", "Wren Halloran", "Yara Eklund"],

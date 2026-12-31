@@ -39,7 +39,7 @@ import {
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
-import { deliveryPlan, freightShare, getDeliveryCost, KEEPS, needs, shortText, staffed, TOWN } from '../sim-core/buildings';
+import { CARE, careStage, condition, deliveryPlan, freightShare, getDeliveryCost, holds, KEEPS, needs, PART, partsDays, partsPerDay, repairCost, shortText, staffed, TOWN } from '../sim-core/buildings';
 import { COUNCILS, GOVERNORS } from '../sim-core/governors';
 import { RULES } from '../sim-core/rules';
 import type {
@@ -202,12 +202,63 @@ function councilChoices(op: OutpostState, st: EmpireUiState): number[] {
   return agenda.map((_, i) => (made?.asked === String(agenda) ? (made.choices[i] ?? -1) : -1));
 }
 
+const daysText = (n: number) => `${Math.floor(n)} ${Math.floor(n) === 1 ? 'day' : 'days'}`;
+
+/** How long a colony holds without its owner. */
+function holdsFor(snap: SimStateSnapshot, op: OutpostState) {
+  const star = starById(snap.knownStars, op.systemId);
+  const joined = star?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks);
+  const plan = deliveryPlan(op);
+  // Buying goes on under a governor, as long as there are credits for a month of parts.
+  const month = 30 * partsPerDay(op) * RESOURCES[PART].basePrice * (TOWN.delivery.buysAt + freightShare(star?.distanceLY ?? 0));
+  return holds(op, partsDays(op, snap.outposts, snap.warehouses[op.systemId]?.[PART] ?? 0), joined && plan.buy && snap.player.credits - plan.keep >= month);
+}
+
+/** The parts a colony could be repaired with now. */
+const partsAt = (snap: SimStateSnapshot, op: OutpostState) =>
+  (op.storage[PART] ?? 0) + (snap.warehouses[op.systemId]?.[PART] ?? 0) + (op.systemId === snap.currentSystemId ? (snap.player.cargo[PART] ?? 0) : 0);
+
+/** A colony's condition, what it lacks, and repairing it. */
+export function renderCareHtml(snap: SimStateSnapshot, op: OutpostState): string {
+  if (!op.works || op.hex === undefined) return '';
+  const now = condition(op);
+  const stage = careStage(op);
+  const falls = op.noParts || op.noLeader;
+  const cost = repairCost(op);
+  const have = partsAt(snap, op);
+  const store = (op.storage[PART] ?? 0) + (snap.warehouses[op.systemId]?.[PART] ?? 0);
+  const { days, first } = holdsFor(snap, op);
+  const does = [stage.output < 1 && `makes ${Math.round((1 - stage.output) * 100)}% less`, stage.wages === 0 ? 'pays no wages' : '', 'stuck' in stage && stage.stuck && 'nobody moves in'].filter(Boolean).join(', ');
+  const why = [op.noParts && `it has no ${RESOURCES[PART].name}`, op.noLeader && (op.governor ? `${op.governor.name} waits for a council` : 'nobody is in charge')].filter(Boolean).join(' and ');
+  const perDay = partsPerDay(op);
+  const use = perDay > 0.65 ? `about ${Number(perDay.toFixed(1))} a day` : `one every ${Math.round(1 / perDay)} days`;
+  return `<div data-testid="colony-care"><div class="vw-bar-track"><div class="vw-bar-fill ${now < 50 ? 'fill-red' : 'fill-teal'}" style="width:${now}%"></div></div>
+    <div class="vw-mono-dim">Condition ${Math.floor(now)} · <span class="${now >= 75 ? 'text-success' : now >= 50 ? 'text-amber' : 'text-danger'}">${stage.name}${does ? `: ${does}` : ''}</span>${!falls && op.neglect ? ', getting better' : ''}</div>
+    ${falls ? `<div class="vw-mono-dim text-danger">It is falling apart, because ${escapeHtml(why)}.</div>` : `<div class="vw-mono-dim">Holds ${daysText(days)} without you${first === 'parts' ? ', then parts run out' : op.governor ? `, then ${escapeHtml(op.governor.name)} needs a council` : ', then it needs someone in charge'}.</div>`}
+    <div class="vw-mono-dim">${RESOURCES[PART].name}: ${store} stored, uses ${use}.</div>
+    ${cost ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-repair="${escapeHtml(op.id)}" ${have ? '' : 'disabled'}>${have >= cost ? `Repair now (${cost} parts)` : have ? `Repair as far as ${have} of ${cost} parts go` : `Repair now needs ${cost} parts`}</button></div>` : ''}</div>`;
+}
+
+/** How long all colonies hold without their owner, and one button to repair them. */
+function renderHoldsHtml(snap: SimStateSnapshot): string {
+  const colonies = snap.outposts.filter((o) => o.tier === 'colony' && o.works && o.hex !== undefined);
+  if (!colonies.length) return '';
+  const falling = colonies.filter((o) => o.noParts || o.noLeader);
+  const worn = colonies.filter((o) => repairCost(o) > 0);
+  const next = colonies.filter((o) => !falling.includes(o)).map((op) => ({ op, ...holdsFor(snap, op) })).sort((a, b) => a.days - b.days)[0];
+  const cost = worn.reduce((sum, o) => sum + repairCost(o), 0);
+  const worst = [...worn].sort((a, b) => condition(a) - condition(b))[0];
+  return `<div class="vw-card" data-testid="holds">${falling.length ? `<div class="vw-card-title text-danger">Falling apart: ${falling.map((o) => escapeHtml(o.planetName)).join(', ')}</div>` : ''}
+    ${next ? `<div class="vw-card-title">${falling.length ? 'The others' : colonies.length > 1 ? 'Your colonies' : 'Your colony'} can run ${daysText(next.days)} without you</div>${colonies.length > 1 ? `<div class="vw-mono-dim">${escapeHtml(next.op.planetName)} is the first to need you.</div>` : ''}` : ''}
+    ${worst ? `<div class="vw-mono-dim">${escapeHtml(worst.planetName)} is ${worn.length > 1 ? 'the most run-down' : 'run-down'}: condition ${Math.floor(condition(worst))}, ${careStage(worst).name.toLowerCase()}.</div>` : ''}
+    <div class="vw-btn-row">${worn.length ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-repair="all" ${worn.some((o) => partsAt(snap, o)) ? '' : 'disabled'}>Repair ${worn.length > 1 ? 'all' : ''} (${cost} parts)</button>` : ''}<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-tab="outposts">See colonies</button></div></div>`;
+}
+
 /** Who runs the colony, the council that is due, and choosing someone else. */
 function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: EmpireUiState): string {
-  const daySec = snap.holdings.councilDaySec;
-  if (!daySec || op.hex === undefined) return ''; // a server from before governors
+  if (!op.works || op.hex === undefined) return '';
   const id = escapeHtml(op.id);
-  const span = (days: number) => (daySec < 86400 ? `${Number(((days * daySec) / 3600).toFixed(1))} hours of play` : `${days} days`);
+  const span = (days: number) => `${days} days`;
   const g = op.governor;
   const def = g && GOVERNORS.types.find((t) => t.id === g.type);
   const ore = mostOre(op);
@@ -221,7 +272,7 @@ function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: Empire
     if (unrest) html += row('<span class="text-danger">Unrest: the mines and Labs have stopped until you hold a council.</span>');
     else if (asleep) html += row('<span class="text-amber">Nobody moves here until you hold a council.</span>');
     else if (left < 0 && !def.sleepDays) html += row('<span class="text-amber">The council is late, and the colony earns less for it.</span>');
-    if (left >= 0) html += row(`Council due in ${formatHours(left * daySec)}${daySec < 86400 ? ' of play' : ''}${g.agenda?.length ? '' : `, and you can hold it from halfway`}${g.missed ? '. This one on time wins back the usual margin' : ''}.`);
+    if (left >= 0) html += row(`Council due in ${left >= 1 ? daysText(left) : formatHours(left * 86400)}${g.agenda?.length ? '' : `, and you can hold it from halfway`}${g.missed ? '. This one on time wins back the usual margin' : ''}.`);
     const agenda = (g.agenda ?? []).map((q) => COUNCILS[q]).filter(Boolean);
     if (agenda.length > 0 && agenda.length === g.agenda!.length) {
       const chosen = councilChoices(op, st);
@@ -259,6 +310,7 @@ function renderGovernorHtml(snap: SimStateSnapshot, op: OutpostState, st: Empire
     const facts = [
       t.trustStep ? `${signed(t.margin, '%')} output and wages, up to ${signed(t.margin + t.trustMost!, '%')} with councils on time` : t.margin ? `${signed(t.margin, '%')} output and wages` : 'Usual output and wages',
       `Wants a council every ${span(t.everyDays)}`,
+      `After ${span(t.leadDays)} without one, the colony starts to decline${t.fallPerDay ? `, ${t.fallPerDay / CARE.fallPerDay} times as fast as usual` : ''}`,
       t.trustStep ? `Late: no extra. After ${span(t.unrestDays!)}: unrest, and the mines stop` : t.lateStep ? `Late: down to -${t.lateMost}%` : `After ${span(t.sleepDays!)} nobody moves in any more`,
     ];
     return `<div class="vw-build-row"><div><strong>${t.name}</strong> <span class="vw-mono-dim">${t.word}</span>${facts.map((f) => row(`${f}.`)).join('')}${why ? `<div class="vw-mono-dim text-amber">Not yet: ${escapeHtml(why)}.</div>` : ''}</div>
@@ -277,7 +329,7 @@ function renderColonyHtml(snap: SimStateSnapshot, op: OutpostState, st: EmpireUi
   const work = Math.round(moraleMult(op) * 100);
   const rest = restingMorale(op);
   const drift = op.morale > rest + 0.5 ? `, falls ${moraleLossAt(snap, op).toFixed(1)} an hour towards ${rest}` : op.morale < rest - 0.5 ? `, rises towards ${rest}` : '';
-  let html = `
+  let html = `${renderCareHtml(snap, op)}
     <div class="vw-bar-track"><div class="vw-bar-fill ${op.morale < 45 ? 'fill-red' : 'fill-teal'}" style="width:${op.morale}%"></div></div>
     <div class="vw-mono-dim">Morale ${Math.floor(op.morale)} (work at ${work}%${drift}) · people come ${op.siteGrowth}% as fast here${boost}</div>`;
   if (op.event) {
@@ -519,7 +571,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const localStructures = snap.structures.filter((s) => s.systemId === star.id);
     const otherStructures = snap.structures.filter((s) => s.systemId !== star.id);
 
-    body = `
+    body = `${renderHoldsHtml(snap)}
       <div class="vw-emp-kpis">
         <div class="vw-kpi"><span class="vw-kpi-lbl">OUTPOSTS</span><strong class="text-teal">${snap.outposts.length}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
@@ -870,6 +922,14 @@ export function bindEmpireEvents(
     });
   });
 
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-repair]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      // The biggest first, in case the parts of a system don't reach for all.
+      const worn = snap.outposts.filter((o) => (btn.dataset.empRepair === 'all' ? o.tier === 'colony' && o.works && repairCost(o) > 0 && partsAt(snap, o) > 0 : o.id === btn.dataset.empRepair));
+      worn.sort((a, b) => b.population - a.population).forEach((o) => dispatch({ type: 'REPAIR_COLONY', outpostId: o.id }));
+      rerender();
+    });
+  });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-hire]').forEach((btn) => {
     btn.addEventListener('click', () => {
       st.hiringFor = st.hiringFor === btn.dataset.empHire ? null : btn.dataset.empHire!;

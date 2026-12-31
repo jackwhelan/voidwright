@@ -161,7 +161,7 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - Together they pay you up to **2,500 cr a day**. The day starts at midnight UTC.
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
-**Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three, at twice what they are worth. That helps a first colony along, but making your own is much cheaper.
+**Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three and [Maintenance Parts](#condition-and-maintenance), at twice what they are worth. That helps a first colony along, but making your own is much cheaper.
 
 ## What more colonies cost
 
@@ -238,12 +238,14 @@ New colonies start with one Life Support, which lasts a Camp about 100 hours or 
 - **To bring supplies,** fly there with them in your hold, open the planet and press **Unload** and choose how many. The card shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
-- **Collect Ore** leaves about 50 hours of supplies behind.
+- **Collect Ore** leaves about 50 hours of supplies behind, and all Maintenance Parts.
 - Nothing is used while the colony is paused.
 
 #### Deliveries
 
 A colony that [relays](travel.md#jump-relays) join to Cradle Prime gets supplies sent by itself. When it has less than about 25 hours of something left, it is filled up to about 50 hours. There is always room for this, even if ore has filled the storage.
+
+Maintenance Parts are sent the same way, for 14 days at a time.
 
 Choose how in **Empire → Outposts**, from anywhere, for each colony:
 
@@ -254,6 +256,31 @@ Choose how in **Empire → Outposts**, from anywhere, for each colony:
 Nothing smaller than about 12 hours of a supply is sent, so with few credits a colony may have to wait.
 
 A colony without relays gets nothing sent, so bring supplies yourself.
+
+### Condition and maintenance
+
+Every colony has a **condition** from 0 to 100, shown in **Empire → Outposts** and on the planet. It stays at 100 as long as the colony has two things:
+
+1. **Maintenance Parts.** A colony uses one a day for each 40 building levels, counting the Hub as one. A small Camp uses one every week or two, a full Town about one a day and a full City about 2.7 a day.
+2. **Someone in charge.** That is you, if you played in the last 14 days, or a [governor](#governors) who had a council lately.
+
+If either is missing, condition falls by **2 a day**. If both are there, it rises by 10 a day.
+
+| Condition | | What it does |
+|---|---|---|
+| 75 to 100 | **In order** | Nothing |
+| 50 to 74 | **Worn** | Ore, Food, research data and wages are 10% lower |
+| 25 to 49 | **Neglected** | 25% lower. Nobody moves in, and the colony can't reach its next stage |
+
+- **Days count, not hours of play.** Parts are used and condition moves while you are away, also in solo while the game is closed. Production still [pauses](#while-you-are-away).
+- **Every colony starts with parts** for its first 30 days, at least 5.
+- **To get more,** [make them](crafting.md#supplies-for-colonies), or buy them from [a colony near the Core](#colonies-that-are-already-there). Unload them at the colony, or keep them in your warehouse in that system. [Deliveries](#deliveries) can send or buy them.
+- **While you are away,** deliveries go on for 8 hours, or for as long as it takes if a governor runs the colony.
+- **Repair now** uses a day's worth of parts for each 10 points and restores the condition at once. It works from anywhere, with parts in the colony or your warehouse there.
+- **Empire** shows at the top how many days your colonies can run without you, and repairs all of them with one button.
+- You get a message when fewer than 5 days of parts are left, when they run out, and each time a colony gets worse.
+
+Condition never falls below 25 for now, so a neglected colony is never lost.
 
 ### Events
 
@@ -273,6 +300,8 @@ A governor runs a colony for you. Instead of events every few hours, they ask yo
 | Ore, Food, research data and wages | **+10%, rising to +30%** | As usual | **-25%** |
 | If the council is late | The extra is gone | -5%, and 5 more each week, down to -15% | Nothing |
 | If you stay away longer | After 13 days: **unrest**. Mines and Labs stop | – | After 45 days nobody moves in any more |
+| Without a council, [condition](#condition-and-maintenance) falls after | 3 days, by 5 a day | 30 days, by 2 a day | 45 days, by 2 a day |
+| Maintenance Parts | Half as many again | As usual | As usual |
 | You need | Colony Specialisation [research](research.md) | Three colonies | Colony Specialisation research |
 | To appoint one | 1,000 cr | 1,000 cr | Free |
 | How many | 3 | Any | Any |
@@ -283,9 +312,8 @@ Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Ea
 - **A Tycoon's trust:** each council on time adds 5%, up to +30% after four. If one is late, the extra is gone until you hold a council on time. It then starts again at +10%.
 - **One council puts things right:** unrest ends at once, and a Steward is back to normal.
 - **Changing:** a governor stays for at least 7 days. Only a Caretaker can take over sooner, so appoint one before a long break. **Run it yourself** brings the events back.
-- **The clock runs on while you are away**, also when the colony itself is paused. Nothing is ever lost, however late you are.
-- **In solo** a governor's day is 1.5 hours of play, and nothing passes while the game is closed. A Tycoon wants you every 3 hours of play, a Steward every 10.5 and a Caretaker every 45.
+- **The clock runs on while you are away**, also when the colony itself is paused. These are real days, also in solo while the game is closed.
 
 ## While you are away
 
-Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too.
+Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on.

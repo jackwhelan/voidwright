@@ -119,6 +119,7 @@ Every item ID:
 | Cobalt | `cobalt` |
 | Combat Data | `data_combat` |
 | Consumer Goods | `consumer_goods` |
+| Maintenance Parts | `maintenance_parts` |
 | Coolant | `coolant` |
 | Cryo-Pressurized Tank II Crate | `packed_tank_t2` |
 | Deuterium Ice | `deuterium` |

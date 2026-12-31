@@ -1,6 +1,7 @@
 package planet
 
 import (
+	"math"
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -48,7 +49,7 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			}
 			*op = next
 			Rebuild(op, s)
-			op.Morale, op.Short, op.ToldLow = 100, nil, nil
+			op.Morale, op.Short, op.ToldLow, op.Neglect = 100, nil, nil, 0
 			op.Supplied = map[catalog.ResourceID]float64{}
 			if op.Storage == nil {
 				op.Storage = map[catalog.ResourceID]int{}
@@ -56,6 +57,9 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			for _, n := range Needs(op) {
 				op.Storage[n.ID], op.Supplied[n.ID] = max(op.Storage[n.ID], Reserve(op, n.ID)), 1
 			}
+			part := catalog.Town.Care.Part
+			op.Stocked = true
+			op.Storage[part] = max(op.Storage[part], int(math.Ceil(PartsPerDay(op)*catalog.Town.Care.FirstDays)))
 			return true
 		}
 	}

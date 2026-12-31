@@ -6,7 +6,7 @@ import (
 )
 
 // GovernorDef is a type of governor. Those who earn more want their owner more often. Margins are
-// percent of ore, food, research data and wages, and days are real ones, or shorter in solo.
+// percent of ore, food, research data and wages, and days are real ones.
 type GovernorDef struct {
 	ID        string     `json:"id"`
 	Name      string     `json:"name"`
@@ -26,6 +26,9 @@ type GovernorDef struct {
 	LateMost   int     `json:"lateMost"`
 	UnrestDays float64 `json:"unrestDays"` // without a council until mines and Labs stop
 	SleepDays  float64 `json:"sleepDays"`  // the same, until nobody moves in any more
+	LeadDays   float64 `json:"leadDays"`   // the same, until the colony starts to decline
+	FallPerDay float64 `json:"fallPerDay"` // how fast its condition falls then, if not as usual
+	Parts      float64 `json:"parts"`      // maintenance parts it uses, as a share of the usual, if not that
 }
 
 type CouncilChoice struct {
@@ -53,7 +56,6 @@ type governorData struct {
 	PayPerHour    float64       `json:"payPerHour"`
 	ServeDays     float64       `json:"serveDays"` // before another can take over, unless it is a free one
 	BoostDays     float64       `json:"boostDays"`
-	SoloDayHours  float64       `json:"soloDayHours"`  // hours of play that count as a day in solo
 	MostDemanding int           `json:"mostDemanding"` // governors with trust that one pilot can have
 	OwnHand       int           `json:"ownHand"`       // margin for owners who answer their first colonies' events
 	Questions     int           `json:"questions"`     // in a council
@@ -74,12 +76,12 @@ var CouncilNeeds = []string{"", "short", "unhappy", "crowded", "idle"}
 
 func validateGovernors() error {
 	d := Governors
-	if d.PayPerHour <= 0 || d.ServeDays <= 0 || d.BoostDays <= 0 || d.SoloDayHours <= 0 || d.Questions < 1 || len(d.Names) == 0 {
+	if d.PayPerHour <= 0 || d.ServeDays <= 0 || d.BoostDays <= 0 || d.Questions < 1 || len(d.Names) == 0 {
 		return fmt.Errorf("governors.json lacks a rule")
 	}
 	for _, g := range d.Types {
-		if g.Name == "" || g.EveryDays <= 0 {
-			return fmt.Errorf("governor %q needs a name and days between councils", g.ID)
+		if g.Name == "" || g.EveryDays <= 0 || g.LeadDays < g.EveryDays {
+			return fmt.Errorf("governor %q needs a name, days between councils and no fewer until it stops leading", g.ID)
 		}
 		if _, ok := ResearchTree[g.Research]; g.Research != "" && !ok {
 			return fmt.Errorf("governor %q needs unknown research", g.ID)

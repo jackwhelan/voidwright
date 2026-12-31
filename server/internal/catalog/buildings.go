@@ -53,7 +53,33 @@ type NeedDef struct {
 	Without     float64    `json:"without"`     // how many people live in a colony that has none
 }
 
+// CareStage is what a condition means for a colony.
+type CareStage struct {
+	Name   string  `json:"name"`
+	Least  float64 `json:"least"`  // the lowest condition that counts as this
+	Output float64 `json:"output"` // share of what it makes
+	Wages  float64 `json:"wages"`
+	Stuck  bool    `json:"stuck"` // nobody moves in, and it can't reach the next stage
+}
+
+// CareRules are how colonies wear down without maintenance parts, or without anyone in charge.
+// Days are real ones, whether or not the owner plays.
+type CareRules struct {
+	Part          ResourceID  `json:"part"`
+	LevelsPerPart float64     `json:"levelsPerPart"` // building levels that use one part a day
+	StockDays     float64     `json:"stockDays"`     // of parts that deliveries keep there
+	WarnDays      float64     `json:"warnDays"`
+	FirstDays     float64     `json:"firstDays"`  // of parts that a colony starts with,
+	FirstLeast    int         `json:"firstLeast"` // and at least so many
+	FallPerDay    float64     `json:"fallPerDay"`
+	RisePerDay    float64     `json:"risePerDay"`
+	LeaderDays    float64     `json:"leaderDays"` // that a colony without a governor waits for its owner
+	Lowest        float64     `json:"lowest"`     // condition, as nothing can be lost yet
+	Stages        []CareStage `json:"stages"`     // from the best
+}
+
 type BuildingData struct {
+	Care              CareRules  `json:"care"`
 	Stages            []StageDef `json:"stages"`
 	Needs             []NeedDef  `json:"needs"`
 	NeedsMorale       float64    `json:"needsMorale"` // with everything there
@@ -211,6 +237,11 @@ func validateBuildings() error {
 		if Resources[n.ID].Group != "supply" || n.HoursPer100 <= 0 || n.Stage >= len(d.Stages) {
 			return fmt.Errorf("colonies need a bad supply %q", n.ID)
 		}
+	}
+	c := d.Care
+	if Resources[c.Part].Group != "supply" || c.LevelsPerPart <= 0 || c.StockDays <= 0 || c.FallPerDay <= 0 || c.RisePerDay <= 0 || c.LeaderDays <= 0 ||
+		len(c.Stages) == 0 || c.Stages[len(c.Stages)-1].Least != 0 {
+		return fmt.Errorf("colonies lack a rule for their care")
 	}
 	if Worlds[d.HardWorld].Name == "" {
 		return fmt.Errorf("unknown world %q", d.HardWorld)

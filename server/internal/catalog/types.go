@@ -823,7 +823,6 @@ type HoldingCosts struct {
 	NextColony     float64 `json:"nextColony"` // what one more colony would add, near Cradle
 	Outposts       float64 `json:"outposts"`
 	Unpaid         bool    `json:"unpaid"`           // those beyond the free ones have stopped
-	CouncilDaySec  float64 `json:"councilDaySec"`    // how long a governor's day is
 	NoRoom         string  `json:"noRoom,omitempty"` // why no colony can be founded in the current system
 }
 
@@ -878,6 +877,13 @@ type OutpostState struct {
 	NextEventSec          float64                `json:"nextEventSec"`
 	Event                 *ColonyEvent           `json:"event,omitempty"` // waiting for the owner's decision
 	Governor              *Governor              `json:"governor,omitempty"`
+	Neglect               float64                `json:"neglect,omitempty"`  // 100 less the condition, which starts at 100
+	Stocked               bool                   `json:"stocked,omitempty"`  // it got the parts that every colony starts with
+	PartLeft              float64                `json:"partLeft,omitempty"` // of the maintenance part in use
+	NoParts               bool                   `json:"noParts,omitempty"`
+	NoLeader              bool                   `json:"noLeader,omitempty"`
+	ToldParts             bool                   `json:"-"`                 // the owner knows that parts are about to run out
+	PartsWaitSec          float64                `json:"-"`                 // until it looks for parts again
 	OwnHand               bool                   `json:"ownHand,omitempty"` // the owner answered the last event
 	Margin                int                    `json:"margin,omitempty"`  // percent that whoever runs it adds to ore, food, data and wages
 }

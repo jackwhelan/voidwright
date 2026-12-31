@@ -2,7 +2,6 @@ package sim
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -169,21 +168,5 @@ func TestOwnHand(t *testing.T) {
 	w.stepPlayerOutpostsLocked(ps, 2, true)
 	if w.stepPlayerOutpostsLocked(ps, 1, true); op.Margin != 0 {
 		t.Fatalf("margin %d after nobody answered", op.Margin)
-	}
-}
-
-// In solo a day is 1.5 hours of play, and nothing passes while the game is closed.
-func TestSoloCouncilDays(t *testing.T) {
-	w, ps, op, _ := town(t)
-	w.solo = true
-	op.Governor = &catalog.Governor{Type: "tycoon", Name: "A"}
-	ps.Online = false
-	w.stepGovernorsLocked(ps, 3600)
-	if op.Governor.Since != 0 {
-		t.Error("a closed game ran the clock")
-	}
-	ps.Online = true
-	if w.stepGovernorsLocked(ps, 5400); math.Abs(op.Governor.Since-1) > 1e-9 {
-		t.Errorf("%v days in 1.5 hours", op.Governor.Since)
 	}
 }

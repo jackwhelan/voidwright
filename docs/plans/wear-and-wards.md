@@ -20,12 +20,12 @@ AI ships, colonies and raid repairs still use maintenance parts. AI ships take t
 
 | | |
 |---|---|
-| Recipe | 1 plate, 1 circuitry, 1 Carbon make **2** |
-| Value | 105 cr each |
-| Where and how long | Assembly Plant, 60 seconds |
+| Recipe | 1 plate, 1 glass, 2 Carbon make 1. **Built** so on 31 December 2026, as recipes make one thing at a time. The plan was 1 plate, 1 circuitry and 1 Carbon for 2, of about the same value. |
+| Value | 108 cr each |
+| Where and how long | Assembly Plant, 45 seconds |
 | Research | Component Assembly |
 | Size | 1 m³ |
-| Price at Cradle | 210 cr, always in stock. It takes credits out of the game and caps what others can ask. |
+| Price near Cradle | 216 cr, from NPC colonies in the Core and Frontier, always in stock. The exchange doesn't trade it. It takes credits out of the game and caps what others can ask. |
 
 **Colonies use them**, 1 a day for every 40 building levels: 1 for a town, 2.7 for a city, half as many again under a demanding governor. See [the ledger](ledger.md#expansion). That makes parts a steady trade for anyone with a Factory. **Raid damage** is repaired with them too, as the [late game plan](late-game.md) says.
 

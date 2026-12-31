@@ -410,6 +410,20 @@
     "mineableIn": []
   },
   {
+    "id": "maintenance_parts",
+    "group": "supply",
+    "name": "Maintenance Parts",
+    "shortName": "PRT",
+    "volumePerUnit": 1,
+    "basePrice": 108,
+    "color": "#c9b48a",
+    "tier": 1,
+    "description": "Seals, bearings and filters that keep a colony from falling apart.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
     "id": "packed_drive_t2",
     "group": "gear",
     "name": "Phase-Slip Drive II Crate",

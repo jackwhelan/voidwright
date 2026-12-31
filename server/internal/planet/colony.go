@@ -146,6 +146,9 @@ func AnswerEvent(op *catalog.OutpostState, p *Profile, pl catalog.PlanetBody, ch
 	op.Population = math.Max(1, op.Population*(100+out.Population)/100)
 	if out.Storage != 0 {
 		for id, n := range op.Storage {
+			if id == catalog.Town.Care.Part {
+				continue // kept apart, for repairs
+			}
 			op.Storage[id] = n * (100 + out.Storage) / 100
 		}
 	}

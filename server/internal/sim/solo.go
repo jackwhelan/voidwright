@@ -16,6 +16,9 @@ import (
 const (
 	soloStateKey = "solo"
 	soloChunkSec = 4.0
+	soloCareSec  = 3600.0
+	// A device with a wrong clock may say that years have passed.
+	soloMostAwaySec = 366 * 24 * 3600.0
 )
 
 // soloState is saved as one value.
@@ -89,8 +92,16 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	}
 	queue, jobs, credits := ps.ResearchQueue, ps.Jobs, ps.Player.Credits
 	ps.ResearchQueue, ps.Jobs = nil, nil
-	for left := min(sec, catalog.Rules.Player.OfflineHours*3600); left > 1e-6; left -= soloChunkSec {
+	busy := min(sec, catalog.Rules.Player.OfflineHours*3600)
+	for left := busy; left > 1e-6; left -= soloChunkSec {
 		w.stepMacroLocked(min(left, soloChunkSec))
+	}
+	// After that everything rests, but colonies still wear down and governors still wait for their council.
+	for left := min(sec, soloMostAwaySec) - busy; left > 1e-6; left -= soloCareSec {
+		dt := min(left, soloCareSec)
+		ps.OfflineSec += dt
+		w.stepGovernorsLocked(ps, dt)
+		w.stepCareLocked(ps, dt)
 	}
 	ps.ResearchQueue, ps.Jobs = queue, jobs
 	if sec >= 60 && len(ps.Outposts)+len(ps.FleetShips) > 0 {
@@ -100,6 +111,28 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 		}
 		w.pushEvent(ps, "success", msg+".")
 	}
+}
+
+// ResumeSolo catches up on the time in which the device let the game sleep, or it was paused.
+func (w *World) ResumeSolo(id string, sec float64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if ps := w.players[id]; ps != nil {
+		sec = min(sec, soloMostAwaySec)
+		w.stepResearchLocked(ps, sec)
+		w.stepJobsLocked(ps, sec)
+		w.leaveSoloLocked(ps, 0, sec)
+	}
+}
+
+// leaveSoloLocked plays as if the pilot closed the game for a while, after being away for some time before.
+func (w *World) leaveSoloLocked(ps *PlayerSession, before, sec float64) (away float64) {
+	online := ps.Online
+	ps.Online, ps.OfflineSec = false, before
+	w.catchUpSoloLocked(ps, sec)
+	away = ps.OfflineSec
+	ps.Online, ps.OfflineSec = online, 0
+	return away
 }
 
 func awayText(sec float64) string {
