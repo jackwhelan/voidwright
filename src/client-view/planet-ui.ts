@@ -10,6 +10,7 @@ import {
   BUILDINGS,
   BUILDINGS_BY_ID,
   type BuildingDef,
+  CARE,
   freeSpots,
   getBuildingCost,
   getFood,
@@ -189,7 +190,7 @@ export class PlanetScreen {
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
-      snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op),
+      snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
@@ -704,12 +705,14 @@ export class PlanetScreen {
     const bits = bitsAt(v, hex);
     const f = v.features[hex];
     const settled = v.settlements.find((s) => s.hex === hex);
+    const ruin = settled ? undefined : v.ruins?.find((r) => r.hex === hex || r.buildings?.some((b) => b.hex === hex));
     const notes = [
       f?.deposit && `${RESOURCES[f.deposit.resourceId].name} deposit, ${['small', 'medium', 'large'][f.deposit.size - 1]}`,
       f?.vent && 'heat vent',
       f?.fertile && 'fertile soil',
       f?.site && (f.site === 'signal' ? 'unknown signal' : `${f.site === 'vault' ? 'Precursor vault' : SITES[f.site].name}${f.used ? ' (empty)' : ''}`),
       settled && (settled.name ? `${settled.name}, run by ${settled.owner}` : `${settled.mine ? 'your' : `${settled.owner}'s`} colony`),
+      ruin && (ruin.mine ? `ruins of your colony, kept for you for ${ruin.claim === 1 ? '1 more day' : `${ruin.claim} more days`}` : `ruins of a colony, left ${ruin.days === 0 ? 'today' : ruin.days === 1 ? 'a day ago' : `${ruin.days} days ago`}`),
       ...v.settlements.filter((s) => !s.mine).flatMap((s) => (s.buildings ?? []).filter((b) => b.hex === hex).map((b) => `${s.name ?? s.owner}'s ${BUILDINGS_BY_ID[b.kind]?.name ?? 'building'}`)),
       bits & KNOW_DEPOSITS ? '' : 'deposits not scanned',
       bits & KNOW_SITES ? '' : 'signals not scanned',
@@ -747,9 +750,10 @@ export class PlanetScreen {
     return snap.holdings.noRoom ?? '';
   }
 
-  private settleCost(snap: SimStateSnapshot, op: OutpostState): number {
+  private settleCost(snap: SimStateSnapshot, op: OutpostState, v: SurfaceView | null, hex: number): number {
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    return getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, snap.activeSystem.star.distanceLY);
+    const cost = getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, snap.activeSystem.star.distanceLY);
+    return v?.ruins?.some((r) => r.mine && r.hex === hex) ? Math.round(cost * CARE.claimShare) : cost;
   }
 
   private tooClose(v: SurfaceView, hex: number): boolean {
@@ -762,6 +766,7 @@ export class PlanetScreen {
     if (!TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') return 'You cannot build here.';
     const stands = v.settlements.some((s) => s.roads?.includes(hex) || s.buildings?.some((b) => b.hex === hex));
     if (stands) return 'Something stands there already.';
+    if (v.ruins?.some((r) => r.claim && !r.mine && hexDistance(r.hex, hex, v.width) < PLANET_RULES.settlement.minDistance)) return 'The ruins here are kept for whoever lived in them, who may come back.';
     return this.tooClose(v, hex) ? `Settlements must be at least ${PLANET_RULES.settlement.minDistance} hexes apart.` : '';
   }
 
@@ -815,7 +820,7 @@ export class PlanetScreen {
     const worth = `Within ${PLANET_RULES.settlement.borderRadius} hexes: ${deposits === 1 ? '1 deposit' : `${deposits || 'no'} deposits`} to mine, people come ${growth}% as fast${unknown ? ` · ${unknown} hexes not scanned` : ''}`;
     const { distanceLY } = snap.activeSystem.star;
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    const cost = op ? this.settleCost(snap, op) : 0;
+    const cost = op ? this.settleCost(snap, op, v, hex) : 0;
     const administration = snap.holdings.nextColony * (1 + distanceLY / RULES.colony.distanceLY);
     const why = this.whyNoColony(snap, op) || this.whyNotHere(v, hex) || (snap.player.credits < cost ? `A colony here costs ${cost.toLocaleString()} cr.` : '');
     const keep = [
@@ -1069,6 +1074,14 @@ export class PlanetScreen {
       for (const b of s.buildings ?? []) built.set(b.hex, b);
       for (const h of s.roads ?? []) built.set(h, { kind: 'road', level: 1 });
     }
+    // Ruins stay dark, and go under whatever was built since.
+    const ruined = new Map<number, { kind: string; level: number }>();
+    for (const r of v.ruins ?? []) {
+      ruined.set(r.hex, { kind: 'hub', level: 1 });
+      for (const b of r.buildings ?? []) ruined.set(b.hex, b);
+      for (const h of r.roads ?? []) ruined.set(h, { kind: 'road', level: 1 });
+    }
+    for (const hex of [...built.keys(), ...centres.keys()]) ruined.delete(hex);
     if (asLand) {
       const info = snap.planetInfo?.[v.planetId];
       const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
@@ -1112,6 +1125,15 @@ export class PlanetScreen {
         if (on?.kind === 'road') {
           if (!asLand) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
         } else drawBuilding(ctx, on?.kind ?? 'hub', on?.level ?? 1, x, y, size, asLand ? night : 0);
+      }
+      const ruin = ruined.get(hex);
+      if (ruin) {
+        ctx.globalAlpha = 0.45;
+        if (ruin.kind === 'road') this.road(ctx, v, hex, x, y, (h) => ruined.has(h));
+        else drawBuilding(ctx, ruin.kind, 1, x, y, size * 0.85, 0);
+        ctx.globalAlpha = 1;
+        if (ruin.kind === 'hub') ring(x, y, v.ruins!.some((r) => r.hex === hex && r.mine) ? '#e5a445' : '#64768c', 2);
+        else if (ruin.kind !== 'road') glyph(x, y, '×', '#8a94a3', 0.9);
       }
       const bare = !on || hex === this.selected || hex === this.moving;
       if (bare && f?.fertile) glyph(x - size * 0.45, y + size * 0.3, '♣', '#8fdc8a', 0.55);
@@ -1168,4 +1190,4 @@ export class PlanetScreen {
 
 const LEGEND = `<details class="vw-planet-legend"><summary>Map key</summary>
   <div>${TERRAIN.map((t) => `<span><i style="background:${t.color}"></i>${escapeHtml(t.name)} (${t.cost})</span>`).join('')}</div>
-  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault. A green ring is your colony's Hub, a violet one somebody else's. Faded ground has been scanned but not explored.</p></details>`;
+  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault. A green ring is your colony's Hub, a violet one somebody else's. Dim buildings are ruins, with a grey ring where the Hub was, or an amber one if they are yours to settle again. Faded ground has been scanned but not explored.</p></details>`;

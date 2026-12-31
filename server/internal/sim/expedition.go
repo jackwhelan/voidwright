@@ -154,7 +154,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 		if op.Hex != nil {
 			s := catalog.SurfaceSettlement{Hex: *op.Hex, Owner: owner.Callsign, Stage: op.Stage, Buildings: op.Buildings, Roads: op.Roads}
 			if isNPC(owner.ID) {
-				s.Name = w.npcColonies[op.SystemID].name
+				s.Name = w.npcColonyNameLocked(op)
 			}
 			out = append(out, s)
 		}
@@ -175,6 +175,9 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 		settled[i].Mine = settled[i].Owner == ps.Callsign
 	}
 	view, old := planet.View(g, w.openedVaults[ps.ViewedPlanet], settled), ps.sentSurface
+	if len(view.Regions) > 0 { // after the first scan, like everything else that others left
+		view.Ruins = w.ruinsOnLocked(ps, ps.ViewedPlanet)
+	}
 	ps.sentSurface = view
 	ev := BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true}, Payload: view}
 	if old != nil && old.PlanetID == view.PlanetID {
@@ -192,7 +195,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 			if op.Hex != nil {
 				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
 				if isNPC(owner.ID) {
-					town.Name, town.Owner, town.People = w.npcColonies[op.SystemID].name, owner.Callsign, int(op.Population)
+					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)
 				}
 				info.Towns = append(info.Towns, town)
@@ -378,6 +381,18 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 		return &CmdError{Code: "FORBIDDEN", Message: "Something stands there already."}
 	}
 	cost, back := w.foundingCostLocked(ps, op), int64(0)
+	ruins := w.ruinsNearLocked(op.PlanetID, hex, g.Surface.Width)
+	for _, r := range ruins {
+		if r.Former == "" || r.daysAgo(w.now()) >= catalog.Town.Care.ClaimDays {
+			continue
+		}
+		if r.Former != ps.ID {
+			return &CmdError{Code: "FORBIDDEN", Message: "The ruins here are kept for whoever lived in them, who may come back."}
+		}
+		if *r.Colony.Hex == hex {
+			cost = int64(math.Round(float64(cost) * catalog.Town.Care.ClaimShare))
+		}
+	}
 	for track, level := range map[catalog.OutpostUpgradeTrack]int{
 		catalog.UpgradeExtractor: op.ExtractorLevel, catalog.UpgradeRefinery: op.RefineryLevel, catalog.UpgradeDefense: op.DefenseLevel} {
 		for l := catalog.Rules.Outpost.Upgrades[track].StartLevel; l < level; l++ {
@@ -394,6 +409,10 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 		w.recordLedger(context.Background(), "colony_removal", moveEntries("npc:treasury", "player:"+ps.ID, "credits", back))
 	}
 	w.settleOnLocked(ps, op, g, hex)
+	if len(ruins) > 0 {
+		w.forgetLostLocked(ruins)
+		w.sendGroundLocked(op.PlanetID)
+	}
 	return nil
 }
 

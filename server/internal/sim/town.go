@@ -244,12 +244,8 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 			return bad
 		}
 		goods = make(map[catalog.ResourceID]int)
-		for rid, n := range def.Goods {
-			total := 0
-			for level := range b.Level {
-				total += n * catalog.Town.LevelGoods[level]
-			}
-			goods[rid] = -int(float64(total) * catalog.Town.RefundShare)
+		for rid, n := range buildingGoods(*b) {
+			goods[rid] = -n
 		}
 		credits = -catalog.BuildingRefund(def, b.Level, op.BuildPercent, costMult)
 		reason, said = "colony_removal", def.Name+" removed. Half of what it cost is back, and the goods are in your warehouse here."

@@ -131,6 +131,7 @@ func (w *World) leaveSoloLocked(ps *PlayerSession, before, sec float64) (away fl
 	ps.Online, ps.OfflineSec = false, before
 	w.catchUpSoloLocked(ps, sec)
 	away = ps.OfflineSec
+	welcomeBack(ps)
 	ps.Online, ps.OfflineSec = online, 0
 	return away
 }

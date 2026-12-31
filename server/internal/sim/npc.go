@@ -101,6 +101,7 @@ func (w *World) PlaceNPCs() {
 	defer w.mu.Unlock()
 	draw := func(id string) uint32 { return prng.HashString(fmt.Sprintf("%d:%s:npc-relay", w.worldSeed, id)) }
 	zones := w.zonesLocked()
+	w.placeLostLocked() // first, so that no other colony takes their place
 	w.chooseColoniesLocked(zones)
 	names := map[string]bool{}
 	for zone, stars := range zones {

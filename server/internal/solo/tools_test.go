@@ -81,7 +81,7 @@ func TestTestTools(t *testing.T) {
 	use(sim.ToolAway)
 	first := snapshot().Outposts[0].Neglect
 	use(sim.ToolAway)
-	if second := snapshot().Outposts[0].Neglect; first < 30 || first > 34 || second < 74 || second > 75 {
+	if second := snapshot().Outposts[0].Neglect; first < 30 || first > 34 || second < 88 || second > 90 {
 		t.Errorf("neglect %.1f, then %.1f", first, second)
 	}
 	// A phone that let the game sleep for 60 days is no different.
@@ -92,7 +92,7 @@ func TestTestTools(t *testing.T) {
 	}
 	g.ticked = g.ticked.Add(-60 * 24 * time.Hour)
 	g.Tick(0.05)
-	if now := snapshot().Outposts[0]; now.Neglect < 74 {
+	if now := snapshot().Outposts[0]; now.Neglect < 88 {
 		t.Errorf("neglect %.1f after the device slept", now.Neglect)
 	}
 	for _, n := range planet.Needs(&op) {
@@ -100,6 +100,16 @@ func TestTestTools(t *testing.T) {
 			t.Errorf("no %s after eight hours", n.ID)
 		}
 	}
+
+	// Left alone for longer still, it is lost.
+	command(g, fmt.Sprintf(`{"type":"REPAIR_COLONY","outpostId":%q}`, op.ID))
+	use(sim.ToolAway)
+	use(sim.ToolAway)
+	use(sim.ToolAway)
+	if now := snapshot(); len(now.Outposts) != 0 || len(now.Holdings.Lost) != 1 || now.Holdings.Lost[0].Name == "" {
+		t.Fatalf("after 90 days: %d colonies, lost %+v", len(now.Outposts), now.Holdings.Lost)
+	}
+	use(sim.ToolColony)
 
 	// It is all there after a restart.
 	use(sim.ToolJumps)

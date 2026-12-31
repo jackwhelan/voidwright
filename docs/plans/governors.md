@@ -12,7 +12,7 @@ On 31 December 2026, with the numbers below. All of these are Claude's choices:
 - **Condition and maintenance parts** came right after, with [maintenance](maintenance.md#what-was-built). A Tycoon's unrest starts 13 days after the last council, when condition would have reached 50, and one council ends it at once.
 - **A council is two questions out of 18.** Four of them come up only when something is wrong: supplies missing, low morale, too few homes or too few workers. Three are only for Tycoons and three only for Caretakers. None comes back within two councils. Every effect is certain and shown.
 - **A Steward needs three colonies, but can run any of them.** One stays at -15% at worst.
-- **A Caretaker is free**, and can take over at any time. This stands in for "I'm going away", which matters once colonies can be lost.
+- **A Caretaker is free**, and can take over at any time. "I'm going away" came with [revolts](maintenance.md#what-was-built).
 - **Wages pay the governor**, so a colony too small to pay 40 cr an hour pays what it has.
 - **Colony Specialisation** costs 14,000 cr, 80 Survey Data and 80 Industrial Data. Specialities are not built.
 - **In solo**, clocks first stopped while the game was closed. Jack then chose that neglect counts offline as it does online, so they run in real days everywhere.
@@ -125,8 +125,6 @@ A day counts as **1.5 hours of play**, so a Tycoon wants a council every 3 hours
 
 1. **Step 5:** Stewards from the third colony, councils with 12 kinds of decisions.
 2. **Step 10:** Tycoon, Caretaker, "I'm going away", 12 more kinds.
-
-Until step 6 of the build order nothing can be lost, so a Tycoon's unrest stops at condition 25 as well.
 
 New fields: type, margin, next council, last five decisions. Commands: `HIRE_GOVERNOR`, `HOLD_COUNCIL`, `GO_AWAY`, `COME_BACK`.
 

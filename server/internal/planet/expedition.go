@@ -381,7 +381,7 @@ func regionsSeen(s *Surface) ([]catalog.SurfaceRegion, string) {
 // Changes is what differs between two views of one planet.
 func Changes(old, now *catalog.SurfaceView) *catalog.SurfaceChange {
 	c := &catalog.SurfaceChange{PlanetID: now.PlanetID, Rev: now.Rev, Hexes: []catalog.SurfaceHex{},
-		Passes: now.Passes, Epoch: now.Epoch, Settlements: now.Settlements}
+		Passes: now.Passes, Epoch: now.Epoch, Settlements: now.Settlements, Ruins: now.Ruins}
 	if len(old.Regions) == 0 {
 		c.Regions, c.RegionOf = now.Regions, now.RegionOf
 	}

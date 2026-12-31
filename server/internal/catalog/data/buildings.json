@@ -12,7 +12,8 @@
   ],
   "care": {
     "part": "maintenance_parts", "levelsPerPart": 40, "stockDays": 14, "warnDays": 5, "firstDays": 30, "firstLeast": 5,
-    "fallPerDay": 2, "risePerDay": 10, "leaderDays": 14, "lowest": 25,
+    "fallPerDay": 2, "risePerDay": 10, "leaderDays": 14, "safeDays": 14, "backAt": 10,
+    "lossDays": 3, "collapsePeople": 100, "revoltPeople": 500, "claimDays": 30, "ruinDays": 90, "claimShare": 0.5,
     "stages": [
       {"name": "In order", "least": 75, "output": 1, "wages": 1},
       {"name": "Worn", "least": 50, "output": 0.9, "wages": 0.9},

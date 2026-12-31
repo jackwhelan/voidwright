@@ -166,6 +166,10 @@ export function holds(op: OutpostState, stored: number, resupplied: boolean): { 
   return parts < leader ? { days: parts, first: 'parts' } : { days: leader, first: 'leader' };
 }
 
+/** Whether a colony that is lost falls into ruin instead of running itself. */
+export const collapses = (op: OutpostState, joined: boolean): boolean =>
+  op.population <= CARE.collapsePeople || (op.population <= CARE.revoltPeople && !joined && !governorOf(op)?.trustStep);
+
 /** What NPC colonies buy and sell supplies for. */
 export const NPC_TRADE = npcs.trade;
 

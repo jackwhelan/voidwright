@@ -271,6 +271,8 @@ If either is missing, condition falls by **2 a day**. If both are there, it rise
 | 75 to 100 | **In order** | Nothing |
 | 50 to 74 | **Worn** | Ore, Food, research data and wages are 10% lower |
 | 25 to 49 | **Neglected** | 25% lower. Nobody moves in, and the colony can't reach its next stage |
+| 1 to 24 | **Disarray** | 50% lower, and no wages. Nobody moves in |
+| 0 | **Lost** | The colony [revolts or falls into ruin](#losing-a-colony) |
 
 - **Days count, not hours of play.** Parts are used and condition moves while you are away, also in solo while the game is closed. Production still [pauses](#while-you-are-away).
 - **Every colony starts with parts** for its first 30 days, at least 5.
@@ -280,7 +282,28 @@ If either is missing, condition falls by **2 a day**. If both are there, it rise
 - **Empire** shows at the top how many days your colonies can run without you, and repairs all of them with one button.
 - You get a message when fewer than 5 days of parts are left, when they run out, and each time a colony gets worse.
 
-Condition never falls below 25 for now, so a neglected colony is never lost.
+#### Losing a colony
+
+A colony left alone in good order lasts about 64 days, or about 50 once its parts have run out. With a Steward or Caretaker it lasts 80 to 95. Under a [Tycoon](#governors) condition falls faster, and it can be lost after 23 days.
+
+At 0 one of two things happens. The colony's card says which, once it is falling apart:
+
+- **It declares itself independent** if it has more than 500 people, or more than 100 and [relays](travel.md#jump-relays) to Cradle Prime or a Tycoon. It takes a new name and runs itself, as [other colonies do](#colonies-that-are-already-there).
+- **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, at half the price, and nobody can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
+
+What the colony had stored is lost. Your ships, credits, warehouses and other colonies are not touched.
+
+- **Two weeks away never cost you a colony,** whatever state it was in.
+- **When you come back** after a day or more, every colony you still have is at 10 or higher, so you have time to press **Repair now**.
+- **At most one colony is lost every 3 days,** the smallest first.
+
+#### Going away
+
+Press **I'm going away** at the top of **Empire**. A free Caretaker then runs each colony for up to 45 days before it starts to decline, as long as it has parts. Ore, Food, research data and wages are 25% lower meanwhile. Press **I'm back** when you return, and your governors take over again as you left them. You need [Colony Specialisation](research.md) for this.
+
+#### Letting a colony go
+
+If a colony is not worth the trouble, press **Let this colony go** on its card in **Empire → Outposts**, from anywhere. What it has stored and half of the goods in its buildings go to your warehouse in that system. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 

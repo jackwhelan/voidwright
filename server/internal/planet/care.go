@@ -44,8 +44,8 @@ func Led(op *catalog.OutpostState, awayDays float64) bool {
 }
 
 // StepCare moves a colony's condition. NoParts and NoLeader say what it lacks. It returns a message
-// when it falls into a worse stage.
-func StepCare(op *catalog.OutpostState, dt float64) string {
+// when it falls into a worse stage. While it is safe, its condition stays above 0.
+func StepCare(op *catalog.OutpostState, dt float64, safe bool) string {
 	c := catalog.Town.Care
 	before, days := Care(op), dt/careDaySec
 	if !op.NoParts && !op.NoLeader {
@@ -58,14 +58,18 @@ func StepCare(op *catalog.OutpostState, dt float64) string {
 			fall = faster
 		}
 	}
-	op.Neglect = math.Min(math.Max(op.Neglect, 100-c.Lowest), op.Neglect+fall*days)
+	most := 100.0
+	if safe {
+		most = math.Max(op.Neglect, 99)
+	}
+	op.Neglect = math.Min(most, op.Neglect+fall*days)
 	if now := Care(op); now.Name != before.Name {
 		return op.PlanetName + " is " + careWords[now.Name] + ". " + CareAdvice(op)
 	}
 	return ""
 }
 
-var careWords = map[string]string{"Worn": "getting worn, and makes less", "Neglected": "neglected, and nobody moves there", "Disarray": "in disarray"}
+var careWords = map[string]string{"Worn": "getting worn, and makes less", "Neglected": "neglected, and nobody moves there", "Disarray": "in disarray, and will soon be lost"}
 
 // CareAdvice says what would stop a colony's decline.
 func CareAdvice(op *catalog.OutpostState) string {
@@ -81,6 +85,16 @@ func CareAdvice(op *catalog.OutpostState) string {
 		return parts + " Nobody is in charge either."
 	}
 	return "Nobody is in charge."
+}
+
+// Collapses is whether a colony that is lost falls into ruin instead of running itself. joined is
+// whether relays join it to Cradle. Those under a Tycoon don't need any to revolt.
+func Collapses(op *catalog.OutpostState, joined bool) bool {
+	c := catalog.Town.Care
+	if op.Governor != nil && catalog.GovernorTypes[op.Governor.Type].TrustStep > 0 {
+		joined = true
+	}
+	return op.Population <= c.CollapsePeople || op.Population <= c.RevoltPeople && !joined
 }
 
 // RepairCost is how many parts bring a colony back into perfect order at once.

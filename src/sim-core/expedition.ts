@@ -54,6 +54,15 @@ export interface SurfaceSettlement {
   buildings?: Building[];
   roads?: number[];
 }
+/** What is left of a colony. */
+export interface SurfaceRuin {
+  hex: number;
+  days: number; // since it was left
+  buildings?: Building[];
+  roads?: number[];
+  claim?: number; // days in which only its former owner may settle here
+  mine?: boolean; // that is this player
+}
 export interface SurfaceView {
   planetId: string;
   width: number;
@@ -64,6 +73,7 @@ export interface SurfaceView {
   passes: string[];
   epoch: number;
   settlements: SurfaceSettlement[];
+  ruins?: SurfaceRuin[];
   rev: number;
   /** After the first scan. The smallest planets are one region without a name. */
   regions?: { kind: string; name: string }[];
@@ -78,6 +88,7 @@ export interface SurfaceChange {
   passes: string[];
   epoch: number;
   settlements: SurfaceSettlement[];
+  ruins?: SurfaceRuin[];
   regions?: SurfaceView['regions'];
   regionOf?: string;
 }
@@ -95,7 +106,7 @@ export function applySurfaceChange(view: SurfaceView | null | undefined, c: Surf
     else delete features[h.hex];
   }
   return {
-    ...view, rev: c.rev, known: known.join(''), tiles: tiles.join(''), features, passes: c.passes, epoch: c.epoch, settlements: c.settlements,
+    ...view, rev: c.rev, known: known.join(''), tiles: tiles.join(''), features, passes: c.passes, epoch: c.epoch, settlements: c.settlements, ruins: c.ruins,
     ...(c.regions && { regions: c.regions, regionOf: c.regionOf }), // only sent when they become known
   };
 }

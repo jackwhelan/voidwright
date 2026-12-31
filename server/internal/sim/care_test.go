@@ -11,16 +11,8 @@ import (
 
 const partID catalog.ResourceID = "maintenance_parts"
 
-// setLowest lets a condition fall all the way, for one test.
-func setLowest(t *testing.T, to float64) {
-	old := catalog.Town.Care.Lowest
-	catalog.Town.Care.Lowest = to
-	t.Cleanup(func() { catalog.Town.Care.Lowest = old })
-}
-
 // The table in docs/plans/maintenance.md: when a colony left in perfect order starts to decline, and when it would be lost.
 func TestHowLongColoniesLast(t *testing.T) {
-	setLowest(t, 0)
 	for _, c := range []struct {
 		governor      string
 		parts         int
@@ -39,11 +31,10 @@ func TestHowLongColoniesLast(t *testing.T) {
 				ps.OfflineSec += step
 				w.stepGovernorsLocked(ps, step)
 				w.stepCareLocked(ps, step)
-				if decline < 0 && op.Neglect > 0 {
-					decline = math.Round(sec / testDay)
-				}
-				if op.Neglect >= 100 {
+				if len(ps.Outposts) == 0 {
 					lost = math.Round(sec / testDay)
+				} else if decline < 0 && op.Neglect > 0 {
+					decline = math.Round(sec / testDay)
 				}
 			}
 			if decline != c.decline || lost != c.lost {
@@ -90,10 +81,10 @@ func TestMaintenanceParts(t *testing.T) {
 		t.Errorf("told %d times that parts ran out", told)
 	}
 
-	// Nothing can be lost yet, however long it takes.
-	for range 24 * 60 {
+	for range 24*17 + 12 {
 		w.stepCareLocked(ps, 3600)
 	}
+	op.Neglect = math.Round(op.Neglect)
 	if planet.Condition(op) != 25 || !planet.Care(op).Stuck {
 		t.Fatalf("condition %.1f", planet.Condition(op))
 	}

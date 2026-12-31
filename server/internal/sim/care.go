@@ -49,7 +49,7 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 		ps.Dirty = ps.Dirty || noParts != op.NoParts || noLeader != op.NoLeader
 		op.NoParts, op.NoLeader = noParts, noLeader
 		point := math.Floor(op.Neglect)
-		if msg := planet.StepCare(op, dt); msg != "" {
+		if msg := planet.StepCare(op, dt, !ps.Online && ps.OfflineSec < c.SafeDays*24*3600); msg != "" {
 			w.pushEvent(ps, "warn", msg)
 		}
 		if math.Floor(op.Neglect) != point {
@@ -67,6 +67,7 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 			w.pushEvent(ps, "warn", fmt.Sprintf("%s will run out of Maintenance Parts in less than %.0f days.", op.PlanetName, c.WarnDays))
 		}
 	}
+	w.loseColonyLocked(ps, dt)
 }
 
 // partsUsedIn is how many parts a day a pilot's colonies in a system use together, as they share its warehouse.
