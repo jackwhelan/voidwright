@@ -112,6 +112,7 @@ As each ledger step is built, move its numbers from `simulate_plan.go` to `rules
 
 ## Known limits
 
+- **The results above are from before 31 December 2026**, when pilots who ran out of credits learned to sell some ore first. That makes captains faster: with the mining frigate, 4 runs now reach the flagship after 194 to 200 hours instead of 224. The other cases were not run again.
 - Finding very rare ore (1.5 hours a vein) and Hive cores (20 minutes each) are guesses, because the scripted pilots cannot do either.
 - Precursor Data comes only from relics. Real pilots also find it in ruins.
 - Supplies cost only their market fee. Buying them from NPC colonies would take out more credits.

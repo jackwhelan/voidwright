@@ -79,7 +79,7 @@ func (s *simulation) reserved(b *simPlayer, rid catalog.ResourceID) int {
 // fetchOre flies to the nearest known system with ore that is short and fills the hold with it, or
 // looks for one. It is false if there is nowhere left to look.
 func (s *simulation) fetchOre(b *simPlayer, short map[catalog.ResourceID]int) bool {
-	if s.now < b.oreAgain {
+	if s.now < b.oreAgain || s.broke(b) {
 		return false
 	}
 	stats := s.w.computeStats(b.ps)
