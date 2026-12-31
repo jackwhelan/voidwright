@@ -7,6 +7,9 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
@@ -77,6 +80,11 @@ func loadShips(p *catalog.PlayerState) {
 		p.NextShipID++
 		p.Ships = append(p.Ships, newShip(p.NextShipID, catalog.HullVesper))
 	}
+	// A build from another version stays only if its parts still go there.
+	p.Builds = slices.DeleteFunc(p.Builds, func(b catalog.Build) bool {
+		_, err := layoutFor(0, b.Chassis, shipLayout{Core: b.Core, Mounts: b.Mounts, Bays: b.Bays})
+		return catalog.Hulls[b.Chassis].MaxHull == 0 || err != nil
+	})
 	// A ship of a chassis this version does not know, from a newer one, stays parked until it does.
 	if ship := p.Flown(); ship == nil || catalog.Hulls[ship.Chassis].MaxHull == 0 {
 		p.ShipID = p.ShipOf(catalog.HullVesper).ID
@@ -416,6 +424,8 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		ShipID     int            `json:"shipId"`
 		BringParts bool           `json:"bringParts"`
 		Another    bool           `json:"another"`
+		Name       string         `json:"name"`
+		Chassis    catalog.HullID `json:"chassis"`
 		shipLayout
 		Buy bool `json:"buy"`
 		partPlace
@@ -425,6 +435,15 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 	}
 	p := &ps.Player
 	switch head {
+	case "SAVE_BUILD":
+		return saveBuild(p, c.Name, c.Chassis, c.shipLayout)
+	case "DELETE_BUILD":
+		at := buildAt(p, c.Chassis, c.Name)
+		if at < 0 {
+			return &CmdError{Code: "INVALID_INPUT", Message: "You have no such build."}
+		}
+		p.Builds = slices.Delete(slices.Clone(p.Builds), at, at+1)
+		return nil
 	case "BUY_MODULE", "EQUIP_MODULE":
 		if !w.hasDockedMarket(ps, inst) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to change modules."}
@@ -472,6 +491,44 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
 	}
 	return w.buyHullLocked(ps, h, !c.Another)
+}
+
+func buildAt(p *catalog.PlayerState, chassis catalog.HullID, name string) int {
+	return slices.IndexFunc(p.Builds, func(b catalog.Build) bool { return b.Chassis == chassis && b.Name == name })
+}
+
+// saveBuild keeps a layout under a name, in place of the one that has it. The pilot need not own its parts.
+func saveBuild(p *catalog.PlayerState, name string, chassis catalog.HullID, want shipLayout) *CmdError {
+	rules := catalog.Rules.Fitting
+	name = strings.Join(strings.Fields(name), " ")
+	if n := utf8.RuneCountInString(name); n == 0 || n > rules.MaxBuildName || strings.ContainsFunc(name, unicode.IsControl) {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("Give it a name of up to %d characters.", rules.MaxBuildName)}
+	}
+	if catalog.Hulls[chassis].MaxHull == 0 {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
+	}
+	s, err := layoutFor(0, chassis, want)
+	if err != nil {
+		return err
+	}
+	b := catalog.Build{Name: name, Chassis: chassis, Core: s.Core, Mounts: s.Mounts, Bays: s.Bays}
+	builds := slices.Clone(p.Builds)
+	if at := buildAt(p, chassis, name); at >= 0 {
+		builds[at] = b
+	} else {
+		same := 0
+		for _, b := range builds {
+			if b.Chassis == chassis {
+				same++
+			}
+		}
+		if same >= rules.MaxBuilds {
+			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You can save %d builds for each kind of ship. Delete one first.", rules.MaxBuilds)}
+		}
+		builds = append(builds, b)
+	}
+	p.Builds = builds
+	return nil
 }
 
 // equipModuleLocked swaps an owned module for the first of its kind on the ship flown.
@@ -532,17 +589,12 @@ func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id st
 	})
 }
 
-// fitLayoutLocked changes every place of a ship at once, or nothing. Parts come from the ship itself, the spares
-// and then the pilot's other ships. With buy, those still missing are bought.
-func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, buy bool) *CmdError {
-	p, ship := &ps.Player, ps.Player.ShipByID(shipID)
-	if ship == nil {
-		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+// layoutFor is a ship with every place as asked, or an error if a part does not go there.
+func layoutFor(id int, chassis catalog.HullID, want shipLayout) (catalog.Ship, *CmdError) {
+	next := newShip(id, chassis)
+	if len(want.Mounts) != len(next.Mounts) || len(want.Bays) != len(next.Bays) {
+		return next, &CmdError{Code: "INVALID_INPUT", Message: "This ship has other slots."}
 	}
-	if len(want.Mounts) != len(ship.Mounts) || len(want.Bays) != len(ship.Bays) {
-		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has other slots."}
-	}
-	next := newShip(ship.ID, ship.Chassis)
 	put := func(at partPlace, id string) *CmdError {
 		if id == "" {
 			return nil
@@ -561,25 +613,38 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 	}
 	for slot := range want.Core {
 		if !slices.Contains(catalog.CoreSlots, slot) {
-			return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
+			return next, &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
 		}
 	}
 	for _, slot := range catalog.CoreSlots {
 		if err := put(partPlace{Slot: string(slot)}, want.Core[slot]); err != nil {
-			return err
+			return next, err
 		}
 	}
 	for i, id := range want.Mounts {
 		if err := put(partPlace{Slot: placeMount, Index: i}, id); err != nil {
-			return err
+			return next, err
 		}
 	}
 	for i, id := range want.Bays {
 		if err := put(partPlace{Slot: placeBay, Index: i}, id); err != nil {
-			return err
+			return next, err
 		}
 	}
+	return next, nil
+}
 
+// fitLayoutLocked changes every place of a ship at once, or nothing. Parts come from the ship itself, the spares
+// and then the pilot's other ships. With buy, those still missing are bought.
+func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, buy bool) *CmdError {
+	p, ship := &ps.Player, ps.Player.ShipByID(shipID)
+	if ship == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+	}
+	next, err := layoutFor(ship.ID, ship.Chassis, want)
+	if err != nil {
+		return err
+	}
 	if maps.Equal(next.Core, ship.Core) && slices.Equal(next.Mounts, ship.Mounts) && slices.Equal(next.Bays, ship.Bays) {
 		return nil
 	}

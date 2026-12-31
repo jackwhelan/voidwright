@@ -114,6 +114,9 @@ type GameRules struct {
 		// MaxSlowdown is the most speed or turning that bay parts take, as a share.
 		MaxSlowdown float64 `json:"maxSlowdown"`
 		MaxShips    int     `json:"maxShips"` // a pilot can own
+		// MaxBuilds is how many layouts a pilot can save for each chassis, and MaxBuildName how long a name can be.
+		MaxBuilds    int `json:"maxBuilds"`
+		MaxBuildName int `json:"maxBuildName"`
 	} `json:"fitting"`
 	Market struct {
 		MultiplierMin float64 `json:"multiplierMin"`
@@ -446,7 +449,7 @@ func validate() error {
 			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
 		}
 	}
-	if len(Rules.Fitting.RepeatShares) == 0 || Rules.Fitting.RepeatShares[0] != 1 || len(Rules.Fitting.WeaponShares) == 0 || Rules.Fitting.WeaponShares[0] != 1 || Rules.Fitting.MaxShips < len(Hulls) {
+	if len(Rules.Fitting.RepeatShares) == 0 || Rules.Fitting.RepeatShares[0] != 1 || len(Rules.Fitting.WeaponShares) == 0 || Rules.Fitting.WeaponShares[0] != 1 || Rules.Fitting.MaxShips < len(Hulls) || Rules.Fitting.MaxBuilds < 1 || Rules.Fitting.MaxBuildName < 1 {
 		return fmt.Errorf("the fitting rules are incomplete")
 	}
 	for _, slot := range SlotOrder {

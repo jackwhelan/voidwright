@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newFittingState, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
+import { newFittingState, pressBuild, pressFitting, renderFittingHtml, renderHangarHtml, settleTrial, spotOf, suggestedPart, YARD_SCALE } from '../src/client-view/fitting-ui';
 import { hydrateWireSnapshot, MenuTransport } from '../src/client-view/transport';
 import { HULL_LIST, HULLS } from '../src/sim-core/catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -73,6 +73,31 @@ describe('trying parts', () => {
     expect(fit('mining_t2', mount(0), 100, true)).toEqual(['disabled', 'Not enough credits']);
     expect(fit('mining_t2', mount(0), 5000, false)).toEqual(['disabled', 'Buying needs a market']);
     expect(fit('drive_t3', { slot: 'drive', index: 0 }, 1e6, true)).toEqual(['disabled', 'Some parts are not sold']);
+  });
+
+  it('saves what is shown, and fits, tries or deletes it later', () => {
+    const snap = flying('kestrel');
+    const state = { ...newFittingState(), picked: mount(0) };
+    pressFitting(snap, state, 'try', 'mining_t2');
+    const saved = pressBuild(snap, state, 'save', 'Rocks');
+    expect(saved).toEqual({ type: 'SAVE_BUILD', name: 'Rocks', chassis: 'kestrel', core: {}, mounts: ['mining_t2', '', ''], bays: ['', '', '', '', ''] });
+    const { type: _type, ...build } = saved as Extract<typeof saved, { type: 'SAVE_BUILD' }>;
+    snap.player.builds = [{ ...build, chassis: 'vesper', name: 'Other ship' }, { ...build, name: '<Rocks>' }];
+    state.trial = null;
+    const html = () => renderFittingHtml(snap, state, true);
+    expect(html()).toContain('&lt;Rocks&gt;');
+    expect(html()).not.toContain('Other ship');
+    expect(html()).toContain('1 part missing');
+    expect(html()).not.toContain('data-build="fit"');
+    snap.player.ships.push({ ...bare(2, 'vesper'), mounts: ['mining_t2', ''] });
+    expect(html()).toContain('Needs parts from your other ships');
+    snap.player.parts = { mining_t2: 1 };
+    expect(html()).toContain('data-build="fit" data-build-at="1"');
+    expect(pressBuild(snap, state, 'fit', 1)).toEqual({ type: 'FIT_LAYOUT', shipId: 1, core: {}, mounts: ['mining_t2', '', ''], bays: ['', '', '', '', ''] });
+    expect(pressBuild(snap, state, 'try', 1)).toBeNull();
+    expect(html()).toContain('data-testid="trial"');
+    expect(html()).not.toContain('data-build-save'); // it is saved already
+    expect(pressBuild(snap, state, 'delete', 1)).toEqual({ type: 'DELETE_BUILD', chassis: 'kestrel', name: '<Rocks>' });
   });
 
   it('forgets a layout once another ship is flown', () => {

@@ -64,6 +64,16 @@ Press **Try It** on any part, also one you do not own. Nothing is fitted or paid
 - **Make in Workshop** opens the recipe of a part no shop sells. Your layout is still there when you come back, until you close the game or board another ship.
 - **Stop Trying** goes back to your ship as it is.
 
+### Saved builds
+
+Under your ship's numbers you can save the layout you see, fitted or only tried, under a name: say one for mining and one for fighting. Each kind of ship has 3 places.
+
+- **Fit** puts everything in with one tap, if you have the parts.
+- **Try It** shows what is missing, what it costs, and which of your other ships would lose a part.
+- Saving under a name you already used replaces that build.
+
+A build only remembers what goes where. It holds no parts, and no [tuning](#tuning).
+
 ### What others see
 
 Weapons, mining lasers and everything in the bays show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well: zoom in to tell a miner from a fighter. Tiers look alike, and the free basic parts do not show.
