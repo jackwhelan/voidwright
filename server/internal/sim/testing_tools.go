@@ -1,0 +1,211 @@
+package sim
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+)
+
+// Tools for trying the game without playing for hours first. Only solo offers them, in
+// internal/solo: Dispatch does not know them, so no command from a client reaches them on a server.
+
+const (
+	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
+	ToolGoods      = "goods"      // fills the warehouse in this system
+	ToolRepair     = "repair"     // hull, shields and fuel
+	ToolJumps      = "jumps"      // turns instant jumps on or off
+	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolHour       = "hour"       // plays an hour of everything that works by itself
+	ToolShift      = "shift"      // the same for eight hours
+
+	toolCredits = 100_000_000
+	toolGoods   = 1000 // of each kind
+	toolSpares  = 8    // of each part
+)
+
+// UseTestTool does what one of the tools does for a pilot.
+func (w *World) UseTestTool(playerID, tool string) *CmdError {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ps := w.players[playerID]
+	if ps == nil {
+		return &CmdError{Code: "FORBIDDEN", Message: "Player session not found."}
+	}
+	if ps.Player.JumpTransit != nil {
+		return &CmdError{Code: "IN_TRANSIT", Message: "Test tools work again once you arrive."}
+	}
+	ps.commands++
+	here, said := w.stars[ps.CurrentSystemID].Name, ""
+	switch tool {
+	case ToolEverything:
+		w.giveEverythingLocked(ps)
+		said = "You have every ship, part and research project, the whole map, and goods in your warehouse in " + here + ". Board a ship at a shipyard."
+	case ToolGoods:
+		fillStoreLocked(ps)
+		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolRepair:
+		w.restoreShipLocked(ps)
+		said = "Ship repaired and refuelled."
+	case ToolJumps:
+		ps.InstantJump = !ps.InstantJump
+		said = "Instant jumps are off."
+		if ps.InstantJump {
+			said = "Instant jumps are on. You reach any system on your map at once, without fuel."
+		}
+	case ToolColony:
+		var err *CmdError
+		if said, err = w.growColoniesLocked(ps); err != nil {
+			return err
+		}
+	case ToolHour:
+		w.playOnLocked(3600)
+		said = "One hour has passed."
+	case ToolShift:
+		w.playOnLocked(8 * 3600)
+		said = "Eight hours have passed."
+	default:
+		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}
+	}
+	w.pushEvent(ps, "success", said)
+	w.savePlayerLocked(context.Background(), ps)
+	return nil
+}
+
+func (w *World) giveEverythingLocked(ps *PlayerSession) {
+	p := &ps.Player
+	p.Credits = max(p.Credits, toolCredits)
+	for _, id := range slices.Sorted(maps.Keys(catalog.ResearchTree)) {
+		if !hasResearch(ps, id) {
+			ps.UnlockedResearch = append(ps.UnlockedResearch, id)
+		}
+	}
+	ps.ResearchQueue = nil
+	ps.AllCharted = true
+	for id := range catalog.Modules {
+		if !catalog.IsStarter(id) {
+			p.Parts[id] = max(p.Parts[id], toolSpares)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(catalog.Hulls)) {
+		if p.ShipOf(id) == nil && len(p.Ships) < catalog.Rules.Fitting.MaxShips {
+			addShip(p, id)
+			fitForTrying(&p.Ships[len(p.Ships)-1])
+		}
+	}
+	syncOwned(p)
+	fillStoreLocked(ps)
+	w.restoreShipLocked(ps)
+}
+
+// fitForTrying puts tier III parts in every place of a ship: lasers and holds on a miner, else mostly guns.
+func fitForTrying(s *catalog.Ship) {
+	var guns []string
+	best := map[catalog.ModuleSlot]string{}
+	for _, id := range catalog.ModuleOrder {
+		if m := catalog.Modules[id]; m.Tier == 3 && m.Slot == catalog.SlotWeapon {
+			guns = append(guns, id)
+		} else if m.Tier == 3 {
+			best[m.Slot] = id
+		}
+	}
+	for _, slot := range catalog.CoreSlots {
+		s.Core[slot] = best[slot]
+	}
+	miner := catalog.Hulls[s.Chassis].MiningSpeedMult >= 1.5
+	for i := range s.Mounts {
+		s.Mounts[i] = guns[i%len(guns)]
+		if miner && i > 0 {
+			s.Mounts[i] = best[catalog.SlotMining]
+		}
+	}
+	bays := []catalog.ModuleSlot{catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotTank, catalog.SlotHold}
+	if miner {
+		bays = []catalog.ModuleSlot{catalog.SlotHold, catalog.SlotHold, catalog.SlotTank, catalog.SlotArmour, catalog.SlotHold}
+	}
+	for i := range s.Bays {
+		s.Bays[i] = best[bays[i%len(bays)]]
+	}
+}
+
+// fillStoreLocked leaves out packed gear, which the ships and spare parts already cover.
+func fillStoreLocked(ps *PlayerSession) {
+	for _, rid := range catalog.ResourceOrder {
+		if catalog.Resources[rid].Group != "gear" {
+			ps.addToWarehouse(ps.CurrentSystemID, rid, toolGoods-ps.Warehouses[ps.CurrentSystemID][rid])
+		}
+	}
+}
+
+func (w *World) restoreShipLocked(ps *PlayerSession) {
+	stats := w.computeStats(ps)
+	ps.Player.Hull, ps.Player.Shield, ps.Player.Fuel = stats.MaxHull, stats.MaxShield, stats.MaxFuel
+}
+
+// playOnLocked runs outposts, colonies, AI ships, research and workshops, but not the space around the pilot.
+func (w *World) playOnLocked(sec float64) {
+	for ; sec > 1e-6; sec -= soloChunkSec {
+		w.stepMacroLocked(min(sec, soloChunkSec))
+	}
+}
+
+func (w *World) growColoniesLocked(ps *PlayerSession) (string, *CmdError) {
+	said := ""
+	for i := range ps.Outposts {
+		op := &ps.Outposts[i]
+		if op.SystemID != ps.CurrentSystemID || op.Hex == nil {
+			continue
+		}
+		var others []*catalog.OutpostState
+		w.holdingsOnLocked(op.PlanetID, func(_ *PlayerSession, o *catalog.OutpostState) {
+			if o != op {
+				others = append(others, o)
+			}
+		})
+		ground := w.surfaceLocked(w.planetLocked(op.PlanetID))
+		if !planet.GrowTown(op, ground, w.hazardLocked(op.SystemID), others) {
+			return "", &CmdError{Code: "FORBIDDEN", Message: "There is no room to grow around " + op.PlanetName + "'s Hub."}
+		}
+		w.sendGroundLocked(op.PlanetID)
+		said += fmt.Sprintf("%s is now a full %s. ", op.PlanetName, catalog.Town.Stages[op.Stage].Name)
+	}
+	if said != "" {
+		w.nudgeMarketTowardDemandLocked(ps.CurrentSystemID)
+		return said[:len(said)-1], nil
+	}
+	return w.foundForTestLocked(ps)
+}
+
+// foundForTestLocked founds a colony on the most habitable planet here with room for one. It costs
+// nothing, and needs no research, relay or free place among the colonies near Cradle.
+func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	planets := slices.Clone(w.ensureSystem(ps.CurrentSystemID).State.Planets)
+	slices.SortStableFunc(planets, func(a, b catalog.PlanetBody) int {
+		return w.planetLocked(b.ID).profile.Habitability - w.planetLocked(a.ID).profile.Habitability
+	})
+	for _, pl := range planets {
+		g := w.groundLocked(ps, pl.ID, true)
+		var taken []int
+		w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, o *catalog.OutpostState) {
+			if o.Hex != nil {
+				taken = append(taken, *o.Hex)
+			}
+		})
+		planet.Reveal(g)
+		hex := planet.BestSpot(g, taken)
+		if hex < 0 {
+			continue
+		}
+		at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool { return o.PlanetID == pl.ID })
+		if at < 0 {
+			at = len(ps.Outposts)
+			w.placeOutpostLocked(ps, w.stars[ps.CurrentSystemID], pl)
+		}
+		w.settleOnLocked(ps, &ps.Outposts[at], g, hex)
+		return "Colony founded on " + pl.Name + ". Use this tool again to grow it.", nil
+	}
+	return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+}

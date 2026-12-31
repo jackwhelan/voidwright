@@ -40,6 +40,7 @@ import type {
   SimCommand,
   RelayFuelSource,
   SimStateSnapshot,
+  TestTool,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
 import { TacticalAudio } from './audio';
@@ -284,6 +285,8 @@ export class VoidwrightApp {
   }
 
   private showToast(message: string, severity: 'info' | 'success' | 'warn' | 'danger' = 'info'): void {
+    const result = document.getElementById('test-tool-result'); // the open settings hide the toast
+    if (result) result.textContent = message;
     const toast = document.getElementById('mobile-toast');
     if (!toast) return;
     toast.textContent = message;
@@ -2217,6 +2220,14 @@ export class VoidwrightApp {
       this.deferredInstallPrompt = null;
       this.renderMpModal(true);
     });
+    const tools = body.querySelector<HTMLDetailsElement>('#test-tools');
+    tools?.addEventListener('toggle', () => (this.mpState.toolsOpen = tools.open));
+    tools?.querySelectorAll<HTMLElement>('[data-test-tool]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        tools.querySelector('#test-tool-result')!.textContent = 'Working…';
+        this.dispatch({ type: 'TEST_TOOL', tool: btn.dataset.testTool as TestTool });
+      }),
+    );
     body.querySelector('#btn-desktop-reset-save')?.addEventListener('click', () => this.handleResetSave());
   }
 

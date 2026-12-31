@@ -565,15 +565,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		for _, pl := range inst.State.Planets {
 			if pl.ID == c.PlanetID {
 				ps.Player.Credits -= cost
-				opID := fmt.Sprintf("outpost-%d", ps.NextOutpostID)
-				ps.NextOutpostID++
-				ps.Outposts = append(ps.Outposts, catalog.OutpostState{
-					ID: opID, PlanetID: pl.ID, PlanetName: pl.Name, SystemID: inst.State.Star.ID, SystemName: inst.State.Star.Name,
-					Tier: catalog.OutpostTierOutpost, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
-					Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: catalog.Rules.Outpost.BaseStorage,
-				})
-				planet.InitOutpost(&ps.Outposts[len(ps.Outposts)-1], w.planetLocked(pl.ID).profile)
-				w.settleLocked(pl.ID, ps)
+				w.placeOutpostLocked(ps, inst.State.Star, pl)
 				ps.MilestonesFlags["m7"] = true
 				w.recordLedger(context.Background(), "deploy_outpost", []store.LedgerEntry{
 					{Account: "player:" + ps.ID, Asset: "credits", Debit: cost},
@@ -1095,6 +1087,17 @@ func (w *World) consumePooledLocked(ps *PlayerSession, cost map[catalog.Resource
 		}
 	}
 	return entries
+}
+
+func (w *World) placeOutpostLocked(ps *PlayerSession, star catalog.StarSystemDef, pl catalog.PlanetBody) {
+	ps.Outposts = append(ps.Outposts, catalog.OutpostState{
+		ID: fmt.Sprintf("outpost-%d", ps.NextOutpostID), PlanetID: pl.ID, PlanetName: pl.Name, SystemID: star.ID, SystemName: star.Name,
+		Tier: catalog.OutpostTierOutpost, PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource,
+		Richness: pl.Richness, ExtractorLevel: 1, Storage: make(map[catalog.ResourceID]int), StorageCapacity: catalog.Rules.Outpost.BaseStorage,
+	})
+	ps.NextOutpostID++
+	planet.InitOutpost(&ps.Outposts[len(ps.Outposts)-1], w.planetLocked(pl.ID).profile)
+	w.settleLocked(pl.ID, ps)
 }
 
 func (w *World) upgradeOutpostLocked(ps *PlayerSession, outpostID string, track catalog.OutpostUpgradeTrack) *CmdError {

@@ -393,6 +393,12 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	if back > 0 {
 		w.recordLedger(context.Background(), "colony_removal", moveEntries("npc:treasury", "player:"+ps.ID, "credits", back))
 	}
+	w.settleOnLocked(ps, op, g, hex)
+	return nil
+}
+
+// settleOnLocked turns an outpost into a colony on a hex.
+func (w *World) settleOnLocked(ps *PlayerSession, op *catalog.OutpostState, g *planet.Ground, hex int) {
 	op.ExtractorLevel, op.RefineryLevel, op.FuelStock, op.FuelCapacity = 0, 0, 0, 0
 	op.Founded = nextFounding(ps)
 	op.Tier, op.Hex = catalog.OutpostTierColony, &hex
@@ -406,7 +412,6 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	ps.MilestonesFlags["m11"] = true
 	w.pushEvent(ps, "success", "Colony founded on "+op.PlanetName+"!")
 	w.sendGroundLocked(op.PlanetID)
-	return nil
 }
 
 func (w *World) resolveColonyEventLocked(ps *PlayerSession, outpostID string, choice int) *CmdError {

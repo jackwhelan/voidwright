@@ -133,6 +133,9 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
+#### Test tools
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `jumps`, `colony`, `hour` and `shift`, described in `server/internal/sim/testing_tools.go`.
+
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`
   - With `map` equal to the server's map version, the snapshot has no `knownStars` and no `clusters`. The client makes them from `worldSeed` with the same generator (`src/sim-core/galaxy.ts`). Any other client gets the systems within 350 LY of Cradle and the ones it has charted, and new ones as it charts them. Raise `MAP_VERSION` in both the server and the client whenever the generator changes. A server does not open a world made on another version (see [DEPLOYMENT.md](DEPLOYMENT.md#starting-a-new-world)).

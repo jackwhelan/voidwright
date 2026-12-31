@@ -1316,7 +1316,11 @@ export type SimCommand =
   | { type: 'RECALL_FLEET_SHIP'; shipId: string }
   | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string; take?: Partial<Record<ResourceId, number>> }
   | { type: 'SET_TIME_SCALE'; scale: number }
-  | { type: 'TOGGLE_PAUSE' };
+  | { type: 'TOGGLE_PAUSE' }
+  /** Solo only: a server refuses it. */
+  | { type: 'TEST_TOOL'; tool: TestTool };
+
+export type TestTool = 'everything' | 'goods' | 'repair' | 'jumps' | 'colony' | 'hour' | 'shift';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

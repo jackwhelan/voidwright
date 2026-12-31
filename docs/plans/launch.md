@@ -334,6 +334,7 @@ Each stage begins only when the one before has passed.
 - **No wipe.** If stage A starts before phase 6 is finished, those friends lose their progress to the fresh world and are told so first. From stage B on, progress stays, and testers are told so.
 - **What to watch each week:** new pilots, how many return after 1 and 7 days, credits created and destroyed, open reports, and crashes. The server counts these without tracking anyone.
 - **Economy targets still missed** when stage B starts are acceptable if credits can be corrected by the automatic allowance. An exploit that creates goods or credits is not.
+- **Solo's [test tools](../wiki/solo-and-app.md#test-tools)** are open to everyone who plays offline. Decide before stage C whether to keep, hide or remove them.
 - **Stop button.** `chat off`, `MAX_PLAYERS` and a closed sign-up, each one command, for a day that goes wrong.
 
 ## What this needs from other plans

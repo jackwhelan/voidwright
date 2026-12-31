@@ -40,6 +40,23 @@ If your save can't be opened, the main menu says so and offers **Start a new off
 
 A browser from before 2023 can't play offline. The menu says so if you try.
 
+### Test tools
+
+Solo has tools for trying things without playing for hours first. Press **SOLO** at the top, then unfold **Test tools**.
+
+| Button | What it does |
+|---|---|
+| **Give me everything** | 100 million credits, all research, every ship with tier III parts, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. Use it again to replace a ship you lost |
+| **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
+| **Instant jumps on or off** | You reach any system on your map at once, without fuel |
+| **Repair and refuel** | Restores hull, shields and fuel anywhere |
+| **Fill the warehouse here** | 1,000 of each good in the system you are in |
+| **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long |
+
+To fly one of the new ships, dock at a shipyard such as Cradle Exchange and board it there.
+
+They change your solo game for good, and only **Reset Local Save** starts over. Online play does not have them.
+
 ## Android app
 
 1. On your phone, open the [download link](https://github.com/jackwhelan/voidwright/releases/latest/download/voidwright.apk).

@@ -109,11 +109,18 @@ func (g *Game) Message(raw string) {
 	}
 	var cmd struct {
 		Type string `json:"type"`
+		Tool string `json:"tool"`
 	}
 	if json.Unmarshal(env.Payload, &p) != nil || json.Unmarshal(p.Command, &cmd) != nil || slices.Contains(notInSolo, cmd.Type) {
 		return
 	}
-	if err := g.world.Dispatch(pilotID, p.Command); err != nil {
+	var err *sim.CmdError
+	if cmd.Type == "TEST_TOOL" { // only here, never on a server
+		err = g.world.UseTestTool(pilotID, cmd.Tool)
+	} else {
+		err = g.world.Dispatch(pilotID, p.Command)
+	}
+	if err != nil {
 		g.send("cmd_error", map[string]any{"clientSeq": p.ClientSeq, "code": err.Code, "message": err.Message})
 	}
 	g.frame()
