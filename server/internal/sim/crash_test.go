@@ -151,3 +151,57 @@ func TestCrashNeverSplitsATrade(t *testing.T) {
 		}
 	}
 }
+
+// Without FlushAll, only what was saved as it happened survives.
+func TestCrashNeverDoublesSalvageOrAIShipCargo(t *testing.T) {
+	open := storetest.New(t)
+	db := open()
+	w, err := NewWorld(42077, 20, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	js, _ := w.RegisterNewPlayer("p", "Pilot")
+	if err := db.CreatePlayer(t.Context(), store.PlayerRecord{ID: "p", Callsign: "Pilot", CurrentSystemID: "core-0", StateJSON: js}); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p"]
+	w.SetPlayerOnline("p", true)
+	ps.Player.DockedStationID, ps.Player.Cargo = nil, map[catalog.ResourceID]int{}
+	inst := w.ensureSystem(ps.CurrentSystemID)
+	inst.State.Wrecks = append(inst.State.Wrecks, catalog.WreckEntity{ID: "wr", X: ps.Player.X, Y: ps.Player.Y, Cargo: map[catalog.ResourceID]int{ferrite: 5}})
+	if err := w.FlushAll(); err != nil {
+		t.Fatal(err)
+	}
+	ps.Player.Order = catalog.ShipOrder{Type: "SALVAGE", TargetID: "wr"}
+	w.flushAccum = 0
+	w.Step(0.05)
+
+	w.sharedStructures = append(w.sharedStructures, catalog.SharedModularStructure{
+		ModularStructure: catalog.ModularStructure{ID: "st-1", SystemID: ps.CurrentSystemID, StorageCapacity: 1000}, OwnerID: "p",
+	})
+	w.mu.Lock()
+	w.depositToPlayerDepotsLocked(ps, ps.CurrentSystemID, ferrite, 3)
+	ps.Player.Cargo[ferrite] -= 3 // standing in for the ship's cargo, which the caller takes from
+	w.mu.Unlock()
+	w.Step(0.05)
+	w.WaitForSaves()
+	_ = db.Close()
+
+	db = open()
+	defer db.Close()
+	w2, err := NewWorld(42077, 20, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := w2.players["p"].Player.Cargo[ferrite]; got != 2 {
+		t.Errorf("%d ferrite in the hold, want 2", got)
+	}
+	for _, wr := range w2.ensureSystem("core-0").State.Wrecks {
+		if wr.ID == "wr" {
+			t.Error("the wreck came back")
+		}
+	}
+	if len(w2.sharedStructures) == 0 || w2.sharedStructures[len(w2.sharedStructures)-1].Storage[ferrite] != 3 {
+		t.Error("the station's goods are missing")
+	}
+}

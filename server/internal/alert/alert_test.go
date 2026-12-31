@@ -2,6 +2,7 @@ package alert
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -37,7 +38,10 @@ func TestMessagesArriveAfterTrouble(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.pause = time.Millisecond
-	go c.Run(t.Context())
+	ctx, stop := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() { defer close(done); c.Run(ctx) }()
+	defer func() { stop(); <-done }() // or it writes to the log of the next test
 	c.Send("one")
 	c.Send(strings.Repeat("é", 3000))
 	if m := <-got; m != "one" {
