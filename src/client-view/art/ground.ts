@@ -120,7 +120,7 @@ export class Ground {
     return Math.floor(idNumber(v.planetId, hex + 11) * VARIANTS);
   }
 
-  private picture(tile: string, color: string, variant: number, px: number): HTMLCanvasElement | null {
+  private picture(tile: string, color: string, variant: number, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
     const kind = TERRAIN.findIndex((t) => t.char === tile);
     return this.art.land(kind >= 0 ? kind : TERRAIN.length + (tile === 'H' ? 1 : 0), color, variant, px * REACH * 2);
   }
@@ -140,7 +140,7 @@ export class Ground {
       // Not at a shore, where it would wash over the land.
       if (hexNeighbors(hex, v.width, v.height).some((n) => (this.look(v.tiles[n], v.world)?.layer ?? 99) > look.layer)) return;
       const variant = this.variant(v, hex);
-      const other = this.picture(tile, look.color, (variant + 3) % VARIANTS, cam.size * dpr);
+      const other = this.picture(tile, look.color, (variant + 3) % VARIANTS, cam.size * dpr).canvas;
       if (!other) return;
       ctx.globalAlpha = 0.42 + 0.42 * Math.sin(now / (tile === 's' ? 1300 : 2600) + noise(hex) * 6.3);
       ctx.drawImage(other, x - r, y - r, r * 2, r * 2);
@@ -174,13 +174,13 @@ export class Ground {
     const r = cam.size * REACH;
     for (const s of seen) {
       const picture = this.picture(v.tiles[s.hex], s.color, this.variant(v, s.hex), cam.size * dpr);
-      if (picture) ctx.drawImage(picture, s.x - r, s.y - r, r * 2, r * 2);
-      else this.missing = true;
+      if (picture.canvas) ctx.drawImage(picture.canvas, s.x - r, s.y - r, r * 2, r * 2);
+      if (!picture.final) this.missing = true;
     }
     this.shade(ctx, v, w, h, each, cam.size);
   }
 
-  /** Darkens ground nobody has explored, and hides what was never scanned. Drawn small and stretched, which softens its edges. */
+  /** Fades ground nobody has explored to grey, unlike the blue of night, and hides what was never scanned. Drawn small and stretched, which softens its edges. */
   private shade(ctx: CanvasRenderingContext2D, v: GroundView, w: number, h: number, each: EachHex, size: number): void {
     const scale = Math.min(0.5, 5 / size);
     const c = this.fog;
@@ -201,7 +201,7 @@ export class Ground {
       ctx.globalAlpha = 1;
     };
     ctx.imageSmoothingEnabled = true;
-    cover('#080c12', (hex) => v.tiles[hex] !== '?' && isUnexplored(v.known, hex), 0.42);
+    cover('#39414c', (hex) => v.tiles[hex] !== '?' && isUnexplored(v.known, hex), 0.58);
     cover('#0b1018', (hex) => v.tiles[hex] === '?', 1);
   }
 

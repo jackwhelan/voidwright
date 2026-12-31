@@ -76,6 +76,7 @@ export class PlanetScreen {
   private pointers = new Map<number, { x: number; y: number }>();
   private dragged = false;
   private drawnAt = 0;
+  private wasLand = false;
   private readonly ground: Ground;
 
   constructor(
@@ -157,8 +158,13 @@ export class PlanetScreen {
 
   /** Called every frame, before new pictures are drawn. Moves the water, the weather and the night. */
   animate(now: number): void {
-    if (!this.isOpen || !this.ground.works || this.rover(this.getSnapshot())?.vault) return;
-    if (now - this.drawnAt >= (this.art.quality === 'high' ? 33 : 66)) this.draw();
+    if (!this.isOpen) return;
+    const works = this.ground.works;
+    // When the quality drops, the last frame must not stay on screen.
+    if (works === this.wasLand && (!works || this.rover(this.getSnapshot())?.vault || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
+    this.wasLand = works;
+    this.drawnAt = now;
+    this.draw();
   }
 
   private el(id: string): HTMLElement {
@@ -521,13 +527,13 @@ export class PlanetScreen {
   }
 
   private draw(): void {
-    this.drawnAt = performance.now();
     const c = this.el('planet-canvas') as HTMLCanvasElement;
     const snap = this.getSnapshot();
     const g = this.grid(snap);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = c.clientWidth;
     const h = c.clientHeight;
+    if (!w || !h) return;
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
@@ -670,4 +676,4 @@ export class PlanetScreen {
 
 const LEGEND = `<details class="vw-planet-legend"><summary>Map key</summary>
   <div>${TERRAIN.map((t) => `<span><i style="background:${t.color}"></i>${escapeHtml(t.name)} (${t.cost})</span>`).join('')}</div>
-  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault, ⌂ a colony. Darker ground has been scanned but not explored.</p></details>`;
+  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault, ⌂ a colony. Faded ground has been scanned but not explored.</p></details>`;
