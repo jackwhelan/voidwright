@@ -6,7 +6,7 @@ The game opens on the same menu in a browser and in the app:
 
 | Choose | To |
 |---|---|
-| **New pilot** | Start playing online straight away, without a password |
+| **New pilot** | Start playing online straight away, without a password. You can read chat, and write once you [set one](multiplayer.md#your-pilot) |
 | **Sign in** | Continue with your account |
 | **New account** | Make a pilot you can play anywhere |
 | **Play offline** | Play [solo](#solo) |

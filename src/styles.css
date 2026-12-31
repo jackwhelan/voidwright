@@ -2503,6 +2503,63 @@ body {
   min-height: 46px;
   font-size: 16px;
 }
+.vw-start-form .vw-start-accept {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.vw-start-accept input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.vw-legal,
+.vw-chat-wrap .vw-muted-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.vw-legal a,
+.vw-start-link a,
+.vw-chat-wrap a,
+.vw-legal-page a {
+  color: var(--accent-teal);
+}
+.vw-legal-page {
+  max-width: 640px;
+  margin: 0 auto;
+  line-height: 1.55;
+  font-size: 15px;
+  user-select: text;
+}
+.vw-legal-page h2 {
+  margin: 24px 0 6px;
+  font-size: 17px;
+}
+.vw-legal-page p,
+.vw-legal-page li {
+  margin: 8px 0;
+}
+.vw-legal-page ul {
+  padding-left: 20px;
+}
+.vw-legal-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.vw-legal-page th,
+.vw-legal-page td {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  text-align: left;
+  vertical-align: top;
+}
+.vw-legal-draft {
+  padding: 10px 12px;
+  border: 1px solid var(--accent-amber);
+  border-radius: 8px;
+}
 .vw-start-server summary {
   padding: 8px 0;
   color: var(--text-muted);

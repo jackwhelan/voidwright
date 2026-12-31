@@ -12,8 +12,8 @@
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Grand projects done: [what was built](living-colonies.md#grand-projects-as-built). Monuments are next |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
-| 8 | [Alerts](#8-alerts) | |
-| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |
+| 8 | [Alerts](#8-alerts) | Done, without backups |
+| 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
 | 10 | [Drone raids](#10-drone-raids) | |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
@@ -76,12 +76,16 @@ Plans: [wards and very rare ores](wear-and-wards.md), [markets](markets.md).
 
 ## 8. Alerts
 
+**Built** on 31 December 2026: [how to set them up](../DEPLOYMENT.md#alerts).
+
 - Alerts go to a private Discord channel that Jack creates. Its address goes into the server's settings, never into chat or the repository.
 - Backups: "for now leave backups out of scope". When they come back, at most 6 hours of play may be lost, so four a day.
 
 Plan: [getting ready for strangers](launch.md).
 
 ## 9. Moderation and privacy
+
+**Built** on 31 December 2026. The rules and the privacy policy are drafts until Jack has read them. [What is left](launch.md#step-4-privacy-rules-and-the-law).
 
 - Guests can read chat, but write and name nothing until they set a password.
 - The minimum age is 13.

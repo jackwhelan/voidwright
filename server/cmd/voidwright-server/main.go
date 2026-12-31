@@ -8,15 +8,18 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"syscall"
 	"time"
 
+	"github.com/jackwhelan/voidwright/server/internal/alert"
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/net"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
+	"github.com/jackwhelan/voidwright/server/internal/words"
 )
 
 func envOr(key, fallback string) string {
@@ -52,6 +55,11 @@ func openStore(ctx context.Context, driver, path, url string) (store.Store, erro
 
 func configuredStore(ctx context.Context) (store.Store, error) {
 	return openStore(ctx, envOr("DB_DRIVER", "sqlite"), envOr("DB_PATH", "./voidwright.db"), os.Getenv("DATABASE_URL"))
+}
+
+// diskUsed is about the fullest disk that the server or a local database writes to.
+func diskUsed() float64 {
+	return max(alert.DiskUsed("/"), alert.DiskUsed(filepath.Dir(envOr("DB_PATH", "./voidwright.db"))))
 }
 
 func main() {
@@ -95,10 +103,25 @@ func main() {
 	world.SetSurfaceSecret(authSecret)
 	world.PlaceNPCs()
 
+	filter := words.New(os.Getenv("BLOCKED_WORDS"), os.Getenv("ALLOWED_WORDS"))
+	world.SetTextRule(func(text string, use sim.TextUse) string { return filter.Problem(text, words.Kind(use)) })
+
 	srv := net.NewServer(world, st, auth.NewService(authSecret), shardName, corsOrigins, logger)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	srv.StartTickLoop(ctx)
+
+	alerts, err := alert.Open(os.Getenv("ALERT_URL"))
+	if err != nil {
+		logger.Error("running without alerts", "err", err)
+	}
+	last, err := world.LastRun(ctx)
+	if err != nil {
+		logger.Error("cannot tell when the server last ran", "err", err)
+	}
+	go alerts.Run(ctx)
+	alerts.Send(net.StartMessage(last, time.Now()))
+	srv.StartWatch(ctx, alerts.Send, diskUsed)
 
 	httpSrv := &http.Server{
 		Addr:              ":" + port,
@@ -124,6 +147,7 @@ func main() {
 	shutCtx, shutCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shutCancel()
 	_ = httpSrv.Shutdown(shutCtx)
+	world.MarkStopped()
 	if err := world.FlushAll(); err != nil {
 		logger.Error("stopped without saving everything", "err", err)
 		os.Exit(1)

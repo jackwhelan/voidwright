@@ -241,6 +241,7 @@ func crowd(tb testing.TB, n int) *World {
 		if _, err := w.RegisterNewPlayer(id, fmt.Sprintf("Pilot_%d", i)); err != nil {
 			tb.Fatal(err)
 		}
+		w.AcceptRules(id, catalog.Rules.ConductVersion)
 		w.SetPlayerOnline(id, true)
 		ps := w.players[id]
 		ps.Player.DockedStationID = nil

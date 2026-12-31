@@ -104,7 +104,7 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 	defer ts.Close()
 
 	dial := func(callsign string) *websocket.Conn {
-		resp, err := http.Post(ts.URL+"/api/auth/guest", "application/json", strings.NewReader(`{"callsign":"`+callsign+`"}`))
+		resp, err := http.Post(ts.URL+"/api/auth/register", "application/json", strings.NewReader(`{"callsign":"`+callsign+`","password":"secret1","rulesAccepted":1}`))
 		if err != nil {
 			t.Fatalf("guest auth: %v", err)
 		}

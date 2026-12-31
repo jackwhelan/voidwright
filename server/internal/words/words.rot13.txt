@@ -1,0 +1,138 @@
+# Ershfrq va pung naq va anzrf.
+[rireljurer]
+*avttre*
+*avttn*
+*snttbg*
+*cnrqbcuvy*
+*crqbcuvy*
+*puvyqcbea*
+*ornare*
+*jrgonpx*
+*gbjryurnq*
+*fnaqavttre*
+*enturnq*
+*encvfg*
+snt
+xvxr
+fcvp
+tbbx
+pbba
+cnxv
+genaal
+furznyr
+ergneq
+ergneqrq
+phag
+encr
+encrq
+encvat
+crqb
+cnrqb
+cbea
+cbeab
+cbeauho
+uragnv
+ahqrf
+xlf
+puvyq cbea
+xvq cbea
+tb xvyy lbhefrys
+tb xvyy hefrys
+xvyy hefrys
+arpx lbhefrys
+unat lbhefrys
+urvy uvgyre
+fvrt urvy
+juvgr cbjre
+tnf gur wrjf
+xvyy nyy wrjf
+xvyy nyy zhfyvzf
+
+# Ershfrq va anzrf bayl, nf gurl fgnl ba fubj.
+[anzrf]
+puvax
+*shpx*
+*zbgureshpx*
+*uvgyre*
+*nffubyr*
+*nefrubyr*
+*ohyyfuvg*
+*oybjwbo*
+*unaqwbo*
+*phzfubg*
+*wnpxbss*
+*wrexbss*
+fuvg
+fuvggl
+ovgpu
+juber
+fyhg
+qvpx
+qvpxurnq
+pbpx
+pbpxfhpxre
+chffl
+cravf
+intvan
+pyvg
+gvg
+gvgf
+gvggvrf
+obbo
+obbof
+nany
+nahf
+phz
+wvmm
+frzra
+qvyqb
+jnax
+jnaxre
+gjng
+obyybpxf
+nefr
+nff
+onfgneq
+frk
+frkl
+betnfz
+oqfz
+zvys
+anmv
+anmvf
+shuere
+ubybpnhfg
+xxx
+vfvf
+
+# Ershfrq va pnyyfvtaf, nf bguref pbhyq oryvrir gurz.
+[pnyyfvtaf]
+nqzva
+nqzvavfgengbe
+zbqrengbe
+bcrengbe
+tnzrznfgre
+fgnss
+fhccbeg
+bssvpvny
+ibvqjevtug
+
+# Vaabprag jbeqf gung ubyq bar sebz nobir.
+[nyybjrq]
+favttre
+favttrerq
+favttrevat
+favttref
+gurencvfg
+gurencvfgf
+cflpubgurencvfg
+cflpubgurencvfgf
+fcvprf
+fcvprq
+fcvpre
+phzva
+pbpxrq
+pbpxre
+pbpxvat
+sntva
+puvaxvat

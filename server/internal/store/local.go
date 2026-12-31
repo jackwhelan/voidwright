@@ -266,6 +266,8 @@ func (s *LocalStore) PruneChat(context.Context, int64) error                { re
 func (s *LocalStore) LoadRecentChat(context.Context, int) ([]catalog.ChatMessage, error) {
 	return nil, nil
 }
-func (s *LocalStore) DeleteChat(context.Context, string) error              { return nil }
-func (s *LocalStore) SaveChatReport(context.Context, ChatReport) error      { return nil }
-func (s *LocalStore) LoadChatReports(context.Context) ([]ChatReport, error) { return nil, nil }
+func (s *LocalStore) DeleteChat(context.Context, string) error                           { return nil }
+func (s *LocalStore) SaveReport(context.Context, Report) error                           { return nil }
+func (s *LocalStore) LoadReports(context.Context) ([]Report, error)                      { return nil, nil }
+func (s *LocalStore) CloseReports(context.Context, string, string, int64) error          { return nil }
+func (s *LocalStore) RenamePlayer(context.Context, string, string, string, string) error { return nil }
