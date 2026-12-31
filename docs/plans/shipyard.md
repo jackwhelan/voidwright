@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and several guns from step 4**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and several guns and bay parts from step 4**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -58,12 +58,12 @@ New bay parts come in three tiers. Tier I is sold, tier II is sold and made, tie
 | Thrusters | +8% speed and turning | +13% | +18% | 5% more fuel each |
 | Ward | – | – | [Voidglass, Neutronium](production.md#wards) | Only the best one counts |
 
-Proposed recipes, with the value of their ore today:
+Recipes, with the value of their ore:
 
 | Part | Tier I | Tier II | Tier III |
 |---|---|---|---|
-| Cargo hold | 1 hull frame, 4 plate (352) | 3 hull frames, 2 alloy (1,022) | 5 heavy frames, 6 alloy (3,920) |
-| Armour | 1 hull frame, 6 plate (416) | 1 hull frame, 6 alloy (1,274) | 3 heavy frames, 14 alloy (4,172) |
+| Cargo hold | 1 hull frame, 1 alloy (399) | 3 hull frames, 2 alloy (1,022) | 5 heavy frames, 6 alloy (3,920) |
+| Armour | 1 hull frame, 1 alloy, 1 plate (431) | 1 hull frame, 6 alloy (1,274) | 3 heavy frames, 14 alloy (4,172) |
 | Shield booster | 1 circuitry, 3 coolant (347) | 1 power unit, 3 circuitry (1,016) | 3 reactor cells, 1 grav coil, 4 circuitry (4,719) |
 | Thrusters | 1 circuitry, 5 plate (327) | 1 power unit, 3 alloy (1,040) | 2 reactor cells, 2 grav coils (4,362) |
 
@@ -146,7 +146,7 @@ Each step can be released alone.
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
-| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
+| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, without wards). c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
 | Check for step 4 | Target |
@@ -272,3 +272,20 @@ Runs differ a lot, so the change in growth is too small to be sure of. The hours
 A server update with 40 pilots and 20 drones in one system takes the same time with four types of gun on each ship as with one (`BenchmarkLoad/crowd`).
 
 **Effect on the economy:** the simulator's pilots fight for a fixed time and keep one gun, so it shows none, and was not run again. For real pilots guns are one more thing to spend on: three more tier III guns take about 30,000 cr of ore.
+
+### Bay parts
+
+**Built, 31 December 2026**, except wards, which need [step 4 of production](production.md#wards). [The wiki](../wiki/ships.md) says how they play. **Chosen while building them**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Recipes of cargo hold I and armour I | A little alloy instead of plates, so 399 and 431 cr of ore, not 352 and 416 | With the plan's recipes insurance paid out more than the ore had cost, so losing a ship on purpose paid |
+| Costs of further parts | They slow the ship, or burn fuel, as much as the first, though they give less | Otherwise filling every bay with armour would always be right |
+| Most that parts can slow a ship | 25% | A Freighter full of holds and armour must still get away from a rock |
+| Hull when armour comes on or off | Keeps its share of damage | Armour can't be used as a free repair |
+| Repairs | Cost what the bare ship would cost, whatever armour it has | Otherwise it paid to take armour off before every repair |
+| Taking a cargo hold off | Refused while the cargo needs it | Nothing is lost by accident |
+| A crate with a bay part | Goes to the spares when unpacked | Bays are few, so the pilot picks what makes room |
+| Shop prices | 620 to 2,300 cr for tiers I and II | About 1.7 times the ore, like other modules |
+
+**Effect on the economy:** none that stands out from chance. With 20 scripted pilots for 30 days, who now buy cargo holds for their free bays, credits in the game came to 1.32 to 1.50 million before (3 runs) and 1.38 and 1.49 million after (2 runs). Hours to the Meridian and to a tier III drive stay the same. Bigger holds only save trips, because the exchange limits what it buys, and the scripted pilots fill most bays with tier II parts that cost little.

@@ -225,7 +225,7 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 
 ## Repairs
 
-- **Service** tab at a market: 2.5 cr for each point of hull.
+- **Service** tab at a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
 - **Field Repairs** research: press **Patch hull** to fix 2 points for each Ferrite in your hold. You must be clear of drones and hazards.
 
 ## Losing your ship

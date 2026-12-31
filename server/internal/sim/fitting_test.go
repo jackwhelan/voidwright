@@ -349,6 +349,41 @@ func TestBayPartsChangeTheShipAndKeepItsDamage(t *testing.T) {
 }
 
 // A hold cannot shrink below its cargo, whichever way its cargo hold would go.
+func TestArmourDoesNotChangeTheRepairBill(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	bill := func() int64 {
+		p.Hull = w.computeStats(ps).MaxHull / 2
+		had := p.Credits
+		do(t, w, "worker", `{"type":"REPAIR_HULL"}`)
+		if p.Hull != w.computeStats(ps).MaxHull {
+			t.Fatal("not repaired")
+		}
+		return had - p.Credits
+	}
+	bare := bill()
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"armour_t2","slot":"bay","index":0}`)
+	if armoured := bill(); bare != 150 || armoured != bare {
+		t.Fatalf("half a hull costs %d cr bare and %d with armour, want 150", bare, armoured)
+	}
+}
+
+// A hold that is needed cannot come off, also when boarding a smaller ship moves every part first.
+func TestAFullHoldBringingPartsChangesNothing(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"hold_t2","slot":"bay","index":0}`)
+	vesper := p.ShipID
+	p.ShipID = addShip(p, catalog.HullKestrel)
+	hold := w.computeStats(ps).CargoCapacity
+	p.Cargo = map[catalog.ResourceID]int{catalog.ResourceFerrite: int(hold / catalog.Resources[catalog.ResourceFerrite].VolumePerUnit)}
+	before, _ := json.Marshal(p)
+	refuse(t, w, "worker", fmt.Sprintf(`{"type":"BOARD_SHIP","shipId":%d,"bringParts":true}`, vesper))
+	if after, _ := json.Marshal(p); string(after) != string(before) {
+		t.Fatal("a refused swap changed something")
+	}
+}
+
 func TestAFullHoldKeepsItsCargoHold(t *testing.T) {
 	w, ps := docked(t)
 	p := &ps.Player
