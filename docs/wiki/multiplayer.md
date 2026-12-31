@@ -17,6 +17,8 @@ Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
 
+You can have the game open on up to 5 devices or tabs at once. They all control the same ship, but each can show a different planet.
+
 ## Chat
 
 Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
@@ -95,7 +97,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 
 | What | Happens to it |
 |---|---|
-| Login, pilot, ships, credits, goods, outposts, AI ships and research | Erased |
+| Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |

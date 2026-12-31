@@ -113,6 +113,8 @@ export const OBJECT_KINDS = [
   'carbon', 'titanite', 'cobalt', 'iridium', 'thorium', 'st_refinery', 'st_assembly',
   'halberd', 'auger',
   'voidglass', 'chronite', 'neutronium',
+  // A cruiser, and a battery of its, which turns by itself.
+  'rampart', 'battery',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 

@@ -2343,6 +2343,15 @@ body {
   gap: 4px;
   margin-top: 8px;
 }
+.vw-project-row,
+.vw-project-head {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+.vw-project-pic { width: 96px; height: 120px; }
 .vw-pass-line,
 .vw-build-row {
   display: flex;
@@ -2805,6 +2814,19 @@ body {
 @media (pointer: coarse) {
   .vw-stick { display: block; }
 }
+.vw-helm-btn {
+  display: none;
+  position: absolute;
+  bottom: 222px;
+  min-width: 76px;
+  min-height: 48px;
+  touch-action: none;
+}
+.helm-mode .vw-helm-btn { display: block; }
+.vw-helm-stop { left: 24px; }
+.vw-helm-fire { right: 24px; }
+.vw-helm-brace { right: 112px; }
+.vw-helm-brace.on { opacity: 1; background: rgba(229, 164, 69, 0.55); }
 .vw-combat-btn {
   position: absolute;
   left: 292px;

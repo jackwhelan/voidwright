@@ -43,6 +43,15 @@ func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalo
 			next.Buildings, next.Roads = slices.Clone(op.Buildings), slices.Clone(op.Roads)
 			if clear {
 				next.Buildings, next.Roads = nil, nil
+				if op.Monument != nil { // beside the Hub, or nothing would join it
+					next.Monument = nil
+					for _, hex := range Neighbors(*op.Hex, s.Width, s.Height, true) {
+						if CheckMonument(&next, s, others, hex) == "" {
+							next.Monument = &catalog.Monument{Kind: op.Monument.Kind, Hex: hex}
+							break
+						}
+					}
+				}
 			}
 			if !layOut(&next, s, hazard, others) {
 				continue

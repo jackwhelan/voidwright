@@ -56,5 +56,10 @@ export const ENCOUNTERS = encounters as unknown as {
     }[];
     stages: { at: number; everySec: number; launch: DroneVariant[] }[];
   };
+  raid: {
+    points: { turret: number; shield: number; defence: number; escort: number };
+    light: { ore: number; slower: number };
+    heavy: { ore: number; slower: number };
+  };
   board: { hours: number; killShare: number; slots: Bounty[][] };
 };

@@ -206,6 +206,20 @@ Specialities need Colony Specialisation research. The first type of governor doe
 
 They are drawn large on the surface and can be seen from orbit. They are the main thing to spend on for players who own everything else.
 
+### Grand projects as built
+
+Built on 31 December 2026, all five at once. How they work for players is in [the wiki](../wiki/colonies.md#grand-projects), the numbers are in `projects.json`, and the rules in `sim/projects.go` and `planet/project.go`. What differs from the plan above, all chosen by Claude:
+
+| Plan | Built | Why |
+|---|---|---|
+| Six projects | Five, without the Orbital Berth | Nothing needs it before the capital ships |
+| A ring of 7 hexes inside the border | Its middle may be one hex past the border, and only the middle needs ground to build on | A full City rarely has seven free hexes together. All 21 cities tried now have room |
+| Others can deliver | Others give goods, only the owner pays credits | So that nobody can use one to move credits between pilots |
+| Space Elevator: goods move without a trip | The city's goods go up by themselves, and the warehouse holds 10,000 m³ more | Less to press |
+| University: research 10% faster, crew start at skill 2 | 25% faster, and Labs make twice as much | 10% is too little for the price. Crew can follow |
+| Aegis Spire: 6 defence points | 3 hazard levels and a gun | [Raids](late-game.md#raids-as-built) count it as 6 points |
+| Half the price in solo | The same price | One rule for both, and the test tools skip it |
+
 ## Defence and damage
 
 The late game plan sets when raids come, how strong they are, what they take and what repairs cost. Jack decided that **only drones can raid**, never other players. A colony supplies this:
@@ -255,7 +269,7 @@ A Spaceport makes the colony a public place to dock, with fuel, repairs, a wareh
 
 ## Solo and server
 
-The same rules run in both. In solo, NPC colonies and Cradle are the only traders, so the three basic supplies are always on sale at twice their value. Medicine and luxuries are made by the player, whose own expeditions bring the biosamples. Grand projects cost half in solo, because nobody can help.
+The same rules run in both. In solo, NPC colonies and Cradle are the only traders, so the three basic supplies are always on sale at twice their value. Medicine and luxuries are made by the player, whose own expeditions bring the biosamples. Grand projects cost the same.
 
 ## Commands
 

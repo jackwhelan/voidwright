@@ -321,6 +321,11 @@ func kindOfPlace(slot catalog.ModuleSlot) string {
 	return string(slot)
 }
 
+// fitsHeavy says whether a heavy ship can carry a module. Scanners and wards are the same for every ship.
+func fitsHeavy(m catalog.ModuleDef) bool {
+	return m.Heavy || catalog.IsStarter(m.ID) || m.Slot == catalog.SlotScanner || m.Slot == catalog.SlotWard
+}
+
 // firstOf is the place of a ship's first module of a kind, else the first empty place for one, else nil.
 func firstOf(s *catalog.Ship, slot catalog.ModuleSlot) *partPlace {
 	kind := kindOfPlace(slot)
@@ -345,6 +350,11 @@ func firstOf(s *catalog.Ship, slot catalog.ModuleSlot) *partPlace {
 func checkPlace(s *catalog.Ship, at partPlace, m catalog.ModuleDef) *CmdError {
 	if partAt(s, at) == nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
+	}
+	if heavy := catalog.Hulls[s.Chassis].Heavy; heavy && !fitsHeavy(m) {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("The %s is too small for this ship. It takes heavy parts.", m.Name)}
+	} else if m.Heavy && !heavy {
+		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("The %s is too big for this ship.", m.Name)}
 	}
 	if kindOfPlace(m.Slot) != at.Slot {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("The %s does not fit there.", m.Name)}
@@ -408,6 +418,8 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	if from == to {
 		return nil
 	}
+	// Their parts don't fit each other, so each keeps its own.
+	bring = bring && catalog.Hulls[from.Chassis].Heavy == catalog.Hulls[to.Chassis].Heavy
 	damage, left, spared := 1-p.Hull/w.computeStats(ps).MaxHull, 1-to.Damage, 0
 	if err := w.refitLocked(ps, func() {
 		tuning := to.Tuning
@@ -428,6 +440,7 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		return err
 	}
 	p.Hull = left * w.computeStats(ps).MaxHull
+	standDown(p)
 	if spared > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, spared))
 	}

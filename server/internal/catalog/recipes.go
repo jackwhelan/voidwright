@@ -92,12 +92,12 @@ func validateRecipes() error {
 		}
 	}
 	for id, m := range Modules {
-		if _, ok := crateValues[id]; m.BuiltOnly && !ok {
+		if _, ok := crateValues[id]; m.BuiltOnly && !m.Planned && !ok {
 			return fmt.Errorf("module %q can be neither bought nor made", id)
 		}
 	}
 	for id, h := range Hulls {
-		if _, ok := crateValues[string(id)]; h.BuiltOnly && !ok {
+		if _, ok := crateValues[string(id)]; h.BuiltOnly && !h.Planned && !ok {
 			return fmt.Errorf("hull %q can be neither bought nor made", id)
 		}
 	}

@@ -16,7 +16,7 @@ import (
 // stepTownLocked runs a colony's buildings and people. mult is what research, hazards and the number
 // of colonies do to what it makes.
 func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *planet.Profile, dt, mult float64) {
-	hours, staffed := dt/3600, planet.Staffed(op)*planet.WorkMult(op)
+	hours, staffed := dt/3600, planet.Staffed(op)*planet.DigMult(op)
 	if planet.Unrest(op) {
 		staffed = 0
 	}
@@ -25,7 +25,11 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 		if op.MineAccum == nil {
 			op.MineAccum = make(map[catalog.ResourceID]float64)
 		}
-		for rid, perHour := range op.Works.Mines {
+		for _, rid := range catalog.ResourceOrder { // always in turn, as they share what room there is
+			perHour, mined := op.Works.Mines[rid]
+			if !mined {
+				continue
+			}
 			left := op.MineAccum[rid]
 			stepOutpostExtraction(op, rid, &left, perHour*dig)
 			op.MineAccum[rid] = left
@@ -309,8 +313,10 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 // sendGroundLocked shows everyone looking at a planet what changed there.
 func (w *World) sendGroundLocked(planetID string) {
 	for _, ps := range w.players {
-		if ps.ViewedPlanet == planetID {
-			w.sendSurfaceLocked(ps)
+		for _, v := range ps.views {
+			if v.planetID == planetID {
+				w.sendSurfaceLocked(ps, v)
+			}
 		}
 	}
 }

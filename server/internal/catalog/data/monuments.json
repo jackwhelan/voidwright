@@ -1,0 +1,17 @@
+{
+  "credits": 100000,
+  "refundShare": 0.5,
+  "spots": 6,
+  "monuments": [
+    {"id": "beacon", "name": "Great Beacon", "text": "A lighthouse for ships, with a lamp that never goes out.",
+      "goods": {"power_unit": 40, "circuitry": 90, "glass": 120, "fusion_core": 22}},
+    {"id": "colossus", "name": "Colossus", "text": "A pilot as tall as a tower, holding up a star.",
+      "goods": {"alloy": 160, "heavy_frame": 22, "circuitry": 56}},
+    {"id": "halo", "name": "Halo Ring", "text": "A great ring around a small world that turns.",
+      "goods": {"hull_frame": 80, "power_unit": 30, "circuitry": 100}},
+    {"id": "obelisk", "name": "Star Obelisk", "text": "Black stone, covered in writing that shines.",
+      "goods": {"alloy": 90, "circuitry": 130, "fusion_core": 36}},
+    {"id": "flagship", "name": "Flagship Memorial", "text": "A golden-winged ship that climbs away on its own light.",
+      "goods": {"heavy_frame": 45, "power_unit": 25, "fusion_core": 32}}
+  ]
+}

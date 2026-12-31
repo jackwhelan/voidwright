@@ -2,7 +2,9 @@ import type { SurfaceRuin, SurfaceSettlement } from '../../sim-core/expedition';
 import { TOWN } from '../../sim-core/buildings';
 import { hexNeighbors } from '../../sim-core/planets';
 import { type Art, type BuildingLook, idNumber, TOWN_REACH, TOWN_RISE, type TownStyle } from './art';
-import { drawBuilding, drawRoad } from './buildings';
+import { drawBuilding, drawProject, drawRoad } from './buildings';
+import { PROJECT_SCALE } from './project-models';
+import { projectHexes } from '../../sim-core/projects';
 import { type Camera, darkness, type EachHex, hexagon } from './ground';
 
 type Ctx = CanvasRenderingContext2D;
@@ -27,6 +29,9 @@ interface Look extends TownStyle {
   /** There is no ground: the town is a deck that floats. */
   floats?: boolean;
 }
+
+/** How far up its picture the cable of a Space Elevator can be seen, in units of its model. */
+const CABLE_TOP = 3.4;
 
 const NONE: [string, number] = ['#000000', 0];
 
@@ -57,7 +62,11 @@ export interface TownsView {
 
 interface Plot extends BuildingLook {
   ruin: boolean;
+  /** It covers the hexes around it as well, whose own plots are GROUND. */
+  large?: boolean;
 }
+
+const GROUND = 'ground';
 
 interface Placed {
   hex: number;
@@ -107,6 +116,7 @@ export class Towns {
   private plots = new Map<number, Plot>();
   private roads = new Map<number, { ruin: boolean; dark: boolean }>();
   private lanes: Lane[] = [];
+  private cables: { x: number; y: number; night: number }[] = [];
   private steam: { x: number; y: number; phase: number; night: number }[] = [];
 
   constructor(private readonly art: Art) {}
@@ -140,7 +150,7 @@ export class Towns {
   private lay(v: TownsView): void {
     this.plots.clear();
     this.roads.clear();
-    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean) => {
+    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean, project?: SurfaceSettlement['project'], monument?: SurfaceSettlement['monument']) => {
       const dark = darkPlots(hub, buildings ?? [], ruin ? 3 : look, v.width);
       const add = (hex: number, kind: string, level: number) => {
         if (ruin && (this.plots.has(hex) || this.roads.has(hex))) return;
@@ -150,13 +160,21 @@ export class Towns {
       };
       add(hub, 'hub', Math.min(4, stage + 1));
       for (const b of buildings ?? []) add(b.hex, b.kind, Math.max(1, Math.min(3, b.level)));
+      if (monument) add(monument.hex, monument.kind, 1);
+      if (project) {
+        const all = projectHexes(project.hex, v.width, v.height);
+        if (!ruin || !all.some((hex) => this.plots.has(hex) || this.roads.has(hex))) {
+          const plot = { level: project.level, seed: 1, worn: ruin || look >= 3, ruin };
+          for (const hex of all) this.plots.set(hex, { ...plot, kind: hex === project.hex ? project.kind : GROUND, large: hex === project.hex });
+        }
+      }
       for (const hex of roads ?? []) if (!ruin || (!this.plots.has(hex) && !this.roads.has(hex))) this.roads.set(hex, { ruin, dark: ruin || look >= 3 });
     };
-    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false);
-    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true);
+    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s.project, s.monument);
+    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r.project, r.monument);
     // How busy the streets of each colony are, by the plots beside them.
     this.busy.clear();
-    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
+    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
   }
 
   private readonly busy = new Map<number, number>();
@@ -175,6 +193,7 @@ export class Towns {
     this.missing = false;
     this.lanes = [];
     this.steam = [];
+    this.cables = [];
     const placed: Placed[] = [];
     const roads: { hex: number; x: number; y: number; ruin: boolean; dark: boolean }[] = [];
     each((hex, x, y) => {
@@ -207,12 +226,13 @@ export class Towns {
     for (const r of roads) this.street(ctx, look, r, leads(r), size, night(r.x), v.planetId);
     const corners = this.streets(ctx, look, placed, size, night, v.planetId);
 
-    const things = [...placed.map((p) => ({ x: p.x, y: p.y, size, plot: p.plot, at: p as Placed | null })), ...corners.map((q) => ({ ...q, at: null }))].sort((a, b) => a.y - b.y);
+    const things = [...placed.filter((p) => p.plot.kind !== GROUND).map((p) => ({ x: p.x, y: p.y, size, plot: p.plot, at: p as Placed | null })), ...corners.map((q) => ({ ...q, at: null }))].sort((a, b) => a.y - b.y);
     for (const t of things) {
       const dark = night(t.x);
       ctx.globalAlpha = 1;
       const shown = this.picture(ctx, t.plot, look, t.x, t.y, t.size, dark, dpr);
       if (!shown && t.at) this.stand(ctx, t.at, size, dark);
+      if (shown && t.plot.kind === 'space_elevator' && t.plot.level === 3) this.cable(ctx, t.x, t.y, size, dark, t.plot);
       if (t.plot.kind === 'generator' && !t.plot.worn && t.plot.level > 1) {
         for (const [dx, dy] of t.plot.level > 2 ? [[-0.36, 0.2], [0.34, 0.28]] : [[-0.36, 0.2]]) {
           this.steam.push({ x: t.x + dx * size, y: t.y - (dy + 0.72) * size, phase: idNumber(v.planetId, Math.round(t.at!.hex * 3 + dx * 9)), night: dark });
@@ -224,6 +244,7 @@ export class Towns {
 
   /** A building between its day and its night. False if nothing can be shown of it yet. */
   private picture(ctx: Ctx, plot: Plot, look: Look, x: number, y: number, size: number, dark: number, dpr: number): boolean {
+    if (plot.large) size *= PROJECT_SCALE;
     const px = size * TOWN_REACH * 2 * dpr;
     const day = dark < 0.98 ? this.art.building(plot, look, false, px) : null;
     const night = dark > 0.02 ? this.art.building(plot, look, true, px) : null;
@@ -242,10 +263,27 @@ export class Towns {
     return Boolean(day?.canvas ?? night?.canvas);
   }
 
+  /** The cable of a Space Elevator from where its picture ends, until it is lost in the sky. */
+  private cable(ctx: Ctx, x: number, y: number, size: number, night: number, plot: Plot): void {
+    const unit = size * PROJECT_SCALE;
+    const [from, to] = [y - (TOWN_REACH + TOWN_RISE) * unit + 1, y - CABLE_TOP * unit];
+    for (const [wide, color] of [[0.026, '#35fff2'], [0.008, '#ffffff']] as const) {
+      const fade = ctx.createLinearGradient(0, from, 0, to);
+      fade.addColorStop(0, `${color}ff`);
+      fade.addColorStop(1, `${color}00`);
+      ctx.globalAlpha = plot.ruin || plot.worn ? 0.25 : 0.9;
+      ctx.fillStyle = fade;
+      ctx.fillRect(x - (wide * unit) / 2, to, wide * unit, from - to);
+    }
+    ctx.globalAlpha = 1;
+    if (!plot.ruin && !plot.worn) this.cables.push({ x, y, night });
+  }
+
   /** The plain drawing, for small hexes, for devices without a graphics chip, and until a picture is ready. */
   private stand(ctx: Ctx, { x, y, plot }: Placed, size: number, dark: number): void {
     ctx.globalAlpha = plot.ruin ? 0.45 : plot.worn ? 0.6 : 1;
-    drawBuilding(ctx, plot.kind, plot.kind === 'hub' ? 1 : plot.level, x, y, size, plot.worn ? 0 : dark);
+    if (plot.large) drawProject(ctx, plot.kind, plot.level, x, y, size, plot.worn ? 0 : dark);
+    else if (plot.kind !== GROUND) drawBuilding(ctx, plot.kind, plot.kind === 'hub' ? 1 : plot.level, x, y, size, plot.worn ? 0 : dark);
     ctx.globalAlpha = 1;
   }
 
@@ -382,7 +420,7 @@ export class Towns {
     }
   }
 
-  /** Vehicles and steam. */
+  /** Vehicles, steam, and the cars of Space Elevators. */
   private move(ctx: Ctx, size: number, now: number, calm: boolean): void {
     const time = calm ? 0 : now / 1000;
     const [front, rear] = [this.art.glow('#fff0c8'), this.art.glow('#ff5a3c')];
@@ -395,6 +433,15 @@ export class Towns {
       // It fades in and out at the crossings, so that none seems to jump.
       ctx.globalAlpha = (0.4 + 0.5 * l.night) * Math.min(1, Math.sin(at * Math.PI) * 2.5);
       ctx.drawImage(l.back ? rear : front, l.ax + (l.bx - l.ax) * t - r, l.ay + (l.by - l.ay) * t + side * size - r, r * 2, r * 2);
+    }
+    const unit = size * PROJECT_SCALE;
+    for (const c of this.cables) {
+      for (const [phase, way] of [[0, 1], [0.35, 1], [0.7, 1], [0.2, -1], [0.7, -1]]) {
+        const t = (((phase + (way * time) / 14) % 1) + 1) % 1;
+        const r = unit * (0.05 + 0.03 * c.night);
+        ctx.globalAlpha = Math.min(1, t * 8, (1 - t) * 2.5);
+        ctx.drawImage(front, c.x + way * unit * 0.018 - r, c.y - (1.42 + (CABLE_TOP - 1.42) * t) * unit - r, r * 2, r * 2);
+      }
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const s of this.steam) {

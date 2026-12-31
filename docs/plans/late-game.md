@@ -222,6 +222,19 @@ That leaves about 10 to study or trade. [Strongholds](#hive-strongholds) give mo
 
 ## Raids
 
+### Raids as built
+
+Built on 31 December 2026, in one piece with the battles, as Jack chose. The rules are in `server/internal/sim/raids.go`, the numbers under `raid` in `encounters.json`, and the [wiki page](../wiki/raids.md) has them for players. The rest of this chapter is the plan. What differs from it:
+
+- **No coolant.** Turrets and pylons always count in full, because Jack chose that good defences keep a place safe for good.
+- **Colony wards and the Warden don't count yet**, because colony wards and doctrines aren't built. The Aegis Spire counts for 6. At hazard 4 and 5, escorts, a second planet or a station make up the points. Whoever builds those adds them in `defencePointsLocked`.
+- **Neighbours are called at the warning**, not when the drones arrive, and only if the defences are not enough.
+- **Helpers are paid only if every wave is destroyed**, not when defences drive off the rest.
+- **Repair now** never costs more than 3,000 cr, and buys the parts that are missing. One button always works.
+- **Damage slows a colony's mines and Labs only.** Food, people and wages are untouched. At a station it slows the owner's own workshop jobs.
+
+Still open: phone notifications of warnings (with the [others](app-stores.md#phone-notifications)), and raids on stations' markets or services, which stay out on purpose.
+
 ### What players do, and why it is fun
 
 A warning arrives: Hive drones will reach your mining colony in 20 minutes. You can fly there and fight beside your own turrets, call friends, empty the stores, or trust your defences and carry on. Between raids you decide what is worth protecting, and see exactly whether it is enough.

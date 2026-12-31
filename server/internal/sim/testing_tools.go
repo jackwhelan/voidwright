@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -17,15 +18,20 @@ import (
 const (
 	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
 	ToolGoods      = "goods"      // fills the warehouse in this system
+	ToolCruiser    = "cruiser"    // puts the pilot in a cruiser, wherever they are
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolProject    = "project"    // finishes a grand project in the pilot's City here, another each time
+	ToolMonument   = "monument"   // raises a monument in this system, another kind each time
 	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
+
+	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
 
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
@@ -52,6 +58,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolGoods:
 		fillStoreLocked(ps)
 		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolCruiser:
+		if err := w.boardCruiserLocked(ps); err != nil {
+			return err
+		}
+		said = "You fly a Rampart. Tap Helm to steer it and turn its guns."
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
@@ -67,6 +78,13 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolColony:
 		var err *CmdError
 		if said, err = w.growColoniesLocked(ps); err != nil {
+			return err
+		}
+	case ToolMonument:
+		said = w.monumentForTestLocked(ps)
+	case ToolProject:
+		var err *CmdError
+		if said, err = w.projectForTestLocked(ps); err != nil {
 			return err
 		}
 	case ToolVeins:
@@ -90,6 +108,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		// Used several times in a row, it is one absence.
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolRaid:
+		var err *CmdError
+		if said, err = w.raidForTestLocked(ps); err != nil {
+			return err
+		}
 	default:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}
 	}
@@ -140,14 +163,37 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	w.restoreShipLocked(ps)
 }
 
+// boardCruiserLocked puts the pilot in a Rampart with heavy parts. They get one if they have none.
+func (w *World) boardCruiserLocked(ps *PlayerSession) *CmdError {
+	p := &ps.Player
+	own := p.ShipOf(catalog.HullRampart)
+	if own == nil {
+		if len(p.Ships) >= catalog.Rules.Fitting.MaxShips {
+			return hangarFull()
+		}
+		addShip(p, catalog.HullRampart)
+		own = &p.Ships[len(p.Ships)-1]
+		fitForTrying(own)
+		syncOwned(p)
+	}
+	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
+		return err
+	}
+	w.restoreShipLocked(ps)
+	return nil
+}
+
 // fitForTrying puts tier III parts in every place of a ship: lasers and holds on a miner, else mostly guns.
 func fitForTrying(s *catalog.Ship) {
+	heavy := catalog.Hulls[s.Chassis].Heavy
 	var guns []string
 	best := map[catalog.ModuleSlot]string{}
 	for _, id := range catalog.ModuleOrder {
-		if m := catalog.Modules[id]; m.Tier == 3 && m.Slot == catalog.SlotWeapon {
+		if m := catalog.Modules[id]; m.Tier != 3 || heavy && !fitsHeavy(m) || m.Heavy && !heavy {
+			continue
+		} else if m.Slot == catalog.SlotWeapon {
 			guns = append(guns, id)
-		} else if m.Tier == 3 {
+		} else {
 			best[m.Slot] = id
 		}
 	}
@@ -164,6 +210,9 @@ func fitForTrying(s *catalog.Ship) {
 	bays := []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotTank, catalog.SlotHold}
 	if miner {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotTank, catalog.SlotArmour, catalog.SlotHold}
+	}
+	if heavy {
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
 	}
 	for i := range s.Bays {
 		s.Bays[i] = best[bays[i%len(bays)]]
@@ -273,4 +322,41 @@ func (w *World) foundForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		return "Colony founded on " + pl.Name + ". Use this tool again to grow it.", nil
 	}
 	return "", &CmdError{Code: "FORBIDDEN", Message: "No planet here has room for a colony."}
+}
+
+// projectForTestLocked finishes the grand project that was begun in the pilot's City here. If there is a
+// finished one, the next kind takes its place.
+func (w *World) projectForTestLocked(ps *PlayerSession) (string, *CmdError) {
+	at := slices.IndexFunc(ps.Outposts, func(o catalog.OutpostState) bool {
+		return o.SystemID == ps.CurrentSystemID && o.Hex != nil && o.Stage >= catalog.Projects.Stage
+	})
+	if at < 0 {
+		return "", &CmdError{Code: "FORBIDDEN", Message: "You need a City here first. Use \"Found or grow a colony here\" until you have one."}
+	}
+	op, list := &ps.Outposts[at], catalog.Projects.Projects
+	if op.Project == nil || op.Project.Done {
+		was := op.Project
+		next := 0
+		if was != nil {
+			next = (slices.IndexFunc(list, func(p catalog.ProjectDef) bool { return p.ID == was.Kind }) + 1) % len(list)
+		}
+		op.Project = nil
+		if why := planet.TryTown(op, w.surfaceLocked(w.planetLocked(op.PlanetID))); was != nil && strings.Contains(why, "mine") {
+			op.Project = was
+			return "", &CmdError{Code: "FORBIDDEN", Message: "Remove a Mine first. Your City can have one fewer without the " + catalog.ProjectsByID[was.Kind].Name + "."}
+		}
+		hex := planet.ProjectSpot(op, w.surfaceLocked(w.planetLocked(op.PlanetID)), w.othersOnLocked(op))
+		if was != nil {
+			hex = was.Hex
+		}
+		if hex < 0 {
+			return "", &CmdError{Code: "FORBIDDEN", Message: "There is no room for a grand project around " + op.PlanetName + "'s City."}
+		}
+		op.Project = &catalog.Project{Kind: list[next].ID, Hex: hex, Helpers: []catalog.RelayHelper{{ID: ps.ID, Name: ps.Callsign}}}
+	}
+	def := catalog.ProjectsByID[op.Project.Kind]
+	op.Project.Credits, op.Project.Given = catalog.Projects.Credits, maps.Clone(def.Goods)
+	w.finishProjectLocked(ps, op, ps)
+	w.sendGroundLocked(op.PlanetID)
+	return "The " + def.Name + " on " + op.PlanetName + " is finished. Use this tool again for the next one.", nil
 }

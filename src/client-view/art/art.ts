@@ -1,5 +1,6 @@
 import { isShip, lookNumbers } from './ship-hulls';
 import { TOWN_KINDS } from './town-models';
+import { PROJECT_KINDS } from './project-models';
 import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -102,6 +103,10 @@ export const TOWN_RISE = 0.4;
 /** A building's model takes this many times the work of other pictures, and after one the chip rests for this long, as the time it takes can't be measured here. */
 const TOWN_WORK = 8;
 const TOWN_REST_MS = 24;
+
+/** The light of finished grand projects and of monuments from orbit, and how far a Space Elevator reaches, in radii of its planet. */
+const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff', beacon: '#ffdc73', colossus: '#8cebff', halo: '#4dd9ff', obelisk: '#bf80ff', flagship: '#59bfff' };
+const CABLE = 2.3;
 
 const SIZES = [48, 72, 108, 160, 256, 384, 512, 768];
 
@@ -252,7 +257,7 @@ export class Art {
    */
   drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0, look = ''): boolean {
     const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
-    const steps = this.rule.headings;
+    const steps = kind === 'rampart' ? Math.min(24, this.rule.headings) : this.rule.headings; // large pictures take much memory
     const turn = heading / (Math.PI * 2);
     const step = ((Math.round(turn * steps) % steps) + steps) % steps;
     const style = `${kind}|${color}|${tilt}|`;
@@ -387,6 +392,72 @@ export class Art {
     ctx.restore();
   }
 
+  /** Finished grand projects and monuments, which are large enough to be seen from orbit by day too. */
+  drawProjects(ctx: CanvasRenderingContext2D, id: string, towns: { around: number; up: number; look?: number; project?: string }[], style: TownStyle, x: number, y: number, r: number, time: number): void {
+    for (const town of towns) {
+      const color = PROJECT_LIGHTS[town.project ?? ''];
+      if (!color || (town.look ?? 0) >= 3) continue;
+      const at = onDisc(town.around * Math.PI * 2, (town.up - 0.5) * 2.1, turned(id, time));
+      const spot = (up: number): [number, number] => [x + at.x * r * up, y + at.y * r * up];
+      ctx.save();
+      if (at.z > 0.05) {
+        // A model of it many times too large, standing on the globe, so that it is known at a glance.
+        const [px, py] = spot(1);
+        const lean = Math.hypot(at.x, at.y);
+        const wide = r * (town.project === 'aegis_spire' ? 0.26 + 0.03 * Math.sin(time * 1.5) : 0.2);
+        ctx.globalAlpha = 0.7 * Math.min(1, at.z * 4);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(this.glow(color), px - wide, py - wide, wide * 2, wide * 2);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.min(1, at.z * 6);
+        const great = PROJECT_KINDS.includes(town.project!);
+        const half = r * (great ? 0.52 : 0.36);
+        const m = ctx.getTransform();
+        const model = this.building({ kind: town.project!, level: great ? 3 : 1, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b)).canvas;
+        ctx.translate(px, py);
+        ctx.rotate(lean > 0.02 ? Math.atan2(at.y, at.x) + Math.PI / 2 : 0);
+        ctx.scale(0.75 + 0.25 * at.z, 0.75 + 0.25 * lean);
+        if (model) ctx.drawImage(model, -half, -half * (1 + TOWN_RISE / TOWN_REACH), half * 2, half * 2);
+      }
+      ctx.restore();
+      ctx.save();
+      if (town.project === 'space_elevator') {
+        // A cable straight up to its anchor. The planet hides what is behind it.
+        const from = at.z >= 0 ? 1 : 1 / Math.hypot(at.x, at.y);
+        if (from < CABLE) {
+          const [a, b] = [spot(from), spot(CABLE)];
+          ctx.lineCap = 'round';
+          for (const [wide, alpha, stroke] of [[0.05, 0.3, color], [0.014, 0.95, '#eafffb']] as const) {
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = r * wide;
+            ctx.strokeStyle = stroke;
+            ctx.beginPath();
+            ctx.moveTo(...a);
+            ctx.lineTo(...b);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#dfe9ee';
+          ctx.beginPath();
+          ctx.arc(...b, r * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = r * 0.02;
+          ctx.beginPath();
+          ctx.ellipse(...b, r * 0.12, r * 0.05, Math.atan2(at.y, at.x) + Math.PI / 2, 0, Math.PI * 2);
+          ctx.stroke();
+          for (const [phase, way] of [[0, 1], [0.5, -1]]) {
+            const t = (((phase + (way * time) / 16) % 1) + 1) % 1;
+            if (1 + (CABLE - 1) * t < from) continue;
+            const [cx, cy] = spot(1 + (CABLE - 1) * t);
+            ctx.drawImage(this.glow('#ffffff'), cx - r * 0.05, cy - r * 0.05, r * 0.1, r * 0.1);
+          }
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   drawSun(ctx: CanvasRenderingContext2D, color: string, r: number, time: number, pxPerWorld: number): boolean {
     const reach = 5;
     const size = this.sizeFor(r * reach * 2 * pxPerWorld);
@@ -427,6 +498,44 @@ export class Art {
     return this.get({ key: `tunnel|${color}`, shader: 'tunnel', kind: 0, w: size, h: size, q: 1, c: hexToRgb(color), v: [0, 0], t: 0 });
   }
 
+  /** A monument that floats in space, `half` as far from its middle to its edge. Its `light` colours the glow. */
+  drawMonument(ctx: CanvasRenderingContext2D, kind: string, style: TownStyle, x: number, y: number, half: number, time: number): boolean {
+    const light = PROJECT_LIGHTS[kind];
+    if (!light) return false;
+    const m = ctx.getTransform();
+    const { canvas } = this.building({ kind, level: 2, seed: 1, worn: false }, style, false, half * 2 * Math.hypot(m.a, m.b));
+    if (!canvas) return false;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(time * 0.6 + x) * half * 0.02);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.34 + 0.06 * Math.sin(time * 1.3 + y);
+    ctx.drawImage(this.glow(light), -half * 1.15, -half * 1.35, half * 2.3, half * 2.3);
+    if (kind === 'beacon') {
+      // Two beams that sweep round. The lamp is well above the middle of the picture.
+      for (const side of [0, Math.PI]) {
+        const turn = time * 0.5 + side;
+        const [tx, ty] = [Math.cos(turn) * half * 2.4, Math.sin(turn) * half * 1.3];
+        const [nx, ny] = [-Math.sin(turn) * half * 0.3, Math.cos(turn) * half * 0.18];
+        const top = -half * 0.82;
+        const beam = ctx.createLinearGradient(0, top, tx, top + ty);
+        beam.addColorStop(0, `${light}b0`);
+        beam.addColorStop(1, `${light}00`);
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(0, top);
+        ctx.lineTo(tx + nx, top + ty + ny);
+        ctx.lineTo(tx - nx, top + ty - ny);
+        ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(canvas, -half, -half * (1 + TOWN_RISE / TOWN_REACH), half * 2, half * 2);
+    ctx.restore();
+    return true;
+  }
+
   /** A thing on its own for the menus, or null until it is drawn. */
   portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4, size = 160, look = ''): HTMLCanvasElement | null {
     return this.get({ key: `portrait|${kind}|${size}|${look}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0, look });
@@ -451,7 +560,7 @@ export class Art {
   building(look: BuildingLook, style: TownStyle, night: boolean, px: number): { canvas: HTMLCanvasElement | null; final: boolean } {
     const kind = TOWN_KINDS.indexOf(look.kind) + (style.gentle ? TOWN_KINDS.length : 0);
     if (!TOWN_KINDS.includes(look.kind)) return { canvas: null, final: true }; // from a newer server
-    const size = this.sizeFor(Math.min(px, this.quality === 'high' ? 384 : 256));
+    const size = this.sizeFor(Math.min(px, PROJECT_KINDS.includes(look.kind) ? { high: 512, medium: 384, low: 256 }[this.quality] : this.quality === 'high' ? 384 : 256));
     const prefix = `town|${kind}|${look.level}|${look.seed}|${look.worn}|${night}|${style.tint}|${style.cap}|`;
     const own = this.get({ key: prefix + size, shader: 'town', kind, w: size, h: size, q: 1, c: [0, 0, 0], v: [0, 0], t: 0, town: { ...look, night, style } });
     const shown = own ?? this.anySize(prefix, true)?.canvas ?? null;

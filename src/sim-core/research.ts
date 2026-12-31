@@ -34,7 +34,8 @@ export function researchGoods(def: ResearchDef): Partial<Record<ResourceId, numb
   return def.costRelics > 0 ? { ...def.data, relic: def.costRelics } : { ...def.data };
 }
 
-export const researchSpeed = (labs: number) => 1 + labs * R.labSpeed;
+/** `school` is what a University adds. */
+export const researchSpeed = (labs: number, school = 0) => 1 + labs * R.labSpeed + school;
 
 /** Multiplies together what the ship's tunings do to one stat. */
 export function tune(tuning: PlayerState['tuning'] | undefined, stat: TuningStat): number {

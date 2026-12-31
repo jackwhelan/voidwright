@@ -193,9 +193,15 @@ func outpostViews(ps *PlayerSession) []catalog.OutpostState {
 func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 	v := *op
 	v.ExtractAccumPrimary, v.ExtractAccumSecondary, v.TaxPoolCredits = 0, 0, 0
+	v.Raided.RepairSec = about(v.Raided.RepairSec, 600)
 	v.DataAccum, v.MineAccum, v.FoodAccum = 0, nil, 0
 	if v.StandIn != nil {
 		v.StandIn = &catalog.StandIn{}
+	}
+	if v.Project != nil { // who helped is on the ground, without their IDs
+		p := *v.Project
+		p.Helpers = nil
+		v.Project = &p
 	}
 	v.Neglect, v.PartLeft = math.Ceil(v.Neglect*10-1e-6)/10, roundTo(v.PartLeft, 10)
 	if len(op.Supplied) > 0 { // only which needs are met, as the rest changes all the time
@@ -574,7 +580,7 @@ func (e *encoder) fields(v any) []structField {
 	for i := range typ.NumField() {
 		name, options, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
 		if name != "-" {
-			list = append(list, structField{name, i, options == "omitempty"})
+			list = append(list, structField{name, i, options == "omitempty" || options == "omitzero"})
 		}
 	}
 	if e.known == nil {

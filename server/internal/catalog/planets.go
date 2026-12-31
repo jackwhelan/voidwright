@@ -396,6 +396,10 @@ type TownLights struct {
 	Hex   int `json:"hex"`
 	Stage int `json:"stage"`
 	Look  int `json:"look,omitempty"` // how it is doing, see planet.Look
+	// The grand project, which can be seen from orbit once it is finished.
+	Project string `json:"project,omitempty"`
+	// The kind of the monument that stands there, likewise.
+	Monument string `json:"monument,omitempty"`
 	// Only of colonies that no player owns.
 	Name   string `json:"name,omitempty"`
 	Owner  string `json:"owner,omitempty"`
@@ -423,14 +427,16 @@ type SurfaceFeature struct {
 }
 
 type SurfaceSettlement struct {
-	Hex       int        `json:"hex"`
-	Owner     string     `json:"owner"`
-	Name      string     `json:"name,omitempty"` // of a colony that no player owns
-	Stage     int        `json:"stage"`
-	Look      int        `json:"look,omitempty"` // how it is doing, see planet.Look
-	Buildings []Building `json:"buildings,omitempty"`
-	Roads     []int      `json:"roads,omitempty"`
-	Mine      bool       `json:"mine"`
+	Hex       int          `json:"hex"`
+	Owner     string       `json:"owner"`
+	Name      string       `json:"name,omitempty"` // of a colony that no player owns
+	Stage     int          `json:"stage"`
+	Look      int          `json:"look,omitempty"` // how it is doing, see planet.Look
+	Buildings []Building   `json:"buildings,omitempty"`
+	Roads     []int        `json:"roads,omitempty"`
+	Project   *ProjectView `json:"project,omitempty"`
+	Monument  *Monument    `json:"monument,omitempty"`
+	Mine      bool         `json:"mine"`
 }
 
 // SurfaceView is one planet as one player knows it. Tiles: '?' unknown, L/H/W from a rough
@@ -454,12 +460,14 @@ type SurfaceView struct {
 
 // SurfaceRuin is what is left of a colony.
 type SurfaceRuin struct {
-	Hex       int        `json:"hex"`
-	Days      int        `json:"days"` // since it was left
-	Buildings []Building `json:"buildings,omitempty"`
-	Roads     []int      `json:"roads,omitempty"`
-	Claim     int        `json:"claim,omitempty"` // days in which only its former owner may settle here
-	Mine      bool       `json:"mine,omitempty"`  // that is this player
+	Hex       int          `json:"hex"`
+	Days      int          `json:"days"` // since it was left
+	Project   *ProjectView `json:"project,omitempty"`
+	Monument  *Monument    `json:"monument,omitempty"`
+	Buildings []Building   `json:"buildings,omitempty"`
+	Roads     []int        `json:"roads,omitempty"`
+	Claim     int          `json:"claim,omitempty"` // days in which only its former owner may settle here
+	Mine      bool         `json:"mine,omitempty"`  // that is this player
 }
 
 type SurfaceRegion struct {
