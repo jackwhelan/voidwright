@@ -14,7 +14,6 @@ import (
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/universe"
 )
 
@@ -375,7 +374,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	}
 
 	ps.Player.Credits += back - cost
-	w.recordLedger(context.Background(), "found_colony", moveEntries("player:"+ps.ID, "npc:treasury", "credits", cost))
+	w.recordLedger(context.Background(), "evolve_colony", moveEntries("player:"+ps.ID, "npc:treasury", "credits", cost))
 	if back > 0 {
 		w.recordLedger(context.Background(), "colony_removal", moveEntries("npc:treasury", "player:"+ps.ID, "credits", back))
 	}

@@ -22,9 +22,10 @@ func holder(t *testing.T, colonies, outposts int) (*World, *PlayerSession) {
 		pl := planets[0]
 		op := catalog.OutpostState{ID: fmt.Sprintf("outpost-%d", i+1), PlanetID: pl.ID, PlanetName: pl.Name, SystemID: catalog.CoreHomeSystemID, Tier: catalog.OutpostTierOutpost,
 			PrimaryResource: pl.PrimaryResource, SecondaryResource: pl.SecondaryResource, Richness: 1, ExtractorLevel: 1, StorageCapacity: 1e6, Storage: map[catalog.ResourceID]int{},
-			BuildPercent: 100, SiteOutput: 100, SiteGrowth: 100, Morale: 70, NextEventSec: 1e9}
+			BuildPercent: 100, SiteGrowth: 100, Morale: 70, NextEventSec: 1e9}
 		if i < colonies {
 			op.Tier, op.Population = catalog.OutpostTierColony, 100
+			op.Works.Mines = map[catalog.ResourceID]float64{pl.PrimaryResource: 24}
 		}
 		ps.Outposts = append(ps.Outposts, op)
 	}

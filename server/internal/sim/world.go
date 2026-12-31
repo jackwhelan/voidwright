@@ -1325,7 +1325,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 
 // digPerHour is what a new outpost digs of an ore in an hour.
 func digPerHour(rid catalog.ResourceID) float64 {
-	return catalog.Rules.Outpost.DigPerHour[catalog.Resources[rid].Tier-1]
+	return catalog.At(catalog.Rules.Outpost.DigPerHour, catalog.Resources[rid].Tier)
 }
 
 func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance, stats catalog.ComputedShipStats, dt float64) {

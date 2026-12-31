@@ -802,7 +802,7 @@ type OutpostState struct {
 	Stage                 int                    `json:"stage"`               // of a colony: camp, settlement, town
 	Buildings             []Building             `json:"buildings,omitempty"` // of a colony, beside its Hub
 	Roads                 []int                  `json:"roads,omitempty"`
-	Works                 ColonyWorks            `json:"works,omitzero"`
+	Works                 ColonyWorks            `json:"works"`
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
 	DefenseLevel          int                    `json:"defenseLevel"`

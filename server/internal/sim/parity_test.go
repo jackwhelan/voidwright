@@ -126,6 +126,8 @@ func TestRecordedResults(t *testing.T) {
 		case "goto":
 			ps.CurrentSystemID, ps.Player.DockedStationID = step.SystemID, step.StationID
 			ps.Charted[step.SystemID] = true
+		case "loadShip": // the first of the fleet
+			ps.FleetShips[0].Cargo = step.Cargo
 		case "setCargo":
 			ps.Player.Cargo = step.Cargo
 		case "setHull":
@@ -452,7 +454,7 @@ func parityTables(seed uint32) object {
 	}
 
 	upgrades := object{}
-	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense", "habitat"} {
+	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
 		for lvl := range costs {
 			costs[lvl] = catalog.OutpostUpgradeCost(track, lvl, 100, 1)
