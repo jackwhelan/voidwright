@@ -406,6 +406,7 @@ func TestChatBroadcastRecipients(t *testing.T) {
 	}
 	for _, id := range []string{"sender", "near", "far", "offline"} {
 		_, _ = w.RegisterNewPlayer(id, id)
+		w.AcceptRules(id, catalog.Rules.ConductVersion)
 		w.SetPlayerOnline(id, id != "offline")
 	}
 	w.mu.Lock()

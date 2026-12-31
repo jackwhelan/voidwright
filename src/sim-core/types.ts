@@ -1156,7 +1156,7 @@ export interface BlockedPilot {
   callsign: string;
 }
 
-export type ChatReportReason = 'abuse' | 'spam' | 'other';
+export type ReportReason = 'abuse' | 'spam' | 'other';
 
 export interface MultiplayerSnapshotExt {
   playerId: string;
@@ -1175,7 +1175,17 @@ export interface MultiplayerSnapshotExt {
   chat: ChatMessage[];
   /** Missing on a server older than blocking and reporting. */
   blocked?: BlockedPilot[];
+  /** Has no password, so can only read what others write. Missing on an older server, like the next three. */
+  guest?: boolean;
+  /** Has to accept the rules before writing or naming anything. */
+  mustAccept?: boolean;
+  /** The operator took the callsign away. */
+  mustRename?: boolean;
+  chatClosed?: boolean;
 }
+
+/** What a name that can be reported belongs to. */
+export type NameKind = 'station' | 'contract' | 'pilot';
 
 export interface ActiveSystemState {
   star: StarSystemDef;
@@ -1377,7 +1387,9 @@ export type TestTool = 'everything' | 'goods' | 'crew' | 'repair' | 'jumps' | 'c
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
-  | { type: 'REPORT_CHAT'; messageId: string; reason: ChatReportReason }
+  | { type: 'REPORT_CHAT'; messageId: string; reason: ReportReason }
+  | { type: 'REPORT'; kind: NameKind; id: string; reason: ReportReason }
+  | { type: 'ACCEPT_RULES'; version: number }
   | { type: 'BLOCK_PLAYER'; playerId: string; on: boolean }
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number; /** Trade now or not at all. */ immediate?: boolean }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }

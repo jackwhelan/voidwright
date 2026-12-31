@@ -272,10 +272,13 @@ func TestATripSurvivesARestart(t *testing.T) {
 func TestAVaultUnderTheLander(t *testing.T) {
 	w := newContractWorld(t)
 	id := ""
-	for _, st := range w.starList {
-		for _, p := range w.ensureSystem(st.ID).State.Planets {
-			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && w.surfaceLocked(d).VaultHex >= 0 && id == "" {
-				id = p.ID
+	for i := 0; id == ""; i++ {
+		if st := w.starList[i]; st.Security == catalog.SecurityDeepVoid {
+			for _, p := range w.ensureSystem(st.ID).State.Planets {
+				if w.surfaceLocked(w.planetLocked(p.ID)).VaultHex >= 0 {
+					id = p.ID
+					break
+				}
 			}
 		}
 	}
