@@ -10,7 +10,8 @@ import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '.
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
 import { Effects } from './art/effects';
 import type { ObjectKind } from './art/shaders';
-import { traceShip } from './art/ship-hulls';
+import { lookOf, traceShip } from './art/ship-hulls';
+import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, TRAIT_INFO } from './starmap';
 import { planetCount } from '../sim-core/universe';
@@ -195,8 +196,8 @@ export class TacticalRenderer {
   }
 
   /** Draws a thing as a finished picture. False means its plain shape has to do. */
-  private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0, damage = 0): boolean {
-    return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage);
+  private picture(kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, zoom: number, tilt = 0, damage = 0, look = ''): boolean {
+    return this.art.drawObject(this.ctx, kind, x, y, unit, heading, color, zoom * this.dpr, tilt, damage, look);
   }
 
   /** The gas of a nebula, seen from inside. */
@@ -439,7 +440,7 @@ export class TacticalRenderer {
     ctx.translate(shipX, shipY);
     ctx.scale(size, size);
 
-    if (this.drawChasedShip(p.hullId, color, snap.simTime, size, damageLevel(p.hull, snap.stats.maxHull))) {
+    if (this.drawChasedShip(p.hullId, color, snap.simTime, size, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)))) {
       ctx.restore();
       this.flashOnEntry(now);
       return;
@@ -466,7 +467,7 @@ export class TacticalRenderer {
     ctx.closePath();
     ctx.fill();
 
-    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size);
+    this.drawPlayerShip(0, 0, -Math.PI / 2, p.hullId, 0, p.shield / snap.stats.maxShield, size, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)));
     ctx.restore();
 
     this.flashOnEntry(now);
@@ -478,7 +479,7 @@ export class TacticalRenderer {
   }
 
   /** The player's ship seen from behind, flying away into the tunnel. False until its picture is drawn. */
-  private drawChasedShip(hullId: HullId, color: string, time: number, size: number, damage: number): boolean {
+  private drawChasedShip(hullId: HullId, color: string, time: number, size: number, damage: number, look: string): boolean {
     const ctx = this.ctx;
     const glow = this.art.glow(color);
     const light = (x: number, y: number, rx: number, ry: number, alpha: number) => {
@@ -493,7 +494,7 @@ export class TacticalRenderer {
     light(0, -4, 44, 30, 0.35);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    const drawn = this.picture(hullId, 0, 0, TUNNEL_SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT, damage);
+    const drawn = this.picture(hullId, 0, 0, TUNNEL_SHIP_UNIT, -Math.PI / 2, '#4cc9c0', size * closer, CHASE_TILT, damage, look);
     if (drawn) {
       // The engines burn towards the viewer.
       ctx.globalCompositeOperation = 'lighter';
@@ -720,7 +721,7 @@ export class TacticalRenderer {
         if (peer.dockedStationId) continue;
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
-        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull));
+        this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '');
         this.drawLabel(peer.x, peer.y - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
@@ -947,7 +948,7 @@ export class TacticalRenderer {
     if (!p.dockedStationId) {
       if (combatAim === null) this.drawOrderOverlay(snap, cam.sysZoom);
       else this.drawCombatOverlay(snap, combatAim, cam.sysZoom);
-      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom, undefined, damageLevel(p.hull, snap.stats.maxHull));
+      this.drawPlayerShip(p.x, p.y, combatAim ?? p.angle, p.hullId, Math.hypot(p.vx, p.vy), p.shield / snap.stats.maxShield, cam.sysZoom, undefined, damageLevel(p.hull, snap.stats.maxHull), lookOf(flownShip(p)));
     }
 
     ctx.restore();
@@ -2039,6 +2040,7 @@ export class TacticalRenderer {
     zoom: number,
     color = '#4cc9c0',
     damage = 0,
+    look = '',
   ): void {
     const ctx = this.ctx;
     ctx.save();
@@ -2056,7 +2058,7 @@ export class TacticalRenderer {
       ctx.restore();
     }
     ctx.rotate(-angle);
-    if (this.picture(hullId, 0, 0, SHIP_UNIT, angle, color, zoom, 0, damage)) {
+    if (this.picture(hullId, 0, 0, SHIP_UNIT, angle, color, zoom, 0, damage, look)) {
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
         ctx.lineWidth = 1.2 / zoom;

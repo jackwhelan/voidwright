@@ -1,3 +1,4 @@
+import { isShip, lookNumbers } from './ship-hulls';
 import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource, type ShaderName } from './shaders';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -43,6 +44,8 @@ interface Job {
   c: Rgb;
   v: [number, number];
   t: number;
+  /** What a ship carries, see `lookOf`. */
+  look?: string;
   /** Nothing stands in for it yet but the plain shape. */
   urgent?: boolean;
 }
@@ -111,6 +114,8 @@ export class Art {
   private programs = new Map<string, Program | null>();
   private pictures = new Map<string, Picture>();
   private queue = new Map<string, Job>();
+  /** The look last shown of each kind of thing, to stand in for one that is not drawn yet. */
+  private lastBase = new Map<string, string>();
   private glows = new Map<string, HTMLCanvasElement>();
   private pixels = 0;
   private parallel = false;
@@ -165,18 +170,24 @@ export class Art {
    * Draws a thing at x, y, `unit` world units to one of the shader's. Returns false if it has no picture yet.
    * `heading` turns the thing under a fixed light. `damage` is from 0 to DAMAGE_LEVELS, for ships of players.
    */
-  drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0): boolean {
+  drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0, look = ''): boolean {
     const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
     const steps = this.rule.headings;
     const turn = heading / (Math.PI * 2);
     const step = ((Math.round(turn * steps) % steps) + steps) % steps;
-    const base = `${kind}|${color}|${tilt}|${damage}|`;
+    const style = `${kind}|${color}|${tilt}|`;
+    const base = `${style}${look}|${damage}|`;
     const key = `${base}${size}|${step}`;
-    let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: damage / DAMAGE_LEVELS });
+    let picture = this.get({ key, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: OBJECT_REACH, c: hexToRgb(color), v: [(-step / steps) * Math.PI * 2, tilt], t: damage / DAMAGE_LEVELS, look });
     let shown = step;
-    // Until this one is drawn, turn the nearest heading that is, in any size. A ship that was just hit keeps its old look meanwhile.
-    for (let level = 0; !picture && level <= (damage ? DAMAGE_LEVELS : 0); level++) {
-      const stand = level ? `${kind}|${color}|${tilt}|${(damage + level) % (DAMAGE_LEVELS + 1)}|` : base;
+    if (picture) this.lastBase.set(style, base);
+    // Until this one is drawn, turn the nearest heading that is, in any size. A ship that was just hit or refitted keeps its old look meanwhile.
+    const stands = [base];
+    if (!picture && damage) for (let level = 1; level <= DAMAGE_LEVELS; level++) stands.push(`${style}${look}|${(damage + level) % (DAMAGE_LEVELS + 1)}|`);
+    const last = this.lastBase.get(style);
+    if (last) stands.push(last);
+    for (const stand of stands) {
+      if (picture) break;
       for (let off = 0; !picture && off <= steps / 2; off++) {
         for (const s of [(step + off) % steps, (step - off + steps) % steps]) {
           for (const other of SIZES) picture ??= this.pictures.get(`${stand}${other}|${s}`)?.canvas ?? null;
@@ -270,8 +281,8 @@ export class Art {
   }
 
   /** A thing on its own for the menus, or null until it is drawn. */
-  portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4, size = 160): HTMLCanvasElement | null {
-    return this.get({ key: `portrait|${kind}|${size}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
+  portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4, size = 160, look = ''): HTMLCanvasElement | null {
+    return this.get({ key: `portrait|${kind}|${size}|${look}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0, look });
   }
 
   /** A soft round light, for flashes and trails. */
@@ -378,7 +389,7 @@ export class Art {
           this.programs.set(id, null);
           return { program: null, isNew: false };
         }
-        for (const n of 'RQTCV') known.uniforms[n] = gl.getUniformLocation(known.program, n);
+        for (const n of ['R', 'Q', 'T', 'C', 'V', 'FM', 'FB']) known.uniforms[n] = gl.getUniformLocation(known.program, n);
         known.ready = true;
       }
       return { program: known, isNew: false };
@@ -416,6 +427,12 @@ export class Art {
     gl.useProgram(program);
     gl.uniform2f(u.R, w, h);
     gl.uniform1f(u.Q, job.q);
+    const kind = job.shader === 'object' ? OBJECT_KINDS[job.kind] : '';
+    if (isShip(kind)) {
+      const { mounts, bays } = lookNumbers(kind, job.look ?? '');
+      gl.uniform4fv(u.FM, mounts);
+      gl.uniform4fv(u.FB, bays);
+    }
     gl.uniform1f(u.T, job.t);
     gl.uniform3f(u.C, ...job.c);
     gl.uniform2f(u.V, ...job.v);

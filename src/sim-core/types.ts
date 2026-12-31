@@ -917,6 +917,9 @@ export interface RemotePeerState {
   hull: number;
   maxHull: number;
   dockedStationId: string | null;
+  /** What shows on the ship. Missing from a server older than this. */
+  mounts?: string[];
+  bays?: string[];
   factionId?: string;
 }
 
