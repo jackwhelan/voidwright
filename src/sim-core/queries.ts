@@ -1,4 +1,4 @@
-import { holdSize, researchEffect, tune } from './research';
+import { researchEffect, tune } from './research';
 import {
   BASE_FUEL_PER_LY,
   HULLS,
@@ -17,6 +17,7 @@ import type {
   ComputedShipStats,
   Gun,
   ModuleDef,
+  SlotType,
   InsuranceTierId,
   JumpAssessment,
   MiningEstimate,
@@ -130,6 +131,28 @@ function gunsOf(mounts: readonly string[]): Gun[] {
   return guns;
 }
 
+/** What the parts in the bays do together, apart from fuel tanks. Mirrors Ship.BayEffects on the server. */
+function bayEffects(bays: readonly string[]) {
+  const parts = bays.map((id) => MODULES[id]).filter(Boolean);
+  const sum = (of: 'cargoBonus' | 'speedCost' | 'turnCost' | 'fuelCost') => parts.reduce((n, m) => n + (m[of] ?? 0), 0);
+  // The best counts in full, and each after it less.
+  const repeated = (slot: SlotType, of: 'hullBonus' | 'shieldMax' | 'speedBonus') =>
+    modulesOf(bays, slot)
+      .map((m) => m[of]!)
+      .sort((a, b) => b - a)
+      .reduce((n, v, i) => n + v * shareOf(RULES.fitting.repeatShares, i), 0);
+  const push = 1 + repeated('thrusters', 'speedBonus');
+  const most = RULES.fitting.maxSlowdown;
+  return {
+    cargo: sum('cargoBonus'),
+    hull: repeated('armour', 'hullBonus'),
+    shield: repeated('booster', 'shieldMax'),
+    speed: push * (1 - Math.min(sum('speedCost'), most)),
+    turn: push * (1 - Math.min(sum('turnCost'), most)),
+    fuel: 1 + sum('fuelCost'),
+  };
+}
+
 export function computeShipStats(
   ship: Pick<Ship, 'chassis' | 'core' | 'mounts' | 'bays'>,
   tuning: PlayerState['tuning'] = {},
@@ -149,13 +172,15 @@ export function computeShipStats(
 
   const guns = gunsOf(ship.mounts).map((g) => ({ ...g, dps: g.dps * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'), range: g.range * tuned('weaponRange') }));
 
+  const bays = bayEffects(ship.bays);
+
   return {
-    maxHull: hull.maxHull * tuned('maxHull'),
-    maxShield: (shield.shieldMax ?? 80) * tuned('maxShield'),
+    maxHull: Math.round((hull.maxHull + bays.hull) * tuned('maxHull')),
+    maxShield: ((shield.shieldMax ?? 80) + bays.shield) * tuned('maxShield'),
     shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult * tuned('shieldRegen'),
-    maxSpeed: hull.baseSpeed * tuned('maxSpeed'),
-    turnRate: hull.turnRate,
-    cargoCapacity: holdSize(tuning, hull),
+    maxSpeed: hull.baseSpeed * bays.speed * tuned('maxSpeed'),
+    turnRate: hull.turnRate * bays.turn,
+    cargoCapacity: Math.round((hull.cargoCapacity + bays.cargo) * tuned('cargo')),
     maxFuel: fuel || MODULES.tank_t1.fuelCapacity!,
     jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
     scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
@@ -168,7 +193,7 @@ export function computeShipStats(
     weaponRange: Math.max(...guns.map((g) => g.range)),
     weaponFireInterval: guns[0].fireInterval,
     magazine: Math.max(...guns.map((g) => g.magazine)),
-    fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
+    fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * bays.fuel * tuned('fuelPerLY'),
     shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[guns[0].type],
     hullDamage: tuned('hullDamage') * RULES.combat.hullMult[guns[0].type],
     totalAssetValue: fittedParts(ship).reduce((sum, id) => sum + gearValue(id), gearValue(hull.id)),

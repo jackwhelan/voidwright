@@ -6,6 +6,7 @@ import (
 	"math"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -318,5 +319,96 @@ func TestAShipWithoutValueDoesNotUseUpAPolicy(t *testing.T) {
 	w.damagePlayerLocked(ps, 1e6, "test")
 	if p.InsuranceTier != catalog.InsuranceUnchartedVoid || p.InsuredFor != 2741 || p.ClaimWaitSec != 0 {
 		t.Fatalf("left with %s for %d, waiting %.0f s", p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec)
+	}
+}
+
+func TestBayPartsChangeTheShipAndKeepItsDamage(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	bare := w.computeStats(ps)
+	p.Hull = bare.MaxHull / 2
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"armour_t2","slot":"bay","index":0}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"armour_t1","slot":"bay","index":1}`)
+	s := w.computeStats(ps)
+	if want := bare.MaxHull + 80 + 40*0.35; s.MaxHull != want || p.Hull != want/2 {
+		t.Fatalf("hull %.1f of %.1f, want half of %.1f", p.Hull, s.MaxHull, want)
+	}
+	if math.Abs(s.MaxSpeed-bare.MaxSpeed*0.92) > 1e-9 || math.Abs(s.TurnRate-bare.TurnRate*0.92) > 1e-9 {
+		t.Fatalf("speed %.1f and turning %.2f, against %.1f and %.2f", s.MaxSpeed, s.TurnRate, bare.MaxSpeed, bare.TurnRate)
+	}
+	for i := range 2 {
+		do(t, w, "worker", fmt.Sprintf(`{"type":"FIT_PART","shipId":%d,"slot":"bay","index":%d,"partId":null}`, p.ShipID, i))
+	}
+	if math.Abs(p.Hull-bare.MaxHull/2) > 1e-9 {
+		t.Fatalf("taking armour off and on should not repair or hurt: hull %.1f", p.Hull)
+	}
+	p.Flown().Bays = []string{"armour_t3", "armour_t3", "armour_t3", "armour_t3", "armour_t3", "armour_t3", "armour_t3", "thrusters_t1"}
+	if s := w.computeStats(ps); math.Abs(s.MaxSpeed-bare.MaxSpeed*1.08*0.75) > 1e-9 || math.Abs(s.FuelPerLY-bare.FuelPerLY*1.05) > 1e-9 {
+		t.Fatalf("seven armour plates and a thruster: speed %.1f, fuel %.2f a light-year", s.MaxSpeed, s.FuelPerLY)
+	}
+}
+
+// A hold cannot shrink below its cargo, whichever way its cargo hold would go.
+func TestArmourDoesNotChangeTheRepairBill(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	bill := func() int64 {
+		p.Hull = w.computeStats(ps).MaxHull / 2
+		had := p.Credits
+		do(t, w, "worker", `{"type":"REPAIR_HULL"}`)
+		if p.Hull != w.computeStats(ps).MaxHull {
+			t.Fatal("not repaired")
+		}
+		return had - p.Credits
+	}
+	bare := bill()
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"armour_t2","slot":"bay","index":0}`)
+	if armoured := bill(); bare != 150 || armoured != bare {
+		t.Fatalf("half a hull costs %d cr bare and %d with armour, want 150", bare, armoured)
+	}
+}
+
+// A hold that is needed cannot come off, also when boarding a smaller ship moves every part first.
+func TestAFullHoldBringingPartsChangesNothing(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"hold_t2","slot":"bay","index":0}`)
+	vesper := p.ShipID
+	p.ShipID = addShip(p, catalog.HullKestrel)
+	hold := w.computeStats(ps).CargoCapacity
+	p.Cargo = map[catalog.ResourceID]int{catalog.ResourceFerrite: int(hold / catalog.Resources[catalog.ResourceFerrite].VolumePerUnit)}
+	before, _ := json.Marshal(p)
+	refuse(t, w, "worker", fmt.Sprintf(`{"type":"BOARD_SHIP","shipId":%d,"bringParts":true}`, vesper))
+	if after, _ := json.Marshal(p); string(after) != string(before) {
+		t.Fatal("a refused swap changed something")
+	}
+}
+
+func TestAFullHoldKeepsItsCargoHold(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"hold_t2","slot":"bay","index":0}`)
+	first := p.ShipID
+	addShip(p, catalog.HullVesper)
+	other := p.NextShipID
+	hold := w.computeStats(ps).CargoCapacity
+	p.Cargo = map[catalog.ResourceID]int{catalog.ResourceFerrite: int(hold / catalog.Resources[catalog.ResourceFerrite].VolumePerUnit)}
+	before, _ := json.Marshal(p)
+	for _, cmd := range []string{
+		`{"type":"FIT_PART","shipId":FLOWN,"slot":"bay","index":0,"partId":null}`,
+		`{"type":"BUY_MODULE","moduleId":"tank_t2","slot":"bay","index":0}`,
+		`{"type":"FIT_PART","shipId":OTHER,"slot":"bay","index":1,"partId":"hold_t2"}`,
+		`{"type":"FIT_LAYOUT","shipId":FLOWN,"mounts":["",""],"bays":["","tank_t2"],"buy":true}`,
+		`{"type":"FIT_LAYOUT","shipId":OTHER,"mounts":["",""],"bays":["hold_t2",""]}`,
+		`{"type":"BOARD_SHIP","shipId":OTHER}`,
+	} {
+		refuse(t, w, "worker", strings.NewReplacer("FLOWN", fmt.Sprint(first), "OTHER", fmt.Sprint(other)).Replace(cmd))
+		if after, _ := json.Marshal(p); string(after) != string(before) {
+			t.Fatalf("%s changed something", cmd)
+		}
+	}
+	do(t, w, "worker", fmt.Sprintf(`{"type":"BOARD_SHIP","shipId":%d,"bringParts":true}`, other))
+	if p.Flown().Bays[0] != "hold_t2" {
+		t.Fatal("the cargo hold did not come along")
 	}
 }

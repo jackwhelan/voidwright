@@ -1,8 +1,8 @@
 import { CRATES, HULL_LIST, HULLS, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { CORE_SLOTS, fittedParts, flownShip, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
-import type { ComputedShipStats, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
+import type { ComputedShipStats, HullId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
 import { escapeHtml, pooledCount } from './empire-ui';
@@ -37,15 +37,17 @@ export function shipName(p: PlayerState, ship: Ship): string {
 /** What an empty place means for the ship. */
 function emptyText(ship: Ship, at: PartPlace): string {
   const has = (kind: string) => fittedParts(ship).some((id) => MODULES[id].slot === kind);
-  if (at.slot === 'bay') return has('tank') ? 'Empty. Another tank adds all of its fuel.' : `Empty. Your ship has a basic tank for ${MODULES.tank_t1.fuelCapacity} fuel, until you fit one.`;
+  if (at.slot === 'bay') return has('tank') ? 'Empty.' : `Empty. Your ship has a basic tank for ${MODULES.tank_t1.fuelCapacity} fuel, until you fit one.`;
   if (at.slot !== 'mount') return `Your ship has the free ${MODULES[`${at.slot}_t1`].name}, until you fit something better.`;
   const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && MODULES.mining_t1.name].filter(Boolean);
   return basic.length > 0 ? `Empty. Your ship works with the free ${basic.join(' and ')}, until you fit your own.` : 'Empty. Another weapon or mining laser adds part of its strength.';
 }
 
-const STATS: Array<[string, (s: ComputedShipStats) => number, string, number]> = [
+/** Name, value, unit, digits, and whether less is better. */
+const STATS: Array<[string, (s: ComputedShipStats) => number, string, number, boolean?]> = [
   ['Jump range', (s) => s.jumpRangeLY, ' LY', 1],
   ['Fuel', (s) => s.maxFuel, '', 0],
+  ['Fuel per LY', (s) => s.fuelPerLY, '', 2, true],
   ['Scan range', (s) => s.scanRangeLY, ' LY', 1],
   ['Hazard rating', (s) => s.hazardRating, '', 0],
   ['Shield', (s) => s.maxShield, '', 0],
@@ -57,6 +59,7 @@ const STATS: Array<[string, (s: ComputedShipStats) => number, string, number]> =
   ['Mining range', (s) => s.miningRange, '', 0],
   ['Hold', (s) => s.cargoCapacity, ' m³', 0],
   ['Speed', (s) => s.maxSpeed, '', 0],
+  ['Turning', (s) => s.turnRate, '', 1],
 ];
 
 export interface StatChange {
@@ -69,9 +72,9 @@ export interface StatChange {
 
 /** A ship's numbers beside those of another layout. */
 export function statChanges(was: ComputedShipStats, now: ComputedShipStats): StatChange[] {
-  return STATS.map(([name, read, unit, digits]) => {
+  return STATS.map(([name, read, unit, digits, less]) => {
     const text = (s: ComputedShipStats) => read(s).toFixed(digits) + unit;
-    return { name, was: text(was), now: text(now), way: text(was) === text(now) ? 0 : read(now) > read(was) ? 1 : -1 };
+    return { name, was: text(was), now: text(now), way: text(was) === text(now) ? 0 : read(now) > read(was) !== !!less ? 1 : -1 };
   });
 }
 
@@ -107,6 +110,14 @@ function partsLeft(p: PlayerState, real: Ship, trial: Ship): Record<string, numb
 
 const isSold = (m: ModuleDef) => !m.builtOnly && !m.from;
 
+/** What to put in the bays of each ship, the most useful first. */
+const BAY_PLANS: Record<HullId, SlotType[]> = {
+  vesper: ['tank', 'thrusters'],
+  kestrel: ['tank', 'hold', 'hold', 'hold', 'armour'],
+  aegis: ['tank', 'armour', 'booster'],
+  meridian: ['tank', 'tank', 'booster', 'hold', 'thrusters'],
+};
+
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */
 export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMarket: boolean): string | null {
   if (partAt(ship, at)) return null;
@@ -119,6 +130,11 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
     const kind = !has(first) ? first : !has(second) ? second : hull.weaponDamageMult > hull.miningSpeedMult ? 'weapon' : 'mining';
     const type = ship.mounts.map((id) => MODULES[id]?.weaponType).find(Boolean) ?? 'autocannon';
     parts = parts.filter((m) => m.slot === kind && (!m.weaponType || m.weaponType === type || (!has('weapon') && p.parts[m.id])));
+  }
+  if (at.slot === 'bay') {
+    const left = [...BAY_PLANS[ship.chassis]];
+    for (const id of ship.bays) if (left.includes(MODULES[id]?.slot)) left.splice(left.indexOf(MODULES[id].slot), 1);
+    parts = parts.filter((m) => m.slot === left[0]);
   }
   const best = (of: ModuleDef[]) => of.sort((a, b) => b.tier - a.tier)[0]?.id ?? null;
   return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);
@@ -252,7 +268,9 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
   const suggested = suggestedPart(p, ship, at, hasMarket);
-  const parts = partsFor(at).filter((m) => !isStarter(m.id));
+  const parts = partsFor(at)
+    .filter((m) => !isStarter(m.id))
+    .sort((a, b) => (at.slot === 'bay' ? BAY_SLOTS.indexOf(a.slot) - BAY_SLOTS.indexOf(b.slot) : 0));
   const isYours = (m: ModuleDef) => partAt(ship, at) === m.id || !!p.parts[m.id] || !!shipWith(p, m.id, ship.id);
   const groups: Array<[string, ModuleDef[]]> = [
     ['YOURS', parts.filter(isYours)],

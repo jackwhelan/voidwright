@@ -510,7 +510,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to repair."}
 		}
 		need := math.Max(0, stats.MaxHull-ps.Player.Hull)
-		cost := int64(math.Ceil(need * catalog.Rules.Services.RepairPricePerHP))
+		// Points that armour adds are free to repair, or it would pay to take it off first.
+		points := need / stats.MaxHull * catalog.Hulls[ps.Player.Flown().Chassis].MaxHull
+		cost := int64(math.Ceil(math.Min(need, points)*catalog.Rules.Services.RepairPricePerHP - 1e-9))
 		if ps.Player.Credits < cost {
 			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("Need %d cr for full hull repair.", cost)}
 		}

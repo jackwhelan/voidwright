@@ -1,5 +1,1592 @@
 {
  "checks": {
+  "a booster among the spares": {
+   "allowance": 24000,
+   "cargo": {},
+   "credits": 155017,
+   "earned": 43675,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "lance_t1"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.055556,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 340
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.25,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 3044
+    },
+    {
+     "cargo": {
+      "deuterium": 12
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.555556,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1155
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 200,
+   "insurance": [
+    "none",
+    0,
+    86400
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.208716,
+     "carbon": 1.58776,
+     "cobalt": 1.059044,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.41776,
+     "ferrite": 1.58776,
+     "helion3": 1.009044,
+     "hive_core": 1,
+     "iridium": 1.208716,
+     "relic": 1.15,
+     "silicate": 1.58776,
+     "thorium": 1.158716,
+     "titanite": 1.029044
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
+    },
+    "core-0": {
+     "aetherite": 1.29805,
+     "carbon": 1.223,
+     "cobalt": 1.32495,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.223,
+     "ferrite": 1.223,
+     "helion3": 1.32495,
+     "hive_core": 1,
+     "iridium": 1.29805,
+     "relic": 1.22,
+     "silicate": 1.223,
+     "thorium": 1.29805,
+     "titanite": 1.29495
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": -60,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 1,
+     "event": {
+      "id": "chamber",
+      "secLeft": 42950
+     },
+     "eventCount": 6,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "extractorLevel": 3,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 3,
+     "hex": 65,
+     "id": "outpost-1",
+     "morale": 20,
+     "nextEventSec": 0,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 975,
+     "primaryResource": "deuterium",
+     "refineryLevel": 1,
+     "richness": 1.18,
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "siteOutput": 152,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 11.357247,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": -40,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "event": {
+      "id": "storm",
+      "secLeft": 31352
+     },
+     "eventCount": 5,
+     "extractAccumPrimary": 0.116854,
+     "extractAccumSecondary": 0.473473,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 2,
+     "hex": 60,
+     "id": "outpost-2",
+     "morale": 9.452267,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 722,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 144,
+     "storage": {
+      "deuterium": 138,
+      "helion3": 228
+     },
+     "storageCapacity": 480,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 4.646302,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.006716,
+     "extractAccumSecondary": 0.7309,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "habitatLevel": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 100,
+     "storage": {
+      "deuterium": 84,
+      "helion3": 104
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost"
+    }
+   ],
+   "ownedHulls": [
+    "vesper"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t1",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "booster_t3",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "booster_t3": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      145,
+      121,
+      106
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 429,
+     "multiplier": 1.3,
+     "sellPrice": 107
+    },
+    "carbon": {
+     "buyPrice": 25,
+     "multiplier": 1.22,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 146,
+     "multiplier": 1.32,
+     "sellPrice": 36
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 49,
+     "multiplier": 1.22,
+     "sellPrice": 9
+    },
+    "ferrite": {
+     "buyPrice": 20,
+     "multiplier": 1.22,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 191,
+     "multiplier": 1.32,
+     "sellPrice": 47
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 468,
+     "multiplier": 1.3,
+     "sellPrice": 116
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 353
+    },
+    "silicate": {
+     "buyPrice": 35,
+     "multiplier": 1.22,
+     "sellPrice": 6
+    },
+    "thorium": {
+     "buyPrice": 546,
+     "multiplier": 1.3,
+     "sellPrice": 136
+    },
+    "titanite": {
+     "buyPrice": 117,
+     "multiplier": 1.29,
+     "sellPrice": 29
+    }
+   },
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "basic_refining",
+    "component_assembly",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1"
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "lance_t1",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.41,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.9,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 200,
+    "maxShield": 95,
+    "maxSpeed": 228.096,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 14.5,
+    "shieldDamage": 1,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 2501,
+    "turnRate": 4.6656,
+    "weaponDps": 20.9,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 190,
+    "weaponType": "lance"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 16,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1077,
+     "helion3": 1282
+    },
+    "core-0": {
+     "aetherite": 40,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 1691,
+     "heavy_frame": 2,
+     "helion3": 495,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "relic": 27,
+     "silicate": 575
+    }
+   }
+  },
+  "a full hold keeps its cargo hold": {
+   "allowance": 24000,
+   "cargo": {
+    "ferrite": 90
+   },
+   "credits": 157907,
+   "earned": 43675,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t2",
+    "weapon": "lance_t1"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.055556,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 340
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.25,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 3044
+    },
+    {
+     "cargo": {
+      "deuterium": 12
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.555556,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1155
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 120,
+   "insurance": [
+    "none",
+    0,
+    86400
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.208716,
+     "carbon": 1.58776,
+     "cobalt": 1.059044,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.41776,
+     "ferrite": 1.58776,
+     "helion3": 1.009044,
+     "hive_core": 1,
+     "iridium": 1.208716,
+     "relic": 1.15,
+     "silicate": 1.58776,
+     "thorium": 1.158716,
+     "titanite": 1.029044
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
+    },
+    "core-0": {
+     "aetherite": 1.29805,
+     "carbon": 1.223,
+     "cobalt": 1.32495,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.223,
+     "ferrite": 1.223,
+     "helion3": 1.32495,
+     "hive_core": 1,
+     "iridium": 1.29805,
+     "relic": 1.22,
+     "silicate": 1.223,
+     "thorium": 1.29805,
+     "titanite": 1.29495
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": -60,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 1,
+     "event": {
+      "id": "chamber",
+      "secLeft": 42950
+     },
+     "eventCount": 6,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "extractorLevel": 3,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 3,
+     "hex": 65,
+     "id": "outpost-1",
+     "morale": 20,
+     "nextEventSec": 0,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 975,
+     "primaryResource": "deuterium",
+     "refineryLevel": 1,
+     "richness": 1.18,
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "siteOutput": 152,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 11.357247,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": -40,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "event": {
+      "id": "storm",
+      "secLeft": 31352
+     },
+     "eventCount": 5,
+     "extractAccumPrimary": 0.116854,
+     "extractAccumSecondary": 0.473473,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 2,
+     "hex": 60,
+     "id": "outpost-2",
+     "morale": 9.452267,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 722,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 144,
+     "storage": {
+      "deuterium": 138,
+      "helion3": 228
+     },
+     "storageCapacity": 480,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 4.646302,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.006716,
+     "extractAccumSecondary": 0.7309,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "habitatLevel": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 100,
+     "storage": {
+      "deuterium": 84,
+      "helion3": 104
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost"
+    }
+   ],
+   "ownedHulls": [
+    "vesper"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t1",
+    "lance_t2",
+    "hold_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      145,
+      121,
+      106
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 429,
+     "multiplier": 1.3,
+     "sellPrice": 107
+    },
+    "carbon": {
+     "buyPrice": 25,
+     "multiplier": 1.22,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 146,
+     "multiplier": 1.32,
+     "sellPrice": 36
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 49,
+     "multiplier": 1.22,
+     "sellPrice": 9
+    },
+    "ferrite": {
+     "buyPrice": 20,
+     "multiplier": 1.22,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 191,
+     "multiplier": 1.32,
+     "sellPrice": 47
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 468,
+     "multiplier": 1.3,
+     "sellPrice": 116
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 353
+    },
+    "silicate": {
+     "buyPrice": 35,
+     "multiplier": 1.22,
+     "sellPrice": 6
+    },
+    "thorium": {
+     "buyPrice": 546,
+     "multiplier": 1.3,
+     "sellPrice": 136
+    },
+    "titanite": {
+     "buyPrice": 117,
+     "multiplier": 1.29,
+     "sellPrice": 29
+    }
+   },
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "basic_refining",
+    "component_assembly",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "tank_t2",
+      "hold_t2"
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "lance_t1",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 95,
+    "fuelPerLY": 4.2,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.9,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 240,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 215.6,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 14.5,
+    "shieldDamage": 1,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 2687,
+    "turnRate": 4.5,
+    "weaponDps": 20.9,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 190,
+    "weaponType": "lance"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 16,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1077,
+     "helion3": 1282
+    },
+    "core-0": {
+     "aetherite": 40,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 1691,
+     "heavy_frame": 2,
+     "helion3": 495,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "relic": 27,
+     "silicate": 575
+    }
+   }
+  },
   "a full line": {
    "allowance": 24000,
    "cargo": {
@@ -7890,6 +9477,799 @@
      "helion3": 283,
      "relic": 27,
      "silicate": 639
+    }
+   }
+  },
+  "armour and thrusters": {
+   "allowance": 24000,
+   "cargo": {},
+   "credits": 155017,
+   "earned": 43675,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "lance_t1"
+   },
+   "expedition": null,
+   "fleet": [
+    {
+     "cargo": {
+      "silicate": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.055556,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-2",
+     "name": "AI Auto-Miner #2",
+     "resourceId": "silicate",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-1",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 340
+    },
+    {
+     "cargo": {
+      "helion3": 1
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.25,
+     "homeSystemId": "cluster-vela-1",
+     "id": "ship-3",
+     "name": "AI Freighter Hauler #3",
+     "resourceId": "helion3",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 3044
+    },
+    {
+     "cargo": {
+      "deuterium": 12
+     },
+     "cargoCapacity": 90,
+     "cycleDuration": 8,
+     "cycleProgress": 0.5,
+     "homeSystemId": "core-0",
+     "id": "ship-4",
+     "name": "AI Freighter Hauler #4",
+     "resourceId": "silicate",
+     "role": "hauler",
+     "state": "unloading",
+     "targetSystemId": "core-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1984
+    },
+    {
+     "cargo": {
+      "deuterium": 45
+     },
+     "cargoCapacity": 45,
+     "cycleDuration": 6,
+     "cycleProgress": 0.555556,
+     "homeSystemId": "core-0",
+     "id": "ship-5",
+     "name": "AI Auto-Miner #5",
+     "resourceId": "deuterium",
+     "role": "miner",
+     "state": "unloading",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 1155
+    },
+    {
+     "cargo": {},
+     "cargoCapacity": 20,
+     "cycleDuration": 45,
+     "cycleProgress": 0.333333,
+     "homeSystemId": "core-0",
+     "id": "ship-6",
+     "name": "AI Patrol Escort #6",
+     "resourceId": "ferrite",
+     "role": "escort",
+     "state": "patrolling",
+     "targetSystemId": "cluster-vela-0",
+     "totalCreditsGenerated": 0,
+     "totalUnitsMoved": 0
+    }
+   ],
+   "fleetLimit": 12,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 200,
+   "insurance": [
+    "none",
+    0,
+    86400
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "cell_-2_2-4": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_0-3": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-3_4-2": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_-5_-5-0": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cell_1_2-5": {
+     "aetherite": 0.88,
+     "carbon": 1.6,
+     "cobalt": 1,
+     "data": 1.2,
+     "data_combat": 1.2,
+     "data_industrial": 1.2,
+     "data_precursor": 1.2,
+     "deuterium": 1.45,
+     "ferrite": 1.6,
+     "helion3": 1.05,
+     "hive_core": 1,
+     "iridium": 0.9,
+     "relic": 1.05,
+     "silicate": 1.6,
+     "thorium": 0.9,
+     "titanite": 1.05
+    },
+    "cluster-vela-0": {
+     "aetherite": 1.208716,
+     "carbon": 1.58776,
+     "cobalt": 1.059044,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.41776,
+     "ferrite": 1.58776,
+     "helion3": 1.009044,
+     "hive_core": 1,
+     "iridium": 1.208716,
+     "relic": 1.15,
+     "silicate": 1.58776,
+     "thorium": 1.158716,
+     "titanite": 1.029044
+    },
+    "cluster-vela-1": {
+     "aetherite": 1.15,
+     "carbon": 1.42,
+     "cobalt": 0.95,
+     "data": 1.1,
+     "data_combat": 1.1,
+     "data_industrial": 1.1,
+     "data_precursor": 1.1,
+     "deuterium": 1.25,
+     "ferrite": 1.42,
+     "helion3": 0.9,
+     "hive_core": 1,
+     "iridium": 1.15,
+     "relic": 1.15,
+     "silicate": 1.42,
+     "thorium": 1.1,
+     "titanite": 0.92
+    },
+    "core-0": {
+     "aetherite": 1.29805,
+     "carbon": 1.223,
+     "cobalt": 1.32495,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1.223,
+     "ferrite": 1.223,
+     "helion3": 1.32495,
+     "hive_core": 1,
+     "iridium": 1.29805,
+     "relic": 1.22,
+     "silicate": 1.223,
+     "thorium": 1.29805,
+     "titanite": 1.29495
+    },
+    "core-2": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    },
+    "core-3": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 1,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.22,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [
+    {
+     "boostPercent": -60,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 1,
+     "event": {
+      "id": "chamber",
+      "secLeft": 42950
+     },
+     "eventCount": 6,
+     "extractAccumPrimary": 0.394485,
+     "extractAccumSecondary": 0.161267,
+     "extractorLevel": 3,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 3,
+     "hex": 65,
+     "id": "outpost-1",
+     "morale": 20,
+     "nextEventSec": 0,
+     "planetId": "core-0-p0",
+     "planetName": "Cradle Prime I",
+     "population": 975,
+     "primaryResource": "deuterium",
+     "refineryLevel": 1,
+     "richness": 1.18,
+     "secondaryResource": "silicate",
+     "siteGrowth": 100,
+     "siteOutput": 152,
+     "storage": {
+      "deuterium": 578,
+      "silicate": 222
+     },
+     "storageCapacity": 800,
+     "systemId": "core-0",
+     "systemName": "Cradle Prime",
+     "taxPoolCredits": 11.357247,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": -40,
+     "boostSec": 0,
+     "buildPercent": 109,
+     "defenseLevel": 0,
+     "event": {
+      "id": "storm",
+      "secLeft": 31352
+     },
+     "eventCount": 5,
+     "extractAccumPrimary": 0.116854,
+     "extractAccumSecondary": 0.473473,
+     "extractorLevel": 1,
+     "fuelCapacity": 120,
+     "fuelStock": 120,
+     "habitatLevel": 2,
+     "hex": 60,
+     "id": "outpost-2",
+     "morale": 9.452267,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p0",
+     "planetName": "Arctis Reach I",
+     "population": 722,
+     "primaryResource": "helion3",
+     "refineryLevel": 1,
+     "richness": 1.41,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 144,
+     "storage": {
+      "deuterium": 138,
+      "helion3": 228
+     },
+     "storageCapacity": 480,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 4.646302,
+     "tier": "colony"
+    },
+    {
+     "boostPercent": 0,
+     "boostSec": 0,
+     "buildPercent": 113,
+     "defenseLevel": 0,
+     "eventCount": 0,
+     "extractAccumPrimary": 0.006716,
+     "extractAccumSecondary": 0.7309,
+     "extractorLevel": 1,
+     "fuelCapacity": 0,
+     "fuelStock": 0,
+     "habitatLevel": 0,
+     "id": "outpost-3",
+     "morale": 70,
+     "nextEventSec": 0,
+     "planetId": "cluster-vela-0-p2",
+     "planetName": "Arctis Reach III",
+     "population": 0,
+     "primaryResource": "helion3",
+     "refineryLevel": 0,
+     "richness": 1.29,
+     "secondaryResource": "deuterium",
+     "siteGrowth": 100,
+     "siteOutput": 100,
+     "storage": {
+      "deuterium": 84,
+      "helion3": 104
+     },
+     "storageCapacity": 240,
+     "systemId": "cluster-vela-0",
+     "systemName": "Arctis Reach",
+     "taxPoolCredits": 0,
+     "tier": "outpost"
+    }
+   ],
+   "ownedHulls": [
+    "vesper"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "tank_t1",
+    "tank_t2",
+    "scanner_t1",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "autocannon_t2",
+    "lance_t1",
+    "lance_t2",
+    "thrusters_t1",
+    "hold_t2",
+    "armour_t2",
+    "railgun_t4"
+   ],
+   "parts": {
+    "autocannon_t2": 1,
+    "drive_t2": 1,
+    "hold_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 0,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": true,
+     "temperature": -108,
+     "traits": [
+      "geothermal",
+      "rich_veins"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {
+    "cluster-vela-0-p0": {
+     "epoch": 1000,
+     "known": "999999333333355555559999993333333555555599999933333335555555O999993333333555555OOO99993333OO3555555OO99999333OOO355555OOO999993333OOO555555O9999993333OO355555559999993333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      131,
+      119
+     ]
+    },
+    "core-0-p0": {
+     "epoch": 1000,
+     "known": "99999933333335555555999999333333355555559999993333333555555599999OO3333335555555OO999OOO333335555555OO99OOOO33333555555OOOO9OOOO333335555555OO99OOO333333555555599999OO333333555555599999933333335555555999999333333355555559999993333333555555599999933333335555555",
+     "passes": [
+      "signals:0",
+      "terrain:1",
+      "minerals:2"
+     ],
+     "traitsKnown": 2,
+     "used": [
+      145,
+      121,
+      106
+     ]
+    },
+    "core-3-p2": {
+     "epoch": 1000,
+     "known": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111OOO11111111111111111111111OOOO1111111111111111111111OOO11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+     "passes": [],
+     "traitsKnown": 1,
+     "used": []
+    }
+   },
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 429,
+     "multiplier": 1.3,
+     "sellPrice": 107
+    },
+    "carbon": {
+     "buyPrice": 25,
+     "multiplier": 1.22,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 146,
+     "multiplier": 1.32,
+     "sellPrice": 36
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 49,
+     "multiplier": 1.22,
+     "sellPrice": 9
+    },
+    "ferrite": {
+     "buyPrice": 20,
+     "multiplier": 1.22,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 191,
+     "multiplier": 1.32,
+     "sellPrice": 47
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 468,
+     "multiplier": 1.3,
+     "sellPrice": 116
+    },
+    "relic": {
+     "buyPrice": 1416,
+     "multiplier": 1.22,
+     "sellPrice": 353
+    },
+    "silicate": {
+     "buyPrice": 35,
+     "multiplier": 1.22,
+     "sellPrice": 6
+    },
+    "thorium": {
+     "buyPrice": 546,
+     "multiplier": 1.3,
+     "sellPrice": 136
+    },
+    "titanite": {
+     "buyPrice": 117,
+     "multiplier": 1.29,
+     "sellPrice": 29
+    }
+   },
+   "relays": [
+    {
+     "distanceLY": 139.454268,
+     "fromSystemId": "cell_-3_0-3",
+     "toSystemId": "core-0"
+    },
+    {
+     "distanceLY": 28.267498,
+     "fromSystemId": "cluster-vela-0",
+     "toSystemId": "core-0"
+    }
+   ],
+   "repairedRelays": [
+    "cell_-3_0-3"
+   ],
+   "research": [
+    "deposit_analysis",
+    "brokerage",
+    "outpost_automation",
+    "target_analysis",
+    "module_tuning",
+    "field_repairs",
+    "fleet_ai",
+    "jump_relay_tech",
+    "colony_habitats",
+    "automated_freight",
+    "auxiliary_slot",
+    "damage_types",
+    "deep_refining",
+    "patrol_escorts",
+    "signal_triangulation",
+    "survey_probes",
+    "quiet_running",
+    "precursor_overdrive",
+    "surface_engineering",
+    "hostile_suits",
+    "basic_refining",
+    "component_assembly",
+    "freight_handling",
+    "light_hull_yards",
+    "fusion_assembly",
+    "heavy_hull_yards",
+    "explorer_hull_yards"
+   ],
+   "reserves": {
+    "cluster-vela-0": {
+     "deuterium": {
+      "left": 500,
+      "max": 500
+     }
+    },
+    "cluster-vela-1": {
+     "silicate": {
+      "left": 180,
+      "max": 180
+     }
+    }
+   },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "armour_t2",
+      "thrusters_t1"
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "lance_t1",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.41,
+    "guns": [
+     {
+      "count": 1,
+      "dps": 20.9,
+      "fireInterval": 0.1,
+      "magazine": 0,
+      "range": 190,
+      "type": "lance"
+     }
+    ],
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 12.6,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 200,
+    "maxShield": 95,
+    "maxSpeed": 228.096,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.89375,
+    "scanRangeLY": 14.5,
+    "shieldDamage": 1,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 2501,
+    "turnRate": 4.6656,
+    "weaponDps": 20.9,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 190,
+    "weaponType": "lance"
+   },
+   "structures": [
+    {
+     "grid": {
+      "1,2": "vault",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "relay"
+     },
+     "hasJumpRelay": true,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Vela Relay",
+     "relayRangeLY": 150,
+     "storage": {
+      "deuterium": 340
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,1": "market",
+      "1,2": "vault",
+      "2,0": "reactor",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,1": "shipyard"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": true,
+     "hasShipyard": true,
+     "maxShield": 200,
+     "name": "Vela Market",
+     "storage": {
+      "ferrite": 45,
+      "silicate": 295
+     },
+     "storageCapacity": 340,
+     "systemId": "cluster-vela-1",
+     "turretDps": 0
+    },
+    {
+     "grid": {
+      "1,2": "refinery",
+      "2,1": "reactor",
+      "2,2": "core",
+      "2,3": "reactor",
+      "3,2": "assembly"
+     },
+     "hasJumpRelay": false,
+     "hasMarket": false,
+     "hasShipyard": false,
+     "maxShield": 200,
+     "name": "Smelter",
+     "storage": {
+      "deuterium": 120
+     },
+     "storageCapacity": 120,
+     "systemId": "cluster-vela-0",
+     "turretDps": 0
+    }
+   ],
+   "systemsCharted": 16,
+   "transit": null,
+   "tuning": {},
+   "vaults": [
+    "core-3-p2"
+   ],
+   "warehouses": {
+    "cluster-vela-1": {
+     "deuterium": 1077,
+     "helion3": 1282
+    },
+    "core-0": {
+     "aetherite": 40,
+     "circuitry": 2,
+     "data_combat": 185,
+     "deuterium": 1691,
+     "heavy_frame": 2,
+     "helion3": 495,
+     "hive_core": 3,
+     "hull_frame": 1,
+     "relic": 27,
+     "silicate": 575
     }
    }
   },
@@ -47924,8 +50304,8 @@
   ],
   "stats": {
    "aegis armed": {
-    "cargoCapacity": 95,
-    "fuelPerLY": 4.2,
+    "cargoCapacity": 150,
+    "fuelPerLY": 4.62,
     "guns": [
      {
       "count": 2,
@@ -47957,16 +50337,16 @@
     "jumpRangeLY": 11,
     "magazine": 8,
     "maxFuel": 110,
-    "maxHull": 340,
+    "maxHull": 425,
     "maxShield": 95,
-    "maxSpeed": 195,
+    "maxSpeed": 234.19305,
     "miningRange": 130,
     "miningYieldPerSec": 0.65,
     "scanRangeLY": 11,
     "shieldDamage": 0.8,
     "shieldRegen": 9.425,
-    "totalAssetValue": 36086,
-    "turnRate": 3.8,
+    "totalAssetValue": 45408,
+    "turnRate": 4.6569,
     "weaponDps": 121.38,
     "weaponFireInterval": 1.2,
     "weaponRange": 380,
@@ -48204,8 +50584,8 @@
     "weaponType": "lance"
    },
    "kestrel armed": {
-    "cargoCapacity": 150,
-    "fuelPerLY": 3.57,
+    "cargoCapacity": 205,
+    "fuelPerLY": 3.927,
     "guns": [
      {
       "count": 1,
@@ -48237,16 +50617,16 @@
     "jumpRangeLY": 10.5,
     "magazine": 8,
     "maxFuel": 110,
-    "maxHull": 210,
+    "maxHull": 455,
     "maxShield": 95,
-    "maxSpeed": 165,
+    "maxSpeed": 181.98675,
     "miningRange": 130,
     "miningYieldPerSec": 0.975,
     "scanRangeLY": 11,
     "shieldDamage": 0.8,
     "shieldRegen": 6.825,
-    "totalAssetValue": 24163,
-    "turnRate": 3.1,
+    "totalAssetValue": 38088,
+    "turnRate": 3.495126,
     "weaponDps": 76.68,
     "weaponFireInterval": 1.2,
     "weaponRange": 380,
@@ -48484,8 +50864,8 @@
     "weaponType": "lance"
    },
    "meridian armed": {
-    "cargoCapacity": 135,
-    "fuelPerLY": 3.36,
+    "cargoCapacity": 190,
+    "fuelPerLY": 3.696,
     "guns": [
      {
       "count": 1,
@@ -48517,16 +50897,16 @@
     "jumpRangeLY": 13.9,
     "magazine": 8,
     "maxFuel": 110,
-    "maxHull": 290,
+    "maxHull": 555,
     "maxShield": 95,
-    "maxSpeed": 205,
+    "maxSpeed": 226.10475,
     "miningRange": 130,
     "miningYieldPerSec": 0.7475,
     "scanRangeLY": 14.9,
     "shieldDamage": 0.8,
     "shieldRegen": 8.125,
-    "totalAssetValue": 43382,
-    "turnRate": 3.6,
+    "totalAssetValue": 57307,
+    "turnRate": 4.058856,
     "weaponDps": 97.98,
     "weaponFireInterval": 1.2,
     "weaponRange": 380,
@@ -48764,8 +51144,8 @@
     "weaponType": "lance"
    },
    "vesper armed": {
-    "cargoCapacity": 60,
-    "fuelPerLY": 4.2,
+    "cargoCapacity": 115,
+    "fuelPerLY": 4.41,
     "guns": [
      {
       "count": 1,
@@ -48789,16 +51169,16 @@
     "jumpRangeLY": 10.5,
     "magazine": 8,
     "maxFuel": 110,
-    "maxHull": 120,
+    "maxHull": 150,
     "maxShield": 95,
-    "maxSpeed": 220,
+    "maxSpeed": 243.628,
     "miningRange": 130,
     "miningYieldPerSec": 0.65,
     "scanRangeLY": 12.6,
     "shieldDamage": 0.9,
     "shieldRegen": 6.5,
-    "totalAssetValue": 11570,
-    "turnRate": 4.5,
+    "totalAssetValue": 16530,
+    "turnRate": 5.085,
     "weaponDps": 70.5,
     "weaponFireInterval": 1.25,
     "weaponRange": 330,

@@ -3541,7 +3541,7 @@ export class VoidwrightApp {
       const fuelMissing = Math.max(0, stats.maxFuel - p.fuel);
       const fuelCost = Math.ceil(fuelMissing * FUEL_PRICE_PER_UNIT);
       const hullMissing = Math.max(0, stats.maxHull - p.hull);
-      const repairCost = Math.ceil(hullMissing * REPAIR_PRICE_PER_HP);
+      const repairCost = Math.ceil(hullMissing * Math.min(1, HULLS[p.hullId].maxHull / stats.maxHull) * REPAIR_PRICE_PER_HP - 1e-9);
       content.innerHTML = `
         <div class="vw-grid-2">
           <div class="vw-item-card">

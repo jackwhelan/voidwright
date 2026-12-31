@@ -56,9 +56,24 @@ export type ResourceId =
   | 'packed_weapon_t3'
   | 'packed_missiles_t3'
   | 'packed_aegis'
-  | 'packed_meridian';
+  | 'packed_meridian'
+  | 'packed_hold_t1'
+  | 'packed_armour_t1'
+  | 'packed_booster_t1'
+  | 'packed_thrusters_t1'
+  | 'packed_hold_t2'
+  | 'packed_armour_t2'
+  | 'packed_booster_t2'
+  | 'packed_thrusters_t2'
+  | 'packed_hold_t3'
+  | 'packed_armour_t3'
+  | 'packed_booster_t3'
+  | 'packed_thrusters_t3';
 
-export type SlotType = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
+/** The kinds that every ship has something of, if only a free one. */
+export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | 'weapon';
+
+export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters';
 
 export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian';
 
@@ -110,7 +125,7 @@ export interface HullDef {
   cargoCapacity: number;
   /** Slots for a weapon or mining lasers. */
   mounts: number;
-  /** Slots for fuel tanks. */
+  /** Slots for fuel tanks, cargo holds, armour, shield boosters and thrusters. */
   bays: number;
   miningSpeedMult: number;
   weaponDamageMult: number;
@@ -141,6 +156,13 @@ export interface ModuleDef {
   shieldMax?: number;
   shieldRegen?: number;
   hazardRating?: number;
+  /** Bay parts: what they add, and the shares of speed, turning and fuel they cost. */
+  cargoBonus?: number;
+  hullBonus?: number;
+  speedBonus?: number;
+  speedCost?: number;
+  turnCost?: number;
+  fuelCost?: number;
   miningYieldPerSec?: number;
   miningRange?: number;
   weaponType?: WeaponType;
@@ -599,7 +621,7 @@ export interface PlayerState {
   angle: number;
   hullId: HullId;
   ownedHulls: HullId[];
-  equipped: Record<SlotType, string>;
+  equipped: Record<StarterSlot, string>;
   ownedModules: string[];
   tuning: Partial<Record<TuningSlot, string>>;
   hull: number;
