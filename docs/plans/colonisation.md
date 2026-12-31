@@ -99,6 +99,8 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 
 **How step 3 was built:** as [planned](planets.md#how-the-ground-looks), in `src/client-view/art/ground.ts`, for today's maps. The far zoom, with one picture for each region, comes with the bigger maps of step 4. The high level's moving shadows are those of clouds.
 
+**Step 4 so far:** the NPC relays, and two slow loops of the server that bigger maps would have made worse. Hexes near a point are found without looking at the whole map, and the ground of a planet leaves memory 10 minutes after anyone looked at it. A server tick with 20,000 running colonies takes 5 ms at the 99th percentile (`BenchmarkColonies`). Still to come: sizes, regions, buildings on hexes, stages and borders. They need `MAP_VERSION` raised, so they belong in one release.
+
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
 ## What other plans must provide

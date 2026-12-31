@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -87,6 +88,7 @@ func oldWorld(tb testing.TB, pilots int) (*World, []*PlayerSession, *rand.Rand) 
 				Side: "sell", ResourceID: catalog.ResourceOrder[o], Price: 1e6, Quantity: 5, Remaining: 5, CreatedAtMs: time.Now().UnixMilli()})
 		}
 	}
+	w.PlaceNPCs()
 	return w, all, rng
 }
 
@@ -227,4 +229,38 @@ func BenchmarkLoad(b *testing.B) {
 			b.ReportMetric(time.Since(from).Seconds(), "save-backlog-s")
 		})
 	}
+}
+
+// BenchmarkColonies is one server tick with 20,000 running colonies, on 2,000 pilots who are all
+// online or have just left. It reports the time without sending anything.
+//
+//	go test ./internal/sim -run '^$' -bench Colonies -benchtime 200x
+func BenchmarkColonies(b *testing.B) {
+	w, err := NewWorld(42077, 20, nil)
+	if err != nil {
+		b.Fatal(err)
+	}
+	near := slices.Clone(w.starList)
+	slices.SortFunc(near, func(x, y catalog.StarSystemDef) int { return cmp.Compare(x.DistanceLY, y.DistanceLY) })
+	for i := range 2000 {
+		id := fmt.Sprintf("p%d", i)
+		if _, err := w.RegisterNewPlayer(id, id); err != nil {
+			b.Fatal(err)
+		}
+		for c := range 10 {
+			addColony(b, w, id, near[(i*7+c)%2000].ID)
+		}
+	}
+	took := make([]float64, 0, b.N)
+	b.ResetTimer()
+	for range b.N {
+		at := time.Now()
+		w.Step(0.05)
+		took = append(took, float64(time.Since(at).Microseconds())/1000)
+	}
+	b.StopTimer()
+	slices.Sort(took)
+	b.ReportMetric(took[len(took)/2], "p50-ms")
+	b.ReportMetric(took[len(took)*99/100], "p99-ms")
+	b.ReportMetric(took[len(took)-1], "max-ms")
 }

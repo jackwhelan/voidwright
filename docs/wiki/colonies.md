@@ -39,7 +39,7 @@ You need all of these:
 
 - An outpost on the planet
 - **Closed-Loop Colony Domes** research
-- A system in the Core, or one with a [jump relay](stations.md#jump-relays) you can use that is joined to Cradle Prime, directly or through other relays
+- A system in the Core, or one with a [jump relay](stations.md#jump-relays) you can use that is joined to Cradle Prime, directly or through other relays. Some near the Core have [one from the start](travel.md#relays-that-are-already-there)
 - A buildable hex that your [rover](planets.md) has explored
 - At least 6 hexes to the nearest colony, yours or anyone else's
 

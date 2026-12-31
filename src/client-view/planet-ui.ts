@@ -77,6 +77,7 @@ export class PlanetScreen {
   private dragged = false;
   private drawnAt = 0;
   private wasLand = false;
+  private planned: { tiles: string; from: number; to: number; way: ReturnType<typeof findPath> } | null = null;
   private readonly ground: Ground;
 
   constructor(
@@ -198,7 +199,11 @@ export class PlanetScreen {
   }
 
   private plan(v: SurfaceView, from: number, to: number) {
-    return findPath(v.width, v.height, from, to, (h) => ground(v.tiles[h]).cost);
+    // Asked for in every drawn frame, so the last answer is kept.
+    if (this.planned?.tiles !== v.tiles || this.planned.from !== from || this.planned.to !== to) {
+      this.planned = { tiles: v.tiles, from, to, way: findPath(v.width, v.height, from, to, (h) => ground(v.tiles[h]).cost) };
+    }
+    return this.planned.way;
   }
 
   private act(what: string): void {
@@ -229,7 +234,7 @@ export class PlanetScreen {
         const to = act === 'home' ? e?.landing : this.selected;
         const plan = v && e && to !== undefined ? this.plan(v, e.hex, to) : null;
         if (!plan || !e) break;
-        this.route = plan.path;
+        this.route = [...plan.path];
         this.expected = e.hex;
         this.selected = -1;
         this.drive(e);

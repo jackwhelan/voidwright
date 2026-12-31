@@ -197,6 +197,7 @@ func Simulate(opts SimulateOptions) (*SimulateResult, error) {
 	w.simulated = true
 	// Nobody in a simulation goes past the Deep Void, and looking through the whole galaxy is slow.
 	w.starList = slices.DeleteFunc(slices.Clone(w.starList), func(st catalog.StarSystemDef) bool { return st.DistanceLY > catalog.Rules.Galaxy.OuterLY })
+	w.PlaceNPCs()
 	s := &simulation{w: w, ledger: ledger, opts: opts, refilled: map[string]int{}, rng: rand.New(rand.NewSource(int64(opts.Seed) + int64(opts.Run)))}
 	w.now = func() time.Time { return time.Unix(int64(s.now), 0) }
 	for i := range opts.Players {
@@ -981,17 +982,17 @@ func (s *simulation) settle(b *simPlayer, op *catalog.OutpostState) bool {
 		}
 	}
 	s.do(b, "SURVEY_PLANET", map[string]any{"planetId": op.PlanetID})
-	d := s.w.planetLocked(op.PlanetID)
+	ground := s.w.surfaceLocked(s.w.planetLocked(op.PlanetID))
 	for range 6 { // a few landings before giving up on a crowded planet
-		hex := s.rng.Intn(len(d.surface.Terrain))
+		hex := s.rng.Intn(len(ground.Terrain))
 		if !s.do(b, "START_EXPEDITION", map[string]any{"planetId": op.PlanetID, "hex": hex}) {
 			continue
 		}
 		b.spend(simExpeditionSec)
 		s.do(b, "END_EXPEDITION", nil)
 		best, value := -1, 0
-		for _, h := range planet.Within(hex, 1, d.surface.Width, d.surface.Height) {
-			if out, growth := planet.GroundBonus(d.surface, h); out+growth > value {
+		for _, h := range planet.Within(hex, 1, ground.Width, ground.Height) {
+			if out, growth := planet.GroundBonus(ground, h); out+growth > value {
 				best, value = h, out+growth
 			}
 		}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listStars, planRoute, relayRoad, tankRunsShort, toggleStop } from '../src/client-view/starmap';
+import { shownRelayLinks, listStars, planRoute, relayRoad, tankRunsShort, toggleStop } from '../src/client-view/starmap';
 import { hydrateWireSnapshot } from '../src/client-view/transport';
 import { isRelayLinked } from '../src/sim-core/empire';
 import { generateGalaxy, starById, starList, starsNear } from '../src/sim-core/galaxy';
@@ -211,5 +211,18 @@ describe('the map', () => {
     expect(assessJumpFromSnapshot(at({ allCharted: true }), far).canJump).toBe(false);
     expect(assessJumpFromSnapshot(at({ instantJump: true }), far).canJump).toBe(false);
     expect(assessJumpFromSnapshot(at({ allCharted: true, instantJump: true }), far)).toMatchObject({ canJump: true, fuelCost: 0, durationSec: 0 });
+  });
+});
+
+describe('relay lines on the map', () => {
+  const link = (a: string, b: string, distanceLY: number) => ({ fromSystemId: a, toSystemId: b, distanceLY });
+  const relayLinks = [link('a', 'b', 5), link('b', 'c', 6), link('a', 'c', 9), link('c', 'x', 2)];
+  it('join all charted relays with as few lines as possible', () => {
+    const shown = shownRelayLinks({ relayLinks, chartedSystemIds: new Set(['a', 'b', 'c']) }, null);
+    expect(shown.map((l) => l.distanceLY)).toEqual([5, 6]);
+  });
+  it('show every link of the chosen system', () => {
+    const shown = shownRelayLinks({ relayLinks, chartedSystemIds: new Set(['a', 'b', 'c']) }, 'c');
+    expect(shown.map((l) => l.distanceLY)).toEqual([5, 6, 9]);
   });
 });

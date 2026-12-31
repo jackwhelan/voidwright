@@ -3,8 +3,10 @@ package sim
 import (
 	"encoding/json"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -34,15 +36,15 @@ func orbitPlanet(w *World, ps *PlayerSession, id string) {
 func TestSecretHidesTheGround(t *testing.T) {
 	w := newContractWorld(t)
 	const id = "core-0-p0"
-	public := w.planetLocked(id).surface.Terrain
+	public := w.surfaceLocked(w.planetLocked(id)).Terrain
 	w.SetSurfaceSecret("one")
-	first := w.planetLocked(id).surface.Terrain
+	first := w.surfaceLocked(w.planetLocked(id)).Terrain
 	w.SetSurfaceSecret("two")
-	if second := w.planetLocked(id).surface.Terrain; first == public || first == second {
+	if second := w.surfaceLocked(w.planetLocked(id)).Terrain; first == public || first == second {
 		t.Fatal("the ground must depend on the secret")
 	}
 	w.SetSurfaceSecret("one")
-	if w.planetLocked(id).surface.Terrain != first {
+	if w.surfaceLocked(w.planetLocked(id)).Terrain != first {
 		t.Fatal("the same secret must give the same ground")
 	}
 
@@ -75,8 +77,8 @@ func TestSettlementsShareAPlanet(t *testing.T) {
 	const id = "core-0-p0"
 	d := w.planetLocked(id)
 	buildable := func(ok func(hex int) bool) int {
-		for h := range len(d.surface.Terrain) {
-			if catalog.TerrainByChar[d.surface.Terrain[h]].Buildable && h != d.surface.VaultHex && ok(h) {
+		for h := range len(w.surfaceLocked(d).Terrain) {
+			if catalog.TerrainByChar[w.surfaceLocked(d).Terrain[h]].Buildable && h != w.surfaceLocked(d).VaultHex && ok(h) {
 				return h
 			}
 		}
@@ -89,15 +91,15 @@ func TestSettlementsShareAPlanet(t *testing.T) {
 		ps.UnlockedResearch = append(ps.UnlockedResearch, catalog.ResearchOutpostAutomation, catalog.ResearchColonyHabitats)
 		orbitPlanet(w, ps, id)
 		must(t, w, who, map[string]any{"type": "DEPLOY_OUTPOST", "planetId": id})
-		w.groundLocked(ps, id, true).Record.Known = strings.Repeat("O", len(d.surface.Terrain)) // everything
+		w.groundLocked(ps, id, true).Record.Known = strings.Repeat("O", len(w.surfaceLocked(d).Terrain)) // everything
 	}
 	least := catalog.Planets.Settlement.MinDistance
 	first := buildable(func(int) bool { return true })
 	near := buildable(func(h int) bool {
-		n := planet.Distance(first, h, d.surface.Width, true)
+		n := planet.Distance(first, h, w.surfaceLocked(d).Width, true)
 		return n > 0 && n < least
 	})
-	far := buildable(func(h int) bool { return planet.Distance(first, h, d.surface.Width, true) >= least })
+	far := buildable(func(h int) bool { return planet.Distance(first, h, w.surfaceLocked(d).Width, true) >= least })
 	found := func(who string, hex int) *CmdError {
 		return try(w, who, map[string]any{"type": "FOUND_SETTLEMENT", "outpostId": w.players[who].Outposts[0].ID, "hex": hex})
 	}
@@ -123,7 +125,7 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 	id := ""
 	for _, st := range w.starList {
 		for _, p := range w.ensureSystem(st.ID).State.Planets {
-			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && d.surface.VaultHex >= 0 && id == "" {
+			if d := w.planetLocked(p.ID); st.Security == catalog.SecurityDeepVoid && w.surfaceLocked(d).VaultHex >= 0 && id == "" {
 				id = p.ID
 			}
 		}
@@ -134,7 +136,7 @@ func TestVaultIsEmptiedForEveryone(t *testing.T) {
 		orbitPlanet(w, ps, id)
 		must(t, w, who, map[string]any{"type": "SURVEY_PLANET", "planetId": id})
 		vault := "vault"
-		ps.Expedition = &catalog.Expedition{PlanetID: id, Landing: d.surface.VaultHex, Hex: d.surface.VaultHex, Power: 20, MaxPower: 30,
+		ps.Expedition = &catalog.Expedition{PlanetID: id, Landing: w.surfaceLocked(d).VaultHex, Hex: w.surfaceLocked(d).VaultHex, Power: 20, MaxPower: 30,
 			Hull: 3, Haul: map[catalog.ResourceID]int{}, Site: &vault}
 		must(t, w, who, map[string]any{"type": "RESOLVE_SITE", "choice": 0})
 		v := ps.Expedition.Vault // put the rover beside the core
@@ -199,4 +201,26 @@ func TestBadPlanetCommandsAreRefused(t *testing.T) {
 		}
 	}
 	must(t, w, "worker", map[string]any{"type": "VIEW_PLANET", "planetId": "no-such-planet"})
+}
+
+// The ground of a planet leaves memory when nobody looks at it, and comes back the same.
+func TestUnseenGroundIsDropped(t *testing.T) {
+	w := marketWorld(t)
+	now := time.Now()
+	w.now = func() time.Time { return now }
+	d := w.planetLocked(w.ensureSystem("core-0").State.Planets[0].ID)
+	first := *w.surfaceLocked(d)
+	sites := w.sitesLocked(d, 5)
+	w.dropGroundLocked()
+	if d.surface == nil {
+		t.Fatal("dropped too early")
+	}
+	now = now.Add(groundKept + time.Second)
+	w.dropGroundLocked()
+	if d.surface != nil || d.sites != nil {
+		t.Fatal("still in memory")
+	}
+	if !reflect.DeepEqual(first, *w.surfaceLocked(d)) || !reflect.DeepEqual(sites, w.sitesLocked(d, 5)) {
+		t.Fatal("came back different")
+	}
 }
