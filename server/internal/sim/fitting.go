@@ -90,9 +90,59 @@ func loadShips(p *catalog.PlayerState) {
 	})
 	// A ship of a chassis this version does not know, from a newer one, stays parked until it does.
 	if ship := p.Flown(); ship == nil || catalog.Hulls[ship.Chassis].MaxHull == 0 {
-		p.ShipID = p.ShipOf(catalog.HullVesper).ID
+		vesper := p.ShipOf(catalog.HullVesper)
+		if ship != nil {
+			stowPolicy(p, ship)
+			takePolicy(p, vesper)
+		}
+		p.ShipID = vesper.ID
+	}
+	if p.ClaimWaits == nil {
+		p.ClaimWaits = map[catalog.HullID]float64{}
+		assignPolicy(p)
 	}
 	syncOwned(p)
+}
+
+// assignPolicy is for saves in which a pilot had one policy for all ships. It goes to the ship worth closest to
+// what was insured, or to the dearest if the policy is so old that it gives back the whole ship.
+func assignPolicy(p *catalog.PlayerState) {
+	if p.InsuranceTier == "" || p.InsuranceTier == catalog.InsuranceNone {
+		return
+	}
+	misses := func(s *catalog.Ship) int64 {
+		if p.InsuredFor == 0 {
+			return -s.Value()
+		}
+		return max(s.Value()-p.InsuredFor, p.InsuredFor-s.Value())
+	}
+	flown := p.Flown()
+	best := flown
+	for i := range p.Ships {
+		if s := &p.Ships[i]; catalog.Hulls[s.Chassis].MaxHull > 0 && misses(s) < misses(best) {
+			best = s
+		}
+	}
+	if best != flown {
+		stowPolicy(p, best)
+		p.InsuranceTier, p.InsuredFor = catalog.InsuranceNone, 0
+	}
+}
+
+// stowPolicy leaves the policy of the flown ship with that ship while it is parked, and takePolicy gets it back.
+func stowPolicy(p *catalog.PlayerState, s *catalog.Ship) {
+	s.InsuranceTier, s.InsuredFor = p.InsuranceTier, p.InsuredFor
+	if s.InsuranceTier == catalog.InsuranceNone {
+		s.InsuranceTier = ""
+	}
+}
+
+func takePolicy(p *catalog.PlayerState, s *catalog.Ship) {
+	p.InsuranceTier, p.InsuredFor = s.InsuranceTier, s.InsuredFor
+	if p.InsuranceTier == "" {
+		p.InsuranceTier = catalog.InsuranceNone
+	}
+	s.InsuranceTier, s.InsuredFor = "", 0
 }
 
 // resized gives a ship as many places as its chassis has. Parts without a place become spares.
@@ -148,6 +198,7 @@ func shipsFromModules(p *catalog.PlayerState) {
 func syncOwned(p *catalog.PlayerState) {
 	ship := p.Flown()
 	p.HullID, p.OwnedHulls = ship.Chassis, []catalog.HullID{}
+	p.ClaimWaitSec = p.ClaimWaits[ship.Chassis]
 	owned := map[string]bool{}
 	for id, n := range p.Parts {
 		owned[id] = n > 0
@@ -315,6 +366,7 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 	p := &ps.Player
 	was, flown, tuning := w.computeStats(ps), p.ShipID, maps.Clone(p.Tuning)
 	ships, parts := slices.Clone(p.Ships), maps.Clone(p.Parts)
+	tier, insured := p.InsuranceTier, p.InsuredFor
 	for i := range ships {
 		s := &ships[i]
 		s.Core, s.Mounts, s.Bays, s.Tuning = maps.Clone(s.Core), slices.Clone(s.Mounts), slices.Clone(s.Bays), maps.Clone(s.Tuning)
@@ -323,6 +375,7 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 	now := w.computeStats(ps)
 	if hold := now.CargoCapacity; modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 && (hold < was.CargoCapacity || p.ShipID != flown) {
 		p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
+		p.InsuranceTier, p.InsuredFor = tier, insured
 		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", hold)}
 	}
 	syncOwned(p)
@@ -333,7 +386,7 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 	return nil
 }
 
-// boardShipLocked moves the pilot into another ship. Each ship keeps its own damage. With bring, the parts and
+// boardShipLocked moves the pilot into another ship. Each ship keeps its own damage and insurance. With bring, the parts and
 // tuning come along, what was on the other ship is taken off, and what finds no place becomes a spare.
 func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError {
 	p := &ps.Player
@@ -356,6 +409,8 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		if tuning == nil {
 			tuning = map[string]string{}
 		}
+		stowPolicy(p, from)
+		takePolicy(p, to)
 		p.ShipID, p.Tuning = to.ID, tuning
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
 	}); err != nil {

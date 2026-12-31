@@ -1,4 +1,4 @@
-import { CRATES, HULL_LIST, HULLS, MODULES } from '../sim-core/catalog';
+import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
@@ -475,6 +475,9 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
     const flying = ship.id === p.shipId;
     const hull = flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
+    const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
+    const policy = INSURANCE_POLICIES[tier];
+    const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
     return `
       <div class="vw-item-card ${flying ? 'equipped' : ''}">
         <div>
@@ -483,6 +486,7 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
             <div>
               <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(shipName(p, ship))}</span><span class="vw-mono-dim">${Math.round(hull * 100)}% hull</span></div>
               <p class="vw-item-desc">${parts.length > 0 ? escapeHtml(parts.join(', ')) : 'Only its basic parts'}</p>
+              ${policy?.premiumRate > 0 ? `<p class="vw-item-desc">Insured: ${escapeHtml(policy.name)}</p>` : worthless ? '' : '<p class="vw-item-desc">Not insured</p>'}
             </div>
           </div>
         </div>
@@ -522,7 +526,7 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
   });
   return `
     <div class="vw-section-label" style="margin-top:12px">YOUR SHIPS (${p.ships.length} OF ${RULES.fitting.maxShips})</div>
-    <p class="vw-muted-note">Each ship keeps its own parts, tuning and damage. If you bring your parts, what is on the other ship becomes spare.</p>
+    <p class="vw-muted-note">Each ship keeps its own parts, tuning, damage and insurance. If you bring your parts, what is on the other ship becomes spare.</p>
     <div class="vw-grid-2" data-testid="hangar">${own.join('')}</div>
     <div class="vw-section-label" style="margin-top:12px">GET A SHIP</div>
     <p class="vw-muted-note">You board your first ship of a kind at once, with your parts. Another waits in your hangar.</p>

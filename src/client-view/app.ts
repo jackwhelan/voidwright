@@ -3602,8 +3602,8 @@ export class VoidwrightApp {
         ? ` Yours pays <strong>${insurancePayout(insuredFor, snap.stats.totalAssetValue).toLocaleString()} cr</strong>.`
         : ' Yours is from before the change, and gives back the whole ship once.';
     }
-    const wait = claimWaitSec > 0 ? ` <span class="text-danger">After your last claim, it pays again in ${Math.ceil(claimWaitSec / 3600)} h.</span>` : '';
-    return `If you lose your ship, a policy pays ${share}% of its value in credits, once. Ship value is that of the goods it is made of.${now}${wait}`;
+    const wait = claimWaitSec > 0 ? ` <span class="text-danger">It paid for a ${HULLS[snap.player.hullId].name} already. For the next ${Math.ceil(claimWaitSec / 3600)} h, losing another only gives back what its policy cost.</span>` : '';
+    return `Each ship has its own policy. This one is for the ${HULLS[snap.player.hullId].name} you fly. If you lose it, the policy pays ${share}% of its value in credits. Ship value is that of the goods it is made of.${now}${wait}`;
   }
 
   /** Shows how to make a module or hull that no shop sells. */

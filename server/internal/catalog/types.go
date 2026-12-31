@@ -688,9 +688,9 @@ type PlayerState struct {
 	Missiles         float64            `json:"missiles"`   // left in the rack, in part while one is rebuilt
 	HitDelay         float64            `json:"hitDelay"`   // shields recharge slowly until it runs out
 	MiningRemainder  float64            `json:"miningRemainder"`
-	InsuranceTier    InsuranceTierID    `json:"insuranceTier"`
-	InsuredFor       int64              `json:"insuredFor"`   // ship value when it was insured; 0 for a policy from before payouts in credits
-	ClaimWaitSec     float64            `json:"claimWaitSec"` // until insurance pays again
+	InsuranceTier    InsuranceTierID    `json:"insuranceTier"` // of the ship being flown
+	InsuredFor       int64              `json:"insuredFor"`    // ship value when it was insured; 0 for a policy from before payouts in credits
+	ClaimWaitSec     float64            `json:"claimWaitSec"`  // until insurance pays again for a ship like the one being flown
 	JumpSpool        *JumpSpoolState    `json:"jumpSpool"`
 	JumpTransit      *JumpTransitState  `json:"jumpTransit"`
 	EmergenceFlash   float64            `json:"emergenceFlash"`
@@ -700,6 +700,8 @@ type PlayerState struct {
 	AmbushIn         float64            `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
 
 	Builds []Build `json:"builds"` // layouts the pilot saved
+
+	ClaimWaits map[HullID]float64 `json:"claimWaits"` // seconds until insurance pays again, by chassis; nil in saves with one policy for all ships
 
 	// Worked out from the ships and spares, for clients from before ships had slots, and to load
 	// saves from then. Equipped names the starter module where nothing is fitted.
@@ -720,6 +722,9 @@ type Ship struct {
 	// Only while parked. The pilot has those of the ship being flown.
 	Tuning map[string]string `json:"tuning,omitempty"`
 	Damage float64           `json:"damage,omitempty"` // share of the hull that is missing
+	// Its policy, empty if it has none.
+	InsuranceTier InsuranceTierID `json:"insuranceTier,omitempty"`
+	InsuredFor    int64           `json:"insuredFor,omitempty"`
 }
 
 // Build is a layout for a chassis under a name, unique for that chassis. It holds no parts, only which ones go where.
