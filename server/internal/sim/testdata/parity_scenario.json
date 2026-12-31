@@ -487,6 +487,12 @@
     {"do": "command", "command": {"type": "BUY_HULL", "hullId": "kestrel"}},
     {"do": "goto", "systemId": "cluster-vela-0", "stationId": null},
     {"do": "loseShip"},
-    {"do": "check", "name": "insurance pays again"}
+    {"do": "check", "name": "insurance pays again"},
+    {"do": "goto", "systemId": "core-0", "stationId": "station-cradle-exchange"},
+    {"do": "command", "command": {"type": "FIT_LAYOUT", "shipId": 1, "mounts": ["mining_t3", ""], "bays": ["", ""], "buy": true}, "refused": true},
+    {"do": "command", "command": {"type": "FIT_LAYOUT", "shipId": 1, "mounts": ["mining_t2", "lance_t1"], "bays": ["tank_t2", "tank_t2"], "buy": true}},
+    {"do": "check", "name": "a whole layout bought"},
+    {"do": "command", "command": {"type": "FIT_LAYOUT", "shipId": 1, "mounts": ["lance_t1", ""], "bays": ["tank_t2", ""]}},
+    {"do": "check", "name": "a whole layout changed"}
   ]
 }

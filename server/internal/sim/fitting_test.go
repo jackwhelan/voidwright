@@ -91,6 +91,56 @@ func TestSpareSlotsTakeTanksAndLasers(t *testing.T) {
 	refuse(t, w, "worker", `{"type":"FIT_PART","shipId":2,"slot":"bay","index":0,"partId":"tank_t2"}`)
 }
 
+func TestAWholeLayoutIsFittedAtOnceOrNotAtAll(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"tank_t2"}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"weapon_t2"}`)
+	do(t, w, "worker", `{"type":"BUY_MODULE","moduleId":"shield_t2"}`)
+	do(t, w, "worker", `{"type":"BUY_HULL","hullId":"kestrel","another":true}`)
+	p.Parts["mining_t2"] = 1
+	p.Fuel = 240
+	before, _ := json.Marshal(p)
+	credits := p.Credits
+
+	for _, cmd := range []string{
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t2","mining_t2"],"bays":["",""]}`,                      // one is missing
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t3",""],"bays":["",""],"buy":true}`,                    // not sold
+		`{"type":"FIT_LAYOUT","shipId":1,"core":{"drive":"drive_t4"},"mounts":["",""],"bays":["",""],"buy":true}`, // only from another
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["weapon_t2","lance_t1"],"bays":["",""],"buy":true}`,            // two weapons
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["tank_t2",""],"bays":["",""]}`,
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["","",""],"bays":["",""]}`,
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["nonsense",""],"bays":["",""]}`,
+		`{"type":"FIT_LAYOUT","shipId":1,"core":{"engine":"drive_t2"},"mounts":["",""],"bays":["",""]}`,
+		`{"type":"FIT_LAYOUT","shipId":7,"mounts":["",""],"bays":["",""]}`,
+	} {
+		refuse(t, w, "worker", cmd)
+	}
+	if after, _ := json.Marshal(p); string(after) != string(before) {
+		t.Fatal("a refused layout changed something")
+	}
+
+	// The tank and the gun change places without losing fuel, the spare laser goes in, and a second tank is bought.
+	do(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":1,"core":{"shield":"shield_t2"},"mounts":["mining_t2","weapon_t2"],"bays":["tank_t2","tank_t2"],"buy":true}`)
+	ship := p.Flown()
+	if !slices.Equal(ship.Mounts, []string{"mining_t2", "weapon_t2"}) || !slices.Equal(ship.Bays, []string{"tank_t2", "tank_t2"}) || ship.Core["shield"] != "shield_t2" {
+		t.Fatalf("fitted %+v", ship)
+	}
+	if spent := credits - p.Credits; spent != catalog.Modules["tank_t2"].Cost || p.Fuel != 240 || len(p.Parts) != 0 {
+		t.Fatalf("spent %d, %.0f fuel, spares %v", spent, p.Fuel, p.Parts)
+	}
+	// Another ship can take parts from this one. What it does not name is taken off.
+	do(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":2,"mounts":["mining_t2","",""],"bays":["tank_t2","","","",""]}`)
+	do(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":1,"mounts":["","weapon_t2"],"bays":["",""]}`)
+	if count(p, "tank_t2") != 2 || count(p, "mining_t2") != 1 || p.Parts["shield_t2"] != 1 || p.Parts["tank_t2"] != 1 {
+		t.Fatalf("parts were made or lost: %v, spares %v", p.Ships, p.Parts)
+	}
+	p.Credits = 100
+	refuse(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t2","mining_t2"],"bays":["",""],"buy":true}`)
+	p.DockedStationID = nil
+	refuse(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":1,"mounts":["",""],"bays":["",""]}`)
+}
+
 func TestShipsKeepTheirPartsTuningAndDamage(t *testing.T) {
 	w, ps := docked(t)
 	p := &ps.Player
