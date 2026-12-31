@@ -368,6 +368,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	op.Hex = &hex
 	op.SiteOutput, op.SiteGrowth = planet.GroundBonus(g.Surface, hex)
 	if !moving {
+		op.Founded = nextFounding(ps)
 		op.Tier = catalog.OutpostTierColony
 		op.HabitatLevel = max(1, op.HabitatLevel)
 		op.Population = math.Max(catalog.Rules.Colony.StartPopulation, op.Population)

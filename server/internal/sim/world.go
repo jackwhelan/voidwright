@@ -50,6 +50,7 @@ type PlayerSession struct {
 	FleetUnpaid       bool
 	HoldingsAccum     float64 // seconds since colonies and outposts were last paid for
 	HoldingsUnpaid    bool
+	holdingsWarned    time.Time
 	relays            *relayWeb // with private relays of their own
 	OfflineSec        float64   // time away; production stops after Rules.Player.OfflineHours
 	Connections       int       // open sockets
@@ -1282,15 +1283,15 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
 	}
-	colonies, outposts := 0, 0
+	outposts := 0
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		d := w.planetLocked(op.PlanetID)
 		free, share := false, 1.0
 		if op.Tier == catalog.OutpostTierColony {
-			colonies++
-			free = colonies <= c.FreeCount
-			if colonies > c.FullOreCount {
+			place := colonyPlace(ps, i)
+			free = place < c.FreeCount
+			if place >= c.FullOreCount {
 				share = 0.5
 			}
 		} else {

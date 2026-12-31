@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
@@ -32,6 +33,28 @@ func countColonies(ps *PlayerSession) (n int) {
 	return n
 }
 
+// colonyPlace is a colony's place in line, counted from 0, by when it was founded. An outpost has the
+// place it would get. Colonies from before that was noted come first.
+func colonyPlace(ps *PlayerSession, at int) (place int) {
+	me := &ps.Outposts[at]
+	for i := range ps.Outposts {
+		if op := &ps.Outposts[i]; op.Tier == catalog.OutpostTierColony && (me.Tier != catalog.OutpostTierColony ||
+			op.Founded < me.Founded || op.Founded == me.Founded && i < at) {
+			place++
+		}
+	}
+	return place
+}
+
+// nextFounding is the number the next colony gets.
+func nextFounding(ps *PlayerSession) int {
+	last := 0
+	for i := range ps.Outposts {
+		last = max(last, ps.Outposts[i].Founded)
+	}
+	return last + 1
+}
+
 func (w *World) foundingCostLocked(ps *PlayerSession, op *catalog.OutpostState) int64 {
 	return catalog.SettlementCost(op.BuildPercent, ps.effect("buildCost"), countColonies(ps), w.stars[op.SystemID].DistanceLY)
 }
@@ -42,7 +65,7 @@ func (w *World) holdingCostsLocked(ps *PlayerSession) catalog.HoldingCosts {
 	colonies, outposts := 0, 0
 	for i := range ps.Outposts {
 		if op := &ps.Outposts[i]; op.Tier == catalog.OutpostTierColony {
-			out.Administration += administration(colonies) * share * distanceFactor(w.stars[op.SystemID])
+			out.Administration += administration(colonyPlace(ps, i)) * share * distanceFactor(w.stars[op.SystemID])
 			colonies++
 		} else {
 			outposts++
@@ -68,7 +91,9 @@ func (w *World) payHoldingsLocked(ps *PlayerSession, dt float64) bool {
 	}
 	fee := int64(math.Round(perHour * interval / 3600))
 	if ps.Player.Credits < fee {
-		if !ps.HoldingsUnpaid {
+		// Small earnings can pay for ten minutes at a time, so say it once an hour at most.
+		if now := w.now(); !ps.HoldingsUnpaid && now.Sub(ps.holdingsWarned) >= time.Hour {
+			ps.holdingsWarned = now
 			w.pushEvent(ps, "warn", fmt.Sprintf("You cannot pay %d cr for your colonies and outposts. Those beyond your first two of each have stopped.", fee))
 		}
 		ps.HoldingsAccum, ps.HoldingsUnpaid = interval, true

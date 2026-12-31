@@ -802,8 +802,9 @@ type OutpostState struct {
 	Hex                   *int               `json:"hex,omitempty"` // where a colony was founded
 	SiteOutput            int                `json:"siteOutput"`    // percent, from the ground inside its borders
 	SiteGrowth            int                `json:"siteGrowth"`
-	Morale                float64            `json:"morale"`       // 0..100
-	BoostPercent          int                `json:"boostPercent"` // a temporary change in output
+	Founded               int                `json:"founded,omitempty"` // when it became a colony, among those of its owner
+	Morale                float64            `json:"morale"`            // 0..100
+	BoostPercent          int                `json:"boostPercent"`      // a temporary change in output
 	BoostSec              float64            `json:"boostSec"`
 	EventCount            int                `json:"eventCount"`
 	NextEventSec          float64            `json:"nextEventSec"`

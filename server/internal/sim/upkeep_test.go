@@ -55,6 +55,29 @@ func TestAdministration(t *testing.T) {
 	}
 }
 
+// The place in line goes by when a colony was founded, not by when its outpost was built.
+func TestColoniesKeepTheirPlace(t *testing.T) {
+	w, ps := holder(t, 3, 1)
+	for i, founded := range []int{0, 0, 2, 1} { // the first two are from before it was noted
+		ps.Outposts[i].Founded = founded
+	}
+	if place := colonyPlace(ps, 3); place != 3 {
+		t.Errorf("a new colony would have place %d", place)
+	}
+	ps.Outposts[3].Tier = catalog.OutpostTierColony
+	for i, want := range []int{0, 1, 3, 2} {
+		if got := colonyPlace(ps, i); got != want {
+			t.Errorf("colony %d has place %d, want %d", i, got, want)
+		}
+	}
+	if n := nextFounding(ps); n != 3 {
+		t.Errorf("the next is number %d", n)
+	}
+	if got := w.holdingCostsLocked(ps).Administration; got != 90 {
+		t.Errorf("four colonies cost %v", got)
+	}
+}
+
 // Those that cost nothing work on, and what is unpaid is no debt.
 func TestUnpaidHoldingsStop(t *testing.T) {
 	w, ps := holder(t, 3, 3)

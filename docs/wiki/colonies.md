@@ -77,9 +77,9 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 - **From the seventh on, a colony digs half as much ore.** Its taxes are not halved.
 - Administration also rises and falls with what the [exchange](trading.md) is paying everyone. Cryo-Catalytic Refining and Precursor Slipstream Matrix each take 15% off.
 - Administration and [outpost](#outposts) upkeep are taken every 10 minutes while you play, and for 8 hours after. **Empire → Outposts** shows what yours cost.
-- **If you can't pay**, your first two colonies and first two outposts work on. The others stop until you can. You never go into debt, and nothing is lost.
+- **If you can't pay**, the two colonies you founded first and your first two outposts work on. The others stop until you can. You never go into debt, and nothing is lost.
 
-**Land near Cradle is kept for new pilots.** You can found 1 colony in the Core and Frontier together, and 2 within 60 LY of Cradle. Further out there is no limit.
+**Land near Cradle is kept for new pilots.** You can found 1 colony in the Core and Frontier together, and 2 within 60 LY of Cradle. Further out you can have as many as you like, up to 100 in all.
 
 ## Running a colony
 
