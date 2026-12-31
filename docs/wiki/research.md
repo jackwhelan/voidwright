@@ -1,6 +1,6 @@
 # Research
 
-Open **Empire → Tech**. There are 32 projects in 6 branches. You can finish all of them.
+Open **Empire → Tech**. There are 35 projects in 6 branches. You can finish all of them.
 
 ## How it works
 
@@ -54,6 +54,7 @@ See [where to find each kind of data](mining.md#research-data).
 |---|---|---|---|---|
 | **Signal Triangulation** | 1 | +15% ping range, and pings name 8 relic signals instead of 3 | 20 Survey | – |
 | **Survey Probes** | 2 | 2 more close scans per planet, from anywhere in the system | 60 Survey | Signal Triangulation |
+| **Expedition Rovers** | 3 | For [crews](crew.md): 4 more lander slots, 2 more crew, and a third camp | 160 Survey | Survey Probes |
 | **Quiet Running** | 2 | Drones notice you at 30% shorter range | 40 Survey, 20 Combat | Signal Triangulation |
 | **Precursor Slipstream Matrix** | 4 | +20% jump range, +25% mining speed, 4 more AI ships, 15% less administration | 340 Survey, 60 Precursor, 1 relic | Survey Probes, Quiet Running |
 
@@ -73,7 +74,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Automated Extraction Rigs** | 1 | Planetary Outposts | 10 Industrial, 10 Survey | – |
 | **Surface Engineering** | 1 | Outpost upgrades, colony buildings and new colonies cost 15% less | 20 Survey | – |
 | **Closed-Loop Colony Domes** | 2 | Colonies on explored ground, and 2 more AI ships | 40 Survey, 20 Industrial | Automated Extraction Rigs, Component Assembly |
-| **Hostile Environment Suits** | 2 | Radiation and storms cost rovers half as much power | 60 Survey | Surface Engineering |
+| **Hostile Environment Suits** | 2 | Radiation and storms cost rovers and crews half as much power | 60 Survey | Surface Engineering |
 | **Extreme Habitats** | 3 | [Towns](colonies.md#growing-up) on planets with 1.8 g or more, and on Volcanic Worlds | 120 Survey, 40 Industrial | Closed-Loop Colony Domes, Hostile Environment Suits |
 | **Colony Specialisation** | 3 | [Tycoons and Caretakers](colonies.md#governors) to run your colonies | 80 Survey, 80 Industrial | Closed-Loop Colony Domes |
 
@@ -92,7 +93,7 @@ See [where to find each kind of data](mining.md#research-data).
 |---|---|
 | Mining | Deposit Analysis, then Autonomous Fleet Cores |
 | Building an empire | Automated Extraction Rigs and Component Assembly, then Closed-Loop Colony Domes |
-| Exploring | Signal Triangulation, then Survey Probes |
+| Exploring | Signal Triangulation, then Survey Probes and Expedition Rovers |
 | Fighting | Target Analysis and Point Defence, then Damage Types |
 | Making things | Basic Refining, then Component Assembly |
 | Getting a Meridian | Fusion Assembly, then Heavy Hull Yards and Explorer Hull Yards |

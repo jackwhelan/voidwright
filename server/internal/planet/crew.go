@@ -37,9 +37,11 @@ func luck(g *Ground, e *catalog.Expedition) *prng.SeededRng {
 	return prng.NewSeededRng(g.Luck(fmt.Sprintf("crew:%d:%d", e.Trip, e.Turn)))
 }
 
-// moveCost is what a hex takes to cross. src/sim-core/expedition.ts works out the same.
-func moveCost(g *Ground, e *catalog.Expedition, hex int) int {
-	t := g.terrain(hex)
+func moveCost(g *Ground, e *catalog.Expedition, hex int) int { return MoveCost(e, g.terrain(hex)) }
+
+// MoveCost is what ground takes a crew to cross. src/sim-core/crew.ts works out the same, as it does
+// for Odds, HurtOdds and ChoiceCost.
+func MoveCost(e *catalog.Expedition, t catalog.Terrain) int {
 	cost := t.Cost
 	if cost > 2 && fit(e, catalog.RolePilot) != nil {
 		cost--
@@ -76,6 +78,9 @@ func StartCrew(g *Ground, hex int, strain float64, crew []catalog.CrewMember, it
 	if _, ok := catalog.CrewGoals[goal]; !ok {
 		return nil, refuse("Choose a goal first.")
 	}
+	if goal == catalog.GoalUnder && !hasWays(g) {
+		return nil, refuse("There is nothing to go down into here.")
+	}
 	e, res := land(g, hex, strain, r.Power)
 	if e == nil {
 		return nil, res
@@ -100,6 +105,16 @@ func StartCrew(g *Ground, hex int, strain float64, crew []catalog.CrewMember, it
 	arrive(g, e)
 	e.Done = 0 // what they see from the ramp does not count
 	return e, Result{Message: "Your crew landed on " + g.Planet.Name + ".", Severity: "info"}
+}
+
+// hasWays tells whether there is anything to go down into.
+func hasWays(g *Ground) bool {
+	for _, site := range g.Sites {
+		if catalog.CrewPlaces[site].Leads != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func firstName(m catalog.CrewMember) string {
@@ -164,15 +179,25 @@ func Odds(e *catalog.Expedition, c catalog.CrewChoice) int {
 	return min(r.MostOdds, odds)
 }
 
-func choiceCost(e *catalog.Expedition, c catalog.CrewChoice) int {
+// crewOre keeps a planet of iridium from paying ten times what a planet of iron does.
+func crewOre(id catalog.ResourceID, n int) int {
+	def, most := catalog.Resources[id], catalog.Expeditions.Rules.OreWorth
+	if n <= 0 || def.Group != "ore" || float64(def.BasePrice) <= most {
+		return n
+	}
+	return max(1, int(math.Round(float64(n)*most/float64(def.BasePrice))))
+}
+
+// ChoiceCost is the power or air a choice takes.
+func ChoiceCost(e *catalog.Expedition, c catalog.CrewChoice) int {
 	if c.Role == catalog.RoleEngineer && fit(e, catalog.RoleEngineer) != nil {
 		return max(0, c.Power-catalog.Expeditions.Rules.EngineerSaves)
 	}
 	return c.Power
 }
 
-// crewChoices are those a crew has where it stands, on top of what a rover could do.
-func crewChoices(site string) []catalog.CrewChoice {
+// CrewChoices are those a crew has where it stands, on top of what a rover could do.
+func CrewChoices(site string) []catalog.CrewChoice {
 	if p, ok := catalog.CrewPlaces[site]; ok {
 		return p.Choices
 	}
@@ -185,7 +210,7 @@ func crewChoices(site string) []catalog.CrewChoice {
 // resolveCrew carries out one of the crew's own choices.
 func resolveCrew(g *Ground, e *catalog.Expedition, c catalog.CrewChoice) Result {
 	r := catalog.Expeditions.Rules
-	cost, isCamp := choiceCost(e, c), slices.ContainsFunc(catalog.Expeditions.Camp, func(p catalog.CrewPlace) bool { return p.ID == *e.Site })
+	cost, isCamp := ChoiceCost(e, c), slices.ContainsFunc(catalog.Expeditions.Camp, func(p catalog.CrewPlace) bool { return p.ID == *e.Site })
 	if e.Under != nil && e.Under.Air < cost {
 		return refuse("That takes %d air.", cost)
 	}
@@ -483,8 +508,9 @@ func crewSites(p *Profile, s *Surface, epoch int, out map[int]string) {
 		return d.Trait == "" || slices.Contains(p.Traits, d.Trait)
 	}
 	left := max(r.LeastSites, int(math.Round(float64(n)/(float64(p.HexesPerSite)*r.HexesPerSite))))
+	ways := len(out) // at least one way down, wherever there is ground to go under
 	for tries := 0; left > 0 && tries < 20*n; tries++ {
-		hex, way := rng.Int(0, n-1), rng.Int(1, 100) <= r.WayPercent
+		hex, way := rng.Int(0, n-1), rng.Int(1, 100) <= r.WayPercent || ways == 0 && tries < 4*n
 		if _, taken := out[hex]; taken {
 			continue
 		}
@@ -496,6 +522,9 @@ func crewSites(p *Profile, s *Surface, epoch int, out map[int]string) {
 		}
 		if len(defs) == 0 {
 			continue
+		}
+		if way {
+			ways++
 		}
 		out[hex] = pickWeighted(rng, defs, func(d catalog.CrewPlace) int { return d.Weight }).ID
 		left--

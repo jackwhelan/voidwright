@@ -246,6 +246,9 @@ func load(e *catalog.Expedition, loot []goods) string {
 		room = e.Capacity
 	}
 	for _, l := range loot {
+		if isCrew(e) {
+			l.n = crewOre(l.id, l.n)
+		}
 		res := catalog.Resources[l.id]
 		free := room - modular.ComputeStorageVolume(e.Haul)
 		take := min(l.n, int(math.Floor((free+1e-9)/res.VolumePerUnit)))
@@ -295,7 +298,7 @@ func ResolveSite(g *Ground, e *catalog.Expedition, choice int, vaultOpen bool) R
 		return enterCave(g, e, def.Leads)
 	}
 	choices := catalog.Sites[*e.Site].Choices
-	if more := crewChoices(*e.Site); isCrew(e) && choice >= len(choices) && choice < len(choices)+len(more) {
+	if more := CrewChoices(*e.Site); isCrew(e) && choice >= len(choices) && choice < len(choices)+len(more) {
 		return resolveCrew(g, e, more[choice-len(choices)])
 	}
 	if choice < 0 || choice >= len(choices) {
@@ -420,7 +423,7 @@ func View(g *Ground, vaultOpen, hallOpen bool, settlements []catalog.SurfaceSett
 		}
 	}
 	view := &catalog.SurfaceView{PlanetID: g.Planet.ID, Width: s.Width, Height: s.Height, Known: rec.Known, Tiles: string(tiles),
-		Features: features, Passes: rec.Passes, Epoch: rec.Epoch, Settlements: settlements}
+		Features: features, Passes: rec.Passes, Epoch: rec.Epoch, Settlements: settlements, NoWays: !hasWays(g)}
 	if knows(rec, 0, knowRough) {
 		view.Regions, view.RegionOf = regionsSeen(s)
 	}

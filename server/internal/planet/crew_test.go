@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -135,7 +136,7 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 					out.caves++
 				}
 			} else {
-				plain, more := catalog.Sites[*e.Site].Choices, crewChoices(*e.Site)
+				plain, more := catalog.Sites[*e.Site].Choices, CrewChoices(*e.Site)
 				have, best := e.Power-far(e.Hex), 0.0
 				if e.Under != nil {
 					have = e.Under.Air - under(e).wayOut()
@@ -148,7 +149,7 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 						} else if l.Item == "secondary" {
 							id = g.Planet.SecondaryResource
 						}
-						cr += float64(l.Min+l.Max) / 2 * float64(catalog.Resources[id].BasePrice)
+						cr += float64(crewOre(id, (l.Min+l.Max)/2)) * float64(catalog.Resources[id].BasePrice)
 					}
 					return cr
 				}
@@ -164,14 +165,14 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 				}
 				for i, c := range more {
 					odds := float64(Odds(e, c)) / 100
-					v := odds*(value(c.Good.Loot)+float64(10*c.Good.Power)) - float64(10*choiceCost(e, c))
+					v := odds*(value(c.Good.Loot)+float64(10*c.Good.Power)) - float64(10*ChoiceCost(e, c))
 					if c.Bad != nil {
 						v += (1 - odds) * (value(c.Bad.Loot) + float64(10*c.Bad.Power-120*c.Bad.Damage))
 					}
 					if c.Danger {
 						v -= (1 - odds) * 150
 					}
-					if choiceCost(e, c) < have && (pick < 0 || v > best) {
+					if ChoiceCost(e, c) < have && (pick < 0 || v > best) {
 						pick, best = len(plain)+i, v
 					}
 				}
@@ -247,6 +248,11 @@ func explore(t *testing.T, g *Ground, crew []catalog.CrewMember, items map[strin
 			_, site := g.Sites[hex]
 			site = site && knows(g.Record, hex, knowSites) && !slices.Contains(g.Record.Used, hex)
 			good := site || ore && d.Size > 0 && knows(g.Record, hex, knowDeposits) && e.Items[catalog.ItemDrill] > 0 && !slices.Contains(e.Dug, hex)
+			if at := g.Sites[hex]; goal == catalog.GoalUnder && site && catalog.CrewPlaces[at].Leads != "" {
+				if p, ok := to[hex]; ok && p.cost+far(hex)+8 <= e.Power {
+					want, near = hex, 0
+				}
+			}
 			if p, ok := to[hex]; ok && good && hex != e.Hex && p.cost+far(hex)+4 <= e.Power && (p.cost < near || p.cost == near && hex < want) {
 				want, near = hex, p.cost
 			}
@@ -342,6 +348,9 @@ func TestExplorersComeHome(t *testing.T) {
 			for r := range g.Profile.Passes { // what a player would have scanned first
 				Survey(g, "signals", r, 0)
 			}
+			if goal.ID == catalog.GoalUnder && !hasWays(g) {
+				continue
+			}
 			trip++
 			team := teams[trip%len(teams)]
 			x := explore(t, g, crewOf(team...), packFor(goal.ID, catalog.Expeditions.Rules.Slots), goal.ID, trip, rng)
@@ -366,6 +375,132 @@ func TestExplorersComeHome(t *testing.T) {
 			n := float64(s.n)
 			fmt.Printf("%-32s %5d trips: %5.0f cr of finds, %4.0f used up, %4.1f choices, %4.1f steps, %.2f caves, %.2f hurt, %.3f dead, %.2f lost, %.2f goal\n", k, s.n,
 				s.sum.worth/n, s.sum.supplies/n, float64(s.sum.choices)/n, float64(s.sum.steps)/n, float64(s.sum.caves)/n, float64(s.sum.injuries)/n, float64(s.sum.dead)/n, float64(s.sum.lost)/n, float64(s.sum.goal)/n)
+		}
+	}
+}
+
+// crewTrip is a crew that has just landed on the first planet with ground to go under.
+func crewTrip(t *testing.T, items map[string]int, roles ...string) (*Ground, *catalog.Expedition) {
+	t.Helper()
+	for _, p := range everyPlanet() {
+		g := groundOf(p)
+		if p.profile.World == "Gas Dwarf" {
+			continue
+		}
+		Survey(g, "", 0, 0)
+		landing := strings.IndexFunc(g.Surface.Terrain, func(c rune) bool { return catalog.TerrainByChar[byte(c)].Rough == "L" })
+		e, r := StartCrew(g, landing, 1, crewOf(roles...), items, catalog.GoalUnder, 1)
+		if r.Err != "" {
+			t.Fatal(r.Err)
+		}
+		return g, e
+	}
+	t.Fatal("no planet")
+	return nil, nil
+}
+
+// Every level can be left, and has its finds, cells, way down and core within reach.
+func TestCavesCanBeFinished(t *testing.T) {
+	for _, kind := range catalog.Expeditions.Under {
+		for seed := range 400 {
+			c := newCave(kind.ID, uint32(seed*7919+1))
+			for n, l := range c.Levels {
+				start := indexByte(l.Tiles, 'E')
+				seen, open, cells := map[int]bool{start: true}, []int{start}, 0
+				for pass := 0; pass < 2; pass++ { // the second with the doors open
+					for len(open) > 0 {
+						at := open[len(open)-1]
+						open = open[:len(open)-1]
+						for _, h := range caveNear(at) {
+							if ch := l.Tiles[h]; seen[h] || ch == '#' || ch == 'D' && pass == 0 {
+								continue
+							}
+							seen[h] = true
+							open = append(open, h)
+							if l.Tiles[h] == 'c' {
+								cells++
+							}
+						}
+					}
+					if pass == 0 && cells < strings.Count(l.Tiles, "D") {
+						t.Fatalf("%s %d level %d: %d cells for %d doors\n%s", kind.ID, seed, n, cells, strings.Count(l.Tiles, "D"), l.Tiles)
+					}
+					for h := range seen {
+						open = append(open, h)
+					}
+				}
+				for h, ch := range l.Tiles {
+					if strings.ContainsRune("f>Xcam", ch) && !seen[h] {
+						t.Fatalf("%s %d level %d: %c cannot be reached\n%s", kind.ID, seed, n, ch, l.Tiles)
+					}
+				}
+				if last := n == len(c.Levels)-1; strings.Contains(l.Tiles, ">") == last || strings.Contains(l.Tiles, "X") != (last && len(kind.Core) > 0) {
+					t.Fatalf("%s %d level %d: no way on\n%s", kind.ID, seed, n, l.Tiles)
+				}
+			}
+		}
+	}
+}
+
+func TestInjuriesMatchTheOdds(t *testing.T) {
+	r := catalog.Expeditions.Rules
+	for _, c := range []struct {
+		name  string
+		roles []string
+		kit   int
+		hurt  bool
+		harm  int // of injuries for 100 dangerous choices that went wrong
+		death int // of deaths for 100 injuries
+	}{
+		{"nobody to help", []string{"guard", "pilot"}, 0, false, r.HurtPercent, r.Death},
+		{"a medic", []string{"medic", "guard"}, 0, false, r.HurtPercent * r.MedicPercent / 100, r.DeathSafe},
+		{"a medical kit", []string{"guard", "pilot"}, 1, false, r.HurtPercent, r.DeathSafe},
+		{"hurt already", []string{"guard"}, 0, true, r.HurtPercent, r.DeathHurt},
+	} {
+		g, e := crewTrip(t, map[string]int{"medkit": c.kit}, c.roles...)
+		hurt, dead := 0, 0
+		const times = 40_000
+		for range times {
+			e.Crew = crewOf(c.roles...)
+			e.Crew[0].Hurt = c.hurt
+			log := e.Log
+			var res Result
+			injure(g, e, luck(g, e), &res)
+			dead += len(res.Dead)
+			if e.Log != log {
+				hurt++
+			}
+			e.Log = ""
+		}
+		harm, death := 100*float64(hurt)/times, 100*float64(dead)/float64(hurt)
+		if math.Abs(harm-float64(c.harm)) > 1.5 || math.Abs(death-float64(c.death)) > 0.8 {
+			t.Errorf("%s: %.1f%% hurt and %.1f%% of them dead, not %d%% and %d%%", c.name, harm, death, c.harm, c.death)
+		}
+	}
+}
+
+// Whatever is not marked as dangerous can hurt nobody, and what the client shows as odds is what happens.
+func TestOddsAreHonest(t *testing.T) {
+	g, e := crewTrip(t, nil, "geologist", "engineer", "medic")
+	for _, p := range catalog.Expeditions.Sites {
+		for i, c := range p.Choices {
+			well := 0
+			const times = 3000
+			odds := Odds(e, c)
+			for range times {
+				e.Crew, e.Power, e.Hull, e.Site, e.Haul, e.Log = crewOf("geologist", "engineer", "medic"), 50, 5, &p.ID, map[catalog.ResourceID]int{}, ""
+				g.Record.Used = nil
+				resolveCrew(g, e, c)
+				if strings.HasPrefix(e.Log, c.Good.Text) {
+					well++
+				}
+				if !c.Danger && (len(e.Crew) < 3 || slices.ContainsFunc(e.Crew, func(m catalog.CrewMember) bool { return m.Hurt })) {
+					t.Fatalf("%s, choice %d hurt somebody without a warning", p.ID, i)
+				}
+			}
+			if got := 100 * float64(well) / times; math.Abs(got-float64(odds)) > 4 {
+				t.Errorf("%s, choice %d went well %.0f%% of the time, not %d%%", p.ID, i, got, odds)
+			}
 		}
 	}
 }

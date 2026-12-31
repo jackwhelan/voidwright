@@ -155,6 +155,7 @@ type ExpeditionData struct {
 		EngineerSaves    int     `json:"engineerSaves"`
 		GeologistPercent int     `json:"geologistPercent"`
 		HurtPercent      int     `json:"hurtPercent"`  // how often a dangerous choice that goes wrong hurts somebody
+		OreWorth         float64 `json:"oreWorth"`     // ore worth more a unit than this turns up in smaller amounts
 		MedicPercent     int     `json:"medicPercent"` // of injuries that still happen
 		Death            int     `json:"death"`        // percent of injuries
 		DeathSafe        int     `json:"deathSafe"`

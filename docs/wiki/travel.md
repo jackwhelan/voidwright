@@ -127,7 +127,7 @@ If no route is found, chart more systems on the way.
 
 ## Jumping
 
-Open the **Map**, tap a system and press **Jump**. The drive charges for 1.2 seconds, and you can cancel until it fires. You need enough range and fuel, and any rover must be back aboard.
+Open the **Map**, tap a system and press **Jump**. The drive charges for 1.2 seconds, and you can cancel until it fires. You need enough range and fuel, and any rover must be back aboard. A [crew](crew.md#leaving-them-there) can wait at a camp.
 
 Fuel use with a standard hull, and travel time:
 

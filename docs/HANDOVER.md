@@ -22,7 +22,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 
 ## What Jack wants next
 
-**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Next is item 2, expeditions with crew.
+**[The next ten builds](plans/next-ten.md)**, with Jack's answers to the design questions, one at a time and in order. Item 1, revolts and ruins, is built: colonies have a condition and need [maintenance parts](plans/maintenance.md#what-was-built), neglected ones revolt or fall into ruin, and those that revolted can be won back for 90 days. Item 2, [expeditions with crew](plans/expeditions.md#what-was-built), is built too: surface trips, camps, caves, mines, lava tubes and Precursor halls.
 
 ## Open work
 
@@ -33,6 +33,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | [Step 3](plans/shipyard.md#step-3-in-detail), parts that show on the ship, is built too, and so are [several guns](plans/shipyard.md#several-guns) and [bay parts](plans/shipyard.md#bay-parts) and [the Freighter](plans/shipyard.md#the-freighter) from step 4. Wards wait for production step 4. [Saved builds](plans/shipyard.md#step-5-in-detail), step 5, are built. The first frigates, the Halberd and the Auger, [are built too](plans/capital-ships.md#step-6-in-detail). Next would be step 7, [ships with a place](plans/capital-ships.md#steps). Jack flew both frigates on 31 December 2026: they "fly fine". Each ship now has [its own insurance](plans/production.md#insurance), which Jack chose. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. The two frigates are in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 8 of ship building](plans/capital-ships.md#steps). |
 | **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order. Steps 1 to 4 are built: groundwork, the NPC owner, the ground drawn, NPC relays, [rising costs](plans/expansion.md#what-each-further-colony-costs) instead of a colony limit, and the new world with bigger planets and towns built hex by hex. [What was chosen and measured](plans/colonisation.md#build-order). | The rest of [step 5](plans/colonisation.md#build-order) and steps 6 to 10. The first supplies are in, with automatic deliveries. People leave a colony that goes without, as Jack chose. Towns can become Cities. Also in: colony lights show from orbit (part of step 7), and about 130 [NPC colonies](plans/npcs.md#npc-colonies) stand on the ground and trade supplies (part of step 6). [Governors](plans/governors.md#what-was-built) run single colonies (part of step 10), which Jack picked next on 31 December. [Maintenance](plans/maintenance.md#what-was-built) is in too. Nobody has tried the drawn ground or the build screen on a real phone. |
+| **[Expeditions with crew](plans/expeditions.md#what-was-built)**, item 2 of the next ten | Built in one go, as Jack chose. | Nobody has tried it on a real phone. Biosamples can only be sold: a use for them, such as medicine for colonies, is not built. [What was left out](plans/expeditions.md#left-out) has the rest. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -86,6 +87,7 @@ Easily mistaken for decisions, but chosen by Claude:
 - Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
 - Raids 4 days apart while a player is away. Jack set the limits: 3 raids, 25% of the ore, and slower work until repaired.
 - Solo keeps the normal selling limit, and the daily adjustment measures what active players hold.
+- Almost every number for [expeditions with crew](plans/expeditions.md#what-was-built). Jack chose the 12 hours of rest, what a failed trip costs, that crew can die, and that everything came at once.
 - Where the 50 or so NPC relays are, and their tolls of 40, 90 and 200 cr. Jack decided that they are common near the Core and rare far out.
 - Relays that the Free Settlers take over charge a toll of 40 to 200 cr, by hazard. They close after 60 days without a visitor.
 

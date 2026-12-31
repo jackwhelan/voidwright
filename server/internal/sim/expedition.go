@@ -148,6 +148,9 @@ func (w *World) groundLocked(ps *PlayerSession, planetID string, create bool) *p
 	}
 }
 
+// hallKey is where openedVaults keeps whether a planet's Precursor hall is empty.
+func hallKey(planetID string) string { return planetID + ":hall" }
+
 func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	out := make([]catalog.SurfaceSettlement, 0)
 	w.holdingsOnLocked(planetID, func(owner *PlayerSession, op *catalog.OutpostState) {
@@ -174,7 +177,7 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	for i := range settled {
 		settled[i].Mine = settled[i].Owner == ps.Callsign
 	}
-	view, old := planet.View(g, w.openedVaults[ps.ViewedPlanet], settled), ps.sentSurface
+	view, old := planet.View(g, w.openedVaults[ps.ViewedPlanet], w.openedVaults[hallKey(ps.ViewedPlanet)], settled), ps.sentSurface
 	if len(view.Regions) > 0 { // after the first scan, like everything else that others left
 		view.Ruins = w.ruinsOnLocked(ps, ps.ViewedPlanet)
 	}
@@ -216,10 +219,14 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 		Hex       *int   `json:"hex"`
 		Choice    *int   `json:"choice"`
 		Action    string `json:"action"`
+		CrewID    int    `json:"crewId"`
+		Item      string `json:"item"`
+		catalog.CrewPack
 	}
 	switch head {
 	case "VIEW_PLANET", "SURVEY_PLANET", "START_EXPEDITION", "MOVE_ROVER", "RESOLVE_SITE", "VAULT_ACTION",
-		"END_EXPEDITION", "FOUND_SETTLEMENT", "RESOLVE_COLONY_EVENT":
+		"END_EXPEDITION", "FOUND_SETTLEMENT", "RESOLVE_COLONY_EVENT",
+		"HIRE_CREW", "DISMISS_CREW", "USE_ITEM", "MOVE_LANDER", "MOVE_CREW":
 	default:
 		return false, nil
 	}
@@ -237,6 +244,10 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 	here := slices.IndexFunc(inst.State.Planets, func(p catalog.PlanetBody) bool { return p.ID == c.PlanetID })
 
 	switch head {
+	case "HIRE_CREW":
+		return true, w.hireCrewLocked(ps, c.CrewID)
+	case "DISMISS_CREW":
+		return true, w.dismissCrewLocked(ps, c.CrewID)
 	case "RESOLVE_COLONY_EVENT":
 		return true, w.resolveColonyEventLocked(ps, c.OutpostID, choice)
 	case "FOUND_SETTLEMENT":
@@ -266,11 +277,14 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 			return true, bad
 		}
 		if ps.Expedition != nil {
-			return true, &CmdError{Code: "CONFLICT", Message: "Your rover is already on the ground."}
+			return true, &CmdError{Code: "CONFLICT", Message: "You already have an expedition on the ground."}
 		}
 		g := w.groundLocked(ps, c.PlanetID, false)
 		if g == nil {
 			return true, &CmdError{Code: "FORBIDDEN", Message: "Scan the planet before landing."}
+		}
+		if len(c.Crew) > 0 {
+			return true, w.startCrewLocked(ps, g, hex, c.CrewPack)
 		}
 		e, r := planet.Start(g, hex, ps.effect("roverStrain"))
 		if e != nil {
@@ -282,9 +296,18 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 
 	e := ps.Expedition
 	if e == nil {
-		return true, &CmdError{Code: "INVALID_INPUT", Message: "You have no rover on the ground."}
+		return true, &CmdError{Code: "INVALID_INPUT", Message: "You have no expedition on the ground."}
+	}
+	if e.UntilMs > 0 {
+		if head != "END_EXPEDITION" {
+			return true, &CmdError{Code: "FORBIDDEN", Message: "Fly back to " + w.planetLocked(e.PlanetID).body.Name + " to go on."}
+		}
+		w.pushEvent(ps, "info", "A rescue ship brought your crew home from "+w.planetLocked(e.PlanetID).body.Name+".")
+		w.bringCrewHomeLocked(ps, catalog.Expeditions.Rules.RescueCredits)
+		return true, nil
 	}
 	g, open := w.groundLocked(ps, e.PlanetID, true), w.openedVaults[e.PlanetID]
+	hallEmpty := w.openedVaults[hallKey(e.PlanetID)]
 	var r planet.Result
 	switch head {
 	case "MOVE_ROVER":
@@ -293,8 +316,17 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 		r = planet.ResolveSite(g, e, choice, open)
 	case "VAULT_ACTION":
 		r = planet.PlayVault(g, e, c.Action, hex, open, inst.State.Star.Security == catalog.SecurityCore)
+	case "USE_ITEM":
+		r = planet.UseItem(g, e, c.Item)
+	case "MOVE_LANDER":
+		r = planet.MoveLander(g, e)
+	case "MOVE_CREW":
+		r = planet.MoveCrew(g, e, hex, hallEmpty)
 	case "END_EXPEDITION":
 		r = planet.Result{Ended: "lost", Severity: "warn", Message: "The rover is lifted out in a hurry. Its haul stays behind."}
+		if len(e.Crew) > 0 {
+			r.Message = "Your crew is lifted out in a hurry. What they had not stored stays behind."
+		}
 		if e.Hex == e.Landing && e.Vault == nil {
 			r = planet.Result{Ended: "home"}
 		}
@@ -312,8 +344,25 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 		w.openedVaults[e.PlanetID] = true
 		w.saveSystemDeltaLocked(context.Background(), ps.CurrentSystemID)
 	}
+	if r.HallOpened {
+		w.openedVaults[hallKey(e.PlanetID)] = true
+		w.saveSystemDeltaLocked(context.Background(), ps.CurrentSystemID)
+	}
+	if len(r.Dead) > 0 {
+		ps.buryCrew(r.Dead, w.planetLocked(e.PlanetID).body.Name)
+	}
 	if r.Message != "" {
 		w.pushEvent(ps, r.Severity, r.Message)
+	}
+	if e != nil && e.MaxHull > 0 { // a crew's
+		switch r.Ended {
+		case "lost":
+			w.bringCrewHomeLocked(ps, catalog.Planets.Rover.RepairFee)
+		case "home":
+			w.pushEvent(ps, "success", "Your crew is back aboard.")
+			w.bringCrewHomeLocked(ps, 0)
+		}
+		return nil
 	}
 	switch r.Ended {
 	case "lost":

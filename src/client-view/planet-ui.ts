@@ -2,6 +2,7 @@ import { isSystemInRelayNetwork } from '../sim-core/empire';
 import { RESOURCES } from '../sim-core/catalog';
 import { RULES } from '../sim-core/rules';
 import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type SurfaceView } from '../sim-core/expedition';
+import { CAVE, CREW_GOALS, CREW_PLACES, crewMoveCost, isCrewTrip, mostOf, packFor, pickCrew, type CaveView } from '../sim-core/crew';
 import { researchBonus, researchEffect } from '../sim-core/research';
 import { getSettlementCost } from '../sim-core/phase1-catalog';
 import {
@@ -56,6 +57,7 @@ import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountS
 import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
+import { btn, caveHtml, crewSiteHtml, packHtml, tripHtml, type PackDraft } from './crew-ui';
 import { darkness, Ground, isUnexplored } from './art/ground';
 import { drawBuilding, drawRoad } from './art/buildings';
 
@@ -77,8 +79,9 @@ const ROUGH = {
 
 const ground = (tile: string) => TERRAIN_BY_CHAR[tile] ?? ROUGH[tile];
 const bitsAt = (v: SurfaceView, hex: number) => v.known.charCodeAt(hex) - 48;
-const btn = (act: string, label: string, kind = 'ghost', disabled = false, title = '') =>
-  `<button type="button" class="vw-btn vw-btn-xs vw-btn-${kind}" data-pl="${act}" ${disabled ? 'disabled' : ''} ${title ? `title="${escapeHtml(title)}"` : ''}>${escapeHtml(label)}</button>`;
+/** What a place is called, whether a rover or only a crew can deal with it. */
+const placeName = (site: string) =>
+  site === 'signal' ? 'unknown signal' : site === 'way' ? 'a way down, for a crew' : site === 'vault' ? 'Precursor vault' : (SITES[site] ?? CREW_PLACES[site])?.name ?? site;
 
 /** A price in credits and goods. */
 const price = (credits: number, goods?: Partial<Record<ResourceId, number>>) =>
@@ -116,8 +119,11 @@ export class PlanetScreen {
   private planetId: string | null = null;
   private selected = -1;
   private route: number[] = [];
+  private walkLevel = 0;
   private expected = -1; // the hex the rover was told to go to
   private confirmRecall = false;
+  private pack: PackDraft | null = null; // while a crew is being packed
+  private letGo = -1;
   private lastKey = '';
   private lastRoverHex = -1;
   private fitted = ''; // the map the zoom was last set for
@@ -160,6 +166,7 @@ export class PlanetScreen {
     this.selected = this.moving = this.confirmRemove = -1;
     this.region = 0;
     this.route = [];
+    this.pack = null;
     this.lastKey = '';
     this.fitted = '';
     this.lastRoverHex = -1;
@@ -189,7 +196,7 @@ export class PlanetScreen {
     const view = this.view(snap);
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
-      view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
+      view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.holdings.lost, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
@@ -199,24 +206,26 @@ export class PlanetScreen {
     if (key === this.lastKey || isPicking(this.el('planet-panel'))) return;
     this.lastKey = key;
     const rover = this.rover(snap);
-    const map = rover?.vault ?? view;
+    const map = rover?.vault ?? rover?.under ?? view;
     const shape = map ? `${map.width}x${map.height}` : '';
     if (map && shape !== this.fitted) {
       this.fit(map.width, map.height);
       this.fitted = shape;
       // Straight to a colony of one's own, at a size to build in.
       if (view && !rover && op?.hex !== undefined) this.goTo(op.hex, view.width, 24);
-      else if (view && rover && !rover.vault) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
+      else if (view && rover && !rover.vault && !rover.under) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
     }
-    if (view && rover && !rover.vault && rover.hex !== this.lastRoverHex) this.centerOn(rover.hex, view.width);
+    if (view && rover && !rover.vault && !rover.under && rover.hex !== this.lastRoverHex) this.centerOn(rover.hex, view.width);
     this.lastRoverHex = rover?.hex ?? -1;
     this.el('planet-title').textContent = planet.name;
     this.el('planet-sub').textContent = `${planetSize(planet.radius)} planet. ${getWorldNote(snap.planetInfo?.[planet.id]?.world ?? planet.classification)}`;
     const panel = this.el('planet-panel');
     const scroll = panel.scrollTop;
+    const folded = [...panel.querySelectorAll<HTMLDetailsElement>('details[data-keep]')].filter((d) => d.open).map((d) => d.dataset.keep);
     const refocus = keepFocus(panel);
     const restoreInputs = keepInputs(panel);
     panel.innerHTML = this.panelHtml(snap, planet, view, op);
+    for (const d of panel.querySelectorAll<HTMLDetailsElement>('details[data-keep]')) d.open = folded.includes(d.dataset.keep);
     bindAmountEvents(panel, this.amount, (k) => this.amountChoice(this.getSnapshot(), k), this.dispatch, () => this.update(this.getSnapshot()));
     refocus();
     restoreInputs();
@@ -229,7 +238,7 @@ export class PlanetScreen {
     if (!this.isOpen) return;
     const works = this.ground.works;
     // When the quality drops, the last frame must not stay on screen.
-    if (works === this.wasLand && (!works || this.rover(this.getSnapshot())?.vault || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
+    if (works === this.wasLand && (!works || this.rover(this.getSnapshot())?.vault || this.rover(this.getSnapshot())?.under || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
     this.wasLand = works;
     this.drawnAt = now;
     this.draw();
@@ -260,15 +269,50 @@ export class PlanetScreen {
       this.route = [];
       return;
     }
+    if (e.under) {
+      const u = e.under;
+      // Anything that hunts them, or another level, is worth a look first.
+      if (u.hex !== this.expected || u.level !== this.walkLevel) {
+        if (u.level !== this.walkLevel) this.route = [];
+        return;
+      }
+      if (u.creatures.some((h) => hexDistance(h, u.hex, u.width, false) <= 2)) this.route = [];
+      else {
+        this.expected = this.route.shift()!;
+        this.dispatch({ type: 'MOVE_CREW', hex: this.expected });
+      }
+      return;
+    }
     if (e.hex !== this.expected) return;
     this.expected = this.route.shift()!;
     this.dispatch({ type: 'MOVE_ROVER', hex: this.expected });
   }
 
+  /** Sends the crew to a place underground, one step at a time. */
+  private walk(u: CaveView, to: number): void {
+    const cost = (h: number) => {
+      const t = u.tiles[h];
+      if (t === '#' || t === '?' || t === 'D' || u.creatures.includes(h)) return Infinity;
+      if (h !== to && 'f>EX'.includes(t)) return Infinity; // not something to walk into by the way
+      return t === '~' ? CAVE.slowCost : 1;
+    };
+    const way = findPath(u.width, u.height, u.hex, to, cost, false);
+    if (!way?.path.length) return;
+    const e = this.rover(this.getSnapshot());
+    const first = way.path.shift()!;
+    this.route = way.path;
+    this.walkLevel = u.level;
+    this.expected = first;
+    if (e) this.dispatch({ type: 'MOVE_CREW', hex: first });
+  }
+
   private plan(v: SurfaceView, from: number, to: number) {
+    const e = this.rover(this.getSnapshot());
+    const cost = isCrewTrip(e) ? (h: number) => crewMoveCost(e, ground(v.tiles[h])) : (h: number) => ground(v.tiles[h]).cost;
+    const who = isCrewTrip(e) ? `${v.tiles}${e.items.climbing ?? 0}${crewMoveCost(e, { cost: 9 })}` : v.tiles;
     // Asked for in every drawn frame, so the last answer is kept.
-    if (this.planned?.tiles !== v.tiles || this.planned.from !== from || this.planned.to !== to) {
-      this.planned = { tiles: v.tiles, from, to, way: findPath(v.width, v.height, from, to, (h) => ground(v.tiles[h]).cost) };
+    if (this.planned?.tiles !== who || this.planned.from !== from || this.planned.to !== to) {
+      this.planned = { tiles: who, from, to, way: findPath(v.width, v.height, from, to, cost) };
     }
     return this.planned.way;
   }
@@ -281,6 +325,11 @@ export class PlanetScreen {
     const [act, a, b] = what.split(':');
     if (act !== 'recall') this.confirmRecall = false;
     if (act !== 'remove') this.confirmRemove = -1;
+    if (act !== 'letgo') this.letGo = -1;
+    if (this.packing(act, a)) {
+      this.update(this.getSnapshot());
+      return;
+    }
     const op = snap.outposts.find((o) => o.planetId === id);
     switch (act) {
       case 'approach':
@@ -358,6 +407,18 @@ export class PlanetScreen {
       case 'stop':
         this.route = [];
         break;
+      case 'use':
+        this.dispatch({ type: 'USE_ITEM', item: a });
+        break;
+      case 'lander':
+        this.dispatch({ type: 'MOVE_LANDER' });
+        break;
+      case 'cave':
+        this.dispatch({ type: 'MOVE_CREW', hex: Number(a) });
+        break;
+      case 'wayup':
+        if (e?.under) this.walk(e.under, e.under.tiles.indexOf('E'));
+        break;
       case 'site':
         this.dispatch({ type: 'RESOLVE_SITE', choice: Number(a) });
         break;
@@ -374,6 +435,71 @@ export class PlanetScreen {
     this.update(this.getSnapshot());
   }
 
+  /** Everything on the card for packing. Tells whether it was one of its buttons. */
+  private packing(act: string, a: string): boolean {
+    const snap = this.getSnapshot();
+    const { crew } = snap;
+    if (!crew) return false;
+    const d = this.pack;
+    switch (act) {
+      case 'pack': {
+        const v = this.view(snap);
+        const goal = crew.last && !(crew.last.goal === 'under' && v?.noWays) ? crew.last.goal : CREW_GOALS[0].id;
+        this.pack = { hex: this.selected, crew: pickCrew(crew), goal, items: packFor(crew, goal) };
+        this.el('planet-panel').scrollTop = 0;
+        return true;
+      }
+      case 'hire':
+        this.dispatch({ type: 'HIRE_CREW', crewId: Number(a) });
+        // Whoever was just hired goes along.
+        if (d && d.crew.length < 3) d.crew.push(Number(a));
+        return true;
+      case 'letgo':
+        if (this.letGo === Number(a)) this.dispatch({ type: 'DISMISS_CREW', crewId: Number(a) });
+        this.letGo = this.letGo === Number(a) ? -1 : Number(a);
+        return true;
+    }
+    if (!d) return false;
+    const most = (id: string) => mostOf(crew, id);
+    switch (act) {
+      case 'unpack':
+        this.pack = null;
+        return true;
+      case 'who': {
+        const id = Number(a);
+        if (d.crew.includes(id)) d.crew = d.crew.filter((x) => x !== id);
+        else d.crew = [...d.crew.slice(d.crew.length >= 3 ? 1 : 0), id];
+        return true;
+      }
+      case 'goal':
+        d.goal = a;
+        d.items = packFor(crew, a);
+        return true;
+      case 'less':
+        d.items = { ...d.items, [a]: Math.max(0, (d.items[a] ?? 0) - 1) };
+        return true;
+      case 'more':
+        d.items = { ...d.items, [a]: Math.min(most(a), (d.items[a] ?? 0) + 1) };
+        return true;
+      case 'packforme':
+        d.items = packFor(crew, d.goal);
+        return true;
+      case 'again': {
+        const { last } = crew;
+        if (!last) return true;
+        const ids = last.crew.filter((id) => crew.members.some((m) => m.id === id && !m.restMin && !m.out));
+        this.pack = { hex: d.hex, crew: ids, goal: last.goal, items: Object.fromEntries(Object.entries(last.items).map(([id, n]) => [id, Math.min(most(id), n)])) };
+        return true;
+      }
+      case 'crewland':
+        this.dispatch({ type: 'START_EXPEDITION', planetId: this.planetId!, hex: d.hex, crew: d.crew, items: d.items, goal: d.goal });
+        this.selected = -1;
+        this.el('planet-panel').scrollTop = 0;
+        return true;
+    }
+    return false;
+  }
+
   private tap(hex: number): void {
     const snap = this.getSnapshot();
     const e = this.rover(snap);
@@ -384,7 +510,16 @@ export class PlanetScreen {
       this.act(`vault:${powered ? 'power' : 'move'}:${hex}`);
       return;
     }
+    if (e?.under) {
+      if (e.site || hex === e.under.hex) return;
+      if (hexNeighbors(e.under.hex, e.under.width, e.under.height, false).includes(hex)) {
+        this.route = [];
+        if (e.under.tiles[hex] !== '#') this.act(`cave:${hex}`);
+      } else this.walk(e.under, hex);
+      return;
+    }
     if (!v) return;
+    if (this.pack) this.pack = { ...this.pack, hex };
     // A second tap on the same hex drives there.
     if (e && !e.site && hex === this.selected && hex !== e.hex && !this.route.length) {
       this.act('drive');
@@ -411,6 +546,19 @@ export class PlanetScreen {
       .join('');
     if (!v) return '<p class="vw-muted-note">Contacting the survey array…</p>';
     if (e?.vault) return this.vaultHtml(e, e.vault) + news;
+    if (e) this.pack = null;
+    if (isCrewTrip(e)) {
+      const others = this.hexHtml(snap, planet, v, op, e);
+      if (e.site) return crewSiteHtml(v, e) + (e.under ? caveHtml(e, e.under, false) : tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, false, false));
+      if (e.under) return caveHtml(e, e.under, this.route.length > 0) + news;
+      const trip = tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, this.route.length > 0, this.confirmRecall);
+      return (this.selected >= 0 ? others + trip : trip + others) + news;
+    }
+    if (this.pack && snap.crew) {
+      const t = ground(v.tiles[this.pack.hex]);
+      const flat = 'rough' in t ? t.rough === 'L' : v.tiles[this.pack.hex] === 'L';
+      return news + (flat ? '' : '<p class="vw-muted-note text-amber">Too rough to land there. Tap flatter ground.</p>') + packHtml(snap, snap.crew, v, this.pack, this.letGo);
+    }
     const founds = op && op.hex === undefined;
     if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
     const chosen = this.hexHtml(snap, planet, v, op, null);
@@ -699,6 +847,11 @@ export class PlanetScreen {
               : `${btn('home', 'Drive back', 'accent')}${btn('recall', this.confirmRecall ? 'Lose the haul?' : 'Emergency recall', this.confirmRecall ? 'danger' : 'ghost')}`
       }</div></div>`;
     if (!e.site) return status;
+    if (CREW_PLACES[e.site]) {
+      const p = CREW_PLACES[e.site];
+      return `${status}<div class="vw-card vw-planet-site"><div class="vw-card-title">${escapeHtml(p.name)}</div><p class="vw-muted-note">${escapeHtml(p.text)}</p>
+        <div class="vw-mono-dim">The rover can do nothing here. This needs a crew.</div><div class="vw-btn-row">${btn('site:-1', 'Drive on', 'accent')}</div></div>`;
+    }
     if (e.site === 'vault') {
       const cost = PLANET_RULES.vault.entryPower;
       const open = v.features[e.hex]?.used;
@@ -733,7 +886,7 @@ export class PlanetScreen {
   private hexHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView, op: OutpostState | undefined, e: Expedition | null): string {
     const hex = this.selected;
     if (hex < 0 || hex >= v.tiles.length) {
-      return e && !e.site && !this.route.length ? '<p class="vw-muted-note">Tap a hex to plan a drive there.</p>' : '';
+      return e && !e.site && !this.route.length ? '<p class="vw-muted-note">Tap the map to plan a drive there.</p>' : '';
     }
     const t = ground(v.tiles[hex]);
     const bits = bitsAt(v, hex);
@@ -744,7 +897,8 @@ export class PlanetScreen {
       f?.deposit && `${RESOURCES[f.deposit.resourceId].name} deposit, ${['small', 'medium', 'large'][f.deposit.size - 1]}`,
       f?.vent && 'heat vent',
       f?.fertile && 'fertile soil',
-      f?.site && (f.site === 'signal' ? 'unknown signal' : `${f.site === 'vault' ? 'Precursor vault' : SITES[f.site].name}${f.used ? ' (empty)' : ''}`),
+      f?.site && `${placeName(f.site)}${f.used ? ' (empty)' : ''}`,
+      f?.site && !SITES[f.site] && CREW_PLACES[f.site]?.choices && 'for a crew',
       settled && (settled.name ? `${settled.name}, run by ${settled.owner}` : `${settled.mine ? 'your' : `${settled.owner}'s`} colony`),
       ruin && (ruin.mine ? `ruins of your colony, kept for you for ${ruin.claim === 1 ? '1 more day' : `${ruin.claim} more days`}` : `ruins of a colony, left ${ruin.days === 0 ? 'today' : ruin.days === 1 ? 'a day ago' : `${ruin.days} days ago`}`),
       ...v.settlements.filter((s) => !s.mine).flatMap((s) => (s.buildings ?? []).filter((b) => b.hex === hex).map((b) => `${s.name ?? s.owner}'s ${BUILDINGS_BY_ID[b.kind]?.name ?? 'building'}`)),
@@ -763,7 +917,7 @@ export class PlanetScreen {
       }
     } else {
       const canLand = 'rough' in t ? t.rough === 'L' : v.tiles[hex] === 'L';
-      const buttons = snap.expedition ? '' : btn('land', canLand ? 'Land rover here' : 'Too rough to land', 'accent', !canLand);
+      const buttons = snap.expedition ? '' : btn('land', canLand ? 'Land rover' : 'Too rough to land', 'accent', !canLand) + (canLand && snap.crew ? btn('pack', 'Send a crew', 'amber') : '');
       const town = op?.hex !== undefined && op.works ? this.buildHtml(snap, v, op, hex) : '';
       body = town || `<div class="vw-btn-row">${buttons}</div>${this.settleHtml(snap, planet, v, op, hex)}`;
     }
@@ -966,7 +1120,7 @@ export class PlanetScreen {
   }
 
   private grid(snap: SimStateSnapshot): { width: number; height: number; wrap: boolean } | null {
-    const vault = this.rover(snap)?.vault;
+    const vault = this.rover(snap)?.vault ?? this.rover(snap)?.under;
     const v = this.view(snap);
     return vault ? { width: vault.width, height: vault.height, wrap: false } : v ? { width: v.width, height: v.height, wrap: true } : null;
   }
@@ -1090,6 +1244,75 @@ export class PlanetScreen {
       return;
     }
 
+    const people = (x: number, y: number) => {
+      for (const [i, color] of ['#e5a445', '#4cc9c0', '#5bbd86'].slice(0, e?.crew?.length ?? 3).entries()) {
+        const at = x + (i - 1) * size * 0.36;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#06131c';
+        ctx.lineWidth = Math.max(1, size * 0.07);
+        ctx.beginPath();
+        ctx.arc(at, y + size * 0.36, size * 0.2, Math.PI, 0);
+        ctx.lineTo(at - size * 0.2, y + size * 0.36);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(at, y - size * 0.02, size * 0.17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    };
+    const tent = (x: number, y: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y - size * 0.55);
+      ctx.lineTo(x + size * 0.55, y + size * 0.35);
+      ctx.lineTo(x - size * 0.55, y + size * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = '#e5a445';
+      ctx.fill();
+      ctx.strokeStyle = '#1c1206';
+      ctx.lineWidth = Math.max(1.5, size * 0.08);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y - size * 0.2);
+      ctx.lineTo(x + size * 0.18, y + size * 0.35);
+      ctx.lineTo(x - size * 0.18, y + size * 0.35);
+      ctx.fillStyle = '#1c1206';
+      ctx.fill();
+    };
+    if (e?.under) {
+      const u = e.under;
+      const [rock, floor, slow] = CAVE_COLORS[u.kind] ?? CAVE_COLORS.cave;
+      const near = new Set(hexNeighbors(u.hex, u.width, u.height, false));
+      const way = new Set(this.route);
+      each((hex, x, y) => {
+        const t = u.tiles[hex];
+        fill(x, y, t === '?' ? '#05080c' : t === '#' ? rock : t === '~' ? slow : t === 'D' ? '#5a2620' : t === 'O' ? '#1f4a40' : floor);
+        if (t === '#') { // rough edges, so that rock reads as rock
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.beginPath();
+          ctx.arc(x + size * (((hex * 7) % 5) - 2) * 0.12, y - size * 0.15, size * (0.3 + ((hex * 3) % 4) * 0.06), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (t === '~') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = Math.max(1, size * 0.08);
+          for (const dy of [-0.3, 0, 0.3]) {
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.45, y + dy * size + size * 0.08);
+            ctx.lineTo(x + size * 0.45, y + dy * size - size * 0.08);
+            ctx.stroke();
+          }
+        }
+        const mark = CAVE_MARKS[t];
+        if (mark && hex !== u.hex) glyph(x, y, mark[0], mark[1], 1);
+        if (near.has(hex) && t !== '#') ring(x, y, 'rgba(76,201,192,0.55)', 1.5);
+        if (way.has(hex)) ring(x, y, 'rgba(230,237,243,0.6)', 1.5);
+        if (u.creatures.includes(hex)) glyph(x, y, '✱', '#e05a4f', 1.3);
+        if (hex === u.hex) people(x, y);
+      });
+      return;
+    }
+
     const v = this.view(snap)!;
     const plan = e && this.selected >= 0 && !e.site && this.selected !== e.hex ? this.plan(v, e.hex, this.selected) : null;
     const path = new Set(this.route.length ? this.route : plan?.path);
@@ -1183,7 +1406,7 @@ export class PlanetScreen {
           ctx.stroke();
         }
       }
-      if (bare && f?.site) glyph(x, y + size * 0.08, f.site === 'signal' ? '?' : f.site === 'vault' ? '◆' : '!', f.used ? '#64768c' : '#ffd98a', 0.9);
+      if (bare && f?.site) glyph(x, y + size * 0.08, f.site === 'signal' ? '?' : f.site === 'vault' ? '◆' : f.site === 'way' || CREW_PLACES[f.site]?.leads ? '▼' : '!', f.used ? '#64768c' : '#ffd98a', 0.9);
       const town = centres.get(hex);
       if (town) {
         ring(x, y, town.mine ? '#5bbd86' : '#c78bd8', 2.5);
@@ -1197,9 +1420,13 @@ export class PlanetScreen {
         ctx.fill();
       }
       if (e && hex === e.landing) ring(x, y, '#4cc9c0', 2);
+      if (e?.camps?.includes(hex) && hex !== e.hex) tent(x, y);
       if (hex === this.moving) ring(x, y, '#e5a445', 3);
       if (hex === this.selected) ring(x, y, '#ffffff', 2.5);
-      if (e && hex === e.hex) rover(x, y);
+      if (e && hex === e.hex) {
+        rover(x, y);
+        if (e.crew) people(x, y);
+      }
     });
     for (const write of names) write();
     if ((v.regions?.length ?? 0) < 2 || size > 22) return;
@@ -1222,6 +1449,17 @@ export class PlanetScreen {
   }
 }
 
+/** Rock, floor and slow ground. */
+const CAVE_COLORS: Record<string, [string, string, string]> = {
+  cave: ['#141c26', '#36465a', '#4a4238'],
+  mine: ['#1a1510', '#4a4032', '#3d4a2c'],
+  tube: ['#1c0f0c', '#4a302a', '#8a3a1c'],
+  hall: ['#0d1a1c', '#23474a', '#23474a'],
+};
+const CAVE_MARKS: Record<string, [string, string]> = {
+  f: ['!', '#ffd98a'], a: ['+', '#7fe3dc'], c: ['●', '#4cc9c0'], X: ['◆', '#e5a445'], D: ['▮', '#ff9d92'], E: ['▲', '#8ff0b7'], '>': ['▼', '#e6edf3'],
+};
+
 const LEGEND = `<details class="vw-planet-legend"><summary>Map key</summary>
   <div>${TERRAIN.map((t) => `<span><i style="background:${t.color}"></i>${escapeHtml(t.name)} (${t.cost})</span>`).join('')}</div>
-  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ◆ a vault. A green ring is your colony's Hub, a violet one somebody else's. Dim buildings are ruins, with a grey ring where the Hub was, or an amber one if they are yours to settle again. Faded ground has been scanned but not explored.</p></details>`;
+  <p class="vw-muted-note">The number is the rover power each hex takes. Coloured dots are ore deposits, ▲ heat vents, ♣ fertile soil, ? a signal, ! a known site, ▼ a way down for a crew, ◆ a vault. A green ring is your colony's Hub, a violet one somebody else's. Dim buildings are ruins, with a grey ring where the Hub was, or an amber one if they are yours to settle again. Faded ground has been scanned but not explored.</p></details>`;

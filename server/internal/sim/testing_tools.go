@@ -17,6 +17,7 @@ const (
 	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
 	ToolGoods      = "goods"      // fills the warehouse in this system
 	ToolRepair     = "repair"     // hull, shields and fuel
+	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
@@ -49,6 +50,9 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolGoods:
 		fillStoreLocked(ps)
 		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolCrew:
+		giveCrewLocked(ps)
+		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
 	case ToolRepair:
 		w.restoreShipLocked(ps)
 		said = "Ship repaired and refuelled."
@@ -71,10 +75,12 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		said = "Eight hours have passed."
 	case ToolDay:
 		w.ageLostLocked(1)
+		ageCrewLocked(ps, 24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
 		said = "It is as if you had been away for a day."
 	case ToolAway:
 		w.ageLostLocked(30)
+		ageCrewLocked(ps, 30*24*3600)
 		// Used several times in a row, it is one absence.
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
@@ -117,6 +123,7 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	}
 	syncOwned(p)
 	fillStoreLocked(ps)
+	giveCrewLocked(ps)
 	w.restoreShipLocked(ps)
 }
 
@@ -166,6 +173,9 @@ func (w *World) restoreShipLocked(ps *PlayerSession) {
 
 // playOnLocked runs outposts, colonies, AI ships, research and workshops, but not the space around the pilot.
 func (w *World) playOnLocked(sec float64) {
+	for _, ps := range w.players {
+		ageCrewLocked(ps, sec)
+	}
 	for ; sec > 1e-6; sec -= soloChunkSec {
 		w.stepMacroLocked(min(sec, soloChunkSec))
 	}

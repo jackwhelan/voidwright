@@ -5,7 +5,7 @@
 | | Item | State |
 |---|---|---|
 | 1 | [Revolts and ruins](#1-revolts-and-ruins) | Done: [what was built](maintenance.md#what-was-built) |
-| 2 | [Expeditions with crew](#2-expeditions-with-crew) | |
+| 2 | [Expeditions with crew](#2-expeditions-with-crew) | Done: [what was built](expeditions.md#what-was-built) |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Needs item 1 |
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | |
 | – | Wards, from item 7 | Before cruisers, which need Deep Wards and the very rare ores |

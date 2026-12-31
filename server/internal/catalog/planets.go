@@ -433,6 +433,7 @@ type SurfaceView struct {
 	Epoch       int                    `json:"epoch"`
 	Settlements []SurfaceSettlement    `json:"settlements"`
 	Ruins       []SurfaceRuin          `json:"ruins,omitempty"`
+	NoWays      bool                   `json:"noWays,omitempty"`   // nothing to go down into, as on a gas dwarf
 	Rev         int                    `json:"rev"`                // counts what was sent since the planet was opened
 	Regions     []SurfaceRegion        `json:"regions,omitempty"`  // none before the first scan
 	RegionOf    string                 `json:"regionOf,omitempty"` // a letter for each hex, from 'a'
