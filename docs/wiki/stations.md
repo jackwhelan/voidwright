@@ -32,6 +32,7 @@ Ore can come from your hold, your warehouse, outposts and stations in that syste
 | **Research Lab** | LAB | 10% faster research | 4,000 cr | 20 Silicate, 10 Deuterium | -3 | 1 | – |
 | **Refinery** | REF | [Makes refined goods](crafting.md#refined-goods) | 2,200 cr | 24 Ferrite, 12 Carbon | -2 | 1 | Basic Refining |
 | **Assembly Plant** | ASM | [Makes components and modules](crafting.md#components) | 3,400 cr | 24 Ferrite, 12 Silicate, 8 Titanite | -3 | 1 | Component Assembly |
+| **Dry Dock** | DOK | [Builds cruisers](cruisers.md#building-one), one at a time, for its owner | 25,000 cr | 60 Titan Alloy | -4 | 1 | Dry Docks |
 
 In space you see each tile as it is: turning guns on a turret, a glowing reactor, rings of light from a relay. All turrets of a station fire at the drone nearest to the station, up to 400 units away.
 

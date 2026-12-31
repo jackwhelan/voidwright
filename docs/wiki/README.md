@@ -20,6 +20,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Prices, warehouses and player orders | [Trading](trading.md) |
 | Paid jobs to carry goods, for colonies and other pilots | [Hauling](hauling.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
+| The Rampart and the Caravan | [Cruisers](cruisers.md) |
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | Hiring a crew, packing, camps, caves and Precursor halls | [Expeditions with a crew](crew.md) |
