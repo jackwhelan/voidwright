@@ -1,3 +1,4 @@
+import { isSystemInRelayNetwork } from '../sim-core/empire';
 import { RESOURCES } from '../sim-core/catalog';
 import { RULES } from '../sim-core/rules';
 import { EXPLORED, KNOW_DEPOSITS, KNOW_SITES, KNOW_TERRAIN, type Expedition, type SurfaceView } from '../sim-core/expedition';
@@ -180,6 +181,7 @@ export class PlanetScreen {
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
+      snap.holdings.noRoom, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
@@ -320,6 +322,16 @@ export class PlanetScreen {
       case 'land':
         this.dispatch({ type: 'START_EXPEDITION', planetId: id, hex: this.selected });
         break;
+      case 'spot':
+      case 'landing': {
+        const hex = v ? this.bestSpot(v, act === 'landing') : -1;
+        if (!v || hex < 0) break;
+        this.selected = hex;
+        if (v.regionOf) this.region = v.regionOf.charCodeAt(hex) - 97;
+        this.goTo(hex, v.width, Math.max(20, this.cam.size));
+        this.el('planet-panel').scrollTop = 0;
+        break;
+      }
       case 'found':
         this.dispatch({ type: 'FOUND_SETTLEMENT', outpostId: a, hex: this.selected });
         break;
@@ -385,9 +397,11 @@ export class PlanetScreen {
       .join('');
     if (!v) return '<p class="vw-muted-note">Contacting the survey array…</p>';
     if (e?.vault) return this.vaultHtml(e, e.vault) + news;
-    if (e) return this.roverHtml(v, e) + this.hexHtml(snap, planet, v, op, e) + news;
+    const founds = op && op.hex === undefined;
+    if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
     const chosen = this.hexHtml(snap, planet, v, op, null);
     if (op?.hex !== undefined) return this.townHtml(snap, op) + chosen + news + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
+    if (founds) return this.foundingHtml(snap, planet, v, op) + chosen + news + (v.known[0] === '0' && !this.whyNoColony(snap, op) ? '' : this.surveyHtml(snap, planet, v)) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
     return describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
   }
 
@@ -654,6 +668,74 @@ export class PlanetScreen {
       ${notes.length ? `<div class="vw-mono-dim">${escapeHtml(notes.join(' · '))}</div>` : ''}${body}</div>`;
   }
 
+  /** Why no colony can be founded on this planet for now, wherever the pilot looks, or ''. */
+  private whyNoColony(snap: SimStateSnapshot, op: OutpostState | undefined): string {
+    if (!op) return 'Deploy an outpost on this planet before founding a colony.';
+    if (!snap.unlockedResearch.includes('colony_habitats')) return 'Research Closed-Loop Colony Domes to found colonies.';
+    const { star } = snap.activeSystem;
+    if (star.security !== 'CORE' && !isSystemInRelayNetwork(star.id, snap.relayLinks)) return 'Jump relays must join this system to Cradle Prime before you can found a colony here.';
+    return snap.holdings.noRoom ?? '';
+  }
+
+  private settleCost(snap: SimStateSnapshot, op: OutpostState): number {
+    const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
+    return getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, snap.activeSystem.star.distanceLY);
+  }
+
+  private tooClose(v: SurfaceView, hex: number): boolean {
+    return v.settlements.some((s) => hexDistance(s.hex, hex, v.width) < PLANET_RULES.settlement.minDistance);
+  }
+
+  /** Why the ground of this hex cannot hold a colony, or ''. */
+  private whyNotHere(v: SurfaceView, hex: number): string {
+    if (!(bitsAt(v, hex) & EXPLORED)) return 'A rover must explore this ground before a colony can stand here.';
+    if (!TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') return 'You cannot build here.';
+    const stands = v.settlements.some((s) => s.roads?.includes(hex) || s.buildings?.some((b) => b.hex === hex));
+    if (stands) return 'Something stands there already.';
+    return this.tooClose(v, hex) ? `Settlements must be at least ${PLANET_RULES.settlement.minDistance} hexes apart.` : '';
+  }
+
+  /** The best known hex for a colony, or to land a rover near one, or -1. */
+  private bestSpot(v: SurfaceView, landing: boolean): number {
+    let best = -1;
+    let most = -1;
+    for (let hex = 0; hex < v.tiles.length; hex++) {
+      const t = ground(v.tiles[hex]);
+      const fits = landing ? !(bitsAt(v, hex) & EXPLORED) && ('rough' in t ? t.rough : v.tiles[hex]) === 'L' && !this.tooClose(v, hex) : !this.whyNotHere(v, hex);
+      if (!fits) continue;
+      const near = hexesWithin(hex, PLANET_RULES.settlement.borderRadius, v.width, v.height);
+      const worth = near.reduce((sum, h) => {
+        const n = ground(v.tiles[h]);
+        const land = 'buildable' in n ? n.buildable : v.tiles[h] === 'L';
+        const f = v.features[h];
+        return sum + (land ? 1 + 3 * (f?.deposit?.size ?? 0) + (f?.vent || f?.fertile ? 1 : 0) : 0);
+      }, 0);
+      if (worth > most) [best, most] = [hex, worth];
+    }
+    return best;
+  }
+
+  /** The next step towards a colony on a planet where the pilot has an outpost. */
+  private foundingHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView, op: OutpostState): string {
+    const card = (text: string, buttons = '') =>
+      `<div class="vw-card" data-testid="founding-card"><div class="vw-card-title">Found a colony</div><div class="vw-mono-dim">${escapeHtml(text)}</div>${buttons && `<div class="vw-btn-row">${buttons}</div>`}</div>`;
+    const why = this.whyNoColony(snap, op);
+    if (why) return card(why);
+    const best = this.bestSpot(v, false);
+    if (best >= 0) {
+      const fits = this.selected >= 0 && !this.whyNotHere(v, this.selected);
+      return card(fits ? 'A colony can stand here. Tap other ground that your rover has seen to compare.' : 'Step 3 of 3: tap ground on the map that your rover has seen, then press Found colony.',
+        best === this.selected ? '' : btn('spot', 'Show me a good spot', 'amber'));
+    }
+    if (v.known[0] === '0') {
+      const near = snap.unlockedResearch.includes('survey_probes') || this.inRange(snap, planet);
+      return card('Step 1 of 3: scan the planet. Then land a rover, and choose a spot it has seen.', near ? btn('scan', 'Scan the planet', 'amber') : btn('approach', 'Fly closer', 'amber'));
+    }
+    if (snap.expedition) return card('Your rover is out on another planet. Bring it back, then land it here.');
+    if (this.bestSpot(v, true) < 0) return card(`Step 2 of 3: land a rover, and drive it to ground at least ${PLANET_RULES.settlement.minDistance} hexes from every other colony.`);
+    return card('Step 2 of 3: land a rover. A colony can stand only on ground that a rover has seen.', btn('landing', 'Show me where to land', 'amber'));
+  }
+
   private settleHtml(snap: SimStateSnapshot, _planet: PlanetBody, v: SurfaceView, op: OutpostState | undefined, hex: number): string {
     if (op?.hex !== undefined) return '';
     const near = hexesWithin(hex, PLANET_RULES.settlement.borderRadius, v.width, v.height);
@@ -662,26 +744,10 @@ export class PlanetScreen {
     const unknown = near.filter((h) => (bitsAt(v, h) & (KNOW_TERRAIN | KNOW_DEPOSITS)) !== (KNOW_TERRAIN | KNOW_DEPOSITS)).length;
     const worth = `Within ${PLANET_RULES.settlement.borderRadius} hexes: ${deposits === 1 ? '1 deposit' : `${deposits || 'no'} deposits`} to mine, people come ${growth}% as fast${unknown ? ` · ${unknown} hexes not scanned` : ''}`;
     const { distanceLY } = snap.activeSystem.star;
-    const t = TERRAIN_BY_CHAR[v.tiles[hex]];
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
-    const cost = op ? getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, distanceLY) : 0;
+    const cost = op ? this.settleCost(snap, op) : 0;
     const administration = snap.holdings.nextColony * (1 + distanceLY / RULES.colony.distanceLY);
-    const least = PLANET_RULES.settlement.minDistance;
-    const why = !op
-      ? 'Deploy an outpost on this planet before founding a colony.'
-      : !snap.unlockedResearch.includes('colony_habitats')
-        ? 'Research Closed-Loop Colony Domes to found colonies.'
-        : snap.holdings.noRoom
-          ? snap.holdings.noRoom
-          : !(bitsAt(v, hex) & EXPLORED)
-            ? 'Drive a rover past here first.'
-            : !t.buildable
-              ? 'You cannot build here.'
-              : v.settlements.some((s) => hexDistance(s.hex, hex, v.width) < least)
-                ? `Settlements must be at least ${least} hexes apart.`
-                : snap.player.credits < cost
-                  ? `A colony here costs ${cost.toLocaleString()} cr.`
-                  : '';
+    const why = this.whyNoColony(snap, op) || this.whyNotHere(v, hex) || (snap.player.credits < cost ? `A colony here costs ${cost.toLocaleString()} cr.` : '');
     const keep = [
       administration > 0 && `Your colony number ${colonies + 1} adds ${Math.round(administration)} cr an hour of administration.`,
       colonies >= RULES.colony.fullOreCount && `It will dig half as much ore, as every colony after your number ${RULES.colony.fullOreCount} does.`,
