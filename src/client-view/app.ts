@@ -42,6 +42,7 @@ import type {
   SimCommand,
   RelayFuelSource,
   SimStateSnapshot,
+  Vessel,
   TestTool,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
@@ -86,7 +87,7 @@ import { renderStartHtml, type StartMode, type StartState } from './start-screen
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
-import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
+import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
 import {
   authenticateServer,
   chooseCallsign,
@@ -140,6 +141,9 @@ function nestText(n: HiveNest, here: boolean): string {
   if (n.state === 'waves') return `Hive nest ${n.name} · wave ${Math.max(1, n.wave)} of ${n.waves}. ${share}`;
   return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
 }
+
+/** How near a pilot must be to board a big ship that waits in space, as in server/internal/sim/vessels.go. */
+const BOARD_REACH = 150;
 
 export class VoidwrightApp {
   private worldSeed: number;
@@ -1578,6 +1582,22 @@ export class VoidwrightApp {
     this.combatCue = { ...this.combatCue, cooldown: p.weaponCooldown, health, heat: p.weaponHeat };
   }
 
+  /** What to say about a big ship that waits, and what its owner can do with it from here. */
+  private vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
+    const p = snap.player;
+    const name = HULLS[v.hullId]?.name ?? 'Ship';
+    const sub = v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
+    const mine = v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
+    if (!mine) return { title: `${v.callsign}'s ${name}`, sub };
+    const near = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
+    const act = near
+      ? { label: 'Board', cmd: { type: 'BOARD_SHIP', shipId: v.shipId } as SimCommand }
+      : v.stationId
+        ? { label: 'Dock to Board', cmd: { type: 'DOCK', targetId: v.stationId } as SimCommand }
+        : { label: 'Fly There', cmd: { type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand };
+    return { title: `Your ${name}`, sub, act };
+  }
+
   private syncManualThrust(): void {
     let x = 0;
     let y = 0;
@@ -2532,6 +2552,7 @@ export class VoidwrightApp {
     const fl = snap.fleetShips.find(
       (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
     );
+    const vessel = vesselSpots(sys).find((x) => x.id === tid);
 
     if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl) {
       bar.classList.add('hidden');
@@ -2544,11 +2565,11 @@ export class VoidwrightApp {
 
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel);
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
+    const key = `tap:${tid}:${vessel ? p.dockedStationId : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -2687,6 +2708,20 @@ export class VoidwrightApp {
         <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
       bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
+    } else if (vessel) {
+      const { title, sub, act } = this.vesselText(snap, vessel);
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(title)}</div><div class="vw-tap-bar-sub">${escapeHtml(sub)} · ${dist} u</div></div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        ${act ? `<div class="vw-tap-actions"><button id="tap-vessel" class="vw-btn vw-btn-accent" type="button">${act.label}</button></div>` : ''}
+      `;
+      bar.querySelector('#tap-vessel')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.dispatch(act!.cmd);
+        this.renderHud(this.transport.getSnapshot(), true);
+      });
     } else if (wr) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
@@ -3075,14 +3110,15 @@ export class VoidwrightApp {
     const fl = snap.fleetShips.find(
       (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
     );
+    const vessel = vesselSpots(sys).find((x) => x.id === tid);
 
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${vessel ? p.dockedStationId : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
@@ -3249,6 +3285,15 @@ export class VoidwrightApp {
         <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
       body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
+    } else if (vessel) {
+      const { title, sub, act } = this.vesselText(snap, vessel);
+      this.setText('inspector-sub', 'BIG SHIP');
+      body.innerHTML = `
+        <div class="vw-target-title">${escapeHtml(title)}</div>
+        <p class="vw-muted-note">${escapeHtml(sub)}</p>
+        ${act ? `<div class="vw-action-row"><button id="act-vessel" class="vw-btn vw-btn-accent">${act.label}</button></div>` : ''}
+      `;
+      body.querySelector('#act-vessel')?.addEventListener('click', () => this.dispatch(act!.cmd));
     } else if (wr) {
       const dist = Math.hypot(wr.x - p.x, wr.y - p.y);
       const lootDesc = Object.entries(wr.cargo)

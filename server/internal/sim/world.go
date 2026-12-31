@@ -165,11 +165,13 @@ type World struct {
 	bpcs             map[string][]catalog.BlueprintCopy
 	chat             []catalog.ChatMessage
 	nextID           int64
-	frameNo          int64                  // counts BeginFrame
-	sysFeeds         map[string]*systemFeed // systems someone is watching
-	shared           map[string][]byte      // what several players get in this frame, by system or station
-	list             []byte                 // room to write a list
-	item             []byte                 // room to write one item of a list
+	frameNo          int64                       // counts BeginFrame
+	sysFeeds         map[string]*systemFeed      // systems someone is watching
+	vessels          map[string][]catalog.Vessel // heavy ships left behind, by system, as of the frame below
+	vesselsAt        int64
+	shared           map[string][]byte // what several players get in this frame, by system or station
+	list             []byte            // room to write a list
+	item             []byte            // room to write one item of a list
 	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64

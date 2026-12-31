@@ -159,6 +159,12 @@ func (w *World) boardCruiserLocked(ps *PlayerSession) *CmdError {
 		fitForTrying(own)
 		syncOwned(p)
 	}
+	if at := own.Place; at != nil && w.reachLocked(ps, own) != nil { // it comes to you
+		at.SystemID, at.StationID, at.X, at.Y = ps.CurrentSystemID, "", p.X, p.Y
+		if p.DockedStationID != nil {
+			at.StationID = *p.DockedStationID
+		}
+	}
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
 	}

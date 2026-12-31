@@ -1,0 +1,100 @@
+package sim
+
+import (
+	"fmt"
+	"maps"
+	"math"
+	"slices"
+	"strings"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// Heavy ships are somewhere. When a pilot changes ships, a heavy one waits where it was left, with its fuel and
+// hold, and is boarded there. Nothing harms it. Ordinary ships have no place.
+
+// boardReach is how near a pilot must fly to a heavy ship that waits in open space.
+const boardReach = 150
+
+// stationThereLocked says whether a station still stands in a system.
+func (w *World) stationThereLocked(sysID, stationID string) bool {
+	return slices.ContainsFunc(w.ensureSystem(sysID).State.Stations, func(s catalog.StationEntity) bool { return s.ID == stationID }) ||
+		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool { return s.ID == stationID })
+}
+
+// reachLocked refuses unless the pilot is where a ship waits. An ordinary ship can be reached from anywhere.
+func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
+	at, p := s.Place, &ps.Player
+	if at == nil || w.stars[at.SystemID].ID == "" { // or in a system from another map
+		return nil
+	}
+	name := catalog.Hulls[s.Chassis].Name
+	if at.SystemID != ps.CurrentSystemID || p.JumpTransit != nil {
+		return &CmdError{Code: "TOO_FAR", Message: fmt.Sprintf("Your %s waits in %s. Travel there first.", name, w.stars[at.SystemID].Name)}
+	}
+	if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+		if p.DockedStationID == nil || *p.DockedStationID != at.StationID {
+			return &CmdError{Code: "NOT_DOCKED", Message: fmt.Sprintf("Dock at the station where your %s is moored.", name)}
+		}
+	} else if math.Hypot(p.X-at.X, p.Y-at.Y) > boardReach+catalog.Hulls[s.Chassis].HitLine {
+		return &CmdError{Code: "TOO_FAR", Message: fmt.Sprintf("Fly to your %s first.", name)}
+	}
+	return nil
+}
+
+// partWaysLocked shares out the hold and the tank when a pilot goes from one ship to another, and returns where the one
+// left behind waits, or nil for an ordinary ship. A heavy ship keeps what it carries. Between ordinary ships
+// everything comes along, as it always has.
+func (w *World) partWaysLocked(ps *PlayerSession, from, to *catalog.Ship) *catalog.ShipPlace {
+	p := &ps.Player
+	var left *catalog.ShipPlace
+	if catalog.Hulls[from.Chassis].Heavy {
+		left = &catalog.ShipPlace{SystemID: ps.CurrentSystemID, X: p.X, Y: p.Y, Angle: p.Angle, Fuel: p.Fuel, Cargo: p.Cargo}
+		if p.DockedStationID != nil {
+			left.StationID = *p.DockedStationID
+		}
+		p.Cargo, p.Fuel = map[catalog.ResourceID]int{}, 0
+	}
+	if at := to.Place; at != nil {
+		p.Cargo = maps.Clone(p.Cargo)
+		for id, n := range at.Cargo {
+			p.Cargo[id] += n
+		}
+		p.Fuel += at.Fuel
+	} else if left != nil { // an ordinary ship fills its tank from the big one, up to what it holds
+		p.Fuel = math.Min(left.Fuel, to.FuelCapacity())
+		left.Fuel -= p.Fuel
+	}
+	return left
+}
+
+// vesselsLocked lists the heavy ships that wait in a system. They are looked up for all systems at once, a few times a second.
+func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
+	if w.vessels == nil || w.frameNo-w.vesselsAt >= slowEvery || w.frameNo < w.vesselsAt {
+		w.vessels, w.vesselsAt = map[string][]catalog.Vessel{}, w.frameNo
+		for _, ps := range w.players {
+			for i := range ps.Player.Ships {
+				s := &ps.Player.Ships[i]
+				at := s.Place
+				if at == nil || w.stars[at.SystemID].ID == "" {
+					continue
+				}
+				v := catalog.Vessel{
+					ID: fmt.Sprintf("vessel-%s-%d", ps.ID, s.ID), OwnerID: ps.ID, Callsign: ps.Callsign, ShipID: s.ID, HullID: s.Chassis,
+					X: at.X, Y: at.Y, Angle: at.Angle, Mounts: slices.Clone(s.Mounts), Bays: slices.Clone(s.Bays),
+				}
+				if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+					v.StationID = at.StationID
+				}
+				w.vessels[at.SystemID] = append(w.vessels[at.SystemID], v)
+			}
+		}
+		for _, list := range w.vessels {
+			slices.SortFunc(list, func(a, b catalog.Vessel) int { return strings.Compare(a.ID, b.ID) })
+		}
+	}
+	if list := w.vessels[sysID]; list != nil {
+		return list
+	}
+	return []catalog.Vessel{}
+}

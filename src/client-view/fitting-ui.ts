@@ -1,3 +1,4 @@
+import { starById } from '../sim-core/galaxy';
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
@@ -207,7 +208,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
   const missing = Object.entries(missingParts(p, trial)).map(([id, n]) => ({ m: MODULES[id], n }));
   const cost = missing.reduce((sum, { m, n }) => sum + (isSold(m) ? m.cost * n : 0), 0);
   const unsold = missing.some(({ m }) => !isSold(m));
-  const moved = p.ships.filter((s) => s.id !== trial.id).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
+  const moved = p.ships.filter((s) => s.id !== trial.id && !s.place).flatMap((s) => fittedParts(s).map((id) => ({ id, s })));
   // Spares go first, then what is on other ships.
   const own = fittedParts(flownShip(p));
   const taken: string[] = [];
@@ -496,7 +497,9 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
           </div>
         </div>
         ${
-          flying
+          ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId)
+            ? `<p class="vw-muted-note" data-testid="ship-place">Waits in ${escapeHtml(starById(snap.knownStars, ship.place.systemId)?.name ?? 'another system')}. Fly there to board it.</p>`
+            : flying
             ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>You Fly This</button>'
             : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-accent" data-board="${ship.id}" data-bring="1">Board and Bring My Parts</button>` : ''}
                <button type="button" class="vw-btn" data-board="${ship.id}">Board As It Is</button>`

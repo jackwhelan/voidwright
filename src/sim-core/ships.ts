@@ -81,7 +81,8 @@ export const sameLayout = (a: ShipLayout, b: ShipLayout): boolean =>
 /** The parts of a layout that the pilot does not have on the ship, spare or on another ship, by how many. */
 export function missingParts(p: Pick<PlayerState, 'ships' | 'parts'>, layout: ShipLayout): Record<string, number> {
   const have: Record<string, number> = { ...p.parts };
-  for (const id of p.ships.flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
+  // Parts of a heavy ship that waits somewhere stay with it.
+  for (const id of p.ships.filter((s) => !s.place).flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
   const missing: Record<string, number> = {};
   for (const id of fittedParts(layout)) {
     if (have[id]) have[id]--;

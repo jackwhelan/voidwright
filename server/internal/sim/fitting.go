@@ -252,7 +252,7 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 		return true
 	}
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s.ID != not && removePart(s, id) {
+		if s := &p.Ships[i]; s.ID != not && s.Place == nil && removePart(s, id) {
 			return true
 		}
 	}
@@ -261,7 +261,7 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 
 // hasOther says whether takePart would find one.
 func hasOther(p *catalog.PlayerState, id string, not int) bool {
-	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool { return s.ID != not && slices.Contains(s.Fitted(), id) })
+	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool { return s.ID != not && s.Place == nil && slices.Contains(s.Fitted(), id) })
 }
 
 func removePart(s *catalog.Ship, id string) bool {
@@ -418,6 +418,11 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	if from == to {
 		return nil
 	}
+	if err := w.reachLocked(ps, to); err != nil {
+		return err
+	}
+	cargo, fuel, at := p.Cargo, p.Fuel, to.Place
+	place := w.partWaysLocked(ps, from, to)
 	// Their parts don't fit each other, so each keeps its own.
 	bring = bring && catalog.Hulls[from.Chassis].Heavy == catalog.Hulls[to.Chassis].Heavy
 	damage, left, spared := 1-p.Hull/w.computeStats(ps).MaxHull, 1-to.Damage, 0
@@ -436,10 +441,19 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		takePolicy(p, to)
 		p.ShipID, p.Tuning = to.ID, tuning
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
+		from.Place, to.Place = place, nil
 	}); err != nil {
+		p.Cargo, p.Fuel = cargo, fuel
 		return err
 	}
 	p.Hull = left * w.computeStats(ps).MaxHull
+	if at != nil && w.stars[at.SystemID].ID != "" {
+		p.X, p.Y, p.VX, p.VY, p.Angle, p.DockedStationID = at.X, at.Y, 0, 0, at.Angle, nil
+		if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+			p.DockedStationID = &at.StationID
+		}
+		p.Order = catalog.ShipOrder{Type: "IDLE"}
+	}
 	standDown(p)
 	if spared > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, spared))
@@ -553,6 +567,10 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		}
 		return w.fitLayoutLocked(ps, c.ShipID, c.shipLayout, c.Buy)
 	}
+	// A heavy ship is boarded where it is, with or without a shipyard.
+	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && s.Place != nil {
+		return w.boardShipLocked(ps, c.ShipID, false)
+	}
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
 	}
@@ -639,6 +657,9 @@ func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id st
 	if ship == nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
+	if err := w.reachLocked(ps, ship); err != nil {
+		return err
+	}
 	old := partAt(ship, at)
 	if old == nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
@@ -723,6 +744,9 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 	if ship == nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
+	if err := w.reachLocked(ps, ship); err != nil {
+		return err
+	}
 	next, err := layoutFor(ship.ID, ship.Chassis, want)
 	if err != nil {
 		return err
@@ -733,8 +757,10 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 
 	have := maps.Clone(p.Parts)
 	for i := range p.Ships {
-		for _, id := range p.Ships[i].Fitted() {
-			have[id]++
+		if s := &p.Ships[i]; s == ship || s.Place == nil {
+			for _, id := range s.Fitted() {
+				have[id]++
+			}
 		}
 	}
 	missing, cost := []string{}, int64(0)

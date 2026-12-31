@@ -644,6 +644,35 @@ export interface Ship {
   /** Its policy, only while parked and if it has one. */
   insuranceTier?: InsuranceTierId;
   insuredFor?: number;
+  /** Where a heavy ship waits while its pilot flies another. */
+  place?: ShipPlace;
+}
+
+/** Where a heavy ship was left, with what is aboard. */
+export interface ShipPlace {
+  systemId: string;
+  /** Where it is moored. */
+  stationId?: string;
+  x: number;
+  y: number;
+  angle: number;
+  fuel: number;
+  cargo: Partial<Record<ResourceId, number>>;
+}
+
+/** A heavy ship without its pilot, as everyone in the system sees it. */
+export interface Vessel {
+  id: string;
+  ownerId: string;
+  callsign: string;
+  shipId: number;
+  hullId: HullId;
+  x: number;
+  y: number;
+  angle: number;
+  stationId?: string;
+  mounts: string[];
+  bays: string[];
 }
 
 /** What is in every place of a ship. */
@@ -1269,6 +1298,8 @@ export interface ActiveSystemState {
   wrecks: WreckEntity[];
   projectiles: ProjectileEntity[];
   beams: BeamEffect[];
+  /** Missing from an older server. */
+  vessels?: Vessel[];
 }
 
 export interface TelemetryEvent {

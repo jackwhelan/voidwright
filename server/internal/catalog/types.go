@@ -585,6 +585,7 @@ type ActiveSystemState struct {
 	Wrecks      []WreckEntity      `json:"wrecks"`
 	Projectiles []ProjectileEntity `json:"projectiles"`
 	Beams       []BeamEffect       `json:"beams"`
+	Vessels     []Vessel           `json:"vessels"`
 }
 
 type ShipOrder struct {
@@ -771,6 +772,34 @@ type Ship struct {
 	// Its policy, empty if it has none.
 	InsuranceTier InsuranceTierID `json:"insuranceTier,omitempty"`
 	InsuredFor    int64           `json:"insuredFor,omitempty"`
+	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
+	Place *ShipPlace `json:"place,omitempty"`
+}
+
+// ShipPlace is where a heavy ship was left, with what is aboard.
+type ShipPlace struct {
+	SystemID  string             `json:"systemId"`
+	StationID string             `json:"stationId,omitempty"` // where it is moored
+	X         float64            `json:"x"`
+	Y         float64            `json:"y"`
+	Angle     float64            `json:"angle"`
+	Fuel      float64            `json:"fuel"`
+	Cargo     map[ResourceID]int `json:"cargo"`
+}
+
+// Vessel is a heavy ship without its pilot, as everyone in the system sees it.
+type Vessel struct {
+	ID        string   `json:"id"`
+	OwnerID   string   `json:"ownerId"`
+	Callsign  string   `json:"callsign"`
+	ShipID    int      `json:"shipId"`
+	HullID    HullID   `json:"hullId"`
+	X         float64  `json:"x"`
+	Y         float64  `json:"y"`
+	Angle     float64  `json:"angle"`
+	StationID string   `json:"stationId,omitempty"`
+	Mounts    []string `json:"mounts"`
+	Bays      []string `json:"bays"`
 }
 
 // Build is a layout for a chassis under a name, unique for that chassis. It holds no parts, only which ones go where.
