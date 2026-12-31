@@ -168,23 +168,49 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 	return out
 }
 
-// sendSurfaceLocked sends the planet a player has open: all of it after VIEW_PLANET, and then only
+// planetView is a planet that a player has open on one of their devices or tabs.
+type planetView struct {
+	conn     int64
+	planetID string
+	sent     *catalog.SurfaceView // as last sent. nil if all of it is still to be sent
+}
+
+// viewPlanetLocked opens a planet on one connection, in place of what it had open. None with an empty ID.
+func (w *World) viewPlanetLocked(ps *PlayerSession, conn int64, planetID string) {
+	ps.views = slices.DeleteFunc(ps.views, func(v *planetView) bool { return v.conn == conn })
+	if planetID != "" {
+		v := &planetView{conn: conn, planetID: planetID}
+		ps.views = append(ps.views, v)
+		w.sendSurfaceLocked(ps, v)
+	}
+}
+
+// CloseView forgets the planet that a connection had open, once no more commands come over it.
+func (w *World) CloseView(playerID string, conn int64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if ps := w.players[playerID]; ps != nil {
+		w.viewPlanetLocked(ps, conn, "")
+	}
+}
+
+// sendSurfaceLocked sends a planet that a player has open: all of it after VIEW_PLANET, and then only
 // what changed. It is too big to go in every snapshot.
-func (w *World) sendSurfaceLocked(ps *PlayerSession) {
-	if ps.ViewedPlanet == "" || w.broadcastFn == nil {
+func (w *World) sendSurfaceLocked(ps *PlayerSession, v *planetView) {
+	if w.broadcastFn == nil {
 		return
 	}
-	g := w.groundLocked(ps, ps.ViewedPlanet, true)
-	settled := w.settlementsLocked(ps.ViewedPlanet)
+	g := w.groundLocked(ps, v.planetID, true)
+	settled := w.settlementsLocked(v.planetID)
 	for i := range settled {
 		settled[i].Mine = settled[i].Owner == ps.Callsign
 	}
-	view, old := planet.View(g, w.openedVaults[ps.ViewedPlanet], w.openedVaults[hallKey(ps.ViewedPlanet)], settled), ps.sentSurface
+	view, old := planet.View(g, w.openedVaults[v.planetID], w.openedVaults[hallKey(v.planetID)], settled), v.sent
 	if len(view.Regions) > 0 { // after the first scan, like everything else that others left
-		view.Ruins = w.ruinsOnLocked(ps, ps.ViewedPlanet)
+		view.Ruins = w.ruinsOnLocked(ps, v.planetID)
 	}
-	ps.sentSurface = view
-	ev := BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true}, Payload: view}
+	v.sent = view
+	ev := BroadcastEvent{Type: "surface", Recipients: map[string]bool{ps.ID: true}, Conn: v.conn, Payload: view, Missed: func() { v.sent = nil }}
 	if old != nil && old.PlanetID == view.PlanetID {
 		view.Rev = old.Rev + 1
 		ev.Type, ev.Payload = "surface_change", planet.Changes(old, view)
@@ -204,22 +230,28 @@ func (w *World) lookLocked(owner *PlayerSession, op *catalog.OutpostState) int {
 	return 0
 }
 
-// showLooksLocked sends the planet a player has open again once a colony there is doing better or worse,
-// which no command tells them about.
+// showLooksLocked sends the planets a player has open again once a colony there is doing better or worse,
+// which no command tells them about, and those that did not get through.
 func (w *World) showLooksLocked(ps *PlayerSession) {
-	if !ps.Online || ps.ViewedPlanet == "" || ps.sentSurface == nil {
+	if !ps.Online {
 		return
 	}
-	sent := make(map[int]int, len(ps.sentSurface.Settlements))
-	for _, s := range ps.sentSurface.Settlements {
-		sent[s.Hex] = s.Look
-	}
-	for _, s := range w.settlementsLocked(ps.ViewedPlanet) {
-		if look, known := sent[s.Hex]; known && look != s.Look {
-			w.sendSurfaceLocked(ps)
-			return
+	for _, v := range ps.views {
+		if v.sent == nil || w.looksChangedLocked(v) {
+			w.sendSurfaceLocked(ps, v)
 		}
 	}
+}
+
+func (w *World) looksChangedLocked(v *planetView) bool {
+	sent := make(map[int]int, len(v.sent.Settlements))
+	for _, s := range v.sent.Settlements {
+		sent[s.Hex] = s.Look
+	}
+	return slices.ContainsFunc(w.settlementsLocked(v.planetID), func(s catalog.SurfaceSettlement) bool {
+		look, known := sent[s.Hex]
+		return known && look != s.Look
+	})
 }
 
 func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
@@ -246,7 +278,7 @@ func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[st
 }
 
 // dispatchPlanetLocked handles commands about planets, and reports whether head was one.
-func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, head string, raw json.RawMessage) (bool, *CmdError) {
+func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, conn int64, head string, raw json.RawMessage) (bool, *CmdError) {
 	var c struct {
 		PlanetID  string `json:"planetId"`
 		OutpostID string `json:"outpostId"`
@@ -289,12 +321,12 @@ func (w *World) dispatchPlanetLocked(ps *PlayerSession, inst *SystemInstance, he
 	case "FOUND_SETTLEMENT":
 		return true, w.foundSettlementLocked(ps, c.OutpostID, hex)
 	case "VIEW_PLANET":
-		ps.ViewedPlanet, ps.sentSurface = "", nil
-		if here >= 0 {
-			ps.ViewedPlanet = c.PlanetID
+		if here < 0 {
+			c.PlanetID = ""
+		} else {
 			w.showProjectGroundLocked(ps, c.PlanetID)
 		}
-		w.sendSurfaceLocked(ps)
+		w.viewPlanetLocked(ps, conn, c.PlanetID)
 		return true, nil
 	case "SURVEY_PLANET":
 		if here < 0 {
@@ -375,7 +407,11 @@ func (w *World) finishGroundLocked(ps *PlayerSession, r planet.Result) *CmdError
 	if r.Err != "" {
 		return &CmdError{Code: "FORBIDDEN", Message: r.Err}
 	}
-	defer w.sendSurfaceLocked(ps)
+	defer func() {
+		for _, v := range ps.views {
+			w.sendSurfaceLocked(ps, v)
+		}
+	}()
 	e := ps.Expedition
 	if r.VaultOpened {
 		w.openedVaults[e.PlanetID] = true

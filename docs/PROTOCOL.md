@@ -91,7 +91,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 
 #### Planets
 Hexes are numbered row by row. Ground the player has not seen is never sent.
-- `VIEW_PLANET { planetId | null }`: opens a planet in the current system. The server answers with `surface`, and then sends `surface_change` after every change to it. Send it again to get the whole `surface` once more.
+- `VIEW_PLANET { planetId | null }`: opens a planet in the current system, for this connection only: another device or tab can have a different one open. The server answers with `surface`, and then sends `surface_change` after every change to it. Send it again to get the whole `surface` once more.
 - `SURVEY_PLANET { planetId, focus?, sector? }`: a rough scan without `focus`, otherwise a close pass (`terrain`, `minerals` or `signals`) over region `sector`, an index into `surface.regions`. The ship must be near the planet, unless its owner has researched Survey Probes.
 - `START_EXPEDITION { planetId, hex, crew?, items?, goal? }`: lands a rover, or a crew if `crew` names one to three of the pilot's people by id. `items` counts equipment (`{ camp: 1, medkit: 1 }`), and `goal` is one of `sites`, `under`, `far` and `ore`. Equipment and supplies that the pilot lacks are bought at once.
 - `MOVE_ROVER { hex }`: one step, for rovers and crews.
