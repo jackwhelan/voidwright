@@ -30,6 +30,7 @@ import {
   PART,
   partsDays,
   priceColonySale,
+  monumentSpots,
   projectSpots,
   shortText,
   grows,
@@ -60,7 +61,8 @@ import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountS
 import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
-import { drawProject } from './art/buildings';
+import { modelPicture, monumentPrice, paintModels } from './monument-ui';
+import { MONUMENTS_BY_ID } from '../sim-core/monuments';
 import { btn, caveHtml, crewSiteHtml, packHtml, tripHtml, type PackDraft } from './crew-ui';
 import { Ground, isUnexplored } from './art/ground';
 import { darkPlots, TOWN_LOOKS, Towns } from './art/town';
@@ -147,7 +149,8 @@ export class PlanetScreen {
   private region = 0; // the one the scan buttons are for
   private moving = -1; // the building that is looking for a new place
   private confirmRemove = -1;
-  private placing: string | null = null; // the grand project that is looking for a place
+  private placeSoon = false; // once the ground is here
+  private placing: string | null = null; // the grand project or monument that is looking for a place
   private confirmTake = false;
   private pictures = false; // whether some of the projects in the panel are still to be drawn
   private readonly amount = newAmountState();
@@ -183,10 +186,12 @@ export class PlanetScreen {
     return this.planetId !== null;
   }
 
-  open(planetId: string): void {
+  /** Opens a planet, to look for a place for a monument if one is named. */
+  open(planetId: string, monument?: string): void {
     this.planetId = planetId;
     this.selected = this.moving = this.confirmRemove = -1;
-    this.placing = null;
+    this.placing = monument ?? null;
+    this.placeSoon = Boolean(monument);
     this.confirmTake = false;
     this.region = 0;
     this.route = [];
@@ -221,7 +226,7 @@ export class PlanetScreen {
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
       view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
-      op?.stage, op?.buildings, op?.roads, op?.project, this.placing, this.confirmTake, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
+      op?.stage, op?.buildings, op?.roads, op?.project, op?.monument, this.placing, this.confirmTake, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.holdings.lost, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
@@ -238,6 +243,10 @@ export class PlanetScreen {
       // Straight to a colony of one's own, at a size to build in.
       if (view && !rover && op?.hex !== undefined) this.goTo(op.hex, view.width, 24);
       else if (view && rover && !rover.vault && !rover.under) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
+    }
+    if (this.placeSoon && view && op && !rover) {
+      this.placeSoon = false;
+      this.nearestPlace(view, op);
     }
     if (view && rover && !rover.vault && !rover.under && rover.hex !== this.lastRoverHex) {
       if (this.lastRoverHex < 0) this.goTo(rover.hex, view.width, Math.max(20, this.cam.size)); // just landed
@@ -407,15 +416,11 @@ export class PlanetScreen {
       case 'plan':
         this.placing = a ?? null;
         this.selected = this.moving = -1;
-        if (v && a && op?.hex !== undefined) {
-          // The nearest place.
-          this.selected = [...projectSpots(op, v)].sort((x, y) => hexDistance(op.hex!, x, v.width) - hexDistance(op.hex!, y, v.width))[0] ?? -1;
-          this.goTo(this.selected < 0 ? op.hex : this.selected, v.width, Math.min(18, Math.max(14, this.cam.size)));
-          this.el('planet-panel').scrollTop = 0;
-        }
+        if (v && a && op) this.nearestPlace(v, op);
         break;
       case 'begin':
-        if (op && this.placing) this.dispatch({ type: 'START_PROJECT', outpostId: op.id, kind: this.placing, hex: this.selected });
+        if (op && this.placing && MONUMENTS_BY_ID[this.placing]) this.dispatch({ type: 'BUILD_MONUMENT', outpostId: op.id, kind: this.placing, hex: this.selected });
+        else if (op && this.placing) this.dispatch({ type: 'START_PROJECT', outpostId: op.id, kind: this.placing, hex: this.selected });
         this.placing = null;
         if (v) this.showProject(v, this.selected);
         break;
@@ -430,7 +435,7 @@ export class PlanetScreen {
         this.dispatch({ type: 'GIVE_TO_PROJECT', planetId: id, hex: Number(a) });
         break;
       case 'take-down':
-        if (op && this.confirmTake) this.dispatch({ type: 'CANCEL_PROJECT', outpostId: op.id });
+        if (op && this.confirmTake) this.dispatch(a === 'monument' ? { type: 'REMOVE_MONUMENT', outpostId: op.id } : { type: 'CANCEL_PROJECT', outpostId: op.id });
         this.confirmTake = !this.confirmTake;
         break;
       case 'grow':
@@ -817,6 +822,19 @@ export class PlanetScreen {
     };
   }
 
+  /** Where what is being placed could stand. */
+  private places(op: OutpostState, v: SurfaceView): Set<number> {
+    return MONUMENTS_BY_ID[this.placing!] ? monumentSpots(op, v) : projectSpots(op, v);
+  }
+
+  /** Shows the place nearest to the Hub for what is being placed. */
+  private nearestPlace(v: SurfaceView, op: OutpostState): void {
+    if (op.hex === undefined) return;
+    this.selected = [...this.places(op, v)].sort((x, y) => hexDistance(op.hex!, x, v.width) - hexDistance(op.hex!, y, v.width))[0] ?? op.hex;
+    this.goTo(this.selected, v.width, Math.min(18, Math.max(14, this.cam.size)));
+    this.el('planet-panel').scrollTop = 0;
+  }
+
   /** Looks a little above the middle of a grand project, as most are tall. */
   private showProject(v: SurfaceView, hex: number): void {
     this.goTo(hex, v.width, Math.min(26, Math.max(20, this.cam.size)));
@@ -828,24 +846,9 @@ export class PlanetScreen {
     return v.settlements.find((s) => s.project && projectHexes(s.project.hex, v.width, v.height).includes(hex));
   }
 
-  /** A picture of a project, painted once it is in the page. */
-  private readonly projectPicture = (kind: string, level = 3) => `<canvas class="vw-project-pic" width="192" height="240" data-project="${kind}" data-level="${level}" aria-hidden="true"></canvas>`;
-
   private paintProjects(): void {
-    this.pictures = false;
     const world = this.getSnapshot().planetInfo?.[this.planetId!]?.world ?? '';
-    const look = TOWN_LOOKS[world] ?? TOWN_LOOKS['Rocky Barren'];
-    for (const c of this.el('planet-panel').querySelectorAll<HTMLCanvasElement>('[data-project]')) {
-      if (c.dataset.drawn) continue;
-      const got = this.art.building({ kind: c.dataset.project!, level: Number(c.dataset.level), seed: 1, worn: false }, look, false, 256);
-      const ctx = c.getContext('2d')!;
-      ctx.clearRect(0, 0, c.width, c.height);
-      // The picture's empty sides are left out.
-      if (got.canvas) ctx.drawImage(got.canvas, got.canvas.width * 0.15, 0, got.canvas.width * 0.8, got.canvas.height, 0, 0, c.width, c.height);
-      else drawProject(ctx, c.dataset.project!, Number(c.dataset.level), c.width / 2, c.height * 0.66, c.width / 6, 0);
-      if (got.final) c.dataset.drawn = '1';
-      else this.pictures = true;
-    }
+    this.pictures = paintModels(this.el('planet-panel'), this.art, TOWN_LOOKS[world] ?? TOWN_LOOKS['Rocky Barren']);
   }
 
   /** What a project still needs, with what the pilot can give, or what it does once it is finished. */
@@ -856,7 +859,7 @@ export class PlanetScreen {
     const names = [...(p.helpers ?? []), ...(p.more ? [`${p.more} more`] : [])];
     const by = names.length ? `<div class="vw-mono-dim">Built by ${escapeHtml(names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0])}</div>` : '';
     const down = op ? `<div class="vw-btn-row">${btn('take-down', this.confirmTake ? 'Really take it down?' : 'Take it down', this.confirmTake ? 'danger' : 'ghost')}</div>${this.confirmTake ? '<div class="vw-mono-dim text-amber">You get back half of what was given. The rest is lost.</div>' : ''}` : '';
-    const top = `<div class="vw-project-head">${this.projectPicture(p.kind, p.level)}<div><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim ${p.done ? 'text-success' : ''}">${escapeHtml(def.effect)}</div></div></div>`;
+    const top = `<div class="vw-project-head">${modelPicture(p.kind, p.level)}<div><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim ${p.done ? 'text-success' : ''}">${escapeHtml(def.effect)}</div></div></div>`;
     if (p.done) return top + by + down;
     if (site.name) return `${top}<div class="vw-mono-dim">Work stopped when the city left its owner.</div>${by}`;
     const here = this.planetId !== null && snap.activeSystem.planets.some((pl) => pl.id === this.planetId);
@@ -889,7 +892,7 @@ export class PlanetScreen {
     if (!projectSpots(op, v).size) return card('Grand project', '<div class="vw-mono-dim">There is no room for one. It needs a hex and all six around it, up to one hex outside your border. Move or remove a building to make room.</div>');
     const others = new Set(snap.outposts.map((o) => o.project?.kind));
     return card('Build a grand project', `<div class="vw-mono-dim">Your City can have one. It takes seven hexes, but none of your ${TOWN.stages[op.stage ?? 0].places} building places, and no power. Each costs ${PROJECT_RULES.credits.toLocaleString()} cr and goods, paid bit by bit. Beginning is free.</div>
-      ${PROJECTS.map((d) => `<div class="vw-project-row">${this.projectPicture(d.id)}<div><strong>${escapeHtml(d.name)}</strong><div class="vw-mono-dim">${escapeHtml(d.effect)}</div>
+      ${PROJECTS.map((d) => `<div class="vw-project-row">${modelPicture(d.id)}<div><strong>${escapeHtml(d.name)}</strong><div class="vw-mono-dim">${escapeHtml(d.effect)}</div>
         <div class="vw-mono-dim">${Object.entries(d.goods).map(([id, n]) => `${n} ${escapeHtml(RESOURCES[id as ResourceId].name)}`).join(', ')}</div>
         ${others.has(d.id) ? '<div class="vw-mono-dim">You have one in another City.</div>' : `<div class="vw-btn-row">${btn(`plan:${d.id}`, 'Choose a place', 'accent')}</div>`}</div></div>`).join('')}`);
   }
@@ -923,7 +926,11 @@ export class PlanetScreen {
     const spots = freeSpots(op, v);
     const spare = w.powerMade - w.powerUsed;
     if (this.placing) {
-      const fits = projectSpots(op, v).has(hex);
+      const fits = this.places(op, v).has(hex);
+      const monument = MONUMENTS_BY_ID[this.placing];
+      if (monument) {
+        return `<div class="vw-mono-dim">${fits ? `Your ${escapeHtml(monument.name)} would stand here. It can't be moved later, takes no building place and needs no power.` : this.places(op, v).size ? `Tap a glowing hex for your ${escapeHtml(monument.name)}.` : 'There is no free hex beside your buildings. Remove something, or build a road to more ground first.'}</div><div class="vw-btn-row">${fits ? btn('begin', `Build here (${monumentPrice} and its goods)`, 'accent') : ''}${btn('plan', 'Not now')}</div>`;
+      }
       const { name } = PROJECTS_BY_ID[this.placing];
       return `<div class="vw-mono-dim">${fits ? `The middle of your ${escapeHtml(name)} would be here. It can't be moved later.` : `Tap a glowing hex for the middle of your ${escapeHtml(name)}. It also takes the six around it.`}</div><div class="vw-btn-row">${fits ? btn('begin', 'Begin here (free)', 'accent') : ''}${btn('plan', 'Not now')}</div>`;
     }
@@ -957,6 +964,10 @@ export class PlanetScreen {
           spots.has(hex) && whyNot ? `<div class="vw-mono-dim text-danger">Not here: ${whyNot}.</div>` : ''}`;
       }
     }
+    if (hex === op.monument?.hex) {
+      return `<div class="vw-project-head">${modelPicture(op.monument.kind, 1)}<div class="vw-mono-dim">${escapeHtml(MONUMENTS_BY_ID[op.monument.kind]?.text ?? '')} Everyone sees it on their map with your callsign.</div></div>
+        <div class="vw-btn-row">${btn('take-down:monument', this.confirmTake ? 'Really take it down?' : 'Take it down', this.confirmTake ? 'danger' : 'ghost')}</div>${this.confirmTake ? '<div class="vw-mono-dim text-amber">You get back half of what it cost, the goods in your warehouse here.</div>' : ''}`;
+    }
     if (hex === op.hex) return `<div class="vw-mono-dim">The Hub, where the colony began. It makes ${BUILDINGS_BY_ID.hub.power[0]} power and houses ${BUILDINGS_BY_ID.hub.homes![0]}.</div>`;
     const stuck = tryTown(op, v, buildings.filter((o) => o.hex !== hex), roads.filter((h) => h !== hex));
     const remove = (label: string) => btn('remove', this.confirmRemove === hex ? 'Really remove?' : label, this.confirmRemove === hex ? 'danger' : 'ghost', Boolean(stuck));
@@ -976,7 +987,7 @@ export class PlanetScreen {
     if (!spots.has(hex)) return '';
     const stage = TOWN.stages[op.stage ?? 0];
     const road = getRoadCost(op.buildPercent, costMult);
-    const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h) || (op.project && projectHexes(op.project.hex, v.width, v.height).includes(h)));
+    const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h) || h === op.monument?.hex || (op.project && projectHexes(op.project.hex, v.width, v.height).includes(h)));
     if (!touches) return '<div class="vw-mono-dim">Inside your borders. Build next to the Hub, a building or a road first.</div>';
     const roadRow = `<div class="vw-build-row"><div><strong>Road</strong><div class="vw-mono-dim">Joins buildings that do not touch.</div></div>${btn('build:road', `${road} cr`, 'ghost', !affordable(snap, op, road))}</div>`;
     if ((op.buildings?.length ?? 0) >= stage.places) return `<div class="vw-mono-dim">A ${stage.name} has room for ${stage.places} buildings.</div>${roadRow}`;
@@ -1055,7 +1066,7 @@ export class PlanetScreen {
     const bits = bitsAt(v, hex);
     const f = v.features[hex];
     const settled = v.settlements.find((s) => s.hex === hex);
-    const ruin = settled ? undefined : v.ruins?.find((r) => r.hex === hex || r.buildings?.some((b) => b.hex === hex) || (r.project && projectHexes(r.project.hex, v.width, v.height).includes(hex)));
+    const ruin = settled ? undefined : v.ruins?.find((r) => r.hex === hex || r.buildings?.some((b) => b.hex === hex) || r.monument?.hex === hex || (r.project && projectHexes(r.project.hex, v.width, v.height).includes(hex)));
     const notes = [
       f?.deposit && `${RESOURCES[f.deposit.resourceId].name} deposit, ${['small', 'medium', 'large'][f.deposit.size - 1]}`,
       f?.vent && 'heat vent',
@@ -1065,6 +1076,7 @@ export class PlanetScreen {
       settled && (settled.name ? `${settled.name}, run by ${settled.owner}` : `${settled.mine ? 'your' : `${settled.owner}'s`} colony`),
       ruin && (ruin.mine ? `ruins of your colony, kept for you for ${ruin.claim === 1 ? '1 more day' : `${ruin.claim} more days`}` : `ruins of a colony, left ${ruin.days === 0 ? 'today' : ruin.days === 1 ? 'a day ago' : `${ruin.days} days ago`}`),
       ...v.settlements.filter((s) => !s.mine).flatMap((s) => (s.buildings ?? []).filter((b) => b.hex === hex).map((b) => `${s.name ?? s.owner}'s ${BUILDINGS_BY_ID[b.kind]?.name ?? 'building'}`)),
+      ...v.settlements.filter((s) => !s.mine && s.monument?.hex === hex).map((s) => `${s.name ?? s.owner}'s ${MONUMENTS_BY_ID[s.monument!.kind]?.name ?? 'monument'}`),
       bits & KNOW_DEPOSITS ? '' : 'deposits not scanned',
       bits & KNOW_SITES ? '' : 'signals not scanned',
     ].filter(Boolean);
@@ -1090,7 +1102,7 @@ export class PlanetScreen {
     }
     // What stands there matters more than the ground under it.
     const own = !e && op ? buildingAt(op, hex) : undefined;
-    const stands = own ? BUILDINGS_BY_ID[own.kind] && `${BUILDINGS_BY_ID[own.kind].name}, level ${own.level}` : !e && op?.roads?.includes(hex) ? 'Road' : !e && op?.hex === hex ? 'Hub' : '';
+    const stands = own ? BUILDINGS_BY_ID[own.kind] && `${BUILDINGS_BY_ID[own.kind].name}, level ${own.level}` : !e && op?.monument?.hex === hex ? (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'Monument') : !e && op?.roads?.includes(hex) ? 'Road' : !e && op?.hex === hex ? 'Hub' : '';
     if (stands) notes.unshift(`on ${t.name.toLowerCase()}`);
     return `<div class="vw-card vw-planet-chosen"><div class="vw-card-title">${stands ? escapeHtml(stands) : escapeHtml(t.name)}${stands ? '' : 'buildable' in t ? ` <span class="vw-mono-dim">${t.cost} power to cross</span>` : ''}</div>
       ${notes.length ? `<div class="vw-mono-dim">${escapeHtml(notes.join(' · '))}</div>` : ''}${body}</div>`;
@@ -1119,7 +1131,7 @@ export class PlanetScreen {
   private whyNotHere(v: SurfaceView, hex: number): string {
     if (!(bitsAt(v, hex) & EXPLORED)) return 'A rover must explore this ground before a colony can stand here.';
     if (!TERRAIN_BY_CHAR[v.tiles[hex]]?.buildable || v.features[hex]?.site === 'vault') return 'You cannot build here.';
-    const stands = v.settlements.some((s) => s.roads?.includes(hex) || s.buildings?.some((b) => b.hex === hex)) || this.projectAt(v, hex);
+    const stands = v.settlements.some((s) => s.roads?.includes(hex) || s.monument?.hex === hex || s.buildings?.some((b) => b.hex === hex)) || this.projectAt(v, hex);
     if (stands) return 'Something stands there already.';
     if (v.ruins?.some((r) => r.claim && !r.mine && hexDistance(r.hex, hex, v.width) < PLANET_RULES.settlement.minDistance)) return 'The ruins here are kept for whoever lived in them, who may come back.';
     return this.tooClose(v, hex) ? `Settlements must be at least ${PLANET_RULES.settlement.minDistance} hexes apart.` : '';
@@ -1480,8 +1492,8 @@ export class PlanetScreen {
     const asLand = this.ground.works;
     const mine = !e ? snap.outposts.find((o) => o.planetId === v.planetId && o.hex !== undefined && o.works) : undefined;
     const land = mine && size > 9 ? new Set(hexesWithin(mine.hex!, TOWN.stages[mine.stage ?? 0].border, v.width, v.height)) : null;
-    const places = mine && this.placing ? projectSpots(mine, v) : null;
-    const planned = places?.has(this.selected) ? new Set(projectHexes(this.selected, v.width, v.height)) : null;
+    const places = mine && this.placing ? this.places(mine, v) : null;
+    const planned = places?.has(this.selected) ? new Set(MONUMENTS_BY_ID[this.placing!] ? [this.selected] : projectHexes(this.selected, v.width, v.height)) : null;
     const open = !places && land && (this.moving >= 0 || (this.selected >= 0 && land.has(this.selected))) ? freeSpots(mine!, v) : null;
     // What stands on each hex, whoever built it.
     const built = new Map<number, string>();
@@ -1495,6 +1507,10 @@ export class PlanetScreen {
         if (b.kind !== 'park' && !dark.has(b.hex)) lit.push(b.hex);
       }
       for (const h of s.roads ?? []) built.set(h, 'road');
+      if (s.monument) {
+        built.set(s.monument.hex, 'monument');
+        if ((s.look ?? 0) < 3) lit.push(s.monument.hex);
+      }
       if (s.project) {
         for (const h of projectHexes(s.project.hex, v.width, v.height)) built.set(h, 'project');
         if (s.project.done && (s.look ?? 0) < 3) lit.push(s.project.hex);

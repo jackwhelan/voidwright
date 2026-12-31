@@ -150,7 +150,7 @@ export class Towns {
   private lay(v: TownsView): void {
     this.plots.clear();
     this.roads.clear();
-    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean, project?: SurfaceSettlement['project']) => {
+    const put = (hub: number, stage: number, buildings: SurfaceSettlement['buildings'], roads: readonly number[] | undefined, look: number, ruin: boolean, project?: SurfaceSettlement['project'], monument?: SurfaceSettlement['monument']) => {
       const dark = darkPlots(hub, buildings ?? [], ruin ? 3 : look, v.width);
       const add = (hex: number, kind: string, level: number) => {
         if (ruin && (this.plots.has(hex) || this.roads.has(hex))) return;
@@ -160,6 +160,7 @@ export class Towns {
       };
       add(hub, 'hub', Math.min(4, stage + 1));
       for (const b of buildings ?? []) add(b.hex, b.kind, Math.max(1, Math.min(3, b.level)));
+      if (monument) add(monument.hex, monument.kind, 1);
       if (project) {
         const all = projectHexes(project.hex, v.width, v.height);
         if (!ruin || !all.some((hex) => this.plots.has(hex) || this.roads.has(hex))) {
@@ -169,11 +170,11 @@ export class Towns {
       }
       for (const hex of roads ?? []) if (!ruin || (!this.plots.has(hex) && !this.roads.has(hex))) this.roads.set(hex, { ruin, dark: ruin || look >= 3 });
     };
-    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s.project);
-    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r.project);
+    for (const s of v.settlements) put(s.hex, s.stage ?? 0, s.buildings, s.roads, s.look ?? 0, false, s.project, s.monument);
+    for (const r of v.ruins ?? []) put(r.hex, 0, r.buildings, r.roads, 3, true, r.project, r.monument);
     // How busy the streets of each colony are, by the plots beside them.
     this.busy.clear();
-    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
+    for (const s of v.settlements) for (const hex of [s.hex, ...(s.buildings ?? []).map((b) => b.hex), ...(s.roads ?? []), ...(s.monument ? [s.monument.hex] : []), ...(s.project ? projectHexes(s.project.hex, v.width, v.height) : [])]) this.busy.set(hex, TRAFFIC[Math.min(3, s.look ?? 0)]);
   }
 
   private readonly busy = new Map<number, number>();

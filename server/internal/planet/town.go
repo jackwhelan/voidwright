@@ -37,7 +37,7 @@ func Settle(g *Ground, hex int) {
 
 // Occupied is whether something of a colony stands on a hex.
 func Occupied(op *catalog.OutpostState, hex, width int) bool {
-	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1
+	return op.Hex != nil && *op.Hex == hex || BuildingAt(op, hex) != nil || slices.Contains(op.Roads, hex) || op.Monument != nil && op.Monument.Hex == hex || op.Project != nil && Distance(op.Project.Hex, hex, width, true) <= 1
 }
 
 // CheckSpot returns why nothing can stand on a hex, or "". Land between two colonies belongs to the
@@ -128,6 +128,9 @@ func connected(op *catalog.OutpostState, s *Surface) bool {
 	n := 1 + len(op.Buildings) + len(op.Roads)
 	if op.Project != nil {
 		n += catalog.ProjectHexes
+	}
+	if op.Monument != nil {
+		n++
 	}
 	return len(reached) == n
 }
