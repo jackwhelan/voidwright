@@ -1,0 +1,982 @@
+{
+  "rules": {
+    "size": 3,
+    "roster": 4,
+    "slots": 12,
+    "power": 50,
+    "hull": 5,
+    "capacity": 90,
+    "camps": 2,
+    "hireCredits": 400,
+    "candidates": 3,
+    "restHours": 12,
+    "hurtDays": 3,
+    "clinicHurtDays": 1,
+    "skillTrips": [4, 12],
+    "waitDays": 7,
+    "rescueCredits": 500,
+    "supplyPrice": 2,
+    "campPower": 16,
+    "campEventPercent": 60,
+    "roleOdds": 10,
+    "skillOdds": 10,
+    "guardOdds": 10,
+    "mostOdds": 95,
+    "engineerSaves": 2,
+    "geologistPercent": 125,
+    "medicPercent": 50,
+    "hurtPercent": 45,
+    "oreWorth": 45,
+    "death": 2,
+    "deathSafe": 1,
+    "deathHurt": 6,
+    "drillPower": 4,
+    "drillMin": 5,
+    "drillMax": 10,
+    "scanRadius": 3,
+    "climbCost": 2,
+    "leastSites": 5,
+    "hexesPerSite": 2.4,
+    "wayPercent": 25,
+    "entryPower": 3
+  },
+  "cave": {
+    "width": 13,
+    "height": 9,
+    "air": 40,
+    "slowCost": 3,
+    "airPocket": 10,
+    "strike": 5,
+    "driveOff": 6,
+    "sight": 2,
+    "forceDoor": 4,
+    "findGrowth": 25,
+    "damageAir": 5
+  },
+  "roles": [
+    {
+      "id": "geologist",
+      "name": "Geologist",
+      "text": "Sees deposits and ways down one hex further. Brings a quarter more ore from every site. Tells real ore from creatures.",
+      "says": "That rock is not what it looks like. Let me."
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "text": "Repairs 1 hull at each camp. Hatches, doors and machines take 2 less power, and underground they can force a door.",
+      "says": "Give me a minute with it. I can open that."
+    },
+    {
+      "id": "medic",
+      "name": "Medic",
+      "text": "Halves injuries, and makes them less often fatal. Takes one more biosample each time.",
+      "says": "Careful. I want that sample in one piece, and you too."
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "text": "Better odds in every dangerous choice. Creatures underground notice you later, and are driven off for half the air.",
+      "says": "Behind me. If it moves, we leave."
+    },
+    {
+      "id": "pilot",
+      "name": "Pilot",
+      "text": "Mountains, liquid, lava and storms cost 1 less to cross. Can bring the lander to you once a trip.",
+      "says": "I have flown through worse. Hold on to something."
+    }
+  ],
+  "habits": [
+    {"id": "sings", "name": "Sings at camp", "text": "+4 power from each camp.", "camp": 4},
+    {"id": "light", "name": "Packs light", "text": "Room for 8 m³ more.", "capacity": 8},
+    {"id": "breath", "name": "Slow breather", "text": "+6 air underground.", "air": 6},
+    {"id": "tinkers", "name": "Tinkers with the batteries", "text": "+3 power.", "power": 3},
+    {"id": "early", "name": "Up before everyone", "text": "Rests 3 hours less.", "rest": -3},
+    {"id": "collects", "name": "Collects stones", "text": "Room for 5 m³ less, and +2 power from each camp for good spirits.", "capacity": -5, "camp": 2},
+    {"id": "sleeper", "name": "Heavy sleeper", "text": "Rests 2 hours more, and +3 power.", "rest": 2, "power": 3},
+    {"id": "notes", "name": "Writes everything down", "text": "1 more Survey Data from every goal reached.", "data": 1},
+    {"id": "talks", "name": "Talks without pause", "text": "3 less air underground, and +5 power from each camp.", "air": -3, "camp": 5},
+    {"id": "lucky", "name": "Never without the lucky coin", "text": "+3% on every choice.", "odds": 3}
+  ],
+  "names": {
+    "first": ["Mara", "Ivo", "Teodor", "Sunniva", "Kwame", "Lotte", "Ravi", "Oksana", "Bram", "Yusra", "Hollis", "Nadia", "Emeka", "Petra", "Joon", "Saoirse", "Dario", "Imani", "Anselm", "Freya", "Tomasz", "Leilani", "Corin", "Zainab"],
+    "last": ["Voss", "Adeyemi", "Lindqvist", "Okafor", "Marsh", "Petrov", "Quill", "Hassan", "Bellweather", "Tanaka", "Rourke", "Silva", "Ashdown", "Novak", "Mbeki", "Farrow", "Ilves", "Castellan", "Drummond", "Weir"]
+  },
+  "items": [
+    {
+      "id": "camp",
+      "name": "Camp kit",
+      "text": "Sets up one camp: stores your finds, gives back 16 power, and is a place to stop.",
+      "slots": 3,
+      "credits": 150,
+      "most": 2,
+      "uses": 1,
+      "spent": true
+    },
+    {"id": "power", "name": "Power pack", "text": "+15 power.", "slots": 2, "credits": 80, "most": 3, "power": 15},
+    {"id": "sled", "name": "Cargo sled", "text": "Room for 40 m³ more.", "slots": 2, "credits": 120, "most": 2, "capacity": 40},
+    {
+      "id": "drill",
+      "name": "Drill",
+      "text": "Digs 5 to 10 ore from a deposit you stand on, for 4 power. Once at each deposit.",
+      "slots": 3,
+      "credits": 200,
+      "most": 1
+    },
+    {"id": "climbing", "name": "Climbing gear", "text": "Mountains cost 2 power to cross.", "slots": 1, "credits": 60, "most": 1},
+    {
+      "id": "medkit",
+      "name": "Medical kit",
+      "text": "Heals one injury, and makes injuries less often fatal while you have it.",
+      "slots": 1,
+      "credits": 100,
+      "most": 2,
+      "uses": 1,
+      "spent": true
+    },
+    {
+      "id": "flares",
+      "name": "Flares",
+      "text": "3 uses underground: drives off the creatures you see and lights up the rooms next to you.",
+      "slots": 1,
+      "credits": 40,
+      "most": 1,
+      "uses": 3,
+      "spent": true
+    },
+    {
+      "id": "scanner",
+      "name": "Deep scanner",
+      "text": "3 uses: shows everything within 3 hexes, or a whole level underground.",
+      "slots": 2,
+      "credits": 180,
+      "most": 1,
+      "uses": 3
+    },
+    {"id": "lamps", "name": "Lamps and air", "text": "+20 air underground.", "slots": 2, "credits": 100, "most": 2, "air": 20}
+  ],
+  "goals": [
+    {
+      "id": "sites",
+      "name": "Look around",
+      "text": "Deal with {n} places.",
+      "need": 6,
+      "data": 10,
+      "pack": ["camp", "power", "power", "climbing", "sled"]
+    },
+    {
+      "id": "under",
+      "name": "Go underground",
+      "text": "Reach the bottom of a way down.",
+      "need": 1,
+      "data": 15,
+      "pack": ["camp", "lamps", "lamps", "flares", "medkit", "power", "climbing"]
+    },
+    {
+      "id": "far",
+      "name": "Cross new ground",
+      "text": "See {n} hexes nobody showed you.",
+      "need": 70,
+      "data": 10,
+      "pack": ["power", "power", "climbing", "camp", "power", "camp"]
+    },
+    {"id": "ore", "name": "Bring back ore", "text": "Drill {n} deposits.", "need": 3, "data": 10, "pack": ["drill", "sled", "camp", "power", "power"]}
+  ],
+  "sites": [
+    {
+      "id": "way_cave",
+      "name": "Open cave",
+      "text": "The hillside breathes cold air. The lights find a floor, and a passage behind it.",
+      "weight": 14,
+      "leads": "cave",
+      "on": "hm",
+      "choices": []
+    },
+    {
+      "id": "way_mine",
+      "name": "Old mine",
+      "text": "A headframe, bent but standing. The lift is gone. The ladder is not.",
+      "weight": 9,
+      "leads": "mine",
+      "on": "bpdif",
+      "choices": []
+    },
+    {
+      "id": "way_tube",
+      "name": "Lava tube",
+      "text": "The crust has cooled and left the inside empty. It is still warm.",
+      "weight": 12,
+      "leads": "tube",
+      "near": "rift",
+      "trait": "geothermal",
+      "on": "bpdihm",
+      "choices": []
+    },
+    {
+      "id": "way_hall",
+      "name": "Precursor hall",
+      "text": "A door in the open ground, and stairs behind it that were not made for your legs.",
+      "weight": 0,
+      "leads": "hall",
+      "trait": "ruins",
+      "choices": []
+    },
+    {
+      "id": "strongroom",
+      "name": "Sealed strongroom",
+      "text": "A survey company buried its payroll room and never came back for it.",
+      "weight": 8,
+      "choices": [
+        {"label": "Cut the hinges", "role": "engineer", "power": 4, "odds": 50, "good": {"text": "The door falls outwards. Shelves of parts, still in their wrapping.", "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "hull_frame", "min": 1, "max": 1}]}, "bad": {"text": "The lock melts shut. You pry out what you can reach.", "loot": [{"item": "circuitry", "min": 1, "max": 1}]}},
+        {"label": "Blow it open", "role": "guard", "power": 2, "odds": 45, "danger": true, "good": {"text": "Loud, quick, and it worked.", "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "glass", "min": 2, "max": 3}]}, "bad": {"text": "The roof comes down with the door.", "damage": 1}}
+      ]
+    },
+    {
+      "id": "spores",
+      "name": "Spore towers",
+      "text": "Grey columns twice your height. They lean towards you when you speak.",
+      "weight": 10,
+      "trait": "native_life",
+      "choices": [
+        {"label": "Take samples", "role": "medic", "power": 2, "odds": 50, "danger": true, "good": {"text": "Six clean tubes, sealed and labelled.", "loot": [{"item": "biosample", "min": 4, "max": 6}]}, "bad": {"text": "A tower bursts, and everyone is coughing.", "loot": [{"item": "biosample", "min": 1, "max": 2}]}},
+        {"label": "Film them", "power": 1, "odds": 100, "good": {"text": "They sway in time with each other.", "loot": [{"item": "data", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "burrows",
+      "name": "Burrows",
+      "text": "Something dug here all night, and left ore beside every hole.",
+      "weight": 9,
+      "on": "bphd",
+      "choices": [
+        {"label": "Gather it quickly", "power": 2, "odds": 60, "good": {"text": "You fill the bins before anything looks up.", "loot": [{"item": "primary", "min": 6, "max": 10}]}, "bad": {"text": "A head comes up, then a dozen. You run.", "damage": 1, "loot": [{"item": "primary", "min": 1, "max": 3}]}},
+        {"label": "Follow a burrow down", "role": "geologist", "power": 3, "odds": 40, "danger": true, "good": {"text": "It ends at a vein as wide as a door.", "loot": [{"item": "primary", "min": 12, "max": 18}, {"item": "secondary", "min": 3, "max": 5}]}, "bad": {"text": "The burrow has an owner.", "loot": [{"item": "primary", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "glasswings",
+      "name": "Glasswings",
+      "text": "A cloud of them, resting on the dark side of a boulder.",
+      "weight": 9,
+      "on": "dfp",
+      "life": true,
+      "choices": [
+        {"label": "Net a few", "role": "medic", "power": 2, "odds": 55, "good": {"text": "They fold up like paper and do not wake.", "loot": [{"item": "biosample", "min": 3, "max": 5}, {"item": "data", "min": 2, "max": 2}]}, "bad": {"text": "They wake all at once, straight into your lamps.", "loot": [{"item": "biosample", "min": 1, "max": 1}]}},
+        {"label": "Turn off the lights and watch", "power": 2, "odds": 100, "good": {"text": "For ten minutes the whole hill glows.", "loot": [{"item": "data", "min": 4, "max": 6}]}}
+      ]
+    },
+    {
+      "id": "stalker",
+      "name": "Tracks behind you",
+      "text": "Three toes, and they cross your own. Something has been following the sled.",
+      "weight": 7,
+      "on": "fph",
+      "life": true,
+      "choices": [
+        {"label": "Wait for it", "role": "guard", "power": 1, "odds": 50, "danger": true, "good": {"text": "It steps out, thinks better of it, and leaves a tuft of fur.", "loot": [{"item": "biosample", "min": 2, "max": 4}, {"item": "data", "min": 3, "max": 5}]}, "bad": {"text": "It is faster than it looks.", "loot": [{"item": "biosample", "min": 1, "max": 1}]}},
+        {"label": "Leave it something to eat", "power": 0, "odds": 100, "good": {"text": "By the time it has finished, you are gone.", "loot": [{"item": "data", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "freighter",
+      "name": "Freighter on its keel",
+      "text": "Somebody landed this one on purpose, and then walked away.",
+      "weight": 8,
+      "choices": [
+        {"label": "Start it up", "role": "pilot", "power": 4, "odds": 40, "danger": true, "good": {"text": "The bridge lights up, and so does the cargo lock.", "loot": [{"item": "hull_frame", "min": 1, "max": 1}, {"item": "consumer_goods", "min": 1, "max": 1}, {"item": "life_support", "min": 1, "max": 1}]}, "bad": {"text": "One engine answers, and tears itself off.", "damage": 1, "loot": [{"item": "hull_frame", "min": 1, "max": 1}]}},
+        {"label": "Strip the galley and the stores", "power": 3, "odds": 75, "good": {"text": "Tins, blankets, two crates that were never opened.", "loot": [{"item": "consumer_goods", "min": 1, "max": 1}, {"item": "food", "min": 6, "max": 10}, {"item": "maintenance_parts", "min": 2, "max": 3}]}, "bad": {"text": "Mice, or something like them, got here first.", "loot": [{"item": "food", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "ledge",
+      "name": "Ore on a ledge",
+      "text": "A bright band, forty metres up a wall.",
+      "weight": 9,
+      "on": "hm",
+      "choices": [
+        {"label": "Climb to it", "role": "geologist", "power": 3, "odds": 45, "danger": true, "good": {"text": "You work along the band until the bags are full.", "loot": [{"item": "secondary", "min": 8, "max": 12}, {"item": "primary", "min": 3, "max": 5}]}, "bad": {"text": "A hold breaks.", "loot": [{"item": "secondary", "min": 2, "max": 3}]}},
+        {"label": "Shoot it down", "power": 2, "odds": 60, "good": {"text": "It comes down in pieces you can carry.", "loot": [{"item": "secondary", "min": 5, "max": 7}]}, "bad": {"text": "It comes down as dust.", "loot": [{"item": "secondary", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "antenna",
+      "name": "Silent antenna",
+      "text": "A dish the size of a house, aimed at nothing on any chart.",
+      "weight": 8,
+      "choices": [
+        {"label": "Get it running", "role": "engineer", "power": 3, "odds": 50, "good": {"text": "It plays back eleven years of listening.", "loot": [{"item": "data", "min": 7, "max": 10}]}, "bad": {"text": "The capacitors were still charged.", "damage": 1, "loot": [{"item": "data", "min": 2, "max": 2}]}},
+        {"label": "Take the receiver", "power": 2, "odds": 80, "good": {"text": "It fits under one arm.", "loot": [{"item": "circuitry", "min": 1, "max": 1}]}, "bad": {"text": "It crumbles in your hands.", "loot": [{"item": "data", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "graves",
+      "name": "Row of cairns",
+      "text": "Nine heaps of stones, with a number on each. The last has no number.",
+      "weight": 5,
+      "choices": [
+        {"label": "Read the logbook beside them", "power": 1, "odds": 100, "good": {"text": "A survey crew. They wrote down everything, to the end.", "loot": [{"item": "data", "min": 5, "max": 7}]}},
+        {"label": "Look for their camp", "power": 3, "odds": 60, "good": {"text": "Two hundred metres on: a tent, a stove, their instruments.", "loot": [{"item": "circuitry", "min": 1, "max": 1}, {"item": "maintenance_parts", "min": 2, "max": 3}, {"item": "data", "min": 2, "max": 4}]}, "bad": {"text": "You find where it was. The wind has the rest.", "loot": [{"item": "data", "min": 2, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "ice_shelf",
+      "name": "Hollow ice",
+      "text": "The ground rings like a bell when you step on it.",
+      "weight": 9,
+      "on": "iw",
+      "choices": [
+        {"label": "Cut through", "role": "geologist", "power": 3, "odds": 50, "danger": true, "good": {"text": "Below is a pocket of clean crystal.", "loot": [{"item": "secondary", "min": 6, "max": 10}, {"item": "glass", "min": 2, "max": 3}]}, "bad": {"text": "It gives way under you.", "loot": [{"item": "secondary", "min": 1, "max": 3}]}},
+        {"label": "Take a long core", "power": 2, "odds": 85, "good": {"text": "A thousand winters, in one tube.", "loot": [{"item": "data", "min": 4, "max": 6}]}, "bad": {"text": "The drill freezes in the hole.", "loot": [{"item": "data", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "storm_eye",
+      "name": "Eye of the storm",
+      "text": "The wind stops. Around you it stands like a wall.",
+      "weight": 8,
+      "on": "sc",
+      "choices": [
+        {"label": "Fly a kite into the wall", "role": "pilot", "power": 3, "odds": 50, "danger": true, "good": {"text": "It hums with charge, all the way down the line.", "power": 8, "loot": [{"item": "data", "min": 5, "max": 7}]}, "bad": {"text": "The line takes somebody off their feet.", "loot": [{"item": "data", "min": 2, "max": 2}]}},
+        {"label": "Rest here", "power": 0, "odds": 100, "good": {"text": "Nobody has heard silence for days.", "power": 4}}
+      ]
+    },
+    {
+      "id": "skimmers",
+      "name": "Skimmers",
+      "text": "Flat things ride the updraught, and dip to drink the cloud.",
+      "weight": 8,
+      "on": "sc",
+      "choices": [
+        {"label": "Take a sample in passing", "role": "medic", "power": 2, "odds": 55, "good": {"text": "One settles on your glove as if it had been asked.", "loot": [{"item": "biosample", "min": 3, "max": 5}]}, "bad": {"text": "They scatter, and one of them stings.", "damage": 1, "loot": [{"item": "biosample", "min": 1, "max": 1}]}},
+        {"label": "Count them", "power": 1, "odds": 100, "good": {"text": "Four hundred and six.", "loot": [{"item": "data", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "tank_farm",
+      "name": "Buried tanks",
+      "text": "Six domes in a line. One of them is still cold to the touch.",
+      "weight": 7,
+      "choices": [
+        {"label": "Tap the cold one", "role": "engineer", "power": 2, "odds": 55, "good": {"text": "Full, after all this time.", "power": 6, "loot": [{"item": "helion3", "min": 3, "max": 6}]}, "bad": {"text": "The valve comes off in your hand.", "damage": 1}},
+        {"label": "Cut up an empty one", "power": 3, "odds": 80, "good": {"text": "Good plate, and plenty of it.", "loot": [{"item": "alloy", "min": 1, "max": 2}]}, "bad": {"text": "Rusted through.", "loot": [{"item": "maintenance_parts", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "beast",
+      "name": "Something enormous",
+      "text": "What you took for a ridge breathes out.",
+      "weight": 4,
+      "life": true,
+      "choices": [
+        {"label": "Walk round it with a scanner", "power": 4, "odds": 80, "good": {"text": "It takes an hour, and it lets you.", "loot": [{"item": "data", "min": 6, "max": 10}, {"item": "biosample", "min": 2, "max": 3}]}, "bad": {"text": "It rolls over. The ground does too.", "damage": 1, "loot": [{"item": "data", "min": 2, "max": 4}]}},
+        {"label": "Take a sample from its back", "role": "medic", "power": 3, "odds": 35, "danger": true, "good": {"text": "It never noticed.", "loot": [{"item": "biosample", "min": 7, "max": 10}, {"item": "data", "min": 3, "max": 5}]}, "bad": {"text": "It noticed.", "damage": 1, "loot": [{"item": "biosample", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "reactor",
+      "name": "Reactor in the sand",
+      "text": "A small reactor, dropped from orbit and still running.",
+      "weight": 5,
+      "choices": [
+        {"label": "Shut it down and take it", "role": "engineer", "power": 4, "odds": 40, "danger": true, "good": {"text": "The hum stops. It is the size of a barrel, and worth the walk.", "loot": [{"item": "power_unit", "min": 1, "max": 1}, {"item": "circuitry", "min": 1, "max": 1}]}, "bad": {"text": "It shuts itself down, all at once.", "loot": [{"item": "circuitry", "min": 1, "max": 1}]}},
+        {"label": "Charge up from it", "power": 0, "odds": 85, "good": {"text": "The needles go to the end and stay there.", "power": 12}, "bad": {"text": "A spark, a smell, and a dead cable.", "damage": 1}}
+      ]
+    },
+    {
+      "id": "shrine",
+      "name": "Stones in a circle",
+      "text": "Older than any ship. Something hums under the middle one.",
+      "weight": 5,
+      "trait": "ruins",
+      "choices": [
+        {"label": "Lift the middle stone", "role": "engineer", "power": 3, "odds": 45, "danger": true, "good": {"text": "A core the size of a fist, still turning.", "loot": [{"item": "relic", "min": 1, "max": 1}]}, "bad": {"text": "It was a lid, and what is under it wakes up.", "loot": [{"item": "data_precursor", "min": 2, "max": 3}]}},
+        {"label": "Record the hum", "power": 2, "odds": 100, "good": {"text": "It never repeats.", "loot": [{"item": "data_precursor", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "wreck_field",
+      "name": "Debris field",
+      "text": "Half a fleet, spread over a day of walking.",
+      "weight": 8,
+      "trait": "debris",
+      "choices": [
+        {"label": "Look for the black boxes", "role": "pilot", "power": 3, "odds": 55, "good": {"text": "You know where they would have been, and there they are.", "loot": [{"item": "data", "min": 6, "max": 10}]}, "bad": {"text": "Somebody has been here with a saw.", "loot": [{"item": "data", "min": 2, "max": 2}]}},
+        {"label": "Load what shines", "power": 3, "odds": 70, "good": {"text": "Not elegant, but heavy.", "loot": [{"item": "alloy", "min": 1, "max": 1}, {"item": "circuitry", "min": 1, "max": 1}, {"item": "maintenance_parts", "min": 2, "max": 4}]}, "bad": {"text": "A torn tank goes up.", "damage": 1, "loot": [{"item": "alloy", "min": 1, "max": 1}]}}
+      ]
+    },
+    {
+      "id": "sinkhole",
+      "name": "New sinkhole",
+      "text": "The edge is still falling in.",
+      "weight": 7,
+      "choices": [
+        {"label": "Go down on a rope", "role": "geologist", "power": 3, "odds": 45, "danger": true, "good": {"text": "The sides are ore from top to bottom.", "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "secondary", "min": 4, "max": 6}]}, "bad": {"text": "The edge comes down after you.", "loot": [{"item": "primary", "min": 3, "max": 4}]}},
+        {"label": "Sample the edge", "power": 1, "odds": 80, "good": {"text": "You are quick.", "loot": [{"item": "primary", "min": 3, "max": 6}, {"item": "data", "min": 1, "max": 2}]}, "bad": {"text": "You are not quick enough.", "damage": 1, "loot": [{"item": "primary", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "settler",
+      "name": "A light in a window",
+      "text": "One hut, one person, and a kettle. They are out of nearly everything.",
+      "weight": 4,
+      "on": "pbfdi",
+      "choices": [
+        {"label": "Look after their cough", "role": "medic", "power": 1, "odds": 70, "good": {"text": "They insist that you take something in return.", "loot": [{"item": "consumer_goods", "min": 1, "max": 1}, {"item": "food", "min": 8, "max": 12}, {"item": "data", "min": 3, "max": 5}]}, "bad": {"text": "It is only a cold, they say, and give you tea.", "power": 4}},
+        {"label": "Trade stories", "power": 0, "odds": 100, "good": {"text": "They have walked these hills for thirty years.", "loot": [{"item": "data", "min": 4, "max": 6}]}}
+      ]
+    },
+    {
+      "id": "magnet",
+      "name": "Black sand",
+      "text": "It climbs your boots, and stands up in needles.",
+      "weight": 7,
+      "on": "bdpl",
+      "choices": [
+        {"label": "Find what pulls it", "role": "geologist", "power": 3, "odds": 55, "good": {"text": "A lump of star metal, as heavy as a person.", "loot": [{"item": "alloy", "min": 1, "max": 2}, {"item": "primary", "min": 5, "max": 8}]}, "bad": {"text": "Every instrument you brought is now a compass.", "damage": 1, "loot": [{"item": "primary", "min": 2, "max": 3}]}},
+        {"label": "Fill a few bags", "power": 2, "odds": 90, "good": {"text": "It hisses all the way back.", "loot": [{"item": "primary", "min": 5, "max": 7}]}, "bad": {"text": "It gets into the motors.", "damage": 1, "loot": [{"item": "primary", "min": 2, "max": 3}]}}
+      ]
+    }
+  ],
+  "extra": {
+    "hatch": {
+      "label": "Open it from the inside",
+      "role": "engineer",
+      "power": 3,
+      "odds": 55,
+      "good": {
+        "text": "A drone through the vent, and the door swings wide.",
+        "loot": [{"item": "primary", "min": 8, "max": 12}, {"item": "secondary", "min": 3, "max": 6}, {"item": "circuitry", "min": 1, "max": 1}]
+      },
+      "bad": {"text": "It jams halfway.", "loot": [{"item": "primary", "min": 3, "max": 4}]}
+    },
+    "outcrop": {
+      "label": "Find where the vein leads",
+      "role": "geologist",
+      "power": 3,
+      "odds": 55,
+      "good": {"text": "It runs deeper than anyone thought.", "loot": [{"item": "primary", "min": 12, "max": 17}, {"item": "secondary", "min": 3, "max": 5}]},
+      "bad": {"text": "It ends an arm’s length in.", "loot": [{"item": "primary", "min": 3, "max": 5}]}
+    },
+    "lander": {
+      "label": "Fly it one last time",
+      "role": "pilot",
+      "power": 3,
+      "odds": 45,
+      "danger": true,
+      "good": {
+        "text": "It hops back to your camp site and opens like a flower.",
+        "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "maintenance_parts", "min": 2, "max": 4}]
+      },
+      "bad": {"text": "It hops. Then it falls.", "damage": 1, "loot": [{"item": "circuitry", "min": 1, "max": 1}]}
+    },
+    "cave": {
+      "label": "Go in on foot",
+      "role": "guard",
+      "power": 3,
+      "odds": 55,
+      "danger": true,
+      "good": {"text": "The far wall is all crystal.", "loot": [{"item": "secondary", "min": 9, "max": 13}, {"item": "data", "min": 2, "max": 2}]},
+      "bad": {"text": "Something in there was asleep.", "loot": [{"item": "secondary", "min": 2, "max": 4}]}
+    },
+    "beacon": {
+      "label": "Trace who set it",
+      "role": "engineer",
+      "power": 2,
+      "odds": 60,
+      "good": {"text": "It was calling home for a buried cache.", "loot": [{"item": "secondary", "min": 4, "max": 6}, {"item": "circuitry", "min": 1, "max": 1}]},
+      "bad": {"text": "It stops as soon as you touch it.", "loot": [{"item": "data", "min": 2, "max": 2}]}
+    },
+    "crater": {
+      "label": "Break the core on the spot",
+      "role": "geologist",
+      "power": 3,
+      "odds": 55,
+      "danger": true,
+      "good": {"text": "It splits cleanly down the middle.", "loot": [{"item": "primary", "min": 10, "max": 14}, {"item": "alloy", "min": 1, "max": 1}]},
+      "bad": {"text": "It explodes.", "loot": [{"item": "primary", "min": 3, "max": 4}]}
+    },
+    "towers": {
+      "label": "Climb one",
+      "role": "guard",
+      "power": 2,
+      "odds": 60,
+      "danger": true,
+      "good": {"text": "From the top you see the next three days of walking.", "loot": [{"item": "data", "min": 6, "max": 8}]},
+      "bad": {"text": "The top comes off.", "loot": [{"item": "data", "min": 2, "max": 2}]}
+    },
+    "pools": {
+      "label": "Look for what lives in them",
+      "role": "medic",
+      "power": 2,
+      "odds": 60,
+      "good": {
+        "text": "Red threads, and they swim away from the light.",
+        "loot": [{"item": "biosample", "min": 3, "max": 5}, {"item": "data", "min": 2, "max": 2}]
+      },
+      "bad": {"text": "Only minerals after all.", "loot": [{"item": "data", "min": 2, "max": 2}]}
+    },
+    "depot": {
+      "label": "Get the pumps going",
+      "role": "engineer",
+      "power": 2,
+      "odds": 60,
+      "good": {"text": "One tank was never emptied.", "power": 8, "loot": [{"item": "primary", "min": 6, "max": 9}]},
+      "bad": {"text": "The pump gives one cough, and dies.", "power": 3}
+    },
+    "fissure": {
+      "label": "Climb down roped together",
+      "role": "geologist",
+      "power": 4,
+      "odds": 55,
+      "danger": true,
+      "good": {"text": "At the bottom, you stand on ore.", "loot": [{"item": "primary", "min": 12, "max": 17}, {"item": "secondary", "min": 5, "max": 8}]},
+      "bad": {"text": "A rope slips.", "loot": [{"item": "secondary", "min": 3, "max": 4}]}
+    },
+    "glider": {
+      "label": "Read its last flight",
+      "role": "pilot",
+      "power": 1,
+      "odds": 75,
+      "good": {"text": "It circled one spot four times. You go and look.", "loot": [{"item": "data", "min": 5, "max": 7}, {"item": "glass", "min": 1, "max": 2}]},
+      "bad": {"text": "The log ends in the middle of a word.", "loot": [{"item": "data", "min": 2, "max": 2}]}
+    },
+    "dome": {
+      "label": "Open the infirmary",
+      "role": "medic",
+      "power": 2,
+      "odds": 65,
+      "good": {"text": "Sealed, cold and full.", "loot": [{"item": "life_support", "min": 1, "max": 1}, {"item": "biosample", "min": 2, "max": 3}]},
+      "bad": {"text": "Everything has spoiled.", "loot": [{"item": "food", "min": 2, "max": 4}]}
+    },
+    "pillar": {
+      "label": "Find the seam",
+      "role": "engineer",
+      "power": 3,
+      "odds": 50,
+      "danger": true,
+      "good": {"text": "The front slides away.", "loot": [{"item": "data_precursor", "min": 6, "max": 10}]},
+      "bad": {"text": "It slides back.", "loot": [{"item": "data_precursor", "min": 2, "max": 2}]}
+    },
+    "archive": {
+      "label": "Search the empty slots",
+      "role": "geologist",
+      "power": 3,
+      "odds": 45,
+      "good": {"text": "One of them was not empty.", "loot": [{"item": "data_precursor", "min": 4, "max": 6}, {"item": "relic", "min": 1, "max": 1}]},
+      "bad": {"text": "They really are empty.", "loot": [{"item": "data_precursor", "min": 2, "max": 3}]}
+    },
+    "grazers": {
+      "label": "Treat a lame one",
+      "role": "medic",
+      "power": 2,
+      "odds": 65,
+      "danger": true,
+      "good": {"text": "It lets you, and the herd waits.", "loot": [{"item": "biosample", "min": 4, "max": 6}, {"item": "data", "min": 2, "max": 4}]},
+      "bad": {"text": "It kicks.", "loot": [{"item": "biosample", "min": 1, "max": 1}]}
+    },
+    "nest": {
+      "label": "Smoke them out",
+      "role": "guard",
+      "power": 2,
+      "odds": 55,
+      "danger": true,
+      "good": {
+        "text": "They pour out, and leave everything behind.",
+        "loot": [{"item": "secondary", "min": 8, "max": 12}, {"item": "biosample", "min": 2, "max": 3}]
+      },
+      "bad": {"text": "They pour out, towards you.", "loot": [{"item": "secondary", "min": 2, "max": 3}]}
+    },
+    "hull": {
+      "label": "Crawl into the bridge",
+      "role": "pilot",
+      "power": 3,
+      "odds": 55,
+      "danger": true,
+      "good": {"text": "You know exactly which panel to pull.", "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "data", "min": 2, "max": 4}]},
+      "bad": {"text": "The deck folds under you.", "loot": [{"item": "circuitry", "min": 1, "max": 1}]}
+    },
+    "satellite": {
+      "label": "Wake it up",
+      "role": "engineer",
+      "power": 2,
+      "odds": 65,
+      "good": {"text": "It sends you everything it ever saw.", "loot": [{"item": "data", "min": 7, "max": 10}]},
+      "bad": {"text": "It sends one picture of itself.", "loot": [{"item": "data", "min": 2, "max": 2}]}
+    },
+    "geyser": {
+      "label": "Go down between two bursts",
+      "role": "guard",
+      "power": 3,
+      "odds": 45,
+      "danger": true,
+      "good": {"text": "You are back up with a minute to spare.", "loot": [{"item": "secondary", "min": 9, "max": 13}, {"item": "primary", "min": 3, "max": 4}]},
+      "bad": {"text": "It was early.", "loot": [{"item": "secondary", "min": 2, "max": 3}]}
+    },
+    "faultline": {
+      "label": "Follow the crack",
+      "role": "geologist",
+      "power": 3,
+      "odds": 55,
+      "danger": true,
+      "good": {"text": "A clean face of ore, taller than the lander.", "loot": [{"item": "primary", "min": 13, "max": 18}]},
+      "bad": {"text": "It closes a hand’s width while you watch.", "loot": [{"item": "primary", "min": 3, "max": 5}]}
+    }
+  },
+  "camp": [
+    {
+      "id": "quarrel",
+      "name": "A quarrel",
+      "text": "Two of them are not speaking, and it is about the stove.",
+      "weight": 8,
+      "choices": [
+        {"label": "Let them have it out", "power": 0, "odds": 60, "good": {"text": "It ends in laughter.", "power": 5}, "bad": {"text": "It ends in silence."}},
+        {"label": "Change the watches", "power": 0, "odds": 100, "good": {"text": "They do not have to see each other until morning.", "power": 1}}
+      ]
+    },
+    {
+      "id": "noise",
+      "name": "A noise outside",
+      "text": "It stops when you stop.",
+      "weight": 9,
+      "choices": [
+        {"label": "Go and look", "role": "guard", "power": 1, "odds": 60, "danger": true, "good": {"text": "Tracks, and a shed skin.", "loot": [{"item": "biosample", "min": 2, "max": 3}]}, "bad": {"text": "It was closer than it sounded.", "loot": [{"item": "data", "min": 1, "max": 1}]}},
+        {"label": "Keep the lamps on", "power": 2, "odds": 100, "good": {"text": "Whatever it was, it moves on."}}
+      ]
+    },
+    {
+      "id": "view",
+      "name": "A view",
+      "text": "The clouds part. Every star, and a moon nobody has named.",
+      "weight": 10,
+      "choices": [
+        {"label": "Sit and look at it", "power": 0, "odds": 100, "good": {"text": "Nobody says anything for a while.", "power": 4}},
+        {"label": "Measure it", "power": 1, "odds": 100, "good": {"text": "A good night for the instruments.", "loot": [{"item": "data", "min": 3, "max": 5}]}}
+      ]
+    },
+    {
+      "id": "leak",
+      "name": "A leak",
+      "text": "The tent hisses, and nobody can find where.",
+      "weight": 8,
+      "choices": [
+        {"label": "Find the hole", "role": "engineer", "power": 0, "odds": 60, "good": {"text": "A pinhole, and a patch.", "power": 3}, "bad": {"text": "You find it at dawn, by the frost.", "damage": 1}},
+        {"label": "Sleep in the suits", "power": 3, "odds": 100, "good": {"text": "Nobody sleeps much."}}
+      ]
+    },
+    {
+      "id": "fever",
+      "name": "A fever",
+      "text": "Someone is shivering, and says it is nothing.",
+      "weight": 7,
+      "choices": [
+        {"label": "Treat it", "role": "medic", "power": 0, "odds": 70, "good": {"text": "By morning they are hungry again.", "heal": true, "power": 2}, "bad": {"text": "It takes the whole night, and half the heaters."}},
+        {"label": "Give them your blanket", "power": 3, "odds": 100, "good": {"text": "They are better by morning. You are cold."}}
+      ]
+    },
+    {
+      "id": "story",
+      "name": "A story",
+      "text": "The oldest hand tells the one about the ship that came back empty.",
+      "weight": 8,
+      "choices": [
+        {"label": "Ask how it ends", "power": 0, "odds": 100, "good": {"text": "Nobody sleeps, but everybody laughs.", "power": 2}},
+        {"label": "Write it down", "power": 0, "odds": 100, "good": {"text": "There is a place name in it.", "loot": [{"item": "data", "min": 2, "max": 3}]}}
+      ]
+    },
+    {
+      "id": "tremor",
+      "name": "A tremor",
+      "text": "The pots walk across the floor by themselves.",
+      "weight": 7,
+      "choices": [
+        {"label": "Move the camp at once", "role": "pilot", "power": 2, "odds": 75, "good": {"text": "The old spot is a hole by morning.", "loot": [{"item": "data", "min": 2, "max": 2}]}, "bad": {"text": "You move it onto worse ground.", "damage": 1}},
+        {"label": "Hold on to the poles", "power": 0, "odds": 60, "good": {"text": "It passes.", "power": 1}, "bad": {"text": "A stove tips over.", "damage": 1}}
+      ]
+    },
+    {
+      "id": "seam",
+      "name": "Under the floor",
+      "text": "Someone digs a drain, and hits metal.",
+      "weight": 7,
+      "choices": [
+        {"label": "Keep digging", "role": "geologist", "power": 2, "odds": 60, "good": {"text": "A small, rich pocket.", "loot": [{"item": "primary", "min": 5, "max": 9}]}, "bad": {"text": "A tent peg from an earlier crew.", "loot": [{"item": "data", "min": 2, "max": 2}]}},
+        {"label": "Leave it", "power": 0, "odds": 100, "good": {"text": "You came here to sleep."}}
+      ]
+    },
+    {
+      "id": "visitor",
+      "name": "A visitor",
+      "text": "Small, round, and very interested in the food.",
+      "weight": 8,
+      "choices": [
+        {"label": "Feed it", "power": 0, "odds": 100, "good": {"text": "It brings a friend, and leaves you a feather.", "loot": [{"item": "biosample", "min": 1, "max": 2}]}},
+        {"label": "Catch it", "role": "medic", "power": 1, "odds": 55, "danger": true, "good": {"text": "It purrs in the box.", "loot": [{"item": "biosample", "min": 3, "max": 4}]}, "bad": {"text": "It bites."}}
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "A voice on the radio",
+      "text": "Very faint, and counting.",
+      "weight": 6,
+      "choices": [
+        {"label": "Boost the receiver", "role": "engineer", "power": 2, "odds": 60, "good": {"text": "A cache, and how to find it.", "loot": [{"item": "circuitry", "min": 1, "max": 1}, {"item": "maintenance_parts", "min": 1, "max": 3}]}, "bad": {"text": "It stops at seven.", "loot": [{"item": "data", "min": 2, "max": 2}]}},
+        {"label": "Write the numbers down", "power": 0, "odds": 100, "good": {"text": "It might mean something to somebody.", "loot": [{"item": "data", "min": 2, "max": 3}]}}
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "A hard frost",
+      "text": "The batteries hate it.",
+      "weight": 7,
+      "choices": [
+        {"label": "Take them into the tent", "power": 0, "odds": 100, "good": {"text": "It is crowded, but it works.", "power": 2}},
+        {"label": "Run the heaters", "power": 4, "odds": 100, "good": {"text": "Everyone wakes up warm, and the hull lies true again."}}
+      ]
+    },
+    {
+      "id": "birthday",
+      "name": "A birthday",
+      "text": "Somebody remembered.",
+      "weight": 5,
+      "choices": [{"label": "Open the good tin", "power": 0, "odds": 100, "good": {"text": "For one evening this is the best place on the planet.", "power": 6}}]
+    },
+    {
+      "id": "shortcut",
+      "name": "A better way",
+      "text": "The map has a pass on it that nobody noticed.",
+      "weight": 7,
+      "choices": [
+        {"label": "Scout it tonight", "role": "pilot", "power": 1, "odds": 65, "good": {"text": "Level ground all the way.", "power": 6, "loot": [{"item": "data", "min": 2, "max": 2}]}, "bad": {"text": "It is not a pass."}},
+        {"label": "Stay with the plan", "power": 0, "odds": 100, "good": {"text": "The plan was good too."}}
+      ]
+    },
+    {
+      "id": "lights",
+      "name": "Lights in the hills",
+      "text": "Green, slow, and in step with each other.",
+      "weight": 6,
+      "choices": [
+        {"label": "Signal back", "power": 1, "odds": 70, "good": {"text": "They change colour. All of them.", "loot": [{"item": "data", "min": 5, "max": 7}]}, "bad": {"text": "They go out.", "loot": [{"item": "data", "min": 1, "max": 2}]}},
+        {"label": "Put yours out", "power": 0, "odds": 100, "good": {"text": "They pass by, very close, without a sound.", "loot": [{"item": "data", "min": 2, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "repairs",
+      "name": "A quiet evening",
+      "text": "Nothing is wrong, for once.",
+      "weight": 9,
+      "choices": [
+        {"label": "Mend the lander’s sled", "role": "engineer", "power": 0, "odds": 70, "good": {"text": "Better than new.", "power": 4}, "bad": {"text": "It was fine before."}},
+        {"label": "Sleep", "power": 0, "odds": 100, "good": {"text": "Eight whole hours.", "power": 3}}
+      ]
+    }
+  ],
+  "finds": [
+    {
+      "id": "f_seam",
+      "name": "Rich seam",
+      "text": "The lamps light it from end to end.",
+      "weight": 12,
+      "under": ["cave", "tube"],
+      "choices": [
+        {"label": "Work it properly", "role": "geologist", "power": 4, "odds": 60, "good": {"text": "It keeps coming.", "loot": [{"item": "primary", "min": 10, "max": 16}, {"item": "secondary", "min": 3, "max": 5}]}, "bad": {"text": "Half of it is waste rock.", "loot": [{"item": "primary", "min": 3, "max": 5}]}},
+        {"label": "Take what is loose", "power": 2, "odds": 90, "good": {"text": "Enough for a bag each.", "loot": [{"item": "primary", "min": 5, "max": 7}]}, "bad": {"text": "Pebbles.", "loot": [{"item": "primary", "min": 1, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "f_crystal",
+      "name": "Crystal hollow",
+      "text": "A room inside the rock, lined with teeth of glass.",
+      "weight": 9,
+      "under": ["cave", "tube"],
+      "choices": [
+        {"label": "Cut out the big one", "role": "geologist", "power": 3, "odds": 55, "good": {"text": "It rings when it comes free.", "loot": [{"item": "glass", "min": 3, "max": 6}, {"item": "secondary", "min": 5, "max": 8}]}, "bad": {"text": "It cracks from end to end.", "loot": [{"item": "glass", "min": 1, "max": 2}]}},
+        {"label": "Take the small ones", "power": 2, "odds": 95, "good": {"text": "They light up in your hand.", "loot": [{"item": "glass", "min": 2, "max": 3}]}, "bad": {"text": "They turn to powder.", "loot": [{"item": "glass", "min": 1, "max": 1}]}}
+      ]
+    },
+    {
+      "id": "f_pool",
+      "name": "Blind pool",
+      "text": "Pale shapes circle in water that has never seen light.",
+      "weight": 8,
+      "under": ["cave"],
+      "choices": [
+        {"label": "Take one alive", "role": "medic", "power": 3, "odds": 55, "danger": true, "good": {"text": "It fits the jar exactly.", "loot": [{"item": "biosample", "min": 5, "max": 8}]}, "bad": {"text": "It does not want to be in a jar.", "loot": [{"item": "biosample", "min": 1, "max": 2}]}},
+        {"label": "Fill a flask", "power": 1, "odds": 100, "good": {"text": "Cloudy, and full of life.", "loot": [{"item": "biosample", "min": 2, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "f_bones",
+      "name": "Old bones",
+      "text": "Someone sat down here, a long time ago, with all their gear on.",
+      "weight": 6,
+      "under": ["cave", "mine"],
+      "choices": [
+        {"label": "See what they carried", "power": 2, "odds": 75, "good": {"text": "A good pick, a better compass, a full notebook.", "loot": [{"item": "circuitry", "min": 1, "max": 1}, {"item": "data", "min": 3, "max": 5}]}, "bad": {"text": "Rust and buttons.", "loot": [{"item": "data", "min": 1, "max": 2}]}},
+        {"label": "Follow their chalk marks", "role": "guard", "power": 3, "odds": 50, "danger": true, "good": {"text": "They had found it, after all.", "loot": [{"item": "secondary", "min": 9, "max": 13}, {"item": "alloy", "min": 1, "max": 1}]}, "bad": {"text": "They had not.", "loot": [{"item": "secondary", "min": 1, "max": 3}]}}
+      ]
+    },
+    {
+      "id": "f_locker",
+      "name": "Foreman’s locker",
+      "text": "The name on it has been scratched out.",
+      "weight": 10,
+      "under": ["mine"],
+      "choices": [
+        {"label": "Pick the lock", "role": "engineer", "power": 2, "odds": 65, "good": {"text": "Spares, still greased.", "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "maintenance_parts", "min": 2, "max": 4}]}, "bad": {"text": "The key breaks off.", "loot": [{"item": "maintenance_parts", "min": 1, "max": 2}]}},
+        {"label": "Use a crowbar", "power": 3, "odds": 80, "good": {"text": "It opens, and so do most things inside it.", "loot": [{"item": "maintenance_parts", "min": 3, "max": 5}]}, "bad": {"text": "It bends.", "loot": [{"item": "maintenance_parts", "min": 1, "max": 1}]}}
+      ]
+    },
+    {
+      "id": "f_cart",
+      "name": "Loaded cart",
+      "text": "They filled it, and never pushed it out.",
+      "weight": 10,
+      "under": ["mine"],
+      "choices": [
+        {"label": "Shovel it into bags", "power": 3, "odds": 90, "good": {"text": "Good ore, already broken.", "loot": [{"item": "primary", "min": 9, "max": 13}]}, "bad": {"text": "The bottom falls out.", "loot": [{"item": "primary", "min": 3, "max": 5}]}},
+        {"label": "Ride it down the rails", "role": "pilot", "power": 1, "odds": 50, "danger": true, "good": {"text": "Faster than walking, and it was full.", "power": 6, "loot": [{"item": "primary", "min": 12, "max": 17}]}, "bad": {"text": "The rails end first.", "loot": [{"item": "primary", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "f_store",
+      "name": "Explosives store",
+      "text": "DANGER, in four languages.",
+      "weight": 7,
+      "under": ["mine"],
+      "choices": [
+        {"label": "Defuse the door", "role": "engineer", "power": 3, "odds": 50, "danger": true, "good": {"text": "Behind it is everything the company cared about.", "loot": [{"item": "hull_frame", "min": 1, "max": 1}, {"item": "circuitry", "min": 1, "max": 2}, {"item": "alloy", "min": 1, "max": 1}]}, "bad": {"text": "Not every charge was a dud.", "loot": [{"item": "maintenance_parts", "min": 1, "max": 1}]}},
+        {"label": "Back away slowly", "power": 0, "odds": 100, "good": {"text": "On the way out you find the stock list.", "loot": [{"item": "data", "min": 2, "max": 2}]}}
+      ]
+    },
+    {
+      "id": "f_vent",
+      "name": "Heat vent",
+      "text": "The air shakes above it.",
+      "weight": 9,
+      "under": ["tube"],
+      "choices": [
+        {"label": "Charge the packs from it", "role": "engineer", "power": 1, "odds": 70, "good": {"text": "The heat does the work for you.", "power": 12}, "bad": {"text": "It blows ash."}},
+        {"label": "Collect the crust", "power": 2, "odds": 85, "good": {"text": "Soft, yellow and worth carrying.", "loot": [{"item": "secondary", "min": 6, "max": 9}]}, "bad": {"text": "Too hot to hold.", "loot": [{"item": "secondary", "min": 1, "max": 3}]}}
+      ]
+    },
+    {
+      "id": "f_glass",
+      "name": "River of glass",
+      "text": "It was liquid for a thousand years, and then it was not.",
+      "weight": 9,
+      "under": ["tube"],
+      "choices": [
+        {"label": "Saw a slab", "role": "geologist", "power": 4, "odds": 60, "good": {"text": "It takes two of you to lift it.", "loot": [{"item": "glass", "min": 5, "max": 7}, {"item": "helion3", "min": 1, "max": 2}]}, "bad": {"text": "It splits along its length.", "loot": [{"item": "glass", "min": 2, "max": 2}]}},
+        {"label": "Pick up the drops", "power": 2, "odds": 95, "good": {"text": "Perfect, every one.", "loot": [{"item": "glass", "min": 2, "max": 3}]}, "bad": {"text": "Sharp, every one.", "loot": [{"item": "glass", "min": 1, "max": 1}]}}
+      ]
+    },
+    {
+      "id": "f_console",
+      "name": "Precursor console",
+      "text": "It lights up before you touch it.",
+      "weight": 10,
+      "under": ["hall"],
+      "choices": [
+        {"label": "Answer it", "role": "engineer", "power": 3, "odds": 50, "good": {"text": "It seems pleased.", "loot": [{"item": "data_precursor", "min": 6, "max": 9}]}, "bad": {"text": "It asks again, and shuts itself off.", "loot": [{"item": "data_precursor", "min": 2, "max": 2}]}},
+        {"label": "Copy the display", "power": 2, "odds": 100, "good": {"text": "You understand none of it, yet.", "loot": [{"item": "data_precursor", "min": 2, "max": 4}]}}
+      ]
+    },
+    {
+      "id": "f_niche",
+      "name": "Row of niches",
+      "text": "Each held something once. The dust shows the shape.",
+      "weight": 8,
+      "under": ["hall"],
+      "choices": [
+        {"label": "Check behind them", "role": "geologist", "power": 3, "odds": 45, "danger": true, "good": {"text": "The last one has a false back.", "loot": [{"item": "relic", "min": 1, "max": 1}]}, "bad": {"text": "The last one has teeth.", "loot": [{"item": "data_precursor", "min": 1, "max": 2}]}},
+        {"label": "Photograph the shapes", "power": 1, "odds": 100, "good": {"text": "A hundred tools for hands unlike yours.", "loot": [{"item": "data_precursor", "min": 2, "max": 3}]}}
+      ]
+    },
+    {
+      "id": "f_lamp",
+      "name": "Cold lamp",
+      "text": "It gives light without heat, and it is not fixed to anything.",
+      "weight": 8,
+      "under": ["hall"],
+      "choices": [
+        {"label": "Take it down", "role": "guard", "power": 2, "odds": 60, "danger": true, "good": {"text": "It stays lit in the bag.", "loot": [{"item": "circuitry", "min": 1, "max": 2}, {"item": "data_precursor", "min": 2, "max": 3}]}, "bad": {"text": "The room does not like that.", "loot": [{"item": "data_precursor", "min": 1, "max": 1}]}},
+        {"label": "Rest in its light", "power": 0, "odds": 100, "good": {"text": "The air is better here.", "power": 6}}
+      ]
+    },
+    {
+      "id": "f_mimic",
+      "name": "That is not a rock",
+      "text": "It was a rock until you touched it.",
+      "weight": 0,
+      "under": [],
+      "choices": [
+        {"label": "Fight free", "role": "guard", "power": 0, "odds": 55, "danger": true, "good": {"text": "It lets go, and leaves a piece behind.", "loot": [{"item": "biosample", "min": 3, "max": 5}]}, "bad": {"text": "It does not let go at once."}},
+        {"label": "Drop a bag and run", "power": 6, "odds": 100, "good": {"text": "It seems to like the bag."}}
+      ]
+    }
+  ],
+  "under": [
+    {
+      "id": "cave",
+      "name": "Cave",
+      "text": "Cold and wide. Some of the rocks are not rocks. You see only the room you are in.",
+      "levels": [1, 3],
+      "rocks": 22,
+      "finds": 2,
+      "mimics": 1,
+      "slow": 8,
+      "slowName": "Rubble",
+      "creatures": 1,
+      "creature": "Cave crawler",
+      "air": 1,
+      "cells": 0
+    },
+    {
+      "id": "mine",
+      "name": "Old mine",
+      "text": "Somebody else did the digging. The air in some of the tunnels is bad.",
+      "levels": [1, 2],
+      "rocks": 10,
+      "finds": 3,
+      "mimics": 0,
+      "slow": 22,
+      "slowName": "Bad air",
+      "creatures": 0,
+      "creature": "Mine rat",
+      "air": 2,
+      "cells": 0
+    },
+    {
+      "id": "tube",
+      "name": "Lava tube",
+      "text": "Warm, and hotter further in. The glowing ground costs far more air.",
+      "levels": [1, 2],
+      "rocks": 14,
+      "finds": 3,
+      "mimics": 0,
+      "slow": 30,
+      "slowName": "Hot ground",
+      "creatures": 1,
+      "creature": "Ember crab",
+      "air": 1,
+      "cells": 0
+    },
+    {
+      "id": "hall",
+      "name": "Precursor hall",
+      "text": "Doors that want power cells, and guards that never left. Whoever reaches the core empties the hall for everyone.",
+      "levels": [2, 3],
+      "rocks": 8,
+      "finds": 2,
+      "mimics": 0,
+      "slow": 0,
+      "slowName": "",
+      "creatures": 2,
+      "creature": "Guard",
+      "air": 1,
+      "cells": 2,
+      "core": [{"item": "data_precursor", "min": 18, "max": 26}, {"item": "relic", "min": 1, "max": 1}],
+      "coreText": "The core opens like a hand."
+    }
+  ]
+}

@@ -106,7 +106,6 @@ The plans disagree here, or leave a gap:
 | Question | What the pages say |
 |---|---|
 | What is the Orbital Berth for? | [Living colonies](living-colonies.md#grand-projects) offers it for building the largest ships. [Bigger ships](capital-ships.md#building-one) uses a Great Slip and never mentions it. |
-| How many lander slots does each ship have? | [Expeditions](expeditions.md#equipment) expects 8 to 16 from the ship plan, which gives only landers, crew and supplies |
 | What does the Prototype Bureau doctrine allow? | The [late game](late-game.md#doctrines) leaves its rules to the ship plan, which has none |
 
 ## Where the rules live

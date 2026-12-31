@@ -5,7 +5,7 @@
 | | Item | State |
 |---|---|---|
 | 1 | [Revolts and ruins](#1-revolts-and-ruins) | Done: [what was built](maintenance.md#what-was-built) |
-| 2 | [Expeditions with crew](#2-expeditions-with-crew) | |
+| 2 | [Expeditions with crew](#2-expeditions-with-crew) | Done: [what was built](expeditions.md#what-was-built) |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Done: [what was built](npcs.md#growth-as-built) |
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |

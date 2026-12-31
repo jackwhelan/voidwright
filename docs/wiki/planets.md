@@ -2,6 +2,8 @@
 
 Every planet has its own hex map. Scan it from orbit, land a rover, and bring back what you find. Select a planet and press **Explore**.
 
+Once you know the ground, you can also [send a crew](crew.md). They stay out longer, camp and go underground.
+
 ## 1. Scan
 
 Fly within 220 units of the planet and press **Scan the planet**. This rough scan shows land, high ground and liquid.
@@ -44,13 +46,13 @@ Zoom out to see the names of the regions. Pick one from the list under **Close s
 
 ## 2. Land
 
-Pick flat, solid ground and press **Land rover here**. The rover has:
+Pick flat, solid ground and press **Land rover**. (**Send a crew** is [another kind of trip](crew.md).) The rover has:
 
 - **30 power**, less 2 for each level of radiation and 4 under Magnetic Storms
 - **3 hull**
 - room for **45 m³**
 
-You have one rover, and you cannot jump while it is on the ground.
+You have one rover, and you cannot jump while it is on the ground. You can't land it while a crew is out.
 
 ## 3. Drive
 
@@ -82,7 +84,7 @@ Night and weather are only for looks, and never change what the rover can do. On
 
 ## 4. Stop at sites
 
-Sites offer a choice: usually one safe option and one that risks more for more. They give ore, data or power, or cost you hull. Each site works once until the sites move. The [odds are listed here](sites-and-events.md) if you don't mind spoilers.
+Sites offer a choice: usually one safe option and one that risks more for more. They give ore, data or power, or cost you hull. Each site works once until the sites move. Some signals are places that only a [crew](crew.md) can deal with, and a rover drives past those. The [odds are listed here](sites-and-events.md) if you don't mind spoilers.
 
 ## Vaults
 

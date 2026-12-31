@@ -24,6 +24,7 @@ const LINES: Record<string, string> = {
   ore: '<path d="M8 4l8 1 4 6-3 8-8 1-5-6 1-6z"/><path d="M8 4l3 7-7 3M11 11l9 0M11 11l-2 9"/>',
   relic: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6l4 6-4 6-4-6z"/>',
   hive_core: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.5"/>',
+  biosample: '<path d="M9 3h6M10 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/><circle cx="11" cy="18" r=".8"/>',
   refined: '<path d="M3 16l3-6h12l3 6zM3 16v3h18v-3M7 10l2-4h6l2 4"/>',
   component: '<rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M5 9H2M5 15H2M22 9h-3M22 15h-3"/>',
   supply: '<path d="M5 10h14l-1.5 10h-11z"/><path d="M8 10a4 4 0 0 1 8 0M12 13v4M10 15h4"/>',

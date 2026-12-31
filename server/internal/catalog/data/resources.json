@@ -1162,5 +1162,19 @@
     "keep": true,
     "mineableIn": [],
     "unpacks": "ward_t3"
+  },
+  {
+    "id": "biosample",
+    "group": "other",
+    "name": "Biosample",
+    "shortName": "BIO",
+    "volumePerUnit": 0.5,
+    "basePrice": 60,
+    "color": "#8fdc8a",
+    "tier": 2,
+    "description": "Something small and alive in a sealed tube. Only an expedition with a crew brings them home.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
   }
 ]

@@ -61,6 +61,8 @@ type PlayerSession struct {
 	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Expedition        *catalog.Expedition
+	Crew              catalog.CrewState
+	offer             crewOffer
 	ViewedPlanet      string                            // whose map the client has open
 	CombatLeft        float64                           // seconds until the player counts as out of combat
 	LingerLeft        float64                           // seconds a disconnected ship remains in the world
@@ -182,7 +184,7 @@ type World struct {
 	deep             *deepSites             // where the hidden ores are, once someone needed to know
 	deepLeft         map[string]deepLeft    // vein ID -> what was left of it, until it is full again
 	deepPrepared     int64                  // the turn whose places have been worked out ahead of time
-	openedVaults     map[string]bool        // planet ID -> emptied for good
+	openedVaults     map[string]bool        // planet ID, or hallKey for its hall -> emptied for good
 	newRelics        map[string]int         // relics in systems nobody has been to, counted when first scanned
 	simulated        bool                   // by the economy simulator: only the ledger is kept
 	storeErrAt       time.Time              // when trouble with the database was last logged
@@ -407,7 +409,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 						}
 					}
 				}
-				ps.Expedition = saved.Expedition
+				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
@@ -506,6 +508,7 @@ type persistedPlayerState struct {
 	LossWaitSec       float64                               `json:"lossWaitSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
+	Crew              catalog.CrewState                     `json:"crew,omitzero"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
@@ -749,6 +752,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		OfflineSec:        ps.OfflineSec,
 		LossWaitSec:       ps.LossWaitSec,
 		Expedition:        ps.Expedition,
+		Crew:              ps.Crew,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
@@ -824,6 +828,9 @@ func (w *World) saveSystemDeltaLocked(ctx context.Context, sysID string) {
 	for _, pl := range inst.State.Planets {
 		if w.openedVaults[pl.ID] {
 			opened = append(opened, pl.ID)
+		}
+		if hall := hallKey(pl.ID); w.openedVaults[hall] {
+			opened = append(opened, hall)
 		}
 	}
 	delta := catalog.SystemDelta{
@@ -1392,6 +1399,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepJobsLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
+	w.stepCrewLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
