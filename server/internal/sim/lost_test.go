@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -132,6 +133,46 @@ func TestColoniesCollapse(t *testing.T) {
 	}
 }
 
+// One that was at 0 already has to wait for its owner too.
+func TestNothingIsLostSoonAfterLeaving(t *testing.T) {
+	w, ps, op, _ := town(t)
+	op.Stocked, op.Neglect, op.Storage, op.Delivery = true, 100, nil, &catalog.DeliveryPlan{}
+	ps.LossWaitSec = 3600
+	ps.Online, ps.OfflineSec = false, 0
+	for range 14*24 - 1 {
+		ps.OfflineSec += 3600
+		w.stepCareLocked(ps, 3600)
+	}
+	if len(ps.Outposts) != 1 {
+		t.Fatal("lost within two weeks")
+	}
+	ps.OfflineSec += 3600
+	if w.stepCareLocked(ps, 3600); len(ps.Outposts) != 0 {
+		t.Error("not lost after two weeks")
+	}
+}
+
+// Going away and back neither gets rid of an event nor makes room for another Tycoon.
+func TestGoingAwayChangesNothing(t *testing.T) {
+	w, ps, op, _ := town(t)
+	ps.UnlockedResearch = append(ps.UnlockedResearch, "colony_specialisation")
+	op.Governor, op.Event, op.OwnHand, op.NextEventSec = nil, &catalog.ColonyEvent{ID: "storm", SecLeft: 500}, true, 77
+	do(t, w, "p", `{"type":"GO_AWAY"}`)
+	do(t, w, "p", `{"type":"COME_BACK"}`)
+	if op.Governor != nil || op.Event == nil || op.Event.SecLeft != 500 || !op.OwnHand || op.NextEventSec != 77 {
+		t.Errorf("%+v", op)
+	}
+	first := *op
+	for i := range 3 {
+		o := first
+		o.ID, o.Event, o.Governor = fmt.Sprint("outpost-", i+5), nil, &catalog.Governor{Type: "tycoon", Name: "A"}
+		ps.Outposts = append(ps.Outposts, o)
+	}
+	ps.Player.Credits = 1e6
+	do(t, w, "p", `{"type":"GO_AWAY"}`)
+	refuse(t, w, "p", `{"type":"APPOINT_GOVERNOR","outpostId":"outpost-1","governor":"tycoon"}`)
+}
+
 // Two weeks away never cost a colony, whatever its state, and coming back leaves time to save it.
 func TestTwoWeeksAwayAreSafe(t *testing.T) {
 	for _, neglect := range []float64{0, 60, 99.5} {
@@ -191,13 +232,13 @@ func TestLettingGoAndGoingAway(t *testing.T) {
 	refuse(t, w, "p", `{"type":"GO_AWAY"}`)
 	ps.UnlockedResearch = append(ps.UnlockedResearch, "colony_specialisation")
 	do(t, w, "p", `{"type":"GO_AWAY"}`)
-	if op.Governor.Type != "caretaker" || op.Margin != -25 || !op.StandIn {
+	if op.Governor.Type != "caretaker" || op.Margin != -25 || op.StandIn == nil {
 		t.Fatalf("%+v", op.Governor)
 	}
 	refuse(t, w, "p", `{"type":"GO_AWAY"}`)
 	w.stepGovernorsLocked(ps, 20*testDay)
 	do(t, w, "p", `{"type":"COME_BACK"}`)
-	if g := op.Governor; g.Type != "tycoon" || g.Trust != 10 || g.Since != 1 || op.StandIn || op.Regular != nil || op.Margin != 20 {
+	if g := op.Governor; g.Type != "tycoon" || g.Trust != 10 || g.Since != 1 || op.StandIn != nil || op.Margin != 20 {
 		t.Fatalf("%+v, margin %d", g, op.Margin)
 	}
 

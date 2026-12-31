@@ -53,6 +53,7 @@ func (w *World) saveLostLocked() {
 // placeLostLocked puts the colonies that run themselves back on the ground when the world is opened. If
 // saving was cut off in between, a colony may be with its owner as well, and then it stays theirs.
 func (w *World) placeLostLocked() {
+	n := len(w.lost)
 	w.lost = slices.DeleteFunc(w.lost, func(l *lostColony) bool {
 		return slices.ContainsFunc(w.settlers[l.Colony.PlanetID], func(ps *PlayerSession) bool {
 			return slices.ContainsFunc(ps.Outposts, func(o catalog.OutpostState) bool {
@@ -60,6 +61,9 @@ func (w *World) placeLostLocked() {
 			})
 		})
 	})
+	if len(w.lost) < n {
+		w.saveLostLocked()
+	}
 	for _, l := range w.lost {
 		if !l.ruin() {
 			w.placeIndependentLocked(l)
@@ -156,11 +160,7 @@ func (w *World) joinedLocked(ps *PlayerSession, sysID string) bool {
 }
 
 // loseColonyLocked takes the smallest colony with nothing left of its condition, and then none for a while.
-func (w *World) loseColonyLocked(ps *PlayerSession, dt float64) {
-	ps.LossWaitSec = math.Max(0, ps.LossWaitSec-dt)
-	if ps.LossWaitSec > 0 {
-		return
-	}
+func (w *World) loseColonyLocked(ps *PlayerSession) {
 	at := -1
 	for i := range ps.Outposts {
 		if op := &ps.Outposts[i]; op.Hex != nil && op.Neglect >= 100 && (at < 0 || op.Population < ps.Outposts[at].Population) {
@@ -234,6 +234,10 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	}
 	var entries []store.LedgerEntry
 	for _, rid := range catalog.ResourceOrder {
+		if n := op.Storage[rid]; n > 0 {
+			ps.addToWarehouse(op.SystemID, rid, n)
+			w.recordLedger(context.Background(), "salvage", moveEntries("world:salvage", "player:"+ps.ID, string(rid), int64(n)))
+		}
 		if n := back[rid]; n > 0 {
 			ps.addToWarehouse(op.SystemID, rid, n)
 			entries = append(entries, moveEntries("npc:treasury", "player:"+ps.ID, string(rid), int64(n))...)
@@ -241,9 +245,6 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	}
 	if len(entries) > 0 {
 		w.recordLedger(context.Background(), "colony_removal", entries)
-	}
-	for rid, n := range op.Storage {
-		ps.addToWarehouse(op.SystemID, rid, n)
 	}
 	if l := w.releaseColonyLocked(ps, at, ""); l.ruin() {
 		w.pushEvent(ps, "info", "You gave up "+op.PlanetName+", and its people have left.")
@@ -288,12 +289,11 @@ func (w *World) goAwayLocked(ps *PlayerSession, away bool) *CmdError {
 		if op.Hex == nil {
 			continue
 		}
-		p := w.planetLocked(op.PlanetID).profile
 		switch {
-		case away && !op.StandIn && (op.Governor == nil || op.Governor.Type != def.ID):
-			planet.StandIn(op, p)
-		case !away && op.StandIn:
-			planet.StandDown(op, p)
+		case away && op.StandIn == nil && (op.Governor == nil || op.Governor.Type != def.ID):
+			planet.StandIn(op, w.planetLocked(op.PlanetID).profile)
+		case !away && op.StandIn != nil:
+			planet.StandDown(op)
 		default:
 			continue
 		}

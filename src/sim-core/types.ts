@@ -794,7 +794,7 @@ export interface OutpostState {
   nextEventSec: number;
   event?: { id: string; secLeft: number }; // waiting for the owner's decision
   governor?: Governor;
-  standIn?: boolean; // the governor is only there while the owner is away
+  standIn?: object; // the governor is only there while the owner is away
   ownHand?: boolean; // the owner answered the last event
   margin?: number; // percent that whoever runs it adds to ore, food, data and wages
   neglect?: number; // 100 less the condition
