@@ -470,20 +470,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -697,6 +704,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -795,7 +856,7 @@
   "a second loss too soon": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 176464,
+   "credits": 177938,
    "earned": 40100,
    "equipped": {
     "drive": "drive_t1",
@@ -893,7 +954,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 110,
    "hull": "vesper",
    "hullPoints": 120,
    "insurance": [
@@ -1201,17 +1262,28 @@
    ],
    "ownedModules": [
     "drive_t1",
+    "drive_t2",
     "tank_t1",
+    "tank_t2",
     "scanner_t1",
     "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "drive_t2",
     "shield_t2",
-    "weapon_t3",
-    "tank_t3",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "lance_t2",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -1424,6 +1496,22 @@
      }
     }
    },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -1556,7 +1644,7 @@
     "mining": "mining_t2",
     "scanner": "scanner_t3",
     "shield": "shield_t2",
-    "tank": "tank_t2",
+    "tank": "tank_t3",
     "weapon": "lance_t2"
    },
    "expedition": null,
@@ -1647,7 +1735,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 420,
    "hull": "meridian",
    "hullPoints": 153,
    "insurance": [
@@ -1961,22 +2049,30 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
-    "railgun_t4",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
     "lance_t2",
-    "tank_t2"
+    "missiles_t3",
+    "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -2231,6 +2327,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "lance_t2",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -2239,7 +2389,7 @@
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
     "magazine": 0,
-    "maxFuel": 240,
+    "maxFuel": 420,
     "maxHull": 290,
     "maxShield": 195,
     "maxSpeed": 205,
@@ -2248,7 +2398,7 @@
     "scanRangeLY": 80.7,
     "shieldDamage": 1.5,
     "shieldRegen": 14.375,
-    "totalAssetValue": 42395,
+    "totalAssetValue": 45600,
     "turnRate": 3.6,
     "weaponDps": 48.07,
     "weaponFireInterval": 0.1,
@@ -2691,20 +2841,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -2903,6 +3060,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -3343,19 +3554,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-5_-5-0-p0": {
      "atmosphere": "none",
@@ -3658,6 +3875,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "missiles_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -4174,20 +4445,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -4397,6 +4675,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -4926,20 +5258,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-2_2-4-p0": {
      "atmosphere": "thin",
@@ -5144,6 +5483,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -5254,7 +5647,7 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 225252,
+   "credits": 221687,
    "earned": 26550,
    "equipped": {
     "drive": "drive_t3",
@@ -5540,19 +5933,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -5748,6 +6147,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -5827,6 +6280,290 @@
    "weaponHeat": 1,
    "wrecks": []
   },
+  "boarded the bare Vesper": {
+   "allowance": 250,
+   "cargo": {
+    "relic": 2
+   },
+   "credits": 394438,
+   "earned": 23900,
+   "equipped": {
+    "drive": "drive_t1",
+    "mining": "mining_t1",
+    "scanner": "scanner_t1",
+    "shield": "shield_t1",
+    "tank": "tank_t1",
+    "weapon": "weapon_t1"
+   },
+   "expedition": null,
+   "fleet": [],
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "vesper",
+   "hullPoints": 120,
+   "insurance": [
+    "uncharted_void",
+    53597,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "core-0": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 0.957895,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.194647,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [],
+   "ownedHulls": [
+    "vesper",
+    "kestrel",
+    "meridian"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
+   ],
+   "parts": {
+    "drive_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 1,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": -108,
+     "traits": [
+      "geothermal"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {},
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 403,
+     "multiplier": 1.22,
+     "sellPrice": 100
+    },
+    "carbon": {
+     "buyPrice": 20,
+     "multiplier": 1,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 130,
+     "multiplier": 1.18,
+     "sellPrice": 32
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 40,
+     "multiplier": 1,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 16,
+     "multiplier": 0.96,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 170,
+     "multiplier": 1.18,
+     "sellPrice": 42
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 440,
+     "multiplier": 1.22,
+     "sellPrice": 109
+    },
+    "relic": {
+     "buyPrice": 1386,
+     "multiplier": 1.19,
+     "sellPrice": 346
+    },
+    "silicate": {
+     "buyPrice": 28,
+     "multiplier": 1,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 513,
+     "multiplier": 1.22,
+     "sellPrice": 128
+    },
+    "titanite": {
+     "buyPrice": 104,
+     "multiplier": 1.15,
+     "sellPrice": 25
+    }
+   },
+   "relays": [],
+   "repairedRelays": [],
+   "research": [],
+   "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      "tank_t2"
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      "mining_t2"
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "hazardRating": 0,
+    "hullDamage": 0.85,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 110,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1.2,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 0,
+    "turnRate": 4.5,
+    "weaponDps": 18,
+    "weaponFireInterval": 0.2,
+    "weaponRange": 250,
+    "weaponType": "autocannon"
+   },
+   "structures": [],
+   "systemsCharted": 0,
+   "transit": null,
+   "tuning": {},
+   "vaults": [],
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   }
+  },
   "bought": {
    "allowance": 24000,
    "cargo": {
@@ -5889,6 +6626,7 @@
     "mining_t1",
     "weapon_t1"
    ],
+   "parts": {},
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -6009,6 +6747,22 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -6371,19 +7125,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -6582,6 +7342,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -7004,19 +7818,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-3-p0": {
      "atmosphere": "thin",
@@ -7229,6 +8049,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -7329,7 +8203,7 @@
     "relic": 6,
     "silicate": 8
    },
-   "credits": 355109,
+   "credits": 351544,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -7418,19 +8292,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -7581,6 +8461,60 @@
     "damage_types"
    ],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -7627,7 +8561,7 @@
     "relic": 6,
     "silicate": 8
    },
-   "credits": 344759,
+   "credits": 341194,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -7716,19 +8650,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -7879,6 +8819,60 @@
     "damage_types"
    ],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -7920,14 +8914,14 @@
   "cover raised": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 146990,
+   "credits": 146541,
    "earned": 40100,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
     "scanner": "scanner_t3",
     "shield": "shield_t3",
-    "tank": "tank_t2",
+    "tank": "tank_t3",
     "weapon": "lance_t2"
    },
    "expedition": null,
@@ -8018,12 +9012,12 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 420,
    "hull": "meridian",
    "hullPoints": 153,
    "insurance": [
     "deep_frontier",
-    49764,
+    52969,
     0
    ],
    "jobs": [],
@@ -8328,23 +9322,32 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
-    "tank_t3",
-    "railgun_t4",
-    "lance_t2",
+    "tank_t1",
     "tank_t2",
-    "shield_t3"
+    "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "shield_t3",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "lance_t2",
+    "missiles_t3",
+    "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -8557,6 +9560,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t3"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "lance_t2",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -8565,7 +9622,7 @@
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
     "magazine": 0,
-    "maxFuel": 240,
+    "maxFuel": 420,
     "maxHull": 290,
     "maxShield": 360,
     "maxSpeed": 205,
@@ -8574,7 +9631,7 @@
     "scanRangeLY": 80.7,
     "shieldDamage": 1.5,
     "shieldRegen": 23.75,
-    "totalAssetValue": 49764,
+    "totalAssetValue": 52969,
     "turnRate": 3.6,
     "weaponDps": 48.07,
     "weaponFireInterval": 0.1,
@@ -8672,232 +9729,6 @@
      "hull_frame": 1,
      "relic": 27,
      "silicate": 575
-    }
-   }
-  },
-  "damage goes with the pilot": {
-   "allowance": 250,
-   "cargo": {
-    "relic": 2
-   },
-   "credits": 398438,
-   "earned": 23900,
-   "equipped": {
-    "drive": "drive_t3",
-    "mining": "mining_t2",
-    "scanner": "scanner_t3",
-    "shield": "shield_t2",
-    "tank": "tank_t3",
-    "weapon": "weapon_t3"
-   },
-   "expedition": null,
-   "fleet": [],
-   "fleetLimit": 3,
-   "fleetUnpaid": false,
-   "fuel": 110,
-   "hull": "kestrel",
-   "hullPoints": 36.206897,
-   "insurance": [
-    "uncharted_void",
-    53597,
-    0
-   ],
-   "jobs": [],
-   "landmark": null,
-   "markets": {
-    "core-0": {
-     "aetherite": 1.22,
-     "carbon": 1,
-     "cobalt": 1.18,
-     "data": 1,
-     "data_combat": 1,
-     "data_industrial": 1,
-     "data_precursor": 1,
-     "deuterium": 1,
-     "ferrite": 0.957895,
-     "helion3": 1.18,
-     "hive_core": 1,
-     "iridium": 1.22,
-     "relic": 1.194647,
-     "silicate": 1,
-     "thorium": 1.22,
-     "titanite": 1.15
-    }
-   },
-   "oreMined": 0,
-   "outposts": [],
-   "ownedHulls": [
-    "vesper",
-    "kestrel",
-    "meridian"
-   ],
-   "ownedModules": [
-    "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
-    "drive_t2",
-    "shield_t2",
-    "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
-   ],
-   "planetInfo": {
-    "core-0-p0": {
-     "atmosphere": "none",
-     "gravity": 115,
-     "habitability": 25,
-     "hiddenTraits": 1,
-     "radiation": 0,
-     "stability": 1,
-     "surveyed": false,
-     "temperature": -108,
-     "traits": [
-      "geothermal"
-     ],
-     "water": 69,
-     "world": "Cryo-Crust"
-    },
-    "core-0-p1": {
-     "atmosphere": "toxic",
-     "gravity": 79,
-     "habitability": 39,
-     "hiddenTraits": 0,
-     "radiation": 1,
-     "stability": 1,
-     "surveyed": false,
-     "temperature": 28,
-     "traits": [
-      "native_life"
-     ],
-     "water": 7,
-     "world": "Silicate Rim"
-    }
-   },
-   "planetRecords": {},
-   "queue": [],
-   "quotes": {
-    "aetherite": {
-     "buyPrice": 403,
-     "multiplier": 1.22,
-     "sellPrice": 100
-    },
-    "carbon": {
-     "buyPrice": 20,
-     "multiplier": 1,
-     "sellPrice": 4
-    },
-    "cobalt": {
-     "buyPrice": 130,
-     "multiplier": 1.18,
-     "sellPrice": 32
-    },
-    "data": {
-     "buyPrice": 80,
-     "multiplier": 1,
-     "sellPrice": 20
-    },
-    "data_combat": {
-     "buyPrice": 80,
-     "multiplier": 1,
-     "sellPrice": 20
-    },
-    "data_industrial": {
-     "buyPrice": 80,
-     "multiplier": 1,
-     "sellPrice": 20
-    },
-    "data_precursor": {
-     "buyPrice": 240,
-     "multiplier": 1,
-     "sellPrice": 60
-    },
-    "deuterium": {
-     "buyPrice": 40,
-     "multiplier": 1,
-     "sellPrice": 8
-    },
-    "ferrite": {
-     "buyPrice": 16,
-     "multiplier": 0.96,
-     "sellPrice": 3
-    },
-    "helion3": {
-     "buyPrice": 170,
-     "multiplier": 1.18,
-     "sellPrice": 42
-    },
-    "hive_core": {
-     "buyPrice": 3000,
-     "multiplier": 1,
-     "sellPrice": 750
-    },
-    "iridium": {
-     "buyPrice": 440,
-     "multiplier": 1.22,
-     "sellPrice": 109
-    },
-    "relic": {
-     "buyPrice": 1386,
-     "multiplier": 1.19,
-     "sellPrice": 346
-    },
-    "silicate": {
-     "buyPrice": 28,
-     "multiplier": 1,
-     "sellPrice": 5
-    },
-    "thorium": {
-     "buyPrice": 513,
-     "multiplier": 1.22,
-     "sellPrice": 128
-    },
-    "titanite": {
-     "buyPrice": 104,
-     "multiplier": 1.15,
-     "sellPrice": 25
-    }
-   },
-   "relays": [],
-   "repairedRelays": [],
-   "research": [],
-   "reserves": {},
-   "spool": null,
-   "stats": {
-    "cargoCapacity": 150,
-    "fuelPerLY": 3.57,
-    "hazardRating": 1,
-    "hullDamage": 1,
-    "jumpRangeLY": 40,
-    "magazine": 0,
-    "maxFuel": 420,
-    "maxHull": 210,
-    "maxShield": 195,
-    "maxSpeed": 165,
-    "miningRange": 155,
-    "miningYieldPerSec": 2.025,
-    "scanRangeLY": 52,
-    "shieldDamage": 1,
-    "shieldRegen": 12.075,
-    "totalAssetValue": 34378,
-    "turnRate": 3.1,
-    "weaponDps": 61.2,
-    "weaponFireInterval": 0.1,
-    "weaponRange": 240,
-    "weaponType": "lance"
-   },
-   "structures": [],
-   "systemsCharted": 0,
-   "transit": null,
-   "tuning": {},
-   "vaults": [],
-   "warehouses": {
-    "core-0": {
-     "relic": 27
     }
    }
   },
@@ -9472,6 +10303,290 @@
     "y": 347.002605
    }
   },
+  "each ship keeps its damage": {
+   "allowance": 250,
+   "cargo": {
+    "relic": 2
+   },
+   "credits": 398438,
+   "earned": 23900,
+   "equipped": {
+    "drive": "drive_t3",
+    "mining": "mining_t2",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "tank": "tank_t3",
+    "weapon": "weapon_t3"
+   },
+   "expedition": null,
+   "fleet": [],
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "kestrel",
+   "hullPoints": 210,
+   "insurance": [
+    "uncharted_void",
+    53597,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "core-0": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 0.957895,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.194647,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [],
+   "ownedHulls": [
+    "vesper",
+    "kestrel",
+    "meridian"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "drive_t3",
+    "tank_t1",
+    "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
+   ],
+   "parts": {
+    "drive_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 1,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": -108,
+     "traits": [
+      "geothermal"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {},
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 403,
+     "multiplier": 1.22,
+     "sellPrice": 100
+    },
+    "carbon": {
+     "buyPrice": 20,
+     "multiplier": 1,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 130,
+     "multiplier": 1.18,
+     "sellPrice": 32
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 40,
+     "multiplier": 1,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 16,
+     "multiplier": 0.96,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 170,
+     "multiplier": 1.18,
+     "sellPrice": 42
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 440,
+     "multiplier": 1.22,
+     "sellPrice": 109
+    },
+    "relic": {
+     "buyPrice": 1386,
+     "multiplier": 1.19,
+     "sellPrice": 346
+    },
+    "silicate": {
+     "buyPrice": 28,
+     "multiplier": 1,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 513,
+     "multiplier": 1.22,
+     "sellPrice": 128
+    },
+    "titanite": {
+     "buyPrice": 104,
+     "multiplier": 1.15,
+     "sellPrice": 25
+    }
+   },
+   "relays": [],
+   "repairedRelays": [],
+   "research": [],
+   "reserves": {},
+   "shipId": 2,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 2,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {},
+     "damage": 0.827586,
+     "id": 3,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 150,
+    "fuelPerLY": 3.57,
+    "hazardRating": 1,
+    "hullDamage": 1,
+    "jumpRangeLY": 40,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 210,
+    "maxShield": 195,
+    "maxSpeed": 165,
+    "miningRange": 155,
+    "miningYieldPerSec": 2.025,
+    "scanRangeLY": 52,
+    "shieldDamage": 1,
+    "shieldRegen": 12.075,
+    "totalAssetValue": 34378,
+    "turnRate": 3.1,
+    "weaponDps": 61.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "structures": [],
+   "systemsCharted": 0,
+   "transit": null,
+   "tuning": {},
+   "vaults": [],
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   }
+  },
   "end": {
    "allowance": 24000,
    "cargo": {
@@ -9802,19 +10917,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-3-p0": {
      "atmosphere": "thin",
@@ -10027,6 +11148,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -10181,6 +11356,7 @@
     "mining_t1",
     "weapon_t1"
    ],
+   "parts": {},
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -10301,6 +11477,22 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -10338,7 +11530,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 307827,
+   "credits": 304262,
    "earned": 24025,
    "equipped": {
     "drive": "drive_t3",
@@ -10597,19 +11789,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -10799,6 +11997,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -11165,19 +12417,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -11387,6 +12645,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -11780,19 +13092,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -12002,6 +13320,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -12476,20 +13848,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-3_4-2-p0": {
      "atmosphere": "none",
@@ -12679,6 +14058,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": {
     "fuel": 245,
     "hull": 102,
@@ -12871,7 +14304,7 @@
     "relic": 6,
     "silicate": 8
    },
-   "credits": 334894,
+   "credits": 331329,
    "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
@@ -13079,19 +14512,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -13299,6 +14738,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -13642,19 +15135,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -13864,6 +15363,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -14645,19 +16198,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -14867,6 +16426,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -15260,19 +16873,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -15482,6 +17101,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -15576,7 +17249,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 308102,
+   "credits": 304537,
    "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
@@ -15833,19 +17506,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -16035,6 +17714,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -16112,7 +17845,7 @@
     "mining": "mining_t2",
     "scanner": "scanner_t3",
     "shield": "shield_t2",
-    "tank": "tank_t2",
+    "tank": "tank_t3",
     "weapon": "lance_t2"
    },
    "expedition": null,
@@ -16203,7 +17936,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 420,
    "hull": "meridian",
    "hullPoints": 153,
    "insurance": [
@@ -16513,22 +18246,30 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
-    "railgun_t4",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
     "lance_t2",
-    "tank_t2"
+    "missiles_t3",
+    "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -16741,6 +18482,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "lance_t2",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -16749,7 +18544,7 @@
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
     "magazine": 0,
-    "maxFuel": 240,
+    "maxFuel": 420,
     "maxHull": 290,
     "maxShield": 195,
     "maxSpeed": 205,
@@ -16758,7 +18553,7 @@
     "scanRangeLY": 80.7,
     "shieldDamage": 1.5,
     "shieldRegen": 14.375,
-    "totalAssetValue": 42395,
+    "totalAssetValue": 45600,
     "turnRate": 3.6,
     "weaponDps": 48.07,
     "weaponFireInterval": 0.1,
@@ -17231,19 +19026,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-3-p0": {
      "atmosphere": "thin",
@@ -17456,6 +19257,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -17549,7 +19404,7 @@
   "insurance paid": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 176848,
+   "credits": 178322,
    "earned": 40100,
    "equipped": {
     "drive": "drive_t1",
@@ -17647,7 +19502,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 110,
    "hull": "vesper",
    "hullPoints": 120,
    "insurance": [
@@ -17956,17 +19811,28 @@
    ],
    "ownedModules": [
     "drive_t1",
+    "drive_t2",
     "tank_t1",
+    "tank_t2",
     "scanner_t1",
     "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "drive_t2",
     "shield_t2",
-    "weapon_t3",
-    "tank_t3",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "lance_t2",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -18179,6 +20045,39 @@
      }
     }
    },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -18297,7 +20196,7 @@
   "insurance pays again": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 159183,
+   "credits": 160657,
    "earned": 43675,
    "equipped": {
     "drive": "drive_t1",
@@ -18395,7 +20294,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 110,
    "hull": "vesper",
    "hullPoints": 120,
    "insurance": [
@@ -18707,17 +20606,28 @@
    ],
    "ownedModules": [
     "drive_t1",
+    "drive_t2",
     "tank_t1",
+    "tank_t2",
     "scanner_t1",
     "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "drive_t2",
     "shield_t2",
-    "weapon_t3",
-    "tank_t3",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "lance_t2",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "shield_t2": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -18930,6 +20840,22 @@
      }
     }
    },
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -19102,15 +21028,16 @@
    ],
    "ownedModules": [
     "drive_t1",
+    "drive_t2",
     "tank_t1",
     "scanner_t1",
     "shield_t1",
+    "shield_t2",
     "mining_t1",
-    "weapon_t1",
     "mining_t2",
-    "drive_t2",
-    "shield_t2"
+    "weapon_t1"
    ],
+   "parts": {},
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -19231,6 +21158,42 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 2,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {
+      "drive": "drive_t2",
+      "shield": "shield_t2"
+     },
+     "id": 2,
+     "mounts": [
+      "mining_t2",
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 150,
@@ -19569,19 +21532,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-2-p0": {
      "atmosphere": "thin",
@@ -19821,6 +21790,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -20394,20 +22417,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -20623,6 +22653,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -20776,19 +22860,22 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -20909,6 +22996,60 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 135,
@@ -20974,7 +23115,7 @@
     "relic": 6,
     "silicate": 8
    },
-   "credits": 339559,
+   "credits": 335994,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -21096,19 +23237,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -21272,6 +23419,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -21665,19 +23866,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-3-p0": {
      "atmosphere": "thin",
@@ -21890,6 +24097,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -21985,7 +24246,7 @@
   "outpost": {
    "allowance": 1950,
    "cargo": {},
-   "credits": 393403,
+   "credits": 389838,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -22073,19 +24334,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -22210,6 +24477,60 @@
     "outpost_automation"
    ],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 135,
@@ -22224,6 +24545,292 @@
     "maxSpeed": 205,
     "miningRange": 155,
     "miningYieldPerSec": 1.70775,
+    "scanRangeLY": 70.2,
+    "shieldDamage": 1,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 53597,
+    "turnRate": 3.6,
+    "weaponDps": 78.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "structures": [],
+   "systemsCharted": 0,
+   "transit": null,
+   "tuning": {},
+   "vaults": [],
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   }
+  },
+  "parts taken off": {
+   "allowance": 250,
+   "cargo": {
+    "relic": 2
+   },
+   "credits": 394438,
+   "earned": 23900,
+   "equipped": {
+    "drive": "drive_t3",
+    "mining": "mining_t2",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "tank": "tank_t3",
+    "weapon": "weapon_t3"
+   },
+   "expedition": null,
+   "fleet": [],
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "meridian",
+   "hullPoints": 290,
+   "insurance": [
+    "uncharted_void",
+    53597,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "core-0": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 0.957895,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.194647,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [],
+   "ownedHulls": [
+    "vesper",
+    "kestrel",
+    "meridian"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
+   ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 1,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": -108,
+     "traits": [
+      "geothermal"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {},
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 403,
+     "multiplier": 1.22,
+     "sellPrice": 100
+    },
+    "carbon": {
+     "buyPrice": 20,
+     "multiplier": 1,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 130,
+     "multiplier": 1.18,
+     "sellPrice": 32
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 40,
+     "multiplier": 1,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 16,
+     "multiplier": 0.96,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 170,
+     "multiplier": 1.18,
+     "sellPrice": 42
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 440,
+     "multiplier": 1.22,
+     "sellPrice": 109
+    },
+    "relic": {
+     "buyPrice": 1386,
+     "multiplier": 1.19,
+     "sellPrice": 346
+    },
+    "silicate": {
+     "buyPrice": 28,
+     "multiplier": 1,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 513,
+     "multiplier": 1.22,
+     "sellPrice": 128
+    },
+    "titanite": {
+     "buyPrice": 104,
+     "multiplier": 1.15,
+     "sellPrice": 25
+    }
+   },
+   "relays": [],
+   "repairedRelays": [],
+   "research": [],
+   "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 135,
+    "fuelPerLY": 3.36,
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 52.8,
+    "magazine": 0,
+    "maxFuel": 420,
+    "maxHull": 290,
+    "maxShield": 195,
+    "maxSpeed": 205,
+    "miningRange": 155,
+    "miningYieldPerSec": 1.5525,
     "scanRangeLY": 70.2,
     "shieldDamage": 1,
     "shieldRegen": 14.375,
@@ -22667,20 +25274,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_1_2-5-p0": {
      "atmosphere": "toxic",
@@ -22900,6 +25514,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -23057,6 +25725,7 @@
     "mining_t1",
     "weapon_t1"
    ],
+   "parts": {},
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -23177,6 +25846,22 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -23530,19 +26215,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-1-p0": {
      "atmosphere": "thin",
@@ -23752,6 +26443,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -24143,19 +26888,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-2-p0": {
      "atmosphere": "thin",
@@ -24395,6 +27146,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -24882,20 +27687,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-3_0-3-p0": {
      "atmosphere": "breathable",
@@ -25078,6 +27890,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -25552,20 +28418,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-3_0-3-p0": {
      "atmosphere": "breathable",
@@ -25755,6 +28628,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -26211,20 +29138,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -26475,6 +29409,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": {
     "fuel": 39,
     "hull": 0,
@@ -26939,20 +29927,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -27158,6 +30153,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -27616,20 +30665,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -27880,6 +30936,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -28356,20 +31466,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-3_0-3-p0": {
      "atmosphere": "breathable",
@@ -28559,6 +31676,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -29015,20 +32186,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -29279,6 +32457,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -29758,20 +32990,27 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "missiles_t3",
     "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cell_-3_0-3-p0": {
      "atmosphere": "breathable",
@@ -29961,6 +33200,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "railgun_t4",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -30062,7 +33355,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 317902,
+   "credits": 314337,
    "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
@@ -30271,19 +33564,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "cluster-vela-0-p0": {
      "atmosphere": "toxic",
@@ -30512,6 +33811,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -30576,7 +33929,7 @@
    "cargo": {
     "relic": 2
    },
-   "credits": 398003,
+   "credits": 397838,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -30629,19 +33982,22 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -30762,6 +34118,60 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 135,
@@ -30802,7 +34212,7 @@
    "cargo": {
     "data_industrial": 60
    },
-   "credits": 395003,
+   "credits": 391438,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -30855,19 +34265,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -30996,6 +34412,60 @@
     "brokerage"
    ],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 135,
@@ -31036,7 +34506,7 @@
    "cargo": {
     "data_industrial": 60
    },
-   "credits": 395003,
+   "credits": 391438,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -31089,19 +34559,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -31235,6 +34711,60 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 135,
@@ -31555,19 +35085,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -31757,6 +35293,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -31866,7 +35456,7 @@
   "ship tuned": {
    "allowance": 21450,
    "cargo": {},
-   "credits": 359403,
+   "credits": 355838,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -31954,19 +35544,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -32100,6 +35696,60 @@
     "damage_types"
    ],
    "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -32199,6 +35849,7 @@
     "mining_t1",
     "weapon_t1"
    ],
+   "parts": {},
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -32319,6 +35970,22 @@
    "repairedRelays": [],
    "research": [],
    "reserves": {},
+   "shipId": 1,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 60,
@@ -32369,11 +36036,293 @@
     4
    ]
   },
+  "two lasers and two tanks": {
+   "allowance": 250,
+   "cargo": {
+    "relic": 2
+   },
+   "credits": 394438,
+   "earned": 23900,
+   "equipped": {
+    "drive": "drive_t3",
+    "mining": "mining_t2",
+    "scanner": "scanner_t3",
+    "shield": "shield_t2",
+    "tank": "tank_t3",
+    "weapon": "weapon_t3"
+   },
+   "expedition": null,
+   "fleet": [],
+   "fleetLimit": 3,
+   "fleetUnpaid": false,
+   "fuel": 110,
+   "hull": "meridian",
+   "hullPoints": 290,
+   "insurance": [
+    "uncharted_void",
+    53597,
+    0
+   ],
+   "jobs": [],
+   "landmark": null,
+   "markets": {
+    "core-0": {
+     "aetherite": 1.22,
+     "carbon": 1,
+     "cobalt": 1.18,
+     "data": 1,
+     "data_combat": 1,
+     "data_industrial": 1,
+     "data_precursor": 1,
+     "deuterium": 1,
+     "ferrite": 0.957895,
+     "helion3": 1.18,
+     "hive_core": 1,
+     "iridium": 1.22,
+     "relic": 1.194647,
+     "silicate": 1,
+     "thorium": 1.22,
+     "titanite": 1.15
+    }
+   },
+   "oreMined": 0,
+   "outposts": [],
+   "ownedHulls": [
+    "vesper",
+    "kestrel",
+    "meridian"
+   ],
+   "ownedModules": [
+    "drive_t1",
+    "drive_t2",
+    "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
+   ],
+   "parts": {
+    "drive_t2": 1
+   },
+   "planetInfo": {
+    "core-0-p0": {
+     "atmosphere": "none",
+     "gravity": 115,
+     "habitability": 25,
+     "hiddenTraits": 1,
+     "radiation": 0,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": -108,
+     "traits": [
+      "geothermal"
+     ],
+     "water": 69,
+     "world": "Cryo-Crust"
+    },
+    "core-0-p1": {
+     "atmosphere": "toxic",
+     "gravity": 79,
+     "habitability": 39,
+     "hiddenTraits": 0,
+     "radiation": 1,
+     "stability": 1,
+     "surveyed": false,
+     "temperature": 28,
+     "traits": [
+      "native_life"
+     ],
+     "water": 7,
+     "world": "Silicate Rim"
+    }
+   },
+   "planetRecords": {},
+   "queue": [],
+   "quotes": {
+    "aetherite": {
+     "buyPrice": 403,
+     "multiplier": 1.22,
+     "sellPrice": 100
+    },
+    "carbon": {
+     "buyPrice": 20,
+     "multiplier": 1,
+     "sellPrice": 4
+    },
+    "cobalt": {
+     "buyPrice": 130,
+     "multiplier": 1.18,
+     "sellPrice": 32
+    },
+    "data": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_combat": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_industrial": {
+     "buyPrice": 80,
+     "multiplier": 1,
+     "sellPrice": 20
+    },
+    "data_precursor": {
+     "buyPrice": 240,
+     "multiplier": 1,
+     "sellPrice": 60
+    },
+    "deuterium": {
+     "buyPrice": 40,
+     "multiplier": 1,
+     "sellPrice": 8
+    },
+    "ferrite": {
+     "buyPrice": 16,
+     "multiplier": 0.96,
+     "sellPrice": 3
+    },
+    "helion3": {
+     "buyPrice": 170,
+     "multiplier": 1.18,
+     "sellPrice": 42
+    },
+    "hive_core": {
+     "buyPrice": 3000,
+     "multiplier": 1,
+     "sellPrice": 750
+    },
+    "iridium": {
+     "buyPrice": 440,
+     "multiplier": 1.22,
+     "sellPrice": 109
+    },
+    "relic": {
+     "buyPrice": 1386,
+     "multiplier": 1.19,
+     "sellPrice": 346
+    },
+    "silicate": {
+     "buyPrice": 28,
+     "multiplier": 1,
+     "sellPrice": 5
+    },
+    "thorium": {
+     "buyPrice": 513,
+     "multiplier": 1.22,
+     "sellPrice": 128
+    },
+    "titanite": {
+     "buyPrice": 104,
+     "multiplier": 1.15,
+     "sellPrice": 25
+    }
+   },
+   "relays": [],
+   "repairedRelays": [],
+   "research": [],
+   "reserves": {},
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      "tank_t2"
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      "mining_t2"
+     ]
+    }
+   ],
+   "spool": null,
+   "stats": {
+    "cargoCapacity": 135,
+    "fuelPerLY": 3.36,
+    "hazardRating": 2,
+    "hullDamage": 1,
+    "jumpRangeLY": 52.8,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 290,
+    "maxShield": 195,
+    "maxSpeed": 205,
+    "miningRange": 155,
+    "miningYieldPerSec": 2.095875,
+    "scanRangeLY": 70.2,
+    "shieldDamage": 1,
+    "shieldRegen": 14.375,
+    "totalAssetValue": 55435,
+    "turnRate": 3.6,
+    "weaponDps": 78.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "structures": [],
+   "systemsCharted": 0,
+   "transit": null,
+   "tuning": {},
+   "vaults": [],
+   "warehouses": {
+    "core-0": {
+     "relic": 27
+    }
+   }
+  },
   "unpacked": {
    "allowance": 24000,
-   "cargo": {
-    "packed_lance_t2": 1
-   },
+   "cargo": {},
    "credits": 49269,
    "earned": 39050,
    "equipped": {
@@ -32381,7 +36330,7 @@
     "mining": "mining_t2",
     "scanner": "scanner_t3",
     "shield": "shield_t2",
-    "tank": "tank_t2",
+    "tank": "tank_t3",
     "weapon": "lance_t2"
    },
    "expedition": null,
@@ -32472,7 +36421,7 @@
    ],
    "fleetLimit": 12,
    "fleetUnpaid": false,
-   "fuel": 240,
+   "fuel": 420,
    "hull": "meridian",
    "hullPoints": 153,
    "insurance": [
@@ -32786,22 +36735,30 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
-    "scanner_t3",
-    "weapon_t3",
+    "tank_t1",
+    "tank_t2",
     "tank_t3",
-    "railgun_t4",
+    "scanner_t1",
+    "scanner_t3",
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
     "lance_t2",
-    "tank_t2"
+    "missiles_t3",
+    "railgun_t4"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "lance_t2": 1,
+    "mining_t2": 1,
+    "missiles_t3": 1,
+    "railgun_t4": 1,
+    "tank_t2": 2
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -33011,6 +36968,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "lance_t2",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -33019,7 +37030,7 @@
     "hullDamage": 0.8,
     "jumpRangeLY": 63.4,
     "magazine": 0,
-    "maxFuel": 240,
+    "maxFuel": 420,
     "maxHull": 290,
     "maxShield": 195,
     "maxSpeed": 205,
@@ -33028,7 +37039,7 @@
     "scanRangeLY": 80.7,
     "shieldDamage": 1.5,
     "shieldRegen": 14.375,
-    "totalAssetValue": 42395,
+    "totalAssetValue": 45600,
     "turnRate": 3.6,
     "weaponDps": 48.07,
     "weaponFireInterval": 0.1,
@@ -33397,19 +37408,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -33605,6 +37622,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -33957,19 +38028,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-0-p0": {
      "atmosphere": "none",
@@ -34165,6 +38242,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -34567,19 +38698,25 @@
    ],
    "ownedModules": [
     "drive_t1",
-    "tank_t1",
-    "scanner_t1",
-    "shield_t1",
-    "mining_t1",
-    "weapon_t1",
-    "mining_t2",
     "drive_t2",
-    "shield_t2",
     "drive_t3",
+    "tank_t1",
+    "tank_t2",
+    "tank_t3",
+    "scanner_t1",
     "scanner_t3",
-    "weapon_t3",
-    "tank_t3"
+    "shield_t1",
+    "shield_t2",
+    "mining_t1",
+    "mining_t2",
+    "weapon_t1",
+    "weapon_t3"
    ],
+   "parts": {
+    "drive_t2": 1,
+    "mining_t2": 1,
+    "tank_t2": 1
+   },
    "planetInfo": {
     "core-3-p0": {
      "atmosphere": "thin",
@@ -34792,6 +38929,60 @@
      }
     }
    },
+   "shipId": 3,
+   "ships": [
+    {
+     "bays": [
+      "",
+      ""
+     ],
+     "chassis": "vesper",
+     "core": {},
+     "id": 1,
+     "mounts": [
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "kestrel",
+     "core": {},
+     "id": 2,
+     "mounts": [
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "bays": [
+      "tank_t3",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "chassis": "meridian",
+     "core": {
+      "drive": "drive_t3",
+      "scanner": "scanner_t3",
+      "shield": "shield_t2"
+     },
+     "id": 3,
+     "mounts": [
+      "mining_t2",
+      "weapon_t3",
+      ""
+     ]
+    }
+   ],
    "spool": null,
    "stats": {
     "cargoCapacity": 155,
@@ -41568,6 +45759,29 @@
    []
   ],
   "stats": {
+   "aegis full": {
+    "cargoCapacity": 95,
+    "fuelPerLY": 4.2,
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 11,
+    "magazine": 0,
+    "maxFuel": 900,
+    "maxHull": 340,
+    "maxShield": 95,
+    "maxSpeed": 195,
+    "miningRange": 185,
+    "miningYieldPerSec": 3.0025,
+    "scanRangeLY": 11,
+    "shieldDamage": 1,
+    "shieldRegen": 9.425,
+    "totalAssetValue": 27702,
+    "turnRate": 3.8,
+    "weaponDps": 53.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
+    "weaponType": "lance"
+   },
    "aegis t1": {
     "cargoCapacity": 95,
     "fuelPerLY": 4.2,
@@ -41704,6 +45918,29 @@
     "weaponDps": 104.72,
     "weaponFireInterval": 0.1,
     "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "kestrel full": {
+    "cargoCapacity": 150,
+    "fuelPerLY": 3.57,
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 1560,
+    "maxHull": 210,
+    "maxShield": 95,
+    "maxSpeed": 165,
+    "miningRange": 155,
+    "miningYieldPerSec": 2.36625,
+    "scanRangeLY": 11,
+    "shieldDamage": 1,
+    "shieldRegen": 6.825,
+    "totalAssetValue": 15693,
+    "turnRate": 3.1,
+    "weaponDps": 34.2,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
     "weaponType": "lance"
    },
    "kestrel t1": {
@@ -41844,6 +46081,29 @@
     "weaponRange": 240,
     "weaponType": "lance"
    },
+   "meridian full": {
+    "cargoCapacity": 135,
+    "fuelPerLY": 3.36,
+    "hazardRating": 1,
+    "hullDamage": 1,
+    "jumpRangeLY": 13.9,
+    "magazine": 0,
+    "maxFuel": 1560,
+    "maxHull": 290,
+    "maxShield": 95,
+    "maxSpeed": 205,
+    "miningRange": 155,
+    "miningYieldPerSec": 1.814125,
+    "scanRangeLY": 14.9,
+    "shieldDamage": 1,
+    "shieldRegen": 8.125,
+    "totalAssetValue": 34912,
+    "turnRate": 3.6,
+    "weaponDps": 43.7,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
+    "weaponType": "lance"
+   },
    "meridian t1": {
     "cargoCapacity": 135,
     "fuelPerLY": 3.36,
@@ -41980,6 +46240,29 @@
     "weaponDps": 86.02,
     "weaponFireInterval": 0.1,
     "weaponRange": 240,
+    "weaponType": "lance"
+   },
+   "vesper full": {
+    "cargoCapacity": 60,
+    "fuelPerLY": 4.2,
+    "hazardRating": 0,
+    "hullDamage": 1,
+    "jumpRangeLY": 10.5,
+    "magazine": 0,
+    "maxFuel": 660,
+    "maxHull": 120,
+    "maxShield": 95,
+    "maxSpeed": 220,
+    "miningRange": 130,
+    "miningYieldPerSec": 0.65,
+    "scanRangeLY": 12.6,
+    "shieldDamage": 1,
+    "shieldRegen": 6.5,
+    "totalAssetValue": 6379,
+    "turnRate": 4.5,
+    "weaponDps": 38,
+    "weaponFireInterval": 0.1,
+    "weaponRange": 215,
     "weaponType": "lance"
    },
    "vesper t1": {

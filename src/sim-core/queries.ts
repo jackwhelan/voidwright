@@ -6,8 +6,8 @@ import {
   gearValue,
   MODULES,
   RESOURCES,
-  SLOT_ORDER,
 } from './catalog';
+import { corePart, fittedParts, flownShip, modulesOf } from './ships';
 import { isRelayLinked } from './empire';
 import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
 import { starById } from './galaxy';
@@ -21,6 +21,7 @@ import type {
   ModularStructure,
   PlayerState,
   RelayFuelSource,
+  Ship,
   RelayLink,
   ResearchId,
   ResearchMultiplier,
@@ -108,25 +109,24 @@ function roundTenth(v: number): number {
 }
 
 export function computeShipStats(
-  player: Pick<PlayerState, 'hullId' | 'equipped'> & Partial<Pick<PlayerState, 'tuning'>>,
+  ship: Pick<Ship, 'chassis' | 'core' | 'mounts' | 'bays'>,
+  tuning: PlayerState['tuning'] = {},
   unlockedResearch: readonly ResearchId[] = [],
 ): ComputedShipStats {
-  const hull = HULLS[player.hullId] ?? HULLS.vesper;
-  const drive = MODULES[player.equipped.drive] ?? MODULES.drive_t1;
-  const tank = MODULES[player.equipped.tank] ?? MODULES.tank_t1;
-  const scanner = MODULES[player.equipped.scanner] ?? MODULES.scanner_t1;
-  const shield = MODULES[player.equipped.shield] ?? MODULES.shield_t1;
-  const mining = MODULES[player.equipped.mining] ?? MODULES.mining_t1;
-  const weapon = MODULES[player.equipped.weapon] ?? MODULES.weapon_t1;
+  const hull = HULLS[ship.chassis] ?? HULLS.vesper;
+  const drive = corePart(ship, 'drive');
+  const scanner = corePart(ship, 'scanner');
+  const shield = corePart(ship, 'shield');
+  const weapon = modulesOf(ship.mounts, 'weapon')[0] ?? MODULES.weapon_t1;
+  const lasers = modulesOf(ship.mounts, 'mining').sort((a, b) => b.miningYieldPerSec! - a.miningYieldPerSec!);
+  if (lasers.length === 0) lasers.push(MODULES.mining_t1);
+  const shares = RULES.fitting.repeatShares;
+  const miningYield = lasers.reduce((sum, m, i) => sum + m.miningYieldPerSec! * shares[Math.min(i, shares.length - 1)], 0);
+  const fuel = modulesOf(ship.bays, 'tank').reduce((sum, m) => sum + m.fuelCapacity!, 0);
 
   const weaponType = weapon.weaponType ?? 'autocannon';
   const effect = (key: ResearchMultiplier) => researchEffect(unlockedResearch, key);
-  const tuned = (stat: TuningStat) => tune(player.tuning, stat);
-
-  let modulesValue = 0;
-  for (const slot of SLOT_ORDER) {
-    modulesValue += gearValue((MODULES[player.equipped[slot]] ?? MODULES[`${slot}_t1`]).id);
-  }
+  const tuned = (stat: TuningStat) => tune(tuning, stat);
 
   return {
     maxHull: hull.maxHull * tuned('maxHull'),
@@ -134,13 +134,13 @@ export function computeShipStats(
     shieldRegen: (shield.shieldRegen ?? 5) * hull.shieldRegenMult * tuned('shieldRegen'),
     maxSpeed: hull.baseSpeed * tuned('maxSpeed'),
     turnRate: hull.turnRate,
-    cargoCapacity: holdSize(player.tuning, hull),
-    maxFuel: tank.fuelCapacity ?? 100,
+    cargoCapacity: holdSize(tuning, hull),
+    maxFuel: fuel || MODULES.tank_t1.fuelCapacity!,
     jumpRangeLY: roundTenth((drive.jumpRangeLY ?? 10) * hull.jumpRangeMult * effect('jumpRange') * tuned('jumpRange')),
     scanRangeLY: roundTenth((scanner.scanRangeLY ?? 12) * hull.scanRangeMult * effect('scanRange')),
     hazardRating: (shield.hazardRating ?? 0) + hull.innateHazardRating,
-    miningYieldPerSec: (mining.miningYieldPerSec ?? 2) * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
-    miningRange: (mining.miningRange ?? 160) * tuned('miningRange'),
+    miningYieldPerSec: miningYield * hull.miningSpeedMult * effect('mining') * tuned('miningYield'),
+    miningRange: lasers[0].miningRange! * tuned('miningRange'),
     weaponType,
     weaponDps: (weapon.weaponDps ?? 15) * hull.weaponDamageMult * effect('weapon') * tuned('weaponDps'),
     weaponRange: (weapon.weaponRange ?? 240) * tuned('weaponRange'),
@@ -149,7 +149,7 @@ export function computeShipStats(
     fuelPerLY: BASE_FUEL_PER_LY * hull.fuelEfficiencyMult * tuned('fuelPerLY'),
     shieldDamage: tuned('shieldDamage') * RULES.combat.shieldMult[weaponType],
     hullDamage: tuned('hullDamage') * RULES.combat.hullMult[weaponType],
-    totalAssetValue: gearValue(hull.id) + modulesValue,
+    totalAssetValue: fittedParts(ship).reduce((sum, id) => sum + gearValue(id), gearValue(hull.id)),
   };
 }
 
@@ -351,7 +351,7 @@ export function estimateMiningFromSnapshot(
   const ast = snap.activeSystem.asteroids.find((a) => a.id === asteroidId);
   if (!ast || ast.amount <= 0) return null;
 
-  const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
+  const stats = snap.stats ?? computeShipStats(flownShip(snap.player), snap.player.tuning, snap.unlockedResearch);
   const cargoUsed = snap.cargoUsed ?? computeCargoUsed(snap.player.cargo);
   const res = RESOURCES[ast.resourceId];
   const freeVol = Math.max(0, stats.cargoCapacity - cargoUsed);
@@ -404,7 +404,7 @@ export function quoteInsuranceFromSnapshot(
   tierId: InsuranceTierId,
 ): number {
   if (!INSURANCE_POLICIES[tierId]) return 0;
-  const stats = snap.stats ?? computeShipStats(snap.player, snap.unlockedResearch);
+  const stats = snap.stats ?? computeShipStats(flownShip(snap.player), snap.player.tuning, snap.unlockedResearch);
   return quoteInsurance(snap.player, tierId, stats.totalAssetValue).cost;
 }
 
@@ -436,7 +436,8 @@ export function getInsuranceWarning(
   const covered = (s: StarSystemDef) => s.security === 'CORE' || (isInsuredAt(s, p.insuranceTier) && !waits);
   if (covered(star)) return null;
   // Only the free starter ship aboard: dying uninsured replaces it like for like.
-  if (HULLS[p.hullId].cost === 0 && SLOT_ORDER.every((slot) => MODULES[p.equipped[slot]].cost === 0)) return null;
+  const ship = flownShip(p);
+  if (HULLS[ship.chassis].cost === 0 && fittedParts(ship).length === 0) return null;
   const policy = INSURANCE_POLICIES[p.insuranceTier];
   const cause =
     p.insuranceTier === 'none'

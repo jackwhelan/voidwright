@@ -108,6 +108,10 @@ export interface HullDef {
   baseSpeed: number;
   turnRate: number;
   cargoCapacity: number;
+  /** Slots for a weapon or mining lasers. */
+  mounts: number;
+  /** Slots for fuel tanks. */
+  bays: number;
   miningSpeedMult: number;
   weaponDamageMult: number;
   shieldRegenMult: number;
@@ -539,7 +543,32 @@ export interface MiningEstimate {
   depletesBeforeFull: boolean;
 }
 
+export type CoreSlot = 'drive' | 'shield' | 'scanner';
+
+/** One ship of a pilot. An empty string or missing part means the free starter module does the work. */
+export interface Ship {
+  id: number;
+  chassis: HullId;
+  core: Partial<Record<CoreSlot, string>>;
+  mounts: string[];
+  bays: string[];
+  /** Only while parked: the pilot has those of the ship being flown. */
+  tuning?: PlayerState['tuning'];
+  /** Share of the hull that is missing, only while parked. */
+  damage?: number;
+}
+
+/** A core slot by its name, or a numbered mount or bay. */
+export interface PartPlace {
+  slot: CoreSlot | 'mount' | 'bay';
+  index: number;
+}
+
 export interface PlayerState {
+  shipId: number;
+  ships: Ship[];
+  /** Spare modules, by how many. */
+  parts: Record<string, number>;
   x: number;
   y: number;
   vx: number;
@@ -1114,9 +1143,11 @@ export type SimCommand =
   | { type: 'DUMP_CARGO'; resourceId: ResourceId; units: number }
   | { type: 'REFUEL' }
   | { type: 'REPAIR_HULL' }
-  | { type: 'BUY_MODULE'; moduleId: string }
+  | ({ type: 'BUY_MODULE'; moduleId: string } & Partial<PartPlace>)
+  | ({ type: 'FIT_PART'; shipId: number; partId: string | null } & PartPlace)
+  | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
   | { type: 'EQUIP_MODULE'; moduleId: string }
-  | { type: 'BUY_HULL'; hullId: HullId }
+  | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }
   | { type: 'EQUIP_HULL'; hullId: HullId }
   | { type: 'BUY_INSURANCE'; tierId: InsuranceTierId }
   | { type: 'DEPLOY_OUTPOST'; planetId: string }

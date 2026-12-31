@@ -751,6 +751,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	}
 	home := w.stars[catalog.CoreHomeSystemID]
 	station := w.ensureSystem(home.ID).State.Stations[0]
+	pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
 	switch {
 	case inCore:
 		w.pushEvent(ps, "warn", fmt.Sprintf("Hull critical in Core (%s). Emergency Core Tow recovered your ship & cargo.", source))
@@ -759,8 +760,11 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! %s reprinted your hull & fittings at %s. Cargo left in your wreck!",
 			lostIn.Name, source, policy.Name, station.Name))
 		p.InsuranceTier = catalog.InsuranceNone
+	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0 && pay == 0:
+		loseShip(p)
+		w.pushEvent(ps, "warn", fmt.Sprintf("Ship destroyed in %s (%s)! It had no value, so you keep your %s. You are in your %s at %s. Cargo left in your wreck!",
+			lostIn.Name, source, policy.Name, catalog.Hulls[catalog.HullVesper].Name, station.Name))
 	case policy.CoversDistance(lostIn.DistanceLY) && p.ClaimWaitSec <= 0:
-		pay := insurancePayout(p, w.computeStats(ps).TotalAssetValue)
 		loseShip(p)
 		p.Credits += pay
 		p.InsuranceTier, p.InsuredFor, p.ClaimWaitSec = catalog.InsuranceNone, 0, catalog.Rules.Insurance.ClaimHours*3600
@@ -778,7 +782,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	p.DockedStationID = &id
 	p.X, p.Y, p.VX, p.VY = station.X, station.Y, 0, 0
 	stats := w.computeStats(ps)
-	p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, math.Max(p.Fuel, stats.MaxFuel*0.5)
+	p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, min(max(p.Fuel, stats.MaxFuel*0.5), stats.MaxFuel)
 	p.Order = catalog.ShipOrder{Type: "IDLE"}
 	p.JumpSpool, p.JumpTransit, p.SelectedTargetID = nil, nil, nil
 	p.EmergenceFlash, p.HazardDamageRate, p.AmbushRisk, p.AmbushIn = 0, 0, 0, 0
@@ -809,26 +813,23 @@ func insurancePayout(p *catalog.PlayerState, value int64) int64 {
 	return int64(math.Floor(float64(min(value, p.InsuredFor)) * catalog.Rules.Insurance.PayShare))
 }
 
-// loseShip permanently removes the hull flown and everything fitted to it, leaving
-// hangared spares and the starter ship.
+// loseShip permanently removes the ship flown and everything fitted to it. The pilot wakes in the free
+// Vesper, with what is fitted to that. Other ships and spares are kept.
 func loseShip(p *catalog.PlayerState) {
-	starter := defaultEquipped()
-	p.Tuning = map[string]string{}
-	hulls := make([]catalog.HullID, 0, len(p.OwnedHulls))
-	for _, id := range p.OwnedHulls {
-		if id == catalog.HullVesper || id != p.HullID {
-			hulls = append(hulls, id)
+	ship := p.Flown()
+	if ship.Chassis == catalog.HullVesper {
+		*ship = newShip(ship.ID, catalog.HullVesper)
+		p.Tuning = map[string]string{}
+	} else {
+		lost := ship.ID
+		p.Ships = slices.DeleteFunc(p.Ships, func(s catalog.Ship) bool { return s.ID == lost })
+		vesper := p.ShipOf(catalog.HullVesper)
+		p.ShipID, p.Tuning, vesper.Tuning, vesper.Damage = vesper.ID, vesper.Tuning, nil, 0
+		if p.Tuning == nil {
+			p.Tuning = map[string]string{}
 		}
 	}
-	mods := make([]string, 0, len(p.OwnedModules))
-	for _, id := range p.OwnedModules {
-		slot := catalog.Modules[id].Slot
-		if id == starter[slot] || id != p.Equipped[slot] {
-			mods = append(mods, id)
-		}
-	}
-	p.OwnedHulls, p.OwnedModules = hulls, mods
-	p.HullID, p.Equipped = catalog.HullVesper, starter
+	syncOwned(p)
 }
 
 func hazardSource(star catalog.StarSystemDef) string {

@@ -177,6 +177,8 @@ type HullDef struct {
 	BaseSpeed          float64 `json:"baseSpeed"`
 	TurnRate           float64 `json:"turnRate"`
 	CargoCapacity      float64 `json:"cargoCapacity"`
+	Mounts             int     `json:"mounts"` // slots for a weapon or mining lasers
+	Bays               int     `json:"bays"`   // slots for fuel tanks
 	MiningSpeedMult    float64 `json:"miningSpeedMult"`
 	WeaponDamageMult   float64 `json:"weaponDamageMult"`
 	ShieldRegenMult    float64 `json:"shieldRegenMult"`
@@ -620,44 +622,64 @@ type ComputedShipStats struct {
 }
 
 type PlayerState struct {
-	X                float64               `json:"x"`
-	Y                float64               `json:"y"`
-	VX               float64               `json:"vx"`
-	VY               float64               `json:"vy"`
-	Angle            float64               `json:"angle"`
-	HullID           HullID                `json:"hullId"`
-	OwnedHulls       []HullID              `json:"ownedHulls"`
-	Equipped         map[ModuleSlot]string `json:"equipped"`
-	OwnedModules     []string              `json:"ownedModules"`
-	Tuning           map[string]string     `json:"tuning"` // slot -> tuning ID
-	Hull             float64               `json:"hull"`
-	Shield           float64               `json:"shield"`
-	Fuel             float64               `json:"fuel"`
-	Credits          int64                 `json:"credits"`
-	Cargo            map[ResourceID]int    `json:"cargo"`
-	Order            ShipOrder             `json:"order"`
-	ManualThrust     ManualThrust          `json:"manualThrust"`
-	DockedStationID  *string               `json:"dockedStationId"`
-	SelectedTargetID *string               `json:"selectedTargetId"`
-	WeaponCooldown   float64               `json:"weaponCooldown"`
-	Aim              *AimState             `json:"aim"`
-	WeaponHeat       float64               `json:"weaponHeat"` // 0 to 1
-	Overheated       bool                  `json:"overheated"`
-	CoolDelay        float64               `json:"coolDelay"`
-	LanceFocus       float64               `json:"lanceFocus"` // 0 to 1
-	Missiles         float64               `json:"missiles"`   // left in the rack, in part while one is rebuilt
-	HitDelay         float64               `json:"hitDelay"`   // shields recharge slowly until it runs out
-	MiningRemainder  float64               `json:"miningRemainder"`
-	InsuranceTier    InsuranceTierID       `json:"insuranceTier"`
-	InsuredFor       int64                 `json:"insuredFor"`   // ship value when it was insured; 0 for a policy from before payouts in credits
-	ClaimWaitSec     float64               `json:"claimWaitSec"` // until insurance pays again
-	JumpSpool        *JumpSpoolState       `json:"jumpSpool"`
-	JumpTransit      *JumpTransitState     `json:"jumpTransit"`
-	EmergenceFlash   float64               `json:"emergenceFlash"`
-	HazardDamageRate float64               `json:"hazardDamageRate"`
-	AmbushSystemID   string                `json:"ambushSystemId"` // where the risk was built up
-	AmbushRisk       float64               `json:"ambushRisk"`     // 0 to 1
-	AmbushIn         float64               `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
+	X                float64            `json:"x"`
+	Y                float64            `json:"y"`
+	VX               float64            `json:"vx"`
+	VY               float64            `json:"vy"`
+	Angle            float64            `json:"angle"`
+	ShipID           int                `json:"shipId"` // the ship being flown
+	Ships            []Ship             `json:"ships"`
+	Parts            map[string]int     `json:"parts"` // spare modules; starter modules are free and not counted
+	NextShipID       int                `json:"nextShipId"`
+	Tuning           map[string]string  `json:"tuning"` // slot -> tuning ID, of the ship being flown
+	Hull             float64            `json:"hull"`   // of the ship being flown
+	Shield           float64            `json:"shield"`
+	Fuel             float64            `json:"fuel"`
+	Credits          int64              `json:"credits"`
+	Cargo            map[ResourceID]int `json:"cargo"`
+	Order            ShipOrder          `json:"order"`
+	ManualThrust     ManualThrust       `json:"manualThrust"`
+	DockedStationID  *string            `json:"dockedStationId"`
+	SelectedTargetID *string            `json:"selectedTargetId"`
+	WeaponCooldown   float64            `json:"weaponCooldown"`
+	Aim              *AimState          `json:"aim"`
+	WeaponHeat       float64            `json:"weaponHeat"` // 0 to 1
+	Overheated       bool               `json:"overheated"`
+	CoolDelay        float64            `json:"coolDelay"`
+	LanceFocus       float64            `json:"lanceFocus"` // 0 to 1
+	Missiles         float64            `json:"missiles"`   // left in the rack, in part while one is rebuilt
+	HitDelay         float64            `json:"hitDelay"`   // shields recharge slowly until it runs out
+	MiningRemainder  float64            `json:"miningRemainder"`
+	InsuranceTier    InsuranceTierID    `json:"insuranceTier"`
+	InsuredFor       int64              `json:"insuredFor"`   // ship value when it was insured; 0 for a policy from before payouts in credits
+	ClaimWaitSec     float64            `json:"claimWaitSec"` // until insurance pays again
+	JumpSpool        *JumpSpoolState    `json:"jumpSpool"`
+	JumpTransit      *JumpTransitState  `json:"jumpTransit"`
+	EmergenceFlash   float64            `json:"emergenceFlash"`
+	HazardDamageRate float64            `json:"hazardDamageRate"`
+	AmbushSystemID   string             `json:"ambushSystemId"` // where the risk was built up
+	AmbushRisk       float64            `json:"ambushRisk"`     // 0 to 1
+	AmbushIn         float64            `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
+
+	// Worked out from the ships and spares, for clients from before ships had slots, and to load
+	// saves from then. Equipped names the starter module where nothing is fitted.
+	HullID       HullID                `json:"hullId"`
+	OwnedHulls   []HullID              `json:"ownedHulls"`
+	Equipped     map[ModuleSlot]string `json:"equipped"`
+	OwnedModules []string              `json:"ownedModules"`
+}
+
+// Ship is one ship of a pilot. An empty place works like the starter module of its kind, as long as
+// the ship has no other of that kind.
+type Ship struct {
+	ID      int                   `json:"id"`
+	Chassis HullID                `json:"chassis"`
+	Core    map[ModuleSlot]string `json:"core"`   // drive, shield and scanner
+	Mounts  []string              `json:"mounts"` // one weapon at most, and mining lasers
+	Bays    []string              `json:"bays"`   // fuel tanks
+	// Only while parked. The pilot has those of the ship being flown.
+	Tuning map[string]string `json:"tuning,omitempty"`
+	Damage float64           `json:"damage,omitempty"` // share of the hull that is missing
 }
 
 // DistressCall is a convoy under attack.

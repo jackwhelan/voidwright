@@ -77,8 +77,11 @@ func (w *World) GrantItem(callsign, itemID string, quantity int) (string, error)
 		if quantity != 1 {
 			return "", ErrOneOnly
 		}
-		if slices.Contains(ps.Player.OwnedModules, item.ID) || slices.Contains(ps.Player.OwnedHulls, catalog.HullID(item.ID)) {
-			return "", fmt.Errorf("%s already owns %s", ps.Callsign, item.Name)
+		if catalog.IsStarter(item.ID) || item.ID == string(catalog.HullVesper) {
+			return "", fmt.Errorf("every pilot already has a free %s", item.Name)
+		}
+		if item.Kind == catalog.ItemShip && len(ps.Player.Ships) >= catalog.Rules.Fitting.MaxShips {
+			return "", fmt.Errorf("%s has no room for another ship", ps.Callsign)
 		}
 	}
 	switch item.Kind {
@@ -95,9 +98,10 @@ func (w *World) GrantItem(callsign, itemID string, quantity int) (string, error)
 			got += fmt.Sprintf(" (%d in the hold, %d in the warehouse at Cradle Prime)", fits, quantity-fits)
 		}
 	case catalog.ItemModule:
-		ps.Player.OwnedModules = append(ps.Player.OwnedModules, item.ID)
+		ps.Player.Parts[item.ID]++
+		syncOwned(&ps.Player)
 	case catalog.ItemShip:
-		ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, catalog.HullID(item.ID))
+		addShip(&ps.Player, catalog.HullID(item.ID))
 	}
 	w.pushEvent(ps, "success", "Shard operator gave you "+got+".")
 	w.savePlayerLocked(ctx, ps)

@@ -4,6 +4,7 @@ import { LANDMARKS } from '../sim-core/landmarks';
 import { applySurfaceChange, type SurfaceChange } from '../sim-core/expedition';
 import { landmarksIn } from '../sim-core/queries';
 import { newGameSnapshot } from '../sim-core/new-game';
+import { shipsFromModules } from '../sim-core/ships';
 import type {
   ChatMessage,
   ClusterSummary,
@@ -169,6 +170,8 @@ export function hydrateWireSnapshot(
         : generateGalaxy(base.worldSeed).clusters;
   return {
     ...base,
+    // A server from before ships had slots does not send ships.
+    player: base.player?.equipped && !base.player.ships ? { ...base.player, ...shipsFromModules(base.player) } : base.player,
     knownStars,
     clusters,
     chartedSystemIds: base.allCharted ? everySystem(knownStars) : chartedSet,

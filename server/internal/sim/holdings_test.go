@@ -163,7 +163,7 @@ func TestOneUnreadablePartLocksOutOnlyItsPlayer(t *testing.T) {
 		addColony(t, w, id, "core-0")
 	}
 	w.FlushAll()
-	js, _ := w.marshalPlayerState(w.players["p"])
+	js, _, _ := w.marshalPlayerState(w.players["p"])
 	if err := st.SavePlayerState(ctx, "p", "core-0", js, "", 1, store.PlayerPart{Kind: store.PartOutpost, ID: "outpost-1", JSON: "{bad"}); err != nil {
 		t.Fatal(err)
 	}

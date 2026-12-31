@@ -215,10 +215,12 @@ func setTuning(p *catalog.PlayerState, slot, id string) {
 }
 
 // tune multiplies together what the ship's tunings do to one stat.
-func tune(p *catalog.PlayerState, stat string) float64 {
+func tune(p *catalog.PlayerState, stat string) float64 { return tuneBy(p.Tuning, stat) }
+
+func tuneBy(tuning map[string]string, stat string) float64 {
 	m := 1.0
 	for _, slot := range catalog.TuningSlots {
-		if v, ok := catalog.Tunings[p.Tuning[slot]].Effects[stat]; ok {
+		if v, ok := catalog.Tunings[tuning[slot]].Effects[stat]; ok {
 			m *= v
 		}
 	}

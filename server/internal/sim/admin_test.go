@@ -37,11 +37,16 @@ func TestOperatorGiftsLast(t *testing.T) {
 	before := w.players["p1"].Player.Cargo[catalog.ResourceFerrite]
 	for _, it := range catalog.Items() {
 		_, err := w.GrantItem("ACE", it.ID, 1)
-		owned := it.Kind != catalog.ItemGoods && err != nil // a new pilot has some already
-		if err != nil && !owned {
+		if catalog.IsStarter(it.ID) || it.ID == string(catalog.HullVesper) {
+			if err == nil {
+				t.Errorf("gave a second free %s", it.ID)
+			}
+			continue
+		}
+		if err != nil {
 			t.Errorf("%s: %v", it.ID, err)
 		}
-		if _, err := w.GrantItem("Ace", it.ID, 1); (err == nil) != (it.Kind == catalog.ItemGoods) {
+		if _, err := w.GrantItem("Ace", it.ID, 1); err != nil {
 			t.Errorf("a second %s: %v", it.ID, err)
 		}
 	}

@@ -309,9 +309,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				if ps.Player.Tuning == nil {
 					ps.Player.Tuning = map[string]string{}
 				}
-				if ps.Player.Equipped == nil {
-					ps.Player.Equipped = defaultEquipped()
-				}
+				loadShips(&ps.Player)
 				ps.AllCharted, ps.InstantJump = saved.AllCharted, saved.InstantJump
 				if saved.Charted != nil {
 					ps.Charted = saved.Charted
@@ -430,17 +428,6 @@ type persistedPlayerState struct {
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 }
 
-func defaultEquipped() map[catalog.ModuleSlot]string {
-	return map[catalog.ModuleSlot]string{
-		catalog.SlotDrive:   "drive_t1",
-		catalog.SlotTank:    "tank_t1",
-		catalog.SlotScanner: "scanner_t1",
-		catalog.SlotShield:  "shield_t1",
-		catalog.SlotMining:  "mining_t1",
-		catalog.SlotWeapon:  "weapon_t1",
-	}
-}
-
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 	allowance, _ := w.allowanceLocked()
 	charted := make(map[string]bool)
@@ -455,17 +442,13 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		v := sys.State.Asteroids[0].ID
 		sel = &v
 	}
-	return &PlayerSession{
+	ps := &PlayerSession{
 		ID:              id,
 		Callsign:        callsign,
 		CurrentSystemID: catalog.CoreHomeSystemID,
 		Player: catalog.PlayerState{
 			X: 375, Y: -70, Angle: 0,
-			HullID:           catalog.HullVesper,
-			OwnedHulls:       []catalog.HullID{catalog.HullVesper},
-			Equipped:         defaultEquipped(),
 			Tuning:           map[string]string{},
-			OwnedModules:     []string{"drive_t1", "tank_t1", "scanner_t1", "shield_t1", "mining_t1", "weapon_t1"},
 			Hull:             catalog.Hulls[catalog.HullVesper].MaxHull,
 			Shield:           catalog.Modules["shield_t1"].ShieldMax,
 			Fuel:             catalog.Modules["tank_t1"].FuelCapacity,
@@ -495,6 +478,8 @@ func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
 		Warehouses:        make(map[string]map[catalog.ResourceID]int),
 		ExchangeAllowance: allowance,
 	}
+	loadShips(&ps.Player)
+	return ps
 }
 
 func (w *World) ensureSystem(sysID string) *SystemInstance {
@@ -513,7 +498,7 @@ func (w *World) RegisterNewPlayer(id, callsign string) (string, error) {
 	ps := w.newDefaultSession(id, callsign)
 	w.pushEvent(ps, "info", fmt.Sprintf("Connected to persistent shard as %s.", callsign))
 	w.players[id] = ps
-	js, _ := w.marshalPlayerState(ps)
+	js, _, _ := w.marshalPlayerState(ps)
 	return js, nil
 }
 
@@ -636,7 +621,7 @@ func (w *World) saved(what string, err error) bool {
 	return err == nil
 }
 
-func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
+func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, err error) {
 	st := persistedPlayerState{
 		CurrentSystemID:   ps.CurrentSystemID,
 		Player:            ps.Player,
@@ -665,13 +650,13 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (string, string) {
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
 	}
-	b, _ := json.Marshal(st)
+	b, err := json.Marshal(st)
 	jt := ""
 	if ps.Player.JumpTransit != nil {
 		jb, _ := json.Marshal(ps.Player.JumpTransit)
 		jt = string(jb)
 	}
-	return string(b), jt
+	return string(b), jt, err
 }
 
 func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
@@ -679,7 +664,11 @@ func (w *World) savePlayerLocked(ctx context.Context, ps *PlayerSession) {
 	if w.store == nil || w.simulated {
 		return
 	}
-	stateJS, transitJS := w.marshalPlayerState(ps)
+	stateJS, transitJS, err := w.marshalPlayerState(ps)
+	if err != nil { // keep the last good save rather than write an empty one
+		ps.Dirty = !w.saved("player", err)
+		return
+	}
 	// A save that fails is tried again with the next flush, also if it fails in the queue.
 	ps.Dirty = !w.saved("player", w.store.SavePlayerState(ctx, ps.ID, ps.CurrentSystemID, stateJS, transitJS, time.Now().UnixMilli(), ps.changedPartsLocked()...))
 }
@@ -766,28 +755,12 @@ func (w *World) FlushAll() {
 }
 
 func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
-	hull := catalog.Hulls[ps.Player.HullID]
-	if hull.ID == "" {
-		hull = catalog.Hulls[catalog.HullVesper]
-	}
-	getMod := func(slot catalog.ModuleSlot) catalog.ModuleDef {
-		if m, ok := catalog.Modules[ps.Player.Equipped[slot]]; ok {
-			return m
-		}
-		return catalog.Modules[string(slot)+"_t1"]
-	}
-	drive := getMod(catalog.SlotDrive)
-	tank := getMod(catalog.SlotTank)
-	scanner := getMod(catalog.SlotScanner)
-	shield := getMod(catalog.SlotShield)
-	mining := getMod(catalog.SlotMining)
-	weapon := getMod(catalog.SlotWeapon)
-
 	p := &ps.Player
-	var modVal int64
-	for _, s := range catalog.SlotOrder {
-		modVal += catalog.GearValue(getMod(s).ID)
-	}
+	ship := p.Flown()
+	hull := catalog.Hulls[ship.Chassis]
+	drive, scanner, shield := ship.CorePart(catalog.SlotDrive), ship.CorePart(catalog.SlotScanner), ship.CorePart(catalog.SlotShield)
+	weapon := ship.Weapon()
+	miningYield, miningRange := ship.Mining()
 
 	return catalog.ComputedShipStats{
 		MaxHull:            hull.MaxHull * tune(p, "maxHull"),
@@ -795,13 +768,13 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
 		MaxSpeed:           hull.BaseSpeed * tune(p, "maxSpeed"),
 		TurnRate:           hull.TurnRate,
-		CargoCapacity:      holdSize(p, hull),
-		MaxFuel:            tank.FuelCapacity,
+		CargoCapacity:      holdSize(p.Tuning, hull),
+		MaxFuel:            ship.FuelCapacity(),
 		JumpRangeLY:        math.Round(drive.JumpRangeLY*hull.JumpRangeMult*ps.effect("jumpRange")*tune(p, "jumpRange")*10) / 10,
 		ScanRangeLY:        math.Round(scanner.ScanRangeLY*hull.ScanRangeMult*ps.effect("scanRange")*10) / 10,
 		HazardRating:       shield.HazardRating + hull.InnateHazardRating,
-		MiningYieldPerSec:  mining.MiningYieldPerSec * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
-		MiningRange:        mining.MiningRange * tune(p, "miningRange"),
+		MiningYieldPerSec:  miningYield * hull.MiningSpeedMult * ps.effect("mining") * tune(p, "miningYield"),
+		MiningRange:        miningRange * tune(p, "miningRange"),
 		WeaponType:         weapon.WeaponType,
 		WeaponDPS:          weapon.WeaponDps * hull.WeaponDamageMult * ps.effect("weapon") * tune(p, "weaponDps"),
 		WeaponRange:        weapon.WeaponRange * tune(p, "weaponRange"),
@@ -810,13 +783,13 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		FuelPerLY:          catalog.Rules.Travel.BaseFuelPerLY * hull.FuelEfficiencyMult * tune(p, "fuelPerLY"),
 		ShieldDamage:       tune(p, "shieldDamage") * catalog.Rules.Combat.ShieldMult[weapon.WeaponType],
 		HullDamage:         tune(p, "hullDamage") * catalog.Rules.Combat.HullMult[weapon.WeaponType],
-		TotalAssetValue:    catalog.GearValue(string(hull.ID)) + modVal,
+		TotalAssetValue:    ship.Value(),
 	}
 }
 
 // holdSize is what the ship holds in a given hull.
-func holdSize(p *catalog.PlayerState, hull catalog.HullDef) float64 {
-	return math.Round(hull.CargoCapacity * tune(p, "cargo"))
+func holdSize(tuning map[string]string, hull catalog.HullDef) float64 {
+	return math.Round(hull.CargoCapacity * tuneBy(tuning, "cargo"))
 }
 
 func hasResearch(ps *PlayerSession, id catalog.ResearchID) bool {
