@@ -174,12 +174,16 @@ func (w *World) unpackGearLocked(ps *PlayerSession, inst *SystemInstance, rid ca
 	}
 	again := containsStr(ps.Player.OwnedModules, m.ID)
 	ps.Player.Parts[m.ID]++
-	if again || !fitInPlaceOf(&ps.Player, m) {
+	// The first of a kind that every ship needs goes straight in. Other bay parts are the pilot's choice.
+	fitted := false
+	if !again && slices.Contains(catalog.SlotOrder, m.Slot) {
+		_ = w.refitLocked(ps, func() { fitted = fitInPlaceOf(&ps.Player, m) }) // never a cargo hold, so it always fits
+	}
+	if !fitted {
 		syncOwned(&ps.Player)
 		w.pushEvent(ps, "success", "Unpacked "+name+". It is with your spare parts.")
 		return nil
 	}
-	w.refittedLocked(ps)
 	w.pushEvent(ps, "success", "Unpacked and fitted "+name+".")
 	return nil
 }

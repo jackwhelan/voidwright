@@ -193,6 +193,11 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 	return false
 }
 
+// hasOther says whether takePart would find one.
+func hasOther(p *catalog.PlayerState, id string, not int) bool {
+	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool { return s.ID != not && slices.Contains(s.Fitted(), id) })
+}
+
 func removePart(s *catalog.Ship, id string) bool {
 	for _, slot := range catalog.CoreSlots {
 		if s.Core[slot] == id {
@@ -244,7 +249,7 @@ func kindOfPlace(slot catalog.ModuleSlot) string {
 	switch slot {
 	case catalog.SlotWeapon, catalog.SlotMining:
 		return placeMount
-	case catalog.SlotTank:
+	case catalog.SlotTank, catalog.SlotHold, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters:
 		return placeBay
 	}
 	return string(slot)
@@ -293,11 +298,28 @@ func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) bool {
 	return true
 }
 
-// refittedLocked brings the pilot's numbers in line after the ship flown has changed.
-func (w *World) refittedLocked(ps *PlayerSession) {
-	syncOwned(&ps.Player)
-	stats := w.computeStats(ps)
-	ps.Player.Shield, ps.Player.Fuel = stats.MaxShield, math.Min(ps.Player.Fuel, stats.MaxFuel)
+// refitLocked changes a pilot's ships and spares, and then brings the rest in line. Everything is put back
+// and refused if the cargo no longer fits in the hold. The hull keeps its share of damage.
+func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
+	p := &ps.Player
+	was, flown, tuning := w.computeStats(ps), p.ShipID, maps.Clone(p.Tuning)
+	ships, parts := slices.Clone(p.Ships), maps.Clone(p.Parts)
+	for i := range ships {
+		s := &ships[i]
+		s.Core, s.Mounts, s.Bays, s.Tuning = maps.Clone(s.Core), slices.Clone(s.Mounts), slices.Clone(s.Bays), maps.Clone(s.Tuning)
+	}
+	change()
+	now := w.computeStats(ps)
+	if hold := now.CargoCapacity; modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 && (hold < was.CargoCapacity || p.ShipID != flown) {
+		p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
+		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", hold)}
+	}
+	syncOwned(p)
+	if now.MaxHull != was.MaxHull {
+		p.Hull *= now.MaxHull / was.MaxHull
+	}
+	p.Shield, p.Fuel = now.MaxShield, math.Min(p.Fuel, now.MaxFuel)
+	return nil
 }
 
 // boardShipLocked moves the pilot into another ship. Each ship keeps its own damage. With bring, the parts and
@@ -308,40 +330,39 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	if to == nil || catalog.Hulls[to.Chassis].MaxHull == 0 {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
-	tuning, h := to.Tuning, catalog.Hulls[to.Chassis]
-	if bring || from == to {
-		tuning = p.Tuning
-	}
-	if hold := holdSize(tuning, h); modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 {
-		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, hold)}
-	}
 	if from == to {
 		return nil
 	}
-	from.Damage = 1 - p.Hull/w.computeStats(ps).MaxHull
-	if bring {
-		w.movePartsLocked(ps, from, to)
-		from.Tuning = to.Tuning
-	} else {
-		from.Tuning = p.Tuning
+	damage, left, spared := 1-p.Hull/w.computeStats(ps).MaxHull, 1-to.Damage, 0
+	if err := w.refitLocked(ps, func() {
+		tuning := to.Tuning
+		if bring {
+			spared = moveParts(p, from, to)
+			tuning, from.Tuning = p.Tuning, tuning
+		} else {
+			from.Tuning = p.Tuning
+		}
+		if tuning == nil {
+			tuning = map[string]string{}
+		}
+		p.ShipID, p.Tuning = to.ID, tuning
+		from.Damage, to.Tuning, to.Damage = damage, nil, 0
+	}); err != nil {
+		return err
 	}
-	if tuning == nil {
-		tuning = map[string]string{}
-	}
-	p.ShipID, p.Tuning = to.ID, tuning
-	left := 1 - to.Damage
-	to.Tuning, to.Damage = nil, 0
-	w.refittedLocked(ps)
 	p.Hull = left * w.computeStats(ps).MaxHull
+	if spared > 0 {
+		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, spared))
+	}
 	return nil
 }
 
-func (w *World) movePartsLocked(ps *PlayerSession, from, to *catalog.Ship) {
-	p := &ps.Player
+// moveParts fits what is on one ship to another, and returns how many parts found no place and became spares.
+func moveParts(p *catalog.PlayerState, from, to *catalog.Ship) (left int) {
 	for _, id := range to.Fitted() {
 		addSpare(p, id)
 	}
-	old, left := *from, 0
+	old := *from
 	for _, s := range []*catalog.Ship{from, to} {
 		empty := newShip(s.ID, s.Chassis)
 		s.Core, s.Mounts, s.Bays = empty.Core, empty.Mounts, empty.Bays
@@ -384,9 +405,7 @@ func (w *World) movePartsLocked(ps *PlayerSession, from, to *catalog.Ship) {
 	}
 	fit(old.Mounts, to.Mounts)
 	fit(old.Bays, to.Bays)
-	if left > 0 {
-		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, left))
-	}
+	return left
 }
 
 func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, head string, raw json.RawMessage) *CmdError {
@@ -501,13 +520,16 @@ func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id st
 	if id == was {
 		return nil
 	}
-	if id != "" && !takePart(p, id, ship.ID) {
+	if id != "" && !hasOther(p, id, ship.ID) {
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You have no spare %s.", catalog.Modules[id].Name)}
 	}
-	addSpare(p, was)
-	setPart(ship, at, id)
-	w.refittedLocked(ps) // the part may have come out of the ship flown
-	return nil
+	return w.refitLocked(ps, func() {
+		if id != "" {
+			takePart(p, id, ship.ID)
+		}
+		addSpare(p, was)
+		setPart(ship, at, id)
+	})
 }
 
 // fitLayoutLocked changes every place of a ship at once, or nothing. Parts come from the ship itself, the spares
@@ -588,24 +610,26 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
 	}
 
+	if err := w.refitLocked(ps, func() {
+		for _, id := range slices.Concat(missing, ship.Fitted()) {
+			addSpare(p, id)
+		}
+		for _, id := range next.Fitted() {
+			takePart(p, id, ship.ID)
+		}
+		ship.Core, ship.Mounts, ship.Bays = next.Core, next.Mounts, next.Bays
+	}); err != nil {
+		return err
+	}
 	if cost > 0 {
 		p.Credits -= cost
 		w.recordLedger(context.Background(), "buy_module", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
 	}
 	for _, id := range missing {
-		addSpare(p, id)
 		if catalog.Modules[id].Tier >= 2 {
 			ps.MilestonesFlags["m2"] = true
 		}
 	}
-	for _, id := range ship.Fitted() {
-		addSpare(p, id)
-	}
-	for _, id := range next.Fitted() {
-		takePart(p, id, ship.ID)
-	}
-	ship.Core, ship.Mounts, ship.Bays = next.Core, next.Mounts, next.Bays
-	w.refittedLocked(ps)
 	return nil
 }
 
@@ -638,8 +662,20 @@ func (w *World) buyModuleLocked(ps *PlayerSession, m catalog.ModuleDef, at partP
 	if !w.canAffordPooledLocked(ps, cores, true) {
 		return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("You need %d Hive cores in your hold or stores here.", m.Cores)}
 	}
+	if err := w.refitLocked(ps, func() { swapInNew(p, ship, at, m) }); err != nil {
+		return err
+	}
 	p.Credits -= m.Cost
 	entries := append(moveEntries("player:"+ps.ID, "npc:exchange", "credits", m.Cost), w.consumePooledLocked(ps, cores, true, "npc:exchange")...)
+	w.recordLedger(context.Background(), "buy_module", entries)
+	if m.Tier >= 2 {
+		ps.MilestonesFlags["m2"] = true
+	}
+	return nil
+}
+
+// swapInNew fits a new module in a place. It uses up the one it is made from, and what was there becomes a spare.
+func swapInNew(p *catalog.PlayerState, ship *catalog.Ship, at partPlace, m catalog.ModuleDef) {
 	if m.From != "" { // the one in that place, else a spare, else from this ship, else from another
 		if *partAt(ship, at) == m.From {
 			setPart(ship, at, "")
@@ -649,12 +685,6 @@ func (w *World) buyModuleLocked(ps *PlayerSession, m catalog.ModuleDef, at partP
 	}
 	addSpare(p, *partAt(ship, at))
 	setPart(ship, at, m.ID)
-	w.recordLedger(context.Background(), "buy_module", entries)
-	w.refittedLocked(ps)
-	if m.Tier >= 2 {
-		ps.MilestonesFlags["m2"] = true
-	}
-	return nil
 }
 
 func (w *World) buyHullLocked(ps *PlayerSession, h catalog.HullDef, board bool) *CmdError {

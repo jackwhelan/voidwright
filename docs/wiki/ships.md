@@ -40,16 +40,20 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 |---|---|---|
 | **Core** | A drive, a shield and a scanner | One of each |
 | **Mount** | Weapons and mining lasers | 2 to 4 |
-| **Bay** | Fuel tanks | 2 to 5 |
+| **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 5 |
 
 - **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
 - **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20% and the fourth 10%. The range is that of the best one.
 - **Several tanks** add up: two of 240 hold 480 fuel. They give you more jumps, not longer ones.
+- **Cargo holds** add up as well. They save you trips.
+- **Armour, shield boosters and thrusters** add less each time, like mining lasers: 35% for the second, 20% for the third and 10% for any more.
+- **Parts have a price in the air.** A cargo hold makes the ship 2% slower, armour makes it 4% slower to fly and turn, and thrusters burn 5% more fuel. Every part counts in full for this, but bay parts never take more than a quarter of your speed.
 - **An empty slot is fine.** Every ship has the free tier I drive, shield and scanner built in, and a basic weapon, laser and tank that work until you fit your own.
 - Each part is a real item, so two lasers means owning two. **Take Off** puts a part with your **spares**, which are always with you.
 - A part on another of your ships has a **Move** button.
 - Changing parts needs a station with a market or a shipyard. Buying them needs a market.
-- If you take off a tank, fuel that no longer fits is gone.
+- If you take off a tank, fuel that no longer fits is gone. A cargo hold can't come off while your cargo needs it: sell or store some first.
+- Armour does not repair a ship. One that is half wrecked is still half wrecked with armour on.
 
 ### Trying parts first
 
@@ -61,7 +65,7 @@ Press **Try It** on any part, also one you do not own. Nothing is fitted or paid
 
 ### What others see
 
-Weapons, mining lasers and tanks show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well: zoom in to tell a miner from a fighter. Tiers look alike, and the free basic parts do not show.
+Weapons, mining lasers and everything in the bays show on the hull, in the slot you put them in, and empty slots show too. That goes for other pilots' ships as well: zoom in to tell a miner from a fighter. Tiers look alike, and the free basic parts do not show.
 
 ## Your ships
 
@@ -105,6 +109,18 @@ Tier I and II are sold in the **Fitting** tab. You can also [make tier II](craft
 | Weapon | Dart Rack I | 1,200 cr | 6 missiles of 28 damage, range 270 |
 | Weapon | Seeker Rack II | 3,800 cr | 7 missiles of 50 damage, range 300 |
 | Weapon | Swarm Rack III | Made | 8 missiles of 83 damage, range 330 |
+| Cargo hold | Cargo Rack I | 700 cr | 20 m³ more hold, 2% slower |
+| Cargo hold | Expanded Hold II | 1,850 cr | 35 m³ more hold, 2% slower |
+| Cargo hold | Folded Hold III | Made | 55 m³ more hold, 2% slower |
+| Armour | Plate Armour I | 780 cr | 40 more hull, 4% slower to fly and turn |
+| Armour | Alloy Armour II | 2,300 cr | 80 more hull, 4% slower to fly and turn |
+| Armour | Bulwark Armour III | Made | 140 more hull, 4% slower to fly and turn |
+| Booster | Shield Booster I | 620 cr | 30 more shield |
+| Booster | Shield Booster II | 1,850 cr | 60 more shield |
+| Booster | Lattice Booster III | Made | 100 more shield |
+| Thrusters | Side Thrusters I | 590 cr | 8% faster to fly and turn, 5% more fuel |
+| Thrusters | Fusion Thrusters II | 1,900 cr | 13% faster to fly and turn, 5% more fuel |
+| Thrusters | Grav Thrusters III | Made | 18% faster to fly and turn, 5% more fuel |
 
 The four kinds of weapon fight very differently. See [choosing a weapon](combat.md#choosing-a-weapon).
 

@@ -1,11 +1,14 @@
 import { HULLS, MODULE_LIST, MODULES } from './catalog';
-import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, SlotType } from './types';
+import type { CoreSlot, ModuleDef, PartPlace, PlayerState, Ship, ShipLayout, SlotType, StarterSlot } from './types';
 
 /** Mirrors catalog/ship.go on the server. */
 
 export const CORE_SLOTS: CoreSlot[] = ['drive', 'shield', 'scanner'];
 
-export const isStarter = (id: string): boolean => id === `${MODULES[id].slot}_t1`;
+/** What goes in a bay. */
+export const BAY_SLOTS: SlotType[] = ['tank', 'hold', 'armour', 'booster', 'thrusters'];
+
+export const isStarter = (id: string): boolean => MODULES[id].tier === 1 && MODULES[id].cost === 0;
 
 export function corePart(ship: Pick<Ship, 'core'>, slot: CoreSlot): ModuleDef {
   return MODULES[ship.core[slot] ?? ''] ?? MODULES[`${slot}_t1`];
@@ -23,7 +26,7 @@ export function fittedParts(ship: Pick<Ship, 'core' | 'mounts' | 'bays'>): strin
 /** The one ship of a pilot on a server that still has one set of modules for all hulls. */
 export function shipsFromModules(p: Pick<PlayerState, 'hullId' | 'equipped'>): Pick<PlayerState, 'shipId' | 'ships' | 'parts'> {
   const { mounts, bays } = HULLS[p.hullId];
-  const fitted = (slot: SlotType) => (isStarter(p.equipped[slot]) ? '' : p.equipped[slot]);
+  const fitted = (slot: StarterSlot) => (isStarter(p.equipped[slot]) ? '' : p.equipped[slot]);
   const places = (n: number, ids: string[]) => Array.from({ length: n }, (_, i) => ids[i] ?? '');
   const core = Object.fromEntries(CORE_SLOTS.map((s) => [s, fitted(s)]));
   const ship = { id: 1, chassis: p.hullId, core, mounts: places(mounts, [fitted('weapon'), fitted('mining')]), bays: places(bays, [fitted('tank')]) };
@@ -51,7 +54,7 @@ export function withPart(ship: Ship, at: PartPlace, id: string): Ship {
 export function partsFor(at: PartPlace): ModuleDef[] {
   return MODULE_LIST.filter((m) => {
     if (at.slot === 'mount') return m.slot === 'mining' || m.slot === 'weapon';
-    return m.slot === (at.slot === 'bay' ? 'tank' : at.slot);
+    return at.slot === 'bay' ? BAY_SLOTS.includes(m.slot) : m.slot === at.slot;
   });
 }
 

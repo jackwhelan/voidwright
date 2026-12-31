@@ -31,5 +31,17 @@
   {"makes": "packed_weapon_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 5, "grav_coil": 3, "glass": 10, "circuitry": 4}, "requires": "grav_forging"},
   {"makes": "packed_missiles_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 6, "alloy": 16, "grav_coil": 2, "circuitry": 4}, "requires": "grav_forging"},
   {"makes": "packed_aegis", "at": "shipyard", "seconds": 9000, "needs": {"heavy_frame": 16, "power_unit": 6, "circuitry": 4}, "requires": "heavy_hull_yards"},
-  {"makes": "packed_meridian", "at": "shipyard", "seconds": 18000, "needs": {"heavy_frame": 24, "power_unit": 12, "circuitry": 12}, "requires": "explorer_hull_yards"}
+  {"makes": "packed_meridian", "at": "shipyard", "seconds": 18000, "needs": {"heavy_frame": 24, "power_unit": 12, "circuitry": 12}, "requires": "explorer_hull_yards"},
+  {"makes": "packed_hold_t1", "at": "assembly", "seconds": 600, "needs": {"hull_frame": 1, "alloy": 1}, "requires": "component_assembly"},
+  {"makes": "packed_armour_t1", "at": "assembly", "seconds": 600, "needs": {"hull_frame": 1, "alloy": 1, "plate": 1}, "requires": "component_assembly"},
+  {"makes": "packed_booster_t1", "at": "assembly", "seconds": 600, "needs": {"circuitry": 1, "coolant": 3}, "requires": "component_assembly"},
+  {"makes": "packed_thrusters_t1", "at": "assembly", "seconds": 600, "needs": {"circuitry": 1, "plate": 5}, "requires": "component_assembly"},
+  {"makes": "packed_hold_t2", "at": "assembly", "seconds": 1200, "needs": {"hull_frame": 3, "alloy": 2}, "requires": "fusion_assembly"},
+  {"makes": "packed_armour_t2", "at": "assembly", "seconds": 1200, "needs": {"hull_frame": 1, "alloy": 6}, "requires": "fusion_assembly"},
+  {"makes": "packed_booster_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 1, "circuitry": 3}, "requires": "fusion_assembly"},
+  {"makes": "packed_thrusters_t2", "at": "assembly", "seconds": 1200, "needs": {"power_unit": 1, "alloy": 3}, "requires": "fusion_assembly"},
+  {"makes": "packed_hold_t3", "at": "assembly", "seconds": 7200, "needs": {"heavy_frame": 5, "alloy": 6}, "requires": "grav_forging"},
+  {"makes": "packed_armour_t3", "at": "assembly", "seconds": 7200, "needs": {"heavy_frame": 3, "alloy": 14}, "requires": "grav_forging"},
+  {"makes": "packed_booster_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 3, "grav_coil": 1, "circuitry": 4}, "requires": "grav_forging"},
+  {"makes": "packed_thrusters_t3", "at": "assembly", "seconds": 7200, "needs": {"reactor_cell": 2, "grav_coil": 2}, "requires": "grav_forging"}
 ]
