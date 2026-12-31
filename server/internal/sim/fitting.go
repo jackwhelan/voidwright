@@ -315,7 +315,7 @@ func kindOfPlace(slot catalog.ModuleSlot) string {
 	switch slot {
 	case catalog.SlotWeapon, catalog.SlotMining:
 		return placeMount
-	case catalog.SlotTank, catalog.SlotHold, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters:
+	case catalog.SlotTank, catalog.SlotHold, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotThrusters, catalog.SlotWard:
 		return placeBay
 	}
 	return string(slot)
@@ -383,6 +383,13 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", hold)}
 	}
 	syncOwned(p)
+	if now.HazardRating > was.HazardRating && now.HazardRating > 3 {
+		where := "the outer arms, past 350 LY"
+		if now.HazardRating > 4 {
+			where = "the far reaches, past 1,000 LY, and everywhere else"
+		}
+		w.pushEvent(ps, "success", fmt.Sprintf("Hazard rating %d. Your ship can now live in %s.", now.HazardRating, where))
+	}
 	if now.MaxHull != was.MaxHull {
 		p.Hull *= now.MaxHull / was.MaxHull
 	}

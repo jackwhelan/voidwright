@@ -118,13 +118,24 @@ The time does not include making the parts.
 | **Meridian** | 24 Heavy Frame, 12 Power Unit, 12 Circuitry | 21,960 cr | 5 h | Explorer Hull Yards |
 | **Freighter** | 18 Heavy Frame, 8 Hull Frame, 4 Power Unit, 4 Circuitry | 14,852 cr | 4 h | Freight Hull Yards |
 
+## Wards
+
+| Item | Made from | Value | Time | Research |
+|---|---|---|---|---|
+| **Voidglass Ward** | 12 Voidglass, 4 Grav Coil, 6 Heavy Frame | 19,228 cr | 4 h | Deep Wards |
+| **Neutronium Ward** | 6 Neutronium, 10 Chronite, 8 Voidglass, 8 Grav Coil, 6 Reactor Cell | 60,778 cr | 8 h | Deep Wards |
+
+[Wards](ships.md#wards) go into a bay and let your ship live in hazards 4 and 5. Their ore has to be [searched for](mining.md#very-rare-ore). With the tier III shield and drive, a Meridian can reach enough Voidglass for the first ward, and with that ward it can reach everything for the second.
+
+## How long, and what first
+
 With every part made on the way, a Meridian takes about 9½ hours at a station with a Refinery, an Assembly Plant and a Shipyard Bay, and about 19 hours at Cradle.
 
 **What to build first.** Each step only needs ore that the ship before it can reach:
 
 1. **Grav-Null Matrix III** (the shield) and the **Meridian**. The Aegis is optional. All their ore is in the Core and the Frontier.
 2. **Void-Fold Capacitor III** (the drive). A Meridian with a tier II drive can reach the Aetherite, Iridium and Thorium it needs.
-3. Everything else, in any order.
+3. The [wards](#wards), if you want to go past 350 LY, and everything else in any order.
 
 ## Frigates
 
@@ -145,7 +156,7 @@ The ore is the same as for tier III. A Halberd takes 32 Thorium, 6 Aetherite and
 
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³ and a frigate's 160 m³.
 
-- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters and thrusters always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
+- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
 - You can own several of the same module, and up to 12 ships.
 - On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
 

@@ -47,7 +47,7 @@ What each one is for:
 - **Vesper**: free, quick, and you always have one.
 - **Kestrel**: mining and hauling.
 - **Aegis**: fighting drones.
-- **Meridian**: exploring. The only ship that can survive hazard 3.
+- **Meridian**: exploring. The only ship that can survive hazard 3 without a [ward](#wards), and the only one that can survive hazard 5 at all.
 - **Freighter**: hauling. With a cargo hold in every bay it carries more than any other small ship, but it is slow, turns slowly and hits weakly. Bigger holds save trips. They do not make [the exchange](trading.md) buy more.
 - **Halberd**: big fights. It does more damage than an Aegis and survives far more, but it is slower and easier to hit.
 - **Auger**: mining at twice a Vesper's speed, with a hold twice as big as a Kestrel's.
@@ -69,7 +69,7 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 |---|---|---|
 | **Core** | A drive, a shield and a scanner | One of each |
 | **Mount** | Weapons and mining lasers | 2 to 5 |
-| **Bay** | Fuel tanks, cargo holds, armour, shield boosters and thrusters | 2 to 8 |
+| **Bay** | Fuel tanks, cargo holds, armour, shield boosters, thrusters and [wards](#wards) | 2 to 8 |
 
 - **Several weapons** fire together. The best counts in full, and each one after it [adds less](combat.md#several-weapons).
 - **Several mining lasers** work together. The best counts in full, the second adds 35% of its speed, the third 20%, and the fourth and fifth 10% each. The range is that of the best one.
@@ -83,6 +83,19 @@ Open the **Fitting** tab to see your ship from above, with a button on every slo
 - Changing parts needs a station with a market or a shipyard. Buying them needs a market.
 - If you take off a tank, fuel that no longer fits is gone. A cargo hold can't come off while your cargo needs it: sell or store some first.
 - Armour does not repair a ship. One that is half wrecked is still half wrecked with armour on.
+
+### Wards
+
+A **ward** protects your ship from the hazards of the outer galaxy. It takes up a bay. Shops do not sell wards: [make one](crafting.md#wards), or buy a crate from another pilot.
+
+Your ship's hazard rating is that of its shield, its hull and its ward together. Only the best ward on a ship counts.
+
+| With shield III | No ward | Voidglass Ward | Neutronium Ward |
+|---|---|---|---|
+| **Meridian** | 3 | 4 | 5 |
+| **Any other ship** | 2 | 3 | 4 |
+
+A ward stops the hazard, not the drones. You need rating 4 for the outer arms and 5 for the far reaches. See [hazards](travel.md#hazards).
 
 ### Trying parts first
 
@@ -160,6 +173,8 @@ Tier I and II are sold in the **Fitting** tab. You can also [make tier II](craft
 | Thrusters | Side Thrusters I | 590 cr | 8% faster to fly and turn, 5% more fuel |
 | Thrusters | Fusion Thrusters II | 1,900 cr | 13% faster to fly and turn, 5% more fuel |
 | Thrusters | Grav Thrusters III | Made | 18% faster to fly and turn, 5% more fuel |
+| Ward | Voidglass Ward | Made | Hazard rating +1 |
+| Ward | Neutronium Ward | Made | Hazard rating +2 |
 
 The four kinds of weapon fight very differently. See [choosing a weapon](combat.md#choosing-a-weapon).
 

@@ -56,6 +56,7 @@ export const SLOT_LABELS: Record<SlotType, string> = {
   armour: 'Armour',
   booster: 'Shield Booster',
   thrusters: 'Thrusters',
+  ward: 'Hazard Ward',
 };
 
 /** The kinds that every ship has something of, if only a free one. */
