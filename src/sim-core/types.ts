@@ -117,6 +117,13 @@ export interface HullDef {
   id: HullId;
   name: string;
   role: string;
+  /** From bow to stern, as drawn. */
+  length: number;
+  /** How far from the centre the line reaches, fore and aft, that hits are measured to. */
+  hitLine?: number;
+  hitRadius: number;
+  /** Hive attacks count the ship as this many pilots. */
+  pilots: number;
   cost: number;
   /** No shop sells it. */
   builtOnly?: boolean;
@@ -130,7 +137,11 @@ export interface HullDef {
   bays: number;
   miningSpeedMult: number;
   weaponDamageMult: number;
+  /** Of the shield generator, not of boosters. */
+  shieldMult: number;
   shieldRegenMult: number;
+  /** Tanks add to it. */
+  builtInFuel?: number;
   jumpRangeMult: number;
   scanRangeMult: number;
   fuelEfficiencyMult: number;

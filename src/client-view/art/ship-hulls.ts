@@ -3,7 +3,8 @@
  * Each has a shape and a surface of its own, and takes the same inputs as the other objects in shaders.ts.
  * Nose along +x, about 2.6 units long.
  */
-import { MODULES } from '../../sim-core/catalog';
+import { HULLS, MODULES } from '../../sim-core/catalog';
+import type { HullId } from '../../sim-core/types';
 
 export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter';
 
@@ -199,6 +200,9 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   meridian: [[1.06, 0.035], [1.36, 0.05], [1.36, 0.09], [1.24, 0.17], [0.66, 0.2], [0.5, 0.29], [0.06, 0.29], [-0.1, 0.4], [-0.7, 0.5], [-1.16, 0.44], [-1.25, 0.39]],
   freighter: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
 };
+
+/** How long a ship is, against the 39 of the small ones. A newer server may know ships that this version does not. */
+export const sizeOf = (hullId: HullId): number => (HULLS[hullId]?.length ?? 39) / 39;
 
 /** How far a ship reaches ahead of its middle, and behind it. */
 export function shipLength(kind: ShipKind): [number, number] {

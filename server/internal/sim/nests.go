@@ -34,7 +34,7 @@ type hiveNest struct {
 	damage   map[string]float64 // by pilot
 	empty    float64            // seconds without pilots
 	launchIn float64
-	pilots   int // its carrier's strength is for this many
+	pilots   float64 // its carrier's strength is for this many
 }
 
 // savedNest is what outlasts a restart. A fight does not: the nest sleeps again.
@@ -123,7 +123,7 @@ func newNest(sys *catalog.ActiveSystemState, slot int, number int32) *hiveNest {
 // sleep makes a nest as good as new, and refuses pilots for a while.
 func (n *hiveNest) sleep(rest float64) {
 	n.State, n.SecLeft, n.Wave, n.NextWaveIn, n.Stage, n.Hull, n.MaxHull = catalog.NestAsleep, rest, 0, 0, 0, 0, 0
-	n.heard, n.damage, n.empty, n.launchIn, n.pilots = map[string]bool{}, map[string]float64{}, 0, 0, catalog.Encounters.Nest.Pilots
+	n.heard, n.damage, n.empty, n.launchIn, n.pilots = map[string]bool{}, map[string]float64{}, 0, 0, float64(catalog.Encounters.Nest.Pilots)
 }
 
 func (n *hiveNest) awake() bool {
@@ -139,6 +139,33 @@ func (n *hiveNest) helpers() int {
 		}
 	}
 	return c
+}
+
+// strengthOf is how many pilots the Hive takes a player for, by the ship they fly.
+func strengthOf(ps *PlayerSession) float64 {
+	if ps == nil {
+		return 1
+	}
+	return math.Max(1, catalog.Hulls[ps.Player.HullID].Pilots)
+}
+
+func strengthOfAll(pilots []*PlayerSession) float64 {
+	sum := 0.0
+	for _, ps := range pilots {
+		sum += strengthOf(ps)
+	}
+	return sum
+}
+
+// helpStrengthLocked is the strength of all helpers together.
+func (w *World) helpStrengthLocked(n *hiveNest) float64 {
+	sum := 0.0
+	for id, dealt := range n.damage {
+		if dealt >= n.DamageNeed {
+			sum += strengthOf(w.players[id])
+		}
+	}
+	return sum
 }
 
 func (w *World) nestInLocked(sysID string) *hiveNest {
@@ -267,12 +294,12 @@ func (w *World) nestCrewLocked(inst *SystemInstance, n *hiveNest, rng *prng.Seed
 	return w.addVisitorsLocked(inst, rng, group, x, y, n.X, n.Y, n.ID)
 }
 
-// nestWave is the group of a wave for a number of pilots.
-func nestWave(n *catalog.HiveNest, pilots int) []string {
+// nestWave is the group of a wave for pilots of some strength together.
+func nestWave(n *catalog.HiveNest, strength float64) []string {
 	d := catalog.Encounters.Nest
 	level := d.Levels[n.Level-1]
 	group := slices.Clone(level.Waves[n.Wave-1])
-	for i := range (min(pilots, d.MaxPilots) - d.Pilots) * d.ExtraDrones {
+	for i := range int((math.Min(strength, float64(d.MaxPilots)) - float64(d.Pilots)) * float64(d.ExtraDrones)) {
 		group = append(group, level.Extra[i%len(level.Extra)])
 	}
 	return group
@@ -304,7 +331,7 @@ func (w *World) stepNestLocked(inst *SystemInstance, dt float64) {
 	rng := prng.NewSeededRng(prng.HashCoords(inst.State.Star.Seed, n.number, int32(n.Wave), nestSalt))
 	if n.Wave <= n.Waves {
 		from := rng.Range(0, math.Pi*2)
-		w.nestCrewLocked(inst, n, rng, nestWave(&n.HiveNest, len(pilots)), n.X+math.Cos(from)*d.WaveDistance, n.Y+math.Sin(from)*d.WaveDistance)
+		w.nestCrewLocked(inst, n, rng, nestWave(&n.HiveNest, strengthOfAll(pilots)), n.X+math.Cos(from)*d.WaveDistance, n.Y+math.Sin(from)*d.WaveDistance)
 		w.tellLocked(pilots, "warn", fmt.Sprintf("Nest %s: wave %d of %d.", n.Name, n.Wave, n.Waves))
 		return
 	}
@@ -335,9 +362,10 @@ func (w *World) stepCarrierLocked(inst *SystemInstance, n *hiveNest, pilots []*P
 		return
 	}
 	boss := &inst.State.Drones[at]
-	// It is stronger for every pilot who takes a real part.
-	for ; n.pilots < min(n.helpers(), d.MaxPilots); n.pilots++ {
-		more := d.Levels[n.Level-1].BossHull * d.BossGrowth
+	// It is stronger for every pilot who takes a real part, and more so for a big ship.
+	if s := math.Min(w.helpStrengthLocked(n), float64(d.MaxPilots)); s > n.pilots {
+		more := d.Levels[n.Level-1].BossHull * d.BossGrowth * (s - n.pilots)
+		n.pilots = s
 		boss.Hull += more
 		boss.MaxHull += more
 	}
