@@ -60,6 +60,7 @@ export interface PlanetInfo {
   towns?: {
     hex: number;
     stage: number;
+    look?: number;
     name?: string;
     owner?: string;
     people?: number;
@@ -76,6 +77,8 @@ export interface SurfaceSettlement {
   name?: string; // of a colony that no player owns
   mine: boolean;
   stage?: number;
+  /** How it is doing: nothing if well, 1 strained, 2 neglected, 3 nearly lost. */
+  look?: number;
   buildings?: Building[];
   roads?: number[];
 }

@@ -59,8 +59,8 @@ import { isPicking, keepFocus, keepInputs } from './forms';
 import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { btn, caveHtml, crewSiteHtml, packHtml, tripHtml, type PackDraft } from './crew-ui';
-import { darkness, Ground, isUnexplored } from './art/ground';
-import { drawBuilding, drawRoad } from './art/buildings';
+import { Ground, isUnexplored } from './art/ground';
+import { darkPlots, Towns } from './art/town';
 
 const SQRT3 = Math.sqrt(3);
 /** What an older server scans instead of regions. */
@@ -154,6 +154,7 @@ export class PlanetScreen {
   private wasLand = false;
   private planned: { tiles: string; from: number; to: number; way: ReturnType<typeof findPath> } | null = null;
   private readonly ground: Ground;
+  private readonly towns: Towns;
 
   constructor(
     private readonly getSnapshot: () => SimStateSnapshot,
@@ -162,6 +163,7 @@ export class PlanetScreen {
     private readonly isCalm: () => boolean,
   ) {
     this.ground = new Ground(art);
+    this.towns = new Towns(art);
     this.el('btn-close-planet').addEventListener('click', () => this.close());
     this.el('planet-panel').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pl]');
@@ -255,7 +257,7 @@ export class PlanetScreen {
     if (!this.isOpen) return;
     const works = this.ground.works;
     // When the quality drops, the last frame must not stay on screen.
-    if (works === this.wasLand && (!works || this.rover(this.getSnapshot())?.vault || this.rover(this.getSnapshot())?.under || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
+    if (works === this.wasLand && ((!works && !this.towns.waiting) || this.rover(this.getSnapshot())?.vault || this.rover(this.getSnapshot())?.under || now - this.drawnAt < (this.art.quality === 'high' ? 28 : 60))) return;
     this.wasLand = works;
     this.drawnAt = now;
     this.draw();
@@ -1170,19 +1172,6 @@ export class PlanetScreen {
     return best;
   }
 
-  private road(ctx: CanvasRenderingContext2D, v: SurfaceView, hex: number, x: number, y: number, leadsTo: (hex: number) => boolean): void {
-    const { size } = this.cam;
-    const row = Math.floor(hex / v.width);
-    const near = hexNeighbors(hex, v.width, v.height).filter(leadsTo).map((h) => {
-      const to = Math.floor(h / v.width);
-      // The neighbour's place on screen, also across the seam.
-      let dx = (h % v.width) + (to % 2) / 2 - (hex % v.width) - (row % 2) / 2;
-      dx -= Math.round(dx / v.width) * v.width;
-      return { x: x + SQRT3 * dx * size, y: y + 1.5 * (to - row) * size };
-    });
-    drawRoad(ctx, x, y, size, near);
-  }
-
   private draw(): void {
     const c = this.el('planet-canvas') as HTMLCanvasElement;
     const snap = this.getSnapshot();
@@ -1209,7 +1198,7 @@ export class PlanetScreen {
       const right = this.cam.x + w / 2 / size + 1;
       for (let row = 0; row < g.height; row++) {
         const y = (1.5 * row - this.cam.y) * size + h / 2;
-        if (y < -size || y > h + size) continue;
+        if (y < -size || y > h + size * 2.2) continue; // towers reach far up from their hex
         const from = Math.floor(left / SQRT3 - (row % 2) / 2);
         const to = Math.ceil(right / SQRT3 - (row % 2) / 2);
         for (let col = g.wrap ? from : Math.max(0, from); col <= (g.wrap ? to : Math.min(g.width - 1, to)); col++) {
@@ -1350,49 +1339,56 @@ export class PlanetScreen {
     const land = mine && size > 9 ? new Set(hexesWithin(mine.hex!, TOWN.stages[mine.stage ?? 0].border, v.width, v.height)) : null;
     const open = land && (this.moving >= 0 || (this.selected >= 0 && land.has(this.selected))) ? freeSpots(mine!, v) : null;
     // What stands on each hex, whoever built it.
-    const built = new Map<number, { kind: string; level: number }>();
+    const built = new Map<number, string>();
     const centres = new Map(v.settlements.map((s) => [s.hex, s]));
+    const lit: number[] = [];
     for (const s of v.settlements) {
-      for (const b of s.buildings ?? []) built.set(b.hex, b);
-      for (const h of s.roads ?? []) built.set(h, { kind: 'road', level: 1 });
+      const dark = darkPlots(s.hex, s.buildings ?? [], s.look ?? 0, v.width);
+      if (!dark.has(s.hex)) lit.push(s.hex);
+      for (const b of s.buildings ?? []) {
+        built.set(b.hex, b.kind);
+        if (b.kind !== 'park' && !dark.has(b.hex)) lit.push(b.hex);
+      }
+      for (const h of s.roads ?? []) built.set(h, 'road');
     }
-    // Ruins stay dark, and go under whatever was built since.
-    const ruined = new Map<number, { kind: string; level: number }>();
+    // Ruins go under whatever was built since.
+    const ruined = new Map<number, string>();
     for (const r of v.ruins ?? []) {
-      ruined.set(r.hex, { kind: 'hub', level: 1 });
-      for (const b of r.buildings ?? []) ruined.set(b.hex, b);
-      for (const h of r.roads ?? []) ruined.set(h, { kind: 'road', level: 1 });
+      ruined.set(r.hex, 'hub');
+      for (const b of r.buildings ?? []) ruined.set(b.hex, b.kind);
+      for (const h of r.roads ?? []) ruined.set(h, 'road');
     }
     for (const hex of [...built.keys(), ...centres.keys()]) ruined.delete(hex);
+    const info = snap.planetInfo?.[v.planetId];
+    const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
+    const view = {
+      planetId: v.planetId, world: info?.world ?? '', air: info?.atmosphere ?? 'none', width: v.width, height: v.height, tiles: v.tiles,
+      known: v.known, towns: lit, storm: stormy?.hex ?? -1,
+    };
     if (asLand) {
-      const info = snap.planetInfo?.[v.planetId];
-      const stormy = snap.outposts.find((o) => o.planetId === v.planetId && o.event?.id === 'storm');
-      this.ground.paint(ctx, {
-        planetId: v.planetId, world: info?.world ?? '', air: info?.atmosphere ?? 'none', width: v.width, height: v.height, tiles: v.tiles,
-        known: v.known, towns: [...centres.keys(), ...[...built].filter(([, b]) => b.kind !== 'road' && b.kind !== 'park').map(([hex]) => hex)], storm: stormy?.hex ?? -1,
-      }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
-    }
-    // Roads go under everything they lead to.
-    const roads: { hex: number; x: number; y: number }[] = [];
-    each((hex, x, y) => {
-      if (built.get(hex)?.kind === 'road') roads.push({ hex, x, y });
-    });
-    for (const { hex, x, y } of asLand ? roads : []) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
-    const names: (() => void)[] = []; // over the buildings of the next row
-    each((hex, x, y) => {
-      if (!asLand) {
+      this.ground.paint(ctx, view, this.cam, w, h, dpr, Date.now(), each);
+    } else {
+      each((hex, x, y) => {
         fill(x, y, ground(v.tiles[hex]).color);
         if (isUnexplored(v.known, hex)) {
           ctx.fillStyle = 'rgba(8,12,18,0.42)';
           ctx.fill();
         }
-      } else if (this.selected >= 0 && size > 12) {
+      });
+    }
+    this.towns.paint(ctx, {
+      planetId: v.planetId, world: info?.world ?? '', width: v.width, height: v.height, settlements: v.settlements, ruins: v.ruins, nights: asLand,
+    }, this.cam, w, h, dpr, Date.now(), this.isCalm(), each);
+    if (asLand) this.ground.weather(ctx, view, this.cam, w, h, Date.now(), this.isCalm());
+    const names: (() => void)[] = []; // over the buildings of the next row
+    each((hex, x, y) => {
+      if (asLand && this.selected >= 0 && size > 12) {
         outline(x, y, size);
         ctx.strokeStyle = 'rgba(200,215,230,0.13)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-      if (land?.has(hex)) {
+      if (land?.has(hex) && !built.has(hex) && !centres.has(hex)) {
         outline(x, y, size * 0.98);
         ctx.fillStyle = open?.has(hex) ? 'rgba(76,201,192,0.2)' : 'rgba(91,189,134,0.08)';
         ctx.fill();
@@ -1401,23 +1397,10 @@ export class PlanetScreen {
         ctx.stroke();
       }
       const f = v.features[hex];
-      const on = built.get(hex);
-      if (on || centres.has(hex)) {
-        const night = darkness((SQRT3 * ((hex % v.width) + (Math.floor(hex / v.width) % 2) / 2)) / (SQRT3 * v.width), Date.now(), snap.planetInfo?.[v.planetId]?.world ?? '');
-        if (on?.kind === 'road') {
-          if (!asLand) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
-        } else drawBuilding(ctx, on?.kind ?? 'hub', on?.level ?? 1, x, y, size, asLand ? night : 0);
-      }
       const ruin = ruined.get(hex);
-      if (ruin) {
-        ctx.globalAlpha = 0.45;
-        if (ruin.kind === 'road') this.road(ctx, v, hex, x, y, (h) => ruined.has(h));
-        else drawBuilding(ctx, ruin.kind, 1, x, y, size * 0.85, 0);
-        ctx.globalAlpha = 1;
-        if (ruin.kind === 'hub') ring(x, y, v.ruins!.some((r) => r.hex === hex && r.mine) ? '#e5a445' : '#64768c', 2);
-        else if (ruin.kind !== 'road') glyph(x, y, '×', '#8a94a3', 0.9);
-      }
-      const bare = !on || hex === this.selected || hex === this.moving;
+      if (ruin === 'hub') ring(x, y, v.ruins!.some((r) => r.hex === hex && r.mine) ? '#e5a445' : '#64768c', 2);
+      else if (ruin && ruin !== 'road') glyph(x, y, '×', '#8a94a3', 0.9);
+      const bare = !built.has(hex) || hex === this.selected || hex === this.moving;
       if (bare && f?.fertile) glyph(x - size * 0.45, y + size * 0.3, '♣', '#8fdc8a', 0.55);
       if (bare && f?.vent) glyph(x + size * 0.45, y + size * 0.3, '▲', '#ff9a5c', 0.5);
       if (bare && f?.deposit) {

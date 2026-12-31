@@ -99,6 +99,41 @@ Credits change with the planet's building cost, and Surface Engineering cuts the
 | **Turret** | 1,200 cr, 6 plate, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | 14 / 28 / 42 damage a second to drones, 42 at most for a colony |
 | **Storm Shield** | 1,500 cr, 6 glass, 2 circuitry | -3 / -4 / -5 | 40 / 90 / 160 | Cancels 1 / 2 / 3 hazard levels. One to a colony |
 
+### What each building looks like
+
+You can tell buildings apart on the ground without tapping them. Each keeps one colour on every world, and grows with its level.
+
+| Building | Look for | What higher levels add |
+|---|---|---|
+| **Hub** | A green beacon | It grows with the colony's stage, from a small hall in a Camp to the tallest tower or widest dome in a City |
+| **Habitat** | Homes with lit windows | Higher towers, or more domes |
+| **Generator** | A reactor with yellow rings | One cooling tower, then two, with steam |
+| **Mine** | An orange derrick over a pit | A deeper pit and a taller derrick, then a conveyor |
+| **Farm** | Fields, or greenhouses, with a silo | More of them |
+| **Warehouse** | Stacked containers | Higher stacks and a hall, then a yellow crane |
+| **Lab** | An observatory with a blue ring | A dish, then more buildings |
+| **Clinic** | A green cross | An ambulance, then a landing pad |
+| **Park** | Trees and grass | A pond, then a fountain and more trees |
+| **Turret** | A gun on a red ring | A second barrel and a wall, then bastions |
+| **Storm Shield** | A violet pylon in a bubble | More rings |
+
+**The style follows the planet.** Garden, Ocean, Tidal Arid and Precursor Worlds have towers, trees and open parks. The six harsher worlds have domes and greenhouses. Most worlds add their own colours, such as snow on the roofs of a Cryo-Crust. On a Gas Dwarf the whole town floats.
+
+Tall towers cover a little of the hex behind them. A tap always goes to the hex you touch, not to the tower that reaches into it.
+
+### Seeing how a colony is doing
+
+A colony that is supplied and happy is bright, with traffic in its streets. Otherwise whole districts go dark, by day and at night:
+
+| What you see | What it means |
+|---|---|
+| Everything lit, busy streets | In order |
+| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour |
+| Half dark, hardly any traffic | Condition under 50 |
+| All dark, even the Hub | Condition under 25: it will soon be lost |
+
+Everyone who looks at the planet sees this, also from orbit. It is only a sign: a dark building works as well as the others. A [colony run by the game](#colonies-that-are-already-there) has a fifth of its buildings dark while it loses people because its supplies ran out. Otherwise it looks well.
+
 ### Mines
 
 A level 1 mine with all its workers digs this much an hour, **for each size of its deposit**. Level 2 gives 1.6 times as much, and level 3 gives 2.2 times.
@@ -132,7 +167,7 @@ What a full City needs of its 36 places:
 - **Storage:** a Warehouse, because 50 hours of supplies fill the Hub's own storage, and Mines stop when there is no room.
 - The rest is yours: 4 Mines, and Labs, Clinics, Parks and Turrets.
 
-**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a spark, a Town a cluster, a City a web.
+**Everyone sees it.** Anyone in the system can see a colony's lights from orbit while it is on the side of the planet turned away from the star. A Camp is a few sparks, and a City a wide web of streets. Parts of the web go dark when the colony [is not doing well](#seeing-how-a-colony-is-doing).
 
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 

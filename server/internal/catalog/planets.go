@@ -395,6 +395,7 @@ type StageFounders struct {
 type TownLights struct {
 	Hex   int `json:"hex"`
 	Stage int `json:"stage"`
+	Look  int `json:"look,omitempty"` // how it is doing, see planet.Look
 	// Only of colonies that no player owns.
 	Name   string `json:"name,omitempty"`
 	Owner  string `json:"owner,omitempty"`
@@ -426,6 +427,7 @@ type SurfaceSettlement struct {
 	Owner     string     `json:"owner"`
 	Name      string     `json:"name,omitempty"` // of a colony that no player owns
 	Stage     int        `json:"stage"`
+	Look      int        `json:"look,omitempty"` // how it is doing, see planet.Look
 	Buildings []Building `json:"buildings,omitempty"`
 	Roads     []int      `json:"roads,omitempty"`
 	Mine      bool       `json:"mine"`

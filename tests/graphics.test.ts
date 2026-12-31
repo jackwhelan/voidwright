@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
-import { damageLevel, idNumber, lightDrift, onDisc, QUALITY } from '../src/client-view/art/art';
+import { damageLevel, idNumber, lightDrift, onDisc, QUALITY, townWeb } from '../src/client-view/art/art';
 import { darkness, DAY_MS, GROUND_LAYERS, GROUND_WORLDS, isUnexplored, weatherOn } from '../src/client-view/art/ground';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
+import { darkPlots, TOWN_LOOKS } from '../src/client-view/art/town';
+import { TOWN_KINDS } from '../src/client-view/art/town-models';
+import { BUILDINGS, TOWN } from '../src/sim-core/buildings';
+import { hexesWithin } from '../src/sim-core/planets';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
 import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
@@ -109,6 +113,44 @@ describe('ground', () => {
   it('tells scanned ground from ground a rover saw', () => {
     const known = String.fromCharCode(48, 48 + KNOW_TERRAIN, 48 + (KNOW_TERRAIN | EXPLORED));
     expect([0, 1, 2].map((hex) => isUnexplored(known, hex))).toEqual([false, true, false]);
+  });
+});
+
+describe('towns', () => {
+  it('have a model for every building and a look for every world', () => {
+    for (const b of BUILDINGS) {
+      const kind = TOWN_KINDS.indexOf(b.id);
+      expect(kind, b.id).toBeGreaterThanOrEqual(0);
+      expect(shaderSource('town', kind)).toContain(`#define KIND ${kind}\n#define GENTLE 0\n`);
+      expect(shaderSource('town', kind + TOWN_KINDS.length)).toContain(`#define KIND ${kind}\n#define GENTLE 1\n`);
+    }
+    expect(Object.keys(TOWN_LOOKS).sort()).toEqual([...PLANET_KINDS].sort());
+  });
+
+  it('go dark district by district, and the Hub last', () => {
+    // Across the seam of the map, where one side of the town has the highest hexes of a row.
+    const hub = 5 * 30;
+    const plots = hexesWithin(hub, 2, 30, 16).filter((hex) => hex !== hub).map((hex) => ({ hex }));
+    const dark = [0, 1, 2, 3].map((look) => darkPlots(hub, plots, look, 30));
+    expect(dark.map((d) => d.size)).toEqual([0, 4, 9, 19]);
+    expect(dark.map((d) => d.has(hub))).toEqual([false, false, false, true]);
+    for (const hex of dark[1]) expect(dark[2].has(hex)).toBe(true);
+    // The same whatever order the server lists them in.
+    expect([...darkPlots(hub, [...plots].reverse(), 2, 30)].sort()).toEqual([...dark[2]].sort());
+    // Even the smallest camp shows that something is wrong.
+    expect(darkPlots(hub, plots.slice(0, 1), 1, 30).size).toBe(1);
+    expect(darkPlots(hub, [], 1, 30).size).toBe(0);
+  });
+
+  it('are a bigger web of lights from orbit the further they have grown', () => {
+    const webs = TOWN.stages.map((_, stage) => townWeb(stage));
+    const reach = webs.map((w) => Math.max(...w.map((l) => Math.hypot(l.x, l.y))));
+    for (let i = 1; i < webs.length; i++) {
+      expect(webs[i].length).toBeGreaterThan(webs[i - 1].length * 2);
+      expect(reach[i]).toBeGreaterThan(reach[i - 1] * 1.5);
+    }
+    for (const web of webs) web.forEach((l, i) => expect(l.to.every((k) => k < i), 'streets lead back to the Hub').toBe(true));
+    expect(townWeb(9)).toBe(webs[webs.length - 1]);
   });
 });
 

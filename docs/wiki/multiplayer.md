@@ -2,6 +2,8 @@
 
 Everyone on the server shares one galaxy: the same asteroids, drones, wrecks, vaults, stations and prices.
 
+If the server has trouble saving for a long time, the game pauses and says so. It goes on by itself, and nothing you did is lost.
+
 ## Your pilot
 
 | | Guest | Account |

@@ -76,9 +76,9 @@ The rover sees one hex around it, or two from hills, mountains and storm walls. 
 
 ### Night and weather
 
-Night crosses each planet once every 20 minutes, and everyone sees it at the same time. On Tidal Arid worlds it never moves. Colonies are lit at night. Planets with air also have weather that suits them: rain, snow, ash or dust. A colony with a **storm warning** has the storm over it.
+Night crosses each planet once every 20 minutes, and everyone sees it at the same time. On Tidal Arid worlds it never moves. Colonies are lit at night, unless they are [neglected](colonies.md#seeing-how-a-colony-is-doing). Planets with air also have weather that suits them: rain, snow, ash or dust. A colony with a **storm warning** has the storm over it.
 
-Night and weather are only for looks, and never change what the rover can do. On **Low** [graphics](controls.md) the map shows plain hexes without them.
+Night and weather are only for looks, and never change what the rover can do. On **Low** [graphics](controls.md) the map shows plain hexes without them, and towns without traffic or steam.
 
 **Bring it home.** Drive back to the landing site and press **Bring rover aboard** to keep the haul. If it runs out of power or hull, or you use **Emergency recall**, you lose the haul and pay **150 cr**. What you explored stays explored.
 

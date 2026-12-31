@@ -183,3 +183,48 @@ func TestNeglectedForGood(t *testing.T) {
 		t.Errorf("two colonies use %.3f, one %.3f", both, one)
 	}
 }
+
+// Others see roughly how a colony is doing, and are told when that changes.
+func TestLookOfAColony(t *testing.T) {
+	w, ps, op, _ := town(t)
+	op.Population, op.Morale, op.Neglect, op.Supplied, op.Short = 40, 70, 0, nil, nil
+	look := func(want int, when string) {
+		t.Helper()
+		if got := planet.Look(op); got != want {
+			t.Errorf("%s: look %d, want %d", when, got, want)
+		}
+	}
+	look(0, "a young camp that needs nothing yet")
+	op.Morale = 49
+	look(1, "unhappy")
+	op.Morale, op.Population = 70, 90
+	op.Short = map[catalog.ResourceID]float64{"life_support": 2}
+	look(1, "short of a supply")
+	op.Supplied = map[catalog.ResourceID]float64{"life_support": 5}
+	look(0, "supplied again")
+	for neglect, want := range map[float64]int{25: 0, 26: 1, 51: 2, 76: 3, 100: 3} {
+		op.Neglect = neglect
+		look(want, "neglected")
+	}
+
+	op.Neglect = 0
+	sent := 0
+	w.broadcastFn = func(ev BroadcastEvent) {
+		if strings.HasPrefix(ev.Type, "surface") {
+			sent++
+		}
+	}
+	ps.Online, ps.ViewedPlanet, ps.sentSurface = true, op.PlanetID, nil
+	w.sendSurfaceLocked(ps)
+	w.showLooksLocked(ps)
+	op.Neglect = 60
+	w.showLooksLocked(ps)
+	w.showLooksLocked(ps)
+	if s := ps.sentSurface.Settlements; sent != 2 || len(s) != 1 || s[0].Look != 2 {
+		t.Errorf("sent %d times, and shows %+v", sent, s)
+	}
+	info := w.planetInfoLocked(w.newDefaultSession("q", "q"), w.ensureSystem(op.SystemID))
+	if towns := info[op.PlanetID].Towns; len(towns) != 1 || towns[0].Look != 2 {
+		t.Errorf("another pilot sees %+v from orbit", towns)
+	}
+}

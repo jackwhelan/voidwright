@@ -56,6 +56,15 @@ func ValidateLedgerBatch(entries []LedgerEntry) error {
 	return nil
 }
 
+func ledgerStatements(txID, reason string, entries []LedgerEntry, createdAtMs int64) []statement {
+	out := make([]statement, len(entries))
+	for i, e := range entries {
+		out[i] = statement{`INSERT INTO ledger_entries (tx_id, account, asset, debit, credit, reason, created_at_ms) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+			[]any{txID, e.Account, e.Asset, e.Debit, e.Credit, reason, createdAtMs}}
+	}
+	return out
+}
+
 // Phase 3+ architectural stub types (zero Phase 2 runtime overhead)
 type DiplomacyStance string
 
@@ -104,6 +113,10 @@ const creditFlowsSQL = `SELECT reason,
 
 type Store interface {
 	Close() error
+
+	// Atomically does everything fn does with the store it is given, or none of it.
+	// fn must use only that store.
+	Atomically(ctx context.Context, fn func(Store) error) error
 
 	// Players & auth
 	CreatePlayer(ctx context.Context, p PlayerRecord) error

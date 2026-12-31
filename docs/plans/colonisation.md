@@ -139,13 +139,12 @@ With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on av
 - **It wants the same three supplies as a Town.** Medicine and luxuries come with expeditions. To become a City, a Town must have all three at that moment, not for 12 hours.
 - **There is room for everything.** Homes, food, power, storage and 4 mines take 21 of the 36 places at level 3. A test builds a full City that houses, feeds and powers everyone.
 - **No Cities of NPCs**, which would change where things stand in worlds that exist.
-- **On the ground** a City looks like a bigger Town. Towers between the buildings are still to come.
 
 In the simulator, both Mayors' Towns became Cities within 30 days in 7 of 8 runs, with research that they now go on to. Credits grew by 15% on average in the last week, from -5 to 27%, and by -1 and 9% in 2 runs of 60 days. The target is under 5%.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), order groups for workers, and 18 events.
 
-**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports are still to come.
+**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. [How towns are drawn](#how-towns-are-drawn) says more. Spaceports are still to come.
 
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
@@ -232,3 +231,14 @@ These are estimates, to be measured in step 1 and again in step 6:
 | Cities create too many credits | Upkeep takes most of the wages. [Six ordinary cities](living-colonies.md#what-a-city-does-to-the-money-supply) cost more credits than they earn, and an empire more still. Wages also follow the automatic allowance. |
 | Large maps feel empty | Regions, creatures and landmarks arrive with them or soon after. If step 4 feels empty in testing, giants wait for step 9. |
 | It is a very large phase | Each step stands alone, and stopping after step 6 still leaves a complete game. |
+
+## How towns are drawn
+
+Built on 31 December 2026, from the models Jack approved ([item 4](next-ten.md#4-cities-that-look-like-cities)). The player's device draws everything.
+
+- **Models:** `src/client-view/art/town-models.ts` is one shader with all 11 buildings and the lamps at street corners, each in two styles and three levels (the Hub has one for each stage). `Art.building` traces a model into a picture once, by day and at night, and keeps it. A picture costs about four times the work of others, so few are made in each frame. Until one is ready, the plain drawing in `buildings.ts` stands in. Devices without a graphics chip, and hexes under 11 pixels, keep the plain drawing.
+- **The town:** `town.ts` puts plots, streets and buildings together from north to south and keeps the result as one layer. Only traffic and steam are drawn in every frame.
+- **Worlds:** `TOWN_LOOKS` has the style and colours of each world. Accent colours never change, because players know buildings by them.
+- **How a colony is doing:** `planet.Look` in Go turns condition, morale and shortages into 0 to 3. That number goes to everyone who sees the colony, and not the exact condition. NPC colonies send none yet. `darkPlots` chooses the dark districts as a slice around the Hub that grows, so buildings don't flicker between lit and dark.
+- **From orbit:** `townWeb` makes 4, 20, 64 or 170 lights joined by streets.
+- **Measured** without a graphics chip only: a full City and the ground around it take about 8 MB of pictures at 2 pixels a point. **No phone has been tried**, neither for frame rate and battery nor for how long the first drawing takes.
