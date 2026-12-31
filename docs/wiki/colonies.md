@@ -54,7 +54,13 @@ You need all of these:
 - At least 6 hexes to the nearest colony, yours or anyone else's
 - [Room near Cradle](#what-more-colonies-cost), if you already have a colony there
 
-Open the planet, tap a hex and press **Found colony**. The **Hub** stands there for good, so choose well. Look for these within 2 hexes, 3 once it is a Town, or 4 once it is a City:
+Press **Found colony** in **Empire → Outposts**, or open the planet. The card at the top leads you through it:
+
+1. **Scan the planet.**
+2. **Land a rover.** *Show me where to land* picks a place. A colony can stand only on ground that a rover has seen, and landing already shows the ground around it.
+3. **Bring the rover back,** tap ground it has seen and press **Found colony**. *Show me a good spot* picks one with deposits and room to build.
+
+The **Hub** stands there for good, so choose well. Look for these within 2 hexes, 3 once it is a Town, or 4 once it is a City:
 
 - **Ore deposits** that you can build on. A mine digs only what is under it, and a deposit of size 3 gives three times as much as one of size 1.
 - **A heat vent**, where a Generator makes half as much power again.
