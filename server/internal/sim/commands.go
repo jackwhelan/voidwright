@@ -513,109 +513,8 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		ps.Player.Credits -= cost
 		ps.Player.Hull = stats.MaxHull
 		w.recordLedger(context.Background(), "repair", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
-	case "BUY_MODULE":
-		var c struct {
-			ModuleID string `json:"moduleId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		if !w.hasDockedMarket(ps, inst) {
-			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange."}
-		}
-		m, ok := catalog.Modules[c.ModuleID]
-		if !ok {
-			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown module."}
-		}
-		if !containsStr(ps.Player.OwnedModules, m.ID) {
-			if m.BuiltOnly {
-				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shop sells the %s. Make it in a workshop.", m.Name)}
-			}
-			if ps.Player.Credits < m.Cost {
-				return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-			}
-			cores := map[catalog.ResourceID]int{catalog.ResourceHiveCore: m.Cores}
-			if m.From != "" && !containsStr(ps.Player.OwnedModules, m.From) {
-				return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("You need a %s to make this from.", catalog.Modules[m.From].Name)}
-			}
-			if !w.canAffordPooledLocked(ps, cores, true) {
-				return &CmdError{Code: "INSUFFICIENT_ORE", Message: fmt.Sprintf("You need %d Hive cores in your hold or stores here.", m.Cores)}
-			}
-			ps.Player.Credits -= m.Cost
-			entries := append(moveEntries("player:"+ps.ID, "npc:exchange", "credits", m.Cost), w.consumePooledLocked(ps, cores, true, "npc:exchange")...)
-			ps.Player.OwnedModules = slices.DeleteFunc(ps.Player.OwnedModules, func(id string) bool { return m.From != "" && id == m.From })
-			ps.Player.OwnedModules = append(ps.Player.OwnedModules, m.ID)
-			w.recordLedger(context.Background(), "buy_module", entries)
-		}
-		ps.Player.Equipped[m.Slot] = m.ID
-		ns := w.computeStats(ps)
-		ps.Player.Shield = ns.MaxShield
-		ps.Player.Fuel = math.Min(ps.Player.Fuel, ns.MaxFuel)
-		if m.Tier >= 2 {
-			ps.MilestonesFlags["m2"] = true
-		}
-	case "EQUIP_MODULE":
-		var c struct {
-			ModuleID string `json:"moduleId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		if !w.hasDockedMarket(ps, inst) {
-			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to swap modules."}
-		}
-		m, ok := catalog.Modules[c.ModuleID]
-		if !ok || !containsStr(ps.Player.OwnedModules, m.ID) {
-			return &CmdError{Code: "INVALID_INPUT", Message: "Module not owned."}
-		}
-		ps.Player.Equipped[m.Slot] = m.ID
-		ns := w.computeStats(ps)
-		ps.Player.Shield = math.Min(ns.MaxShield, math.Max(ps.Player.Shield, ns.MaxShield))
-		ps.Player.Fuel = math.Min(ps.Player.Fuel, ns.MaxFuel)
-	case "BUY_HULL":
-		var c struct {
-			HullID catalog.HullID `json:"hullId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		if !w.hasDockedShipyard(ps, inst) {
-			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
-		}
-		h, ok := catalog.Hulls[c.HullID]
-		if !ok {
-			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
-		}
-		if slices.Contains(ps.Player.OwnedHulls, h.ID) {
-			if err := w.boardHullLocked(ps, h); err != nil {
-				return err
-			}
-			break
-		}
-		if h.BuiltOnly {
-			return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("No shipyard sells the %s. Make it in a workshop.", h.Name)}
-		}
-		if ps.Player.Credits < h.Cost {
-			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: "Insufficient credits."}
-		}
-		if err := w.boardHullLocked(ps, h); err != nil {
-			return err
-		}
-		ps.Player.Credits -= h.Cost
-		ps.Player.OwnedHulls = append(ps.Player.OwnedHulls, h.ID)
-		ps.Player.Hull = w.computeStats(ps).MaxHull
-		ps.MilestonesFlags["m2"] = true
-		w.recordLedger(context.Background(), "buy_hull", moveEntries("player:"+ps.ID, "npc:exchange", "credits", h.Cost))
-	case "EQUIP_HULL":
-		var c struct {
-			HullID catalog.HullID `json:"hullId"`
-		}
-		_ = json.Unmarshal(raw, &c)
-		if !w.hasDockedShipyard(ps, inst) {
-			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
-		}
-		h, ok := catalog.Hulls[c.HullID]
-		if !ok {
-			return &CmdError{Code: "INVALID_INPUT", Message: "Unknown hull."}
-		}
-		if !slices.Contains(ps.Player.OwnedHulls, h.ID) {
-			return &CmdError{Code: "FORBIDDEN", Message: "Hull not owned."}
-		}
-		if err := w.boardHullLocked(ps, h); err != nil {
+	case "BUY_MODULE", "EQUIP_MODULE", "FIT_PART", "BUY_HULL", "EQUIP_HULL", "BOARD_SHIP":
+		if err := w.dispatchFittingLocked(ps, inst, head.Type, raw); err != nil {
 			return err
 		}
 	case "BUY_INSURANCE":
@@ -790,23 +689,6 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return nil
 	}
 	w.savePlayerLocked(context.Background(), ps)
-	return nil
-}
-
-// boardHullLocked moves the player into another hull. Damage goes with them, as a share of the
-// whole, so that swapping ships is not a free repair.
-func (w *World) boardHullLocked(ps *PlayerSession, h catalog.HullDef) *CmdError {
-	p := &ps.Player
-	if hold := holdSize(p, h); modular.ComputeStorageVolume(p.Cargo) > hold+1e-9 {
-		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Sell cargo first: %s holds %.0f m³.", h.Name, hold)}
-	}
-	if p.HullID == h.ID {
-		return nil
-	}
-	left := p.Hull / w.computeStats(ps).MaxHull
-	p.HullID = h.ID
-	stats := w.computeStats(ps)
-	p.Hull, p.Shield = left*stats.MaxHull, stats.MaxShield
 	return nil
 }
 

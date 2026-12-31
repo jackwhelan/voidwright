@@ -52,13 +52,15 @@ Press **Dump** beside any goods in your cargo list to throw some or all of them 
 
 Select an asteroid and press **Mine**. Your ship orbits it until the hold is full or the asteroid is used up. The target panel shows how long each will take.
 
-Your speed is the mining laser's rate × your hull's bonus × research × tuning:
+Your speed is that of your [mining lasers](ships.md#slots) × your hull's bonus × research × tuning:
 
 | Setup | Units a second |
 |---|---|
 | Starter ship | 0.65 |
 | Kestrel, laser II | 2.03 |
+| Kestrel, two of laser II | 2.73 |
 | Kestrel, laser III | 3.6 |
+| Kestrel, two of laser III | 4.86 |
 
 **Do not stay too long.** Outside the Core, mining and salvaging slowly raise the risk of an [ambush](combat.md#ambushes). Work in another system to reset it.
 

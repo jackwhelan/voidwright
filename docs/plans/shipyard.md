@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which is proposed before wear. **Not built.** This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which is proposed before wear. **Step 1 is built**, with one weapon for each ship; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -20,9 +20,9 @@ What Jack decided is marked as such. Everything else is a proposal, and all numb
 | 3 | What does a chassis decide? | **A specialty and its slots**: base hull, speed and one strength. Parts do the rest. |
 | 4 | Which parts show? | **Weapons and bays**: guns, mining lasers, cargo, tanks and armour. |
 
-## How it works today
+## How it worked before
 
-Every hull has the same six places: drive, tank, scanner, shield, mining laser and weapon. Hulls differ only in fixed bonuses, so two Meridians with tier III gear are the same ship, apart from their tuning.
+Every hull had the same six places: drive, tank, scanner, shield, mining laser and weapon. Hulls differed only in fixed bonuses, so two Meridians with tier III gear were the same ship, apart from their tuning.
 
 ## Slots
 
@@ -143,7 +143,7 @@ Each step can be released alone.
 
 | Step | What is built, in order | Depends on | Tested by |
 |---|---|---|---|
-| **1. Slots** | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
+| **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots. b. Bay parts and recipes. c. The Freighter. d. Balancing. | 2, 3, and production step 4 for wards | The checks below |
@@ -155,6 +155,39 @@ Each step can be released alone.
 | Best build for fighting, mining, hauling and exploring | Four different chassis |
 | A nest with 3 pilots | At least 3 minutes. If not, nests get tougher in the same release. |
 | A full update with 40 pilots with 4 guns each and 20 drones | Under 6 of the 50 ms (about 4 today, with one gun) |
+
+## Step 1 in detail
+
+**Built, 30 December 2026.** [The wiki](../wiki/ships.md#slots) says how it plays.
+
+**Decided by Jack:** the first version takes extra fuel tanks and mining lasers in spare slots. A second gun waits for step 4, which brings joint shots and new balancing.
+
+**Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Starter parts | Built into every ship, free and not counted. An empty core slot works as the starter part. So does a ship without any weapon, laser or tank. | Nobody can strand a ship by taking something off, and fighting and mining code can rely on both |
+| Several lasers | The best counts in full, then 35%, 20% and 10%. Range is that of the best. | As in [Rules](#rules) |
+| Damage | Each ship keeps its own. Before, one share of damage followed the pilot from hull to hull. | Changing ships is still no free repair, because the damaged ship stays damaged |
+| Bringing parts | Everything fitted moves, and the two ships swap tuning. What was on the other ship becomes spare, and so does what finds no slot. | Same result as before for pilots who ignore slots |
+| Fuel | Belongs to the pilot, and is cut to what the layout holds | Keeps one fuel number |
+| Losing a ship | That one ship goes, with what is fitted. The pilot boards the free Vesper, which keeps its own parts. | A second fitted ship is worth having |
+| Ships | Up to 12 for each pilot, and one free Vesper | Keeps saves and messages small |
+
+**Saves and older apps.** `hullId`, `ownedHulls`, `equipped` and `ownedModules` stay in the save and in what the server sends, filled in from `ships` and `parts`. A save without `ships` is converted when it is loaded, by the rules under [Moving players over](#moving-players-over). An older app can play on a new server, though it sees one part of each kind. A new app on an older server shows the old six places, but can't change parts there.
+
+**Where it is:** `server/internal/catalog/ship.go` and `server/internal/sim/fitting.go`, mirrored for previews in `src/sim-core/ships.ts`. The screens are in `src/client-view/fitting-ui.ts`. The shares and the limit of 12 are under `fitting` in `rules.json`.
+
+**What the economy simulator says.** 4 runs before and 4 after, each with 20 players for 30 days. Scripted pilots now buy a second tier II laser, and a third where a mount is left beside their weapon. Middle values:
+
+| | Before | After |
+|---|---|---|
+| Credits in the game | 1.40m | 1.59m |
+| Growth in credits, last week | 80% | 87% |
+| From a Meridian to a tier III drive | 16 h | 14 h |
+| To a Meridian | 12 h | 12 h |
+
+Runs differ a lot, so the change in growth is too small to be sure of. The hours to each big ship stay the same: 223 h to the flagship with the mining frigate, against 227 h (3 runs each). If faster mining proves too much, lower `repeatShares`.
 
 ## Later: much bigger ships
 

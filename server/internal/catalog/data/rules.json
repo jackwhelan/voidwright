@@ -65,6 +65,10 @@
     "repairPricePerHP": 2.5,
     "deuteriumFuelYield": 18
   },
+  "fitting": {
+    "repeatShares": [1, 0.35, 0.2, 0.1],
+    "maxShips": 12
+  },
   "market": {
     "multiplierMin": 0.65,
     "multiplierMax": 1.75,

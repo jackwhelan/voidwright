@@ -106,6 +106,11 @@ type GameRules struct {
 		RepairPricePerHP   float64 `json:"repairPricePerHP"`
 		DeuteriumFuelYield float64 `json:"deuteriumFuelYield"`
 	} `json:"services"`
+	Fitting struct {
+		// RepeatShares is what the best, second, third and any further part of a kind add.
+		RepeatShares []float64 `json:"repeatShares"`
+		MaxShips     int       `json:"maxShips"` // a pilot can own
+	} `json:"fitting"`
 	Market struct {
 		MultiplierMin float64 `json:"multiplierMin"`
 		MultiplierMax float64 `json:"multiplierMax"`
@@ -285,6 +290,15 @@ var (
 		return out
 	}()
 
+	// ModuleOrder is the order of ships.json.
+	ModuleOrder = func() []string {
+		out := make([]string, len(ships.Modules))
+		for i, m := range ships.Modules {
+			out[i] = m.ID
+		}
+		return out
+	}()
+
 	// TuningSlots are the slots in the order of ships.json, so results never depend on map order.
 	TuningSlots = func() []string {
 		var out []string
@@ -423,6 +437,12 @@ func validate() error {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
+		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots
+			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
+		}
+	}
+	if len(Rules.Fitting.RepeatShares) == 0 || Rules.Fitting.RepeatShares[0] != 1 || Rules.Fitting.MaxShips < len(Hulls) {
+		return fmt.Errorf("the fitting rules are incomplete")
 	}
 	for _, slot := range SlotOrder {
 		if _, ok := Modules[string(slot)+"_t1"]; !ok {

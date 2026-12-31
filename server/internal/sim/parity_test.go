@@ -155,7 +155,7 @@ func TestRecordedResults(t *testing.T) {
 			check(step.Name, got)
 		case "duel":
 			inst, p := w.ensureSystem(ps.CurrentSystemID), &ps.Player
-			p.Equipped[catalog.SlotWeapon] = step.Weapon
+			fitForTest(p, step.Weapon)
 			p.X, p.Y, p.VX, p.VY, p.Hull = 2000, 0, 0, 0, 1e6
 			p.WeaponCooldown, p.WeaponHeat, p.CoolDelay, p.LanceFocus, p.Overheated = 0, 0, 0, 0, false
 			p.ManualThrust, p.Order = catalog.ManualThrust{}, catalog.ShipOrder{Type: "IDLE"}
@@ -371,6 +371,7 @@ func parityState(w *World, ps *PlayerSession) object {
 		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
+		"ships": ps.Player.Ships, "parts": ps.Player.Parts, "shipId": ps.Player.ShipID,
 		"hull": ps.Player.HullID, "equipped": ps.Player.Equipped, "insurance": []any{ps.Player.InsuranceTier, ps.Player.InsuredFor, ps.Player.ClaimWaitSec},
 		"queue": ps.ResearchQueue, "jobs": jobs, "ownedModules": ps.Player.OwnedModules, "ownedHulls": ps.Player.OwnedHulls, "tuning": ps.Player.Tuning, "oreMined": ps.StatsTracker.OreMined, "hullPoints": ps.Player.Hull,
 		"research": ps.UnlockedResearch, "stats": w.computeStats(ps), "outposts": ps.Outposts,
@@ -408,6 +409,7 @@ func parityTables(seed uint32) object {
 			for _, slot := range catalog.SlotOrder {
 				ps.Player.Equipped[slot] = fmt.Sprintf("%s_t%d", slot, tier)
 			}
+			loadShips(&ps.Player)
 			stats[fmt.Sprintf("%s t%d", id, tier)] = w.computeStats(ps)
 			ps.UnlockedResearch = all
 			stats[fmt.Sprintf("%s t%d researched", id, tier)] = w.computeStats(ps)
@@ -416,8 +418,21 @@ func parityTables(seed uint32) object {
 	for id, m := range catalog.Modules {
 		if m.Slot == catalog.SlotWeapon {
 			ps := &PlayerSession{Player: catalog.PlayerState{HullID: catalog.HullVesper, Equipped: map[catalog.ModuleSlot]string{catalog.SlotWeapon: id}}}
+			loadShips(&ps.Player)
 			stats["weapon "+id] = w.computeStats(ps)
 		}
+	}
+	for id, h := range catalog.Hulls { // one weapon, then lasers and tanks everywhere, from the worst to the best
+		ship := newShip(1, id)
+		for i := range ship.Mounts {
+			ship.Mounts[i] = "mining_t" + fmt.Sprint(i%4+1)
+		}
+		ship.Mounts[h.Mounts-1] = "lance_t2"
+		for i := range ship.Bays {
+			ship.Bays[i] = "tank_t" + fmt.Sprint(i%2+2)
+		}
+		ps := &PlayerSession{Player: catalog.PlayerState{ShipID: 1, Ships: []catalog.Ship{ship}}}
+		stats[fmt.Sprintf("%s full", id)] = w.computeStats(ps)
 	}
 
 	upgrades := object{}

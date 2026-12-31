@@ -276,7 +276,8 @@ func TestFramesRebuildTheSnapshot(t *testing.T) {
 				ps.Player.X, ps.Player.Y = sys.State.Drones[0].X+60, sys.State.Drones[0].Y
 			}
 			ps.commands++
-			ps.Player.Equipped[catalog.SlotWeapon], ps.Player.Missiles = "missiles_t1", 8
+			ps.Player.Missiles = 8
+			fitForTest(&ps.Player, "missiles_t1")
 		}
 		if step > 900 && step%20 == 0 {
 			if d := w.ensureSystem("cluster-vela-1").State.Drones; len(d) > 0 {

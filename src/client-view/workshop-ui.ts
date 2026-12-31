@@ -1,4 +1,4 @@
-import { isMade, RESOURCE_IDS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { isMade, MODULES, RESOURCE_IDS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { type JobPlan, planJob, RECIPES } from '../sim-core/production';
@@ -123,7 +123,10 @@ function lineHtml(snap: SimStateSnapshot): string {
 function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const crates = RESOURCE_LIST.filter((r) => r.unpacks && pooledCount(snap, r.id, true) > 0);
   if (crates.length === 0) return '';
-  const owned = (id: string) => snap.player.ownedModules.includes(id) || snap.player.ownedHulls.some((h) => h === id);
+  const full = snap.player.ships.length >= RULES.fitting.maxShips;
+  const isShip = (id: string) => !MODULES[id];
+  const note = (id: string) =>
+    isShip(id) ? (full ? 'Your hangar is full' : 'It will wait in your hangar') : snap.player.ownedModules.includes(id) ? 'You own one. This will be a spare' : '';
   return `
     <div class="vw-card" data-testid="workshop-crates">
       <div class="vw-card-title">Crates here</div>
@@ -131,8 +134,8 @@ function cratesHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
         .map(
           (r) => `
         <div class="vw-list-row">
-          <div>${goodsName(r.id, pooledCount(snap, r.id, true))}${owned(r.unpacks!) ? '<div class="vw-mono-dim">You already own one</div>' : ''}</div>
-          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-unpack="${r.id}" ${hasMarket && !owned(r.unpacks!) ? '' : 'disabled'}>Unpack</button>
+          <div>${goodsName(r.id, pooledCount(snap, r.id, true))}${note(r.unpacks!) ? `<div class="vw-mono-dim">${note(r.unpacks!)}</div>` : ''}</div>
+          <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-unpack="${r.id}" ${hasMarket && !(full && isShip(r.unpacks!)) ? '' : 'disabled'}>Unpack</button>
         </div>`,
         )
         .join('')}

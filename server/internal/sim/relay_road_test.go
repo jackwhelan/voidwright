@@ -129,7 +129,7 @@ func TestRelayRoadSurvivesARestart(t *testing.T) {
 	w, ps := roadWorld(t)
 	do(t, w, "worker", road+"}")
 	run(w, 2, 0.05)
-	js, transit := w.marshalPlayerState(ps)
+	js, transit, _ := w.marshalPlayerState(ps)
 	open := storetest.New(t)
 	st := open()
 	if _, err := NewWorld(42077, 20, st); err != nil { // marks the store as this map's

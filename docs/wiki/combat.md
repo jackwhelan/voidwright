@@ -46,7 +46,7 @@ There are four kinds, each in three tiers, and a fourth tier made with [Hive cor
 - **Lance**: the most damage, if you dare to get close. Damage doubles over 2.5 seconds on target, shown as **Focus**, and fades when you slip off. Dodge while holding the beam steady.
 - **Missiles**: they turn towards the nearest drone ahead of them, so rough aim is enough. A hit does half damage to other drones close by. The rack rebuilds one missile every 5 seconds and is filled when you dock. Wardens and Sentinels shoot some of them down.
 
-You can own several weapons and swap them in the **Fitting** tab of a station with a market.
+A ship uses one weapon at a time. You can own several and swap them in the **Fitting** tab of a station, or keep [several ships](ships.md#your-ships) ready.
 
 ## Drones
 
@@ -224,9 +224,9 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 | Tuning | Kept | **Lost** | **Lost** |
 | Cargo | Kept | Left in your wreck | Left in your wreck |
 | Rover on the ground | Lost with its haul | Lost with its haul | Lost with its haul |
-| Insurance | Kept | Used up | Kept |
+| Insurance | Kept | Used up, unless the ship had no value | Kept |
 
-You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with starter modules. Other hulls and modules you own, your credits and your warehouses are safe.
+You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 
 Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back with Contacts open to find it.
 

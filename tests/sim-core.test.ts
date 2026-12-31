@@ -44,7 +44,7 @@ describe('what the client works out itself', () => {
     const frontier = snap.knownStars.find((s) => s.security === 'FRONTIER')!;
     const at = (distanceLY: number) => ({ ...frontier, distanceLY });
     const flying = (hullId: 'vesper' | 'aegis', insuranceTier: typeof snap.player.insuranceTier, from = snap.activeSystem.star) => ({
-      player: { ...snap.player, hullId, insuranceTier },
+      player: { ...snap.player, ships: [{ ...snap.player.ships[0], chassis: hullId }], insuranceTier },
       activeSystem: { ...snap.activeSystem, star: from },
     });
 

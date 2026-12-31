@@ -142,10 +142,12 @@ func TestInsuranceOnShipLoss(t *testing.T) {
 			star.DistanceLY = distance
 			w.stars[sysID] = star
 			p := &ps.Player
-			p.HullID, p.InsuranceTier = catalog.HullAegis, tc.tier
-			p.OwnedHulls = append(p.OwnedHulls, catalog.HullAegis, catalog.HullKestrel)
-			p.Equipped[catalog.SlotShield] = "shield_t2"
-			p.OwnedModules = append(p.OwnedModules, "shield_t2", "drive_t2") // drive_t2 is a hangared spare
+			p.InsuranceTier = tc.tier
+			addShip(p, catalog.HullKestrel)
+			p.ShipID = addShip(p, catalog.HullAegis)
+			fitForTest(p, "shield_t2")
+			p.Parts["drive_t2"] = 1
+			syncOwned(p)
 			p.Cargo[catalog.ResourceFerrite] = 7
 
 			if !w.damagePlayerLocked(ps, 1e6, "test") {
@@ -189,7 +191,8 @@ func TestInsuranceMustBeBoughtDocked(t *testing.T) {
 	if err := w.Dispatch("p", buy); err == nil {
 		t.Fatal("insured a starter ship, which is replaced for free")
 	}
-	ps.Player.HullID = catalog.HullAegis
+	ps.Player.ShipID = addShip(&ps.Player, catalog.HullAegis)
+	syncOwned(&ps.Player)
 	if err := w.Dispatch("p", buy); err != nil || ps.Player.InsuranceTier != catalog.InsuranceNearGulf {
 		t.Fatalf("docked purchase: %v", err)
 	}
@@ -395,7 +398,7 @@ func TestAimIsRefusedOrIgnoredWhenItMakesNoSense(t *testing.T) {
 
 // arm fits a weapon with a full rack.
 func arm(w *World, ps *PlayerSession, id string) {
-	ps.Player.Equipped[catalog.SlotWeapon] = id
+	fitForTest(&ps.Player, id)
 	ps.Player.Missiles = w.computeStats(ps).Magazine
 }
 
