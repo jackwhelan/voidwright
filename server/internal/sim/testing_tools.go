@@ -17,16 +17,17 @@ import (
 const (
 	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
 	ToolGoods      = "goods"      // fills the warehouse in this system
-	ToolCruiser    = "cruiser"    // puts the pilot in a cruiser, wherever they are
-	ToolRepair     = "repair"     // hull, shields and fuel
-	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
-	ToolJumps      = "jumps"      // turns instant jumps on or off
-	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
-	ToolVeins      = "veins"      // puts the nearest vein of each very rare ore on the pilot's map
-	ToolHour       = "hour"       // plays an hour of everything that works by itself
-	ToolShift      = "shift"      // the same for eight hours
-	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
-	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
+	ToolCaravan    = "caravan"
+	ToolCruiser    = "cruiser" // puts the pilot in a cruiser, wherever they are
+	ToolRepair     = "repair"  // hull, shields and fuel
+	ToolCrew       = "crew"    // a rested crew of every role, with equipment and supplies
+	ToolJumps      = "jumps"   // turns instant jumps on or off
+	ToolColony     = "colony"  // founds a colony in this system, or moves the pilot's own here up a stage
+	ToolVeins      = "veins"   // puts the nearest vein of each very rare ore on the pilot's map
+	ToolHour       = "hour"    // plays an hour of everything that works by itself
+	ToolShift      = "shift"   // the same for eight hours
+	ToolDay        = "day"     // the same for a day, after which colonies that revolted have another job, and stations new haul jobs
+	ToolAway       = "away"    // makes it as if the pilot had not played for 30 days
 
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
@@ -53,8 +54,13 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolGoods:
 		fillStoreLocked(ps)
 		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolCaravan:
+		if err := w.boardCruiserLocked(ps, catalog.HullCaravan); err != nil {
+			return err
+		}
+		said = "You fly a Caravan. Its Refinery and Assembly Plant are on the Ship tab, and work on while you fly."
 	case ToolCruiser:
-		if err := w.boardCruiserLocked(ps); err != nil {
+		if err := w.boardCruiserLocked(ps, catalog.HullRampart); err != nil {
 			return err
 		}
 		said = "You fly a Rampart. Tap Helm to steer it and turn its guns."
@@ -146,15 +152,15 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	w.restoreShipLocked(ps)
 }
 
-// boardCruiserLocked puts the pilot in a Rampart with heavy parts. They get one if they have none.
-func (w *World) boardCruiserLocked(ps *PlayerSession) *CmdError {
+// boardCruiserLocked puts the pilot in a cruiser with heavy parts. They get one if they have none.
+func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *CmdError {
 	p := &ps.Player
-	own := p.ShipOf(catalog.HullRampart)
+	own := p.ShipOf(chassis)
 	if own == nil {
 		if len(p.Ships) >= catalog.Rules.Fitting.MaxShips {
 			return hangarFull()
 		}
-		addShip(p, catalog.HullRampart)
+		addShip(p, chassis)
 		own = &p.Ships[len(p.Ships)-1]
 		fitForTrying(own)
 		syncOwned(p)
@@ -202,6 +208,9 @@ func fitForTrying(s *catalog.Ship) {
 	}
 	if heavy {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
+	}
+	if s.Chassis == catalog.HullCaravan {
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotArmour, catalog.SlotHold, catalog.SlotBooster, catalog.SlotHold, catalog.SlotTank, catalog.SlotHold}
 	}
 	for i := range s.Bays {
 		s.Bays[i] = best[bays[i%len(bays)]]

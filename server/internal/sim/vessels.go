@@ -22,9 +22,23 @@ func (w *World) stationThereLocked(sysID, stationID string) bool {
 		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool { return s.ID == stationID })
 }
 
+// carrierOf is the ship that has another in its hangar, or nil.
+func carrierOf(p *catalog.PlayerState, id int) *catalog.Ship {
+	if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return s.Carries == id }); i >= 0 {
+		return &p.Ships[i]
+	}
+	return nil
+}
+
 // reachLocked refuses unless the pilot is where a ship waits. An ordinary ship can be reached from anywhere.
 func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
-	at, p := s.Place, &ps.Player
+	p := &ps.Player
+	if c := carrierOf(p, s.ID); c != nil && c.ID != p.ShipID {
+		if w.reachLocked(ps, c) != nil {
+			return &CmdError{Code: "TOO_FAR", Message: fmt.Sprintf("Your %s is in the hangar of your %s.", catalog.Hulls[s.Chassis].Name, catalog.Hulls[c.Chassis].Name)}
+		}
+	}
+	at := s.Place
 	if at == nil || w.stars[at.SystemID].ID == "" { // or in a system from another map
 		return nil
 	}

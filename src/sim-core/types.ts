@@ -91,7 +91,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 

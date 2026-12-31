@@ -929,6 +929,9 @@ func loseShip(p *catalog.PlayerState) {
 		p.Ships = slices.DeleteFunc(p.Ships, func(s catalog.Ship) bool { return s.ID == lost })
 		vesper := p.ShipOf(catalog.HullVesper)
 		p.ShipID, p.Tuning, vesper.Tuning, vesper.Damage = vesper.ID, vesper.Tuning, nil, 0
+		if c := carrierOf(p, vesper.ID); c != nil {
+			c.Carries = 0
+		}
 		takePolicy(p, vesper)
 		if p.Tuning == nil {
 			p.Tuning = map[string]string{}

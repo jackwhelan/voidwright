@@ -442,6 +442,14 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		p.ShipID, p.Tuning = to.ID, tuning
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
 		from.Place, to.Place = place, nil
+		if from.Carries == to.ID {
+			from.Carries = 0
+		} else if c := carrierOf(p, to.ID); c != nil {
+			c.Carries = 0
+		}
+		if catalog.Hulls[to.Chassis].Hangar > 0 && !catalog.Hulls[from.Chassis].Heavy {
+			to.Carries = from.ID
+		}
 	}); err != nil {
 		p.Cargo, p.Fuel = cargo, fuel
 		return err
@@ -568,7 +576,10 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		return w.fitLayoutLocked(ps, c.ShipID, c.shipLayout, c.Buy)
 	}
 	// A heavy ship is boarded where it is, with or without a shipyard.
-	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && s.Place != nil {
+	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && (s.Place != nil || p.Flown().Carries == s.ID) {
+		if ps.CombatLeft > 0 && p.DockedStationID == nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Not in a fight."}
+		}
 		return w.boardShipLocked(ps, c.ShipID, false)
 	}
 	if !w.hasDockedShipyard(ps, inst) {

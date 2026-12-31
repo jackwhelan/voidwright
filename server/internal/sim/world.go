@@ -1146,7 +1146,8 @@ func (w *World) Step(dt float64) {
 	activeMiningBySys := make(map[string]map[string]bool)
 	for _, ps := range w.players {
 		w.stepCombatTimersLocked(ps, dt)
-		if !ps.Online && ps.Player.JumpTransit == nil {
+		if !ps.Online && (isAboard(&ps.Player) || ps.Player.JumpTransit == nil) {
+			w.rideLocked(ps, dt)
 			continue
 		}
 		w.payCrewLocked(ps, dt)
@@ -1159,6 +1160,11 @@ func (w *World) Step(dt float64) {
 			if ps.ScanPulse.Age >= ps.ScanPulse.Duration {
 				ps.ScanPulse = nil
 			}
+		}
+		if w.rideLocked(ps, dt) {
+			w.escapeAmbushLocked(ps)
+			activeSystems[ps.CurrentSystemID] = true
+			continue
 		}
 		if ps.Player.JumpTransit != nil {
 			w.escapeAmbushLocked(ps)
@@ -1580,6 +1586,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		steerOrbit(p, tx, ty, r, dt, stats)
 	case "DOCK":
+		if captain := w.captainLocked(p.Order.TargetID); captain != nil {
+			w.approachLocked(ps, captain, dt, stats)
+			return
+		}
 		for _, s := range inst.State.Stations {
 			if s.ID == p.Order.TargetID {
 				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius {

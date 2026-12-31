@@ -324,6 +324,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		return err
 	}
 
+	if handled, err := w.dispatchAboardLocked(ps, head.Type, raw); handled {
+		w.savePlayerLocked(context.Background(), ps)
+		return err
+	}
 	if handled, err := w.dispatchProductionLocked(ps, inst, head.Type, raw); handled {
 		w.savePlayerLocked(context.Background(), ps)
 		return err

@@ -6,7 +6,7 @@
 import { HULLS, MODULES } from '../../sim-core/catalog';
 import type { HullId } from '../../sim-core/types';
 
-export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart';
+export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan';
 
 // Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
 /** B is a tapered block from x0 to x1 with chamfered edges, k cuts a corner off it, RB is one with round corners (e) and edges (r). */
@@ -148,6 +148,21 @@ m=bay(m,p-vec3(.16,.34,.16),vec2(.13,.07),.05,S(FB[0],FB[1]));m=bay(m,p-vec3(-.4
     windows: 70,
     heavy: true,
   },
+  caravan: {
+    shape: `float d=B(p,-1.0,.92,.16,.16,-.20,.16,.05);m=vec2(d,0.);m=U(m,vec2(B(p,-.86,.70,.44,.44,-.16,-.06,.03),1.));
+float j=clamp(floor((p.x+.985)/.31+.5),0.,5.);vec3 q=vec3(p.x+.985-j*.31,p.y,p.z);m=U(m,vec2(B(q,-.022,.022,.51,.51,-.17,.10,.02),0.));m=U(m,vec2(B(p-vec3(0,.50,0),-1.0,.62,.022,.022,-.08,.05,.015),0.));
+m=bay(m,p-vec3(.41,.335,-.02),vec2(.132,.150),.13,S(FB[0],FB[1]));m=bay(m,p-vec3(.10,.335,-.02),vec2(.132,.150),.13,S(FB[2],FB[3]));m=bay(m,p-vec3(-.21,.335,-.02),vec2(.132,.150),.13,S(FB[4],FB[5]));
+m=bay(m,p-vec3(-.52,.335,-.02),vec2(.132,.150),.13,S(FB[6],FB[7]));m=bay(m,p-vec3(-.83,.335,-.02),vec2(.132,.150),.13,S(FB[8],FB[9]));
+d=B(p,.66,1.20,.50,.36,-.25,.18-.08*max(p.x-.85,0.),.09);d=k(d,p,vec2(1.20,.16),vec2(1.00,.42),.18,.08);m=U(m,vec2(d,0.));m=U(m,vec2(B(p,1.12,1.28,.12,.09,-.12,.02,.03),1.));
+m=U(m,vec2(B(p,.72,1.0,.30,.22,.1,.28,.04),5.));m=U(m,vec2(B(p,.78,.92,.18,.13,.25,.37,.03),5.));m=U(m,vec2(B(p,-.90,.50,.075,.075,.1,.215,.03),0.));m=hou(m,p-vec3(0,0,.21),-.55,.45,.10,.055,.06);
+m=U(m,vec2(B(p,-1.19,-.96,.50,.56,-.25,.20,.08),0.));m=noz(m,p-vec3(0,.34,0),-1.29,.13,.15);m=noz(m,p-vec3(0,.09,0),-1.27,.09,.14);
+m=bat(m,w-vec3(-1.04,0.,.20),.9,FM[0]);`,
+    paint: `ac=bd(q.x,1.03,1.08)+bd(q.x,-1.12,-1.08)*step(.2,q.y);wi=max(ws(q,.7,1.02,.38),ws(q,-.95,.6,.12));mk=bd(q.x,.68,.705)*bd(q.y,.1,.44);lt=li(q,vec2(1.12,.26))+li(q,vec2(-1.02,.50))+li(q,vec2(.70,.46));`,
+    engine: 'vec3(-1.30,.22,0.)',
+    scale: 2.5,
+    windows: 70,
+    heavy: true,
+  },
   battery: {
     shape: 'm=bat(vec2(9.,0.),w,2.,FM[0]);',
     paint: '',
@@ -232,7 +247,7 @@ const BAY_LOOKS: [string, Shape][] = [
 ];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
-const USUAL_LOOKS: Record<DrawnKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221', halberd: '22112|34343', auger: '5511|111134', rampart: '12|334433', battery: '1|0' };
+const USUAL_LOOKS: Record<DrawnKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221', halberd: '22112|34343', auger: '5511|111134', rampart: '12|334433', caravan: '1|2222222222', battery: '1|0' };
 
 /** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
 export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
@@ -264,6 +279,7 @@ export const PART_SPOTS: Record<ShipKind, { drive: Spot; shield: Spot; scanner: 
   freighter: { drive: [-1.36, 0], shield: [0.86, 0], scanner: [1.18, 0], mounts: [[-1.05, -0.29], [-1.05, 0.29]], bays: [[0.55, -0.26], [0.55, 0.26], [0.14, -0.26], [0.14, 0.26], [-0.27, -0.26], [-0.27, 0.26], [-0.68, -0.26], [-0.68, 0.26]] },
   halberd: { drive: [-1.33, 0], shield: [0, 0], scanner: [1.15, 0], mounts: [[0.8, -0.19], [0.8, 0.19], [0.2, -0.37], [0.2, 0.37], [-0.71, 0]], bays: [[-0.4, -0.27], [-0.4, 0.27], [-0.86, -0.34], [-0.86, 0.34], [-1.02, 0]] },
   rampart: { drive: [-1.35, 0], shield: [-0.35, 0], scanner: [1.12, 0], mounts: [[0.72, 0], [0.24, 0]], bays: [[0.16, -0.34], [0.16, 0.34], [-0.46, -0.33], [-0.46, 0.33], [-0.94, -0.38], [-0.94, 0.38]] },
+  caravan: { drive: [-1.35, 0], shield: [-0.4, 0], scanner: [1.15, 0], mounts: [[-1.04, 0]], bays: [0.41, 0.1, -0.21, -0.52, -0.83].flatMap((x): Spot[] => [[x, -0.335], [x, 0.335]]) },
   auger: { drive: [-1.29, 0], shield: [0.15, 0], scanner: [0.47, 0], mounts: [[0.28, -0.6], [0.28, 0.6], [-0.3, -0.6], [-0.3, 0.6]], bays: [[-0.2, -0.17], [-0.2, 0.17], [-0.56, -0.17], [-0.56, 0.17], [-0.93, -0.22], [-0.93, 0.22]] },
 };
 
@@ -276,6 +292,7 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   freighter: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
   halberd: [[0.42, 0.03], [1.34, 0.1], [1.34, 0.22], [0.62, 0.32], [0.62, 0.4], [0.44, 0.66], [-0.02, 0.62], [-0.3, 0.45], [-0.62, 0.5], [-1.14, 0.44], [-1.27, 0.45], [-1.27, 0]],
   rampart: [[1.25, 0.27], [1.1, 0.4], [0.86, 0.82], [0.6, 0.88], [0.36, 0.62], [-0.7, 0.6], [-1.17, 0.56], [-1.28, 0.56]],
+  caravan: [[1.28, 0.09], [1.2, 0.16], [1, 0.42], [0.66, 0.5], [-0.96, 0.52], [-1.19, 0.5], [-1.29, 0.45]],
   auger: [[0.5, 0.16], [0.36, 0.43], [0.72, 0.45], [1.32, 0.6], [0.72, 0.76], [-0.62, 0.77], [-0.72, 0.52], [-1.13, 0.46], [-1.26, 0.46], [-1.26, 0]],
 };
 
@@ -283,7 +300,7 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
 export const sizeOf = (hullId: HullId): number => (HULLS[hullId]?.length ?? 39) / 39;
 
 /** How large the batteries of a big ship are, from the bow, against their picture. */
-export const BATTERY_SIZES: Partial<Record<ShipKind, number[]>> = { rampart: [1.15 / 2, 1.05 / 2] };
+export const BATTERY_SIZES: Partial<Record<ShipKind, number[]>> = { rampart: [1.15 / 2, 1.05 / 2], caravan: [0.9 / 2] };
 
 /** A big ship's look without its batteries, which turn by themselves, and the look of each of those. */
 export function apart(look: string): [string, string[]] {

@@ -522,7 +522,7 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
@@ -532,7 +532,7 @@ func validate() error {
 		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy || (h.Crew > 0) != h.Heavy || (h.WagePerHour > 0) != h.Heavy {
 			return fmt.Errorf("hull %q needs guns ahead of its centre, point defence and a time to charge jumps if it is heavy, and only then", id)
 		}
-		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots
+		if h := Hulls[id]; !h.Heavy && h.Mounts < 2 || h.Mounts < 1 || h.Bays < 1 { // what every ship had before there were slots
 			return fmt.Errorf("hull %q needs at least 2 mounts and a bay", id)
 		}
 	}
