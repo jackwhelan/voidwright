@@ -187,7 +187,6 @@ export class VoidwrightApp {
   private lastTouchPos = { x: 0, y: 0 };
   private pinchDist = 0;
   private uiAccumulator = 0;
-  private saveAccumulator = 0;
   private toastTimer = 0;
   private lastToastEventId = 0;
   private lastFrameTime = performance.now();
@@ -1744,12 +1743,6 @@ export class VoidwrightApp {
       if (this.toastTimer === 0) {
         document.getElementById('mobile-toast')?.classList.add('hidden');
       }
-    }
-
-    this.saveAccumulator += dt;
-    if (this.saveAccumulator >= 5) {
-      this.saveAccumulator = 0;
-      this.transport.save?.();
     }
 
     if (snap.worldSeed !== this.bookmarkSeed) {
