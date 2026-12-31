@@ -199,11 +199,8 @@ func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.M
 	entries := moveEntries(pays, "npc:market_fee", "credits", fee)
 	if tax > 0 {
 		st := w.dockedMarketStationLocked(ps)
-		landlord := w.players[st.OwnerID]
-		landlord.Player.Credits += tax
-		landlord.StatsTracker.TotalCreditsEarned += tax
-		landlord.Dirty = true
-		entries = append(entries, moveEntries(pays, "player:"+landlord.ID, "credits", tax)...)
+		account, _ := w.payOwnerLocked(st.OwnerID, tax)
+		entries = append(entries, moveEntries(pays, account, "credits", tax)...)
 	}
 	sellerID, buyerID := o.OwnerID, ps.ID
 	if o.Side == "buy" {
@@ -254,7 +251,7 @@ func (w *World) dockedMarketStationLocked(ps *PlayerSession) *catalog.SharedModu
 
 func (w *World) marketTaxLocked(ps *PlayerSession, value int64) int64 {
 	st := w.dockedMarketStationLocked(ps)
-	if st == nil || w.players[st.OwnerID] == nil {
+	if st == nil {
 		return 0
 	}
 	return int64(math.Floor(float64(value) * st.MarketTaxPercent / 100))

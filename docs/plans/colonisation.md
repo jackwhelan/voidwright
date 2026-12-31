@@ -81,7 +81,7 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 | Step | Contents | Needs | Size |
 |---|---|---|---|
 | **1. Groundwork** (built) | Colonies and explored maps get their own tables. Maps are sent in parts. Nothing changes for players. | – | Medium |
-| **2. NPC owner** | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
+| **2. NPC owner** (built) | An owner that is not a player. It takes over ownerless stations. | 1 | Small |
 | **3. The ground, drawn** | Terrain, weather, day and night on today's maps. | – | Medium |
 | **4. The new world** | Big planets with regions, building on hexes, stages up to Town, Extreme Habitats research, NPC relays. | 1, 2, 3 | Large |
 | **5. Supplies** | Five supplies, maintenance parts, City stage, repeat orders, morale that follows needs. | 4, colony goods from production | Large |
@@ -94,6 +94,8 @@ Each step can be released by itself. **Only step 4 needs the new world**, so eve
 Jack decided on 2026-12-30 that strangers join after living colonies, so this phase, with its new world, comes before launch.
 
 **How step 1 was built** differs a little from the first plan: one table, `player_parts` (owner, kind, ID, JSON), holds colonies and explored ground. A player and the parts that changed are saved together or not at all. Pilots, not single colonies, take turns within each second. Explored ground is one row for each planet, not each region, because a giant's is under 4 KB and written only when it changes.
+
+**How step 2 was built** differs in one way: a station keeps its ID when the Free Settlers take it over. The ID is only a counter and says nothing about its first owner, and pilots docked there or making things there stay where they are. Numbers and names are in `npcs.json`.
 
 Steps 3 and 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 

@@ -190,6 +190,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	if err := w.loadFromStore(context.Background()); err != nil {
 		return nil, err
 	}
+	w.adoptOwnerlessLocked()
 	if err := w.loadLandmarksLocked(context.Background()); err != nil {
 		return nil, err
 	}
@@ -1042,6 +1043,7 @@ func (w *World) Step(dt float64) {
 		w.returnRelicLocked(60, rand.Float64())
 		w.returnDronesLocked(60, rand.Float64)
 		w.balanceEconomyLocked()
+		w.closeUnusedStationsLocked()
 	}
 
 	// Batch-flush dirty flight/selection states every 3s off the hot command path
@@ -1360,7 +1362,8 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				return
 			}
 		}
-		for _, st := range w.sharedStructures {
+		for i := range w.sharedStructures {
+			st := &w.sharedStructures[i]
 			if st.ID == p.Order.TargetID && st.SystemID == inst.State.Star.ID {
 				if st.AccessMode == catalog.AccessPrivate && st.OwnerID != ps.ID {
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
@@ -1371,6 +1374,7 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 					id := st.ID
 					p.DockedStationID = &id
 					p.X, p.Y, p.VX, p.VY = st.X, st.Y, 0, 0
+					w.useStationLocked(st)
 					p.Order = catalog.ShipOrder{Type: "IDLE"}
 					w.pushEvent(ps, "success", "Docked at "+st.Name+".")
 				} else {

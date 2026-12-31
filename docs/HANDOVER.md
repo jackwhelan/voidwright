@@ -28,7 +28,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Ship slots](plans/shipyard.md#steps)**, step 1 of ship building | Built: ships have mounts and bays, spare slots take tanks and mining lasers, and pilots can keep several fitted ships. [What was chosen and measured](plans/shipyard.md#step-1-in-detail). | Several guns wait for step 4, as Jack chose. |
 | **[The shipyard screen](plans/shipyard.md#step-2-in-detail)**, step 2 of ship building | Built: a picture of the ship with its slots, trying parts before buying, and suggestions. | Next is [step 3](plans/shipyard.md#steps), parts that show on the ship. |
 | **Looks of the big ships** | Concept pictures of all seven are drawn, and Jack likes them. None is in the game. | [The concepts page](plans/ship-concepts/README.md#still-missing) lists what is missing, such as part bays on the three biggest ships. It waits for [step 6 of ship building](plans/capital-ships.md#steps). |
-| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Step 1, groundwork, is built. | Steps 2 to 10. The next is the NPC owner. |
+| **[Living colonies](plans/colonisation.md#build-order)**, phase 6 | Being built in the plan's order, one pull request for each step. Steps 1 (groundwork) and 2 (the NPC owner) are built. | Steps 3 to 10. The next is drawing the ground. |
 
 ## What comes next
 
@@ -77,7 +77,7 @@ Easily mistaken for decisions, but chosen by Claude:
 - Leaving the ship line out of the limit of 2 doctrines, and treating station taxes as finished.
 - Raids 4 days apart while a player is away. Jack set the limits: 3 raids, 25% of the ore, and slower work until repaired.
 - Solo keeps the normal selling limit, and the daily adjustment measures what active players hold.
-- Stations of a deleted player stay public without an owner until NPCs are built.
+- Relays that the Free Settlers take over charge a toll of 40 to 200 cr, by hazard. They close after 60 days without a visitor.
 
 ## Working with Jack
 

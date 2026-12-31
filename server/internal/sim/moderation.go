@@ -161,11 +161,9 @@ func (w *World) RemoveChat(id string) (string, error) {
 	return "Removed the message from " + from, nil
 }
 
-const unclaimedStation = "Unclaimed Station"
-
 // DeletePlayer erases a player for good and returns once that is in the database. Their open
-// business with others is settled first, as if they had cancelled it. Their stations stay for
-// everyone, with no owner. If the database fails, it can be called again.
+// business with others is settled first, as if they had cancelled it. Their stations pass to
+// the Free Settlers. If the database fails, it can be called again.
 func (w *World) DeletePlayer(ctx context.Context, id, callsign string) error {
 	w.mu.Lock()
 	w.settleDeletedLocked(ctx, id, callsign)
@@ -200,7 +198,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	}
 	w.recordLedger(ctx, "account_deleted", moveEntries("player:"+id, "npc:deleted", "credits", ps.Player.Credits))
 
-	w.releaseHoldingsLocked(ctx, id)
+	w.releaseHoldingsLocked(id)
 	for sysID, d := range w.discoveries {
 		if d.FirstChartedBy == callsign {
 			d.FirstChartedBy = store.FormerPilot
@@ -242,20 +240,14 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 }
 
 // releaseHoldingsLocked decides what becomes of what a deleted player built. Stations and relays, which
-// others use, lose their owner. Colonies are part of the player, so they go with them.
-func (w *World) releaseHoldingsLocked(ctx context.Context, id string) {
+// others use, pass to the Free Settlers. Colonies are part of the player, so they go with them.
+func (w *World) releaseHoldingsLocked(id string) {
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
 		if st.OwnerID != id {
 			continue
 		}
-		st.OwnerID, st.OwnerCallsign, st.Name = "", store.FormerPilot, unclaimedStation
-		st.AccessMode, st.TollCredits, st.MarketTaxPercent = catalog.AccessPublic, 0, 0
-		st.Storage = map[catalog.ResourceID]int{}
-		if w.store != nil {
-			js, _ := json.Marshal(st.ModularStructure)
-			w.saved("station", w.store.SaveSharedStructure(ctx, *st, string(js)))
-		}
+		w.giveToSettlersLocked(st)
 	}
 }
 

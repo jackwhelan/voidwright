@@ -1,0 +1,17 @@
+{
+  "settlers": { "id": "npc:settlers", "name": "Free Settlers" },
+  "tollByHazard": [40, 40, 90, 90, 200, 200],
+  "stationDefence": [
+    { "shields": 0, "turrets": 0 },
+    { "shields": 1, "turrets": 1 },
+    { "shields": 1, "turrets": 2 },
+    { "shields": 2, "turrets": 3 },
+    { "shields": 3, "turrets": 4 },
+    { "shields": 4, "turrets": 5 }
+  ],
+  "unusedDays": 60,
+  "names": {
+    "first": ["Amber", "Quiet", "Copper", "Long", "Harbour", "Salt", "Winter", "Morrow", "Lantern", "Hollow", "Drift", "Kestrel", "Stone", "Far", "Ash", "Willow"],
+    "second": ["Rest", "Landing", "Haven", "Reach", "Crossing", "Gate", "Hearth", "Point", "Anchorage", "Hollow", "Market", "Watch", "Ferry", "Post", "Light", "Bridge"]
+  }
+}
