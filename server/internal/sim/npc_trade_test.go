@@ -74,7 +74,10 @@ func TestTradeWithNPCColonies(t *testing.T) {
 		func() *CmdError { return send("BUY_FROM_COLONY", town, "ferrite", 1) },
 		func() *CmdError { return send("SELL_TO_COLONY", town, "food", -1) },
 		func() *CmdError { ps.CurrentSystemID = far.SystemID; return send("BUY_FROM_COLONY", far, "food", 1) },
-		func() *CmdError { ps.Player.Cargo["consumer_goods"] = 1; return send("SELL_TO_COLONY", far, "consumer_goods", 1) },
+		func() *CmdError {
+			ps.Player.Cargo["consumer_goods"] = 1
+			return send("SELL_TO_COLONY", far, "consumer_goods", 1)
+		},
 	} {
 		if bad() == nil {
 			t.Error("a bad trade went through")

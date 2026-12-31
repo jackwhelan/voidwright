@@ -21,6 +21,7 @@ const (
 	ToolColony     = "colony"     // founds a colony in this system, or moves the pilot's own here up a stage
 	ToolHour       = "hour"       // plays an hour of everything that works by itself
 	ToolShift      = "shift"      // the same for eight hours
+	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
@@ -67,6 +68,12 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolShift:
 		w.playOnLocked(8 * 3600)
 		said = "Eight hours have passed."
+	case ToolAway:
+		online := ps.Online
+		ps.Online, ps.OfflineSec = false, ps.triedAwaySec // one absence, if used several times in a row
+		w.catchUpSoloLocked(ps, 30*24*3600)
+		ps.Online, ps.OfflineSec, ps.triedAwaySec = online, 0, ps.OfflineSec
+		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
 	default:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}
 	}

@@ -66,6 +66,7 @@ type PlayerSession struct {
 	FoundNests        map[string]bool      // IDs of nests they know of
 	savedParts        map[partKey]uint64   // hash of each row as last saved
 	touchedGround     map[string]bool      // planets whose record may have changed since
+	triedAwaySec      float64              // how long ToolAway pretends the pilot has been away, until they do something
 	macroAt           float64              // simTime up to which stepPilotMacroLocked has run
 	macroDue          float64              // simTime at which it runs next
 	sentSurface       *catalog.SurfaceView // the planet they have open, as last sent
@@ -1257,6 +1258,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
+	w.stepCareLocked(ps, dt)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))

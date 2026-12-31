@@ -16,6 +16,9 @@ import (
 const (
 	soloStateKey = "solo"
 	soloChunkSec = 4.0
+	soloCareSec  = 3600.0
+	// A device with a wrong clock may say that years have passed.
+	soloMostAwaySec = 366 * 24 * 3600.0
 )
 
 // soloState is saved as one value.
@@ -89,8 +92,16 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	}
 	queue, jobs, credits := ps.ResearchQueue, ps.Jobs, ps.Player.Credits
 	ps.ResearchQueue, ps.Jobs = nil, nil
-	for left := min(sec, catalog.Rules.Player.OfflineHours*3600); left > 1e-6; left -= soloChunkSec {
+	busy := min(sec, catalog.Rules.Player.OfflineHours*3600)
+	for left := busy; left > 1e-6; left -= soloChunkSec {
 		w.stepMacroLocked(min(left, soloChunkSec))
+	}
+	// After that everything rests, but colonies still wear down and governors still wait for their council.
+	for left := min(sec, soloMostAwaySec) - busy; left > 1e-6; left -= soloCareSec {
+		dt := min(left, soloCareSec)
+		ps.OfflineSec += dt
+		w.stepGovernorsLocked(ps, dt)
+		w.stepCareLocked(ps, dt)
 	}
 	ps.ResearchQueue, ps.Jobs = queue, jobs
 	if sec >= 60 && len(ps.Outposts)+len(ps.FleetShips) > 0 {

@@ -1,8 +1,28 @@
 # Plan: maintenance, revolt and ruin
 
-[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Not built.**
+[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Parts, condition and repairs are built**, see [what was built](#what-was-built). Revolt and ruin come next.
 
 **Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices were checked with the production plan's [ledger](ledger.md#expansion).
+
+**Decided by Jack, 2026-12-31:**
+
+- **About 50 days** of neglect before a colony in good order is lost, and about 110 with everything automated, as in [the table](#condition).
+- **Warnings in the game now, phone notifications later.** Colonies can be lost before notifications exist. They must work before strangers join.
+- **Offline games are the same as online.** Real days count, so a colony can be lost while the game is closed.
+- **A colony that revolted can be won back for a while**, "by earning their trust back by running supplies and doing jobs until it rejoins you. but after a longer period its gone for good and npcs own it". Claude suggested 90 days for that.
+
+## What was built
+
+On 31 December 2026. Where this differs from the rest of the page, this is right:
+
+- **Condition, its first three stages, parts and Repair now**, with the numbers below. Condition stops at 25 until revolt and ruin are in.
+- **Only parts and leadership count as neglect.** Going without supplies already makes people leave, and unpaid administration already stops the newest colonies. Counting them twice would hurt more than Jack was asked about.
+- **The Hub counts as a level**, so that a bare Camp needs a part now and then.
+- **Parts lie in the colony's own store**, and Collect leaves them there. The owner's warehouse in the system is used after that. There is no limit to a stock, as a colony without a governor needs its owner every 14 days anyway. So the Warehouse layer was left out.
+- **Deliveries keep 14 days of parts there**, by the same switches as supplies. While the owner is away they go on only if a governor runs the colony.
+- **Each colony has its own days**, as there are no provinces yet.
+- **Every colony starts with 30 days of parts**, also those from before this was built.
+- **Raid damage, Caretaker Systems and the reserve fund** wait for their own steps.
 
 ## What players do, and why it is fun
 
@@ -173,7 +193,7 @@ Someone who comes back after losing everything still has their ship, goods, cred
 
 ## Solo
 
-There is no real time in solo. Parts are used while you play, the leadership clock never runs, and closing the game costs nothing. Neglect can still happen to someone who overreaches, with the same stages, revolts and ruins.
+The same as online, as Jack decided. The time since the last save counts, up to a year, in case a device has a wrong clock.
 
 ## Goods and credits
 
@@ -200,7 +220,7 @@ The production plan checked these. One city can still pay for its own parts in a
 ## Small steps
 
 1. **Step 5:** parts, condition, the first three stages, days shown in Empire. Condition stops at 25, so nothing can be lost yet.
-2. **Step 6:** disarray, revolt, winning back, letting go. **This waits until phone notifications work** (launch plan). Until then condition still stops at 25. The clocks start at zero for everyone on that day.
+2. **Step 6:** disarray, revolt, winning back, letting go. Jack decided that this goes live with warnings in the game only. Phone notifications follow before strangers join.
 3. **Step 9:** ruins as places to explore. Until then a collapsed colony leaves only its outline.
 4. **Step 10:** Caretaker Systems and the reserve fund.
 

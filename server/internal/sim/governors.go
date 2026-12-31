@@ -10,26 +10,17 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/planet"
 )
 
-// councilDaySec is how long a governor's day is. Solo has short ones, that pass only while playing.
-func (w *World) councilDaySec() float64 {
-	if w.solo {
-		return catalog.Governors.SoloDayHours * 3600
-	}
-	return 24 * 3600
-}
+const governorDaySec = 24 * 3600
 
 // stepGovernorsLocked runs the governors' clocks. Unlike the colonies, they don't pause for a pilot who is away.
 func (w *World) stepGovernorsLocked(ps *PlayerSession, dt float64) {
-	if w.solo && !ps.Online {
-		return // the game was closed
-	}
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		if op.Governor == nil {
 			continue
 		}
 		day := math.Floor(op.Governor.Served)
-		if msg := planet.StepGovernor(op, w.planetLocked(op.PlanetID).profile, dt/w.councilDaySec()); msg != "" {
+		if msg := planet.StepGovernor(op, w.planetLocked(op.PlanetID).profile, dt/governorDaySec); msg != "" {
 			w.pushEvent(ps, "warn", msg)
 			ps.Dirty = true
 		}
@@ -118,7 +109,7 @@ func (w *World) holdCouncilLocked(ps *PlayerSession, raw json.RawMessage) *CmdEr
 	if ps.Player.Credits < credits {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("That costs %d cr.", credits)}
 	}
-	r := planet.HoldCouncil(op, c.Choices, w.councilDaySec())
+	r := planet.HoldCouncil(op, c.Choices, governorDaySec)
 	if r.Err != "" {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: r.Err}
 	}

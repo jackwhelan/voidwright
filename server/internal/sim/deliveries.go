@@ -39,7 +39,7 @@ func setDeliveryLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	if op == nil || op.Hex == nil {
 		return bad
 	}
-	op.Delivery, op.DeliveryWaitSec = &c.DeliveryPlan, 0
+	op.Delivery, op.DeliveryWaitSec, op.PartsWaitSec = &c.DeliveryPlan, 0, 0
 	return nil
 }
 
@@ -49,16 +49,38 @@ func freightShare(ly float64) float64 {
 	return d.Freight + d.FreightPer100LY*ly/100
 }
 
-// deliverLocked fills up a colony once it has less than half of what its people use in SupplyHours.
-// There is always room for it, or a colony full of ore would starve. Nothing smaller than a quarter of
-// that is sent, or a pilot short of credits would hear of every single unit.
-func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, dt float64) {
-	op.DeliveryWaitSec -= dt
-	plan := deliveryPlan(op)
-	if !plan.Own && !plan.Buy || op.DeliveryWaitSec > 0 {
+// want is a good that a colony uses, and how much of it deliveries keep there.
+type want struct {
+	id   catalog.ResourceID
+	use  float64
+	most int
+}
+
+// deliverSuppliesLocked fills up a colony with what its people use in SupplyHours.
+func (w *World) deliverSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, dt float64) {
+	if op.DeliveryWaitSec -= dt; op.DeliveryWaitSec > 0 {
 		return
 	}
 	op.DeliveryWaitSec = deliveryRetrySec
+	var wants []want
+	for _, n := range planet.Needs(op) {
+		use := planet.PerHour(op, n)
+		if n.ID == catalog.ResourceFood {
+			use -= planet.Grows(op)
+		}
+		wants = append(wants, want{n.ID, use, int(math.Ceil(use * catalog.Town.SupplyHours))})
+	}
+	w.deliverLocked(ps, op, wants)
+}
+
+// deliverLocked sends a good once there is less than half of what should be there. There is always room
+// for it, or a colony full of ore would starve. Nothing smaller than a quarter of that is sent, or a
+// pilot short of credits would hear of every single unit.
+func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, wants []want) {
+	plan := deliveryPlan(op)
+	if !plan.Own && !plan.Buy {
+		return
+	}
 	var joined map[string]bool // worked out only if something may be sent
 	reaches := func(sysID string) bool {
 		if joined == nil {
@@ -67,22 +89,18 @@ func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, dt fl
 		return w.stars[sysID].Security == catalog.SecurityCore || joined[sysID]
 	}
 	here := w.stars[op.SystemID]
-	for _, n := range planet.Needs(op) {
-		use := planet.PerHour(op, n)
-		if n.ID == catalog.ResourceFood {
-			use -= planet.Grows(op)
-		}
-		most := int(math.Ceil(use * catalog.Town.SupplyHours))
-		want := most - op.Storage[n.ID] - ps.Warehouses[op.SystemID][n.ID]
-		if use <= 0 || want*2 <= most {
+	for _, n := range wants {
+		most := n.most
+		want := most - op.Storage[n.id] - ps.Warehouses[op.SystemID][n.id]
+		if n.use <= 0 || want*2 <= most {
 			continue
 		}
 		least := (most + 3) / 4
-		value := float64(catalog.Resources[n.ID].BasePrice)
+		value := float64(catalog.Resources[n.id].BasePrice)
 		if plan.Own {
 			var from []string
 			for _, sysID := range slices.Sorted(maps.Keys(ps.Warehouses)) {
-				if sysID != op.SystemID && ps.Warehouses[sysID][n.ID] > 0 {
+				if sysID != op.SystemID && ps.Warehouses[sysID][n.id] > 0 {
 					from = append(from, sysID)
 				}
 			}
@@ -91,19 +109,19 @@ func (w *World) deliverLocked(ps *PlayerSession, op *catalog.OutpostState, dt fl
 			})
 			for _, sysID := range from {
 				each := value * freightShare(starDist(w.stars[sysID], here))
-				units := min(want, w.spareSuppliesLocked(ps, sysID, n.ID), int(float64(ps.Player.Credits)/each))
+				units := min(want, w.spareSuppliesLocked(ps, sysID, n.id), int(float64(ps.Player.Credits)/each))
 				if want <= 0 || units < min(want, least) || !reaches(op.SystemID) || !reaches(sysID) {
 					continue
 				}
-				ps.takeFromWarehouse(sysID, n.ID, units)
-				w.landDeliveryLocked(ps, op, n.ID, units, each, "player:"+ps.ID, "from "+w.stars[sysID].Name)
+				ps.takeFromWarehouse(sysID, n.id, units)
+				w.landDeliveryLocked(ps, op, n.id, units, each, "player:"+ps.ID, "from "+w.stars[sysID].Name)
 				want -= units
 			}
 		}
 		if plan.Buy && want > 0 {
 			each := value * (catalog.Town.Delivery.BuysAt + freightShare(starDist(w.stars[catalog.CoreHomeSystemID], here)))
 			if units := min(want, int(float64(ps.Player.Credits-plan.Keep)/each)); units >= min(want, least) && reaches(op.SystemID) {
-				w.landDeliveryLocked(ps, op, n.ID, units, each, "npc:exchange", "bought")
+				w.landDeliveryLocked(ps, op, n.id, units, each, "npc:exchange", "bought")
 			}
 		}
 	}
@@ -114,7 +132,11 @@ func (w *World) spareSuppliesLocked(ps *PlayerSession, sysID string, rid catalog
 	spare := ps.Warehouses[sysID][rid]
 	for i := range ps.Outposts {
 		if op := &ps.Outposts[i]; op.SystemID == sysID && op.Hex != nil {
-			spare -= max(0, planet.Reserve(op, rid)-op.Storage[rid])
+			keep := planet.Reserve(op, rid)
+			if rid == catalog.Town.Care.Part {
+				keep = int(math.Ceil(planet.PartsPerDay(op) * catalog.Town.Care.StockDays))
+			}
+			spare -= max(0, keep-op.Storage[rid])
 		}
 	}
 	return max(0, spare)

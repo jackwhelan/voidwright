@@ -568,6 +568,11 @@
     {"do": "wait", "seconds": 90000},
     {"do": "check", "name": "a governor asks for a council"},
     {"do": "command", "command": {"type": "HOLD_COUNCIL", "outpostId": "outpost-1", "choices": [1, 1]}},
-    {"do": "check", "name": "a council held"}
+    {"do": "check", "name": "a council held"},
+    {"do": "command", "command": {"type": "REPAIR_COLONY", "outpostId": "outpost-1"}, "refused": true},
+    {"do": "wait", "seconds": 432000},
+    {"do": "check", "name": "a colony wears down while its council waits"},
+    {"do": "command", "command": {"type": "REPAIR_COLONY", "outpostId": "outpost-1"}},
+    {"do": "check", "name": "a colony repaired"}
   ]
 }

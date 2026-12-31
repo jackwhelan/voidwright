@@ -275,6 +275,9 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	if head.Type != "AIM" && head.Type != "MANUAL_THRUST" {
 		ps.commands++
 	}
+	if head.Type != "VIEW_PLANET" {
+		ps.triedAwaySec = 0
+	}
 
 	// Authoritative server disables client pause / timeScale acceleration
 	if head.Type == "SET_TIME_SCALE" || head.Type == "TOGGLE_PAUSE" {
@@ -296,7 +299,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -597,6 +600,10 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		}
 	case "HOLD_COUNCIL":
 		if err := w.holdCouncilLocked(ps, raw); err != nil {
+			return err
+		}
+	case "REPAIR_COLONY":
+		if err := w.repairColonyLocked(ps, raw); err != nil {
 			return err
 		}
 	case "SET_DELIVERY":
@@ -1181,7 +1188,11 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 		kept := map[catalog.ResourceID]int{}
 		if op.Tier == catalog.OutpostTierColony {
 			for rid, n := range op.Storage {
-				if keep := min(n, planet.Reserve(op, rid)); keep > 0 {
+				keep := min(n, planet.Reserve(op, rid))
+				if rid == catalog.Town.Care.Part {
+					keep = n // they were put there for repairs
+				}
+				if keep > 0 {
 					kept[rid] = keep
 					if op.Storage[rid] -= keep; op.Storage[rid] == 0 {
 						delete(op.Storage, rid)

@@ -76,6 +76,13 @@ func TestTestTools(t *testing.T) {
 	if last := catalog.Town.Stages[op.Stage]; op.Population < last.People/2 || len(op.Buildings) > last.Places || op.Works.PowerUsed > op.Works.PowerMade {
 		t.Errorf("%.0f people, %d buildings, power %d of %d", op.Population, len(op.Buildings), op.Works.PowerUsed, op.Works.PowerMade)
 	}
+	// Two absences in a row count as one: 60 days, of which 14 are free.
+	use(sim.ToolAway)
+	first := snapshot().Outposts[0].Neglect
+	use(sim.ToolAway)
+	if second := snapshot().Outposts[0].Neglect; first < 30 || first > 34 || second < 74 || second > 75 {
+		t.Errorf("neglect %.1f, then %.1f", first, second)
+	}
 	for _, n := range planet.Needs(&op) {
 		if _, met := op.Supplied[n.ID]; !met {
 			t.Errorf("no %s after eight hours", n.ID)

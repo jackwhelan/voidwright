@@ -33,6 +33,9 @@ func Margin(op *catalog.OutpostState, byHand bool) int {
 
 func MarginMult(op *catalog.OutpostState) float64 { return 1 + float64(op.Margin)/100 }
 
+// WorkMult is what a colony's people make, by who is in charge and the state everything is in.
+func WorkMult(op *catalog.OutpostState) float64 { return MarginMult(op) * Care(op).Output }
+
 // Unrest is when nobody works in the mines and Labs, because a demanding governor was left alone.
 func Unrest(op *catalog.OutpostState) bool {
 	g := op.Governor

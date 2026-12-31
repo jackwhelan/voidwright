@@ -9,13 +9,13 @@
 On 31 December 2026, with the numbers below. All of these are Claude's choices:
 
 - **One governor for each colony, not each province**, because there are no provinces yet. At most 3 colonies can have a Tycoon.
-- **Nothing can be lost.** Condition and maintenance parts come with [maintenance](maintenance.md). Until then a Tycoon's unrest starts 13 days after the last council, when condition would have reached 50, and one council ends it at once.
+- **Condition and maintenance parts** came right after, with [maintenance](maintenance.md#what-was-built). A Tycoon's unrest starts 13 days after the last council, when condition would have reached 50, and one council ends it at once.
 - **A council is two questions out of 18.** Four of them come up only when something is wrong: supplies missing, low morale, too few homes or too few workers. Three are only for Tycoons and three only for Caretakers. None comes back within two councils. Every effect is certain and shown.
 - **A Steward needs three colonies, but can run any of them.** One stays at -15% at worst.
 - **A Caretaker is free**, and can take over at any time. This stands in for "I'm going away", which matters once colonies can be lost.
 - **Wages pay the governor**, so a colony too small to pay 40 cr an hour pays what it has.
 - **Colony Specialisation** costs 14,000 cr, 80 Survey Data and 80 Industrial Data. Specialities are not built.
-- **In solo**, clocks stop while the game is closed, as planned.
+- **In solo**, clocks first stopped while the game was closed. Jack then chose that neglect counts offline as it does online, so they run in real days everywhere.
 
 Measured in today's simulator, 10 pilots for 90 days, 8 runs each: credits grew by 1.9% a week with governors (from -3 to 15%) and by -2.6% without (from -16 to 6%). The target is under 5%. Runs differ so much by chance that the difference is not certain. Mayors gave their third and later colonies to Tycoons and kept them at +30%.
 

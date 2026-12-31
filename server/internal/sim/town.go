@@ -9,7 +9,6 @@ import (
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
-	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
@@ -17,7 +16,7 @@ import (
 // stepTownLocked runs a colony's buildings and people. mult is what research, hazards and the number
 // of colonies do to what it makes.
 func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *planet.Profile, dt, mult float64) {
-	hours, staffed := dt/3600, planet.Staffed(op)*planet.MarginMult(op)
+	hours, staffed := dt/3600, planet.Staffed(op)*planet.WorkMult(op)
 	if planet.Unrest(op) {
 		staffed = 0
 	}
@@ -50,7 +49,7 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 // stepSuppliesLocked lets people use what they need: what the farms just grew, then what the colony
 // stores, then the owner's warehouse in the system. Going without makes them less happy, and in time they leave.
 func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, hours, grown float64) {
-	w.deliverLocked(ps, op, hours*3600)
+	w.deliverSuppliesLocked(ps, op, hours*3600)
 	for _, n := range planet.Needs(op) {
 		use := planet.PerHour(op, n) * hours
 		if n.ID == catalog.ResourceFood {
@@ -143,9 +142,7 @@ func (w *World) supplyColonyLocked(ps *PlayerSession, outpostID string, rid cata
 	if units == 0 {
 		units = have
 	}
-	fit := int(math.Floor((op.StorageCapacity - modular.ComputeStorageVolume(op.Storage) + 1e-9) / catalog.Resources[rid].VolumePerUnit))
-	fit = max(fit, planet.Reserve(op, rid)-op.Storage[rid]) // ore never keeps out what people need
-	if units = min(units, have, fit); units <= 0 {
+	if units = min(units, have, roomFor(op, rid)); units <= 0 {
 		return &CmdError{Code: "CARGO_FULL", Message: "There is nothing to unload, or no room for it."}
 	}
 	if ps.Player.Cargo[rid] -= units; ps.Player.Cargo[rid] <= 0 {

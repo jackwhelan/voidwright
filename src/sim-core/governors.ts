@@ -17,6 +17,9 @@ export interface GovernorDef {
   lateMost?: number;
   unrestDays?: number;
   sleepDays?: number;
+  leadDays: number; // without a council until the colony declines
+  fallPerDay?: number;
+  parts?: number; // maintenance parts, as a share of the usual
 }
 export interface CouncilDef {
   id: string;

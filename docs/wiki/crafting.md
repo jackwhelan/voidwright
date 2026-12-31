@@ -62,12 +62,13 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 ## Supplies for colonies
 
-Both are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need them. The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for them.
+All are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need the first two, and Maintenance Parts keep a colony [in good condition](colonies.md#condition-and-maintenance). The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for Life Support and Consumer Goods.
 
 | Supply | Needs | Worth | Size | Time |
 |---|---|---|---|---|
 | **Life Support** | 2 Coolant, 1 Optical Glass, 1 Ferrite Plate | 208 cr | 2 m³ | 60 s |
 | **Consumer Goods** | 1 Circuitry, 1 Ferrite Plate, 1 Optical Glass | 255 cr | 2 m³ | 60 s |
+| **Maintenance Parts** | 1 Ferrite Plate, 1 Optical Glass, 2 Carbon | 108 cr | 1 m³ | 45 s |
 
 Food is not made but grown, on [Farms](colonies.md#building).
 

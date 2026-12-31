@@ -25,7 +25,7 @@ func TestDeliveries(t *testing.T) {
 	ps.Warehouses[other] = map[catalog.ResourceID]int{"life_support": full + 3}
 	credits := ps.Player.Credits
 	empty()
-	w.deliverLocked(ps, op, 1)
+	w.deliverSuppliesLocked(ps, op, 1)
 	freight := credits - ps.Player.Credits
 	value := int64(full) * catalog.Resources["life_support"].BasePrice
 	if op.Storage["life_support"] != full || ps.Warehouses[other]["life_support"] != 3 || freight < value/10 || freight > value/5 {
@@ -33,12 +33,12 @@ func TestDeliveries(t *testing.T) {
 	}
 	op.DeliveryWaitSec = 0
 	op.Storage["life_support"] = full/2 + 1
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != full/2+1 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != full/2+1 {
 		t.Error("filled up a colony with half of its supplies left")
 	}
 	delete(ps.Warehouses, other)
 	empty()
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != 0 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != 0 {
 		t.Error("bought without being asked")
 	}
 	if op.DeliveryWaitSec <= 0 {
@@ -51,18 +51,18 @@ func TestDeliveries(t *testing.T) {
 	}
 	empty()
 	credits = ps.Player.Credits
-	w.deliverLocked(ps, op, 1)
+	w.deliverSuppliesLocked(ps, op, 1)
 	if paid := credits - ps.Player.Credits; op.Storage["life_support"] != full || paid < value*2 || paid > value*5/2 {
 		t.Errorf("bought %d for %d", op.Storage["life_support"], paid)
 	}
 	empty()
 	ps.Player.Credits = 1000 + 1000 // enough for two, a quarter and more
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != 2 || ps.Player.Credits < 1000 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != 2 || ps.Player.Credits < 1000 {
 		t.Errorf("bought %d and kept %d cr", op.Storage["life_support"], ps.Player.Credits)
 	}
 	empty()
 	ps.Player.Credits = 1500 // enough for one, which is too little to send
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != 0 || ps.Player.Credits != 1500 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != 0 || ps.Player.Credits != 1500 {
 		t.Errorf("bought %d and kept %d cr", op.Storage["life_support"], ps.Player.Credits)
 	}
 	ps.Player.Credits = 1e6
@@ -88,7 +88,7 @@ func TestDeliveries(t *testing.T) {
 	}
 	ps.Warehouses[other] = map[catalog.ResourceID]int{"life_support": 50}
 	empty()
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != 0 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != 0 {
 		t.Error("delivered though turned off")
 	}
 	if err := set(`"own":true,"buy":true,"keep":0`); err != nil {
@@ -101,7 +101,7 @@ func TestDeliveries(t *testing.T) {
 		}
 	}
 	empty()
-	if w.deliverLocked(ps, op, 1); op.Storage["life_support"] != 0 {
+	if w.deliverSuppliesLocked(ps, op, 1); op.Storage["life_support"] != 0 {
 		t.Error("delivered without relays")
 	}
 
