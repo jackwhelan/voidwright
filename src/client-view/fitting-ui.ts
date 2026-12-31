@@ -20,6 +20,10 @@ const placesOf = (ship: Ship): PartPlace[] => [
   ...ship.bays.map((_, index) => ({ slot: 'bay' as const, index })),
 ];
 
+/** The picked place, or the first one if the ship flown has no such place: it may have fewer than the last one. */
+export const resolvePlace = (ship: Ship, picked: PartPlace): PartPlace =>
+  placesOf(ship).find((x) => x.slot === picked.slot && x.index === picked.index) ?? newFittingPlace();
+
 /** A ship's name, with its number if the pilot has several of its kind. */
 export function shipName(p: PlayerState, ship: Ship): string {
   const same = p.ships.filter((s) => s.chassis === ship.chassis);
@@ -38,7 +42,12 @@ function emptyText(ship: Ship, at: PartPlace): string {
 /** What a part would change here, for the kinds that add up. */
 function changeText(snap: SimStateSnapshot, ship: Ship, at: PartPlace, m: ModuleDef): string {
   if (m.slot !== 'mining' && m.slot !== 'tank') return '';
-  const next = computeShipStats(withPart(ship, at, m.id), snap.player.tuning, snap.unlockedResearch);
+  // An upgrade uses up the module it is made from, which may be in another place on this ship.
+  const used = m.from && !snap.player.parts[m.id] && !shipWith(snap.player, m.id, ship.id) && !snap.player.parts[m.from] && partAt(ship, at) !== m.from;
+  const slot = m.slot === 'tank' ? 'bay' : 'mount';
+  const index = used ? ship[`${slot}s`].indexOf(m.from!) : -1;
+  const left = index >= 0 ? withPart(ship, { slot, index }, '') : ship;
+  const next = computeShipStats(withPart(left, at, m.id), snap.player.tuning, snap.unlockedResearch);
   return m.slot === 'tank'
     ? `Your ship would hold ${next.maxFuel} fuel. Now ${snap.stats.maxFuel}.`
     : `Your ship would mine ${next.miningYieldPerSec.toFixed(2)} a second. Now ${snap.stats.miningYieldPerSec.toFixed(2)}.`;
@@ -53,15 +62,16 @@ function partCard(snap: SimStateSnapshot, ship: Ship, at: PartPlace, m: ModuleDe
   const canBuy = hasMarket && p.credits >= m.cost && (!from || (p.ownedModules.includes(from.id) && pooledCount(snap, 'hive_core', true) >= m.cores!));
   const button = (act: string, text: string, kind: string, on = true) =>
     `<button type="button" class="vw-btn vw-btn-xs ${kind}" data-part-act="${act}" data-part-id="${escapeHtml(m.id)}" ${on ? '' : 'disabled'}>${escapeHtml(text)}</button>`;
+  const get = m.builtOnly
+    ? button('make', 'Make in Workshop', 'vw-btn-amber')
+    : button('buy', `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
   const action = fitted
     ? button('off', 'Take Off', 'vw-btn-ghost')
     : spare > 0
       ? button('fit', 'Fit', 'vw-btn-accent')
       : other
-        ? button('fit', `Move from ${shipName(p, other)}`, 'vw-btn-accent')
-        : m.builtOnly
-          ? button('make', 'Make in Workshop', 'vw-btn-amber')
-          : button('buy', `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
+        ? button('fit', `Move from ${shipName(p, other)}`, 'vw-btn-accent') + get
+        : get;
   const change = fitted ? '' : changeText(snap, ship, at, m);
   return `
     <div class="vw-item-card ${fitted ? 'equipped' : ''}">
@@ -70,7 +80,7 @@ function partCard(snap: SimStateSnapshot, ship: Ship, at: PartPlace, m: ModuleDe
         ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
         ${change ? `<p class="vw-item-desc text-teal">${change}</p>` : ''}
-        ${from && !fitted && !spare && !other ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
+        ${from && !fitted && !spare ? `<p class="vw-item-desc">Made from your ${escapeHtml(from.name)} and ${m.cores} Hive cores. You have ${pooledCount(snap, 'hive_core', true)} here.</p>` : ''}
       </div>
       ${action}
     </div>`;
@@ -80,11 +90,10 @@ function partCard(snap: SimStateSnapshot, ship: Ship, at: PartPlace, m: ModuleDe
 export function renderFittingHtml(snap: SimStateSnapshot, picked: PartPlace, hasMarket: boolean): string {
   const ship = flownShip(snap.player);
   const places = placesOf(ship);
-  // Another ship may have fewer places than the one the slot was picked on.
-  const at = places.find((x) => x.slot === picked.slot && x.index === picked.index) ?? places[0];
+  const at = resolvePlace(ship, picked);
   const tile = (x: PartPlace) => {
     const m = MODULES[partAt(ship, x)];
-    const on = x === at;
+    const on = x.slot === at.slot && x.index === at.index;
     return `
       <button type="button" class="vw-slot-tile ${on ? 'active' : ''} ${m ? '' : 'empty'}" data-place="${x.slot}" data-place-index="${x.index}" aria-pressed="${on}">
         <span class="vw-mono-dim">${placeName(x)}</span>
@@ -142,7 +151,8 @@ export function bindFittingEvents(
 export function renderHangarHtml(snap: SimStateSnapshot): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
-  const own = p.ships.map((ship) => {
+  // A newer server may know ships that this version does not.
+  const own = p.ships.filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const flying = ship.id === p.shipId;
     const hull = flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);

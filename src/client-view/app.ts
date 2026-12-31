@@ -17,6 +17,7 @@ import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
+import { flownShip } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
@@ -73,7 +74,7 @@ import { GraphicsSettings, graphicsSettingsHtml, PLAIN_SHAPES_NOTE } from './gra
 import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
-import { bindFittingEvents, bindHangarEvents, newFittingPlace, renderFittingHtml, renderHangarHtml } from './fitting-ui';
+import { bindFittingEvents, bindHangarEvents, newFittingPlace, renderFittingHtml, renderHangarHtml, resolvePlace } from './fitting-ui';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
 import { landmarkBar, landmarkHtml, landmarkNote } from './landmark-ui';
@@ -3446,7 +3447,8 @@ export class VoidwrightApp {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Fitting parts requires a Trade Exchange Core (MKT) or an Automated Shipyard Bay (SYD) at this station.</p></div>`;
         return;
       }
-      content.innerHTML = renderFittingHtml(snap, this.fittingPlace, docked.hasMarket) + renderTuningHtml(snap);
+      this.fittingPlace = resolvePlace(flownShip(p), this.fittingPlace);
+      content.innerHTML = renderFittingHtml(snap, this.fittingPlace, docked.hasMarket) + renderTuningHtml(snap, docked.hasMarket);
       const act = (cmd: SimCommand) => {
         this.dispatch(cmd);
         this.renderHud(this.transport.getSnapshot(), true);

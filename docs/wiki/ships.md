@@ -113,7 +113,7 @@ You lose them like any other module if you are destroyed outside the Core, cores
 
 ## Tuning
 
-Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
+Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab of a station with a market. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
 
 | Slot | Tuning | Effect | Research |
 |---|---|---|---|
@@ -146,7 +146,8 @@ If your ship is destroyed outside the Core, you lose the hull and its fitted mod
 
 - **Ship value** is that of the goods your hull and fitted modules are [made of](crafting.md), which is less than the shop price. Things nobody can make count at their price, and tier IV modules at their price plus the module they were made from. The **Service** tab shows your ship's value and what your policy would pay.
 - A policy covers the value your ship had when you bought it. After fitting something better, press **Raise Cover** to pay only the difference.
-- A policy pays out **once**. Buy it again after a loss.
+- You have **one policy, not one for each ship**. It pays for the ship you are flying when you lose it, so a cheap ship can use up the cover you bought for an expensive one.
+- A policy pays out **once**. Buy it again after a loss. If the ship had no value, you are paid nothing and keep the policy.
 - Insurance pays **once a day**. If you lose another ship within 24 hours, you get nothing for it and keep the policy.
 - Insurance never covers cargo, tuning or crates.
 - The free Vesper with free modules has no value, so there is nothing to insure.
