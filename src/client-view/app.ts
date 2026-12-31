@@ -1297,6 +1297,7 @@ export class VoidwrightApp {
     const here = call?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
     const haul = haulBar(snap, this.hiddenCalls);
+    const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '';
     let next: typeof this.encounterAction = null;
     let text = '';
     let action = '';
@@ -1343,15 +1344,16 @@ export class VoidwrightApp {
         text = `Distress call · ${target.name} · ${ly.toFixed(0)} LY · hazard ${call.hazard} · ${formatEta(call.secLeft)} left`;
         action = 'Show on map';
       }
-    } else if (haul && !this.combat.active) {
-      ({ text, action } = haul);
-      if (action) next = { kind: 'haul', to: haul.haul, step: haul.step };
     } else if (snap.landmark && !p.dockedStationId && !this.combat.active) {
       const bar = landmarkBar(snap, snap.landmark);
-      text = bar.text + (p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '');
+      text = bar.text + risk;
       action = bar.action;
       if (action) next = { kind: bar.kind, to: snap.landmark };
-    } else if (!p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25) {
+    } else if (haul && !this.combat.active) {
+      text = haul.text + risk;
+      action = haul.action;
+      if (action) next = { kind: 'haul', to: haul.haul, step: haul.step };
+    } else if (risk) {
       text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
     }
     this.encounterAction = next ?? (action && call ? { kind: here ? 'fly' : 'map', to: call } : null);
