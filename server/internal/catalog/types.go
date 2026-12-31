@@ -884,6 +884,7 @@ type OutpostState struct {
 	Roads                 []int                  `json:"roads,omitempty"`
 	Works                 ColonyWorks            `json:"works"`
 	Project               *Project               `json:"project,omitempty"` // the grand project of a city
+	Monument              *Monument              `json:"monument,omitempty"`
 	LiftSec               float64                `json:"-"`                 // since a Space Elevator last took goods up
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
@@ -1206,5 +1207,6 @@ type SimStateSnapshot struct {
 	Board       BountyBoard             `json:"board"`
 	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
 	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays
+	Monuments   []MonumentView          `json:"monuments"`      // of every pilot
 	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
 }
