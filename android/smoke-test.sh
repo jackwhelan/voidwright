@@ -56,6 +56,8 @@ adb logcat -c
 adb install -r "$APK"
 adb shell am start -W -n com.voidwright.app/.MainActivity
 shows "Play offline"
+sleep 3 # the menu can still move while it loads, and a tap on where the button was does nothing
+shows "Play offline"
 adb exec-out screencap -p > "$OUT/start.png"
 tap "Play offline"
 STARTED=$SECONDS

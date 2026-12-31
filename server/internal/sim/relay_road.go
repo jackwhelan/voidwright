@@ -75,8 +75,8 @@ func (w *World) startRelayRoadLocked(ps *PlayerSession, stats catalog.ComputedSh
 	if fuelFrom != "" && fuelFrom != catalog.FuelDeuterium && fuelFrom != catalog.FuelCredits {
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown fuel choice."}
 	}
-	if ps.Expedition != nil {
-		return &CmdError{Code: "CONFLICT", Message: "Bring your rover back aboard before jumping."}
+	if err := w.groundHoldsShipLocked(ps); err != nil {
+		return err
 	}
 	if len(route) > catalog.Rules.Travel.MaxRelayStops {
 		return &CmdError{Code: "INVALID_INPUT", Message: fmt.Sprintf("One trip can pass at most %d relays.", catalog.Rules.Travel.MaxRelayStops)}

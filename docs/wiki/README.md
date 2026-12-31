@@ -22,13 +22,14 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
+| Hiring a crew, packing, camps, caves and Precursor halls | [Expeditions with a crew](crew.md) |
 | Outposts, colonies, morale and the colonies that are already there | [Outposts and colonies](colonies.md) |
 | Building stations and jump relays | [Stations](stations.md) |
 | AI miners, haulers and escorts | [AI fleet](fleet.md) |
-| All 36 projects, and how to get data | [Research](research.md) |
+| All 37 projects, and how to get data | [Research](research.md) |
 | Accounts and deleting them, chat, reporting and blocking, contracts and sharing | [Multiplayer](multiplayer.md) |
 | Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
-| Every choice at a site or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |
+| Every choice at a site or at a camp or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |
 
 Prices and rates on these pages are the base values. Research, hulls, tuning and where you are can change them, and the game always shows the final figure.
 

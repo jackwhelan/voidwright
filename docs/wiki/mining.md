@@ -18,6 +18,7 @@
 | **Chronite** | 1,400 cr | 3 m³ | Hidden, past 35 LY |
 | **Neutronium** | 4,000 cr | 3 m³ | Hidden, past 350 LY |
 | **Precursor Relic** | 580 cr | 3 m³ | Not mined |
+| **Biosample** | 60 cr | 0.5 m³ | Not mined. [Crews](crew.md) bring them back from living things. For now they are only for selling |
 | **Survey Data** | 40 cr | 0.1 m³ | Not mined |
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
 | **Combat Data** | 40 cr | 0.1 m³ | Not mined |
@@ -103,7 +104,7 @@ The list beside the map (**Contacts** on a phone) shows the nearest veins you kn
 
 ## Relics
 
-Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard them, and from [vaults](planets.md#vaults). They are rare on purpose.
+Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard them, from [vaults](planets.md#vaults), and from the [Precursor halls](crew.md#precursor-halls) and ruins that a crew explores. They are rare on purpose.
 
 - **Frontier derelicts** hold 1 relic if they hold any, and about 40% do.
 - **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any. Past the first 82 clusters it is 1%, or 6% in [Ruins regions](travel.md#regions).

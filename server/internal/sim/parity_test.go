@@ -423,7 +423,7 @@ func parityState(w *World, ps *PlayerSession) object {
 	return object{
 		"fuel": ps.Player.Fuel, "spool": spool, "transit": transit, "systemsCharted": ps.StatsTracker.SystemsCharted, "landmark": landmark,
 		"relays": w.relayLinksLocked(ps.ID), "repairedRelays": w.repairedRelaysLocked(),
-		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition,
+		"planetInfo": w.planetInfoLocked(ps, w.ensureSystem(ps.CurrentSystemID)), "expedition": ps.Expedition, "crew": ps.Crew,
 		"planetRecords": ps.PlanetRecords, "vaults": append([]string{}, vaults...),
 		"credits": ps.Player.Credits, "earned": ps.StatsTracker.TotalCreditsEarned, "cargo": ps.Player.Cargo,
 		"ships": ps.Player.Ships, "parts": ps.Player.Parts, "shipId": ps.Player.ShipID,
@@ -676,8 +676,36 @@ func parityTables(seed uint32) object {
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
 		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "town": town, "mineable": mineable, "upgrades": upgrades,
-		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare,
+		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare, "crew": parityCrew(),
 	}
+}
+
+// parityCrew is what the client shows about a trip before the player decides.
+func parityCrew() object {
+	out := object{}
+	for n, roles := range [][]string{{"geologist", "engineer", "medic"}, {"guard", "pilot"}, {"medic"}} {
+		e := &catalog.Expedition{MaxHull: 5, Items: map[string]int{"climbing": n % 2}}
+		for i, role := range roles {
+			e.Crew = append(e.Crew, catalog.CrewMember{ID: i, Role: role, Habit: catalog.Expeditions.Habits[(i+3*n)%len(catalog.Expeditions.Habits)].ID, Skill: 1 + (i+n)%3, Hurt: n == 0 && i == 2})
+		}
+		moves, choices := object{}, object{}
+		for _, t := range catalog.Planets.Terrain {
+			moves[t.ID] = planet.MoveCost(e, t)
+		}
+		for id := range catalog.CrewPlaces {
+			list := []any{}
+			for _, c := range planet.CrewChoices(id) {
+				risk := 0
+				if c.Danger {
+					risk = max(1, int(math.Round(float64((100-planet.Odds(e, c))*planet.HurtOdds(e))/100)))
+				}
+				list = append(list, []int{planet.Odds(e, c), risk, planet.ChoiceCost(e, c)})
+			}
+			choices[id] = list
+		}
+		out[strings.Join(roles, " ")] = object{"moves": moves, "choices": choices}
+	}
+	return out
 }
 
 func parityLandmarks(seed uint32) object {
