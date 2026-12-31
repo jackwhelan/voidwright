@@ -283,12 +283,15 @@ export class PlanetScreen {
         break;
       case 'town':
         if (v && op?.hex !== undefined) this.goTo(op.hex, v.width, Math.max(24, this.cam.size));
+        this.selected = this.moving = -1;
+        this.el('planet-panel').scrollTop = 0;
         break;
       case 'map':
         if (v) this.fit(v.width, v.height);
         break;
       case 'build':
         if (op) this.dispatch(a === 'road' ? { type: 'BUILD_ROAD', outpostId: op.id, hex: this.selected } : { type: 'PLACE_BUILDING', outpostId: op.id, kind: a, hex: this.selected });
+        this.el('planet-panel').scrollTop = 0; // the list of buildings gives way to what was built
         break;
       case 'upgrade':
         if (op) this.dispatch({ type: 'UPGRADE_BUILDING', outpostId: op.id, hex: this.selected });
@@ -385,6 +388,11 @@ export class PlanetScreen {
     this.confirmRemove = -1;
     if (v.regionOf) this.region = v.regionOf.charCodeAt(hex) - 97;
     this.update(snap);
+    // On a phone the card for what was tapped would often be out of sight.
+    const panel = this.el('planet-panel');
+    const card = panel.querySelector('.vw-planet-chosen')?.getBoundingClientRect();
+    const seen = panel.getBoundingClientRect();
+    if (card && (card.top < seen.top || card.bottom > seen.bottom)) panel.scrollTop += card.top - seen.top - 12;
   }
 
   // ---- Side panel
@@ -400,7 +408,7 @@ export class PlanetScreen {
     const founds = op && op.hex === undefined;
     if (e) return this.roverHtml(v, e) + (founds && !this.whyNoColony(snap, op) ? '<p class="vw-muted-note">Once the rover is back, choose a spot for your colony on ground it has seen.</p>' : '') + this.hexHtml(snap, planet, v, op, e) + news;
     const chosen = this.hexHtml(snap, planet, v, op, null);
-    if (op?.hex !== undefined) return this.townHtml(snap, op) + chosen + news + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
+    if (op?.hex !== undefined) return chosen + news + this.townHtml(snap, op) + this.surveyHtml(snap, planet, v) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
     if (founds) return this.foundingHtml(snap, planet, v, op) + chosen + news + (v.known[0] === '0' && !this.whyNoColony(snap, op) ? '' : this.surveyHtml(snap, planet, v)) + describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + LEGEND;
     return describePlanet(snap, planet.id) + this.tradeHtml(snap, planet) + this.surveyHtml(snap, planet, v) + chosen + news + LEGEND;
   }
@@ -488,7 +496,7 @@ export class PlanetScreen {
         <div><div class="vw-kv-label">MORALE</div>${Math.floor(op.morale)}</div>
       </div>
       <div class="vw-mono-dim">${digs.length ? `Mines dig up to ${digs.join(', ')} an hour.` : 'Build a Mine on a deposit to dig ore.'}${homes}${at < 60 ? ' Too few people for all the work.' : ''}</div>
-      ${op.systemId === snap.currentSystemId ? '' : '<div class="vw-mono-dim">Fly here to build.</div>'}
+      ${op.systemId === snap.currentSystemId ? '<div class="vw-mono-dim">Tap free ground to build. Tap a building to upgrade, move or remove it, or a road to remove it.</div>' : '<div class="vw-mono-dim">Fly here to build.</div>'}
       ${this.needsHtml(snap, op)}
       <div class="vw-mono-dim">Set up deliveries in Empire, under Outposts.</div>
       ${grow}
@@ -548,15 +556,15 @@ export class PlanetScreen {
     if (hex === op.hex) return `<div class="vw-mono-dim">The Hub, where the colony began. It makes ${BUILDINGS_BY_ID.hub.power[0]} power and houses ${BUILDINGS_BY_ID.hub.homes![0]}.</div>`;
     const stuck = tryTown(op, v, buildings.filter((o) => o.hex !== hex), roads.filter((h) => h !== hex));
     const remove = (label: string) => btn('remove', this.confirmRemove === hex ? 'Really remove?' : label, this.confirmRemove === hex ? 'danger' : 'ghost', Boolean(stuck));
-    const stays = stuck ? `<div class="vw-mono-dim">Can't be removed now: ${stuck}.</div>` : '';
-    if (op.roads?.includes(hex)) return `<div class="vw-mono-dim">A road. It joins buildings to the Hub.</div><div class="vw-btn-row">${remove('Remove')}</div>${stays}`;
+    const stays = stuck ? `<div class="vw-mono-dim text-danger">Can't be removed now: without it, ${stuck}.</div>` : '';
+    if (op.roads?.includes(hex)) return `<div class="vw-mono-dim">A road. It joins buildings to the Hub.</div><div class="vw-btn-row">${remove('Remove road')}</div>${stays}`;
     if (b) {
       const def = BUILDINGS_BY_ID[b.kind];
       if (!def) return '';
       const up = b.level < MAX_LEVEL ? getBuildingCost(def, b.level + 1, op.buildPercent, costMult) : null;
       const vent = Boolean(v.features[hex]?.vent);
       const power = up ? getPower(def, b.level + 1, vent) - getPower(def, b.level, vent) : 0;
-      return `<div><strong>${escapeHtml(def.name)}</strong> level ${b.level}</div><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, b.level)}</div>
+      return `<div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, b.level)}</div>
         ${up ? `<div class="vw-mono-dim">Level ${b.level + 1}: ${does(def, b.level + 1)}</div>` : ''}${up && spare + power < 0 ? '<div class="vw-mono-dim text-danger">Not enough power for the next level.</div>' : ''}
         <div class="vw-btn-row">${up ? btn('upgrade', `Upgrade (${price(up.credits, up.goods)})`, 'accent', spare + power < 0 || !affordable(snap, op, up.credits, up.goods)) : ''}
         ${btn('move', `Move (${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}${remove(`Remove (+${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}</div>${stays}`;
@@ -664,7 +672,11 @@ export class PlanetScreen {
       const town = op?.hex !== undefined && op.works ? this.buildHtml(snap, v, op, hex) : '';
       body = town || `<div class="vw-btn-row">${buttons}</div>${this.settleHtml(snap, planet, v, op, hex)}`;
     }
-    return `<div class="vw-card"><div class="vw-card-title">${escapeHtml(t.name)}${'buildable' in t ? ` <span class="vw-mono-dim">${t.cost} power to cross</span>` : ''}</div>
+    // What stands there matters more than the ground under it.
+    const own = !e && op ? buildingAt(op, hex) : undefined;
+    const stands = own ? BUILDINGS_BY_ID[own.kind] && `${BUILDINGS_BY_ID[own.kind].name}, level ${own.level}` : !e && op?.roads?.includes(hex) ? 'Road' : !e && op?.hex === hex ? 'Hub' : '';
+    if (stands) notes.unshift(`on ${t.name.toLowerCase()}`);
+    return `<div class="vw-card vw-planet-chosen"><div class="vw-card-title">${stands ? escapeHtml(stands) : escapeHtml(t.name)}${stands ? '' : 'buildable' in t ? ` <span class="vw-mono-dim">${t.cost} power to cross</span>` : ''}</div>
       ${notes.length ? `<div class="vw-mono-dim">${escapeHtml(notes.join(' · '))}</div>` : ''}${body}</div>`;
   }
 
