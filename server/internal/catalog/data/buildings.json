@@ -11,6 +11,7 @@
   ],
   "needsMorale": 30,
   "supplyHours": 50,
+  "delivery": { "freight": 0.1, "freightPer100LY": 0.1, "buysAt": 2, "keeps": [1000, 10000, 100000, 0] },
   "foodShare": 0.25,
   "farmBesideWater": 0.25,
   "farmFertile": 0.5,

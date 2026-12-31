@@ -3,8 +3,8 @@
   "a booster among the spares": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 147152,
-   "earned": 29700,
+   "credits": 147177,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -55,7 +55,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -312,6 +312,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -326,9 +331,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -343,12 +348,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -853,8 +862,8 @@
   "a frigate": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 147152,
-   "earned": 29700,
+   "credits": 147177,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -905,7 +914,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -1162,6 +1171,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -1176,9 +1190,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -1193,12 +1207,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -1725,8 +1743,8 @@
    "cargo": {
     "ferrite": 90
    },
-   "credits": 150042,
-   "earned": 29700,
+   "credits": 150067,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -1777,7 +1795,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -2034,6 +2052,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -2048,9 +2071,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -2065,12 +2088,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -2577,7 +2604,7 @@
     "silicate": 32
    },
    "credits": 54429,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -2628,7 +2655,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -2935,6 +2962,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 33614
@@ -2949,9 +2981,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -2966,12 +2998,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.533402
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.612484,
+     "taxPoolCredits": 11.922744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -3491,8 +3527,8 @@
   "a saved build": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 147152,
-   "earned": 29700,
+   "credits": 147177,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -3543,7 +3579,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -3800,6 +3836,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -3814,9 +3855,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -3831,12 +3872,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -4342,7 +4387,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 174032,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -4393,7 +4438,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -4650,6 +4695,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 7814
@@ -4664,9 +4714,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -4681,12 +4731,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.461736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 6.472484,
+     "taxPoolCredits": 18.802744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -5192,7 +5246,7 @@
     "titanite": 8
    },
    "credits": 50800,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -5243,7 +5297,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -5500,6 +5554,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 31814
@@ -5514,9 +5573,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -5531,12 +5590,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.528402
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.672484,
+     "taxPoolCredits": 12.402744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -6144,8 +6207,8 @@
   "a whole layout bought": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 151892,
-   "earned": 29700,
+   "credits": 151917,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t2",
@@ -6196,7 +6259,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -6453,6 +6516,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -6467,9 +6535,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -6484,12 +6552,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -6986,8 +7058,8 @@
   "a whole layout changed": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 151892,
-   "earned": 29700,
+   "credits": 151917,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -7038,7 +7110,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -7295,6 +7367,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -7309,9 +7386,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -7326,12 +7403,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -7833,7 +7914,7 @@
     "hive_core": 1
    },
    "credits": 35000,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -7884,7 +7965,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -8067,6 +8148,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -8081,9 +8167,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -8098,12 +8184,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -8614,8 +8704,8 @@
    "cargo": {
     "ferrite": 25
    },
-   "credits": 169125,
-   "earned": 29700,
+   "credits": 169150,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -8666,7 +8756,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -8849,6 +8939,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -8863,9 +8958,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -8880,12 +8975,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -9497,7 +9596,7 @@
     "silicate": 32
    },
    "credits": 54054,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -9548,7 +9647,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -9805,6 +9904,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 31814
@@ -9819,9 +9923,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -9836,12 +9940,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.528402
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.672484,
+     "taxPoolCredits": 12.402744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -10367,7 +10475,7 @@
     "relic": 1
    },
    "credits": 2,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -10418,7 +10526,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -10683,6 +10791,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -10697,9 +10810,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -10714,12 +10827,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -11240,7 +11357,7 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 230430,
+   "credits": 229556,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -11303,7 +11420,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.625,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -11312,7 +11429,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1034
+     "totalUnitsMoved": 1046
     },
     {
      "cargo": {},
@@ -11377,22 +11494,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236457,
-     "carbon": 1.047019,
-     "cobalt": 1.210563,
+     "aetherite": 1.236525,
+     "carbon": 1.047214,
+     "cobalt": 1.210689,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047019,
-     "ferrite": 1.047019,
-     "helion3": 1.210563,
+     "deuterium": 1.047214,
+     "ferrite": 1.047214,
+     "helion3": 1.210689,
      "hive_core": 1,
-     "iridium": 1.236457,
+     "iridium": 1.236525,
      "relic": 1.22,
-     "silicate": 1.047019,
-     "thorium": 1.236457,
-     "titanite": 1.180563
+     "silicate": 1.047214,
+     "thorium": 1.236525,
+     "titanite": 1.180689
     }
    },
    "oreMined": 0,
@@ -11414,6 +11531,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 14588
@@ -11428,13 +11550,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.3274
+      "deuterium": 0.599412
      },
-     "morale": 52.8625,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 87.779375,
+     "population": 90.216,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -11444,11 +11566,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.911002
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.023296,
+     "taxPoolCredits": 1.306617,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -11899,7 +12026,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2357,
+     "deuterium": 2369,
      "glass": 2,
      "helion3": 240,
      "plate": 3,
@@ -11912,7 +12039,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 178532,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -11963,7 +12090,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -12220,6 +12347,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 7814
@@ -12234,9 +12366,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -12251,12 +12383,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.461736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 6.472484,
+     "taxPoolCredits": 18.802744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -12754,8 +12890,8 @@
   "armour and thrusters": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 147152,
-   "earned": 29700,
+   "credits": 147177,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -12806,7 +12942,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -13063,6 +13199,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -13077,9 +13218,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -13094,12 +13235,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -14162,8 +14307,8 @@
    "cargo": {
     "ferrite": 25
    },
-   "credits": 163325,
-   "earned": 23900,
+   "credits": 163350,
+   "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -14214,7 +14359,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -14379,6 +14524,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -14393,9 +14543,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -14410,12 +14560,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -14974,7 +15128,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -15139,6 +15293,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 29918
@@ -15153,9 +15312,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.228592
+      "deuterium": 0.926815
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -15170,12 +15329,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 204
+      "deuterium": 253,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.79043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 1.504824,
+     "taxPoolCredits": 11.245329,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -15751,6 +15914,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -16484,7 +16652,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 344087,
+   "credits": 343213,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -16552,6 +16720,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -16564,11 +16737,11 @@
      "mineAccum": {
       "deuterium": 0
      },
-     "morale": 69.775,
+     "morale": 70,
      "nextEventSec": 16488,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 50.527579,
+     "population": 50.528,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -16580,9 +16753,13 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.999162
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -16895,7 +17072,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 145491,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -16946,7 +17123,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -17203,6 +17380,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 7814
@@ -17217,9 +17399,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -17234,12 +17416,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.461736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 6.472484,
+     "taxPoolCredits": 18.802744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -18658,8 +18844,8 @@
     "ferrite": 25,
     "silicate": 24
    },
-   "credits": 163325,
-   "earned": 23900,
+   "credits": 163350,
+   "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -18710,7 +18896,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -18875,6 +19061,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -18889,9 +19080,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -18906,12 +19097,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -19666,7 +19861,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315530,
+   "credits": 314656,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -19790,21 +19985,21 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.235482,
-     "carbon": 1.044235,
+     "aetherite": 1.235483,
+     "carbon": 1.044236,
      "cobalt": 1.208753,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.044235,
-     "ferrite": 1.044235,
+     "deuterium": 1.044236,
+     "ferrite": 1.044236,
      "helion3": 1.208753,
      "hive_core": 1,
-     "iridium": 1.235482,
+     "iridium": 1.235483,
      "relic": 1.22,
-     "silicate": 1.044235,
-     "thorium": 1.235482,
+     "silicate": 1.044236,
+     "thorium": 1.235483,
      "titanite": 1.178753
     }
    },
@@ -19827,6 +20022,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -19837,13 +20037,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.291474
+      "deuterium": 0.316199
      },
-     "morale": 68.725,
+     "morale": 70,
      "nextEventSec": 13688,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 52.978509,
+     "population": 52.992,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -19853,8 +20053,13 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.995137
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -20377,7 +20582,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.375,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -20386,7 +20591,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1070
+     "totalUnitsMoved": 1085
     },
     {
      "cargo": {},
@@ -20469,22 +20674,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236537,
-     "carbon": 1.047249,
-     "cobalt": 1.210712,
+     "aetherite": 1.236617,
+     "carbon": 1.047476,
+     "cobalt": 1.21086,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047249,
-     "ferrite": 1.047249,
-     "helion3": 1.210712,
+     "deuterium": 1.047476,
+     "ferrite": 1.047476,
+     "helion3": 1.21086,
      "hive_core": 1,
-     "iridium": 1.236537,
+     "iridium": 1.236617,
      "relic": 1.22,
-     "silicate": 1.047249,
-     "thorium": 1.236537,
-     "titanite": 1.180712
+     "silicate": 1.047476,
+     "thorium": 1.236617,
+     "titanite": 1.18086
     }
    },
    "oreMined": 0,
@@ -20506,6 +20711,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 10858
@@ -20520,13 +20730,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.21588
+      "deuterium": 0.130479
      },
-     "morale": 51.46375,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 90.647797,
+     "population": 93.4984,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -20537,12 +20747,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 4
+      "deuterium": 4,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.901485
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.113753,
+     "taxPoolCredits": 1.967203,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -21034,7 +21248,7 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2423,
+     "deuterium": 2438,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -21106,19 +21320,21 @@
      "totalUnitsMoved": 1711
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 1
+     },
      "cargoCapacity": 90,
-     "cycleDuration": 8,
-     "cycleProgress": 0.75,
+     "cycleDuration": 10,
+     "cycleProgress": 0.3,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "loading",
+     "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1069
+     "totalUnitsMoved": 1083
     },
     {
      "cargo": {},
@@ -21201,22 +21417,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236522,
-     "carbon": 1.047206,
-     "cobalt": 1.210684,
+     "aetherite": 1.236599,
+     "carbon": 1.047427,
+     "cobalt": 1.210828,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047206,
-     "ferrite": 1.047206,
-     "helion3": 1.210684,
+     "deuterium": 1.047427,
+     "ferrite": 1.047427,
+     "helion3": 1.210828,
      "hive_core": 1,
-     "iridium": 1.236522,
+     "iridium": 1.236599,
      "relic": 1.22,
-     "silicate": 1.047206,
-     "thorium": 1.236522,
-     "titanite": 1.180684
+     "silicate": 1.047427,
+     "thorium": 1.236599,
+     "titanite": 1.180828
     }
    },
    "oreMined": 0,
@@ -21238,6 +21454,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 11558
@@ -21252,13 +21473,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.446774
+      "deuterium": 0.840758
      },
-     "morale": 51.72625,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 90.111961,
+     "population": 92.8824,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -21269,12 +21490,15 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 1
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.903297
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.091725,
+     "taxPoolCredits": 1.832967,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -21762,7 +21986,7 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2422,
+     "deuterium": 2436,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -21777,7 +22001,7 @@
     "deuterium": 27
    },
    "credits": 6846,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -21828,7 +22052,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -22052,6 +22276,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -22066,9 +22295,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -22083,12 +22312,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -22697,7 +22930,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 334705,
+   "credits": 333831,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -22811,6 +23044,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -22823,11 +23061,11 @@
      "mineAccum": {
       "deuterium": 0
      },
-     "morale": 69.5125,
+     "morale": 70,
      "nextEventSec": 15788,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 51.142027,
+     "population": 51.144,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -22839,9 +23077,13 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.998174
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -23359,17 +23601,17 @@
       "deuterium": 1
      },
      "cargoCapacity": 90,
-     "cycleDuration": 10,
-     "cycleProgress": 0.7,
+     "cycleDuration": 3,
+     "cycleProgress": 0.666667,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "transit_back",
+     "state": "unloading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1064
+     "totalUnitsMoved": 1078
     },
     {
      "cargo": {},
@@ -23452,22 +23694,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236513,
-     "carbon": 1.04718,
-     "cobalt": 1.210667,
+     "aetherite": 1.236589,
+     "carbon": 1.047397,
+     "cobalt": 1.210808,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.04718,
-     "ferrite": 1.04718,
-     "helion3": 1.210667,
+     "deuterium": 1.047397,
+     "ferrite": 1.047397,
+     "helion3": 1.210808,
      "hive_core": 1,
-     "iridium": 1.236513,
+     "iridium": 1.236589,
      "relic": 1.22,
-     "silicate": 1.04718,
-     "thorium": 1.236513,
-     "titanite": 1.180667
+     "silicate": 1.047397,
+     "thorium": 1.236589,
+     "titanite": 1.180808
     }
    },
    "oreMined": 0,
@@ -23489,6 +23731,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 11988
@@ -23503,13 +23750,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.139799
+      "deuterium": 0.219704
      },
-     "morale": 51.8875,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 89.782239,
+     "population": 92.504,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -23519,11 +23766,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.904404
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.079337,
+     "taxPoolCredits": 1.752859,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -24009,7 +24261,7 @@
      "helion3": 8
     },
     "core-0": {
-     "deuterium": 2417,
+     "deuterium": 2431,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -24491,19 +24743,21 @@
      "totalUnitsMoved": 1711
     },
     {
-     "cargo": {},
+     "cargo": {
+      "deuterium": 1
+     },
      "cargoCapacity": 90,
-     "cycleDuration": 8,
-     "cycleProgress": 0.375,
+     "cycleDuration": 10,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
      "resourceId": "silicate",
      "role": "hauler",
-     "state": "loading",
+     "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1069
+     "totalUnitsMoved": 1083
     },
     {
      "cargo": {},
@@ -24586,22 +24840,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236522,
-     "carbon": 1.047206,
-     "cobalt": 1.210684,
+     "aetherite": 1.236599,
+     "carbon": 1.047427,
+     "cobalt": 1.210828,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047206,
-     "ferrite": 1.047206,
-     "helion3": 1.210684,
+     "deuterium": 1.047427,
+     "ferrite": 1.047427,
+     "helion3": 1.210828,
      "hive_core": 1,
-     "iridium": 1.236522,
+     "iridium": 1.236599,
      "relic": 1.22,
-     "silicate": 1.047206,
-     "thorium": 1.236522,
-     "titanite": 1.180684
+     "silicate": 1.047427,
+     "thorium": 1.236599,
+     "titanite": 1.180828
     }
    },
    "oreMined": 0,
@@ -24623,6 +24877,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 11561
@@ -24637,13 +24896,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.430656
+      "deuterium": 0.822435
      },
-     "morale": 51.727375,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 90.109663,
+     "population": 92.87976,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -24654,12 +24913,15 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 1
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.903305
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.091635,
+     "taxPoolCredits": 1.832402,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -25147,7 +25409,7 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2422,
+     "deuterium": 2436,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -25225,7 +25487,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.5,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -25234,7 +25496,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1065
+     "totalUnitsMoved": 1079
     },
     {
      "cargo": {},
@@ -25317,22 +25579,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236513,
-     "carbon": 1.047181,
-     "cobalt": 1.210668,
+     "aetherite": 1.23659,
+     "carbon": 1.047399,
+     "cobalt": 1.210809,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047181,
-     "ferrite": 1.047181,
-     "helion3": 1.210668,
+     "deuterium": 1.047399,
+     "ferrite": 1.047399,
+     "helion3": 1.210809,
      "hive_core": 1,
-     "iridium": 1.236513,
+     "iridium": 1.23659,
      "relic": 1.22,
-     "silicate": 1.047181,
-     "thorium": 1.236513,
-     "titanite": 1.180668
+     "silicate": 1.047399,
+     "thorium": 1.23659,
+     "titanite": 1.180809
     }
    },
    "oreMined": 0,
@@ -25354,6 +25616,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 11961
@@ -25368,13 +25635,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.284468
+      "deuterium": 0.383967
      },
-     "morale": 51.877375,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 89.802955,
+     "population": 92.52776,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -25384,11 +25651,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.904335
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.080089,
+     "taxPoolCredits": 1.757836,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -25876,7 +26148,7 @@
      "helion3": 8
     },
     "core-0": {
-     "deuterium": 2418,
+     "deuterium": 2432,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -25891,7 +26163,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315905,
+   "credits": 315031,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -26052,6 +26324,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -26062,13 +26339,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.737248
+      "deuterium": 0.739341
      },
-     "morale": 69.4,
+     "morale": 70,
      "nextEventSec": 15488,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 51.405011,
+     "population": 51.408,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -26078,8 +26355,13 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.997747
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -26546,7 +26828,7 @@
     "thorium": 2
    },
    "credits": 152907,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -26597,7 +26879,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -26854,6 +27136,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 7814
@@ -26868,9 +27155,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -26885,12 +27172,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.461736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 6.472484,
+     "taxPoolCredits": 18.802744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -27536,7 +27827,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -27628,22 +27919,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236627,
-     "carbon": 1.047505,
-     "cobalt": 1.210878,
+     "aetherite": 1.236721,
+     "carbon": 1.047774,
+     "cobalt": 1.211053,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047505,
-     "ferrite": 1.047505,
-     "helion3": 1.210878,
+     "deuterium": 1.047774,
+     "ferrite": 1.047774,
+     "helion3": 1.211053,
      "hive_core": 1,
-     "iridium": 1.236627,
+     "iridium": 1.236721,
      "relic": 1.22,
-     "silicate": 1.047505,
-     "thorium": 1.236627,
-     "titanite": 1.180878
+     "silicate": 1.047774,
+     "thorium": 1.236721,
+     "titanite": 1.181053
     },
     "core-2": {
      "aetherite": 1.22,
@@ -27701,6 +27992,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 6638
@@ -27715,13 +28011,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.28818
+      "deuterium": 0.592111
      },
-     "morale": 49.88125,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 93.853894,
+     "population": 97.212,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -27732,12 +28028,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 4
+      "deuterium": 22,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.890307
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.294167,
+     "taxPoolCredits": 2.876945,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -28239,7 +28539,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 177272,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -28290,7 +28590,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -28547,6 +28847,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 7814
@@ -28561,9 +28866,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -28578,12 +28883,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.461736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 6.472484,
+     "taxPoolCredits": 18.802744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -29101,8 +29410,8 @@
   "insurance pays again": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 152792,
-   "earned": 29700,
+   "credits": 152817,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -29153,7 +29462,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -29410,6 +29719,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -29424,9 +29738,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -29441,12 +29755,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -30260,7 +30578,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.375,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -30269,7 +30587,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1077
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -30352,22 +30670,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.23655,
-     "carbon": 1.047287,
-     "cobalt": 1.210736,
+     "aetherite": 1.236632,
+     "carbon": 1.04752,
+     "cobalt": 1.210888,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047287,
-     "ferrite": 1.047287,
-     "helion3": 1.210736,
+     "deuterium": 1.04752,
+     "ferrite": 1.04752,
+     "helion3": 1.210888,
      "hive_core": 1,
-     "iridium": 1.23655,
+     "iridium": 1.236632,
      "relic": 1.22,
-     "silicate": 1.047287,
-     "thorium": 1.23655,
-     "titanite": 1.180736
+     "silicate": 1.04752,
+     "thorium": 1.236632,
+     "titanite": 1.180888
     },
     "core-2": {
      "aetherite": 1.22,
@@ -30407,6 +30725,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 10238
@@ -30421,13 +30744,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.568189
+      "deuterium": 0.953625
      },
-     "morale": 51.23125,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 91.121439,
+     "population": 94.044,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -30437,11 +30760,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.89987
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.135174,
+     "taxPoolCredits": 2.090059,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -30977,7 +31305,7 @@
      "helion3": 19
     },
     "core-0": {
-     "deuterium": 2430,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -31028,7 +31356,7 @@
     "silicate": 8
    },
    "credits": 58996,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -31079,7 +31407,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.625,
+     "cycleProgress": 0.5,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -31346,6 +31674,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 35714
@@ -31360,9 +31693,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -31377,12 +31710,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.539236
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.542484,
+     "taxPoolCredits": 11.362744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -32220,7 +32557,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 339395,
+   "credits": 338521,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -32316,6 +32653,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -32328,11 +32670,11 @@
      "mineAccum": {
       "deuterium": 0
      },
-     "morale": 69.6625,
+     "morale": 70,
      "nextEventSec": 16188,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 50.791054,
+     "population": 50.792,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -32344,9 +32686,13 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.99874
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -32720,8 +33066,8 @@
   "no saved build": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 147152,
-   "earned": 29700,
+   "credits": 147177,
+   "earned": 29750,
    "equipped": {
     "drive": "drive_t1",
     "mining": "mining_t1",
@@ -32772,7 +33118,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -33029,6 +33375,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "chamber",
       "secLeft": 42950
@@ -33043,9 +33394,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -33060,12 +33411,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.221736
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 8.769593,
+     "taxPoolCredits": 16.10069,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -33575,8 +33930,8 @@
     "ferrite": 25,
     "silicate": 24
    },
-   "credits": 163325,
-   "earned": 23900,
+   "credits": 163350,
+   "earned": 23925,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -33627,7 +33982,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -33792,6 +34147,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -33806,9 +34166,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -33823,12 +34183,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -34991,7 +35355,7 @@
     "relic": 1
    },
    "credits": 2,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -35042,7 +35406,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -35297,6 +35661,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -35311,9 +35680,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -35328,12 +35697,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -36183,7 +36556,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0,
+     "cycleProgress": 0.2,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -36192,7 +36565,7 @@
      "state": "transit_out",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1074
+     "totalUnitsMoved": 1089
     },
     {
      "cargo": {},
@@ -36275,22 +36648,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236538,
-     "carbon": 1.04725,
-     "cobalt": 1.210713,
+     "aetherite": 1.236617,
+     "carbon": 1.047478,
+     "cobalt": 1.210861,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.04725,
-     "ferrite": 1.04725,
-     "helion3": 1.210713,
+     "deuterium": 1.047478,
+     "ferrite": 1.047478,
+     "helion3": 1.210861,
      "hive_core": 1,
-     "iridium": 1.236538,
+     "iridium": 1.236617,
      "relic": 1.22,
-     "silicate": 1.04725,
-     "thorium": 1.236538,
-     "titanite": 1.180713
+     "silicate": 1.047478,
+     "thorium": 1.236617,
+     "titanite": 1.180861
     }
    },
    "oreMined": 0,
@@ -36312,6 +36685,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 10838
@@ -36326,13 +36704,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.323815
+      "deuterium": 0.253459
      },
-     "morale": 51.45625,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 90.663089,
+     "population": 93.516,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -36342,11 +36720,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.901433
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.114416,
+     "taxPoolCredits": 1.971108,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -36832,7 +37215,7 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2427,
+     "deuterium": 2442,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -36892,7 +37275,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0.375,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -36901,7 +37284,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1077
+     "totalUnitsMoved": 1092
     },
     {
      "cargo": {},
@@ -36984,22 +37367,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.23655,
-     "carbon": 1.047287,
-     "cobalt": 1.210736,
+     "aetherite": 1.236632,
+     "carbon": 1.04752,
+     "cobalt": 1.210888,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047287,
-     "ferrite": 1.047287,
-     "helion3": 1.210736,
+     "deuterium": 1.04752,
+     "ferrite": 1.04752,
+     "helion3": 1.210888,
      "hive_core": 1,
-     "iridium": 1.23655,
+     "iridium": 1.236632,
      "relic": 1.22,
-     "silicate": 1.047287,
-     "thorium": 1.23655,
-     "titanite": 1.180736
+     "silicate": 1.04752,
+     "thorium": 1.236632,
+     "titanite": 1.180888
     },
     "core-2": {
      "aetherite": 1.22,
@@ -37039,6 +37422,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 10238
@@ -37053,13 +37441,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.568189
+      "deuterium": 0.953625
      },
-     "morale": 51.23125,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 91.121439,
+     "population": 94.044,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -37069,11 +37457,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.89987
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.135174,
+     "taxPoolCredits": 2.090059,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -37609,7 +38002,7 @@
      "helion3": 19
     },
     "core-0": {
-     "deuterium": 2430,
+     "deuterium": 2445,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -37624,7 +38017,7 @@
     "ferrite": 60
    },
    "credits": 34380,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -37675,7 +38068,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -37892,6 +38285,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -37906,9 +38304,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -37923,12 +38321,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -38416,7 +38818,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -38467,7 +38869,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -38686,6 +39088,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -38700,9 +39107,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -38717,12 +39124,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -39217,7 +39628,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -39268,7 +39679,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -39469,6 +39880,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -39483,9 +39899,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -39500,12 +39916,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -40069,7 +40489,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 33924,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -40120,7 +40540,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -40321,6 +40741,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -40335,9 +40760,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -40352,12 +40777,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -40876,7 +41305,7 @@
     "deuterium": 27
    },
    "credits": 33924,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -40927,7 +41356,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -41128,6 +41557,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -41142,9 +41576,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -41159,12 +41593,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -41722,7 +42160,7 @@
     "deuterium": 27
    },
    "credits": 7686,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -41773,7 +42211,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -41992,6 +42430,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -42006,9 +42449,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -42023,12 +42466,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -42523,7 +42970,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -42574,7 +43021,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -42775,6 +43222,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -42789,9 +43241,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -42806,12 +43258,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -43372,7 +43828,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 34380,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -43423,7 +43879,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -43642,6 +44098,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 36144
@@ -43656,9 +44117,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -43673,12 +44134,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.54043
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.528151,
+     "taxPoolCredits": 11.248078,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -44175,7 +44640,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 325705,
+   "credits": 324831,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -44289,6 +44754,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "eventCount": 1,
      "extractAccumPrimary": 0.81104,
      "extractAccumSecondary": 0.532526,
@@ -44301,11 +44771,11 @@
      "mineAccum": {
       "deuterium": 0
      },
-     "morale": 69.5125,
+     "morale": 70,
      "nextEventSec": 15788,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 51.142027,
+     "population": 51.144,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -44317,9 +44787,13 @@
      "stage": 0,
      "storage": {
       "deuterium": 220,
+      "life_support": 1,
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.998174
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -45777,7 +46251,7 @@
      "cargo": {},
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0,
+     "cycleProgress": 0.2,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -45786,7 +46260,7 @@
      "state": "transit_out",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1074
+     "totalUnitsMoved": 1089
     },
     {
      "cargo": {},
@@ -45869,22 +46343,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236538,
-     "carbon": 1.04725,
-     "cobalt": 1.210713,
+     "aetherite": 1.236617,
+     "carbon": 1.047478,
+     "cobalt": 1.210861,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.04725,
-     "ferrite": 1.04725,
-     "helion3": 1.210713,
+     "deuterium": 1.047478,
+     "ferrite": 1.047478,
+     "helion3": 1.210861,
      "hive_core": 1,
-     "iridium": 1.236538,
+     "iridium": 1.236617,
      "relic": 1.22,
-     "silicate": 1.04725,
-     "thorium": 1.236538,
-     "titanite": 1.180713
+     "silicate": 1.047478,
+     "thorium": 1.236617,
+     "titanite": 1.180861
     }
    },
    "oreMined": 0,
@@ -45906,6 +46380,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 10838
@@ -45920,13 +46399,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.323815
+      "deuterium": 0.253459
      },
-     "morale": 51.45625,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 90.663089,
+     "population": 93.516,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -45936,11 +46415,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.901433
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.114416,
+     "taxPoolCredits": 1.971108,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -46412,7 +46896,7 @@
      "helion3": 11
     },
     "core-0": {
-     "deuterium": 2427,
+     "deuterium": 2442,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -47357,7 +47841,7 @@
    "allowance": 24000,
    "cargo": {},
    "credits": 54054,
-   "earned": 29700,
+   "earned": 29725,
    "equipped": {
     "drive": "drive_t3",
     "mining": "mining_t2",
@@ -47408,7 +47892,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.125,
+     "cycleProgress": 0,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -47665,6 +48149,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "illness",
       "secLeft": 31814
@@ -47679,9 +48168,9 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.002374
+      "deuterium": 0.003861
      },
-     "morale": 40,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
@@ -47696,12 +48185,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 300
+      "deuterium": 298,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.528402
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 5.672484,
+     "taxPoolCredits": 12.402744,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -48296,7 +48789,7 @@
      "state": "loading",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1050
+     "totalUnitsMoved": 1063
     },
     {
      "cargo": {},
@@ -48361,22 +48854,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236487,
-     "carbon": 1.047106,
-     "cobalt": 1.210619,
+     "aetherite": 1.236559,
+     "carbon": 1.047312,
+     "cobalt": 1.210753,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047106,
-     "ferrite": 1.047106,
-     "helion3": 1.210619,
+     "deuterium": 1.047312,
+     "ferrite": 1.047312,
+     "helion3": 1.210753,
      "hive_core": 1,
-     "iridium": 1.236487,
+     "iridium": 1.236559,
      "relic": 1.22,
-     "silicate": 1.047106,
-     "thorium": 1.236487,
-     "titanite": 1.180619
+     "silicate": 1.047312,
+     "thorium": 1.236559,
+     "titanite": 1.180753
     }
    },
    "oreMined": 0,
@@ -48398,6 +48891,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 13188
@@ -48412,13 +48910,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.735532
+      "deuterium": 0.961728
      },
-     "morale": 52.3375,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 88.8598,
+     "population": 91.448,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -48428,11 +48926,16 @@
      "secondaryResource": "silicate",
      "siteGrowth": 100,
      "stage": 0,
-     "storage": {},
+     "storage": {
+      "life_support": 1
+     },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.90747
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.049418,
+     "taxPoolCredits": 1.53877,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -48883,7 +49386,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2403,
+     "deuterium": 2416,
      "glass": 2,
      "helion3": 249,
      "plate": 3,
@@ -48960,7 +49463,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 10,
-     "cycleProgress": 0.3,
+     "cycleProgress": 0.6,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -48969,7 +49472,7 @@
      "state": "transit_back",
      "targetSystemId": "core-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 1039
+     "totalUnitsMoved": 1052
     },
     {
      "cargo": {},
@@ -49034,22 +49537,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236472,
-     "carbon": 1.047063,
-     "cobalt": 1.210591,
+     "aetherite": 1.236542,
+     "carbon": 1.047263,
+     "cobalt": 1.210721,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047063,
-     "ferrite": 1.047063,
-     "helion3": 1.210591,
+     "deuterium": 1.047263,
+     "ferrite": 1.047263,
+     "helion3": 1.210721,
      "hive_core": 1,
-     "iridium": 1.236472,
+     "iridium": 1.236542,
      "relic": 1.22,
-     "silicate": 1.047063,
-     "thorium": 1.236472,
-     "titanite": 1.180591
+     "silicate": 1.047263,
+     "thorium": 1.236542,
+     "titanite": 1.180721
     }
    },
    "oreMined": 0,
@@ -49071,6 +49574,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 13888
@@ -49085,13 +49593,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.022864
+      "deuterium": 0.766392
      },
-     "morale": 52.6,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 88.320159,
+     "population": 90.832,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -49102,12 +49610,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 2
+      "deuterium": 1,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.909242
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.035164,
+     "taxPoolCredits": 1.420322,
      "tier": "colony",
      "works": {
       "data": 0,
@@ -49564,7 +50076,7 @@
    "vaults": [],
    "warehouses": {
     "core-0": {
-     "deuterium": 2373,
+     "deuterium": 2386,
      "glass": 2,
      "helion3": 242,
      "plate": 3,
@@ -49644,7 +50156,7 @@
      },
      "cargoCapacity": 90,
      "cycleDuration": 8,
-     "cycleProgress": 0.875,
+     "cycleProgress": 0.75,
      "homeSystemId": "core-0",
      "id": "ship-4",
      "name": "AI Freighter Hauler #4",
@@ -49736,22 +50248,22 @@
      "titanite": 0.92
     },
     "core-0": {
-     "aetherite": 1.236627,
-     "carbon": 1.047505,
-     "cobalt": 1.210878,
+     "aetherite": 1.236721,
+     "carbon": 1.047774,
+     "cobalt": 1.211053,
      "data": 1,
      "data_combat": 1,
      "data_industrial": 1,
      "data_precursor": 1,
-     "deuterium": 1.047505,
-     "ferrite": 1.047505,
-     "helion3": 1.210878,
+     "deuterium": 1.047774,
+     "ferrite": 1.047774,
+     "helion3": 1.211053,
      "hive_core": 1,
-     "iridium": 1.236627,
+     "iridium": 1.236721,
      "relic": 1.22,
-     "silicate": 1.047505,
-     "thorium": 1.236627,
-     "titanite": 1.180878
+     "silicate": 1.047774,
+     "thorium": 1.236721,
+     "titanite": 1.181053
     },
     "core-2": {
      "aetherite": 1.22,
@@ -49809,6 +50321,11 @@
       }
      ],
      "defenseLevel": 0,
+     "delivery": {
+      "buy": true,
+      "keep": 1000,
+      "own": true
+     },
      "event": {
       "id": "wages",
       "secLeft": 6638
@@ -49823,13 +50340,13 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.28818
+      "deuterium": 0.592111
      },
-     "morale": 49.88125,
+     "morale": 70,
      "nextEventSec": 0,
      "planetId": "core-0-p0",
      "planetName": "Cradle Prime I",
-     "population": 93.853894,
+     "population": 97.212,
      "primaryResource": "deuterium",
      "refineryLevel": 0,
      "richness": 1.18,
@@ -49840,12 +50357,16 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 4
+      "deuterium": 22,
+      "life_support": 1
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 0.890307
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
-     "taxPoolCredits": 0.294167,
+     "taxPoolCredits": 2.876945,
      "tier": "colony",
      "works": {
       "data": 0,

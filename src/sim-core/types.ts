@@ -773,6 +773,7 @@ export interface OutpostState {
   roads?: number[];
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
+  delivery?: { own: boolean; buy: boolean; keep: number };
   morale: number; // 0..100
   boostPercent: number; // a temporary change in output
   boostSec: number;
@@ -1283,6 +1284,7 @@ export type SimCommand =
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
   | { type: 'SELL_TO_COLONY'; planetId: string; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
+  | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }
   | { type: 'ADVANCE_STAGE'; outpostId: string }
