@@ -270,8 +270,8 @@ export class Art {
   }
 
   /** A thing on its own for the menus, or null until it is drawn. */
-  portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4): HTMLCanvasElement | null {
-    return this.get({ key: `portrait|${kind}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: 160, h: 160, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
+  portrait(kind: ObjectKind, color: string, heading: number, tilt: number, reach = 1.4, size = 160): HTMLCanvasElement | null {
+    return this.get({ key: `portrait|${kind}|${size}`, shader: 'object', kind: OBJECT_KINDS.indexOf(kind), w: size, h: size, q: reach, c: hexToRgb(color), v: [-heading, tilt], t: 0 });
   }
 
   /** One hex of a planet's ground, `px` wide. Null until it is drawn. A picture for another zoom stands in for it. */

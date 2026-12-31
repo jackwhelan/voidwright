@@ -1111,41 +1111,154 @@ body {
   gap: 8px;
 }
 
-.vw-slot-tiles {
+.vw-yard-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 6px;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 14px;
 }
-.vw-slot-tile {
-  min-height: 56px;
-  padding: 6px 8px;
+.vw-yard-side {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 3px;
-  text-align: left;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
+  gap: 12px;
+}
+.vw-yard {
+  position: relative;
+  overflow: hidden;
+}
+.vw-yard canvas {
+  position: absolute;
+  left: 50%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.vw-yard-slot {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 18, 0.78);
+  border: 1.5px solid var(--slot-color);
+  border-radius: 8px;
   color: var(--text-primary);
-  font-family: var(--font-sans);
   cursor: pointer;
 }
-.vw-slot-tile.empty {
+.vw-yard-core {
+  --slot-color: #8fa6bf;
+}
+.vw-yard-mount {
+  --slot-color: #e5a445;
+}
+.vw-yard-bay {
+  --slot-color: #6fa8ff;
+}
+.vw-yard-slot.vw-yard-core {
+  border-radius: 50%;
+}
+.vw-yard-slot.empty {
   border-style: dashed;
+  background: rgba(8, 12, 18, 0.55);
+}
+.vw-yard-slot.empty .vw-ico {
+  opacity: 0.6;
+}
+.vw-yard-slot b {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--slot-color);
+}
+.vw-yard-slot em {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font: 700 10px var(--font-mono);
+}
+.vw-yard-slot.trying {
+  background: rgba(76, 201, 192, 0.32);
+}
+.vw-yard-slot.active {
+  box-shadow: 0 0 0 2px var(--text-primary);
+}
+.vw-yard-key {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11px;
   color: var(--text-secondary);
 }
-.vw-slot-tile.active {
-  border-color: #4cc9c0;
-  box-shadow: inset 0 0 0 1px #4cc9c0;
+.vw-yard-key span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border: 1.5px solid var(--slot-color);
+  border-radius: 2px;
 }
-.vw-slot-part {
+.vw-yard-sheet-head {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  line-height: 1.25;
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+.vw-yard-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(460px, 55vh);
+  overflow-y: auto;
+}
+.vw-yard-sheet-body > * {
+  flex-shrink: 0;
+}
+/* A phone held upright: the parts slide in over the ship. Held sideways, they stay beside it. */
+@media (max-width: 900px) and (min-height: 501px) {
+  .vw-yard-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Room to scroll any slot above the parts. */
+  .vw-yard-cols.picked {
+    padding-bottom: 60vh;
+  }
+  .vw-yard-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 14px 0;
+    background: var(--bg-panel-solid);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
+  }
+  .vw-yard-sheet-body {
+    max-height: 34vh;
+    padding-bottom: 14px;
+  }
+}
+@media (max-height: 500px) {
+  .vw-yard-sheet-body {
+    max-height: none;
+    overflow: visible;
+  }
+}
+.vw-stat-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.vw-part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vw-trial {
+  border-color: rgba(76, 201, 192, 0.55);
 }
 
 .vw-market-table {
@@ -1602,7 +1715,7 @@ body {
   }
   .vw-slot-row,
   .vw-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .vw-market-table th:nth-child(2),
   .vw-market-table td:nth-child(2) {

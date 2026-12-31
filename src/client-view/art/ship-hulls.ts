@@ -139,6 +139,19 @@ ${SURFACE.replace('PAINT', () => hull.paint)}`;
 
 export const isShip = (kind: string): kind is ShipKind => kind in SHIPS;
 
+type Spot = [number, number];
+
+/**
+ * Where a pilot's ships carry their parts, seen from above: x to the bow and y to starboard. Mounts and bays go from the
+ * bow to the stern, port side first, and lie where the shapes above have them. The core ones are free to choose.
+ */
+export const PART_SPOTS: Record<Exclude<ShipKind, 'hauler'>, { drive: Spot; shield: Spot; scanner: Spot; mounts: Spot[]; bays: Spot[] }> = {
+  vesper: { drive: [-1.25, 0], shield: [0.06, 0], scanner: [0.9, 0], mounts: [[0.5, 0], [-0.92, 0]], bays: [[-0.3, -0.325], [-0.3, 0.325]] },
+  kestrel: { drive: [-1.12, 0], shield: [0.12, 0], scanner: [0.56, 0], mounts: [[0.56, -0.43], [0.56, 0.43], [-0.28, 0]], bays: [[-0.19, -0.5], [-0.19, 0.5], [-0.6, -0.5], [-0.6, 0.5], [-0.7, 0]] },
+  aegis: { drive: [-1.3, 0], shield: [-0.1, 0], scanner: [0.6, 0], mounts: [[0.17, -0.49], [0.17, 0.49], [-0.93, -0.4], [-0.93, 0.4]], bays: [[-0.25, -0.49], [-0.25, 0.49], [-0.96, 0]] },
+  meridian: { drive: [-1.32, 0], shield: [-0.02, 0], scanner: [0.65, 0], mounts: [[0.98, 0], [-0.92, -0.34], [-0.92, 0.34]], bays: [[0.32, -0.235], [0.32, 0.235], [-0.36, -0.285], [-0.36, 0.285], [-0.98, 0]] },
+};
+
 /** Half of each ship's outline from above, from the bow to the stern. */
 const OUTLINES: Record<ShipKind, [number, number][]> = {
   vesper: [[0.66, 0.06], [1.1, 0.09], [1.1, 0.17], [0.96, 0.27], [0.42, 0.29], [0.06, 0.56], [-0.86, 0.58], [-1.1, 0.4], [-1.25, 0.4]],
@@ -147,6 +160,12 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   meridian: [[1.06, 0.035], [1.36, 0.05], [1.36, 0.09], [1.24, 0.17], [0.66, 0.2], [0.5, 0.29], [0.06, 0.29], [-0.1, 0.4], [-0.7, 0.5], [-1.16, 0.44], [-1.25, 0.39]],
   hauler: [[1.3, 0.16], [1.08, 0.38], [0.76, 0.5], [-0.88, 0.5], [-1.24, 0.4], [-1.33, 0.35]],
 };
+
+/** How far a ship reaches ahead of its middle, and behind it. */
+export function shipLength(kind: ShipKind): [number, number] {
+  const xs = OUTLINES[kind].map(([x]) => x);
+  return [Math.max(...xs), -Math.min(...xs)];
+}
 
 /** Adds a ship's outline to the path, for devices that cannot draw its picture. */
 export function traceShip(ctx: CanvasRenderingContext2D, kind: ShipKind, unit: number): void {
