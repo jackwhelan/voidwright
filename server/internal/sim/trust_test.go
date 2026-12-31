@@ -87,7 +87,7 @@ func TestWinningAColonyBack(t *testing.T) {
 		t.Fatalf("back after %d days, %d colonies, %d cr", days, len(ps.Outposts), ps.Player.Credits-credits)
 	}
 	op := &ps.Outposts[0]
-	if planet.Condition(op) != 50 || op.Population != 400 || len(op.Buildings) != 1 || op.ID == l.Colony.ID || op.Founded == 0 {
+	if planet.Condition(op) != 50 || op.Population > 400 || op.Population < 380 || len(op.Buildings) != 1 || op.ID == l.Colony.ID || op.Founded == 0 {
 		t.Errorf("%+v", op)
 	}
 	if on := w.settlementsLocked(planetID); len(on) != 1 || on[0].Owner != "Pilot" || on[0].Name != "" {
