@@ -519,7 +519,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		ps.Player.Credits -= cost
 		ps.Player.Hull = stats.MaxHull
 		w.recordLedger(context.Background(), "repair", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
-	case "BUY_MODULE", "EQUIP_MODULE", "FIT_PART", "FIT_LAYOUT", "BUY_HULL", "EQUIP_HULL", "BOARD_SHIP":
+	case "BUY_MODULE", "EQUIP_MODULE", "FIT_PART", "FIT_LAYOUT", "BUY_HULL", "EQUIP_HULL", "BOARD_SHIP", "SAVE_BUILD", "DELETE_BUILD":
 		if err := w.dispatchFittingLocked(ps, inst, head.Type, raw); err != nil {
 			return err
 		}

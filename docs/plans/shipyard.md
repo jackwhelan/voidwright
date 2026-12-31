@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Steps 1 to 3 are built, and step 4 except wards**; the rest is not. This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Everything here is built except wards.** This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -101,14 +101,14 @@ Today a pilot has one `hullId`, a list of `ownedHulls`, one set of `equipped` mo
 
 - `ships`: a list of `{ id, chassis, core, mounts, bays, tuning, hull }`. The position in `mounts` and `bays` is the place on the hull. `shipId` says which one is flown.
 - `parts`: how many of each part lie spare.
-- `builds`: saved layouts.
+- `builds`: saved layouts, by chassis and name.
 - `ships.json` gains `mounts` and `bays` for each hull, with their positions, and a list of bay parts.
 
 | Command | Does |
 |---|---|
 | `FIT_PART { shipId, slot, index, partId }` | Fits a spare part, or empties the slot with `null` |
 | `BOARD_SHIP { shipId, bringParts }` | Replaces `EQUIP_HULL` |
-| `SAVE_BUILD { shipId, name }`, `APPLY_BUILD { buildId }` | Saved layouts |
+| `SAVE_BUILD { name, chassis, … }`, `DELETE_BUILD { chassis, name }` | Saved layouts. `FIT_LAYOUT` fits one. |
 
 `EQUIP_MODULE` and `EQUIP_HULL` keep working until the new screen is out, so older phone apps are not locked out. `UNPACK_GEAR` and `BUY_MODULE` stop refusing parts you already own.
 
@@ -147,7 +147,7 @@ Each step can be released alone.
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
 | **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, without wards). c. The Freighter (built). d. Balancing (built). | 2, 3, and production step 4 for wards | The checks below |
-| **5. Saved builds** | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
+| **5. Saved builds** (built) | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
 | Check for step 4 | Target |
 |---|---|
@@ -303,3 +303,16 @@ A server update with 40 pilots and 20 drones in one system takes the same time w
 `TestEveryJobHasItsOwnBestChassis` tries every mix of tier II bay parts. The Aegis fights best, the Kestrel mines fastest, the Freighter carries most (440 m³) and the Meridian jumps and scans furthest. A Freighter full of fuel tanks flies further on one filling than a Meridian, but its short jumps can't cross the gaps.
 
 **Effect on the economy:** something more to build, for 14,852 cr of ore and 14,000 cr of research. The exchange limits what it buys, whatever the hold, so the Freighter earns nothing extra by itself. The simulator's pilots do not use one.
+
+## Step 5 in detail
+
+**Built, 31 December 2026**, in the Fitting tab. [The wiki](../wiki/ships.md#saved-builds) says how it plays. **Chosen while building it**, all by Claude:
+
+| Point | Choice | Why |
+|---|---|---|
+| Applying a build | Uses `FIT_LAYOUT`, like the layouts that are tried | One path to test, which does all or nothing. So a build can't make or lose a part. |
+| What can be saved | What the tab shows, also parts the pilot does not have | A build is a shopping list too |
+| Parts on other ships | One tap never takes them. **Try It** says which ship loses what first. | A mining ship should not lose its laser unnoticed |
+| Names | Up to 20 characters. Saving under the same name replaces the build. | No separate way to rename or change one |
+| Tuning | Not part of a build | It belongs to a ship and costs ore each time |
+| After an update that changes a chassis | Builds that no longer fit it are dropped when the save is loaded | They could not be fitted |

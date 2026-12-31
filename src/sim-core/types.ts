@@ -604,6 +604,12 @@ export interface Ship {
 /** What is in every place of a ship. */
 export type ShipLayout = Pick<Ship, 'core' | 'mounts' | 'bays'>;
 
+/** A layout for one chassis under a name, unique for that chassis. It holds no parts. */
+export interface Build extends ShipLayout {
+  name: string;
+  chassis: HullId;
+}
+
 /** A core slot by its name, or a numbered mount or bay. */
 export interface PartPlace {
   slot: CoreSlot | 'mount' | 'bay';
@@ -615,6 +621,8 @@ export interface PlayerState {
   ships: Ship[];
   /** Spare modules, by how many. */
   parts: Record<string, number>;
+  /** Missing from servers from before there were builds. */
+  builds?: Build[];
   x: number;
   y: number;
   vx: number;
@@ -1209,6 +1217,9 @@ export type SimCommand =
   | ({ type: 'FIT_PART'; shipId: number; partId: string | null } & PartPlace)
   /** Changes every place of a ship at once, or nothing. With `buy`, parts the pilot does not have are bought. */
   | ({ type: 'FIT_LAYOUT'; shipId: number; buy?: boolean } & ShipLayout)
+  /** Keeps a layout under a name, in place of the build of that name for the same chassis. */
+  | ({ type: 'SAVE_BUILD' } & Build)
+  | { type: 'DELETE_BUILD'; chassis: HullId; name: string }
   | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }

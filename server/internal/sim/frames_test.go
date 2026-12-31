@@ -203,6 +203,11 @@ func (c *frameClient) check(t *testing.T, w *World) {
 				t.Fatalf("%s.%s: client has %v, want %v", group, field, got, v)
 			}
 		}
+		for field, got := range c.tree[group].(map[string]any) {
+			if _, ok := fields[field]; !ok && got != nil && field != "peers" {
+				t.Fatalf("%s.%s: client still has %v", group, field, got)
+			}
+		}
 	}
 	if len(c.peers) != len(peers)+1 && snap.Player.JumpTransit == nil {
 		t.Fatalf("client sees %d ships and itself, want %d", len(c.peers)-1, len(peers))
@@ -272,6 +277,9 @@ func TestFramesRebuildTheSnapshot(t *testing.T) {
 			do(2, `{"type":"DOCK","targetId":"station-cradle-exchange"}`)
 			do(3, `{"type":"MINE","targetId":"core-0-ast0"}`)
 			do(4, `{"type":"SCAN_DEEP_SPACE"}`)
+			do(4, `{"type":"SAVE_BUILD","name":"A","chassis":"vesper","mounts":["",""],"bays":["",""]}`)
+		case 200:
+			do(4, `{"type":"DELETE_BUILD","name":"A","chassis":"vesper"}`)
 		case 300:
 			w.players["pilot-5"].Charted["core-1"] = true
 			do(5, `{"type":"JUMP_SYSTEM","targetSystemId":"core-1"}`)

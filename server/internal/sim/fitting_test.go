@@ -3,6 +3,7 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"reflect"
 	"slices"
@@ -460,4 +461,65 @@ func TestEveryJobHasItsOwnBestChassis(t *testing.T) {
 		}
 	}
 	t.Log(best)
+}
+
+// Saving, fitting and deleting builds never makes or loses a part.
+func TestSavedBuilds(t *testing.T) {
+	w, ps := docked(t)
+	p := &ps.Player
+	do(t, w, "worker", `{"type":"FIT_LAYOUT","shipId":1,"mounts":["mining_t2","weapon_t2"],"bays":["tank_t2","hold_t1"],"buy":true}`)
+	parts := func() map[string]int {
+		n := maps.Clone(p.Parts)
+		for _, s := range p.Ships {
+			for _, id := range s.Fitted() {
+				n[id]++
+			}
+		}
+		maps.DeleteFunc(n, func(_ string, v int) bool { return v == 0 })
+		return n
+	}
+	had := parts()
+	do(t, w, "worker", `{"type":"SAVE_BUILD","name":"  Rock   work ","chassis":"vesper","mounts":["mining_t2",""],"bays":["hold_t1",""]}`)
+	do(t, w, "worker", `{"type":"SAVE_BUILD","name":"Fight","chassis":"vesper","mounts":["weapon_t2","weapon_t3"],"bays":["",""]}`) // one part is only wished for
+	do(t, w, "worker", `{"type":"SAVE_BUILD","name":"Fight","chassis":"kestrel","mounts":["weapon_t2","",""],"bays":["","","","",""]}`)
+	do(t, w, "worker", `{"type":"SAVE_BUILD","name":"Third","chassis":"vesper","mounts":["",""],"bays":["",""]}`)
+	do(t, w, "worker", `{"type":"SAVE_BUILD","name":"Third","chassis":"vesper","mounts":["","mining_t2"],"bays":["",""]}`) // replaces it
+	if len(p.Builds) != 4 || p.Builds[0].Name != "Rock work" || p.Builds[3].Mounts[1] != "mining_t2" {
+		t.Fatalf("builds are %+v", p.Builds)
+	}
+	before, _ := json.Marshal(p)
+	for _, cmd := range []string{
+		`{"type":"SAVE_BUILD","name":"Fourth","chassis":"vesper","mounts":["",""],"bays":["",""]}`,
+		`{"type":"SAVE_BUILD","name":" ","chassis":"vesper","mounts":["",""],"bays":["",""]}`,
+		`{"type":"SAVE_BUILD","name":"123456789012345678901","chassis":"kestrel","mounts":["","",""],"bays":["","","","",""]}`,
+		`{"type":"SAVE_BUILD","name":"A","chassis":"nothing","mounts":[],"bays":[]}`,
+		`{"type":"SAVE_BUILD","name":"A","chassis":"aegis","mounts":["",""],"bays":["",""]}`,
+		`{"type":"SAVE_BUILD","name":"Third","chassis":"vesper","mounts":["tank_t2",""],"bays":["",""]}`,
+		`{"type":"SAVE_BUILD","name":"Third","chassis":"vesper","mounts":["nonsense",""],"bays":["",""]}`,
+		`{"type":"DELETE_BUILD","name":"Rock work","chassis":"kestrel"}`,
+		`{"type":"FIT_LAYOUT","shipId":1,"mounts":["weapon_t2","weapon_t3"],"bays":["",""]}`,
+	} {
+		refuse(t, w, "worker", cmd)
+		if after, _ := json.Marshal(p); string(after) != string(before) {
+			t.Fatalf("%s changed something", cmd)
+		}
+	}
+	for _, b := range []catalog.Build{p.Builds[0], p.Builds[3]} {
+		cmd, _ := json.Marshal(map[string]any{"type": "FIT_LAYOUT", "shipId": 1, "core": b.Core, "mounts": b.Mounts, "bays": b.Bays})
+		do(t, w, "worker", string(cmd))
+		if s := p.Flown(); !slices.Equal(s.Mounts, b.Mounts) || !slices.Equal(s.Bays, b.Bays) {
+			t.Fatalf("the ship is %+v, not %+v", s, b)
+		}
+	}
+	do(t, w, "worker", `{"type":"DELETE_BUILD","name":"Third","chassis":"vesper"}`)
+	if now := parts(); len(p.Builds) != 3 || !maps.Equal(now, had) {
+		t.Fatalf("%d builds, and parts went from %v to %v", len(p.Builds), had, now)
+	}
+
+	// A build that no longer goes with its chassis is dropped when the save is loaded.
+	p.Builds = append(p.Builds, catalog.Build{Name: "Old", Chassis: "vesper", Mounts: []string{""}, Bays: []string{"", ""}})
+	loadShips(p)
+	if len(p.Builds) != 3 {
+		t.Fatalf("builds after loading are %+v", p.Builds)
+	}
 }

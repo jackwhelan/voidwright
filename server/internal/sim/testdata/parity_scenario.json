@@ -507,6 +507,11 @@
     {"do": "command", "command": {"type": "BOARD_SHIP", "shipId": 1}},
     {"do": "setCargo", "cargo": {"packed_booster_t3": 1}},
     {"do": "command", "command": {"type": "UNPACK_GEAR", "resourceId": "packed_booster_t3"}},
-    {"do": "check", "name": "a booster among the spares"}
+    {"do": "check", "name": "a booster among the spares"},
+    {"do": "command", "command": {"type": "SAVE_BUILD", "name": "Hauler", "chassis": "vesper", "mounts": ["lance_t1", ""], "bays": ["armour_t2", "hold_t2"]}},
+    {"do": "command", "command": {"type": "SAVE_BUILD", "name": "Hauler", "chassis": "vesper", "mounts": ["tank_t2", ""], "bays": ["", ""]}, "refused": true},
+    {"do": "check", "name": "a saved build"},
+    {"do": "command", "command": {"type": "DELETE_BUILD", "name": "Hauler", "chassis": "vesper"}},
+    {"do": "check", "name": "no saved build"}
   ]
 }
