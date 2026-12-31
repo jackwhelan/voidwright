@@ -111,7 +111,7 @@ Decided: only rare worlds have one, about 1 planet in 12. Three designs for each
 
 ## Small steps
 
-**Step 3:** terrain pictures, blending, day and night, weather, quality levels, on today's maps.
+**Step 3 (built):** terrain pictures, blending, day and night, weather, quality levels, on today's maps.
 
 **Step 4**
 

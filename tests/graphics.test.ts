@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
 import { damageLevel, idNumber, lightDrift, QUALITY } from '../src/client-view/art/art';
+import { darkness, DAY_MS, GROUND_LAYERS, GROUND_WORLDS, isUnexplored, weatherOn } from '../src/client-view/art/ground';
 import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
 import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
+import { EXPLORED, KNOW_TERRAIN } from '../src/sim-core/expedition';
 import { HULLS, MODULE_LIST, RESOURCE_LIST } from '../src/sim-core/catalog';
 import { GRID_TILE_LIST } from '../src/sim-core/phase1-catalog';
 import { DRONE_TYPES } from '../src/sim-core/drones';
@@ -68,6 +70,29 @@ describe('planet light', () => {
     expect(lightDrift(star(0), star(90))).toBeCloseTo(-Math.PI / 2);
     expect(lightDrift(star(170), star(-170))).toBeCloseTo(-Math.PI / 9);
     expect(Math.abs(lightDrift(star(0), star(180)))).toBeCloseTo(Math.PI);
+  });
+});
+
+describe('ground', () => {
+  it('has a look for every terrain and world', () => {
+    expect([...GROUND_LAYERS].sort()).toEqual(planets.terrain.map((t: { id: string }) => t.id).sort());
+    expect(GROUND_WORLDS).toEqual(PLANET_KINDS);
+    expect(shaderSource('land', planets.terrain.length - 1)).toContain('#define K 10\n');
+  });
+  it('has one day and one night on each turn, except where the sun stands still', () => {
+    expect([darkness(0, 0, 'Garden World'), darkness(0.5, 0, 'Garden World')]).toEqual([0, 1]);
+    expect([darkness(0, DAY_MS / 2, 'Garden World'), darkness(0.5, DAY_MS / 2, 'Garden World')]).toEqual([1, 0]);
+    expect(darkness(0.3, 123, 'Garden World')).toBeCloseTo(darkness(1.3, 123 + DAY_MS, 'Garden World'));
+    expect(darkness(0.75, 0, 'Tidal Arid')).toBe(darkness(0.75, DAY_MS / 2, 'Tidal Arid'));
+  });
+  it('has weather only where there is air', () => {
+    for (const w of planets.worlds as { name: string }[]) expect(weatherOn(w.name, 'none'), w.name).toBeNull();
+    expect(weatherOn('Garden World', 'breathable')).toBe('rain');
+    expect(weatherOn('Cryo-Crust', 'thin')).toBe('snow');
+  });
+  it('tells scanned ground from ground a rover saw', () => {
+    const known = String.fromCharCode(48, 48 + KNOW_TERRAIN, 48 + (KNOW_TERRAIN | EXPLORED));
+    expect([0, 1, 2].map((hex) => isUnexplored(known, hex))).toEqual([false, true, false]);
   });
 });
 
