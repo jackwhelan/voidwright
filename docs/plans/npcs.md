@@ -1,6 +1,6 @@
 # Plan: NPC colonies and relays
 
-[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, and the [relays](#npc-relays) of step 4 are built.** Numbers are proposals, except where marked as decided.
+[Back to colonisation](colonisation.md). Steps 2, 4 and 6 of phase 6. **Step 2, taking over stations, the [relays](#npc-relays) of step 4 and the [first part of the colonies](#npc-colonies) are built.** Numbers are proposals, except where marked as decided.
 
 ## Goals
 
@@ -96,6 +96,16 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 - What NPCs sell takes credits out of the game. Selling at 200% keeps players the better source.
 - Medicine and luxuries are never sold by NPCs, so those must come from players.
 - They earn no wages, do no research, and don't count towards anyone's number of colonies. No market order can be placed in their name, so they cannot be used to pass goods between accounts.
+
+**As built so far:** the colonies stand on the ground, with buildings, borders, lights, names and protection. Nothing trades with them and they never change, so nothing about them is saved. The seed ranks the systems of each zone and takes the first of them, one colony to a system, on its most comfortable planet with room. The town is laid out by the rules players build by, when the first pilot comes near, in up to 16 ms. Claude's choices:
+
+- **Core has 3, not 4**, as Cradle Prime itself is left free for players.
+- **The Free Settlers run those in the Deep Void**, as the Deepway Company is about relays.
+- **Wards are left out**, as they are not in the game yet. A Storm Shield of level 3 is the most.
+- **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
+- In a world that was already played, one keeps 6 hexes from every colony there, or takes the next best place.
+
+Left: buying and selling with the daily limit, growth and neglect, weekly deliveries, signs on the map, and the colonies of deleted players.
 
 ## NPC relays
 

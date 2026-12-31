@@ -365,6 +365,10 @@ type PlanetInfo struct {
 type TownLights struct {
 	Hex   int `json:"hex"`
 	Stage int `json:"stage"`
+	// Only of colonies that no player owns.
+	Name   string `json:"name,omitempty"`
+	Owner  string `json:"owner,omitempty"`
+	People int    `json:"people,omitempty"`
 }
 
 type Deposit struct {
@@ -383,6 +387,7 @@ type SurfaceFeature struct {
 type SurfaceSettlement struct {
 	Hex       int        `json:"hex"`
 	Owner     string     `json:"owner"`
+	Name      string     `json:"name,omitempty"` // of a colony that no player owns
 	Stage     int        `json:"stage"`
 	Buildings []Building `json:"buildings,omitempty"`
 	Roads     []int      `json:"roads,omitempty"`

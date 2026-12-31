@@ -94,14 +94,16 @@ func (w *World) zonesLocked() (zones [6][]catalog.StarSystemDef) {
 	return zones
 }
 
-// PlaceNPCs builds the relays that NPCs run. The map's seed decides where, so they are the same for
+// PlaceNPCs builds the relays that NPCs run, and decides where they have colonies. The map's seed decides where, so they are the same for
 // everyone and each time the world is opened, and nothing about them is saved.
 func (w *World) PlaceNPCs() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	draw := func(id string) uint32 { return prng.HashString(fmt.Sprintf("%d:%s:npc-relay", w.worldSeed, id)) }
+	zones := w.zonesLocked()
+	w.chooseColoniesLocked(zones)
 	names := map[string]bool{}
-	for zone, stars := range w.zonesLocked() {
+	for zone, stars := range zones {
 		// A dead relay that players can repair would lose its worth beside a working one.
 		stars = slices.DeleteFunc(stars, func(s catalog.StarSystemDef) bool { return w.landmarks.Sites[s.ID] != "" })
 		slices.SortFunc(stars, func(a, b catalog.StarSystemDef) int {

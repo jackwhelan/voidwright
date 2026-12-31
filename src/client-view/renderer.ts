@@ -626,6 +626,8 @@ export class TacticalRenderer {
           cam.sysZoom,
         );
       }
+      const neighbour = !op && towns?.find((t) => t.name);
+      if (neighbour) this.drawLabel(x, y - r - 13 / cam.sysZoom, neighbour.name!.toUpperCase(), 'rgba(255, 213, 138, 0.8)', cam.sysZoom);
       if (selected) this.drawSelectionBrackets(x, y, r + 10, '#4cc9c0', cam.sysZoom);
       this.drawLabel(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
     }

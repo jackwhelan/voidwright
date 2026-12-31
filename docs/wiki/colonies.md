@@ -117,6 +117,24 @@ Press **Become a Settlement** or **Become a Town** once the colony is full for i
 
 **Neighbours:** land between two colonies belongs to the one whose Hub is nearer. If both are as near, it goes to whoever builds there first.
 
+## Colonies that are already there
+
+About 130 colonies are run by the game, not by a player. Look for a name above a planet, and lights on its dark side. Select the planet to see how many people live there and who runs the place.
+
+| Where | How many | Run by | What they are |
+|---|---|---|---|
+| Core | 3 | Cradle Authority | Towns |
+| Frontier | 5 | Cradle Authority | Towns and Settlements |
+| Deep Void near the Core | 9 | Free Settlers | Towns and Settlements |
+| Further into the Deep Void | About 40 | Free Settlers | Settlements |
+| Outer arms | About 45 | The Far Lanterns | Settlements |
+| Far reaches | About 30 | The Far Lanterns | Settlements |
+
+- They follow the same building rules as you. Scan and visit one to see how a working colony is laid out.
+- You can settle on the same planet, at least 6 hexes away. Their land stays theirs.
+- Nothing can attack or destroy them, and they stay the size they are.
+- They don't trade with you.
+
 ## What more colonies cost
 
 You can have as many colonies as you can pay for. Each one costs more than the last:

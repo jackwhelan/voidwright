@@ -1,0 +1,87 @@
+package sim
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+	"github.com/jackwhelan/voidwright/server/internal/prng"
+)
+
+// npcColony is a colony that the map's seed puts in a system. Nothing about it is saved.
+type npcColony struct {
+	owner  catalog.NPCOwner
+	stage  int
+	people int
+}
+
+// chooseColoniesLocked decides which systems have one. The numbers in each zone are fixed, so that
+// every world starts with neighbours.
+func (w *World) chooseColoniesLocked(zones [6][]catalog.StarSystemDef) {
+	w.npcColonies = make(map[string]npcColony)
+	rng := func(id string) *prng.SeededRng {
+		return prng.NewSeededRng(prng.HashString(fmt.Sprintf("%d:%s:npc-colony", w.worldSeed, id)))
+	}
+	for zone, stars := range zones {
+		def := catalog.NPCs.Colonies[zone]
+		draw := make(map[string]int, len(stars))
+		for _, s := range stars {
+			draw[s.ID] = rng(s.ID).Int(0, 1<<30)
+		}
+		stars = slices.Clone(stars)
+		slices.SortFunc(stars, func(a, b catalog.StarSystemDef) int {
+			return cmp.Or(cmp.Compare(draw[a.ID], draw[b.ID]), cmp.Compare(a.ID, b.ID))
+		})
+		owner := catalog.NPCs.Lanterns
+		if zone < 2 {
+			owner = catalog.NPCs.Authority
+		} else if zone < 4 {
+			owner = catalog.NPCs.Settlers
+		}
+		n := int(float64(len(stars))*def.Share + 0.5)
+		towns := int(float64(n)*def.Town + 0.5)
+		for i, s := range stars[:n] {
+			c := npcColony{owner: owner, stage: 1}
+			if i < towns {
+				c.stage = 2
+			}
+			people := catalog.NPCs.ColonyPeople[c.stage]
+			c.people = rng(s.ID+":people").Int(people[0], people[1])
+			w.npcColonies[s.ID] = c
+		}
+	}
+	for _, inst := range w.systems {
+		w.placeColonyLocked(inst)
+	}
+}
+
+// placeColonyLocked builds the NPC colony of a system, if it has one, when the first pilot comes
+// near. The ground is always the same, so it always stands in the same place. Its owner is no player:
+// it is in no list, never steps and is never saved.
+func (w *World) placeColonyLocked(inst *SystemInstance) {
+	star := inst.State.Star
+	c, ok := w.npcColonies[star.ID]
+	if !ok {
+		return
+	}
+	planets := slices.Clone(inst.State.Planets)
+	slices.SortStableFunc(planets, func(a, b catalog.PlanetBody) int {
+		return cmp.Compare(w.planetLocked(b.ID).profile.Habitability, w.planetLocked(a.ID).profile.Habitability)
+	})
+	for _, pl := range planets {
+		d := w.planetLocked(pl.ID)
+		op := catalog.OutpostState{
+			ID: "npc-colony-" + star.ID, PlanetID: pl.ID, PlanetName: pl.Name, SystemID: star.ID, SystemName: star.Name,
+			Tier: catalog.OutpostTierColony, Stage: c.stage, Population: float64(c.people), Morale: catalog.Planets.Colony.StartMorale,
+			Storage: map[catalog.ResourceID]int{},
+		}
+		var others []*catalog.OutpostState
+		w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, o *catalog.OutpostState) { others = append(others, o) })
+		if planet.BuildNPCTown(&op, w.surfaceLocked(d), w.hazardLocked(star.ID), others) {
+			w.settleLocked(pl.ID, &PlayerSession{ID: c.owner.ID, Callsign: c.owner.Name, Outposts: []catalog.OutpostState{op}})
+			return
+		}
+	}
+}
