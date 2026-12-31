@@ -425,6 +425,9 @@ func TestEveryJobHasItsOwnBestChassis(t *testing.T) {
 	best := map[string]score{}
 	kinds := []string{"hold_t2", "armour_t2", "booster_t2", "thrusters_t2", "tank_t2"}
 	for id, hull := range catalog.Hulls {
+		if hull.Length > 60 { // a frigate costs several times as much, and may do more
+			continue
+		}
 		for _, tool := range []string{"weapon_t2", "mining_t2"} {
 			var fill func(bays []string, from int)
 			fill = func(bays []string, from int) {

@@ -155,3 +155,20 @@ func TestMeasuredNests(t *testing.T) {
 		}
 	}
 }
+
+// What a frigate adds over the Aegis before it, for docs/plans/capital-ships.md.
+func TestMeasuredFrigateFights(t *testing.T) {
+	groups := map[string][]string{
+		"4 swarm drones":     {"swarm", "swarm", "swarm", "swarm"},
+		"warden and 2":       {"warden", "marksman", "mender"},
+		"sentinel and wards": {"sentinel", "warden", "mender", "scout", "scout"},
+	}
+	for name, group := range groups {
+		aegis := clearTime(t, catalog.HullAegis, repeat("railgun_t3", 4), 120, group...)
+		halberd := clearTime(t, catalog.HullHalberd, repeat("railgun_t3", 5), 120, group...)
+		t.Logf("%s: Aegis %.1f s, Halberd %.1f s", name, aegis, halberd)
+		if halberd > aegis*1.15 {
+			t.Errorf("%s takes a Halberd %.1f s and an Aegis %.1f s", name, halberd, aegis)
+		}
+	}
+}

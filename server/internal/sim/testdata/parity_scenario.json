@@ -512,6 +512,13 @@
     {"do": "command", "command": {"type": "SAVE_BUILD", "name": "Hauler", "chassis": "vesper", "mounts": ["tank_t2", ""], "bays": ["", ""]}, "refused": true},
     {"do": "check", "name": "a saved build"},
     {"do": "command", "command": {"type": "DELETE_BUILD", "name": "Hauler", "chassis": "vesper"}},
-    {"do": "check", "name": "no saved build"}
+    {"do": "check", "name": "no saved build"},
+    {"do": "setCargo", "cargo": {"packed_halberd": 1}},
+    {"do": "command", "command": {"type": "UNPACK_GEAR", "resourceId": "packed_halberd"}},
+    {"do": "command", "command": {"type": "EQUIP_HULL", "hullId": "halberd"}},
+    {"do": "check", "name": "a frigate"},
+    {"do": "goto", "systemId": "core-3", "stationId": null},
+    {"do": "duel", "name": "a swarm around a frigate", "seconds": 10, "weapon": "missiles_t3", "mounts": ["autocannon_t2", "autocannon_t2", "railgun_t3", "", ""], "drones": [[250, 0], [260, 60], [260, -60], [300, 30]], "group": ["swarm", "swarm", "swarm", "swarm"]},
+    {"do": "duel", "name": "mines and a marksman against a frigate", "seconds": 12, "weapon": "autocannon_t2", "drones": [[220, 0], [330, 60]], "group": ["minelayer", "marksman"]}
   ]
 }

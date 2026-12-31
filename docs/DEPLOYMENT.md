@@ -111,6 +111,7 @@ Every item ID:
 | Aether Lattice | `lattice` |
 | Aetherite Alloy | `aetherite` |
 | Alloy Armour II Crate | `packed_armour_t2` |
+| Auger Crate | `packed_auger` |
 | Bulwark Armour III Crate | `packed_armour_t3` |
 | Carbon | `carbon` |
 | Cargo Rack I Crate | `packed_hold_t1` |
@@ -132,14 +133,17 @@ Every item ID:
 | Grav Thrusters III Crate | `packed_thrusters_t3` |
 | Grav-Null Matrix III Crate | `packed_shield_t3` |
 | Graviton Array II Crate | `packed_scanner_t2` |
+| Halberd Crate | `packed_halberd` |
 | Heavy Frame | `heavy_frame` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
 | Hull Frame | `hull_frame` |
 | Industrial Data | `data_industrial` |
 | Iridium | `iridium` |
+| Keel Section | `keel_section` |
 | Kestrel Crate | `packed_kestrel` |
 | Lattice Booster III Crate | `packed_booster_t3` |
+| Main Reactor | `main_reactor` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Meridian Crate | `packed_meridian` |
 | Optical Glass | `glass` |
@@ -222,7 +226,9 @@ Every item ID:
 | Ships | ID |
 |---|---|
 | Aegis | `aegis` |
+| Auger | `auger` |
 | Freighter | `freighter` |
+| Halberd | `halberd` |
 | Kestrel | `kestrel` |
 | Meridian | `meridian` |
 | Vesper Mk.I | `vesper` |
