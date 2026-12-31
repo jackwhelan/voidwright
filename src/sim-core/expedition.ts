@@ -42,6 +42,7 @@ export interface PlanetInfo {
   traits: string[];
   hiddenTraits: number;
   surveyed: boolean;
+  towns?: { hex: number; stage: number }[]; // whose lights everyone sees from orbit
 }
 export interface SurfaceSettlement {
   hex: number;

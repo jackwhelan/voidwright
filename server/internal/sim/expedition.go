@@ -183,7 +183,13 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
 	out := make(map[string]catalog.PlanetInfo, len(inst.State.Planets))
 	for _, pl := range inst.State.Planets {
-		out[pl.ID] = planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
+		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
+		w.holdingsOnLocked(pl.ID, func(_ *PlayerSession, op *catalog.OutpostState) {
+			if op.Hex != nil {
+				info.Towns = append(info.Towns, catalog.TownLights{Hex: *op.Hex, Stage: op.Stage})
+			}
+		})
+		out[pl.ID] = info
 	}
 	return out
 }

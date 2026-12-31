@@ -348,17 +348,23 @@ type Expedition struct {
 }
 
 type PlanetInfo struct {
-	World        string   `json:"world"`
-	Gravity      int      `json:"gravity"`
-	Temperature  int      `json:"temperature"`
-	Water        int      `json:"water"`
-	Atmosphere   string   `json:"atmosphere"`
-	Radiation    int      `json:"radiation"`
-	Stability    int      `json:"stability"`
-	Habitability int      `json:"habitability"`
-	Traits       []string `json:"traits"`
-	HiddenTraits int      `json:"hiddenTraits"`
-	Surveyed     bool     `json:"surveyed"`
+	World        string       `json:"world"`
+	Gravity      int          `json:"gravity"`
+	Temperature  int          `json:"temperature"`
+	Water        int          `json:"water"`
+	Atmosphere   string       `json:"atmosphere"`
+	Radiation    int          `json:"radiation"`
+	Stability    int          `json:"stability"`
+	Habitability int          `json:"habitability"`
+	Traits       []string     `json:"traits"`
+	HiddenTraits int          `json:"hiddenTraits"`
+	Surveyed     bool         `json:"surveyed"`
+	Towns        []TownLights `json:"towns,omitempty"` // whose lights everyone sees from orbit
+}
+
+type TownLights struct {
+	Hex   int `json:"hex"`
+	Stage int `json:"stage"`
 }
 
 type Deposit struct {

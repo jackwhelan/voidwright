@@ -94,6 +94,14 @@ export function lightDrift(was: [number, number], now: [number, number]): number
 }
 
 /** A steady number from 0 to 1 for an id, the same for every player. */
+/** Where a place on a turning planet is on its disc, with y down and z towards the viewer. It undoes what the planet shader does. */
+export function onDisc(around: number, up: number, turned: number): { x: number; y: number; z: number } {
+  const [px, py, pz] = [Math.cos(up) * Math.cos(around), Math.sin(up), Math.cos(up) * Math.sin(around)];
+  const [ca, sa, ct, st] = [Math.cos(turned), Math.sin(turned), Math.cos(0.32), Math.sin(0.32)];
+  const x = ca * px + sa * pz;
+  return { x: ct * x + st * py, y: st * x - ct * py, z: ca * pz - sa * px };
+}
+
 export function idNumber(id: string, salt = 0): number {
   let h = 2166136261 ^ salt;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
@@ -223,7 +231,7 @@ export class Art {
         key: `planet|${id}|${size}`, shader: 'planet', kind, ring: ringed, w: size, h: size, q: reach,
         c: [idNumber(id, 1) * 10, idNumber(id, 2) * 10, idNumber(id, 3) * 10],
         v,
-        t: (spin ? time * 0.02 : 0) + idNumber(id, 4) * 6,
+        t: this.turned(id, time),
       },
       // Small ones turn too little to see, but the light on them must still follow the star.
       late ? 0.001 : spin && size > 72 ? spin * (size > 384 ? 3 : 1) : 0,
@@ -238,6 +246,43 @@ export class Art {
     ctx.drawImage(picture.canvas, -r * reach, -r * reach, r * reach * 2, r * reach * 2);
     ctx.restore();
     return true;
+  }
+
+  /** How far a planet has turned, in radians. */
+  private turned(id: string, time: number): number {
+    return (this.rule.spinSec ? time * 0.02 : 0) + idNumber(id, 4) * 6;
+  }
+
+  /** The lights of towns on the dark side of a planet, whose star is at 0, 0. `around` and `up` say where on the globe each is, from 0 to 1. */
+  drawTowns(ctx: CanvasRenderingContext2D, id: string, towns: { around: number; up: number; stage: number }[], x: number, y: number, r: number, time: number): void {
+    const away = Math.hypot(x, y) || 1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const town of towns) {
+      const sparks = [1, 4, 9][town.stage] ?? 16;
+      for (let i = 0; i < sparks; i++) {
+        // The first is the Hub, and the rest lie around it.
+        const out = i && 0.05 * Math.sqrt(i);
+        const at = onDisc(town.around * Math.PI * 2 + out * Math.cos(i * 2.4) * 1.4, (town.up - 0.5) * 2.1 + out * Math.sin(i * 2.4), this.turned(id, time));
+        const lit = (at.x * -x) / away * 0.82 + (at.y * -y) / away * 0.82 + at.z * 0.56;
+        const glow = Math.max(0, Math.min(1, (0.4 - lit) / 0.35)) * Math.min(1, at.z * 5);
+        if (glow <= 0) continue;
+        const size = r * (i ? 0.012 : 0.02);
+        ctx.globalAlpha = glow;
+        ctx.fillStyle = '#ffd58a';
+        ctx.beginPath();
+        ctx.arc(x + at.x * r, y + at.y * r, size, 0, Math.PI * 2);
+        ctx.fill();
+        if (i) continue;
+        const wide = r * 0.05 * (1.5 + town.stage);
+        const halo = ctx.createRadialGradient(x + at.x * r, y + at.y * r, 0, x + at.x * r, y + at.y * r, wide);
+        halo.addColorStop(0, 'rgba(255, 190, 100, 0.45)');
+        halo.addColorStop(1, 'rgba(255, 190, 100, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(x + at.x * r - wide, y + at.y * r - wide, wide * 2, wide * 2);
+      }
+    }
+    ctx.restore();
   }
 
   drawSun(ctx: CanvasRenderingContext2D, color: string, r: number, time: number, pxPerWorld: number): boolean {

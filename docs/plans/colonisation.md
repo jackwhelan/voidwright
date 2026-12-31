@@ -125,6 +125,8 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, credit
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, repeat orders, order groups for workers, and 18 events.
 
+**Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports, grand projects and NPC colonies are still to come.
+
 Steps 7 to 10 can move without breaking anything. If production's colony goods are late, step 8's trips can use ore in place of food until they arrive.
 
 ## What other plans must provide

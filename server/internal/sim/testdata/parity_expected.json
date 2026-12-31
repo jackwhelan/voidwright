@@ -500,6 +500,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -1345,6 +1351,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -2205,6 +2217,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -3099,6 +3117,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -3962,6 +3986,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -4799,6 +4829,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -6593,6 +6629,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -7431,6 +7473,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -8197,6 +8245,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -9925,6 +9979,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -11514,6 +11574,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -12326,6 +12392,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -13626,6 +13698,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -14892,6 +14970,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -15274,6 +15358,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -15680,6 +15770,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -16423,6 +16519,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -19016,6 +19118,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -25219,6 +25327,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -26030,6 +26144,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -27710,6 +27830,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -28564,6 +28690,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -30493,6 +30625,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -31358,6 +31496,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -32164,6 +32308,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -39426,6 +39576,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -44977,6 +45133,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -46737,6 +46899,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -47449,6 +47617,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
@@ -48122,6 +48296,12 @@
      "stability": 1,
      "surveyed": true,
      "temperature": -108,
+     "towns": [
+      {
+       "hex": 56,
+       "stage": 0
+      }
+     ],
      "traits": [
       "geothermal",
       "rich_veins"
