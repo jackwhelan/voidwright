@@ -39,7 +39,7 @@ import {
   RESEARCH_TREE,
 } from '../sim-core/phase1-catalog';
 import { formatEta } from '../sim-core/queries';
-import { deliveryPlan, freightShare, getDeliveryCost, KEEPS, needs, staffed, TOWN } from '../sim-core/buildings';
+import { deliveryPlan, freightShare, getDeliveryCost, KEEPS, needs, shortText, staffed, TOWN } from '../sim-core/buildings';
 import { RULES } from '../sim-core/rules';
 import type {
   AutomatedShip,
@@ -171,7 +171,7 @@ function renderDeliveryHtml(op: OutpostState, ly: number, joined: boolean): stri
   const plan = deliveryPlan(op);
   const toggle = (what: string, label: string, on: boolean) =>
     `<button type="button" class="vw-btn vw-btn-xs vw-btn-${on ? 'accent' : 'ghost'}" data-emp-delivery="${escapeHtml(op.id)}" data-what="${what}" aria-pressed="${on}">${label}</button>`;
-  const has = needs(op).map((n) => `${escapeHtml(RESOURCES[n.id].name)} <span class="${n.met ? 'text-success' : 'text-amber'}">${n.met ? '✓' : 'wanted'}</span>`).join(' · ');
+  const has = needs(op).map((n) => `${escapeHtml(RESOURCES[n.id].name)} <span class="${n.met ? 'text-success' : 'text-amber'}">${n.met ? '✓' : shortText(op, n.id)}</span>`).join(' · ');
   const freight = `${Math.round(freightShare(ly) * 100)}% of their value`;
   const cost = Math.round(getDeliveryCost(op, ly));
   const text = !joined ? 'No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies yourself.' : [

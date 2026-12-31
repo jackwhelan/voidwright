@@ -11345,7 +11345,7 @@
   "all researched": {
    "allowance": 24000,
    "cargo": {},
-   "credits": 229556,
+   "credits": 229993,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -15073,6 +15073,9 @@
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 1
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -15463,6 +15466,9 @@
       "silicate": 90
      },
      "storageCapacity": 300,
+     "supplied": {
+      "life_support": 1
+     },
      "systemId": "core-0",
      "systemName": "Cradle Prime",
      "taxPoolCredits": 0,
@@ -15774,7 +15780,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 343213,
+   "credits": 343650,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -18975,7 +18981,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 314656,
+   "credits": 315093,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -22036,7 +22042,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 333831,
+   "credits": 334268,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -25261,7 +25267,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 315031,
+   "credits": 315468,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -31641,7 +31647,7 @@
     "glass": 26,
     "plate": 26
    },
-   "credits": 338521,
+   "credits": 338958,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",
@@ -43694,7 +43700,7 @@
     "data": 9,
     "deuterium": 6
    },
-   "credits": 324831,
+   "credits": 325268,
    "earned": 23900,
    "equipped": {
     "drive": "drive_t3",

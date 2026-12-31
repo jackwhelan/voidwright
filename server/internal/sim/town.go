@@ -45,7 +45,7 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 }
 
 // stepSuppliesLocked lets people use what they need: what the farms just grew, then what the colony
-// stores, then the owner's warehouse in the system. Going without only makes them less happy.
+// stores, then the owner's warehouse in the system. Going without makes them less happy, and in time they leave.
 func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, hours, grown float64) {
 	w.deliverLocked(ps, op, hours*3600)
 	for _, n := range planet.Needs(op) {
@@ -81,6 +81,14 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 					delete(op.Supplied, n.ID)
 					w.pushEvent(ps, "warn", fmt.Sprintf("%s has run out of %s.", op.PlanetName, catalog.Resources[n.ID].Name))
 				}
+				if op.Short == nil {
+					op.Short = make(map[catalog.ResourceID]float64)
+				}
+				before, limit := op.Short[n.ID], catalog.Town.ShortHours
+				op.Short[n.ID] = before + hours
+				if before < limit && before+hours >= limit && op.Population > n.Without {
+					w.pushEvent(ps, "warn", fmt.Sprintf("People are leaving %s, because it has no %s.", op.PlanetName, catalog.Resources[n.ID].Name))
+				}
 				continue
 			}
 			left = math.Max(0, left+float64(got))
@@ -89,10 +97,29 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 			op.Supplied = make(map[catalog.ResourceID]float64)
 		}
 		op.Supplied[n.ID] = left
+		delete(op.Short, n.ID)
+		if use > 0 {
+			w.warnLowLocked(ps, op, n.ID, (left+float64(op.Storage[n.ID]+ps.Warehouses[op.SystemID][n.ID]))/use*hours)
+		}
 	}
 	// What people leave is stored, but never so much that there is no room for ore.
 	if most := op.StorageCapacity * catalog.Town.FoodShare; op.Works.Food > 0 && float64(op.Storage[catalog.ResourceFood])*catalog.Resources[catalog.ResourceFood].VolumePerUnit < most {
 		stepOutpostExtraction(op, catalog.ResourceFood, &op.FoodAccum, grown)
+	}
+}
+
+// warnLowLocked tells the owner once that a supply is about to run out.
+func (w *World) warnLowLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, hoursLeft float64) {
+	limit := catalog.Town.WarnHours
+	switch {
+	case hoursLeft >= 2*limit:
+		delete(op.ToldLow, rid)
+	case hoursLeft < limit && !op.ToldLow[rid]:
+		if op.ToldLow == nil {
+			op.ToldLow = make(map[catalog.ResourceID]bool)
+		}
+		op.ToldLow[rid] = true
+		w.pushEvent(ps, "warn", fmt.Sprintf("%s will run out of %s in less than %.0f hours.", op.PlanetName, catalog.Resources[rid].Name, limit))
 	}
 }
 

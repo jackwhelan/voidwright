@@ -22,6 +22,7 @@ import {
   needsHardening,
   NPC_TRADE,
   priceColonySale,
+  shortText,
   staffed,
   TOWN,
   tryTown,
@@ -178,7 +179,7 @@ export class PlanetScreen {
     const op = snap.outposts.find((o) => o.planetId === planet.id);
     const key = JSON.stringify([
       view, snap.expedition, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
-      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
+      op?.stage, op?.buildings, op?.roads, op?.supplied, op?.short, op?.storage, Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove,
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
       this.inRange(snap, planet), Math.floor(snap.player.credits / 50), snap.unlockedResearch.length, snap.events[0]?.id,
       this.el('planet-canvas').clientWidth, this.el('planet-canvas').clientHeight,
@@ -487,7 +488,7 @@ export class PlanetScreen {
       const res = RESOURCES[n.id];
       const store = (op.storage[n.id] ?? 0) + (snap.warehouses[op.systemId]?.[n.id] ?? 0);
       const use = n.perHour - (n.id === 'food' ? farms : 0);
-      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : 'none';
+      const text = use <= 0 ? `your Farms grow enough${store ? `, ${store} stored` : ''}` : store ? `${store} stored, for ${store / use < 2 ? formatHours((store / use) * 3600) : `about ${Math.round(store / use)} hours`}` : n.met ? 'the last of it is in use' : `none, ${shortText(op, n.id)}`;
       const hold = snap.player.cargo[n.id] ?? 0;
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong> <span class="${n.met ? 'text-success' : 'text-amber'} vw-mono-dim">${n.met ? '✓' : 'wanted'}</span><div class="vw-mono-dim">${text}</div></div>${here && hold > 0 ? btn(`supply:${n.id}`, `Unload ${hold}`, 'accent') : ''}</div>`;
     }).join('');

@@ -398,6 +398,7 @@ func (w *World) foundSettlementLocked(ps *PlayerSession, outpostID string, hex i
 	op.Tier, op.Hex = catalog.OutpostTierColony, &hex
 	op.SiteGrowth = planet.GroundGrowth(g.Surface, hex)
 	op.Population = catalog.Rules.Colony.StartPopulation
+	op.Supplied = map[catalog.ResourceID]float64{catalog.Town.Needs[0].ID: 1} // the founders bring some
 	planet.Rebuild(op, g.Surface)
 	planet.Settle(g, hex)
 	planet.ScheduleEvent(op, g.Profile)

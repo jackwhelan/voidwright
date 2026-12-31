@@ -265,13 +265,36 @@ func Wages(op *catalog.OutpostState, p *Profile) float64 {
 	return math.Max(0, op.Population/100*d.WagePer100*float64(p.Effects.Wages)/100*MoraleMult(op)-float64(op.Works.Levels)*d.UpkeepPerLevel)
 }
 
-// StepPeople lets people come, or leave if there are more than there are homes for.
+// SupplyCap is how many people a colony can grow to with the supplies it has.
+func SupplyCap(op *catalog.OutpostState) float64 {
+	most := math.Inf(1)
+	for _, n := range Needs(op) {
+		if _, met := op.Supplied[n.ID]; !met {
+			most = math.Min(most, n.Without)
+		}
+	}
+	return most
+}
+
+// StepPeople lets people come, or leave if there are more than there are homes for. A colony without a
+// supply can't grow past what it can hold without it, and after a while people above that leave.
 func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 	d, most := catalog.Town, PopulationCap(op)
 	if op.Population > most {
 		op.Population = math.Max(most, op.Population*(1-d.LeavePerHour*dt/3600))
 		return
 	}
+	fed := SupplyCap(op)
+	if op.Population >= fed {
+		for _, n := range Needs(op) {
+			if op.Short[n.ID] >= d.ShortHours && op.Population > n.Without {
+				op.Population = math.Max(n.Without, op.Population*(1-d.ShortLeavePerHour*dt/3600))
+				return // no faster if more is missing
+			}
+		}
+		return
+	}
+	most = math.Min(most, fed)
 	rate := math.Max(d.LeastGrowthPerHour, op.Population*d.GrowthPerHour) * float64(p.Effects.Growth) / 100 * float64(op.SiteGrowth) / 100 * MoraleMult(op)
 	op.Population = math.Min(most, op.Population+rate*dt/3600)
 }

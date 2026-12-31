@@ -49,14 +49,18 @@ type NeedDef struct {
 	ID          ResourceID `json:"id"`
 	Stage       int        `json:"stage"`
 	HoursPer100 float64    `json:"hoursPer100"` // how long one unit lasts 100 people
+	Without     float64    `json:"without"`     // how many people live in a colony that has none
 }
 
 type BuildingData struct {
-	Stages      []StageDef `json:"stages"`
-	Needs       []NeedDef  `json:"needs"`
-	NeedsMorale float64    `json:"needsMorale"` // with everything there
-	SupplyHours float64    `json:"supplyHours"` // of supplies that Collect leaves behind
-	Delivery    struct {
+	Stages            []StageDef `json:"stages"`
+	Needs             []NeedDef  `json:"needs"`
+	NeedsMorale       float64    `json:"needsMorale"` // with everything there
+	WarnHours         float64    `json:"warnHours"`   // of a supply left when the owner is told
+	ShortHours        float64    `json:"shortHours"`  // without a supply before people leave
+	ShortLeavePerHour float64    `json:"shortLeavePerHour"`
+	SupplyHours       float64    `json:"supplyHours"` // of supplies that Collect leaves behind
+	Delivery          struct {
 		Freight         float64 `json:"freight"` // of the goods' value, and more by distance
 		FreightPer100LY float64 `json:"freightPer100LY"`
 		BuysAt          float64 `json:"buysAt"` // of their value, before freight

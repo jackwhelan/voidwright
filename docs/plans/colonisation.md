@@ -114,7 +114,15 @@ Jack decided on 2026-12-30 that strangers join after living colonies, so this ph
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credits grew by 37, 22 and 12% in the last week, against 16, 29 and 26% before. Both are far from the 5% target, and about equal on average. Colonies paid about 11,000 cr in wages where they had paid 175,000. A camp became a full town in 15 to 20 days for simulated pilots who come once a day, and in under 4 days if it never lacks anything. The City stage of step 5 comes after that, so two weeks from camp to city is not met for such pilots yet.
 
-**Step 5 so far:** the first three supplies, and Farms. Claude made them **a reward only**: having them raises the point where morale rests by up to 30, and lacking them costs nothing else. The plan's penalties (growth stops, people leave) would be a chore until supplies can be bought by themselves, which needs repeat orders and NPC sellers. Jack was asked, and chose on 31 December 2026 that **people leave, as first planned**, after deliveries are built. Deliveries are in. The penalties come next. Other choices:
+**Step 5 so far:** the first three supplies, and Farms. They raise the point where morale rests by up to 30. At first lacking them cost nothing else, because the plan's penalties (growth stops, people leave) would be a chore until supplies can come by themselves. Jack was asked, and chose on 31 December 2026 that **people leave, as first planned**, after deliveries are built. Both are in. What Claude chose for the penalties:
+
+- **A colony can always hold** 50 people without life support, 100 without food and 500 without consumer goods. It can't grow past that without the supply, and after 12 running hours without, 1% leave each hour, down to that number.
+- **No faster if two are missing.** One delivery starts the 12 hours again.
+- **Founders bring one life support**, so a first camp has days to arrange more.
+- **A message** about 10 running hours before something runs out, and another when people start to leave.
+- Only running hours count, so time away costs at most the hours that a colony runs without its owner.
+
+Other choices:
 
 - **One unit is bigger than planned** and costs the same for each person: 1 life support lasts 100 people 100 hours, and 1 consumer goods 120 hours. Recipes always make one of a thing.
 - **No separate store.** People use what the colony stores, then the owner's warehouse in the system. So a market order there already works as a repeat order, one at a time.
@@ -126,7 +134,7 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 
 
 With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on average, against 6% in 20 runs without deliveries. In 28 runs where Mayors also bought what they lacked, half stayed at 8% or less, but four went up by 65 to 132%. Those Mayors no longer make supplies, so they sell more ore, and they end with little more than the balance they keep. Buying takes credits out of the game, but saves more of a Mayor's time than it costs. Look at this again once people leave without supplies.
 
-**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, the penalties, order groups for workers, and 18 events.
+**Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, order groups for workers, and 18 events.
 
 **Step 7 so far:** the lights of colonies on the dark side of their planet, seen from orbit by everyone in the system. They are drawn over the planet's picture, so they cost no new picture. Spaceports are still to come.
 

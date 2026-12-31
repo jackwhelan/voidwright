@@ -195,6 +195,7 @@ func TestHardWorldsNeedResearch(t *testing.T) {
 func TestTownGrowsInDays(t *testing.T) {
 	op := &catalog.OutpostState{Tier: catalog.OutpostTierColony, Population: catalog.Rules.Colony.StartPopulation, Morale: 60, SiteGrowth: 100}
 	op.Works.Homes = 2000
+	op.Supplied = map[catalog.ResourceID]float64{"life_support": 0, "food": 0, "consumer_goods": 0}
 	p := &planet.Profile{}
 	p.Effects.Growth, p.Effects.Output, p.Effects.Wages = 100, 100, 100
 	hours := 0
@@ -268,6 +269,55 @@ func TestSupplies(t *testing.T) {
 	grown := op.Works.Food * 10
 	if eaten := 10.0 / 12; op.Works.Food < 3 || math.Abs(float64(op.Storage["food"])-(grown-eaten)) > 1 || op.Supplied["food"] < 0 {
 		t.Errorf("a farm of %v left %v", op.Works.Food, op.Storage)
+	}
+}
+
+// Without supplies a colony stops growing, and after 12 hours shrinks to what it can hold without them.
+func TestShortages(t *testing.T) {
+	w, ps, op, _ := town(t)
+	delete(ps.Warehouses, catalog.CoreHomeSystemID)
+	off := catalog.DeliveryPlan{}
+	op.Delivery, op.NextEventSec, op.Works.Homes, op.Works.Food = &off, 1e9, 2000, 0
+	op.Stage, op.Population, op.Morale = 2, 600, 70
+	op.Storage = map[catalog.ResourceID]int{"life_support": 1000, "food": 55}
+	op.Supplied = map[catalog.ResourceID]float64{"consumer_goods": 0.001}
+	told := func(text string) (n int) {
+		for _, e := range ps.Events {
+			if strings.Contains(e.Message, text) {
+				n++
+			}
+		}
+		return n
+	}
+	hours := func(n int) {
+		for range n * 60 {
+			w.stepPilotMacroLocked(ps, 60, 0, 0)
+		}
+	}
+	hours(11)
+	before := op.Population
+	if before < 600 || before > 602 || told("has run out of Consumer Goods") != 1 || told("in less than 10 hours") != 1 {
+		t.Fatalf("%v people after 11 hours, told %v", before, ps.Events)
+	}
+	if view := outpostView(op); view.Short["consumer_goods"] != 11 {
+		t.Errorf("shows %v hours without", view.Short)
+	}
+	hours(11)
+	if op.Population > before*0.92 || op.Population < before*0.89 || told("People are leaving") != 1 {
+		t.Errorf("%v people of %v after 10 more hours, told %v", op.Population, before, ps.Events)
+	}
+	hours(300) // food is gone too
+	if math.Abs(op.Population-100) > 0.01 || op.Stage != 2 {
+		t.Errorf("%v people stay without food, want 100", op.Population)
+	}
+	op.Storage = map[catalog.ResourceID]int{}
+	hours(600)
+	if math.Abs(op.Population-50) > 0.01 {
+		t.Errorf("%v people stay without anything, want 50", op.Population)
+	}
+	op.Storage = map[catalog.ResourceID]int{"life_support": 1000, "food": 1000}
+	if hours(100); op.Population != 500 || op.Short["food"] != 0 {
+		t.Errorf("%v people without Consumer Goods, want 500. Short of %v", op.Population, op.Short)
 	}
 }
 

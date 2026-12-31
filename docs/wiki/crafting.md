@@ -62,7 +62,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 ## Supplies for colonies
 
-Both are made at an Assembly Plant, after Component Assembly. They make the people in your [colonies](colonies.md#supplies) happier. The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for them.
+Both are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need them. The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for them.
 
 | Supply | Needs | Worth | Size | Time |
 |---|---|---|---|---|
