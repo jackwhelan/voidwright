@@ -287,6 +287,26 @@ type GameRules struct {
 		TuneCredits    int64   `json:"tuneCredits"`
 		RelicSignals   int     `json:"relicSignals"` // systems a ping names before research
 	} `json:"research"`
+	// DeepVeins are the veins of hidden ores.
+	DeepVeins struct {
+		MineShare     float64 `json:"mineShare"`  // of the usual mining speed
+		AmbushMult    float64 `json:"ambushMult"` // how much faster the ambush risk rises
+		NebulaMult    float64 `json:"nebulaMult"` // how much likelier Voidglass is inside nebulae
+		BlackHoleMult float64 `json:"blackHoleMult"`
+		BlackHoleLY   float64 `json:"blackHoleLY"` // and Chronite this close to a black hole
+		MoveDays      int64   `json:"moveDays"`    // after which Neutronium is elsewhere
+		PingShare     float64 `json:"pingShare"`   // of the ping range, before Anomaly Mapping
+		CircleShare   float64 `json:"circleShare"` // of the distance: how vague a reading is
+		MinCircleLY   float64 `json:"minCircleLY"`
+		// AtLeast is how many systems with an ore a Meridian with a tier III drive can reach, while
+		// staying within a hazard level and a distance from Cradle. The first ones it needs come first.
+		AtLeast []struct {
+			Ore      ResourceID `json:"ore"`
+			Systems  int        `json:"systems"`
+			Hazard   int        `json:"hazard"`
+			WithinLY float64    `json:"withinLY"`
+		} `json:"atLeast"`
+	} `json:"deepVeins"`
 	Insurance struct {
 		PayShare   float64 `json:"payShare"`   // of the value of the ship
 		ClaimHours float64 `json:"claimHours"` // between payouts
@@ -413,7 +433,7 @@ var colorRe = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // validate checks that ids the code relies on exist and that references between files resolve.
 func validate() error {
-	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceCarbon, ResourceTitanite} {
+	for _, id := range []ResourceID{ResourceFerrite, ResourceSilicate, ResourceDeuterium, ResourceHelion3, ResourceAetherite, ResourceRelic, ResourceData, ResourceDataIndustrial, ResourceDataCombat, ResourceDataPrecursor, ResourceHiveCore, ResourceCarbon, ResourceTitanite, ResourceVoidglass, ResourceChronite, ResourceNeutronium} {
 		if _, ok := Resources[id]; !ok {
 			return fmt.Errorf("resource %q is missing", id)
 		}
@@ -436,10 +456,10 @@ func validate() error {
 				return fmt.Errorf("resource %q is mineable in unknown zone %q", id, zone)
 			}
 		}
-		if len(r.MineableIn) > 0 && (r.Vein[0] <= 0 || r.FarVein[0] <= 0 || r.Vein[1] < r.Vein[0] || r.FarVein[1] < r.FarVein[0] || r.Spread[RingFarReaches] <= 0) {
+		if r.Group == "ore" && (r.Vein[0] <= 0 || r.FarVein[0] <= 0 || r.Vein[1] < r.Vein[0] || r.FarVein[1] < r.FarVein[0] || r.Spread[RingFarReaches] <= 0) {
 			return fmt.Errorf("ore %q needs vein sizes and a spread", id)
 		}
-		if !slices.Contains([]string{"ore", "refined", "component", "gear", "supply", "other"}, r.Group) || (len(r.MineableIn) > 0) != (r.Group == "ore") {
+		if !slices.Contains([]string{"ore", "refined", "component", "gear", "supply", "other"}, r.Group) || (len(r.MineableIn) > 0 || r.Hidden) != (r.Group == "ore") || r.Hidden && (len(r.MineableIn) > 0 || r.RefillHours <= 0) {
 			return fmt.Errorf("resource %q is in the wrong group", id)
 		}
 		if r.Made() {
@@ -457,6 +477,11 @@ func validate() error {
 	}
 	if m := Rules.Map; m.CellRadius < 1 || m.CellRadius > 7 || m.RelicChance[SecurityFrontier] <= 0 || m.RelicChance[SecurityDeepVoid] <= 0 {
 		return fmt.Errorf("the map needs 1-7 rings and a relic chance for each zone that has derelicts")
+	}
+	for _, need := range Rules.DeepVeins.AtLeast {
+		if !Resources[need.Ore].Hidden || need.Systems < 1 || need.WithinLY <= 0 || need.Hazard < 1 {
+			return fmt.Errorf("the least number of veins of %q makes no sense", need.Ore)
+		}
 	}
 	if g := Rules.Galaxy; g.CellLY <= 0 || len(g.CrossingsLY) != int(g.Arms) || len(Rules.Map.PlanetWeights) != 10 {
 		return fmt.Errorf("the galaxy needs a crossing for each arm and a weight for 1 to 10 planets")
@@ -507,6 +532,11 @@ func validate() error {
 			if m.Slot != slot || m.Cost <= 0 || m.CargoBonus+m.HullBonus+m.ShieldMax+m.SpeedBonus <= 0 {
 				return fmt.Errorf("bay part %q of tier %d is missing or incomplete", slot, tier)
 			}
+		}
+	}
+	for _, id := range []string{"ward_t2", "ward_t3"} {
+		if m := Modules[id]; m.Slot != SlotWard || m.HazardRating < 1 || !m.BuiltOnly {
+			return fmt.Errorf("ward %q is missing or incomplete", id)
 		}
 	}
 	weapons := map[string]bool{}
@@ -565,7 +595,7 @@ func validate() error {
 		}
 	}
 	for _, id := range []ResearchID{ResearchOutpostAutomation, ResearchJumpRelayTech, ResearchFleetAI, ResearchColonyHabitats, ResearchDeepRefining, ResearchPrecursorOverdrive,
-		ResearchPatrolEscorts, ResearchAutomatedFreight, ResearchFieldRepairs, ResearchSurveyProbes} {
+		ResearchPatrolEscorts, ResearchAutomatedFreight, ResearchFieldRepairs, ResearchSurveyProbes, ResearchAnomalyMapping, ResearchDeepWards} {
 		if _, ok := ResearchTree[id]; !ok {
 			return fmt.Errorf("research %q is missing", id)
 		}

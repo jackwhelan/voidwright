@@ -101,7 +101,7 @@ They use the same stages, buildings and supplies as [player colonies](living-col
 
 - **Core has 3, not 4**, as Cradle Prime itself is left free for players.
 - **The Free Settlers run those in the Deep Void**, as the Deepway Company is about relays.
-- **Wards are left out**, as they are not in the game yet. A Storm Shield of level 3 is the most.
+- **Wards are left out**, as only ships can use them so far. A Storm Shield of level 3 is the most.
 - **They came ahead of trade**, so that a new world has them from its first day and none can land on top of a player.
 - **They never stop buying.** They buy whatever a pilot brings, up to the daily limit, and what they pay falls with what that pilot sold that day, not with how full they are. So nobody can fill a colony before others come. Only up to 7 days of it counts as stored.
 - **The daily limit also counts towards the exchange's allowance.** The plan wanted it to move with the allowance. This way trade with colonies can never let in more new credits than the exchange already could.

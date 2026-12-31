@@ -613,16 +613,19 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 			switch ship.Role {
 			case catalog.RoleMiner:
 				var targetAst *catalog.AsteroidNode
-				matching := make([]int, 0)
+				matching, others := make([]int, 0), make([]int, 0)
 				for idx := range sys.Asteroids {
-					if sys.Asteroids[idx].ResourceID == ship.ResourceID {
+					if id := sys.Asteroids[idx].ResourceID; id == ship.ResourceID {
 						matching = append(matching, idx)
+					} else if !catalog.Resources[id].Hidden { // a ship circling one would give it away to its owner
+						others = append(others, idx)
 					}
+				}
+				if len(matching) == 0 {
+					matching = others
 				}
 				if len(matching) > 0 {
 					targetAst = &sys.Asteroids[matching[int(seed)%len(matching)]]
-				} else if len(sys.Asteroids) > 0 {
-					targetAst = &sys.Asteroids[int(seed)%len(sys.Asteroids)]
 				}
 
 				anchorX, anchorY := depotX, depotY
