@@ -10,6 +10,7 @@ const (
 	ResourceAetherite ResourceID = "aetherite"
 	ResourceRelic     ResourceID = "relic"
 	ResourceData      ResourceID = "data" // survey data
+	ResourceFood      ResourceID = "food"
 
 	ResourceDataIndustrial ResourceID = "data_industrial"
 	ResourceDataCombat     ResourceID = "data_combat"
@@ -162,6 +163,7 @@ type ResourceDef struct {
 	Description   string     `json:"description"`
 	Buyable       bool       `json:"buyable"`
 	Keep          bool       `json:"keep,omitempty"` // left out when selling everything
+	Grown         bool       `json:"grown"`          // on farms, so there is no recipe
 	// MineableIn lists the zones where AI miners can work this resource.
 	MineableIn []SecurityZone `json:"mineableIn"`
 	// GroundIn lists the zones where any planet can hold some of it.
@@ -825,6 +827,8 @@ type OutpostState struct {
 	Works                 ColonyWorks            `json:"works"`
 	DataAccum             float64                `json:"dataAccum,omitempty"`
 	MineAccum             map[ResourceID]float64 `json:"mineAccum,omitempty"`
+	FoodAccum             float64                `json:"foodAccum,omitempty"`
+	Supplied              map[ResourceID]float64 `json:"supplied,omitempty"` // what is left of the unit in use. A need that is not here is not met.
 	DefenseLevel          int                    `json:"defenseLevel"`
 	Population            float64                `json:"population"`
 	FuelStock             float64                `json:"fuelStock"`

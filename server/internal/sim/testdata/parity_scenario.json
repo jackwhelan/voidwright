@@ -153,6 +153,7 @@
     {"do": "command", "command": {"type": "REMOVE_BUILDING", "outpostId": "outpost-1", "hex": 57}, "refused": true},
     {"do": "command", "command": {"type": "PLACE_BUILDING", "outpostId": "outpost-1", "kind": "habitat", "hex": 30}},
     {"do": "command", "command": {"type": "UPGRADE_BUILDING", "outpostId": "outpost-1", "hex": 55}},
+    {"do": "command", "command": {"type": "SUPPLY_COLONY", "outpostId": "outpost-1", "resourceId": "life_support"}, "refused": true},
     {"do": "command", "command": {"type": "MOVE_BUILDING", "outpostId": "outpost-1", "hex": 30, "to": 31}},
     {"do": "command", "command": {"type": "ADVANCE_STAGE", "outpostId": "outpost-1"}, "refused": true},
     {"do": "check", "name": "colony built"},

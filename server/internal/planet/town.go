@@ -137,6 +137,18 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 		out.Homes += catalog.At(def.Homes, b.Level)
 		out.Jobs += catalog.At(def.Jobs, b.Level)
 		out.Data += catalog.At(def.Data, b.Level)
+		if food := catalog.At(def.Food, b.Level); food > 0 {
+			water, fertile := 0.0, 0.0
+			for _, h := range append(Neighbors(b.Hex, s.Width, s.Height, true), b.Hex) {
+				if s.Terrain[h] == 'w' {
+					water = d.FarmBesideWater
+				}
+				if s.Fertile[h] {
+					fertile = d.FarmFertile
+				}
+			}
+			out.Food += food * (1 + water + fertile)
+		}
 		out.Hazard += catalog.At(def.Hazard, b.Level)
 	}
 	hub := catalog.BuildingsByID[catalog.BuildingHub]
@@ -199,6 +211,30 @@ func Rebuild(op *catalog.OutpostState, s *Surface) {
 		op.DefenseLevel += catalog.At(def.Defence, b.Level)
 	}
 	op.DefenseLevel = min(op.DefenseLevel, catalog.OutpostUpgradeMaxLevel(catalog.UpgradeDefense))
+}
+
+// Needs lists what a colony's people want by now.
+func Needs(op *catalog.OutpostState) []catalog.NeedDef {
+	n := 0
+	for n < len(catalog.Town.Needs) && catalog.Town.Needs[n].Stage <= op.Stage {
+		n++
+	}
+	return catalog.Town.Needs[:n]
+}
+
+// PerHour is how much of a supply a colony uses.
+func PerHour(op *catalog.OutpostState, n catalog.NeedDef) float64 {
+	return op.Population / 100 / n.HoursPer100
+}
+
+// Reserve is how much of a supply Collect leaves in a colony for its people.
+func Reserve(op *catalog.OutpostState, rid catalog.ResourceID) int {
+	for _, n := range Needs(op) {
+		if n.ID == rid {
+			return int(math.Ceil(PerHour(op, n) * catalog.Town.SupplyHours))
+		}
+	}
+	return 0
 }
 
 // PopulationCap is how many people a colony has homes for, within its stage.

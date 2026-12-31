@@ -31,7 +31,7 @@ export function drawBuilding(ctx: Ctx, kind: string, level: number, x: number, y
 
 export const COLORS: Record<string, string> = {
   hub: '#8ff0b7', habitat: '#d9e3ea', generator: '#ffd84d', mine: '#d08a4c', warehouse: '#9fb0bf', lab: '#7cc7ff',
-  clinic: '#ff9aa2', park: '#7fcf7a', turret: '#e05a4f', storm_shield: '#b79bff',
+  clinic: '#ff9aa2', park: '#7fcf7a', farm: '#b7d26a', turret: '#e05a4f', storm_shield: '#b79bff',
 };
 
 /** Roads run from the middle of a hex to everything built beside it. */
@@ -104,6 +104,16 @@ const DRAW: Record<string, (ctx: Ctx, level: number, night: number) => void> = {
       disc(ctx, x, 0.1, 0.2, SHADE);
       disc(ctx, x, -0.02, 0.2, '#e8edf1');
       disc(ctx, x, -0.02, 0.1, night > 0.25 ? '#fff0a8' : COLORS.generator);
+    }
+  },
+  farm(ctx, level, night) {
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 ? '#6f8f3f' : COLORS.farm;
+      ctx.fillRect(-0.5, -0.3 + i * 0.19, 1, 0.15);
+    }
+    for (let i = 0; i < level; i++) {
+      // Glasshouses, lit from inside at night.
+      block(ctx, -0.46 + i * 0.33, -0.12, 0.26, 0.34, 0.08, night > 0.25 ? '#ffe9a0' : '#cfeee6');
     }
   },
   mine(ctx, level, night) {

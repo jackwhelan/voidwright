@@ -118,6 +118,7 @@ Every item ID:
 | Circuitry | `circuitry` |
 | Cobalt | `cobalt` |
 | Combat Data | `data_combat` |
+| Consumer Goods | `consumer_goods` |
 | Coolant | `coolant` |
 | Cryo-Pressurized Tank II Crate | `packed_tank_t2` |
 | Deuterium Ice | `deuterium` |
@@ -126,6 +127,7 @@ Every item ID:
 | Ferrite Plate | `plate` |
 | Focused Lance II Crate | `packed_lance_t2` |
 | Folded Hold III Crate | `packed_hold_t3` |
+| Food | `food` |
 | Freighter Crate | `packed_freighter` |
 | Fusion Core | `fusion_core` |
 | Fusion Thrusters II Crate | `packed_thrusters_t2` |
@@ -143,6 +145,7 @@ Every item ID:
 | Keel Section | `keel_section` |
 | Kestrel Crate | `packed_kestrel` |
 | Lattice Booster III Crate | `packed_booster_t3` |
+| Life Support | `life_support` |
 | Main Reactor | `main_reactor` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Meridian Crate | `packed_meridian` |

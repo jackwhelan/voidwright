@@ -588,6 +588,18 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		if err := w.townCommandLocked(ps, head.Type, raw); err != nil {
 			return err
 		}
+	case "SUPPLY_COLONY":
+		var c struct {
+			OutpostID  string             `json:"outpostId"`
+			ResourceID catalog.ResourceID `json:"resourceId"`
+			Units      int                `json:"units"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Invalid colony command."}
+		}
+		if err := w.supplyColonyLocked(ps, c.OutpostID, c.ResourceID, c.Units); err != nil {
+			return err
+		}
 	case "UPGRADE_OUTPOST":
 		var c struct {
 			OutpostID string                      `json:"outpostId"`
@@ -1139,7 +1151,22 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 		if len(op.Storage) == 0 {
 			return nil
 		}
+		// A colony's people keep what they will need soon.
+		kept := map[catalog.ResourceID]int{}
+		if op.Tier == catalog.OutpostTierColony {
+			for rid, n := range op.Storage {
+				if keep := min(n, planet.Reserve(op, rid)); keep > 0 {
+					kept[rid] = keep
+					if op.Storage[rid] -= keep; op.Storage[rid] == 0 {
+						delete(op.Storage, rid)
+					}
+				}
+			}
+		}
 		w.transferLootLocked(ps, stats, op.Storage)
+		for rid, n := range kept {
+			op.Storage[rid] += n
+		}
 		return nil
 	}
 	return &CmdError{Code: "INVALID_INPUT", Message: "Outpost not found in current system."}

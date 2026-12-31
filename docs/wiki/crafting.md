@@ -60,6 +60,17 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Keel Section** | 12 Heavy Frame, 2 Reactor Cell, 6 Circuitry | 9,760 cr | 40 m³ | 20 min | Sectional Hulls |
 | **Main Reactor** | 8 Reactor Cell, 2 Grav Coil, 10 Coolant | 10,572 cr | 30 m³ | 30 min | Sectional Hulls |
 
+## Supplies for colonies
+
+Both are made at an Assembly Plant, after Component Assembly. They make the people in your [colonies](colonies.md#supplies) happier. The exchange doesn't buy them, but other pilots may.
+
+| Supply | Needs | Worth | Size | Time |
+|---|---|---|---|---|
+| **Life Support** | 2 Coolant, 1 Optical Glass, 1 Ferrite Plate | 208 cr | 2 m³ | 60 s |
+| **Consumer Goods** | 1 Circuitry, 1 Ferrite Plate, 1 Optical Glass | 255 cr | 2 m³ | 60 s |
+
+Food is not made but grown, on [Farms](colonies.md#building).
+
 ## Tier II modules and the Kestrel
 
 | Item | Made from | Value | Shop price | Time | Research |

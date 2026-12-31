@@ -38,7 +38,7 @@ func town(t *testing.T) (*World, *PlayerSession, *catalog.OutpostState, *planet.
 }
 
 func stock(ps *PlayerSession) {
-	ps.Warehouses[catalog.CoreHomeSystemID] = map[catalog.ResourceID]int{"plate": 500, "glass": 500, "circuitry": 100, "hull_frame": 20}
+	ps.Warehouses[catalog.CoreHomeSystemID] = map[catalog.ResourceID]int{"plate": 500, "glass": 500, "circuitry": 100, "hull_frame": 20, "coolant": 100}
 }
 
 func orderTown(w *World, kind string, hex int, more string) error {
@@ -217,5 +217,84 @@ func TestParksCountDoubleOnlyBesideHomesOrWater(t *testing.T) {
 	op.Buildings[1].Kind = "habitat"
 	if got := planet.TownWorks(op, s).Morale; got != 4+catalog.Town.MoraleBesideGreen {
 		t.Errorf("a park beside a habitat adds %v morale", got)
+	}
+}
+
+// Supplies come from the farms, the colony's store and the owner's warehouse, in that order, and
+// make people happier. Going without costs nothing else.
+func TestSupplies(t *testing.T) {
+	w, ps, op, s := town(t)
+	home := ps.Warehouses[catalog.CoreHomeSystemID]
+	op.Stage, op.Population, op.Morale, op.NextEventSec, op.Storage = 1, 100, 40, 1e9, map[catalog.ResourceID]int{}
+	hours := func(n int) {
+		for range n * 60 {
+			w.stepPilotMacroLocked(ps, 60, 0, 0)
+			op.Population = 100
+		}
+	}
+	rest := planet.RestingMorale(op)
+	hours(10)
+	if op.Morale != 40 || len(op.Supplied) != 0 || op.Population != 100 {
+		t.Fatalf("without supplies: morale %v, supplied %v", op.Morale, op.Supplied)
+	}
+	op.Storage["food"], home["life_support"], home["food"] = 2, 2, 1
+	hours(30) // food for 36 hours, life support for 200
+	if op.Storage["food"] != 0 || home["life_support"] != 1 || len(op.Supplied) != 2 || planet.RestingMorale(op) != rest+catalog.Town.NeedsMorale {
+		t.Fatalf("store %v, warehouse %v, supplied %v", op.Storage, home, op.Supplied)
+	}
+	if op.Morale < 65 {
+		t.Errorf("morale is %v after 30 good hours", op.Morale)
+	}
+	hours(10)
+	if _, ok := op.Supplied["food"]; ok || planet.RestingMorale(op) != rest+catalog.Town.NeedsMorale/2 {
+		t.Errorf("food lasts too long: %v", op.Supplied)
+	}
+
+	// A farm with two thirds of its hands beats what 100 people eat. Fertile ground helps.
+	s.Fertile = map[int]bool{*op.Hex + 1: true}
+	op.Buildings = []catalog.Building{{Hex: *op.Hex + 1, Kind: "farm", Level: 1}}
+	planet.Rebuild(op, s)
+	op.Storage = map[catalog.ResourceID]int{}
+	hours(10)
+	defer func() {
+		if hours(100); op.Storage["food"] < 74 || op.Storage["food"] > 80 {
+			t.Errorf("%d food is stored, want a quarter of 300 m³", op.Storage["food"])
+		}
+	}()
+	grown := op.Works.Food * 10
+	if eaten := 10.0 / 12; op.Works.Food < 3 || math.Abs(float64(op.Storage["food"])-(grown-eaten)) > 1 || op.Supplied["food"] < 0 {
+		t.Errorf("a farm of %v left %v", op.Works.Food, op.Storage)
+	}
+}
+
+// Collect leaves what people need soon, and only supplies can be unloaded into a colony.
+func TestSupplyAndCollect(t *testing.T) {
+	w, ps, op, _ := town(t)
+	op.Population, op.Storage = 100, map[catalog.ResourceID]int{ferrite: 10, "food": 20}
+	ps.Player.Cargo = map[catalog.ResourceID]int{"life_support": 3, ferrite: 5}
+	send := func(raw string) error {
+		if err := w.Dispatch("p", []byte(raw)); err != nil {
+			return err
+		}
+		return nil
+	}
+	if err := send(`{"type":"SUPPLY_COLONY","outpostId":"outpost-1","resourceId":"life_support"}`); err != nil || op.Storage["life_support"] != 3 || ps.Player.Cargo["life_support"] != 0 {
+		t.Fatalf("%v, store %v", err, op.Storage)
+	}
+	for _, raw := range []string{
+		`{"type":"SUPPLY_COLONY","outpostId":"outpost-1","resourceId":"ferrite"}`,
+		`{"type":"SUPPLY_COLONY","outpostId":"outpost-1","resourceId":"food"}`,
+		`{"type":"SUPPLY_COLONY","outpostId":"outpost-1","resourceId":"life_support","units":-1}`,
+		`{"type":"SUPPLY_COLONY","outpostId":"none","resourceId":"life_support"}`,
+	} {
+		if send(raw) == nil {
+			t.Errorf("%s was accepted", raw)
+		}
+	}
+	if err := send(`{"type":"COLLECT_OUTPOST","outpostId":"outpost-1"}`); err != nil {
+		t.Fatal(err)
+	}
+	if op.Storage["life_support"] != 1 || op.Storage[ferrite] != 0 || ps.Player.Cargo["food"] != 20 {
+		t.Errorf("a camp keeps %v and hands over %v", op.Storage, ps.Player.Cargo)
 	}
 }

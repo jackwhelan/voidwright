@@ -68,7 +68,7 @@ The founder sees all the ground the colony may ever build on.
 
 Fly to the system, then press **Build** in **Empire → Outposts**, or select the planet and press **Explore**. Tap a free hex inside your borders to see what can stand there and what it costs.
 
-- **Goods** come from your hold and your stores in that system. Most buildings need Ferrite Plate, Optical Glass or Circuitry, which you [make](crafting.md) or buy from other pilots.
+- **Goods** come from your hold and your stores in that system. Most buildings need Ferrite Plate, Optical Glass, Coolant or Circuitry, which you [make](crafting.md) or buy from other pilots.
 - **Everything must touch** the Hub, another building or a road, in one group. A road costs 100 cr and takes no building place.
 - **Power:** you can't build what the colony has no power for. Build a Generator first.
 - **People** fill the jobs. 60 in 100 of them work. If half the jobs are filled, mines and Labs do half their work.
@@ -83,6 +83,7 @@ Credits change with the planet's building cost, and Surface Engineering cuts the
 | **Habitat** | 900 cr, 6 plate, 4 glass | -1 / -2 / -3 | – | Homes for 120 / 270 / 480 |
 | **Generator** | 900 cr, 4 plate, 1 circuitry | +8 / +14 / +20 | – | Half as much again on a heat vent |
 | **Mine** | 1,100 cr, 8 plate | -2 / -3 / -4 | 40 / 90 / 160 | [Digs what is under it](#mines) |
+| **Farm** | 800 cr, 4 glass, 2 coolant | -1 / -2 / -3 | 40 / 90 / 160 | 2 / 3.5 / 5 Food an hour, [more on good ground](#supplies) |
 | **Warehouse** | 700 cr, 8 plate | -1 | 40 / 90 / 160 | 400 / 900 / 1,600 m³ of storage |
 | **Lab** | 1,600 cr, 6 glass, 2 circuitry | -2 / -3 / -4 | 40 / 90 / 160 | 1 / 2 / 3 Survey Data an hour |
 | **Clinic** | 1,200 cr, 4 glass, 1 circuitry | -1 / -2 / -3 | 40 / 90 / 160 | +3 / 5 / 7 morale |
@@ -147,7 +148,7 @@ You can have as many colonies as you can pay for. Each one costs more than the l
 
 ### Morale
 
-Morale starts at 70 and moves towards a resting point. That is **40, plus what your buildings add**, up to 25 more. It falls by 0.6 to 1.6 an hour, more slowly on comfortable planets, and rises by 2.
+Morale starts at 70 and moves towards a resting point. That is **40, plus up to 25 from your buildings, plus up to 30 from [supplies](#supplies)**. It falls by 0.6 to 1.6 an hour, more slowly on comfortable planets, and rises by 2.
 
 - **Clinics and Parks** raise it.
 - **A Habitat beside a Park or water** adds 2.
@@ -161,6 +162,24 @@ Morale starts at 70 and moves towards a resting point. That is **40, plus what y
 | 0 | 50% |
 
 Events can lift it higher for a while.
+
+### Supplies
+
+Supplies make people happier, and happy people work and grow faster. **Nothing bad happens without them.** Morale just rests lower.
+
+| Supply | Wanted from | One unit lasts 100 people | Where it comes from |
+|---|---|---|---|
+| **Life Support** | Camp | 100 hours | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
+| **Food** | Settlement | 12 hours | Farms |
+| **Consumer Goods** | Town | 120 hours | [Made](crafting.md#supplies-for-colonies) at an Assembly Plant |
+
+With everything people want by now, morale rests 30 higher. Each supply counts the same, so a Settlement with one of its two gets 15.
+
+- **To bring supplies,** fly there with them in your hold, open the planet and press **Unload**. The card shows how long they last.
+- **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
+- **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
+- **Collect Ore** leaves about 50 hours of supplies behind.
+- Nothing is used while the colony is paused.
 
 ### Events
 

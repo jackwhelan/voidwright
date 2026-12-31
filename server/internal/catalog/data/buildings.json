@@ -4,6 +4,16 @@
     {"id": "settlement", "name": "Settlement", "people": 500, "places": 10, "border": 2, "mines": 2, "credits": 2000},
     {"id": "town", "name": "Town", "people": 1500, "places": 20, "border": 3, "mines": 3, "credits": 8000, "goods": {"hull_frame": 20}}
   ],
+  "needs": [
+    {"id": "life_support", "stage": 0, "hoursPer100": 100},
+    {"id": "food", "stage": 1, "hoursPer100": 12},
+    {"id": "consumer_goods", "stage": 2, "hoursPer100": 120}
+  ],
+  "needsMorale": 30,
+  "supplyHours": 50,
+  "foodShare": 0.25,
+  "farmBesideWater": 0.25,
+  "farmFertile": 0.5,
   "roadCredits": 100,
   "moveShare": 0.2,
   "refundShare": 0.5,
@@ -33,6 +43,7 @@
     {"id": "habitat", "name": "Habitat", "text": "Homes. People like a park or water beside them, and dislike a mine.", "credits": 900, "goods": {"plate": 6, "glass": 4}, "power": [-1, -2, -3], "homes": [120, 270, 480]},
     {"id": "generator", "name": "Generator", "text": "Power for the other buildings. Half as much again on a heat vent.", "credits": 900, "goods": {"plate": 4, "circuitry": 1}, "power": [8, 14, 20]},
     {"id": "mine", "name": "Mine", "text": "Digs the deposit it stands on. Mines beside each other work better.", "credits": 1100, "goods": {"plate": 8}, "power": [-2, -3, -4], "jobs": [40, 90, 160]},
+    {"id": "farm", "name": "Farm", "text": "Grows Food. A quarter more beside water, half as much again on or beside fertile soil.", "credits": 800, "goods": {"glass": 4, "coolant": 2}, "power": [-1, -2, -3], "jobs": [40, 90, 160], "food": [2, 3.5, 5]},
     {"id": "warehouse", "name": "Warehouse", "text": "Room for what the colony digs.", "credits": 700, "goods": {"plate": 8}, "power": [-1, -1, -1], "jobs": [40, 90, 160], "storage": [400, 900, 1600]},
     {"id": "lab", "name": "Lab", "text": "Makes Survey Data.", "credits": 1600, "goods": {"glass": 6, "circuitry": 2}, "power": [-2, -3, -4], "jobs": [40, 90, 160], "data": [1, 2, 3]},
     {"id": "clinic", "name": "Clinic", "text": "Keeps morale up.", "credits": 1200, "goods": {"glass": 4, "circuitry": 1}, "power": [-1, -2, -3], "jobs": [40, 90, 160], "morale": [3, 5, 7]},

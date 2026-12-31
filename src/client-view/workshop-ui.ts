@@ -11,12 +11,13 @@ export const GOODS_GROUPS: Array<[ResourceDef['group'], string]> = [
   ['ore', 'Ore'],
   ['refined', 'Refined goods'],
   ['component', 'Components'],
+  ['supply', 'Colony supplies'],
   ['gear', 'Ships and modules'],
   ['other', 'Other'],
 ];
 
 /** Where goods stand in a list. */
-export const goodsRank = (id: ResourceId): number => GOODS_GROUPS.findIndex(([group]) => group === RESOURCES[id].group);
+export const goodsRank = (id: ResourceId): number => GOODS_GROUPS.findIndex(([group]) => group === RESOURCES[id]?.group);
 
 /** Choices for a list of goods, under a heading for each kind. */
 export function goodsOptions(name: (r: ResourceDef) => string = (r) => r.name): string {
@@ -163,7 +164,7 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
     .map(
       ([group, label]) => `
       <div class="vw-section-label">${label.toUpperCase()}</div>
-      <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group)
+      <div class="vw-goods-picker">${RESOURCE_LIST.filter((r) => r.group === group && RECIPES[r.id])
         .map((r) => {
           const locked = !snap.unlockedResearch.includes(RECIPES[r.id]!.requires);
           const have = pooledCount(snap, r.id, true);

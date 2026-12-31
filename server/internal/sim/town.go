@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/modular"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
@@ -31,6 +32,7 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 	if op.Works.Data > 0 {
 		stepOutpostExtraction(op, catalog.ResourceData, &op.DataAccum, op.Works.Data*staffed*hours)
 	}
+	w.stepSuppliesLocked(ps, op, hours, op.Works.Food*staffed*hours)
 	planet.StepPeople(op, p, dt)
 	op.TaxPoolCredits += planet.Wages(op, p) * hours
 	if op.TaxPoolCredits >= catalog.Rules.Colony.TaxPayoutCredits {
@@ -40,6 +42,84 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 		ps.StatsTracker.TotalCreditsEarned += payout
 		w.recordLedger(context.Background(), "colony_tax", moveEntries("npc:treasury", "player:"+ps.ID, "credits", payout))
 	}
+}
+
+// stepSuppliesLocked lets people use what they need: what the farms just grew, then what the colony
+// stores, then the owner's warehouse in the system. Going without only makes them less happy.
+func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, hours, grown float64) {
+	for _, n := range planet.Needs(op) {
+		use := planet.PerHour(op, n) * hours
+		if n.ID == catalog.ResourceFood {
+			eaten := math.Min(use, grown)
+			use, grown = use-eaten, grown-eaten
+		}
+		left, met := op.Supplied[n.ID]
+		if left -= use; left < 0 || !met {
+			short := int(math.Ceil(-left))
+			if !met {
+				short = max(1, short)
+			}
+			if use == 0 {
+				short = 0 // the farms feed everyone
+			}
+			got := min(short, op.Storage[n.ID])
+			if op.Storage[n.ID] -= got; op.Storage[n.ID] <= 0 {
+				delete(op.Storage, n.ID)
+			}
+			if store := ps.Warehouses[op.SystemID]; got < short && store[n.ID] > 0 {
+				more := min(short-got, store[n.ID])
+				if store[n.ID] -= more; store[n.ID] <= 0 {
+					delete(store, n.ID)
+				}
+				got += more
+				// What a colony stores is not in its owner's account until they collect it.
+				w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "npc:treasury", string(n.ID), int64(more)))
+			}
+			if got < short {
+				if met {
+					delete(op.Supplied, n.ID)
+					w.pushEvent(ps, "warn", fmt.Sprintf("%s has run out of %s.", op.PlanetName, catalog.Resources[n.ID].Name))
+				}
+				continue
+			}
+			left = math.Max(0, left+float64(got))
+		}
+		if op.Supplied == nil {
+			op.Supplied = make(map[catalog.ResourceID]float64)
+		}
+		op.Supplied[n.ID] = left
+	}
+	// What people leave is stored, but never so much that there is no room for ore.
+	if most := op.StorageCapacity * catalog.Town.FoodShare; op.Works.Food > 0 && float64(op.Storage[catalog.ResourceFood])*catalog.Resources[catalog.ResourceFood].VolumePerUnit < most {
+		stepOutpostExtraction(op, catalog.ResourceFood, &op.FoodAccum, grown)
+	}
+}
+
+// supplyColonyLocked moves goods from the hold into a colony's store.
+func (w *World) supplyColonyLocked(ps *PlayerSession, outpostID string, rid catalog.ResourceID, units int) *CmdError {
+	op := ps.outpost(outpostID)
+	if op == nil || op.Hex == nil || catalog.Resources[rid].Group != "supply" || units < 0 {
+		return &CmdError{Code: "INVALID_INPUT", Message: "Colony not found."}
+	}
+	if op.SystemID != ps.CurrentSystemID {
+		return &CmdError{Code: "FORBIDDEN", Message: "Fly to " + op.SystemName + " to unload there."}
+	}
+	have := ps.Player.Cargo[rid]
+	if units == 0 {
+		units = have
+	}
+	fit := int(math.Floor((op.StorageCapacity - modular.ComputeStorageVolume(op.Storage) + 1e-9) / catalog.Resources[rid].VolumePerUnit))
+	if units = min(units, have, fit); units <= 0 {
+		return &CmdError{Code: "CARGO_FULL", Message: "There is nothing to unload, or no room for it."}
+	}
+	if ps.Player.Cargo[rid] -= units; ps.Player.Cargo[rid] <= 0 {
+		delete(ps.Player.Cargo, rid)
+	}
+	op.Storage[rid] += units
+	// Collecting them again credits them from the same account.
+	w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "world:salvage", string(rid), int64(units)))
+	w.pushEvent(ps, "success", fmt.Sprintf("%d %s unloaded at %s.", units, catalog.Resources[rid].Name, op.PlanetName))
+	return nil
 }
 
 // townCommandLocked changes what stands in a colony. The owner must be in its system, where the goods

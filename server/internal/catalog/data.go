@@ -403,7 +403,7 @@ func validate() error {
 		if len(r.MineableIn) > 0 && (r.Vein[0] <= 0 || r.FarVein[0] <= 0 || r.Vein[1] < r.Vein[0] || r.FarVein[1] < r.FarVein[0] || r.Spread[RingFarReaches] <= 0) {
 			return fmt.Errorf("ore %q needs vein sizes and a spread", id)
 		}
-		if !slices.Contains([]string{"ore", "refined", "component", "gear", "other"}, r.Group) || (len(r.MineableIn) > 0) != (r.Group == "ore") {
+		if !slices.Contains([]string{"ore", "refined", "component", "gear", "supply", "other"}, r.Group) || (len(r.MineableIn) > 0) != (r.Group == "ore") {
 			return fmt.Errorf("resource %q is in the wrong group", id)
 		}
 		if r.Made() {
@@ -442,7 +442,7 @@ func validate() error {
 		}
 	}
 	for zone := range Rules.Market.Baselines {
-		if len(Rules.Market.Baselines[zone]) != len(Resources)-len(Recipes) {
+		if len(Rules.Market.Baselines[zone]) != len(TradedOrder) {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}

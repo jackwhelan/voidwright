@@ -30,7 +30,7 @@ See [where to find each kind of data](mining.md#research-data).
 | **Autonomous Fleet Cores** | 2 | AI Miners and the Shipyard Bay | 60 Industrial | Deposit Analysis |
 | **Cryo-Catalytic Refining** | 3 | +35% outpost and AI miner output, 3 more AI ships, 15% less [administration](colonies.md#what-more-colonies-cost) | 160 Industrial | Autonomous Fleet Cores |
 | **Basic Refining** | 1 | [Make](crafting.md) plate, glass, coolant and alloy, and the Refinery tile | 20 Industrial | – |
-| **Component Assembly** | 2 | Make hull frames, circuitry, tank II, scanner II and tier I bay parts, and the Assembly Plant tile | 30 Industrial | Basic Refining |
+| **Component Assembly** | 2 | Make hull frames, circuitry, colony supplies, tank II, scanner II and tier I bay parts, and the Assembly Plant tile | 30 Industrial | Basic Refining |
 | **Fusion Assembly** | 3 | Make fusion cores, power units, the other tier II modules and shield III | 40 Industrial | Component Assembly |
 | **Grav-Forging** | 4 | Make lattice, grav coils, reactor cells and the rest of [tier III](crafting.md#tier-iii-modules-and-ships) | 340 Industrial, 60 Precursor, 1 relic | Fusion Assembly |
 

@@ -25,6 +25,7 @@ const LINES: Record<string, string> = {
   hive_core: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.5"/>',
   refined: '<path d="M3 16l3-6h12l3 6zM3 16v3h18v-3M7 10l2-4h6l2 4"/>',
   component: '<rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M5 9H2M5 15H2M22 9h-3M22 15h-3"/>',
+  supply: '<path d="M5 10h14l-1.5 10h-11z"/><path d="M8 10a4 4 0 0 1 8 0M12 13v4M10 15h4"/>',
   gear: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
   hull: '<path d="M12 2l3 9 6 6-6 .5L12 21l-3-3.5L3 17l6-6z"/>',
 };

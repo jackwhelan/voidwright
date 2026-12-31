@@ -193,7 +193,13 @@ func outpostViews(ps *PlayerSession) []catalog.OutpostState {
 func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 	v := *op
 	v.ExtractAccumPrimary, v.ExtractAccumSecondary, v.TaxPoolCredits = 0, 0, 0
-	v.DataAccum, v.MineAccum = 0, nil
+	v.DataAccum, v.MineAccum, v.FoodAccum = 0, nil, 0
+	if len(op.Supplied) > 0 { // only which needs are met, as the rest changes all the time
+		v.Supplied = make(map[catalog.ResourceID]float64, len(op.Supplied))
+		for id := range op.Supplied {
+			v.Supplied[id] = 1
+		}
+	}
 	v.Population, v.FuelStock, v.Morale = roundTo(v.Population, 10), roundTo(v.FuelStock, 10), roundTo(v.Morale, 10)
 	v.BoostSec, v.NextEventSec = math.Ceil(v.BoostSec/60)*60, math.Ceil(v.NextEventSec/60)*60
 	if v.Event != nil {

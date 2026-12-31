@@ -53,7 +53,14 @@ func ScheduleEvent(op *catalog.OutpostState, p *Profile) {
 
 // RestingMorale is where morale settles by itself.
 func RestingMorale(op *catalog.OutpostState) float64 {
-	return catalog.Planets.Colony.MoraleFloor + op.Works.Morale
+	needs := Needs(op)
+	met := 0
+	for _, n := range needs {
+		if _, ok := op.Supplied[n.ID]; ok {
+			met++
+		}
+	}
+	return catalog.Planets.Colony.MoraleFloor + op.Works.Morale + catalog.Town.NeedsMorale*float64(met)/float64(max(1, len(needs)))
 }
 
 // MoraleLoss is how much morale people lose each hour: less where life is comfortable.
