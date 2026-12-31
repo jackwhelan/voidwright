@@ -8561,7 +8561,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.172222,
+     "dataAccum": 0.172778,
      "defenseLevel": 0,
      "delivery": {
       "buy": true,
@@ -8593,8 +8593,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.051725,
-      "silicate": 0.921126
+      "deuterium": 0.997077,
+      "silicate": 0.055667
      },
      "morale": 99.325,
      "neglect": 0.104167,
@@ -8634,11 +8634,11 @@
      "stocked": true,
      "storage": {
       "consumer_goods": 21,
-      "deuterium": 314,
+      "deuterium": 313,
       "food": 208,
       "life_support": 25,
       "maintenance_parts": 66,
-      "silicate": 20
+      "silicate": 21
      },
      "storageCapacity": 700,
      "supplied": {
@@ -9599,7 +9599,7 @@
        "level": 3
       }
      ],
-     "dataAccum": 0.172222,
+     "dataAccum": 0.172778,
      "defenseLevel": 0,
      "delivery": {
       "buy": true,
@@ -9631,8 +9631,8 @@
      "hex": 56,
      "id": "outpost-1",
      "mineAccum": {
-      "deuterium": 0.051725,
-      "silicate": 0.921126
+      "deuterium": 0.997077,
+      "silicate": 0.055667
      },
      "morale": 99.325,
      "neglect": 0.104167,
@@ -9654,11 +9654,11 @@
      "stocked": true,
      "storage": {
       "consumer_goods": 21,
-      "deuterium": 314,
+      "deuterium": 313,
       "food": 208,
       "life_support": 25,
       "maintenance_parts": 66,
-      "silicate": 20
+      "silicate": 21
      },
      "storageCapacity": 700,
      "supplied": {
