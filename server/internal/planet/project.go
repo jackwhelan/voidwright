@@ -55,3 +55,13 @@ func ProjectSpot(op *catalog.OutpostState, s *Surface, others []*catalog.Outpost
 	}
 	return best
 }
+
+// CheckMonument returns why a monument cannot stand on a hex of a colony, or "". It needs no building place.
+func CheckMonument(op *catalog.OutpostState, s *Surface, others []*catalog.OutpostState, hex int) string {
+	if why := CheckSpot(op, s, others, hex); why != "" {
+		return why
+	}
+	next := *op
+	next.Monument = &catalog.Monument{Hex: hex}
+	return TryTown(&next, s)
+}

@@ -5,7 +5,9 @@ import { moraleLoss, restingMorale, moraleMult } from '../sim-core/expedition';
 import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
 import { hydrateStarSystem } from '../sim-core/universe';
+import { monumentsHtml } from './monument-ui';
 import { FLEET_ICONS, icon } from './icons';
+import { renderDefenceHtml, renderRaidsHtml } from './raids-ui';
 import { bindResearchEvents, renderResearchHtml } from './research-ui';
 import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
@@ -57,7 +59,7 @@ import type {
   SimStateSnapshot,
 } from '../sim-core/types';
 
-export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet';
+export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments';
 
 export interface EmpireUiState {
   tab: EmpireTab;
@@ -66,6 +68,8 @@ export interface EmpireUiState {
   draftName: string;
   editingStructureId: string | null;
   confirmDecommStructId: string | null;
+  /** The system and planet of the monument that the player has pressed Take it down for once. */
+  confirmMonument: string | null;
   /** The waiting AI ship the player is choosing cargo from, before it is scrapped. */
   scrapShipId: string | null;
   /** The AI ship the fleet form is choosing a new job for. */
@@ -91,6 +95,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     draftName: 'Frontier Relay Hub',
     editingStructureId: null,
     confirmDecommStructId: null,
+    confirmMonument: null,
     confirmLetGo: null,
     scrapShipId: null,
     jobShipId: null,
@@ -572,6 +577,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
       ['build', '5×5 Grid'],
       ['research', `Tech (${snap.unlockedResearch.length}/${RESEARCH_LIST.length})`],
       ['fleet', `Fleet (${snap.fleetShips.length})`],
+      ['monuments', 'Monuments'],
     ] as Array<[EmpireTab, string]>
   )
     .map(
@@ -609,7 +615,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const localStructures = snap.structures.filter((s) => s.systemId === star.id);
     const otherStructures = snap.structures.filter((s) => s.systemId !== star.id);
 
-    body = `${renderHoldsHtml(snap)}
+    body = `${renderRaidsHtml(snap, escapeHtml)}${renderHoldsHtml(snap)}
       <div class="vw-emp-kpis">
         <div class="vw-kpi"><span class="vw-kpi-lbl">OUTPOSTS</span><strong class="text-teal">${snap.outposts.length}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
@@ -642,6 +648,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                 <div>
                   <strong>${escapeHtml(s.name)}</strong>
                   <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                  ${renderDefenceHtml(snap, s.id, 'station', escapeHtml)}
                 </div>
                 <div class="vw-btn-row">
                   <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-edit-struct="${escapeHtml(s.id)}">Edit Grid</button>
@@ -662,6 +669,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                 <div>
                   <strong>${escapeHtml(s.name)}</strong> <span class="vw-mono-dim">(${escapeHtml(sysName)})</span>
                   <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                  ${renderDefenceHtml(snap, s.id, 'station', escapeHtml)}
                 </div>
                 <div class="vw-btn-row">
                   ${renderStructRecycleBtn(s)}
@@ -735,6 +743,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
             ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
+            ${renderDefenceHtml(snap, op.id, op.tier, escapeHtml)}
             ${op.project && PROJECTS_BY_ID[op.project.kind] ? `<div class="vw-mono-dim">Grand project: ${escapeHtml(PROJECTS_BY_ID[op.project.kind].name)}, ${op.project.done ? 'finished' : `${Math.floor(projectShare(op.project) * 100)}% paid for`}</div>` : ''}
             ${op.tier === 'colony' ? renderColonyHtml(snap, op, st) : ''}
             ${op.hex !== undefined && op.works ? renderDeliveryHtml(op, opStar?.distanceLY ?? 0, opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks)) : ''}
@@ -758,6 +767,8 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const limits = `${unpaid ? `<div class="vw-card"><strong class="text-danger">You cannot pay for all your holdings. Those after your first ${RULES.colony.freeCount} colonies and ${RULES.outpost.freeCount} outposts have stopped until you can.</strong></div>` : ''}
       ${costs ? `<p class="vw-muted-note">${costs}</p>` : ''}<p class="vw-muted-note">Outposts look after themselves but dig little. A colony grows with what you build in it, and its people sometimes ask you to decide something.</p>`;
     body = limits + deployCards + (outpostCards || '<p class="vw-muted-note">No planetary outposts deployed yet. Research "Automated Extraction Rigs" in Tech and deploy on any planet.</p>');
+  } else if (st.tab === 'monuments') {
+    body = monumentsHtml(snap, st.confirmMonument);
   } else if (st.tab === 'build') {
     const editingStruct = st.editingStructureId
       ? snap.structures.find((s) => s.id === st.editingStructureId && s.systemId === star.id) ?? null
@@ -897,14 +908,30 @@ export function bindEmpireEvents(
   st: EmpireUiState,
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
-  openPlanet: (planetId: string) => void,
+  openPlanet: (planetId: string, monument?: string) => void,
 ): void {
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-space]').forEach((btn) => {
+    btn.addEventListener('click', () => dispatch({ type: 'BUILD_MONUMENT', kind: btn.dataset.monumentSpace! }));
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-colony]').forEach((btn) => {
+    btn.addEventListener('click', () => openPlanet(btn.dataset.planet!, btn.dataset.monumentColony!));
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-monument-down]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const planetId = btn.dataset.monumentDown!;
+      const key = `${snap.currentSystemId}:${planetId}`;
+      if (st.confirmMonument === key) dispatch({ type: 'REMOVE_MONUMENT', outpostId: snap.outposts.find((o) => o.planetId === planetId)?.id });
+      st.confirmMonument = st.confirmMonument === key ? null : key;
+      rerender();
+    });
+  });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       st.tab = btn.dataset.empTab as EmpireTab;
       st.confirmDecommStructId = null;
       st.scrapShipId = null;
       st.jobShipId = null;
+      st.confirmMonument = null;
       rerender();
     });
   });
@@ -972,6 +999,16 @@ export function bindEmpireEvents(
       worn.sort((a, b) => b.population - a.population).forEach((o) => dispatch({ type: 'REPAIR_COLONY', outpostId: o.id }));
       rerender();
     });
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-mend]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'REPAIR_HOLDING', holdingId: btn.dataset.empMend! });
+      rerender();
+    });
+  });
+  container.querySelector('[data-emp-raids-read]')?.addEventListener('click', () => {
+    dispatch({ type: 'CLOSE_RAID_REPORTS' });
+    rerender();
   });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-away]').forEach((btn) => {
     btn.addEventListener('click', () => {

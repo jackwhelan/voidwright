@@ -1,7 +1,7 @@
 import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-core/catalog';
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
+import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, withPart } from '../sim-core/ships';
 import type { ComputedShipStats, HullId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
@@ -40,7 +40,7 @@ function emptyText(ship: Ship, at: PartPlace): string {
   if (at.slot === 'bay' && HULLS[ship.chassis].builtInFuel) return `Empty. The hull itself holds ${HULLS[ship.chassis].builtInFuel} fuel, and tanks add to that.`;
   if (at.slot === 'bay') return has('tank') ? 'Empty.' : `Empty. Your ship has a basic tank for ${MODULES.tank_t1.fuelCapacity} fuel, until you fit one.`;
   if (at.slot !== 'mount') return `Your ship has the free ${MODULES[`${at.slot}_t1`].name}, until you fit something better.`;
-  const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && MODULES.mining_t1.name].filter(Boolean);
+  const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && !isHeavy(ship.chassis) && MODULES.mining_t1.name].filter(Boolean);
   return basic.length > 0 ? `Empty. Your ship works with the free ${basic.join(' and ')}, until you fit your own.` : 'Empty. Another weapon or mining laser adds part of its strength.';
 }
 
@@ -120,6 +120,7 @@ const BAY_PLANS: Record<HullId, SlotType[]> = {
   freighter: ['tank', 'hold', 'hold', 'hold', 'hold', 'thrusters', 'hold', 'armour'],
   halberd: ['armour', 'booster', 'thrusters', 'armour', 'booster'],
   auger: ['hold', 'hold', 'hold', 'thrusters', 'hold', 'booster'],
+  rampart: ['armour', 'booster', 'armour', 'booster', 'tank', 'armour'],
 };
 
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */
@@ -127,10 +128,10 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
   if (partAt(ship, at)) return null;
   const has = (kind: string) => fittedParts(ship).some((id) => MODULES[id].slot === kind);
   const hull = HULLS[ship.chassis];
-  let parts = partsFor(at).filter((m) => !isStarter(m.id));
+  let parts = partsFor(at, ship.chassis).filter((m) => !isStarter(m.id));
   if (at.slot === 'mount') {
     // One of each first, then more of what the ship is good at. Another weapon is of the type it has.
-    const [first, second] = hull.miningSpeedMult > hull.weaponDamageMult ? ['mining', 'weapon'] : ['weapon', 'mining'];
+    const [first, second] = hull.heavy ? ['weapon', 'weapon'] : hull.miningSpeedMult > hull.weaponDamageMult ? ['mining', 'weapon'] : ['weapon', 'mining'];
     const kind = !has(first) ? first : !has(second) ? second : hull.weaponDamageMult > hull.miningSpeedMult ? 'weapon' : 'mining';
     const type = ship.mounts.map((id) => MODULES[id]?.weaponType).find(Boolean) ?? 'autocannon';
     parts = parts.filter((m) => m.slot === kind && (!m.weaponType || m.weaponType === type || (!has('weapon') && p.parts[m.id])));
@@ -142,7 +143,7 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
   }
   // A spare ward that lets the ship go where it could not is worth more than anything else.
   const warded = ship.bays.some((id) => MODULES[id]?.slot === 'ward');
-  const ward = at.slot === 'bay' && !warded ? partsFor(at).filter((m) => m.slot === 'ward' && p.parts[m.id] && hazardRating(withPart(ship, at, m.id)) > hazardRating(ship)) : [];
+  const ward = at.slot === 'bay' && !warded ? partsFor(at, ship.chassis).filter((m) => m.slot === 'ward' && p.parts[m.id] && hazardRating(withPart(ship, at, m.id)) > hazardRating(ship)) : [];
   if (ward.length > 0) return ward.sort((a, b) => b.tier - a.tier)[0].id;
   const best = (of: ModuleDef[]) => of.sort((a, b) => b.tier - a.tier)[0]?.id ?? null;
   return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);
@@ -305,14 +306,14 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
   const suggested = suggestedPart(p, ship, at, hasMarket);
-  const parts = partsFor(at)
+  const parts = partsFor(at, ship.chassis)
     .filter((m) => !isStarter(m.id))
     .sort((a, b) => (at.slot === 'bay' ? BAY_SLOTS.indexOf(a.slot) - BAY_SLOTS.indexOf(b.slot) : 0));
   const isYours = (m: ModuleDef) => partAt(ship, at) === m.id || !!p.parts[m.id] || !!shipWith(p, m.id, ship.id);
   const groups: Array<[string, ModuleDef[]]> = [
     ['YOURS', parts.filter(isYours)],
     ['SOLD HERE', parts.filter((m) => !isYours(m) && isSold(m))],
-    ['MADE BY PILOTS', parts.filter((m) => !isYours(m) && !isSold(m))],
+    ['MADE BY PILOTS', parts.filter((m) => !isYours(m) && !isSold(m) && !m.planned)],
   ];
   if (!hasMarket) groups[1][0] = 'SOLD AT MARKETS';
   for (const [, of] of groups) of.sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested));
@@ -497,12 +498,12 @@ export function renderHangarHtml(snap: SimStateSnapshot): string {
         ${
           flying
             ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>You Fly This</button>'
-            : `<button type="button" class="vw-btn vw-btn-accent" data-board="${ship.id}" data-bring="1">Board and Bring My Parts</button>
+            : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-accent" data-board="${ship.id}" data-bring="1">Board and Bring My Parts</button>` : ''}
                <button type="button" class="vw-btn" data-board="${ship.id}">Board As It Is</button>`
         }
       </div>`;
   });
-  const shop = HULL_LIST.filter((h) => h.cost > 0).map((h) => {
+  const shop = HULL_LIST.filter((h) => h.cost > 0 && !h.planned).map((h) => {
     const owned = p.ownedHulls.includes(h.id);
     return `
       <div class="vw-item-card">

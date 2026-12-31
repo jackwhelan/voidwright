@@ -163,6 +163,59 @@ func TestToolGrowsColoniesInEveryZone(t *testing.T) {
 	}
 }
 
+func TestRaidTool(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() (s catalog.SimStateSnapshot) {
+		_ = g.world.WithSnapshot(pilotID, true, func(now *catalog.SimStateSnapshot) { s = *now })
+		return s
+	}
+	use := func(tool string) *sim.CmdError { return g.world.UseTestTool(pilotID, tool) }
+	if use(sim.ToolRaid) == nil {
+		t.Error("a raid in the Core")
+	}
+	_ = use(sim.ToolEverything)
+	_ = use(sim.ToolJumps)
+	var there string
+	for _, star := range snapshot().KnownStars {
+		if star.Security == catalog.SecurityFrontier && star.HazardLevel == 1 {
+			there = star.ID
+			break
+		}
+	}
+	command(g, `{"type":"JUMP_SYSTEM","targetSystemId":"`+there+`"}`)
+	g.Tick(0.1)
+	for _, want := range []bool{false, true} { // under way, then arrived
+		if err := use(sim.ToolRaid); err != nil {
+			t.Fatal(err)
+		}
+		for range 30 {
+			g.Tick(0.1)
+		}
+		s := snapshot()
+		if len(s.Raids.Raids) != 1 || s.Raids.Raids[0].Arrived != want || s.Raids.Raids[0].Free || s.Raids.Raids[0].OreAtRisk == 0 || s.CurrentSystemID != there {
+			t.Fatalf("%+v", s.Raids)
+		}
+	}
+	if use(sim.ToolRaid) == nil {
+		t.Error("a second raid during the first")
+	}
+	if len(snapshot().ActiveSystem.Drones) == 0 {
+		t.Error("no drones came")
+	}
+	_ = use(sim.ToolHour)
+	if s := snapshot(); len(s.Raids.Reports) != 1 || s.Raids.Reports[0].Slower != 50 || s.Outposts[0].Raided.Slower != 50 {
+		t.Errorf("%+v", s.Raids)
+	}
+	command(g, `{"type":"REPAIR_HOLDING","holdingId":"`+snapshot().Outposts[0].ID+`"}`)
+	command(g, `{"type":"CLOSE_RAID_REPORTS"}`)
+	if s := snapshot(); len(s.Raids.Reports) != 0 || s.Outposts[0].Raided.Slower != 0 {
+		t.Errorf("%+v", s.Raids)
+	}
+}
+
 // A server passes every command to Dispatch, which must not know this one.
 func TestServerHasNoTestTools(t *testing.T) {
 	g, err := Open(42077, nil)

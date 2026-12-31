@@ -10,11 +10,11 @@
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |
 | 5 | [Cruisers](#5-cruisers) | |
-| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Grand projects done: [what was built](living-colonies.md#grand-projects-as-built). Monuments are next |
+| 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Done: [grand projects](living-colonies.md#grand-projects-as-built) and [monuments](ledger.md#monuments-as-built) |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Both built: [wards](wear-and-wards.md#what-was-built), [haul contracts](markets.md#haul-contracts-between-warehouses). Haul contracts are not tried on a phone yet |
 | 8 | [Alerts](#8-alerts) | Done, without backups |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
-| 10 | [Drone raids](#10-drone-raids) | |
+| 10 | [Drone raids](#10-drone-raids) | Built: [what was built](late-game.md#raids-as-built). Not tried on a phone yet |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
 
@@ -58,6 +58,8 @@ How it was built: [how towns are drawn](colonisation.md#how-towns-are-drawn).
 - Heavy steering that holds its course, guns that turn slowly by themselves, and a Brace button that halves damage. **Jack tries the steering on a phone before the rest is built.**
 - Flying one costs double fuel, and crew wages of 150 cr an hour in flight. Unpaid, it runs at 70%, and never makes debt.
 - The Rampart and the Caravan come together.
+
+**Built so far:** the Rampart and its steering, only in the [test tools](../wiki/solo-and-app.md#trying-the-rampart). [What was chosen](capital-ships.md#step-8-in-detail).
 
 Plan: [bigger ships](capital-ships.md).
 

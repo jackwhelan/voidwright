@@ -217,7 +217,7 @@ Built on 31 December 2026, all five at once. How they work for players is in [th
 | Others can deliver | Others give goods, only the owner pays credits | So that nobody can use one to move credits between pilots |
 | Space Elevator: goods move without a trip | The city's goods go up by themselves, and the warehouse holds 10,000 m³ more | Less to press |
 | University: research 10% faster, crew start at skill 2 | 25% faster, and Labs make twice as much | 10% is too little for the price. Crew can follow |
-| Aegis Spire: 6 defence points | 3 hazard levels and a gun | Raids don't exist yet. They should count it as 6 points |
+| Aegis Spire: 6 defence points | 3 hazard levels and a gun | [Raids](late-game.md#raids-as-built) count it as 6 points |
 | Half the price in solo | The same price | One rule for both, and the test tools skip it |
 
 ## Defence and damage

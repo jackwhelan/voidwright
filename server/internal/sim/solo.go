@@ -92,6 +92,9 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 	}
 	queue, jobs, credits := ps.ResearchQueue, ps.Jobs, ps.Player.Credits
 	ps.ResearchQueue, ps.Jobs = nil, nil
+	if ps.OfflineSec == 0 {
+		ps.Raids.Away = 0
+	}
 	busy := min(sec, catalog.Rules.Player.OfflineHours*3600)
 	for left := busy; left > 1e-6; left -= soloChunkSec {
 		w.stepMacroLocked(min(left, soloChunkSec))
@@ -102,6 +105,7 @@ func (w *World) catchUpSoloLocked(ps *PlayerSession, sec float64) {
 		ps.OfflineSec += dt
 		w.stepGovernorsLocked(ps, dt)
 		w.stepCareLocked(ps, dt)
+		w.stepRaidClockLocked(ps, dt)
 	}
 	ps.ResearchQueue, ps.Jobs = queue, jobs
 	if sec >= 60 && len(ps.Outposts)+len(ps.FleetShips) > 0 {
@@ -132,6 +136,7 @@ func (w *World) leaveSoloLocked(ps *PlayerSession, before, sec float64) (away fl
 	w.catchUpSoloLocked(ps, sec)
 	away = ps.OfflineSec
 	welcomeBack(ps)
+	ps.Raids.rest(ps.OfflineSec)
 	ps.Online, ps.OfflineSec = online, 0
 	return away
 }

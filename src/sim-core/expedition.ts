@@ -62,6 +62,7 @@ export interface PlanetInfo {
     stage: number;
     look?: number;
     project?: string;
+    monument?: string;
     name?: string;
     owner?: string;
     people?: number;
@@ -89,6 +90,7 @@ export interface SurfaceSettlement {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectView;
+  monument?: { kind: string; hex: number };
 }
 /** What is left of a colony. */
 export interface SurfaceRuin {
@@ -97,6 +99,7 @@ export interface SurfaceRuin {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectView;
+  monument?: { kind: string; hex: number };
   claim?: number; // days in which only its former owner may settle here
   mine?: boolean; // that is this player
 }

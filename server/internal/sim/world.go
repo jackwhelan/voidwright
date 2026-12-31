@@ -60,27 +60,30 @@ type PlayerSession struct {
 	LossWaitSec       float64   // until neglect can take another colony
 	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
+	Monuments         []catalog.SpaceMonument
 	Expedition        *catalog.Expedition
 	Crew              catalog.CrewState
 	offer             crewOffer
 	CombatLeft        float64                           // seconds until the player counts as out of combat
 	LingerLeft        float64                           // seconds a disconnected ship remains in the world
+	defenceWait       float64                           // until point defence can shoot down another mine
 	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
 	DeepNotes         map[string]deepNote // vein ID -> what they know of it
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
-	savedParts        map[partKey]uint64  // hash of each row as last saved
-	touchedGround     map[string]bool     // planets whose record may have changed since
-	triedAwaySec      float64             // how long ToolAway pretends the pilot has been away, until they do something
-	macroAt           float64             // simTime up to which stepPilotMacroLocked has run
-	macroDue          float64             // simTime at which it runs next
-	views             []*planetView       // the planets they have open, one for each connection at most
-	commands          int                 // counts orders, whose results are sent without delay
-	trades            int                 // counts market orders placed or cancelled
-	chatFreeAt        float64             // simTime by which their messages so far are paid for
-	reportFreeAt      float64             // the same for reports of messages
+	Raids             raidState
+	savedParts        map[partKey]uint64 // hash of each row as last saved
+	touchedGround     map[string]bool    // planets whose record may have changed since
+	triedAwaySec      float64            // how long ToolAway pretends the pilot has been away, until they do something
+	macroAt           float64            // simTime up to which stepPilotMacroLocked has run
+	macroDue          float64            // simTime at which it runs next
+	views             []*planetView      // the planets they have open, one for each connection at most
+	commands          int                // counts orders, whose results are sent without delay
+	trades            int                // counts market orders placed or cancelled
+	chatFreeAt        float64            // simTime by which their messages so far are paid for
+	reportFreeAt      float64            // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
@@ -175,8 +178,12 @@ type World struct {
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
+	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
+	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
 	landmarkState    landmarkState
+	monuments        []catalog.MonumentView // of everyone, for the map. nil to make it again
+	monumentsAt      float64
 	ledgerTxTotal    int64
 	broadcastFn      func(BroadcastEvent)
 	surfaceSecret    string
@@ -227,6 +234,8 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
 		newRelics:        make(map[string]int),
+		raids:            make(map[string]*PlayerSession),
+		raidedStations:   make(map[string]bool),
 	}
 	if st != nil {
 		w.store = store.NewQueue(st)
@@ -336,6 +345,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if w.sharedStructures, err = w.store.LoadSharedStructures(ctx); err != nil {
 		return err
 	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.Raided.Slower > 0 {
+			w.raidedStations[st.ID] = true
+		}
+	}
 	if w.orders, err = w.store.LoadOpenMarketOrders(ctx); err != nil {
 		return err
 	}
@@ -410,9 +424,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 						}
 					}
 				}
+				ps.Monuments = saved.Monuments
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
+				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
@@ -509,10 +525,12 @@ type persistedPlayerState struct {
 	LossWaitSec       float64                               `json:"lossWaitSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
+	Monuments         []catalog.SpaceMonument               `json:"monuments,omitempty"`
 	Crew              catalog.CrewState                     `json:"crew,omitzero"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
@@ -639,7 +657,9 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	}
 	if online {
 		if ps.Connections == 0 {
-			ps.Player.Aim = nil
+			ps.Player.Aim, ps.Player.Helm = nil, nil
+			ps.Raids.Away = 0
+			ps.Raids.rest(ps.OfflineSec)
 			w.noticeDeepLocked(ps)
 		}
 		ps.Connections++
@@ -653,7 +673,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	if ps.Connections > 0 {
 		return
 	}
-	ps.Player.Aim = nil
+	ps.Player.Aim, ps.Player.Helm = nil, nil
 	if ps.inCombat() {
 		ps.LingerLeft = combatLingerSec
 		w.pushEvent(ps, "warn", fmt.Sprintf("Connection lost in combat. Your ship stayed in space, open to attack, for up to %.0fs.", combatLingerSec))
@@ -753,10 +773,12 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		OfflineSec:        ps.OfflineSec,
 		LossWaitSec:       ps.LossWaitSec,
 		Expedition:        ps.Expedition,
+		Monuments:         ps.Monuments,
 		Crew:              ps.Crew,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
@@ -1198,6 +1220,7 @@ func (w *World) Step(dt float64) {
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
+		w.stepRaidFightLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -1400,10 +1423,12 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepJobsLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
+	w.stepRaidClockLocked(ps, dt)
 	w.stepCrewLocked(ps)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
+		w.stepRepairsLocked(ps, dt)
 	}
 	w.showLooksLocked(ps)
 }
@@ -1470,11 +1495,11 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 			continue
 		}
 		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) * (1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) *
-			op.Richness * bonus * weather * float64(d.profile.Effects.Output) / 100 * dt / 3600
+			op.Richness * bonus * weather * op.Raided.Work() * float64(d.profile.Effects.Output) / 100 * dt / 3600
 		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, digPerHour(op.PrimaryResource)*rate)
 		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, digPerHour(op.SecondaryResource)*r.SecondaryShare*rate)
 		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
-			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*dt)
+			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*op.Raided.Work()*dt)
 		}
 	}
 }
@@ -1504,8 +1529,12 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 		p.Shield = math.Min(stats.MaxShield, p.Shield+regen*dt)
 	}
 
+	p.Brace, p.BraceWait = math.Max(0, p.Brace-dt), math.Max(0, p.BraceWait-dt)
+
 	mag := math.Hypot(p.ManualThrust.X, p.ManualThrust.Y)
-	if mag > 0.01 {
+	if p.Helm != nil {
+		stepHelm(p, p.Helm.Angle, p.Helm.Speed*stats.MaxSpeed, dt, stats)
+	} else if mag > 0.01 {
 		nx, ny := p.ManualThrust.X/mag, p.ManualThrust.Y/mag
 		p.VX += nx * stats.MaxSpeed * 2.8 * dt
 		p.VY += ny * stats.MaxSpeed * 2.8 * dt
@@ -1519,18 +1548,20 @@ func (w *World) stepPlayerPhysicsLocked(ps *PlayerSession, inst *SystemInstance,
 	}
 	if p.DockedStationID != nil {
 		p.Aim = nil
+		standDown(p)
 		return
 	}
-	if p.Aim != nil {
+	if p.Aim != nil && !isHeavy(p) {
 		p.Angle = p.Aim.Angle
 	}
 	w.stepWeaponLocked(ps, inst, stats, dt)
+	w.stepPointDefenceLocked(ps, inst, dt)
 	w.stepAmbushLocked(ps, inst, dt)
 
 	p.X += p.VX * dt
 	p.Y += p.VY * dt
 	dStar := math.Hypot(p.X, p.Y)
-	minR := inst.State.Star.StarRadius + 24
+	minR := inst.State.Star.StarRadius + 24 + catalog.Hulls[p.HullID].HitLine/2
 	if dStar < minR && dStar > 0.001 {
 		p.X, p.Y = (p.X/dStar)*minR, (p.Y/dStar)*minR
 	}
@@ -1540,6 +1571,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 	p := &ps.Player
 	switch p.Order.Type {
 	case "IDLE":
+		if isHeavy(p) {
+			drift(p, dt)
+			return
+		}
 		p.VX *= math.Pow(0.12, dt)
 		p.VY *= math.Pow(0.12, dt)
 	case "MOVE_TO":
@@ -1642,6 +1677,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 				continue
 			}
 			// The pilot does the flying. The ship only slows down and fires back.
+			if isHeavy(p) {
+				drift(p, dt)
+				return
+			}
 			p.VX *= math.Pow(0.12, dt)
 			p.VY *= math.Pow(0.12, dt)
 			return
@@ -1798,6 +1837,9 @@ func normalizeAngle(a float64) float64 {
 }
 
 func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catalog.ComputedShipStats) bool {
+	if isHeavy(p) {
+		return steerHeavy(p, tx, ty, stopR, dt, stats)
+	}
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Hypot(dx, dy)
 	if dist <= stopR {
@@ -1814,6 +1856,10 @@ func steerTowards(p *catalog.PlayerState, tx, ty, stopR, dt float64, stats catal
 }
 
 func steerOrbit(p *catalog.PlayerState, tx, ty, orbitR, dt float64, stats catalog.ComputedShipStats) {
+	if isHeavy(p) { // it lies beside things instead
+		steerHeavy(p, tx, ty, math.Max(orbitR, 100), dt, stats)
+		return
+	}
 	dx, dy := tx-p.X, ty-p.Y
 	dist := math.Max(1, math.Hypot(dx, dy))
 	radial := math.Max(-1.6, math.Min(1.6, (dist-orbitR)/26))

@@ -627,6 +627,17 @@
     {"do": "wait", "seconds": 1800},
     {"do": "check", "name": "a grand project finished"},
     {"do": "command", "command": {"type": "CANCEL_PROJECT", "outpostId": "outpost-1"}},
-    {"do": "check", "name": "a grand project taken down"}
+    {"do": "check", "name": "a grand project taken down"},
+    {"do": "setCredits", "credits": 300000},
+    {"do": "setCargo", "cargo": {"hull_frame": 80, "power_unit": 30, "circuitry": 100}},
+    {"do": "command", "command": {"type": "BUILD_MONUMENT", "kind": "halo", "outpostId": "outpost-1", "hex": 56}, "refused": true},
+    {"do": "command", "command": {"type": "BUILD_MONUMENT", "kind": "halo"}},
+    {"do": "command", "command": {"type": "BUILD_MONUMENT", "kind": "halo"}, "refused": true},
+    {"do": "check", "name": "a monument in space"},
+    {"do": "command", "command": {"type": "REMOVE_MONUMENT"}},
+    {"do": "setCargo", "cargo": {"power_unit": 40, "circuitry": 90, "glass": 120, "fusion_core": 22}},
+    {"do": "command", "command": {"type": "BUILD_MONUMENT", "kind": "beacon", "outpostId": "outpost-1", "hex": "$monument"}},
+    {"do": "check", "name": "a monument in a colony"},
+    {"do": "raid", "name": "raids lost, weakened and beaten", "systemId": "cluster-vela-1", "seconds": 10}
   ]
 }

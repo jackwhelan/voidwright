@@ -91,7 +91,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -139,6 +139,16 @@ export interface HullDef {
   /** How far from the centre the line reaches, fore and aft, that hits are measured to. */
   hitLine?: number;
   hitRadius: number;
+  /** Takes heavy parts, holds its course and turns its guns by themselves. */
+  heavy?: boolean;
+  /** How far ahead of the centre those guns stand. */
+  gunAt?: number;
+  /** Damage a second to whatever comes close. */
+  pointDefence?: number;
+  /** To charge a jump, if not the usual time. */
+  spoolSec?: number;
+  /** Nobody can get one yet, except with the test tools. */
+  planned?: boolean;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
   cost: number;
@@ -174,6 +184,10 @@ export interface ModuleDef {
   cost: number;
   /** No shop sells it. */
   builtOnly?: boolean;
+  /** Only for heavy ships. */
+  heavy?: boolean;
+  /** Nobody can get one yet, except with the test tools. */
+  planned?: boolean;
   /** Module it is made from, which is used up. */
   from?: string;
   /** Hive cores it takes. */
@@ -429,6 +443,72 @@ export interface DistressCall {
   damageNeed: number;
 }
 
+/** Drones attacking a pilot's holding, or on their way. */
+export interface Raid {
+  id: string;
+  holdingId: string;
+  /** Of the holding. */
+  name: string;
+  /** The planet or station it is at. */
+  placeId: string;
+  systemId: string;
+  owner: string;
+  mine: boolean;
+  hazard: number;
+  /** The defence points that would drive off what is left of it, and those there are. */
+  need: number;
+  points: number;
+  /** A pilot's first raid takes nothing. */
+  free: boolean;
+  arrived: boolean;
+  /** Until it arrives, and then until it is over. */
+  secLeft: number;
+  wave: number;
+  waves: number;
+  /** What it would take as things stand. */
+  oreAtRisk: number;
+  slower: number;
+  credits: number;
+  /** This player was paid for a raid today. */
+  paid: boolean;
+  damageDone: number;
+  damageNeed: number;
+}
+
+export interface RaidReport {
+  name: string;
+  systemId: string;
+  systemName: string;
+  holdingId: string;
+  /** While its owner was. */
+  away?: boolean;
+  points: number;
+  need: number;
+  free?: boolean;
+  /** Pilots destroyed every wave. */
+  beaten?: boolean;
+  slower?: number;
+  lost?: Partial<Record<ResourceId, number>>;
+}
+
+export interface RaidsView {
+  raids: Raid[];
+  /** Minutes of play until about the next warning, and minutes if the player stays away. 0 if none will come. */
+  nextMin: number;
+  awayMin: number;
+  /** By outpost or station ID, outside the Core. The credits include parts that have to be bought. */
+  holdings: Record<string, { points: number; need: number; credits?: number; parts?: number; boughtParts?: number }>;
+  /** Newest first. */
+  reports: RaidReport[];
+}
+
+/** What is left of a raid at a holding. */
+export interface RaidDamage {
+  slower: number;
+  /** Of work, until it is gone. */
+  repairSec: number;
+}
+
 /** A job from the game's own board. */
 export interface Bounty {
   title: string;
@@ -675,7 +755,14 @@ export interface PlayerState {
   selectedTargetId: string | null;
   weaponCooldown: number;
   /** Set while flying in combat mode. */
-  aim: { angle: number; firing: boolean } | null;
+  aim: { angle: number; firing: boolean; /** The drone that the guns of a heavy ship follow, instead of the angle. */ targetId?: string } | null;
+  /** The course a heavy ship holds, and the share of full speed. */
+  helm?: { angle: number; speed: number } | null;
+  /** Where the guns of a heavy ship point. */
+  gunAngle?: number;
+  /** Seconds left of bracing, and until a heavy ship can brace again. */
+  brace?: number;
+  braceWait?: number;
   /** 0 to 1. */
   weaponHeat: number;
   overheated: boolean;
@@ -765,6 +852,16 @@ export interface Governor {
   agenda?: string[]; // questions of the council that can be held now
 }
 
+/** A monument as everyone sees it. One in a colony has its planet, and no place in space. */
+export interface MonumentView {
+  systemId: string;
+  kind: string;
+  by: string;
+  x: number;
+  y: number;
+  planetId?: string;
+}
+
 /** A grand project, begun or finished. */
 export interface ProjectState {
   kind: string;
@@ -802,6 +899,7 @@ export interface OutpostState {
   buildings?: Building[];
   roads?: number[];
   project?: ProjectState;
+  monument?: { kind: string; hex: number };
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
   short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
@@ -820,6 +918,7 @@ export interface OutpostState {
   partLeft?: number; // of the maintenance part in use
   noParts?: boolean;
   noLeader?: boolean;
+  raided?: RaidDamage;
 }
 
 export type GridTileType =
@@ -888,6 +987,7 @@ export interface ModularStructure {
   marketTaxPercent?: number;
   /** How far the relay links. None for one built before links had a limit. */
   relayRangeLY?: number;
+  raided?: RaidDamage;
 }
 
 export type ResearchId =
@@ -1096,6 +1196,8 @@ export interface RemotePeerState {
   mounts?: string[];
   bays?: string[];
   factionId?: string;
+  /** Of a heavy ship. */
+  gunAngle?: number;
 }
 
 export interface SharedModularStructure extends ModularStructure {
@@ -1354,10 +1456,14 @@ export interface SimStateSnapshot {
   distress: DistressCall[];
   /** Those the player has found, and any that are awake. */
   nests: HiveNest[];
+  /** Missing from servers from before there were raids. */
+  raids?: RaidsView;
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
   repairedRelays: string[];
+  /** Every pilot's. A server from before there were any sends none. */
+  monuments?: MonumentView[];
   board: BountyBoard;
   /** Missing on a server older than haul jobs. */
   hauls?: HaulView;
@@ -1391,7 +1497,8 @@ export type SimCommand =
   | { type: 'TRADER_SWAP'; offer: number; give: ResourceId; get: ResourceId }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
   /** Aims and fires by hand. A null angle leaves combat mode. */
-  | { type: 'AIM'; angle: number | null; firing: boolean }
+  | { type: 'AIM'; angle: number | null; firing: boolean; /** Heavy ships: the drone to follow instead. */ targetId?: string }
+  | { type: 'BRACE' }
   | { type: 'SCAN_DEEP_SPACE' }
   | { type: 'JUMP_SYSTEM'; targetSystemId: string; /** Toll shown to the player; the server refuses to charge more. */ maxTollCredits?: number; /** Linked relays to pass on the way without stopping. */ via?: string[]; /** Travel by relay even if the tank runs short, and use this for the rest. */ fuelFrom?: RelayFuelSource }
   | { type: 'CANCEL_JUMP' }
@@ -1423,9 +1530,14 @@ export type SimCommand =
   | { type: 'START_PROJECT'; outpostId: string; kind: string; hex: number }
   | { type: 'GIVE_TO_PROJECT'; planetId: string; hex: number; resourceId?: ResourceId; units?: number; credits?: number }
   | { type: 'CANCEL_PROJECT'; outpostId: string }
+  /** In space here, or on a hex of a colony here. */
+  | { type: 'BUILD_MONUMENT'; kind: string; outpostId?: string; hex?: number }
+  | { type: 'REMOVE_MONUMENT'; outpostId?: string }
   | { type: 'SELL_TO_COLONY'; planetId: string; hex?: number; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
   | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
+  | { type: 'REPAIR_HOLDING'; holdingId: string }
+  | { type: 'CLOSE_RAID_REPORTS' }
   | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'HELP_COLONY'; colonyId: string; resourceId: ResourceId; units?: number }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
@@ -1469,7 +1581,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'hour' | 'shift' | 'day' | 'away';
+export type TestTool = 'everything' | 'cruiser' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

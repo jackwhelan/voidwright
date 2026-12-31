@@ -105,11 +105,12 @@ function lineHtml(snap: SimStateSnapshot): string {
   const rows = jobs
     .map((j) => {
       const first = !waits.has(j.place);
-      const wait = (waits.get(j.place) ?? 0) + j.secLeft;
+      const slower = snap.structures.find((s) => s.id === j.place)?.raided?.slower ?? 0;
+      const wait = (waits.get(j.place) ?? 0) + j.secLeft / (1 - slower / 100);
       waits.set(j.place, wait);
       return `
         <div class="vw-list-row">
-          <div>${goodsName(j.makes, j.count)}<div class="vw-mono-dim">${first ? `${formatHours(wait)} left` : `done in ${formatHours(wait)}`}${j.place === here ? '' : ` · ${escapeHtml(placeName(j.place, j.systemId))}`}</div></div>
+          <div>${goodsName(j.makes, j.count)}<div class="vw-mono-dim">${first ? `${formatHours(wait)} left` : `done in ${formatHours(wait)}`}${j.place === here ? '' : ` · ${escapeHtml(placeName(j.place, j.systemId))}`}${slower ? `, ${slower}% slower after a raid` : ''}</div></div>
           <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-job-cancel="${j.id}" title="You get back what went in, but not the fee">Cancel</button>
         </div>
         ${first ? `<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${100 - (100 * j.secLeft) / j.seconds}%"></div></div>` : ''}`;

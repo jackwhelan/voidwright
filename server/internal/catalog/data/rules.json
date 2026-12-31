@@ -189,7 +189,8 @@
     "turretPierce": 0.5,
     "lance": { "focusSec": 2.5, "focusMult": 2, "width": 10 },
     "missile": { "turnRate": 3, "seekRange": 260, "blastRadius": 60, "blastShare": 0.5, "reloadSec": 5, "rankShare": 0.4 },
-    "droneStrafeShare": 0.45
+    "droneStrafeShare": 0.45,
+    "heavy": { "turnEase": 2.2, "spinUp": 2.5, "push": 0.9, "gunTurn": 0.7, "gunAlign": 0.05, "smallRadius": 20, "smallShare": 0.35, "defenceRange": 220, "braceSec": 6, "braceWaitSec": 30, "braceShare": 0.5 }
   },
   "structure": {
     "dockRadius": 88,

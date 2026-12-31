@@ -57,6 +57,71 @@
       }
     ]
   },
+  "raid": {
+    "everyHours": 24,
+    "awayRate": 0.25,
+    "mostAway": 3,
+    "warnMin": 20,
+    "loginMin": 10,
+    "retrySec": 60,
+    "emptySec": 60,
+    "fightSec": 600,
+    "rangeLY": 60,
+    "waveGapSec": 6,
+    "waveDistance": 420,
+    "attackRange": 260,
+    "minDamage": 100,
+    "extraDrone": "scout",
+    "maxExtra": 4,
+    "maxReports": 5,
+    "perHundredM3": 1,
+    "points": { "turret": 2, "shield": 1, "defence": 3, "escort": 2, "spire": 6 },
+    "light": { "ore": 0.1, "slower": 25, "parts": 2 },
+    "heavy": { "ore": 0.25, "slower": 50, "parts": 4 },
+    "repairHours": 24,
+    "repairShare": 0.1,
+    "repairMost": 3000,
+    "levels": [
+      {
+        "strength": 3, "credits": 300, "goods": { "data_combat": 15 },
+        "waves": [
+          [["scout", "scout"], ["swarm", "swarm", "swarm", "swarm"]],
+          [["scout", "marksman"], ["scout", "minelayer"], ["scout", "mender"]]
+        ]
+      },
+      {
+        "strength": 5, "credits": 600, "goods": { "data_combat": 30 },
+        "waves": [
+          [["scout", "scout", "marksman"], ["warden", "swarm", "swarm", "swarm", "swarm"]],
+          [["sentinel", "scout"], ["sentinel", "mender"]]
+        ]
+      },
+      {
+        "strength": 8, "credits": 1000, "goods": { "data_combat": 50 },
+        "waves": [
+          [["warden", "marksman", "scout", "scout"], ["minelayer", "minelayer", "mender"]],
+          [["sentinel", "swarm", "swarm", "swarm", "swarm"], ["sentinel", "scout", "scout"]],
+          [["sentinel", "warden", "marksman"], ["sentinel", "warden", "mender"]]
+        ]
+      },
+      {
+        "strength": 13, "credits": 1400, "goods": { "data_combat": 70 },
+        "waves": [
+          [["sentinel", "scout", "scout"], ["warden", "warden", "marksman", "marksman"]],
+          [["sentinel", "warden", "marksman"], ["sentinel", "minelayer", "minelayer", "mender"]],
+          [["sentinel", "sentinel", "warden", "mender"], ["sentinel", "sentinel", "marksman", "scout", "scout"]]
+        ]
+      },
+      {
+        "strength": 18, "credits": 1800, "goods": { "data_combat": 90 },
+        "waves": [
+          [["sentinel", "warden", "marksman"], ["sentinel", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"]],
+          [["sentinel", "sentinel", "warden", "mender"], ["sentinel", "sentinel", "marksman", "marksman"]],
+          [["sentinel", "sentinel", "sentinel", "warden", "mender"], ["sentinel", "sentinel", "sentinel", "marksman", "minelayer"]]
+        ]
+      }
+    ]
+  },
   "board": {
     "hours": 24,
     "killShare": 0.2,

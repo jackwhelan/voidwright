@@ -51,9 +51,12 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 |---|---|
 | **Give me everything** | 100 million credits, all research, every ship with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. You also become a [proven hauler](hauling.md#your-record). Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
+| **Send drones to raid me** | Starts a [raid](raids.md) on your nearest outpost, colony or station outside the Core, and puts some ore in its store. The drones arrive after a minute, or at once if you tap again. If you own nothing outside the Core, it first founds a colony in the system you are in. In the Core, jump out first |
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
+| **Raise a monument here** | Builds a [monument](colonies.md#monuments) in space in this system, at once and for free. Each further tap turns it into the next kind. It also changes one that stands in your colony here |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a ping would |
+| **Fly the Rampart** | Puts you in a fitted Rampart, a cruiser that cannot be built yet. [How to fly it](#trying-the-rampart). Use it again for a repaired one |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |
@@ -64,6 +67,25 @@ Solo has tools for trying things without playing for hours first. Press **SOLO**
 To fly one of the new ships, dock at a shipyard such as Cradle Exchange and board it there.
 
 They change your solo game for good, and only **Reset Local Save** starts over. Online play does not have them.
+
+### Trying the Rampart
+
+The Rampart is 120 units long against 70 for a Halberd, and flies unlike any other ship. For now only the test tools have it. Leave any station, then press **Helm** (`F` on a computer).
+
+| Control | Phone | Computer |
+|---|---|---|
+| Course | Push the left stick. Let go, and the ship keeps its course | `W` `A` `S` `D` |
+| Stop | **Stop** | `X`, or the button |
+| Pick a target | Tap a drone. The guns turn to it by themselves, and then to the next one that hunts you | Click it |
+| Fire | Hold **Fire**, or aim by hand with the right stick | Hold the left button |
+| Brace | **Brace** | `1` |
+
+- The ship and its guns turn slowly. The amber arrow shows the course you set. The faint line shows where the guns point, and they fire only once they are lined up.
+- **Bracing** halves the damage you take for 6 seconds. Your guns are silent meanwhile, and you can brace again 30 seconds later.
+- Its two batteries reach 1.6 times as far as ordinary guns. They are made for big targets. Smaller drones, which are all but Sentinels and carriers, take only 35% of the damage.
+- Small guns along the hull shoot mines and small drones that come close, by themselves.
+- **Leave helm** stops the ship. Its batteries are silent while nobody is at the helm, unless you gave an order to attack. Left alone in the Deep Void, it is lost within minutes.
+- It is too big to mine, and takes only heavy parts, scanners and wards. Your other ship keeps its own parts.
 
 ## Android app
 

@@ -43,6 +43,8 @@ You can upgrade an outpost from anywhere. Costs vary with the planet, and Surfac
 
 **Hazards:** outside the Core, each hazard level cuts output by 15%, down to 55% at worst. Each defence level or [AI escort](fleet.md) in the system cancels one.
 
+**Raids:** outside the Core, [drones raid](raids.md) outposts and colonies for their ore. Each defence level is worth 3 points against them.
+
 ## Founding a colony
 
 You need all of these:
@@ -128,8 +130,8 @@ A colony that is supplied and happy is bright, with traffic in its streets. Othe
 | What you see | What it means |
 |---|---|
 | Everything lit, busy streets | In order |
-| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour |
-| Half dark, hardly any traffic | Condition under 50 |
+| A fifth of the buildings dark, half the traffic | [Condition](#condition-and-maintenance) under 75, morale under 50, or more people live there than can without a [supply](#supplies) that has been missing for an hour. Also after [a raid](raids.md) that slowed it a little |
+| Half dark, hardly any traffic | Condition under 50, or [a raid](raids.md) that halved its work |
 | All dark, even the Hub | Condition under 25: it will soon be lost |
 
 Everyone who looks at the planet sees this, also from orbit. It is only a sign: a dark building works as well as the others. A [colony run by the game](#colonies-that-are-already-there) has a fifth of its buildings dark while it loses people because its supplies ran out. Otherwise it looks well.
@@ -181,7 +183,7 @@ A City can build one **grand project**: a work so large that it covers seven hex
 | **Great Dome** | 700 Optical Glass, 120 Hull Frames, 120 Titan Alloy, 215 Coolant | Homes for 1,500 more people, up to 6,500 in the city. Morale never falls below 60 |
 | **University** | 300 Circuitry, 400 Optical Glass, 110 Consumer Goods | All your [research](research.md) is 25% faster. Labs in this city make twice as much Survey Data |
 | **Deep Core** | 90 Heavy Frames, 50 Power Units, 130 Titan Alloy | One Mine more in this city, and all its Mines dig 10% more |
-| **Aegis Spire** | 90 Power Units, 170 Circuitry, 145 Titan Alloy | Cancels 3 hazard levels for each colony and outpost you have in this system. It shoots at drones up to 900 around the planet, for 84 damage a second |
+| **Aegis Spire** | 90 Power Units, 170 Circuitry, 145 Titan Alloy | Cancels 3 hazard levels for each colony and outpost you have in this system. It shoots at drones up to 900 around the planet, for 84 damage a second, and is worth 6 points against [raids](raids.md#being-safe) |
 
 Each also costs **150,000 cr**.
 
@@ -196,6 +198,29 @@ Each also costs **150,000 cr**.
 - **Other pilots can help.** Anyone in the system can tap the project and give goods, but only the owner pays credits. Goods given are a gift. Work stops if the City leaves its owner. The names of up to 8 helpers stay on it, in the order they first gave.
 - **Take it down** and half of the credits and goods come back, whether it is finished or not. If something needs it, such as a fifth Mine, remove that first.
 - **If you lose the City,** the project stays with it, and is yours again if you [win the City back](#winning-a-colony-back).
+
+### Monuments
+
+A **monument** is only for show. It does nothing, needs no upkeep, and stays on everyone's map with your callsign.
+
+| Monument | What it looks like | Goods |
+|---|---|---|
+| **Great Beacon** | A lighthouse for ships, with a lamp whose beams sweep through space | 40 Power Units, 90 Circuitry, 120 Optical Glass, 22 Fusion Cores |
+| **Colossus** | A pilot as tall as a tower, holding up a star | 160 Titan Alloy, 22 Heavy Frames, 56 Circuitry |
+| **Halo Ring** | A great ring around a small world | 80 Hull Frames, 30 Power Units, 100 Circuitry |
+| **Star Obelisk** | Black stone, covered in writing that shines | 90 Titan Alloy, 130 Circuitry, 36 Fusion Cores |
+| **Flagship Memorial** | A golden-winged ship that climbs away on its own light | 45 Heavy Frames, 25 Power Units, 32 Fusion Cores |
+
+Each also costs **100,000 cr**, however many you have.
+
+1. Bring the goods to the system. They can lie in your hold, and in your warehouse, colonies and stations there, so you can make several trips.
+2. Open **Empire → Monuments** and choose one. **Build in space** puts it in a clear place in the system. If you have a colony there, the button beside it opens your colony: tap a glowing hex and press **Build here**.
+
+- **One in each system,** in space or in a colony. Up to 6 pilots can have one floating in the same system. Colonies have no such limit.
+- **In a colony** it needs one free hex that touches the rest. It takes none of your building places and no power. Any stage will do, even a Camp.
+- **On the map** a gold needle marks each system with a monument, with the callsigns beside it. Select the system to read what stands there.
+- **Take it down** and half of what it cost comes back, the goods in your warehouse there. It can't be moved.
+- **If you lose the colony,** the monument stays there but leaves the map, until you [win the colony back](#winning-a-colony-back). It is gone for good if you let the colony go or it falls into ruin.
 
 ## Colonies that are already there
 
@@ -432,4 +457,4 @@ Press **Choose a governor** in **Empire → Outposts**, on the colony's card. Ea
 
 ## While you are away
 
-Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on.
+Outposts and colonies work for **8 hours** after you leave, then pause until you return. Events wait too. Only [maintenance](#condition-and-maintenance) and governors' clocks go on, and up to 3 [raids](raids.md) can come, 4 days apart.

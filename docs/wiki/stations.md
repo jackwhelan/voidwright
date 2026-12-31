@@ -79,4 +79,4 @@ The **Free Settlers**, like those who run the [relays that are already there](tr
 
 ## Defence
 
-Turrets shoot drones within 400 units. Nothing attacks stations yet, so shields have no use for now.
+Turrets shoot drones within 400 units. Outside the Core, [drones raid stations](raids.md) now and then, for the ore in the vault. Each Turret is worth 2 defence points against them and each Shield Pylon 1. The station's row in **Empire → Summary** shows whether that is enough. The shield itself is never shot down, and docking, markets and relays go on working during and after a raid.
