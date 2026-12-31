@@ -149,7 +149,7 @@ The same 30 days on today's map, before and after the exchange's allowance began
 | Playing time to a tier 2 drive | 46 → 46 min | 67 → 67 min | 113 → 113 min | 45–90 min |
 | Projects finished per player | 9.3 → 9.3 of 26 | 13.8 → 13.8 | 13.8 → 13.8 | |
 
-**The growth target was still missed here.** [Newer runs](#growth-with-everything-in-the-game) meet it. Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
+**The growth target was still missed here.** [Newer runs](#growth-with-projects-monuments-and-wards) meet it while pilots keep building. Far fewer credits pile up, but the percentage is higher because it is measured against a much smaller total. The allowance falls to its lowest, half of normal, by day 12 and cannot go further, while players who own everything stop spending.
 
 A lower limit was tried with 20 players. At 10% of normal, growth in the last week fell to 24%, still a miss. The allowance swung between 10% and 40%, and a pilot could then sell as little as 2,400 cr of ore at a time. So the limit stays at half, and the rest has to come from more to spend on. [The ledger](ledger.md#the-growth-target) plans that: in its test runs growth stayed under 5% a week while pilots kept expanding, and missed when they stopped.
 
@@ -177,20 +177,66 @@ One run each with 20 players gave -3.4% and 6.3%.
 - **AI ship upkeep takes out the most credits**, more than twice as much as research. The [ledger](ledger.md#running-costs) wants to lower it from 150 to 60 cr an hour. Measure again before doing that.
 - **The last week alone says little.** With so few credits about, it went from -12 to +83% in runs that differ only by chance. Judge by the 28 days, as the [ledger](ledger.md#the-growth-target) proposes. The first month always grows, because everyone starts with nothing.
 
-**With wards**, measured the same evening, 10 players for 90 days, 4 runs of each:
+**With wards**, measured the same evening, growth was higher: 1.3 to 13.2% if all keep building, against -5.6 to 3.4% without wards. Part of that could not be explained. The next section does.
 
-| Pilots | Without wards | With wards |
+### Growth with projects, monuments and wards
+
+Measured again later on 31 December 2026, with wards, expeditions, haul jobs, grand projects, monuments and drone raids all in the game. The scripted pilots now use them: they send out a crew each day, haulers carry for NPC colonies, spare credits above 60,000 go to grand projects and those above 160,000 to monuments, and colonies get turrets.
+
+Growth a week over the last 28 days, 10 players for 90 days, 4 runs of each. Runs that differ only by chance are up to 14 points apart, so compare the middle of a row, not single runs:
+
+| Pilots | Without wards | With wards | Credits for each pilot at the end, with wards |
+|---|---|---|---|
+| All keep building | **-2.9 to -0.4%**, on target | 2.2, 4.9, 6.9 and 16.7% | 46,000 to 63,000 |
+| Idle owners (2 of 10) buy nothing more | 6.4 to 10.4%, missed | 8.6 to 13.2%, missed | 91,000 to 136,000 |
+| Idle owners buy only monuments | -2.7 to 3.3%, on target | 1.5 to 8.3% | 73,000 to 86,000 |
+
+The same for 150 days, 2 runs of each:
+
+| Pilots | Growth a week | Credits for each pilot at the end |
 |---|---|---|
-| All keep building | -5.6 to 3.4% | **1.3 to 13.2%**, 3 of 4 runs miss the target |
-| Idle owners stop spending | 8.7 to 9.6% | **12.1 to 19.6%** |
+| All keep building, with wards | **0.2 and -21.9%** | 35,000 and 11,000 |
+| All keep building, without wards | -3.2 and -1.6% | 26,000 and 27,000 |
+| Idle owners buy nothing more, with wards | 4.0 and 4.7% | 163,000 and 200,000 |
+| Idle owners buy only monuments, with wards | -0.3 and 5.1% | 72,000 and 100,000 |
 
-- Wards bring in no credits. Pilots even sell less, because they spend hours searching.
-- Pilots who search buy AI ships and found colonies later, and those take out the most credits. In a first version they bought none at all until they had the second ward, and growth reached 28.5%. Letting them buy meanwhile brought it down, so this explains at least part of it. The rest is not explained.
-- The pilots in these runs hold 20,000 to 65,000 cr each if all keep building, against 23,000 to 42,000 without wards.
+**Where the unexplained part came from:**
 
-To repeat it, run `simulate-economy 10 90`, and `simulate-economy 10 90 stop` for idle owners who stop.
+1. **Wards delay spending. They add no income.** Pilots who want the second ward spend most of their play on finding Neutronium for weeks, so AI ships and colonies come about a month later. AI ship upkeep is the largest expense in the game, and its rise falls right into the 28 days that are measured:
 
-Scripted players found colonies and answer their events, but never explore for loot or open vaults. They never lose a fight, so repairs and losses are understated. Results vary slightly between runs.
+   | For each pilot and day | Days 7 to 34 | Days 35 to 62 | Days 63 to 90 |
+   |---|---|---|---|
+   | AI ship upkeep without wards | 2,700 cr | 8,700 cr | 8,400 cr |
+   | AI ship upkeep with wards | 500 cr | 1,400 cr | 6,000 cr |
+   | Ore sold without wards | 15,700 cr | 19,000 cr | 15,500 cr |
+   | Ore sold with wards | 13,100 cr | 9,200 cr | 16,500 cr |
+
+   By day 150 upkeep is about the same in both, and growth is on target in both.
+2. **The second ward is more than half of it.** With the first ward only, growth was -3.4 to 4.8% in 4 runs, 2% on average. That compares with about 8% with both wards and -1% with none. Letting pilots spend at most a fifth of their play on the search did not help (0.8 to 8.9%), as it then lasts longer.
+3. **Faults in the simulator** made up some of the rest. They hit pilots with wards more often, because their warehouses were fuller:
+   - Pilots saving for a Meridian or a frigate could not found colonies or buy AI ships, however much they held.
+   - Pilots who came home to a full warehouse flew to a belt and mined nothing, some for 30 days.
+   - A surplus larger than the hold was never sold.
+   - Goods that needed research were queued without it, which stopped idle owners for good.
+
+**What else it showed:**
+
+- **Pilots who stop spending are still the real problem.** Two of ten hold about nine tenths of all credits, and gain 5,000 to 6,000 cr a day each, wards or not. After 150 days each holds about 870,000 cr. Their percentage falls only because the total grows.
+- **Monuments work.** They halve what is held after 150 days. They don't stop it completely, probably because scripted pilots raise only one in each Core system and then run out of places.
+- **Expeditions cost** each pilot about 700 to 1,400 cr a day in supplies, and grand projects took a few hundred on average. Haul jobs bring in 10 to 100 cr a day, and raids hardly matter.
+- **The second ward takes about 75 hours of play** after the first, for the 4 to 6 pilots in ten who get it. The target is 15 to 25. Pilots who make straight for it need [34 to 50](wear-and-wards.md#what-was-built).
+
+**Options.** Nothing was changed. Prices and income are Jack's to decide.
+
+- **A. Leave it as it is (recommended).** Pilots who keep building end up on target, with or without wards, and those who stop now have projects and monuments to buy. Measure again once there are real players.
+- **B. Make the second ward quicker**, with fewer units of Neutronium in its recipe. That is worth doing if the search feels too long on a phone, and should also bring growth nearer to what it is without wards. The effect was not measured, only that of leaving the second ward out.
+- **C. Give pilots who stop more to buy**: [hull paint, engine trails and titles](ledger.md#showing-off). Not measured.
+
+One plan needs care whichever is chosen: the [ledger](ledger.md#running-costs) wants AI ship upkeep to fall from 150 to 60 cr an hour. That is the largest expense there is, so growth would very likely miss its target again. Measure before doing it.
+
+To repeat it, run `simulate-economy 10 90`. Add `stop` for idle owners who stop, or `monuments` for idle owners who buy only monuments, and `no-wards` to leave out the wards. From 56 days on, the report ends with what was earned, spent and held in each 28 days.
+
+Expeditions are not acted out: a scripted pilot pays the supplies and gets the average finds of a scripted crew. Scripted players never lose a fight, so repairs and losses are understated. Results vary between runs, even with the same settings.
 
 ## Decisions made
 

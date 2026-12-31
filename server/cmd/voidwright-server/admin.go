@@ -49,10 +49,13 @@ const usage = `usage:
   voidwright-server economy-report [days]             where credits came from and went (default 7 days)
   voidwright-server exchange-allowance <percent|auto> fix how much the exchange buys from each player, as a
                                                       percentage of normal, or let the server adjust it
-  voidwright-server simulate-economy [players] [days] [stop]
+  voidwright-server simulate-economy [players] [days] [run] [stop|monuments] [no-wards]
                                                       test the game's economy with scripted players
-                                                      (default 3, 20 and 50 players for 30 days). With
-                                                      stop, one in five soon buys nothing more
+                                                      (default 3, 20 and 50 players for 30 days). Each
+                                                      run number is played with other dice. With
+                                                      stop, one in five soon buys nothing more,
+                                                      or with monuments nothing else. With
+                                                      no-wards, nobody builds wards
   voidwright-server simulate-plans <scenario|all> [runs]
                                                       test the prices planned in docs/plans/, which the
                                                       game does not have yet (default 3 runs)
@@ -157,18 +160,28 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			percent = nums[0]
 		}
 		return tellServer(baseURL+"/api/admin/allowance", secret, map[string]any{"percent": percent}, out)
-	case args[0] == "simulate-economy" && len(args) <= 4:
-		stop := args[len(args)-1] == "stop"
-		if stop {
-			args = args[:len(args)-1]
-		} else if len(args) == 4 {
+	case args[0] == "simulate-economy":
+		opts, args := sim.SimulateOptions{}, args[1:]
+		for ; len(args) > 0; args = args[:len(args)-1] {
+			if last := args[len(args)-1]; last == "stop" {
+				opts.Stop = true
+			} else if last == "monuments" {
+				opts.Stop, opts.Monuments = true, true
+			} else if last == "no-wards" {
+				opts.NoWards = true
+			} else {
+				break
+			}
+		}
+		if len(args) > 3 {
 			return errors.New(usage)
 		}
-		nums, err := numbers(args[1:], 0, 30)
+		nums, err := numbers(args, 0, 30, 1)
 		if err != nil {
 			return err
 		}
-		return simulateEconomy(nums[0], nums[1], stop, out)
+		opts.Players, opts.Days, opts.Run = nums[0], nums[1], nums[2]-1
+		return simulateEconomy(opts, out)
 	case args[0] == "simulate-plans" && len(args) <= 3:
 		if len(args) == 2 && args[1] == "governors" {
 			sim.PrintGovernors(out)
@@ -318,10 +331,11 @@ func numbers(args []string, defaults ...int) ([]int, error) {
 }
 
 // simulateEconomy never touches the running server or its database.
-func simulateEconomy(players, days int, stop bool, out io.Writer) error {
+func simulateEconomy(opts sim.SimulateOptions, out io.Writer) error {
+	opts.Seed, opts.FleetSize = catalog.DefaultWorldSeed, 20
 	sizes := []int{3, 20, 50}
-	if players > 0 {
-		sizes = []int{players}
+	if opts.Players > 0 {
+		sizes = []int{opts.Players}
 	}
 	results, errs := make([]*sim.SimulateResult, len(sizes)), make([]error, len(sizes))
 	defer debug.SetGCPercent(debug.SetGCPercent(400)) // little memory in use, so trade some for speed
@@ -330,7 +344,9 @@ func simulateEconomy(players, days int, stop bool, out io.Writer) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			results[i], errs[i] = sim.Simulate(sim.SimulateOptions{Players: n, Days: days, Seed: catalog.DefaultWorldSeed, FleetSize: 20, Stop: stop})
+			opts := opts
+			opts.Players = n
+			results[i], errs[i] = sim.Simulate(opts)
 		}()
 	}
 	wg.Wait()
