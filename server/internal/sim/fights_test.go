@@ -75,7 +75,7 @@ func clearTime(t *testing.T, chassis catalog.HullID, mounts []string, limit floa
 }
 
 // nestTime is how long pilots with these guns take to beat a nest, or limit.
-func nestTime(t *testing.T, slot int, limit float64, crews ...[]string) float64 {
+func nestTime(t *testing.T, chassis catalog.HullID, slot int, limit float64, crews ...[]string) float64 {
 	t.Helper()
 	w := newContractWorld(t)
 	n := w.nests[slot]
@@ -83,7 +83,7 @@ func nestTime(t *testing.T, slot int, limit float64, crews ...[]string) float64 
 	for i, mounts := range crews {
 		id := fmt.Sprintf("pilot-%d", i)
 		_, _ = w.RegisterNewPlayer(id, id)
-		pilots = append(pilots, armed(w, atNest(w, id, n), catalog.HullAegis, mounts))
+		pilots = append(pilots, armed(w, atNest(w, id, n), chassis, mounts))
 	}
 	inst := w.ensureSystem(n.SystemID)
 	n.State = catalog.NestWaves
@@ -147,10 +147,43 @@ func TestMeasuredNests(t *testing.T) {
 	for _, n := range []int{1, 2, 4} {
 		crew := [][]string{repeat("railgun_t3", n), repeat("weapon_t3", n), repeat("autocannon_t3", n)}
 		for slot := range 2 {
-			sec := nestTime(t, slot, 600, crew...)
+			sec := nestTime(t, catalog.HullAegis, slot, 600, crew...)
 			t.Logf("nest %d, 3 pilots with %d guns each: %.0f s", slot, n, sec)
 			if sec < 115 || sec > 300 {
 				t.Errorf("nest %d falls in %.0f s to 3 pilots with %d guns each", slot, sec, n)
+			}
+		}
+	}
+}
+
+// What a frigate adds over the Aegis before it, for docs/plans/capital-ships.md.
+func TestMeasuredFrigateFights(t *testing.T) {
+	groups := map[string][]string{
+		"4 swarm drones":     {"swarm", "swarm", "swarm", "swarm"},
+		"warden and 2":       {"warden", "marksman", "mender"},
+		"sentinel and wards": {"sentinel", "warden", "mender", "scout", "scout"},
+	}
+	for name, group := range groups {
+		aegis := clearTime(t, catalog.HullAegis, repeat("railgun_t3", 4), 120, group...)
+		halberd := clearTime(t, catalog.HullHalberd, repeat("railgun_t3", 5), 120, group...)
+		t.Logf("%s: Aegis %.1f s, Halberd %.1f s", name, aegis, halberd)
+		if halberd > aegis*1.15 {
+			t.Errorf("%s takes a Halberd %.1f s and an Aegis %.1f s", name, halberd, aegis)
+		}
+	}
+	// A nest counts a frigate as 1.5 pilots, so it lasts about as long against either.
+	guns := []string{"railgun_t3", "weapon_t3", "autocannon_t3"}
+	for slot := range 2 {
+		for _, pilots := range []int{2, 3} {
+			var small, big [][]string
+			for _, gun := range guns[:pilots] {
+				small, big = append(small, repeat(gun, 4)), append(big, repeat(gun, 5))
+			}
+			aegis := nestTime(t, catalog.HullAegis, slot, 600, small...)
+			halberd := nestTime(t, catalog.HullHalberd, slot, 600, big...)
+			t.Logf("nest %d, %d pilots: Aegis %.0f s, Halberd %.0f s", slot, pilots, aegis, halberd)
+			if halberd < 0.7*aegis || halberd > 1.3*aegis {
+				t.Errorf("nest %d falls to %d Halberds in %.0f s and to as many Aegises in %.0f s", slot, pilots, halberd, aegis)
 			}
 		}
 	}

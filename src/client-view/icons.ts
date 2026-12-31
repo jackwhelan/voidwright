@@ -32,10 +32,12 @@ const LINES: Record<string, string> = {
 const TIER_COLORS = ['#a9bccf', '#a9bccf', '#4cc9c0', '#e5a445', '#e06fa8'];
 const SHIP_COLOR = '#4cc9c0';
 
-/** Things with a picture of their own: its kind, colour, heading and tilt. */
-const PORTRAITS: Record<string, [ObjectKind, string, number, number]> = {
+/** Things with a picture of their own: its kind, colour, heading and tilt, and how far it reaches if it needs more room. */
+const PORTRAITS: Record<string, [ObjectKind, string, number, number, number?]> = {
   ...Object.fromEntries((['vesper', 'kestrel', 'aegis', 'meridian'] as const).map((k) => [k, [k, SHIP_COLOR, -0.6, 0.55]])),
   freighter: ['freighter', '#e5a445', -0.6, 0.55],
+  halberd: ['halberd', SHIP_COLOR, -0.6, 0.55],
+  auger: ['auger', SHIP_COLOR, -0.6, 0.55, 1.5],
 };
 const DRAWN: Record<string, [string, string]> = {};
 for (const res of RESOURCE_LIST) {
@@ -43,7 +45,7 @@ for (const res of RESOURCE_LIST) {
   DRAWN[res.id] = [LINES[res.id] ?? (data ? LINES.data : (LINES[res.group] ?? LINES.ore)), res.color];
   if (!data && !isMade(res)) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
 }
-for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
+for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter', 'halberd', 'auger']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
 for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles', 'hold', 'armour', 'booster', 'thrusters']) {
   for (let tier = 1; tier <= 4; tier++) DRAWN[`${kind}-${tier}`] = [LINES[kind], TIER_COLORS[tier]];
 }

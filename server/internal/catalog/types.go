@@ -44,6 +44,8 @@ const (
 	HullAegis     HullID = "aegis"
 	HullMeridian  HullID = "meridian"
 	HullFreighter HullID = "freighter"
+	HullHalberd   HullID = "halberd"
+	HullAuger     HullID = "auger"
 )
 
 type SecurityZone string
