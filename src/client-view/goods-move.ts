@@ -2,7 +2,7 @@ import { isMade, RESOURCES } from '../sim-core/catalog';
 import { goodsVolume, pricePurchase, priceSale } from '../sim-core/exchange';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
-import type { ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 
 /** The row that is open, what to do with it, and the amount as typed. Null until the player picks one. */
@@ -25,7 +25,7 @@ export interface AmountAction {
   worth?: (n: number) => string;
   /** Why nothing can be done now, or something worth knowing. */
   note?: string;
-  commands: (units: number) => SimCommand[];
+  commands: (units: number) => (SimCommand | MultiplayerCommand)[];
 }
 
 export interface AmountChoice {
@@ -76,7 +76,7 @@ export function bindAmountEvents(
   container: HTMLElement,
   state: AmountState,
   getChoice: (key: string) => AmountChoice | null,
-  dispatch: (cmd: SimCommand) => void,
+  dispatch: (cmd: SimCommand | MultiplayerCommand) => void,
   rerender: () => void,
 ): void {
   const each = (selector: string, run: (b: HTMLButtonElement) => void) =>

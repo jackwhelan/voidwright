@@ -2188,6 +2188,12 @@ body {
   color: var(--text-secondary);
 }
 
+/* Where a haul job goes, and what it takes */
+.vw-haul-route {
+  display: grid;
+  gap: 3px;
+}
+
 /* An open row: what to do, how many, and one button */
 .vw-amount {
   display: flex;

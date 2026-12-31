@@ -2,6 +2,7 @@
  * The rules live on the server (server/internal/sim). The client keeps the formulas that the map and the
  * menus need, and this holds them to the results that `TestRecordedResults` records there.
  */
+import { suggestedPay } from '../src/sim-core/hauls';
 import { describe, expect, it } from 'vitest';
 import recorded from '../server/internal/sim/testdata/parity_expected.json';
 import scenario from '../server/internal/sim/testdata/parity_scenario.json';
@@ -161,6 +162,10 @@ function readTables(seed: number) {
     found: Array.from({ length: 25 }, (_, n) => getSettlementCost(80 + n * 3, 0.85, n, n * 83)),
     mineable: Object.fromEntries(ZONES.map((z) => [z, RESOURCE_IDS.filter((r) => isResourceMineableInSecurity(r, z))])),
     upgrades,
+    haulPay: Object.fromEntries((['food', 'cobalt', 'packed_freighter'] as const).map((id) => [
+      id,
+      [suggestedPay(id, 1, 5, 0), suggestedPay(id, 90, 30, 1), suggestedPay(id, 91, 412.7, 5)],
+    ])),
     stats,
     grids,
     systems,
