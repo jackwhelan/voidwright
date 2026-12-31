@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
 )
 
 // Flying drones, guns, shots, and what happens when a ship is lost.
@@ -798,7 +799,12 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 		p.Cargo = make(map[catalog.ResourceID]int)
 	}
 
-	if ps.Expedition != nil {
+	if e := ps.Expedition; e != nil && len(e.Crew) > 0 {
+		if e.UntilMs == 0 {
+			planet.Strand(e)
+			w.leaveCrewLocked(ps)
+		}
+	} else if e != nil {
 		ps.Expedition = nil
 		w.pushEvent(ps, "warn", "Your rover and its haul were left behind.")
 	}
@@ -841,6 +847,7 @@ func (w *World) destroyPlayerShipLocked(ps *PlayerSession, source string) {
 	}
 
 	ps.CurrentSystemID = home.ID
+	w.meetCrewLocked(ps)
 	id := station.ID
 	p.DockedStationID = &id
 	p.X, p.Y, p.VX, p.VY = station.X, station.Y, 0, 0

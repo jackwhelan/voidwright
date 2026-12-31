@@ -235,6 +235,7 @@ export function findPath(
   from: number,
   to: number,
   cost: (hex: number) => number,
+  wrap = true,
 ): { path: number[]; cost: number } | null {
   const best = new Map([[from, 0]]);
   const back = new Map<number, number>();
@@ -244,7 +245,7 @@ export function findPath(
     for (const at of waiting[total] ?? []) {
       if (best.get(at)! < total) continue;
       if (at === to) break search;
-      for (const h of hexNeighbors(at, width, height)) {
+      for (const h of hexNeighbors(at, width, height, wrap)) {
         const next = total + cost(h);
         if (next < (best.get(h) ?? Infinity)) {
           best.set(h, next);

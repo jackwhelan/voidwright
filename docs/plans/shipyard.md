@@ -1,6 +1,6 @@
 # Plan: ship building
 
-[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Everything here is built except wards.** This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
+[Back to overview](README.md). Phase **5A**, after [production](production.md), except step 1, slots, which came first. **Everything here is built.** This page covers today's ships: slots, parts and the shipyard screen (steps 1 to 5). [Bigger ships](capital-ships.md), from frigates to a flagship, follow in steps 6 to 10.
 
 What Jack decided is marked as such. Everything else is a proposal, and all numbers are starting points for the combat and economy simulators.
 
@@ -146,7 +146,7 @@ Each step can be released alone.
 | **1. Slots** (built) | a. Slots and parts in the shared data, stats from parts, also in the client's preview. b. Loading old saves. c. Counted parts, so two can be owned. d. The old Fitting tab on top. | Nothing | Every hull and module before and after. Old server and solo saves load. Losing a ship removes exactly what was fitted. The shared scenario fits, boards and loses ships. |
 | **2. The shipyard screen** (built) | a. Picture with slots. b. Part list with changes. c. Try it, and suggestions. | 1 | Every slot can be tapped on a phone 360 pixels wide |
 | **3. Visible parts** (built) | a. Mount and bay positions. b. Pictures by fitting. c. Other pilots' fittings. | 1 | Picture memory stays in today's limits with 20 different ships in view. Size of join messages. |
-| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, without wards). c. The Freighter (built). d. Balancing (built). | 2, 3, and production step 4 for wards | The checks below |
+| **4. New parts and the Freighter** | a. Several guns at once, with joint shots (built). b. Bay parts and recipes (built, wards too). c. The Freighter (built). d. Balancing (built). | 2, 3, and production step 4 for wards | The checks below |
 | **5. Saved builds** (built) | Save, name, apply, and say what is missing. | 2 | Applying a build never creates or loses a part |
 
 | Check for step 4 | Target |
@@ -275,7 +275,7 @@ A server update with 40 pilots and 20 drones in one system takes the same time w
 
 ### Bay parts
 
-**Built, 31 December 2026**, except wards, which need [step 4 of production](production.md#wards). [The wiki](../wiki/ships.md) says how they play. **Chosen while building them**, all by Claude:
+**Built, 31 December 2026**, and [wards](wear-and-wards.md#what-was-built) the same day. [The wiki](../wiki/ships.md) says how they play. **Chosen while building them**, all by Claude:
 
 | Point | Choice | Why |
 |---|---|---|

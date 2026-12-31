@@ -604,6 +604,26 @@
       "description": "18% faster and quicker to turn. Burns 5% more fuel."
     },
     {
+      "id": "ward_t2",
+      "slot": "ward",
+      "tier": 2,
+      "name": "Voidglass Ward",
+      "cost": 31000,
+      "builtOnly": true,
+      "hazardRating": 1,
+      "description": "Raises the hazard rating by 1. Only the best ward on a ship counts."
+    },
+    {
+      "id": "ward_t3",
+      "slot": "ward",
+      "tier": 3,
+      "name": "Neutronium Ward",
+      "cost": 97000,
+      "builtOnly": true,
+      "hazardRating": 2,
+      "description": "Raises the hazard rating by 2. Only the best ward on a ship counts."
+    },
+    {
       "id": "drive_t4",
       "slot": "drive",
       "tier": 4,

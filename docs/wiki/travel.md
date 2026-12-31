@@ -15,7 +15,7 @@ The galaxy is a disc with four spiral arms, **2,000 light years (LY)** from the 
 | **Outer arms** | about 4,400 | 350–1,000 LY | 4 | Aetherite a little more often. Usually two Sentinels in a group. |
 | **Far reaches** | about 14,000 | 1,000 LY to the rim | 5 | Aetherite in a third of systems. Up to three Sentinels in a group. |
 
-You can fly anywhere from the first day, but **no ship is fully protected past 350 LY yet**. [Which ores a system has](mining.md#where-ore-is) differs from one to the next.
+You can fly anywhere from the first day, but **past 350 LY your ship burns without a [ward](ships.md#wards)**. [Which ores a system has](mining.md#where-ore-is) differs from one to the next.
 
 The six Core systems are Cradle Prime, Anvil Belt, Ochre Gate, Loom Reach, Skerry Watch and Meridian Edge. Only Cradle Prime has a station to begin with.
 
@@ -92,14 +92,17 @@ Every system has its own size, which never changes. In the widest, planets and a
 
 ## Hazards
 
-Your ship has a **hazard rating**, shown as H0 to H3. If a system's hazard is higher, you take **15 damage a second for each level you are short**, and your shield stops recharging. A starter ship lasts about 14 seconds in the Frontier.
+Your ship has a **hazard rating**, shown as H0 to H5. If a system's hazard is higher, you take **15 damage a second for each level you are short**, and your shield stops recharging. A starter ship lasts about 14 seconds in the Frontier.
 
 | Hazard | What protects you |
 |---|---|
 | 1 | Shield II |
 | 2 | Shield III, or shield II on a Meridian |
-| 3 | Shield III **and** a Meridian |
-| 4 and 5 | Nothing yet. The best ship still takes 15 damage a second at 4, and 30 at 5. |
+| 3 | Shield III on a Meridian, or shield III and a Voidglass Ward on another ship |
+| 4 | Shield III and a [Voidglass Ward](ships.md#wards) on a Meridian, or shield III and a Neutronium Ward on another ship |
+| 5 | Shield III and a Neutronium Ward on a Meridian |
+
+The map draws a ring where hazard 4 begins, at 350 LY, and one for hazard 5, at 1,000 LY. A ring turns green once your ship can live past it. A few regions are [stormier or calmer](#regions) than the rest. If a system is too dangerous for your ship, its panel says what is missing.
 
 You are safe from hazards while docked.
 
@@ -123,11 +126,12 @@ If no route is found, chart more systems on the way.
 - It tells you about any [landmark](#landmarks) in the systems it charts.
 - Inside a [nebula](#nebulae) it reaches half as far.
 - It also finds any [Hive nest](combat.md#hive-nests) in range.
+- In the Deep Void and beyond it can pick up unusual readings: a trail to [very rare ore](mining.md#very-rare-ore).
 - On a server, the first pilot to chart a system outside the Core is announced to everyone.
 
 ## Jumping
 
-Open the **Map**, tap a system and press **Jump**. The drive charges for 1.2 seconds, and you can cancel until it fires. You need enough range and fuel, and any rover must be back aboard.
+Open the **Map**, tap a system and press **Jump**. The drive charges for 1.2 seconds, and you can cancel until it fires. You need enough range and fuel, and any rover must be back aboard. A [crew](crew.md#leaving-them-there) can wait at a camp.
 
 Fuel use with a standard hull, and travel time:
 

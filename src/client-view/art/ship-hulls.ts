@@ -190,6 +190,7 @@ const BAY_LOOKS: [string, Shape][] = [
   ['armour', [9, 0.2, 0.035, 1]],
   ['booster', [10, 0.45, 0.04, 1]],
   ['thrusters', [11, 0.12, 0.03, 1]],
+  ['ward', [2, 0.9, 0.05, 0.8]],
 ];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
