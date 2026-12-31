@@ -201,7 +201,9 @@ type HullDef struct {
 	GunAt              float64 `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
 	PointDefence       float64 `json:"pointDefence,omitempty"` // damage a second to whatever comes close
 	SpoolSec           float64 `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
-	Pilots             float64 `json:"pilots"`                 // Hive attacks count the ship as this many pilots
+	Crew               int     `json:"crew,omitempty"`
+	WagePerHour        float64 `json:"wagePerHour,omitempty"` // for the crew, in flight
+	Pilots             float64 `json:"pilots"`                // Hive attacks count the ship as this many pilots
 	Cost               int64   `json:"cost"`
 	BuiltOnly          bool    `json:"builtOnly,omitempty"` // no shop sells it
 	MaxHull            float64 `json:"maxHull"`
@@ -727,6 +729,8 @@ type PlayerState struct {
 	GunAngle         float64            `json:"gunAngle,omitempty"`  // where the guns of a heavy ship point
 	Brace            float64            `json:"brace,omitempty"`     // seconds left of bracing
 	BraceWait        float64            `json:"braceWait,omitempty"` // seconds until it can brace again
+	WageDue          float64            `json:"-"`                   // credits, paid in small rounds
+	Unpaid           bool               `json:"unpaid,omitempty"`    // the crew of a heavy ship is waiting for its wages
 	Spin             float64            `json:"-"`                   // radians a second a heavy ship turns now
 	WeaponHeat       float64            `json:"weaponHeat"`          // 0 to 1
 	Overheated       bool               `json:"overheated"`

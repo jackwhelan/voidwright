@@ -918,12 +918,19 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	}
 	miningYield, miningRange := ship.Mining()
 	bays := ship.BayEffects()
+	work := 1.0
+	if p.Unpaid {
+		work = catalog.Rules.Combat.Heavy.UnpaidShare
+	}
+	for i := range guns {
+		guns[i].DPS *= work
+	}
 
 	return catalog.ComputedShipStats{
 		MaxHull:            math.Round((hull.MaxHull + bays.Hull) * tune(p, "maxHull")),
 		MaxShield:          (shield.ShieldMax*hull.ShieldMult + bays.Shield) * tune(p, "maxShield"),
-		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
-		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed"),
+		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen") * work,
+		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed") * work,
 		TurnRate:           hull.TurnRate * bays.Turn,
 		CargoCapacity:      math.Round((hull.CargoCapacity + bays.Cargo) * tune(p, "cargo")),
 		MaxFuel:            ship.FuelCapacity(),
@@ -934,7 +941,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		MiningRange:        miningRange * tune(p, "miningRange"),
 		Guns:               guns,
 		WeaponType:         main.Type,
-		WeaponDPS:          dps,
+		WeaponDPS:          dps * work,
 		WeaponRange:        reach,
 		WeaponFireInterval: main.FireInterval,
 		Magazine:           magazine,
@@ -1142,6 +1149,7 @@ func (w *World) Step(dt float64) {
 		if !ps.Online && ps.Player.JumpTransit == nil {
 			continue
 		}
+		w.payCrewLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)

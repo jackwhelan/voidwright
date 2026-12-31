@@ -282,6 +282,7 @@ type GameRules struct {
 			BraceSec     float64 `json:"braceSec"`
 			BraceWaitSec float64 `json:"braceWaitSec"` // from the end of bracing until the next
 			BraceShare   float64 `json:"braceShare"`   // of the damage that still counts
+			UnpaidShare  float64 `json:"unpaidShare"`  // of speed, damage and recharge that a crew without wages gives
 		} `json:"heavy"`
 	} `json:"combat"`
 	Structure struct {
@@ -528,7 +529,7 @@ func validate() error {
 		if h := Hulls[id]; h.Length <= 0 || h.HitRadius <= 0 || h.HitLine < 0 || h.HitLine+h.HitRadius > h.Length/2+1 || h.HitLine+h.HitRadius < h.Length/2-4 || h.BuiltInFuel < 0 || h.Pilots < 1 || h.ShieldMult <= 0 {
 			return fmt.Errorf("hull %q has a bad length, outline, pilot count or shield", id)
 		}
-		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy {
+		if h := Hulls[id]; h.Heavy != (h.PointDefence > 0) || (h.GunAt != 0) != h.Heavy || (h.SpoolSec > 0) != h.Heavy || (h.Crew > 0) != h.Heavy || (h.WagePerHour > 0) != h.Heavy {
 			return fmt.Errorf("hull %q needs guns ahead of its centre, point defence and a time to charge jumps if it is heavy, and only then", id)
 		}
 		if Hulls[id].Mounts < 2 || Hulls[id].Bays < 1 { // what every ship had before there were slots

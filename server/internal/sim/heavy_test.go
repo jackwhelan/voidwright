@@ -230,3 +230,40 @@ func TestAnUnaimedCruiserHoldsItsFire(t *testing.T) {
 		t.Error("never shot back at the drone it follows")
 	}
 }
+
+func TestCrewWages(t *testing.T) {
+	w, ps, _ := cruiserAmong(t)
+	p := &ps.Player
+	p.Credits = 25
+	speed := w.computeStats(ps).MaxSpeed
+	hours := func(h float64) {
+		for ; h > 0; h -= 1.0 / 60 {
+			w.payCrewLocked(ps, 60)
+		}
+	}
+	hours(0.1)
+	if p.Credits != 15 || p.Unpaid {
+		t.Errorf("%d cr after 6 minutes", p.Credits)
+	}
+	hours(5)
+	if s := w.computeStats(ps); p.Credits != 5 || !p.Unpaid || math.Abs(s.MaxSpeed-speed*0.7) > 1e-9 {
+		t.Errorf("%d cr, unpaid %v, speed %.0f of %.0f", p.Credits, p.Unpaid, s.MaxSpeed, speed)
+	}
+	p.Credits = 1000
+	dock := "somewhere"
+	p.DockedStationID = &dock
+	hours(3) // moored: only what was due
+	if p.Credits != 990 || p.Unpaid {
+		t.Errorf("%d cr after 3 hours moored", p.Credits)
+	}
+	p.DockedStationID = nil
+	hours(2)
+	if p.Credits != 690 {
+		t.Errorf("%d cr after 2 hours in flight", p.Credits)
+	}
+	p.ShipID, p.HullID, p.Unpaid = p.ShipOf(catalog.HullVesper).ID, catalog.HullVesper, true
+	hours(1)
+	if p.Credits != 690 || p.Unpaid {
+		t.Error("a Vesper pays wages")
+	}
+}

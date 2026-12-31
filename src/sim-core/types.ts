@@ -141,6 +141,9 @@ export interface HullDef {
   hitRadius: number;
   /** Takes heavy parts, holds its course and turns its guns by themselves. */
   heavy?: boolean;
+  crew?: number;
+  /** Credits an hour for the crew, in flight. */
+  wagePerHour?: number;
   /** How far ahead of the centre those guns stand. */
   gunAt?: number;
   /** Damage a second to whatever comes close. */
@@ -726,6 +729,8 @@ export interface PlayerState {
   /** Seconds left of bracing, and until a heavy ship can brace again. */
   brace?: number;
   braceWait?: number;
+  /** The crew of a heavy ship is waiting for its wages, and works less. */
+  unpaid?: boolean;
   /** 0 to 1. */
   weaponHeat: number;
   overheated: boolean;

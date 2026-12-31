@@ -2943,6 +2943,7 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">WEAPON</div>${weaponPower(stats)}</div>
           <div><div class="vw-kv-label">MINING RATE</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
           <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
+          ${HULLS[p.hullId]?.wagePerHour ? `<div><div class="vw-kv-label">CREW OF ${HULLS[p.hullId].crew}</div>${p.unpaid ? '<span class="text-danger">Unpaid, works at 70%</span>' : `${HULLS[p.hullId].wagePerHour} cr an hour in flight`}</div>` : ''}
         </div>
       </div>
       <div class="vw-sheet-section">

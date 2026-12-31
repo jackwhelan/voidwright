@@ -189,6 +189,8 @@
       "gunAt": 22,
       "pointDefence": 30,
       "spoolSec": 4,
+      "crew": 40,
+      "wagePerHour": 150,
       "pilots": 2.5,
       "cost": 226000,
       "builtOnly": true,

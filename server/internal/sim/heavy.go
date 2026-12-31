@@ -1,6 +1,8 @@
 package sim
 
 import (
+	"context"
+	"fmt"
 	"math"
 	"slices"
 
@@ -180,4 +182,38 @@ func spoolSec(p *catalog.PlayerState) float64 {
 		return sec
 	}
 	return catalog.Rules.Travel.SpoolSec
+}
+
+// wageRound is how many credits a crew is paid at a time.
+const wageRound = 10
+
+// payCrewLocked pays the crew of a heavy ship for its time in flight, in small rounds. A crew that can't be paid works
+// less until it is, but never runs up a debt.
+func (w *World) payCrewLocked(ps *PlayerSession, dt float64) {
+	p := &ps.Player
+	wage := catalog.Hulls[p.HullID].WagePerHour
+	if wage == 0 {
+		p.Unpaid = false
+		return
+	}
+	if p.DockedStationID == nil {
+		p.WageDue = math.Min(wageRound, p.WageDue+wage*dt/3600)
+	}
+	if p.WageDue < wageRound {
+		return
+	}
+	if p.Credits < wageRound {
+		if !p.Unpaid {
+			p.Unpaid = true
+			w.pushEvent(ps, "warn", fmt.Sprintf("You can't pay your crew. Speed, damage and shield recharge fall to %.0f%% until you have %d cr.", 100*catalog.Rules.Combat.Heavy.UnpaidShare, wageRound))
+		}
+		return
+	}
+	p.Credits -= wageRound
+	p.WageDue = 0
+	w.recordLedger(context.Background(), "crew_wages", moveEntries("player:"+ps.ID, "npc:crew", "credits", wageRound))
+	if p.Unpaid {
+		p.Unpaid = false
+		w.pushEvent(ps, "success", "Your crew is paid and back to work.")
+	}
 }
