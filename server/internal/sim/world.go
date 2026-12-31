@@ -284,7 +284,8 @@ func (w *World) checkMapLocked(ctx context.Context) error {
 			return err
 		}
 		if len(players) == 0 {
-			return w.store.SaveWorldState(ctx, key, now)
+			// At once, not queued: a world with a pilot and without this could never be opened again.
+			return w.store.Store.SaveWorldState(ctx, key, now)
 		}
 	}
 	return ErrOldMap
@@ -1367,6 +1368,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
 	}
+	w.showLooksLocked(ps)
 }
 
 func (w *World) stepMarketsLocked(dt float64) {

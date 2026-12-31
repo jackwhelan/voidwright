@@ -156,6 +156,7 @@ func (w *World) settlementsLocked(planetID string) []catalog.SurfaceSettlement {
 			if isNPC(owner.ID) {
 				s.Name = w.npcColonyNameLocked(op)
 			}
+			s.Look = w.lookLocked(owner, op)
 			out = append(out, s)
 		}
 	})
@@ -187,13 +188,43 @@ func (w *World) sendSurfaceLocked(ps *PlayerSession) {
 	w.broadcastFn(ev)
 }
 
+// lookLocked is what anyone sees of how a colony is doing. One that no player owns is only ever strained,
+// while it loses people for want of supplies.
+func (w *World) lookLocked(owner *PlayerSession, op *catalog.OutpostState) int {
+	if !isNPC(owner.ID) {
+		return planet.Look(op)
+	}
+	if t := w.towns[op.ID]; t != nil && t.shrinks() {
+		return 1
+	}
+	return 0
+}
+
+// showLooksLocked sends the planet a player has open again once a colony there is doing better or worse,
+// which no command tells them about.
+func (w *World) showLooksLocked(ps *PlayerSession) {
+	if !ps.Online || ps.ViewedPlanet == "" || ps.sentSurface == nil {
+		return
+	}
+	sent := make(map[int]int, len(ps.sentSurface.Settlements))
+	for _, s := range ps.sentSurface.Settlements {
+		sent[s.Hex] = s.Look
+	}
+	for _, s := range w.settlementsLocked(ps.ViewedPlanet) {
+		if look, known := sent[s.Hex]; known && look != s.Look {
+			w.sendSurfaceLocked(ps)
+			return
+		}
+	}
+}
+
 func (w *World) planetInfoLocked(ps *PlayerSession, inst *SystemInstance) map[string]catalog.PlanetInfo {
 	out := make(map[string]catalog.PlanetInfo, len(inst.State.Planets))
 	for _, pl := range inst.State.Planets {
 		info := planet.Info(w.planetLocked(pl.ID).profile, ps.PlanetRecords[pl.ID])
 		w.holdingsOnLocked(pl.ID, func(owner *PlayerSession, op *catalog.OutpostState) {
 			if op.Hex != nil {
-				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage}
+				town := catalog.TownLights{Hex: *op.Hex, Stage: op.Stage, Look: w.lookLocked(owner, op)}
 				if isNPC(owner.ID) {
 					town.Name, town.Owner, town.People = w.npcColonyNameLocked(op), owner.Callsign, int(op.Population)
 					town.Sells = w.sellsSupplies(op.SystemID)

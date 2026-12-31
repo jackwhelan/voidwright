@@ -7,7 +7,7 @@
 | 1 | [Revolts and ruins](#1-revolts-and-ruins) | Done: [what was built](maintenance.md#what-was-built) |
 | 2 | [Expeditions with crew](#2-expeditions-with-crew) | |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Done: [what was built](npcs.md#growth-as-built) |
-| 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | |
+| 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Before cruisers, which need Deep Wards and the very rare ores |
 | 5 | [Cruisers](#5-cruisers) | |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | |
@@ -49,6 +49,8 @@ Plan: [NPC colonies](npcs.md#npc-colonies).
 - A city shows how it is doing: bright and busy when supplied and happy, dark districts when neglected.
 - The ground view, and a bigger web of lights from orbit. Spaceports come later, as an item of their own.
 - The player's device draws it, so it costs the server nothing. The Clinic's sign must be the green cross, not the red one, which is a protected emblem.
+
+How it was built: [how towns are drawn](colonisation.md#how-towns-are-drawn).
 
 ## 5. Cruisers
 
