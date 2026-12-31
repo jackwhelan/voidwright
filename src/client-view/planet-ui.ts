@@ -54,7 +54,7 @@ import {
   type VaultState,
 } from '../sim-core/planets';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare, projectWorks } from '../sim-core/projects';
-import type { OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { jobText } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountAction, type AmountChoice } from './goods-move';
@@ -167,7 +167,7 @@ export class PlanetScreen {
 
   constructor(
     private readonly getSnapshot: () => SimStateSnapshot,
-    private readonly dispatch: (cmd: SimCommand) => void,
+    private readonly dispatch: (cmd: SimCommand | MultiplayerCommand) => void,
     private readonly art: Art,
     private readonly isCalm: () => boolean,
   ) {

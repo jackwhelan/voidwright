@@ -30,7 +30,7 @@ Press **⋯** beside someone's message to:
 - **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told.
 - **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
 
-The same **⋯** is beside other pilots' stations and contracts. For pilots who don't chat, press **Pilots here** below the chat.
+The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
 
 To undo a block, press **Blocked pilots** below the chat, then **Unblock**.
 
@@ -66,18 +66,20 @@ Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send 
 
 ## Contracts
 
-Post and accept jobs in the **Contracts** tab, below the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.
+Post and accept jobs in the **Contracts** tab, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.
 
 | Kind | The job | Paid when |
 |---|---|---|
-| **Haul** | Bring goods to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer's warehouse in that system. |
+| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer's warehouse in that system. |
 | **Bounty** | Destroy a number of drones in a system | The last drone falls. Kills by your AI escorts count. |
 | **Chart** | Share the location of a system | You have charted it and press **Complete** |
 | **Escort** | Travel with the issuer to a system | You are both there and you press **Complete** |
 
-You can have 10 contracts posted at a time. A **collateral**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
+To have goods of yours moved from one warehouse to another, [post a haul job](hauling.md#pay-someone-to-move-your-goods-multiplayer) instead.
 
-The issuer can cancel at any time for a refund. If you drop a job, it opens again for others.
+You can have 10 contracts posted at a time, haul jobs included. A **collateral**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
+
+The issuer can cancel at any time for a refund, except a haul job of which something is loaded. If you drop a job, it opens again for others.
 
 ## Blueprint copies
 
@@ -98,6 +100,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
 | Contracts you were working on | Dropped, so the issuer keeps your collateral |
+| [Haul jobs](hauling.md) you posted | Goods and pay that were set aside are erased. A pilot who has loaded some is paid in full, and keeps what is in their hold |
 | Stations and relays you built | The [Free Settlers](stations.md#free-settlers) take them over, under a new name. What was stored in them is lost |
 | Colonies with more than 100 people | The Free Settlers take them over with their land and buildings, under a new name. What was stored in them is lost. No player can take them over, and [they close](colonies.md#colonies-that-are-already-there) if nobody supplies them for long |
 | Smaller colonies | Erased, and their land is free |

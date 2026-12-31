@@ -272,7 +272,8 @@ func (w *World) inUseLocked(st *catalog.SharedModularStructure) bool {
 		}
 	}
 	return slices.ContainsFunc(w.contracts, func(c catalog.ContractItem) bool {
-		return c.Kind == "haul" && c.TargetSystemID == st.SystemID && (c.Status == "open" || c.Status == "accepted")
+		return (c.Kind == "haul" || c.Kind == "move") && (c.TargetSystemID == st.SystemID || c.Kind == "move" && c.OriginSystemID == st.SystemID) &&
+			(c.Status == "open" || c.Status == "accepted")
 	})
 }
 

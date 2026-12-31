@@ -467,6 +467,11 @@ func parityTables(seed uint32) object {
 		stats[fmt.Sprintf("%s warded", id)] = w.computeStats(ps)
 	}
 
+	pay := object{}
+	for _, rid := range []catalog.ResourceID{"food", "cobalt", "packed_freighter"} {
+		pay[string(rid)] = []int64{haulPay(rid, 1, 5, 0), haulPay(rid, 90, 30, 1), haulPay(rid, 91, 412.7, 5)}
+	}
+
 	upgrades := object{}
 	for _, track := range []catalog.OutpostUpgradeTrack{"extractor", "refinery", "defense"} {
 		costs := make([]int64, catalog.OutpostUpgradeMaxLevel(track))
@@ -642,7 +647,7 @@ func parityTables(seed uint32) object {
 	return object{
 		"galaxy": object{"systems": len(whole.List), "clusters": len(whole.Clusters), "sum": math.Round(sum), "samples": samples},
 		"nests":  nests, "boards": boards, "landmarks": parityLandmarks(seed), "jumpSeconds": jumps, "deploy": deploy, "found": found, "town": town, "mineable": mineable, "upgrades": upgrades,
-		"stats": stats, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare, "crew": parityCrew(),
+		"stats": stats, "haulPay": pay, "grids": grids, "systems": systems, "openMap": openMap, "ground": ground, "vaults": vaults, "rareOres": rare, "crew": parityCrew(),
 	}
 }
 

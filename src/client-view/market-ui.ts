@@ -1,7 +1,7 @@
 import { starById } from '../sim-core/galaxy';
 import { isMade, RESOURCE_LIST } from '../sim-core/catalog';
 import { goodsVolume } from '../sim-core/exchange';
-import type { ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { MultiplayerCommand, ResourceDef, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { amountChooserHtml, amountOpener, bindAmountEvents, getStationChoice, warehouseSize, type AmountState } from './goods-move';
 import { icon } from './icons';
@@ -69,7 +69,7 @@ export function bindMarketTabEvents(
   container: HTMLElement,
   move: AmountState,
   getSnap: () => SimStateSnapshot,
-  dispatch: (cmd: SimCommand) => void,
+  dispatch: (cmd: SimCommand | MultiplayerCommand) => void,
   rerender: () => void,
 ): void {
   container.querySelector('#btn-sell-all')?.addEventListener('click', () => {

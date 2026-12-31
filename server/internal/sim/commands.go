@@ -219,7 +219,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -608,6 +608,14 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		}
 	case "SELL_TO_COLONY", "BUY_FROM_COLONY":
 		if err := w.colonyTradeLocked(ps, head.Type == "SELL_TO_COLONY", raw); err != nil {
+			return err
+		}
+	case "TAKE_HAUL":
+		if err := w.takeHaulLocked(ps, raw); err != nil {
+			return err
+		}
+	case "LOAD_HAUL", "DELIVER_HAUL", "DROP_HAUL":
+		if err := w.workOnHaulLocked(context.Background(), ps, head.Type, raw); err != nil {
 			return err
 		}
 	case "APPOINT_GOVERNOR":

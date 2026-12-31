@@ -1,31 +1,34 @@
 # Plan: finishing the markets
 
-[Back to the economy](economy.md). What was left over from phase 2, and simulated traders. **Not built.** Everything here is a proposal, except that solo gets simulated traders, which was decided earlier.
+[Back to the economy](economy.md). What was left over from phase 2, and simulated traders. [Haul contracts](#haul-contracts-between-warehouses) are built. The rest is not, and is a proposal, except that solo gets simulated traders, which was decided earlier.
 
 The point of all four: **where** something is should be worth money, and a quiet galaxy should still feel alive.
 
 # Haul contracts between warehouses
 
+**Built** on 31 December 2026, with two changes that Jack decided: haulers leave **no collateral**, and others see their delivery record instead; and **NPC colonies offer jobs too**, so there are some from the first day and offline. The rules are in `server/internal/sim/hauls.go`, the numbers under `haul` in `rules.json`, and the [wiki](../wiki/hauling.md) describes them for players.
+
 ## What players do, and why
 
-"I have 600 Cobalt at Vela and need it at Cradle." Today a haul contract asks for goods the hauler must find. The new kind says: **pick this up here, bring it there.** Haulers get paid work with no money needed for goods, and builders can work anywhere.
+"I have 600 Cobalt at Vela and need it at Cradle." The older kind of contract asks for goods the hauler must find. The new kind says: **pick this up here, bring it there.** Haulers get paid work with no money needed for goods, and builders can work anywhere.
 
 ## Rules
 
 1. The issuer picks a warehouse with goods, a target system with a market, what and how much, and a reward.
 2. Those goods are **locked** when the contract is posted, and can't be sold twice.
-3. The hauler accepts, leaves a **collateral**, docks at the start and presses **Load**, as many trips as it takes.
+3. The hauler accepts, docks at the start and presses **Load**, as many trips as it takes.
 4. Each delivery goes straight to the issuer's warehouse. The reward is paid with the last one.
 
 | Rule | Number |
 |---|---|
 | Suggested reward | For each full load of 135 m³: 150 cr + 6 cr a light year, times 1 + a quarter for each hazard level, plus 2% of the goods' value |
-| Collateral | 110% of the goods' value. The issuer can lower it, never raise it. |
-| Goods | Everything that can be traded, also crates. No relics or Hive cores. |
+| Collateral | None. A hauler can load more only when what they took is delivered or in their hold, so at most one hold full can go missing. |
+| Record | Jobs delivered and missed. **Proven** from 5 delivered and 90% kept. An issuer can ask for proven haulers only. |
+| Goods | Everything except relics and Hive cores, also crates and research data |
 | Biggest contract | What a warehouse holds, 2,000 m³ |
 | Time | Open for 7 days, then 48 hours from accepting, or 7 days past 350 LY |
 | Listing fee | 1% of the reward, as for orders |
-| How many | 10 posted, as today, and 3 accepted at once |
+| How many | 10 posted, all kinds together. 3 accepted at once, 1 until proven |
 
 **Example.** 200 m³ of Cobalt over 30 LY at hazard 1: two loads at 412 cr each and 2% of 7,300 cr, about 970 cr.
 
@@ -33,20 +36,31 @@ The point of all four: **where** something is should be worth money, and a quiet
 
 | What happens | Result |
 |---|---|
-| Time runs out, or the hauler gives up | Goods delivered are paid for by share. Goods not loaded go back to the issuer. For goods loaded and missing, the issuer gets that share of the collateral. |
+| Time runs out, or the hauler gives up | Goods delivered are paid for by share. Goods not loaded go back to the issuer. Goods loaded and missing are lost to the issuer. That, or being late, counts as missed on the record. |
 | The hauler's ship is lost | The same. They may also buy the goods elsewhere and deliver those. |
 | The issuer cancels | Only while nothing is loaded |
 | Either market closes | Delivery goes to the issuer's warehouse there all the same |
-| Either account is deleted | The issuer's: the hauler gets the collateral and the full reward. The hauler's: as if time ran out. |
+| Either account is deleted | The issuer's: a hauler who has loaded gets the full reward. The hauler's: as if they gave up. |
 
-- **No theft for profit:** collateral is above the value, so running off costs 10%.
+- **Theft can pay**, which Jack accepted to make it easier for new players. What limits it is one hold full, the record, and jobs for proven haulers only. A pilot can still build up a record with tiny jobs from a second account.
+- **Titles** are made by the game, such as "200 Cobalt to Vela", so nobody has to check them and guests can post jobs.
 - The old kind stays under a clearer name, **Supply**: "bring me 600 Cobalt, from wherever".
 - AI haulers can't take contracts.
-- Solo: [simulated traders](#simulated-traders) post one or two a day.
+- Solo has the jobs of NPC colonies.
+
+## Jobs from NPC colonies
+
+- **Three jobs a day at each station**, the same for everyone who knows the same systems, between NPC colonies within 100 LY of each other. The seed and the day decide them, so nothing is saved until someone takes one.
+- **What they ask for:** the first two bring the supply that a colony is shortest of, up to what it uses in 7 days. The last goes further and brings goods to build with. No more than 120 m³ or 2,000 cr of goods, so that a small ship can do it and running off gains little.
+- **Pay** follows the same formula. It comes out of the 2,500 cr a day that NPC colonies pay each pilot and out of the exchange's allowance, so jobs add no new income on top of selling supplies. It is set aside when the job is taken, and given back if the pilot gives up the same day.
+- **Growth:** delivered supplies count in full towards [growth](npcs.md#growth-as-built) and the founders' names. Building goods don't.
+- **A missed job:** no colony gives the pilot another for 3 days.
+- They load and unload any ship in the system, since most have no station nearby.
+
 
 ## On a phone
 
-The Contracts tab gets **Move goods**: tap a warehouse, tap goods, tap a target. The suggested reward is filled in, with "Usually taken" beside it. Haulers see a list sorted by **credits a minute for your ship**, with the route on the map and one button.
+The Contracts tab has a card for your own jobs, those of colonies, those of pilots, and **Pay a pilot to move goods**. Jobs are one line each and open on a tap, with the route, trips for your ship and one button. Pilots' jobs are sorted by credits a trip. The bar at the top of the screen shows the next step: the place on the map, **Load** or **Deliver**.
 
 # Prices that show their age
 
@@ -115,7 +129,7 @@ A dozen named traders fly between Cradle and the NPC markets, buying and selling
 
 | Part | Data | Commands |
 |---|---|---|
-| Haul contracts | A contract gains `fromSystemId`, `locked`, `loaded`, `delivered`, `dueAtMs`. Locked goods sit in the ledger's contract account. | `CREATE_CONTRACT { kind: "move", ... }`, `LOAD_CONTRACT`, `DELIVER_CONTRACT` |
+| Haul contracts (built) | A contract gained `loaded`, `delivered`, `dueAtMs` and `provenOnly`, and pilots a record. Goods not loaded yet sit in the ledger's contract account. | [In the protocol](../PROTOCOL.md#haul-jobs) |
 | Prices | `seenPrices` in the pilot's save | `SEND_PRICES { targetCallsign }` |
 | Gift limit | `createdAtMs` | – |
 | Traders | A small world state: stock, mood and pot | – |
@@ -126,6 +140,7 @@ Everything is an addition with a safe default. Existing contracts keep working.
 
 - Haul contracts and prices move credits between pilots and take out 1% here and there. They create none.
 - The first real reason for trade between players is that goods are in the wrong place. The [target](economy.md#how-we-know-it-works) of over 60% cannot be measured until scripted pilots haul and sell crates, which step 1 of the [ledger](ledger.md#build-steps) adds.
+- Jobs of NPC colonies are new credits, inside a limit that was there already.
 - A casual player can take one haul in a 10-minute session, and sees orders filled overnight.
 
 # Build steps
@@ -133,7 +148,7 @@ Everything is an addition with a safe default. Existing contracts keep working.
 | Step | What | Depends on | Before launch? | Tested by |
 |---|---|---|---|---|
 | **1** | Guest gift limit | – | **Yes** | Every way to pass on credits, tried by a new guest |
-| **2** | Haul contracts | – | **Yes** | 10,000 random contracts with losses, cancels, restarts and deletions: goods and credits always balance |
+| **2** (built) | Haul contracts | – | **Yes** | 6,000 random steps with losses, cancels and crashes: goods and credits always balance. Deletions have their own test. |
 | **3** | Prices with their age | – | If there is time | No message holds a price the pilot has not seen |
 | **4** | Simulated traders, solo first, then quiet servers | NPC markets, the shared pot | Not needed | 30 days in solo: no way to earn by buying and selling to traders alone. The pot is never passed. |
 
@@ -143,8 +158,8 @@ Each comes with its wiki page: trading, multiplayer, and solo.
 
 | Risk | Answer |
 |---|---|
-| Nobody takes haul contracts | The suggested reward is tuned to beat mining by about 10%. The simulator checks it. |
-| Issuers ask for collateral a new hauler can't pay | They can lower it, and small contracts need little |
+| Nobody takes haul contracts | Not measured yet: no scripted pilot hauls for others, so whether the suggested reward beats mining is open. NPC jobs teach pilots how it works. |
+| Haulers run off with goods | See the record and limits above. If it happens a lot, bring back a collateral for dear goods. |
 | Several pilots pool their old prices outside the game | That is trade in information, and welcome |
 | Traders make other pilots needless | They are dearer and slower, and fade as people arrive |
 | The gift limit annoys two friends starting together | A password lifts it at once |
