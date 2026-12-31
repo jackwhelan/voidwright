@@ -24,6 +24,7 @@ npm test              # Vitest unit tests (sim-core, transport, PWA/audio hygien
 npm run build:solo    # The rules for solo play (needs Go or Docker). Run it before dev
 npm run dev           # Local Vite dev server
 npm run build         # Production PWA build (dist/) with SW asset injection
+npm run test:browser  # after a build: offline play in a real browser
 ```
 
 ### Authoritative Go Server (Optional)

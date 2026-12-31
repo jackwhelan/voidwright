@@ -148,16 +148,13 @@ func qtySum(fills []orderFill) int {
 }
 
 // matchOrderLocked picks the orders a new one trades with. It refuses a new order that
-// would meet the player's own.
+// would reach the player's own, once better offers are used up.
 func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int) ([]orderFill, *CmdError) {
 	var book []int
 	for i, o := range w.orders {
 		if o.SystemID != ps.CurrentSystemID || o.ResourceID != rid || o.Side == side || o.Remaining <= 0 ||
 			(side == "buy" && o.Price > price) || (side == "sell" && o.Price < price) {
 			continue
-		}
-		if o.OwnerID == ps.ID {
-			return nil, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first."}
 		}
 		book = append(book, i)
 	}
@@ -173,6 +170,9 @@ func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.Res
 	for _, i := range book {
 		if qty == 0 {
 			break
+		}
+		if w.orders[i].OwnerID == ps.ID {
+			return nil, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first, or trade less."}
 		}
 		n := min(qty, w.orders[i].Remaining)
 		fills = append(fills, orderFill{i, n})

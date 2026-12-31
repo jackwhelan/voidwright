@@ -2,7 +2,7 @@
 // Runs the server's rules (server/cmd/voidwright-solo) in the background, and keeps the save in this
 // device's database. solo-transport.ts talks to it.
 
-import type { FromSolo, ToSolo } from './solo-transport';
+import type { FromSolo, StartAgain, ToSolo } from './solo-transport';
 
 interface Answer {
   error?: string;
@@ -82,7 +82,7 @@ const waiting: ToSolo[] = [];
 
 class SaveError extends Error {}
 
-async function play(seed: number, base: string, startAgain: boolean): Promise<void> {
+async function play(seed: number, base: string, startAgain: StartAgain): Promise<void> {
   const db = await openDb();
   let writing: Promise<void> = Promise.resolve();
   let warned = false;
@@ -112,7 +112,7 @@ async function play(seed: number, base: string, startAgain: boolean): Promise<vo
     const old = JSON.stringify(save);
     await writeSave(db, (t) => {
       t.clear();
-      t.put(old, SET_ASIDE);
+      if (startAgain === 'aside') t.put(old, SET_ASIDE);
     });
     save = {};
   }
@@ -124,10 +124,9 @@ async function play(seed: number, base: string, startAgain: boolean): Promise<vo
       deliver(rules.tick(msg.sec));
       post({ type: 'ticked' });
     } else if (msg.type === 'save') deliver(rules.save());
-    else if (msg.type === 'close' || msg.type === 'erase') {
+    else if (msg.type === 'close' || msg.type === 'leave') {
       self.onmessage = null;
       if (msg.type === 'close') deliver(rules.save());
-      else writing = writing.then(() => writeSave(db, (t) => t.clear()));
       void writing.finally(finish);
     }
   };

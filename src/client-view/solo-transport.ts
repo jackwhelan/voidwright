@@ -11,13 +11,16 @@ export function whyNoSolo(): string {
   return needs.includes('undefined') ? "This browser can't play offline. Update it, or use another one." : '';
 }
 
+/** What to do with the save there is before a new game: keep a copy beside it, or nothing. False goes on with it. */
+export type StartAgain = false | 'aside' | 'erase';
+
 export type ToSolo =
-  | { type: 'open'; seed: number; base: string; startAgain: boolean }
+  | { type: 'open'; seed: number; base: string; startAgain: StartAgain }
   | { type: 'message'; text: string }
   | { type: 'tick'; sec: number }
   | { type: 'save' }
   | { type: 'close' }
-  | { type: 'erase' };
+  | { type: 'leave' };
 export type FromSolo =
   | { type: 'message'; text: string }
   | { type: 'ticked' }
@@ -47,13 +50,14 @@ class SoloSocket implements GameSocket {
   private owed = 0;
   private busy = false;
 
-  constructor(private worker: SoloWorker, seed: number, base: string, startAgain: boolean) {
+  constructor(private worker: SoloWorker, seed: number, base: string, startAgain: StartAgain) {
     worker.onmessage = ({ data }) => {
+      // Still worth hearing after leaving, as the last save is made then.
+      if (data.type === 'warning') this.onWarning?.(data.message);
       if (this.readyState === 3) return;
       if (data.type === 'ticked') this.busy = false;
-      else if (data.type === 'warning') this.onWarning?.(data.message);
       else if (data.type === 'failed') this.stop(data.message, data.unreadable);
-      else {
+      else if (data.type === 'message') {
         if (this.readyState === 0) {
           this.readyState = 1;
           this.onopen?.(new Event('open'));
@@ -94,11 +98,12 @@ class SoloSocket implements GameSocket {
     this.end('close');
   }
 
-  erase(): void {
-    this.end('erase');
+  /** Ends the worker without saving. */
+  leave(): void {
+    this.end('leave');
   }
 
-  private end(type: 'close' | 'erase'): void {
+  private end(type: 'close' | 'leave'): void {
     if (this.readyState === 3) return;
     this.readyState = 3;
     this.worker.postMessage({ type });
@@ -116,7 +121,7 @@ export class SoloRulesTransport extends RemoteWsTransport {
   private paused = false;
   private timeScale = 1;
 
-  constructor(seed: number, fallback: SimStateSnapshot, startAgain = false, worker: () => SoloWorker = startWorker) {
+  constructor(seed: number, fallback: SimStateSnapshot, startAgain: StartAgain = false, worker: () => SoloWorker = startWorker) {
     const base = new URL('./solo/', globalThis.location?.href ?? 'http://localhost/').href;
     const socket = new SoloSocket(worker(), seed, base, startAgain);
     super('', '', fallback, false, () => socket);
@@ -149,9 +154,9 @@ export class SoloRulesTransport extends RemoteWsTransport {
     this.socket.save();
   }
 
-  /** Deletes the save and ends this game. */
-  erase(): void {
-    this.socket.erase();
+  /** Ends this game without saving, for a new one that replaces its save. */
+  leave(): void {
+    this.socket.leave();
   }
 
   // Nothing is sent over the network, so there is no connection to drop or renew.
