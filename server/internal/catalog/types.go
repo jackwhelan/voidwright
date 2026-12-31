@@ -805,6 +805,8 @@ type ModularStructure struct {
 	MarketTaxPercent float64 `json:"marketTaxPercent,omitempty"`
 	// RelayRangeLY is how far the relay links. It is 0 for one built before links had a limit.
 	RelayRangeLY float64 `json:"relayRangeLY,omitempty"`
+	// LastUsedMs is the day someone last used an NPC's station.
+	LastUsedMs int64 `json:"lastUsedMs,omitempty"`
 }
 
 // HasTile is true if any tile of the station is of this kind.

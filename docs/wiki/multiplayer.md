@@ -83,7 +83,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 | Waiting orders | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
 | Contracts you were working on | Dropped, so the issuer keeps your collateral |
-| Stations and relays you built | They stay for everyone, free to use, as an **Unclaimed Station** with no owner. What was stored in them is lost |
+| Stations and relays you built | The [Free Settlers](stations.md#free-settlers) take them over, under a new name. What was stored in them is lost |
 | Systems you charted first, and relays you helped repair | They show "Former pilot" instead of your callsign |
 
 Your callsign is free for anyone to take. Solo games are not affected.

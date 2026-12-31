@@ -5,12 +5,12 @@ import (
 	"fmt"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
-	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
 type relayToll struct {
-	ownerID string
-	amount  int64
+	stationID string
+	ownerID   string
+	amount    int64
 }
 
 // relayTollsLocked lists the tolls due for a relay jump, one per end of the link.
@@ -38,7 +38,7 @@ func (w *World) relayTollsLocked(playerID, fromID, toID string) []relayToll {
 			}
 		}
 		if best != nil && best.TollCredits > 0 {
-			due = append(due, relayToll{ownerID: best.OwnerID, amount: best.TollCredits})
+			due = append(due, relayToll{stationID: best.ID, ownerID: best.OwnerID, amount: best.TollCredits})
 		}
 	}
 	return due
@@ -72,15 +72,17 @@ func (w *World) payRelayTollsLocked(ps *PlayerSession, fromID, toID string, quot
 	ctx := context.Background()
 	for _, t := range tolls {
 		ps.Player.Credits -= t.amount
-		if owner, ok := w.players[t.ownerID]; ok {
-			owner.Player.Credits += t.amount
+		account, owner := w.payOwnerLocked(t.ownerID, t.amount)
+		if owner != nil {
 			w.pushEvent(owner, "info", fmt.Sprintf("%s paid your %d cr relay toll.", ps.Callsign, t.amount))
 			w.savePlayerLocked(ctx, owner)
 		}
-		w.recordLedger(ctx, "relay_toll", []store.LedgerEntry{
-			{Account: "player:" + ps.ID, Asset: "credits", Debit: t.amount},
-			{Account: "player:" + t.ownerID, Asset: "credits", Credit: t.amount},
-		})
+		w.recordLedger(ctx, "relay_toll", moveEntries("player:"+ps.ID, account, "credits", t.amount))
+		for i := range w.sharedStructures {
+			if st := &w.sharedStructures[i]; st.ID == t.stationID {
+				w.useStationLocked(st)
+			}
+		}
 	}
 	if total > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("Paid %d cr in relay tolls.", total))

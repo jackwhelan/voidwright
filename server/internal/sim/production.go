@@ -71,24 +71,22 @@ func (w *World) startJobLocked(ps *PlayerSession, inst *SystemInstance, makes ca
 		}
 	}
 	fee, tax := plan.Fee(), int64(0)
-	var owner *PlayerSession
-	if st != nil && st.OwnerID != ps.ID && w.players[st.OwnerID] != nil {
-		owner = w.players[st.OwnerID]
+	if st != nil && st.OwnerID != ps.ID {
 		tax = int64(math.Floor(float64(catalog.Resources[makes].BasePrice*int64(count)) * st.MarketTaxPercent / 100))
 	}
 	if ps.Player.Credits < fee+tax {
 		return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("This job costs %d cr.", fee+tax)}
 	}
 	ps.Player.Credits -= fee + tax
+	var owner *PlayerSession
 	entries := moveEntries("player:"+ps.ID, "npc:workshop", "credits", fee)
 	if tax > 0 {
-		owner.Player.Credits += tax
-		owner.StatsTracker.TotalCreditsEarned += tax
-		owner.Dirty = true
-		entries = append(entries, moveEntries("player:"+ps.ID, "player:"+owner.ID, "credits", tax)...)
+		var account string
+		account, owner = w.payOwnerLocked(st.OwnerID, tax)
+		entries = append(entries, moveEntries("player:"+ps.ID, account, "credits", tax)...)
 	}
 	w.recordLedger(context.Background(), "production", append(entries, w.consumePooledLocked(ps, plan.Take, true, "npc:workshop")...))
-	if tax > 0 {
+	if owner != nil {
 		w.savePlayerLocked(context.Background(), owner)
 	}
 	id := 1

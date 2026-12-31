@@ -226,7 +226,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 
 // publicStructure is a station as others see it: what is in it is the owner's business.
 func publicStructure(st catalog.SharedModularStructure) catalog.SharedModularStructure {
-	st.Storage = map[catalog.ResourceID]int{}
+	st.Storage, st.LastUsedMs = map[catalog.ResourceID]int{}, 0
 	return st
 }
 
@@ -1327,43 +1327,7 @@ func (w *World) decommissionStructureLocked(ps *PlayerSession, stats catalog.Com
 		}
 	}
 
-	st := w.sharedStructures[idx]
-	w.sharedStructures = append(w.sharedStructures[:idx], w.sharedStructures[idx+1:]...)
-	if w.store != nil {
-		w.saved("station", w.store.DeleteSharedStructure(context.Background(), st.ID))
-	}
-
-	for _, other := range w.players {
-		changed := false
-		if other.Player.DockedStationID != nil && *other.Player.DockedStationID == st.ID {
-			other.Player.DockedStationID = nil
-			other.Player.X = st.X + 80
-			other.Player.Y = st.Y
-			other.Player.VX = 0
-			other.Player.VY = 0
-			other.Player.Order = catalog.ShipOrder{Type: "IDLE"}
-			if other.ID != ps.ID {
-				w.pushEvent(other, "warn", st.Name+" was decommissioned — ship safely undocked.")
-			}
-			changed = true
-		}
-		if other.Player.SelectedTargetID != nil && *other.Player.SelectedTargetID == st.ID {
-			other.Player.SelectedTargetID = nil
-			changed = true
-		}
-		if other.Player.Order.TargetID == st.ID {
-			other.Player.Order = catalog.ShipOrder{Type: "IDLE"}
-			changed = true
-		}
-		if st.HasJumpRelay && other.Player.JumpSpool != nil && other.Player.JumpSpool.IsRelayJump && other.CurrentSystemID == st.SystemID {
-			other.Player.JumpSpool = nil
-			changed = true
-		}
-		if changed && other.ID != ps.ID {
-			w.savePlayerLocked(context.Background(), other)
-		}
-	}
-
+	st := w.removeStationLocked(idx, ps.ID)
 	refundCr, refundOre := modular.ComputeStructureSalvageRefund(st.Grid)
 	entries := make([]store.LedgerEntry, 0)
 	if refundCr > 0 {

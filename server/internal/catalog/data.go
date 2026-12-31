@@ -530,6 +530,9 @@ func validate() error {
 	if err := validateDrones(); err != nil {
 		return err
 	}
+	if err := validateNPCs(); err != nil {
+		return err
+	}
 	if err := validateEncounters(); err != nil {
 		return err
 	}
