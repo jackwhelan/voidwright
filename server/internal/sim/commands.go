@@ -299,7 +299,7 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 	}
 
 	if ps.Player.JumpTransit != nil && head.Type != "SELECT_TARGET" && head.Type != "CANCEL_JUMP" && head.Type != "REFINE_DEUTERIUM" &&
-		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "VIEW_PLANET" &&
+		head.Type != "QUEUE_RESEARCH" && head.Type != "CANCEL_RESEARCH" && head.Type != "CANCEL_JOB" && head.Type != "STUDY_RELIC" && head.Type != "UPGRADE_OUTPOST" && head.Type != "RESOLVE_COLONY_EVENT" && head.Type != "SET_DELIVERY" && head.Type != "APPOINT_GOVERNOR" && head.Type != "HOLD_COUNCIL" && head.Type != "REPAIR_COLONY" && head.Type != "LET_GO" && head.Type != "GO_AWAY" && head.Type != "COME_BACK" && head.Type != "VIEW_PLANET" &&
 		head.Type != "REASSIGN_FLEET_SHIP" && head.Type != "RECALL_FLEET_SHIP" {
 		return &CmdError{Code: "IN_TRANSIT", Message: "Cannot issue flight commands while in lightspeed transit."}
 	}
@@ -600,6 +600,14 @@ func (w *World) Dispatch(playerID string, raw json.RawMessage) *CmdError {
 		}
 	case "HOLD_COUNCIL":
 		if err := w.holdCouncilLocked(ps, raw); err != nil {
+			return err
+		}
+	case "GO_AWAY", "COME_BACK":
+		if err := w.goAwayLocked(ps, head.Type == "GO_AWAY"); err != nil {
+			return err
+		}
+	case "LET_GO":
+		if err := w.letGoLocked(ps, raw); err != nil {
 			return err
 		}
 	case "REPAIR_COLONY":

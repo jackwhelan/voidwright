@@ -199,11 +199,24 @@ func Appoint(op *catalog.OutpostState, p *Profile, kind string) {
 	op.EventCount++
 	names := catalog.Governors.Names
 	op.Governor = &catalog.Governor{Type: kind, Name: names[eventRng(op, p, "governor").Int(0, len(names)-1)]}
-	op.Event, op.OwnHand = nil, false
+	op.Event, op.OwnHand, op.StandIn = nil, false, nil
 }
 
 // Dismiss leaves a colony to its owner again.
 func Dismiss(op *catalog.OutpostState, p *Profile) {
-	op.Governor, op.OwnHand = nil, false
+	op.Governor, op.OwnHand, op.StandIn = nil, false, nil
 	ScheduleEvent(op, p)
+}
+
+// StandIn puts a Caretaker in charge for as long as the owner is away.
+func StandIn(op *catalog.OutpostState, p *Profile) {
+	before := &catalog.StandIn{Governor: op.Governor, Event: op.Event, NextSec: op.NextEventSec, OwnHand: op.OwnHand}
+	Appoint(op, p, catalog.GovernorCaretaker)
+	op.StandIn = before
+}
+
+// StandDown runs a colony as before StandIn, as if no time had passed.
+func StandDown(op *catalog.OutpostState) {
+	b := op.StandIn
+	op.Governor, op.Event, op.NextEventSec, op.OwnHand, op.StandIn = b.Governor, b.Event, b.NextSec, b.OwnHand, nil
 }

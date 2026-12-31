@@ -199,6 +199,7 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 	w.recordLedger(ctx, "account_deleted", moveEntries("player:"+id, "npc:deleted", "credits", ps.Player.Credits))
 
 	w.releaseHoldingsLocked(id)
+	w.forgetFormerLocked(id)
 	for sysID, d := range w.discoveries {
 		if d.FirstChartedBy == callsign {
 			d.FirstChartedBy = store.FormerPilot

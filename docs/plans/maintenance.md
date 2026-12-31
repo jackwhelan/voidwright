@@ -1,6 +1,6 @@
 # Plan: maintenance, revolt and ruin
 
-[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Parts, condition and repairs are built**, see [what was built](#what-was-built). Revolt and ruin come next.
+[Back to colonisation](colonisation.md). Steps 5, 6, 9 and 10 of phase 6. **Parts, condition, repairs, revolt and ruin are built**, see [what was built](#what-was-built). Winning a colony back comes next.
 
 **Decided by Jack, 2026-12-30:** colonies need some sort of maintenance, some of which can be automated. If an owner isn't managing them, they fall into disarray, and then either revolt and become NPC colonies or fall into ruin. The rules and numbers below are proposals. Prices were checked with the production plan's [ledger](ledger.md#expansion).
 
@@ -15,13 +15,20 @@
 
 On 31 December 2026. Where this differs from the rest of the page, this is right:
 
-- **Condition, its first three stages, parts and Repair now**, with the numbers below. Condition stops at 25 until revolt and ruin are in.
+- **Condition, its stages, parts and Repair now**, with the numbers below.
 - **Only parts and leadership count as neglect.** Going without supplies already makes people leave, and unpaid administration already stops the newest colonies. Counting them twice would hurt more than Jack was asked about.
 - **The Hub counts as a level**, so that a bare Camp needs a part now and then.
 - **Parts lie in the colony's own store**, and Collect leaves them there. The owner's warehouse in the system is used after that. There is no limit to a stock, as a colony without a governor needs its owner every 14 days anyway. So the Warehouse layer was left out.
 - **Deliveries keep 14 days of parts there**, by the same switches as supplies. While the owner is away they go on only if a governor runs the colony.
 - **Each colony has its own days**, as there are no provinces yet.
 - **Every colony starts with 30 days of parts**, also those from before this was built.
+- **Revolt and ruin**, by the table below. A lost colony gets a new id. All of them are saved together as one value of the world, `lost_colonies` (`server/internal/sim/lost.go`).
+- **Coming back after a day or more** lifts every colony that is still there to at least 10. Otherwise someone could open the game to a colony at 0.1 and watch it go. Claude's choice.
+- **"I'm going away"** puts a free Caretaker in every colony and brings back the former governor, with their trust, on return. It needs Colony Specialisation, like the Caretaker.
+- **Letting go** also hands over what is stored. There is no way back from it, so no claim on the ruins.
+- **Nobody may found within the least distance** of ruins that are kept for their former owner. Otherwise a neighbour could make the claim worthless.
+- **There is no separate last event** in disarray. Repair now and Let go are always there and do the same.
+- **Ruins can't be searched yet.** That comes with expeditions. The old layout isn't offered as a building plan either.
 - **To watch:** falling costs nothing down to 75 and repairs are cheap, so someone who only repairs now and then uses about a quarter of the parts of someone who keeps a stock. That rewards care, but if parts turn out too cheap a use of credits, let Repair cost more.
 - **Raid damage, Caretaker Systems and the reserve fund** wait for their own steps.
 
@@ -127,7 +134,7 @@ The governor rows assume that parts last as long, from the reserve or bought by 
 | People | What happens |
 |---|---|
 | 100 or fewer | It **collapses** |
-| 101 to 500 | It **revolts** if a relay joins it to Cradle, because it can trade for what it needs. Otherwise it **collapses**. |
+| 101 to 500 | It **revolts** if a relay joins it to Cradle, because it can trade for what it needs, or if a Tycoon ran it. Otherwise it **collapses**. |
 | Over 500 | It **revolts** |
 
 There is no dice roll. The colony sheet says which one it would be from the moment it is founded.
@@ -216,12 +223,12 @@ The production plan checked these. One city can still pay for its own parts in a
 - New fields for each colony: condition and when it was worked out, parts, and what it would become. New tables: `ruins`, and for revolted colonies the former owner in `npc_state`.
 - Revolt uses the same function as [taking over from a deleted player](npcs.md#when-a-player-deletes-their-account), except that the founder stays on record until the account is deleted.
 - If the server itself was down, the time does not count. An operator can also stop the clocks for everyone.
-- New commands: `STOCK_PARTS`, `REPAIR_COLONY`, `SET_RESERVE_FUND`, `LET_GO`, `WIN_BACK`, `RESETTLE_RUINS`, `SEARCH_RUIN`.
+- Commands still to come: `SET_RESERVE_FUND`, `SEARCH_RUIN`, and those for winning back.
 
 ## Small steps
 
-1. **Step 5:** parts, condition, the first three stages, days shown in Empire. Condition stops at 25, so nothing can be lost yet.
-2. **Step 6:** disarray, revolt, winning back, letting go. Jack decided that this goes live with warnings in the game only. Phone notifications follow before strangers join.
+1. **Step 5:** parts, condition, the first three stages, days shown in Empire. (Done)
+2. **Step 6:** disarray, revolt, ruins as an outline and letting go (done), and winning back. Jack decided that this goes live with warnings in the game only. Phone notifications follow before strangers join.
 3. **Step 9:** ruins as places to explore. Until then a collapsed colony leaves only its outline.
 4. **Step 10:** Caretaker Systems and the reserve fund.
 

@@ -407,9 +407,20 @@ type SurfaceView struct {
 	Passes      []string               `json:"passes"`
 	Epoch       int                    `json:"epoch"`
 	Settlements []SurfaceSettlement    `json:"settlements"`
+	Ruins       []SurfaceRuin          `json:"ruins,omitempty"`
 	Rev         int                    `json:"rev"`                // counts what was sent since the planet was opened
 	Regions     []SurfaceRegion        `json:"regions,omitempty"`  // none before the first scan
 	RegionOf    string                 `json:"regionOf,omitempty"` // a letter for each hex, from 'a'
+}
+
+// SurfaceRuin is what is left of a colony.
+type SurfaceRuin struct {
+	Hex       int        `json:"hex"`
+	Days      int        `json:"days"` // since it was left
+	Buildings []Building `json:"buildings,omitempty"`
+	Roads     []int      `json:"roads,omitempty"`
+	Claim     int        `json:"claim,omitempty"` // days in which only its former owner may settle here
+	Mine      bool       `json:"mine,omitempty"`  // that is this player
 }
 
 type SurfaceRegion struct {
@@ -425,6 +436,7 @@ type SurfaceChange struct {
 	Passes      []string            `json:"passes"`
 	Epoch       int                 `json:"epoch"`
 	Settlements []SurfaceSettlement `json:"settlements"`
+	Ruins       []SurfaceRuin       `json:"ruins,omitempty"`
 	Regions     []SurfaceRegion     `json:"regions,omitempty"` // after the first scan
 	RegionOf    string              `json:"regionOf,omitempty"`
 }

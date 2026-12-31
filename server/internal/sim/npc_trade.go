@@ -58,7 +58,7 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	}
 	var town *catalog.OutpostState
 	w.holdingsOnLocked(c.PlanetID, func(owner *PlayerSession, op *catalog.OutpostState) {
-		if isNPC(owner.ID) && op.SystemID == ps.CurrentSystemID {
+		if town == nil && isNPC(owner.ID) && op.SystemID == ps.CurrentSystemID {
 			town = op
 		}
 	})
@@ -66,7 +66,7 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	if town == nil || res.Group != "supply" {
 		return &CmdError{Code: "INVALID_INPUT", Message: "No colony here trades in that."}
 	}
-	name, account := w.npcColonies[town.SystemID].name, "player:"+ps.ID
+	name, account := w.npcColonyNameLocked(town), "player:"+ps.ID
 	if !selling {
 		if !w.sellsSupplies(town.SystemID) {
 			return &CmdError{Code: "FORBIDDEN", Message: name + " has nothing to spare."}

@@ -71,6 +71,9 @@ var (
 	Councils      = index(Governors.Councils, func(c CouncilDef) string { return c.ID })
 )
 
+// GovernorCaretaker is the one who stands in for an owner who is going away.
+const GovernorCaretaker = "caretaker"
+
 // CouncilNeeds are what CouncilDef.When can be.
 var CouncilNeeds = []string{"", "short", "unhappy", "crowded", "idle"}
 
@@ -78,6 +81,9 @@ func validateGovernors() error {
 	d := Governors
 	if d.PayPerHour <= 0 || d.ServeDays <= 0 || d.BoostDays <= 0 || d.Questions < 1 || len(d.Names) == 0 {
 		return fmt.Errorf("governors.json lacks a rule")
+	}
+	if _, ok := GovernorTypes[GovernorCaretaker]; !ok {
+		return fmt.Errorf("governors.json needs a caretaker")
 	}
 	for _, g := range d.Types {
 		if g.Name == "" || g.EveryDays <= 0 || g.LeadDays < g.EveryDays {

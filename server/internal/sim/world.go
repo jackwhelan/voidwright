@@ -54,6 +54,7 @@ type PlayerSession struct {
 	holdingsWarned    time.Time
 	relays            *relayWeb // with private relays of their own
 	OfflineSec        float64   // time away; production stops after Rules.Player.OfflineHours
+	LossWaitSec       float64   // until neglect can take another colony
 	Connections       int       // open sockets
 	PlanetRecords     map[string]*catalog.PlanetRecord
 	Expedition        *catalog.Expedition
@@ -118,6 +119,7 @@ type World struct {
 	systems          map[string]*SystemInstance
 	players          map[string]*PlayerSession
 	settlers         map[string][]*PlayerSession // planet ID -> who has an outpost on it
+	lost             []*lostColony               // colonies that neglect took from players
 	npcColonies      map[string]npcColony        // system ID -> the colony NPCs have there
 	markets          map[string]map[catalog.ResourceID]float64
 	reserves         map[string]map[catalog.ResourceID]*catalog.OreReserve
@@ -202,6 +204,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 	}
 	w.adoptOwnerlessLocked()
 	if err := w.loadLandmarksLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadLostLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	if err := w.loadNestsLocked(context.Background()); err != nil {
@@ -386,6 +391,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.NPCTrade = saved.NPCTrade
 				ps.HoldingsAccum, ps.HoldingsUnpaid = saved.HoldingsAccum, saved.HoldingsUnpaid
 				ps.UpkeepAccum, ps.FleetUnpaid, ps.OfflineSec = saved.UpkeepAccum, saved.FleetUnpaid, saved.OfflineSec
+				ps.LossWaitSec = saved.LossWaitSec
 			}
 		}
 		if r.InTransitJSON != "" {
@@ -435,6 +441,7 @@ type persistedPlayerState struct {
 	HoldingsAccum     float64                               `json:"holdingsAccum,omitempty"`
 	HoldingsUnpaid    bool                                  `json:"holdingsUnpaid,omitempty"`
 	OfflineSec        float64                               `json:"offlineSec,omitempty"`
+	LossWaitSec       float64                               `json:"lossWaitSec,omitempty"`
 	PlanetRecords     map[string]*catalog.PlanetRecord      `json:"planetRecords,omitempty"` // the same
 	Expedition        *catalog.Expedition                   `json:"expedition,omitempty"`
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
@@ -556,6 +563,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 			ps.Player.Aim = nil
 		}
 		ps.Connections++
+		welcomeBack(ps)
 		ps.Online = true
 		ps.LingerLeft = 0
 		ps.OfflineSec = 0
@@ -663,6 +671,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		HoldingsAccum:     ps.HoldingsAccum,
 		HoldingsUnpaid:    ps.HoldingsUnpaid,
 		OfflineSec:        ps.OfflineSec,
+		LossWaitSec:       ps.LossWaitSec,
 		Expedition:        ps.Expedition,
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,

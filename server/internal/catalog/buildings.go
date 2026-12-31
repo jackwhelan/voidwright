@@ -65,17 +65,26 @@ type CareStage struct {
 // CareRules are how colonies wear down without maintenance parts, or without anyone in charge.
 // Days are real ones, whether or not the owner plays.
 type CareRules struct {
-	Part          ResourceID  `json:"part"`
-	LevelsPerPart float64     `json:"levelsPerPart"` // building levels that use one part a day
-	StockDays     float64     `json:"stockDays"`     // of parts that deliveries keep there
-	WarnDays      float64     `json:"warnDays"`
-	FirstDays     float64     `json:"firstDays"`  // of parts that a colony starts with,
-	FirstLeast    int         `json:"firstLeast"` // and at least so many
-	FallPerDay    float64     `json:"fallPerDay"`
-	RisePerDay    float64     `json:"risePerDay"`
-	LeaderDays    float64     `json:"leaderDays"` // that a colony without a governor waits for its owner
-	Lowest        float64     `json:"lowest"`     // condition, as nothing can be lost yet
-	Stages        []CareStage `json:"stages"`     // from the best
+	Part          ResourceID `json:"part"`
+	LevelsPerPart float64    `json:"levelsPerPart"` // building levels that use one part a day
+	StockDays     float64    `json:"stockDays"`     // of parts that deliveries keep there
+	WarnDays      float64    `json:"warnDays"`
+	FirstDays     float64    `json:"firstDays"`  // of parts that a colony starts with,
+	FirstLeast    int        `json:"firstLeast"` // and at least so many
+	FallPerDay    float64    `json:"fallPerDay"`
+	RisePerDay    float64    `json:"risePerDay"`
+	LeaderDays    float64    `json:"leaderDays"` // that a colony without a governor waits for its owner
+	SafeDays      float64    `json:"safeDays"`   // away, in which no colony is ever lost
+	BackAt        float64    `json:"backAt"`     // the least condition an owner finds who was away for a day or more
+	LossDays      float64    `json:"lossDays"`   // at least, between two colonies that one owner loses
+	// A colony that is lost collapses if no more than CollapsePeople live there, or no more than
+	// RevoltPeople and no relay joins it to Cradle. Otherwise it revolts.
+	CollapsePeople float64     `json:"collapsePeople"`
+	RevoltPeople   float64     `json:"revoltPeople"`
+	ClaimDays      float64     `json:"claimDays"`  // only the former owner may settle on ruins,
+	ClaimShare     float64     `json:"claimShare"` // at this share of the price
+	RuinDays       float64     `json:"ruinDays"`   // until the buildings are gone
+	Stages         []CareStage `json:"stages"`     // from the best
 }
 
 type BuildingData struct {

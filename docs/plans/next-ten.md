@@ -4,7 +4,7 @@
 
 | | Item | State |
 |---|---|---|
-| 1 | [Revolts and ruins](#1-revolts-and-ruins) | Being built: maintenance and condition are in |
+| 1 | [Revolts and ruins](#1-revolts-and-ruins) | Being built: maintenance, revolts and ruins are in. Winning a colony back is left |
 | 2 | [Expeditions with crew](#2-expeditions-with-crew) | |
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Needs item 1 |
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | |

@@ -819,11 +819,31 @@ type ColonyEvent struct {
 
 // HoldingCosts are what a player's colonies and outposts cost an hour.
 type HoldingCosts struct {
-	Administration float64 `json:"administration"`
-	NextColony     float64 `json:"nextColony"` // what one more colony would add, near Cradle
-	Outposts       float64 `json:"outposts"`
-	Unpaid         bool    `json:"unpaid"`           // those beyond the free ones have stopped
-	NoRoom         string  `json:"noRoom,omitempty"` // why no colony can be founded in the current system
+	Administration float64      `json:"administration"`
+	NextColony     float64      `json:"nextColony"` // what one more colony would add, near Cradle
+	Outposts       float64      `json:"outposts"`
+	Unpaid         bool         `json:"unpaid"`           // those beyond the free ones have stopped
+	NoRoom         string       `json:"noRoom,omitempty"` // why no colony can be founded in the current system
+	Lost           []LostColony `json:"lost,omitempty"`   // what neglect took from this player lately
+}
+
+// StandIn is how a colony was run before its owner went away, and will be again.
+type StandIn struct {
+	Governor *Governor    `json:"governor,omitempty"`
+	Event    *ColonyEvent `json:"event,omitempty"`
+	NextSec  float64      `json:"nextSec,omitempty"`
+	OwnHand  bool         `json:"ownHand,omitempty"`
+}
+
+// LostColony is one that a player lost, as they see it.
+type LostColony struct {
+	ID         string `json:"id"`
+	PlanetID   string `json:"planetId"`
+	PlanetName string `json:"planetName"`
+	SystemID   string `json:"systemId"`
+	SystemName string `json:"systemName"`
+	Name       string `json:"name,omitempty"` // that it gave itself, if it did not fall into ruin
+	DaysLeft   int    `json:"daysLeft"`       // to settle its ruins again before others
 }
 
 // DeliveryPlan is how a colony gets its supplies by itself.
@@ -877,6 +897,7 @@ type OutpostState struct {
 	NextEventSec          float64                `json:"nextEventSec"`
 	Event                 *ColonyEvent           `json:"event,omitempty"` // waiting for the owner's decision
 	Governor              *Governor              `json:"governor,omitempty"`
+	StandIn               *StandIn               `json:"standIn,omitempty"`  // while a Caretaker is only there for an owner who is away
 	Neglect               float64                `json:"neglect,omitempty"`  // 100 less the condition, which starts at 100
 	Stocked               bool                   `json:"stocked,omitempty"`  // it got the parts that every colony starts with
 	PartLeft              float64                `json:"partLeft,omitempty"` // of the maintenance part in use

@@ -794,6 +794,7 @@ export interface OutpostState {
   nextEventSec: number;
   event?: { id: string; secLeft: number }; // waiting for the owner's decision
   governor?: Governor;
+  standIn?: object; // the governor is only there while the owner is away
   ownHand?: boolean; // the owner answered the last event
   margin?: number; // percent that whoever runs it adds to ore, food, data and wages
   neglect?: number; // 100 less the condition
@@ -920,6 +921,19 @@ export interface HoldingCosts {
   unpaid: boolean;
   /** Why no colony can be founded in the current system. */
   noRoom?: string;
+  /** Colonies that neglect took from this player lately. */
+  lost?: LostColony[];
+}
+
+export interface LostColony {
+  id: string;
+  planetId: string;
+  planetName: string;
+  systemId: string;
+  systemName: string;
+  /** That it gave itself, if it did not fall into ruin. */
+  name?: string;
+  daysLeft: number;
 }
 
 export type ResearchBonus = 'fleetSlots' | 'scanPasses' | 'marketOrders' | 'relicSignals';
@@ -1305,7 +1319,8 @@ export type SimCommand =
   | { type: 'UPGRADE_BUILDING' | 'REMOVE_BUILDING' | 'BUILD_ROAD'; outpostId: string; hex: number }
   | { type: 'SELL_TO_COLONY'; planetId: string; resourceId: ResourceId; units?: number }
   | { type: 'BUY_FROM_COLONY'; planetId: string; resourceId: ResourceId; units: number }
-  | { type: 'REPAIR_COLONY'; outpostId: string }
+  | { type: 'REPAIR_COLONY' | 'LET_GO'; outpostId: string }
+  | { type: 'GO_AWAY' | 'COME_BACK' }
   | { type: 'SET_DELIVERY'; outpostId: string; own: boolean; buy: boolean; keep: number }
   | { type: 'SUPPLY_COLONY'; outpostId: string; resourceId: ResourceId; units?: number }
   | { type: 'MOVE_BUILDING'; outpostId: string; hex: number; to: number }

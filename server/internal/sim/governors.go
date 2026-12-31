@@ -69,7 +69,11 @@ func (w *World) appointGovernorLocked(ps *PlayerSession, raw json.RawMessage) *C
 	if def.TrustStep > 0 {
 		n := 0
 		for i := range ps.Outposts {
-			if g := ps.Outposts[i].Governor; g != nil && g.Type == def.ID {
+			g := ps.Outposts[i].Governor
+			if s := ps.Outposts[i].StandIn; s != nil {
+				g = s.Governor // who comes back
+			}
+			if g != nil && g.Type == def.ID {
 				n++
 			}
 		}

@@ -16,6 +16,8 @@ import (
 func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 	c := catalog.Town.Care
 	running := ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600
+	// So long away costs nobody a colony, whatever state it was in.
+	safe := !ps.Online && ps.OfflineSec < c.SafeDays*24*3600
 	for i := range ps.Outposts {
 		op := &ps.Outposts[i]
 		if op.Tier != catalog.OutpostTierColony || op.Hex == nil {
@@ -49,7 +51,7 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 		ps.Dirty = ps.Dirty || noParts != op.NoParts || noLeader != op.NoLeader
 		op.NoParts, op.NoLeader = noParts, noLeader
 		point := math.Floor(op.Neglect)
-		if msg := planet.StepCare(op, dt); msg != "" {
+		if msg := planet.StepCare(op, dt, safe); msg != "" {
 			w.pushEvent(ps, "warn", msg)
 		}
 		if math.Floor(op.Neglect) != point {
@@ -66,6 +68,10 @@ func (w *World) stepCareLocked(ps *PlayerSession, dt float64) {
 			op.ToldParts = true
 			w.pushEvent(ps, "warn", fmt.Sprintf("%s will run out of Maintenance Parts in less than %.0f days.", op.PlanetName, c.WarnDays))
 		}
+	}
+	ps.LossWaitSec = math.Max(0, ps.LossWaitSec-dt)
+	if ps.LossWaitSec == 0 && !safe {
+		w.loseColonyLocked(ps)
 	}
 }
 
