@@ -71,6 +71,14 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Rail-Pulse Turret II** | 2 Power Unit, 3 Titan Alloy, 1 Circuitry | 1,722 cr | 3,200 cr | 20 min | Fusion Assembly |
 | **Focused Lance II** | 2 Power Unit, 5 Optical Glass, 2 Circuitry | 1,644 cr | 3,200 cr | 20 min | Fusion Assembly |
 | **Seeker Rack II** | 6 Titan Alloy, 1 Power Unit, 3 Circuitry | 2,066 cr | 3,800 cr | 20 min | Fusion Assembly |
+| **Cargo Rack I** | 1 Hull Frame, 1 Titan Alloy | 399 cr | 700 cr | 10 min | Component Assembly |
+| **Plate Armour I** | 1 Hull Frame, 1 Titan Alloy, 1 Ferrite Plate | 431 cr | 780 cr | 10 min | Component Assembly |
+| **Shield Booster I** | 1 Circuitry, 3 Coolant | 347 cr | 620 cr | 10 min | Component Assembly |
+| **Side Thrusters I** | 1 Circuitry, 5 Ferrite Plate | 327 cr | 590 cr | 10 min | Component Assembly |
+| **Expanded Hold II** | 3 Hull Frame, 2 Titan Alloy | 1,022 cr | 1,850 cr | 20 min | Fusion Assembly |
+| **Alloy Armour II** | 1 Hull Frame, 6 Titan Alloy | 1,274 cr | 2,300 cr | 20 min | Fusion Assembly |
+| **Shield Booster II** | 1 Power Unit, 3 Circuitry | 1,016 cr | 1,850 cr | 20 min | Fusion Assembly |
+| **Fusion Thrusters II** | 1 Power Unit, 3 Titan Alloy | 1,040 cr | 1,900 cr | 20 min | Fusion Assembly |
 | **Kestrel** | 10 Hull Frame, 3 Circuitry | 2,741 cr | 4,500 cr | 1 h | Light Hull Yards |
 
 The time does not include making the parts.
@@ -88,6 +96,10 @@ The time does not include making the parts.
 | **Mass Driver III** | 6 Reactor Cell, 10 Titan Alloy, 2 Grav Coil | 9,852 cr | 2 h | Grav-Forging |
 | **Particle Lance III** | 5 Reactor Cell, 3 Grav Coil, 10 Optical Glass, 4 Circuitry | 9,641 cr | 2 h | Grav-Forging |
 | **Swarm Rack III** | 6 Reactor Cell, 16 Titan Alloy, 2 Grav Coil, 4 Circuitry | 11,570 cr | 2 h | Grav-Forging |
+| **Folded Hold III** | 5 Heavy Frame, 6 Titan Alloy | 3,920 cr | 2 h | Grav-Forging |
+| **Bulwark Armour III** | 3 Heavy Frame, 14 Titan Alloy | 4,172 cr | 2 h | Grav-Forging |
+| **Lattice Booster III** | 3 Reactor Cell, 1 Grav Coil, 4 Circuitry | 4,719 cr | 2 h | Grav-Forging |
+| **Grav Thrusters III** | 2 Reactor Cell, 2 Grav Coil | 4,362 cr | 2 h | Grav-Forging |
 | **Aegis** | 16 Heavy Frame, 6 Power Unit, 4 Circuitry | 12,942 cr | 2.5 h | Heavy Hull Yards |
 | **Meridian** | 24 Heavy Frame, 12 Power Unit, 12 Circuitry | 21,960 cr | 5 h | Explorer Hull Yards |
 
@@ -103,7 +115,7 @@ With every part made on the way, a Meridian takes about 9½ hours at a station w
 
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³ and the Meridian's 120 m³.
 
-- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Board a ship in the **Shipyard** tab.
+- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters and thrusters always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
 - You can own several of the same module, and up to 12 ships.
 - On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
 

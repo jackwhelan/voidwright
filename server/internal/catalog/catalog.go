@@ -12,6 +12,7 @@ const (
 	DefaultWorldSeed = uint32(42077)
 )
 
+// SlotOrder lists the kinds that have a starter module.
 var SlotOrder = []ModuleSlot{
 	SlotDrive, SlotTank, SlotScanner, SlotShield, SlotMining, SlotWeapon,
 }

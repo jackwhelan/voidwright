@@ -110,18 +110,25 @@ Every item ID:
 | Aegis Crate | `packed_aegis` |
 | Aether Lattice | `lattice` |
 | Aetherite Alloy | `aetherite` |
+| Alloy Armour II Crate | `packed_armour_t2` |
+| Bulwark Armour III Crate | `packed_armour_t3` |
 | Carbon | `carbon` |
+| Cargo Rack I Crate | `packed_hold_t1` |
 | Circuitry | `circuitry` |
 | Cobalt | `cobalt` |
 | Combat Data | `data_combat` |
 | Coolant | `coolant` |
 | Cryo-Pressurized Tank II Crate | `packed_tank_t2` |
 | Deuterium Ice | `deuterium` |
+| Expanded Hold II Crate | `packed_hold_t2` |
 | Ferrite Ore | `ferrite` |
 | Ferrite Plate | `plate` |
 | Focused Lance II Crate | `packed_lance_t2` |
+| Folded Hold III Crate | `packed_hold_t3` |
 | Fusion Core | `fusion_core` |
+| Fusion Thrusters II Crate | `packed_thrusters_t2` |
 | Grav Coil | `grav_coil` |
+| Grav Thrusters III Crate | `packed_thrusters_t3` |
 | Grav-Null Matrix III Crate | `packed_shield_t3` |
 | Graviton Array II Crate | `packed_scanner_t2` |
 | Heavy Frame | `heavy_frame` |
@@ -131,12 +138,14 @@ Every item ID:
 | Industrial Data | `data_industrial` |
 | Iridium | `iridium` |
 | Kestrel Crate | `packed_kestrel` |
+| Lattice Booster III Crate | `packed_booster_t3` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Meridian Crate | `packed_meridian` |
 | Optical Glass | `glass` |
 | Particle Lance III Crate | `packed_weapon_t3` |
 | Phase-Slip Drive II Crate | `packed_drive_t2` |
 | Plasma Extractor II Crate | `packed_mining_t2` |
+| Plate Armour I Crate | `packed_armour_t1` |
 | Power Unit | `power_unit` |
 | Precursor Data | `data_precursor` |
 | Precursor Relic | `relic` |
@@ -145,6 +154,9 @@ Every item ID:
 | Reactor Cell | `reactor_cell` |
 | Resonance Siphon III Crate | `packed_mining_t3` |
 | Seeker Rack II Crate | `packed_missiles_t2` |
+| Shield Booster I Crate | `packed_booster_t1` |
+| Shield Booster II Crate | `packed_booster_t2` |
+| Side Thrusters I Crate | `packed_thrusters_t1` |
 | Silicate Crystal | `silicate` |
 | Storm Autocannon III Crate | `packed_autocannon_t3` |
 | Survey Data | `data` |
@@ -159,6 +171,18 @@ Every item ID:
 
 | Modules | ID |
 |---|---|
+| Alloy Armour II | `armour_t2` |
+| Bulwark Armour III | `armour_t3` |
+| Cargo Rack I | `hold_t1` |
+| Expanded Hold II | `hold_t2` |
+| Folded Hold III | `hold_t3` |
+| Fusion Thrusters II | `thrusters_t2` |
+| Grav Thrusters III | `thrusters_t3` |
+| Lattice Booster III | `booster_t3` |
+| Plate Armour I | `armour_t1` |
+| Shield Booster I | `booster_t1` |
+| Shield Booster II | `booster_t2` |
+| Side Thrusters I | `thrusters_t1` |
 | Twin Autocannon II | `autocannon_t2` |
 | Storm Autocannon III | `autocannon_t3` |
 | Hive Autocannon IV | `autocannon_t4` |

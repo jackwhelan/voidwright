@@ -23,12 +23,17 @@ const (
 type ModuleSlot string
 
 const (
-	SlotDrive   ModuleSlot = "drive"
-	SlotTank    ModuleSlot = "tank"
-	SlotScanner ModuleSlot = "scanner"
-	SlotShield  ModuleSlot = "shield"
-	SlotMining  ModuleSlot = "mining"
-	SlotWeapon  ModuleSlot = "weapon"
+	SlotDrive ModuleSlot = "drive"
+	SlotTank  ModuleSlot = "tank"
+	// Bay parts without a starter module
+	SlotHold      ModuleSlot = "hold"
+	SlotArmour    ModuleSlot = "armour"
+	SlotBooster   ModuleSlot = "booster"
+	SlotThrusters ModuleSlot = "thrusters"
+	SlotScanner   ModuleSlot = "scanner"
+	SlotShield    ModuleSlot = "shield"
+	SlotMining    ModuleSlot = "mining"
+	SlotWeapon    ModuleSlot = "weapon"
 )
 
 type HullID string
@@ -203,6 +208,12 @@ type ModuleDef struct {
 	ShieldMax          float64    `json:"shieldMax,omitempty"`
 	ShieldRegen        float64    `json:"shieldRegen,omitempty"`
 	HazardRating       int        `json:"hazardRating,omitempty"`
+	CargoBonus         float64    `json:"cargoBonus,omitempty"` // m³
+	HullBonus          float64    `json:"hullBonus,omitempty"`
+	SpeedBonus         float64    `json:"speedBonus,omitempty"` // share of speed and turning
+	SpeedCost          float64    `json:"speedCost,omitempty"`  // shares the ship pays
+	TurnCost           float64    `json:"turnCost,omitempty"`
+	FuelCost           float64    `json:"fuelCost,omitempty"`
 	MiningYieldPerSec  float64    `json:"miningYieldPerSec,omitempty"`
 	MiningRange        float64    `json:"miningRange,omitempty"`
 	WeaponType         WeaponType `json:"weaponType,omitempty"`
@@ -692,7 +703,7 @@ type Ship struct {
 	Chassis HullID                `json:"chassis"`
 	Core    map[ModuleSlot]string `json:"core"`   // drive, shield and scanner
 	Mounts  []string              `json:"mounts"` // weapons and mining lasers
-	Bays    []string              `json:"bays"`   // fuel tanks
+	Bays    []string              `json:"bays"`   // fuel tanks, cargo holds, armour, shield boosters and thrusters
 	// Only while parked. The pilot has those of the ship being flown.
 	Tuning map[string]string `json:"tuning,omitempty"`
 	Damage float64           `json:"damage,omitempty"` // share of the hull that is missing
