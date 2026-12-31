@@ -206,3 +206,16 @@ func TestTownGrowsInDays(t *testing.T) {
 		t.Logf("%.1f days", days)
 	}
 }
+
+func TestParksCountDoubleOnlyBesideHomesOrWater(t *testing.T) {
+	hub := 70
+	s := &planet.Surface{Width: 16, Height: 10, Terrain: strings.Repeat("p", 160)}
+	op := &catalog.OutpostState{Hex: &hub, Stage: 1, Buildings: []catalog.Building{{Hex: 71, Kind: "park", Level: 1}, {Hex: 72, Kind: "park", Level: 1}}}
+	if got := planet.TownWorks(op, s).Morale; got != 4 {
+		t.Errorf("two parks side by side add %v morale, want 4", got)
+	}
+	op.Buildings[1].Kind = "habitat"
+	if got := planet.TownWorks(op, s).Morale; got != 4+catalog.Town.MoraleBesideGreen {
+		t.Errorf("a park beside a habitat adds %v morale", got)
+	}
+}

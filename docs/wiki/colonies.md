@@ -100,7 +100,7 @@ A level 1 mine with all its workers digs this much an hour, **for each size of i
 | Titanite, Cobalt, Helion-3 | 3 |
 | Aetherite, Iridium, Thorium | 1, and only one such mine to a colony |
 
-Each mine beside another adds 10%, up to 30%. The planet, morale and events together add at most 50%. Hazards cut the output, as for outposts.
+A mine digs 10% more for each mine beside it. The planet, morale and events together add at most 50%. Hazards cut the output, as for outposts.
 
 ### Growing up
 

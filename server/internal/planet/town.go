@@ -155,7 +155,9 @@ func TownWorks(op *catalog.OutpostState, s *Surface) catalog.ColonyWorks {
 				case catalog.BuildingMine:
 					mines++
 				case "park":
-					green++
+					if b.Kind == "habitat" {
+						green++
+					}
 				case "habitat":
 					if b.Kind == "park" {
 						green++

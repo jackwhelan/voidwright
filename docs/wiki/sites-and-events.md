@@ -53,7 +53,7 @@ Hull is what the rover loses, out of 3. Sites marked with a trait appear only on
 
 ## Colony events
 
-Output changes last for the hours shown. "Unanswered" marks what the colony picks if you don't reply, with a further 10 morale lost.
+Output changes last for the hours shown. Ore comes from the colony's storage, and is the kind it has most of. "Unanswered" marks what the colony picks if you don't reply, with a further 10 morale lost.
 
 | Event | Choice | Cost | Results |
 |---|---|---|---|
@@ -65,7 +65,7 @@ Output changes last for the hours shown. "Unanswered" marks what the colony pick
 |  | Seal it again (unanswered) | Free | 100%: +3 morale |
 | **Pay dispute** | Pay the bonus | 350 cr | 100%: +11 morale |
 |  | Refuse (unanswered) | Free | 40%: −3 morale<br>60%: −10 morale, −40% output for 4 h |
-|  | Hand out ore shares | 40 main ore | 100%: +9 morale |
+|  | Hand out ore shares | 40 ore | 100%: +9 morale |
 | **Settler ship** | Welcome them | Free | 70%: +5 morale, +15% people<br>30%: −7 morale, +12% people |
 |  | Turn them away (unanswered) | Free | 100%: −3 morale |
 |  | Build homes first | 600 cr | 100%: +9 morale, +18% people |
@@ -74,11 +74,11 @@ Output changes last for the hours shown. "Unanswered" marks what the colony pick
 |  | Buy medicine | 450 cr | 100%: +8 morale |
 | **Founding day** | Throw a festival | 500 cr | 100%: +16 morale |
 |  | A quiet evening (unanswered) | Free | 100%: +3 morale |
-|  | Open the stores | 50 main ore | 85%: +13 morale<br>15%: +2 morale, −15% stored goods |
+|  | Open the stores | 50 ore | 85%: +13 morale<br>15%: +2 morale, −15% stored goods |
 | **New vein** | Work double shifts | Free | 65%: −4 morale, +60% output for 5 h<br>35%: −11 morale, +20% output for 3 h |
 |  | Steady pace (unanswered) | Free | 100%: +4 morale, +20% output for 5 h |
 |  | Hire specialists | 500 cr | 100%: +3 morale, +70% output for 6 h |
-| **Travelling broker** | Trade | 60 main ore | 75%: +2 morale, 8–12 data<br>25%: −5 morale |
+| **Travelling broker** | Trade | 60 ore | 75%: +2 morale, 8–12 data<br>25%: −5 morale |
 |  | Decline (unanswered) | Free | 100%: +1 morale |
 | **Ground tremors** (Unstable crust) | Evacuate the mines (unanswered) | Free | 100%: +4 morale, −60% output for 3 h |
 |  | Shore up the tunnels | 450 cr | 90%: +9 morale<br>10%: −2 morale, −10% stored goods |

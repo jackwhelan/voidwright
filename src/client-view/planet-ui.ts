@@ -11,12 +11,15 @@ import {
   freeSpots,
   getBuildingCost,
   getMoveCost,
+  getPower,
   getRefund,
   getRoadCost,
   getStageCost,
   MAX_LEVEL,
+  needsHardening,
   staffed,
   TOWN,
+  tryTown,
 } from '../sim-core/buildings';
 import {
   findPath,
@@ -183,6 +186,7 @@ export class PlanetScreen {
       this.fitted = shape;
       // Straight to a colony of one's own, at a size to build in.
       if (view && !rover && op?.hex !== undefined) this.goTo(op.hex, view.width, 24);
+      else if (view && rover && !rover.vault) this.goTo(rover.hex, view.width, Math.max(18, this.cam.size));
     }
     if (view && rover && !rover.vault && rover.hex !== this.lastRoverHex) this.centerOn(rover.hex, view.width);
     this.lastRoverHex = rover?.hex ?? -1;
@@ -380,7 +384,8 @@ export class PlanetScreen {
         <div class="vw-btn-row">${btn('scan', 'Scan the planet', 'accent')}</div></div>`;
     }
     const size = PLANET_RULES.rules.sizes.find((s) => s.width === v.width && s.height === v.height);
-    const left = (size?.passes ?? 3) + researchBonus(snap.unlockedResearch, 'scanPasses') - v.passes.length;
+    const most = v.regions?.length ? FOCUS.length * v.regions.length : Infinity; // a small planet has only so much to scan
+    const left = Math.min(most, (size?.passes ?? 3) + researchBonus(snap.unlockedResearch, 'scanPasses')) - v.passes.length;
     const daysLeft = (v.epoch + 1) * PLANET_RULES.rules.siteDays - Date.now() / 86_400_000;
     const when = daysLeft >= 1 ? `${Math.floor(daysLeft)} d ${Math.floor((daysLeft % 1) * 24)} h` : `${Math.max(1, Math.ceil(daysLeft * 24))} h`;
     const passes = (f: (typeof FOCUS)[number], names: string[], first: number) =>
@@ -415,8 +420,9 @@ export class PlanetScreen {
       const cost = getStageCost((op.stage ?? 0) + 1, op.buildPercent, costMult);
       const full = op.population >= stage.people - 0.5;
       const text = `It can become a ${next.name} once ${stage.people} people live here: room for ${next.people.toLocaleString()} people, ${next.places} buildings and ${next.mines} mines.`;
-      grow = `<div class="vw-mono-dim">${text}</div><div class="vw-btn-row">${
-        btn('grow', `Become a ${next.name} (${price(cost, next.goods)})`, 'amber', !full || !affordable(snap, op, cost, next.goods))}</div>`;
+      const hard = (op.stage ?? 0) >= 1 && !snap.unlockedResearch.includes('extreme_habitats') && needsHardening(snap.planetInfo?.[op.planetId]);
+      grow = `<div class="vw-mono-dim">${text}${hard ? ' <span class="text-danger">On a world this harsh it needs Extreme Habitats research.</span>' : ''}</div><div class="vw-btn-row">${
+        btn('grow', `Become a ${next.name} (${price(cost, next.goods)})`, 'amber', hard || !full || !affordable(snap, op, cost, next.goods))}</div>`;
     }
     const homes = w.homes < stage.people && op.population >= w.homes - 0.5 ? ' Build a Habitat for more.' : '';
     return `<div class="vw-card" data-testid="town-card"><div class="vw-card-head"><div class="vw-card-title">Your ${stage.name}</div><span class="text-success vw-mono-dim">${Math.floor(op.population).toLocaleString()} / ${cap.toLocaleString()} people</span></div>
@@ -440,7 +446,7 @@ export class PlanetScreen {
     const spare = w.powerMade - w.powerUsed;
     const does = (def: BuildingDef, level: number) => {
       const at = (list?: number[]) => list?.[level - 1] ?? 0;
-      const power = at(def.power);
+      const power = getPower(def, level, Boolean(v.features[hex]?.vent));
       return [
         power && (power > 0 ? `makes ${power} power` : `uses ${-power} power`),
         at(def.homes) && `homes for ${at(def.homes)}`,
@@ -453,32 +459,38 @@ export class PlanetScreen {
       ].filter(Boolean).join(' · ');
     };
     const b = buildingAt(op, hex);
+    const buildings = op.buildings ?? [];
+    const roads = op.roads ?? [];
     if (this.moving >= 0) {
       const moved = buildingAt(op, this.moving);
       if (!moved) this.moving = -1;
       else {
         const def = BUILDINGS_BY_ID[moved.kind];
         const cost = getMoveCost(def, moved.level, op.buildPercent, costMult);
+        const whyNot = tryTown(op, v, buildings.map((o) => (o === moved ? { ...o, hex } : o)), roads);
         return `<div class="vw-mono-dim">Where should the ${escapeHtml(def.name)} go?</div><div class="vw-btn-row">${
-          spots.has(hex) ? btn('here', `Move it here (${cost.toLocaleString()} cr)`, 'accent', snap.player.credits < cost) : ''}${btn('stay', 'Leave it')}</div>`;
+          spots.has(hex) ? btn('here', `Move it here (${cost.toLocaleString()} cr)`, 'accent', Boolean(whyNot) || snap.player.credits < cost) : ''}${btn('stay', 'Leave it')}</div>${
+          spots.has(hex) && whyNot ? `<div class="vw-mono-dim text-danger">Not here: ${whyNot}.</div>` : ''}`;
       }
     }
     if (hex === op.hex) return `<div class="vw-mono-dim">The Hub, where the colony began. It makes ${BUILDINGS_BY_ID.hub.power[0]} power and houses ${BUILDINGS_BY_ID.hub.homes![0]}.</div>`;
-    const remove = (label: string) => btn('remove', this.confirmRemove === hex ? 'Really remove?' : label, this.confirmRemove === hex ? 'danger' : 'ghost');
-    if (op.roads?.includes(hex)) return `<div class="vw-mono-dim">A road. It joins buildings to the Hub.</div><div class="vw-btn-row">${remove('Remove')}</div>`;
+    const stuck = tryTown(op, v, buildings.filter((o) => o.hex !== hex), roads.filter((h) => h !== hex));
+    const remove = (label: string) => btn('remove', this.confirmRemove === hex ? 'Really remove?' : label, this.confirmRemove === hex ? 'danger' : 'ghost', Boolean(stuck));
+    const stays = stuck ? `<div class="vw-mono-dim">Can't be removed now: ${stuck}.</div>` : '';
+    if (op.roads?.includes(hex)) return `<div class="vw-mono-dim">A road. It joins buildings to the Hub.</div><div class="vw-btn-row">${remove('Remove')}</div>${stays}`;
     if (b) {
       const def = BUILDINGS_BY_ID[b.kind];
       if (!def) return '';
       const up = b.level < MAX_LEVEL ? getBuildingCost(def, b.level + 1, op.buildPercent, costMult) : null;
-      const power = up ? def.power[b.level] - def.power[b.level - 1] : 0;
+      const vent = Boolean(v.features[hex]?.vent);
+      const power = up ? getPower(def, b.level + 1, vent) - getPower(def, b.level, vent) : 0;
       return `<div><strong>${escapeHtml(def.name)}</strong> level ${b.level}</div><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, b.level)}</div>
         ${up ? `<div class="vw-mono-dim">Level ${b.level + 1}: ${does(def, b.level + 1)}</div>` : ''}${up && spare + power < 0 ? '<div class="vw-mono-dim text-danger">Not enough power for the next level.</div>' : ''}
         <div class="vw-btn-row">${up ? btn('upgrade', `Upgrade (${price(up.credits, up.goods)})`, 'accent', spare + power < 0 || !affordable(snap, op, up.credits, up.goods)) : ''}
-        ${btn('move', `Move (${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}${remove(`Remove (+${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}</div>`;
+        ${btn('move', `Move (${getMoveCost(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}${remove(`Remove (+${getRefund(def, b.level, op.buildPercent, costMult).toLocaleString()} cr)`)}</div>${stays}`;
     }
     if (!spots.has(hex)) return '';
     const stage = TOWN.stages[op.stage ?? 0];
-    const mines = op.buildings?.filter((o) => o.kind === 'mine').length ?? 0;
     const road = getRoadCost(op.buildPercent, costMult);
     const touches = hexNeighbors(hex, v.width, v.height).some((h) => h === op.hex || buildingAt(op, h) || op.roads?.includes(h));
     if (!touches) return '<div class="vw-mono-dim">Inside your borders. Build next to the Hub, a building or a road first.</div>';
@@ -486,13 +498,7 @@ export class PlanetScreen {
     if ((op.buildings?.length ?? 0) >= stage.places) return `<div class="vw-mono-dim">A ${stage.name} has room for ${stage.places} buildings.</div>${roadRow}`;
     const rows = BUILDINGS.filter((d) => d.id !== 'hub' && (d.id !== 'mine' || v.features[hex]?.deposit)).map((def) => {
       const cost = getBuildingCost(def, 1, op.buildPercent, costMult);
-      const why = def.id === 'mine' && mines >= stage.mines
-        ? `a ${stage.name} can have ${stage.mines}`
-        : def.one && op.buildings?.some((o) => o.kind === def.id)
-          ? 'one to a colony'
-          : spare + def.power[0] < 0
-            ? 'not enough power'
-            : '';
+      const why = tryTown(op, v, [...buildings, { hex, kind: def.id, level: 1 }], roads);
       return `<div class="vw-build-row"><div><strong>${escapeHtml(def.name)}</strong><div class="vw-mono-dim">${escapeHtml(def.text)}</div><div class="vw-mono-dim">${does(def, 1)}${why ? ` · <span class="text-danger">${why}</span>` : ''}</div></div>
         ${btn(`build:${def.id}`, price(cost.credits, cost.goods), 'accent', Boolean(why) || !affordable(snap, op, cost.credits, cost.goods))}</div>`;
     });
@@ -912,10 +918,10 @@ export class PlanetScreen {
           if (!asLand) this.road(ctx, v, hex, x, y, (h) => built.has(h) || centres.has(h));
         } else drawBuilding(ctx, on?.kind ?? 'hub', on?.level ?? 1, x, y, size, asLand ? night : 0);
       }
-      if (on && hex !== this.selected && hex !== this.moving) return;
-      if (f?.fertile) glyph(x - size * 0.45, y + size * 0.3, '♣', '#8fdc8a', 0.55);
-      if (f?.vent) glyph(x + size * 0.45, y + size * 0.3, '▲', '#ff9a5c', 0.5);
-      if (f?.deposit) {
+      const bare = !on || hex === this.selected || hex === this.moving;
+      if (bare && f?.fertile) glyph(x - size * 0.45, y + size * 0.3, '♣', '#8fdc8a', 0.55);
+      if (bare && f?.vent) glyph(x + size * 0.45, y + size * 0.3, '▲', '#ff9a5c', 0.5);
+      if (bare && f?.deposit) {
         ctx.fillStyle = RESOURCES[f.deposit.resourceId].color;
         ctx.strokeStyle = 'rgba(6,9,14,0.8)';
         ctx.lineWidth = 1;
@@ -926,7 +932,7 @@ export class PlanetScreen {
           ctx.stroke();
         }
       }
-      if (f?.site) glyph(x, y + size * 0.08, f.site === 'signal' ? '?' : f.site === 'vault' ? '◆' : '!', f.used ? '#64768c' : '#ffd98a', 0.9);
+      if (bare && f?.site) glyph(x, y + size * 0.08, f.site === 'signal' ? '?' : f.site === 'vault' ? '◆' : '!', f.used ? '#64768c' : '#ffd98a', 0.9);
       const town = centres.get(hex);
       if (town) {
         ring(x, y, town.mine ? '#5bbd86' : '#c78bd8', 2.5);

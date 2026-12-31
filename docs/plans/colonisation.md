@@ -155,7 +155,7 @@ The tables below were the first plan. The first two became `player_parts`.
 - Colonies leave the player's record because one must outlive its owner, and because all of a player's data is written each time any of it changes.
 - Explored ground is stored only for regions a player has touched. A giant planet has 3,744 hexes, so a hundred of them in every player's record would be about 370 KB written on each save.
 - **The new world** needs `MAP_VERSION` raised by one. The server already refuses to open an old map, and solo starts again. The start screen explains why.
-- Steps 5 to 10 only add fields, so they need no further restart. Colonies that exist when supplies arrive get 7 days of stock.
+- Steps 5 to 10 only add fields, so they need no further restart. New things on the ground, such as landmarks, must be laid over what the seed makes now. What a colony's buildings add up to is saved with it, so a release that changes numbers in `buildings.json` must call `planet.Rebuild` for existing colonies. Colonies that exist when supplies arrive get 7 days of stock.
 
 ## Server cost and new text, for the launch plan
 

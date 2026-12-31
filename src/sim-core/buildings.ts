@@ -1,6 +1,7 @@
 /** What the build screen shows before you build. The rules are in server/internal/planet/town.go. */
 import data from '../../server/internal/catalog/data/buildings.json';
-import { hexDistance, hexesWithin, TERRAIN_BY_CHAR } from './planets';
+import { RESOURCES } from './catalog';
+import { hexDistance, hexesWithin, hexNeighbors, TERRAIN_BY_CHAR } from './planets';
 import type { SurfaceView } from './expedition';
 import type { Building, OutpostState, ResourceId } from './types';
 
@@ -63,6 +64,34 @@ export function freeSpots(op: OutpostState, v: SurfaceView): Set<number> {
   }
   return out;
 }
+
+/** What a building makes of power, or uses if below 0, on this ground. */
+export function getPower(def: BuildingDef, level: number, onVent: boolean): number {
+  const power = def.power[level - 1] ?? 0;
+  return power > 0 && onVent ? power + Math.floor(power * data.ventPower) : power;
+}
+
+/** Why a colony's buildings would not work together with these buildings and roads, or ''. As TryTown on the server. */
+export function tryTown(op: OutpostState, v: SurfaceView, buildings: Building[], roads: number[]): string {
+  const stage = data.stages[op.stage ?? 0];
+  if (buildings.length > stage.places) return `a ${stage.name} has room for ${stage.places} buildings`;
+  const mines = buildings.filter((b) => b.kind === 'mine');
+  if (mines.some((b) => !v.features[b.hex]?.deposit)) return 'a mine needs a deposit under it';
+  if (mines.length > stage.mines) return `a ${stage.name} can have ${stage.mines === 1 ? 'one mine' : `${stage.mines} mines`}`;
+  if (mines.filter((b) => RESOURCES[v.features[b.hex]!.deposit!.resourceId].tier === 3).length > data.rareMines) return 'only one mine of rare ore to a colony';
+  if (buildings.some((b, i) => BUILDINGS_BY_ID[b.kind]?.one && buildings.findIndex((o) => o.kind === b.kind) !== i)) return 'one to a colony';
+  const loose = new Set([...buildings.map((b) => b.hex), ...roads]);
+  for (const next = [op.hex!]; next.length; ) {
+    for (const h of hexNeighbors(next.pop()!, v.width, v.height)) if (loose.delete(h)) next.push(h);
+  }
+  if (loose.size) return 'some buildings would not be joined to the Hub';
+  const power = buildings.reduce((sum, b) => sum + getPower(BUILDINGS_BY_ID[b.kind], b.level, Boolean(v.features[b.hex]?.vent)), getPower(BUILDINGS_BY_ID.hub, 1, Boolean(v.features[op.hex!]?.vent)));
+  return power < 0 ? 'not enough power' : '';
+}
+
+/** Why a colony on this planet cannot become a town yet. */
+export const needsHardening = (planet: { gravity?: number; world?: string } | undefined) =>
+  (planet?.gravity ?? 0) >= data.hardGravity || planet?.world === data.hardWorld;
 
 /** The share of jobs that people fill, from 0 to 1. */
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);

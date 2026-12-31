@@ -74,7 +74,8 @@ func Refresh(rec *catalog.PlanetRecord, epoch int) {
 // Survey without a focus is the first rough scan. After that, each pass covers one thing in
 // one region.
 func Survey(g *Ground, focus string, sector, extraPasses int) Result {
-	rec, passes := g.Record, g.Profile.Passes+extraPasses
+	// A small planet has only so much to scan.
+	rec, passes := g.Record, min(g.Profile.Passes+extraPasses, len(passCovers)*len(g.Surface.Regions))
 	hasRough := knows(rec, 0, knowRough)
 	if focus == "" {
 		if hasRough {
@@ -335,7 +336,8 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 		}
 		f.Vent = s.Vents[i] && knows(rec, i, knowTerrain)
 		f.Fertile = s.Fertile[i] && knows(rec, i, knowTerrain)
-		if site, ok := g.Sites[i]; ok && knows(rec, i, knowSites) {
+		// Vaults stay where they are, so whoever saw one still knows it when the other sites have moved.
+		if site, ok := g.Sites[i]; ok && (knows(rec, i, knowSites) || i == s.VaultHex && knows(rec, i, explored)) {
 			f.Site = "signal"
 			if knows(rec, i, explored) {
 				f.Site = site
@@ -344,6 +346,14 @@ func View(g *Ground, vaultOpen bool, settlements []catalog.SurfaceSettlement) *c
 		}
 		if f != (catalog.SurfaceFeature{}) {
 			features[i] = f
+		}
+	}
+	// The first scan shows what others have built, but not before.
+	if !knows(rec, 0, knowRough) {
+		for i := range settlements {
+			if !settlements[i].Mine {
+				settlements[i].Buildings, settlements[i].Roads = nil, nil
+			}
 		}
 	}
 	view := &catalog.SurfaceView{PlanetID: g.Planet.ID, Width: s.Width, Height: s.Height, Known: rec.Known, Tiles: string(tiles),

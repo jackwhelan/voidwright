@@ -545,7 +545,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-btn-row">
               ${inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-emp-collect="${escapeHtml(op.id)}">Collect Ore</button>` : ''}
               ${inSystem && op.refineryLevel > 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-refuel="${escapeHtml(op.id)}">Refuel</button>` : ''}
-              ${op.tier === 'colony' ? '' : `${upgBtn('extractor', 'Ext', op.extractorLevel)}
+              ${op.tier === 'colony' && op.works ? '' : `${upgBtn('extractor', 'Ext', op.extractorLevel)}
               ${upgBtn('refinery', 'Ref', op.refineryLevel)}
               ${upgBtn('defense', 'Def', op.defenseLevel)}`}
               ${op.hex === undefined || inSystem ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-emp-planet="${escapeHtml(op.planetId)}" ${inSystem ? '' : 'disabled title="Fly there first"'}>${op.hex !== undefined ? 'Build' : op.tier === 'colony' ? 'Surface' : `Found colony (${getSettlementCost(op.buildPercent, buildCost, colonies, opStar?.distanceLY ?? 0).toLocaleString()})`}</button>` : ''}

@@ -14,7 +14,7 @@ Then you get a few **close scans**. Each covers one region of the planet and one
 | Minerals | Ore deposits |
 | Signals | Places worth visiting |
 
-Each close scan also gives 3 Survey Data. You get 3 on small and medium planets, 5 on large ones and 8 on giants. Scans refill, and sites move, every **3 days**. Survey Probes research adds 2 scans and removes the need to fly close.
+Each close scan also gives 3 Survey Data. You get 3 on small and medium planets, 5 on large ones and 8 on giants. Scans refill, and sites move, every **3 days**. Survey Probes research adds 2 scans on planets with more than one region and removes the need to fly close.
 
 ### Sizes and regions
 
@@ -142,4 +142,4 @@ Each planet has 1–3 traits. You can see the first. Find the others with terrai
 
 ## Comfort
 
-Comfort runs from 5 to 100. It is best near 15 °C with breathable air, some water and no radiation. Comfortable planets grow faster, hold more people and keep morale up for longer.
+Comfort runs from 5 to 100. It is best near 15 °C with breathable air, some water and no radiation. Comfortable planets keep morale up for longer.

@@ -42,14 +42,6 @@ func (w *World) stepTownLocked(ps *PlayerSession, op *catalog.OutpostState, p *p
 	}
 }
 
-func buildsTown(command string) bool {
-	switch command {
-	case "PLACE_BUILDING", "UPGRADE_BUILDING", "MOVE_BUILDING", "REMOVE_BUILDING", "BUILD_ROAD", "ADVANCE_STAGE":
-		return true
-	}
-	return false
-}
-
 // townCommandLocked changes what stands in a colony. The owner must be in its system, where the goods
 // come out of their hold and stores.
 func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.RawMessage) *CmdError {
