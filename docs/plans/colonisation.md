@@ -121,7 +121,7 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credit
 - **Moving up a stage does not ask for supplies.**
 - The exchange does not buy supplies, so they make no new credits.
 
-In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, credits grew by 20, 10, -7 and -2% in the last week, 5% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
+In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 more later, credits grew by between -7 and 26% in the last week, 10% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved: the target is under 5%. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, repeat orders, order groups for workers, and 18 events.
 
