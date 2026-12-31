@@ -179,6 +179,7 @@ About 50 relays are run by the game. You can use them from the start, and each h
 | Far reaches | About 10 | The Far Lanterns | 200 cr |
 
 - Those near the Core are all joined to Cradle. Most of the others stand alone, until someone builds the relays between.
+- The map draws only the lines it needs to show what is joined. Select a system to see all its links.
 - You still need to chart a system before you can jump to it.
 - A relay of your own is free for you, and earns tolls. If yours is public and cheaper, everyone in that system uses it instead.
 - In dangerous systems they have turrets and shield pylons.

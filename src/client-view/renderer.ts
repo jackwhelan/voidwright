@@ -5,6 +5,7 @@ import { starById, starsInBox } from '../sim-core/galaxy';
 import { parseGridKey } from '../sim-core/modular';
 import { GRID_CENTER, GRID_TILES, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
+import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { assessJumpFromSnapshot, formatEta, landmarksIn, scanRangeHere } from '../sim-core/queries';
 import { Art, damageLevel, idNumber, type Quality } from './art/art';
@@ -13,9 +14,9 @@ import type { ObjectKind } from './art/shaders';
 import { lookOf, traceShip } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
-import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, TRAIT_INFO } from './starmap';
+import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -115,6 +116,8 @@ export class TacticalRenderer {
   /** Relays the pilot chose to pass, which the map rings. */
   via: readonly string[] = [];
   bookmarks: ReadonlySet<string> = new Set();
+  private shownLinks: RelayLink[] = [];
+  private shownLinksKey = '';
   private skyId = '';
   private skySince = 0;
   private inTransit: boolean | null = null;
@@ -1169,12 +1172,17 @@ export class TacticalRenderer {
 
     // Jump Relay Network Conduits bridging Void Gulfs
     const relayStarIds = new Set<string>();
-    for (const link of snap.relayLinks) {
+    for (const link of snap.relayLinks) relayStarIds.add(link.fromSystemId).add(link.toSystemId);
+    const linkKey = `${snap.relayLinks.map((l) => l.fromSystemId + l.toSystemId).join()}|${snap.chartedSystemIds.size}|${selectedStarId}`;
+    if (linkKey !== this.shownLinksKey) {
+      this.shownLinksKey = linkKey;
+      // Every relay near the Core reaches Cradle, so choosing Cradle adds nothing.
+      this.shownLinks = shownRelayLinks(snap, selectedStarId === CORE_HOME_SYSTEM_ID ? null : selectedStarId);
+    }
+    for (const link of this.shownLinks) {
       const a = starOf(link.fromSystemId);
       const b = starOf(link.toSystemId);
       if (!a || !b) continue;
-      relayStarIds.add(a.id);
-      relayStarIds.add(b.id);
       ctx.save();
       ctx.strokeStyle = 'rgba(93, 224, 214, 0.62)';
       ctx.lineWidth = 2.0 / cam.mapZoom;
