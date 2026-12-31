@@ -1133,6 +1133,45 @@ type ContractItem struct {
 	Status            string     `json:"status"`
 	Title             string     `json:"title"`
 	CreatedAtMs       int64      `json:"createdAtMs"`
+
+	// Only of kind "move": goods to take from the origin to the target.
+	Loaded         int         `json:"loaded,omitempty"`
+	Delivered      int         `json:"delivered,omitempty"`
+	DueAtMs        int64       `json:"dueAtMs,omitempty"` // once accepted
+	ProvenOnly     bool        `json:"provenOnly,omitempty"`
+	AssigneeRecord *HaulRecord `json:"assigneeRecord,omitempty"` // as it is now, not saved
+}
+
+// HaulRecord is how often a pilot kept their word when they moved goods for others.
+type HaulRecord struct {
+	Done   int `json:"done"`
+	Missed int `json:"missed"`
+}
+
+// HaulJob is one that an NPC colony offers, or that a pilot took from it.
+type HaulJob struct {
+	ID            string     `json:"id"`
+	FromSystemID  string     `json:"fromSystemId"`
+	ToSystemID    string     `json:"toSystemId"`
+	From          string     `json:"from"` // names of the colonies
+	To            string     `json:"to"`
+	ResourceID    ResourceID `json:"resourceId"`
+	Quantity      int        `json:"quantity"`
+	Loaded        int        `json:"loaded"`
+	Delivered     int        `json:"delivered"`
+	RewardCredits int64      `json:"rewardCredits"`
+	DueAtMs       int64      `json:"dueAtMs,omitempty"`
+	TakenDay      int64      `json:"takenDay,omitempty"`
+}
+
+// HaulView is what a pilot sees of hauling, apart from jobs of other players.
+type HaulView struct {
+	Offers      []HaulJob  `json:"offers"` // where they are docked
+	Taken       []HaulJob  `json:"taken"`
+	Record      HaulRecord `json:"record"`
+	Proven      bool       `json:"proven"`
+	AtOnce      int        `json:"atOnce"`
+	BarredUntil int64      `json:"barredUntilMs,omitempty"`
 }
 
 type BlueprintCopy struct {
@@ -1227,6 +1266,7 @@ type SimStateSnapshot struct {
 	Distress    []DistressCall          `json:"distress"` // calls the player can hear
 	Nests       []HiveNest              `json:"nests"`
 	Board       BountyBoard             `json:"board"`
+	Hauls       HaulView                `json:"hauls"`
 	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
 	Readings    []DeepReading           `json:"readings"`       // very rare veins they know of
 	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays

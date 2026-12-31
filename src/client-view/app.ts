@@ -78,6 +78,7 @@ import type { QualitySetting } from './art/art';
 import { bindTuningEvents, canFieldRepair, renderTuningHtml, researchKey } from './research-ui';
 import { bindWorkshopEvents, goodsRank, newWorkshopState, renderWorkshopHtml, workshopKey } from './workshop-ui';
 import { bindFittingEvents, bindHangarEvents, newFittingState, paintYard, renderFittingHtml, renderHangarHtml, settleTrial } from './fitting-ui';
+import { bindHaulEvents, doStep, type Haul, haulBar, haulKey, hintId, type HaulStep, newHaulUiState, renderHaulsHtml } from './haul-ui';
 import { bindAmountEvents, getStationChoice, newAmountState } from './goods-move';
 import { bindMarketTabEvents, renderMarketTabHtml } from './market-ui';
 import { renderStartHtml, type StartMode, type StartState } from './start-screen';
@@ -153,7 +154,8 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
-  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | null = null;
+  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null = null;
+  private haulState = newHaulUiState();
   private landmarkOpen = false;
   private lastLandmarkKey = '';
   private hiddenCalls = new Set<string>();
@@ -1257,7 +1259,8 @@ export class VoidwrightApp {
     document.getElementById('btn-combat')?.addEventListener('click', () => this.toggleCombat());
     document.getElementById('btn-encounter')?.addEventListener('click', () => this.followEncounter());
     document.getElementById('btn-encounter-hide')?.addEventListener('click', () => {
-      if (this.encounterAction && 'id' in this.encounterAction.to) this.hiddenCalls.add(this.encounterAction.to.id);
+      const next = this.encounterAction;
+      if (next && 'id' in next.to) this.hiddenCalls.add(next.kind === 'haul' ? hintId(next.to, next.step) : next.to.id);
       this.renderHud(this.transport.getSnapshot(), true);
     });
     document.getElementById('combat-layer')?.addEventListener(
@@ -1355,6 +1358,8 @@ export class VoidwrightApp {
     const nestAway = nests.find((n) => n.state !== 'asleep' && n !== nestHere && !this.hiddenCalls.has(n.id));
     const here = call?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
+    const haul = haulBar(snap, this.hiddenCalls);
+    const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '';
     let next: typeof this.encounterAction = null;
     let text = '';
     let action = '';
@@ -1364,6 +1369,9 @@ export class VoidwrightApp {
     } else if (p.ambushIn > 0) {
       danger = true;
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
+    } else if (haul?.action && haul.step.what !== 'go' && (nestHere?.state ?? 'asleep') === 'asleep' && !this.combat.active) {
+      ({ text, action } = haul); // before anything else that can wait
+      next = { kind: 'haul', to: haul.haul, step: haul.step };
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1400,10 +1408,14 @@ export class VoidwrightApp {
       }
     } else if (snap.landmark && !p.dockedStationId && !this.combat.active) {
       const bar = landmarkBar(snap, snap.landmark);
-      text = bar.text + (p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '');
+      text = bar.text + risk;
       action = bar.action;
       if (action) next = { kind: bar.kind, to: snap.landmark };
-    } else if (!p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25) {
+    } else if (haul && !this.combat.active) {
+      text = haul.text + risk;
+      action = haul.action;
+      if (action) next = { kind: 'haul', to: haul.haul, step: haul.step };
+    } else if (risk) {
       text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
     }
     this.encounterAction = next ?? (action && call ? { kind: here ? 'fly' : 'map', to: call } : null);
@@ -1421,7 +1433,9 @@ export class VoidwrightApp {
   private followEncounter(): void {
     const next = this.encounterAction;
     if (!next) return;
-    if (next.kind === 'panel') {
+    if (next.kind === 'haul') {
+      doStep(next.to, next.step, (cmd) => this.dispatch(cmd), (id) => this.showOnMap(id));
+    } else if (next.kind === 'panel') {
       this.openLandmark();
     } else if (next.kind === 'fling') {
       const { star } = this.transport.getSnapshot().activeSystem;
@@ -1435,15 +1449,20 @@ export class VoidwrightApp {
       this.cameraFollow = true;
       this.dispatch({ type: 'MOVE_TO', x: next.to.x + ('level' in next.to ? 260 : 90), y: next.to.y });
     } else {
-      const snap = this.transport.getSnapshot();
-      const target = 'systemId' in next.to ? starById(snap.knownStars, next.to.systemId) : null;
-      if (!target) return;
-      this.setMode('archipelago');
-      this.selectedStarId = target.id;
-      this.cam.mapX = (snap.activeSystem.star.x + target.x) / 2;
-      this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
+      if ('systemId' in next.to) this.showOnMap(next.to.systemId);
     }
     this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  private showOnMap(systemId: string): void {
+    const snap = this.transport.getSnapshot();
+    const target = starById(snap.knownStars, systemId);
+    if (!target) return;
+    this.closeStationModal();
+    this.setMode('archipelago');
+    this.selectedStarId = target.id;
+    this.cam.mapX = (snap.activeSystem.star.x + target.x) / 2;
+    this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
   }
 
   /** A crew on a planet far away, which can wait or be fetched. */
@@ -3517,6 +3536,7 @@ export class VoidwrightApp {
       allowMax: snap.allowanceMax,
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
       board: snap.board?.jobs.map((j) => `${j.title}:${j.kills}`) ?? [],
+      hauls: this.stationTab === 'contracts' ? haulKey(snap, this.haulState) : null,
       ctrs: snap.multiplayer?.contracts?.map((c) => `${c.id}:${c.status}:${c.title}`) ?? [],
       names: [this.mpState.nameMenuId, snap.multiplayer?.guest, snap.multiplayer?.mustAccept],
       bpcs: snap.multiplayer?.bpcs?.map((b) => `${b.id}:${b.runsRemaining}`),
@@ -3654,12 +3674,15 @@ export class VoidwrightApp {
       });
       restoreInputs();
     } else if (this.stationTab === 'contracts') {
-      content.innerHTML = renderContractsTabHtml(snap, this.mpState);
+      content.innerHTML = renderHaulsHtml(snap, this.haulState, this.mpState.nameMenuId) + renderContractsTabHtml(snap, this.mpState);
       this.bindNames(content);
-      bindMpStationEvents(content, snap, (cmd) => {
+      const act = (cmd: SimCommand | MultiplayerCommand) => {
         this.dispatch(cmd);
         this.lastModalKey = '';
-      });
+      };
+      bindHaulEvents(content, this.haulState, getSnap, act, redraw, (id) => this.showOnMap(id));
+      bindMpStationEvents(content, snap, act);
+      refocus();
       restoreInputs();
     } else {
       const fuelMissing = Math.max(0, stats.maxFuel - p.fuel);

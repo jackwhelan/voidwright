@@ -61,12 +61,21 @@ The server verifies the work before `COMPLETE_CONTRACT` pays the escrowed reward
 
 | Kind | Terms | Completed when |
 | :--- | :--- | :--- |
-| `haul` | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which goes to the issuer's warehouse in that system |
+| `haul` (called Supply in the game) | `resourceId`, `quantity`; target needs a public station | Assignee is docked in the target system with the cargo, which goes to the issuer's warehouse in that system |
 | `bounty` | `quantity` drones | Paid automatically on the final kill in the target system after accepting (no `COMPLETE_CONTRACT`) |
 | `chart` | target uncharted by the issuer | Assignee has charted the target; the issuer receives the chart |
 | `escort` | target differs from the issuer's system | Assignee and issuer are both in the target system |
 
 Accepting escrows `collateralCredits`, returned on completion. `CANCEL_CONTRACT` by the issuer refunds the reward and returns collateral; by the assignee it abandons the job, forfeits collateral to the issuer and reopens the contract. Only open and accepted contracts are sent; each player can have 10 posted. A player can hold 20 blueprint copies (`MINT_BPC`).
+
+#### Haul jobs
+Jobs to move goods, from NPC colonies (also in solo) and between players. Numbers are under `haul` in `rules.json`.
+
+- `snapshot.hauls` is `{ offers, taken, record: { done, missed }, proven, atOnce, barredUntilMs? }`. `offers` are the jobs at the station where the player is docked. A job has `id`, `fromSystemId`, `toSystemId`, `from` and `to` (names of the colonies), `resourceId`, `quantity`, `loaded`, `delivered`, `rewardCredits` and, once taken, `dueAtMs`. A server without this field has no haul jobs.
+- `TAKE_HAUL { jobId }` takes one of `offers`. Its pay counts towards `npcTradePaid` and `exchangeAllowance` at once.
+- `CREATE_CONTRACT { kind: "move", fromSystemId, targetSystemId, resourceId, quantity, rewardCredits, provenOnly? }` moves goods from the player's warehouse in one system to the one in another. The server makes the title. Such a contract also has `loaded`, `delivered`, `provenOnly` and, once accepted, `dueAtMs` and `assigneeRecord`. It is taken with `ACCEPT_CONTRACT`, and has no `COMPLETE_CONTRACT`.
+- `LOAD_HAUL { jobId }` loads as much as fits, `DELIVER_HAUL { jobId }` hands over what is in the hold, and `DROP_HAUL { jobId }` gives up. `jobId` can also be the ID of a `move` contract. For those the player must be docked if the system has a public station. For a job of a colony, being in its system is enough.
+- `CANCEL_CONTRACT` by the issuer of a `move` contract works until something is loaded. By the hauler it does the same as `DROP_HAUL`.
 
 #### Market Orders
 Each player has a warehouse in every system with a market. Goods never move between systems by themselves.

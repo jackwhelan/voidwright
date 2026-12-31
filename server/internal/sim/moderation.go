@@ -219,7 +219,12 @@ func (w *World) SetGuest(id string, guest bool) {
 // plainName is what something is called when its owner may not name it, or named it badly.
 func plainName(id string) string { return fmt.Sprintf("Station %d", 1000+hashShipID(id)%9000) }
 
-func plainTitle(kind string) string { return strings.ToUpper(kind) + " Contract" }
+func plainTitle(kind string) string {
+	if kind == "haul" {
+		kind = "supply" // as players know it
+	}
+	return strings.ToUpper(kind) + " Contract"
+}
 
 func (w *World) blockPlayerLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	var c struct {
@@ -360,6 +365,9 @@ func (w *World) RenameContract(id string) (string, error) {
 		ct := &w.contracts[i]
 		if ct.ID != id {
 			continue
+		}
+		if ct.Kind == "move" {
+			return "", errors.New("the game made that title, not the player")
 		}
 		ct.Title = plainTitle(ct.Kind)
 		w.saveContractLocked(context.Background(), ct)
@@ -678,7 +686,9 @@ func (w *World) settleDeletedLocked(ctx context.Context, id, callsign string) {
 		}
 	}
 	for _, ct := range slices.Clone(w.contracts) {
-		if ct.IssuerID == id || ct.AssigneeID != nil && *ct.AssigneeID == id {
+		if ct.Kind == "move" {
+			w.leaveMoveLocked(ctx, id, ct.ID)
+		} else if ct.IssuerID == id || ct.AssigneeID != nil && *ct.AssigneeID == id {
 			raw, _ := json.Marshal(map[string]string{"contractId": ct.ID})
 			w.cancelContractLocked(ctx, ps, raw)
 		}

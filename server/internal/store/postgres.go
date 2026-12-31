@@ -195,6 +195,11 @@ func (s *PostgresStore) migrate(ctx context.Context) error {
 		)`,
 		// Databases created before orders could hold uncollected goods.
 		`ALTER TABLE market_orders ADD COLUMN IF NOT EXISTS uncollected INTEGER NOT NULL DEFAULT 0`,
+		// And before contracts could move goods.
+		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS loaded INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS delivered INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS due_at_ms BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE contracts ADD COLUMN IF NOT EXISTS proven_only BOOLEAN NOT NULL DEFAULT FALSE`,
 		// From before names could be reported, and pilots renamed.
 		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'chat'`,
 		`ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS target_id TEXT NOT NULL DEFAULT ''`,
@@ -416,16 +421,17 @@ func (s *PostgresStore) LoadOpenMarketOrders(ctx context.Context) ([]catalog.Mar
 
 func (s *PostgresStore) SaveContract(ctx context.Context, c catalog.ContractItem) error {
 	_, err := s.conn.Exec(ctx,
-		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-		 ON CONFLICT(id) DO UPDATE SET assignee_id=EXCLUDED.assignee_id, assignee_callsign=EXCLUDED.assignee_callsign, status=EXCLUDED.status, title=EXCLUDED.title`,
-		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, c.AssigneeID, c.AssigneeCallsign, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs,
+		`INSERT INTO contracts (id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+		 ON CONFLICT(id) DO UPDATE SET assignee_id=EXCLUDED.assignee_id, assignee_callsign=EXCLUDED.assignee_callsign, status=EXCLUDED.status, title=EXCLUDED.title,
+		 loaded=EXCLUDED.loaded, delivered=EXCLUDED.delivered, due_at_ms=EXCLUDED.due_at_ms`,
+		c.ID, c.Kind, c.IssuerID, c.IssuerCallsign, c.AssigneeID, c.AssigneeCallsign, c.OriginSystemID, c.TargetSystemID, string(c.ResourceID), c.Quantity, c.RewardCredits, c.CollateralCredits, c.Status, c.Title, c.CreatedAtMs, c.Loaded, c.Delivered, c.DueAtMs, c.ProvenOnly,
 	)
 	return err
 }
 
 func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractItem, error) {
-	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms FROM contracts WHERE status IN ('open', 'accepted')`)
+	rows, err := s.conn.Query(ctx, `SELECT id, kind, issuer_id, issuer_callsign, assignee_id, assignee_callsign, origin_system_id, target_system_id, resource_id, quantity, reward_credits, collateral_credits, status, title, created_at_ms, loaded, delivered, due_at_ms, proven_only FROM contracts WHERE status IN ('open', 'accepted')`)
 	if err != nil {
 		return nil, err
 	}
@@ -434,7 +440,7 @@ func (s *PostgresStore) LoadContracts(ctx context.Context) ([]catalog.ContractIt
 	for rows.Next() {
 		var c catalog.ContractItem
 		var rid string
-		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &c.AssigneeID, &c.AssigneeCallsign, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs); err != nil {
+		if err := rows.Scan(&c.ID, &c.Kind, &c.IssuerID, &c.IssuerCallsign, &c.AssigneeID, &c.AssigneeCallsign, &c.OriginSystemID, &c.TargetSystemID, &rid, &c.Quantity, &c.RewardCredits, &c.CollateralCredits, &c.Status, &c.Title, &c.CreatedAtMs, &c.Loaded, &c.Delivered, &c.DueAtMs, &c.ProvenOnly); err != nil {
 			return nil, err
 		}
 		c.ResourceID = catalog.ResourceID(rid)
