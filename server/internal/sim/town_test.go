@@ -299,7 +299,7 @@ func TestShortages(t *testing.T) {
 	if before < 600 || before > 602 || told("has run out of Consumer Goods") != 1 || told("in less than 10 hours") != 1 {
 		t.Fatalf("%v people after 11 hours, told %v", before, ps.Events)
 	}
-	if view := outpostView(op); view.Short["consumer_goods"] != 11 {
+	if view := outpostView(op); view.Short["consumer_goods"] != 10 {
 		t.Errorf("shows %v hours without", view.Short)
 	}
 	hours(11)
@@ -315,7 +315,17 @@ func TestShortages(t *testing.T) {
 	if math.Abs(op.Population-50) > 0.01 {
 		t.Errorf("%v people stay without anything, want 50", op.Population)
 	}
+	// Farms that feed nearly everyone lose hardly anyone.
+	op.Population, op.Works.Food = 500, 0.97*500/1200
+	op.Supplied, op.Short = nil, map[catalog.ResourceID]float64{"food": 12}
+	op.Storage = map[catalog.ResourceID]int{"life_support": 1000, "consumer_goods": 1000}
+	if hours(10); op.Population < 498 || op.Population >= 500 {
+		t.Errorf("%v of 500 people stay with 97%% of their food", op.Population)
+	}
+	op.Works.Food = 0
+
 	op.Storage = map[catalog.ResourceID]int{"life_support": 1000, "food": 1000}
+	op.Supplied = nil
 	if hours(100); op.Population != 500 || op.Short["food"] != 0 {
 		t.Errorf("%v people without Consumer Goods, want 500. Short of %v", op.Population, op.Short)
 	}

@@ -287,8 +287,12 @@ func StepPeople(op *catalog.OutpostState, p *Profile, dt float64) {
 	fed := SupplyCap(op)
 	if op.Population >= fed {
 		for _, n := range Needs(op) {
-			if op.Short[n.ID] >= d.ShortHours && op.Population > n.Without {
-				op.Population = math.Max(n.Without, op.Population*(1-d.ShortLeavePerHour*dt/3600))
+			if _, met := op.Supplied[n.ID]; !met && op.Short[n.ID] >= d.ShortHours && op.Population > n.Without {
+				lack := 1.0 // fewer leave if farms feed most people
+				if n.ID == catalog.ResourceFood {
+					lack = math.Max(0, 1-op.Works.Food*Staffed(op)/PerHour(op, n))
+				}
+				op.Population = math.Max(n.Without, op.Population*(1-d.ShortLeavePerHour*lack*dt/3600))
 				return // no faster if more is missing
 			}
 		}

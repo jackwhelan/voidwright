@@ -769,7 +769,7 @@ export interface OutpostState {
   roads?: number[];
   works?: ColonyWorks; // a server from before buildings sends none
   supplied?: Partial<Record<ResourceId, number>>; // the needs that are met
-  short?: Partial<Record<ResourceId, number>>; // for how many hours a need has not been met
+  short?: Partial<Record<ResourceId, number>>; // hours without a need, which count back once it is met
   delivery?: { own: boolean; buy: boolean; keep: number };
   morale: number; // 0..100
   boostPercent: number; // a temporary change in output

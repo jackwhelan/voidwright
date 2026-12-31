@@ -117,7 +117,7 @@ In the [simulator](simulator.md), with 10 pilots and 30 days over 3 runs, credit
 **Step 5 so far:** the first three supplies, and Farms. They raise the point where morale rests by up to 30. At first lacking them cost nothing else, because the plan's penalties (growth stops, people leave) would be a chore until supplies can come by themselves. Jack was asked, and chose on 31 December 2026 that **people leave, as first planned**, after deliveries are built. Both are in. What Claude chose for the penalties:
 
 - **A colony can always hold** 50 people without life support, 100 without food and 500 without consumer goods. It can't grow past that without the supply, and after 12 running hours without, 1% leave each hour, down to that number.
-- **No faster if two are missing.** One delivery starts the 12 hours again.
+- **No faster if two are missing.** The 12 hours count back while the supply is there, so one unit now and then is not enough. If farms feed most people, fewer leave.
 - **Founders bring one life support**, so a first camp has days to arrange more.
 - **A message** about 10 running hours before something runs out, and another when people start to leave.
 - Only running hours count, so time away costs at most the hours that a colony runs without its owner.
@@ -132,7 +132,7 @@ Other choices:
 
 In the [simulator](simulator.md), with 10 pilots and 30 days over 4 runs, and 4 more later, credits grew by between -7 and 26% in the last week, 10% on average, where the new world alone had 24%. Runs differ a lot, so take this as no worse, not as solved: the target is under 5%. The simulated Mayors had their Towns supplied with 2 or 3 of 3 supplies.
 
-With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on average, against 6% in 20 runs without deliveries. In 28 runs where Mayors also bought what they lacked, half stayed at 8% or less, but four went up by 65 to 132%. Those Mayors no longer make supplies, so they sell more ore, and they end with little more than the balance they keep. Buying takes credits out of the game, but saves more of a Mayor's time than it costs. Look at this again once people leave without supplies.
+With deliveries, 8 runs where Mayors only had their own goods sent gave 5% on average, against 6% in 20 runs without deliveries. In 28 runs where Mayors also bought what they lacked, half stayed at 8% or less, but four went up by 65 to 132%. Those Mayors no longer make supplies, so they sell more ore, and they end with little more than the balance they keep. Buying takes credits out of the game, but saves more of a Mayor's time than it costs. Now that people leave without supplies, 12 more runs gave 18% on average, from -1 to 60%, so the penalties change little for Mayors who buy. The target of 5% is still missed.
 
 **Left of step 5:** medicine and luxuries (they need biosamples from step 9), maintenance parts and [condition](maintenance.md#condition), the City stage, order groups for workers, and 18 events.
 

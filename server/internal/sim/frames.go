@@ -203,7 +203,7 @@ func outpostView(op *catalog.OutpostState) catalog.OutpostState {
 	if len(op.Short) > 0 {
 		v.Short = make(map[catalog.ResourceID]float64, len(op.Short))
 		for id, hours := range op.Short {
-			v.Short[id] = math.Ceil(hours)
+			v.Short[id] = math.Floor(hours + 1e-6)
 		}
 	}
 	v.Population, v.FuelStock, v.Morale = roundTo(v.Population, 10), roundTo(v.FuelStock, 10), roundTo(v.Morale, 10)

@@ -208,9 +208,9 @@ When a supply runs short:
 
 1. **About 10 hours before** it runs out, you get a message.
 2. **Once it is gone,** morale rests lower, and the colony can't grow past the number in the table.
-3. **After 12 hours without,** 1% of the people above that number leave the colony each hour. You get a message when that starts.
+3. **After 12 hours without,** 1% of the people leave each hour, until the number in the table is left. If your Farms grow part of the Food, fewer leave. You get a message when that starts.
 
-As soon as the supply is there again, people stop leaving and the colony grows back. A shortage never ends a colony or takes its buildings, but Mines and other buildings do less without workers. Only hours in which the colony runs count, so nobody leaves while it is [paused](#while-you-are-away).
+As soon as the supply is there again, people stop leaving and the colony grows back. The 12 hours count back only as long as the supply is there, so a unit now and then is not enough. A shortage never ends a colony or takes its buildings, but Mines and other buildings do less without workers. Only hours in which the colony runs count, so nobody leaves while it is [paused](#while-you-are-away).
 
 New colonies start with one Life Support, which lasts a Camp about 100 hours or more. A Settlement needs Food to grow past 100 people, so build a Farm early.
 

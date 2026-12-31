@@ -104,7 +104,7 @@ export const needs = (op: OutpostState) =>
 export function shortText(op: OutpostState, id: ResourceId): string {
   const { without } = data.needs.find((n) => n.id === id)!;
   if (op.population <= without + 0.5) return `needed to grow past ${without} people`;
-  const left = data.shortHours - Math.ceil(op.short?.[id] ?? 0);
+  const left = data.shortHours - (op.short?.[id] ?? 0);
   return left > 0 ? `no growth, and people leave in ${left} ${left === 1 ? 'hour' : 'hours'}` : `people are leaving, down to ${without}`;
 }
 

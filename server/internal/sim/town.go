@@ -85,7 +85,7 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 					op.Short = make(map[catalog.ResourceID]float64)
 				}
 				before, limit := op.Short[n.ID], catalog.Town.ShortHours
-				op.Short[n.ID] = before + hours
+				op.Short[n.ID] = math.Min(limit, before+hours)
 				if before < limit && before+hours >= limit && op.Population > n.Without {
 					w.pushEvent(ps, "warn", fmt.Sprintf("People are leaving %s, because it has no %s.", op.PlanetName, catalog.Resources[n.ID].Name))
 				}
@@ -97,7 +97,11 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 			op.Supplied = make(map[catalog.ResourceID]float64)
 		}
 		op.Supplied[n.ID] = left
-		delete(op.Short, n.ID)
+		if op.Short[n.ID] > hours {
+			op.Short[n.ID] -= hours // so a unit now and then is not enough
+		} else {
+			delete(op.Short, n.ID)
+		}
 		if use > 0 {
 			w.warnLowLocked(ps, op, n.ID, (left+float64(op.Storage[n.ID]+ps.Warehouses[op.SystemID][n.ID]))/use*hours)
 		}
@@ -112,7 +116,7 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 func (w *World) warnLowLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, hoursLeft float64) {
 	limit := catalog.Town.WarnHours
 	switch {
-	case hoursLeft >= 2*limit:
+	case hoursLeft >= limit*1.2:
 		delete(op.ToldLow, rid)
 	case hoursLeft < limit && !op.ToldLow[rid]:
 		if op.ToldLow == nil {
