@@ -1,0 +1,146 @@
+package solo
+
+import (
+	"fmt"
+	"maps"
+	"strings"
+	"testing"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+	"github.com/jackwhelan/voidwright/server/internal/planet"
+	"github.com/jackwhelan/voidwright/server/internal/sim"
+)
+
+func TestTestTools(t *testing.T) {
+	disk := device{}
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.TakeMessages()
+	refused := func(tool string) bool {
+		command(g, `{"type":"TEST_TOOL","tool":"`+tool+`"}`)
+		return strings.Contains(strings.Join(g.TakeMessages(), ""), "cmd_error")
+	}
+	use := func(tool string) {
+		t.Helper()
+		if refused(tool) {
+			t.Fatal(tool, "was refused")
+		}
+	}
+	snapshot := func() (s catalog.SimStateSnapshot) {
+		_ = g.world.WithSnapshot(pilotID, true, func(now *catalog.SimStateSnapshot) { s = *now })
+		return s
+	}
+	if !refused("nonsense") {
+		t.Error("an unknown tool was not refused")
+	}
+
+	use(sim.ToolEverything)
+	use(sim.ToolEverything) // a second time changes nothing
+	s := snapshot()
+	if len(s.UnlockedResearch) != len(catalog.ResearchTree) || len(s.Player.Ships) != len(catalog.Hulls) || !s.AllCharted {
+		t.Errorf("%d projects, %d ships, map %v", len(s.UnlockedResearch), len(s.Player.Ships), s.AllCharted)
+	}
+	for _, ship := range s.Player.Ships {
+		for _, id := range append(append([]string{}, ship.Mounts...), ship.Bays...) {
+			if ship.Chassis != catalog.HullVesper && id == "" {
+				t.Errorf("the %s has an empty slot", ship.Chassis)
+			}
+		}
+	}
+
+	// The frigates can be flown from the nearest shipyard.
+	command(g, `{"type":"DOCK","targetId":"station-cradle-exchange"}`)
+	for i := 0; i < 1200 && snapshot().Player.DockedStationID == nil; i++ {
+		g.Tick(0.05)
+	}
+	for _, chassis := range []catalog.HullID{catalog.HullVesper, "halberd", "auger"} {
+		command(g, fmt.Sprintf(`{"type":"BOARD_SHIP","shipId":%d}`, s.Player.ShipOf(chassis).ID))
+		if now := snapshot().Player; now.HullID != chassis {
+			t.Errorf("flying a %s, not a %s", now.HullID, chassis)
+		}
+	}
+	g.TakeMessages()
+
+	// A colony is founded, and then grows to the last stage with its people fed.
+	use(sim.ToolColony)
+	for stage := range catalog.Town.Stages {
+		if s = snapshot(); len(s.Outposts) != 1 || s.Outposts[0].Stage != stage {
+			t.Fatalf("after %d uses: %+v", stage+1, s.Outposts)
+		}
+		use(sim.ToolColony)
+	}
+	use(sim.ToolShift)
+	op := snapshot().Outposts[0]
+	if last := catalog.Town.Stages[op.Stage]; op.Population < last.People/2 || len(op.Buildings) > last.Places || op.Works.PowerUsed > op.Works.PowerMade {
+		t.Errorf("%.0f people, %d buildings, power %d of %d", op.Population, len(op.Buildings), op.Works.PowerUsed, op.Works.PowerMade)
+	}
+	for _, n := range planet.Needs(&op) {
+		if _, met := op.Supplied[n.ID]; !met {
+			t.Errorf("no %s after eight hours", n.ID)
+		}
+	}
+
+	// It is all there after a restart.
+	use(sim.ToolJumps)
+	use(sim.ToolRepair)
+	use(sim.ToolGoods)
+	g.Save()
+	disk.keep(g)
+	if g, err = Open(42077, maps.Clone(disk)); err != nil {
+		t.Fatal(err)
+	}
+	if s = snapshot(); !s.InstantJump || len(s.Outposts) != 1 || len(s.Player.Ships) != len(catalog.Hulls) || s.Player.Fuel < s.Stats.MaxFuel {
+		t.Errorf("after a restart: jumps %v, %d colonies, %d ships, fuel %.0f", s.InstantJump, len(s.Outposts), len(s.Player.Ships), s.Player.Fuel)
+	}
+}
+
+// The tool founds and grows colonies in every zone, whatever the limits near Cradle and without relays.
+func TestToolGrowsColoniesInEveryZone(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range []string{sim.ToolEverything, sim.ToolJumps} {
+		if err := g.world.UseTestTool(pilotID, tool); err != nil {
+			t.Fatal(err)
+		}
+	}
+	zones := map[catalog.SecurityZone]string{}
+	_ = g.world.WithSnapshot(pilotID, true, func(s *catalog.SimStateSnapshot) {
+		for _, star := range s.KnownStars {
+			if star.ID != s.CurrentSystemID && zones[star.Security] == "" {
+				zones[star.Security] = star.ID
+			}
+		}
+	})
+	if len(zones) < 3 {
+		t.Fatalf("only %d zones on the map", len(zones))
+	}
+	for _, id := range zones {
+		command(g, `{"type":"JUMP_SYSTEM","targetSystemId":"`+id+`"}`)
+		g.Tick(0.1) // no longer, as drones may shoot
+		var at string
+		_ = g.world.WithSnapshot(pilotID, false, func(s *catalog.SimStateSnapshot) { at = s.CurrentSystemID })
+		if at != id {
+			t.Fatalf("in %s, not %s", at, id)
+		}
+		for range len(catalog.Town.Stages) {
+			if err := g.world.UseTestTool(pilotID, sim.ToolColony); err != nil {
+				t.Errorf("%s: %s", id, err.Message)
+			}
+		}
+	}
+}
+
+// A server passes every command to Dispatch, which must not know this one.
+func TestServerHasNoTestTools(t *testing.T) {
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := g.world.Dispatch(pilotID, []byte(`{"type":"TEST_TOOL","tool":"everything"}`)); err == nil {
+		t.Error("the server took a test tool")
+	}
+}

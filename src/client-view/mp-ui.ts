@@ -4,7 +4,7 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ChatMessage, ChatReportReason, ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ChatMessage, ChatReportReason, ContractItem, MarketOrder, MultiplayerCommand, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL } from './native';
@@ -17,6 +17,8 @@ export interface MpUiState {
   statusMsg: string;
   chatChannel: 'global' | 'system';
   resetArmed: boolean;
+  /** The list of test tools is unfolded. */
+  toolsOpen: boolean;
   /** The message whose report and block buttons are open. */
   chatMenuId: string | null;
   showBlocked: boolean;
@@ -41,6 +43,7 @@ export function createInitialMpUiState(): MpUiState {
     statusMsg: '',
     chatChannel: 'global',
     resetArmed: false,
+    toolsOpen: false,
     chatMenuId: null,
     showBlocked: false,
     deleteOpen: false,
@@ -76,6 +79,31 @@ function renderDeleteAccountHtml(st: MpUiState, session: SavedSession): string {
         <button id="btn-mp-delete-cancel" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Keep Account</button>
       </div>
     </div>`;
+}
+
+const TEST_TOOLS: [TestTool, string, string][] = [
+  ['everything', 'Give me everything', '100 million credits, all research, every ship and part, the whole map and 1,000 of each good here'],
+  ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
+  ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
+  ['repair', 'Repair and refuel', 'Works anywhere'],
+  ['goods', 'Fill the warehouse here', '1,000 of each good in the system you are in'],
+  ['hour', 'Skip 1 hour', 'Colonies, AI ships, research and workshops work on'],
+  ['shift', 'Skip 8 hours', 'The same, for longer'],
+];
+
+function renderTestToolsHtml(open: boolean): string {
+  return `
+    <details id="test-tools" class="vw-card" ${open ? 'open' : ''}>
+      <summary class="vw-card-title">Test tools</summary>
+      <p class="vw-muted-note">For trying things without playing for hours first. They change this offline game for good: only <strong>Reset Local Save</strong> below starts over.</p>
+      <p id="test-tool-result" role="status"></p>
+      ${TEST_TOOLS.map(
+        ([tool, label, note]) => `<div style="margin-top:10px;">
+        <button type="button" class="vw-btn vw-btn-ghost" style="width:100%;" data-test-tool="${tool}">${label}</button>
+        <p class="vw-muted-note" style="margin-top:4px;">${note}.</p>
+      </div>`,
+      ).join('')}
+    </details>`;
 }
 
 export function renderMpSettingsHtml(
@@ -135,6 +163,7 @@ export function renderMpSettingsHtml(
     </div>`
         : ''
     }
+    ${mode === 'solo' ? renderTestToolsHtml(st.toolsOpen) : ''}
     <div class="vw-card">
       <div class="vw-card-title">Audio, Mobile App &amp; Local Save</div>
       <div class="vw-btn-row">

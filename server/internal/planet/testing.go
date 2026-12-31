@@ -1,0 +1,63 @@
+package planet
+
+import (
+	"slices"
+
+	"github.com/jackwhelan/voidwright/server/internal/catalog"
+)
+
+// What solo's test tools need, see internal/sim/testing_tools.go.
+
+// Reveal makes a pilot know the whole planet, as if a rover had been everywhere.
+func Reveal(g *Ground) {
+	all := make([]int, len(g.Record.Known))
+	for hex := range all {
+		all[hex] = hex
+	}
+	learn(g.Record, all, knowRough|knowTerrain|knowDeposits|knowSites|explored)
+}
+
+// BestSpot is where people do best among the places where the pilot may settle, or -1.
+func BestSpot(g *Ground, others []int) int {
+	best := -1
+	for hex := range g.Record.Known {
+		if CheckSettlement(g, hex, others) == "" && (best < 0 || GroundGrowth(g.Surface, hex) > GroundGrowth(g.Surface, best)) {
+			best = hex
+		}
+	}
+	return best
+}
+
+// GrowTown moves a colony up a stage, if there is one, and gives it homes, people and supplies for it.
+// It builds around what stands there, or in place of it if that leaves too little room.
+func GrowTown(op *catalog.OutpostState, s *Surface, hazard int, others []*catalog.OutpostState) bool {
+	next := *op
+	next.Stage = min(op.Stage+1, len(catalog.Town.Stages)-1)
+	if op.Works.Hazard > 0 {
+		hazard = 0 // it has its storm shield
+	}
+	for _, clear := range []bool{false, true} {
+		for _, share := range []float64{1, 0.75, 0.5} {
+			next.Population = stageOf(&next).People * share
+			next.Buildings, next.Roads = slices.Clone(op.Buildings), slices.Clone(op.Roads)
+			if clear {
+				next.Buildings, next.Roads = nil, nil
+			}
+			if !layOut(&next, s, hazard, others) {
+				continue
+			}
+			*op = next
+			Rebuild(op, s)
+			op.Morale, op.Short, op.ToldLow = 100, nil, nil
+			op.Supplied = map[catalog.ResourceID]float64{}
+			if op.Storage == nil {
+				op.Storage = map[catalog.ResourceID]int{}
+			}
+			for _, n := range Needs(op) {
+				op.Storage[n.ID], op.Supplied[n.ID] = max(op.Storage[n.ID], Reserve(op, n.ID)), 1
+			}
+			return true
+		}
+	}
+	return false
+}
