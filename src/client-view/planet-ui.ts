@@ -404,13 +404,13 @@ export class PlanetScreen {
       const one = priceColonySale(res.basePrice, 1, paid, Infinity).total;
       const sale = priceColonySale(res.basePrice, hold, paid, snap.exchangeAllowance);
       const cost = colonySells(res.basePrice);
-      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : 'not wanted yet', town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
+      const text = [wanted ? `pays ${one || 'no more'}${one ? ' cr' : ' today'}` : 'not wanted yet', wanted && sale.sold > 1 && `${sale.sold} for ${sale.total.toLocaleString()} cr`, town.sells && `sells at ${cost} cr`].filter(Boolean).join(', ');
       return `<div class="vw-build-row"><div><strong>${escapeHtml(res.name)}</strong><div class="vw-mono-dim">${text}</div></div><div class="vw-btn-row">${
-        wanted && sale.sold ? btn(`sell:${res.id}`, `Sell ${sale.sold} (+${sale.total.toLocaleString()} cr)`, 'accent') : ''
+        wanted && sale.sold ? btn(`sell:${res.id}`, `Sell ${sale.sold}`, 'accent') : ''
       }${town.sells ? [1, 10].map((k) => btn(`buy:${res.id}:${k}`, `Buy ${k}`, 'ghost', credits < cost * k)).join('') : ''}</div></div>`;
     }).join('');
     return `<div class="vw-card"><div class="vw-card-title">Trade with ${escapeHtml(town.name!)}</div>
-      <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The price falls as they do.</div>${rows}</div>`;
+      <div class="vw-mono-dim">Colonies like this will pay you ${Math.floor(left).toLocaleString()} cr more today. The more you sell, the less they pay.</div>${rows}</div>`;
   }
 
   private surveyHtml(snap: SimStateSnapshot, planet: PlanetBody, v: SurfaceView): string {
