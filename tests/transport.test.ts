@@ -284,7 +284,10 @@ describe('SimTransport & multiplayer helpers', () => {
       constructor(readonly url: string) {
         FakeSocket.all.push(this);
       }
-      send(): void {}
+      sent: string[] = [];
+      send(data: string): void {
+        this.sent.push(data);
+      }
       close(): void {
         this.onclose?.({ code: 1005 });
       }
@@ -327,11 +330,27 @@ describe('SimTransport & multiplayer helpers', () => {
       expect(FakeSocket.all).toHaveLength(2);
     });
 
+    it('ignores a planet that is no longer open', () => {
+      const t = open();
+      const ws = FakeSocket.all[0];
+      const say = (type: string, payload: object) => ws.onmessage?.({ data: JSON.stringify({ v: 1, type, payload }) });
+      t.dispatch({ type: 'VIEW_PLANET', planetId: 'a' });
+      t.dispatch({ type: 'VIEW_PLANET', planetId: 'b' });
+      const asked = ws.sent.length;
+      say('surface', { planetId: 'b' });
+      say('surface', { planetId: 'a' });
+      say('surface_change', { planetId: 'a', rev: 1 });
+      expect(t.getSnapshot().surface?.planetId).toBe('b');
+      expect(ws.sent).toHaveLength(asked);
+      t.disconnect();
+    });
+
     it('ignores what a replaced connection still says', () => {
       const t = open();
       const old = FakeSocket.all[0];
       const failed = vi.fn();
       t.onError = failed;
+      t.dispatch({ type: 'VIEW_PLANET', planetId: 'new' });
       t.suspend();
       t.resume();
       FakeSocket.all[1].onopen?.();

@@ -298,7 +298,7 @@ func TestSurfaceChangesRebuildTheView(t *testing.T) {
 		if err := w.Dispatch("pilot-0", fmt.Appendf(nil, format, args...)); err != nil {
 			t.Fatalf("%s: %v", format, err)
 		}
-		want, _ := json.Marshal(ps.sentSurface)
+		want, _ := json.Marshal(ps.views[0].sent)
 		if got, _ := json.Marshal(view); string(got) != string(want) {
 			t.Fatalf("after %s the client has\n%s\nwant\n%s", format, got, want)
 		}

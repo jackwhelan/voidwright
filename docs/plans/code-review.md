@@ -1,10 +1,9 @@
 # What is left of the code review
 
-On 31 December 2026 a reviewer opened 24 issues, 92 and 94 to 116. Jack left it to Claude which to do. The bugs are fixed, but for one. This page says when the rest fits, so that nobody has to sort them again.
+On 31 December 2026 a reviewer opened 24 issues, 92 and 94 to 116. Jack left it to Claude which to do. The bugs are fixed. This page says when the rest fits, so that nobody has to sort them again.
 
 | Issue | When | Why then |
 |---|---|---|
-| [100](https://github.com/jackwhelan/voidwright/issues/100), two devices looking at different planets | Right after [expeditions](next-ten.md) | Expeditions change the same code. Until then, opening a planet on one device can stop the other from showing changes on its own planet. Opening it again helps. |
 | [114](https://github.com/jackwhelan/voidwright/issues/114), test the client against real server messages | After the features now being built | They all add to the messages. |
 | [112](https://github.com/jackwhelan/voidwright/issues/112) and [113](https://github.com/jackwhelan/voidwright/issues/113), split up `app.ts` | With the later pass over the interface | It rewrites these screens anyway, and splitting them now would collide with every feature. |
 | [115](https://github.com/jackwhelan/voidwright/issues/115), compare more previews with the server | With the next change to routes or workshops | The test already fails if a whole table is left out. |

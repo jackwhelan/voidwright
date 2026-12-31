@@ -214,13 +214,13 @@ func TestLookOfAColony(t *testing.T) {
 			sent++
 		}
 	}
-	ps.Online, ps.ViewedPlanet, ps.sentSurface = true, op.PlanetID, nil
-	w.sendSurfaceLocked(ps)
+	ps.Online = true
+	w.viewPlanetLocked(ps, 0, op.PlanetID)
 	w.showLooksLocked(ps)
 	op.Neglect = 60
 	w.showLooksLocked(ps)
 	w.showLooksLocked(ps)
-	if s := ps.sentSurface.Settlements; sent != 2 || len(s) != 1 || s[0].Look != 2 {
+	if s := ps.views[0].sent.Settlements; sent != 2 || len(s) != 1 || s[0].Look != 2 {
 		t.Errorf("sent %d times, and shows %+v", sent, s)
 	}
 	info := w.planetInfoLocked(w.newDefaultSession("q", "q"), w.ensureSystem(op.SystemID))

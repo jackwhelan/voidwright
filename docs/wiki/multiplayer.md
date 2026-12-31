@@ -17,6 +17,8 @@ Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
 
+You can have the game open on up to 5 devices or tabs at once. They all control the same ship, but each can show a different planet.
+
 ## Chat
 
 Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.

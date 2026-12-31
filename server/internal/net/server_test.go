@@ -157,6 +157,56 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 	await(listener, "snapshot")
 }
 
+// One pilot on two devices, with another planet open on each.
+func TestTwoDevicesOnTwoPlanets(t *testing.T) {
+	srv, call := gateway(t)
+	_, token := call("/api/auth/guest", `{"callsign":"Twice"}`, "")
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	dial := func() *websocket.Conn {
+		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(ts.URL, "http")+"/ws?token="+token, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+		return conn
+	}
+	view := func(conn *websocket.Conn, planet string) {
+		_ = conn.WriteJSON(map[string]any{"v": 1, "type": "cmd", "payload": map[string]any{"command": map[string]string{"type": "VIEW_PLANET", "planetId": planet}}})
+	}
+	// next is the planet of the next message about one.
+	next := func(conn *websocket.Conn) string {
+		t.Helper()
+		for {
+			var e Envelope
+			if err := conn.ReadJSON(&e); err != nil {
+				t.Fatal(err)
+			}
+			if strings.HasPrefix(e.Type, "surface") {
+				var p struct{ PlanetID string }
+				_ = json.Unmarshal(e.Payload, &p)
+				return e.Type + " " + p.PlanetID
+			}
+		}
+	}
+	one, two := dial(), dial()
+	defer one.Close()
+	view(one, "core-0-p0")
+	if got := next(one); got != "surface core-0-p0" {
+		t.Fatal(got)
+	}
+	view(two, "core-0-p1")
+	if got := next(two); got != "surface core-0-p1" {
+		t.Fatal(got)
+	}
+	_ = two.Close()
+	// Had the first been sent the other planet, that would come before this.
+	view(one, "core-0-p0")
+	if got := next(one); got != "surface core-0-p0" {
+		t.Fatal(got)
+	}
+}
+
 func TestGuestCallsignCannotBeTakenOver(t *testing.T) {
 	st := storetest.Open(t)
 	w, err := sim.NewWorld(42077, 10, st)

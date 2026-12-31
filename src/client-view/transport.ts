@@ -499,8 +499,9 @@ export class RemoteWsTransport implements SimTransport {
           } else if (env.type === 'delta' && this.mirror) {
             this.applyIncomingSnapshot(this.mirror.apply(env.payload as unknown as WireDelta));
           } else if (env.type === 'surface') {
-            this.surface = env.payload as unknown as SimStateSnapshot['surface'];
-          } else if (env.type === 'surface_change') {
+            // One closed since may still arrive.
+            if (env.payload?.planetId === this.viewedPlanetId) this.surface = env.payload as unknown as SimStateSnapshot['surface'];
+          } else if (env.type === 'surface_change' && env.payload?.planetId === this.viewedPlanetId) {
             const next = applySurfaceChange(this.surface, env.payload as unknown as SurfaceChange);
             if (next) this.surface = next;
             // One went missing, so ask for the whole planet again.

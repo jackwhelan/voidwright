@@ -309,8 +309,10 @@ func (w *World) townCommandLocked(ps *PlayerSession, command string, raw json.Ra
 // sendGroundLocked shows everyone looking at a planet what changed there.
 func (w *World) sendGroundLocked(planetID string) {
 	for _, ps := range w.players {
-		if ps.ViewedPlanet == planetID {
-			w.sendSurfaceLocked(ps)
+		for _, v := range ps.views {
+			if v.planetID == planetID {
+				w.sendSurfaceLocked(ps, v)
+			}
 		}
 	}
 }
