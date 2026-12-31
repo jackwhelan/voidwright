@@ -30,7 +30,18 @@ const unhappy = 50
 
 // Look is what anyone can see of how a colony is doing: 0 if it is in order, supplied and happy, 1 if it
 // is worn, unhappy or people go without something, 2 if it is neglected and 3 if it will soon be lost.
+// Raid damage shows as 1 or 2.
 func Look(op *catalog.OutpostState) int {
+	look := careLook(op)
+	if op.Raided.Slower >= catalog.Encounters.Raid.Heavy.Slower {
+		return max(look, 2)
+	} else if op.Raided.Slower > 0 {
+		return max(look, 1)
+	}
+	return look
+}
+
+func careLook(op *catalog.OutpostState) int {
 	stages := catalog.Town.Care.Stages
 	for i, s := range stages {
 		if Condition(op) >= s.Least {

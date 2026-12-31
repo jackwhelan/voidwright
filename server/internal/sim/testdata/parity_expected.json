@@ -21,7 +21,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -30,7 +30,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -72,7 +72,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -81,7 +81,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -807,9 +807,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -883,7 +887,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -892,7 +896,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -934,7 +938,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.777778,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -943,7 +947,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2708
     },
     {
      "cargo": {},
@@ -1256,8 +1260,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.000962,
-     "extractAccumSecondary": 0.475377,
+     "extractAccumPrimary": 0.003797,
+     "extractAccumSecondary": 0.480027,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -1274,8 +1278,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 180,
-      "helion3": 40
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -1301,8 +1305,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.848029,
-     "extractAccumSecondary": 0.78386,
+     "extractAccumPrimary": 0.00207,
+     "extractAccumSecondary": 0.992539,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -1313,14 +1317,18 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 52559,
+      "slower": 25
+     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 165,
-      "helion3": 50
+      "deuterium": 157,
+      "helion3": 55
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -1679,7 +1687,7 @@
      "name": "Vela Relay",
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -1701,8 +1709,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -1722,7 +1730,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 120
+      "deuterium": 108
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -1776,7 +1784,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -1785,7 +1793,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -1827,7 +1835,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.777778,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -1836,7 +1844,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2708
     },
     {
      "cargo": {},
@@ -2150,8 +2158,8 @@
      "buildPercent": 109,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.000962,
-     "extractAccumSecondary": 0.475377,
+     "extractAccumPrimary": 0.003797,
+     "extractAccumSecondary": 0.480027,
      "extractorLevel": 1,
      "fuelCapacity": 120,
      "fuelStock": 120,
@@ -2168,8 +2176,8 @@
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 180,
-      "helion3": 40
+      "deuterium": 186,
+      "helion3": 36
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -2195,8 +2203,8 @@
      "buildPercent": 113,
      "defenseLevel": 0,
      "eventCount": 0,
-     "extractAccumPrimary": 0.848029,
-     "extractAccumSecondary": 0.78386,
+     "extractAccumPrimary": 0.00207,
+     "extractAccumSecondary": 0.992539,
      "extractorLevel": 1,
      "fuelCapacity": 0,
      "fuelStock": 0,
@@ -2207,14 +2215,18 @@
      "planetName": "Arctis Reach III",
      "population": 0,
      "primaryResource": "helion3",
+     "raided": {
+      "repairSec": 52559,
+      "slower": 25
+     },
      "refineryLevel": 0,
      "richness": 1.29,
      "secondaryResource": "deuterium",
      "siteGrowth": 100,
      "stage": 0,
      "storage": {
-      "deuterium": 165,
-      "helion3": 50
+      "deuterium": 157,
+      "helion3": 55
      },
      "storageCapacity": 240,
      "systemId": "cluster-vela-0",
@@ -2573,7 +2585,7 @@
      "name": "Vela Relay",
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -2595,8 +2607,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -2616,7 +2628,7 @@
      "maxShield": 200,
      "name": "Smelter",
      "storage": {
-      "deuterium": 120
+      "deuterium": 108
      },
      "storageCapacity": 120,
      "systemId": "cluster-vela-0",
@@ -2670,7 +2682,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.5,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -2679,7 +2691,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -2721,7 +2733,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.111111,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -2730,7 +2742,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2684
     },
     {
      "cargo": {},
@@ -3461,6 +3473,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 46259,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -3485,8 +3501,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -3560,7 +3576,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -3569,7 +3585,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -3611,7 +3627,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -3620,7 +3636,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -4366,9 +4382,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -4444,7 +4464,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -4453,7 +4473,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -4495,7 +4515,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -4504,7 +4524,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -5225,9 +5245,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -5353,9 +5377,7 @@
      "totalUnitsMoved": 1092
     },
     {
-     "cargo": {
-      "deuterium": 5
-     },
+     "cargo": {},
      "cargoCapacity": 45,
      "cycleDuration": 90,
      "cycleProgress": 0.04,
@@ -5367,7 +5389,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2503
+     "totalUnitsMoved": 2508
     },
     {
      "cargo": {},
@@ -6155,9 +6177,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 80439,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 318
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -6234,7 +6260,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.833333,
+     "cycleProgress": 0.5,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -6243,7 +6269,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -6285,7 +6311,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.222222,
+     "cycleProgress": 0.111111,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -6294,7 +6320,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2684
     },
     {
      "cargo": {},
@@ -7024,6 +7050,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 46259,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -7048,8 +7078,8 @@
      "maxShield": 200,
      "name": "Vela Market",
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -7123,7 +7153,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -7132,7 +7162,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -7174,7 +7204,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -7183,7 +7213,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -7909,9 +7939,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -8036,7 +8070,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -8045,7 +8079,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -8666,7 +8700,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 127.455556,
+      "left": 100.455556,
       "max": 500
      }
     },
@@ -8741,6 +8775,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 54639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -8893,9 +8931,7 @@
      "totalUnitsMoved": 1092
     },
     {
-     "cargo": {
-      "deuterium": 25
-     },
+     "cargo": {},
      "cargoCapacity": 45,
      "cycleDuration": 90,
      "cycleProgress": 0.04,
@@ -8907,7 +8943,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2503
+     "totalUnitsMoved": 2528
     },
     {
      "cargo": {},
@@ -9683,9 +9719,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 78639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 338
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -9812,7 +9852,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -9821,7 +9861,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -9863,7 +9903,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -9872,7 +9912,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -10590,9 +10630,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -10666,7 +10710,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -10675,7 +10719,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -10717,7 +10761,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -10726,7 +10770,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -11446,9 +11490,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -12235,9 +12283,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -13125,9 +13177,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -13258,9 +13314,7 @@
      "totalUnitsMoved": 1092
     },
     {
-     "cargo": {
-      "deuterium": 25
-     },
+     "cargo": {},
      "cargoCapacity": 45,
      "cycleDuration": 90,
      "cycleProgress": 0.04,
@@ -13272,7 +13326,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2503
+     "totalUnitsMoved": 2528
     },
     {
      "cargo": {},
@@ -14006,9 +14060,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 78639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 338
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -14887,9 +14945,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -15715,7 +15777,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -15724,7 +15786,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -16345,7 +16407,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 127.455556,
+      "left": 100.455556,
       "max": 500
      }
     },
@@ -16420,6 +16482,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 54639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -16519,7 +16585,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -16528,7 +16594,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -16570,7 +16636,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -16579,7 +16645,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -17303,9 +17369,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -18630,9 +18700,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -20769,7 +20843,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -20778,7 +20852,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -21405,7 +21479,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 127.455556,
+      "left": 100.455556,
       "max": 500
      }
     },
@@ -21520,6 +21594,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 54639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -23193,9 +23271,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -26404,9 +26486,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -30558,7 +30644,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -30567,7 +30653,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -31192,7 +31278,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 127.455556,
+      "left": 100.455556,
       "max": 500
      }
     },
@@ -31307,6 +31393,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 54639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -32275,7 +32365,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -32284,7 +32374,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -32906,7 +32996,7 @@
    "reserves": {
     "cluster-vela-0": {
      "deuterium": {
-      "left": 127.455556,
+      "left": 100.455556,
       "max": 500
      }
     },
@@ -33000,6 +33090,10 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 54639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
       "deuterium": 340
@@ -33099,7 +33193,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -33108,7 +33202,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -33150,7 +33244,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -33159,7 +33253,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -33878,9 +33972,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -35853,9 +35951,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82539,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 322
+      "deuterium": 295
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -36767,7 +36869,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.166667,
+     "cycleProgress": 0.833333,
      "homeSystemId": "cluster-vela-1",
      "id": "ship-2",
      "name": "AI Auto-Miner #2",
@@ -36776,7 +36878,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-1",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 570
+     "totalUnitsMoved": 654
     },
     {
      "cargo": {
@@ -36818,7 +36920,7 @@
      },
      "cargoCapacity": 45,
      "cycleDuration": 6,
-     "cycleProgress": 0.555556,
+     "cycleProgress": 0.444444,
      "homeSystemId": "core-0",
      "id": "ship-5",
      "name": "AI Auto-Miner #5",
@@ -36827,7 +36929,7 @@
      "state": "unloading",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2623
+     "totalUnitsMoved": 2650
     },
     {
      "cargo": {},
@@ -37553,9 +37655,13 @@
      "hasShipyard": true,
      "maxShield": 200,
      "name": "Vela Market",
+     "raided": {
+      "repairSec": 55899,
+      "slower": 50
+     },
      "storage": {
-      "ferrite": 45,
-      "silicate": 295
+      "ferrite": 34,
+      "silicate": 306
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-1",
@@ -38333,9 +38439,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -39859,9 +39969,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -40162,6 +40276,228 @@
      "relic": 27
     }
    }
+  },
+  "raids lost, weakened and beaten": {
+   "credits": 388,
+   "runs": [
+    {
+     "fight": [],
+     "holding": {
+      "boughtParts": 4,
+      "credits": 1962,
+      "need": 3,
+      "parts": 4,
+      "points": 0
+     },
+     "raided": {
+      "repairSec": 86400,
+      "slower": 50
+     },
+     "report": {
+      "away": true,
+      "holdingId": "outpost-1",
+      "lost": {
+       "aetherite": 10,
+       "ferrite": 50
+      },
+      "name": "Cradle Prime I",
+      "need": 3,
+      "points": 0,
+      "slower": 50,
+      "systemId": "cluster-vela-1",
+      "systemName": "Caldera Vigil"
+     },
+     "storage": {
+      "aetherite": 31,
+      "ferrite": 150,
+      "food": 30
+     }
+    },
+    {
+     "fight": [
+      {
+       "drones": [
+        [
+         "swarm",
+         694.788138,
+         -269.908292
+        ],
+        [
+         "swarm",
+         688.211511,
+         -279.689891
+        ],
+        [
+         "swarm",
+         816.677662,
+         -254.992408
+        ],
+        [
+         "swarm",
+         829.282039,
+         -267.179172
+        ]
+       ],
+       "raid": {
+        "arrived": true,
+        "credits": 300,
+        "damageDone": 0,
+        "damageNeed": 100,
+        "free": false,
+        "hazard": 1,
+        "holdingId": "outpost-1",
+        "id": "raid-outpost-1-2",
+        "mine": true,
+        "name": "Cradle Prime I",
+        "need": 3,
+        "oreAtRisk": 44,
+        "owner": "worker",
+        "paid": false,
+        "placeId": "cluster-vela-1-p0",
+        "points": 0,
+        "secLeft": 600,
+        "slower": 50,
+        "systemId": "cluster-vela-1",
+        "wave": 1,
+        "waves": 2
+       }
+      }
+     ],
+     "holding": {
+      "boughtParts": 4,
+      "credits": 1962,
+      "need": 3,
+      "parts": 4,
+      "points": 0
+     },
+     "raided": {
+      "repairSec": 86400,
+      "slower": 50
+     },
+     "report": {
+      "away": true,
+      "holdingId": "outpost-1",
+      "lost": {
+       "aetherite": 7,
+       "ferrite": 37
+      },
+      "name": "Cradle Prime I",
+      "need": 2,
+      "points": 0,
+      "slower": 50,
+      "systemId": "cluster-vela-1",
+      "systemName": "Caldera Vigil"
+     },
+     "storage": {
+      "aetherite": 24,
+      "ferrite": 113,
+      "food": 30
+     }
+    },
+    {
+     "fight": [
+      {
+       "drones": [
+        [
+         "scout",
+         685.251123,
+         -287.897189
+        ],
+        [
+         "scout",
+         845.718785,
+         -300.778484
+        ]
+       ],
+       "raid": {
+        "arrived": true,
+        "credits": 300,
+        "damageDone": 0,
+        "damageNeed": 100,
+        "free": false,
+        "hazard": 1,
+        "holdingId": "outpost-1",
+        "id": "raid-outpost-1-3",
+        "mine": true,
+        "name": "Cradle Prime I",
+        "need": 3,
+        "oreAtRisk": 34,
+        "owner": "worker",
+        "paid": false,
+        "placeId": "cluster-vela-1-p0",
+        "points": 0,
+        "secLeft": 600,
+        "slower": 50,
+        "systemId": "cluster-vela-1",
+        "wave": 1,
+        "waves": 2
+       }
+      },
+      {
+       "drones": [
+        [
+         "scout",
+         735.520472,
+         -242.033554
+        ],
+        [
+         "mender",
+         837.033287,
+         -280.578006
+        ]
+       ],
+       "raid": {
+        "arrived": true,
+        "credits": 300,
+        "damageDone": 120,
+        "damageNeed": 100,
+        "free": false,
+        "hazard": 1,
+        "holdingId": "outpost-1",
+        "id": "raid-outpost-1-3",
+        "mine": true,
+        "name": "Cradle Prime I",
+        "need": 2,
+        "oreAtRisk": 34,
+        "owner": "worker",
+        "paid": false,
+        "placeId": "cluster-vela-1-p0",
+        "points": 0,
+        "secLeft": 600,
+        "slower": 50,
+        "systemId": "cluster-vela-1",
+        "wave": 2,
+        "waves": 2
+       }
+      }
+     ],
+     "holding": {
+      "boughtParts": 4,
+      "credits": 1962,
+      "need": 3,
+      "parts": 4,
+      "points": 0
+     },
+     "raided": {
+      "repairSec": 86400,
+      "slower": 50
+     },
+     "report": {
+      "beaten": true,
+      "holdingId": "outpost-1",
+      "name": "Cradle Prime I",
+      "need": 0,
+      "points": 0,
+      "systemId": "cluster-vela-1",
+      "systemName": "Caldera Vigil"
+     },
+     "storage": {
+      "aetherite": 24,
+      "ferrite": 113,
+      "food": 30
+     }
+    }
+   ]
   },
   "railgun wakes a far drone": {
    "drones": [
@@ -42455,9 +42791,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -43268,9 +43608,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -44132,9 +44476,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -44949,9 +45297,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -45807,9 +46159,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -46622,9 +46978,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -47478,9 +47838,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -48296,9 +48660,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 82969,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 317
+      "deuterium": 290
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",
@@ -51872,9 +52240,7 @@
      "totalUnitsMoved": 1092
     },
     {
-     "cargo": {
-      "deuterium": 25
-     },
+     "cargo": {},
      "cargoCapacity": 45,
      "cycleDuration": 90,
      "cycleProgress": 0.04,
@@ -51886,7 +52252,7 @@
      "state": "mining",
      "targetSystemId": "cluster-vela-0",
      "totalCreditsGenerated": 0,
-     "totalUnitsMoved": 2503
+     "totalUnitsMoved": 2528
     },
     {
      "cargo": {},
@@ -52623,9 +52989,13 @@
      "hasShipyard": false,
      "maxShield": 200,
      "name": "Vela Relay",
+     "raided": {
+      "repairSec": 78639,
+      "slower": 25
+     },
      "relayRangeLY": 150,
      "storage": {
-      "deuterium": 340
+      "deuterium": 338
      },
      "storageCapacity": 340,
      "systemId": "cluster-vela-0",

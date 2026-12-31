@@ -36,6 +36,12 @@ func MarginMult(op *catalog.OutpostState) float64 { return 1 + float64(op.Margin
 // WorkMult is what a colony's people make, by who is in charge and the state everything is in.
 func WorkMult(op *catalog.OutpostState) float64 { return MarginMult(op) * Care(op).Output }
 
+// DigMult is the same for ore and data, which raid damage slows too. Of damage and neglect only the worse
+// counts. Food never suffers from a raid.
+func DigMult(op *catalog.OutpostState) float64 {
+	return MarginMult(op) * math.Min(Care(op).Output, op.Raided.Work())
+}
+
 // Unrest is when nobody works in the mines and Labs, because a demanding governor was left alone.
 func Unrest(op *catalog.OutpostState) bool {
 	g := op.Governor

@@ -65,7 +65,8 @@ type PlayerSession struct {
 	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
 	BoardDay          int64                             // which day's bounties BoardKills counts for
 	BoardKills        []int
-	FoundNests        map[string]bool      // IDs of nests they know of
+	FoundNests        map[string]bool // IDs of nests they know of
+	Raids             raidState
 	savedParts        map[partKey]uint64   // hash of each row as last saved
 	touchedGround     map[string]bool      // planets whose record may have changed since
 	triedAwaySec      float64              // how long ToolAway pretends the pilot has been away, until they do something
@@ -161,6 +162,8 @@ type World struct {
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
+	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
+	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
 	landmarkState    landmarkState
 	ledgerTxTotal    int64
@@ -208,6 +211,8 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		nextID:           time.Now().UnixMilli(),
 		nextProjID:       1,
 		newRelics:        make(map[string]int),
+		raids:            make(map[string]*PlayerSession),
+		raidedStations:   make(map[string]bool),
 	}
 	if st != nil {
 		w.store = store.NewQueue(st)
@@ -314,6 +319,11 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	if w.sharedStructures, err = w.store.LoadSharedStructures(ctx); err != nil {
 		return err
 	}
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.Raided.Slower > 0 {
+			w.raidedStations[st.ID] = true
+		}
+	}
 	if w.orders, err = w.store.LoadOpenMarketOrders(ctx); err != nil {
 		return err
 	}
@@ -384,6 +394,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Expedition = saved.Expedition
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
 				ps.FoundNests = saved.FoundNests
+				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
@@ -477,6 +488,7 @@ type persistedPlayerState struct {
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	Raids             raidState                             `json:"raids,omitzero"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
 	MutedUntilMs      int64                                 `json:"mutedUntilMs,omitempty"`
 }
@@ -591,6 +603,8 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 	if online {
 		if ps.Connections == 0 {
 			ps.Player.Aim = nil
+			ps.Raids.Away = 0
+			ps.Raids.rest()
 		}
 		ps.Connections++
 		welcomeBack(ps)
@@ -705,6 +719,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		Raids:             ps.Raids,
 		Blocked:           ps.Blocked,
 		MutedUntilMs:      ps.MutedUntilMs,
 	}
@@ -1137,6 +1152,7 @@ func (w *World) Step(dt float64) {
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
+		w.stepRaidFightLocked(inst, sdt)
 	}
 
 	// 1 Hz Tier-2 Macro loop
@@ -1337,9 +1353,11 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	w.stepJobsLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
+	w.stepRaidClockLocked(ps, dt)
 	if ps.OfflineSec <= catalog.Rules.Player.OfflineHours*3600 {
 		w.stepPlayerOutpostsLocked(ps, dt, w.payHoldingsLocked(ps, dt))
 		w.stepPlayerFleetMacroLocked(ps, dt, ps.effect("output"), w.payFleetUpkeepLocked(ps, dt))
+		w.stepRepairsLocked(ps, dt)
 	}
 	w.showLooksLocked(ps)
 }
@@ -1404,11 +1422,11 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 			continue
 		}
 		rate := (1 + float64(op.ExtractorLevel-1)*r.OutputPerExtractorLevel) * (1 + float64(op.RefineryLevel)*r.OutputPerRefineryLevel) *
-			op.Richness * bonus * weather * float64(d.profile.Effects.Output) / 100 * dt / 3600
+			op.Richness * bonus * weather * op.Raided.Work() * float64(d.profile.Effects.Output) / 100 * dt / 3600
 		stepOutpostExtraction(op, op.PrimaryResource, &op.ExtractAccumPrimary, digPerHour(op.PrimaryResource)*rate)
 		stepOutpostExtraction(op, op.SecondaryResource, &op.ExtractAccumSecondary, digPerHour(op.SecondaryResource)*r.SecondaryShare*rate)
 		if op.RefineryLevel > 0 && op.FuelStock < op.FuelCapacity {
-			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*dt)
+			op.FuelStock = math.Min(op.FuelCapacity, op.FuelStock+float64(op.RefineryLevel)*r.FuelPerRefineryLevelPerSec*bonus*op.Raided.Work()*dt)
 		}
 	}
 }

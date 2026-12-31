@@ -50,7 +50,7 @@ func (w *World) giveToSettlersLocked(st *catalog.SharedModularStructure) {
 		st.TollCredits = catalog.NPCs.TollByHazard[hazard]
 	}
 	st.Storage = map[catalog.ResourceID]int{}
-	st.LastUsedMs = w.now().UnixMilli()
+	st.LastUsedMs, st.Raided = w.now().UnixMilli(), catalog.RaidDamage{}
 	protectStation(&st.ModularStructure, hazard)
 	w.saveStationLocked(st)
 }

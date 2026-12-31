@@ -14,6 +14,7 @@ import {
 } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
+import { raidPlace, raidSafe, raidText, raidToShow } from './raids-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
@@ -40,6 +41,7 @@ import type {
   SimCommand,
   RelayFuelSource,
   SimStateSnapshot,
+  Raid,
   TestTool,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
@@ -131,6 +133,8 @@ function nestText(n: HiveNest, here: boolean): string {
   return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
 }
 
+type EncounterAction = { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | null;
+
 export class VoidwrightApp {
   private worldSeed: number;
   private transport: SimTransport;
@@ -143,7 +147,7 @@ export class VoidwrightApp {
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
-  private encounterAction: { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | null = null;
+  private encounterAction: EncounterAction = null;
   private landmarkOpen = false;
   private lastLandmarkKey = '';
   private hiddenCalls = new Set<string>();
@@ -1293,8 +1297,10 @@ export class VoidwrightApp {
     const nestHere = nests.find((n) => n.systemId === snap.currentSystemId);
     const nestAway = nests.find((n) => n.state !== 'asleep' && n !== nestHere && !this.hiddenCalls.has(n.id));
     const here = call?.systemId === snap.currentSystemId;
+    const raid = raidToShow(snap, this.hiddenCalls);
+    const raidHere = raid?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
-    let next: typeof this.encounterAction = null;
+    let next: EncounterAction = null;
     let text = '';
     let action = '';
     let danger = false;
@@ -1303,6 +1309,9 @@ export class VoidwrightApp {
     } else if (p.ambushIn > 0) {
       danger = true;
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
+    } else if (raid && (raidHere || raid.mine) && (raidHere || !this.combat.active)) {
+      ({ text, action, next } = this.raidBar(snap, raid));
+      danger = raid.arrived && (raidHere || (!raid.free && !raidSafe(raid)));
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
@@ -1330,6 +1339,8 @@ export class VoidwrightApp {
       const helped = call.damageDone >= call.damageNeed ? 'You helped: reward secured if it survives' : 'Fight its attackers to earn a share';
       text = `Convoy ${call.name} · hull ${hull}% · ${state}. ${helped}.`;
       if (!p.dockedStationId && !this.combat.active && Math.hypot(call.x - p.x, call.y - p.y) > 350) action = 'Fly there';
+    } else if (raid && !this.combat.active) {
+      ({ text, action, next } = this.raidBar(snap, raid));
     } else if (call && !this.combat.active) {
       const target = starById(snap.knownStars, call.systemId);
       if (target) {
@@ -1355,6 +1366,19 @@ export class VoidwrightApp {
     document.getElementById('btn-encounter-hide')?.classList.toggle('hidden', action !== 'Show on map');
     if (danger && !this.ambushWarned) this.audio.playAlert();
     this.ambushWarned = danger;
+  }
+
+  private raidBar(snap: SimStateSnapshot, raid: Raid): { text: string; action: string; next: EncounterAction } {
+    const p = snap.player;
+    const { star } = snap.activeSystem;
+    const target = starById(snap.knownStars, raid.systemId);
+    if (raid.systemId !== snap.currentSystemId) {
+      const away = target ? ` in ${target.name}, ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY away` : '';
+      return { text: raidText(raid, false, away), action: target ? 'Show on map' : '', next: target ? { kind: 'map', to: { id: raid.id, systemId: raid.systemId, x: 0, y: 0 } } : null };
+    }
+    const at = raidPlace(snap, raid);
+    const far = at && !p.dockedStationId && !this.combat.active && Math.hypot(at.x - p.x, at.y - p.y) > 500;
+    return { text: raidText(raid, true, ''), action: far ? 'Fly there' : '', next: far ? { kind: 'fly', to: { id: raid.id, systemId: raid.systemId, x: at.x + 110, y: at.y } } : null };
   }
 
   private followEncounter(): void {

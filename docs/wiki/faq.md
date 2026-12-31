@@ -60,7 +60,10 @@ It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or
 Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
 
 **Can other players attack me?**
-No.
+No. Only drones do, and outside the Core they also [raid your outposts, colonies and stations](raids.md).
+
+**Can I lose a colony in a raid?**
+Never. A raid takes at most a quarter of its stored ore, and nothing at all if it has [enough defences](raids.md#being-safe).
 
 **Someone is being unpleasant in chat. What can I do?**
 Press **⋯** beside their message to [report or block them](multiplayer.md#reporting-and-blocking).
@@ -96,6 +99,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **m³** | Cubic metres of cargo space |
 | **Outpost** | An unmanned mine on a planet |
 | **Ping** | A long-range scan that charts systems |
+| **Raid** | An attack of drones on something you own, for its ore |
 | **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |
 | **Richness** | How much ore a planet's outpost digs |

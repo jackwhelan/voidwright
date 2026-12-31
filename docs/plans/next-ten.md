@@ -14,7 +14,7 @@
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | |
 | 8 | [Alerts](#8-alerts) | |
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Needs items 3 and 8 |
-| 10 | [Drone raids](#10-drone-raids) | |
+| 10 | [Drone raids](#10-drone-raids) | Built: [what was built](late-game.md#raids-as-built). Not tried on a phone yet |
 
 Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
 

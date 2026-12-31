@@ -25,6 +25,8 @@ const (
 	ToolDay        = "day"        // the same for a day, after which colonies that revolted have another job
 	ToolAway       = "away"       // makes it as if the pilot had not played for 30 days
 
+	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
+
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
 	toolSpares  = 8    // of each part
@@ -79,6 +81,11 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		// Used several times in a row, it is one absence.
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolRaid:
+		var err *CmdError
+		if said, err = w.raidForTestLocked(ps); err != nil {
+			return err
+		}
 	default:
 		return &CmdError{Code: "INVALID_INPUT", Message: "Unknown test tool."}
 	}

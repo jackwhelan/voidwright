@@ -14,10 +14,11 @@ import type { ObjectKind } from './art/shaders';
 import { lookOf, sizeOf, traceShip } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
+import { raidPlace, raidSafe } from './raids-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, PlanetBody, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -847,6 +848,7 @@ export class TacticalRenderer {
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
+    for (const raid of snap.raids?.raids ?? []) if (raid.systemId === sys.star.id) this.drawRaid(snap, raid, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
 
     for (const dr of sys.drones) this.drawDroneAura(dr, p, cam.sysZoom);
@@ -1374,6 +1376,18 @@ export class TacticalRenderer {
       this.drawLabel(star.x, star.y - 14 / cam.mapZoom, 'DISTRESS CALL', '#f28c5a', cam.mapZoom);
     }
 
+    for (const raid of snap.raids?.raids ?? []) {
+      const star = starOf(raid.systemId);
+      if (!star || !inView(star.x, star.y) || (raidSafe(raid) && !raid.arrived)) continue;
+      const beat = (snap.simTime * (raid.arrived ? 1.1 : 0.6)) % 1;
+      ctx.strokeStyle = `rgba(224, 90, 79, ${1 - beat})`;
+      ctx.lineWidth = 2.5 / cam.mapZoom;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, (24 - beat * 14) / cam.mapZoom, 0, Math.PI * 2);
+      ctx.stroke();
+      this.drawLabel(star.x, star.y - 38 / cam.mapZoom, raid.arrived ? 'DRONES ARE RAIDING' : raid.mine ? 'RAID ON ITS WAY' : 'HELP AGAINST A RAID', '#ff8478', cam.mapZoom);
+    }
+
     for (const nest of snap.nests ?? []) {
       const star = starOf(nest.systemId);
       if (!star || !inView(star.x, star.y)) continue;
@@ -1780,6 +1794,23 @@ export class TacticalRenderer {
     ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
     ctx.restore();
     this.drawLabel(call.x, call.y + 32 / Math.min(1, zoom), `CONVOY ${call.name.toUpperCase()}`, '#f2cc8f', zoom);
+  }
+
+  /** A red ring around what drones raid, closing in until they arrive. */
+  private drawRaid(snap: SimStateSnapshot, raid: Raid, zoom: number): void {
+    const at = raidPlace(snap, raid);
+    if (!at) return;
+    const ctx = this.ctx;
+    const r = 105 + (raid.arrived ? 6 * Math.sin(snap.simTime * 5) : 45 * (1 - ((snap.simTime * 0.5) % 1)));
+    ctx.save();
+    ctx.strokeStyle = raidSafe(raid) ? 'rgba(76, 201, 192, 0.7)' : 'rgba(224, 90, 79, 0.8)';
+    ctx.lineWidth = 2 / zoom;
+    ctx.setLineDash([14 / zoom, 10 / zoom]);
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    this.drawLabel(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `RAID · WAVE ${raid.wave} OF ${raid.waves}` : 'RAID') : `RAID IN ${Math.ceil(raid.secLeft / 60)} MIN`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
   }
 
   /** Seven cells that glow while the nest sleeps, and burn once it is awake. */

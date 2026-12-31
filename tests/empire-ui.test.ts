@@ -8,6 +8,7 @@ import {
   scrapSummary,
 } from '../src/client-view/empire-ui';
 import { createInitialMpUiState, getFillableUnits, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { raidText, raidToShow } from '../src/client-view/raids-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import type { GridTileType, MarketOrder, ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
@@ -16,6 +17,47 @@ const station = (id: string, name: string, grid: Record<string, GridTileType>): 
   id, name, systemId: 'core-0', x: 0, y: 0, grid, storage: {}, shield: 200, turretCooldown: 0, ...validateModularGrid(grid, ['fleet_ai']),
 });
 const YARD: Record<string, GridTileType> = { '2,2': 'core', '2,1': 'reactor', '3,2': 'shipyard' };
+
+describe('drone raids', () => {
+  const start = newGameSnapshot(42077);
+  const op = { id: 'outpost-1', planetId: 'x-p0', planetName: '<b>Rock</b>', systemId: 'core-1', systemName: 'X', tier: 'outpost', primaryResource: 'ferrite', secondaryResource: 'silicate', richness: 1,
+    extractorLevel: 1, refineryLevel: 0, defenseLevel: 1, population: 0, fuelStock: 0, fuelCapacity: 0, storage: {}, storageCapacity: 240, buildPercent: 100, morale: 0, boostPercent: 0, boostSec: 0 } as unknown as SimStateSnapshot['outposts'][0];
+  const raid = { id: 'r', holdingId: 'outpost-1', name: 'Rock', placeId: 'x-p0', systemId: 'core-1', owner: 'Me', mine: true, hazard: 3, need: 8, points: 3, free: false, arrived: false, secLeft: 1200, wave: 0, waves: 3,
+    oreAtRisk: 24, slower: 50, credits: 1000, paid: false, damageDone: 0, damageNeed: 100 };
+  const st = createInitialEmpireState();
+  const view = (over: Partial<NonNullable<SimStateSnapshot['raids']>>, more: Partial<SimStateSnapshot> = {}): SimStateSnapshot => ({
+    ...start, outposts: [op], raids: { raids: [], nextMin: 0, awayMin: 0, holdings: { 'outpost-1': { points: 3, need: 8 } }, reports: [], ...over }, ...more });
+
+  it('says what a raid would take, and hides one that the defences drive off', () => {
+    expect(raidText(raid, false, '')).toBe('Drones raid Rock in 20 min. Defence 3 of 8. You would lose 24 ore, and it works 50% slower.');
+    expect(raidText({ ...raid, free: true }, false, '')).toContain('takes nothing');
+    expect(raidToShow(view({ raids: [raid] }), new Set())).toBe(raid);
+    expect(raidToShow(view({ raids: [raid] }), new Set(['r']))).toBeUndefined();
+    expect(raidToShow(view({ raids: [{ ...raid, points: 8 }] }), new Set())).toBeUndefined();
+    expect(raidToShow({ ...start, raids: undefined }, new Set())).toBeUndefined();
+  });
+
+  it('shows the last raids, the next one, and one button to repair', () => {
+    const report = { name: '<b>Rock</b>', systemId: 'core-1', systemName: 'X', holdingId: 'outpost-1', points: 3, need: 8, slower: 50, lost: { ferrite: 50 } };
+    const damaged = { ...op, raided: { slower: 50, repairSec: 86400 } };
+    const snap = view({ nextMin: 720, awayMin: 2880, reports: [report, report], holdings: { 'outpost-1': { points: 3, need: 8, credits: 500, parts: 4, boughtParts: 1 } } }, { outposts: [damaged] });
+    snap.player = { ...snap.player, credits: 500 };
+    const html = renderEmpireBodyHtml(snap, st);
+    expect(html).not.toContain('<b>Rock');
+    expect(html).toContain('Lost 50 Ferrite Ore');
+    expect(html).toContain('about 12 hours of play');
+    expect(html).toContain('about 2 days');
+    expect(html.split('data-emp-mend').length).toBe(2);
+    expect(html).toContain('Repair now (500 cr and 3 parts of yours)');
+    expect(html).not.toMatch(/data-emp-mend="outpost-1" disabled/);
+    expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts' })).toContain('5 more keeps it safe');
+  });
+
+  it('says nothing about raids to a player without anything outside the Core', () => {
+    const html = renderEmpireBodyHtml(view({ holdings: {} }), st);
+    expect(html).not.toContain('raid');
+  });
+});
 
 describe('empire-ui docked shipyard and AI fleet commissioning', () => {
   it('detects docked shipyard accurately for player 5x5 stations and multiplayer shared stations', () => {

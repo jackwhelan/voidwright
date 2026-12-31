@@ -5,6 +5,7 @@ import { COLONY_EVENTS, createProfile, planetSeed } from '../sim-core/planets';
 import { researchEffect } from '../sim-core/research';
 import { hydrateStarSystem } from '../sim-core/universe';
 import { FLEET_ICONS, icon } from './icons';
+import { renderDefenceHtml, renderRaidsHtml } from './raids-ui';
 import { bindResearchEvents, renderResearchHtml } from './research-ui';
 import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
@@ -607,7 +608,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
     const localStructures = snap.structures.filter((s) => s.systemId === star.id);
     const otherStructures = snap.structures.filter((s) => s.systemId !== star.id);
 
-    body = `${renderHoldsHtml(snap)}
+    body = `${renderRaidsHtml(snap, escapeHtml)}${renderHoldsHtml(snap)}
       <div class="vw-emp-kpis">
         <div class="vw-kpi"><span class="vw-kpi-lbl">OUTPOSTS</span><strong class="text-teal">${snap.outposts.length}</strong></div>
         <div class="vw-kpi"><span class="vw-kpi-lbl">COLONIES</span><strong class="text-success">${colonies}</strong></div>
@@ -640,6 +641,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                 <div>
                   <strong>${escapeHtml(s.name)}</strong>
                   <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                  ${renderDefenceHtml(snap, s.id, 'station', escapeHtml)}
                 </div>
                 <div class="vw-btn-row">
                   <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-edit-struct="${escapeHtml(s.id)}">Edit Grid</button>
@@ -660,6 +662,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
                 <div>
                   <strong>${escapeHtml(s.name)}</strong> <span class="vw-mono-dim">(${escapeHtml(sysName)})</span>
                   <div class="vw-mono-dim">SHD ${Math.round(s.shield)}/${Math.round(s.maxShield)} · VLT ${getStorageUsed(s.storage)}/${s.storageCapacity} m³ · DPS ${s.turretDps}${s.hasJumpRelay ? ' · RELAY' : ''}</div>
+                  ${renderDefenceHtml(snap, s.id, 'station', escapeHtml)}
                 </div>
                 <div class="vw-btn-row">
                   ${renderStructRecycleBtn(s)}
@@ -733,6 +736,7 @@ export function renderEmpireBodyHtml(snap: SimStateSnapshot, st: EmpireUiState):
             <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${pct}%"></div></div>
             <div class="vw-mono-dim">Storage: ${used} / ${op.storageCapacity} m³${op.fuelCapacity > 0 ? ` · Fuel Depot: ${Math.floor(op.fuelStock)} / ${op.fuelCapacity}` : ''}</div>
             ${op.works && op.tier === 'colony' ? `<div class="vw-mono-dim">${op.buildings?.length ?? 0} buildings · power ${op.works.powerUsed} / ${op.works.powerMade} · ${Math.round(staffed(op) * 100)}% of jobs filled</div>` : ''}
+            ${renderDefenceHtml(snap, op.id, op.tier, escapeHtml)}
             ${op.tier === 'colony' ? renderColonyHtml(snap, op, st) : ''}
             ${op.hex !== undefined && op.works ? renderDeliveryHtml(op, opStar?.distanceLY ?? 0, opStar?.security === 'CORE' || isSystemInRelayNetwork(op.systemId, snap.relayLinks)) : ''}
             <div class="vw-btn-row">
@@ -965,6 +969,16 @@ export function bindEmpireEvents(
       worn.sort((a, b) => b.population - a.population).forEach((o) => dispatch({ type: 'REPAIR_COLONY', outpostId: o.id }));
       rerender();
     });
+  });
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-mend]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'REPAIR_HOLDING', holdingId: btn.dataset.empMend! });
+      rerender();
+    });
+  });
+  container.querySelector('[data-emp-raids-read]')?.addEventListener('click', () => {
+    dispatch({ type: 'CLOSE_RAID_REPORTS' });
+    rerender();
   });
   container.querySelectorAll<HTMLButtonElement>('[data-emp-away]').forEach((btn) => {
     btn.addEventListener('click', () => {
