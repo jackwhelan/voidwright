@@ -32,7 +32,7 @@ func hashShipID(s string) uint32 {
 	return h
 }
 
-func getAutomatedShipVisibleSystemID(ship catalog.AutomatedShip) string {
+func getAutomatedShipVisibleSystemID(ship *catalog.AutomatedShip) string {
 	if ship.State == "recalled" {
 		return ""
 	}
@@ -156,10 +156,32 @@ func (w *World) isRelayLinkedLocked(playerID, sysA, sysB string) bool {
 	if sysA == sysB {
 		return false
 	}
-	ends := w.relayEndsLocked(playerID)
-	reachA, okA := ends[sysA]
-	reachB, okB := ends[sysB]
-	return okA && okB && starDist(w.stars[sysA], w.stars[sysB]) <= math.Min(reachA, reachB)
+	// The same as relayEndsLocked, for two systems only: AI haulers ask this thousands of times a second.
+	reachA, reachB := -1.0, -1.0
+	any := false
+	relay := func(system string, reach float64) {
+		any = true
+		if system == sysA {
+			reachA = math.Max(reachA, reach)
+		} else if system == sysB {
+			reachB = math.Max(reachB, reach)
+		}
+	}
+	for i := range w.sharedStructures {
+		st := &w.sharedStructures[i]
+		if st.HasJumpRelay && (st.AccessMode == catalog.AccessPublic || st.OwnerID == playerID) {
+			relay(st.SystemID, relayReach(st))
+		}
+	}
+	for id, r := range w.landmarkState.Relays {
+		if r.Done {
+			relay(id, catalog.Landmarks.Relay.RangeLY)
+		}
+	}
+	if any {
+		relay(catalog.CoreHomeSystemID, math.Inf(1))
+	}
+	return reachA >= 0 && reachB >= 0 && starDist(w.stars[sysA], w.stars[sysB]) <= math.Min(reachA, reachB)
 }
 
 // stepPlayerFleetMacroLocked advances Tier-2 unobserved AI fleet cycles for a single player in deterministic role order.
@@ -531,7 +553,23 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 	}
 }
 
-func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
+// fleetsSeenLocked lists the pilots with AI ships to be seen in each system somebody is in. It goes
+// through all AI ships once, as there can be many thousands.
+func (w *World) fleetsSeenLocked(active map[string]bool) map[string][]*PlayerSession {
+	seen := make(map[string][]*PlayerSession)
+	for _, ps := range w.players {
+		for i := range ps.FleetShips {
+			if at := getAutomatedShipVisibleSystemID(&ps.FleetShips[i]); active[at] {
+				if list := seen[at]; len(list) == 0 || list[len(list)-1] != ps {
+					seen[at] = append(list, ps)
+				}
+			}
+		}
+	}
+	return seen
+}
+
+func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, pilots []*PlayerSession, dt float64) {
 	if dt <= 0 {
 		return
 	}
@@ -539,14 +577,17 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 	activeStar := sys.Star
 	escortDef := catalog.FleetShipDefs[catalog.RoleEscort]
 
-	for _, ps := range w.players {
-		if len(ps.FleetShips) == 0 {
-			continue
+	stations := make(map[string][]*catalog.SharedModularStructure) // here, by owner
+	for i := range w.sharedStructures {
+		if st := &w.sharedStructures[i]; st.SystemID == activeStar.ID {
+			stations[st.OwnerID] = append(stations[st.OwnerID], st)
 		}
+	}
 
+	for _, ps := range pilots {
 		findDepotAnchor := func() (float64, float64) {
-			for _, st := range w.sharedStructures {
-				if st.SystemID == activeStar.ID && st.OwnerID == ps.ID && (st.HasMarket || st.StorageCapacity > 0) {
+			for _, st := range stations[ps.ID] {
+				if st.HasMarket || st.StorageCapacity > 0 {
 					return st.X, st.Y
 				}
 			}
@@ -569,28 +610,26 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 			if len(sys.Stations) > 0 {
 				return sys.Stations[0].X, sys.Stations[0].Y
 			}
-			for _, st := range w.sharedStructures {
-				if st.SystemID == activeStar.ID && st.OwnerID == ps.ID && st.HasMarket {
+			for _, st := range stations[ps.ID] {
+				if st.HasMarket {
 					return st.X, st.Y
 				}
 			}
-			for _, st := range w.sharedStructures {
-				if st.SystemID == activeStar.ID && st.OwnerID == ps.ID {
-					return st.X, st.Y
-				}
+			if own := stations[ps.ID]; len(own) > 0 {
+				return own[0].X, own[0].Y
 			}
 			return findDepotAnchor()
 		}
 
+		depotX, depotY := findDepotAnchor()
+		stationX, stationY := findStationAnchor()
 		for i := range ps.FleetShips {
 			ship := &ps.FleetShips[i]
-			if getAutomatedShipVisibleSystemID(*ship) != activeStar.ID {
+			if getAutomatedShipVisibleSystemID(ship) != activeStar.ID {
 				continue
 			}
 			seed := hashShipID(ship.ID)
 			basePhase := (float64(seed%1000) / 1000.0) * math.Pi * 2
-			depotX, depotY := findDepotAnchor()
-			stationX, stationY := findStationAnchor()
 
 			moveLerp := func(ax, ay, bx, by, rawT float64) {
 				t := clamp(rawT, 0, 1)
@@ -719,12 +758,8 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, dt float64) {
 			case catalog.RoleEscort:
 				anchorX, anchorY := 0.0, 0.0
 				foundAnchor := false
-				for _, st := range w.sharedStructures {
-					if st.SystemID == activeStar.ID && st.OwnerID == ps.ID {
-						anchorX, anchorY = st.X, st.Y
-						foundAnchor = true
-						break
-					}
+				if own := stations[ps.ID]; len(own) > 0 {
+					anchorX, anchorY, foundAnchor = own[0].X, own[0].Y, true
 				}
 				if !foundAnchor {
 					for _, op := range ps.Outposts {

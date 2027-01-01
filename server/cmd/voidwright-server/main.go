@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/pprof"
 	"strconv"
 	"syscall"
 	"time"
@@ -73,6 +74,16 @@ func main() {
 	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(logger)
+	if path := os.Getenv("CPU_PROFILE"); path != "" { // for load tests: go tool pprof reads it once the server stops
+		f, err := os.Create(path)
+		if err == nil {
+			err = pprof.StartCPUProfile(f)
+		}
+		if err != nil {
+			logger.Error("no CPU profile", "err", err)
+		}
+		defer pprof.StopCPUProfile()
+	}
 	port := envOr("PORT", "8080")
 	driver := envOr("DB_DRIVER", "sqlite")
 	worldSeed := uint32(envIntOr("WORLD_SEED", int(catalog.DefaultWorldSeed)))

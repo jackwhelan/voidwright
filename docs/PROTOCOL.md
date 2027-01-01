@@ -30,7 +30,7 @@
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
-| `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`, and [how saving goes](DEPLOYMENT.md#when-the-database-fails): `saves_waiting, saves_failing, saves_lost`) |
+| `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`, and [how saving goes](DEPLOYMENT.md#when-the-database-fails): `saves_waiting, saves_failing, saves_lost`, and how long the last minute's updates took to work out, out of 50 ms each: `beat_ms_p50, beat_ms_p99, beat_ms_max`) |
 
 ## WebSocket Envelope (v1)
 ```json
@@ -86,7 +86,7 @@ Each player has a warehouse in every system with a market. Goods never move betw
 - `CANCEL_MARKET_ORDER` works from anywhere. Credits are refunded, and goods return to the warehouse in the order's system.
 - `DEPOSIT_GOODS` and `WITHDRAW_GOODS` (`{ resourceId, units? }`) move goods between hold and warehouse while docked at a market, or as much as fits without `units`. If the system no longer has a usable market, goods are handed over when the owner arrives.
 - `SELL_CARGO` takes `from: "warehouse"` to sell stored goods to the exchange, and `units` with a `resourceId` to sell only that many. Servers from before 31 December 2026 ignore `units` and sell all of it. Without a `resourceId` it sells everything except relics and research data. The exchange pays each player at most `exchangeAllowance`, which refills to `allowanceMax` at `allowancePerHour`. The server moves both with the money supply, between 50% and 200% of the values in `rules.json`; solo keeps those values.
-- `marketOrders` lists open orders in your system plus your own orders everywhere. Delta frames bring what others trade at most once a second. `marketHistory` holds 7 days of trades in your system.
+- `marketOrders` lists the 20 best open orders in your system for each good, for sale and wanted, plus all of your own everywhere. Delta frames bring what others trade at most once a second. `marketHistory` holds 7 days of trades in your system.
 - Limits: price 1 to 1,000,000,000 cr, quantity 1 to 100,000, and `P2P_TRANSFER` up to 1,000,000,000,000 cr.
 
 #### Planets
@@ -174,7 +174,7 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 - `snapshot.landmark` is the one in the current system, or null: `{ kind, name, x, y }`, with `need`, `given`, `helpers` and `repaired` for a `relay`, and `offers` of `{ give, units, get, gets, left }` for a `trader`.
 - `snapshot.readings` lists the very rare veins the player knows of: `{ id, x, y, radiusLY, systemId?, resourceId?, left, seenAtMs }`. While `radiusLY` is above 0, the vein is somewhere within that circle. `systemId` comes only once the player knows the system, and `resourceId` once they have been there. `left` is what they last saw. The `id` gives nothing away. No message says more about a vein the player has not found, and a server must keep it so: the places depend on its `AUTH_SECRET` (`server/internal/sim/deep_veins.go`). Older servers don't send the field.
 - `snapshot.monuments` lists every pilot's monuments, `{ systemId, kind, by, x, y, planetId? }`. One in a colony has `planetId`, and its `x` and `y` mean nothing. A server without this field has no monuments.
-- `snapshot.repairedRelays` lists the systems of working Precursor relays. `relayLinks` includes them. A server without this field has no landmarks.
+- `snapshot.repairedRelays` lists the systems of working Precursor relays. `relays` includes them: each system with a relay that the player can use, and how many light years it reaches (0: any distance). Two are linked if both reach that far, which clients work out (`relayLinksOf`). A server without this field has no landmarks.
 - In a nebula, clients hide pilots further away than `nebula.contactRange`. The server still sends them.
 
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
@@ -213,7 +213,7 @@ Clients that connect with `d=1` keep their own copy of the snapshot from `welcom
 - `sys.drones` has `set`, with the `id` and changed fields of each drone (`null` removes a field), and `gone` with IDs.
 - `outposts`, beside `own`, has `set` and `gone` in the same way, for the player's outposts and colonies. Their numbers are rounded, and sent once a second in the player's system, every 5 seconds elsewhere, and at once after a command.
 - `sys.shots` has `set`, with new or corrected shots, and `gone` with IDs.
-- `full: true` replaces all of the copy except `knownStars` and `clusters`. It comes first, after a jump, and when the client missed a message.
+- `full: true` replaces everything about the system, and all of `outposts`. It comes first, after a jump, and when the client missed a message. Fields in `own` that it leaves out stay as they were: after a jump only those that changed come.
 
 If the server falls behind, it takes up to 5 steps between two messages so that game time keeps pace with real time.
 

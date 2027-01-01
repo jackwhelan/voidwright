@@ -53,6 +53,7 @@ type Server struct {
 	logger      *slog.Logger
 	updates     atomic.Int64 // sent to players since the start
 	updatedAt   atomic.Int64 // when the last one was, in Unix nanoseconds
+	beats       beats
 	trouble     atomic.Pointer[string]
 }
 
@@ -246,6 +247,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	saves := s.world.SaveState()
+	half, most, longest := s.beats.read()
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"uptime_sec":      time.Since(s.startedAt).Seconds(),
 		"online_players":  s.world.GetOnlineCount(),
@@ -254,6 +256,9 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 		"saves_waiting":   saves.Waiting,
 		"saves_failing":   saves.Failing,
 		"saves_lost":      saves.Lost,
+		"beat_ms_p50":     half,
+		"beat_ms_p99":     most,
+		"beat_ms_max":     longest,
 	})
 }
 
@@ -905,6 +910,7 @@ func (s *Server) StartTickLoop(ctx context.Context) {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				from := time.Now()
 				// The ticker skips beats when the server is busy. Extra steps keep game time right,
 				// up to a limit that lets an overloaded server recover.
 				for n := 0; n < maxCatchUp && !time.Now().Before(next.Add(-interval/2)); n++ {
@@ -915,6 +921,7 @@ func (s *Server) StartTickLoop(ctx context.Context) {
 					next = time.Now()
 				}
 				s.BroadcastSnapshots()
+				s.beats.add(time.Since(from))
 				s.updates.Add(1)
 				s.updatedAt.Store(time.Now().UnixNano())
 			}

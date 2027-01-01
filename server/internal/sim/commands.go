@@ -57,16 +57,10 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
 		}
 	}
-	mp.MarketOrders = make([]catalog.MarketOrder, 0)
-	for _, o := range w.orders {
-		if o.SystemID == sysID {
-			mp.MarketOrders = append(mp.MarketOrders, o)
-		}
-	}
-	for _, o := range w.orders {
-		if o.OwnerID == playerID && o.SystemID != sysID {
-			mp.MarketOrders = append(mp.MarketOrders, o)
-		}
+	book := w.bookLocked(sysID)
+	mp.MarketOrders = slices.Clone(book.best)
+	for _, o := range w.ordersFurtherLocked(ps, book) {
+		mp.MarketOrders = append(mp.MarketOrders, *o)
 	}
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
@@ -175,7 +169,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 			ownStructs = append(ownStructs, own)
 		}
 	}
-	relayLinks := w.relayLinksLocked(playerID)
+	relays := w.relayWebLocked(playerID).reach
 	bpcs := make([]catalog.BlueprintCopy, 0)
 	if list, ok := w.bpcs[playerID]; ok {
 		bpcs = append(bpcs, list...)
@@ -215,7 +209,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Stats: stats, CargoUsed: modular.ComputeStorageVolume(ps.Player.Cargo),
 		ActiveMiningEstimate: est, ChartedSystemIDs: charted, AllCharted: ps.AllCharted, InstantJump: ps.InstantJump,
 		Outposts: outpostViews(ps), Structures: ownStructs,
-		RelayLinks: relayLinks, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
+		Relays: relays, FleetShips: ps.FleetShips, UnlockedResearch: unlocked,
 		ResearchQueue: slices.Clone(ps.ResearchQueue), Jobs: slices.Clone(ps.Jobs), Labs: w.labsLocked(ps.ID),
 		ScanPulse: ps.ScanPulse, Events: ps.Events, Milestones: buildMilestones(ps),
 		StatsTracker: ps.StatsTracker,

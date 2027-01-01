@@ -351,6 +351,7 @@ func (w *World) dropFinishedOrdersLocked(ctx context.Context, touched []orderFil
 }
 
 func (w *World) saveOrderLocked(ctx context.Context, o catalog.MarketOrder, status string) {
+	delete(w.books, o.SystemID)
 	if w.store != nil {
 		w.saved("order", w.store.SaveMarketOrder(ctx, o, status))
 	}
