@@ -60,6 +60,8 @@ describe('the next step', () => {
     const step = next(s);
     expect(step).toMatchObject({ id: 'exotics', button: 'Mine Helion-3 Isotope' });
     expect(s.activeSystem.asteroids.find((a) => a.id === (step.go as { id: string }).id)!.resourceId).toBe('helion3');
+    // The ship that the guide has the pilot buy does not survive the patrol there.
+    expect(step.text).toContain('Two drones can destroy a starter ship');
   });
 
   it('says what an uninsured ship stands to lose across the gulf', () => {

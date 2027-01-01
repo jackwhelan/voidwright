@@ -265,7 +265,8 @@ function bringHome(v: View): Step {
   const carried = (Object.keys(s.player.cargo) as ResourceId[]).filter((id) => (s.player.cargo[id] ?? 0) > 0 && (id === 'relic' || isExotic(id)));
   const ore = canMine(s) ? (nearestOre(s, (id) => id === 'helion3') ?? nearestOre(s, isExotic)) : null;
   if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open Trade', true) };
-  const text = 'Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.';
+  const drones = s.activeSystem.drones.length > 0;
+  const text = `Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.${drones ? ' Two drones can destroy a starter ship in ten seconds. When they come, press Combat, or jump away before your shield is gone.' : ''}`;
   if (isMining(s) && ore) return { text };
   if (ore) return { text, button: `Mine ${RESOURCES[s.activeSystem.asteroids.find((a) => a.id === ore)!.resourceId].name}`, go: { do: 'mine', id: ore } };
   const star = frontier(s);
