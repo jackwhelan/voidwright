@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHAPTERS, loadMemory, type Memory, nextStep, oreValue, progress, remember, saveMemory } from '../src/client-view/guide';
-import { cardHtml, goalsHtml, goalsRowHtml } from '../src/client-view/guide-ui';
+import { cardHtml, goalsHtml, goalsRowHtml, Guide } from '../src/client-view/guide-ui';
 import { HULL_LIST, MODULE_LIST } from '../src/sim-core/catalog';
 import { RESEARCH_LIST } from '../src/sim-core/phase1-catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -180,5 +180,23 @@ describe('what the device remembers', () => {
     expect(remember(start, { folded: true, landed: true })).toEqual({ folded: true });
     const m = { landed: true };
     expect(remember(game({}, mined), m)).toBe(m);
+  });
+});
+
+describe('a trip to a planet', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('counts, though the card is hidden behind the planet from landing to leaving', () => {
+    const kept: Record<string, string> = {};
+    const box = { addEventListener: () => {}, classList: { toggle: () => {} }, firstChild: null };
+    vi.stubGlobal('window', { addEventListener: () => {}, localStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => (kept[k] = v) } });
+    vi.stubGlobal('document', { addEventListener: () => {}, getElementById: () => box, querySelector: () => null });
+    const guide = new Guide(() => {}, () => {});
+    const expedition = { planetId: 'core-0-p0', landing: 1, hex: 1 } as unknown as SimStateSnapshot['expedition'];
+    guide.update(game({}, mined), false);
+    guide.update(game({}, { ...mined, expedition }), false);
+    guide.update(game({}, mined), false);
+    const land = CHAPTERS.flatMap((c) => c.milestones).find((m) => m.id === 'land')!;
+    expect(land.done({ s: game({}, mined), m: loadMemory(start, window.localStorage) })).toBe(true);
   });
 });

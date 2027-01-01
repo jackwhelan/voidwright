@@ -153,6 +153,8 @@ export class Guide {
     const box = document.getElementById('guide-box');
     if (!box) return;
     const now = performance.now();
+    // A trip to a planet is over by the time that the card is back, so it has to be noticed behind its screen.
+    if (snap.expedition && !this.m.landed) this.read(snap);
     // Looking through the whole map for the next step is not worth doing ten times a second.
     if ((show || this.isOpen) && (force || !this.v || now - this.readAt > 500 || snap.player.dockedStationId !== this.v.s.player.dockedStationId)) {
       this.readAt = now;
