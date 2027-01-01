@@ -1257,6 +1257,7 @@ func (w *World) Step(dt float64) {
 	}
 
 	most, perHour := w.allowanceLocked()
+	saves := 0
 	for _, ps := range w.players {
 		if w.simTime >= ps.macroDue {
 			w.stepPilotMacroLocked(ps, w.simTime-ps.macroAt, most, perHour)
@@ -1266,7 +1267,8 @@ func (w *World) Step(dt float64) {
 			if len(ps.mined) > 0 && w.simTime >= ps.minedDue {
 				w.recordMinedLocked(ps)
 			}
-			if ps.Dirty && w.simTime >= ps.saveDue {
+			if ps.Dirty && w.simTime >= ps.saveDue && saves < maxSavesAStep {
+				saves++
 				ps.saveDue = w.simTime + 2.5
 				w.savePlayerLocked(context.Background(), ps)
 			}
@@ -1424,6 +1426,9 @@ func stepOutpostExtraction(op *catalog.OutpostState, rid catalog.ResourceID, acc
 // macroTurns is how many turns players take within a second at stepPilotMacroLocked, so that a
 // server full of colonies has a little work in every step instead of all of it in one.
 const macroTurns = 20
+
+// maxSavesAStep keeps a step short when many pilots have something to save. The rest get their turn a second later.
+const maxSavesAStep = 8
 
 // stepMacroLocked does the slow part of the game for everyone at once.
 func (w *World) stepMacroLocked(dt float64) {
