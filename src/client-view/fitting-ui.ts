@@ -491,17 +491,21 @@ const coverText = (tier: InsuranceTierId): string => {
 export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: string | null = null): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
+  const flown = flownShip(p);
+  const hangar = HULLS[flown.chassis]?.hangar;
+  const carrier = escapeHtml(HULLS[flown.chassis]?.name ?? 'ship');
   // A newer server may know ships that this version does not.
   const own = (only ?? p.ships).filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
+    const inside = flown.carries === ship.id;
     const away = !flying && ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId);
     const where = away ? escapeHtml(starById(snap.knownStars, ship.place!.systemId)?.name ?? 'another system') : '';
     const hull = Math.round((flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0)) * 100);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : away ? `Waits in ${where}` : 'In your hangar';
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
     return openRowHtml(
       { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
       () => `
@@ -512,7 +516,8 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
             : flying
               ? '<button type="button" class="vw-btn vw-btn-accent" data-station-page="fitting">Change its parts</button>'
               : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-board="${ship.id}" data-bring="1">Board and bring my parts</button>` : ''}
-               <button type="button" class="vw-btn vw-btn-ghost" data-board="${ship.id}">Board it as it is</button>`)
+               <button type="button" class="vw-btn vw-btn-ghost" data-board="${ship.id}">Board it as it is</button>
+                ${!hangar || isHeavy(ship.chassis) || inside ? '' : `<button type="button" class="vw-btn vw-btn-ghost" data-stow="${ship.id}">Put it in the ${carrier}’s hangar</button>`}`)
         }`,
     );
   });
@@ -551,6 +556,7 @@ export function bindHangarEvents(root: HTMLElement, p: PlayerState, dispatch: (c
   root.querySelectorAll<HTMLButtonElement>('[data-board]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'BOARD_SHIP', shipId: Number(b.dataset.board), bringParts: b.dataset.bring === '1' })),
   );
+  root.querySelectorAll<HTMLButtonElement>('[data-stow]').forEach((b) => b.addEventListener('click', () => dispatch({ type: 'STOW_SHIP', shipId: Number(b.dataset.stow) })));
   root.querySelectorAll<HTMLButtonElement>('[data-get-hull]').forEach((b) =>
     b.addEventListener('click', () => {
       const h = HULLS[b.dataset.getHull as keyof typeof HULLS];

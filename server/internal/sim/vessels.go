@@ -56,6 +56,28 @@ func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	return nil
 }
 
+// stowShipLocked puts an ordinary ship in the hangar of the one the pilot flies. One that is in there already makes room.
+func (w *World) stowShipLocked(ps *PlayerSession, id int) *CmdError {
+	p := &ps.Player
+	into, s := p.Flown(), p.ShipByID(id)
+	switch {
+	case s == nil:
+		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
+	case catalog.Hulls[into.Chassis].Hangar == 0:
+		return &CmdError{Code: "FORBIDDEN", Message: "The ship you fly has no hangar."}
+	case s == into || catalog.Hulls[s.Chassis].Heavy:
+		return &CmdError{Code: "FORBIDDEN", Message: "That ship is too big for the hangar."}
+	}
+	if err := w.reachLocked(ps, s); err != nil {
+		return err
+	}
+	if c := carrierOf(p, id); c != nil {
+		c.Carries = 0
+	}
+	into.Carries = id
+	return nil
+}
+
 // partWaysLocked shares out the hold and the tank when a pilot goes from one ship to another, and returns where the one
 // left behind waits, or nil for an ordinary ship. A heavy ship keeps what it carries. Between ordinary ships
 // everything comes along, as it always has.

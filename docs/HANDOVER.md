@@ -55,7 +55,7 @@ The [next ten builds](plans/next-ten.md) come first. This older list says how it
 1. (Done) [The economy simulator](plans/simulator.md). Run it again whenever a [ledger](plans/ledger.md) price changes.
 2. (Done) Solo on [the server's rules](plans/one-engine.md), so that each rule is written once.
 3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
-4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. [Cruisers](plans/next-ten.md#5-cruisers) are built too. Jack still has to try their steering on a phone, and capital ships wait for the late game.
+4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. [Cruisers](plans/next-ten.md#5-cruisers) are built too. Jack tried the steering on a phone ("heavy in a good way"). Capital ships wait for the late game.
 5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
 
 These wait for nothing and can be done at any time:

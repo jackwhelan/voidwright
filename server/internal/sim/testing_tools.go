@@ -198,6 +198,11 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
 	}
+	if own = p.Flown(); catalog.Hulls[chassis].Hangar > 0 && own.Carries == 0 { // they came in another cruiser
+		if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil }); i >= 0 {
+			own.Carries = p.Ships[i].ID
+		}
+	}
 	w.restoreShipLocked(ps)
 	return nil
 }
