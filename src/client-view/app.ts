@@ -1612,7 +1612,7 @@ export class VoidwrightApp {
           next = { kind: 'wake', to: nestHere };
         }
       }
-    } else if (fortHere && (fortHere.state !== 'quiet' || (!here && !raid))) {
+    } else if (fortHere && (fortHere.state !== 'quiet' || (!here && !raidHere))) {
       const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
