@@ -151,6 +151,7 @@ export class PlanetScreen {
   private selected = -1;
   private route: number[] = [];
   private walkLevel = 0;
+  private walkAir = -1; // what they had to breathe before the last step underground, or -1 for a drive
   private expected = -1; // the hex the rover was told to go to
   private confirmRecall = false;
   private pack: PackDraft | null = null; // while a crew is being packed
@@ -343,14 +344,20 @@ export class PlanetScreen {
       const u = e.under;
       // Anything that hunts them, or another level, is worth a look first.
       if (u.hex !== this.expected || u.level !== this.walkLevel) {
-        if (u.level !== this.walkLevel) this.route = [];
+        // Air that is gone without a step means that something in the dark stopped them.
+        if (u.level !== this.walkLevel || u.air !== this.walkAir) this.route = [];
         return;
       }
       if (u.creatures.some((h) => hexDistance(h, u.hex, u.width, false) <= 2)) this.route = [];
       else {
         this.expected = this.route.shift()!;
+        this.walkAir = u.air;
         this.dispatch({ type: 'MOVE_CREW', hex: this.expected });
       }
+      return;
+    }
+    if (this.walkAir >= 0) { // they ran out of air on the way, and are back in daylight
+      this.route = [];
       return;
     }
     if (e.hex !== this.expected) return;
@@ -376,6 +383,7 @@ export class PlanetScreen {
     const first = way.path.shift()!;
     this.route = way.path;
     this.walkLevel = u.level;
+    this.walkAir = u.air;
     this.expected = first;
     if (e) this.dispatch({ type: 'MOVE_CREW', hex: first });
   }
@@ -511,6 +519,7 @@ export class PlanetScreen {
         const plan = v && e && to !== undefined ? this.plan(v, e.hex, to) : null;
         if (!plan || !e) break;
         this.route = [...plan.path];
+        this.walkAir = -1;
         this.expected = e.hex;
         this.selected = -1;
         this.drive(e);

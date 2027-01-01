@@ -18,6 +18,22 @@ describe('driving over a planet', () => {
     expect(drive(0)).toEqual([]);
     expect(sent).toHaveLength(2); // the game still gets to say why
   });
+
+  it('ends a walk underground that was stopped, or that ended for want of air', () => {
+    const sent: unknown[] = [];
+    const walk = (hex: number, air: number, under = true) => {
+      const screen = Object.assign(Object.create(PlanetScreen.prototype), {
+        planetId: 'p', route: [3, 4], expected: 2, walkLevel: 0, walkAir: 10, getSnapshot: () => ({}), dispatch: (c: unknown) => sent.push(c),
+      });
+      screen.drive({ planetId: 'p', hex: 60, power: 50, maxHull: 5, under: under ? { hex, air, level: 0, width: 13, creatures: [] } : undefined });
+      return screen.route;
+    };
+    expect(walk(1, 10)).toEqual([3, 4]); // the step is still on its way
+    expect(walk(2, 9)).toEqual([4]);
+    expect(walk(1, 4)).toEqual([]); // a creature nobody had seen was in the way
+    expect(walk(60, 0, false)).toEqual([]);
+    expect(sent).toHaveLength(1);
+  });
 });
 
 describe('a grand project', () => {
