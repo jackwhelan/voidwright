@@ -4,7 +4,7 @@ There are two ways to trade: with the **exchange**, which is run by the game, an
 
 ## The exchange
 
-Dock at any station with a market and open the **Market** tab.
+Dock at any station with a market and open **Trade**. Goods in your hold come first, then those stored here, then the rest.
 
 - It buys Core ores at **40%** of the market price, and everything else at **50%**. It does not buy things that pilots [make](crafting.md).
 - It sells only Ferrite, Silicate, Carbon and Deuterium, at **double** the market price.
@@ -12,7 +12,7 @@ Dock at any station with a market and open the **Market** tab.
 - Prices drift back to normal within a few minutes.
 - Prices stay between 65% and 175% of the base price.
 
-**Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident.
+**Sell everything**, at the top, sells everything except relics, research data and things you made, so you can't lose those by accident.
 
 Each good is one line. Tap it to open it, pick **Sell**, **Buy**, **Store** or **Load**, set how many with the slider or type a number, then press the button below. If you have some in your hold and some in your warehouse, the hold is sold first.
 
@@ -28,7 +28,7 @@ The exchange buys up to **24,000 cr** of goods from you, then stops. The allowan
 | Shrank by more than 5% | Goes up by 10% of the normal amount |
 | Anything between | Stays the same |
 
-It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). The **Market** tab shows today's amounts. When the allowance is low, selling to other players matters more.
+It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). **How selling works**, at the bottom of the Market, shows today's amounts. When the allowance is low, selling to other players matters more.
 
 ### Where to sell
 
@@ -63,7 +63,7 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 
 ## Player orders (multiplayer)
 
-In the **Orders** tab, choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
+At a station, open **Trade**, then **Other pilots' orders**, then **Place an order**. Choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
 
 - It trades at once with the best matching orders, always at the price of the order that was already waiting.
 - It never trades with your own orders. If yours is next in line, cancel it first or trade less.
@@ -80,6 +80,6 @@ In the **Orders** tab, choose buy or sell, a price for each unit and a quantity.
 
 **Example.** The exchange pays about 42 cr for Helion-3 in the Core. If another player buys at 60 cr, you keep about 58 cr after the sale fee.
 
-The tab also shows average prices over the last 7 days.
+**Prices of the last 7 days** shows averages.
 
-To give credits to another pilot, dock in the same system and use **Send Credits** at the bottom of the tab.
+To give credits to another pilot, dock in the same system and use **Send credits to a pilot** at the bottom of Orders.

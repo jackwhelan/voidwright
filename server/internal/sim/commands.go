@@ -223,7 +223,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -418,6 +418,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		if ps.Player.ManualThrust = (catalog.ManualThrust{X: c.X, Y: c.Y}); isHeavy(&ps.Player) {
 			ps.Player.ManualThrust = catalog.ManualThrust{}
 			setHelm(&ps.Player, c.X, c.Y)
+		}
+	case "ATTACK_STRONGHOLD":
+		if err := w.attackStrongholdLocked(ps); err != nil {
+			return err
 		}
 	case "WAKE_NEST":
 		if err := w.wakeNestLocked(ps); err != nil {
@@ -873,6 +877,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
+	w.scanForStrongholdsLocked(ps, cur, rangeLY)
 	w.deepPingLocked(ps, cur, rangeLY)
 }
 

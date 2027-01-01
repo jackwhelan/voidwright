@@ -5,9 +5,9 @@ import { payBetween } from '../sim-core/hauls';
 import { RULES } from '../sim-core/rules';
 import type { ContractItem, HaulJob, HaulRecord, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
-import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
-import { icon } from './icons';
+import { amountChooserHtml, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { nameMenuActions, nameMenuButton } from './mp-ui';
+import { foldHtml, openRowHtml } from './open-row';
 
 // Jobs to move goods: the pilot's own, those of NPC colonies, and those between players.
 
@@ -127,68 +127,101 @@ function routeHtml(snap: SimStateSnapshot, h: Haul): string {
   const trips = Math.max(1, Math.ceil(volume / Math.max(1, snap.stats.cargoCapacity) - 1e-9));
   const hazard = Math.max(a.hazardLevel, b.hazardLevel);
   const fits = snap.stats.hazardRating >= hazard;
-  return `<div class="vw-haul-route vw-mono-dim"><div>Pick up in ${escapeHtml(a.name)}, ${a.id === star.id ? 'here' : `${ly(star, a)} LY from here`}</div>
-    <div>Bring to ${escapeHtml(b.name)}, ${ly(a, b)} LY further</div>
-    <div>${Math.ceil(volume)} m³ · ${trips === 1 ? 'one trip' : `${trips} trips`} with this ship · hazard ${hazard}${fits ? '' : ' <span class="text-danger">too much for this ship</span>'}</div></div>`;
+  return `<div class="vw-haul-route vw-mono-dim"><div>Pick up in ${escapeHtml(a.name)}, ${a.id === star.id ? 'here' : `${ly(star, a)} light years from here`}</div>
+    <div>Bring to ${escapeHtml(b.name)}, ${ly(a, b)} light years further</div>
+    <div>${Math.ceil(volume)} m³, ${trips === 1 ? 'one trip' : `${trips} trips`} with this ship. Hazard ${hazard}${fits ? '' : ' <span class="text-danger">too much for this ship</span>'}</div></div>`;
 }
 
-function row(key: string, open: string | null, rid: ResourceId, title: string, side: string, details: () => string): string {
-  const isOpen = open === key;
-  return `<div class="vw-market-card">
-      <button type="button" class="vw-market-row" data-haul-open="${escapeHtml(key)}" aria-expanded="${isOpen}">
-        <span class="vw-with-ico">${icon(rid)}<strong>${title}</strong></span>
-        <span class="vw-mono-dim" style="white-space:nowrap;text-align:right">${side}</span>
-        <span class="vw-market-arrow" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
-      </button>
-      ${isOpen ? `<div class="vw-amount">${details()}</div>` : ''}
-    </div>`;
-}
+/** A heading with what is under it. */
+export const jobGroup = (title: string, end: string, rows: string, testid = ''): string =>
+  `<div class="vw-group" ${testid && `data-testid="${testid}"`}><div class="vw-group-head"><h3>${title}</h3>${end ? `<small>${end}</small>` : ''}</div>${rows}</div>`;
+
+/** A job in one line. */
+export const jobRow = (key: string, open: string | null, icon: string, title: string, sub: string, end: string, details: () => string): string =>
+  openRowHtml({ icon, title, sub, end, attrs: `data-haul-open="${escapeHtml(key)}"`, open: open === key }, details);
 
 const titleOf = (h: Haul, to: string) => `${h.quantity.toLocaleString()} ${escapeHtml(RESOURCES[h.resourceId].name)} to ${escapeHtml(to)}`;
 
+/** Where a job goes, seen from here. */
+function awayText(snap: SimStateSnapshot, h: Haul): string {
+  const to = starById(snap.knownStars, h.to);
+  if (!to) return '';
+  if (to.id === snap.currentSystemId) return `To ${escapeHtml(to.name)}, where you are`;
+  const { star } = snap.activeSystem;
+  return `To ${escapeHtml(to.name)}, ${Math.hypot(to.x - star.x, to.y - star.y).toFixed(0)} light years`;
+}
+
 function ownRow(snap: SimStateSnapshot, st: HaulUiState, h: Haul): string {
   const step = nextStep(snap, h);
-  const side = `${cr(h.pay)}<br>${h.dueAtMs ? `${timeLeft(h.dueAtMs)} left` : ''}`;
-  return row(h.id, st.open, h.resourceId, titleOf(h, h.needsDock ? nameOf(snap, h.to) : h.target), side, () => `
-      <div class="vw-mono-dim">For ${escapeHtml(h.by)} · ${h.loaded} loaded · ${h.delivered} delivered</div>
+  const sub = step.what === 'stuck' ? 'Needs your attention' : escapeHtml(step.what === 'go' ? `Next: fly to ${nameOf(snap, step.to)}` : `Next: ${stepLabel(snap, step).toLowerCase()} here`);
+  return jobRow(h.id, st.open, h.resourceId, titleOf(h, h.needsDock ? nameOf(snap, h.to) : h.target), sub, `<b>${cr(h.pay)}</b>${h.dueAtMs ? `<br>${timeLeft(h.dueAtMs)} left` : ''}`, () => `
+      <div class="vw-mono-dim">For ${escapeHtml(h.by)}. ${h.loaded} loaded, ${h.delivered} delivered.</div>
       ${routeHtml(snap, h)}
-      ${step.what === 'stuck' ? `<div class="vw-mono-dim">${step.why}</div>` : `<button type="button" class="vw-btn vw-btn-accent vw-amount-go" data-haul-step="${escapeHtml(h.id)}">${escapeHtml(stepLabel(snap, step))}</button>`}
-      <button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-haul-drop="${escapeHtml(h.id)}">Give up</button>
+      ${step.what === 'stuck' ? `<div class="vw-mono-dim">${step.why}</div>` : `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-haul-step="${escapeHtml(h.id)}">${escapeHtml(stepLabel(snap, step))}</button>`}
+      <button type="button" class="vw-btn vw-btn-ghost" data-haul-drop="${escapeHtml(h.id)}">Give up</button>
       <div class="vw-mono-dim">${
         h.loaded === 0 ? 'Giving up now costs nothing.' : h.loaded > h.delivered ? 'Giving up counts against your record, unless you are at the pick-up and put everything back.' : 'If you give up now, you are paid for what you delivered.'
       }</div>`);
 }
 
-/** The jobs of a pilot, wherever they were taken, and what others see of them. */
-function ownHtml(snap: SimStateSnapshot, st: HaulUiState): string {
-  const view = snap.hauls!;
+/** The jobs of a pilot, wherever they were taken. `more` holds rows of other kinds. */
+function ownHtml(snap: SimStateSnapshot, st: HaulUiState, more: string): string {
   const jobs = ownHauls(snap);
-  const { provenJobs, provenShare, atOnce } = RULES.haul;
-  const proven = view.proven
-    ? `You are a proven hauler: you can have ${view.atOnce} jobs at once.`
-    : `Deliver ${provenJobs} jobs and keep ${Math.round(provenShare * 100)}% of all you take, and you can have ${atOnce} at once.`;
-  return `<div class="vw-card"><div class="vw-card-title">Your Hauls</div>
-    <div class="vw-market-cards" data-testid="own-hauls">${jobs.map((h) => ownRow(snap, st, h)).join('')}</div>
-    <p class="vw-muted-note">Your record: ${recordText(view.record)}. ${proven}</p></div>`;
+  if (jobs.length === 0 && !more) return '<div data-testid="own-hauls"></div>';
+  return jobGroup('Your jobs', `${jobs.length} of ${snap.hauls!.atOnce} hauls`, `<div class="vw-rows" data-testid="own-hauls">${jobs.map((h) => ownRow(snap, st, h)).join('')}</div>${more}`);
 }
+
+/** How hauling works for this pilot, and what others see of them. */
+function recordHtml(snap: SimStateSnapshot): string {
+  const view = snap.hauls!;
+  const { provenJobs, provenShare, atOnce } = RULES.haul;
+  return foldHtml(
+    'how-hauls',
+    'Your record as a hauler',
+    `<ul><li>Your record: ${recordText(view.record)}.</li><li>${
+      view.proven
+        ? `You are a proven hauler, so you can have ${view.atOnce} jobs at once.`
+        : `Deliver ${provenJobs} jobs and keep ${Math.round(provenShare * 100)}% of all you take, and you can have ${atOnce} at once.`
+    }</li><li>Each station has other jobs, and new ones every day.</li></ul>`,
+    { end: view.proven ? 'Proven' : '' },
+  );
+}
+
+/** How much more colonies can pay this pilot today. */
+const colonyBudget = (snap: SimStateSnapshot) => Math.max(0, Math.min(NPC_TRADE.creditsPerDay - snap.npcTradePaid, snap.exchangeAllowance));
 
 function offersHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   const view = snap.hauls!;
-  const left = Math.max(0, Math.min(NPC_TRADE.creditsPerDay - snap.npcTradePaid, snap.exchangeAllowance));
+  const left = colonyBudget(snap);
   const full = ownHauls(snap).length >= view.atOnce;
   const barred = view.barredUntilMs ? `You did not finish a job, so colonies give you none for another ${timeLeft(view.barredUntilMs)}.` : '';
   const rows = view.offers.map(fromJob).map((h) =>
-    row(h.id, st.open, h.resourceId, titleOf(h, h.target), cr(h.pay), () => {
+    jobRow(h.id, st.open, h.resourceId, titleOf(h, h.target), awayText(snap, h), `<b>${cr(h.pay)}</b>`, () => {
       const why = barred || (full ? 'Finish the job you have first.' : h.pay > left ? 'Colonies cannot pay you that much more today.' : '');
       return `${routeHtml(snap, h)}
-        ${why ? `<div class="vw-mono-dim">${why}</div>` : `<button type="button" class="vw-btn vw-btn-accent vw-amount-go" data-haul-take="${escapeHtml(h.id)}">Take the job for ${cr(h.pay)}</button>`}`;
+        <button type="button" class="vw-btn vw-btn-primary vw-btn-big" ${why ? 'disabled' : `data-haul-take="${escapeHtml(h.id)}"`}>Take the job for ${cr(h.pay)}</button>
+        ${why ? `<div class="vw-mono-dim">${why}</div>` : ''}`;
     }),
   );
-  return `<div class="vw-card"><div class="vw-card-title">Jobs from Colonies</div>
-    <div class="vw-market-cards" data-testid="haul-offers">${rows.join('')}</div>
-    <p class="vw-muted-note">${
-      rows.length === 0 ? 'No jobs left here today. Look at another station, or chart more systems with colonies.' : barred || `New jobs every day, others at each station. Colonies can pay you ${cr(left)} more today, for jobs and supplies together.`
-    }</p></div>`;
+  return jobGroup(
+    'Jobs from here',
+    rows.length > 0 && !barred ? `Colonies pay up to ${cr(left)} more today` : '',
+    `<div class="vw-rows" data-testid="haul-offers">${rows.join('')}</div>${rows.length === 0 || barred ? `<p class="vw-muted-note">${barred || 'None left here today. Look at another station, or chart more systems with colonies.'}</p>` : ''}`,
+  );
+}
+
+/** The best that is on offer, in one line. */
+export function haulStatus(snap: SimStateSnapshot): { text: string; count: number; own: boolean } | null {
+  if (!snap.hauls) return null;
+  const [own] = ownHauls(snap);
+  if (own) {
+    const step = nextStep(snap, own);
+    return { text: step.what === 'stuck' ? 'One of your jobs needs attention' : escapeHtml(step.what === 'go' ? `Your job goes on in ${nameOf(snap, step.to)}` : `${stepLabel(snap, step)} ${RESOURCES[own.resourceId].name} here`), count: 0, own: true };
+  }
+  const { offers } = snap.hauls;
+  if (offers.length === 0) return null;
+  const best = offers.reduce((a, b) => (b.rewardCredits > a.rewardCredits ? b : a));
+  return { text: `Pays up to ${cr(best.rewardCredits)}`, count: offers.length, own: false };
 }
 
 /** Reporting the callsign of a pilot, or blocking them. */
@@ -203,15 +236,15 @@ function pilotJobsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: stri
   const open = moves(snap).filter((c) => c.status === 'open' && c.issuerId !== me).map(fromContract).sort((a, b) => b.pay / trips(b) - a.pay / trips(a));
   const full = ownHauls(snap).length >= view.atOnce;
   const rows = open.slice(0, MOST_LISTED).map((h) =>
-    row(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), cr(h.pay), () => {
+    jobRow(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), `From ${escapeHtml(h.by)}`, `<b>${cr(h.pay)}</b>`, () => {
       const why = h.provenOnly && !view.proven ? 'Only for proven haulers.' : full ? 'Finish the job you have first.' : '';
       return `<div class="vw-chat-line"><span class="vw-mono-dim">Posted by ${escapeHtml(h.by)}</span>${pilotMenu(snap, h.issuerId!, h.by, nameMenuId)}</div>${routeHtml(snap, h)}
-        ${why ? `<div class="vw-mono-dim">${why}</div>` : `<button type="button" class="vw-btn vw-btn-accent vw-amount-go" data-haul-accept="${escapeHtml(h.id)}">Take the job for ${cr(h.pay)}</button>`}`;
+        <button type="button" class="vw-btn vw-btn-primary vw-btn-big" ${why ? 'disabled' : `data-haul-accept="${escapeHtml(h.id)}"`}>Take the job for ${cr(h.pay)}</button>
+        ${why ? `<div class="vw-mono-dim">${why}</div>` : ''}`;
     }),
   );
-  return `<div class="vw-card"><div class="vw-card-title">Jobs from Pilots</div>
-    <div class="vw-market-cards" data-testid="pilot-hauls">${rows.join('')}</div>
-    <p class="vw-muted-note">${rows.length === 0 ? 'No pilot needs goods moved right now.' : open.length > rows.length ? `The best paid ${rows.length} of ${open.length}.` : 'Goods wait in a warehouse, so dock to load and to deliver them.'}</p></div>`;
+  const note = rows.length === 0 ? 'No pilot needs goods moved right now.' : open.length > rows.length ? `The best paid ${rows.length} of ${open.length}.` : '';
+  return jobGroup('Goods to move for pilots', '', `<div class="vw-rows" data-testid="pilot-hauls">${rows.join('')}</div>${note && `<p class="vw-muted-note">${note}</p>`}`);
 }
 
 /** The systems between which a player's goods can move: those with a station open to all. */
@@ -278,7 +311,6 @@ export function postChoice(snap: SimStateSnapshot, st: HaulUiState): AmountChoic
 }
 
 function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
-  const isOpen = st.post.open === 'post';
   const form = () => {
     const { goods, chosen, targets, target } = postForm(snap, st);
     if (!chosen) return '<p class="vw-muted-note">Store goods in a warehouse first. Then others can bring them somewhere else for you.</p>';
@@ -298,28 +330,34 @@ function postHtml(snap: SimStateSnapshot, st: HaulUiState): string {
   };
   const mine = moves(snap).filter((c) => c.issuerId === snap.multiplayer!.playerId).map((c) => {
     const h = fromContract(c);
-    return row(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), c.status === 'open' ? 'Waiting' : `${h.delivered}/${h.quantity}`, () => `
-      <div class="vw-mono-dim">From ${escapeHtml(nameOf(snap, h.from))} · ${cr(h.pay)}${h.provenOnly ? ' · proven haulers only' : ''}</div>
+    return jobRow(h.id, st.open, h.resourceId, titleOf(h, nameOf(snap, h.to)), c.status === 'open' ? 'Waiting for a pilot' : `${h.delivered} of ${h.quantity} delivered`, `<b>${cr(h.pay)}</b>`, () => `
+      <div class="vw-mono-dim">From ${escapeHtml(nameOf(snap, h.from))}${h.provenOnly ? ', for proven haulers only' : ''}.</div>
       <div class="vw-mono-dim">${
         c.status === 'open' ? 'Nobody has taken it yet.' : `Taken by ${escapeHtml(c.assigneeCallsign ?? '')}, who ${c.assigneeRecord && c.assigneeRecord.done + c.assigneeRecord.missed > 0 ? '' : 'has '}${recordText(c.assigneeRecord)}. ${h.loaded} loaded, ${h.delivered} delivered${h.dueAtMs ? `, ${timeLeft(h.dueAtMs)} left` : ''}.`
       }</div>
       ${h.loaded === 0 ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-haul-withdraw="${escapeHtml(h.id)}">Withdraw</button>` : ''}`);
   });
-  return `<div class="vw-card"><div class="vw-card-title">Move Goods of Yours</div>
-    <div class="vw-market-cards" data-testid="own-moves">${mine.join('')}
-      <div class="vw-market-card">
-        <button type="button" class="vw-market-row" ${amountOpener('post', st.post)}>
-          <span class="vw-with-ico"><strong>Pay a pilot to move goods</strong></span>
-          <span class="vw-market-arrow" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
-        </button>
-        ${isOpen ? form() : ''}
-      </div>
-    </div></div>`;
+  return jobGroup(
+    'Your goods to move',
+    '',
+    `<div class="vw-rows" data-testid="own-moves">${mine.join('')}${openRowHtml(
+      { icon: 'ui_hold', title: 'Pay a pilot to move goods', sub: 'From one of your warehouses to another station', attrs: 'data-amount-open="post"', open: st.post.open === 'post' },
+      form,
+    )}</div>`,
+  );
 }
 
-export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: string | null = null): string {
-  if (!snap.hauls) return ''; // from a server older than haul jobs
-  return `<div data-testid="hauls" class="vw-hauls">${ownHtml(snap, st)}${offersHtml(snap, st)}${snap.multiplayer ? pilotJobsHtml(snap, st, nameMenuId) + postHtml(snap, st) : ''}</div>`;
+/** What else belongs on the page, from the game's own board and other pilots. */
+export interface OtherJobs {
+  /** Rows among the pilot's own jobs. */
+  own: string;
+  /** Between the jobs from here and those of pilots. */
+  middle: string;
+}
+
+export function renderHaulsHtml(snap: SimStateSnapshot, st: HaulUiState, nameMenuId: string | null = null, other: OtherJobs = { own: '', middle: '' }): string {
+  if (!snap.hauls) return other.own + other.middle; // from a server older than haul jobs
+  return `<div data-testid="hauls" class="vw-rows">${ownHtml(snap, st, other.own)}${offersHtml(snap, st)}${recordHtml(snap)}${other.middle}${snap.multiplayer ? pilotJobsHtml(snap, st, nameMenuId) + postHtml(snap, st) : ''}</div>`;
 }
 
 /** What makes the panel need drawing anew. */

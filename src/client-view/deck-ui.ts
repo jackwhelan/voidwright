@@ -36,34 +36,44 @@ export function renderDeckHtml(snap: SimStateSnapshot): string {
     return `
       <div class="vw-card">
         <p class="vw-muted-note">You go where the captain goes, jumps too. Your hull is repaired for free, and nothing can harm you here. Undock to fly on by yourself.</p>
-        <button type="button" class="vw-btn vw-btn-accent" data-deck="fuel" ${p.fuel >= snap.stats.maxFuel - 1 ? 'disabled' : ''}>Fill My Tank from Theirs</button>
+        <button type="button" class="vw-btn vw-btn-accent" data-deck="fuel" ${p.fuel >= snap.stats.maxFuel - 1 ? 'disabled' : ''}>${p.fuel >= snap.stats.maxFuel - 1 ? 'Your tank is full' : 'Fill my tank from theirs'}</button>
       </div>`;
   }
   const ship = p.ships.find((s) => s.id === p.shipId);
   const small = p.ships.find((s) => s.id === ship?.carries);
   const hangar = `
-    <div class="vw-section-label">HANGAR</div>
+    <div class="vw-section-label">Hangar</div>
     ${
       small
         ? `<p class="vw-muted-note">Launch, and the ${escapeHtml(HULLS[p.hullId].name)} waits here with nobody aboard, where nothing harms it. Fly back to board it again.</p>
            <button type="button" class="vw-btn vw-btn-accent" data-deck="launch" data-ship="${small.id}">Launch the ${escapeHtml(HULLS[small.chassis]?.name ?? 'Ship')}</button>`
-        : '<p class="vw-muted-note">Empty. Dock at a shipyard, open its Shipyard tab and press <strong>Put in Hangar</strong> on a small ship. One you fly here in comes aboard by itself.</p>'
+        : '<p class="vw-muted-note">Empty. Dock at a shipyard, open <strong>Ship</strong>, then <strong>Change or buy a ship</strong>, tap a small ship and put it in the hangar. One you fly here in comes aboard by itself.</p>'
     }`;
   if (!snap.multiplayer || !docksOf(p.hullId)) return `<div class="vw-card">${hangar}</div>`;
   const mine = aboardId(snap.multiplayer.playerId);
   const rows = others(snap).map((o) => {
     const invited = p.invited?.includes(o.playerId);
     return `<div class="vw-list-row"><div>${escapeHtml(o.callsign)}<div class="vw-mono-dim">${o.dockedStationId === mine ? 'Aboard' : invited ? 'Invited' : 'In this system'}</div></div>
-      <button type="button" class="vw-btn vw-btn-xs" data-deck="invite" data-pilot="${escapeHtml(o.playerId)}" data-on="${invited ? '' : '1'}">${invited ? 'Take Off List' : 'Invite'}</button></div>`;
+      <button type="button" class="vw-btn vw-btn-ghost" data-deck="invite" data-pilot="${escapeHtml(o.playerId)}" data-on="${invited ? '' : '1'}">${invited ? 'Uninvite' : 'Invite'}</button></div>`;
   });
   return `
     <div class="vw-card">
-      <div class="vw-section-label">GUESTS (${others(snap).filter((o) => o.dockedStationId === mine).length} OF ${docksOf(p.hullId)})</div>
+      <div class="vw-section-label">Guests (${others(snap).filter((o) => o.dockedStationId === mine).length} of ${docksOf(p.hullId)})</div>
       <p class="vw-muted-note">Guests jump along, can use your workshop, and may fill their tank down to a quarter of yours.</p>
       <label class="vw-mono-dim"><input type="checkbox" data-deck="open" ${p.openDocks ? 'checked' : ''} /> Anyone may dock</label>
       ${rows.join('') || '<p class="vw-muted-note">No other pilots in this system.</p>'}
       ${hangar}
     </div>`;
+}
+
+/** Who and what is aboard, in one line. */
+export function deckStatus(snap: SimStateSnapshot): string {
+  const p = snap.player;
+  if (isAboard(p)) return 'You are a guest. Fill your tank here';
+  const small = p.ships.find((s) => s.id === p.ships.find((x) => x.id === p.shipId)?.carries);
+  const inside = small ? `Your ${escapeHtml(HULLS[small.chassis]?.name ?? 'ship')} is in the hangar` : 'The hangar is empty';
+  if (!snap.multiplayer || !docksOf(p.hullId)) return inside;
+  return `${others(snap).filter((o) => o.dockedStationId === aboardId(snap.multiplayer!.playerId)).length} of ${docksOf(p.hullId)} guests. ${inside}`;
 }
 
 export function bindDeckEvents(root: HTMLElement, dispatch: (cmd: SimCommand) => void): void {

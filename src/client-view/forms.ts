@@ -40,14 +40,14 @@ export function keepInputs(el: HTMLElement): () => void {
   };
 }
 
-/** The slider under the player's finger. */
+/** The slider or button under the player's finger. */
 let sliding: Element | null = null;
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', (e) => (sliding = (e.target as Element | null)?.closest?.('input[type="range"]') ?? null), true);
+  window.addEventListener('pointerdown', (e) => (sliding = (e.target as Element | null)?.closest?.('input[type="range"], button, summary') ?? null), true);
   for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, () => (sliding = null));
 }
 
-/** Whether a list in this panel is open or a slider is held. Drawing the panel anew would take it from under the player's finger. */
+/** Whether a list in this panel is open, or a slider or button is held. Drawing the panel anew would take it from under the player's finger. */
 export function isPicking(el: HTMLElement): boolean {
   if (sliding && el.contains(sliding)) return true;
   try {
@@ -68,6 +68,13 @@ export function keepFocus(el: HTMLElement): () => void {
   return () => el.querySelector<HTMLElement>(`button${selector}`)?.focus({ preventScroll: true });
 }
 
+/** Remembers which folded parts are open before a panel is drawn anew. Each needs its own `data-fold`. */
+export function keepFolds(el: HTMLElement): () => void {
+  const folds = () => Array.from(el.querySelectorAll<HTMLDetailsElement>('details[data-fold]'));
+  const was = new Map(folds().map((d) => [d.dataset.fold, d.open]));
+  return () => folds().forEach((d) => (d.open = was.get(d.dataset.fold) ?? d.open));
+}
+
 /** Why a player cannot write to others or name things yet, or null. */
 export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 'rules' | null {
   return mp?.guest ? 'guest' : mp?.mustAccept ? 'rules' : null;
@@ -75,5 +82,5 @@ export function whyNoWriting(mp: MultiplayerSnapshotExt | undefined): 'guest' | 
 
 /** Said where a name would be typed. */
 export function plainNameNote(mp: MultiplayerSnapshotExt | undefined, what: string): string {
-  return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, press Comms and accept the rules.'}`;
+  return `${what} ${whyNoWriting(mp) === 'guest' ? 'To choose your own, set a password in settings.' : 'To choose your own, open Chat and accept the rules.'}`;
 }

@@ -4,7 +4,7 @@
 
 Get paid to carry goods that belong to someone else. You need no credits to start, only room in your hold. Colonies run by the game have jobs from your first day, also when you play offline. Online, other pilots have jobs too, and you can pay them to move goods of yours.
 
-All of it is on the **Contracts** tab of any station. Tap a job to see its route, how many trips your ship needs, and the hazard on the way.
+All of it is under **Jobs** at any station. Tap a job to see its route, how many trips your ship needs, and the hazard on the way.
 
 ## Jobs from colonies
 
@@ -46,7 +46,7 @@ You are a **proven hauler** once you have delivered 5 jobs and at least 90% of a
 ## Pay someone to move your goods (multiplayer)
 
 1. [Store](trading.md#warehouses) the goods in a warehouse.
-2. On the **Contracts** tab, tap **Pay a pilot to move goods**.
+2. Under **Jobs**, tap **Pay a pilot to move goods**.
 3. Pick the goods, where they should go, how many, and what you pay. Leave the pay empty for the usual amount.
 4. Press **Post job**.
 

@@ -1,3 +1,4 @@
+import { renderAccountHtml } from '../src/client-view/account-ui';
 import { describe, expect, it } from 'vitest';
 import {
   bestTake,
@@ -7,11 +8,13 @@ import {
   renderFleetCommissionCardHtml,
   scrapSummary,
 } from '../src/client-view/empire-ui';
-import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { renderSettingsHtml } from '../src/client-view/settings-ui';
 import { raidText, raidToShow } from '../src/client-view/raids-ui';
+import { partsOf, partsStanding, strongholdText } from '../src/client-view/strongholds-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
-import type { GridTileType, MarketOrder, ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
+import type { DroneEntity, GridTileType, MarketOrder, ModularStructure, SimStateSnapshot, Stronghold } from '../src/sim-core/types';
 
 const station = (id: string, name: string, grid: Record<string, GridTileType>): ModularStructure => ({
   id, name, systemId: 'core-0', x: 0, y: 0, grid, storage: {}, shield: 200, turretCooldown: 0, ...validateModularGrid(grid, ['fleet_ai']),
@@ -42,7 +45,7 @@ describe('drone raids', () => {
     const damaged = { ...op, raided: { slower: 50, repairSec: 86400 } };
     const snap = view({ nextMin: 720, awayMin: 2880, reports: [report, report], holdings: { 'outpost-1': { points: 3, need: 8, credits: 500, parts: 4, boughtParts: 1 } } }, { outposts: [damaged] });
     snap.player = { ...snap.player, credits: 500 };
-    const html = renderEmpireBodyHtml(snap, st);
+    const html = renderEmpireBodyHtml(snap, { ...st, tab: 'raids' });
     expect(html).not.toContain('<b>Rock');
     expect(html).toContain('Lost 50 Ferrite Ore');
     expect(html).toContain('about 12 hours of play');
@@ -50,7 +53,27 @@ describe('drone raids', () => {
     expect(html.split('data-emp-mend').length).toBe(2);
     expect(html).toContain('Repair now (500 cr and 3 parts of yours)');
     expect(html).not.toMatch(/data-emp-mend="outpost-1" disabled/);
-    expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts' })).toContain('5 more keeps it safe');
+    expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts', colony: { ...st.colony, open: 'outpost-1' } })).toContain('5 more keeps it safe');
+  });
+
+  it('tells where the raids come from, and how long there are none', () => {
+    const fort = { id: 'stronghold-1-0', name: '<b>Keep</b>', level: 1, mapX: 0, mapY: 0, radiusLY: 120, clues: 1, x: 0, y: 0, state: 'quiet', secLeft: 0, phase: 0, left: 0, hull: 1, helpers: 0, damageDone: 0, damageNeed: 3000 } as Stronghold;
+    const clue = renderEmpireBodyHtml(view({ nextMin: 720 }, { strongholds: [fort] }), { ...st, tab: 'raids' });
+    expect(clue).toContain('clue 1 of 3');
+    expect(clue).not.toContain('Show it on the map');
+    const found = renderEmpireBodyHtml(view({ nextMin: 720, peaceHours: 100 }, { strongholds: [{ ...fort, radiusLY: 0, clues: 3, systemId: start.currentSystemId }] }), { ...st, tab: 'raids' });
+    expect(found).toContain('Show it on the map');
+    expect(found).toContain('No drone raids for 4 days');
+    expect(found).not.toContain('Next drone raid');
+
+    expect(strongholdText(fort, true)).toContain('bring 4 well-armed pilots, or a cruiser');
+    const fight = { ...fort, state: 'fight', phase: 1, left: 3, hull: 0.813 } as Stronghold;
+    expect(strongholdText(fight, true)).toBe('Destroy the 3 pylons · 82% left. Do your part to earn a share.');
+    expect(strongholdText({ ...fight, phase: 2, left: 1, damageDone: 3000 }, true)).toBe('Destroy the last hangar · 82% left. Your share is secured if it falls.');
+    expect(strongholdText({ ...fight, phase: 3 }, false)).toContain('is under attack');
+    const pylon = { variant: 'hive_pylon', ...partsOf(fort)[1] } as unknown as DroneEntity;
+    expect(partsStanding(fight, [pylon])).toEqual([false, true, false, false, false, false]);
+    expect(partsStanding(fort, [])).toEqual(Array(6).fill(true));
   });
 
   it('says nothing about raids to a player without anything outside the Core', () => {
@@ -108,11 +131,11 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     // Locked before fleet_ai research
     const lockedSnap = { ...snap, player: { ...snap.player, dockedStationId: 'station-cradle-exchange' } };
     const lockedHtml = renderFleetCommissionCardHtml(lockedSnap, st, { showEmpireShortcuts: true });
-    expect(lockedHtml).toContain('AI Auto-Miner');
-    expect(lockedHtml).toContain('AI Freighter Hauler');
-    expect(lockedHtml).toContain('AI Patrol Escort');
+    expect(lockedHtml).toContain('Miner');
+    expect(lockedHtml).toContain('Hauler');
+    expect(lockedHtml).toContain('Escort');
     expect(lockedHtml).toContain('Research Autonomous Fleet Cores first.');
-    expect(lockedHtml).toContain('Open Research Lab');
+    expect(lockedHtml).toContain('Open research');
     expect(lockedHtml).toMatch(/data-fleet-commission="1"\s+disabled/);
 
     // Unlocked + docked at player-built 5x5 shipyard -> enabled
@@ -124,7 +147,7 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     };
     const readyHtml = renderFleetCommissionCardHtml(readySnap, st, { showEmpireShortcuts: true });
     expect(readyHtml).not.toContain('Research Autonomous Fleet Cores first.');
-    expect(readyHtml).not.toContain('Dock at Shipyard');
+    expect(readyHtml).not.toContain('Dock at a station');
     expect(readyHtml).toMatch(/data-fleet-commission="1"\s*>/);
   });
 
@@ -134,18 +157,19 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
     const st = createInitialEmpireState('core-0');
     const frontierSnap = {
       ...base,
+      unlockedResearch: ['fleet_ai' as const],
       currentSystemId: frontierStar.id,
       chartedSystemIds: new Set(['core-0', frontierStar.id]),
       activeSystem: { ...base.activeSystem, star: frontierStar },
     };
     const html = renderFleetCommissionCardHtml(frontierSnap, st);
-    expect(html).toContain(`<option value="${frontierStar.id}" selected>Target: ${frontierStar.name}</option>`);
+    expect(html).toContain(`<option value="${frontierStar.id}" selected>${frontierStar.name}</option>`);
 
     // When explicitly customized, honors chosen target
     st.fleetTargetCustomized = true;
     st.fleetTargetId = 'core-0';
     const customHtml = renderFleetCommissionCardHtml(frontierSnap, st);
-    expect(customHtml).toContain(`<option value="core-0" selected>Target: Cradle Prime</option>`);
+    expect(customHtml).toContain(`<option value="core-0" selected>Cradle Prime</option>`);
   });
 });
 
@@ -159,14 +183,14 @@ describe('recalling and scrapping an AI ship', () => {
     };
     const snap = { ...base, player: { ...base.player, cargo: hold }, fleetShips: [ship] } as unknown as SimStateSnapshot;
     const html = (scrapShipId: string | null = null, jobShipId: string | null = null) =>
-      renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), tab: 'fleet', scrapShipId, jobShipId });
+      renderEmpireBodyHtml(snap, { ...createInitialEmpireState(), tab: 'fleet', open: 'ship:ship-1', scrapShipId, jobShipId });
     return { snap, ship: snap.fleetShips[0], html };
   };
 
   it('offers a recall first, and scrapping only where the ship waits', () => {
     expect(setup('mining', 'core-0', {}).html()).toContain('data-emp-recall="ship-1"');
     expect(setup('mining', 'core-0', {}).html()).not.toContain('data-emp-scrap');
-    expect(setup('recalled', 'core-0', {}).html()).toContain('FLYING HOME');
+    expect(setup('recalled', 'core-0', {}).html()).toContain('Flying home');
     expect(setup('parked', 'core-0', {}).html()).toMatch(/data-emp-scrap="ship-1" >Scrap/);
     expect(setup('parked', 'core-1', {}).html()).toMatch(/data-emp-scrap="ship-1" disabled>Scrap/);
     expect(setup('parked', 'core-0', {}).html(null, 'ship-1')).toContain('New job for Digger');
@@ -294,8 +318,7 @@ describe('chat moderation and deleting an account', () => {
 
   it('offers a guest their data, but no password or code to change', () => {
     const settings = (guest: boolean, form: 'password' | null = null) =>
-      renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, account: { form, message: '', recoveryCode: null } },
-        { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+      renderAccountHtml({ form, message: '', recoveryCode: null }, { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
     expect(settings(true)).toContain('btn-account-export');
     expect(settings(true)).not.toContain('btn-account-password');
     expect(settings(true, 'password')).not.toContain('account-new-password');
@@ -305,8 +328,13 @@ describe('chat moderation and deleting an account', () => {
 
   it('asks an account for its password before deleting, and a guest for nothing', () => {
     const settings = (guest: boolean | null, deleteOpen: boolean) =>
-      renderMpSettingsHtml('multiplayer', 'connected', 1, 1, false, false, { ...st, deleteOpen },
-        guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+      renderSettingsHtml(
+        {
+          mode: 'multiplayer', connState: 'connected', rttMs: 1, onlineCount: 1, muted: false, canInstall: false, native: false, mustRename: false, updateUrl: null, graphics: '',
+          session: guest === null ? null : { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest },
+        },
+        { ...st, deleteOpen },
+      );
     expect(settings(null, false)).not.toContain('delete-account');
     expect(settings(false, false)).toContain('btn-mp-delete"');
     expect(settings(false, false)).not.toContain('btn-mp-delete-confirm');

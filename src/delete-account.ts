@@ -1,6 +1,6 @@
 import './styles.css';
 import { escapeHtml } from './client-view/empire-ui';
-import { DELETION_FACTS } from './client-view/mp-ui';
+import { DELETION_FACTS } from './client-view/settings-ui';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './client-view/native';
 import { deleteAccount, loadSession } from './client-view/transport';
 

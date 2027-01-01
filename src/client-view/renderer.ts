@@ -20,10 +20,14 @@ import { TOWN_LOOKS } from './art/town';
 import { flownShip, isHeavy } from '../sim-core/ships';
 import { repairShare } from './landmark-ui';
 import { raidPlace, raidSafe } from './raids-ui';
+import { ENCOUNTERS } from '../sim-core/encounters';
+import { StrongholdArt } from './art/stronghold-art';
+import { HIVE_COLOR, partsOf, partsStanding, strongholdLevel } from './strongholds-ui';
 import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, shownRelayLinks, TRAIT_INFO } from './starmap';
+import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
+import type { AsteroidNode, ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Stronghold, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -56,6 +60,7 @@ interface WarpStreak {
 /** The furthest the map zooms out: a good part of the galaxy, but never all of it. */
 /** Further out than this the map shows the shape of the galaxy: small stars, few names. */
 export const GALAXY_ZOOM = 1.2;
+const MAP_FONT = '600 12px Inter, system-ui, Roboto, sans-serif';
 /** Below this zoom only known clusters and the selected star are named. */
 const MAP_NAMES_ZOOM = 5.2;
 /** Below this zoom even cluster names would overlap. */
@@ -87,8 +92,11 @@ const JUMP_COLORS = { near: '#4cc9c0', gulf: '#e5a445', relay: '#7fa8ff' };
 const ENTER_MS = 500;
 const ARRIVE_MS = 800;
 
+/** The parts of a stronghold are in its own picture instead. */
+type FlyingVariant = Exclude<DroneVariant, `hive_${string}`>;
+
 /** Outlines, nose to the right, for a drone of radius 16. */
-const DRONE_SHAPES: Record<DroneVariant, [number, number][]> = {
+const DRONE_SHAPES: Record<FlyingVariant, [number, number][]> = {
   scout: [[14, 0], [-9, -10], [-5, 0], [-9, 10]],
   swarm: [[13, 0], [-8, -7], [-8, 7]],
   marksman: [[24, -2], [24, 2], [4, 4], [-6, 9], [-11, 5], [-11, -5], [-6, -9], [4, -4]],
@@ -117,7 +125,7 @@ function systemReach(snap: SimStateSnapshot): number {
 /** How far from a planet's centre a ship circles it: just outside its edge. */
 const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DRAW_SCALE + 28);
 
-const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name.toUpperCase()} · ${m.by}`;
+const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`;
 
 /** How far a monument in space reaches from its middle, in the units of a system. */
 const MONUMENT_HALF = 120;
@@ -146,12 +154,15 @@ export class TacticalRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   readonly art = new Art();
+  private readonly strongholds = new StrongholdArt();
   readonly effects = new Effects();
   /** The planned way to the selected system, from the current one. */
   route: readonly StarSystemDef[] = [];
   /** Relays the pilot chose to pass, which the map rings. */
   via: readonly string[] = [];
   bookmarks: ReadonlySet<string> = new Set();
+  /** How wide each name on the map is, because measuring is slow. */
+  private nameWidths = new Map<string, number>();
   private shownLinks: RelayLink[] = [];
   private shownLinksKey = '';
   private skyId = '';
@@ -549,6 +560,7 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     const sys = snap.activeSystem;
     const p = snap.player;
+    this.named = [];
 
     ctx.save();
     ctx.translate(this.width * 0.5, this.height * 0.5);
@@ -642,25 +654,25 @@ export class TacticalRenderer {
         this.art.drawProjects(ctx, pl.id, seen, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
       }
       const monuments = monumentsBySystem(snap).get(sys.star.id)?.filter((m) => m.planetId === pl.id) ?? [];
-      monuments.forEach((m, i) => this.drawLabel(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
+      monuments.forEach((m, i) => this.drawName(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
         ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
         ctx.arc(x, y, r + 7, 0, Math.PI * 2);
         ctx.stroke();
-        this.drawLabel(
+        this.drawName(
           x,
           y - r - 13 / cam.sysZoom,
-          op.tier === 'colony' ? `COLONY · ${Math.floor(op.population)}` : `OUTPOST L${op.extractorLevel}`,
+          op.tier === 'colony' ? `Colony, ${Math.floor(op.population)} people` : `Outpost, level ${op.extractorLevel}`,
           op.tier === 'colony' ? '#5bbd86' : '#e5a445',
           cam.sysZoom,
         );
       }
       const neighbour = !op && towns?.find((t) => t.name);
-      if (neighbour) this.drawLabel(x, y - r - 13 / cam.sysZoom, neighbour.name!.toUpperCase(), 'rgba(255, 213, 138, 0.8)', cam.sysZoom);
+      if (neighbour) this.drawName(x, y - r - 13 / cam.sysZoom, neighbour.name!, 'rgba(255, 213, 138, 0.8)', cam.sysZoom);
       if (selected) this.drawSelectionBrackets(x, y, r + 10, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
+      this.drawName(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
     }
 
     // Stations (Cradle Exchange)
@@ -695,7 +707,7 @@ export class TacticalRenderer {
       }
 
       if (selected) this.drawSelectionBrackets(st.x, st.y, 34, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(st.x, st.y - (this.art.works ? 42 : 24) - 10 / cam.sysZoom, st.name.toUpperCase(), '#4cc9c0', cam.sysZoom);
+      this.drawName(st.x, st.y - (this.art.works ? 42 : 36) - 10 / cam.sysZoom, st.name, '#4cc9c0', cam.sysZoom);
     }
 
     // Player & Shared Modular 5x5 Structures
@@ -723,10 +735,9 @@ export class TacticalRenderer {
       const reach = this.drawStructure(ms, sys.drones, snap.simTime, cam.sysZoom);
 
       if (selected) this.drawSelectionBrackets(ms.x, ms.y, reach + 4, '#e5a445', cam.sysZoom);
-      const tag = ms.hasJumpRelay ? `${ms.name} [RELAY]` : ms.name;
-      this.drawLabel(ms.x, ms.y - reach - 8 - 8 / cam.sysZoom, tag.toUpperCase(), ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
+      this.drawName(ms.x, ms.y - reach - 8 - 8 / cam.sysZoom, ms.name, ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
       if (ms.ownerCallsign && ms.tollCredits && ms.tollCredits > 0) {
-        this.drawLabel(ms.x, ms.y + reach + 8 + 8 / cam.sysZoom, `TOLL ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
+        this.drawName(ms.x, ms.y + reach + 8 + 8 / cam.sysZoom, `Toll ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -746,7 +757,7 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
-      this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
+      this.drawName(ship.x, ship.y + 16 / cam.sysZoom, ship.role === 'miner' ? 'Mining ship' : ship.role === 'hauler' ? 'Hauler' : 'Escort', col, cam.sysZoom);
       const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'freighter' : 'kestrel';
       if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
@@ -776,7 +787,7 @@ export class TacticalRenderer {
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
         this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '', undefined, isHeavy(peer.hullId) ? (peer.gunAngle ?? 0) : undefined);
-        this.drawLabel(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
+        this.drawName(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -806,14 +817,9 @@ export class TacticalRenderer {
       ctx.restore();
 
       if (selected) this.drawSelectionBrackets(ast.x, ast.y, ast.radius + 10, res.color, cam.sysZoom);
-      this.drawLabel(
-        ast.x,
-        ast.y + ast.radius + 15 / cam.sysZoom,
-        `${res.shortName} · ${ast.amount}`,
-        selected ? '#e6edf3' : 'rgba(180, 198, 218, 0.72)',
-        cam.sysZoom,
-      );
+      if (selected) this.nameAsteroid(ast, cam.sysZoom, true);
     }
+    for (const ast of sys.asteroids) if (ast.id !== p.selectedTargetId) this.nameAsteroid(ast, cam.sysZoom, false);
 
     // Derelict Megastructures
     for (const der of sys.derelicts) {
@@ -847,10 +853,10 @@ export class TacticalRenderer {
       ctx.restore();
 
       if (selected) this.drawSelectionBrackets(der.x, der.y, 34, '#f2cc8f', cam.sysZoom);
-      this.drawLabel(
+      this.drawName(
         der.x,
         der.y - 30 / cam.sysZoom,
-        der.salvaged ? `${der.name} (EMPTY)` : der.name.toUpperCase(),
+        der.salvaged ? `${der.name}, empty` : der.name,
         der.salvaged ? '#64768c' : '#f2cc8f',
         cam.sysZoom,
       );
@@ -873,13 +879,15 @@ export class TacticalRenderer {
       }
 
       if (selected) this.drawSelectionBrackets(wr.x, wr.y, 18, col, cam.sysZoom);
-      this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
+      this.drawName(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
     const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
     if (convoy) this.drawConvoy(convoy, cam.sysZoom);
     const nest = snap.nests?.find((n) => n.systemId === sys.star.id);
     if (nest) this.drawNest(nest, snap.simTime, cam.sysZoom);
+    const fort = snap.strongholds?.find((s) => s.systemId === sys.star.id);
+    if (fort) this.drawStronghold(fort, sys.drones, snap.simTime, cam.sysZoom);
     for (const raid of snap.raids?.raids ?? []) if (raid.systemId === sys.star.id) this.drawRaid(snap, raid, cam.sysZoom);
     if (landmark && landmark.kind !== 'black_hole') this.drawLandmark(landmark, snap.simTime, cam.sysZoom);
     for (const m of monumentsBySystem(snap).get(sys.star.id) ?? []) if (!m.planetId) this.drawMonument(m, snap, cam.sysZoom);
@@ -889,6 +897,7 @@ export class TacticalRenderer {
 
     // Rogue Drones
     for (const dr of sys.drones) {
+      if (dr.covered) continue;
       const selected = p.selectedTargetId === dr.id;
       if (selected) {
         ctx.save();
@@ -901,8 +910,10 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      const scale = DRONE_TYPES[dr.variant].radius / 16;
-      if (!this.picture(dr.variant, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
+      const { fixed, radius } = DRONE_TYPES[dr.variant];
+      const scale = radius / 16;
+      const shape = dr.variant as FlyingVariant;
+      if (!fixed && !this.picture(shape, dr.x, dr.y, DRONE_UNIT * scale, dr.angle, '#e05a4f', cam.sysZoom)) {
         ctx.save();
         ctx.translate(dr.x, dr.y);
         ctx.rotate(dr.angle);
@@ -910,7 +921,7 @@ export class TacticalRenderer {
         ctx.strokeStyle = '#e05a4f';
         ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
-        DRONE_SHAPES[dr.variant].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
+        DRONE_SHAPES[shape].forEach(([x, y], i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -926,13 +937,23 @@ export class TacticalRenderer {
         ctx.restore();
       }
 
-      this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
+      if (!fixed) this.drawMarker(dr.x, dr.y, dr.angle, DRONE_UNIT * scale, '#e05a4f', cam.sysZoom);
 
       // Drone mini HP/Shield bar
       const big = Math.max(1, scale / 1.5);
       const bw = 28 * big;
       const bx = dr.x - bw / 2;
       const by = dr.y - (big > 1 ? DRONE_TYPES[dr.variant].radius + 10 : 24);
+      if (fixed) {
+        // Over the busy picture of a stronghold only a thick bar can be read, and the bar at the top says what to shoot at.
+        const [wide, high] = [radius * 2, 7 / cam.sysZoom];
+        ctx.fillStyle = 'rgba(5, 7, 12, 0.9)';
+        ctx.fillRect(dr.x - wide / 2 - 2, by - 2, wide + 4, high + 4);
+        ctx.fillStyle = dr.shield > 0 ? '#4cc9c0' : '#ff7a6b';
+        ctx.fillRect(dr.x - wide / 2, by, wide * (dr.shield > 0 ? dr.shield / dr.maxShield : dr.hull / dr.maxHull), high);
+        if (selected) this.drawSelectionBrackets(dr.x, dr.y, radius, '#ffffff', cam.sysZoom);
+        continue;
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(bx, by, bw, 5);
       ctx.fillStyle = '#4cc9c0';
@@ -941,7 +962,7 @@ export class TacticalRenderer {
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
       if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24 * big, '#e05a4f', cam.sysZoom);
-      if (dr.variant !== 'swarm' || selected) this.drawLabel(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -1043,6 +1064,14 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     const currentStar = snap.activeSystem.star;
 
+    const names: MapLabel[] = [];
+    /** Names are drawn at the end, where the most important ones win the room. */
+    const name = (x: number, y: number, text: string, color: string, rank: number, otherY?: number) => {
+      const toX = (v: number) => (v - cam.mapX) * cam.mapZoom + this.width / 2;
+      const toY = (v: number) => (v - cam.mapY) * cam.mapZoom + this.height / 2;
+      names.push({ x: toX(x), y: toY(y), text, color, rank, orAt: otherY === undefined ? undefined : { x: toX(x), y: toY(otherY) } });
+    };
+
     ctx.save();
     ctx.translate(this.width * 0.5, this.height * 0.5);
     ctx.scale(cam.mapZoom, cam.mapZoom);
@@ -1061,18 +1090,18 @@ export class TacticalRenderer {
     const heading = wide ? -Math.PI / 2 : Math.atan2(cam.mapY, cam.mapX);
     // Past these two rings the hazards are 4 and 5. They turn green once the ship can live there.
     const safe = (hazard: number) => snap.stats.hazardRating >= hazard;
-    const need = (hazard: number) => (safe(hazard) ? 'OPEN TO YOUR SHIP' : `NEEDS HAZARD RATING ${hazard}`);
+    const need = (hazard: number) => (safe(hazard) ? 'your ship can live here' : `needs hazard rating ${hazard}`);
     const danger = (hazard: number) => {
       const rgb = safe(hazard) ? '91, 189, 134' : hazard === 4 ? '201, 160, 255' : '255, 138, 122';
       return { col: `rgba(${rgb}, ${safe(hazard) ? 0.3 : 0.2})`, textCol: `rgba(${rgb}, 0.68)` };
     };
     const refRings = [
       { r: 10.5, label: '', angle: 0, col: 'rgba(91, 189, 134, 0.22)', textCol: 'rgba(91, 189, 134, 0.62)' },
-      { r: 28, label: 'FIRST VOID GULF (28 LY)', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
-      { r: 46, label: 'DEEP VOID RIM (46 LY)', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
-      { r: RULES.galaxy.outerLY, label: `OUTER ARMS (350 LY) · ${need(4)}`, angle: heading, ...danger(4) },
-      { r: RULES.galaxy.farLY, label: `FAR REACHES (1,000 LY) · ${need(5)}`, angle: heading, ...danger(5) },
-      { r: RULES.galaxy.radiusLY, label: 'THE RIM (2,000 LY)', angle: heading, col: 'rgba(230, 237, 243, 0.16)', textCol: 'rgba(230, 237, 243, 0.6)' },
+      { r: 28, label: 'Frontier begins, 28 LY', angle: -Math.PI * 0.24, col: 'rgba(229, 164, 69, 0.18)', textCol: 'rgba(229, 164, 69, 0.56)' },
+      { r: 46, label: 'Deep Void begins, 46 LY', angle: -Math.PI * 0.24, col: 'rgba(224, 90, 79, 0.16)', textCol: 'rgba(224, 90, 79, 0.52)' },
+      { r: RULES.galaxy.outerLY, label: `Outer Arms, 350 LY · ${need(4)}`, angle: heading, ...danger(4) },
+      { r: RULES.galaxy.farLY, label: `Far Reaches, 1,000 LY · ${need(5)}`, angle: heading, ...danger(5) },
+      { r: RULES.galaxy.radiusLY, label: 'The Rim, 2,000 LY', angle: heading, col: 'rgba(230, 237, 243, 0.16)', textCol: 'rgba(230, 237, 243, 0.6)' },
     ];
     for (const ring of refRings) {
       if (wide && ring.r < 100) continue;
@@ -1083,7 +1112,7 @@ export class TacticalRenderer {
       if (ring.label) {
         const lx = Math.cos(ring.angle) * (ring.r + 3.4);
         const ly = Math.sin(ring.angle) * (ring.r + 2.2);
-        this.drawLabel(lx, ly, ring.label, ring.textCol, cam.mapZoom);
+        name(lx, ly, ring.label, ring.textCol, LABEL_RANK.ring);
       }
     }
 
@@ -1154,7 +1183,7 @@ export class TacticalRenderer {
         ctx.fill();
       }
       if (cam.mapZoom > 0.75 && !showNames) {
-        this.drawLabel(n.x, n.y, `${n.name.toUpperCase()} NEBULA`, 'rgba(206, 190, 255, 0.72)', cam.mapZoom);
+        name(n.x, n.y, `${n.name} Nebula`, 'rgba(206, 190, 255, 0.85)', LABEL_RANK.place);
       }
     }
     const visible = starsInBox(snap.knownStars, cam.mapX - halfW, cam.mapY - halfH, cam.mapX + halfW, cam.mapY + halfH);
@@ -1197,15 +1226,16 @@ export class TacticalRenderer {
       }
 
       const label = anyCharted
-        ? `${cl.name.toUpperCase()}${cl.hazardLevel > 0 ? ` · H${cl.hazardLevel}` : ''}`
-        : `UNCHARTED · ${cl.distanceLY.toFixed(0)} LY`;
+        ? `${cl.name}${cl.hazardLevel > 0 ? ` · hazard ${cl.hazardLevel}` : ''}`
+        : `Unexplored · ${cl.distanceLY.toFixed(0)} LY`;
       if (cam.mapZoom < (anyCharted ? MAP_CLUSTER_NAMES_ZOOM : MAP_NAMES_ZOOM)) continue;
-      this.drawLabel(
+      name(
         cl.centerX,
         cl.centerY - haloRadius - 1.8,
         label,
-        anyCharted ? 'rgba(218, 230, 242, 0.78)' : 'rgba(138, 160, 184, 0.56)',
-        cam.mapZoom,
+        anyCharted ? '#9fc6e8' : 'rgba(150, 170, 194, 0.75)',
+        anyCharted ? LABEL_RANK.cluster : LABEL_RANK.unknown,
+        cl.centerY + haloRadius + 1.8,
       );
     }
 
@@ -1213,8 +1243,8 @@ export class TacticalRenderer {
       const known = (cl: ClusterSummary) => cl.starIds.some((id) => snap.chartedSystemIds.has(id));
       for (const r of knownRegions(snap.clusters, inView, known)) {
         const trait = TRAIT_INFO[r.trait];
-        this.drawLabel(r.x, r.y - 22 / cam.mapZoom, r.name.toUpperCase(), 'rgba(230, 237, 243, 0.82)', cam.mapZoom);
-        this.drawLabel(r.x, r.y - 8 / cam.mapZoom, trait.label, trait.color, cam.mapZoom);
+        name(r.x, r.y - 24 / cam.mapZoom, r.name, 'rgba(230, 237, 243, 0.92)', LABEL_RANK.region);
+        name(r.x, r.y - 8 / cam.mapZoom, trait.label, trait.color, LABEL_RANK.region - 1);
       }
     }
 
@@ -1299,6 +1329,7 @@ export class TacticalRenderer {
       ctx.restore();
     }
 
+    const onRoute = new Set(this.route.map((s) => s.id));
     for (const star of visible) {
       const charted = snap.chartedSystemIds.has(star.id);
       const isCurrent = star.id === currentStar.id;
@@ -1366,7 +1397,8 @@ export class TacticalRenderer {
         ctx.stroke();
       }
 
-      if (this.bookmarks.has(star.id)) {
+      const isMarked = this.bookmarks.has(star.id);
+      if (isMarked) {
         const m = 1 / cam.mapZoom;
         ctx.fillStyle = '#f2cc8f';
         ctx.beginPath();
@@ -1396,24 +1428,29 @@ export class TacticalRenderer {
         this.drawSelectionBrackets(star.x, star.y, 12 / cam.mapZoom, isSelected ? '#e5a445' : '#4cc9c0', cam.mapZoom);
       }
 
-      if (!showNames && !isCurrent && !isSelected && !isHovered) continue;
+      if (!showNames && !isCurrent && !isSelected && !isHovered && !(isMarked && !wide)) continue;
       const cl = clusterCenterMap.get(star.clusterId);
       const relX = cl ? star.x - cl.centerX : 0;
       const relY = cl ? star.y - cl.centerY : 0;
       const relDist = Math.hypot(relX, relY);
       let labelX = star.x;
-      let labelY = star.y + 15 / cam.mapZoom;
+      let labelY = star.y + 17 / cam.mapZoom;
+      let otherY = star.y - 17 / cam.mapZoom;
       if (!star.hasCoreStation && relDist > 1.5) {
         labelX = star.x + (relX / relDist) * (22 / cam.mapZoom);
         labelY = star.y + (relY / relDist) * (17 / cam.mapZoom);
+        otherY = star.y + (relY > 0 ? -17 : 17) / cam.mapZoom;
       }
 
-      this.drawLabel(
+      const rank = isCurrent ? LABEL_RANK.here : isSelected ? LABEL_RANK.selected : isHovered ? LABEL_RANK.hovered : isMarked ? LABEL_RANK.marked
+        : onRoute.has(star.id) ? LABEL_RANK.stop : kind || hasOutpost || star.hasCoreStation ? LABEL_RANK.place : planets >= MANY_PLANETS ? LABEL_RANK.star + 1 : LABEL_RANK.star;
+      name(
         labelX,
         labelY,
         `${star.name} · ${planets}`,
-        isCurrent ? '#4cc9c0' : isSelected ? '#e6edf3' : planets >= MANY_PLANETS ? '#f2cc8f' : 'rgba(204, 218, 234, 0.82)',
-        cam.mapZoom,
+        isCurrent ? '#4cc9c0' : isSelected ? '#ffffff' : planets >= MANY_PLANETS ? '#f2cc8f' : 'rgba(212, 224, 238, 0.92)',
+        rank,
+        otherY,
       );
     }
 
@@ -1434,7 +1471,7 @@ export class TacticalRenderer {
       ctx.fill();
       ctx.restore();
       if (showNames || id === selectedStarId || id === snap.currentSystemId) {
-        this.drawLabel(star.x + 20 / cam.mapZoom, star.y - 24 / cam.mapZoom, `${list.slice(0, 2).map((v) => v.by).join(', ')}${list.length > 2 ? ` +${list.length - 2}` : ''}`, '#ffd98a', cam.mapZoom);
+        name(star.x + 20 / cam.mapZoom, star.y - 24 / cam.mapZoom, `${list.slice(0, 2).map((v) => v.by).join(', ')}${list.length > 2 ? ` +${list.length - 2}` : ''}`, '#ffd98a', id === selectedStarId ? LABEL_RANK.find : LABEL_RANK.star);
       }
     }
 
@@ -1448,7 +1485,7 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.arc(star.x, star.y, (8 + beat * 16) / cam.mapZoom, 0, Math.PI * 2);
       ctx.stroke();
-      this.drawLabel(star.x, star.y - 14 / cam.mapZoom, 'DISTRESS CALL', '#f28c5a', cam.mapZoom);
+      name(star.x, star.y - 16 / cam.mapZoom, 'Distress call', '#f28c5a', LABEL_RANK.danger, star.y - 34 / cam.mapZoom);
     }
 
     for (const raid of snap.raids?.raids ?? []) {
@@ -1460,7 +1497,7 @@ export class TacticalRenderer {
       ctx.beginPath();
       ctx.arc(star.x, star.y, (24 - beat * 14) / cam.mapZoom, 0, Math.PI * 2);
       ctx.stroke();
-      this.drawLabel(star.x, star.y - 38 / cam.mapZoom, raid.arrived ? 'DRONES ARE RAIDING' : raid.mine ? 'RAID ON ITS WAY' : 'HELP AGAINST A RAID', '#ff8478', cam.mapZoom);
+      name(star.x, star.y - 38 / cam.mapZoom, raid.arrived ? 'Drones are raiding' : raid.mine ? 'Raid on its way' : 'Help against a raid', '#ff8478', LABEL_RANK.danger + 1, star.y - 54 / cam.mapZoom);
     }
 
     for (const nest of snap.nests ?? []) {
@@ -1478,7 +1515,40 @@ export class TacticalRenderer {
         else ctx.moveTo(star.x + r, star.y);
       }
       ctx.stroke();
-      this.drawLabel(star.x, star.y - 26 / cam.mapZoom, awake ? 'HIVE NEST AWAKE' : 'HIVE NEST', '#e06fa8', cam.mapZoom);
+      name(star.x, star.y - 26 / cam.mapZoom, awake ? 'Hive nest, awake' : 'Hive nest', '#f08abb', awake ? LABEL_RANK.danger : LABEL_RANK.place, star.y + 32 / cam.mapZoom);
+    }
+
+    // Hive strongholds: a circle they are somewhere in, or one hexagon in another
+    for (const s of snap.strongholds ?? []) {
+      const reach = s.radiusLY || 24 / cam.mapZoom;
+      if (Math.abs(s.mapX - cam.mapX) > halfW + reach || Math.abs(s.mapY - cam.mapY) > halfH + reach) continue;
+      const fought = s.state !== 'quiet';
+      const beat = fought ? (snap.simTime * 0.9) % 1 : 0.35;
+      ctx.save();
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.fillStyle = HIVE_COLOR;
+      ctx.lineWidth = 2 / cam.mapZoom;
+      ctx.beginPath();
+      if (s.radiusLY) {
+        ctx.setLineDash([6 / cam.mapZoom, 4 / cam.mapZoom]);
+        ctx.arc(s.mapX, s.mapY, s.radiusLY, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.07;
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+      } else {
+        for (const r of [9, 11 + beat * 14]) {
+          for (let i = 0; i <= 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const [x, y] = [s.mapX + (Math.cos(a) * r) / cam.mapZoom, s.mapY + (Math.sin(a) * r) / cam.mapZoom];
+            if (i) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+      const label = s.radiusLY ? `Hive stronghold, clue ${s.clues} of ${ENCOUNTERS.stronghold.clues}` : fought ? 'Stronghold under attack' : 'Hive stronghold';
+      if (!wide || !s.radiusLY || s.radiusLY * cam.mapZoom > 30) name(s.mapX, s.radiusLY ? s.mapY : s.mapY - 30 / cam.mapZoom, label, HIVE_COLOR, fought ? LABEL_RANK.danger : LABEL_RANK.place, s.radiusLY ? undefined : s.mapY + 36 / cam.mapZoom);
     }
 
     // Very rare ore: a circle it is somewhere in, or a diamond on its system
@@ -1510,8 +1580,10 @@ export class TacticalRenderer {
         ctx.stroke();
       }
       ctx.restore();
-      if (!wide || v.radiusLY * cam.mapZoom > 30) this.drawLabel(v.x, v.radiusLY ? v.y : v.y - 20 / cam.mapZoom, readingText(v).toUpperCase(), color, cam.mapZoom);
+      if (!wide || v.radiusLY * cam.mapZoom > 30) name(v.x, v.radiusLY ? v.y : v.y - 20 / cam.mapZoom, readingText(v), color, LABEL_RANK.find, v.radiusLY ? undefined : v.y + 24 / cam.mapZoom);
     }
+
+    this.drawMapNames(names, cam);
 
     // Active Lightspeed Transit Route & Live Gliding Ship Blip
     const transit = snap.player.jumpTransit;
@@ -1561,7 +1633,7 @@ export class TacticalRenderer {
       this.drawPillLabel(
         sx,
         sy - 26 / cam.mapZoom,
-        `${transit.isRelayJump ? 'RELAY' : 'IN TRANSIT'} · ETA ${formatEta(etaLeft)}`,
+        `${transit.isRelayJump ? 'By relay' : 'You'} · there in ${formatEta(etaLeft)}`,
         routeCol,
         cam.mapZoom,
       );
@@ -1593,10 +1665,10 @@ export class TacticalRenderer {
         const midX = (currentStar.x + target.x) * 0.5;
         const midY = (currentStar.y + target.y) * 0.5;
         const etaStr = formatEta(assess.transitDurationSec / snap.timeScale);
-        const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
+        const relayTag = assess.isRelayLinked ? ' · by relay' : '';
         const tag = assess.canJump
-          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} FUEL · ${etaStr}${relayTag}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} HULL` : ''}${assess.hasReturnFuel ? '' : ' (1-WAY)'}`
-          : `${assess.distanceLY.toFixed(1)} LY · ${etaStr}${relayTag} · BLOCKED`;
+          ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost} fuel · ${etaStr}${relayTag}${assess.tollCredits > 0 ? ` · toll ${assess.tollCredits} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} hull` : ''}${assess.hasReturnFuel ? '' : ' · no fuel back'}`
+          : `${assess.distanceLY.toFixed(1)} LY · ${etaStr}${relayTag} · can't jump`;
         this.drawPillLabel(midX, midY - 12 / cam.mapZoom, tag, lineColor, cam.mapZoom);
       }
     }
@@ -1823,7 +1895,7 @@ export class TacticalRenderer {
   /** A monument in space, with its owner's name. */
   private drawMonument(m: MonumentView, snap: SimStateSnapshot, zoom: number): void {
     if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 48, 0);
-    this.drawLabel(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
+    this.drawName(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
   }
 
   /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */
@@ -1875,8 +1947,8 @@ export class TacticalRenderer {
       }
     }
     ctx.restore();
-    const note = l.kind === 'trader' ? 'LONE TRADER' : l.repaired ? '' : `${Math.floor(repairShare(l) * 100)}% REPAIRED`;
-    this.drawLabel(l.x, l.y + (l.kind === 'trader' ? 42 : 80) + 12 / Math.min(1, zoom), `${l.name.toUpperCase()}${note && ` · ${note}`}`, color, zoom);
+    const note = l.kind === 'trader' ? 'lone trader' : l.repaired ? '' : `${Math.floor(repairShare(l) * 100)}% repaired`;
+    this.drawName(l.x, l.y + (l.kind === 'trader' ? 42 : 80) + 12 / Math.min(1, zoom), `${l.name}${note && `, ${note}`}`, color, zoom);
   }
 
   private drawConvoy(call: DistressCall, zoom: number): void {
@@ -1906,7 +1978,7 @@ export class TacticalRenderer {
     ctx.fillStyle = '#e5a445';
     ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
     ctx.restore();
-    this.drawLabel(call.x, call.y + 32 / Math.min(1, zoom), `CONVOY ${call.name.toUpperCase()}`, '#f2cc8f', zoom);
+    this.drawName(call.x, call.y + 32 / Math.min(1, zoom), `Convoy ${call.name}`, '#f2cc8f', zoom);
   }
 
   /** A red ring around what drones raid, closing in until they arrive. */
@@ -1923,7 +1995,7 @@ export class TacticalRenderer {
     ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
-    this.drawLabel(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `RAID · WAVE ${raid.wave} OF ${raid.waves}` : 'RAID') : `RAID IN ${Math.ceil(raid.secLeft / 60)} MIN`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
+    this.drawName(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `Raid, wave ${raid.wave} of ${raid.waves}` : 'Raid') : `Raid in ${Math.ceil(raid.secLeft / 60)} min`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
   }
 
   /** Seven cells that glow while the nest sleeps, and burn once it is awake. */
@@ -1960,7 +2032,55 @@ export class TacticalRenderer {
       ctx.stroke();
     }
     ctx.restore();
-    this.drawLabel(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `HIVE NEST ${nest.name.toUpperCase()}`, '#e06fa8', zoom);
+    this.drawName(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
+  }
+
+  /** A fortress, with lines from the parts that cover others to those they cover. */
+  private drawStronghold(s: Stronghold, drones: readonly DroneEntity[], simTime: number, zoom: number): void {
+    const ctx = this.ctx;
+    const { size } = ENCOUNTERS.stronghold;
+    const stands = partsStanding(s, drones);
+    const parts = partsOf(s).map((p, i) => ({ ...p, stands: stands[i] }));
+    ctx.save();
+    if (!this.strongholds.draw(ctx, strongholdLevel(s).look, parts, s.x, s.y, size)) {
+      // Plain shapes until the picture is there.
+      ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.lineWidth = 2 / zoom;
+      this.drawPolygon(s.x, s.y, size * 0.85, 6);
+      ctx.fill();
+      ctx.stroke();
+      for (const p of parts) {
+        if (!p.stands) continue;
+        this.drawPolygon(p.x, p.y, p.pylon ? 34 : 52, p.pylon ? 4 : 6);
+        ctx.stroke();
+      }
+    }
+    const awake = s.state !== 'quiet';
+    const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 4 : 1.1));
+    const r = size * (awake ? 0.5 : 0.36);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (awake ? 0.3 : 0.1) + glow * (awake ? 0.35 : 0.1);
+    ctx.drawImage(this.art.glow('#ff7a4a'), s.x - r, s.y - r, r * 2, r * 2);
+    if (s.state === 'fight' && s.phase < 3) {
+      const open = parts.filter((p) => p.stands && p.pylon === (s.phase === 1));
+      const covered = [{ x: s.x, y: s.y, reach: 82 }, ...(s.phase === 1 ? parts.filter((p) => !p.pylon).map((p) => ({ ...p, reach: 60 })) : [])];
+      ctx.strokeStyle = HIVE_COLOR;
+      ctx.lineWidth = 2.5 / zoom;
+      ctx.globalAlpha = 0.3 + 0.35 * glow;
+      for (const to of covered) {
+        ctx.beginPath();
+        ctx.arc(to.x, to.y, to.reach, 0, Math.PI * 2);
+        for (const from of open) {
+          const away = Math.hypot(from.x - to.x, from.y - to.y);
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x + ((from.x - to.x) / away) * to.reach, to.y + ((from.y - to.y) / away) * to.reach);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    this.drawName(s.x, s.y + size + 12 / Math.min(1, zoom), `Hive stronghold ${s.name}`, HIVE_COLOR, zoom);
   }
 
   private drawMissile(proj: ProjectileEntity, dx: number, dy: number, zoom: number): void {
@@ -2032,20 +2152,21 @@ export class TacticalRenderer {
     }
     let line = 44 * sizeOf(p.hullId);
     const say = (text: string, col: string) => {
-      this.drawLabel(p.x, p.y + line, text, col, zoom);
+      this.drawName(p.x, p.y + line, text, col, zoom);
       line += 16 / zoom;
     };
-    if (p.overheated) say('OVERHEATED', '#e05a4f');
+    if (p.overheated) say('Overheated', '#e05a4f');
 
     if (snap.stats.magazine > 0) {
       const left = Math.floor(p.missiles);
-      say(`${left} / ${snap.stats.magazine} MISSILES`, left > 0 ? '#5de0d6' : '#e05a4f');
+      say(`${left} / ${snap.stats.magazine} missiles`, left > 0 ? '#5de0d6' : '#e05a4f');
     }
-    if (p.lanceFocus > 0 && !p.overheated) say(`FOCUS ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6');
+    if (p.lanceFocus > 0 && !p.overheated) say(`Focus ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6');
 
     const halfW = this.width / 2 / zoom - 30 / zoom;
     const halfH = this.height / 2 / zoom - 70 / zoom;
     for (const dr of snap.activeSystem.drones) {
+      if (dr.covered) continue;
       const dx = dr.x - p.x;
       const dy = dr.y - p.y;
       const scale = Math.min(halfW / Math.max(1, Math.abs(dx)), halfH / Math.max(1, Math.abs(dy)));
@@ -2410,16 +2531,59 @@ export class TacticalRenderer {
     ctx.closePath();
   }
 
-  private drawLabel(x: number, y: number, text: string, color: string, zoom: number): void {
+  /** The names in a system, as boxes on the screen, so that lesser ones can keep clear. */
+  private named: { x: number; y: number; w: number; h: number }[] = [];
+
+  /** The name of something in a system. A `lesser` one is left out where it would cover another. */
+  private drawName(x: number, y: number, text: string, color: string, zoom: number, lesser = false): boolean {
     const ctx = this.ctx;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(1 / zoom, 1 / zoom);
-    ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '500 13px Inter, system-ui, sans-serif';
+    const box = { x: x * zoom, y: y * zoom, w: ctx.measureText(text).width / 2 + 3, h: 8 };
+    const free = !lesser || !this.named.some((o) => Math.abs(o.x - box.x) < o.w + box.w && Math.abs(o.y - box.y) < o.h + box.h);
+    if (free) {
+      this.named.push(box);
+      ctx.translate(x, y);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+    }
+    ctx.restore();
+    return free;
+  }
+
+  private nameAsteroid(ast: AsteroidNode, zoom: number, selected: boolean): void {
+    const y = ast.y + ast.radius + 17 / zoom;
+    if (this.drawName(ast.x, y, RESOURCES[ast.resourceId].name, selected ? '#e6edf3' : 'rgba(195, 210, 226, 0.85)', zoom, !selected))
+      this.drawName(ast.x, y + 16 / zoom, `${ast.amount} left`, 'rgba(155, 174, 196, 0.85)', zoom, !selected);
+  }
+
+  /** Writes the names on the map that fit, over everything else. */
+  private drawMapNames(names: readonly MapLabel[], cam: CameraState): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(cam.mapX, cam.mapY);
+    ctx.scale(1 / cam.mapZoom, 1 / cam.mapZoom);
+    ctx.translate(-this.width / 2, -this.height / 2);
+    ctx.font = MAP_FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = color;
-    ctx.fillText(text, 0, 0);
+    if (this.nameWidths.size > 3000) this.nameWidths.clear();
+    const widthOf = (text: string) => {
+      let w = this.nameWidths.get(text);
+      if (w === undefined) this.nameWidths.set(text, (w = ctx.measureText(text).width));
+      return w;
+    };
+    const seen = names.filter((l) => l.x > -120 && l.x < this.width + 120 && l.y > -20 && l.y < this.height + 20);
+    for (const l of placeLabels(seen, widthOf)) {
+      // A dark copy underneath costs less than an outline, and reads well over lines.
+      ctx.fillStyle = 'rgba(5, 8, 13, 0.85)';
+      ctx.fillText(l.text, l.x + 1, l.y + 1);
+      ctx.fillStyle = l.color;
+      ctx.fillText(l.text, l.x, l.y);
+    }
     ctx.restore();
   }
 
@@ -2484,13 +2648,13 @@ export class TacticalRenderer {
       else this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, v.crippled ? 2 : 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
       const reach = SHIP_UNIT * sizeOf(v.hullId);
       if (snap.player.selectedTargetId === v.id) this.drawSelectionBrackets(v.x, v.y, reach, color, zoom);
-      this.drawLabel(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
+      this.drawName(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
     }
     const more = new Map<string, number>();
     for (const v of snap.activeSystem.vessels ?? []) if (v.stationId) more.set(v.stationId, (more.get(v.stationId) ?? 0) + 1);
     for (const [id, n] of more) {
       const at = n > MOORED_SHOWN && this.findEntityPos(snap, id);
-      if (at) this.drawLabel(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
+      if (at) this.drawName(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
     }
   }
 
@@ -2524,7 +2688,9 @@ export class TacticalRenderer {
     const pad = (isTouchWidth ? 22 : 12) / cam.sysZoom;
 
     for (const dr of s.drones) {
-      if (Math.hypot(dr.x - wx, dr.y - wy) <= 20 + pad) return { id: dr.id, kind: 'drone' };
+      if (dr.covered) continue;
+      const { fixed, radius } = DRONE_TYPES[dr.variant];
+      if (Math.hypot(dr.x - wx, dr.y - wy) <= (fixed ? radius : 20) + pad) return { id: dr.id, kind: 'drone' };
     }
     for (const ship of snap.fleetShips) {
       if (getAutomatedShipVisibleSystemId(ship) !== s.star.id) continue;

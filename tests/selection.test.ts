@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { nearby, nearbyHtml } from '../src/client-view/nearby';
+import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
+import { planRoute } from '../src/client-view/starmap';
+import { newGameSnapshot } from '../src/sim-core/new-game';
+import { createStarterStationGrid } from '../src/sim-core/phase1-catalog';
+import type { ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
+
+const fresh = () => structuredClone(newGameSnapshot(42077)) as SimStateSnapshot;
+const MAP: MapChoice = { legs: null, road: null, confirming: false, roadWarning: null, marked: false, picking: false, via: 0 };
+
+/** Every action button: what it does, what it says, whether it can be pressed. */
+const buttons = (html: string) =>
+  [...html.matchAll(/<button id="\w+?-[^"]*" data-sel-act="([^"]+)"[^>]*?( disabled)?\s*(?:aria-pressed="\w+")?>([^<]*)/g)]
+    .map(([all, id, , label]) => ({ id, label, enabled: !/ disabled /.test(all) }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+function station(snap: SimStateSnapshot): ModularStructure {
+  const s = { id: 'own-1', name: 'My Yard', systemId: snap.currentSystemId, x: 300, y: 0, grid: createStarterStationGrid(), storage: {}, storageCapacity: 500, shield: 100, maxShield: 100, hasJumpRelay: true, hasMarket: true, hasShipyard: false } as unknown as ModularStructure;
+  snap.structures.push(s);
+  return s;
+}
+
+/** A game with one of most things that can be selected. */
+function busy(): SimStateSnapshot {
+  const snap = fresh();
+  station(snap);
+  const sys = snap.activeSystem;
+  sys.wrecks.push({ id: 'wreck-1', name: 'Drone Wreck', x: 10, y: 10, cargo: { ferrite: 3 }, origin: 'drone' } as never);
+  sys.derelicts.push({ id: 'der-1', name: 'Old Hulk', x: 0, y: 90, radius: 20, salvaged: true, salvageProgress: 1 } as never);
+  sys.drones.push({ id: 'dr-1', name: 'Swarm Drone', variant: 'swarm', x: 50, y: 50, shield: 5, maxShield: 5, hull: 9, maxHull: 9 } as never);
+  return snap;
+}
+
+describe('what is selected', () => {
+  it('offers the same on a phone and on a computer', () => {
+    const snap = busy();
+    const sys = snap.activeSystem;
+    const ids = [sys.asteroids[0].id, sys.stations[0].id, sys.planets[0].id, 'own-1', 'wreck-1', 'der-1', 'dr-1'];
+    const all: (Selection | null)[] = ids.map((id) => selectInSystem(snap, id));
+    all.push(selectInSystem(snap, 'own-1', 'own-1')); // the second press takes it apart
+    snap.player.dockedStationId = 'own-1';
+    all.push(selectInSystem(snap, null));
+    snap.player.dockedStationId = null;
+    for (const star of snap.knownStars.slice(0, 8)) all.push(selectStar(snap, star, MAP));
+    for (const sel of all) {
+      expect(sel).not.toBeNull();
+      const phone = buttons(tapBarHtml(sel!, { more: true }));
+      expect(phone).toHaveLength(sel!.actions.length);
+      expect(phone).toEqual(buttons(inspectorHtml(sel!, {})));
+      expect(sel!.actions.filter((a) => a.place === 'main').length).toBeLessThanOrEqual(1);
+      for (const a of sel!.actions) if (!a.enabled) expect(a.reason, `${sel!.title}: ${a.label}`).toBeTruthy();
+    }
+  });
+
+  it('offers the next jump and another path when one jump will not do', () => {
+    const snap = fresh();
+    const here = snap.activeSystem.star;
+    // Only a neighbour's neighbour is left within reach.
+    const away = snap.knownStars.filter((s) => s.id !== here.id);
+    snap.relayLinks = [];
+    snap.knownStars = [here, { ...away[0], x: here.x + 5, y: here.y }, { ...away[1], x: here.x + 10, y: here.y }];
+    for (const s of snap.knownStars) snap.chartedSystemIds.add(s.id);
+    snap.stats = { ...snap.stats, jumpRangeLY: 6 };
+    const far = snap.knownStars.find((s) => (planRoute(snap, s.id)?.length ?? 0) > 1)!;
+    const legs = planRoute(snap, far.id)!;
+    const sel = selectStar(snap, far, { ...MAP, legs, via: 1 });
+    expect(sel.actions.map((a) => a.id)).toEqual(expect.arrayContaining(['route', 'path-reset', 'mark']));
+    expect(sel.actions.find((a) => a.id === 'route')!.intent).toEqual({ kind: 'next-leg', to: far.id, leg: legs[0].to.id });
+  });
+
+  it('does nothing with a button that no longer means the same', () => {
+    const snap = fresh();
+    const star = snap.knownStars.find((s) => s.id !== snap.currentSystemId)!;
+    const shown = selectStar(snap, star, MAP);
+    expect(stillOffered(selectStar(snap, star, MAP), shown, 'mark')?.id).toBe('mark');
+    const dearer = selectStar(snap, star, MAP);
+    dearer.actions = dearer.actions.map((a) => (a.intent.kind === 'jump' ? { ...a, enabled: true, intent: { ...a.intent, toll: 500 } } : a));
+    expect(stillOffered(dearer, shown, 'jump')).toBeNull();
+    expect(stillOffered(selectInSystem(snap, snap.activeSystem.asteroids[0].id), shown, 'mark')).toBeNull();
+  });
+
+  it('puts selling and refuelling one tap away while docked', () => {
+    const snap = fresh();
+    const p = snap.player;
+    p.dockedStationId = snap.activeSystem.stations[0].id;
+    p.cargo = {};
+    p.fuel = snap.stats.maxFuel;
+    const reasons = () => Object.fromEntries(selectInSystem(snap, null)!.actions.map((a) => [a.id, a.reason]));
+    expect(reasons()).toMatchObject({ sell: 'Nothing to sell', refuel: 'Tank is full' });
+    p.cargo = { ferrite: 20 };
+    p.fuel = 10;
+    expect(reasons()).toMatchObject({ sell: undefined, refuel: undefined });
+  });
+});
+
+describe('the list of what is near', () => {
+  it('groups things, puts the nearest first and folds many of a kind', () => {
+    const snap = busy();
+    const sys = snap.activeSystem;
+    sys.asteroids = [400, 200, 300].map((x, i) => ({ ...sys.asteroids[0], id: `a${i}`, x, y: 0 }));
+    snap.player.x = 0;
+    snap.player.y = 0;
+    const groups = nearby(snap);
+    expect(groups.map((g) => g.title)).toEqual(['Stations', 'Planets', 'Ships and drones', 'Asteroids', 'Wrecks']);
+    const [fold] = groups[3].lines;
+    expect('items' in fold && fold.items.map((i) => i.id)).toEqual(['a1', 'a2', 'a0']);
+    const kind = sys.asteroids[0].resourceId;
+    expect(nearbyHtml(groups, new Set(), null)).not.toContain('data-sh-sel="a0"');
+    expect(nearbyHtml(groups, new Set([kind]), null)).toContain('data-sh-sel="a0"');
+  });
+});
+
+it('shortens large amounts of credits', () => {
+  expect([120, 999_999, 1_000_000, 1_234_567, 12_345_678, 123_456_789, 2_500_000_000].map(shortCredits)).toEqual(['120', '999,999', '1M', '1.23M', '12.3M', '123M', '2.50B']);
+});
