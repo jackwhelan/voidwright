@@ -11,8 +11,8 @@ import { type AmountState, bindAmountEvents, getStationChoice } from './goods-mo
 import { icon } from './icons';
 import { bindHaulEvents, haulKey, haulStatus, type HaulUiState, renderHaulsHtml } from './haul-ui';
 import { insuranceStatus, renderInsuranceHtml } from './insurance-ui';
-import { bindMarketTabEvents, renderMarketTabHtml, sellAllEstimate } from './market-ui';
-import { bindMpStationEvents, type MpUiState, ordersStatus, ownContractsHtml, renderBountyBoardHtml, renderContractsTabHtml, renderOrdersTabHtml } from './mp-ui';
+import { bindMarketTabEvents, renderMarketTabHtml, sellEverything } from './market-ui';
+import { bindMpStationEvents, type MpUiState, ownContractsHtml, pilotTradeHtml, renderBountyBoardHtml, renderContractsTabHtml } from './mp-ui';
 import { bindFolds, openRowHtml } from './open-row';
 import { bindTuningEvents, renderTuningHtml, tuningStatus } from './research-ui';
 import { lockedHtml, meterHtml, rowHtml, type Tone } from './ui-kit';
@@ -27,7 +27,7 @@ import { bindYardEvents, renderYardHtml, yardKey, yardStatus } from './yard-ui';
 /** The tabs, which the player knows as Trade, Ship, Make, Jobs and Deck. */
 export type StationTab = 'market' | 'ship' | 'workshop' | 'contracts' | 'deck';
 /** Everything that can be open. The rest is behind a line on a tab. */
-export type StationPage = StationTab | 'orders' | 'fitting' | 'insurance' | 'tuning' | 'shipyard' | 'drydock';
+export type StationPage = StationTab | 'fitting' | 'insurance' | 'tuning' | 'shipyard' | 'drydock';
 
 /** Where the ship is docked. */
 export interface StationPlace {
@@ -125,7 +125,6 @@ const isDeckShip = (snap: SimStateSnapshot) => Boolean(HULLS[snap.player.hullId]
 
 /** The page each page behind a line belongs to, and its name. */
 const BEHIND: Record<Exclude<StationPage, StationTab>, { tab: StationTab; title: string }> = {
-  orders: { tab: 'market', title: 'Other pilots’ orders' },
   fitting: { tab: 'ship', title: 'Parts' },
   insurance: { tab: 'ship', title: 'Insurance' },
   tuning: { tab: 'ship', title: 'Tuning' },
@@ -146,7 +145,6 @@ function isHere(page: StationPage, snap: SimStateSnapshot, place: StationPlace):
   if (place.deck) return page === 'deck' || page === 'workshop';
   switch (page) {
     case 'deck': return isDeckShip(snap);
-    case 'orders': return Boolean(snap.multiplayer);
     case 'fitting': return place.hasMarket || place.hasShipyard;
     case 'insurance':
     case 'tuning': return place.hasMarket;
@@ -230,13 +228,12 @@ function shipPage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): s
 }
 
 function tradePage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): string {
-  const sale = sellAllEstimate(snap);
+  const sale = sellEverything(snap);
   const worth = sale.units === 0 ? (snap.cargoUsed > 0 ? 'Nothing that the market buys' : 'Empty. Mine some ore and come back') : sale.sold === 0 ? 'The market can pay no more now' : `Worth about <b>${cr(sale.credits)}</b>${sale.sold < sale.units ? ` for ${sale.sold.toLocaleString()} of ${sale.units.toLocaleString()} units` : ''}`;
   return `${lacksHtml(snap, place)}
     ${place.hasMarket ? `<div class="vw-hold-card"><div><strong>Your hold</strong><small>${worth}</small></div>
       <button type="button" id="btn-sell-all" class="vw-btn vw-btn-primary" ${sale.sold > 0 ? '' : 'disabled'} title="Everything in your hold, except relics, research data and what you made">Sell everything</button></div>` : ''}
-    ${snap.multiplayer ? rowHtml({ icon: 'ui_people', title: 'Other pilots’ orders', sub: ordersStatus(snap), attrs: 'data-station-page="orders"' }) : ''}
-    ${place.hasMarket ? renderMarketTabHtml(snap, ui.move, ui.state.find) : ''}`;
+    ${place.hasMarket ? renderMarketTabHtml(snap, ui.move, ui.state.find, pilotTradeHtml(snap)) : pilotTradeHtml(snap)}`;
 }
 
 /** What this station lacks, in one line. */
@@ -296,7 +293,6 @@ const PAGES: Record<StationPage, (snap: SimStateSnapshot, place: StationPlace, u
   drydock: (snap) => renderYardHtml(snap),
   workshop: (snap, place, ui) => renderWorkshopHtml(snap, ui.workshop, place.hasMarket, ui.move),
   insurance: (snap, _, ui) => renderInsuranceHtml(snap, ui.state.open),
-  orders: (snap) => renderOrdersTabHtml(snap),
 };
 
 export const renderStationPageHtml = (page: StationPage, snap: SimStateSnapshot, place: StationPlace, ui: StationUi): string => PAGES[page](snap, place, ui);
@@ -313,7 +309,8 @@ export function stationKey(snap: SimStateSnapshot, place: StationPlace, ui: Stat
     snap.activeMarketPrices, snap.warehouses, Math.floor(snap.exchangeAllowance / 50), snap.allowanceMax,
     workshopKey(snap, ui.workshop), deckKey(snap), yardKey(snap), haulKey(snap, ui.haul),
     snap.board?.jobs.map((j) => [j.title, j.kills]),
-    mp && [mp.marketOrders.map((o) => [o.id, o.remaining]), mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.mustAccept],
+    snap.offers, snap.orders.map((o) => [o.id, o.remaining]),
+    mp && [mp.contracts.map((c) => [c.id, c.status, c.title]), mp.bpcs.map((b) => [b.id, b.runsRemaining]), ui.mp.nameMenuId, mp.guest, mp.mustAccept],
   ]);
 }
 
@@ -380,8 +377,12 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
       bindDeckEvents(el, on.dispatch);
       break;
     case 'market':
-      clicks(el, '#btn-sell-all', () => act({ type: 'SELL_CARGO' }));
+      clicks(el, '#btn-sell-all', () => {
+        sellEverything(on.getSnap()).commands.forEach(on.dispatch);
+        on.redraw();
+      });
       bindMarketTabEvents(el, ui.move, on.getSnap, on.dispatch, on.redraw, ui.state);
+      bindMpStationEvents(el, snap, send);
       break;
     case 'contracts':
       on.bindNames(el);
@@ -423,9 +424,6 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
         ui.state.open = null;
         act({ type: 'BUY_INSURANCE', tierId: d.insId as InsuranceTierId });
       });
-      break;
-    case 'orders':
-      bindMpStationEvents(el, snap, send);
       break;
   }
 }

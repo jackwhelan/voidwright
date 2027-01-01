@@ -8,13 +8,13 @@ import {
   renderFleetCommissionCardHtml,
   scrapSummary,
 } from '../src/client-view/empire-ui';
-import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
+import { createInitialMpUiState, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml } from '../src/client-view/mp-ui';
 import { renderSettingsHtml } from '../src/client-view/settings-ui';
 import { raidText, raidToShow } from '../src/client-view/raids-ui';
 import { partsOf, partsStanding, strongholdText } from '../src/client-view/strongholds-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
-import type { DroneEntity, GridTileType, MarketOrder, ModularStructure, SimStateSnapshot, Stronghold } from '../src/sim-core/types';
+import type { DroneEntity, GridTileType, ModularStructure, SimStateSnapshot, Stronghold } from '../src/sim-core/types';
 
 const station = (id: string, name: string, grid: Record<string, GridTileType>): ModularStructure => ({
   id, name, systemId: 'core-0', x: 0, y: 0, grid, storage: {}, shield: 200, turretCooldown: 0, ...validateModularGrid(grid, ['fleet_ai']),
@@ -114,7 +114,6 @@ describe('empire-ui docked shipyard and AI fleet commissioning', () => {
           },
         ],
         discoveries: {},
-        marketOrders: [],
         contracts: [],
         bpcs: [],
         chat: [],
@@ -208,44 +207,6 @@ describe('recalling and scrapping an AI ship', () => {
   });
 });
 
-describe('market orders tab', () => {
-  const base = newGameSnapshot(42077);
-  const order = (id: string, over: Partial<MarketOrder>): MarketOrder => ({
-    id, systemId: base.currentSystemId, ownerId: 'other', ownerCallsign: 'Ann', side: 'sell',
-    resourceId: 'ferrite', price: 10, quantity: 50, remaining: 50, createdAtMs: 0, ...over,
-  });
-  const snapWith = (credits: number, ferrite: number, marketOrders: MarketOrder[] = [], stored = 0) =>
-    ({
-      ...base,
-      player: { ...base.player, credits, cargo: { ferrite } },
-      warehouses: { [base.currentSystemId]: { ferrite: stored } },
-      multiplayer: { playerId: 'me', marketOrders },
-    }) as unknown as SimStateSnapshot;
-
-  it('offers only what you can trade right now', () => {
-    expect(getFillableUnits(snapWith(10_000, 60), order('a', {}))).toBe(50); // a full hold is no obstacle
-    expect(getFillableUnits(snapWith(95, 0), order('a', {}))).toBe(9);
-    expect(getFillableUnits(snapWith(0, 60), order('a', {}))).toBe(0);
-    expect(getFillableUnits(snapWith(0, 12, [], 9), order('a', { side: 'buy' }))).toBe(21);
-    expect(getFillableUnits(snapWith(0, 60), order('a', { side: 'buy', remaining: 5 }))).toBe(5);
-  });
-
-  it('lists the best offers here first, and keeps remote orders apart', () => {
-    const far = base.knownStars.find((s) => s.id !== base.currentSystemId)!.id;
-    const html = renderOrdersTabHtml(
-      snapWith(500, 0, [
-        order('there', { ownerId: 'me', systemId: far, remaining: 3 }),
-        order('dear', { price: 11 }),
-        order('sale', {}),
-      ]),
-    );
-    expect(html).toContain('data-mp-cancel-ord="there"');
-    expect(html).toContain('data-mp-fill-ord="sale" data-units="50"');
-    expect(html.indexOf('"sale"')).toBeLessThan(html.indexOf('"dear"'));
-    expect(html).toContain('(2)');
-  });
-});
-
 describe('chat moderation and deleting an account', () => {
   const line = (id: string, fromPlayerId: string, fromCallsign: string) =>
     ({ id, channel: 'global' as const, systemId: 'core-0', fromPlayerId, fromCallsign, text: `from ${fromCallsign}`, ts: 1 });
@@ -253,7 +214,7 @@ describe('chat moderation and deleting an account', () => {
     ...newGameSnapshot(42077),
     multiplayer: {
       playerId: 'me', callsign: 'Me', onlineCount: 3, serverTickHz: 20, peers: [], sharedStructures: [], discoveries: {},
-      marketOrders: [], contracts: [], bpcs: [], blocked,
+      contracts: [], bpcs: [], blocked,
       chat: [line('c1', 'me', 'Me'), line('c2', 'rude', 'Rude'), line('c3', 'nice', 'Nice')],
     },
   });

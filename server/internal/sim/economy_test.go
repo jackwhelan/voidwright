@@ -104,7 +104,7 @@ func TestSimulationAccountsForEveryCredit(t *testing.T) {
 func TestPlannedEconomyAccountsForEveryCredit(t *testing.T) {
 	upkeep := catalog.Rules.Fleet.UpkeepPerShipHour
 	restore := usePlannedRules()
-	r, err := Simulate(SimulateOptions{Players: 3, Days: 20, Seed: 42077, FleetSize: 6, Plan: &SimPlan{Aims: "bes", HomeParts: 0.5, Extras: true}})
+	r, err := Simulate(SimulateOptions{Players: 3, Days: 30, Seed: 42077, FleetSize: 6, Plan: &SimPlan{Aims: "bes", HomeParts: 0.5, Extras: true}})
 	restore()
 	if err != nil {
 		t.Fatal(err)

@@ -1,8 +1,8 @@
-import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { FUEL_PRICE_PER_UNIT, HULLS, isMade, RESOURCES } from '../sim-core/catalog';
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
-import { priceSale } from '../sim-core/exchange';
+import { sellEverything } from './exchange-plan';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning } from '../sim-core/queries';
@@ -25,6 +25,7 @@ import { canGive, listGoods, STAGE_NAMES } from './yard-ui';
 /** What an action does. The app carries it out, as it alone knows about cameras and screens. */
 export type Intent =
   | { kind: 'command'; cmd: SimCommand | MultiplayerCommand }
+  | { kind: 'sell-hold' }
   | { kind: 'engage'; id: string }
   | { kind: 'open-station' }
   | { kind: 'edit-station'; id: string }
@@ -139,20 +140,6 @@ export function structureById(snap: SimStateSnapshot, id: string | null): Modula
 
 export const planetSpot = (pl: { orbitAngle: number; orbitRadius: number }) => ({ x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius });
 
-/** What the exchange would pay for everything in the hold that "Sell hold" sells. */
-export function holdWorth(snap: SimStateSnapshot): number {
-  let left = snap.exchangeAllowance;
-  let total = 0;
-  for (const res of RESOURCE_LIST) {
-    const n = snap.player.cargo[res.id] ?? 0;
-    if (n === 0 || res.keep || isMade(res)) continue;
-    const { credits } = priceSale(res.id, snap.activeMarketPrices[res.id]?.multiplier ?? 1, n, left);
-    left -= credits;
-    total += credits;
-  }
-  return total;
-}
-
 /** What to say about a big ship that waits, and what its owner can do with it from here. */
 function vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
   const p = snap.player;
@@ -220,7 +207,7 @@ function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: str
   const own = structureById(snap, id);
   const name = core?.name ?? own?.name ?? (captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'ship'}` : 'a friend’s ship');
   const market = Boolean(core ?? own?.hasMarket);
-  const worth = market ? holdWorth(snap) : 0;
+  const worth = market ? sellEverything(snap).credits : 0;
   const any = Object.entries(p.cargo).some(([r, n]) => (n ?? 0) > 0 && !RESOURCES[r as ResourceId].keep && !isMade(RESOURCES[r as ResourceId]));
   const room = Math.max(0, snap.stats.maxFuel - p.fuel);
   const noMarket = aboard ? undefined : 'No market here';
@@ -242,7 +229,7 @@ function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: str
       ...(aboard
         ? []
         : [
-            { id: 'sell', label: 'Sell hold', enabled: !noSale, reason: noSale, sub: `about ${money(worth)}`, place: 'quick' as const, intent: command({ type: 'SELL_CARGO' }) },
+            { id: 'sell', label: 'Sell hold', enabled: !noSale, reason: noSale, sub: `about ${money(worth)}`, place: 'quick' as const, intent: { kind: 'sell-hold' as const } },
             { id: 'refuel', label: 'Refuel', enabled: !noFuel, reason: noFuel, sub: money(Math.min(p.credits, Math.ceil(room * FUEL_PRICE_PER_UNIT))), place: 'quick' as const, intent: command({ type: 'REFUEL' }) },
           ]),
       ...(own ? ownerActions(snap, own, confirmRecycle) : []),

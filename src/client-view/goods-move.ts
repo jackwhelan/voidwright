@@ -1,19 +1,22 @@
-import { isMade, RESOURCES } from '../sim-core/catalog';
-import { goodsVolume, pricePurchase, priceSale } from '../sim-core/exchange';
+import { RESOURCES } from '../sim-core/catalog';
+import { goodsVolume } from '../sim-core/exchange';
 import { projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { fromColony, netPrice, offersFor, pilotPrice, planPurchase, planSale, stationPrice } from './exchange-plan';
 
 /** The row that is open, what to do with it, and the amount as typed. Null until the player picks one. */
 export interface AmountState {
   open: string | null;
   action: string | null;
   amount: string | null;
+  /** The price as typed, where the player names one. */
+  price?: string | null;
 }
 
-export const newAmountState = (): AmountState => ({ open: null, action: null, amount: null });
+export const newAmountState = (): AmountState => ({ open: null, action: null, amount: null, price: null });
 
 /** One thing that can be done with an amount of a good. */
 export interface AmountAction {
@@ -23,10 +26,22 @@ export interface AmountAction {
   /** What the amount starts at. */
   start: number;
   /** What it costs or earns, such as "for 9 cr". */
-  worth?: (n: number) => string;
+  worth?: (n: number, price: number) => string;
   /** Why nothing can be done now, or something worth knowing. */
   note?: string;
-  commands: (units: number) => (SimCommand | MultiplayerCommand)[];
+  /** What the button says, if not the name. */
+  go?: string;
+  /** The action whose tab this one is under, as another way to do it. */
+  under?: string;
+  /** What to call this way, next to the others under the same tab. */
+  way?: string;
+  /** The player names a price for each unit, which starts at this. */
+  ask?: number;
+  /** The most units at a price, where that depends on it. */
+  mostAt?: (price: number) => number;
+  /** Shown below the button. */
+  more?: string;
+  commands: (units: number, price?: number) => (SimCommand | MultiplayerCommand)[];
 }
 
 export interface AmountChoice {
@@ -37,8 +52,12 @@ export interface AmountChoice {
 
 const cr = (n: number) => `${Math.floor(n).toLocaleString()} cr`;
 const parseAmount = (text: string) => (/^\d+$/.test(text.trim()) ? Number(text) : 0);
-const allowed = (a: AmountAction, n: number) => n >= 1 && n <= a.most;
-const goLabel = (a: AmountAction, n: number) => [a.name, n >= 1 && n.toLocaleString(), allowed(a, n) && a.worth?.(n)].filter(Boolean).join(' ');
+/** The server takes no higher price. */
+const MAX_PRICE = 1e9;
+const priceOf = (a: AmountAction, state: AmountState) => (a.ask === undefined ? 0 : Math.min(MAX_PRICE, parseAmount(state.price ?? String(a.ask))));
+const mostOf = (a: AmountAction, price: number) => (a.mostAt && price > 0 ? a.mostAt(price) : a.most);
+const allowed = (a: AmountAction, n: number, price: number) => n >= 1 && n <= mostOf(a, price) && (a.ask === undefined || price >= 1);
+const goLabel = (a: AmountAction, n: number, price: number) => [a.go ?? a.name, n >= 1 && n.toLocaleString(), allowed(a, n, price) && a.worth?.(n, price)].filter(Boolean).join(' ');
 const picked = (choice: AmountChoice, state: AmountState) =>
   choice.actions.find((a) => a.id === state.action) ?? choice.actions.find((a) => a.most > 0) ?? choice.actions[0];
 const textOf = (a: AmountAction, state: AmountState) => state.amount ?? String(Math.max(1, Math.min(a.most, a.start)));
@@ -53,23 +72,30 @@ export function amountChooserHtml(key: string, choice: AmountChoice, state: Amou
   if (!a) return '<div class="vw-mono-dim">You have none, and the exchange does not sell it.</div>';
   const text = textOf(a, state);
   const n = parseAmount(text);
-  const tabs = choice.actions.map(
-    (x) => `<button type="button" class="vw-btn ${x === a ? 'vw-btn-accent' : 'vw-btn-ghost'}" data-amount-action="${x.id}" aria-pressed="${x === a}">${x.name}</button>`,
-  );
+  const price = priceOf(a, state);
+  const most = Math.max(Math.min(1, a.most), mostOf(a, price));
+  const button = (x: AmountAction, on: boolean, name: string) =>
+    `<button type="button" class="vw-btn ${on ? 'vw-btn-accent' : 'vw-btn-ghost'}" data-amount-action="${x.id}" aria-pressed="${on}">${name}</button>`;
+  const top = a.under ?? a.id;
+  const tabs = choice.actions.filter((x) => !x.under).map((x) => button(x, x.id === top, x.name));
+  const ways = choice.actions.filter((x) => x.way && (x.under ?? x.id) === top);
   const how = `How many ${escapeHtml(choice.name)}`;
   return `<div class="vw-amount" data-amount-panel="${key}">
       ${tabs.length > 1 ? `<div class="vw-amount-tabs">${tabs.join('')}</div>` : ''}
+      ${ways.length > 1 ? `<div class="vw-amount-ways">${ways.map((x) => button(x, x === a, x.way!)).join('')}</div>` : ''}
+      ${a.ask !== undefined && most > 0 ? `<label class="vw-amount-price">Credits for each<input id="price-field" class="vw-input" type="text" inputmode="numeric" maxlength="9" autocomplete="off" value="${escapeHtml(state.price ?? String(a.ask))}" /></label>` : ''}
       ${
-        a.most > 0
+        most > 0
           ? `<div class="vw-amount-field">
-        <input class="vw-amount-slider" type="range" min="1" max="${a.most}" step="1" value="${Math.min(a.most, Math.max(1, n))}" aria-label="${how}" ${a.most === 1 ? 'disabled' : ''} />
-        <span class="vw-mono-dim">${a.most.toLocaleString()}</span>
+        <input class="vw-amount-slider" type="range" min="1" max="${most}" step="1" value="${Math.min(most, Math.max(1, n))}" aria-label="${how}" ${most === 1 ? 'disabled' : ''} />
+        <span class="vw-mono-dim" data-amount-most>${most.toLocaleString()}</span>
         <input id="amount-field" class="vw-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="${escapeHtml(text)}" aria-label="${how}" />
       </div>
-      <button type="button" class="vw-btn vw-amount-go ${a.id === 'sell' ? 'vw-btn-amber' : 'vw-btn-accent'}" data-amount-go="${a.id}" ${allowed(a, n) ? '' : 'disabled'}>${goLabel(a, n)}</button>`
+      <button type="button" class="vw-btn vw-amount-go ${top === 'sell' ? 'vw-btn-amber' : 'vw-btn-accent'}" data-amount-go="${a.id}" ${allowed(a, n, price) ? '' : 'disabled'}>${goLabel(a, n, price)}</button>`
           : ''
       }
       ${a.note ? `<div class="vw-mono-dim">${a.note}</div>` : ''}
+      ${a.more ?? ''}
     </div>`;
 }
 
@@ -88,7 +114,7 @@ export function bindAmountEvents(
     rerender();
   });
   each('[data-amount-action]', (b) => {
-    Object.assign(state, { action: b.dataset.amountAction, amount: null });
+    Object.assign(state, { action: b.dataset.amountAction, amount: null, price: null });
     rerender();
   });
   const panel = container.querySelector<HTMLElement>('[data-amount-panel]');
@@ -100,10 +126,22 @@ export function bindAmountEvents(
   // Changed in place: drawing the panel anew would close the phone's keyboard and drop the slider.
   const show = () => {
     const a = action();
-    const n = parseAmount(state.amount ?? '');
-    if (a) go.textContent = goLabel(a, n);
-    go.disabled = !a || !allowed(a, n);
+    const n = parseAmount(field.value);
+    const price = a ? priceOf(a, state) : 0;
+    if (a?.mostAt) {
+      const most = Math.max(1, mostOf(a, price));
+      slider.max = String(most);
+      panel.querySelector('[data-amount-most]')!.textContent = most.toLocaleString();
+    }
+    if (a) go.textContent = goLabel(a, n, price);
+    go.disabled = !a || !allowed(a, n, price);
   };
+  const priceField = panel.querySelector<HTMLInputElement>('#price-field');
+  priceField?.addEventListener('click', () => priceField.select());
+  priceField?.addEventListener('input', () => {
+    state.price = priceField.value;
+    show();
+  });
   // A text field, because a number field loses the cursor's place when the panel is drawn anew.
   // Not on focus: the field gets that back while someone types, when that happens.
   field.addEventListener('click', () => field.select());
@@ -119,9 +157,11 @@ export function bindAmountEvents(
   go.addEventListener('click', () => {
     const a = action();
     const n = parseAmount(field.value);
-    if (!a || !allowed(a, n)) return;
+    const price = a ? priceOf(a, state) : 0;
+    if (!a || !allowed(a, n, price)) return;
     state.amount = null;
-    a.commands(n).forEach(dispatch);
+    field.value = field.defaultValue; // or the amount just used would come back in the new panel
+    a.commands(n, price).forEach(dispatch);
     rerender();
   });
 }
@@ -145,6 +185,119 @@ export function mostAffordable(limit: number, credits: number, cost: (n: number)
   return lo;
 }
 
+const M = RULES.market;
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+/** Cheap goods trade for less than a credit or two, where the part behind the point matters. */
+export const each = (n: number) => (n < 10 ? String(Math.round(n * 10) / 10) : Math.round(n).toLocaleString());
+
+/** Who buys or sells a good, with the station among them, best price first. */
+function tradersHtml(snap: SimStateSnapshot, side: 'sell' | 'buy', id: ResourceId): string {
+  const station = stationPrice(snap, side, id);
+  const list = offersFor(snap, side, id).map((o) => ({
+    price: netPrice(snap, side, o),
+    who: escapeHtml(o.owner),
+    sub: `${fromColony(o) ? 'Colony' : 'Pilot'} in ${escapeHtml(o.systemName)}, ${side === 'sell' ? 'wants' : 'has'} ${o.units.toLocaleString()}${o.delivery > 0 ? `. Delivery is ${each(o.delivery)} cr each` : ''}`,
+  }));
+  if (station !== null) list.push({ price: station, who: 'This station', sub: side === 'sell' ? 'Pays a little less for each one you sell' : 'Asks a little more for each one you buy' });
+  list.sort((a, b) => (side === 'sell' ? b.price - a.price : a.price - b.price));
+  if (list.length === 0) return '';
+  return `<div class="vw-traders" data-testid="traders"><h4>${side === 'sell' ? 'Who buys' : 'Who sells'}, after fees and delivery</h4>${list
+    .map((t) => `<div><span><strong>${t.who}</strong><small>${t.sub}</small></span><b>${each(t.price)} cr</b></div>`)
+    .join('')}</div>`;
+}
+
+/** What a good usually goes for, to start from when a player names a price. */
+const guidePrice = (snap: SimStateSnapshot, id: ResourceId) => Math.max(1, Math.round(pilotPrice(snap, id)?.price ?? RESOURCES[id].basePrice));
+
+function guideNote(snap: SimStateSnapshot, id: ResourceId): string {
+  const past = pilotPrice(snap, id);
+  return past
+    ? `Pilots paid each other ${each(past.price)} cr on average this week, for ${past.units.toLocaleString()} in all.`
+    : `It is worth about ${each(RESOURCES[id].basePrice)} cr.`;
+}
+
+function sellActions(snap: SimStateSnapshot, resourceId: ResourceId, hold: number, stored: number): AmountAction[] {
+  if (hold + stored === 0) return [];
+  const all = planSale(snap, resourceId, hold + stored);
+  const nobody = offersFor(snap, 'sell', resourceId).length === 0 && stationPrice(snap, 'sell', resourceId) === null;
+  return [
+    {
+      id: 'sell',
+      name: 'Sell',
+      way: 'Sell now',
+      most: all.units,
+      start: hold || stored,
+      worth: (n) => `for about ${cr(planSale(snap, resourceId, n).credits)}`,
+      note:
+        all.units === 0
+          ? nobody ? 'Nobody wants this right now. Name your price, and wait for a buyer.' : 'You have sold all you can for now. Name your price, and other pilots can still buy.'
+          : hold > 0 && stored > 0 ? 'Your hold is sold first, then your warehouse.' : '',
+      more: tradersHtml(snap, 'sell', resourceId),
+      commands: (n) => planSale(snap, resourceId, n).commands,
+    },
+    {
+      id: 'ask',
+      name: 'Sell',
+      under: 'sell',
+      way: 'Name your price',
+      go: 'Offer',
+      most: hold + stored,
+      start: hold || stored,
+      ask: guidePrice(snap, resourceId),
+      worth: (_, price) => `at ${cr(price)} each`,
+      note: `${guideNote(snap, resourceId)} Your offer waits up to ${M.orderDays} days, and pilots and colonies everywhere can take it. Making it costs ${percent(M.listingFeeShare)}, and ${percent(M.saleFeeShare)} more is taken when it sells.`,
+      commands: (quantity, price = 1) => [{ type: 'PLACE_MARKET_ORDER', side: 'sell', resourceId, price, quantity }],
+    },
+  ];
+}
+
+function buyActions(snap: SimStateSnapshot, resourceId: ResourceId, fits: number): AmountAction[] {
+  const offered = offersFor(snap, 'buy', resourceId).reduce((n, o) => n + o.units, 0);
+  const station = stationPrice(snap, 'buy', resourceId) !== null;
+  const plan = (n: number) => planPurchase(snap, resourceId, n, fits);
+  const { credits } = snap.player;
+  const most = mostAffordable(plan(offered + fits).units, credits, (n) => plan(n).credits);
+  const guide = guidePrice(snap, resourceId);
+  const mostAt = (price: number) => {
+    const n = Math.min(100_000, Math.floor(credits / (price * (1 + M.listingFeeShare))));
+    return n > 0 && n * price + Math.ceil(n * price * M.listingFeeShare - 1e-9) > credits ? n - 1 : n; // the fee is rounded up
+  };
+  return [
+    {
+      id: 'buy',
+      name: 'Buy',
+      way: 'Buy now',
+      most,
+      start: 1,
+      worth: (n) => `for ${cr(plan(n).credits)}`,
+      note:
+        most > 0
+          ? offered > 0 && plan(1).offered > 0 ? 'What others sell goes to your warehouse here.' : ''
+          : offered === 0 && !station ? 'Nobody sells this right now. Name your price, and wait for a seller.' : station && fits === 0 && offered === 0 ? 'Your hold is full.' : 'You need more credits.',
+      more: tradersHtml(snap, 'buy', resourceId),
+      commands: (n) => plan(n).commands,
+    },
+    {
+      id: 'bid',
+      name: 'Buy',
+      under: 'buy',
+      way: 'Name your price',
+      go: 'Ask for',
+      // At a price of 1, so that someone with few credits can still name a lower price.
+      most: mostAt(1),
+      mostAt,
+      start: Math.max(1, Math.min(10, mostAt(guide))),
+      ask: guide,
+      worth: (_, price) => `at ${cr(price)} each`,
+      note:
+        mostAt(1) > 0
+          ? `${guideNote(snap, resourceId)} The credits are set aside for up to ${M.orderDays} days, and the goods come to your warehouse here. Asking costs ${percent(M.listingFeeShare)}.`
+          : 'You need more credits.',
+      commands: (quantity, price = 1) => [{ type: 'PLACE_MARKET_ORDER', side: 'buy', resourceId, price, quantity }],
+    },
+  ];
+}
+
 /** What can be done with a good at a station. Without a market it can only be loaded. */
 export function getStationChoice(snap: SimStateSnapshot, resourceId: ResourceId, hasMarket: boolean): AmountChoice {
   const res = RESOURCES[resourceId];
@@ -152,38 +305,8 @@ export function getStationChoice(snap: SimStateSnapshot, resourceId: ResourceId,
   const hold = snap.player.cargo[resourceId] ?? 0;
   const stored = goods?.[resourceId] ?? 0;
   const fits = holdFits(snap, resourceId);
-  const multiplier = snap.activeMarketPrices[resourceId]?.multiplier ?? 1;
-  const actions: AmountAction[] = [];
+  const actions: AmountAction[] = hasMarket ? [...sellActions(snap, resourceId, hold, stored), ...buyActions(snap, resourceId, fits)] : [];
 
-  if (hasMarket && !isMade(res) && hold + stored > 0) {
-    const sale = (n: number) => priceSale(resourceId, multiplier, n, snap.exchangeAllowance);
-    const most = sale(hold + stored).sold;
-    actions.push({
-      id: 'sell',
-      name: 'Sell',
-      most,
-      start: hold || stored,
-      worth: (n) => `for about ${cr(sale(n).credits)}`,
-      note: most === 0 ? 'The exchange has bought all it can from you for now.' : hold > 0 && stored > 0 ? 'Your hold is sold first, then your warehouse.' : '',
-      commands: (n) => [
-        ...(hold > 0 ? [{ type: 'SELL_CARGO' as const, resourceId, from: 'hold' as const, units: Math.min(n, hold) }] : []),
-        ...(n > hold ? [{ type: 'SELL_CARGO' as const, resourceId, from: 'warehouse' as const, units: n - hold }] : []),
-      ],
-    });
-  }
-  if (hasMarket && res.buyable) {
-    const cost = (n: number) => pricePurchase(resourceId, multiplier, n).credits;
-    const most = mostAffordable(fits, snap.player.credits, cost);
-    actions.push({
-      id: 'buy',
-      name: 'Buy',
-      most,
-      start: 1,
-      worth: (n) => `for ${cr(cost(n))}`,
-      note: most > 0 ? '' : fits === 0 ? 'Your hold is full.' : 'You need more credits.',
-      commands: (units) => [{ type: 'BUY_CARGO', resourceId, units }],
-    });
-  }
   if (hasMarket && hold > 0) {
     const most = Math.min(hold, Math.max(0, Math.floor((warehouseSize(snap) - goodsVolume(goods) + 1e-9) / res.volumePerUnit)));
     actions.push({

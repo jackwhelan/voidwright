@@ -93,7 +93,7 @@ See [where to find each kind of data](mining.md#research-data).
 | Project | Tier | Gives | Data | Needs first |
 |---|---|---|---|---|
 | **Freight Handling** | 1 | AI ship trips take 20% less time | 20 Industrial | – |
-| **Brokerage** | 1 | Warehouses hold 50% more, and 20 more market orders | 10 Industrial, 10 Survey | – |
+| **Brokerage** | 1 | Warehouses hold 50% more, and 20 more offers on the exchange | 10 Industrial, 10 Survey | – |
 | **Phase-Fold Jump Relays** | 2 | Jump Relay station tile (-65% fuel, -70% travel time) | 40 Survey, 20 Industrial | Brokerage |
 | **Automated Freight** | 2 | AI Haulers | 60 Industrial | Brokerage, Autonomous Fleet Cores |
 

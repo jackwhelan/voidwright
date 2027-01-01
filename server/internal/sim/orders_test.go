@@ -147,14 +147,14 @@ func TestImmediateOrdersNeverWait(t *testing.T) {
 	}
 }
 
-func TestSellingTakesFromWarehouseThenHold(t *testing.T) {
+func TestSellingTakesFromHoldThenWarehouse(t *testing.T) {
 	w := marketWorld(t)
 	setCargo(w, "worker", 10)
 	do(t, w, "worker", `{"type":"DEPOSIT_GOODS","resourceId":"ferrite","units":6}`)
 	refuse(t, w, "worker", order("sell", 5, 11, ""))
 	do(t, w, "worker", order("sell", 5, 8, ""))
-	wantStored(t, w, "worker", 0)
-	wantCargo(t, w, "worker", 2)
+	wantStored(t, w, "worker", 2)
+	wantCargo(t, w, "worker", 0)
 	dockAt(w, "worker", catalog.CoreHomeSystemID, "")
 	refuse(t, w, "worker", order("sell", 5, 1, ""))
 	refuse(t, w, "worker", `{"type":"DEPOSIT_GOODS","resourceId":"ferrite"}`)
@@ -163,7 +163,7 @@ func TestSellingTakesFromWarehouseThenHold(t *testing.T) {
 		refuse(t, w, "worker", `{"type":"DEPOSIT_GOODS","resourceId":"ferrite","units":`+bad+`}`)
 	}
 	refuse(t, w, "worker", `{"type":"DEPOSIT_GOODS","resourceId":"gold"}`)
-	refuse(t, w, "worker", `{"type":"WITHDRAW_GOODS","resourceId":"ferrite"}`)
+	refuse(t, w, "worker", `{"type":"WITHDRAW_GOODS","resourceId":"silicate"}`)
 }
 
 func TestWarehouseLimitsDepositsNotPurchases(t *testing.T) {
@@ -235,8 +235,8 @@ func TestStationOwnerTaxesTrades(t *testing.T) {
 	do(t, w, "issuer", order("sell", 20, 10, ""))
 	dockAt(w, "worker", catalog.CoreHomeSystemID, "st-1")
 	do(t, w, "worker", order("buy", 20, 10, ""))
-	// 200 cr: 6 in fees, 20 in tax, and 2 paid earlier to list.
-	credits(t, w, 1000-2+174, 800)
+	// 200 cr: 6 in fees and 2 paid earlier to list. The tax is for whoever chose the station.
+	credits(t, w, 1000-2+194, 780)
 	if owner.Player.Credits != 20 {
 		t.Fatalf("owner got %d, want 20", owner.Player.Credits)
 	}
@@ -280,7 +280,7 @@ func TestBoughtGoodsAndHistorySurviveRestart(t *testing.T) {
 	if got := w2.players["worker"].ExchangeAllowance; got != 123 {
 		t.Fatalf("restarting refilled the exchange allowance: %v", got)
 	}
-	h := w2.history[catalog.CoreHomeSystemID][ferrite]
+	h := w2.history[ferrite]
 	if len(h) != 1 || h[0].Units != 30 || h[0].Value != 300 {
 		t.Fatalf("price history after restart: %+v", h)
 	}

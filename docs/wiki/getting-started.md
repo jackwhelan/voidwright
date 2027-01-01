@@ -19,7 +19,9 @@ You begin in **Cradle Prime**, in the safe Core, next to a station called **Crad
 1. Tap Cradle Exchange and press **Dock**.
 2. The station opens on **Trade**. Press **Sell everything**. Beside it stands about what you will get.
 
-Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over. See [Trading](trading.md).
+Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over.
+
+The station pays little. Pilots and colonies pay more for what they need: scroll down on **Trade** to see what they want. See [Trading](trading.md).
 
 ## 3. Refuel, then repeat
 

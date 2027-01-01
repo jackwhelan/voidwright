@@ -17,7 +17,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Zones, jumping, fuel, scanning, hazards, black holes, nebulae, lone traders and dead relays | [Space and travel](travel.md) |
 | Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
 | Refining ore, and building parts, modules and ships | [Making things](crafting.md) |
-| Prices, warehouses and player orders | [Trading](trading.md) |
+| The exchange, prices and warehouses | [Trading](trading.md) |
 | Paid jobs to carry goods, for colonies and other pilots | [Hauling](hauling.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
 | The Rampart and the Caravan | [Cruisers](cruisers.md) |

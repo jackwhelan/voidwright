@@ -209,30 +209,47 @@ func (w *World) makeOffersLocked(ps *PlayerSession, day int64, sysID string) []c
 
 // wantedLocked is what a colony wants brought: the supply it is shortest of, or goods to build with.
 func (w *World) wantedLocked(sysID string, building bool, rng *prng.SeededRng) (catalog.ResourceID, int) {
-	r, c := catalog.Rules.Haul.Colonies, w.npcColonies[sysID]
+	r := catalog.Rules.Haul.Colonies
 	most := func(rid catalog.ResourceID) float64 {
 		res := catalog.Resources[rid]
 		return math.Floor(math.Min(r.MostVolume/res.VolumePerUnit, r.MostValue/float64(res.BasePrice)))
 	}
-	op, stock := &catalog.OutpostState{Stage: c.stage, Population: float64(c.people)}, map[catalog.ResourceID]float64{}
-	if t := w.towns["npc-colony-"+sysID]; t != nil && t.op != nil {
-		op, stock = t.op, t.Stock
-	}
 	if !building {
-		needs, best, least := planet.Needs(op), catalog.NeedDef{}, 1.0
-		first := rng.Int(0, len(needs)-1) // among those it is equally short of
-		for i := range needs {
-			n := needs[(first+i)%len(needs)]
-			if full := stock[n.ID] / (townUses(op, n) * catalog.NPCs.Growth.StockDays); full < least-1e-9 {
-				best, least = n, full
-			}
-		}
-		if units := math.Ceil(townUses(op, best)*catalog.NPCs.Growth.StockDays - stock[best.ID] - 1e-9); best.ID != "" && units >= 1 {
-			return best.ID, int(math.Max(1, math.Min(units, most(best.ID))))
+		op, stock := w.townNeedsLocked(sysID)
+		if rid, units := shortestSupply(op, stock, rng); units >= 1 {
+			return rid, int(math.Max(1, math.Min(units, most(rid))))
 		}
 	}
 	rid := r.Goods[rng.Int(0, len(r.Goods)-1)]
 	return rid, int(math.Ceil(most(rid) * rng.Range(0.5, 1)))
+}
+
+// townNeedsLocked is a colony as far as its needs go, and what pilots have brought it. It need not be built yet.
+func (w *World) townNeedsLocked(sysID string) (*catalog.OutpostState, map[catalog.ResourceID]float64) {
+	if t := w.towns["npc-colony-"+sysID]; t != nil && t.op != nil {
+		return t.op, t.Stock
+	}
+	c := w.npcColonies[sysID]
+	return &catalog.OutpostState{Stage: c.stage, Population: float64(c.people)}, nil
+}
+
+// shortestSupply is the supply a colony is shortest of, and what it can use of it in the days it stores for.
+func shortestSupply(op *catalog.OutpostState, stock map[catalog.ResourceID]float64, rng *prng.SeededRng) (catalog.ResourceID, float64) {
+	needs, best, least := planet.Needs(op), catalog.NeedDef{}, 1.0
+	if len(needs) == 0 {
+		return "", 0
+	}
+	first := rng.Int(0, len(needs)-1) // among those it is equally short of
+	for i := range needs {
+		n := needs[(first+i)%len(needs)]
+		if full := stock[n.ID] / (townUses(op, n) * catalog.NPCs.Growth.StockDays); full < least-1e-9 {
+			best, least = n, full
+		}
+	}
+	if best.ID == "" {
+		return "", 0
+	}
+	return best.ID, math.Ceil(townUses(op, best)*catalog.NPCs.Growth.StockDays - stock[best.ID] - 1e-9)
 }
 
 // takeHaulLocked takes a job from the board. Its pay is set aside at once, out of what NPC colonies pay

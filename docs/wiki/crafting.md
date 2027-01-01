@@ -62,7 +62,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 ## Supplies for colonies
 
-All are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need the first two, and Maintenance Parts keep a colony [in good condition](colonies.md#condition-and-maintenance). The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for Life Support and Consumer Goods.
+All are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need the first two, and Maintenance Parts keep a colony [in good condition](colonies.md#condition-and-maintenance). Stations don't buy them. On the [exchange](trading.md), other pilots and colonies do, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for Life Support and Consumer Goods.
 
 | Supply | Needs | Worth | Size | Time |
 |---|---|---|---|---|
@@ -175,9 +175,9 @@ A finished module or ship comes in a **crate**. A module's crate takes 8 m³, th
 
 - Press **Unpack** in the Workshop of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them under **Your ship**. Board a ship in the **Shipyard**.
 - You can own several of the same module, and up to 12 ships.
-- On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
+- You can sell crates to other pilots on the [exchange](trading.md#name-your-price).
 
-The exchange does not buy anything you make, so make things for yourself or for other pilots.
+Stations do not buy anything you make. [Colonies](trading.md#what-colonies-trade) want some parts, and other pilots may want anything.
 
 ## Where to find the ore
 

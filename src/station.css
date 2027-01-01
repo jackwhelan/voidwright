@@ -401,3 +401,71 @@
     margin: 0;
   }
 }
+
+/* The exchange: what a good sells and buys for, and who trades it. */
+.vw-quote {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 8px;
+  align-items: baseline;
+  text-align: right;
+  white-space: nowrap;
+}
+.vw-quote small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vw-traders h4 {
+  margin: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.vw-traders > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border-hairline);
+}
+.vw-traders strong,
+.vw-traders small {
+  display: block;
+}
+.vw-traders strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.vw-traders small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vw-traders b {
+  white-space: nowrap;
+}
+.vw-amount-ways {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+}
+.vw-amount-ways .vw-btn {
+  flex: 1 1 0;
+  min-height: 38px;
+  padding-inline: 4px;
+  border-color: transparent;
+}
+.vw-amount-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.vw-amount-price .vw-input {
+  flex: 0 0 110px;
+  text-align: center;
+  font-size: 16px;
+}

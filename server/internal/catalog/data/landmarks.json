@@ -8,7 +8,7 @@
   },
   "trader": {
     "everyLY": 200, "offset": 0.5, "jitterLY": 45,
-    "fuelPrice": 6, "repairPrice": 7.5, "offers": 3,
+    "fuelPrice": 6, "repairPrice": 7.5, "offers": 3, "buysAt": 0.6, "purse": 4000,
     "names": ["Old Marlow", "Sister Quill", "The Tinker", "Captain Osei", "Juniper Vane", "Grey Tomas", "Madame Orrin", "Pell and Daughter", "Quiet Anselm", "Nine-Lives Ruta"],
     "swaps": [
       { "give": "deuterium", "units": 40, "get": "helion3", "gets": 8, "stock": 4, "weight": 4 },

@@ -22,7 +22,7 @@ var ErrInvalidReportDays = fmt.Errorf("days must be between 1 and %d", maxReport
 // Reasons that make up trade, including those only found in older ledgers.
 var (
 	playerTradeReasons = []string{"order_trade", "order_fill_buy", "order_fill_sell", "relay_toll", "contract_payout"}
-	npcTradeReasons    = []string{"market_sell", "market_buy", "npc_colony", "npc_haul", "fleet_miner_sell", "fleet_hauler_sell"}
+	npcTradeReasons    = []string{"market_sell", "market_buy", "npc_colony", "npc_haul", "npc_order", "trader_sale", "fleet_miner_sell", "fleet_hauler_sell"}
 )
 
 type ReasonTotal struct {
@@ -214,7 +214,7 @@ func (r EconomyReport) Print(out io.Writer) {
 var reasonNames = map[string]string{
 	"fleet_miner_sell": "AI miner sales", "fleet_hauler_sell": "AI hauler sales", "fleet_escort_patrol": "AI escort patrols",
 	"fleet_escort_bounty": "AI escort kills", "fleet_upkeep": "AI ship upkeep", "administration": "Colony administration", "outpost_upkeep": "Outpost upkeep", "listing_fee": "Market listing fees", "order_trade": "Market sale fees",
-	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange", "npc_colony": "Trade with NPC colonies", "npc_haul": "Haul jobs for NPC colonies",
+	"colony_tax": "Colony taxes", "market_sell": "Sold to exchange", "npc_colony": "Trade with NPC colonies", "npc_haul": "Haul jobs for NPC colonies", "npc_order": "Exchange offers of NPC colonies", "trader_sale": "Sold to lone traders", "delivery": "Exchange deliveries",
 	"market_buy": "Bought from exchange", "defense_bounty": "Turret kills", "admin_grant": "Operator grants", "account_deleted": "Deleted accounts",
 	"commission_fleet": "AI ships", "decommission_fleet": "AI ships scrapped", "deploy_outpost": "Outposts",
 	"upgrade_outpost": "Outpost upgrades", "evolve_colony": "Colonies founded", "colony_building": "Colony buildings", "colony_stage": "Colony stages", "grand_project": "Grand projects", "colony_removal": "Colony buildings removed", "colony_supplies": "Colony supplies", "colony_delivery": "Colony deliveries", "raid_repair": "Raid repairs", "build_structure": "Stations",

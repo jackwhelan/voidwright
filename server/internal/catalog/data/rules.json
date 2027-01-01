@@ -77,7 +77,7 @@
   "market": {
     "multiplierMin": 0.65,
     "multiplierMax": 1.75,
-    "exchangeBuys": { "ferrite": 0.4, "carbon": 0.4, "titanite": 0.5, "cobalt": 0.5, "iridium": 0.5, "thorium": 0.5, "silicate": 0.4, "deuterium": 0.4, "helion3": 0.5, "aetherite": 0.5, "relic": 0.5, "data": 0.5, "data_industrial": 0.5, "data_combat": 0.5, "data_precursor": 0.5, "hive_core": 0.5, "voidglass": 0.5, "chronite": 0.5, "neutronium": 0.5, "biosample": 0.5 },
+    "exchangeBuys": { "ferrite": 0.2, "carbon": 0.2, "titanite": 0.25, "cobalt": 0.25, "iridium": 0.25, "thorium": 0.25, "silicate": 0.2, "deuterium": 0.2, "helion3": 0.25, "aetherite": 0.25, "relic": 0.25, "data": 0.25, "data_industrial": 0.25, "data_combat": 0.25, "data_precursor": 0.25, "hive_core": 0.25, "voidglass": 0.25, "chronite": 0.25, "neutronium": 0.25, "biosample": 0.25 },
     "exchangeSells": 2,
     "allowancePerHour": 6000,
     "allowanceMax": 24000,
@@ -85,6 +85,7 @@
     "warehouseCapacity": 2000,
     "listingFeeShare": 0.01,
     "saleFeeShare": 0.03,
+    "deliveryShare": 1.5,
     "maxTaxPercent": 10,
     "orderDays": 7,
     "maxOpenOrders": 20,

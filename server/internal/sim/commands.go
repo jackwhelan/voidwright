@@ -49,24 +49,15 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		snap.KnownStars, snap.Clusters = w.mapForLocked(ps)
 	}
 	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveriesNearLocked(sysID), w.contracts
-	mp.MarketHistory, mp.Chat = w.history[sysID], w.chatLocked(sysID)
+	mp.Chat = w.chatLocked(sysID)
+	snap.Offers = w.offersSeenLocked(ps).offers
+	snap.Orders, snap.TradeHistory = w.ownOrdersLocked(ps), w.history
 	mp.SharedStructures = make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
 	for _, st := range w.sharedStructures {
 		if st.OwnerID == playerID {
 			mp.SharedStructures = append(mp.SharedStructures, st)
 		} else if st.AccessMode == catalog.AccessPublic {
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
-		}
-	}
-	mp.MarketOrders = make([]catalog.MarketOrder, 0)
-	for _, o := range w.orders {
-		if o.SystemID == sysID {
-			mp.MarketOrders = append(mp.MarketOrders, o)
-		}
-	}
-	for _, o := range w.orders {
-		if o.OwnerID == playerID && o.SystemID != sysID {
-			mp.MarketOrders = append(mp.MarketOrders, o)
 		}
 	}
 	mp.Peers = make([]catalog.RemotePeerState, 0)
@@ -433,6 +424,17 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 	case "TRADER_FUEL", "TRADER_REPAIR":
 		if err := w.traderServiceLocked(ps, stats, head.Type == "TRADER_REPAIR"); err != nil {
+			return err
+		}
+	case "SELL_TO_TRADER":
+		var c struct {
+			ResourceID catalog.ResourceID `json:"resourceId"`
+			Units      float64            `json:"units"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.Units, 1, maxOrderQuantity) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a whole number from 1 to 100,000."}
+		}
+		if err := w.traderBuysLocked(ps, c.ResourceID, int(c.Units)); err != nil {
 			return err
 		}
 	case "TRADER_SWAP":

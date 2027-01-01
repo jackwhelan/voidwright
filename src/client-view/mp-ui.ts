@@ -1,15 +1,14 @@
-import { starById, starsNear } from '../sim-core/galaxy';
+import { starsNear } from '../sim-core/galaxy';
 import { chartedStars } from './starmap';
-import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
-import { goodsOptions, goodsRank } from './workshop-ui';
+import { RESOURCES } from '../sim-core/catalog';
+import { goodsOptions } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
 import { type AccountUiState, newAccountUiState } from './account-ui';
-import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { ChatMessage, ContractItem, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { jobGroup, jobRow } from './haul-ui';
-import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import { foldHtml } from './open-row';
 import { meterHtml } from './ui-kit';
@@ -61,109 +60,28 @@ export function createInitialMpUiState(): MpUiState {
   };
 }
 
-/** How much of another player's order you can trade right now: limited by your goods here, or your credits. */
-export function getFillableUnits(snap: SimStateSnapshot, o: MarketOrder): number {
-  if (o.side === 'sell') return Math.max(0, Math.min(o.remaining, Math.floor(snap.player.credits / o.price)));
-  const stored = snap.warehouses[snap.currentSystemId]?.[o.resourceId] ?? 0;
-  return Math.min(o.remaining, stored + (snap.player.cargo[o.resourceId] ?? 0));
-}
-
-function renderPriceHistoryHtml(snap: SimStateSnapshot): string {
-  const history = snap.multiplayer?.marketHistory ?? {};
-  const rows = RESOURCE_LIST.map((r) => {
-    const days = history[r.id] ?? [];
-    if (days.length === 0) return '';
-    const list = days
-      .slice()
-      .reverse()
-      .map((d) => {
-        const date = new Date(d.dayMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-        return `${date}: <strong>${Math.round(d.value / d.units).toLocaleString()} cr</strong>, ${d.units.toLocaleString()} sold`;
-      });
-    return `<div class="vw-list-row"><strong class="vw-with-ico">${icon(r.id)}${escapeHtml(r.name)}</strong><span class="vw-mono-dim" style="text-align:right">${list.join('<br>')}</span></div>`;
-  }).join('');
-  return rows ? `<div data-testid="price-history">${foldHtml('price-history', 'Prices of the last 7 days', rows)}</div>` : '';
-}
-
-export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
+/** What only pilots online find at the exchange: the tax of their own station, and sending credits. */
+export function pilotTradeHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
-  if (!mp) return '<p class="vw-muted-note">Play online to trade with other pilots.</p>';
-
-  const here = snap.currentSystemId;
-  const systemName = (id: string) => starById(snap.knownStars, id)?.name ?? id;
-  const line = (o: MarketOrder, sub: string, button: string) => `
-      <div class="vw-line">
-        ${hasIcon(o.resourceId) ? icon(o.resourceId, 'md') : ''}
-        <div><strong>${o.remaining.toLocaleString()} ${escapeHtml(RESOURCES[o.resourceId]?.name ?? o.resourceId)}</strong><small>${sub}</small></div>
-        <b class="vw-price ${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.price.toLocaleString()} cr<small>each</small></b>
-        ${button}
-      </div>`;
-  const cancelBtn = (o: MarketOrder) =>
-    `<button type="button" class="vw-btn vw-btn-ghost" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
-
-  // Best offers first: the cheapest goods for sale, and the highest price wanted.
-  const local = mp.marketOrders
-    .filter((o) => o.systemId === here)
-    .sort(
-      (a, b) =>
-        goodsRank(a.resourceId) - goodsRank(b.resourceId) ||
-        RESOURCE_LIST.findIndex((r) => r.id === a.resourceId) - RESOURCE_LIST.findIndex((r) => r.id === b.resourceId) ||
-        a.side.localeCompare(b.side) ||
-        (a.side === 'sell' ? a.price - b.price : b.price - a.price),
-    );
-  const remote = mp.marketOrders.filter((o) => o.systemId !== here);
-
-  const row = (o: MarketOrder) => {
-    if (o.ownerId === mp.playerId) return line(o, o.side === 'buy' ? 'You want these' : 'You sell these', cancelBtn(o));
-    const units = getFillableUnits(snap, o);
-    const blocked = o.side === 'buy' ? 'You have none' : 'Can’t afford';
-    return line(
-      o,
-      `${escapeHtml(o.ownerCallsign)} ${o.side === 'buy' ? 'wants these' : 'sells these'}`,
-      `<button type="button" class="vw-btn vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}" data-units="${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${o.side === 'sell' ? 'Buy' : 'Sell'} ${units.toLocaleString()}` : blocked}</button>`,
-    );
-  };
-  const rows = local.map(row).join('');
-  const remoteRows = remote.map((o) => line(o, `${o.side === 'buy' ? 'You want these' : 'You sell these'} in ${escapeHtml(systemName(o.systemId))}`, cancelBtn(o))).join('');
-
-  const m = RULES.market;
+  if (!mp) return '';
+  const limit = RULES.market.maxTaxPercent;
   const station = mp.sharedStructures?.find((s) => s.id === snap.player.dockedStationId);
   const tax = station?.marketTaxPercent ?? 0;
   const isOwner = station?.hasMarket && station.ownerId === mp.playerId;
-
   return `
-    <div class="vw-group">
-      <div class="vw-group-head"><h3>Offers in ${escapeHtml(snap.activeSystem.star.name)} (${local.length})</h3></div>
-      ${rows || '<p class="vw-muted-note">No pilot buys or sells here right now. Place an order, and others will see it.</p>'}
-    </div>
-    ${remoteRows ? `<div class="vw-group"><div class="vw-group-head"><h3>Your offers elsewhere</h3></div>${remoteRows}</div>` : ''}
-    <div data-testid="orders-panel">${foldHtml(
-      'place-order',
-      'Place an order',
-      `<div class="vw-fields">
-        <label>You want to<select id="mp-ord-side" class="vw-input"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
-        <label>What<select id="mp-ord-res" class="vw-input">${goodsOptions()}</select></label>
-        <label>Credits for each<input id="mp-ord-price" class="vw-input" type="number" min="1" value="12" /></label>
-        <label>How many<input id="mp-ord-qty" class="vw-input" type="number" min="1" value="10" /></label>
-      </div>
-      <button id="btn-mp-place-order" type="button" class="vw-btn vw-btn-primary vw-btn-big">Place the order</button>
-      <ul>
-        <li>It trades at once with the best offers that match. The rest waits up to ${m.orderDays} days.</li>
-        <li>Goods come from and go to your warehouse here.</li>
-        <li>Placing it costs ${m.listingFeeShare * 100}%, and sellers pay ${m.saleFeeShare * 100}%${tax > 0 ? ` and ${tax}% station tax` : ''} on each sale.</li>
-      </ul>`,
-    )}</div>
-    ${renderPriceHistoryHtml(snap)}
     ${
       isOwner
         ? foldHtml(
             'market-tax',
             'The tax of your station',
-            `<div class="vw-fields"><label>Percent of each sale, up to ${m.maxTaxPercent}<input id="mp-market-tax" class="vw-input" type="number" min="0" max="${m.maxTaxPercent}" step="1" value="${tax}" /></label></div>
-        <button id="btn-mp-market-tax" type="button" class="vw-btn vw-btn-accent" data-structure="${escapeHtml(station!.id)}">Set the tax</button>`,
+            `<div class="vw-fields"><label>Percent of each trade, up to ${limit}<input id="mp-market-tax" class="vw-input" type="number" min="0" max="${limit}" step="1" value="${tax}" /></label></div>
+        <button id="btn-mp-market-tax" type="button" class="vw-btn vw-btn-accent" data-structure="${escapeHtml(station!.id)}">Set the tax</button>
+        <p class="vw-muted-note">Pilots who accept offers while docked here pay it to you.</p>`,
             { end: `${tax}%` },
           )
-        : ''
+        : tax > 0
+          ? `<p class="vw-muted-note">The owner of this station takes ${tax}% of each trade with pilots and colonies. The prices above count it.</p>`
+          : ''
     }
     ${foldHtml(
       'send-credits',
@@ -176,15 +94,6 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
       <p class="vw-muted-note">Both of you have to be docked in this system.</p>`,
     )}
   `;
-}
-
-/** The player's market here, in one line. */
-export function ordersStatus(snap: SimStateSnapshot): string {
-  const mp = snap.multiplayer;
-  const here = (mp?.marketOrders ?? []).filter((o) => o.systemId === snap.currentSystemId && o.ownerId !== mp!.playerId);
-  if (here.length === 0) return 'Buy from and sell to other pilots';
-  const fit = here.filter((o) => o.side === 'buy' && getFillableUnits(snap, o) > 0).length;
-  return fit > 0 ? `${fit} ${fit === 1 ? 'pilot wants' : 'offers for'} goods you have` : `${here.length} ${here.length === 1 ? 'offer' : 'offers'} from pilots here`;
 }
 
 type ContractKind = ContractItem['kind'];
@@ -502,30 +411,6 @@ export function bindMpStationEvents(
   snap: SimStateSnapshot,
   dispatch: (cmd: MultiplayerCommand) => void,
 ): void {
-  container.querySelector('#btn-mp-place-order')?.addEventListener('click', () => {
-    const side = (container.querySelector('#mp-ord-side') as HTMLSelectElement)?.value as 'buy' | 'sell';
-    const resourceId = (container.querySelector('#mp-ord-res') as HTMLSelectElement)?.value as ResourceId;
-    const price = Number((container.querySelector('#mp-ord-price') as HTMLInputElement)?.value || 0);
-    const quantity = Number((container.querySelector('#mp-ord-qty') as HTMLInputElement)?.value || 0);
-    dispatch({ type: 'PLACE_MARKET_ORDER', side, resourceId, price, quantity });
-  });
-  container.querySelectorAll<HTMLButtonElement>('[data-mp-cancel-ord]').forEach((b) =>
-    b.addEventListener('click', () => dispatch({ type: 'CANCEL_MARKET_ORDER', orderId: b.dataset.mpCancelOrd! })),
-  );
-  container.querySelectorAll<HTMLButtonElement>('[data-mp-fill-ord]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const o = snap.multiplayer?.marketOrders.find((x) => x.id === b.dataset.mpFillOrd);
-      if (!o) return;
-      dispatch({
-        type: 'PLACE_MARKET_ORDER',
-        side: o.side === 'sell' ? 'buy' : 'sell',
-        resourceId: o.resourceId,
-        price: o.price,
-        quantity: Number(b.dataset.units),
-        immediate: true,
-      });
-    }),
-  );
   container.querySelector<HTMLButtonElement>('#btn-mp-market-tax')?.addEventListener('click', (e) => {
     const percent = Number(container.querySelector<HTMLInputElement>('#mp-market-tax')?.value || 0);
     dispatch({ type: 'SET_MARKET_TAX', structureId: (e.currentTarget as HTMLElement).dataset.structure!, percent });

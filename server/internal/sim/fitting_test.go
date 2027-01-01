@@ -550,6 +550,7 @@ func TestEachShipHasItsOwnPolicy(t *testing.T) {
 		do(t, w, ps.ID, `{"type":"BUY_INSURANCE","tierId":"uncharted_void"}`)
 		return id, p.Flown().Value()
 	}
+	payout := func(value int64) int64 { return int64(float64(value) * catalog.Rules.Insurance.PayShare) }
 	_, frigateValue := insured(catalog.HullHalberd)
 	frigate := p.ShipID
 	_, kestrelValue := insured(catalog.HullKestrel)
@@ -566,7 +567,7 @@ func TestEachShipHasItsOwnPolicy(t *testing.T) {
 	}
 	p.Cargo = map[catalog.ResourceID]int{}
 
-	if paid := lose(); paid != kestrelValue*6/10 || p.InsuranceTier != catalog.InsuranceNone || p.ShipByID(second) != nil {
+	if paid := lose(); paid != payout(kestrelValue) || p.InsuranceTier != catalog.InsuranceNone || p.ShipByID(second) != nil {
 		t.Fatalf("a Kestrel worth %d paid %d, and the Vesper has %s", kestrelValue, paid, p.InsuranceTier)
 	}
 	board(first)
@@ -580,7 +581,7 @@ func TestEachShipHasItsOwnPolicy(t *testing.T) {
 	if p.ClaimWaitSec != 0 || p.InsuredFor != frigateValue {
 		t.Fatalf("the frigate waits %.0f s and is insured for %d", p.ClaimWaitSec, p.InsuredFor)
 	}
-	if paid := lose(); paid != frigateValue*6/10 {
+	if paid := lose(); paid != payout(frigateValue) {
 		t.Fatalf("a frigate worth %d paid %d", frigateValue, paid)
 	}
 }

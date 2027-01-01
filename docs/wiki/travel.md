@@ -67,9 +67,9 @@ Traders live in their ships, far from any market. Fly close and press **Trade**.
 
 - **Fuel** costs 6 cr a unit and **repairs** 7.5 cr a point, three times the price at a market. You can buy as much as you can pay for.
 - **Swaps:** three each day, goods for goods. Most turn ore into research data. Now and then one offers a relic for 12 Aetherite.
-- They never pay credits.
+- **Sell ore:** they buy any ore in your hold at 60% of what it is worth, two to three times what a station pays. Each has **4,000 cr** to spend a day, and what you get counts towards [your allowance](trading.md#your-allowance).
 
-New swaps come at midnight UTC. The stock is small, and all pilots on a server share it.
+New swaps and new credits come at midnight UTC. All pilots on a server share them.
 
 ### Nebulae
 

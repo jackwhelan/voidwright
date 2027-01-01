@@ -162,15 +162,17 @@ type GameRules struct {
 			MinPercent  int     `json:"minPercent"`
 			MaxPercent  int     `json:"maxPercent"`
 		} `json:"balance"`
-		WarehouseCapacity float64                                 `json:"warehouseCapacity"`
-		ListingFeeShare   float64                                 `json:"listingFeeShare"`
-		SaleFeeShare      float64                                 `json:"saleFeeShare"`
-		MaxTaxPercent     float64                                 `json:"maxTaxPercent"`
-		OrderDays         int64                                   `json:"orderDays"`
-		MaxOpenOrders     int                                     `json:"maxOpenOrders"`
-		ImpactPerUnit     float64                                 `json:"impactPerUnit"`
-		ReversionPerSec   float64                                 `json:"reversionPerSec"`
-		Baselines         map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
+		WarehouseCapacity float64 `json:"warehouseCapacity"`
+		ListingFeeShare   float64 `json:"listingFeeShare"`
+		SaleFeeShare      float64 `json:"saleFeeShare"`
+		// DeliveryShare is what bringing goods from another system costs, times what a pilot would get for it.
+		DeliveryShare   float64                                 `json:"deliveryShare"`
+		MaxTaxPercent   float64                                 `json:"maxTaxPercent"`
+		OrderDays       int64                                   `json:"orderDays"`
+		MaxOpenOrders   int                                     `json:"maxOpenOrders"`
+		ImpactPerUnit   float64                                 `json:"impactPerUnit"`
+		ReversionPerSec float64                                 `json:"reversionPerSec"`
+		Baselines       map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
 	} `json:"market"`
 	Outpost struct {
 		FreeCount                    int                                  `json:"freeCount"` // outposts that cost no upkeep

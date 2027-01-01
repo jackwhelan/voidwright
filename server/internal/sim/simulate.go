@@ -430,6 +430,9 @@ func (s *simulation) unload(b *simPlayer) {
 		if keep := s.reserved(b, rid); keep > 0 {
 			s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 			if spare := b.has(rid) - keep; spare > 0 {
+				s.sellOnExchange(b, rid, spare)
+			}
+			if spare := b.has(rid) - keep; spare > 0 {
 				s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid, "from": "warehouse", "units": spare})
 				s.do(b, "DEPOSIT_GOODS", map[string]any{"resourceId": rid})
 			}
@@ -441,6 +444,7 @@ func (s *simulation) unload(b *simPlayer) {
 		if b.hauling || catalog.Resources[rid].Tier > 1 {
 			s.fillSites(b, rid) // fetched for it, or too rare to sell first
 		}
+		s.sellOnExchange(b, rid, b.has(rid))
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid})
 		s.do(b, "SELL_CARGO", map[string]any{"resourceId": rid, "from": "warehouse"})
 		s.fillSites(b, rid)
@@ -449,6 +453,14 @@ func (s *simulation) unload(b *simPlayer) {
 	b.hauling = false
 	s.do(b, "REFUEL", nil)
 	s.do(b, "REPAIR_HULL", nil)
+}
+
+// sellOnExchange accepts every offer that pays better than the station does.
+func (s *simulation) sellOnExchange(b *simPlayer, rid catalog.ResourceID, units int) {
+	if units > 0 {
+		price := s.w.quoteLocked(b.ps.CurrentSystemID, rid).SellPrice + 1
+		s.do(b, "PLACE_MARKET_ORDER", map[string]any{"side": "sell", "resourceId": rid, "price": price, "quantity": min(units, maxOrderQuantity), "immediate": true})
+	}
 }
 
 // has is how much of something this player keeps at home.
