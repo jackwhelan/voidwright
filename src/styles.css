@@ -2194,6 +2194,17 @@ body {
     top: 48px;
   }
 }
+/* A phone on its side: the map beside the text, as on a wide screen, or it is three hexes high. */
+@media (max-width: 900px) and (max-height: 500px) {
+  .vw-planet-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .vw-planet-panel {
+    border-top: none;
+    border-left: 1px solid var(--border-hairline);
+  }
+}
 
 /* ---------- Main menu ---------- */
 .vw-start {
