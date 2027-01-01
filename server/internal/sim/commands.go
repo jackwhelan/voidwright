@@ -1271,9 +1271,6 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 		if op.ID != outpostID || op.SystemID != ps.CurrentSystemID {
 			continue
 		}
-		if len(op.Storage) == 0 {
-			return nil
-		}
 		// A colony's people keep what they will need soon.
 		kept := map[catalog.ResourceID]int{}
 		if op.Tier == catalog.OutpostTierColony {
@@ -1290,9 +1287,17 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 				}
 			}
 		}
+		there := modular.ComputeStorageVolume(op.Storage)
 		w.transferLootLocked(ps, stats, op.Storage)
+		left := modular.ComputeStorageVolume(op.Storage)
 		for rid, n := range kept {
 			op.Storage[rid] += n
+		}
+		switch {
+		case there == 0:
+			return &CmdError{Code: "INVALID_INPUT", Message: "There is nothing to collect yet."}
+		case left == there:
+			return &CmdError{Code: "CARGO_FULL", Message: "Make room in your hold first."}
 		}
 		return nil
 	}

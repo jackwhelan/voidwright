@@ -117,6 +117,7 @@ func TestMaintenanceParts(t *testing.T) {
 		t.Fatalf("neglect %.1f after three good days", op.Neglect)
 	}
 	n := op.Storage[partID]
+	op.Storage[ferrite] = 5
 	if err := w.Dispatch("p", []byte(`{"type":"COLLECT_OUTPOST","outpostId":"outpost-1"}`)); err != nil || op.Storage[partID] != n || n == 0 {
 		t.Fatal(err, op.Storage)
 	}

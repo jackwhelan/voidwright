@@ -361,7 +361,7 @@ New colonies start with one Life Support, which lasts a Camp about 100 hours or 
 - **To bring supplies,** fly there with them in your hold, open **Supplies and deliveries** on the colony's page, press **Unload** and choose how many. It shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
-- **Collect ore** leaves about 50 hours of supplies behind, and all Maintenance Parts.
+- **Collect ore** leaves about 50 hours of supplies behind, and all Maintenance Parts. The button is off while there is nothing else, or no room in your hold.
 - Nothing is used while the colony is paused.
 
 #### Extras
