@@ -17,13 +17,13 @@ You begin in **Cradle Prime**, in the safe Core, next to a station called **Crad
 ## 2. Sell it
 
 1. Tap Cradle Exchange and press **Dock**.
-2. Open the **Market** tab and press **Sell Hold**. With the station put away, **Sell hold** on the card of the station does the same on a phone, and so does the panel on a computer.
+2. Press **Sell everything**. The button says about what you will get.
 
 Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over. See [Trading](trading.md).
 
 ## 3. Refuel, then repeat
 
-The **Service** tab refuels and repairs you, and **Refuel** is also on the station's card. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
+**Refuel** and **Repair** are beside it. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
 
 If you lose your ship in the Core, you are towed home for free with your cargo.
 
@@ -57,7 +57,7 @@ Before you go:
 - [ ] Drive II and shield II are fitted
 - [ ] The tank is full, and there is enough fuel for the way back
 - [ ] The hold is empty, since dying outside the Core leaves your cargo behind
-- [ ] You have insurance if losing the ship would hurt (**Service** tab)
+- [ ] You have insurance if losing the ship would hurt (**Insurance** at a station)
 
 Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much as Ferrite. Bring it back to Cradle, where it sells above its base price. That includes the closest, Boreal Relay. Caldera Vigil and Verge Relay have none. Drones patrol out here, so read [Combat](combat.md) first.
 

@@ -4,7 +4,7 @@ Your ship is a **hull** with **slots** for modules. Some slots are the same on e
 
 ## Hulls
 
-The Kestrel is sold in the **Shipyard** tab, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The other ships are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
+The Kestrel is sold in the **Shipyard**, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The other ships are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** | **Freighter** |
 |---|---|---|---|---|---|
@@ -65,7 +65,7 @@ What each one is for:
 
 ## Slots
 
-Open the **Fitting** tab to see your ship from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. If something suits an empty slot, one part is marked as **suggested**.
+Open **Your ship** at a station to see it from above, with a button on every slot. A plus marks an empty one. Tap a slot to list what fits: your own parts first, then those sold, then those only pilots make. Each part shows what it would change on your ship, better in green and worse in red. If something suits an empty slot, one part is marked as **suggested**.
 
 | Slot | Takes | How many |
 |---|---|---|
@@ -101,18 +101,18 @@ A ward stops the hazard, not the drones. You need rating 4 for the outer arms an
 
 ### Trying parts first
 
-Press **Try It** on any part, also one you do not own. Nothing is fitted or paid for yet. Try as many as you like, and the numbers show what your ship would become. A box lists what you still miss and what it costs:
+Press **Try it** on any part, also one you do not own. Nothing is fitted or paid for yet. Try as many as you like, and the numbers show what your ship would become. A box lists what you still miss and what it costs:
 
-- **Fit All**, or **Buy & Fit All**, changes everything at once.
-- **Make in Workshop** opens the recipe of a part no shop sells. Your layout is still there when you come back, until you close the game or board another ship.
-- **Stop Trying** goes back to your ship as it is.
+- **Fit all**, or **Buy and fit all**, changes everything at once.
+- **Make in the workshop** opens the recipe of a part no shop sells. Your layout is still there when you come back, until you close the game or board another ship.
+- **Stop trying** goes back to your ship as it is.
 
 ### Saved builds
 
-Under your ship's numbers you can save the layout you see, fitted or only tried, under a name: say one for mining and one for fighting. Each kind of ship has 3 places.
+Open **Saved builds** under your ship's numbers to save the layout you see, fitted or only tried, under a name: say one for mining and one for fighting. Each kind of ship has 3 places.
 
 - **Fit** puts everything in with one tap, if you have the parts.
-- **Try It** shows what is missing, what it costs, and which of your other ships would lose a part.
+- **Try it** shows what is missing, what it costs, and which of your other ships would lose a part.
 - Saving under a name you already used replaces that build.
 
 A build only remembers what goes where. It holds no parts, and no [tuning](#tuning).
@@ -123,16 +123,16 @@ Weapons, mining lasers and everything in the bays show on the hull, in the slot 
 
 ## Your ships
 
-The **Shipyard** tab lists your ships. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.
+The **Shipyard** lists your ships. Tap one to open it. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.
 
-- **Board and Bring My Parts** moves everything over, tuning too. What was on the other ship becomes spare, and so does anything it has no slot for.
-- **Board As It Is** leaves your parts where they are.
+- **Board and bring my parts** moves everything over, tuning too. What was on the other ship becomes spare, and so does anything it has no slot for.
+- **Board it as it is** leaves your parts where they are.
 
 Your first ship of a kind is boarded at once when you buy it, with your parts. Another one waits in your hangar.
 
 ## Modules
 
-Tier I and II are sold in the **Fitting** tab. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. Press **Make in Workshop** to see what it takes. You own a module for good unless you lose the ship it is on. Tier I modules without a price are built into every ship.
+Tier I and II are sold under **Your ship**. You can also [make tier II](crafting.md#tier-ii-modules-and-the-kestrel) for less. **Tier III is not sold**: [make it](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. Press **Make in the workshop** to see what it takes. You own a module for good unless you lose the ship it is on. Tier I modules without a price are built into every ship.
 
 | Slot | Module | Price | What it does |
 |---|---|---|---|
@@ -182,7 +182,7 @@ The four kinds of weapon fight very differently. See [choosing a weapon](combat.
 
 ### Tier IV modules
 
-Made in the **Fitting** tab from a tier III module you own, credits and [Hive cores](combat.md#hive-nests). The old module is used up. Bring the cores in your hold, or keep them in your stores in that system.
+Made under **Your ship** from a tier III module you own, credits and [Hive cores](combat.md#hive-nests). The old module is used up. Bring the cores in your hold, or keep them in your stores in that system.
 
 | Module | Made from | Hive cores | Credits | What it does |
 |---|---|---|---|---|
@@ -198,7 +198,7 @@ You lose them like any other module if you are destroyed outside the Core, cores
 
 ## Tuning
 
-Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done in the **Fitting** tab of a station with a market. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
+Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done under **Your ship**, **Tuning**, at a station with a market. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
 
 | Slot | Tuning | Effect | Research |
 |---|---|---|---|
@@ -220,6 +220,8 @@ Tuning trades one strength for another. Each costs **250 cr**, needs [research](
 
 If your ship is destroyed outside the Core, you lose the hull and its fitted modules **for good**. A policy then pays you **60% of the ship's value** in credits, if it covers the distance from Cradle. You wake in your free Vesper, with whatever you left on it, and can board any other ship you own.
 
+The game lists policies by how far out they cover you. Warnings use their names.
+
 | Policy | Covers up to | Price |
 |---|---|---|
 | Core Emergency Tow Only | 12 LY | Free |
@@ -229,9 +231,9 @@ If your ship is destroyed outside the Core, you lose the hull and its fitted mod
 | Outer Arms Charter | 1,000 LY | 35% of ship value |
 | Far Reaches Pledge | Any distance | 45% of ship value |
 
-- **Ship value** is that of the goods your hull and fitted modules are [made of](crafting.md), which is less than the shop price. Things nobody can make count at their price, and tier IV modules at their price plus the module they were made from. The **Service** tab shows your ship's value and what your policy would pay.
-- A policy covers the value your ship had when you bought it. After fitting something better, press **Raise Cover** to pay only the difference.
-- **Each ship has its own policy.** You buy it for the ship you are flying, and it stays with that ship while it is parked. **Your Ships** in the **Shipyard** tab shows which ones are insured. A ship you just got is not insured yet.
+- **Ship value** is that of the goods your hull and fitted modules are [made of](crafting.md), which is less than the shop price. Things nobody can make count at their price, and tier IV modules at their price plus the module they were made from. **Insurance** at a station shows your ship's value and what each policy would pay.
+- A policy covers the value your ship had when you bought it. After fitting something better, open your policy and press **Raise it** to pay only the difference.
+- **Each ship has its own policy.** You buy it for the ship you are flying, and it stays with that ship while it is parked. The **Shipyard** shows which ones are insured. A ship you just got is not insured yet.
 - If you lose a ship, its policy is gone too, whether it paid or not. Only the free Vesper keeps a policy that did not pay.
 - Insurance pays **once a day for each kind of ship**. If you lose a second Kestrel within 24 hours, you only get back what its policy cost. A Halberd lost on the same day is paid in full.
 - Insurance never covers cargo, tuning or crates.

@@ -966,18 +966,6 @@ body {
   border-bottom-color: var(--accent-teal);
 }
 
-.vw-modal-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  padding: 9px 18px;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid var(--border-hairline);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
 
 .vw-modal-body {
   flex: 1;
@@ -1026,18 +1014,6 @@ body {
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
-}
-
-.vw-slot-group {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.vw-slot-group:last-child {
-  border-bottom: none;
 }
 
 .vw-slot-row {
@@ -1481,11 +1457,6 @@ body {
     padding: 8px 11px;
     font-size: 12px;
   }
-  .vw-modal-stats {
-    padding: 7px 14px;
-    gap: 8px 12px;
-    font-size: 12px;
-  }
   .vw-modal-body {
     padding: 12px 14px 18px;
   }
@@ -1828,50 +1799,8 @@ body {
   align-items: center;
 }
 
-/* Goods in the Market tab, one line each until opened */
-.vw-market-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.vw-market-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-  padding: 4px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.vw-market-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: right;
-  cursor: pointer;
-}
-.vw-market-row > .vw-with-ico {
-  flex: 1 1 auto;
-  text-align: left;
-}
-.vw-market-arrow {
-  color: var(--text-secondary);
-}
 
-/* Paid jobs to move goods, on the Contracts tab */
-.vw-hauls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-bottom: 12px;
-}
+
 /* Where a haul job goes, and what it takes */
 .vw-haul-route {
   display: grid;
@@ -1952,11 +1881,6 @@ body {
 
 
 /* Two short tiles that stay side by side on phones. */
-.vw-form-grid.vw-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 10px;
-}
-
 /* Planet screen */
 .vw-planet-modal {
   width: 1180px;
@@ -2533,11 +2457,4 @@ body {
 }
 
 /* What a workshop can make. */
-.vw-goods-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 12px; }
-.vw-goods-pick { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; text-align: left; font: inherit; font-size: 13px; color: inherit; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; cursor: pointer; }
-.vw-goods-pick:hover { border-color: rgba(76, 201, 192, 0.5); }
-.vw-goods-pick.active { border-color: #4cc9c0; background: rgba(76, 201, 192, 0.12); }
-.vw-goods-pick span { flex: 1; min-width: 0; }
-.vw-goods-pick em { font-style: normal; font-size: 12px; opacity: 0.7; }
-.vw-goods-pick.locked span, .vw-goods-pick.locked .vw-ico { opacity: 0.55; }
 

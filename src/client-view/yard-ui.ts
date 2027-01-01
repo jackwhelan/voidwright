@@ -47,9 +47,10 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
         ${needs.map((id) => `<div class="vw-list-row"><span class="vw-with-ico">${icon(id)}${escapeHtml(RESOURCES[id].name)}</span><span class="${pooledCount(snap, id, true) >= missing[id]! ? 'text-success' : 'vw-mono-dim'}">needs ${missing[id]}${near ? ` · have ${pooledCount(snap, id, true)}` : ''}</span></div>`).join('') || '<p class="vw-muted-note">It has all its parts.</p>'}
         ${snap.multiplayer && needs.length ? `<label class="vw-mono-dim"><input type="checkbox" data-yard-act="open" data-id="${s.id}" ${s.open ? 'checked' : ''} /> Other pilots may bring parts</label>` : ''}
         <div class="vw-btn-row">
-          ${needs.length ? `<button type="button" class="vw-btn vw-btn-accent" data-yard-act="give" data-id="${s.id}" ${near && canGive(snap, missing) ? '' : 'disabled'}>Give What I Have</button>` : ''}
-          <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}">Take Down</button>
+          ${needs.length ? `<button type="button" class="vw-btn vw-btn-accent" data-yard-act="give" data-id="${s.id}" ${near && canGive(snap, missing) ? '' : 'disabled'}>Give what I have</button>` : ''}
+          <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}">Take it down</button>
         </div>
+        ${needs.length && !(near && canGive(snap, missing)) ? `<p class="vw-muted-note">${near ? 'You have none of these parts here.' : 'Fly there to give it parts.'}</p>` : ''}
       </div>`;
   });
   const busy = here && sites.some((s) => s.stationId === here.id);
@@ -64,14 +65,22 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
             <p class="vw-item-desc">${escapeHtml(h.description)}</p>
             <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds)} in the dock. Crew of ${h.crew}.</p>
           </div></div>
-          <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${known ? '' : 'disabled'}>${known ? 'Lay the Keel' : `Needs ${escapeHtml(RESEARCH_TREE[h.yard.requires].name)}`}</button>
+          <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${known ? '' : 'disabled'}>${known ? 'Lay the keel' : `Needs ${escapeHtml(RESEARCH_TREE[h.yard.requires].name)}`}</button>
         </div>`);
     }
   }
   return `
-    <div class="vw-section-label">Dry dock</div>
     <p class="vw-muted-note">Laying a keel is free. Each stage starts once its parts are there, and goes on while you are away.</p>
     <div class="vw-grid-2">${cards.join('')}</div>`;
+}
+
+/** How the biggest ship in the works stands, or null where there is nothing to do with a dry dock. */
+export function yardStatus(snap: SimStateSnapshot): string | null {
+  const here = snap.structures.some((s) => s.id === snap.player.dockedStationId && Object.values(s.grid).includes('dry_dock'));
+  const site = (snap.player.sites ?? []).find((s) => HULLS[s.chassis]?.yard);
+  if (!site) return here ? 'Free. You can build a cruiser here' : null;
+  const waits = count(missingOf(site)).length > 0;
+  return `${escapeHtml(HULLS[site.chassis].name)}: ${STAGE_NAMES[site.stage] ?? ''}, step ${site.stage + 1} of ${STAGE_NAMES.length}${waits ? ', needs parts' : `, ${formatHours(site.secLeft)} left`}`;
 }
 
 /** What a cruiser that nobody can fly yet needs, or empty if it can be flown. */
@@ -85,14 +94,14 @@ export function renderShipNeedsHtml(snap: SimStateSnapshot, ship: Ship): string 
     const ready = near && count(goods).every((id) => pooledCount(snap, id, true) >= goods[id]!);
     return `<p class="vw-muted-note text-danger">Crippled. A repair takes ${escapeHtml(listGoods(goods))}, from your hold or stores beside it.</p>${where}
       <button type="button" class="vw-btn vw-btn-accent" data-yard-act="repair" data-id="${ship.id}" ${ready ? '' : 'disabled'}>Repair</button>
-      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to My Dry Dock or Cradle</button>`;
+      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to my dry dock or Cradle</button>`;
   }
   const short = (h.crew ?? 0) - (ship.crew ?? 0);
   if (short <= 0 || ship.id === snap.player.shipId) return '';
   const colony = snap.outposts.some((o) => o.systemId === snap.currentSystemId && (o.population ?? 0) >= 2 * short);
   return `<p class="vw-muted-note">It needs a crew of ${h.crew} before you can fly it.</p>${where}
-    <button type="button" class="vw-btn vw-btn-accent" data-yard-act="crew" data-id="${ship.id}" ${near ? '' : 'disabled'}>Hire Its Crew · ${(short * CREW_PRICE).toLocaleString()} cr</button>
-    ${colony && near ? `<button type="button" class="vw-btn" data-yard-act="colony" data-id="${ship.id}">Take ${short} People from My Colony</button>` : ''}`;
+    <button type="button" class="vw-btn vw-btn-accent" data-yard-act="crew" data-id="${ship.id}" ${near ? '' : 'disabled'}>Hire its crew for ${(short * CREW_PRICE).toLocaleString()} cr</button>
+    ${colony && near ? `<button type="button" class="vw-btn" data-yard-act="colony" data-id="${ship.id}">Take ${short} people from my colony</button>` : ''}`;
 }
 
 export function bindYardEvents(root: HTMLElement, dispatch: (cmd: SimCommand) => void): void {
@@ -114,7 +123,7 @@ export function bindYardEvents(root: HTMLElement, dispatch: (cmd: SimCommand) =>
       else if (armed !== el) {
         // The time is lost, so ask twice.
         armed = el;
-        el.textContent = 'Parts Come Back, Time Is Lost. Sure?';
+        el.textContent = 'Parts come back, time is lost. Sure?';
       } else dispatch({ type: 'SCRAP_SITE', siteId: id });
     });
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getStationChoice, newAmountState } from '../src/client-view/goods-move';
-import { renderMarketTabHtml } from '../src/client-view/market-ui';
-import { offerJob, renderWorkshopHtml } from '../src/client-view/workshop-ui';
+import { renderMarketTabHtml, sellAllEstimate } from '../src/client-view/market-ui';
+import { offerJob, renderWorkshopHtml, shelfOf } from '../src/client-view/workshop-ui';
 import { MODULES, RESOURCES } from '../src/sim-core/catalog';
 import { pricePurchase } from '../src/sim-core/exchange';
 import { generateGalaxy, starList } from '../src/sim-core/galaxy';
@@ -70,6 +70,23 @@ describe('workshop', () => {
   });
 });
 
+describe('the workshop page', () => {
+  it('puts what can be made first, and sorts the rest by what is missing', () => {
+    expect(shelfOf(docked({ ferrite: 50 }, [])).locked).toContain('plate');
+    const shelf = shelfOf(docked({ ferrite: 50 }, ['basic_refining']));
+    expect(shelf.ready).toContain('plate');
+    expect(shelf.short).toContain('glass');
+    expect(shelf.locked).toContain('hull_frame');
+    const broke = docked({ ferrite: 50 }, ['basic_refining']);
+    expect(shelfOf({ ...broke, player: { ...broke.player, credits: 0 } }).ready).toContain('plate'); // it says what it costs
+  });
+  it('opens a good in place, and its fold with it', () => {
+    const html = (item: 'plate' | null) => renderWorkshopHtml(docked({}, []), { item, count: 1 }, true, newAmountState());
+    expect(html(null)).not.toContain('data-make-start');
+    expect(html('plate')).toMatch(/data-fold="make-locked-refined" open/);
+  });
+});
+
 describe('trading and moving goods at a station', () => {
   const base = docked({ ferrite: 7 }, []);
   const snap = { ...base, warehouses: { [base.currentSystemId]: { ferrite: 40 } } };
@@ -95,6 +112,18 @@ describe('trading and moving goods at a station', () => {
       { type: 'SELL_CARGO', resourceId: 'ferrite', from: 'hold', units: 7 },
       { type: 'SELL_CARGO', resourceId: 'ferrite', from: 'warehouse', units: 3 },
     ]);
+  });
+  it('tells what the whole hold would bring, and what the market still takes', () => {
+    const all = { ...snap, player: { ...snap.player, cargo: { ferrite: 7, relic: 1, plate: 3 } } };
+    expect(sellAllEstimate(all)).toMatchObject({ units: 7, sold: 7 });
+    expect(sellAllEstimate(all).credits).toBeGreaterThan(0);
+    expect(sellAllEstimate({ ...all, exchangeAllowance: 0 })).toEqual({ units: 7, sold: 0, credits: 0 });
+  });
+  it('lists the hold first, then what is stored, then the rest', () => {
+    const html = renderMarketTabHtml({ ...snap, warehouses: { [snap.currentSystemId]: { carbon: 5 } } }, newAmountState());
+    const at = ['In your hold', 'Ferrite Ore', 'Stored here', 'Carbon', 'Everything else', 'Silicate'].map((t) => html.indexOf(t));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at[0]).toBeGreaterThan(0);
   });
   it('opens one good at a time and refuses other amounts', () => {
     expect(renderMarketTabHtml(snap, newAmountState())).not.toContain('data-amount-panel');

@@ -29,7 +29,7 @@ export type Go =
   | { do: 'ping' }
   /** Turns this much Deuterium into fuel. */
   | { do: 'refine'; units: number };
-export type StationPage = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'contracts';
+export type StationPage = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'contracts';
 
 export interface Meter {
   label: string;
@@ -624,7 +624,7 @@ function fuelStep(v: View): NextStep | null {
   const share = p.fuel / s.stats.maxFuel;
   const base = { id: 'fuel', urgent: true, tone: 'warn' as const, icon: 'ui_fuel' };
   if (share >= 0.6 || s.instantJump) return null;
-  if (marketHere(s)) return share < 0.2 ? { ...base, title: 'Your tank is nearly empty', text: `${Math.floor(p.fuel)} of ${s.stats.maxFuel} fuel left. A station fills it up for 2 cr a unit.`, ...toStation(v, 'service', 'Refuel') } : null;
+  if (marketHere(s)) return share < 0.2 ? { ...base, title: 'Your tank is nearly empty', text: `${Math.floor(p.fuel)} of ${s.stats.maxFuel} fuel left. A station fills it up for 2 cr a unit.`, ...toStation(v, 'market', 'Refuel') } : null;
   const home = marketStar(s);
   const way = planRoute(s, home.id);
   // A long way home needs stops in any case, so only the next jump counts.

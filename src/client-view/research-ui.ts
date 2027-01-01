@@ -7,6 +7,8 @@ import type { ResearchBranch, ResearchDef, ResearchId, ResourceId, SimCommand, S
 import { type EmpireUiState, escapeHtml, formatHours, pooledCount, priceLine } from './empire-ui';
 import { icon } from './icons';
 import { meterHtml, pageHeadHtml, rowHtml } from './ui-kit';
+import { foldHtml } from './open-row';
+import { lockedHtml } from './ui-kit';
 
 const BRANCHES: Array<[ResearchBranch, string]> = [
   ['industry', 'Industry'],
@@ -105,7 +107,7 @@ function projectHtml(snap: SimStateSnapshot, st: EmpireUiState, r: ResearchDef, 
 }
 
 /** A part of a page that is folded until the player opens it. */
-export const foldHtml = (st: EmpireUiState, key: string, title: string, html: string) =>
+export const pageFoldHtml = (st: EmpireUiState, key: string, title: string, html: string) =>
   `<details class="vw-fold" data-fold="${key}" ${st.folds[key] ? 'open' : ''}><summary>${title}${icon('ui_next')}</summary><div class="vw-rows">${html}</div></details>`;
 
 export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
@@ -130,7 +132,7 @@ export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): s
 
   const relics = snap.player.cargo.relic ?? 0;
   const data = `<div class="vw-data" data-testid="research-data">${DATA_KINDS.map(([id]) => `<span>${icon(id)}<b>${have(id)}</b><small>${escapeHtml(RESOURCES[id].name.replace(/ Data$/, ''))}</small></span>`).join('')}</div>
-    ${foldHtml(st, 'data', 'Where data comes from', `${DATA_KINDS.map(([id, source]) => `<p><strong>${escapeHtml(RESOURCES[id].name)}</strong>: ${source}.</p>`).join('')}
+    ${pageFoldHtml(st, 'data', 'Where data comes from', `${DATA_KINDS.map(([id, source]) => `<p><strong>${escapeHtml(RESOURCES[id].name)}</strong>: ${source}.</p>`).join('')}
       <p>Data is cargo. What counts is what you have in this system: you can store it, sell it to other pilots, or lose it with your ship.</p>
       <p>You have ${have('relic')} relics here. Study one from your hold for ${dataPerRelic} ${escapeHtml(RESOURCES.data_precursor.name)}.</p>
       <button type="button" class="vw-btn vw-btn-accent" data-research-study="1" ${relics > 0 ? '' : 'disabled'}>Study a relic</button>${relics > 0 ? '' : '<p>You have no relic in your hold.</p>'}
@@ -140,7 +142,7 @@ export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): s
   const save = inReach(snap).filter((r) => !start.includes(r)).sort((a, b) => a.costCredits - b.costCredits);
   const later = BRANCHES.map(([branch, name]) => {
     const all = RESEARCH_LIST.filter((r) => r.branch === branch && !planned(snap, r.id) && !start.includes(r) && !save.includes(r));
-    return all.length ? foldHtml(st, `res-${branch}`, `${name} <small>${all.length}</small>`, all.map((r) => projectHtml(snap, st, r, false)).join('')) : '';
+    return all.length ? pageFoldHtml(st, `res-${branch}`, `${name} <small>${all.length}</small>`, all.map((r) => projectHtml(snap, st, r, false)).join('')) : '';
   }).join('');
   const done = RESEARCH_LIST.filter((r) => snap.unlockedResearch.includes(r.id));
   const group = (title: string, html: string) => (html ? `<h3>${title}</h3>${html}` : '');
@@ -149,7 +151,7 @@ export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): s
       ${group('You can start now', start.map((r) => projectHtml(snap, st, r, true)).join(''))}
       ${group('Save up for', save.map((r) => projectHtml(snap, st, r, false)).join(''))}
       ${group('Opens later', later)}
-      ${done.length ? foldHtml(st, 'done', `Done <small>${done.length} of ${RESEARCH_LIST.length}</small>`, done.map((r) => `<p><strong>${escapeHtml(r.name)}</strong>: ${escapeHtml(r.effectLabel)}</p>`).join('')) : ''}
+      ${done.length ? pageFoldHtml(st, 'done', `Done <small>${done.length} of ${RESEARCH_LIST.length}</small>`, done.map((r) => `<p><strong>${escapeHtml(r.name)}</strong>: ${escapeHtml(r.effectLabel)}</p>`).join('')) : ''}
     </div>`;
 }
 
@@ -176,6 +178,8 @@ export function canFieldRepair(snap: SimStateSnapshot): boolean {
 /** The part of the fitting tab where modules are set up. */
 export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const cost = RULES.research.tuneCredits;
+  const needed = TUNING_SLOTS.map((slot) => TUNING_LIST.find((t) => t.slot === slot)!.requires);
+  if (!needed.some((id) => snap.unlockedResearch.includes(id))) return `<div data-testid="tuning">${lockedHtml('Tuning', `Research ${escapeHtml(RESEARCH_TREE[needed[0]].name)} first`)}</div>`;
   const groups = TUNING_SLOTS.map((slot) => {
     const options = TUNING_LIST.filter((t) => t.slot === slot);
     const need = options[0].requires;
@@ -183,7 +187,7 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
       return `<div class="vw-list-row"><strong>${SLOT_NAMES[slot]}</strong><span class="vw-mono-dim">Needs ${escapeHtml(RESEARCH_TREE[need].name)}</span></div>`;
     }
     return `
-      <div class="vw-mono-dim">${SLOT_NAMES[slot]}</div>
+      <h3 class="vw-sub-head">${SLOT_NAMES[slot]}</h3>
       <div class="vw-slot-row">${options
         .map((t) => {
           const on = snap.player.tuning?.[slot] === t.id;
@@ -195,7 +199,8 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
         })
         .join('')}</div>`;
   }).join('');
-  return `<div class="vw-slot-group" data-testid="tuning"><div class="vw-section-label">Tuning</div>${hasMarket ? '' : '<p class="vw-muted-note">Changing it needs a market.</p>'}${groups}</div>`;
+  const set = TUNING_SLOTS.filter((slot) => snap.player.tuning?.[slot]).length;
+  return `<div data-testid="tuning">${foldHtml('tuning', 'Tuning', `<p class="vw-muted-note">Small changes that trade one strength for another.${hasMarket ? '' : ' Changing it needs a market.'}</p>${groups}`, { end: set > 0 ? `${set} set up` : 'None yet' })}</div>`;
 }
 
 export function bindTuningEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {

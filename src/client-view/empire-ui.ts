@@ -6,12 +6,12 @@ import { bindFleetEvents, renderFleetHtml } from './fleet-ui';
 import { bindResearchEvents, renderResearchHtml, researchKey } from './research-ui';
 import { bindStationsEvents, editedStation, renderStationsHtml, stopEditing } from './stations-ui';
 import { pageHeadHtml } from './ui-kit';
-
-export { bestTake, bindFleetCommissionEvents, fleetStateLabel, isDockedAtShipyard, renderFleetCommissionCardHtml, scrapSummary } from './fleet-ui';
 import { getStorageUsed } from '../sim-core/empire';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
-import { deliveryPlan, needs } from '../sim-core/buildings';
+import { deliveryPlan } from '../sim-core/buildings';
 import type { AutomatedShipRole, GridTileType, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
+
+export { bestTake, bindFleetCommissionEvents, fleetStateLabel, isDockedAtShipyard, renderFleetCommissionCardHtml, scrapSummary } from './fleet-ui';
 
 export type EmpireTab = 'summary' | 'outposts' | 'build' | 'research' | 'fleet' | 'monuments' | 'raids';
 

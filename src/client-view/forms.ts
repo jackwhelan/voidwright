@@ -40,14 +40,14 @@ export function keepInputs(el: HTMLElement): () => void {
   };
 }
 
-/** The slider under the player's finger. */
+/** The slider or button under the player's finger. */
 let sliding: Element | null = null;
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', (e) => (sliding = (e.target as Element | null)?.closest?.('input[type="range"]') ?? null), true);
+  window.addEventListener('pointerdown', (e) => (sliding = (e.target as Element | null)?.closest?.('input[type="range"], button, summary') ?? null), true);
   for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, () => (sliding = null));
 }
 
-/** Whether a list in this panel is open or a slider is held. Drawing the panel anew would take it from under the player's finger. */
+/** Whether a list in this panel is open, or a slider or button is held. Drawing the panel anew would take it from under the player's finger. */
 export function isPicking(el: HTMLElement): boolean {
   if (sliding && el.contains(sliding)) return true;
   try {

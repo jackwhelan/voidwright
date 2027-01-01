@@ -7,8 +7,11 @@ import { RULES } from '../sim-core/rules';
 import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
+import { jobGroup, jobRow } from './haul-ui';
 import { hasIcon, icon } from './icons';
 import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './native';
+import { foldHtml } from './open-row';
+import { meterHtml } from './ui-kit';
 
 export interface MpUiState {
   serverUrl: string;
@@ -72,24 +75,28 @@ function renderPriceHistoryHtml(snap: SimStateSnapshot): string {
       .reverse()
       .map((d) => {
         const date = new Date(d.dayMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-        return `${date}: <strong>${Math.round(d.value / d.units).toLocaleString()} cr</strong> ×${d.units.toLocaleString()}`;
+        return `${date}: <strong>${Math.round(d.value / d.units).toLocaleString()} cr</strong>, ${d.units.toLocaleString()} sold`;
       });
-    return `<div class="vw-list-row"><strong class="vw-with-ico" style="color:${r.color}">${icon(r.id)}${escapeHtml(r.name)}</strong><span class="vw-mono-dim">${list.join(' · ')}</span></div>`;
+    return `<div class="vw-list-row"><strong class="vw-with-ico">${icon(r.id)}${escapeHtml(r.name)}</strong><span class="vw-mono-dim" style="text-align:right">${list.join('<br>')}</span></div>`;
   }).join('');
-  return rows ? `<div class="vw-card" data-testid="price-history"><div class="vw-card-title">Average Price, Last 7 Days</div>${rows}</div>` : '';
+  return rows ? `<div data-testid="price-history">${foldHtml('price-history', 'Prices of the last 7 days', rows)}</div>` : '';
 }
 
 export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   const mp = snap.multiplayer;
-  if (!mp) return '<p class="vw-muted-note">Connect to a Multiplayer shard to trade on player order books.</p>';
+  if (!mp) return '<p class="vw-muted-note">Play online to trade with other pilots.</p>';
 
   const here = snap.currentSystemId;
   const systemName = (id: string) => starById(snap.knownStars, id)?.name ?? id;
-  const orderLine = (o: MarketOrder) =>
-    `<strong class="${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.side === 'buy' ? 'WANTED' : 'FOR SALE'}</strong>
-          ${hasIcon(o.resourceId) ? icon(o.resourceId) : ''} ${o.remaining}/${o.quantity} ${RESOURCES[o.resourceId]?.shortName ?? escapeHtml(o.resourceId)} @ <strong>${o.price} cr</strong>`;
+  const line = (o: MarketOrder, sub: string, button: string) => `
+      <div class="vw-line">
+        ${hasIcon(o.resourceId) ? icon(o.resourceId, 'md') : ''}
+        <div><strong>${o.remaining.toLocaleString()} ${escapeHtml(RESOURCES[o.resourceId]?.name ?? o.resourceId)}</strong><small>${sub}</small></div>
+        <b class="vw-price ${o.side === 'buy' ? 'text-success' : 'text-amber'}">${o.price.toLocaleString()} cr<small>each</small></b>
+        ${button}
+      </div>`;
   const cancelBtn = (o: MarketOrder) =>
-    `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
+    `<button type="button" class="vw-btn vw-btn-ghost" data-mp-cancel-ord="${escapeHtml(o.id)}">Cancel</button>`;
 
   // Best offers first: the cheapest goods for sale, and the highest price wanted.
   const local = mp.marketOrders
@@ -103,34 +110,18 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
     );
   const remote = mp.marketOrders.filter((o) => o.systemId !== here);
 
-  const rows = local
-    .map((o) => {
-      const units = getFillableUnits(snap, o);
-      const blocked = o.side === 'buy' ? 'None to sell' : 'Not enough cr';
-      return `
-      <div class="vw-list-row">
-        <div>
-          ${orderLine(o)}
-          <div class="vw-mono-dim">by ${escapeHtml(o.ownerCallsign)}</div>
-        </div>
-        ${
-          o.ownerId === mp.playerId
-            ? cancelBtn(o)
-            : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}" data-units="${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${o.side === 'sell' ? 'Buy' : 'Sell'} ${units}` : blocked}</button>`
-        }
-      </div>`;
-    })
-    .join('');
-
-  const remoteRows = remote
-    .map(
-      (o) => `
-      <div class="vw-list-row">
-        <div>${orderLine(o)}<div class="vw-mono-dim">in ${escapeHtml(systemName(o.systemId))}</div></div>
-        ${cancelBtn(o)}
-      </div>`,
-    )
-    .join('');
+  const row = (o: MarketOrder) => {
+    if (o.ownerId === mp.playerId) return line(o, o.side === 'buy' ? 'You want these' : 'You sell these', cancelBtn(o));
+    const units = getFillableUnits(snap, o);
+    const blocked = o.side === 'buy' ? 'You have none' : 'Can’t afford';
+    return line(
+      o,
+      `${escapeHtml(o.ownerCallsign)} ${o.side === 'buy' ? 'wants these' : 'sells these'}`,
+      `<button type="button" class="vw-btn vw-btn-accent" data-mp-fill-ord="${escapeHtml(o.id)}" data-units="${units}" ${units > 0 ? '' : 'disabled'}>${units > 0 ? `${o.side === 'sell' ? 'Buy' : 'Sell'} ${units.toLocaleString()}` : blocked}</button>`,
+    );
+  };
+  const rows = local.map(row).join('');
+  const remoteRows = remote.map((o) => line(o, `${o.side === 'buy' ? 'You want these' : 'You sell these'} in ${escapeHtml(systemName(o.systemId))}`, cancelBtn(o))).join('');
 
   const m = RULES.market;
   const station = mp.sharedStructures?.find((s) => s.id === snap.player.dockedStationId);
@@ -138,41 +129,59 @@ export function renderOrdersTabHtml(snap: SimStateSnapshot): string {
   const isOwner = station?.hasMarket && station.ownerId === mp.playerId;
 
   return `
-    <div class="vw-card" data-testid="orders-panel">
-      <div class="vw-card-title">Place an Order</div>
-      <div class="vw-form-grid">
-        <select id="mp-ord-side" class="vw-input"><option value="buy">Buy</option><option value="sell">Sell</option></select>
-        <select id="mp-ord-res" class="vw-input">${goodsOptions()}</select>
-        <input id="mp-ord-price" class="vw-input" type="number" min="1" value="12" placeholder="Price" />
-        <input id="mp-ord-qty" class="vw-input" type="number" min="1" value="10" placeholder="Qty" />
+    <div class="vw-group">
+      <div class="vw-group-head"><h3>Offers in ${escapeHtml(snap.activeSystem.star.name)} (${local.length})</h3></div>
+      ${rows || '<p class="vw-muted-note">No pilot buys or sells here right now. Place an order, and others will see it.</p>'}
+    </div>
+    ${remoteRows ? `<div class="vw-group"><div class="vw-group-head"><h3>Your offers elsewhere</h3></div>${remoteRows}</div>` : ''}
+    <div data-testid="orders-panel">${foldHtml(
+      'place-order',
+      'Place an order',
+      `<div class="vw-fields">
+        <label>You want to<select id="mp-ord-side" class="vw-input"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+        <label>What<select id="mp-ord-res" class="vw-input">${goodsOptions()}</select></label>
+        <label>Credits for each<input id="mp-ord-price" class="vw-input" type="number" min="1" value="12" /></label>
+        <label>How many<input id="mp-ord-qty" class="vw-input" type="number" min="1" value="10" /></label>
       </div>
-      <button id="btn-mp-place-order" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Submit Order</button>
-      <p class="vw-muted-note" style="margin-top:6px;">Trades at once with the best matching offers; the rest waits up to ${m.orderDays} days. Goods go to and from your warehouse here. Listing costs ${m.listingFeeShare * 100}%, and sellers pay ${m.saleFeeShare * 100}%${tax > 0 ? ` plus ${tax}% station tax` : ''} on each sale.</p>
-    </div>
-    <div class="vw-card">
-      <div class="vw-card-title">Open Orders in ${escapeHtml(snap.activeSystem.star.name)} (${local.length})</div>
-      ${rows || '<p class="vw-muted-note">No open player orders here.</p>'}
-    </div>
-    ${remoteRows ? `<div class="vw-card"><div class="vw-card-title">Your Orders Elsewhere</div>${remoteRows}</div>` : ''}
+      <button id="btn-mp-place-order" type="button" class="vw-btn vw-btn-primary vw-btn-big">Place the order</button>
+      <ul>
+        <li>It trades at once with the best offers that match. The rest waits up to ${m.orderDays} days.</li>
+        <li>Goods come from and go to your warehouse here.</li>
+        <li>Placing it costs ${m.listingFeeShare * 100}%, and sellers pay ${m.saleFeeShare * 100}%${tax > 0 ? ` and ${tax}% station tax` : ''} on each sale.</li>
+      </ul>`,
+    )}</div>
     ${renderPriceHistoryHtml(snap)}
     ${
       isOwner
-        ? `<div class="vw-card"><div class="vw-card-title">Your Station's Market Tax</div>
-      <div class="vw-btn-row">
-        <input id="mp-market-tax" class="vw-input" type="number" min="0" max="${m.maxTaxPercent}" step="1" value="${tax}" aria-label="Market tax percent" />
-        <button id="btn-mp-market-tax" type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-structure="${escapeHtml(station!.id)}">Set %</button>
-      </div></div>`
+        ? foldHtml(
+            'market-tax',
+            'The tax of your station',
+            `<div class="vw-fields"><label>Percent of each sale, up to ${m.maxTaxPercent}<input id="mp-market-tax" class="vw-input" type="number" min="0" max="${m.maxTaxPercent}" step="1" value="${tax}" /></label></div>
+        <button id="btn-mp-market-tax" type="button" class="vw-btn vw-btn-accent" data-structure="${escapeHtml(station!.id)}">Set the tax</button>`,
+            { end: `${tax}%` },
+          )
         : ''
     }
-    <div class="vw-card">
-      <div class="vw-card-title">Direct P2P Transfer (Same Dock)</div>
-      <div class="vw-form-grid">
-        <input id="mp-p2p-target" class="vw-input" type="text" placeholder="Pilot callsign" />
-        <input id="mp-p2p-cr" class="vw-input" type="number" min="0" value="0" placeholder="Credits" />
+    ${foldHtml(
+      'send-credits',
+      'Send credits to a pilot',
+      `<div class="vw-fields">
+        <label>Name of the pilot<input id="mp-p2p-target" class="vw-input" type="text" autocomplete="off" /></label>
+        <label>Credits<input id="mp-p2p-cr" class="vw-input" type="number" min="0" value="0" /></label>
       </div>
-      <button id="btn-mp-p2p" type="button" class="vw-btn vw-btn-xs vw-btn-ghost" style="margin-top:6px;">Send Credits</button>
-    </div>
+      <button id="btn-mp-p2p" type="button" class="vw-btn vw-btn-accent">Send credits</button>
+      <p class="vw-muted-note">Both of you have to be docked in this system.</p>`,
+    )}
   `;
+}
+
+/** The player's market here, in one line. */
+export function ordersStatus(snap: SimStateSnapshot): string {
+  const mp = snap.multiplayer;
+  const here = (mp?.marketOrders ?? []).filter((o) => o.systemId === snap.currentSystemId && o.ownerId !== mp!.playerId);
+  if (here.length === 0) return 'Buy from and sell to other pilots';
+  const fit = here.filter((o) => o.side === 'buy' && getFillableUnits(snap, o) > 0).length;
+  return fit > 0 ? `${fit} ${fit === 1 ? 'pilot wants' : 'offers for'} goods you have` : `${here.length} ${here.length === 1 ? 'offer' : 'offers'} from pilots here`;
 }
 
 type ContractKind = ContractItem['kind'];
@@ -228,90 +237,85 @@ export function describeContractTerms(c: ContractItem, stars: readonly StarSyste
 }
 
 /** The game's own bounties, which change every day. */
-export function renderBountyBoardHtml(snap: SimStateSnapshot): string {
-  if (!snap.board) return ''; // from a server older than the board
+export function renderBountyBoardHtml(snap: SimStateSnapshot, open: string | null = null): string {
+  if (!snap.board?.jobs.length) return ''; // from a server older than the board
   const hours = Math.max(1, Math.ceil((snap.board.endsAtMs - Date.now()) / 3_600_000));
   const rows = snap.board.jobs
-    .map((j) => {
+    .map((j, i) => {
       const done = j.kills >= j.count;
       const goods = Object.entries(j.goods).map(([id, n]) => `${n} ${RESOURCES[id as ResourceId].name}`);
-      return `
-      <div class="vw-list-row">
-        <div>
-          <strong>${escapeHtml(j.title)}</strong>
-          <div class="vw-mono-dim">${j.credits.toLocaleString()} cr · ${escapeHtml(goods.join(' · '))}</div>
-        </div>
-        <span class="vw-badge ${done ? 'badge-safe' : 'badge-warn'}">${done ? 'PAID' : `${j.kills} / ${j.count}`}</span>
-      </div>`;
+      return jobRow(`bounty:${i}`, open, done ? 'ui_check' : 'ui_scan', escapeHtml(j.title), done ? 'Done and paid' : `${j.kills} of ${j.count} destroyed`, `<b>${j.credits.toLocaleString()} cr</b>`, () => `
+        ${meterHtml(j.kills, j.count, done ? 'good' : '')}
+        <p class="vw-muted-note">${goods.length > 0 ? `You also get ${escapeHtml(goods.join(' and '))}, in your warehouse at Cradle Prime. ` : ''}You don’t have to take this job. Destroy the drones, and you are paid at once.</p>`);
     })
     .join('');
-  return `
-    <div class="vw-card" data-testid="bounty-board">
-      <div class="vw-card-title">Today's Bounties</div>
-      ${rows}
-      <p class="vw-muted-note">No need to accept them. You are paid at once, and the goods go to your warehouse at Cradle Prime. New bounties in ${hours} h.</p>
-    </div>`;
+  return jobGroup("Today's bounties", `New ones in ${hours} h`, rows, 'bounty-board');
 }
 
 /** What players see for each kind. A "haul" is named after what it asks for, since moving goods is its own kind. */
 const KIND_NAMES: Record<ContractKind, string> = { haul: 'Supply', bounty: 'Bounty', chart: 'Chart', escort: 'Escort', move: 'Move' };
+const KIND_ICONS: Record<ContractKind, string> = { haul: 'ui_supplies', bounty: 'ui_scan', chart: 'ui_planet', escort: 'ui_shield', move: 'ui_hold' };
 
-export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'> = { nameMenuId: null }): string {
+export const isContractOfMine = (c: ContractItem, playerId: string): boolean => c.status === 'accepted' && c.assigneeId === playerId;
+
+/** Contracts between players as rows that open. Goods to move are among the hauls. */
+function contractRows(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'>, open: string | null, which: (c: ContractItem) => boolean): string[] {
+  const mp = snap.multiplayer!;
+  return mp.contracts
+    .filter((c) => c.kind !== 'move' && (c.status === 'open' || c.status === 'accepted') && which(c))
+    .map((c) => {
+      const mine = isContractOfMine(c, mp.playerId);
+      const own = c.issuerId === mp.playerId;
+      const sub = mine ? 'You took this job' : own ? (c.status === 'open' ? 'Yours, waiting for a pilot' : 'Yours, a pilot is on it') : `${KIND_NAMES[c.kind]} job from ${escapeHtml(c.issuerCallsign)}${c.status === 'open' ? '' : ', taken'}`;
+      return jobRow(`ctr:${c.id}`, open, KIND_ICONS[c.kind], escapeHtml(c.title), sub, `<b>${c.rewardCredits.toLocaleString()} cr</b>`, () => `
+        <p class="vw-muted-note">${escapeHtml(describeContractTerms(c, snap.knownStars))}.${c.collateralCredits > 0 ? ` Whoever takes it leaves ${c.collateralCredits.toLocaleString()} cr as a deposit.` : ''}</p>
+        ${c.status === 'open' && !own ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-mp-accept-ctr="${escapeHtml(c.id)}">Take the job</button>` : ''}
+        ${mine && c.kind !== 'bounty' ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-mp-complete-ctr="${escapeHtml(c.id)}">It is done</button>` : ''}
+        ${mine ? `<button type="button" class="vw-btn vw-btn-ghost" data-mp-cancel-ctr="${escapeHtml(c.id)}">Give up</button>` : ''}
+        ${own ? `<button type="button" class="vw-btn vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Withdraw</button>` : ''}
+        ${nameMenuButton(mp, 'contract', c.id, c.issuerId, st.nameMenuId)}
+        ${nameMenuActions(mp, 'contract', c.id, c.issuerId, c.issuerCallsign, st.nameMenuId)}`);
+    });
+}
+
+/** The contracts this pilot took, as rows for their own jobs. */
+export const ownContractsHtml = (snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'>, open: string | null): string =>
+  snap.multiplayer ? contractRows(snap, st, open, (c) => isContractOfMine(c, snap.multiplayer!.playerId)).join('') : '';
+
+/** Contracts between players, and the forms to post one. */
+export function renderContractsTabHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'> = { nameMenuId: null }, open: string | null = null): string {
   const mp = snap.multiplayer;
-  if (!mp) return `${renderBountyBoardHtml(snap)}<p class="vw-muted-note">Contracts between players are part of multiplayer.</p>`;
-
-  const active = mp.contracts
-    .filter((c) => c.kind !== 'move' && (c.status === 'open' || c.status === 'accepted')); // those are among the hauls
-  const list = active
-    .map(
-      (c) => `
-      <div class="vw-list-row">
-        <div>
-          <strong>${escapeHtml(c.title)}</strong> <span class="vw-badge badge-warn">${escapeHtml(c.status.toUpperCase())}</span>
-          <div class="vw-mono-dim">${KIND_NAMES[c.kind].toUpperCase()} · ${c.rewardCredits.toLocaleString()} cr · by ${escapeHtml(c.issuerCallsign)}</div>
-          <div class="vw-mono-dim">${escapeHtml(describeContractTerms(c, snap.knownStars))}${c.collateralCredits > 0 ? ` · ${c.collateralCredits.toLocaleString()} cr collateral` : ''}</div>
-        </div>
-        <div class="vw-btn-row">
-          ${c.status === 'open' && c.issuerId !== mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-accept-ctr="${escapeHtml(c.id)}">Accept</button>` : ''}
-          ${c.status === 'accepted' && c.assigneeId === mp.playerId && c.kind !== 'bounty' ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-mp-complete-ctr="${escapeHtml(c.id)}">Complete</button>` : ''}
-          ${c.status === 'accepted' && c.assigneeId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Abandon</button>` : ''}
-          ${nameMenuButton(mp, 'contract', c.id, c.issuerId, st.nameMenuId)}
-          ${(c.status === 'open' || c.status === 'accepted') && c.issuerId === mp.playerId ? `<button type="button" class="vw-btn vw-btn-xs vw-btn-danger" data-mp-cancel-ctr="${escapeHtml(c.id)}">Cancel</button>` : ''}
-        </div>
-      </div>
-      ${nameMenuActions(mp, 'contract', c.id, c.issuerId, c.issuerCallsign, st.nameMenuId)}`,
-    )
-    .join('');
-
+  if (!mp) return '';
+  const rows = contractRows(snap, st, open, (c) => !isContractOfMine(c, mp.playerId));
   return `
-    ${renderBountyBoardHtml(snap)}
-    <div class="vw-card" data-testid="contracts-panel">
-      <div class="vw-card-title">Create Contract / Bounty</div>
-      <div class="vw-form-grid">
-        ${whyNoWriting(mp) ? '' : '<input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="Contract title (optional)" />'}
-        <select id="mp-ctr-kind" class="vw-input"><option value="haul">Supply</option><option value="bounty">Bounty</option><option value="chart">Chart</option><option value="escort">Escort</option></select>
-        <select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select>
-        <select id="mp-ctr-res" class="vw-input" aria-label="Resource">${goodsOptions()}</select>
-        <input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" />
-        <input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" placeholder="Reward cr" aria-label="Reward in credits" />
-        <input id="mp-ctr-collateral" class="vw-input" type="number" min="0" placeholder="Collateral cr (optional)" aria-label="Collateral in credits" />
+    ${jobGroup('Other jobs for pilots', '', rows.join('') || '<p class="vw-muted-note">No pilot has posted one right now.</p>')}
+    <div data-testid="contracts-panel">${foldHtml(
+      'post-contract',
+      'Post a job for other pilots',
+      `<div class="vw-fields">
+        ${whyNoWriting(mp) ? '' : '<label>Title<input id="mp-ctr-title" class="vw-input" type="text" maxlength="64" placeholder="If you like" /></label>'}
+        <label>What for<select id="mp-ctr-kind" class="vw-input"><option value="haul">Bring me goods</option><option value="bounty">Destroy drones</option><option value="chart">Share a chart</option><option value="escort">Escort me</option></select></label>
+        <label>Where<select id="mp-ctr-target" class="vw-input" aria-label="Target system">${contractTargetOptionsHtml(snap, 'haul')}</select></label>
+        <label>Which goods<select id="mp-ctr-res" class="vw-input" aria-label="Resource">${goodsOptions()}</select></label>
+        <label>How many<input id="mp-ctr-qty" class="vw-input" type="number" min="1" value="10" placeholder="Units to deliver" aria-label="Quantity" /></label>
+        <label>Pay in credits<input id="mp-ctr-reward" class="vw-input" type="number" min="50" value="500" aria-label="Reward in credits" /></label>
+        <label>Deposit in credits<input id="mp-ctr-collateral" class="vw-input" type="number" min="0" placeholder="If you like" aria-label="Collateral in credits" /></label>
       </div>
-      ${whyNoWriting(mp) ? `<p class="vw-muted-note" style="margin-top:6px;">${plainNameNote(mp, 'The contract gets a plain title.')}</p>` : ''}
-      <button id="btn-mp-create-ctr" type="button" class="vw-btn vw-btn-xs vw-btn-amber" style="margin-top:6px;">Post Contract</button>
-    </div>
-    <div class="vw-card">
-      <div class="vw-card-title">Active Board (${active.length})</div>
-      ${list || '<p class="vw-muted-note">No active contracts posted yet.</p>'}
-    </div>
-    <div class="vw-card">
-      <div class="vw-card-title">Blueprint Copies (${mp.bpcs.length})</div>
-      <button id="btn-mp-mint-bpc" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Mint Starter Hub BPC (3 runs)</button>
+      ${whyNoWriting(mp) ? `<p class="vw-muted-note">${plainNameNote(mp, 'The job gets a plain title.')}</p>` : ''}
+      <button id="btn-mp-create-ctr" type="button" class="vw-btn vw-btn-primary vw-btn-big">Post the job</button>`,
+    )}</div>
+    ${foldHtml(
+      'blueprints',
+      'Blueprint copies',
+      `<p class="vw-muted-note">A copy holds a station design that you can build a few times.</p>
       ${mp.bpcs
         .map(
-          (b) => `<div class="vw-list-row" style="margin-top:6px;"><span>${escapeHtml(b.name)} (${b.runsRemaining}/${b.maxRuns} runs)</span><button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-mp-build-bpc="${escapeHtml(b.id)}">Build</button></div>`,
+          (b) => `<div class="vw-line"><div><strong>${escapeHtml(b.name)}</strong><small>${b.runsRemaining} of ${b.maxRuns} uses left</small></div><button type="button" class="vw-btn vw-btn-accent" data-mp-build-bpc="${escapeHtml(b.id)}">Build</button></div>`,
         )
         .join('')}
-    </div>
+      <button id="btn-mp-mint-bpc" type="button" class="vw-btn vw-btn-ghost">Make a starter station copy (3 uses)</button>`,
+      { end: mp.bpcs.length > 0 ? String(mp.bpcs.length) : '' },
+    )}
   `;
 }
 
@@ -520,9 +524,9 @@ export function bindMpStationEvents(
   ctrKind?.addEventListener('change', () => {
     const kind = ctrKind.value as ContractKind;
     container.querySelector('#mp-ctr-target')!.innerHTML = contractTargetOptionsHtml(snap, kind);
-    container.querySelector('#mp-ctr-res')!.classList.toggle('hidden', kind !== 'haul');
+    container.querySelector('#mp-ctr-res')!.parentElement!.classList.toggle('hidden', kind !== 'haul');
     const qty = container.querySelector<HTMLInputElement>('#mp-ctr-qty')!;
-    qty.classList.toggle('hidden', kind !== 'haul' && kind !== 'bounty');
+    qty.parentElement!.classList.toggle('hidden', kind !== 'haul' && kind !== 'bounty');
     qty.placeholder = kind === 'bounty' ? 'Drones to destroy' : 'Units to deliver';
     qty.value = kind === 'bounty' ? '1' : '10';
   });

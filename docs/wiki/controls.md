@@ -64,17 +64,29 @@ Steering by hand undocks you and cancels a jump that is charging.
 
 ## Station screen
 
-Opens when you dock. **Close** puts it away so you can look around while you stay docked, and Android's back button does the same. On a phone, the **Station** tab reopens it. On a computer, press **Open station** beside the view or **Station** below it. **Undock** flies you out.
+Opens when you dock, on its home page. At the top are the three things most pilots do first:
 
-| Tab | What it is for | Needs |
+- **Sell everything** sells your hold, and says about what you will get.
+- **Refuel** fills your tank, or as much of it as you can pay for.
+- **Repair** mends your hull.
+
+Below are the pages of this station, each with a line on how it stands. Tap one to open it. The arrow at the top, or Android's back button, brings you back to the home page. On a wide screen both are side by side.
+
+**Undock**, at the bottom, flies you out. **Close** puts the station away so you can look around while you stay docked. Tap the station again to reopen it.
+
+| Page | What it is for | Needs |
 |---|---|---|
 | **Market** | Buy, sell and store goods | Market |
+| **Jobs** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
+| **Your ship** | Fit parts in your [ship's slots](ships.md#slots), save builds and [tune](ships.md#tuning). Buying parts and tuning need a market | Market or Shipyard |
+| **Shipyard** | Change between the ships you own, and buy ships and AI ships | Shipyard |
+| **Dry dock** | Build a [cruiser](cruisers.md) | A Dry Dock, or a cruiser you are building |
 | **Workshop** | [Make parts, modules and ships](crafting.md), and unpack crates | Cradle, or a Refinery, Assembly Plant or Shipyard |
-| **Fitting** | Fit parts in your [ship's slots](ships.md#slots). Buying parts and tuning need a market | Market or Shipyard |
-| **Shipyard** | Buy ships and AI ships, and change between the ships you own | Shipyard |
-| **Service** | Fuel, repairs and insurance | Market |
 | **Orders** | Trade with other players | Market, multiplayer |
-| **Contracts** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
+| **Insurance** | Get credits back [if you lose your ship](ships.md#insurance) | Market |
+| **Deck** | Look after the guests and hangar of a [Caravan](cruisers.md) | A Caravan |
+
+Lines with a small arrow open in place. What only some players want to know, such as how the prices work, is folded at the bottom of each page.
 
 Cradle Exchange has everything. A player's station has only what its owner [built](stations.md).
 

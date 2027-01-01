@@ -9,7 +9,7 @@ import { type EmpireUiState, escapeHtml, pooledCount } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { icon } from './icons';
 import { renderDefenceHtml } from './raids-ui';
-import { foldHtml } from './research-ui';
+import { pageFoldHtml } from './research-ui';
 import { lockedHtml, pageHeadHtml, rowHtml } from './ui-kit';
 
 const cr = (n: number) => `${Math.round(n).toLocaleString()} cr`;
@@ -152,7 +152,7 @@ function builderHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
       ${why.length ? `<div class="vw-why" data-testid="build-why">${why.map((w) => `<p>${escapeHtml(w)}</p>`).join('')}</div>` : ''}
       <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-emp-commit-struct="1" ${why.length ? 'disabled' : ''}>${editing ? 'Make these changes' : `Build it in ${star}`}</button>
       ${editing ? '<button type="button" class="vw-btn vw-btn-ghost" data-emp-new-struct="1">Build a new station instead</button>' : ''}
-      ${locked.length ? foldHtml(st, 'parts', `Parts that open later <small>${locked.length}</small>`, locked.map((t) => lockedHtml(PARTS[t.type].name, `after ${escapeHtml(RESEARCH_TREE[t.requiresResearch!].name)}`)).join('')) : ''}
+      ${locked.length ? pageFoldHtml(st, 'parts', `Parts that open later <small>${locked.length}</small>`, locked.map((t) => lockedHtml(PARTS[t.type].name, `after ${escapeHtml(RESEARCH_TREE[t.requiresResearch!].name)}`)).join('')) : ''}
     </div>`;
 }
 

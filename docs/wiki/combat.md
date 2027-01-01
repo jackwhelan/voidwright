@@ -57,7 +57,7 @@ You can put a weapon in every [mount](ships.md#slots). They all fire together wh
 - **They share one heat ring.** It fills at a rate between those of your weapons, mostly that of the strongest.
 - A mount with a weapon in it is a mount without a mining laser.
 
-Change weapons in the **Fitting** tab of a station, or keep [several ships](ships.md#your-ships) ready.
+Change weapons on the **Your ship** page of a station, or keep [several ships](ships.md#your-ships) ready.
 
 ## Drones
 
@@ -171,7 +171,7 @@ Drones also raid outposts, colonies and stations outside the Core. You can fight
 
 ## Daily bounties
 
-The **Contracts** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
+The **Jobs** page of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
 
 | | Credits | Goods |
 |---|---|---|
@@ -231,7 +231,7 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 
 ## Repairs
 
-- **Service** tab at a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
+- **Repair** on the home page of a station with a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
 - **Field Repairs** research: press **Patch hull** to fix 2 points for each Ferrite in your hold. You must be clear of drones and hazards.
 
 ## Losing your ship

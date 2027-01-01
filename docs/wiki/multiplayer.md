@@ -72,24 +72,24 @@ A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, j
 
 ## Contracts
 
-Post and accept jobs in the **Contracts** tab, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). The reward is set aside when the job is posted, so the payment is certain.
+Jobs of other pilots are under **Jobs** at any station, below [haul jobs](hauling.md) and the game's own [daily bounties](combat.md#daily-bounties). Tap one to read and take it. To post one, open **Post a job for other pilots**. The reward is set aside when the job is posted, so the payment is certain.
 
 | Kind | The job | Paid when |
 |---|---|---|
-| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **Complete**. The goods go to the issuer's warehouse in that system. |
+| **Supply** | Get goods anywhere, and bring them to a system with a public station | You dock there with the goods and press **It is done**. The goods go to the issuer's warehouse in that system. |
 | **Bounty** | Destroy a number of drones in a system | The last drone falls. Kills by your AI escorts count. |
-| **Chart** | Share the location of a system | You have charted it and press **Complete** |
-| **Escort** | Travel with the issuer to a system | You are both there and you press **Complete** |
+| **Chart** | Share the location of a system | You have charted it and press **It is done** |
+| **Escort** | Travel with the issuer to a system | You are both there and you press **It is done** |
 
 To have goods of yours moved from one warehouse to another, [post a haul job](hauling.md#pay-someone-to-move-your-goods-multiplayer) instead.
 
-You can have 10 contracts posted at a time, haul jobs included. A **collateral**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
+You can have 10 contracts posted at a time, haul jobs included. A **deposit**, if you ask for one, is held while someone works on the job: they get it back when it is done, and you get it if they drop it.
 
 The issuer can cancel at any time for a refund, except a haul job of which something is loaded. If you drop a job, it opens again for others.
 
 ## Blueprint copies
 
-The **Contracts** tab can also make a copy of the Starter station design, good for 3 builds. You can keep 20 copies. Building from it costs the same as usual.
+**Blueprint copies**, at the bottom of **Jobs**, makes a copy of the Starter station design, good for 3 builds. You can keep 20 copies. Building from it costs the same as usual.
 
 ## Leaving
 
@@ -104,8 +104,8 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 | Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
 | Waiting orders | Cancelled |
-| Contracts you posted | Cancelled. Whoever was working on one gets their collateral back |
-| Contracts you were working on | Dropped, so the issuer keeps your collateral |
+| Contracts you posted | Cancelled. Whoever was working on one gets their deposit back |
+| Contracts you were working on | Dropped, so the issuer keeps your deposit |
 | [Haul jobs](hauling.md) you posted | Goods and pay that were set aside are erased. A pilot who has loaded some is paid in full, and keeps what is in their hold |
 | Stations and relays you built | The [Free Settlers](stations.md#free-settlers) take them over, under a new name. What was stored in them is lost |
 | Colonies with more than 100 people | The Free Settlers take them over with their land and buildings, under a new name. What was stored in them is lost. No player can take them over, and [they close](colonies.md#colonies-that-are-already-there) if nobody supplies them for long |

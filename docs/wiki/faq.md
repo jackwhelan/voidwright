@@ -24,7 +24,7 @@ The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](ships.md#tier-iv-modules).
 
 **How do I earn credits without mining or fighting?**
-[Haul goods](hauling.md) for colonies. Look on the **Contracts** tab of any station.
+[Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.
 
 **Why won't the exchange buy any more?**
 You have used your [allowance](trading.md#your-allowance). It normally refills by 6,000 cr an hour. In multiplayer the amount changes with how many credits players hold.
