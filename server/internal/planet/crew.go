@@ -336,7 +336,7 @@ func checkCrew(g *Ground, e *catalog.Expedition, res Result) Result {
 		return lost("The rover is wrecked. A rescue ship brings your crew home.")
 	case e.Hex == e.Landing || e.Site != nil || e.Vault != nil || e.Under != nil || slices.Contains(e.Camps, e.Hex):
 		return res
-	case e.Items[catalog.ItemCamp] > 0 && canCamp(g, e) == "":
+	case e.Items[catalog.ItemCamp] > 0 && canCamp(g, e) == "", whyNoLander(g, e) == "":
 		return res
 	}
 	for _, h := range Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true) {
@@ -441,19 +441,27 @@ func UseItem(g *Ground, e *catalog.Expedition, item string) Result {
 	return checkCrew(g, e, Result{})
 }
 
-// MoveLander has the pilot bring the lander to where the crew is, once.
-func MoveLander(g *Ground, e *catalog.Expedition) Result {
+// whyNoLander tells why the pilot cannot bring the lander to where the crew is, if they cannot.
+func whyNoLander(g *Ground, e *catalog.Expedition) string {
 	switch {
 	case fit(e, catalog.RolePilot) == nil:
-		return refuse("You need a Pilot who is not hurt.")
+		return "You need a Pilot who is not hurt."
 	case e.Flown:
-		return refuse("The lander has flown once already.")
+		return "The lander has flown once already."
 	case e.Under != nil || e.Vault != nil || e.Site != nil:
-		return refuse("Decide what to do here first.")
+		return "Decide what to do here first."
 	case e.Hex == e.Landing:
-		return refuse("The lander is here.")
+		return "The lander is here."
 	case g.terrain(e.Hex).Rough != "L":
-		return refuse("The lander needs flat, solid ground.")
+		return "The lander needs flat, solid ground."
+	}
+	return ""
+}
+
+// MoveLander has the pilot bring the lander to where the crew is, once.
+func MoveLander(g *Ground, e *catalog.Expedition) Result {
+	if why := whyNoLander(g, e); why != "" {
+		return Result{Err: why}
 	}
 	e.Flown, e.Landing = true, e.Hex
 	e.Log = "The lander comes in low, and settles beside you."
