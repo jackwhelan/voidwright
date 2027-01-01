@@ -605,7 +605,8 @@ function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiStat
     return `<p class="vw-muted-note">Before you write or name anything, please read these: ${LEGAL_LINKS}</p>
       <button id="btn-chat-accept" type="button" class="vw-btn vw-btn-xs vw-btn-accent">I am 13 or older and accept the rules</button>`;
   }
-  return `<div class="vw-chat-input-row">
+  return `<p class="vw-muted-note">Strangers read this. Never share your real name, address, school, phone number or photos.</p>
+      <div class="vw-chat-input-row">
         <select id="mp-chat-channel" class="vw-input" style="max-width:86px;">
           <option value="global" ${channel === 'global' ? 'selected' : ''}>Global</option>
           <option value="system" ${channel === 'system' ? 'selected' : ''}>System</option>

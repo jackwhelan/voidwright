@@ -43,7 +43,15 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 Press **Comms** to talk. On a phone it is under **Ship**. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
-The game refuses links and bad words in chat, and bad words in the names of pilots, stations and contracts. If it says so about something harmless, change the word.
+**Strangers read what you write.** Never share your real name, address, school, phone number or photos, and do not ask others for theirs.
+
+In chat and in the names of pilots, stations and contracts, the game refuses:
+
+- bad words and links
+- phone numbers and email addresses
+- invitations to another app, such as "add me on Discord"
+
+If it refuses something harmless, write it another way.
 
 ### Reporting and blocking
 
