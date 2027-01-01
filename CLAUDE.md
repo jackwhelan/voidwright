@@ -6,5 +6,6 @@
 - The rules exist once, in Go, in `server/internal/sim/`. The server runs them online, and the browser runs them for solo (`docs/plans/one-engine.md`). They must therefore also build with `GOOS=js GOARCH=wasm`, which `npm run build:solo` checks.
 - `src/sim-core/` is only what the client works out itself: the galaxy from its seed, and previews of prices, routes and ship stats. When you change one of those formulas in Go, change it there too. `tests/parity.test.ts` fails if they differ.
 - Extend the scenario in `server/internal/sim/testdata/` with new rules. After changing a rule on purpose, record its results with `go test ./internal/sim -run TestRecordedResults -update` in `server/`, and check what differs.
+- `tests/messages.test.ts` replays real server messages through the client, and `tests/previews.test.ts` holds its previews of trips and jobs to what they really cost. Record both again in the same way, with `-run TestRecorded`, after changing messages, routes or workshops.
 - Commands and messages between client and server are described in `docs/PROTOCOL.md`.
 - Checks: `npm test` and `npm run build`, then `npm run test:browser` after changes to offline play or its save, then `go vet ./...` and `go test ./...` in `server/`.
