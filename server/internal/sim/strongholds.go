@@ -320,18 +320,17 @@ func (w *World) removeCrewLocked(h *stronghold) {
 
 // openStrongholdLocked puts its parts in space, where they can be shot at.
 func (w *World) openStrongholdLocked(h *stronghold) {
-	d, inst := &catalog.Encounters.Stronghold, w.ensureSystem(h.SystemID)
+	d, level, inst := &catalog.Encounters.Stronghold, h.level(), w.ensureSystem(h.SystemID)
 	h.State, h.SecLeft, h.Phase, h.launchIn = catalog.StrongholdFight, 0, 1, 4
 	rng := prng.NewSeededRng(prng.HashCoords(inst.State.Star.Seed, h.number, 1, strongholdSalt))
-	group := slices.Concat(slices.Repeat([]string{catalog.DronePylon}, len(d.PylonAt)), slices.Repeat([]string{catalog.DroneHangar}, len(d.HangarAt)), []string{catalog.DroneHeart})
-	at := append(slices.Concat(d.PylonAt, d.HangarAt), [2]float64{})
-	strength := h.level().Strength
+	group := slices.Concat(slices.Repeat([]string{catalog.DronePylon}, len(level.PylonAt)), slices.Repeat([]string{catalog.DroneHangar}, len(level.HangarAt)), []string{catalog.DroneHeart})
+	at := append(slices.Concat(level.PylonAt, level.HangarAt), [2]float64{})
 	for i, dr := range w.addVisitorsLocked(inst, rng, group, h.X, h.Y, h.X, h.Y, h.ID) {
 		dr.X, dr.Y, dr.Launched, dr.Covered = h.X+at[i][0]*d.Size, h.Y+at[i][1]*d.Size, true, dr.Variant != catalog.DronePylon
 		dr.Name = catalog.DroneTypes[dr.Variant].Name
-		dr.Hull, dr.MaxHull, dr.Shield, dr.MaxShield = dr.Hull*strength, dr.MaxHull*strength, dr.Shield*strength, dr.MaxShield*strength
+		dr.Hull, dr.MaxHull, dr.Shield, dr.MaxShield = dr.Hull*level.Strength, dr.MaxHull*level.Strength, dr.Shield*level.Strength, dr.MaxShield*level.Strength
 		if beam := catalog.DroneTypes[dr.Variant].Beam; beam != nil { // one after another
-			dr.BeamCooldown = 4 + beam.CooldownSec*float64(i%len(d.PylonAt))/float64(len(d.PylonAt))
+			dr.BeamCooldown = 4 + beam.CooldownSec*float64(i%len(level.PylonAt))/float64(len(level.PylonAt))
 		}
 	}
 	w.tellLocked(w.pilotsAtLocked(h.SystemID), "danger", "The stronghold wakes! Destroy its pylons: they cover everything else.")
@@ -384,7 +383,7 @@ func (w *World) stepStrongholdLocked(inst *SystemInstance, dt float64) {
 		heart.MaxHull += more
 		hull += more
 	}
-	full = heart.MaxHull + level.Strength*(float64(len(d.PylonAt))*catalog.DroneTypes[catalog.DronePylon].Hull+float64(len(d.HangarAt))*catalog.DroneTypes[catalog.DroneHangar].Hull)
+	full = heart.MaxHull + level.Strength*(float64(len(level.PylonAt))*catalog.DroneTypes[catalog.DronePylon].Hull+float64(len(level.HangarAt))*catalog.DroneTypes[catalog.DroneHangar].Hull)
 	h.Hull = hull / full
 	for left[hivePhases[h.Phase-1]] == 0 {
 		h.Phase++

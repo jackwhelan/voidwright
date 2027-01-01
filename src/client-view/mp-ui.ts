@@ -110,6 +110,7 @@ const TEST_TOOLS: [TestTool, string, string][] = [
   ['caravan', 'Fly the Caravan', 'Puts you in the flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
   ['colony', 'Found or grow a colony', 'Founds one in this system. After that, each tap moves your colonies here up a stage, with people and supplies'],
   ['raid', 'Send drones to raid me', 'A raid on a colony, outpost or station of yours outside the Core, in one minute. Tap again to bring the drones at once. Without one, it founds a colony in this system first'],
+  ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart above can take the near one alone'],
   ['project', 'Finish a grand project', 'Builds one in your City here at once, or finishes the one you began. Each further tap shows the next kind'],
   ['monument', 'Raise a monument here', 'Builds one in this system at once, for free. Each further tap shows the next kind'],
   ['crew', 'Give me a crew', 'A rested crew with one of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],

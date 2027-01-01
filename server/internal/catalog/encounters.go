@@ -87,6 +87,8 @@ type StrongholdLevel struct {
 	Cores     int                `json:"cores"`
 	Relics    int                `json:"relics"`
 	Goods     map[ResourceID]int `json:"goods"`
+	PylonAt   [][2]float64       `json:"pylonAt"` // in shares of Size, where its picture shows them
+	HangarAt  [][2]float64       `json:"hangarAt"`
 	Extra     []string           `json:"extra"` // join each launch when more pilots come, in turn
 	Phases    []HivePhase        `json:"phases"`
 }
@@ -107,8 +109,6 @@ type strongholdRules struct {
 	Growth      float64           `json:"growth"`      // share of its heart's hull it gains for each pilot above Pilots
 	Size        float64           `json:"size"`        // from its middle to its edge
 	Outside     float64           `json:"outside"`     // from the last planet's path to its middle
-	PylonAt     [][2]float64      `json:"pylonAt"`     // in shares of Size
-	HangarAt    [][2]float64      `json:"hangarAt"`
 	Names       []string          `json:"names"`
 	Levels      []StrongholdLevel `json:"levels"`
 }
@@ -327,8 +327,8 @@ func validateEncounters() error {
 	if err := requireNonZero(h); err != nil {
 		return fmt.Errorf("stronghold: %w", err)
 	}
-	if len(h.Levels) == 0 || len(h.ClueLY) != h.Clues-1 || len(h.PylonAt) == 0 || len(h.HangarAt) == 0 || len(h.Names) == 0 {
-		return fmt.Errorf("strongholds need levels, parts, names, and a circle for every clue but the last")
+	if len(h.Levels) == 0 || len(h.ClueLY) != h.Clues-1 || len(h.Names) == 0 {
+		return fmt.Errorf("strongholds need levels, names, and a circle for every clue but the last")
 	}
 	for _, part := range []string{DronePylon, DroneHangar, DroneHeart} {
 		if !DroneTypes[part].Fixed {
@@ -342,7 +342,7 @@ func validateEncounters() error {
 		if err := goods("stronghold", l.Credits, l.Goods); err != nil {
 			return err
 		}
-		if len(l.Phases) != 3 || l.MaxLY <= l.MinLY {
+		if len(l.Phases) != 3 || len(l.PylonAt) == 0 || len(l.HangarAt) == 0 || l.MaxLY <= l.MinLY {
 			return fmt.Errorf("the %s stronghold is incomplete", l.Label)
 		}
 		groups := [][]string{l.Extra}

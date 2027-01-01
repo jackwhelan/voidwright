@@ -56,6 +56,14 @@ export const ENCOUNTERS = encounters as unknown as {
     }[];
     stages: { at: number; everySec: number; launch: DroneVariant[] }[];
   };
+  stronghold: {
+    wakeRange: number;
+    peaceHours: number;
+    clues: number;
+    /** World units to one of `pylonAt` and `hangarAt`. */
+    size: number;
+    levels: { label: string; look: 'comb' | 'husk' | 'crown'; pilots: number; pylonAt: [number, number][]; hangarAt: [number, number][] }[];
+  };
   raid: {
     points: { turret: number; shield: number; defence: number; escort: number };
     light: { ore: number; slower: number };

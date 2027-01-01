@@ -9,9 +9,10 @@ import {
 } from '../src/client-view/empire-ui';
 import { createInitialMpUiState, getFillableUnits, nameMenuActions, nameMenuButton, readableChat, renderChatPanelHtml, renderMpSettingsHtml, renderOrdersTabHtml } from '../src/client-view/mp-ui';
 import { raidText, raidToShow } from '../src/client-view/raids-ui';
+import { partsOf, partsStanding, strongholdText } from '../src/client-view/strongholds-ui';
 import { validateModularGrid } from '../src/sim-core/modular';
 import { newGameSnapshot } from '../src/sim-core/new-game';
-import type { GridTileType, MarketOrder, ModularStructure, SimStateSnapshot } from '../src/sim-core/types';
+import type { DroneEntity, GridTileType, MarketOrder, ModularStructure, SimStateSnapshot, Stronghold } from '../src/sim-core/types';
 
 const station = (id: string, name: string, grid: Record<string, GridTileType>): ModularStructure => ({
   id, name, systemId: 'core-0', x: 0, y: 0, grid, storage: {}, shield: 200, turretCooldown: 0, ...validateModularGrid(grid, ['fleet_ai']),
@@ -51,6 +52,26 @@ describe('drone raids', () => {
     expect(html).toContain('Repair now (500 cr and 3 parts of yours)');
     expect(html).not.toMatch(/data-emp-mend="outpost-1" disabled/);
     expect(renderEmpireBodyHtml(snap, { ...st, tab: 'outposts' })).toContain('5 more keeps it safe');
+  });
+
+  it('tells where the raids come from, and how long there are none', () => {
+    const fort = { id: 'stronghold-1-0', name: '<b>Keep</b>', level: 1, mapX: 0, mapY: 0, radiusLY: 120, clues: 1, x: 0, y: 0, state: 'quiet', secLeft: 0, phase: 0, left: 0, hull: 1, helpers: 0, damageDone: 0, damageNeed: 3000 } as Stronghold;
+    const clue = renderEmpireBodyHtml(view({ nextMin: 720 }, { strongholds: [fort] }), st);
+    expect(clue).toContain('Clue 1 of 3');
+    expect(clue).not.toContain('Show on map');
+    const found = renderEmpireBodyHtml(view({ nextMin: 720, peaceHours: 100 }, { strongholds: [{ ...fort, radiusLY: 0, clues: 3, systemId: start.currentSystemId }] }), st);
+    expect(found).toContain('Show on map');
+    expect(found).toContain('No drone raids for 4 days');
+    expect(found).not.toContain('Next drone raid');
+
+    expect(strongholdText(fort, true)).toContain('bring 4 well-armed pilots, or a cruiser');
+    const fight = { ...fort, state: 'fight', phase: 1, left: 3, hull: 0.813 } as Stronghold;
+    expect(strongholdText(fight, true)).toBe('Destroy the 3 pylons · 82% left. Do your part to earn a share.');
+    expect(strongholdText({ ...fight, phase: 2, left: 1, damageDone: 3000 }, true)).toBe('Destroy the last hangar · 82% left. Your share is secured if it falls.');
+    expect(strongholdText({ ...fight, phase: 3 }, false)).toContain('is under attack');
+    const pylon = { variant: 'hive_pylon', ...partsOf(fort)[1] } as unknown as DroneEntity;
+    expect(partsStanding(fight, [pylon])).toEqual([false, true, false, false, false, false]);
+    expect(partsStanding(fort, [])).toEqual(Array(6).fill(true));
   });
 
   it('says nothing about raids to a player without anything outside the Core', () => {

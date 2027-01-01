@@ -360,7 +360,9 @@ export interface DroneEntity {
   leaveIn?: number;
   /** Belongs to this distress call or nest, and stays until it ends. */
   callId?: string;
-  /** By a Hive carrier. There is nothing to salvage. */
+  /** Part of a stronghold that can't be harmed until others are gone. */
+  covered?: boolean;
+  /** By a Hive carrier or stronghold. There is nothing to salvage. */
   launched?: boolean;
 }
 
@@ -397,6 +399,39 @@ export interface LandmarkView {
   helpers?: { id: string; name: string; units: number }[];
   repaired?: boolean;
   offers?: TraderOffer[];
+}
+
+/** A Hive stronghold as the player sees it. Until it is found there is only a circle on the map. */
+export interface Stronghold {
+  id: string;
+  name: string;
+  /** From 1, the nearest and weakest. */
+  level: number;
+  /** Of its system, or of a circle it is somewhere in. */
+  mapX: number;
+  mapY: number;
+  /** 0 once found. */
+  radiusLY: number;
+  /** That the player has, of those it takes. */
+  clues: number;
+  /** This and the rest only once found. */
+  systemId?: string;
+  x: number;
+  y: number;
+  /** While it is waking, pilots gather. */
+  state: 'quiet' | 'waking' | 'fight';
+  /** Until the fight, or until a quiet one can be attacked. */
+  secLeft: number;
+  /** 1 pylons, 2 hangars, 3 the heart. */
+  phase: number;
+  /** Parts left to destroy in this phase. */
+  left: number;
+  /** Of all parts together, from 0 to 1. */
+  hull: number;
+  /** Pilots who have earned a share. */
+  helpers: number;
+  damageDone: number;
+  damageNeed: number;
 }
 
 /** A Hive nest as the player sees it. */
@@ -503,6 +538,8 @@ export interface RaidsView {
   /** Minutes of play until about the next warning, and minutes if the player stays away. 0 if none will come. */
   nextMin: number;
   awayMin: number;
+  /** Without any raid, after helping to destroy a stronghold. */
+  peaceHours?: number;
   /** By outpost or station ID, outside the Core. The credits include parts that have to be bought. */
   holdings: Record<string, { points: number; need: number; credits?: number; parts?: number; boughtParts?: number }>;
   /** Newest first. */
@@ -1529,6 +1566,8 @@ export interface SimStateSnapshot {
   distress: DistressCall[];
   /** Those the player has found, and any that are awake. */
   nests: HiveNest[];
+  /** Missing from servers from before there were strongholds. */
+  strongholds?: Stronghold[];
   /** Missing from servers from before there were raids. */
   raids?: RaidsView;
   /** Of the current system. */
@@ -1557,6 +1596,8 @@ export type SimCommand =
   | { type: 'STOP' }
   /** Starts the fight at the nest nearby. */
   | { type: 'WAKE_NEST' }
+  /** Starts the fight at the stronghold nearby. */
+  | { type: 'ATTACK_STRONGHOLD' }
   /** Hands over everything in the hold that the dead relay here still needs. */
   | { type: 'REPAIR_RELAY' }
   | { type: 'TAKE_HAUL'; jobId: string }
@@ -1667,7 +1708,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

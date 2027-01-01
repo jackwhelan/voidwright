@@ -18517,6 +18517,229 @@
     }
    }
   },
+  "a stronghold taken apart": {
+   "beaten": true,
+   "credits": 157800,
+   "goods": {
+    "aetherite": 100,
+    "alloy": 65,
+    "circuitry": 52,
+    "data_combat": 380,
+    "deuterium": 2445,
+    "heavy_frame": 45,
+    "helion3": 301,
+    "hive_core": 7,
+    "hull_frame": 41,
+    "power_unit": 40,
+    "relic": 28,
+    "silicate": 102
+   },
+   "peace": 168,
+   "runs": [
+    {
+     "drones": [
+      [
+       "hive_pylon",
+       -1880.398198,
+       277.239145,
+       13500,
+       false
+      ],
+      [
+       "hive_pylon",
+       -1880.398198,
+       -125.960855,
+       13500,
+       false
+      ],
+      [
+       "hive_pylon",
+       -2171.598198,
+       277.239145,
+       13500,
+       false
+      ],
+      [
+       "hive_pylon",
+       -2171.598198,
+       -125.960855,
+       13500,
+       false
+      ],
+      [
+       "hive_hangar",
+       -1821.598198,
+       58.839145,
+       30000,
+       true
+      ],
+      [
+       "hive_hangar",
+       -2235.998198,
+       84.039145,
+       30000,
+       true
+      ],
+      [
+       "hive_heart",
+       -2025.998198,
+       75.639145,
+       112500,
+       true
+      ],
+      [
+       "scout",
+       -1728.875642,
+       117.133384,
+       150,
+       false
+      ],
+      [
+       "scout",
+       -1708.840617,
+       -17.774566,
+       150,
+       false
+      ]
+     ],
+     "hull": 1,
+     "left": 4,
+     "phase": 1
+    },
+    {
+     "drones": [
+      [
+       "hive_hangar",
+       -1821.598198,
+       58.839145,
+       30000,
+       false
+      ],
+      [
+       "hive_hangar",
+       -2235.998198,
+       84.039145,
+       30000,
+       false
+      ],
+      [
+       "hive_heart",
+       -2025.998198,
+       75.639145,
+       112500,
+       true
+      ],
+      [
+       "scout",
+       -1734.218066,
+       83.024457,
+       150,
+       false
+      ],
+      [
+       "scout",
+       -1697.254137,
+       -31.122685,
+       150,
+       false
+      ],
+      [
+       "swarm",
+       -1547.801281,
+       169.686371,
+       38,
+       false
+      ],
+      [
+       "swarm",
+       -1634.636484,
+       106.927738,
+       38,
+       false
+      ],
+      [
+       "swarm",
+       -1612.833401,
+       12.880512,
+       38,
+       false
+      ]
+     ],
+     "hull": 0.761589,
+     "left": 2,
+     "phase": 2
+    },
+    {
+     "drones": [
+      [
+       "hive_heart",
+       -2025.998198,
+       75.639145,
+       112500,
+       false
+      ],
+      [
+       "scout",
+       -1723.863405,
+       27.558901,
+       150,
+       false
+      ],
+      [
+       "scout",
+       -1705.270372,
+       -14.348585,
+       150,
+       false
+      ],
+      [
+       "swarm",
+       -1483.840983,
+       164.750389,
+       38,
+       false
+      ],
+      [
+       "swarm",
+       -1597.526712,
+       150.619117,
+       38,
+       false
+      ],
+      [
+       "swarm",
+       -1639.683927,
+       61.507873,
+       38,
+       false
+      ]
+     ],
+     "hull": 0.496689,
+     "left": 1,
+     "phase": 3
+    }
+   ],
+   "start": {
+    "clues": 0,
+    "damageDone": 0,
+    "damageNeed": 4000,
+    "helpers": 0,
+    "hull": 1,
+    "id": "stronghold-2-3",
+    "left": 0,
+    "level": 2,
+    "mapX": 22.414049,
+    "mapY": -11.024628,
+    "name": "Hollow Crown",
+    "phase": 0,
+    "radiusLY": 0,
+    "secLeft": 0,
+    "state": "quiet",
+    "systemId": "cluster-vela-1",
+    "x": -2025.998198,
+    "y": 75.639145
+   }
+  },
   "a swarm around a frigate": {
    "drones": [
     [

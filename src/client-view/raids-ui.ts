@@ -1,7 +1,7 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { formatEta } from '../sim-core/queries';
-import type { Raid, RaidReport, ResourceId, SimStateSnapshot } from '../sim-core/types';
+import type { Raid, RaidReport, ResourceId, SimStateSnapshot, Stronghold } from '../sim-core/types';
 import { icon } from './icons';
 
 type Escape = (raw: string) => string;
@@ -77,6 +77,19 @@ function reportText(r: RaidReport, damaged: boolean, escape: Escape): string {
   return `<span class="text-danger">Lost ${lost || 'no ore'}.</span> ${damaged ? `It works ${r.slower}% slower until repaired.` : 'The damage is repaired.'}`;
 }
 
+/** The nearest stronghold that the player has a clue to or has found. */
+function strongholdHtml(snap: SimStateSnapshot, escape: Escape): string {
+  const s: Stronghold | undefined = snap.strongholds?.[0];
+  if (!s) return '';
+  const { clues, peaceHours } = ENCOUNTERS.stronghold;
+  const where = s.systemId
+    ? `It is in ${escape(snap.knownStars.find((k) => k.id === s.systemId)?.name ?? s.systemId)}, and on your map.`
+    : `Clue ${s.clues} of ${clues}: a circle on your map shows about where it is. Each raid brings another clue, and destroying every wave brings two.`;
+  return `<div class="vw-card" data-testid="stronghold"><div class="vw-card-title">The raids come from a Hive stronghold</div>
+    <div class="vw-mono-dim">${where} Pilots who help to destroy it have no raids for ${peaceHours / 24} days.</div>
+    ${s.systemId ? `<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-show="${escape(s.systemId)}">Show on map</button></div>` : ''}</div>`;
+}
+
 /** The top of the Empire screen: the raid on its way, how the last ones went, and when the next comes. */
 export function renderRaidsHtml(snap: SimStateSnapshot, escape: Escape): string {
   const v = snap.raids;
@@ -93,7 +106,10 @@ export function renderRaidsHtml(snap: SimStateSnapshot, escape: Escape): string 
   let html = now.map((r) => `<div class="vw-card" data-testid="raid-now"><div class="vw-card-title ${raidSafe(r) || r.free ? '' : 'text-danger'}">${r.arrived ? `Drones are raiding ${escape(r.name)}` : `Drones raid ${escape(r.name)} in ${until(r.secLeft)}`}</div>
     <div class="vw-mono-dim">${escape(raidStakes(r))}${raidSafe(r) || r.free ? '' : ' Fly there to fight them off, or collect the ore first.'}</div></div>`).join('');
   if (rows) html += `<div class="vw-card" data-testid="raid-reports"><div class="vw-card-title">${v.reports.length > 1 ? 'The last raids' : 'The last raid'}</div>${rows}<div class="vw-btn-row"><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-emp-raids-read>Got it</button></div></div>`;
-  if (v.nextMin > 0) {
+  const calm = v.peaceHours ?? 0;
+  if (calm > 0) html += `<div class="vw-card" data-testid="raid-peace"><div class="vw-card-title text-success">No drone raids for ${daysOr(calm * 60)}</div><div class="vw-mono-dim">You helped to destroy a Hive stronghold.</div></div>`;
+  html += strongholdHtml(snap, escape);
+  if (v.nextMin > 0 && calm <= 0) {
     const [id, d] = worst[0] ?? [];
     html += `<div class="vw-card" data-testid="raid-next"><div class="vw-card-title">Next drone raid: in about ${hours(v.nextMin)} of play</div>
       <div class="vw-mono-dim">${worst.length ? `<span class="text-amber">${worst.length > 1 ? `${worst.length} holdings are not safe. The weakest is ${escape(names.get(id!) ?? '')}` : `${escape(names.get(id!) ?? '')} is not safe`}: defence ${d!.points} of ${d!.need}.</span>` : '<span class="text-success">All your holdings are safe.</span>'} If you stay away, it comes in about ${daysOr(v.awayMin)}.</div></div>`;

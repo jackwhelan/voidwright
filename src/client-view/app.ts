@@ -17,6 +17,7 @@ import {
 import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { raidPlace, raidText, raidToShow } from './raids-ui';
+import { coverOf, strongholdText } from './strongholds-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
 import { planetCount, planetName } from '../sim-core/universe';
@@ -152,7 +153,7 @@ function nestText(n: HiveNest, here: boolean): string {
 
 /** How near a pilot must be to board a big ship that waits in space, as in server/internal/sim/vessels.go. */
 const BOARD_REACH = 150;
-type EncounterAction = { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null;
+type EncounterAction = { kind: 'fly' | 'map' | 'wake' | 'attack'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null;
 
 export class VoidwrightApp {
   private worldSeed: number;
@@ -1379,6 +1380,9 @@ export class VoidwrightApp {
     const nestHere = nests.find((n) => n.systemId === snap.currentSystemId);
     const nestAway = nests.find((n) => n.state !== 'asleep' && n !== nestHere && !this.hiddenCalls.has(n.id));
     const here = call?.systemId === snap.currentSystemId;
+    const forts = snap.strongholds ?? [];
+    const fortHere = forts.find((s) => s.systemId === snap.currentSystemId);
+    const fortAway = forts.find((s) => s.state !== 'quiet' && s !== fortHere && !this.hiddenCalls.has(s.id));
     const raid = raidToShow(snap, this.hiddenCalls);
     const raidHere = raid?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
@@ -1397,7 +1401,7 @@ export class VoidwrightApp {
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
-    } else if (haul?.action && haul.step.what !== 'go' && (nestHere?.state ?? 'asleep') === 'asleep' && !this.combat.active) {
+    } else if (haul?.action && haul.step.what !== 'go' && (nestHere?.state ?? 'asleep') === 'asleep' && (fortHere?.state ?? 'quiet') === 'quiet' && !this.combat.active) {
       ({ text, action } = haul); // before anything else that can wait
       next = { kind: 'haul', to: haul.haul, step: haul.step };
     } else if (nestHere && (nestHere.state !== 'asleep' || !here)) {
@@ -1412,6 +1416,28 @@ export class VoidwrightApp {
           action = 'Wake the nest';
           next = { kind: 'wake', to: nestHere };
         }
+      }
+    } else if (fortHere && (fortHere.state !== 'quiet' || !here)) {
+      const [dx, dy] = [p.x - fortHere.x, p.y - fortHere.y];
+      const dist = Math.hypot(dx, dy) || 1;
+      danger = fortHere.state !== 'quiet';
+      text = strongholdText(fortHere, true);
+      if (!p.dockedStationId && !this.combat.active) {
+        const to = { id: fortHere.id, systemId: snap.currentSystemId };
+        if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
+          action = 'Fly there';
+          next = { kind: 'fly', to: { ...to, x: fortHere.x + (dx / dist) * 480 - 90, y: fortHere.y + (dy / dist) * 480 } };
+        } else if (fortHere.state === 'quiet' && fortHere.secLeft <= 0) {
+          action = 'Attack';
+          next = { kind: 'attack', to: { ...to, x: fortHere.x, y: fortHere.y } };
+        }
+      }
+    } else if (fortAway?.systemId && !here && !this.combat.active) {
+      const target = starById(snap.knownStars, fortAway.systemId);
+      if (target) {
+        text = `${strongholdText(fortAway, false)} ${target.name} · ${Math.hypot(target.x - star.x, target.y - star.y).toFixed(0)} LY`;
+        action = 'Show on map';
+        next = { kind: 'map', to: { id: fortAway.id, systemId: target.id, x: 0, y: 0 } };
       }
     } else if (nestAway && !here && !this.combat.active) {
       const target = starById(snap.knownStars, nestAway.systemId);
@@ -1490,6 +1516,8 @@ export class VoidwrightApp {
       Object.assign(this.cam, { mapX: star.x, mapY: star.y, mapZoom: (Math.min(width, height) * 0.46) / LANDMARKS.blackHole.flingLY });
     } else if (next.kind === 'wake') {
       this.dispatch({ type: 'WAKE_NEST' });
+    } else if (next.kind === 'attack') {
+      this.dispatch({ type: 'ATTACK_STRONGHOLD' });
     } else if (next.kind === 'fly') {
       this.setMode('system');
       this.cameraFollow = true;
@@ -1509,6 +1537,11 @@ export class VoidwrightApp {
     this.selectedStarId = target.id;
     this.cam.mapX = (snap.activeSystem.star.x + target.x) / 2;
     this.cam.mapY = (snap.activeSystem.star.y + target.y) / 2;
+    // Far enough out to see both.
+    const { width, height } = this.renderer.getSize();
+    const { star } = snap.activeSystem;
+    const fit = Math.min((width * 0.8) / Math.abs(star.x - target.x), (height * 0.4) / Math.abs(star.y - target.y));
+    this.cam.mapZoom = Math.max(this.renderer.minMapZoom, Math.min(this.cam.mapZoom, fit));
   }
 
   /** A crew on a planet far away, which can wait or be fetched. */
@@ -2280,6 +2313,7 @@ export class VoidwrightApp {
       hire: this.empireState.hiringFor,
       letGo: this.empireState.confirmLetGo,
       lost: snap.holdings.lost,
+      hive: this.empireState.tab === 'summary' ? [snap.strongholds?.map((s) => s.id + s.clues), snap.raids?.peaceHours] : null,
       council: this.empireState.council,
       hold: this.empireState.scrapShipId ? snap.player.cargo : null,
       grid: this.empireState.draftGrid,
@@ -2342,6 +2376,10 @@ export class VoidwrightApp {
         this.renderHud(this.transport.getSnapshot(), true);
       },
       (planetId, monument) => this.openPlanet(planetId, monument),
+      (systemId) => {
+        this.closeEmpireModal();
+        this.showOnMap(systemId);
+      },
     );
     this.paintMonuments();
 
@@ -3353,21 +3391,21 @@ export class VoidwrightApp {
     } else if (dr) {
       const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
       const def = DRONE_TYPES[dr.variant];
-      const covered = wardenOver(sys.drones, dr) !== undefined;
+      const cover = dr.covered ? coverOf(dr) : wardenOver(sys.drones, dr) ? 'By a Warden' : 'None';
       this.setText('inspector-sub', def.label.toUpperCase());
       body.innerHTML = `
         <div class="vw-target-title text-danger">${escapeHtml(dr.name)}</div>
         <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">SHIELD</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
-          <div><div class="vw-kv-label">HULL</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
+          <div><div class="vw-kv-label">SHIELD</div>${Math.ceil(dr.shield)} / ${Math.round(dr.maxShield)}</div>
+          <div><div class="vw-kv-label">HULL</div>${Math.ceil(dr.hull)} / ${Math.round(dr.maxHull)}</div>
           <div><div class="vw-kv-label">DAMAGE</div>${[def.dps ? `${def.dps} DPS` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ')}</div>
           <div><div class="vw-kv-label">ARMOUR</div>${def.armour ? `${Math.round(def.armour * 100)}%` : 'None'}</div>
-          <div><div class="vw-kv-label">COVER</div>${covered ? 'By a Warden' : 'None'}</div>
+          <div><div class="vw-kv-label">COVER</div>${cover}</div>
           <div><div class="vw-kv-label">DISTANCE</div>${Math.round(dist)} u</div>
         </div>
         <p class="vw-item-desc">${def.tip}</p>
         <div class="vw-action-row">
-          <button id="act-attack" class="vw-btn vw-btn-danger">Engage Target</button>
+          <button id="act-attack" class="vw-btn vw-btn-danger" ${dr.covered ? 'disabled' : ''}>Engage Target</button>
           <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
         </div>
       `;

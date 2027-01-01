@@ -297,6 +297,32 @@ func TestRecordedResults(t *testing.T) {
 			run(1)
 			got := object{"start": start, "runs": runs, "left": len(inst.State.Drones), "beaten": n.State == catalog.NestReturning}
 			check(step.Name, got)
+		case "stronghold":
+			inst, p := parityPlace(w, ps, 9000)
+			h := w.placeStrongholdLocked(step.Slot, 3, inst.State.Star.ID)
+			w.strongholds, w.nests, w.calls = []*stronghold{h}, nil, nil
+			start := toJSON(h.Stronghold)
+			p.X, p.Y = h.X+500, h.Y
+			w.openStrongholdLocked(h)
+			runs := []object{}
+			for range hivePhases {
+				for range step.Seconds * 20 {
+					p.Hull, p.Shield = 1e6, 0
+					w.stepDronesLocked(inst, 0.05)
+					w.stepSystemProjectiles(inst, 0.05)
+					stepVisitors(inst, 0.05)
+					w.stepStrongholdLocked(inst, 0.05)
+					w.simTime += 0.05
+				}
+				drones := make([]interface{}, 0)
+				for _, d := range inst.State.Drones {
+					drones = append(drones, []interface{}{d.Variant, d.X, d.Y, d.Hull, d.Covered})
+				}
+				runs = append(runs, object{"phase": h.Phase, "left": h.Left, "hull": h.Hull, "drones": drones})
+				destroyParts(w, h, ps.ID)
+			}
+			w.stepStrongholdLocked(inst, 0.05)
+			check(step.Name, object{"start": start, "runs": runs, "beaten": h.State == catalog.StrongholdReturning, "peace": w.raidsViewLocked(ps).PeaceHours, "credits": ps.Player.Credits, "goods": toJSON(ps.Warehouses["core-0"])})
 		case "raid":
 			ps.CurrentSystemID = step.SystemID
 			// One that nobody fights, one of which two waves are, and one that is beaten.

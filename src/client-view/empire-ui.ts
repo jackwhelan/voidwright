@@ -909,7 +909,9 @@ export function bindEmpireEvents(
   dispatch: (cmd: SimCommand) => void,
   rerender: () => void,
   openPlanet: (planetId: string, monument?: string) => void,
+  showOnMap: (systemId: string) => void,
 ): void {
+  container.querySelector<HTMLButtonElement>('[data-emp-show]')?.addEventListener('click', (e) => showOnMap((e.currentTarget as HTMLElement).dataset.empShow!));
   container.querySelectorAll<HTMLButtonElement>('[data-monument-space]').forEach((btn) => {
     btn.addEventListener('click', () => dispatch({ type: 'BUILD_MONUMENT', kind: btn.dataset.monumentSpace! }));
   });
