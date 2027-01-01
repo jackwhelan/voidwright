@@ -1524,12 +1524,13 @@ export class VoidwrightApp {
 
   /** Closes what lies over the view but is no tab, as a tab would otherwise open behind it. Says whether there was any. */
   private closePages(): boolean {
-    const open = this.planetScreen.isOpen || this.guide.isOpen || this.mpModalOpen || this.landmarkOpen || this.isCrewAwayOpen();
+    const open = this.planetScreen.isOpen || this.guide.isOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen || this.isCrewAwayOpen();
     this.planetScreen.close();
     this.guide.close();
     if (this.mpModalOpen) this.closeMpModal();
     this.closeLandmark();
     this.closeCrewAway();
+    if (this.commsOpen) this.toggleCommsDrawer();
     return open;
   }
 
