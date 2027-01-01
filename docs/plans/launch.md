@@ -285,7 +285,7 @@ There are no ads, no trackers, no email addresses and no location. Today's app a
 
 ### Laws to check
 
-Jack runs the game from Ireland, under their own name, so Irish and EU rules apply whoever plays. UK rules apply only through players in the UK. Checked on 1 January 2027. This is not legal advice.
+Jack runs the game from Ireland, under their own name, so Irish and EU rules apply whoever plays. UK rules apply too, because Jack chose on 1 January 2027 to let people in the UK play from the start. Checked on 1 January 2027. This is not legal advice.
 
 | Law | What it asks | Status |
 |---|---|---|
@@ -295,9 +295,9 @@ Jack runs the game from Ireland, under their own name, so Irish and EU rules app
 | **Irish Online Safety Code** | Applies only to [video platforms that are named](https://www.cnam.ie/industry-and-professionals/online-safety-framework/online-safety-code/designations-and-online-safety-code-application/) | Not this game |
 | **Crimes against children, Ireland** | Anyone with [information that could help](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html) must tell the Gardaí | Steps are in the [deployment guide](../DEPLOYMENT.md) |
 | **EU KIDS Act, a proposal** | [Proposed on 17 September 2026](https://www.dwt.com/blogs/privacy--security-law-blog/2026/09/eu-kids-act-online-child-safety-proposal), and expected to take years. It covers online games, small makers included. As drafted, strangers could not contact a child without a parent's approval, and rewards that punish a missed day are banned. | Nothing now. Check at each launch stage |
-| **UK Online Safety Act** | Reaches a game run from Ireland only [through its links with the UK](https://www.ofcom.org.uk/siteassets/resources/documents/online-safety/information-for-industry/illegal-harms/overview-of-regulated-services.pdf): many UK players, aiming at them, or a real risk of serious harm to them. Then it wants three [written assessments](#the-uk-assessments) and more. Blocking UK players [does not rule it out](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/investigation-into-an-online-suicide-discussion-forum-and-its-compliance-with-duties-to-protect-its-users-from-illegal-content) in Ofcom's view, but counts when it decides whether to act. | **Jack decides whether the UK can play from the start** |
-| **UK data protection** | If the game is offered to people in the UK, a maker outside it needs a [representative there](https://westernlegal.co.uk/uk-gdpr-representative), from about [€290 a year](https://gdprrepresentative.com/compare/uk-gdpr-article-27-representative-cost-2026-prices-compared/). The yearly fee to the UK regulator [may be due too](https://ico.org.uk/media2/migrated/4032288/ic-348899-x2d6-disclosure.pdf). | Only if the UK can play. Get advice first |
-| **UK limits on chat for under-16s** | The government [plans](https://www.gov.uk/government/consultations/growing-up-in-the-online-world-a-national-consultation/outcome/growing-up-in-the-online-world-government-response-july-2026) to stop strangers communicating with under-16s, in games too, with age checks. Which games are covered, and from when, [was open](https://hansard.parliament.uk/commons/2026-12-08/debates/CECB2ED9-D5F5-44A8-9FA4-078964BD6018/OnlineGamingPlatformsChildren%E2%80%99SSafety) on 8 December 2026. | Only if the UK can play. Jack keeps 13 and over for now (1 January 2027). **Read the final rules first** |
+| **UK Online Safety Act** | Reaches a game run from Ireland only [through its links with the UK](https://www.ofcom.org.uk/siteassets/resources/documents/online-safety/information-for-industry/illegal-harms/overview-of-regulated-services.pdf): many UK players, aiming at them, or a real risk of serious harm to them. Then it wants three [written assessments](#the-uk-assessments) and more. Blocking UK players [does not rule it out](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/investigation-into-an-online-suicide-discussion-forum-and-its-compliance-with-duties-to-protect-its-users-from-illegal-content) in Ofcom's view, but counts when it decides whether to act. | Drafts are with Jack, to check and sign |
+| **UK data protection** | If the game is offered to people in the UK, a maker outside it needs a [representative there](https://westernlegal.co.uk/uk-gdpr-representative), from about [€290 a year](https://gdprrepresentative.com/compare/uk-gdpr-article-27-representative-cost-2026-prices-compared/). The yearly fee to the UK regulator [may be due too](https://ico.org.uk/media2/migrated/4032288/ic-348899-x2d6-disclosure.pdf). | Jack gets advice and appoints someone before strangers join |
+| **UK limits on chat for under-16s** | The government [plans](https://www.gov.uk/government/consultations/growing-up-in-the-online-world-a-national-consultation/outcome/growing-up-in-the-online-world-government-response-july-2026) to stop strangers communicating with under-16s, in games too, with age checks. Which games are covered, and from when, [was open](https://hansard.parliament.uk/commons/2026-12-08/debates/CECB2ED9-D5F5-44A8-9FA4-078964BD6018/OnlineGamingPlatformsChildren%E2%80%99SSafety) on 8 December 2026. | Jack keeps 13 and over for now (1 January 2027). **Read the final rules first** |
 | **EU trader status** | You declare whether you act as a business. If so, your contact details are public. | Jack declares it. See [app stores](app-stores.md#what-the-public-sees). |
 | **US state age laws** | Some states make stores share a player's age group with apps. [Apple](https://developer.apple.com/support/age-assurance/) lists Texas and California. [Google](https://support.google.com/googleplay/android-developer/answer/16569691?hl=en-GB) leaves it to developers to work out whether a law covers them. | Moving fast. Check again just before release. If it is still unclear, leave those states until later. |
 | **Australia, under 16s** | Certain [social media platforms](https://developer.apple.com/news/?id=y1bckxf8) must keep them out | Probably not a game like this. Confirm before release there. |
@@ -313,14 +313,14 @@ Jack runs the game from Ireland, under their own name, so Irish and EU rules app
 
 ### The UK assessments
 
-Three drafts, written on 1 January 2027: illegal content, whether children can access the game, and risks to children. **They are needed only if people in the UK can play.** They are with Jack and not in this repository, because it is public and they describe weak points. Ofcom can ask to see them, but they need not be published. They are due [within 3 months](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/) of the service opening to people in the UK, are reviewed each year, and come before any big change such as private messages or pictures.
+Three drafts, written on 1 January 2027: illegal content, whether children can access the game, and risks to children. They are with Jack and not in this repository, because it is public and they describe weak points. Ofcom can ask to see them, but they need not be published. They are due [within 3 months](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/) of the service opening to people in the UK, are reviewed each year, and come before any big change such as private messages or pictures.
 
 ### Small steps
 
 1. The policy, rules and contact, on the website and linked in settings.
 2. The rules screen and its record on the server.
 3. (Built) Recovery codes, expiry and a password change.
-4. (Built) `export-player`. The UK assessments are drafted, and needed only if the UK can play.
+4. (Built) `export-player`. The UK assessments are drafted, and wait for Jack.
 
 **Tests:** compare the policy with the database tables, line by line, and add that check to the release list. A new, an old and a guest pilot each try to chat before accepting. Lose a password and get back in.
 
@@ -358,7 +358,7 @@ Each stage begins only when the one before has passed.
 - **What to watch each week:** new pilots, how many return after 1 and 7 days, credits created and destroyed, open reports, and crashes. The server counts these without tracking anyone.
 - **Economy targets still missed** when stage B starts are acceptable if credits can be corrected by the automatic allowance. An exploit that creates goods or credits is not.
 - **Solo's [test tools](../wiki/solo-and-app.md#test-tools)** are open to everyone who plays offline. Decide before stage C whether to keep, hide or remove them.
-- **Before stage B:** finish what is open in [laws to check](#laws-to-check). If people in the UK can play, also sign the [UK assessments](#the-uk-assessments) and read the UK's final rules on chat in games.
+- **Before stage B:** finish what is open in [laws to check](#laws-to-check). Also sign the [UK assessments](#the-uk-assessments) and read the UK's final rules on chat in games.
 - **Stop button.** `chat off`, `MAX_PLAYERS` and a closed sign-up, each one command, for a day that goes wrong.
 
 ## What this needs from other plans

@@ -331,7 +331,7 @@ The game is run from Ireland, so the police to tell are the **Gardaí**:
 - **If someone is in danger now,** call 999 or 112.
 - **A threat to someone's life or safety** must be reported [as soon as possible](https://cnam.ie/?p=334) under the EU's Digital Services Act.
 - **Information about a crime against a child** must go to the Gardaí [as soon as you can](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html). Not telling them can itself be a crime. Child abuse material can also be reported at [hotline.ie](https://hotline.ie/report).
-- **Child abuse content with a link to the UK**, such as where it was sent from, must also go to the UK's National Crime Agency if the game is [open to people there](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply). You register on its reporting portal before your first report, not before launch.
+- **Child abuse content with a link to the UK**, such as where it was sent from, must also go to the UK's [National Crime Agency](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply). You register on its reporting portal before your first report, not before launch.
 
 Keep what you reported somewhere safe, because the game deletes its own copy after 30 days.
 
