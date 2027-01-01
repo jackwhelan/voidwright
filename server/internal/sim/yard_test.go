@@ -179,7 +179,7 @@ func TestABeatenCruiserIsRepaired(t *testing.T) {
 		t.Fatalf("beaten: %+v, %d cr", s, p.Credits)
 	}
 	// The small ship from its hangar gets away on the spot.
-	if p.HullID != catalog.HullVesper || ps.CurrentSystemID != away || p.DockedStationID != nil || s.Carries != 0 || p.Hull <= 0 {
+	if p.HullID != catalog.HullVesper || ps.CurrentSystemID != away || p.DockedStationID != nil || len(s.Carries) != 0 || p.Hull <= 0 {
 		t.Fatalf("in a %s in %s", p.HullID, ps.CurrentSystemID)
 	}
 	wrecks := w.ensureSystem(away).State.Wrecks

@@ -66,6 +66,7 @@ type PlayerSession struct {
 	offer             crewOffer
 	CombatLeft        float64                           // seconds until the player counts as out of combat
 	LingerLeft        float64                           // seconds a disconnected ship remains in the world
+	mendWait          float64                           // since the ships in the hangar were last repaired
 	defenceWait       float64                           // until point defence can shoot down another mine
 	gunWait           [len(catalog.WeaponTypes)]float64 // seconds until each type of gun can fire again
 	BoardDay          int64                             // which day's bounties BoardKills counts for
@@ -1196,6 +1197,7 @@ func (w *World) Step(dt float64) {
 			continue
 		}
 		w.payCrewLocked(ps, dt)
+		w.mendHangarLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)

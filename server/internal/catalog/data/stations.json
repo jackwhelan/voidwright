@@ -136,5 +136,17 @@
     "requiresResearch": "dry_docks",
     "maxPerStructure": 1,
     "description": "Builds cruisers beside the station, one at a time."
+  },
+  {
+    "type": "great_slip",
+    "name": "Great Slip",
+    "short": "SLP",
+    "color": "#d98f5c",
+    "costCredits": 40000,
+    "costOre": { "keel_section": 4 },
+    "powerDelta": -6,
+    "requiresResearch": "great_slips",
+    "maxPerStructure": 1,
+    "description": "Builds capital ships beside the station, one at a time."
   }
 ]

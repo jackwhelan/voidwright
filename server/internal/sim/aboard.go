@@ -135,6 +135,85 @@ func (w *World) rideLocked(ps *PlayerSession, dt float64) bool {
 	return true
 }
 
+// wakeAboardLocked saves a pilot who lost a small ship from waking at Cradle, if a ship that is a home lies in the same system: their
+// own, whose helm they then take, or a friend's that lets them dock. It returns what to tell them, or nothing if there was none.
+func (w *World) wakeAboardLocked(ps *PlayerSession) string {
+	p := &ps.Player
+	if isHeavy(p) {
+		return ""
+	}
+	p.Hull = w.computeStats(ps).MaxHull
+	for i := range p.Ships {
+		s := &p.Ships[i]
+		if !catalog.Hulls[s.Chassis].Home || s.Place == nil || s.Place.SystemID != ps.CurrentSystemID || s.Crippled {
+			continue
+		}
+		at, name := *s.Place, catalog.Hulls[s.Chassis].Name
+		p.DockedStationID = nil
+		if p.X, p.Y = at.X, at.Y; at.StationID != "" {
+			p.DockedStationID = &at.StationID
+		}
+		if w.boardShipLocked(ps, s.ID, false) != nil {
+			continue
+		}
+		outOfFight(ps)
+		return fmt.Sprintf(" The crew of your %s picked you up, and you are at its helm.", name)
+	}
+	p.DockedStationID = nil
+	for _, captain := range w.players {
+		c := &captain.Player
+		if h := catalog.Hulls[c.HullID]; !h.Home || w.welcomeLocked(ps, captain) != nil {
+			continue
+		}
+		id := aboardPrefix + captain.ID
+		p.DockedStationID, p.X, p.Y = &id, c.X, c.Y
+		stats := w.computeStats(ps)
+		p.Hull, p.Shield, p.Fuel = stats.MaxHull, stats.MaxShield, min(max(p.Fuel, stats.MaxFuel*0.5), stats.MaxFuel)
+		outOfFight(ps)
+		return fmt.Sprintf(" The crew of %s's %s picked you up, and you are aboard in your %s.", captain.Callsign, catalog.Hulls[c.HullID].Name, catalog.Hulls[p.HullID].Name)
+	}
+	return ""
+}
+
+// refitsAboardLocked says whether a pilot can change the parts of a ship where they are because they are aboard a ship
+// that is a home. Its own parts can't be changed there, nor those of any other big ship.
+func (w *World) refitsAboardLocked(ps *PlayerSession, shipID int) bool {
+	p := &ps.Player
+	if s := p.ShipByID(shipID); s == nil || catalog.Hulls[s.Chassis].Heavy {
+		return false
+	}
+	if isAboard(p) {
+		captain := w.captainLocked(*p.DockedStationID)
+		return captain != nil && shipID == p.ShipID && catalog.Hulls[captain.Player.HullID].Home
+	}
+	return catalog.Hulls[p.HullID].Home && p.JumpTransit == nil && slices.Contains(p.Flown().Carries, shipID)
+}
+
+const (
+	hangarRepairSec   = 10
+	hangarRepairShare = 0.05 // of the hull, each time
+)
+
+// mendHangarLocked repairs the ships in the hangar of the one a pilot flies, a little at a time.
+func (w *World) mendHangarLocked(ps *PlayerSession, dt float64) {
+	in := ps.Player.Flown().Carries
+	if len(in) == 0 || ps.bonus("hangarRepair") == 0 {
+		ps.mendWait = 0
+		return
+	}
+	if ps.mendWait += dt; ps.mendWait < hangarRepairSec {
+		return
+	}
+	ps.mendWait = 0
+	for _, id := range in {
+		if s := ps.Player.ShipByID(id); s != nil && s.Damage > 0 {
+			if s.Damage = max(0, s.Damage-hangarRepairShare); s.Damage < 1e-9 {
+				s.Damage = 0
+			}
+		}
+	}
+}
+
 // factoryLocked is the flying factory that a pilot can use: that of the ship they fly, or are aboard.
 func (w *World) factoryLocked(ps *PlayerSession) (place string, makes []string) {
 	captain := ps

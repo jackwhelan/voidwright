@@ -658,6 +658,20 @@
     "mineableIn": []
   },
   {
+    "id": "armour_belt",
+    "group": "component",
+    "name": "Armour Belt",
+    "shortName": "BLT",
+    "volumePerUnit": 30,
+    "basePrice": 8596,
+    "color": "#c98f6a",
+    "tier": 3,
+    "description": "A band of plate as thick as a small ship. Capital ships wear them in rows.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
     "id": "packed_drive_t3",
     "group": "gear",
     "name": "Void-Fold Capacitor III Crate",

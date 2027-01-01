@@ -145,7 +145,7 @@ func TestAFlyingFactory(t *testing.T) {
 func TestAHangar(t *testing.T) {
 	w, captain, _ := aCaravan(t)
 	p := &captain.Player
-	caravan, small := p.ShipID, p.Flown().Carries
+	caravan, small := p.ShipID, p.Flown().Carries[0]
 	if s := p.ShipByID(small); s == nil || catalog.Hulls[s.Chassis].Heavy {
 		t.Fatalf("carries %d", small)
 	}
@@ -155,11 +155,11 @@ func TestAHangar(t *testing.T) {
 	captain.CombatLeft = 0
 	do(t, w, captain.ID, board(small)) // far from any shipyard
 	c := p.ShipByID(caravan)
-	if p.ShipID != small || c.Place == nil || c.Place.StationID != "" || c.Carries != 0 {
+	if p.ShipID != small || c.Place == nil || c.Place.StationID != "" || len(c.Carries) != 0 {
 		t.Errorf("flies %d, the Caravan is %+v", p.ShipID, c)
 	}
 	do(t, w, captain.ID, board(caravan))
-	if p.ShipID != caravan || p.Flown().Carries != small {
+	if p.ShipID != caravan || !slices.Contains(p.Flown().Carries, small) {
 		t.Error("the small ship did not come aboard")
 	}
 	// The ship in the hangar is not at every shipyard as well.
@@ -176,7 +176,7 @@ func TestChangingShipsCallsOffAJump(t *testing.T) {
 	w, captain, _ := aCaravan(t)
 	p := &captain.Player
 	p.JumpSpool = &catalog.JumpSpoolState{}
-	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries)+`}`)
+	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(p.Flown().Carries[0])+`}`)
 	if p.JumpSpool != nil {
 		t.Error("the small ship makes the Caravan's jump")
 	}
@@ -185,7 +185,7 @@ func TestChangingShipsCallsOffAJump(t *testing.T) {
 func TestAParkedShipKeepsRoomForItsGoods(t *testing.T) {
 	w, captain, _ := aCaravan(t)
 	p := &captain.Player
-	caravan, small := p.ShipID, p.Flown().Carries
+	caravan, small := p.ShipID, p.Flown().Carries[0]
 	bay := slices.IndexFunc(p.Flown().Bays, func(id string) bool { return catalog.Modules[id].CargoBonus > 0 })
 	if bay < 0 {
 		t.Fatalf("no hold among %v", p.Flown().Bays)
@@ -202,7 +202,7 @@ func TestAParkedShipKeepsRoomForItsGoods(t *testing.T) {
 func TestAHangarShipsPartsStayWithIt(t *testing.T) {
 	w, captain, _ := aCaravan(t)
 	p := &captain.Player
-	s := p.ShipByID(p.Flown().Carries)
+	s := p.ShipByID(p.Flown().Carries[0])
 	s.Core[catalog.SlotDrive] = "drive_t4"
 	if !hasOther(p, "drive_t4", p.ShipID) {
 		t.Fatal("not found in the hangar")
@@ -213,7 +213,7 @@ func TestAHangarShipsPartsStayWithIt(t *testing.T) {
 	}
 	for i := range p.Ships { // the Kestrel came from the hangar's side, so the first ship is in there again
 		if h := catalog.Hulls[p.Ships[i].Chassis]; h.Heavy {
-			p.Ships[i].Carries = p.ShipOf(catalog.HullVesper).ID
+			p.Ships[i].Carries = catalog.Hangar{p.ShipOf(catalog.HullVesper).ID}
 		}
 	}
 	if hasOther(p, "drive_t4", p.ShipID) {
@@ -267,14 +267,14 @@ func TestASmallShipIsPutInTheHangar(t *testing.T) {
 	w, captain, _ := aCaravan(t)
 	p := &captain.Player
 	// Coming from another cruiser brings no small ship, but the test tool finds one.
-	p.Flown().Carries = 0
+	p.Flown().Carries = nil
 	for _, tool := range []string{ToolCruiser, ToolCaravan} {
 		if err := w.UseTestTool(captain.ID, tool); err != nil {
 			t.Fatal(err)
 		}
 	}
 	vesper := p.ShipOf(catalog.HullVesper).ID
-	if p.Flown().Carries != vesper {
+	if !slices.Equal(p.Flown().Carries, catalog.Hangar{vesper}) {
 		t.Error("the test tool left the hangar empty")
 	}
 	kestrel := addShip(p, catalog.HullKestrel)
@@ -285,7 +285,7 @@ func TestASmallShipIsPutInTheHangar(t *testing.T) {
 	refuse(t, w, captain.ID, stow(p.ShipOf(catalog.HullRampart).ID))
 	refuse(t, w, captain.ID, stow(99))
 	do(t, w, captain.ID, stow(kestrel))
-	if p.Flown().Carries != kestrel || carrierOf(p, vesper) != nil {
+	if !slices.Equal(p.Flown().Carries, catalog.Hangar{kestrel}) || carrierOf(p, vesper) != nil {
 		t.Errorf("carries %d, not the Kestrel", p.Flown().Carries)
 	}
 	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(vesper)+`}`)

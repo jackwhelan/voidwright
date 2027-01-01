@@ -20,6 +20,8 @@ const (
 	ToolGoods      = "goods"      // fills the warehouse in this system
 	ToolCruiser    = "cruiser"    // puts the pilot in a cruiser, wherever they are
 	ToolCaravan    = "caravan"    // the same with the flying factory
+	ToolMonolith   = "monolith"   // the same with the battleship
+	ToolHaven      = "haven"      // the same with the carrier
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
@@ -71,6 +73,16 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 			return err
 		}
 		said = "You fly a Rampart. Tap Helm to steer it and turn its guns."
+	case ToolMonolith:
+		if err := w.boardCruiserLocked(ps, catalog.HullMonolith); err != nil {
+			return err
+		}
+		said = "You fly a Monolith. Tap Helm, and give it time to turn."
+	case ToolHaven:
+		if err := w.boardCruiserLocked(ps, catalog.HullHaven); err != nil {
+			return err
+		}
+		said = "You fly a Haven. The small ships on its deck are on the Deck page, where you can launch them or change their parts."
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
@@ -175,7 +187,7 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	w.restoreShipLocked(ps)
 }
 
-// boardCruiserLocked puts the pilot in a cruiser with heavy parts. They get one if they have none.
+// boardCruiserLocked puts the pilot in a cruiser or a capital ship with heavy parts. They get one if they have none.
 func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *CmdError {
 	p := &ps.Player
 	own := p.ShipOf(chassis)
@@ -198,9 +210,10 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
 	}
-	if own = p.Flown(); catalog.Hulls[chassis].Hangar > 0 && own.Carries == 0 { // they came in another cruiser
-		if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil }); i >= 0 {
-			own.Carries = p.Ships[i].ID
+	own = p.Flown()
+	for _, s := range p.Ships {
+		if len(own.Carries) < catalog.Hulls[chassis].Hangar && !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil {
+			enterHangar(p, own, s.ID)
 		}
 	}
 	w.restoreShipLocked(ps)
@@ -238,7 +251,7 @@ func fitForTrying(s *catalog.Ship) {
 	if heavy {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
 	}
-	if s.Chassis == catalog.HullCaravan {
+	if s.Chassis == catalog.HullCaravan || s.Chassis == catalog.HullHaven {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotArmour, catalog.SlotHold, catalog.SlotBooster, catalog.SlotHold, catalog.SlotTank, catalog.SlotHold}
 	}
 	for i := range s.Bays {

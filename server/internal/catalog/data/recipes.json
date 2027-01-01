@@ -38,6 +38,7 @@
   {"makes": "packed_freighter", "at": "shipyard", "seconds": 14400, "needs": {"heavy_frame": 18, "hull_frame": 8, "power_unit": 4, "circuitry": 4}, "requires": "freight_hull_yards"},
   {"makes": "keel_section", "at": "assembly", "seconds": 1200, "needs": {"heavy_frame": 12, "reactor_cell": 2, "circuitry": 6}, "requires": "sectional_hulls"},
   {"makes": "main_reactor", "at": "assembly", "seconds": 1800, "needs": {"reactor_cell": 8, "grav_coil": 2, "coolant": 10}, "requires": "sectional_hulls"},
+  {"makes": "armour_belt", "at": "assembly", "seconds": 1200, "needs": {"alloy": 36, "heavy_frame": 4}, "requires": "belt_armour"},
   {"makes": "packed_halberd", "at": "shipyard", "seconds": 43200, "needs": {"keel_section": 4, "main_reactor": 1, "alloy": 50}, "requires": "frigate_keels"},
   {"makes": "packed_auger", "at": "shipyard", "seconds": 43200, "needs": {"keel_section": 4, "main_reactor": 1, "circuitry": 20}, "requires": "frigate_keels"},
   {"makes": "packed_hold_t1", "at": "assembly", "seconds": 600, "needs": {"hull_frame": 1, "alloy": 1}, "requires": "component_assembly"},

@@ -532,7 +532,7 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan, HullMonolith, HullHaven} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
@@ -612,7 +612,7 @@ func validate() error {
 			return fmt.Errorf("fleet ship %q is missing or incomplete", role)
 		}
 	}
-	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly, TileDryDock} {
+	for _, id := range []GridTileType{TileCore, TileReactor, TileRelay, TileVault, TileMarket, TileShield, TileTurret, TileShipyard, TileLab, TileRefinery, TileAssembly, TileDryDock, TileSlip} {
 		tile, ok := GridTiles[id]
 		if !ok {
 			return fmt.Errorf("station tile %q is missing", id)
@@ -679,7 +679,7 @@ func validate() error {
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
 	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
-	bonuses     = []string{"fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps"}
+	bonuses     = []string{"hangarRepair", "fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}
 	researchBranches = []string{"industry", "shipwright", "exploration", "defence", "planetary", "commerce"}

@@ -24,10 +24,24 @@ func (w *World) stationThereLocked(sysID, stationID string) bool {
 
 // carrierOf is the ship that has another in its hangar, or nil.
 func carrierOf(p *catalog.PlayerState, id int) *catalog.Ship {
-	if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return s.Carries == id }); i >= 0 {
+	if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return slices.Contains(s.Carries, id) }); i >= 0 {
 		return &p.Ships[i]
 	}
 	return nil
+}
+
+// leaveHangar takes a ship out of the one it is in, if any.
+func leaveHangar(p *catalog.PlayerState, id int) {
+	if c := carrierOf(p, id); c != nil {
+		c.Carries = slices.DeleteFunc(slices.Clone(c.Carries), func(s int) bool { return s == id })
+	}
+}
+
+// enterHangar puts a ship in another. If there is no room, the one that has been there longest makes some.
+func enterHangar(p *catalog.PlayerState, into *catalog.Ship, id int) {
+	leaveHangar(p, id)
+	in := append(slices.Clone(into.Carries), id)
+	into.Carries = in[max(0, len(in)-catalog.Hulls[into.Chassis].Hangar):]
 }
 
 // reachLocked refuses unless the pilot is where a ship waits. An ordinary ship can be reached from anywhere.
@@ -56,7 +70,7 @@ func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	return nil
 }
 
-// stowShipLocked puts an ordinary ship in the hangar of the one the pilot flies. One that is in there already makes room.
+// stowShipLocked puts an ordinary ship in the hangar of the one the pilot flies. If it is full, the one that has been there longest makes room.
 func (w *World) stowShipLocked(ps *PlayerSession, id int) *CmdError {
 	p := &ps.Player
 	into, s := p.Flown(), p.ShipByID(id)
@@ -71,10 +85,7 @@ func (w *World) stowShipLocked(ps *PlayerSession, id int) *CmdError {
 	if err := w.reachLocked(ps, s); err != nil {
 		return err
 	}
-	if c := carrierOf(p, id); c != nil {
-		c.Carries = 0
-	}
-	into.Carries = id
+	enterHangar(p, into, id)
 	return nil
 }
 
