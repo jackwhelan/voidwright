@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { flyingFactory } from '../src/client-view/deck-ui';
 import { nearby, nearbyHtml } from '../src/client-view/nearby';
 import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
 import { planRoute } from '../src/client-view/starmap';
@@ -42,6 +43,15 @@ describe("a friend's cruiser", () => {
   it('can be docked with only while they fly it', () => {
     expect(selectInSystem(withFriend('caravan'), 'aboard-ann')!.actions.map((a) => a.label)).toEqual(['Dock aboard']);
     expect(selectInSystem(withFriend('vesper'), 'aboard-ann')).toBeNull();
+  });
+
+  it('keeps its workshop open for guests while its captain is offline', () => {
+    const snap = withFriend('caravan');
+    snap.player.dockedStationId = 'aboard-ann';
+    const shown = flyingFactory(snap);
+    expect(shown!.tiles.length).toBeGreaterThan(0);
+    snap.multiplayer!.peers = [];
+    expect(flyingFactory(snap)).toEqual(shown);
   });
 });
 

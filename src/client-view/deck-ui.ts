@@ -20,10 +20,11 @@ export const isAboard = (p: PlayerState): boolean => p.dockedStationId?.startsWi
 /** The place of a player's own flying factory, or that of the ship they are aboard, and the tiles it has. */
 export function flyingFactory(snap: SimStateSnapshot): { id: string; tiles: string[] } | null {
   const p = snap.player;
-  const captain = captainOf(snap, p.dockedStationId);
-  if (isAboard(p) && !captain) return null;
-  const tiles = HULLS[captain?.hullId ?? p.hullId]?.makes;
-  return tiles?.length ? { id: captain ? p.dockedStationId! : aboardId(snap.multiplayer?.playerId ?? 'solo'), tiles } : null;
+  const aboard = isAboard(p);
+  // A captain who is offline is out of sight, but the workshop stays open. Only one ship takes guests so far.
+  const hull = aboard ? (captainOf(snap, p.dockedStationId)?.hullId ?? 'caravan') : p.hullId;
+  const tiles = HULLS[hull]?.makes;
+  return tiles?.length ? { id: aboard ? p.dockedStationId! : aboardId(snap.multiplayer?.playerId ?? 'solo'), tiles } : null;
 }
 
 /** The ships in the hangar of the one being flown. */
