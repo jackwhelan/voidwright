@@ -159,6 +159,19 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `MANUAL_THRUST` sets a course that the ship keeps: `helm { angle, speed }`, with `speed` from 0 to 1. Zero, `STOP`, any other order and a lost connection end it.
 - `BRACE` halves the damage of drones for `braceSec`, with the guns silent. `brace` and `braceWait` count down.
 - Point defence fires by itself at mines and small drones. With no `AIM`, the batteries are silent, except at the target of an `ATTACK`.
+- In flight the crew is paid `wagePerHour`. While `unpaid` is true, speed, damage and shield recharge are at `combat.heavy.unpaidShare`.
+
+A heavy ship **has a place**. In `player.ships` it carries `place { systemId, stationId?, x, y, angle, fuel, cargo }` while its pilot flies another, `carries` (the id of the ship in its hangar), `crew`, `crippled` and `helpers`. `BOARD_SHIP` works only where it is: docked at `stationId`, or within 150 of it in open space. `activeSystem.vessels` shows everyone the ones that wait in the system: `{ id, ownerId, callsign, shipId, hullId, x, y, angle, stationId?, mounts, bays, crippled? }`. One that is being built has `siteId`, `stage` (0 to 4), `open` and `missing` instead of a `shipId`.
+
+**Building one** (`yard` in `ships.json`). The owner's `player.sites` lists `{ id, chassis, systemId, stationId, given, stage, secLeft, open, helpers }`.
+
+- `LAY_KEEL { chassis }` at the pilot's own station with a `dry_dock` tile. `GIVE_PARTS { siteId, ownerId? }` gives everything the pilot has in the system that it still needs; other pilots name the owner, and it must be open. `OPEN_SITE { siteId, open }` and `SCRAP_SITE { siteId }` are the owner's.
+- `CREW_SHIP { shipId, colony? }` hires its crew for credits, or takes them from the pilot's colony in the system. Without a crew nobody can board it.
+- A beaten heavy ship is `crippled`. `REPAIR_SHIP { shipId }` takes 15% of its parts, where it lies. `TOW_SHIP { shipId }` moves it to the pilot's nearest Dry Dock, or Cradle.
+
+**Aboard a ship with `docks`.** `DOCK { targetId: "aboard-<playerId>" }` docks with a pilot's ship, and `dockedStationId` is then that id. The guest goes where the captain goes, with a copy of the captain's `jumpTransit`. `OPEN_DOCKS { open }` lets anyone in and `INVITE_ABOARD { playerId, invite }` one pilot (`player.openDocks` and `player.invited`). `FUEL_ABOARD {}` fills a guest's tank. A ship with `makes` takes `START_JOB` from its captain and guests, and the job's `place` is `aboard-<captain's id>`.
+
+Fields of `player` are never left out when they are empty: deltas only carry what changed, so an old value would stay.
 
 `snapshot.player` carries `aim`, `weaponHeat` (0–1), `overheated`, `lanceFocus` (0–1), `missiles` (left in the rack, with the fraction of the one being rebuilt) and `hitDelay` (seconds until shields recharge normally). A drone with a `beam { angle, secLeft }` strikes everyone on that line when `secLeft` reaches 0. Until `secLeft` falls below its type's `lockSec`, the angle still follows the target. A drone's `variant` names its type in `drones.json`, which has its beam, cover, repair, mines and armour. A mine is a projectile of kind `mine` that does not move: it has armed once `life` is at most `lifeSec - armSec`. A Mender at work sends a `beams` entry of kind `repair`. `snapshot.stats.guns` has an entry for each type of weapon on the ship, the best first: its `type` (`autocannon`, `railgun`, `lance` or `missiles`), how many there are (`count`), and their joint `dps`, `range`, `fireInterval` and `magazine`. `weaponType` and `weaponFireInterval` are those of the first, `weaponDps` is the total and `weaponRange` the longest. Weapons of one type fire one joint shot, which carries the type as `kind`, and their number as `barrels` if it is more than one; a lance sends no shots, only a `beams` entry of kind `lance` while it burns.
 
@@ -187,7 +200,7 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 #### Test tools
-- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser` and `raid`, described in `server/internal/sim/testing_tools.go`.
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser`, `caravan` and `raid`, described in `server/internal/sim/testing_tools.go`.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`

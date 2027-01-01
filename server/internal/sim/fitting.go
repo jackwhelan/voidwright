@@ -186,7 +186,7 @@ func shipsFromModules(p *catalog.PlayerState) {
 				}
 			}
 			for i, slot := range []catalog.ModuleSlot{catalog.SlotWeapon, catalog.SlotMining} {
-				if bought(p.Equipped[slot]) {
+				if i < len(s.Mounts) && bought(p.Equipped[slot]) {
 					s.Mounts[i] = p.Equipped[slot]
 				}
 			}
@@ -246,13 +246,19 @@ func takeSpare(p *catalog.PlayerState, id string) bool {
 	return true
 }
 
+// waitsElsewhere says whether a ship was left somewhere, or is in the hangar of one that was. Its parts stay with it.
+func waitsElsewhere(p *catalog.PlayerState, s *catalog.Ship) bool {
+	c := carrierOf(p, s.ID)
+	return s.Place != nil || c != nil && c.Place != nil
+}
+
 // takePart takes a part from the spares, or else out of another ship than the one given.
 func takePart(p *catalog.PlayerState, id string, not int) bool {
 	if takeSpare(p, id) {
 		return true
 	}
 	for i := range p.Ships {
-		if s := &p.Ships[i]; s.ID != not && removePart(s, id) {
+		if s := &p.Ships[i]; s.ID != not && !waitsElsewhere(p, s) && removePart(s, id) {
 			return true
 		}
 	}
@@ -261,7 +267,9 @@ func takePart(p *catalog.PlayerState, id string, not int) bool {
 
 // hasOther says whether takePart would find one.
 func hasOther(p *catalog.PlayerState, id string, not int) bool {
-	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool { return s.ID != not && slices.Contains(s.Fitted(), id) })
+	return p.Parts[id] > 0 || slices.ContainsFunc(p.Ships, func(s catalog.Ship) bool {
+		return s.ID != not && !waitsElsewhere(p, &s) && slices.Contains(s.Fitted(), id)
+	})
 }
 
 func removePart(s *catalog.Ship, id string) bool {
@@ -374,6 +382,11 @@ func fitInPlaceOf(p *catalog.PlayerState, m catalog.ModuleDef) bool {
 	return true
 }
 
+// parkedHold is the room for goods on a ship that waits somewhere.
+func parkedHold(s *catalog.Ship) float64 {
+	return math.Round((catalog.Hulls[s.Chassis].CargoCapacity + s.BayEffects().Cargo) * tuneBy(s.Tuning, "cargo"))
+}
+
 // refitLocked changes a pilot's ships and spares, and then brings the rest in line. Everything is put back
 // and refused if the cargo no longer fits in the hold. The hull keeps its share of damage.
 func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
@@ -391,6 +404,18 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 		p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
 		p.InsuranceTier, p.InsuredFor = tier, insured
 		return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("Empty your hold to %.0f m³ first.", hold)}
+	}
+	for i := range p.Ships {
+		s := &p.Ships[i]
+		if s.Place == nil {
+			continue
+		}
+		hold := parkedHold(s)
+		if modular.ComputeStorageVolume(s.Place.Cargo) > hold+1e-9 && (ships[i].Place == nil || hold < parkedHold(&ships[i])) {
+			p.Ships, p.Parts, p.ShipID, p.Tuning = ships, parts, flown, tuning
+			p.InsuranceTier, p.InsuredFor = tier, insured
+			return &CmdError{Code: "CARGO_FULL", Message: fmt.Sprintf("The goods aboard your %s would not fit any more. Empty its hold to %.0f m³ first.", catalog.Hulls[s.Chassis].Name, hold)}
+		}
 	}
 	syncOwned(p)
 	if now.HazardRating > was.HazardRating && now.HazardRating > 3 {
@@ -418,6 +443,16 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	if from == to {
 		return nil
 	}
+	if err := w.reachLocked(ps, to); err != nil {
+		return err
+	}
+	if name := catalog.Hulls[to.Chassis].Name; to.Crippled {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s is crippled. Repair it first.", name)}
+	} else if to.Crew < catalog.Hulls[to.Chassis].Crew {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Your %s needs its crew first.", name)}
+	}
+	cargo, fuel, at := p.Cargo, p.Fuel, to.Place
+	place := w.partWaysLocked(ps, from, to)
 	// Their parts don't fit each other, so each keeps its own.
 	bring = bring && catalog.Hulls[from.Chassis].Heavy == catalog.Hulls[to.Chassis].Heavy
 	damage, left, spared := 1-p.Hull/w.computeStats(ps).MaxHull, 1-to.Damage, 0
@@ -436,11 +471,32 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		takePolicy(p, to)
 		p.ShipID, p.Tuning = to.ID, tuning
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
+		from.Place, to.Place = place, nil
+		if from.Carries == to.ID {
+			from.Carries = 0
+		} else if c := carrierOf(p, to.ID); c != nil {
+			c.Carries = 0
+		}
+		if catalog.Hulls[to.Chassis].Hangar > 0 && !catalog.Hulls[from.Chassis].Heavy {
+			to.Carries = from.ID
+		}
 	}); err != nil {
+		p.Cargo, p.Fuel = cargo, fuel
 		return err
 	}
 	p.Hull = left * w.computeStats(ps).MaxHull
+	if at != nil && w.stars[at.SystemID].ID != "" {
+		p.X, p.Y, p.VX, p.VY, p.Angle, p.DockedStationID = at.X, at.Y, 0, 0, at.Angle, nil
+		if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+			p.DockedStationID = &at.StationID
+		}
+		p.Order = catalog.ShipOrder{Type: "IDLE"}
+	}
 	standDown(p)
+	if p.JumpSpool != nil { // it was charged for the other ship's drive and tank
+		p.JumpSpool = nil
+		w.pushEvent(ps, "info", "Jump called off, as you changed ships.")
+	}
 	if spared > 0 {
 		w.pushEvent(ps, "info", fmt.Sprintf("%s has fewer slots. %d of your parts went to your spares.", catalog.Hulls[to.Chassis].Name, spared))
 	}
@@ -553,6 +609,13 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		}
 		return w.fitLayoutLocked(ps, c.ShipID, c.shipLayout, c.Buy)
 	}
+	// A heavy ship is boarded where it is, with or without a shipyard.
+	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && (s.Place != nil || p.Flown().Carries == s.ID) {
+		if ps.CombatLeft > 0 && p.DockedStationID == nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Not in a fight."}
+		}
+		return w.boardShipLocked(ps, c.ShipID, false)
+	}
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
 	}
@@ -639,6 +702,9 @@ func (w *World) fitPartLocked(ps *PlayerSession, shipID int, at partPlace, id st
 	if ship == nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
+	if err := w.reachLocked(ps, ship); err != nil {
+		return err
+	}
 	old := partAt(ship, at)
 	if old == nil {
 		return &CmdError{Code: "INVALID_INPUT", Message: "This ship has no such slot."}
@@ -723,6 +789,9 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 	if ship == nil {
 		return &CmdError{Code: "FORBIDDEN", Message: "Ship not owned."}
 	}
+	if err := w.reachLocked(ps, ship); err != nil {
+		return err
+	}
 	next, err := layoutFor(ship.ID, ship.Chassis, want)
 	if err != nil {
 		return err
@@ -733,8 +802,10 @@ func (w *World) fitLayoutLocked(ps *PlayerSession, shipID int, want shipLayout, 
 
 	have := maps.Clone(p.Parts)
 	for i := range p.Ships {
-		for _, id := range p.Ships[i].Fitted() {
-			have[id]++
+		if s := &p.Ships[i]; s == ship || !waitsElsewhere(p, s) {
+			for _, id := range s.Fitted() {
+				have[id]++
+			}
 		}
 	}
 	missing, cost := []string{}, int64(0)

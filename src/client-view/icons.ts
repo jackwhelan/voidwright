@@ -42,6 +42,7 @@ const PORTRAITS: Record<string, [ObjectKind, string, number, number, number?]> =
   halberd: ['halberd', SHIP_COLOR, -0.6, 0.55],
   auger: ['auger', SHIP_COLOR, -0.6, 0.55, 1.5],
   rampart: ['rampart', SHIP_COLOR, -0.6, 0.55, 1.5],
+  caravan: ['caravan', SHIP_COLOR, -0.6, 0.55, 1.5],
 };
 const DRAWN: Record<string, [string, string]> = {};
 for (const res of RESOURCE_LIST) {
@@ -49,7 +50,7 @@ for (const res of RESOURCE_LIST) {
   DRAWN[res.id] = [LINES[res.id] ?? (data ? LINES.data : (LINES[res.group] ?? LINES.ore)), res.color];
   if (!data && !isMade(res)) PORTRAITS[res.id] = [res.id as ObjectKind, res.color, 0.5, 0.5];
 }
-for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter', 'halberd', 'auger', 'rampart']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
+for (const hull of ['vesper', 'kestrel', 'aegis', 'meridian', 'freighter', 'halberd', 'auger', 'rampart', 'caravan']) DRAWN[hull] = [LINES.hull, SHIP_COLOR];
 for (const kind of ['drive', 'tank', 'scanner', 'shield', 'mining', 'autocannon', 'railgun', 'lance', 'missiles', 'hold', 'armour', 'booster', 'thrusters', 'ward']) {
   for (let tier = 1; tier <= 4; tier++) DRAWN[`${kind}-${tier}`] = [LINES[kind], TIER_COLORS[tier]];
 }
@@ -66,6 +67,7 @@ const TILE_LINES: Record<GridTileType, string> = {
   shipyard: '<path d="M3 4h18M3 20h18M7 4v16M17 4v16"/><path d="M12 7l3 9-3-1.5L9 16z"/>',
   refinery: '<path d="M4 21V11l5 3v-3l5 3V4h5v17z"/><path d="M8 17.5h2M13 17.5h2M16.5 4V2"/>',
   assembly: '<path d="M3 20h18M6 20v-4h6v4"/><path d="M17 20v-8l-6-6-4 3M11 6l2-3"/><circle cx="17" cy="11" r="1.6"/>',
+  dry_dock: '<path d="M2 5h20M2 19h20M5 5v14M12 5v3M12 16v3M19 5v14"/><path d="M7 12l2.5-3h6l3 3-3 3h-6z"/>',
   lab: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>',
 };
 for (const t of GRID_TILE_LIST) {

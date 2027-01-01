@@ -19,6 +19,7 @@ const (
 	ToolEverything = "everything" // credits, research, ships, parts, goods and the map
 	ToolGoods      = "goods"      // fills the warehouse in this system
 	ToolCruiser    = "cruiser"    // puts the pilot in a cruiser, wherever they are
+	ToolCaravan    = "caravan"    // the same with the flying factory
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
@@ -58,8 +59,13 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 	case ToolGoods:
 		fillStoreLocked(ps)
 		said = fmt.Sprintf("Your warehouse in %s now has %d of everything.", here, toolGoods)
+	case ToolCaravan:
+		if err := w.boardCruiserLocked(ps, catalog.HullCaravan); err != nil {
+			return err
+		}
+		said = "You fly a Caravan. Its Refinery and Assembly Plant are on the Ship tab, and work on while you fly."
 	case ToolCruiser:
-		if err := w.boardCruiserLocked(ps); err != nil {
+		if err := w.boardCruiserLocked(ps, catalog.HullRampart); err != nil {
 			return err
 		}
 		said = "You fly a Rampart. Tap Helm to steer it and turn its guns."
@@ -99,6 +105,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.ageLostLocked(1)
 		w.ageHaulsLocked(ps, 1)
 		ageCrewLocked(ps, 24*3600)
+		w.stepSitesLocked(ps, 24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 24*3600)
 		said = "It is as if you had been away for a day."
 	case ToolAway:
@@ -106,6 +113,7 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.ageHaulsLocked(ps, 30)
 		ageCrewLocked(ps, 30*24*3600)
 		// Used several times in a row, it is one absence.
+		w.stepSitesLocked(ps, 30*24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
 	case ToolRaid:
@@ -152,7 +160,7 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 		}
 	}
 	for _, id := range slices.Sorted(maps.Keys(catalog.Hulls)) {
-		if p.ShipOf(id) == nil && len(p.Ships) < catalog.Rules.Fitting.MaxShips {
+		if p.ShipOf(id) == nil && !catalog.Hulls[id].Heavy && len(p.Ships) < catalog.Rules.Fitting.MaxShips {
 			addShip(p, id)
 			fitForTrying(&p.Ships[len(p.Ships)-1])
 		}
@@ -163,19 +171,26 @@ func (w *World) giveEverythingLocked(ps *PlayerSession) {
 	w.restoreShipLocked(ps)
 }
 
-// boardCruiserLocked puts the pilot in a Rampart with heavy parts. They get one if they have none.
-func (w *World) boardCruiserLocked(ps *PlayerSession) *CmdError {
+// boardCruiserLocked puts the pilot in a cruiser with heavy parts. They get one if they have none.
+func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *CmdError {
 	p := &ps.Player
-	own := p.ShipOf(catalog.HullRampart)
+	own := p.ShipOf(chassis)
 	if own == nil {
 		if len(p.Ships) >= catalog.Rules.Fitting.MaxShips {
 			return hangarFull()
 		}
-		addShip(p, catalog.HullRampart)
+		addShip(p, chassis)
 		own = &p.Ships[len(p.Ships)-1]
 		fitForTrying(own)
 		syncOwned(p)
 	}
+	if at := own.Place; at != nil && w.reachLocked(ps, own) != nil { // it comes to you
+		at.SystemID, at.StationID, at.X, at.Y = ps.CurrentSystemID, "", p.X, p.Y
+		if p.DockedStationID != nil {
+			at.StationID = *p.DockedStationID
+		}
+	}
+	own.Crew, own.Crippled = catalog.Hulls[chassis].Crew, false
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
 	}
@@ -213,6 +228,9 @@ func fitForTrying(s *catalog.Ship) {
 	}
 	if heavy {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
+	}
+	if s.Chassis == catalog.HullCaravan {
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotArmour, catalog.SlotHold, catalog.SlotBooster, catalog.SlotHold, catalog.SlotTank, catalog.SlotHold}
 	}
 	for i := range s.Bays {
 		s.Bays[i] = best[bays[i%len(bays)]]

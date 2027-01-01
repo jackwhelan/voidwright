@@ -1,0 +1,121 @@
+import { HULL_LIST, HULLS, RESOURCE_IDS, RESOURCES } from '../sim-core/catalog';
+import { starById } from '../sim-core/galaxy';
+import { RESEARCH_TREE } from '../sim-core/phase1-catalog';
+import type { HullId, ResourceId, Ship, ShipSite, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import { escapeHtml, formatHours, pooledCount } from './empire-ui';
+import { icon } from './icons';
+
+/** Building, crewing and repairing cruisers. The rules are in server/internal/sim/yard.go. */
+
+type Goods = Partial<Record<ResourceId, number>>;
+
+export const STAGE_NAMES = ['Keel', 'Frames', 'Power', 'Armour', 'Launch'];
+const CREW_PRICE = 50;
+const REPAIR_SHARE = 0.15;
+
+const count = (goods: Goods) => RESOURCE_IDS.filter((id) => (goods[id] ?? 0) > 0);
+export const listGoods = (goods: Goods): string => count(goods).map((id) => `${goods[id]} ${RESOURCES[id].name}`).join(', ');
+const starName = (snap: SimStateSnapshot, id: string) => starById(snap.knownStars, id)?.name ?? 'another system';
+
+function missingOf(s: ShipSite): Goods {
+  const goods = HULLS[s.chassis].yard!.goods;
+  return Object.fromEntries(count(goods).map((id) => [id, goods[id]! - (s.given[id] ?? 0)]).filter(([, n]) => (n as number) > 0));
+}
+
+/** Whether the pilot has something here that a ship being built still needs. */
+export const canGive = (snap: SimStateSnapshot, missing: Goods): boolean => count(missing).some((id) => pooledCount(snap, id, true) > 0);
+
+export const yardKey = (snap: SimStateSnapshot): unknown => [(snap.player.sites ?? []).map((s) => [s.id, s.stage, s.open, s.given, Math.ceil(s.secLeft / 60)]), snap.player.ships.map((s) => [s.id, s.crew, s.crippled])];
+
+/** Ships being built, and at a Dry Dock those that can be begun there. */
+export function renderYardHtml(snap: SimStateSnapshot): string {
+  const p = snap.player;
+  const here = snap.structures.find((s) => s.id === p.dockedStationId && Object.values(s.grid).includes('dry_dock'));
+  const sites = (p.sites ?? []).filter((s) => HULLS[s.chassis]?.yard);
+  if (!here && !sites.length) return '';
+  const cards = sites.map((s) => {
+    const missing = missingOf(s);
+    const near = s.systemId === snap.currentSystemId;
+    const needs = count(missing);
+    return `
+      <div class="vw-item-card" data-testid="yard-site">
+        <div class="vw-hull-head">${icon(s.chassis, 'lg')}<div>
+          <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(HULLS[s.chassis].name)}</span><span class="vw-mono-dim">${s.stage + 1} of ${STAGE_NAMES.length}: ${STAGE_NAMES[s.stage] ?? ''}</span></div>
+          <p class="vw-item-desc">${near ? '' : `In ${escapeHtml(starName(snap, s.systemId))}. `}${formatHours(s.secLeft)} of work left in this stage.</p>
+          ${s.helpers?.length ? `<p class="vw-item-desc">Helped by ${escapeHtml(s.helpers.map((h) => h.name).join(', '))}.</p>` : ''}
+        </div></div>
+        ${needs.map((id) => `<div class="vw-list-row"><span class="vw-with-ico">${icon(id)}${escapeHtml(RESOURCES[id].name)}</span><span class="${pooledCount(snap, id, true) >= missing[id]! ? 'text-success' : 'vw-mono-dim'}">needs ${missing[id]}${near ? ` · have ${pooledCount(snap, id, true)}` : ''}</span></div>`).join('') || '<p class="vw-muted-note">It has all its parts.</p>'}
+        ${snap.multiplayer && needs.length ? `<label class="vw-mono-dim"><input type="checkbox" data-yard-act="open" data-id="${s.id}" ${s.open ? 'checked' : ''} /> Other pilots may bring parts</label>` : ''}
+        <div class="vw-btn-row">
+          ${needs.length ? `<button type="button" class="vw-btn vw-btn-accent" data-yard-act="give" data-id="${s.id}" ${near && canGive(snap, missing) ? '' : 'disabled'}>Give What I Have</button>` : ''}
+          <button type="button" class="vw-btn vw-btn-ghost" data-yard-act="scrap" data-id="${s.id}">Take Down</button>
+        </div>
+      </div>`;
+  });
+  const busy = here && sites.some((s) => s.stationId === here.id);
+  if (here && !busy) {
+    for (const h of HULL_LIST) {
+      if (!h.yard) continue;
+      const known = snap.unlockedResearch.includes(h.yard.requires);
+      cards.push(`
+        <div class="vw-item-card">
+          <div class="vw-hull-head">${icon(h.id, 'lg')}<div>
+            <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
+            <p class="vw-item-desc">${escapeHtml(h.description)}</p>
+            <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds)} in the dock. Crew of ${h.crew}.</p>
+          </div></div>
+          <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${known ? '' : 'disabled'}>${known ? 'Lay the Keel' : `Needs ${escapeHtml(RESEARCH_TREE[h.yard.requires].name)}`}</button>
+        </div>`);
+    }
+  }
+  return `
+    <div class="vw-section-label">DRY DOCK</div>
+    <p class="vw-muted-note">Laying a keel is free. Each stage starts once its parts are there, and goes on while you are away.</p>
+    <div class="vw-grid-2">${cards.join('')}</div>`;
+}
+
+/** What a cruiser that nobody can fly yet needs, or empty if it can be flown. */
+export function renderShipNeedsHtml(snap: SimStateSnapshot, ship: Ship): string {
+  const h = HULLS[ship.chassis];
+  if (!h.yard) return '';
+  const near = !ship.place || (ship.place.systemId === snap.currentSystemId && (ship.place.stationId ?? '') === (snap.player.dockedStationId ?? ''));
+  const where = ship.place && !near ? `<p class="vw-muted-note">It lies in ${escapeHtml(starName(snap, ship.place.systemId))}.</p>` : '';
+  if (ship.crippled) {
+    const goods = Object.fromEntries(count(h.yard.goods).map((id) => [id, Math.round(h.yard!.goods[id]! * REPAIR_SHARE)])) as Goods;
+    const ready = near && count(goods).every((id) => pooledCount(snap, id, true) >= goods[id]!);
+    return `<p class="vw-muted-note text-danger">Crippled. A repair takes ${escapeHtml(listGoods(goods))}, from your hold or stores beside it.</p>${where}
+      <button type="button" class="vw-btn vw-btn-accent" data-yard-act="repair" data-id="${ship.id}" ${ready ? '' : 'disabled'}>Repair</button>
+      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to My Dry Dock or Cradle</button>`;
+  }
+  const short = (h.crew ?? 0) - (ship.crew ?? 0);
+  if (short <= 0 || ship.id === snap.player.shipId) return '';
+  const colony = snap.outposts.some((o) => o.systemId === snap.currentSystemId && (o.population ?? 0) >= 2 * short);
+  return `<p class="vw-muted-note">It needs a crew of ${h.crew} before you can fly it.</p>${where}
+    <button type="button" class="vw-btn vw-btn-accent" data-yard-act="crew" data-id="${ship.id}" ${near ? '' : 'disabled'}>Hire Its Crew · ${(short * CREW_PRICE).toLocaleString()} cr</button>
+    ${colony && near ? `<button type="button" class="vw-btn" data-yard-act="colony" data-id="${ship.id}">Take ${short} People from My Colony</button>` : ''}`;
+}
+
+export function bindYardEvents(root: HTMLElement, dispatch: (cmd: SimCommand) => void): void {
+  let armed: HTMLElement | null = null;
+  root.querySelectorAll<HTMLElement>('[data-yard-act]').forEach((el) => {
+    const id = Number(el.dataset.id);
+    const act = el.dataset.yardAct;
+    if (act === 'open') {
+      el.addEventListener('change', () => dispatch({ type: 'OPEN_SITE', siteId: id, open: (el as HTMLInputElement).checked }));
+      return;
+    }
+    el.addEventListener('click', () => {
+      if (act === 'lay') dispatch({ type: 'LAY_KEEL', chassis: el.dataset.chassis as HullId });
+      else if (act === 'give') dispatch({ type: 'GIVE_PARTS', siteId: id });
+      else if (act === 'crew') dispatch({ type: 'CREW_SHIP', shipId: id });
+      else if (act === 'colony') dispatch({ type: 'CREW_SHIP', shipId: id, colony: true });
+      else if (act === 'repair') dispatch({ type: 'REPAIR_SHIP', shipId: id });
+      else if (act === 'tow') dispatch({ type: 'TOW_SHIP', shipId: id });
+      else if (armed !== el) {
+        // The time is lost, so ask twice.
+        armed = el;
+        el.textContent = 'Parts Come Back, Time Is Lost. Sure?';
+      } else dispatch({ type: 'SCRAP_SITE', siteId: id });
+    });
+  });
+}
