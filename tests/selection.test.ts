@@ -32,6 +32,19 @@ function busy(): SimStateSnapshot {
   return snap;
 }
 
+describe("a friend's cruiser", () => {
+  const withFriend = (hullId: string) => {
+    const snap = fresh();
+    snap.multiplayer = { playerId: 'me', callsign: 'Me', peers: [{ playerId: 'ann', callsign: 'Ann', hullId, x: 10, y: 10 }], sharedStructures: [] } as unknown as SimStateSnapshot['multiplayer'];
+    return snap;
+  };
+
+  it('can be docked with only while they fly it', () => {
+    expect(selectInSystem(withFriend('caravan'), 'aboard-ann')!.actions.map((a) => a.label)).toEqual(['Dock aboard']);
+    expect(selectInSystem(withFriend('vesper'), 'aboard-ann')).toBeNull();
+  });
+});
+
 describe('what is selected', () => {
   it('offers the same on a phone and on a computer', () => {
     const snap = busy();

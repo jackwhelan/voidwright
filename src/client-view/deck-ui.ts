@@ -9,10 +9,10 @@ const ABOARD = 'aboard-';
 export const docksOf = (hullId: HullId): number => HULLS[hullId]?.docks ?? 0;
 export const aboardId = (playerId: string): string => ABOARD + playerId;
 
-/** The pilot whose ship an ID names, if it takes guests and is in sight. */
+/** The pilot whose ship an ID names, if they still fly one that takes guests and are in sight. */
 export function captainOf(snap: SimStateSnapshot, id: string | null | undefined): RemotePeerState | undefined {
   if (!id?.startsWith(ABOARD)) return undefined;
-  return snap.multiplayer?.peers.find((p) => p.playerId === id.slice(ABOARD.length));
+  return snap.multiplayer?.peers.find((p) => p.playerId === id.slice(ABOARD.length) && docksOf(p.hullId) > 0);
 }
 
 export const isAboard = (p: PlayerState): boolean => p.dockedStationId?.startsWith(ABOARD) ?? false;
