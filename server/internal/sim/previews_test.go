@@ -29,40 +29,42 @@ func TestRecordedPreviews(t *testing.T) {
 	// try plays one case and returns what it took.
 	try := func(name, kind, command string, setUp func(t *testing.T) (*World, *PlayerSession), change func(*PlayerSession)) recordedPreview {
 		t.Helper()
-		w, ps := setUp(t)
-		if change != nil {
-			change(ps)
-		}
-		w.now = func() time.Time { return time.UnixMilli(1000 * int64(catalog.Planets.Rules.SiteDays) * 86_400_000) }
-		snap, err := w.BuildSnapshot(ps.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		snap.KnownStars, snap.Clusters = nil, nil
-		p := recordedPreview{Name: name, Kind: kind, Snapshot: withoutTimes(snap), Goods: map[catalog.ResourceID]int{}}
-		if err := json.Unmarshal([]byte(command), &p.Command); err != nil {
-			t.Fatal(err)
-		}
-		credits, before := ps.Player.Credits, map[catalog.ResourceID]int{}
-		for _, id := range catalog.ResourceOrder {
-			before[id] = ps.Player.Cargo[id]
-		}
-		if cerr := w.Dispatch(ps.ID, []byte(command)); cerr != nil {
-			p.Refused = true
-			got = append(got, p)
-			return p
-		}
-		if kind == "job" {
-			p.Seconds = ps.Jobs[len(ps.Jobs)-1].Seconds
-		} else {
-			untilStop(t, w, ps, p.Command["targetSystemId"].(string))
-		}
-		p.Credits, p.Fuel = credits-ps.Player.Credits, ps.Player.Fuel
-		for _, id := range catalog.ResourceOrder {
-			if n := before[id] - ps.Player.Cargo[id]; n != 0 {
-				p.Goods[id] = n
+		p := recordedPreview{Name: name, Kind: kind, Goods: map[catalog.ResourceID]int{}}
+		t.Run(name, func(t *testing.T) { // so that each world closes its database before the next
+			w, ps := setUp(t)
+			if change != nil {
+				change(ps)
 			}
-		}
+			w.now = func() time.Time { return time.UnixMilli(1000 * int64(catalog.Planets.Rules.SiteDays) * 86_400_000) }
+			snap, err := w.BuildSnapshot(ps.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			snap.KnownStars, snap.Clusters = nil, nil
+			p.Snapshot = withoutTimes(snap)
+			if err := json.Unmarshal([]byte(command), &p.Command); err != nil {
+				t.Fatal(err)
+			}
+			credits, before := ps.Player.Credits, map[catalog.ResourceID]int{}
+			for _, id := range catalog.ResourceOrder {
+				before[id] = ps.Player.Cargo[id]
+			}
+			if cerr := w.Dispatch(ps.ID, []byte(command)); cerr != nil {
+				p.Refused = true
+				return
+			}
+			if kind == "job" {
+				p.Seconds = ps.Jobs[len(ps.Jobs)-1].Seconds
+			} else {
+				untilStop(t, w, ps, p.Command["targetSystemId"].(string))
+			}
+			p.Credits, p.Fuel = credits-ps.Player.Credits, ps.Player.Fuel
+			for _, id := range catalog.ResourceOrder {
+				if n := before[id] - ps.Player.Cargo[id]; n != 0 {
+					p.Goods[id] = n
+				}
+			}
+		})
 		got = append(got, p)
 		return p
 	}

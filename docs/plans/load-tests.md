@@ -62,6 +62,8 @@ The other runs, all after the changes:
 | 50 fighters in one system, mixed ships or the same one | 20 | 91 and 72 ms | 22 and 23 KB/s |
 | 20,000 colonies, 100 of one pilot, 100 players | 20 | 80 ms | 10 KB/s |
 
+**Steady play** was measured in windows of 5 minutes with 100 players, after the exchange had been built. Over the first 20 minutes the server kept to 20 updates a second and its memory stayed between 439 and 444 MB. The database grew by 11 to 17 MB an hour. A run of several hours is still to do on the rented server.
+
 **The longest step misses its target.** With 20,000 colonies the middle update takes 29 ms, but one in a hundred takes 59 ms and some in the first seconds after a start take longer. Players don't notice: the longest gap any of them had was 114 ms.
 
 **The breaking point** is a little over 200 players: 200 get 19.2 updates a second, 250 get 16.3 and 300 get 13.7. Nobody loses the connection, the game only gets slower. 70% of that is **140 for `MAX_PLAYERS`**, until the rented server gives its own number.
@@ -70,6 +72,6 @@ If more must fit, more than half of the time goes into turning what each pilot i
 
 ## Not done yet
 
-- The final run on a rented server like the live one, which Jack arranges, with PostgreSQL on the same machine.
+- The final run on a rented server like the live one, which Jack arranges, with PostgreSQL on the same machine, and several hours of steady play.
 - Capital ships, strongholds and raids, runs 10 to 12 of the plan.
 - Adding up old ledger entries by day. At 27,000 entries an hour with 100 players, a ledger row takes about 120 bytes with its indexes, so 6 MB an hour. With 30 players online on average that is about 17 GB a year. Decide once the size of the live server's disk is known.
