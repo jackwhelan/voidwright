@@ -73,14 +73,14 @@ Messages and reports are deleted after about 30 days. If you think a decision wa
 |---|---|
 | Asteroids, drones, derelicts and wrecks | Warehouses, credits and cargo |
 | Vaults: the first to open one empties it | What you have scanned and explored |
-| Exchange prices | Your selling allowance |
+| The exchange and its prices | Your selling allowance |
 | Public stations and relays, repaired Precursor relays, and the stock of lone traders | Your outposts |
 
 Several players can settle the same planet if they stay 6 hexes apart. Players cannot attack each other.
 
 ## Trading with players
 
-Use [player orders](trading.md#player-orders-multiplayer) for goods, and **Send Credits** when docked in the same system.
+Use the [exchange](trading.md) for goods. Others see your offer at every market in the galaxy. **Send credits to a pilot**, at the bottom of it, works when you are both docked in the same system.
 
 ## Fighting together
 
@@ -125,7 +125,7 @@ Open settings (the label at the top), press **Delete Account…**, and confirm w
 |---|---|
 | Login, pilot, ships, credits, goods, outposts, AI ships, research and [monuments](colonies.md#monuments) in space | Erased |
 | Your chat messages, and reports about you | Erased |
-| Waiting orders | Cancelled |
+| Offers on the exchange | Cancelled |
 | Contracts you posted | Cancelled. Whoever was working on one gets their deposit back |
 | Contracts you were working on | Dropped, so the issuer keeps your deposit |
 | [Haul jobs](hauling.md) you posted | Goods and pay that were set aside are erased. A pilot who has loaded some is paid in full, and keeps what is in their hold |

@@ -164,7 +164,10 @@ type World struct {
 	discoveries      map[string]catalog.SystemDiscovery
 	sharedStructures []catalog.SharedModularStructure
 	orders           []catalog.MarketOrder
-	history          map[string]map[catalog.ResourceID][]catalog.TradeDay // system ID -> recent days
+	history          map[catalog.ResourceID][]catalog.TradeDay // recent days
+	colonyOffers     colonyOffers
+	offersChanged    bool                 // since offerViews were made
+	offerViews       map[string]offerView // system ID -> the exchange as seen from there
 	minuteAccum      float64
 	contracts        []catalog.ContractItem
 	bpcs             map[string][]catalog.BlueprintCopy
@@ -233,7 +236,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		discoveries:      make(map[string]catalog.SystemDiscovery),
 		sharedStructures: make([]catalog.SharedModularStructure, 0),
 		orders:           make([]catalog.MarketOrder, 0),
-		history:          make(map[string]map[catalog.ResourceID][]catalog.TradeDay),
+		history:          make(map[catalog.ResourceID][]catalog.TradeDay),
 		contracts:        make([]catalog.ContractItem, 0),
 		bpcs:             make(map[string][]catalog.BlueprintCopy),
 		chat:             make([]catalog.ChatMessage, 0),
@@ -503,6 +506,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.showRecordLocked(ps)
 	}
 	w.upgradeOrdersLocked(ctx)
+	if err := w.loadOffersTakenLocked(ctx); err != nil {
+		return err
+	}
 	return w.loadHistory(ctx)
 }
 
@@ -1272,7 +1278,8 @@ func (w *World) Step(dt float64) {
 
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {
 		w.minuteAccum = 0
-		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
+		w.expireOrdersLocked(context.Background(), w.now().UnixMilli())
+		w.coloniesAcceptLocked(context.Background())
 		w.expireHaulsLocked(context.Background())
 		w.returnRelicLocked(60, rand.Float64())
 		w.returnDronesLocked(60, rand.Float64)

@@ -63,6 +63,7 @@ type LandmarkView struct {
 	Helpers  []RelayHelper      `json:"helpers,omitempty"` // most first
 	Repaired bool               `json:"repaired,omitempty"`
 	Offers   []TraderOffer      `json:"offers,omitempty"`
+	Purse    int64              `json:"purse"` // what a trader can still spend today
 }
 
 type landmarkRules struct {
@@ -83,6 +84,8 @@ type landmarkRules struct {
 		FuelPrice   float64      `json:"fuelPrice"`
 		RepairPrice float64      `json:"repairPrice"`
 		Offers      int          `json:"offers"`
+		BuysAt      float64      `json:"buysAt"` // a share of the value, for what a market also buys
+		Purse       int64        `json:"purse"`  // credits to spend in a day, on all pilots
 		Names       []string     `json:"names"`
 		Swaps       []TraderSwap `json:"swaps"`
 	} `json:"trader"`
@@ -136,6 +139,9 @@ func validateLandmarks() error {
 	if l.Trader.FuelPrice <= Rules.Services.FuelPricePerUnit || l.Trader.RepairPrice <= Rules.Services.RepairPricePerHP ||
 		len(l.Trader.Names) == 0 || l.Trader.Offers < 1 || len(l.Trader.Swaps) < l.Trader.Offers {
 		return fmt.Errorf("traders are incomplete, or cheaper than a market")
+	}
+	if l.Trader.Purse <= 0 || l.Trader.BuysAt <= 0 || l.Trader.BuysAt >= 1 {
+		return fmt.Errorf("traders need a purse, and must pay less than goods are worth")
 	}
 	for i, s := range l.Trader.Swaps {
 		give, okGive := Resources[s.Give]

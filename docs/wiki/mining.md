@@ -100,7 +100,7 @@ The list beside the map (**Nearby** on a phone with the map open) shows the near
 - **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.
 - **Only pilots can mine it**, by hand. AI miners, outposts and colonies cannot.
 - **Everyone on a server shares the same veins.** Whoever comes first gets it. Readings only show veins that have something left.
-- The exchange buys it at half its price, within your usual limit. Other pilots may pay more.
+- Stations buy it at a quarter of its price, within your usual limit. Other pilots may pay much more.
 
 ## Relics
 

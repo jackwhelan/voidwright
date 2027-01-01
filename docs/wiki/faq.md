@@ -26,7 +26,10 @@ With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](
 **How do I earn credits without mining or fighting?**
 [Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.
 
-**Why won't the exchange buy any more?**
+**Why does the station pay so little?**
+It is there so that you can always sell. Pilots and colonies pay far more for [what they need](trading.md#buying-and-selling).
+
+**Why won't the station buy any more?**
 You have used your [allowance](trading.md#your-allowance). It normally refills by 6,000 cr an hour. In multiplayer the amount changes with how many credits players hold.
 
 **Can I build my own gear?**
@@ -81,7 +84,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 
 | Word | Meaning |
 |---|---|
-| **Allowance** | How much the exchange will still buy from you |
+| **Allowance** | How much stations, colonies and lone traders together will still pay you |
 | **Ambush risk** | How close drones are to finding you while you mine or salvage |
 | **Belt** | The asteroids in a system |
 | **Bounty** | A reward for destroying drones, from the game each day or from another player |
@@ -96,7 +99,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Derelict** | An ancient wreck that may hold relics |
 | **Distress call** | A convoy under attack that you can save for a reward |
 | **DPS** | Damage a second |
-| **Exchange** | The game's own buyer and seller at a market |
+| **Exchange** | Where pilots, colonies and stations trade. It is the same one at every market |
 | **H0–H5** | Hazard level of a system, or hazard rating of a ship (up to H5 with a [ward](ships.md#wards)) |
 | **LY** | Light years |
 | **m³** | Cubic metres of cargo space |

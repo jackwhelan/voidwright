@@ -89,7 +89,7 @@ import { flightMenuHtml, menuBadge, placeText, topStatsHtml } from './flight-ui'
 import { nearby, nearbyHtml, nearbyKey } from './nearby';
 import { type Action, activityText, inspectorHtml, localFleet, plain, roadSummary, routeSummary, type Selection, selectInSystem, selectStar, stillOffered, structureById, tapBarHtml } from './selection';
 import { captainOf, isAboard } from './deck-ui';
-import { marketSub } from './market-ui';
+import { marketSub, sellEverything } from './market-ui';
 import { drawPage, drawTabs, newStationState, pageAbove, pageTitle, pageToShow, type StationActs, stationKey, type StationPage, type StationPlace, stationSub, type StationUi } from './station-ui';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
@@ -518,6 +518,9 @@ export class VoidwrightApp {
     if (act.follow) this.cameraFollow = true;
     this.tapMore = false;
     switch (intent.kind) {
+      case 'sell-hold':
+        sellEverything(this.transport.getSnapshot()).commands.forEach((c) => this.dispatch(c));
+        break;
       case 'command':
         if (intent.cmd.type === 'UNDOCK') return this.undock();
         this.dispatch(intent.cmd);
@@ -1717,6 +1720,9 @@ export class VoidwrightApp {
     on('#lm-give', { type: 'REPAIR_RELAY' });
     on('#lm-fuel', { type: 'TRADER_FUEL' });
     on('#lm-repair', { type: 'TRADER_REPAIR' });
+    body.querySelectorAll<HTMLButtonElement>('[data-lm-sell]').forEach((b) =>
+      b.addEventListener('click', () => this.dispatch({ type: 'SELL_TO_TRADER', resourceId: b.dataset.lmSell as ResourceId, units: Number(b.dataset.units) })),
+    );
     l.offers?.forEach((o, i) => on(`[data-lm-swap="${i}"]`, { type: 'TRADER_SWAP', offer: i, give: o.give, get: o.get }));
   }
 

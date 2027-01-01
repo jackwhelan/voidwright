@@ -1282,7 +1282,25 @@ type MarketOrder struct {
 	Uncollected int `json:"-"`
 }
 
-// TradeDay totals the trades between players in one resource in one system on one UTC day.
+// ExchangeOffer is an offer as it looks from one system.
+type ExchangeOffer struct {
+	ID         string  `json:"id"`
+	SystemID   string  `json:"systemId"`
+	SystemName string  `json:"systemName"`
+	OwnerID    string  `json:"ownerId"`
+	Owner      string  `json:"owner"`
+	Price      int64   `json:"price"`
+	Units      int     `json:"units"`
+	Delivery   float64 `json:"delivery"` // credits for each unit, to or from this system
+}
+
+// OfferBook is the best offers for one good, after delivery. Buy is what others want to buy.
+type OfferBook struct {
+	Buy  []ExchangeOffer `json:"buy,omitempty"`
+	Sell []ExchangeOffer `json:"sell,omitempty"`
+}
+
+// TradeDay totals the trades between players in one resource on one UTC day.
 type TradeDay struct {
 	DayMs int64 `json:"dayMs"`
 	Units int64 `json:"units"`
@@ -1381,10 +1399,8 @@ type MultiplayerSnapshotExt struct {
 	Peers             []RemotePeerState          `json:"peers"`
 	SharedStructures  []SharedModularStructure   `json:"sharedStructures"`
 	Discoveries       map[string]SystemDiscovery `json:"discoveries"`
-	MarketOrders      []MarketOrder              `json:"marketOrders"`
 	Contracts         []ContractItem             `json:"contracts"`
 	BPCs              []BlueprintCopy            `json:"bpcs"`
-	MarketHistory     map[ResourceID][]TradeDay  `json:"marketHistory"` // this system
 	Chat              []ChatMessage              `json:"chat"`
 	Blocked           []BlockedPilot             `json:"blocked"`    // the client leaves out what they say
 	Guest             bool                       `json:"guest"`      // who can write and name nothing
@@ -1439,18 +1455,22 @@ type SimStateSnapshot struct {
 	FleetUnpaid          bool                                 `json:"fleetUnpaid"`
 	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work
 	// Planets in the current system, and the player's rover, as the player knows them.
-	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
-	Expedition  *ExpeditionView         `json:"expedition"`
-	Crew        *CrewView               `json:"crew"`
-	Holdings    HoldingCosts            `json:"holdings"`
-	Distress    []DistressCall          `json:"distress"` // calls the player can hear
-	Nests       []HiveNest              `json:"nests"`
-	Raids       RaidsView               `json:"raids"`
-	Board       BountyBoard             `json:"board"`
-	Hauls       HaulView                `json:"hauls"`
-	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
-	Readings    []DeepReading           `json:"readings"`       // very rare veins they know of
-	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays
-	Monuments   []MonumentView          `json:"monuments"`      // of every pilot
-	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
+	PlanetInfo map[string]PlanetInfo `json:"planetInfo"`
+	Expedition *ExpeditionView       `json:"expedition"`
+	Crew       *CrewView             `json:"crew"`
+	Holdings   HoldingCosts          `json:"holdings"`
+	Distress   []DistressCall        `json:"distress"` // calls the player can hear
+	Nests      []HiveNest            `json:"nests"`
+	Raids      RaidsView             `json:"raids"`
+	Board      BountyBoard           `json:"board"`
+	// The exchange: the best offers, while docked at a market, the pilot's own orders, and a week of trades.
+	Offers       map[ResourceID]OfferBook  `json:"offers"`
+	Orders       []MarketOrder             `json:"orders"`
+	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
+	Hauls        HaulView                  `json:"hauls"`
+	Landmark     *LandmarkView             `json:"landmark"`       // of the current system
+	Readings     []DeepReading             `json:"readings"`       // very rare veins they know of
+	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays
+	Monuments    []MonumentView            `json:"monuments"`      // of every pilot
+	Multiplayer  *MultiplayerSnapshotExt   `json:"multiplayer,omitempty"`
 }

@@ -26,9 +26,10 @@ type relayRepair struct {
 
 // landmarkState is what players have changed. It is saved as one value.
 type landmarkState struct {
-	Relays map[string]*relayRepair `json:"relays"` // by system ID
-	Day    int64                   `json:"day"`    // that Sold is about
-	Sold   map[string][]int        `json:"sold"`   // system ID -> swaps made of each offer
+	Relays map[string]*relayRepair `json:"relays"`          // by system ID
+	Day    int64                   `json:"day"`             // that Sold is about
+	Sold   map[string][]int        `json:"sold"`            // system ID -> swaps made of each offer
+	Spent  map[string]int64        `json:"spent,omitempty"` // system ID -> credits its trader paid
 }
 
 func (w *World) loadLandmarksLocked(ctx context.Context) error {
@@ -75,7 +76,7 @@ func (w *World) repairedRelaysLocked() []string {
 // offersLocked are a trader's swaps today, less those already made.
 func (w *World) offersLocked(star catalog.StarSystemDef) []catalog.TraderOffer {
 	if day := w.now().UnixMilli() / 86_400_000; day != w.landmarkState.Day || w.landmarkState.Sold == nil {
-		w.landmarkState.Day, w.landmarkState.Sold = day, map[string][]int{}
+		w.landmarkState.Day, w.landmarkState.Sold, w.landmarkState.Spent = day, map[string][]int{}, nil
 	}
 	offers := universe.TraderOffers(star, w.landmarkState.Day)
 	for i, n := range w.landmarkState.Sold[star.ID] {
@@ -110,6 +111,7 @@ func (w *World) landmarkViewLocked(sysID string) *catalog.LandmarkView {
 		}
 	case catalog.LandmarkTrader:
 		v.Name, v.Offers = universe.TraderName(star), w.offersLocked(star)
+		v.Purse = catalog.Landmarks.Trader.Purse - w.landmarkState.Spent[sysID]
 		v.X, v.Y = universe.LandmarkSpot(star)
 	}
 	return v
@@ -236,6 +238,48 @@ func (w *World) traderSwapLocked(ps *PlayerSession, offer int, give, get catalog
 	w.savePlayerLocked(ctx, ps)
 	w.saveLandmarksLocked()
 	w.pushEvent(ps, "success", fmt.Sprintf("Swapped %d %s for %d %s.", o.Units, catalog.Resources[o.Give].Name, o.Gets, catalog.Resources[o.Get].Name))
+	return nil
+}
+
+// traderBuysLocked sells goods from the hold to a trader, who pays well until their purse is empty. It counts
+// towards the limit on new credits, like all that the game pays.
+func (w *World) traderBuysLocked(ps *PlayerSession, rid catalog.ResourceID, units int) *CmdError {
+	if err := w.atLandmarkLocked(ps, catalog.LandmarkTrader, "a trader"); err != nil {
+		return err
+	}
+	res, ok := catalog.Resources[rid]
+	if !ok || res.Made() {
+		return &CmdError{Code: "INVALID_INPUT", Message: "The trader does not buy that."}
+	}
+	have := min(units, ps.Player.Cargo[rid])
+	if have <= 0 {
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "There is none in your hold."}
+	}
+	star := w.stars[ps.CurrentSystemID]
+	w.offersLocked(star) // a new day fills the purse
+	left := float64(catalog.Landmarks.Trader.Purse - w.landmarkState.Spent[star.ID])
+	each := catalog.Landmarks.Trader.BuysAt * float64(res.BasePrice)
+	sold := min(have, int(math.Min(left, ps.ExchangeAllowance)/each+1e-9))
+	if sold <= 0 {
+		if left < each {
+			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "The trader has spent all they had for today."}
+		}
+		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "You have sold all you can to the game for now. Sell to other pilots, or come back later."}
+	}
+	paid := int64(float64(sold)*each + 1e-9)
+	takeGoods(ps.Player.Cargo, rid, sold)
+	ps.Player.Credits += paid
+	ps.StatsTracker.TotalCreditsEarned += paid
+	ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(paid))
+	if w.landmarkState.Spent == nil {
+		w.landmarkState.Spent = map[string]int64{}
+	}
+	w.landmarkState.Spent[star.ID] += paid
+	ctx, me := context.Background(), "player:"+ps.ID
+	w.recordLedger(ctx, "trader_sale", append(moveEntries(me, "npc:trader", string(rid), int64(sold)), moveEntries("npc:trader", me, "credits", paid)...))
+	w.savePlayerLocked(ctx, ps)
+	w.saveLandmarksLocked()
+	w.pushEvent(ps, "success", fmt.Sprintf("Sold %d %s for +%d cr.", sold, res.Name, paid))
 	return nil
 }
 

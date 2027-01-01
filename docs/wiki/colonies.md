@@ -247,6 +247,8 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - Together they pay you up to **2,500 cr a day**. The day starts at midnight UTC.
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
+**They trade on the exchange.** They also [buy and sell there](trading.md#what-colonies-trade), at any market, with delivery. That has nothing to do with the 2,500 cr a day.
+
 **They pay for transport.** Stations have [jobs](hauling.md) to bring goods from one colony to another. The pay comes out of the same 2,500 cr.
 
 **Near the Core they also sell supplies.** Colonies in the Core and Frontier sell all three and [Maintenance Parts](#condition-and-maintenance), at twice what they are worth. That helps a first colony along, but making your own is much cheaper.

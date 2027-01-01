@@ -13,7 +13,7 @@ const move: ContractItem = {
 
 function game(taken: HaulJob[], over: { cargo?: Record<string, number>; at?: string; offers?: HaulJob[]; contracts?: ContractItem[] } = {}): SimStateSnapshot {
   const snap = newGameSnapshot(42077);
-  const mp = { playerId: 'me', callsign: 'Me', onlineCount: 1, serverTickHz: 20, peers: [], sharedStructures: over.contracts ? [{ systemId: 'core-1', accessMode: 'PUBLIC' } as never] : [], discoveries: {}, marketOrders: [], contracts: over.contracts ?? [], bpcs: [], chat: [] };
+  const mp = { playerId: 'me', callsign: 'Me', onlineCount: 1, serverTickHz: 20, peers: [], sharedStructures: over.contracts ? [{ systemId: 'core-1', accessMode: 'PUBLIC' } as never] : [], discoveries: {}, contracts: over.contracts ?? [], bpcs: [], chat: [] };
   return {
     ...snap, currentSystemId: over.at ?? 'core-0', player: { ...snap.player, cargo: over.cargo ?? {} }, cargoUsed: 0,
     hauls: { offers: over.offers ?? [], taken, record: { done: 2, missed: 1 }, proven: false, atOnce: 1 },

@@ -68,7 +68,7 @@ Opens when you dock. Its tabs are at the bottom on a phone, where the game's own
 
 | Tab | What it is for |
 |---|---|
-| **Trade** | What your hold is worth, with **Sell everything**. Below it, every good to buy, sell or store. In multiplayer, **Other pilots' orders** is here too |
+| **Trade** | What your hold is worth, with **Sell everything**. Below it, the [exchange](trading.md): what pilots, colonies and the station pay and ask for every good, and what you have stored |
 | **Ship** | Hull and fuel, with one button to **repair and refuel**. Below it are the pages for your ship |
 | **Make** | The workshop: [make parts, modules and ships](crafting.md), and unpack crates |
 | **Jobs** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) |

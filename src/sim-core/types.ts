@@ -397,6 +397,8 @@ export interface LandmarkView {
   helpers?: { id: string; name: string; units: number }[];
   repaired?: boolean;
   offers?: TraderOffer[];
+  /** Credits a trader still has today to buy goods with. */
+  purse?: number;
 }
 
 /** A Hive nest as the player sees it. */
@@ -1302,6 +1304,27 @@ export interface MarketOrder {
 }
 
 /** Trades between players in one resource and system on one UTC day. */
+/** An offer on the exchange, as seen from the station you are docked at. */
+export interface ExchangeOffer {
+  /** Starts with "colony:" when an NPC colony made it. */
+  id: string;
+  systemId: string;
+  systemName: string;
+  ownerId: string;
+  owner: string;
+  price: number;
+  units: number;
+  /** Credits for each unit, paid by whoever accepts the offer. */
+  delivery: number;
+}
+
+/** The best offers for one good, counting delivery. */
+export interface OfferBook {
+  /** What others want to buy. */
+  buy?: ExchangeOffer[];
+  sell?: ExchangeOffer[];
+}
+
 export interface TradeDay {
   dayMs: number;
   units: number;
@@ -1404,9 +1427,7 @@ export interface MultiplayerSnapshotExt {
   peers: RemotePeerState[];
   sharedStructures: SharedModularStructure[];
   discoveries: Record<string, SystemDiscovery>;
-  marketOrders: MarketOrder[];
   contracts: ContractItem[];
-  marketHistory?: Partial<Record<ResourceId, TradeDay[]>>;
   bpcs: BlueprintCopy[];
   chat: ChatMessage[];
   /** Missing on a server older than blocking and reporting. */
@@ -1502,6 +1523,12 @@ export interface SimStateSnapshot {
   /** Stations speeding up research. */
   labs: number;
   activeMarketPrices: Record<ResourceId, MarketQuote>;
+  /** The exchange, while docked at a market. */
+  offers: Partial<Record<ResourceId, OfferBook>>;
+  /** The player's own offers, in every system. */
+  orders: MarketOrder[];
+  /** What pilots traded with each other over the last days. */
+  tradeHistory: Partial<Record<ResourceId, TradeDay[]>>;
   scanPulse: ScanPulseEffect | null;
   events: TelemetryEvent[];
   milestones: MilestoneItem[];
@@ -1578,6 +1605,7 @@ export type SimCommand =
   | { type: 'DROP_HAUL'; jobId: string }
   | { type: 'TRADER_FUEL' }
   | { type: 'TRADER_REPAIR' }
+  | { type: 'SELL_TO_TRADER'; resourceId: ResourceId; units: number }
   /** The goods are named as well, because the offers change at midnight. */
   | { type: 'TRADER_SWAP'; offer: number; give: ResourceId; get: ResourceId }
   | { type: 'MANUAL_THRUST'; x: number; y: number }

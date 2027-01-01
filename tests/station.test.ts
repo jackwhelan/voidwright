@@ -17,9 +17,9 @@ const ui: StationUi = {
   page: 'market', state: newStationState(), move: newAmountState(), workshop: newWorkshopState(),
   fitting: newFittingState(), haul: newHaulUiState(), mp: createInitialMpUiState(), empire: createInitialEmpireState(snap.currentSystemId),
 };
-const online = { ...snap, multiplayer: { playerId: 'me', callsign: 'Me', peers: [], sharedStructures: [], marketOrders: [], contracts: [], bpcs: [], chat: [] } } as unknown as SimStateSnapshot;
+const online = { ...snap, multiplayer: { playerId: 'me', callsign: 'Me', peers: [], sharedStructures: [], contracts: [], bpcs: [], chat: [] } } as unknown as SimStateSnapshot;
 const bare = { ...core, hasMarket: false, hasShipyard: false, isCore: false };
-const PAGES: StationPage[] = ['market', 'ship', 'workshop', 'contracts', 'orders', 'fitting', 'insurance', 'tuning', 'shipyard'];
+const PAGES: StationPage[] = ['market', 'ship', 'workshop', 'contracts', 'fitting', 'insurance', 'tuning', 'shipyard'];
 const draw = (page: StationPage, of = snap, place = core) => renderStationPageHtml(page, of, place, ui);
 
 describe('the tabs of a station', () => {
@@ -42,14 +42,12 @@ describe('the tabs of a station', () => {
     expect(pageToShow(snap, core, null)).toBe('market');
     expect(pageToShow(snap, bare, null)).toBe('ship');
     expect(pageToShow(snap, { ...bare, deck: true }, 'market')).toBe('deck');
-    expect(pageToShow(snap, core, 'orders')).toBe('market'); // only online
-    expect(pageToShow(online, core, 'orders')).toBe('orders');
     expect(pageToShow(snap, bare, 'insurance')).toBe('ship');
   });
 
   it('leads back from a page to the tab it is behind', () => {
     expect(pageAbove('fitting', core)).toBe('ship');
-    expect(pageAbove('orders', core)).toBe('market');
+    expect(pageAbove('fitting', core)).toBe('ship');
     expect(pageAbove('market', core)).toBeNull();
     expect(pageAbove('deck', { ...bare, deck: true })).toBeNull();
   });

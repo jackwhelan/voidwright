@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -31,6 +32,20 @@ type npcData struct {
 		PaysLeast     float64 `json:"paysLeast"`     // and with the last one of the day
 		SellsAt       float64 `json:"sellsAt"`
 	} `json:"trade"`
+	// Offers are what colonies post on the exchange, each for a day.
+	Offers struct {
+		Slots []struct { // the offers each colony can have
+			Side   string     `json:"side"`
+			What   string     `json:"what"`   // supply, for what its people lack, or one of the lists below
+			Pays   [2]float64 `json:"pays"`   // or asks, as a share of the value
+			Worth  [2]float64 `json:"worth"`  // credits of goods, for each stage of the colony
+			Chance float64    `json:"chance"` // of having one on a day
+		} `json:"slots"`
+		Ore   []ResourceID `json:"ore"`
+		Made  []ResourceID `json:"made"`
+		Alone float64      `json:"alone"` // times the amounts for one pilot, falling to 1
+		Crowd int          `json:"crowd"` // for this many seen in a week
+	} `json:"offers"`
 	Growth struct {
 		Imports      float64 `json:"imports"`      // share of what its people use that pilots have to bring
 		StockDays    float64 `json:"stockDays"`    // most that counts as stored
@@ -80,6 +95,29 @@ func validateNPCs() error {
 	// Whoever buys supplies here must not gain by selling them back.
 	if t := NPCs.Trade; t.CreditsPerDay <= 0 || t.PaysLeast <= 0 || t.PaysMost < t.PaysLeast || t.SellsAt <= t.PaysMost {
 		return fmt.Errorf("NPC colonies need a daily limit, and must sell for more than they pay")
+	}
+	most, least := 0.0, math.Inf(1)
+	for _, s := range NPCs.Offers.Slots {
+		if s.Side == "buy" {
+			most = max(most, s.Pays[1])
+		} else {
+			least = min(least, s.Pays[0])
+		}
+		if s.Pays[0] <= 0 || s.Pays[1] < s.Pays[0] || s.Worth[0] <= 0 || s.Worth[1] < s.Worth[0] || !slices.Contains([]string{"supply", "ore", "made"}, s.What) {
+			return fmt.Errorf("an offer of NPC colonies to %s %s makes no sense", s.Side, s.What)
+		}
+	}
+	// Whoever buys from a colony or the station must not gain by selling to another colony.
+	if least <= most || Rules.Market.MultiplierMin*Rules.Market.ExchangeSells <= most || NPCs.Trade.SellsAt <= most {
+		return fmt.Errorf("NPC colonies must ask more than others pay")
+	}
+	for _, id := range slices.Concat(NPCs.Offers.Ore, NPCs.Offers.Made) {
+		if _, ok := Resources[id]; !ok {
+			return fmt.Errorf("NPC colonies trade unknown goods %q", id)
+		}
+	}
+	if NPCs.Offers.Alone < 1 || NPCs.Offers.Crowd < 2 {
+		return fmt.Errorf("the offers of NPC colonies must shrink as pilots join")
 	}
 	if len(NPCs.TollByHazard) != hazardLevels || len(NPCs.StationDefence) != hazardLevels {
 		return fmt.Errorf("NPC tolls and defences need %d hazard levels", hazardLevels)
