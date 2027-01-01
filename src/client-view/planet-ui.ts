@@ -59,7 +59,7 @@ import { orbitPlanet } from './renderer';
 import type { Art } from './art/art';
 import { modelPicture, monumentPrice, paintModels } from './monument-ui';
 import { MONUMENTS_BY_ID } from '../sim-core/monuments';
-import { btn, caveHtml, crewSiteHtml, hullText, packHtml, tripHtml, type PackDraft } from './crew-ui';
+import { btn, caveHtml, crewSiteHtml, homeButton, hullText, packHtml, tripHtml, type PackDraft } from './crew-ui';
 import { Ground, isUnexplored } from './art/ground';
 import { darkPlots, TOWN_LOOKS, Towns } from './art/town';
 
@@ -155,6 +155,7 @@ export class PlanetScreen {
   private walkAir = -1; // what they had to breathe before the last step underground, or -1 for a drive
   private expected = -1; // the hex the rover was told to go to
   private confirmRecall = false;
+  private confirmDrive = ''; // 'home' or 'drive', once it was asked whether to lose what the rover carries
   private pack: PackDraft | null = null; // while a crew is being packed
   private letGo = -1;
   private lastKey = '';
@@ -258,7 +259,7 @@ export class PlanetScreen {
     if (op && this.colony.open !== op.id) openHolding(this.colony, op.id);
     const key = JSON.stringify([
       colonyKey(snap, this.colony), op?.governor, op?.event?.id, op?.delivery, op?.works, this.picked,
-      view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, op?.hex, op?.tier,
+      view, snap.expedition, snap.crew, this.pack, this.letGo, snap.planetInfo?.[planet.id], this.selected, this.route.length, this.confirmRecall, this.confirmDrive, op?.hex, op?.tier,
       op?.stage, op?.buildings, op?.roads, op?.project, op?.monument, this.placing, this.confirmTake, op?.supplied, op?.short, op?.storage, op?.noParts, Math.floor(op?.neglect ?? 0), Math.floor(op?.population ?? 0), Math.floor(op?.morale ?? 0), this.region, this.moving, this.confirmRemove, this.amount.open, this.amount.action, this.amount.amount === null,
       snap.holdings.noRoom, snap.holdings.lost, snap.relayLinks.length, op && op.hex === undefined && snap.player.credits < this.settleCost(snap, op, view, this.selected),
       snap.warehouses[snap.currentSystemId], snap.player.cargo, snap.npcTradePaid, Math.floor(snap.exchangeAllowance / 100),
@@ -400,6 +401,15 @@ export class PlanetScreen {
     return this.planned.way;
   }
 
+  /** Whether a drive leaves the rover without the power to come home, with finds that it would lose. */
+  private losesHaul(v: SurfaceView, e: Expedition, to: number, cost: number): boolean {
+    if (!Object.values(e.haul).some((n) => n! > 0) || (e.items?.camp ?? 0) > 0) return false; // a camp keeps them safe
+    if (cost > e.power) return true;
+    if (to === e.landing || e.camps?.includes(to)) return false;
+    const back = (from: number) => this.plan(v, from, e.landing)?.cost ?? 0;
+    return cost + back(to) > e.power && back(e.hex) <= e.power; // once it can't get home, there is nothing more to ask
+  }
+
   private act(what: string): void {
     const snap = this.getSnapshot();
     const id = this.planetId!;
@@ -407,6 +417,8 @@ export class PlanetScreen {
     const v = this.view(snap);
     const [act, a, b] = what.split(':');
     if (act !== 'recall') this.confirmRecall = false;
+    const asked = act === this.confirmDrive;
+    this.confirmDrive = '';
     if (act !== 'remove') this.confirmRemove = -1;
     if (act !== 'take-down') this.confirmTake = false;
     if (act !== 'letgo') this.letGo = -1;
@@ -518,7 +530,11 @@ export class PlanetScreen {
       case 'home': {
         const to = act === 'home' ? e?.landing : this.selected;
         const plan = v && e && to !== undefined ? this.plan(v, e.hex, to) : null;
-        if (!plan || !e) break;
+        if (!v || !plan || !e) break;
+        if (!asked && this.losesHaul(v, e, to!, plan.cost)) {
+          this.confirmDrive = act;
+          break;
+        }
         this.route = [...plan.path];
         this.walkAir = -1;
         this.expected = e.hex;
@@ -651,6 +667,7 @@ export class PlanetScreen {
       return;
     }
     this.selected = hex;
+    this.confirmDrive = '';
     this.picked = null;
     if (this.colony.page !== 'main') openHolding(this.colony, this.colony.open);
     this.confirmRemove = -1;
@@ -683,7 +700,7 @@ export class PlanetScreen {
       const others = this.hexHtml(snap, v, op, e);
       if (e.site) return crewSiteHtml(v, e) + (e.under ? caveHtml(e, e.under, false) : tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, false, false));
       if (e.under) return caveHtml(e, e.under, this.route.length > 0) + news;
-      const trip = tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, this.route.length > 0, this.confirmRecall);
+      const trip = tripHtml(v, e, this.plan(v, e.hex, e.landing)?.cost ?? 0, this.route.length > 0, this.confirmRecall, this.confirmDrive === 'home');
       return (this.selected >= 0 ? others + trip : trip + others) + news;
     }
     if (this.pack && snap.crew) {
@@ -1068,7 +1085,7 @@ export class PlanetScreen {
     const back = this.plan(v, e.hex, e.landing)?.cost ?? 0;
     const bar = `<div class="vw-bar-track"><div class="vw-bar-fill ${back > e.power ? 'fill-red' : 'fill-teal'}" style="width:${(100 * e.power) / e.maxPower}%"></div></div>`;
     const main = this.route.length ? big('stop', 'Stop') : e.site ? '' : e.hex === e.landing ? big('end', 'Bring the rover aboard')
-      : `${big('home', 'Drive back')}${big('recall', this.confirmRecall ? 'Lose what it carries?' : 'Emergency recall', this.confirmRecall ? 'danger' : 'ghost')}`;
+      : `${homeButton(this.confirmDrive === 'home')}${big('recall', this.confirmRecall ? 'Lose what it carries?' : 'Emergency recall', this.confirmRecall ? 'danger' : 'ghost')}`;
     const status = `<div class="vw-card co-trip"><div class="vw-card-head"><div class="vw-card-title">Rover</div>${hullText(e)}</div>
       ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}
       ${bar}<p class="co-note ${back > e.power ? 'text-danger' : ''}">Power ${e.power} of ${e.maxPower}. The way back takes ${back}.</p>
@@ -1143,7 +1160,7 @@ export class PlanetScreen {
         const sure = there.path.every((h) => bitsAt(v, h) & KNOW_TERRAIN) ? '' : 'about ';
         const safe = there.cost + back <= e.power;
         body = `<div class="vw-mono-dim ${safe ? '' : 'text-danger'}">Drive there: ${sure}${there.cost} power, then ${back} to get back${safe ? '' : '. You would not make it home.'}</div>
-          ${big('drive', 'Drive here', safe ? 'primary' : 'danger')}`;
+          ${this.confirmDrive === 'drive' ? '<p class="co-note text-danger">What the rover carries would be lost.</p>' : ''}${big('drive', this.confirmDrive === 'drive' ? 'Drive here anyway' : 'Drive here', safe ? 'primary' : 'danger')}`;
       }
     } else {
       const canLand = 'rough' in t ? t.rough === 'L' : v.tiles[hex] === 'L';

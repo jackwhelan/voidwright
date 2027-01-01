@@ -1615,7 +1615,9 @@ export class VoidwrightApp {
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
     } else if (p.noticeIn > 0) {
       danger = true;
-      text = `A Hive carrier arrives in ${Math.ceil(p.noticeIn)} s. Dock, jump or get ready.`;
+      // From a small ship only a jump helps: the carrier comes for the big one.
+      const big = HULLS[p.hullId]?.pilots >= ENCOUNTERS.notice.pilots ? undefined : p.ships.find((s) => HULLS[s.chassis]?.pilots >= ENCOUNTERS.notice.pilots && s.place?.systemId === snap.currentSystemId && !s.place.stationId);
+      text = `A Hive carrier arrives in ${Math.ceil(p.noticeIn)} s${big ? ` for your ${HULLS[big.chassis].name}. Board it, or jump away.` : '. Dock, jump or get ready.'}`;
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
@@ -2324,7 +2326,9 @@ export class VoidwrightApp {
     const place = placeText(snap, isMp ? { combat: this.combatSecondsLeft(), connected: this.transport.connectionState === 'connected' } : null);
     const badge = document.getElementById('hud-security-badge');
     if (badge) {
-      badge.textContent = place.text;
+      // A narrow phone leaves out the zone, which the map shows too, but never the hazard.
+      const [, zone = '', rest = place.text] = /^(.+, )(hazard .+)$/.exec(place.text) ?? [];
+      if (badge.textContent !== place.text) badge.innerHTML = `${zone && `<span class="vw-zone">${escapeHtml(zone)}</span>`}${escapeHtml(rest)}`;
       badge.className = `vw-badge ${{ good: 'badge-safe', warn: 'badge-warn', bad: 'badge-danger' }[place.tone]}`;
     }
     const mobileStats = document.getElementById('mobile-header-stats');

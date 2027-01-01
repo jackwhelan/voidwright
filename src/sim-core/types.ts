@@ -1645,6 +1645,8 @@ export interface SimStateSnapshot {
   repairedRelays: string[];
   /** The kind of ship this player is a guest aboard, also while its captain is offline, or empty. */
   hostHull: HullId | '';
+  /** Everyone aboard the ship this player flies, also those who are offline. */
+  guestsAboard: { playerId: string; callsign: string; online: boolean }[];
   /** Every pilot's. A server from before there were any sends none. */
   monuments?: MonumentView[];
   /** Where colonies run by NPCs stand. Older servers don't tell. */
@@ -1700,6 +1702,7 @@ export type SimCommand =
   /** Whether anyone may dock with your ship, or only those invited. */
   | { type: 'OPEN_DOCKS'; open: boolean }
   | { type: 'INVITE_ABOARD'; playerId: string; invite: boolean }
+  | { type: 'SEND_OFF'; playerId: string }
   /** Fills your tank from that of the ship you are aboard. */
   | { type: 'FUEL_ABOARD' }
   | { type: 'SCAN_DEEP_SPACE' }

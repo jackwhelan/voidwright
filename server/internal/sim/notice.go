@@ -10,7 +10,7 @@ import (
 )
 
 // The Hive notices ships as big as its own. The longer a capital ship flies outside the Core, the more it knows, until
-// a carrier comes for it. Docking and jumping on make it lose track.
+// a carrier comes for it. Docking and jumping on make it lose track. Leaving the ship in space for a small one does not.
 
 const noticeSalt int32 = 20903
 
@@ -19,8 +19,9 @@ func (w *World) stepNoticeLocked(ps *PlayerSession, dt float64) {
 	p, r := &ps.Player, catalog.Encounters.Notice
 	big := catalog.Hulls[p.HullID].Pilots >= r.Pilots
 	flying := big && p.DockedStationID == nil && p.JumpTransit == nil
+	left := leftInSpace(ps)
 	if p.NoticeIn > 0 {
-		if !flying {
+		if !flying && left == nil {
 			p.Notice, p.NoticeIn = 0, 0
 			w.pushEvent(ps, "success", "The Hive lost your trail.")
 		} else if p.NoticeIn -= dt; p.NoticeIn <= 0 {
@@ -31,6 +32,8 @@ func (w *World) stepNoticeLocked(ps *PlayerSession, dt float64) {
 	}
 	star := w.stars[ps.CurrentSystemID]
 	switch {
+	case left != nil:
+		// It learns nothing new, and forgets nothing.
 	case !flying:
 		if p.JumpTransit == nil {
 			p.Notice = math.Max(0, p.Notice-dt/r.EmptySec)
@@ -42,6 +45,22 @@ func (w *World) stepNoticeLocked(ps *PlayerSession, dt float64) {
 			w.warnOfHunterLocked(ps)
 		}
 	}
+}
+
+// leftInSpace is the big ship that a pilot has left in open space in the system they are in, or nil. What they fly or where
+// they dock meanwhile does not hide it.
+func leftInSpace(ps *PlayerSession) *catalog.Ship {
+	p := &ps.Player
+	if catalog.Hulls[p.HullID].Pilots >= catalog.Encounters.Notice.Pilots || p.JumpTransit != nil {
+		return nil
+	}
+	for i := range p.Ships {
+		s := &p.Ships[i]
+		if catalog.Hulls[s.Chassis].Pilots >= catalog.Encounters.Notice.Pilots && !s.Crippled && s.Place != nil && s.Place.SystemID == ps.CurrentSystemID && s.Place.StationID == "" {
+			return s
+		}
+	}
+	return nil
 }
 
 func (w *World) warnOfHunterLocked(ps *PlayerSession) {
@@ -61,14 +80,24 @@ func (w *World) sendHunterLocked(ps *PlayerSession) {
 	r, p := catalog.Encounters.Notice, &ps.Player
 	inst := w.ensureSystem(ps.CurrentSystemID)
 	here := w.pilotsAtLocked(ps.CurrentSystemID)
-	strength := math.Min(strengthOfAll(here), float64(catalog.Encounters.Nest.MaxPilots))
+	strength, x, y := strengthOfAll(here), p.X, p.Y
+	if s := leftInSpace(ps); s != nil { // it comes for the big ship, and is as strong as if its captain were at the helm
+		x, y = s.Place.X, s.Place.Y
+		strength += catalog.Hulls[s.Chassis].Pilots
+		if slices.Contains(here, ps) {
+			strength -= strengthOf(ps)
+		} else {
+			here = append(here, ps)
+		}
+	}
+	strength = math.Min(strength, float64(catalog.Encounters.Nest.MaxPilots))
 	group := append([]string{catalog.Encounters.Nest.Boss}, r.Drones...)
 	for i := range int((strength - r.Pilots) * 1.5) {
 		group = append(group, r.Extra[i%len(r.Extra)])
 	}
 	rng := prng.NewSeededRng(prng.HashCoords(inst.State.Star.Seed, int32(w.simTime), 0, noticeSalt))
 	from := rng.Range(0, math.Pi*2)
-	for i, dr := range w.addVisitorsLocked(inst, rng, group, p.X+math.Cos(from)*r.Distance, p.Y+math.Sin(from)*r.Distance, p.X, p.Y, "") {
+	for i, dr := range w.addVisitorsLocked(inst, rng, group, x+math.Cos(from)*r.Distance, y+math.Sin(from)*r.Distance, x, y, "") {
 		dr.AlertLeft, dr.AlertedBy = catalog.Encounters.Ambush.AlertSec, ps.ID
 		if i == 0 {
 			dr.Name = catalog.DroneTypes[dr.Variant].Name

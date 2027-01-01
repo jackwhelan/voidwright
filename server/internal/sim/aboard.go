@@ -58,6 +58,45 @@ func (w *World) guestsLocked(captain *PlayerSession) int {
 	return n
 }
 
+// guestsAboardLocked lists everyone aboard a pilot's ship, also those who are offline.
+func (w *World) guestsAboardLocked(captain *PlayerSession) []catalog.GuestAboard {
+	out := []catalog.GuestAboard{}
+	if catalog.Hulls[captain.Player.HullID].Docks == 0 {
+		return out
+	}
+	for _, ps := range w.players {
+		if at := ps.Player.DockedStationID; at != nil && *at == aboardPrefix+captain.ID {
+			out = append(out, catalog.GuestAboard{PlayerID: ps.ID, Callsign: ps.Callsign, Online: ps.Online})
+		}
+	}
+	slices.SortFunc(out, func(a, b catalog.GuestAboard) int { return strings.Compare(a.PlayerID, b.PlayerID) })
+	return out
+}
+
+// sendOffLocked launches a guest from a captain's ship, where that does not harm them.
+func (w *World) sendOffLocked(captain *PlayerSession, id string) *CmdError {
+	guest := w.players[id]
+	if guest == nil || !isAboard(&guest.Player) || w.captainLocked(*guest.Player.DockedStationID) != captain {
+		return &CmdError{Code: "INVALID_INPUT", Message: "That pilot is not aboard."}
+	}
+	star := w.stars[captain.CurrentSystemID]
+	switch {
+	case captain.Player.JumpTransit != nil || guest.Player.JumpTransit != nil:
+		return &CmdError{Code: "IN_TRANSIT", Message: "Wait until the jump is over."}
+	case captain.inCombat():
+		return &CmdError{Code: "IN_COMBAT", Message: "Not in a fight."}
+	case star.HazardLevel > w.computeStats(guest).HazardRating:
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("%s's ship can't survive in this system. Take them somewhere safer first.", guest.Callsign)}
+	}
+	p, name := &guest.Player, catalog.Hulls[captain.Player.HullID].Name
+	p.DockedStationID, p.VX, p.VY = nil, 0, 0
+	captain.Player.Invited = slices.DeleteFunc(slices.Clone(captain.Player.Invited), func(x string) bool { return x == id })
+	w.pushEvent(guest, "warn", fmt.Sprintf("%s sent you off their %s. You are in %s.", captain.Callsign, name, star.Name))
+	w.pushEvent(captain, "info", fmt.Sprintf("%s is no longer aboard.", guest.Callsign))
+	w.savePlayerLocked(context.Background(), guest)
+	return nil
+}
+
 // welcomeLocked refuses a pilot who may not dock with a captain's ship, or for whom there is no room.
 func (w *World) welcomeLocked(ps, captain *PlayerSession) *CmdError {
 	h := catalog.Hulls[captain.Player.HullID]
@@ -258,7 +297,7 @@ func (w *World) factoryAtLocked(place string) (sysID string, there bool) {
 // dispatchAboardLocked handles what captains and their guests ask for, and reports whether head was one of those commands.
 func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.RawMessage) (bool, *CmdError) {
 	switch head {
-	case "OPEN_DOCKS", "INVITE_ABOARD", "FUEL_ABOARD":
+	case "OPEN_DOCKS", "INVITE_ABOARD", "SEND_OFF", "FUEL_ABOARD":
 	default:
 		return false, nil
 	}
@@ -274,6 +313,8 @@ func (w *World) dispatchAboardLocked(ps *PlayerSession, head string, raw json.Ra
 	switch head {
 	case "OPEN_DOCKS":
 		p.OpenDocks = c.Open
+	case "SEND_OFF":
+		return true, w.sendOffLocked(ps, c.PlayerID)
 	case "INVITE_ABOARD":
 		p.Invited = slices.DeleteFunc(slices.Clone(p.Invited), func(id string) bool { return id == c.PlayerID || w.players[id] == nil })
 		if !c.Invite {

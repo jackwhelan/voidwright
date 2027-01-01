@@ -132,6 +132,7 @@ export function newGameSnapshot(worldSeed: number): SimStateSnapshot {
     landmark: null,
     repairedRelays: [],
     hostHull: '',
+    guestsAboard: [],
     board: { endsAtMs: 0, jobs: [] },
     readings: [],
   };

@@ -55,7 +55,7 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		goods = ps.Warehouses[ps.CurrentSystemID]
 	}
 	if catalog.Resources[resID].Made() {
-		return &CmdError{Code: "INVALID_INPUT", Message: "The exchange does not buy things you make. Sell them to other pilots."}
+		return &CmdError{Code: "INVALID_INPUT", Message: "The exchange does not buy things you make." + w.onServer(" Sell them to other pilots.")}
 	}
 	keys := catalog.TradedOrder
 	if resID != "" {

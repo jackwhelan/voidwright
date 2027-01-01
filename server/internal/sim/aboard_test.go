@@ -328,3 +328,31 @@ func TestACruiserIsNotLockedInAStationThatCloses(t *testing.T) {
 		t.Errorf("in a %s, docked at %v", p.HullID, p.DockedStationID)
 	}
 }
+
+func TestCaptainSendsGuestsOff(t *testing.T) {
+	w, captain, friend := aCaravan(t)
+	dockAboard(t, w, captain, friend)
+	friend.Online = false
+	_ = w.WithSnapshot(captain.ID, true, func(s *catalog.SimStateSnapshot) {
+		if len(s.GuestsAboard) != 1 || s.GuestsAboard[0] != (catalog.GuestAboard{PlayerID: "friend", Callsign: "Friend"}) {
+			t.Errorf("the captain sees %+v aboard", s.GuestsAboard)
+		}
+	})
+	off := `{"type":"SEND_OFF","playerId":"friend"}`
+	if err := w.Dispatch("friend", []byte(off)); err == nil {
+		t.Error("a guest sent themselves off")
+	}
+	here := w.stars[captain.CurrentSystemID]
+	deadly := here
+	deadly.HazardLevel = 5
+	w.stars[here.ID] = deadly
+	if err := w.Dispatch(captain.ID, []byte(off)); err == nil || !isAboard(&friend.Player) {
+		t.Error("sent off where their ship can't survive")
+	}
+	here.HazardLevel = 0
+	w.stars[here.ID] = here
+	do(t, w, captain.ID, off)
+	if isAboard(&friend.Player) || friend.CurrentSystemID != here.ID || len(captain.Player.Invited) != 0 || w.guestsLocked(captain) != 0 {
+		t.Errorf("still aboard %v, invited %v", friend.Player.DockedStationID, captain.Player.Invited)
+	}
+}

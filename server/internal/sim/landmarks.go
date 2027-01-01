@@ -264,7 +264,7 @@ func (w *World) traderBuysLocked(ps *PlayerSession, rid catalog.ResourceID, unit
 		if left < each {
 			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "The trader has spent all they had for today."}
 		}
-		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "You have sold all you can to the game for now. Sell to other pilots, or come back later."}
+		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "You have sold all you can to the game for now." + w.onServer(" Sell to other pilots, or come back later.", " Come back later.")}
 	}
 	paid := int64(float64(sold)*each + 1e-9)
 	takeGoods(ps.Player.Cargo, rid, sold)

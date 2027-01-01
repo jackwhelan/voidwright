@@ -22,7 +22,7 @@ export function topStatsHtml(snap: SimStateSnapshot): string {
   const low = fuel < maxFuel * 0.25;
   const full = snap.cargoUsed >= cargoCapacity - 0.5;
   return `
-    <span class="vw-stat-cr" id="mob-credits" aria-label="Credits"><b>${shortCredits(snap.player.credits)}</b> cr</span>
+    <span class="vw-stat-cr" id="mob-credits" aria-label="Credits"><b>${shortCredits(snap.player.credits)}</b><span> cr</span></span>
     <span class="vw-stat ${low ? 'is-low' : ''}" id="mob-fuel" role="img" aria-label="Fuel ${fuel} of ${maxFuel}"><span>${icon('ui_fuel')}<b>${fuel}</b></span>${meterHtml(fuel, maxFuel, low ? 'bad' : '')}</span>
     <span class="vw-stat ${full ? 'is-full' : ''}" id="mob-cargo" role="img" aria-label="Hold ${used} of ${cargoCapacity}"><span>${icon('ui_hold')}<b>${cargoCapacity < 1000 ? `${used}/${cargoCapacity}` : used}</b></span>${meterHtml(used, cargoCapacity, full ? 'warn' : '')}</span>`;
 }
