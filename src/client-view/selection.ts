@@ -268,6 +268,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
     const est = estimateMiningFromSnapshot(snap, ast.id);
     const full = !est || est.unitsToFillCargo <= 0;
     const heavy = isHeavy(p.hullId);
+    const mining = p.order.type === 'MINE' && p.order.targetId === tid;
     const fill = full ? 'Your hold is full' : formatEta(est.secondsToFull / snap.timeScale);
     return {
       id: tid,
@@ -286,7 +287,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       warnings: [],
       actions: [
         // A full hold does not stop the order, as some of it may be used up on the way.
-        { id: 'mine', label: 'Mine', enabled: !heavy, reason: heavy ? 'This ship is too big to mine.' : undefined, place: 'main', follow: true, intent: command({ type: 'MINE', targetId: tid }) },
+        { id: 'mine', label: mining ? 'Mining now' : 'Mine', enabled: !heavy && !mining, reason: heavy ? 'This ship is too big to mine.' : undefined, place: 'main', follow: true, intent: command({ type: 'MINE', targetId: tid }) },
         orbit(Math.round(ast.radius + 36)),
       ],
     };
