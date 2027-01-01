@@ -247,6 +247,15 @@ About 130 colonies are run by the game, not by a player. Look for a name above a
 - Together they pay you up to **2,500 cr a day**. The day starts at midnight UTC.
 - It also counts towards [what the exchange pays you](trading.md), so they pay nothing while that is used up.
 
+**They build something new each week.** A school, a water works, new docks: whatever it is, they ask for two kinds of building goods, such as Ferrite Plate and Circuitry. **Trade with** shows what is still missing and how long it is wanted.
+
+- They pay **120% of the value**, and the price doesn't fall as you deliver more. It comes out of the same 2,500 cr a day.
+- All pilots fill the same list. What you bring also counts towards your name as a founder.
+- Once the list is full, the colony is **3 supplied days** closer to its next stage.
+- Bigger colonies ask for more: about 1,400 cr of goods for a Settlement, and three times that for a City.
+
+**They are on your map.** A small grey house marks each system you have visited that has one. Select the system to read its name and what it wants this week.
+
 **They trade on the exchange.** They also [buy and sell there](trading.md#what-colonies-trade), at any market, with delivery. That has nothing to do with the 2,500 cr a day.
 
 **They pay for transport.** Stations have [jobs](hauling.md) to bring goods from one colony to another. The pay comes out of the same 2,500 cr.
@@ -354,6 +363,17 @@ New colonies start with one Life Support, which lasts a Camp about 100 hours or 
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
 - **Collect ore** leaves about 50 hours of supplies behind, and all Maintenance Parts.
 - Nothing is used while the colony is paused.
+
+#### Extras
+
+From Town up, people enjoy a little more than they need. **Nothing goes wrong without extras:** nobody leaves, morale stays as it is, and no stage asks for them.
+
+| Extra | From | While there is some | A full colony uses |
+|---|---|---|---|
+| **Medicine** | Town | Mines and Labs make 15% more | 1 a day in a Town, 3 in a City |
+| **Luxuries** | City | People pay 20% more in wages | 2 or 3 a day |
+
+You [make them](crafting.md#supplies-for-colonies) from the Biosamples that [crews](crew.md) bring home. Unload them like supplies, or let **Send mine** bring them from your warehouses. **Buy the rest** never buys them. **Supplies and deliveries** on the colony's page lists them below the supplies.
 
 #### Deliveries
 

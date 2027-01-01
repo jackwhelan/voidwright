@@ -10,6 +10,10 @@
     {"id": "food", "stage": 1, "hoursPer100": 12, "without": 100},
     {"id": "consumer_goods", "stage": 2, "hoursPer100": 120, "without": 500}
   ],
+  "comforts": [
+    {"id": "medicine", "stage": 2, "hoursPer100": 400, "work": 0.15},
+    {"id": "luxuries", "stage": 3, "hoursPer100": 500, "wages": 0.2}
+  ],
   "care": {
     "part": "maintenance_parts", "levelsPerPart": 40, "stockDays": 14, "warnDays": 5, "firstDays": 30, "firstLeast": 5,
     "fallPerDay": 2, "risePerDay": 10, "leaderDays": 14, "safeDays": 14, "backAt": 10,

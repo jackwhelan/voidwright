@@ -122,6 +122,14 @@ export const needsHardening = (planet: { gravity?: number; world?: string } | un
 export const needs = (op: OutpostState) =>
   data.needs.filter((n) => n.stage <= (op.stage ?? 0)).map((n) => ({ id: n.id as ResourceId, perHour: op.population / 100 / n.hoursPer100, met: op.supplied?.[n.id as ResourceId] !== undefined }));
 
+/** The extras that people can enjoy by now. Going without one has no bad effects. */
+export const comforts = (op: OutpostState) =>
+  (data.comforts as { id: string; stage: number; hoursPer100: number; work?: number; wages?: number }[]).filter((c) => c.stage <= (op.stage ?? 0))
+    .map((c) => ({ id: c.id as ResourceId, perHour: op.population / 100 / c.hoursPer100, met: op.supplied?.[c.id as ResourceId] !== undefined, work: c.work ?? 0, wages: c.wages ?? 0 }));
+
+/** How much more mines and labs make, or people earn, with the extras that a colony has. */
+export const comfort = (op: OutpostState, what: 'work' | 'wages'): number => 1 + comforts(op).reduce((sum, c) => sum + (c.met ? c[what] : 0), 0);
+
 /** What going without a supply does to a colony. */
 export function shortText(op: OutpostState, id: ResourceId): string {
   const { without } = data.needs.find((n) => n.id === id)!;
@@ -194,6 +202,7 @@ export const collapses = (op: OutpostState, joined: boolean): boolean =>
 /** What NPC colonies buy and sell supplies for. */
 export const NPC_TRADE = npcs.trade;
 export const NPC_GROWTH = npcs.growth;
+export const NPC_WORKS = npcs.works;
 
 export const colonySells = (value: number): number => Math.ceil(value * NPC_TRADE.sellsAt);
 

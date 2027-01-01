@@ -1326,5 +1326,33 @@
     "buyable": false,
     "keep": true,
     "mineableIn": []
+  },
+  {
+    "id": "medicine",
+    "group": "supply",
+    "name": "Medicine",
+    "shortName": "MED",
+    "volumePerUnit": 1,
+    "basePrice": 280,
+    "color": "#9be3c0",
+    "tier": 2,
+    "description": "Keeps a Town on its feet, so its Mines and Labs work better.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
+  },
+  {
+    "id": "luxuries",
+    "group": "supply",
+    "name": "Luxuries",
+    "shortName": "LUX",
+    "volumePerUnit": 1,
+    "basePrice": 331,
+    "color": "#e0b46c",
+    "tier": 2,
+    "description": "Perfume, silk, strange fruit: what people in a City spend their wages on.",
+    "buyable": false,
+    "keep": true,
+    "mineableIn": []
   }
 ]

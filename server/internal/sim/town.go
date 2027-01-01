@@ -69,19 +69,7 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 			if use == 0 {
 				short = 0 // the farms feed everyone
 			}
-			got := min(short, op.Storage[n.ID])
-			if op.Storage[n.ID] -= got; op.Storage[n.ID] <= 0 {
-				delete(op.Storage, n.ID)
-			}
-			if store := ps.Warehouses[op.SystemID]; got < short && store[n.ID] > 0 {
-				more := min(short-got, store[n.ID])
-				if store[n.ID] -= more; store[n.ID] <= 0 {
-					delete(store, n.ID)
-				}
-				got += more
-				// What a colony stores is not in its owner's account until they collect it.
-				w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "npc:treasury", string(n.ID), int64(more)))
-			}
+			got := w.useStoredLocked(ps, op, n.ID, short)
 			if got < short {
 				if met {
 					delete(op.Supplied, n.ID)
@@ -112,10 +100,44 @@ func (w *World) stepSuppliesLocked(ps *PlayerSession, op *catalog.OutpostState, 
 			w.warnLowLocked(ps, op, n.ID, (left+float64(op.Storage[n.ID]+ps.Warehouses[op.SystemID][n.ID]))/use*hours)
 		}
 	}
+	for _, c := range planet.Comforts(op) {
+		left, has := op.Supplied[c.ID]
+		if left -= planet.ComfortPerHour(op, c) * hours; has && left >= 0 {
+			op.Supplied[c.ID] = left
+			continue
+		}
+		short := max(1, int(math.Ceil(-left)))
+		if got := w.useStoredLocked(ps, op, c.ID, short); got == short {
+			if op.Supplied == nil {
+				op.Supplied = make(map[catalog.ResourceID]float64)
+			}
+			op.Supplied[c.ID] = left + float64(got)
+		} else if has {
+			delete(op.Supplied, c.ID)
+		}
+	}
 	// What people leave is stored, but never so much that there is no room for ore.
 	if most := op.StorageCapacity * catalog.Town.FoodShare; op.Works.Food > 0 && float64(op.Storage[catalog.ResourceFood])*catalog.Resources[catalog.ResourceFood].VolumePerUnit < most {
 		stepOutpostExtraction(op, catalog.ResourceFood, &op.FoodAccum, grown)
 	}
+}
+
+// useStoredLocked takes up to units of a supply from what the colony stores, then from its owner's warehouse there.
+func (w *World) useStoredLocked(ps *PlayerSession, op *catalog.OutpostState, rid catalog.ResourceID, units int) int {
+	got := min(units, op.Storage[rid])
+	if op.Storage[rid] -= got; op.Storage[rid] <= 0 {
+		delete(op.Storage, rid)
+	}
+	if store := ps.Warehouses[op.SystemID]; got < units && store[rid] > 0 {
+		more := min(units-got, store[rid])
+		if store[rid] -= more; store[rid] <= 0 {
+			delete(store, rid)
+		}
+		got += more
+		// What a colony stores is not in its owner's account until they collect it.
+		w.recordLedger(context.Background(), "colony_supplies", moveEntries("player:"+ps.ID, "npc:treasury", string(rid), int64(more)))
+	}
+	return got
 }
 
 // warnLowLocked tells the owner once that a supply is about to run out.

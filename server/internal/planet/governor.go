@@ -37,9 +37,11 @@ func MarginMult(op *catalog.OutpostState) float64 { return 1 + float64(op.Margin
 func WorkMult(op *catalog.OutpostState) float64 { return MarginMult(op) * Care(op).Output }
 
 // DigMult is the same for ore and data, which raid damage slows too. Of damage and neglect only the worse
-// counts. Food never suffers from a raid.
+// counts. Food never suffers from a raid, and gains nothing from medicine: running out of an extra must not
+// leave people hungry.
 func DigMult(op *catalog.OutpostState) float64 {
-	return MarginMult(op) * math.Min(Care(op).Output, op.Raided.Work())
+	work, _ := Comfort(op)
+	return MarginMult(op) * work * math.Min(Care(op).Output, op.Raided.Work())
 }
 
 // Unrest is when nobody works in the mines and Labs, because a demanding governor was left alone.
@@ -96,7 +98,10 @@ func StepGovernor(op *catalog.OutpostState, p *Profile, days float64) string {
 func goingOn(op *catalog.OutpostState, when string) bool {
 	switch when {
 	case "short":
-		return len(op.Supplied) < len(Needs(op))
+		return slices.ContainsFunc(Needs(op), func(n catalog.NeedDef) bool {
+			_, met := op.Supplied[n.ID]
+			return !met
+		})
 	case "unhappy":
 		return op.Morale < 50
 	case "crowded":

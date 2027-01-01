@@ -5,6 +5,8 @@ import {
   collapses,
   condition,
   deliveryPlan,
+  comfort,
+  comforts,
   freightShare,
   getDeliveryCost,
   getStageCost,
@@ -573,6 +575,18 @@ function partsLine(snap: SimStateSnapshot, op: OutpostState, amount: AmountState
   return supplyLine(RESOURCES[PART].name, `${storedAt(snap, op, PART)} stored${op.noParts ? '' : `, for about ${daysText(days)}`}. It uses about ${use}.`, op.noParts ? 'bad' : days < CARE.warnDays ? 'warn' : 'good', unloadParts(snap, op, PART, amount));
 }
 
+/** Extras that are nice to have, from a Town up. */
+function comfortsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
+  const all = comforts(op);
+  if (!all.length) return '';
+  const lines = all.map((c) => {
+    const does = c.work ? `Mines and Labs make ${Math.round(c.work * 100)}% more` : `People earn you ${Math.round(c.wages * 100)}% more`;
+    const stored = storedAt(snap, op, c.id);
+    return supplyLine(RESOURCES[c.id].name, c.met ? `${does}. ${stored ? `${stored.toLocaleString()} stored, for ${hoursText(stored / c.perHour)}.` : 'The last of it is in use.'}` : `${does} while there is some. They would use about ${Number((c.perHour * 24).toFixed(1))} a day.`, c.met ? 'good' : '', unloadParts(snap, op, c.id, st.amount));
+  }).join('');
+  return `<h3 class="vw-sub-head">Extras</h3>${note('Nice to have. Nothing goes wrong without them.')}<div class="co-lines" data-testid="colony-extras">${lines}</div>`;
+}
+
 function suppliesHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
   const id = escapeHtml(op.id);
   const ly = distanceOf(snap, op);
@@ -588,7 +602,7 @@ function suppliesHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
       ${plan.buy ? `<button type="button" class="co-toggle" data-emp-delivery="${id}" data-what="keep"><span><strong>Keep at least ${cr(plan.keep)}</strong><small>Buying stops below this. Tap to change it.</small></span>${icon('ui_repair')}</button>` : ''}
       ${!plan.own && !plan.buy ? note('Nothing is sent. Bring supplies yourself.', 'amber') : ''}`
     : note('No relays join this colony to Cradle Prime, so nothing can be sent. Bring supplies in your hold.', 'amber');
-  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div><h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>`;
+  return `<div class="co-lines" data-testid="colony-supplies">${lines}${partsLine(snap, op, st.amount)}</div>${comfortsHtml(snap, op, st)}<h3 class="vw-sub-head">Deliveries</h3><div class="co-lines">${deliveries}</div>`;
 }
 
 function repairsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
@@ -661,7 +675,7 @@ export function wagesOf(snap: SimStateSnapshot, op: OutpostState): number {
   const p = profileOf(snap, op);
   if (!p || !op.works) return 0;
   const costs = op.works.levels * TOWN.upkeepPerLevel + (op.governor ? GOVERNORS.payPerHour : 0);
-  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * (p.effects.wages / 100) * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
+  return Math.max(0, (op.population / 100) * TOWN.wagePer100 * (p.effects.wages / 100) * comfort(op, 'wages') * moraleMult(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).wages - costs);
 }
 
 function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState): string {
