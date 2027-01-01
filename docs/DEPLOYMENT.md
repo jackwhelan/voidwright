@@ -326,7 +326,14 @@ Removing or renaming something also closes the reports about it. Reports keep a 
 
 Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
 
-Anything sexual about children must be reported to the National Crime Agency. This is [UK law since 7 April 2026](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/online-safety-industry-bulletins/online-safety-industry-bulletin-march-2026), for small services too. Register on its Child Sexual Exploitation and Abuse Industry Reporting Portal before strangers join. Keep what you reported [for a year and its reference number for five](https://lex-form.com/blog/uk-online-safety-act-csea-reporting-duty-april-2026.html), somewhere safe, because the game deletes its own copy after 30 days. If a child is in danger now, call 999.
+The game is run from Ireland, so the police to tell are the **Gardaí**:
+
+- **If someone is in danger now,** call 999 or 112.
+- **A threat to someone's life or safety** must be reported [as soon as possible](https://cnam.ie/?p=334) under the EU's Digital Services Act.
+- **Information about a crime against a child** must go to the Gardaí [as soon as you can](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html). Not telling them can itself be a crime. Child abuse material can also be reported at [hotline.ie](https://hotline.ie/report).
+- **Child abuse content with a link to the UK**, such as where it was sent from, must also go to the UK's National Crime Agency if the game is [open to people there](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply). You register on its reporting portal before your first report, not before launch.
+
+Keep what you reported somewhere safe, because the game deletes its own copy after 30 days.
 
 A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
 
