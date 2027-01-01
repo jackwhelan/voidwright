@@ -53,6 +53,16 @@ describe('the next step', () => {
     expect(oreValue(game({ cargo: { data_industrial: 40, relic: 2, packed_drive_t2: 1 } }))).toBe(0);
   });
 
+  it('says what an uninsured ship stands to lose across the gulf', () => {
+    const near = start.knownStars.filter((x) => x.security === 'FRONTIER' && x.hazardLevel === 1);
+    const parts = { mounts: ['mining_t2', ''], core: { drive: 'drive_t2', shield: 'shield_t2', scanner: 'scanner_t2' }, bays: ['tank_t2', ''] };
+    const s = (insuranceTier: PlayerState['insuranceTier']) =>
+      game({ ships: [{ ...start.player.ships[0], ...parts }], insuranceTier }, { ...mined, stats: { ...start.stats, hazardRating: 1 }, chartedSystemIds: new Set(['core-0', ...near.map((x) => x.id)]) }, ['m1', 'm3']);
+    expect(next(s('none'))).toMatchObject({ id: 'cross' });
+    expect(next(s('none')).text).toContain('gone with all its parts');
+    expect(next(s('near_gulf')).text).toContain('what it carries stays behind');
+  });
+
   it('warns of an empty tank only where that is a problem', () => {
     const low = game({ fuel: 1 }, at('core-1'));
     expect(next(low)).toMatchObject({ id: 'fuel', urgent: true });

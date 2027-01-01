@@ -5,7 +5,7 @@ import { priceSale } from '../sim-core/exchange';
 import { starById } from '../sim-core/galaxy';
 import { ownMonuments } from '../sim-core/monuments';
 import { FLEET_SHIP_DEFS, getOutpostDeployCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { scanRangeHere } from '../sim-core/queries';
+import { getInsuranceWarning, scanRangeHere } from '../sim-core/queries';
 import { exchangeBuys } from '../sim-core/rules';
 import { isHeavy } from '../sim-core/ships';
 import type { HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
@@ -278,7 +278,9 @@ function cross(v: View): Step {
   const unsafe = s.stats.hazardRating < 1;
   const text = unsafe
     ? 'The ship you fly lasts about 14 seconds out there. Fit the tier II shield first.'
-    : `Fill the tank and empty the hold first. If you lose your ship out there, what it carries stays behind.`;
+    : star && getInsuranceWarning(s, star)
+      ? 'Fill the tank, empty the hold and insure your ship first. Without insurance, a ship that is lost out there is gone with all its parts.'
+      : 'Fill the tank and empty the hold first. If you lose your ship out there, what it carries stays behind.';
   if (unsafe) return { text, ...toStation(v, 'fitting', 'Open ship parts', true) };
   return star ? { text: `${star.name} is ${Math.round(dist(star, s.activeSystem.star))} light years away. ${text}`, ...toSystem(star) } : { text };
 }
