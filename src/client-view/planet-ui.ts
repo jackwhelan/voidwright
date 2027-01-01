@@ -227,6 +227,18 @@ export class PlanetScreen {
     this.dispatch({ type: 'VIEW_PLANET', planetId: null });
   }
 
+  /** One step back: from packing for a trip, a picked hex or a page of the colony to the planet. False if that is where the player is. */
+  back(): boolean {
+    const rover = this.rover(this.getSnapshot());
+    if (!this.isOpen || rover?.vault || rover?.under) return false;
+    if (this.pack) this.pack = null;
+    else if (this.selected >= 0 || this.placing) this.act('unpick');
+    else if (this.colony.page !== 'main') openHolding(this.colony, this.colony.open);
+    else return false;
+    this.update(this.getSnapshot());
+    return true;
+  }
+
   /** Called several times a second while open. */
   update(snap: SimStateSnapshot): void {
     if (!this.planetId) return;

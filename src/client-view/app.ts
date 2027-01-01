@@ -1002,13 +1002,18 @@ export class VoidwrightApp {
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
+    else if (this.isCrewAwayOpen()) this.closeCrewAway();
     else if (this.mobileSheet) this.closeMobileSheet();
     else if (this.empireModalOpen) {
       if (empireBack(this.transport.getSnapshot(), this.empireState)) this.renderEmpireModal(this.transport.getSnapshot(), true);
       else this.closeEmpireModal();
-    } else if (this.planetScreen.isOpen) this.planetScreen.close();
-    else if (this.isStationOpen()) {
-      if (!this.stationBack()) this.closeStationModal();
+    } else if (this.planetScreen.isOpen) {
+      if (!this.planetScreen.back()) this.planetScreen.close();
+    } else if (this.isStationOpen()) {
+      if (this.stationPage === 'fitting' && this.fitting.picked && window.innerWidth <= 900) {
+        this.fitting.picked = null; // the parts for a slot, which cover the ship on a phone
+        this.renderStationModal(this.transport.getSnapshot(), true);
+      } else if (!this.stationBack()) this.closeStationModal();
     } else if (this.closeLegend()) return true;
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
@@ -1163,7 +1168,7 @@ export class VoidwrightApp {
       if (e?.waitHours) this.openCrewAway();
       else if (e) this.openPlanet(e.planetId);
     });
-    document.getElementById('btn-close-crew')?.addEventListener('click', () => document.getElementById('crew-modal')?.classList.add('hidden'));
+    document.getElementById('btn-close-crew')?.addEventListener('click', () => this.closeCrewAway());
     document.getElementById('btn-close-landmark')?.addEventListener('click', () => this.closeLandmark());
     document.getElementById('landmark-modal')?.addEventListener('click', (e) => {
       if (e.target === e.currentTarget) this.closeLandmark();
@@ -1481,6 +1486,7 @@ export class VoidwrightApp {
         this.closeEmpireModal();
         this.closeMpModal();
         this.closeLandmark();
+        this.closeCrewAway();
         this.closeMobileSheet();
         this.closeLegend();
         if (this.commsOpen) {
@@ -1725,8 +1731,16 @@ export class VoidwrightApp {
     document.getElementById('btn-rescue-crew')?.addEventListener('click', () => {
       if (!confirm) return this.openCrewAway(true);
       this.dispatch({ type: 'END_EXPEDITION' });
-      document.getElementById('crew-modal')?.classList.add('hidden');
+      this.closeCrewAway();
     });
+  }
+
+  private isCrewAwayOpen(): boolean {
+    return document.getElementById('crew-modal')?.classList.contains('hidden') === false;
+  }
+
+  private closeCrewAway(): void {
+    document.getElementById('crew-modal')?.classList.add('hidden');
   }
 
   private openLandmark(): void {
@@ -2407,7 +2421,7 @@ export class VoidwrightApp {
     const trip = snap.expedition;
     document.getElementById('btn-rover')?.classList.toggle('hidden', !trip || this.planetScreen.isOpen);
     this.setText('btn-rover', trip?.waitHours ? `Crew waiting: ${waitText(trip)}` : trip?.crew ? 'Crew on the ground' : 'Rover on the ground');
-    if (!trip?.waitHours) document.getElementById('crew-modal')?.classList.add('hidden');
+    if (!trip?.waitHours) this.closeCrewAway();
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
     if (this.pageOnDock && p.dockedStationId === this.pageOnDock.id) {
