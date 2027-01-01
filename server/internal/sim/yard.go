@@ -83,6 +83,12 @@ func sameYard(a, b catalog.HullID) bool {
 	return x != nil && y != nil && x.At == y.At
 }
 
+// sameClass says whether two big ships share a limit: cruisers do, capital ships do, and a flagship has its own.
+func sameClass(a, b catalog.HullID) bool {
+	x, y := catalog.Hulls[a].Yard, catalog.Hulls[b].Yard
+	return x != nil && y != nil && x.Requires == y.Requires
+}
+
 // hasYard is whether big ships are built at a station.
 func hasYard(st *catalog.SharedModularStructure) bool {
 	return st.HasTile(catalog.TileDryDock) || st.HasTile(catalog.TileSlip)
@@ -108,17 +114,17 @@ func (w *World) layKeelLocked(ps *PlayerSession, inst *SystemInstance, chassis c
 	}
 	have, id := 0, 0
 	for _, s := range p.Ships {
-		if sameYard(s.Chassis, chassis) {
+		if sameClass(s.Chassis, chassis) {
 			have++
 		}
 	}
 	for _, s := range p.Sites {
-		if sameYard(s.Chassis, chassis) {
+		if sameClass(s.Chassis, chassis) {
 			have++
 		}
 	}
 	if have >= h.Yard.Most {
-		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can have %d ships from a %s, with those being built.", h.Yard.Most, yard)}
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can have %d ship%s of this class, with those being built.", h.Yard.Most, plural(h.Yard.Most))}
 	}
 	if len(p.Ships)+len(p.Sites) >= catalog.Rules.Fitting.MaxShips {
 		return hangarFull()
@@ -240,6 +246,8 @@ func (w *World) stepSitesLocked(ps *PlayerSession, dt float64) {
 		for _, other := range w.players {
 			if other == ps {
 				w.pushEvent(ps, "success", fmt.Sprintf("Your %s is finished! It waits in %s for its crew and its parts.", h.Name, w.stars[s.SystemID].Name))
+			} else if other.Online && h.Yard.Most == 1 { // there is no larger ship, so everyone hears of it
+				w.pushEvent(other, "success", fmt.Sprintf("%s has launched a %s in %s!", ps.Callsign, h.Name, w.stars[s.SystemID].Name))
 			} else if other.Online && other.CurrentSystemID == s.SystemID {
 				w.pushEvent(other, "success", fmt.Sprintf("%s's %s is finished, beside you in %s.", ps.Callsign, h.Name, w.stars[s.SystemID].Name))
 			}

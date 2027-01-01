@@ -26,6 +26,7 @@ func npcTowns(w *World) map[string]catalog.OutpostState {
 }
 
 func TestNPCColonies(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	for _, seed := range []uint32{42077, 1, 99} {
 		place := func() *World {
 			w, err := NewWorld(seed, 20, nil)
@@ -88,6 +89,7 @@ func TestNPCColonies(t *testing.T) {
 }
 
 func TestNPCTurretsShoot(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	w, _ := NewWorld(42077, 20, nil)
 	w.PlaceNPCs()
 	for sys, op := range npcTowns(w) {

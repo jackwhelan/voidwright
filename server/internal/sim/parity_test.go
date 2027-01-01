@@ -68,6 +68,7 @@ func readTestdata(t *testing.T, name string, into interface{}) {
 }
 
 func TestRecordedResults(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	var sc parityScenario
 	var want struct{ Tables, Checks object }
 	readTestdata(t, "parity_scenario.json", &sc)

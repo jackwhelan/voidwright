@@ -22,6 +22,8 @@ const (
 	ToolCaravan    = "caravan"    // the same with the flying factory
 	ToolMonolith   = "monolith"   // the same with the battleship
 	ToolHaven      = "haven"      // the same with the carrier
+	ToolLeviathan  = "leviathan"  // the same with the flagship
+	ToolHunter     = "hunter"     // brings the Hive carrier that hunts capital ships
 	ToolRepair     = "repair"     // hull, shields and fuel
 	ToolCrew       = "crew"       // a rested crew of every role, with equipment and supplies
 	ToolJumps      = "jumps"      // turns instant jumps on or off
@@ -83,6 +85,17 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 			return err
 		}
 		said = "You fly a Haven. The small ships on its deck are on the Deck page, where you can launch them or change their parts."
+	case ToolLeviathan:
+		if err := w.boardCruiserLocked(ps, catalog.HullLeviathan); err != nil {
+			return err
+		}
+		said = "You fly the Leviathan. Tap Helm, and turn early: it takes its time."
+	case ToolHunter:
+		if catalog.Hulls[ps.Player.HullID].Pilots < catalog.Encounters.Notice.Pilots || ps.Player.DockedStationID != nil {
+			return &CmdError{Code: "FORBIDDEN", Message: "Fly a Monolith, a Haven or the Leviathan first, and undock."}
+		}
+		ps.Player.Notice, ps.Player.NoticeIn = 1, 10
+		said = "The Hive is on its way. Its carrier arrives in 10 seconds."
 	case ToolCrew:
 		giveCrewLocked(ps)
 		said = "You have a rested crew of every role, equipment for a few trips, and supplies in your warehouse here. Open a planet and land them."
@@ -250,6 +263,9 @@ func fitForTrying(s *catalog.Ship) {
 	}
 	if heavy {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotTank, catalog.SlotArmour, catalog.SlotBooster}
+	}
+	if s.Chassis == catalog.HullLeviathan {
+		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotArmour, catalog.SlotBooster, catalog.SlotArmour, catalog.SlotTank, catalog.SlotBooster, catalog.SlotHold}
 	}
 	if s.Chassis == catalog.HullCaravan || s.Chassis == catalog.HullHaven {
 		bays = []catalog.ModuleSlot{catalog.SlotWard, catalog.SlotHold, catalog.SlotArmour, catalog.SlotHold, catalog.SlotBooster, catalog.SlotHold, catalog.SlotTank, catalog.SlotHold}

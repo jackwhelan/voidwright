@@ -313,6 +313,10 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 	out := append([]byte(nil), `{"set":{`...)
 	start := len(out)
 	add := func(path string, v any) { out = appendChanged(out, start, sf.sent, path, encode(v)) }
+	for i := range st.Beams { // drawn once and gone, so a tenth of a unit is plenty
+		b := &st.Beams[i]
+		b.X1, b.Y1, b.X2, b.Y2 = roundTo(b.X1, 10), roundTo(b.Y1, 10), roundTo(b.X2, 10), roundTo(b.Y2, 10)
+	}
 	add("activeSystem.beams", st.Beams)
 	if first {
 		add("activeSystem.star", st.Star)

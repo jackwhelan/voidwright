@@ -119,7 +119,7 @@ func (w *World) startRelayRoadLocked(ps *PlayerSession, stats catalog.ComputedSh
 	ps.Player.DockedStationID = nil
 	ps.Player.Order = catalog.ShipOrder{Type: "IDLE"}
 	ps.Player.JumpSpool = &catalog.JumpSpoolState{
-		TargetSystemID: first.ID, Remaining: spoolSec(&ps.Player), Duration: spoolSec(&ps.Player),
+		TargetSystemID: first.ID, Remaining: spoolSec(ps), Duration: spoolSec(ps),
 		FuelCost: relayFuel(cur, first, stats), TransitDuration: relaySeconds(cur, first),
 		IsRelayJump: true, TollCredits: stops[0].TollCredits, Stops: stops[1:], FuelFrom: fuelFrom,
 	}

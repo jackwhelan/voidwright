@@ -195,6 +195,19 @@ describe('recalling and scrapping an AI ship', () => {
     expect(setup('parked', 'core-0', {}).html(null, 'ship-1')).toContain('New job for Digger');
   });
 
+  it('calls up to four escorts to fly along, once Fleet Command is known', () => {
+    const page = (states: string[], known = true) => {
+      const { snap, ship } = setup('patrolling', 'core-0', {});
+      return renderEmpireBodyHtml({ ...snap, unlockedResearch: known ? ['fleet_command'] : [], fleetShips: states.map((state, i) => ({ ...ship, id: `ship-${i + 1}`, role: 'escort', state })) } as unknown as SimStateSnapshot,
+        { ...createInitialEmpireState(), tab: 'fleet', open: 'ship:ship-1' });
+    };
+    expect(page(['patrolling'], false)).not.toContain('Fly with me');
+    expect(page(['patrolling'])).toMatch(/data-emp-call="ship-1" >Fly with me/);
+    expect(page(['patrolling', 'wing', 'wing', 'joining', 'wing'])).toMatch(/data-emp-call="ship-1" disabled>Fly with me/);
+    expect(page(['wing'])).toContain('Flies with you');
+    expect(page(['wing'])).not.toContain('Fly with me');
+  });
+
   it('suggests what fits and names what is lost', () => {
     const roomy = setup('parked', 'core-0', { ferrite: 12, helion3: 2 });
     expect(bestTake(roomy.snap, roomy.ship)).toEqual({ ferrite: 12, helion3: 2 });

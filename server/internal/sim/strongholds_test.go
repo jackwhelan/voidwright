@@ -25,12 +25,11 @@ func atStronghold(w *World, id string, h *stronghold) *PlayerSession {
 func besiege(t *testing.T, w *World, ps *PlayerSession, inst *SystemInstance) {
 	t.Helper()
 	p := &ps.Player
-	p.Hull = math.Max(p.Hull, 1e5) // never dies
 	var target *catalog.DroneEntity
 	// Those that hit hardest from afar first, then whatever is near.
 	first := map[string]float64{"marksman": 2000, "sentinel": 1000, "mender": 500}
 	worth := func(d *catalog.DroneEntity) float64 { return math.Hypot(d.X-p.X, d.Y-p.Y) - first[d.Variant] }
-	crew, way := 0, 0.7
+	crew, parts, way := 0, 0, 0.7
 	for _, d := range inst.State.Drones {
 		if d.Beam != nil && d.Beam.SecLeft > 0 && catalog.DroneTypes[d.Variant].Fixed {
 			way = -0.7 // out of its path
@@ -40,11 +39,13 @@ func besiege(t *testing.T, w *World, ps *PlayerSession, inst *SystemInstance) {
 		}
 		if !catalog.DroneTypes[d.Variant].Fixed {
 			crew++
+		} else if !d.Covered {
+			parts++
 		}
 	}
 	for i := range inst.State.Drones {
 		d := &inst.State.Drones[i]
-		if catalog.DroneTypes[d.Variant].Fixed != (crew > 2) && !d.Covered && (target == nil || worth(d) < worth(target)) {
+		if catalog.DroneTypes[d.Variant].Fixed != (crew > 2 || parts == 0) && !d.Covered && (target == nil || worth(d) < worth(target)) {
 			target = d
 		}
 		if p.Aim != nil && p.Aim.TargetID == d.ID {
@@ -76,12 +77,12 @@ func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) 
 		_, _ = w.RegisterNewPlayer(id, id)
 		ps := atStronghold(w, id, h)
 		if catalog.Hulls[chassis].Heavy {
-			tool := map[catalog.HullID]string{catalog.HullMonolith: ToolMonolith, catalog.HullHaven: ToolHaven}[chassis]
+			tool := map[catalog.HullID]string{catalog.HullMonolith: ToolMonolith, catalog.HullHaven: ToolHaven, catalog.HullLeviathan: ToolLeviathan}[chassis]
 			if err := w.UseTestTool(id, cmp.Or(tool, ToolCruiser)); err != nil {
 				t.Fatal(err)
 			}
-			if tool == ToolMonolith { // armed for the job
-				ps.Player.Flown().Mounts = []string{"railgun_h", "railgun_h", "railgun_h"}
+			if n := catalog.Hulls[chassis].Mounts; n > 2 { // armed for the job
+				ps.Player.Flown().Mounts = repeat("railgun_h", n)
 			}
 			ps.Player.X, ps.Player.Y = h.X+450, h.Y+float64(i)*60
 			pilots = append(pilots, &scriptedPilot{ps: ps})
@@ -94,6 +95,7 @@ func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) 
 		before := 0.0
 		for _, s := range pilots {
 			if isHeavy(&s.ps.Player) {
+				s.ps.Player.Hull = math.Max(s.ps.Player.Hull, 1e5) // never dies
 				besiege(t, w, s.ps, inst)
 			} else {
 				s.act(t, w, inst, sec)
@@ -463,6 +465,8 @@ func TestSieges(t *testing.T) {
 		{1, []catalog.HullID{monolith}, 3, 9, 4000},
 		{3, []catalog.HullID{monolith}, 8, 18, 4000},
 		{3, []catalog.HullID{monolith, catalog.HullHaven}, 5, 13, 4000},
+		{1, []catalog.HullID{catalog.HullLeviathan}, 2, 7, 5500},
+		{3, []catalog.HullID{catalog.HullLeviathan}, 4, 12, 5500},
 	} {
 		t.Run(fmt.Sprintf("%d/%d %s", tc.level, len(tc.fleet), tc.fleet[0]), func(t *testing.T) {
 			t.Parallel()

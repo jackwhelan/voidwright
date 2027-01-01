@@ -148,6 +148,28 @@ func BenchmarkLoad(b *testing.B) {
 			}
 		}
 	}
+	// Five flagships with their escorts, 35 friends, and 40 drones that never fall.
+	fleet := func(w *World, ps *PlayerSession, i int) {
+		crowd("autocannon_t3", "railgun_t3", "weapon_t3", "missiles_t3")(w, ps, i)
+		inst := w.systems[ps.CurrentSystemID]
+		if i == 0 {
+			for n, dr := range slices.Clone(inst.State.Drones) {
+				dr.ID, dr.Slot, dr.X = fmt.Sprintf("crowd-%d", 20+n), 20+n, dr.X+300
+				inst.State.Drones = append(inst.State.Drones, dr)
+			}
+		}
+		if i < 5 {
+			ps.Player.ShipID = addShip(&ps.Player, catalog.HullLeviathan)
+			for m := range ps.Player.Flown().Mounts {
+				ps.Player.Flown().Mounts[m] = "railgun_h"
+			}
+			syncOwned(&ps.Player)
+			for n := range catalog.Rules.Fleet.WingMost {
+				ps.FleetShips = append(ps.FleetShips, catalog.AutomatedShip{ID: fmt.Sprintf("%s-wing-%d", ps.ID, n), Role: catalog.RoleEscort, HomeSystemID: catalog.CoreHomeSystemID,
+					TargetSystemID: ps.CurrentSystemID, ResourceID: "ferrite", State: fleetWing, CycleDuration: 45, Cargo: map[catalog.ResourceID]int{}})
+			}
+		}
+	}
 	for _, c := range []struct {
 		name  string
 		start func(w *World, ps *PlayerSession, i int)
@@ -165,6 +187,10 @@ func BenchmarkLoad(b *testing.B) {
 		{"combat", func(w *World, ps *PlayerSession, i int) { ps.CurrentSystemID = spread(w, i, catalog.SecurityDeepVoid) }, fight},
 		{"crowd, 1 gun", crowd("autocannon_t3"), fight},
 		{"crowd, 4 guns", crowd("autocannon_t3", "railgun_t3", "weapon_t3", "missiles_t3"), fight},
+		{"5 flagships", fleet, func(w *World, ps *PlayerSession, rng *rand.Rand) {
+			fight(w, ps, rng)
+			ps.Player.Hull = 1e6 // nobody falls
+		}},
 		{"jumping", func(*World, *PlayerSession, int) {}, func(w *World, ps *PlayerSession, rng *rand.Rand) {
 			if ps.Player.JumpTransit == nil && ps.Player.JumpSpool == nil {
 				ps.Player.Fuel, ps.Player.Hull = 100, 100

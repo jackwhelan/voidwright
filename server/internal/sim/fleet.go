@@ -33,7 +33,7 @@ func hashShipID(s string) uint32 {
 }
 
 func getAutomatedShipVisibleSystemID(ship *catalog.AutomatedShip) string {
-	if ship.State == "recalled" {
+	if ship.State == "recalled" || ship.State == fleetJoining {
 		return ""
 	}
 	if ship.State == "parked" {
@@ -530,6 +530,10 @@ func (w *World) stepAutomatedShipMacroLocked(ps *PlayerSession, ship *catalog.Au
 		}
 
 	case catalog.RoleEscort:
+		if withPilot(ship) {
+			w.stepWingLocked(ps, ship, dt)
+			return
+		}
 		if ship.State != "patrolling" {
 			ship.State = "patrolling"
 			ship.CycleDuration = escortPatrolSec
@@ -623,9 +627,17 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, pilots []*Play
 
 		depotX, depotY := findDepotAnchor()
 		stationX, stationY := findStationAnchor()
+		wing := 0
 		for i := range ps.FleetShips {
 			ship := &ps.FleetShips[i]
 			if getAutomatedShipVisibleSystemID(ship) != activeStar.ID {
+				continue
+			}
+			if ship.State == fleetWing {
+				if ps.Online && ps.CurrentSystemID == activeStar.ID {
+					w.flyWingLocked(inst, ps, ship, wing, dt)
+					wing++
+				}
 				continue
 			}
 			seed := hashShipID(ship.ID)

@@ -63,6 +63,7 @@ const (
 	HullCaravan   HullID = "caravan"
 	HullMonolith  HullID = "monolith"
 	HullHaven     HullID = "haven"
+	HullLeviathan HullID = "leviathan"
 	HullHalberd   HullID = "halberd"
 	HullAuger     HullID = "auger"
 )
@@ -142,6 +143,7 @@ const (
 	ResearchAutomatedFreight   ResearchID = "automated_freight"
 	ResearchFieldRepairs       ResearchID = "field_repairs"
 	ResearchSurveyProbes       ResearchID = "survey_probes"
+	ResearchFleetCommand       ResearchID = "fleet_command"
 	ResearchAnomalyMapping     ResearchID = "anomaly_mapping"
 	ResearchDeepWards          ResearchID = "deep_wards"
 )
@@ -778,6 +780,8 @@ type PlayerState struct {
 	HazardDamageRate float64           `json:"hazardDamageRate"`
 	AmbushSystemID   string            `json:"ambushSystemId"` // where the risk was built up
 	AmbushRisk       float64           `json:"ambushRisk"`     // 0 to 1
+	Notice           float64           `json:"notice"`         // 0 to 1: how much the Hive knows of a capital ship
+	NoticeIn         float64           `json:"noticeIn"`       // seconds until its carrier arrives, 0 if none is coming
 	AmbushIn         float64           `json:"ambushIn"`       // seconds until drones arrive, 0 if none are coming
 
 	Builds []Build `json:"builds"` // layouts the pilot saved

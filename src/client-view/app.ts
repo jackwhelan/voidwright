@@ -1579,7 +1579,7 @@ export class VoidwrightApp {
     const raidHere = raid?.systemId === snap.currentSystemId;
     const star = snap.activeSystem.star;
     const haul = haulBar(snap, this.hiddenCalls);
-    const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : '';
+    const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1590,6 +1590,9 @@ export class VoidwrightApp {
     } else if (p.ambushIn > 0) {
       danger = true;
       text = `Drones arrive in ${Math.ceil(p.ambushIn)} s. Dock, jump or get ready.`;
+    } else if (p.noticeIn > 0) {
+      danger = true;
+      text = `A Hive carrier arrives in ${Math.ceil(p.noticeIn)} s. Dock, jump or get ready.`;
     } else if (raid && raidHere && raid.arrived) {
       ({ text, action, next } = this.raidBar(snap, raid));
       danger = true;
@@ -1665,7 +1668,7 @@ export class VoidwrightApp {
       action = haul.action;
       if (action) next = { kind: 'haul', to: haul.haul, step: haul.step };
     } else if (risk) {
-      text = `Ambush risk ${Math.floor(p.ambushRisk * 100)}%`;
+      text = risk.trim().replace(/\.$/, '');
     }
     this.encounterAction = next ?? (action && call ? { kind: here ? 'fly' : 'map', to: call } : null);
     const bar = document.getElementById('encounter-bar');
@@ -1794,6 +1797,8 @@ export class VoidwrightApp {
     l.offers?.forEach((o, i) => on(`[data-lm-swap="${i}"]`, { type: 'TRADER_SWAP', offer: i, give: o.give, get: o.get }));
   }
 
+  private hullInView = '';
+
   private toggleCombat(): void {
     const snap = this.transport.getSnapshot();
     if (this.combat.active) this.combat.leave();
@@ -1807,11 +1812,18 @@ export class VoidwrightApp {
 
   /** Zooms out so weapon range fits the screen on entering combat, and back again after. */
   private fitCombatView(snap: SimStateSnapshot, k: number): void {
+    const long = HULLS[snap.player.hullId]?.length ?? 0;
+    if (this.hullInView !== snap.player.hullId) {
+      // The largest ships would fill a phone, so step back from them once.
+      const room = (Math.min(this.renderer.getSize().width, 900) * 0.55) / Math.max(1, long);
+      if (!this.combat.active && room < this.cam.sysZoom) this.zoomTarget = room;
+      this.hullInView = snap.player.hullId;
+    }
     if (this.combat.active && this.zoomBeforeCombat === null) {
       const { width, height } = this.renderer.getSize();
       const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40 + (HULLS[snap.player.hullId]?.hitLine ?? 0));
       this.zoomBeforeCombat = this.cam.sysZoom;
-      this.zoomTarget = Math.max((HULLS[snap.player.hullId]?.length ?? 0) > 200 ? 0.4 : 0.5, Math.min(this.cam.sysZoom, fit));
+      this.zoomTarget = Math.max(long > 300 ? 0.35 : long > 200 ? 0.4 : 0.5, Math.min(this.cam.sysZoom, fit));
     } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
       this.zoomTarget = this.zoomBeforeCombat;
       this.zoomBeforeCombat = null;

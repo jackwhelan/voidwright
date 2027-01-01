@@ -4,7 +4,7 @@ Your ship is a **hull** with **slots** for modules. Some slots are the same on e
 
 ## Hulls
 
-The Kestrel is sold in the **Shipyard**, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The other ships are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 12 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
+The Kestrel is sold in the **Shipyard**, and you can also [make one](crafting.md#tier-ii-modules-and-the-kestrel). The other ships are not sold: [make them](crafting.md#tier-iii-modules-and-ships), or buy a crate from another pilot. You can own up to 14 ships, also several of the same kind, and change between them at any shipyard. See [your ships](#your-ships).
 
 |  | **Vesper Mk.I** | **Kestrel** | **Aegis** | **Meridian** | **Freighter** |
 |---|---|---|---|---|---|

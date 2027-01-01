@@ -41,7 +41,7 @@ The bar at the top says what to shoot at and how much is left. Pylons and the he
 | Hull of a hangar | 20,000 | 30,000 | 44,000 |
 | Hull and shield of the heart | 75,000 and 5,000 | 112,500 and 7,500 | 165,000 and 11,000 |
 
-All parts have 40% armour, and **the heavy batteries of a big ship do double damage** to them. For each pilot more than it is built for, up to 15, the heart gets 25% of its first hull more, and launches get bigger. A frigate counts as one and a half pilots a cruiser as two and a half, and a capital ship as four.
+All parts have 40% armour, and **the heavy batteries of a big ship do double damage** to them. For each pilot more than it is built for, up to 15, the heart gets 25% of its first hull more, and launches get bigger. A frigate counts as one and a half pilots a cruiser as two and a half, a Monolith or a Haven as four, and a Leviathan as six.
 
 ## Rewards
 

@@ -94,7 +94,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan' | 'monolith' | 'haven';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan' | 'monolith' | 'haven' | 'leviathan';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -916,6 +916,10 @@ export interface PlayerState {
   ambushRisk: number;
   /** Seconds until drones arrive, 0 if none are coming. */
   ambushIn: number;
+  /** 0 to 1: how much the Hive knows of a capital ship. */
+  notice: number;
+  /** Seconds until its carrier arrives, 0 if none is coming. */
+  noticeIn: number;
 }
 
 export interface SystemDelta {
@@ -1137,7 +1141,7 @@ export type ResearchId =
   | 'hangar_decks'
   | 'great_slips'
   | 'belt_armour'
-  | 'capital_keels'
+  | 'capital_keels' | 'grand_reactors' | 'fleet_command' | 'leviathan'
   | 'grav_forging'
   | 'freight_handling'
   | 'module_tuning'
@@ -1165,7 +1169,7 @@ export type ResearchBranch = 'industry' | 'shipwright' | 'exploration' | 'defenc
 
 /** What research can multiply, and what it can allow more of. */
 export type ResearchMultiplier =
-  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime';
+  | 'mining' | 'jumpRange' | 'scanRange' | 'weapon' | 'damageTaken' | 'output' | 'buildCost' | 'warehouse' | 'droneSight' | 'roverStrain' | 'haulTime' | 'heavySpool';
 export interface HoldingCosts {
   administration: number;
   /** What one more colony would add, near Cradle. */
@@ -1279,7 +1283,7 @@ export interface AutomatedShip {
   homeSystemId: string;
   targetSystemId: string;
   resourceId: ResourceId;
-  state: 'mining' | 'loading' | 'transit_out' | 'unloading' | 'transit_back' | 'patrolling' | 'idle' | 'recalled' | 'parked';
+  state: 'mining' | 'loading' | 'transit_out' | 'unloading' | 'transit_back' | 'patrolling' | 'idle' | 'recalled' | 'parked' | 'joining' | 'wing';
   cycleProgress: number; // 0..1 within current macro phase
   cycleDuration: number; // seconds for current phase
   cargoCapacity: number;
@@ -1770,13 +1774,14 @@ export type SimCommand =
   | { type: 'COMMISSION_FLEET_SHIP'; role: AutomatedShipRole; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'REASSIGN_FLEET_SHIP'; shipId: string; homeSystemId: string; targetSystemId: string; resourceId?: ResourceId }
   | { type: 'RECALL_FLEET_SHIP'; shipId: string }
+  | { type: 'CALL_ESCORT'; shipId: string }
   | { type: 'DECOMMISSION_FLEET_SHIP'; shipId: string; take?: Partial<Record<ResourceId, number>> }
   | { type: 'SET_TIME_SCALE'; scale: number }
   | { type: 'TOGGLE_PAUSE' }
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'leviathan' | 'hunter' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }
