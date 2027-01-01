@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PlanetScreen } from '../src/client-view/planet-ui';
+import { newGameSnapshot } from '../src/sim-core/new-game';
 
 describe('driving over a planet', () => {
   it('ends the drive when the power does not last, so that the other buttons come back', () => {
@@ -16,5 +17,16 @@ describe('driving over a planet', () => {
     expect(drive(50)).toEqual([3, 4]);
     expect(drive(0)).toEqual([]);
     expect(sent).toHaveLength(2); // the game still gets to say why
+  });
+});
+
+describe('a grand project', () => {
+  it('speaks of helpers only where there are other pilots', () => {
+    const snap = newGameSnapshot(42077);
+    const screen = Object.assign(Object.create(PlanetScreen.prototype), { planetId: null });
+    const html = (over: object) => screen.projectHtml({ ...snap, ...over }, { project: { kind: 'great_dome', hex: 9 } }, { id: 'op1' });
+    expect(html({ multiplayer: {} })).toContain('Other pilots can bring goods too');
+    expect(html({})).toContain('Give as slowly as you like.');
+    expect(html({})).not.toContain('Other pilots');
   });
 });
