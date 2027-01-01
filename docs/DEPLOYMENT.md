@@ -203,6 +203,7 @@ Every item ID:
 | Lattice Booster III Crate | `packed_booster_t3` |
 | Life Support | `life_support` |
 | Main Reactor | `main_reactor` |
+| Armour Belt | `armour_belt` |
 | Maintenance Parts | `maintenance_parts` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Meridian Crate | `packed_meridian` |
@@ -304,6 +305,8 @@ Every item ID:
 | Aegis | `aegis` |
 | Auger | `auger` |
 | Caravan | `caravan` |
+| Monolith | `monolith` |
+| Haven | `haven` |
 | Freighter | `freighter` |
 | Halberd | `halberd` |
 | Kestrel | `kestrel` |

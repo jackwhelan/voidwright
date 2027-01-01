@@ -68,7 +68,7 @@ describe('the look of a ship', () => {
     expect(lookOf({ mounts: ['unknown'], bays: [] })).toBe('0|');
     for (const hull of Object.values(HULLS)) {
       const source = shaderSource('object', OBJECT_KINDS.indexOf(hull.id));
-      const used = (list: string) => new Set([...source.matchAll(new RegExp(`${list}\\[(\\d)\\](?!;)`, 'g'))].map((m) => Number(m[1])));
+      const used = (list: string) => new Set([...source.matchAll(new RegExp(`${list}\\[(\\d+)\\](?!;)`, 'g'))].map((m) => Number(m[1])));
       expect([used('FM').size, used('FB').size], hull.id).toEqual([hull.mounts, hull.bays]);
       expect([PART_SPOTS[hull.id].mounts.length, PART_SPOTS[hull.id].bays.length], hull.id).toEqual([hull.mounts, hull.bays]);
     }
