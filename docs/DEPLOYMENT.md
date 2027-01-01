@@ -326,6 +326,8 @@ Removing or renaming something also closes the reports about it. Reports keep a 
 
 Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
 
+Anything sexual about children must be reported to the National Crime Agency. This is [UK law since 7 April 2026](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/online-safety-industry-bulletins/online-safety-industry-bulletin-march-2026), for small services too. Register on its Child Sexual Exploitation and Abuse Industry Reporting Portal before strangers join. Keep what you reported [for a year and its reference number for five](https://lex-form.com/blog/uk-online-safety-act-csea-reporting-duty-april-2026.html), somewhere safe, because the game deletes its own copy after 30 days. If a child is in danger now, call 999.
+
 A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
 
 **The word filter** refuses bad words and links in chat, and bad words in callsigns, station names and contract titles. Its list is in the server. Add your own words, or allow some, in `.env`, with commas between them, then restart. A word with stars around it, such as `*word*`, is also refused inside other words:
@@ -339,6 +341,14 @@ ALLOWED_WORDS=
 `rules.html` and `privacy.html` are pages of the website. What both share is in `legal.json`: the public contact address, the date, and whether they are still drafts. Build the website again after a change.
 
 Players accept the rules before they write or name anything. To ask everyone again after a change that matters, raise `conductVersion` in `server/internal/catalog/data/rules.json`, and update the server, website and app together.
+
+### Giving Someone Their Data
+
+Players press **Download my data** in settings. For someone who asks you instead, or asks whether others reported them, first make sure the pilot is theirs. Then:
+```bash
+docker compose exec -T voidwright-server /app/voidwright-server export-player <callsign> > data.json
+```
+Read the file before you send it, and take out anything that names or points to another person. `reportsAboutYou` lists reports about them, never who made them. Answer within a month.
 
 ### Deleting an Account
 
