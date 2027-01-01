@@ -490,7 +490,7 @@ function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
       <div><small>Without you</small><strong>${daysText(holdsFor(snap, op).days)}</strong></div>
     </div>
     ${ready ? '' : note('You can hold the council from halfway to its day.')}
-    ${g.missed ? note('A council was late. Hold this one on time and the usual output comes back.', 'amber') : ''}
+    ${left < 0 ? note('This council is late. Hold it now and the next one on time, and the usual output comes back.', 'amber') : g.missed ? note('A council was late. Hold this one on time and the usual output comes back.', 'amber') : ''}
     ${op.standIn ? note('Your own governor returns when you do.') : ''}
     <div class="co-foot">${ready ? button(`Answer ${g.agenda!.length} questions`, toPage('council')) : ''}${op.standIn ? button("I'm back", 'data-emp-away="COME_BACK"', ready ? 'ghost' : 'primary') : ''}${button('Change governor', toPage('hire'), 'ghost')}</div>`;
 }

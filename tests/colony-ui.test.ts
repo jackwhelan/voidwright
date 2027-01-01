@@ -138,6 +138,13 @@ describe('governors and councils', () => {
     for (const about of abouts) expect(html, about).toContain(problemsOf(world([op]), op).find((p) => p.about === about)!.title);
   });
 
+  it('does not promise that a council held late brings the output back', () => {
+    const late = (since: number) => page(town({ governor: { ...governor, missed: true, since } as unknown as OutpostState['governor'] }), { page: 'governor' });
+    expect(late(1)).toContain('Hold this one on time and the usual output comes back.');
+    expect(late(99)).not.toContain('Hold this one on time');
+    expect(late(99)).toContain('Hold it now and the next one on time');
+  });
+
   it('shows one kind of governor at a time, from the rules', () => {
     const html = page(town(), { page: 'hire', kind: 'tycoon' });
     expect(html).toMatch(/Every 2 days[^]*Every week[^]*Once a month/);
