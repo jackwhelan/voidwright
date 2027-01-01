@@ -279,6 +279,9 @@ func (w *World) letGoLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	} else {
 		w.pushEvent(ps, "info", fmt.Sprintf("You let %s go. It runs itself now, as %s.", op.PlanetName, l.Name))
 	}
+	if ps.CurrentSystemID == op.SystemID && ps.Player.JumpTransit == nil {
+		w.collectStrandedGoodsLocked(ps)
+	}
 	return nil
 }
 

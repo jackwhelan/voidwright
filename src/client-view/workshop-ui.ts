@@ -1,3 +1,4 @@
+import { sharedStations } from '../sim-core/queries';
 import { MODULES, RESOURCE_IDS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { GRID_TILES, RESEARCH_TREE } from '../sim-core/phase1-catalog';
@@ -61,11 +62,11 @@ function workshop(snap: SimStateSnapshot) {
 
 function stationWorkshop(snap: SimStateSnapshot, id: string) {
   if (snap.activeSystem.stations.some((s) => s.id === id)) return { id, can: () => true, slow: RULES.production.cradleTimeMult, tax: 0 };
-  const shared = snap.multiplayer?.sharedStructures.find((s) => s.id === id);
+  const shared = sharedStations(snap).find((s) => s.id === id);
   const st = shared ?? snap.structures.find((s) => s.id === id);
   if (!st) return null;
   const tiles = Object.values(st.grid);
-  const tax = shared && shared.ownerId !== snap.multiplayer!.playerId ? (shared.marketTaxPercent ?? 0) : 0;
+  const tax = shared && shared.ownerId !== snap.multiplayer?.playerId ? (shared.marketTaxPercent ?? 0) : 0;
   return { id, can: (r: RecipeDef) => tiles.includes(r.at), slow: 1, tax };
 }
 
@@ -146,7 +147,7 @@ function lineHtml(snap: SimStateSnapshot): string {
   const own = `aboard-${snap.multiplayer?.playerId ?? 'solo'}`;
   const placeName = (place: string, systemId: string) => {
     if (place.startsWith('aboard-')) return place === own ? 'Your ship' : `${captainOf(snap, place)?.callsign ?? 'A friend'}'s ship`;
-    const st = snap.structures.find((s) => s.id === place) ?? snap.multiplayer?.sharedStructures.find((s) => s.id === place);
+    const st = snap.structures.find((s) => s.id === place) ?? sharedStations(snap).find((s) => s.id === place);
     return st?.name ?? starById(snap.knownStars, systemId)?.name ?? systemId;
   };
   const rows = jobs

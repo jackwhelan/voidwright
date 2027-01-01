@@ -252,6 +252,31 @@ func TestLettingGoAndGoingAway(t *testing.T) {
 	}
 }
 
+// Where there is no market to collect them at, the goods go to a pilot who is there.
+func TestLetGoWithoutMarket(t *testing.T) {
+	for _, here := range []bool{true, false} {
+		w, ps, op, _ := town(t)
+		op.SystemID, op.Storage = frontierSys, map[catalog.ResourceID]int{"food": 1000}
+		if here {
+			ps.CurrentSystemID = frontierSys
+		}
+		ps.Player.Cargo = map[catalog.ResourceID]int{}
+		room := w.cargoFitLocked(ps, "food")
+		do(t, w, "p", `{"type":"LET_GO","outpostId":"outpost-1"}`)
+		want := 0
+		if here {
+			want = room
+		}
+		if aboard, left := ps.Player.Cargo["food"], ps.Warehouses[frontierSys]["food"]; aboard != want || left != 1000-want {
+			t.Errorf("here %v: %d aboard, %d stored, want %d aboard", here, aboard, left, want)
+		}
+		last := ps.Events[0].Message
+		if told := strings.Contains(last, fmt.Sprintf("%d units more", 1000-room)); told != here {
+			t.Errorf("here %v: %s", here, last)
+		}
+	}
+}
+
 // Nobody can build in the way of someone whose ruins are kept for them.
 func TestRuinsKeepTheirSurroundings(t *testing.T) {
 	w, ps, op, _ := town(t)

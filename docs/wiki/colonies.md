@@ -423,7 +423,7 @@ A colony left alone in good order lasts about 64 days, or about 50 once its part
 At 0 one of two things happens. The colony's card says which, once it is falling apart:
 
 - **It declares itself independent** if it has more than 500 people, or more than 100 and [relays](travel.md#jump-relays) to Cradle Prime or a Tycoon. It takes a new name and runs itself, as [other colonies do](#colonies-that-are-already-there). You can [win it back](#winning-a-colony-back).
-- **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, and founding a colony there costs you half. You need a new outpost on the planet first. Meanwhile nobody else can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
+- **It falls into ruin** otherwise. Its people leave. For **30 days** only you can settle on the ruins, and founding a colony there costs you half. You need a new outpost on the planet first. Then **Show me my ruins** on the planet's page finds the place. Meanwhile nobody else can build close by. After that anyone can. The buildings are gone after 90 days, but the outline of the Hub stays.
 
 What the colony had stored is lost. Your ships, credits, warehouses and other colonies are not touched.
 
@@ -457,7 +457,7 @@ Open **Going away for a while?** in **Empire** and press **I'm going away**. A f
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 

@@ -159,6 +159,7 @@ func (w *World) createContractLocked(ctx context.Context, ps *PlayerSession, raw
 	}
 	w.contracts = append(w.contracts, ct)
 	w.saveContractLocked(ctx, &ct)
+	w.pushEvent(ps, "success", fmt.Sprintf("Job posted. %d cr are set aside until it is done.", reward))
 	return nil
 }
 

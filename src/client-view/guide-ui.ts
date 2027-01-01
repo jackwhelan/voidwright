@@ -153,6 +153,8 @@ export class Guide {
     const box = document.getElementById('guide-box');
     if (!box) return;
     const now = performance.now();
+    // A trip to a planet is over by the time that the card is back, so it has to be noticed behind its screen.
+    if (snap.expedition && !this.m.landed) this.read(snap);
     // Looking through the whole map for the next step is not worth doing ten times a second.
     if ((show || this.isOpen) && (force || !this.v || now - this.readAt > 500 || snap.player.dockedStationId !== this.v.s.player.dockedStationId)) {
       this.readAt = now;
@@ -245,12 +247,14 @@ export class Guide {
     const rover = document.getElementById('btn-rover');
     const pill = rover && !rover.classList.contains('hidden') ? rover.offsetHeight + 6 : 0;
     const top = phone ? 10 : 12;
-    const beside = !phone && notices.offsetLeft - notices.offsetWidth / 2 >= 12 + box.offsetWidth + 8;
+    const side = phone && window.innerHeight <= 500 && shown; // a phone on its side has room beside the card only
+    const beside = side || (!phone && notices.offsetLeft - notices.offsetWidth / 2 >= 12 + box.offsetWidth + 8);
     const y = top + (beside ? 0 : tall);
     if (rover) rover.style.top = phone && shown && pill ? `${y}px` : '';
-    box.style.top = `${y + (phone ? pill : 0)}px`;
+    if (rover && side && pill) rover.style.top = `${notices.offsetTop + tall}px`;
+    box.style.top = `${y + (phone && !side ? pill : 0)}px`;
     const flag = this.m.folded;
-    notices.style.setProperty('--toast-gap', phone && shown ? `${pill + (flag ? 0 : box.offsetHeight + 6)}px` : '');
-    notices.style.setProperty('--toast-left', phone && shown && flag ? '54px' : '');
+    notices.style.setProperty('--toast-gap', phone && shown ? `${pill + (flag || side ? 0 : box.offsetHeight + 6)}px` : '');
+    notices.style.setProperty('--toast-left', phone && shown && flag && !side ? '54px' : '');
   }
 }

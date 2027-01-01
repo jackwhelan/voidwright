@@ -45,6 +45,7 @@ import {
   TRAITS,
   type VaultState,
 } from '../sim-core/planets';
+import { ownCargo } from '../sim-core/hauls';
 import { PROJECT_RULES, PROJECTS, PROJECTS_BY_ID, projectHexes, projectShare } from '../sim-core/projects';
 import type { MultiplayerCommand, OutpostState, PlanetBody, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, pooledCount } from './empire-ui';
@@ -81,6 +82,8 @@ const ROUGH = {
 const ground = (tile: string) => TERRAIN_BY_CHAR[tile] ?? ROUGH[tile];
 const bitsAt = (v: SurfaceView, hex: number) => v.known.charCodeAt(hex) - 48;
 /** What a place is called, whether a rover or only a crew can deal with it. */
+/** Whether this hex is the middle of ruins that the pilot can settle at half the price. */
+const ownRuin = (v: SurfaceView, hex: number) => !!v.ruins?.some((r) => r.mine && r.hex === hex);
 const placeName = (site: string) =>
   site === 'signal' ? 'unknown signal' : site === 'way' ? 'a way down, for a crew' : site === 'vault' ? 'Precursor vault' : (SITES[site] ?? CREW_PLACES[site])?.name ?? site;
 
@@ -149,6 +152,7 @@ export class PlanetScreen {
   private selected = -1;
   private route: number[] = [];
   private walkLevel = 0;
+  private walkAir = -1; // what they had to breathe before the last step underground, or -1 for a drive
   private expected = -1; // the hex the rover was told to go to
   private confirmRecall = false;
   private pack: PackDraft | null = null; // while a crew is being packed
@@ -341,14 +345,20 @@ export class PlanetScreen {
       const u = e.under;
       // Anything that hunts them, or another level, is worth a look first.
       if (u.hex !== this.expected || u.level !== this.walkLevel) {
-        if (u.level !== this.walkLevel) this.route = [];
+        // Air that is gone without a step means that something in the dark stopped them.
+        if (u.level !== this.walkLevel || u.air !== this.walkAir) this.route = [];
         return;
       }
       if (u.creatures.some((h) => hexDistance(h, u.hex, u.width, false) <= 2)) this.route = [];
       else {
         this.expected = this.route.shift()!;
+        this.walkAir = u.air;
         this.dispatch({ type: 'MOVE_CREW', hex: this.expected });
       }
+      return;
+    }
+    if (this.walkAir >= 0) { // they ran out of air on the way, and are back in daylight
+      this.route = [];
       return;
     }
     if (e.hex !== this.expected) return;
@@ -374,6 +384,7 @@ export class PlanetScreen {
     const first = way.path.shift()!;
     this.route = way.path;
     this.walkLevel = u.level;
+    this.walkAir = u.air;
     this.expected = first;
     if (e) this.dispatch({ type: 'MOVE_CREW', hex: first });
   }
@@ -509,6 +520,7 @@ export class PlanetScreen {
         const plan = v && e && to !== undefined ? this.plan(v, e.hex, to) : null;
         if (!plan || !e) break;
         this.route = [...plan.path];
+        this.walkAir = -1;
         this.expected = e.hex;
         this.selected = -1;
         this.drive(e);
@@ -709,6 +721,7 @@ export class PlanetScreen {
       spot: best >= 0,
       fits: this.selected >= 0 && !this.whyNotHere(v, this.selected),
       best: best === this.selected,
+      ruins: ownRuin(v, best),
       landing: this.bestSpot(v, true) >= 0,
       outpostTech: snap.unlockedResearch.includes('outpost_automation'),
       deployCost: getOutpostDeployCost(snap.activeSystem.star.security),
@@ -926,10 +939,11 @@ export class PlanetScreen {
     };
     const goods = Object.entries(def.goods) as [ResourceId, number][];
     const own = (id: ResourceId) => (snap.player.cargo[id] ?? 0) + (snap.warehouses[snap.currentSystemId]?.[id] ?? 0);
-    const some = goods.some(([id, n]) => (p.given?.[id] ?? 0) < n && own(id) > 0);
+    const spare = ownCargo(snap); // the button leaves the goods of haul jobs aboard
+    const some = goods.some(([id, n]) => (p.given?.[id] ?? 0) < n && spare(id) + (snap.warehouses[snap.currentSystemId]?.[id] ?? 0) > 0);
     const share = Math.floor(projectShare(p) * 100);
     return `${top}<div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${share}%"></div></div>
-      <div class="vw-mono-dim">${share}% paid for. ${op ? 'Give as slowly as you like. Other pilots can bring goods too, and their names stay on it.' : 'Goods you give are a gift. Your name stays on it.'}</div>
+      <div class="vw-mono-dim">${share}% paid for. ${op ? `Give as slowly as you like.${snap.multiplayer ? ' Other pilots can bring goods too, and their names stay on it.' : ''}` : 'Goods you give are a gift. Your name stays on it.'}</div>
       ${some ? big(`give-all:${site.hex}`, 'Give all the goods I have here') : ''}
       ${op ? line(`give:credits:${site.hex}`, 'Credits', p.credits ?? 0, PROJECT_RULES.credits, `you have ${Math.floor(snap.player.credits).toLocaleString()}`) : ''}
       ${goods.map(([id, n]) => line(`give:${id}:${site.hex}`, RESOURCES[id].name, p.given?.[id] ?? 0, n, own(id) ? `you have ${own(id).toLocaleString()} here` : 'you have none here')).join('')}${by}${down}`;
@@ -1164,7 +1178,7 @@ export class PlanetScreen {
   private settleCost(snap: SimStateSnapshot, op: OutpostState, v: SurfaceView | null, hex: number): number {
     const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
     const cost = getSettlementCost(op.buildPercent, researchEffect(snap.unlockedResearch, 'buildCost'), colonies, snap.activeSystem.star.distanceLY);
-    return v?.ruins?.some((r) => r.mine && r.hex === hex) ? Math.round(cost * CARE.claimShare) : cost;
+    return v && ownRuin(v, hex) ? Math.round(cost * CARE.claimShare) : cost;
   }
 
   private tooClose(v: SurfaceView, hex: number): boolean {
@@ -1189,6 +1203,7 @@ export class PlanetScreen {
       const t = ground(v.tiles[hex]);
       const fits = landing ? !(bitsAt(v, hex) & EXPLORED) && ('rough' in t ? t.rough : v.tiles[hex]) === 'L' && !this.tooClose(v, hex) : !this.whyNotHere(v, hex);
       if (!fits) continue;
+      if (!landing && ownRuin(v, hex)) return hex; // at half the price
       const near = hexesWithin(hex, PLANET_RULES.settlement.borderRadius, v.width, v.height);
       const worth = near.reduce((sum, h) => {
         const n = ground(v.tiles[h]);

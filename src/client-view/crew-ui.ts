@@ -22,6 +22,7 @@ import {
   type CrewView,
 } from '../sim-core/crew';
 import type { Expedition, SurfaceView } from '../sim-core/expedition';
+import { ownCargo } from '../sim-core/hauls';
 import { hexNeighbors, PLANET_RULES, SITES, TERRAIN_BY_CHAR } from '../sim-core/planets';
 import type { ResourceId, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
@@ -98,7 +99,8 @@ export const waitText = (e: Expedition) => (e.waitHours ? (e.waitHours > 48 ? `$
 export function packHtml(snap: SimStateSnapshot, view: CrewView, v: SurfaceView, d: PackDraft, letGo: number, news: string): string {
   const { credits } = snap.player;
   const here = snap.warehouses[snap.currentSystemId] ?? {};
-  const cost = packCost(view, d, (id) => (snap.player.cargo[id] ?? 0) + (here[id] ?? 0));
+  const own = ownCargo(snap);
+  const cost = packCost(view, d, (id) => own(id) + (here[id] ?? 0));
   const used = packSlots(d.items);
   const goal = CREW_GOALS.find((g) => g.id === d.goal);
   const goalOk = !(d.goal === 'under' && v.noWays);

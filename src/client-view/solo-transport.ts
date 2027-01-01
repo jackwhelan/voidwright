@@ -1,4 +1,4 @@
-import type { MultiplayerCommand, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { MultiplayerCommand, SharedModularStructure, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { RemoteWsTransport, type GameSocket, type TransportMode } from './transport';
 
 /** Whether this build has the server's rules in it. scripts/build-solo.mjs makes them. */
@@ -120,6 +120,8 @@ export class SoloRulesTransport extends RemoteWsTransport {
   private readonly socket: SoloSocket;
   private paused = false;
   private timeScale = 1;
+  private sharedFrom?: SharedModularStructure[];
+  private gameStations?: SharedModularStructure[];
 
   constructor(seed: number, fallback: SimStateSnapshot, startAgain: StartAgain = false, worker: () => SoloWorker = startWorker) {
     const base = new URL('./solo/', globalThis.location?.href ?? 'http://localhost/').href;
@@ -147,7 +149,14 @@ export class SoloRulesTransport extends RemoteWsTransport {
 
   getSnapshot(): SimStateSnapshot {
     // There are no other players, so the screens for them stay away.
-    return { ...super.getSnapshot(), paused: this.paused, timeScale: this.timeScale, multiplayer: undefined };
+    const snap = super.getSnapshot();
+    const { playerId, sharedStructures } = snap.multiplayer ?? {};
+    if (sharedStructures !== this.sharedFrom) {
+      // The same list as long as nothing changed, as the map plans its route again with a new one.
+      this.sharedFrom = sharedStructures;
+      this.gameStations = sharedStructures?.filter((s) => s.ownerId !== playerId);
+    }
+    return { ...snap, paused: this.paused, timeScale: this.timeScale, multiplayer: undefined, gameStations: this.gameStations };
   }
 
   save(): void {

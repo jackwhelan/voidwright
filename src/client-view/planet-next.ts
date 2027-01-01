@@ -19,6 +19,8 @@ export interface PlanetFacts {
   fits: boolean;
   /** The best spot is already picked. */
   best: boolean;
+  /** The best spot is on ruins of the pilot's own, which cost half. */
+  ruins: boolean;
   /** There is ground to land on that nobody has seen yet. */
   landing: boolean;
   outpostTech: boolean;
@@ -49,6 +51,7 @@ export function planetStep(f: PlanetFacts): PlanetStep {
   }
   if (f.away && !(colony && f.spot)) return { title: `Your ${f.away} is on another planet`, text: 'Bring it back first. Then you can land it here.' };
   if (colony) {
+    if (f.ruins && !f.best) return { title: f.fits ? 'A colony can stand here' : 'Settle on your ruins', text: 'The ruins of your old colony are on this planet. A new one costs half the price there.', act: 'spot', label: 'Show me my ruins' };
     if (f.fits) return { title: 'A colony can stand here', text: 'Found it with the button below, or tap other ground that your rover has seen to compare.', ...(f.best ? {} : { act: 'spot', label: 'Show me a better spot' }) };
     if (f.spot) return { title: 'Choose a place for your colony', text: 'Step 3 of 3 to a colony. Tap ground on the map that your rover has seen.', act: 'spot', label: 'Show me a good spot' };
     if (f.landing) return { title: 'Land a rover', text: 'Step 2 of 3 to a colony. It can stand only on ground that a rover has seen.', act: 'landing', label: 'Show me where to land' };

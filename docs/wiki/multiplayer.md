@@ -2,6 +2,8 @@
 
 Everyone on the server shares one galaxy: the same asteroids, drones, wrecks, vaults, stations and prices.
 
+If you lose your connection, the game connects again by itself. Nothing you press meanwhile reaches the server, and the game says so: press it again once you are back.
+
 If the server has trouble saving for a long time, the game pauses and says so. It goes on by itself, and nothing you did is lost.
 
 ## Your pilot
@@ -51,7 +53,7 @@ In chat and in the names of pilots, stations and contracts, the game refuses:
 - phone numbers and email addresses
 - invitations to another app, such as "add me on Discord"
 
-If it refuses something harmless, write it another way.
+If it refuses something harmless, write it another way. A refused message goes back into the box, so you can change it.
 
 ### Reporting and blocking
 

@@ -3,6 +3,7 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
@@ -69,6 +70,9 @@ func TestHaulContractRequiresDelivery(t *testing.T) {
 	w := newContractWorld(t)
 	cmd := post(t, w, `"kind":"haul","targetSystemId":"core-0","resourceId":"ferrite","quantity":10,"collateralCredits":100`)
 	credits(t, w, 600, 900)
+	if got := w.players["issuer"].Events[0].Message; !strings.HasPrefix(got, "Job posted. 400 cr") {
+		t.Fatalf("the issuer was told %q, want that the job was posted", got)
+	}
 	worker := &w.players["worker"].Player
 	dock := "station-cradle-exchange"
 

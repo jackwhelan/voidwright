@@ -24,7 +24,7 @@ import {
   staffed,
   TOWN,
 } from '../sim-core/buildings';
-import { getOutpostDefenseModifiers, getStorageUsed, isSystemInRelayNetwork } from '../sim-core/empire';
+import { getOutpostDefenseModifiers, getStorageUsed, hasSystemMarket, isSystemInRelayNetwork } from '../sim-core/empire';
 import { moraleLoss, moraleMult, restingMorale } from '../sim-core/expedition';
 import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
@@ -490,7 +490,7 @@ function governorHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
       <div><small>Without you</small><strong>${daysText(holdsFor(snap, op).days)}</strong></div>
     </div>
     ${ready ? '' : note('You can hold the council from halfway to its day.')}
-    ${g.missed ? note('A council was late. Hold this one on time and the usual output comes back.', 'amber') : ''}
+    ${left < 0 ? note('This council is late. Hold it now and the next one on time, and the usual output comes back.', 'amber') : g.missed ? note('A council was late. Hold this one on time and the usual output comes back.', 'amber') : ''}
     ${op.standIn ? note('Your own governor returns when you do.') : ''}
     <div class="co-foot">${ready ? button(`Answer ${g.agenda!.length} questions`, toPage('council')) : ''}${op.standIn ? button("I'm back", 'data-emp-away="COME_BACK"', ready ? 'ghost' : 'primary') : ''}${button('Change governor', toPage('hire'), 'ghost')}</div>`;
 }
@@ -705,8 +705,11 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const ruin = collapses(op, joinedToCradle(snap, op));
   const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
   const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
+  const open = (snap.multiplayer?.sharedStructures ?? []).filter((x) => x.accessMode === 'PUBLIC');
+  const where = hasSystemMarket(op.systemId, snap.knownStars, [...snap.structures, ...open]) ? ', in your warehouse there.'
+    : op.systemId === snap.currentSystemId ? '. What does not fit in your hold waits until you arrive there again.' : '. There is no market there, so they come aboard the next time you arrive there, as far as they fit.';
   const letGo = st.confirmLetGo === op.id
-    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there.${gone} You can't undo this.`,
+    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings${where}${gone} You can't undo this.`,
       `${button('Let it go', `data-emp-letgo="${id}"`, 'danger')}${button('Keep it', 'data-emp-letgo=""', 'ghost')}`, 'bad')
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;
@@ -777,8 +780,9 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
   }).join('');
   const turrets = getOutpostDefenseModifiers(op, star).orbitalTurretDps;
   const found = cr(getSettlementCost(op.buildPercent, buildCost, colonies, star?.distanceLY ?? 0));
+  const ruins = snap.holdings.lost?.some((l) => l.planetId === op.planetId && !l.name);
   const settle = !snap.unlockedResearch.includes('colony_habitats') ? lockedHtml('Found a colony here', `needs ${RESEARCH_TREE.colony_habitats.name} research`)
-    : here ? rowHtml({ icon: 'ui_colony', title: 'Found a colony here', sub: 'A town you build yourself, which digs much more', end: found, attrs: `data-emp-planet="${escapeHtml(op.planetId)}"` })
+    : here ? rowHtml({ icon: 'ui_colony', title: 'Found a colony here', sub: ruins ? 'Half this price on the ruins of your old one' : 'A town you build yourself, which digs much more', end: found, attrs: `data-emp-planet="${escapeHtml(op.planetId)}"` })
     : lockedHtml('Found a colony here', `fly to ${escapeHtml(op.systemName)} first`);
   return `<div class="co-page" data-testid="outpost-page">${pageHeadHtml(escapeHtml(op.planetName), `Outpost in ${escapeHtml(op.systemName)}`, 'data-co-back')}
     ${worst ? calloutHtml(worst.title, worst.text, fixButton(worst.fix), worst.tone) : ''}

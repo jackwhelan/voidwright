@@ -344,13 +344,27 @@ export function assessJumpCore(input: JumpAssessmentInput): JumpAssessment {
   };
 }
 
+type StationsSeen = Pick<SimStateSnapshot, 'structures' | 'multiplayer' | 'gameStations'>;
+const NO_STATIONS: SharedModularStructure[] = [];
+
+/** The stations that others can use: those of pilots online, the pilot's own among them, and those the game runs. */
+export const sharedStations = (snap: Pick<SimStateSnapshot, 'multiplayer' | 'gameStations'>): SharedModularStructure[] =>
+  snap.multiplayer?.sharedStructures ?? snap.gameStations ?? NO_STATIONS;
+
+/** Every station, each one once. */
+export const allStations = (snap: StationsSeen): (ModularStructure | SharedModularStructure)[] => {
+  const shared = sharedStations(snap);
+  if (!shared.length) return snap.structures;
+  return snap.multiplayer ? shared : [...snap.structures, ...shared];
+};
+
 /**
  * Tolls due for a relay jump, one per end of the link. An end is free when you own a relay there
  * or it is the Cradle Prime anchor or a repaired Precursor relay; otherwise the cheapest public relay in that system is used.
  * Mirrors relayTollsLocked in server/internal/sim/tolls.go.
  */
 export function getRelayToll(
-  snap: Pick<SimStateSnapshot, 'structures' | 'multiplayer'> & { repairedRelays?: readonly string[] },
+  snap: StationsSeen & { repairedRelays?: readonly string[] },
   fromSystemId: string,
   toSystemId: string,
 ): RelayToll {
@@ -358,7 +372,7 @@ export function getRelayToll(
   for (const sysId of [fromSystemId, toSystemId]) {
     if (sysId === CORE_HOME_SYSTEM_ID || snap.repairedRelays?.includes(sysId)) continue;
     if (snap.structures.some((s) => s.systemId === sysId && s.hasJumpRelay)) continue;
-    const cheapest = (snap.multiplayer?.sharedStructures ?? [])
+    const cheapest = sharedStations(snap)
       .filter((s) => s.systemId === sysId && s.hasJumpRelay && s.accessMode === 'PUBLIC')
       .reduce<SharedModularStructure | null>((best, s) => (!best || s.tollCredits < best.tollCredits ? s : best), null);
     if (!cheapest || cheapest.tollCredits <= 0) continue;

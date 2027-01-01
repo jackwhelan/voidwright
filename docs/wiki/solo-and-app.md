@@ -26,7 +26,7 @@ Solo runs entirely on your device and needs no connection. It uses the same map,
 | Pause and 2× speed | Yes | No |
 | [Haul jobs](hauling.md) | From colonies | From colonies and pilots |
 | Trading on the [exchange](trading.md) | With colonies, which trade much more | With pilots and colonies |
-| Contracts between players, chat and tolls | No | Yes |
+| Contracts between players, chat, and tolls that others pay you | No | Yes |
 | [Selling allowance](trading.md#your-allowance) | Always the normal amount | Changes with how many credits players hold |
 | Saved | On this device only | On the server |
 | What lies on each planet | Different | Different |
@@ -40,6 +40,8 @@ On the website, the first game downloads about 3 MB. After that, solo works with
 If your save can't be opened, the main menu says so and offers **Start a new offline game**, which keeps a copy of the old save on the device. The same happens when an update redraws the galaxy, as your ship and colonies would be in systems that have moved.
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** **Erase the offline game**, at the bottom of the settings, also erases it. It asks first.
+
+If the device has no room for the save, the game says "Your progress cannot be saved" and repeats it every two minutes. Free some space before you close the game, or what you have done since is lost.
 
 Once the game has loaded fully in your browser, you can start it and play solo without a connection, also if you never played solo before.
 

@@ -129,6 +129,7 @@ func (w *World) payForColonyLocked(ps *PlayerSession, name string, rid catalog.R
 	ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(total))
 	ps.Player.Credits += total
 	ps.StatsTracker.TotalCreditsEarned += total
+	ps.soldGoods(rid)
 	w.recordLedger(context.Background(), "npc_colony", append(
 		moveEntries(account, "npc:exchange", string(rid), int64(sold)), moveEntries("npc:exchange", account, "credits", total)...))
 	w.pushEvent(ps, "success", fmt.Sprintf("%s bought %d %s for %d cr.", name, sold, catalog.Resources[rid].Name, total))

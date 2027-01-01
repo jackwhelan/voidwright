@@ -17,7 +17,7 @@ You can turn ore into parts, and parts into modules and ships. Tier II modules a
 - Each place has its own line for you, with room for **4** jobs. They are done one after another. Other pilots never hold up your line.
 - You can make up to 100 of something in one job.
 - Jobs go on while you are away or offline, for as long as they take. They also finish if the station is taken down.
-- **Cancel** puts what went in into your warehouse in that system. The fee is lost.
+- **Cancel** puts what went in into your warehouse in that system. The fee is lost. Aboard your own [Caravan](cruisers.md#the-caravan) it goes back into your hold if there is room.
 
 ## Where to make them
 

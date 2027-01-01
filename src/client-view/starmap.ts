@@ -1,6 +1,6 @@
 import { landmarkNote } from './landmark-ui';
 import { starById, starsNear } from '../sim-core/galaxy';
-import { computeJumpDurationSec, fillRelay, getRelayToll, jumpFuelCost, relayLeg } from '../sim-core/queries';
+import { computeJumpDurationSec, fillRelay, getRelayToll, jumpFuelCost, relayLeg, sharedStations } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { planetCount } from '../sim-core/universe';
 import type { ClusterSummary, RegionTrait, RelayFuelSource, RelayLink, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
@@ -172,7 +172,7 @@ export function routeInputs(snap: SimStateSnapshot): unknown[] {
   const { player, stats } = snap;
   // The transport keeps lists that did not change, so comparing them is enough.
   return [
-    snap.knownStars, snap.chartedSystemIds.size, snap.relayLinks, snap.repairedRelays, snap.structures, snap.multiplayer?.sharedStructures,
+    snap.knownStars, snap.chartedSystemIds.size, snap.relayLinks, snap.repairedRelays, snap.structures, sharedStations(snap),
     snap.currentSystemId, Boolean(player.jumpTransit), snap.instantJump, player.fuel, player.credits, player.cargo.deuterium ?? 0,
     stats.jumpRangeLY, stats.fuelPerLY, stats.maxFuel, stats.hazardRating,
   ];

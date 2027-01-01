@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHAPTERS, loadMemory, type Memory, nextStep, oreValue, progress, remember, saveMemory } from '../src/client-view/guide';
-import { cardHtml, goalsHtml, goalsRowHtml } from '../src/client-view/guide-ui';
+import { cardHtml, goalsHtml, goalsRowHtml, Guide } from '../src/client-view/guide-ui';
 import { HULL_LIST, MODULE_LIST } from '../src/sim-core/catalog';
 import { RESEARCH_LIST } from '../src/sim-core/phase1-catalog';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -60,6 +60,29 @@ describe('the next step', () => {
     const step = next(s);
     expect(step).toMatchObject({ id: 'exotics', button: 'Mine Helion-3 Isotope' });
     expect(s.activeSystem.asteroids.find((a) => a.id === (step.go as { id: string }).id)!.resourceId).toBe('helion3');
+    // The ship that the guide has the pilot buy does not survive the patrol there.
+    expect(step.text).toContain('Two drones can destroy a starter ship');
+  });
+
+  it('leads to rare ore away from the drones, if there is any', () => {
+    const fit = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), fuel: 100 };
+    const reach = (sys: SimStateSnapshot['activeSystem'], a: { x: number; y: number }) => Math.min(...sys.drones.map((d) => Math.hypot(d.anchorX - a.x, d.anchorY - a.y) - d.patrolRadius - d.aggroRange));
+    for (const name of ['Boreal Relay', 'Arctis Skerry']) {
+      const there = at(start.knownStars.find((x) => x.name === name)!.id);
+      const sys = there.activeSystem!;
+      const deadly = sys.asteroids.find((a) => a.resourceId === 'helion3' && reach(sys, a) < 0)!;
+      const calm = sys.asteroids.find((a) => a.resourceId === 'helion3' && reach(sys, a) > 0)!;
+      // Level with the good one, on the far side from the drones, so that only the choice of asteroid is tested.
+      const d = sys.drones[0];
+      const far = Math.hypot(calm.x - d.anchorX, calm.y - d.anchorY);
+      const from = { x: calm.x + ((calm.x - d.anchorX) / far) * 2000, y: calm.y + ((calm.y - d.anchorY) / far) * 2000 };
+      const s = (sys2 = sys) => game({ ...fit, ...from }, { ...mined, ...there, activeSystem: sys2 }, ['m1', 'm3', 'm4']);
+      expect(next(s())).toMatchObject({ id: 'exotics', go: { do: 'mine', id: calm.id }, text: expect.stringContaining('away from the drones') });
+      // With only the other left, it still says how dangerous that is, and promises nothing.
+      const left = next(s({ ...sys, asteroids: [deadly] }));
+      expect(left).toMatchObject({ go: { do: 'mine', id: deadly.id }, text: expect.stringContaining('Two drones can destroy') });
+      expect(left.text).not.toContain('away from the drones');
+    }
   });
 
   it('says what an uninsured ship stands to lose across the gulf', () => {
@@ -110,6 +133,18 @@ describe('the next step', () => {
     const owned = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), ownedHulls: ['vesper', 'kestrel'] as PlayerState['ownedHulls'] };
     expect(next(game({ ...owned, credits: 50 }, mined, settled)).id).not.toBe('research');
     expect(next(game({ ...owned, credits: 5000, cargo: { data_industrial: 25 } }, mined, settled))).toMatchObject({ id: 'research', go: { do: 'empire', tab: 'research' } });
+  });
+
+  it('asks a poor pilot for the next thing in order, and says how to get what it takes', () => {
+    const owned = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), ownedHulls: ['vesper', 'kestrel'] as PlayerState['ownedHulls'] };
+    const more = { ...mined, hauls: { ...start.hauls!, taken: [], record: { done: 1 } } as unknown as SimStateSnapshot['hauls'] };
+    const poor = (credits: number, cargo: PlayerState['cargo'], done: string[]) => next(game({ ...owned, credits, cargo }, { ...more, unlockedResearch: done.length ? ['deposit_analysis'] : [] }, ['m1', 'm2', 'm3', 'm4', 'm5', ...done]), { landed: true });
+    expect(poor(186, { data_industrial: 25 }, [])).toMatchObject({ id: 'research', meter: { have: 186, need: 1000 }, go: { do: 'mine' } });
+    const outpost = poor(1900, { data_industrial: 15 }, ['m6']);
+    expect(outpost).toMatchObject({ id: 'outpost', go: { do: 'empire', tab: 'research' } });
+    expect(outpost.text).toContain('0 of 10 Survey Data. Close scans of planets give Survey Data.');
+    // A station or a crew can come first once they can be paid for.
+    expect(poor(3400, { data_industrial: 5 }, ['m6']).id).toBe('station');
   });
 
   it('leaves the shopping list of the first chapters out for a pilot who has everything', () => {
@@ -178,5 +213,23 @@ describe('what the device remembers', () => {
     expect(remember(start, { folded: true, landed: true })).toEqual({ folded: true });
     const m = { landed: true };
     expect(remember(game({}, mined), m)).toBe(m);
+  });
+});
+
+describe('a trip to a planet', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('counts, though the card is hidden behind the planet from landing to leaving', () => {
+    const kept: Record<string, string> = {};
+    const box = { addEventListener: () => {}, classList: { toggle: () => {} }, firstChild: null };
+    vi.stubGlobal('window', { addEventListener: () => {}, localStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => (kept[k] = v) } });
+    vi.stubGlobal('document', { addEventListener: () => {}, getElementById: () => box, querySelector: () => null });
+    const guide = new Guide(() => {}, () => {});
+    const expedition = { planetId: 'core-0-p0', landing: 1, hex: 1 } as unknown as SimStateSnapshot['expedition'];
+    guide.update(game({}, mined), false);
+    guide.update(game({}, { ...mined, expedition }), false);
+    guide.update(game({}, mined), false);
+    const land = CHAPTERS.flatMap((c) => c.milestones).find((m) => m.id === 'land')!;
+    expect(land.done({ s: game({}, mined), m: loadMemory(start, window.localStorage) })).toBe(true);
   });
 });

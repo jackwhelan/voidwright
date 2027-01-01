@@ -118,14 +118,26 @@ func (w *World) cancelJobLocked(ps *PlayerSession, id int) *CmdError {
 		return &CmdError{Code: "INVALID_INPUT", Message: "That job is not in your line."}
 	}
 	job := ps.Jobs[at]
+	// From the workshop of their own ship it goes back in the hold, as it may fly where no market opens a warehouse.
+	where := "your warehouse in " + w.stars[job.SystemID].Name
+	ship, _ := w.factoryLocked(ps)
+	inHold := job.Place == ship && !isAboard(&ps.Player) &&
+		modular.ComputeStorageVolume(ps.Player.Cargo)+modular.ComputeStorageVolume(job.Used) <= w.computeStats(ps).CargoCapacity+1e-9
+	if inHold {
+		where = "your hold"
+	}
 	entries := []store.LedgerEntry{}
 	for _, rid := range slices.Sorted(maps.Keys(job.Used)) {
-		ps.addToWarehouse(job.SystemID, rid, job.Used[rid])
+		if inHold {
+			ps.Player.Cargo[rid] += job.Used[rid]
+		} else {
+			ps.addToWarehouse(job.SystemID, rid, job.Used[rid])
+		}
 		entries = append(entries, moveEntries("npc:workshop", "player:"+ps.ID, string(rid), int64(job.Used[rid]))...)
 	}
 	w.recordLedger(context.Background(), "production", entries)
 	ps.Jobs = slices.Delete(ps.Jobs, at, at+1)
-	w.pushEvent(ps, "info", fmt.Sprintf("Cancelled %d %s. What went in is in your warehouse in %s.", job.Count, catalog.Resources[job.Makes].Name, w.stars[job.SystemID].Name))
+	w.pushEvent(ps, "info", fmt.Sprintf("Cancelled %d %s. What went in is in %s.", job.Count, catalog.Resources[job.Makes].Name, where))
 	return nil
 }
 

@@ -267,6 +267,7 @@ func (w *World) acceptLocked(ctx context.Context, ps *PlayerSession, f orderFill
 	}
 	if o.Side == "buy" { // ps sells
 		w.takeForSaleLocked(ps, o.ResourceID, f.units)
+		ps.soldGoods(o.ResourceID)
 		got := value - fee - tax - f.delivery
 		ps.Player.Credits += got
 		ps.StatsTracker.TotalCreditsEarned += max(0, got)

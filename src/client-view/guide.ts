@@ -5,11 +5,11 @@ import { priceSale } from '../sim-core/exchange';
 import { starById } from '../sim-core/galaxy';
 import { ownMonuments } from '../sim-core/monuments';
 import { FLEET_SHIP_DEFS, getOutpostDeployCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { getInsuranceWarning, scanRangeHere } from '../sim-core/queries';
-import { exchangeBuys } from '../sim-core/rules';
+import { getInsuranceWarning, scanRangeHere, sharedStations } from '../sim-core/queries';
+import { exchangeBuys, RULES } from '../sim-core/rules';
 import { isHeavy } from '../sim-core/ships';
-import type { HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
-import { CORE_HOME_SYSTEM_ID } from '../sim-core/universe';
+import type { AsteroidNode, DroneEntity, HullId, OutpostState, ResearchId, ResourceId, SimStateSnapshot, SlotType, StarSystemDef } from '../sim-core/types';
+import { CORE_HOME_SYSTEM_ID, hydrateStarSystem, systemScale } from '../sim-core/universe';
 import { planRoute } from './starmap';
 
 /**
@@ -139,9 +139,9 @@ const isMining = (s: SimStateSnapshot): boolean => s.player.order.type === 'MINE
 const freeRoom = (s: SimStateSnapshot): number => s.stats.cargoCapacity - s.cargoUsed;
 const isFull = (s: SimStateSnapshot): boolean => freeRoom(s) < Math.max(2, s.stats.cargoCapacity * 0.04);
 
-function nearestOre(s: SimStateSnapshot, which: (id: ResourceId) => boolean = () => true): string | null {
+function nearestOre(s: SimStateSnapshot, which: (id: ResourceId, a: AsteroidNode) => boolean = () => true): string | null {
   const room = freeRoom(s);
-  const near = s.activeSystem.asteroids.filter((a) => a.amount >= 1 && !RESOURCES[a.resourceId].hidden && RESOURCES[a.resourceId].volumePerUnit <= room && which(a.resourceId));
+  const near = s.activeSystem.asteroids.filter((a) => a.amount >= 1 && !RESOURCES[a.resourceId].hidden && RESOURCES[a.resourceId].volumePerUnit <= room && which(a.resourceId, a));
   return near.sort((a, b) => dist(a, s.player) - dist(b, s.player))[0]?.id ?? null;
 }
 
@@ -162,12 +162,12 @@ interface Place {
 }
 /** A station with a market in this system. */
 function marketHere(s: SimStateSnapshot): Place | null {
-  const shared = s.multiplayer?.sharedStructures ?? [];
+  const shared = sharedStations(s);
   return s.activeSystem.stations[0] ?? [...s.structures, ...shared.filter((x) => x.accessMode === 'PUBLIC')].find((x) => x.systemId === s.currentSystemId && x.hasMarket) ?? null;
 }
 const atMarket = (s: SimStateSnapshot): boolean => {
   const id = s.player.dockedStationId;
-  return !!id && (s.activeSystem.stations.some((x) => x.id === id) || [...s.structures, ...(s.multiplayer?.sharedStructures ?? [])].some((x) => x.id === id && x.hasMarket));
+  return !!id && (s.activeSystem.stations.some((x) => x.id === id) || [...s.structures, ...sharedStations(s)].some((x) => x.id === id && x.hasMarket));
 };
 /** The nearest system with a market of the game's or the pilot's own. Cradle Prime at worst. */
 function marketStar(s: SimStateSnapshot): StarSystemDef {
@@ -212,6 +212,8 @@ function buy(v: View, text: string, cost: number, tab: StationPage, part?: strin
 }
 
 const DATA_NAMES: Record<string, string> = { data: 'Survey Data', data_industrial: 'Industrial Data', data_combat: 'Combat Data', data_precursor: 'Precursor Data' };
+/** The quickest way to each kind. */
+const DATA_FROM: Record<string, string> = { data: 'Close scans of planets give Survey Data.', data_industrial: 'Mining by hand gives Industrial Data.', data_combat: 'Wrecks of drones hold Combat Data.', data_precursor: 'Ruins and vaults on planets hold Precursor Data.' };
 const isQueued = (v: View, id: ResearchId): boolean => v.s.researchQueue.some((q) => q.id === id);
 
 /** How much of something the pilot has within reach of research. */
@@ -230,7 +232,10 @@ function research(v: View, id: ResearchId, text: string): Step {
   if (isQueued(v, first)) return { text: `${text} ${r.name} is on its way, also while you are offline.`, button: 'Open research', go: { do: 'empire', tab: 'research' } };
   const data = Object.entries(r.data).map(([d, n]) => `${Math.min(n as number, Math.floor(stored(v.s, d as ResourceId)))} of ${n} ${DATA_NAMES[d] ?? RESOURCES[d as ResourceId]?.name ?? d}`);
   const lead = first === id ? `${text} It takes` : `${text} Start with ${r.name}:`;
-  return { text: `${lead} ${cr(r.costCredits)}${r.costRelics ? ' and a relic' : ''}, and you have ${data.join(' and ')}.`, button: 'Open research', go: { do: 'empire', tab: 'research' } };
+  const missing = Object.entries(r.data).find(([d, n]) => stored(v.s, d as ResourceId) < (n as number));
+  const say = `${lead} ${cr(r.costCredits)}${r.costRelics ? ' and a relic' : ''}, and you have ${data.join(' and ')}.${missing ? ` ${DATA_FROM[missing[0]] ?? ''}` : ''}`.trimEnd();
+  if (!missing && v.s.player.credits < r.costCredits) return { ...toEarn(v), text: say, meter: { label: 'Saved up', have: Math.floor(v.s.player.credits), need: r.costCredits } };
+  return { text: say, button: 'Open research', go: { do: 'empire', tab: 'research' } };
 }
 /** Whether a project can be paid for now, or is already finished. */
 function canResearch(v: View, id: ResearchId): boolean {
@@ -242,9 +247,45 @@ function canResearch(v: View, id: ResearchId): boolean {
 
 const outer = (s: SimStateSnapshot): StarSystemDef[] => s.knownStars.filter((x) => x.security !== 'CORE');
 const nearestTo = (from: { x: number; y: number }, stars: StarSystemDef[]): StarSystemDef | undefined => stars.reduce<StarSystemDef | undefined>((best, x) => (!best || dist(x, from) < dist(best, from) ? x : best), undefined);
-/** The nearest charted system past the gulf where the ship can stay. */
-const frontier = (s: SimStateSnapshot): StarSystemDef | undefined => nearestTo(s.activeSystem.star, outer(s).filter((x) => s.chartedSystemIds.has(x.id) && x.hazardLevel <= Math.max(1, s.stats.hazardRating)));
 const isExotic = (id: ResourceId): boolean => RESOURCES[id].tier >= 2 && RESOURCES[id].group === 'ore';
+
+interface Spot {
+  x: number;
+  y: number;
+}
+/** How close a straight flight comes to a place. */
+function passes(from: Spot, to: Spot, by: Spot): number {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  const t = Math.max(0, Math.min(1, ((by.x - from.x) * dx + (by.y - from.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(from.x + dx * t - by.x, from.y + dy * t - by.y);
+}
+const SPARE = 40; // Kept clear of what the drones can see.
+/** Whether a ship can fly to an asteroid and mine it without any drone on patrol noticing. */
+const isQuiet = (drones: DroneEntity[], from: Spot, to: Spot): boolean => drones.every((d) => passes(from, to, { x: d.anchorX, y: d.anchorY }) > d.patrolRadius + d.aggroRange + SPARE);
+
+const quietStars = new Map<string, boolean>();
+/** Whether a ship that arrives from a system finds rare ore there, away from the drones. */
+function hasQuietOre(star: StarSystemDef, from: StarSystemDef): boolean {
+  const key = `${star.seed}:${star.id}:${from.id}`;
+  let quiet = quietStars.get(key);
+  if (quiet === undefined) {
+    const sys = hydrateStarSystem(star);
+    const angle = Math.atan2(from.y - star.y, from.x - star.x);
+    const edge = RULES.map.arrivalRadius * systemScale(star);
+    const at = { x: Math.cos(angle) * edge, y: Math.sin(angle) * edge };
+    quiet = sys.asteroids.some((a) => isExotic(a.resourceId) && !RESOURCES[a.resourceId].hidden && isQuiet(sys.drones, at, a));
+    quietStars.set(key, quiet);
+  }
+  return quiet;
+}
+const DETOUR = 1.5; // How much further than the nearest system a quiet one may be.
+/** The nearest charted system past the gulf where the ship can stay. One with rare ore away from the drones comes first. */
+function frontier(s: SimStateSnapshot): StarSystemDef | undefined {
+  const here = s.activeSystem.star;
+  const open = outer(s).filter((x) => x.id !== here.id && s.chartedSystemIds.has(x.id) && x.hazardLevel <= Math.max(1, s.stats.hazardRating));
+  const near = nearestTo(here, open);
+  return near && (nearestTo(here, open.filter((x) => dist(x, here) <= dist(near, here) * DETOUR && hasQuietOre(x, here))) ?? near);
+}
 
 function chart(v: View): Step {
   const { s } = v;
@@ -263,9 +304,12 @@ function chart(v: View): Step {
 function bringHome(v: View): Step {
   const { s } = v;
   const carried = (Object.keys(s.player.cargo) as ResourceId[]).filter((id) => (s.player.cargo[id] ?? 0) > 0 && (id === 'relic' || isExotic(id)));
-  const ore = canMine(s) ? (nearestOre(s, (id) => id === 'helion3') ?? nearestOre(s, isExotic)) : null;
+  const calm = (a: AsteroidNode): boolean => isQuiet(s.activeSystem.drones, s.player, a);
+  const quiet = canMine(s) ? (nearestOre(s, (id, a) => id === 'helion3' && calm(a)) ?? nearestOre(s, (id, a) => isExotic(id) && calm(a))) : null;
+  const ore = quiet ?? (canMine(s) ? (nearestOre(s, (id) => id === 'helion3') ?? nearestOre(s, isExotic)) : null);
   if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open Trade', true) };
-  const text = 'Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.';
+  const drones = s.activeSystem.drones.length > 0;
+  const text = `Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.${quiet && drones ? ' The one chosen here is away from the drones.' : ''}${drones ? ' Two drones can destroy a starter ship in ten seconds. When they come, press Combat, or jump away before your shield is gone.' : ''}`;
   if (isMining(s) && ore) return { text };
   if (ore) return { text, button: `Mine ${RESOURCES[s.activeSystem.asteroids.find((a) => a.id === ore)!.resourceId].name}`, go: { do: 'mine', id: ore } };
   const star = frontier(s);
@@ -439,7 +483,7 @@ export const CHAPTERS: Chapter[] = [
         ready: (v) => canResearch(v, 'fleet_ai'),
         step: (v) => {
           const text = 'An AI miner works in a system by itself.';
-          return knows(v, 'fleet_ai') ? buy(v, text, FLEET_SHIP_DEFS.miner.costCredits, 'shipyard') : research(v, 'fleet_ai', text);
+          return knows(v, 'fleet_ai') ? buy(v, `${text} Find it at the end of the shipyard page, under AI ships.`, FLEET_SHIP_DEFS.miner.costCredits, 'shipyard') : research(v, 'fleet_ai', text);
         },
       },
     ],
@@ -498,6 +542,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'station', title: 'Build a station', icon: 'ui_station',
         why: 'A station gives you a market, storage or a workshop wherever you want one. The smallest with a market costs 3,400 cr and some ore.',
         done: (v) => flag(v, 'm8') || v.s.structures.length > 0,
+        ready: (v) => v.s.player.credits >= 3400,
         step: (v) => {
           const text = 'It gives you a market, storage or a workshop wherever you want one.';
           const meter = { label: 'Saved up', have: Math.floor(v.s.player.credits), need: 3400 };
@@ -519,7 +564,8 @@ export const CHAPTERS: Chapter[] = [
         why: 'A crew stays out longer than a rover, camps, and goes underground. Hiring costs 400 cr for each person, and a trip for three about 1,400 cr.',
         exists: (v) => !!v.s.crew,
         done: (v) => !!v.s.expedition?.crew || !!v.s.crew?.members.some((c) => c.trips > 0),
-        step: (v) => ({ text: 'A crew stays out longer than a rover, camps, and goes underground.', ...toPlanet(v, 'Open a planet') }),
+        ready: (v) => v.s.player.credits >= (v.s.crew?.members.length ? 1400 : 2600),
+        step: (v) => ({ text: 'A crew stays out longer than a rover, camps, and goes underground. Three people cost about 2,600 cr for their first trip.', ...toPlanet(v, 'Open a planet') }),
       },
       {
         id: 'tier3', title: 'Make a tier III part', icon: 'drive-3',

@@ -130,7 +130,7 @@ func (w *World) fileReportLocked(ctx context.Context, ps *PlayerSession, r store
 	}
 	slog.Info("a player reported something: see reports", "kind", r.Kind, "id", r.ID)
 	w.openReports[reportKey{r.Kind, r.TargetID}] = appendNew(w.openReports[reportKey{r.Kind, r.TargetID}], ps.ID)
-	w.pushEvent(ps, "success", "Report sent. Comms will tell you what came of it.")
+	w.pushEvent(ps, "success", "Report sent. Chat will tell you what came of it.")
 	return nil
 }
 
@@ -143,7 +143,7 @@ func (w *World) mayWriteLocked(ps *PlayerSession, text string, use TextUse) *Cmd
 		return &CmdError{Code: "FORBIDDEN", Message: "Guests can read, but not write. Open settings and set a password first."}
 	}
 	if !ps.acceptedRules() {
-		return &CmdError{Code: "FORBIDDEN", Message: "Read and accept the rules first. Press Comms to see them, or update the game."}
+		return &CmdError{Code: "FORBIDDEN", Message: "Read and accept the rules first. Open Chat to see them, or update the game."}
 	}
 	if w.textRule != nil {
 		if problem := w.textRule(text, use); problem != "" {

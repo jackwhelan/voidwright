@@ -1,3 +1,4 @@
+import { sharedStations } from '../sim-core/queries';
 import { isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { pricePurchase, priceSale } from '../sim-core/exchange';
 import { haulGoods } from '../sim-core/hauls';
@@ -30,7 +31,7 @@ export const fromColony = (o: ExchangeOffer) => o.id.startsWith('colony:');
 
 /** The share of each trade that goes to the owner of the station. */
 export function stationTax(snap: SimStateSnapshot): number {
-  return (snap.multiplayer?.sharedStructures?.find((s) => s.id === snap.player.dockedStationId)?.marketTaxPercent ?? 0) / 100;
+  return (sharedStations(snap).find((s) => s.id === snap.player.dockedStationId)?.marketTaxPercent ?? 0) / 100;
 }
 
 /** What an offer comes to for each unit, after everything. `side` is what the pilot does. */

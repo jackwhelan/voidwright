@@ -115,7 +115,7 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 - **Store** moves goods in from your hold, and **Load** takes them out.
 - Goods stay where they are. To move them, carry them, use an [AI hauler](fleet.md), or [pay a pilot](hauling.md#pay-someone-to-move-your-goods-multiplayer).
 - Your warehouse is safe when you lose your ship.
-- If the market closes, you get your goods back when you next visit, as far as they fit in your hold.
+- If the market closes, you get your goods back when you next visit, as far as they fit in your hold. The rest waits for another visit.
 
 ## Sending credits (multiplayer)
 

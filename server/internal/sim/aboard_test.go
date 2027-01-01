@@ -130,6 +130,14 @@ func TestAFlyingFactory(t *testing.T) {
 	if captain.Jobs[0].Place != aboardPrefix+captain.ID || captain.Jobs[0].Seconds != makes.Seconds*2 {
 		t.Errorf("%+v, a unit takes %.0f s", captain.Jobs[0], makes.Seconds)
 	}
+	// There may be no market here, and so no way into a warehouse: what went in comes back to the hold.
+	do(t, w, captain.ID, `{"type":"CANCEL_JOB","jobId":1}`)
+	for id, n := range makes.Needs {
+		if p.Cargo[id] != n*2 {
+			t.Errorf("%d of %d %s in the hold after cancelling", p.Cargo[id], n*2, id)
+		}
+	}
+	do(t, w, captain.ID, job)
 	p.JumpTransit = &catalog.JumpTransitState{TargetSystemID: "core-1", Duration: 1e9}
 	w.stepJobsLocked(captain, 1e5)
 	if len(captain.Jobs) != 1 {

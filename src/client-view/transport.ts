@@ -418,6 +418,9 @@ export class RemoteWsTransport implements SimTransport {
   onWelcome: (() => void) | null = null;
   /** Called when the server replaces this login with a newer one, so that it does not expire. */
   onRenewed: ((token: string) => void) | null = null;
+  /** A chat message was refused or not sent, so that its text can be changed and sent again. */
+  onChatRefused: ((text: string) => void) | null = null;
+  private lastChat = { seq: 0, text: '' };
   /** The pilot is banned. The notice says for how long. */
   onBanned: ((notice: string) => void) | null = null;
   private readonly compress: boolean;
@@ -549,6 +552,7 @@ export class RemoteWsTransport implements SimTransport {
             this.onChat?.(env.payload as unknown as ChatMessage);
           } else if (env.type === 'cmd_error') {
             this.onError?.(String(env.payload?.message ?? 'Server rejected command.'));
+            if (env.payload?.clientSeq === this.lastChat.seq) this.onChatRefused?.(this.lastChat.text);
           }
         } catch {
           // Ignore malformed frames
@@ -695,7 +699,12 @@ export class RemoteWsTransport implements SimTransport {
       this.viewedPlanetId = cmd.planetId;
       this.surface = null;
     }
-    if (!this.ws || this.ws.readyState !== SOCKET_OPEN) return;
+    if (!this.ws || this.ws.readyState !== SOCKET_OPEN) {
+      if (!UNNOTICED.has(cmd.type)) this.onError?.('You are offline, so that was not sent. Try again when you are back.');
+      if (cmd.type === 'SEND_CHAT') this.onChatRefused?.(cmd.text);
+      return;
+    }
+    if (cmd.type === 'SEND_CHAT') this.lastChat = { seq: this.clientSeq, text: cmd.text };
     this.ws.send(
       JSON.stringify({
         v: 1,
@@ -776,6 +785,9 @@ export class RemoteWsTransport implements SimTransport {
     this.connectionState = 'disconnected';
   }
 }
+
+/** Commands that the game sends by itself or many times a second. Nobody needs to hear that one was lost. */
+const UNNOTICED = new Set(['VIEW_PLANET', 'SELECT_TARGET', 'MANUAL_THRUST', 'AIM']);
 
 /** WebSocket close code for a login the server no longer accepts. */
 const CLOSE_SIGN_IN_AGAIN = 4001;

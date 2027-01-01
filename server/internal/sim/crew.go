@@ -183,9 +183,10 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 	for id, n := range items {
 		cost += float64(max(0, n-ps.Crew.Gear[id])) * float64(catalog.CrewItems[id].Credits)
 	}
-	lacking := map[catalog.ResourceID]int{}
+	lacking, own, notTheirs := map[catalog.ResourceID]int{}, map[catalog.ResourceID]int{}, w.haulGoodsLocked(ps)
 	for _, rid := range crewSupplies {
-		lacking[rid] = max(0, len(crew)-ps.Player.Cargo[rid]-ps.Warehouses[ps.CurrentSystemID][rid])
+		own[rid] = max(0, ps.Player.Cargo[rid]-notTheirs[rid]) // what is aboard for haul jobs is not for eating
+		lacking[rid] = max(0, len(crew)-own[rid]-ps.Warehouses[ps.CurrentSystemID][rid])
 		cost += float64(lacking[rid]) * float64(catalog.Resources[rid].BasePrice) * r.SupplyPrice
 	}
 	price := int64(math.Ceil(cost))
@@ -199,7 +200,7 @@ func (w *World) startCrewLocked(ps *PlayerSession, g *planet.Ground, hex int, pa
 	w.payForCrewLocked(ps, price, "expedition_supplies")
 	for _, rid := range crewSupplies {
 		n := len(crew) - lacking[rid]
-		hold := min(n, ps.Player.Cargo[rid])
+		hold := min(n, own[rid])
 		takeGoods(ps.Player.Cargo, rid, hold)
 		if n > hold {
 			ps.takeFromWarehouse(ps.CurrentSystemID, rid, n-hold)

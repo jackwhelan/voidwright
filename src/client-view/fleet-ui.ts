@@ -4,7 +4,7 @@ import { getReserveMax } from '../sim-core/exchange';
 import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, isResourceMineableInSystem } from '../sim-core/empire';
 import { FLEET_RESEARCH, FLEET_SHIP_DEFS, RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import { formatEta } from '../sim-core/queries';
+import { formatEta, sharedStations } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type { AutomatedShip, AutomatedShipRole, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { type EmpireTab, type EmpireUiState, escapeHtml } from './empire-ui';
@@ -26,7 +26,7 @@ export function isDockedAtShipyard(snap: SimStateSnapshot): boolean {
   const id = snap.player.dockedStationId;
   if (!id) return false;
   if (snap.activeSystem.stations.some((s) => s.id === id)) return true;
-  if (snap.multiplayer?.sharedStructures?.some((s) => s.id === id && s.hasShipyard)) return true;
+  if (sharedStations(snap).some((s) => s.id === id && s.hasShipyard)) return true;
   return snap.structures.some((s) => s.id === id && s.hasShipyard);
 }
 
@@ -44,7 +44,7 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
   const known = chartedStars(snap);
   const all = known.length > 0 ? known : [star];
   const charted = listedSystems(snap, all, [st.fleetTargetId]);
-  const markets = [...snap.structures, ...(snap.multiplayer?.sharedStructures ?? []).filter((s) => s.accessMode === 'PUBLIC')];
+  const markets = [...snap.structures, ...sharedStations(snap).filter((s) => s.accessMode === 'PUBLIC')];
   const marketStars = listedSystems(snap, all.filter((s) => hasSystemMarket(s.id, snap.knownStars, markets)), [st.fleetHomeId]);
   const homeChoices = marketStars.length > 0 ? marketStars : charted;
   const targetId = st.fleetTargetCustomized && charted.some((s) => s.id === st.fleetTargetId) ? st.fleetTargetId : star.id;

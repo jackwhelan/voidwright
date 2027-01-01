@@ -128,7 +128,7 @@ func (w *World) atLandmarkLocked(ps *PlayerSession, kind catalog.LandmarkKind, w
 	return &CmdError{Code: "OUT_OF_RANGE", Message: "Fly close to " + what + " first."}
 }
 
-// repairRelayLocked hands over everything in the hold that the dead relay here still needs.
+// repairRelayLocked hands over everything in the hold that the dead relay here still needs, except the goods of haul jobs.
 func (w *World) repairRelayLocked(ps *PlayerSession) *CmdError {
 	if err := w.atLandmarkLocked(ps, catalog.LandmarkRelay, "a dead relay"); err != nil {
 		return err
@@ -141,9 +141,9 @@ func (w *World) repairRelayLocked(ps *PlayerSession) *CmdError {
 	if r == nil {
 		r = &relayRepair{Given: map[catalog.ResourceID]int{}}
 	}
-	need, units, done := universe.RelayGoods(w.stars[sysID]), 0, true
+	need, notTheirs, units, done := universe.RelayGoods(w.stars[sysID]), w.haulGoodsLocked(ps), 0, true
 	for _, rid := range catalog.ResourceOrder {
-		n := min(ps.Player.Cargo[rid], need[rid]-r.Given[rid])
+		n := min(ps.Player.Cargo[rid]-notTheirs[rid], need[rid]-r.Given[rid])
 		if n > 0 {
 			takeGoods(ps.Player.Cargo, rid, n)
 			r.Given[rid] += n
@@ -153,7 +153,7 @@ func (w *World) repairRelayLocked(ps *PlayerSession) *CmdError {
 		done = done && r.Given[rid] >= need[rid]
 	}
 	if units == 0 {
-		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "You carry nothing this relay still needs."}
+		return &CmdError{Code: "INSUFFICIENT_ORE", Message: "You carry nothing of your own that this relay still needs."}
 	}
 	at := slices.IndexFunc(r.Helpers, func(h catalog.RelayHelper) bool { return h.ID == ps.ID })
 	if at < 0 {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
@@ -85,15 +86,12 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.marketLocked(ps.CurrentSystemID)[rid] = mult
 		ps.ExchangeAllowance = math.Max(0, ps.ExchangeAllowance-float64(paid))
 		total += paid
-		if catalog.Resources[rid].Tier >= 2 {
-			ps.MilestonesFlags["m5"] = true
-		}
+		ps.soldGoods(rid)
 		entries = append(entries, moveEntries("player:"+ps.ID, "npc:exchange", string(rid), int64(sold))...)
 	}
 	if total > 0 {
 		ps.Player.Credits += total
 		ps.StatsTracker.TotalCreditsEarned += total
-		ps.MilestonesFlags["m1"] = true
 		w.recordLedger(context.Background(), "market_sell", append(entries, moveEntries("npc:exchange", "player:"+ps.ID, "credits", total)...))
 		w.pushEvent(ps, "success", fmt.Sprintf("Sold cargo for +%d cr.", total))
 	}
@@ -107,6 +105,14 @@ func (w *World) sellToExchangeLocked(ps *PlayerSession, resID catalog.ResourceID
 		w.pushEvent(ps, "warn", fmt.Sprintf("The exchange reached its limit for you: %d units unsold.", left))
 	}
 	return nil
+}
+
+// soldGoods counts a sale towards the pilot's goals, whoever paid for it.
+func (ps *PlayerSession) soldGoods(rid catalog.ResourceID) {
+	ps.MilestonesFlags["m1"] = true
+	if catalog.Resources[rid].Tier >= 2 {
+		ps.MilestonesFlags["m5"] = true
+	}
 }
 
 func (w *World) buyFromExchangeLocked(ps *PlayerSession, resID catalog.ResourceID, units int) *CmdError {
@@ -231,15 +237,25 @@ func (w *World) canCollectLocked(ps *PlayerSession, sysID string) bool {
 	return w.hasDockedMarket(ps, w.ensureSystem(sysID)) || !w.hasSystemMarket(ps, sysID)
 }
 
-// collectStrandedGoodsLocked hands over goods on arrival where there is no market left to dock at.
+// collectStrandedGoodsLocked hands over goods where there is no market to dock at, on arrival or when a
+// colony there is let go.
 func (w *World) collectStrandedGoodsLocked(ps *PlayerSession) {
 	if w.hasSystemMarket(ps, ps.CurrentSystemID) {
 		return
 	}
+	var got []string
+	left := 0
 	for _, rid := range catalog.ResourceOrder {
 		if n := w.withdrawLocked(ps, rid, ps.Warehouses[ps.CurrentSystemID][rid]); n > 0 {
-			w.pushEvent(ps, "success", fmt.Sprintf("Recovered %d %s left here by a closed market.", n, catalog.Resources[rid].Name))
+			got = append(got, fmt.Sprintf("%d %s", n, catalog.Resources[rid].Name))
 		}
+		left += ps.Warehouses[ps.CurrentSystemID][rid]
+	}
+	if len(got) > 0 {
+		w.pushEvent(ps, "success", "You took aboard what you had stored here: "+strings.Join(got, ", ")+".")
+	}
+	if left > 0 {
+		w.pushEvent(ps, "info", fmt.Sprintf("You have %d units more stored here. Without a market here, you get them each time you arrive with room in your hold.", left))
 	}
 }
 

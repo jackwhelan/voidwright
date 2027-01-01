@@ -112,19 +112,24 @@ func (w *World) giveToProjectLocked(ps *PlayerSession, planetID string, hub int,
 		worth = int(credits)
 		entries = moveEntries(me, projectAccount, "credits", credits)
 	} else {
+		var notTheirs map[catalog.ResourceID]int
+		if rid == "" { // all there is, but not what is aboard for haul jobs
+			notTheirs = w.haulGoodsLocked(ps)
+		}
 		for _, id := range catalog.ResourceOrder {
 			if rid != "" && id != rid {
 				continue
 			}
 			store := ps.Warehouses[op.SystemID]
-			n := min(def.Goods[id]-p.Given[id], ps.Player.Cargo[id]+store[id])
+			own := max(0, ps.Player.Cargo[id]-notTheirs[id])
+			n := min(def.Goods[id]-p.Given[id], own+store[id])
 			if rid != "" && units > 0 {
 				n = min(n, units)
 			}
 			if n <= 0 {
 				continue
 			}
-			held := min(n, ps.Player.Cargo[id])
+			held := min(n, own)
 			if held > 0 {
 				takeGoods(ps.Player.Cargo, id, held)
 			}

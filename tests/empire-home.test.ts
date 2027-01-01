@@ -37,6 +37,13 @@ describe('what needs the player', () => {
     expect(ids(snap)).toEqual(['raid:here', 'raid:late', 'fall:Ash', 'fleet-unpaid', 'event:Hope', 'mend:Rock', 'full']);
   });
 
+  it('says that parts ran out while Caretakers stand in, but not that nobody is in charge', () => {
+    const standIn = { type: 'tycoon', name: 'Ada', served: 9, since: 1 };
+    expect(ids(view({ outposts: [place('Ash', { noParts: true, standIn })] }))).toEqual(['fall:Ash']);
+    expect(ids(view({ outposts: [place('Ash', { noLeader: true, standIn })] }))).toEqual([]);
+    expect(getNeeds(view({ outposts: [place('Ash', { noParts: true, noLeader: true, standIn })] }))[0].text).toBe('It has no Maintenance Parts.');
+  });
+
   it('leaves out raids that take nothing, and those on others', () => {
     for (const over of [{ points: 8 }, { free: true }, { mine: false }]) expect(ids(view({ raids: raids({ raids: [raid(over)] }) }))).toEqual([]);
   });

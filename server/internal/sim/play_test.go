@@ -99,7 +99,13 @@ func TestGearOpensTheFrontier(t *testing.T) {
 	steps(w, 2)
 	if ps.Player.HazardDamageRate <= 0 || ps.Player.Shield >= shield {
 		t.Fatal("the storm does not touch a starter shield")
+	} // On the way out nothing bites any more, so the alarm must stop.
+	ps.Player.JumpTransit = &catalog.JumpTransitState{FromSystemID: there, TargetSystemID: "core-0", Duration: 1e9}
+	steps(w, 1)
+	if ps.Player.HazardDamageRate != 0 {
+		t.Fatalf("still losing %.0f a second during a jump", ps.Player.HazardDamageRate)
 	}
+
 }
 
 func TestDeuteriumRefinesIntoFuel(t *testing.T) {

@@ -138,6 +138,13 @@ describe('governors and councils', () => {
     for (const about of abouts) expect(html, about).toContain(problemsOf(world([op]), op).find((p) => p.about === about)!.title);
   });
 
+  it('does not promise that a council held late brings the output back', () => {
+    const late = (since: number) => page(town({ governor: { ...governor, missed: true, since } as unknown as OutpostState['governor'] }), { page: 'governor' });
+    expect(late(1)).toContain('Hold this one on time and the usual output comes back.');
+    expect(late(99)).not.toContain('Hold this one on time');
+    expect(late(99)).toContain('Hold it now and the next one on time');
+  });
+
   it('shows one kind of governor at a time, from the rules', () => {
     const html = page(town(), { page: 'hire', kind: 'tycoon' });
     expect(html).toMatch(/Every 2 days[^]*Every week[^]*Once a month/);
@@ -152,6 +159,16 @@ describe('governors and councils', () => {
     expect(ask({ project: { kind: 'great_dome', hex: 9 }, monument: { kind: 'obelisk', hex: 3 } })).toContain('its Great Dome and Star Obelisk. Take them down first');
   });
 
+  it('says where the goods of a colony that is let go will be', () => {
+    const ask = (systemId: string, over: Partial<SimStateSnapshot> = {}) => page(town({ systemId }), { page: 'details', confirmLetGo: 'op1' }, over);
+    const far = base.knownStars.find((s) => !s.hasCoreStation)!.id;
+    expect(ask('core-0')).toContain('in your warehouse there');
+    expect(ask(far)).toContain('the next time you arrive there');
+    expect(ask(far, { currentSystemId: far })).toContain('What does not fit in your hold waits until you arrive there again.');
+    const market = { sharedStructures: [{ systemId: far, hasMarket: true, accessMode: 'PUBLIC' }] } as unknown as SimStateSnapshot['multiplayer'];
+    expect(ask(far, { multiplayer: market })).toContain('in your warehouse there');
+  });
+
   it('reckons wages as the server does', () => {
     const op = town({ morale: 71 });
     const without = wagesOf(world([op]), op);
@@ -162,7 +179,7 @@ describe('governors and councils', () => {
 });
 
 describe('the next step on a planet', () => {
-  const facts: PlanetFacts = { far: false, scanned: true, explored: true, away: false, outpost: false, noColony: 'No.', spot: false, fits: false, best: false, landing: true, outpostTech: true, deployCost: 1600, credits: 5000 };
+  const facts: PlanetFacts = { far: false, scanned: true, explored: true, away: false, outpost: false, noColony: 'No.', spot: false, fits: false, best: false, ruins: false, landing: true, outpostTech: true, deployCost: 1600, credits: 5000 };
   const act = (over: Partial<PlanetFacts>) => planetStep({ ...facts, ...over }).act;
 
   it('goes from a scan to a colony, one step at a time', () => {
@@ -175,6 +192,14 @@ describe('the next step on a planet', () => {
     expect(act(colony)).toBe('landing');
     expect(act({ ...colony, spot: true })).toBe('spot');
     expect(act({ ...colony, spot: true, fits: true, best: true })).toBeUndefined();
+  });
+
+  it('leads to ruins of your own, which cost half', () => {
+    const ruins = { outpost: true, noColony: '', spot: true, ruins: true };
+    expect(planetStep({ ...facts, ...ruins })).toMatchObject({ title: 'Settle on your ruins', act: 'spot', label: 'Show me my ruins' });
+    expect(planetStep({ ...facts, ...ruins, fits: true })).toMatchObject({ act: 'spot', label: 'Show me my ruins' });
+    expect(planetStep({ ...facts, ...ruins, fits: true }).text).toContain('half the price');
+    expect(act({ ...ruins, fits: true, best: true })).toBeUndefined();
   });
 
   it('says why a step has to wait', () => {

@@ -283,3 +283,28 @@ func TestOthersCannotSeeWhatIsInAStation(t *testing.T) {
 		t.Error("looking at the station emptied it")
 	}
 }
+
+// A guest keeps a station in sight when its owner closes it, until they undock.
+func TestAGuestCanLeaveAClosedStation(t *testing.T) {
+	w := newContractWorld(t)
+	st := catalog.SharedModularStructure{OwnerID: "issuer", AccessMode: catalog.AccessPrivate}
+	st.ID, st.SystemID = "closed", "core-0"
+	w.sharedStructures = []catalog.SharedModularStructure{st}
+	ps := w.players["worker"]
+	sees := func() bool {
+		inFull := false
+		_ = w.WithSnapshot("worker", true, func(s *catalog.SimStateSnapshot) { inFull = len(s.Multiplayer.SharedStructures) == 1 })
+		if inFrame := strings.Contains(string(w.encodeStructuresLocked(ps)), `"closed"`); inFrame != inFull {
+			t.Fatalf("frames and snapshots differ: %v, %v", inFrame, inFull)
+		}
+		return inFull
+	}
+	ps.Player.DockedStationID = &st.ID
+	if !sees() {
+		t.Error("a docked guest no longer sees the station")
+	}
+	ps.Player.DockedStationID = nil
+	if sees() {
+		t.Error("a pilot in space sees a private station")
+	}
+}

@@ -390,6 +390,35 @@ describe('SimTransport & multiplayer helpers', () => {
       expect(t.connectionState).toBe('disconnected');
     });
 
+    it('says that something was not sent, and gives a chat message back', () => {
+      const t = open();
+      const ws = FakeSocket.all[0];
+      const said = vi.fn();
+      const back = vi.fn();
+      t.onError = said;
+      t.onChatRefused = back;
+      const chat = (text: string) => t.dispatch({ type: 'SEND_CHAT', channel: 'global', text });
+      const refuse = (clientSeq: number) => ws.onmessage?.({ data: JSON.stringify({ v: 1, type: 'cmd_error', payload: { clientSeq, message: 'No.' } }) });
+      const seq = () => JSON.parse(ws.sent.at(-1)!).payload.clientSeq as number;
+      chat('a link');
+      const about = seq();
+      t.dispatch({ type: 'UNDOCK' });
+      refuse(seq());
+      expect(back).not.toHaveBeenCalled();
+      refuse(about);
+      expect(back).toHaveBeenLastCalledWith('a link');
+      expect(said).toHaveBeenLastCalledWith('No.');
+
+      t.suspend();
+      said.mockClear();
+      t.dispatch({ type: 'AIM', angle: 0, firing: true });
+      expect(said).not.toHaveBeenCalled();
+      t.dispatch({ type: 'UNDOCK' });
+      chat('hello');
+      expect(said).toHaveBeenCalledTimes(2);
+      expect(back).toHaveBeenLastCalledWith('hello');
+    });
+
     it('replaces a connection that has gone silent', () => {
       const t = open();
       vi.advanceTimersByTime(5000);

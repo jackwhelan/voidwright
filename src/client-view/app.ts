@@ -1,4 +1,4 @@
-import { readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
+import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
 import { isHeavy } from '../sim-core/ships';
@@ -22,6 +22,7 @@ import {
   getInsuranceWarning,
   landmarksIn,
   scanRangeHere,
+  sharedStations,
 } from '../sim-core/queries';
 import type {
   DistressCall,
@@ -140,6 +141,8 @@ function explainAuthError(message: string): string {
 
 /** How long the phone app stays online in the background. */
 const BACKGROUND_GRACE_MS = 20_000;
+/** How long a second Undock counts as an answer to the warning before it. */
+const UNDOCK_ASK_MS = 15_000;
 
 /** What a Hive nest is doing, in a line. */
 function nestText(n: HiveNest, here: boolean): string {
@@ -163,7 +166,7 @@ export class VoidwrightApp {
   private mpState: MpUiState;
   /** The login of the pilot in this tab. Another tab may have saved another one since. */
   private playing: SavedSession | null = null;
-  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false };
+  private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
   private suspendTimer: number | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
@@ -263,6 +266,8 @@ export class VoidwrightApp {
   private lastEmpirePage = '';
   private confirmRecycleStructId: string | null = null;
   private confirmJumpStarId: string | null = null;
+  /** Until when another Undock leaves a dock in a system that wears the ship down. */
+  private undockAskedUntil = 0;
 
   private graphics: GraphicsSettings;
   private icons = new IconSheet();
@@ -339,7 +344,7 @@ export class VoidwrightApp {
     if (!toast) return;
     toast.textContent = message;
     toast.className = `vw-mobile-toast sev-${severity}`;
-    this.toastTimer = 3.6;
+    this.toastTimer = Math.max(3.6, message.length / 16); // long enough to read, as when a ship is lost
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
@@ -587,7 +592,15 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
+  /** Undocks, unless the ship would be worn down outside: then the first request only says so. */
   private undock(): void {
+    const snap = this.transport.getSnapshot();
+    const danger = hazardWarning(snap, snap.activeSystem.star);
+    if (danger && performance.now() > this.undockAskedUntil) {
+      this.undockAskedUntil = performance.now() + UNDOCK_ASK_MS;
+      return this.showToast(`${danger} Undock again to leave anyway.`, 'warn');
+    }
+    this.undockAskedUntil = 0;
     this.dispatch({ type: 'UNDOCK' });
     this.stationModalManuallyClosed = false;
     this.transport.save?.();
@@ -749,11 +762,12 @@ export class VoidwrightApp {
   }
 
   /** Chooses a new password with a recovery code, and signs in. */
-  private async recoverAccount(code: string, password: string): Promise<void> {
+  private async recoverAccount(password: string): Promise<void> {
     const url = this.mpState.serverUrl.trim();
     this.reportConnection('', true);
     try {
-      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code, newPassword: password });
+      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code: this.start.code, newPassword: password });
+      this.start.code = '';
       this.mpState.account.recoveryCode = got.recoveryCode ?? null;
       const session = { url, callsign: got.callsign!, token: got.token!, guest: false };
       try {
@@ -801,6 +815,10 @@ export class VoidwrightApp {
       this.showToast(msg, 'warn');
       if (this.mpModalOpen) this.renderMpModal(true);
     };
+    ws.onChatRefused = (text) => {
+      const input = document.querySelector<HTMLInputElement>('#mp-chat-input');
+      if (input && !input.value) input.value = text;
+    };
     ws.onWelcome = () => {
       this.mpState.statusMsg = '';
       this.closeStart();
@@ -827,6 +845,7 @@ export class VoidwrightApp {
           return;
         }
         this.showBackdrop();
+        if (!this.playing?.guest) this.start.mode = 'login';
         this.signOut('Your sign-in is no longer valid. Please sign in again.');
       }, 1500);
     };
@@ -968,7 +987,9 @@ export class VoidwrightApp {
     restoreFolds();
     const callsign = body.querySelector<HTMLInputElement>('#start-callsign');
     const server = body.querySelector<HTMLInputElement>('#start-server');
+    const code = body.querySelector<HTMLInputElement>('#start-code');
     callsign?.addEventListener('input', () => (this.mpState.callsign = callsign.value));
+    code?.addEventListener('input', () => (this.start.code = code.value));
     server?.addEventListener('input', () => (this.mpState.serverUrl = server.value));
     body.querySelectorAll<HTMLButtonElement>('[data-start-mode]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -980,7 +1001,7 @@ export class VoidwrightApp {
     body.querySelector('#start-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const password = body.querySelector<HTMLInputElement>('#start-password')?.value;
-      if (this.start.mode === 'recover') void this.recoverAccount(body.querySelector<HTMLInputElement>('#start-code')!.value, password ?? '');
+      if (this.start.mode === 'recover') void this.recoverAccount(password ?? '');
       else void this.connectMultiplayer(this.start.mode, password);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
@@ -2236,7 +2257,7 @@ export class VoidwrightApp {
     if (core) {
       return { id: core.id, name: core.name, hasMarket: true, hasShipyard: true, isCore: true };
     }
-    const shared = snap.multiplayer?.sharedStructures?.find((s) => s.id === id);
+    const shared = sharedStations(snap).find((s) => s.id === id);
     if (shared) {
       return {
         id: shared.id,
@@ -2461,7 +2482,9 @@ export class VoidwrightApp {
     }
     this.renderStationModal(snap, forceLists);
     const busy = this.combat.active || p.jumpSpool || transit || this.mobileSheet || this.empireModalOpen || this.mpModalOpen || this.landmarkOpen || this.commsOpen;
-    this.guide.update(snap, this.mode === 'system' && !busy && !this.start.open && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
+    // The empty game behind the menu is not the pilot's, and would pass for a new one.
+    const playing = !this.start.open && !(this.transport instanceof MenuTransport);
+    this.guide.update(snap, playing && this.mode === 'system' && !busy && !this.planetScreen.isOpen && !this.isStationOpen(), forceLists);
   }
 
   /** The page with the goals lies over the flight screen alone. */
@@ -2632,7 +2655,6 @@ export class VoidwrightApp {
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
     bindAccount();
-    body.querySelector('#btn-mp-rename')?.addEventListener('click', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     onSubmit('#rename-form', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
@@ -2675,7 +2697,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId + p.callsign).join()}:${msgs.map((m) => m.fromCallsign).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
@@ -2705,8 +2727,8 @@ export class VoidwrightApp {
     const send = () => {
       const text = input?.value.trim() ?? '';
       if (!text) return;
+      input!.value = '';
       this.dispatch({ type: 'SEND_CHAT', channel: this.mpState.chatChannel, text });
-      if (input) input.value = '';
     };
     chSel?.addEventListener('change', () => {
       this.mpState.chatChannel = chSel.value === 'system' ? 'system' : 'global';
@@ -2813,7 +2835,7 @@ export class VoidwrightApp {
     if (this.mobileSheet === 'contacts') {
       if (this.mode === 'archipelago') {
         const { rows, more } = listStars(snap, this.starSearch, this.bookmarks);
-        const tolls = (snap.multiplayer?.sharedStructures ?? []).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
+        const tolls = sharedStations(snap).map((s) => `${s.id}${s.accessMode}${s.tollCredits}`).join();
         const key = `sh-map:${snap.currentSystemId}:${snap.instantJump}:${this.selectedStarId}:${snap.chartedSystemIds.size}:${this.starSearch}:${this.bookmarks.size}:${Math.floor(p.fuel)}:${tolls}:${readingsKey(snap)}`;
         if (!force && key === this.lastSheetKey) return;
         this.lastSheetKey = key;
