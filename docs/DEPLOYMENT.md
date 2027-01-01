@@ -89,6 +89,8 @@ Each problem gives one message when it starts and one when it is over. Messages 
 
 The phone app [warns players](plans/notifications.md) by itself. With a Firebase project, the server sends the warnings of the online game instead, so they stay right when somebody also plays on another device, and players hear of sold offers and finished contracts. Firebase Cloud Messaging is free and needs no payment method. Without it everything else works.
 
+The official app's project exists, so start at step 3 for it. Steps 1 and 2 are for an app of your own.
+
 1. Open the [Firebase console](https://console.firebase.google.com/), create a project, and turn Google Analytics off when asked. Stay on the free Spark plan.
 2. In the project, add an Android app with the package name `com.voidwright.app`. Download `google-services.json` and skip the other steps. The file goes into `android/app/` in the repository, and the next build of the app can then receive messages. [It is not a secret](https://firebase.google.com/docs/android/google-services-plugin-and-file.md).
 3. Open **Project settings → Service accounts** and press **Generate new private key**. **Treat this file like a password:** anyone who has it can write to your players. Never put it in the repository or a chat.

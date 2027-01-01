@@ -74,5 +74,16 @@ await until('a tap opens Empire', () => page.run(`document.visibilityState === '
 await until('the others are gone once the game is open', () => !shown().some((t) => OURS.test(t)), 30);
 await page.run(click('#empire-modal [data-alerts="no"]')); // the question is there, and can be answered
 await until('the question is gone', () => page.run(`!document.querySelector('#empire-modal [data-alerts]')`), 10);
+
+// With a Firebase project, the app can get an address for messages from the server. Google may not answer a test
+// machine, so only an app that ends over it counts as broken.
+const firebase = `Capacitor.Plugins.PushNotifications`;
+await page.run(`${firebase}.addListener('registration', () => { window.pushResult = 'an address'; });
+  ${firebase}.addListener('registrationError', (e) => { window.pushResult = 'an error: ' + e.error; });
+  ${firebase}.register(); 0`);
+const answer = await until('an answer from Firebase', () => page.run('window.pushResult'), 45).catch(() => 'no answer');
+assert(shell('pidof', '-s', APP), 'the app ended when it registered with Firebase');
+await page.run(`${firebase}.unregister(); 0`);
+console.log(`Firebase gave ${answer}`);
 page.close();
 console.log('Notifications work, and a tap opens the game');

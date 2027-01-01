@@ -1,6 +1,6 @@
 # Plan: phone notifications
 
-[Back to the plans](README.md). Messages on the phone while the game is closed. **Both steps are built.** The second one waits for a Firebase project.
+[Back to the plans](README.md). Messages on the phone while the game is closed. **Both steps are built.** The second one waits for its key on the live server.
 
 **Said by Jack:** phone notifications before strangers join (31 December 2026), and phone notifications next, first asking whether Firebase is needed (1 January 2027). After hearing that it is free without a payment method: go ahead.
 
@@ -37,7 +37,7 @@ On 1 January 2027, for Android.
 
 ## The push service
 
-Built on 1 January 2027. It is off until the server has a `PUSH_KEY` and the app is built with `google-services.json`: see [how to set it up](../DEPLOYMENT.md#phone-notifications). **It has never run against Google**, only against a stand-in in the tests.
+Built on 1 January 2027. It is off until the server has a `PUSH_KEY`: see [how to set it up](../DEPLOYMENT.md#phone-notifications). **It has never run against Google**, only against a stand-in in the tests.
 
 - **The server sends everything about the online game, and the app sets no alarms for it.** Otherwise a phone would show both, or warnings that are out of date. Solo stays as it was.
 - The app tells the server its address, what the player wants to hear of, the quiet hours and the time zone, after each sign-in.
@@ -51,7 +51,7 @@ Built on 1 January 2027. It is off until the server has a `PUSH_KEY` and the app
 
 ## Left
 
-- Jack creates the Firebase project. Then try it on a real phone.
+- Jack created the Firebase project on 1 January 2027, and its `google-services.json` is in the app. Left: the key on the live server, and trying it on a real phone.
 - iPhone: the alarms work there once there is an app. It keeps at most 64 messages, and the game uses at most 60. Firebase can reach iPhones too, with a key from Apple.
 - Under 16s: whether saying yes to notifications counts as [consent that a parent must give](launch.md). Ask when the legal texts are checked.
 - Supplies that run out are not announced. People use them for only 8 hours of an absence.
