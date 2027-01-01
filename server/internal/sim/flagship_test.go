@@ -110,7 +110,7 @@ func TestEscortsFlyWithTheirPilot(t *testing.T) {
 
 	from, to := ps.CurrentSystemID, ""
 	for id, s := range w.stars {
-		if d := starDist(w.stars[from], s); d > 1 && d < 50 {
+		if d := starDist(w.stars[from], s); d > 1 && d < 50 && id != catalog.CoreHomeSystemID { // an escort sent home there is home at once
 			to = id
 			break
 		}
