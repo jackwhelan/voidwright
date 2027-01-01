@@ -26,6 +26,8 @@ const TABLE = 'save';
 const SET_ASIDE = 'set-aside';
 /** How long to wait for another tab, or the game just left, to let go of the save. */
 const LOCK_MS = 5000;
+/** One message is easily missed, and everything played since would be lost. */
+const WARN_AGAIN_MS = 120_000;
 
 const post = (msg: FromSolo): void => self.postMessage(msg);
 const fail = (message: string): void => post({ type: 'failed', message });
@@ -85,7 +87,7 @@ class SaveError extends Error {}
 async function play(seed: number, base: string, startAgain: StartAgain): Promise<void> {
   const db = await openDb();
   let writing: Promise<void> = Promise.resolve();
-  let warned = false;
+  let warnedAt = -Infinity;
   // What could not be written goes with the next write, as the rules will not hand it over again.
   let unwritten: Answer['save'] = {};
   let finish = (): void => {};
@@ -101,10 +103,12 @@ async function play(seed: number, base: string, startAgain: StartAgain): Promise
         unwritten = { ...unwritten, ...a.save };
         await writeSave(db, (t) => Object.entries(unwritten).forEach(([k, v]) => (v === null ? t.delete(k) : t.put(v, k))));
         unwritten = {};
+        warnedAt = -Infinity;
       })
       .catch(() => {
-        if (!warned) post({ type: 'warning', message: 'Your progress cannot be saved. This device may be out of space.' });
-        warned = true;
+        if (performance.now() - warnedAt < WARN_AGAIN_MS) return;
+        warnedAt = performance.now();
+        post({ type: 'warning', message: 'Your progress cannot be saved. This device may be out of space.' });
       });
   };
   let save = await readSave(db);

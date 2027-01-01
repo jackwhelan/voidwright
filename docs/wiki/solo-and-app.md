@@ -41,6 +41,8 @@ If your save can't be opened, the main menu says so and offers **Start a new off
 
 **Your solo save is lost if you clear your browser data or uninstall the app.** **Erase the offline game**, at the bottom of the settings, also erases it. It asks first.
 
+If the device has no room for the save, the game says "Your progress cannot be saved" and repeats it every two minutes. Free some space before you close the game, or what you have done since is lost.
+
 Once the game has loaded fully in your browser, you can start it and play solo without a connection, also if you never played solo before.
 
 A browser from before 2023 can't play offline. The menu says so if you try.
