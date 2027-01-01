@@ -158,7 +158,8 @@ func newTransit(from, to catalog.StarSystemDef, seconds float64, relay bool, sto
 // cancelJumpLocked stops a drive that is charging, or has a ship on a relay road come out at the next relay.
 func (w *World) cancelJumpLocked(ps *PlayerSession) {
 	ps.Player.JumpSpool = nil
-	if jt := ps.Player.JumpTransit; jt != nil && len(jt.Stops) > 0 {
+	// Where a guest comes out is up to their captain.
+	if jt := ps.Player.JumpTransit; jt != nil && len(jt.Stops) > 0 && !isAboard(&ps.Player) {
 		short := *jt
 		short.Stops = nil
 		ps.Player.JumpTransit = &short

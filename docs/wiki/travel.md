@@ -213,7 +213,7 @@ You can pass several linked relays in one go, without stopping at each:
 
 - With Deuterium or credits you can also take a relay jump that needs more fuel than your tank holds.
 - The panel shows how much Deuterium or how many credits the trip uses. You need all of it before you leave, or the trip ends at the last relay you can reach.
-- Press **Stop at next relay** to come out early.
+- Press **Stop at next relay** to come out early. Friends aboard a big ship come out where its captain does.
 - If a relay on the way closes, its toll goes up, or you run out of fuel, you come out at the one before it.
 - Nothing can attack you between relays.
 

@@ -2372,7 +2372,7 @@ export class VoidwrightApp {
           modeEl.className = `vw-section-label ${transit.isGulfCrossing && !transit.isRelayJump ? 'text-amber' : 'text-teal'}`;
         }
         const ahead = roadAhead(snap);
-        document.getElementById('btn-transit-stop')?.classList.toggle('hidden', !ahead);
+        document.getElementById('btn-transit-stop')?.classList.toggle('hidden', !ahead || isAboard(p));
         this.setText('transit-eta-val', `${formatEta(ahead ? ahead.seconds / Math.max(0.5, snap.timeScale) : etaSec)}`);
         this.setText(
           'transit-route-line',
