@@ -130,8 +130,12 @@ func (s *LocalStore) findPlayer(match func(PlayerRecord) bool) (*PlayerRecord, e
 	return nil, ErrNotFound
 }
 
-// UpdatePlayerAuth does nothing: there is nobody to sign in to.
-func (s *LocalStore) UpdatePlayerAuth(context.Context, string, string, string) error { return nil }
+// ChangeSignIn does nothing: there is nobody to sign in to.
+func (s *LocalStore) ChangeSignIn(context.Context, *PlayerRecord, SignIn) error { return nil }
+
+func (s *LocalStore) ExportPlayer(context.Context, string, string) (map[string][]ExportRow, error) {
+	return nil, nil
+}
 
 func (s *LocalStore) ListPlayers(context.Context) ([]PlayerRecord, error) {
 	all, err := load[PlayerRecord](s, localPlayer)

@@ -8,7 +8,9 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 
 | | Guest | Account |
 |---|---|---|
-| Password | None | At least 6 characters |
+| Password | None | At least 8 characters |
+| Lost your sign-in? | The pilot is gone | Use your [recovery code](#if-you-forget-your-password) |
+| Stays signed in | For good | Until 90 days without playing |
 | Plays on | One device only | Any device or browser |
 | Chat | Can read it | Can write too |
 | Stations and contracts | Get a plain name | You name them |
@@ -16,6 +18,24 @@ If the server has trouble saving for a long time, the game pauses and says so. I
 Callsigns are 2–24 letters, digits, `_` or `-`. Online play is for people aged 13 or older, and you accept the [rules](https://voidwright.jackwhelan.dev/rules.html) when you start. If you have not done so yet, open the chat to do it before you write or name anything.
 
 **Turn a guest into an account** by opening settings (the label at the top) and choosing a password under **Keep** and your callsign, then pressing **Create account**. You keep everything. Do this before you clear your browser or change phone, since a guest cannot be recovered.
+
+### If you forget your password
+
+When you set a password, the game shows a **recovery code**, such as `YNC0-AAVE-J8KN-05ZP`. Write it down or take a screenshot. The server keeps only a scrambled copy, so nobody can look it up for you.
+
+To use it, choose **Sign in** in the main menu, then **Forgot your password?** Type your callsign, the code and a new password. Small letters and missing dashes are fine.
+
+Each code works once. Every new password comes with a new code, and the old one stops.
+
+In settings, under **Your account**:
+
+| Button | What it does |
+|---|---|
+| **Change password** | Needs your present one. Signs out all your other devices, which helps if someone else got in. |
+| **New recovery code** | Needs your password. The old code stops. |
+| **Download my data** | Gives you a file with everything the server keeps about you. Guests can do this too. |
+
+Lost both your password and the code? Then nobody can give the pilot back, because the game has no other way to know that it is yours.
 
 You can have the game open on up to 5 devices or tabs at once. They all control the same ship, but each can show a different planet.
 
@@ -29,7 +49,7 @@ The game refuses links and bad words in chat, and bad words in the names of pilo
 
 Press **⋯** beside someone's message to:
 
-- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told.
+- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Chat** tells you later whether it was taken away.
 - **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
 
 The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
@@ -42,6 +62,8 @@ The operator can:
 - **Take a callsign away.** You are then `Pilot-` and a number, and can choose another one once, in settings.
 - **Keep a pilot out of chat**, or out of the game, for a time or for good. The game then says how long is left.
 - **Close chat** for everyone for a while. You can still read it.
+
+If the operator takes away something of yours, **Chat** shows a dot, or the menu button at the top right on a phone. Open **Chat** to read what was removed and why, then press **I've read this**.
 
 Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
 

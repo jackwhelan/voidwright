@@ -1418,6 +1418,14 @@ export interface MultiplayerSnapshotExt {
   /** The operator took the callsign away. */
   mustRename?: boolean;
   chatClosed?: boolean;
+  /** Missing on an older server. */
+  notices?: Notice[];
+}
+
+/** A message from the operator that the player has not read yet, oldest first. */
+export interface Notice {
+  atMs: number;
+  text: string;
 }
 
 /** What a name that can be reported belongs to. */
@@ -1678,6 +1686,7 @@ export type MultiplayerCommand =
   | { type: 'REPORT_CHAT'; messageId: string; reason: ReportReason }
   | { type: 'REPORT'; kind: NameKind; id: string; reason: ReportReason }
   | { type: 'ACCEPT_RULES'; version: number }
+  | { type: 'DISMISS_NOTICES'; throughMs: number }
   | { type: 'BLOCK_PLAYER'; playerId: string; on: boolean }
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number; /** Trade now or not at all. */ immediate?: boolean }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }

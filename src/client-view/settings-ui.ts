@@ -1,6 +1,7 @@
 import type { TestTool } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
 import type { MpUiState } from './mp-ui';
+import { renderAccountHtml } from './account-ui';
 import { LEGAL_LINKS } from './native';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 import { calloutHtml, rowHtml } from './ui-kit';
@@ -67,7 +68,7 @@ function keepPilotHtml(session: SavedSession): string {
     <form id="keep-form" class="vw-callout" data-testid="keep-pilot">
       <strong>Keep ${escapeHtml(session.callsign)}</strong>
       <p>This pilot only exists on this device. Set a password to play it anywhere, and to chat and name things.</p>
-      <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password, 6 characters or more" aria-label="New password">
+      <input id="mp-keep-password" class="vw-input" type="password" autocomplete="new-password" placeholder="Password, 8 characters or more" aria-label="New password">
       <div class="vw-callout-actions"><button id="btn-mp-keep" type="submit" class="vw-btn vw-btn-primary">Create account</button></div>
     </form>`;
 }
@@ -80,7 +81,7 @@ function serverHtml(st: MpUiState, online: boolean): string {
         <label>Server address <input id="mp-server-url" class="vw-input" type="text" inputmode="url" autocapitalize="off" spellcheck="false" value="${escapeHtml(st.serverUrl)}"></label>
         <label>Callsign <input id="mp-callsign" class="vw-input" type="text" maxlength="24" autocapitalize="off" spellcheck="false" value="${escapeHtml(st.callsign)}"></label>
         <label>How to join <select id="mp-auth-mode" class="vw-input">${modes.map(([id, label]) => `<option value="${id}" ${st.authMode === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
-        ${st.authMode === 'guest' ? '' : '<label>Password <input id="mp-password" class="vw-input" type="password" placeholder="6 characters or more"></label>'}
+        ${st.authMode === 'guest' ? '' : `<label>Password <input id="mp-password" class="vw-input" type="password" placeholder="${st.authMode === 'register' ? '8 characters or more' : 'Your password'}"></label>`}
         <button id="btn-mp-connect" type="submit" class="vw-btn vw-btn-ghost">${online ? 'Connect again' : 'Connect'}</button>
       </form>`);
 }
@@ -162,6 +163,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
       ${!v.canInstall && !v.native ? '<p class="vw-muted-note">On an iPhone, tap Share and then “Add to Home Screen” to play full screen.</p>' : ''}
       ${serverHtml(st, online)}
       ${online ? '' : testToolsHtml()}
+      ${v.session ? renderAccountHtml(st.account, v.session) : ''}
       <p class="vw-legal">${LEGAL_LINKS}</p>
       ${!online || v.session ? `<div class="vw-danger-zone"><h3 class="vw-sub-head">Erase</h3>${online ? '' : resetHtml(st.resetArmed)}${v.session ? deleteHtml(st, v.session) : ''}</div>` : ''}
     </div>`;

@@ -1,3 +1,4 @@
+import { renderAccountHtml } from '../src/client-view/account-ui';
 import { describe, expect, it } from 'vitest';
 import {
   bestTake,
@@ -254,6 +255,15 @@ describe('chat moderation and deleting an account', () => {
     expect(html).toContain('data-chat-unblock="rude"');
   });
 
+  it("shows the operator's messages until they are read", () => {
+    const snap = chatSnap([]);
+    const notices = [{ atMs: 5, text: 'We removed "<b>"' }, { atMs: 9, text: 'Second' }];
+    const html = renderChatPanelHtml({ ...snap, multiplayer: { ...snap.multiplayer!, notices } }, st);
+    expect(html).toContain('We removed &quot;&lt;b&gt;&quot;');
+    expect(html).toContain('data-notices-read="9"');
+    expect(renderChatPanelHtml(snap, st)).not.toContain('data-notices-read');
+  });
+
   it('has no such buttons on an older server', () => {
     expect(renderChatPanelHtml(chatSnap(), st)).not.toContain('data-chat-menu');
   });
@@ -283,6 +293,16 @@ describe('chat moderation and deleting an account', () => {
     expect(open('nice')).toContain('data-chat-block="nice"');
     expect(open('rude')).not.toContain('data-chat-block');
     expect(nameMenuButton({ ...mp, guest: undefined }, 'station', 's1', 'nice', null)).toBe('');
+  });
+
+  it('offers a guest their data, but no password or code to change', () => {
+    const settings = (guest: boolean, form: 'password' | null = null) =>
+      renderAccountHtml({ form, message: '', recoveryCode: null }, { url: 'wss://a.example/ws', callsign: 'Me', token: 't', guest });
+    expect(settings(true)).toContain('btn-account-export');
+    expect(settings(true)).not.toContain('btn-account-password');
+    expect(settings(true, 'password')).not.toContain('account-new-password');
+    expect(settings(false)).toContain('btn-account-code');
+    expect(settings(false, 'password')).toContain('account-new-password');
   });
 
   it('asks an account for its password before deleting, and a guest for nothing', () => {

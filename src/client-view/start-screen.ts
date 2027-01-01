@@ -2,7 +2,7 @@ import { escapeHtml } from './empire-ui';
 import { APP_DOWNLOAD_URL, LEGAL_LINKS } from './native';
 import { pageHeadHtml, rowHtml } from './ui-kit';
 
-export type StartMode = 'guest' | 'login' | 'register';
+export type StartMode = 'guest' | 'login' | 'register' | 'recover';
 
 export interface StartState {
   open: boolean;
@@ -16,12 +16,13 @@ export interface StartState {
   accepted: boolean;
 }
 
-const HEAD: Record<StartMode, string> = { guest: '', login: 'Sign in', register: 'Create an account' };
-const BUTTON: Record<StartMode, string> = { guest: 'Play now', login: 'Sign in', register: 'Create account' };
+const HEAD: Record<StartMode, string> = { guest: '', login: 'Sign in', register: 'Create an account', recover: 'Choose a new password' };
+const BUTTON: Record<StartMode, string> = { guest: 'Play now', login: 'Sign in', register: 'Create account', recover: 'Set new password' };
 const NOTE: Record<StartMode, string> = {
   guest: 'With other players, in one shared galaxy. No password needed: your pilot stays on this device until you make an account.',
   login: 'Play the same pilot on your phone and in the browser.',
-  register: 'Your pilot is then yours on any device. Choose a password of at least 6 characters.',
+  register: 'Your pilot is then yours on any device. Choose a password of at least 8 characters.',
+  recover: 'You got the code when you made the account. This signs out your other devices.',
 };
 
 /** The form that makes a new pilot, or opens an old one. */
@@ -34,12 +35,18 @@ function pilotForm(st: StartState, callsign: string, message: string, main: bool
       ${
         st.mode === 'guest'
           ? ''
-          : `<label>Password
+          : `${
+              st.mode === 'recover'
+                ? `<label>Recovery code
+        <input id="start-code" class="vw-input" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required />
+      </label>`
+                : ''
+            }<label>${st.mode === 'recover' ? 'New password' : 'Password'}
         <input id="start-password" class="vw-input" type="password" name="password" autocomplete="${st.mode === 'login' ? 'current-password' : 'new-password'}" />
       </label>`
       }
       ${
-        st.mode === 'login'
+        st.mode === 'login' || st.mode === 'recover'
           ? ''
           : `<label class="vw-start-accept"><input id="start-accept" type="checkbox" required ${st.accepted ? 'checked' : ''} /><span>I am 13 or older and accept the rules</span></label>`
       }
@@ -48,6 +55,7 @@ function pilotForm(st: StartState, callsign: string, message: string, main: bool
         <button class="vw-btn vw-btn-big ${main ? 'vw-btn-primary' : 'vw-btn-ghost'}" type="submit">${BUTTON[st.mode]}</button>
         <p>${NOTE[st.mode]}</p>
       </div>
+      ${st.mode === 'login' ? '<button id="start-forgot" class="vw-btn vw-btn-ghost" type="button" data-start-mode="recover">Forgot your password?</button>' : ''}
     </form>`;
 }
 
@@ -84,7 +92,7 @@ export function renderStartHtml(st: StartState, callsign: string, serverUrl: str
       : row('login', 'ui_people', 'Sign in', 'You already have an account');
     return `
       ${update}
-      ${pageHeadHtml(HEAD[st.mode], '', 'data-start-mode="guest"')}
+      ${pageHeadHtml(HEAD[st.mode], '', `data-start-mode="${st.mode === 'recover' ? 'login' : 'guest'}"`)}
       ${pilotForm(st, callsign, message, true)}
       ${other}
       ${offline}

@@ -4,7 +4,9 @@ import { isNewerBuild } from '../src/client-view/native';
 import {
   authenticateServer,
   computeReconnectBackoffMs,
+  accountRequest,
   deleteAccount,
+  exportAddress,
   guestTokenKey,
   hideBlockedNames,
   renameSession,
@@ -263,6 +265,16 @@ describe('SimTransport & multiplayer helpers', () => {
       vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('offline')));
       await expect(deleteAccount(url, 'Nav', 'x')).rejects.toThrow('Nothing was deleted');
       expect(loadSession()?.callsign).toBe('Nav');
+    });
+
+    it('says what is wrong with a recovery code, or with an older server', async () => {
+      const fetch = answer(401, { error: 'invalid credentials' });
+      await expect(accountRequest(url, 'recover', {})).rejects.toThrow('Wrong callsign or recovery code.');
+      expect(fetch.mock.calls[0][0]).toBe('https://a.example/api/auth/recover');
+      answer(404, 'not found');
+      await expect(accountRequest(url, 'recovery-code', {})).rejects.toThrow("can't do that yet");
+      answer(200, { path: '/api/auth/export?ticket=x' });
+      expect(await exportAddress(loadSession()!)).toBe('https://a.example/api/auth/export?ticket=x');
     });
 
     it('leaves another pilot on this device signed in', async () => {

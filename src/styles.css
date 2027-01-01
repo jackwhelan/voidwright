@@ -1884,6 +1884,41 @@ body {
 
 
 /* Two short tiles that stay side by side on phones. */
+.vw-operator-notes {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid var(--accent-amber);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.vw-operator-notes p {
+  margin: 6px 0;
+}
+.vw-has-notice :is(#btn-comms, #btn-menu)::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+#btn-menu { position: relative; }
+.vw-has-notice #btn-menu::after { position: absolute; top: 6px; left: 6px; margin: 0; }
+.vw-recovery-code {
+  margin: 10px 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.vw-form-grid.vw-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+
 /* Planet screen */
 .vw-planet-modal {
   width: 1180px;
