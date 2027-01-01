@@ -76,9 +76,7 @@
 .vw-near-text strong,
 .vw-near-text small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .vw-near-text strong {
   font-size: 14px;
@@ -569,6 +567,30 @@
 @media (max-width: 380px) {
   .vw-mobile-stats {
     gap: 8px;
+  }
+  .vw-stat {
+    min-width: 0;
+  }
+  /* Amber says credits well enough here. The room goes to the name of the system, which large text would cut off. */
+  .vw-stat-cr > span {
+    display: none;
+  }
+  .vw-zone {
+    display: none;
+  }
+  #hud-security-badge::first-letter {
+    text-transform: uppercase;
+  }
+  .vw-sys-name {
+    font-size: 14px;
+  }
+  .vw-sys-name,
+  #hud-security-badge {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
   }
 }
 

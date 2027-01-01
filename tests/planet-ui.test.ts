@@ -19,6 +19,40 @@ describe('driving over a planet', () => {
     expect(sent).toHaveLength(2); // the game still gets to say why
   });
 
+  it('asks before a rover drives off with finds that it would lose', () => {
+    const sent: unknown[] = [];
+    const screen = (power: number, haul: object, more: object = {}) => {
+      const expedition = { planetId: 'p', hex: 0, landing: 4, power, maxPower: 30, maxHull: 0, haul, ...more };
+      const surface = { planetId: 'p', width: 16, height: 4, tiles: 'd'.repeat(64), known: 'f'.repeat(64) };
+      sent.length = 0;
+      return Object.assign(Object.create(PlanetScreen.prototype), {
+        planetId: 'p', route: [], selected: 7, confirmDrive: '', colony: { page: 'main' }, getSnapshot: () => ({ surface, expedition, outposts: [] }), update: () => {}, dispatch: (c: unknown) => sent.push(c),
+      });
+    };
+    const cost = screen(99, {}).plan({ width: 16, height: 4, tiles: 'd'.repeat(64) }, 0, 4).cost;
+    const poor = screen(cost - 1, { ferrite: 5 });
+    poor.act('home');
+    expect(sent).toHaveLength(0);
+    poor.act('home');
+    expect(sent).toHaveLength(1);
+    screen(cost, { ferrite: 5 }).act('home'); // it makes it
+    expect(sent).toHaveLength(1);
+    screen(cost - 1, {}).act('home'); // there is nothing to lose
+    expect(sent).toHaveLength(1);
+    screen(cost - 1, { ferrite: 5 }, { items: { camp: 1 } }).act('home'); // a camp keeps it safe
+    expect(sent).toHaveLength(1);
+    screen(cost, { ferrite: 5 }).act('drive'); // gets there, but not home from there
+    screen(cost, { ferrite: 5 }).act('home');
+    expect(sent).toHaveLength(1);
+    const out = screen(cost, { ferrite: 5 });
+    out.selected = 12;
+    out.act('drive');
+    expect(sent).toHaveLength(0);
+    out.act('stop'); // another button takes the question back
+    out.act('drive');
+    expect(sent).toHaveLength(0);
+  });
+
   it('ends a walk underground that was stopped, or that ended for want of air', () => {
     const sent: unknown[] = [];
     const walk = (hex: number, air: number, under = true) => {

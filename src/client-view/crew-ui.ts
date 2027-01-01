@@ -160,8 +160,12 @@ const itemBtn = (e: Expedition, id: string, label: string, kind = 'ghost') => {
   return left > 0 ? btn(`use:${id}`, left > 1 ? `${label} (${left})` : label, kind) : '';
 };
 
+/** The way back. It asks first when the power runs out on the way and the finds would be lost. */
+export const homeButton = (ask: boolean): string =>
+  ask ? `<p class="co-note text-danger">The power runs out on the way, and what the rover carries is lost.</p>${big('home', 'Drive back anyway', 'danger')}` : big('home', 'Drive back');
+
 /** How a trip stands, with what can be done now. */
-export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: boolean, confirm: boolean): string {
+export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: boolean, confirm: boolean, askHome = false): string {
   const volume = (Object.entries(e.haul) as [ResourceId, number][]).reduce((sum, [id, n]) => sum + n * RESOURCES[id].volumePerUnit, 0);
   const goal = CREW_GOALS.find((g) => g.id === e.goal);
   const atLander = e.hex === e.landing;
@@ -179,7 +183,7 @@ export function tripHtml(v: SurfaceView, e: Expedition, back: number, driving: b
     fit(e, 'pilot') && !e.flown && !atLander && btn('lander', 'Bring the lander here', 'ghost', ground?.rough !== 'L'),
   ].filter(Boolean).join('');
   const main = driving ? big('stop', 'Stop') : e.site ? '' : atLander ? big('end', 'Bring the crew aboard')
-    : `${big('home', 'Drive back')}${big('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off, ${PLANET_RULES.rover.repairFee} cr`, confirm ? 'danger' : 'ghost')}`;
+    : `${homeButton(askHome)}${big('recall', confirm ? (carried && !atCamp ? 'Lose what they carry?' : 'Really lift off?') : `Emergency lift-off, ${PLANET_RULES.rover.repairFee} cr`, confirm ? 'danger' : 'ghost')}`;
   const done = goal && (e.done ?? 0) >= goal.need;
   return `<div class="vw-card co-trip" data-testid="crew-trip"><div class="vw-card-head">${facesHtml(e)}${hullText(e)}</div>
     ${e.log ? `<p class="vw-planet-log">${escapeHtml(e.log)}</p>` : ''}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/store"
@@ -171,4 +172,12 @@ func (w *World) SaveSolo(id string) {
 	w.saveSystemDeltaLocked(ctx, ps.CurrentSystemID)
 	js, _ := json.Marshal(soloState{SavedAtMs: w.now().UnixMilli(), Markets: w.markets, Reserves: w.reserves})
 	w.saved("solo state", w.store.SaveWorldState(ctx, soloStateKey, string(js)))
+}
+
+// onServer is text that only makes sense where there are other pilots, with what to say instead in a solo game.
+func (w *World) onServer(text string, solo ...string) string {
+	if w.solo {
+		return strings.Join(solo, "")
+	}
+	return text
 }

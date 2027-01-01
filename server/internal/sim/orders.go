@@ -101,7 +101,7 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 	}
 	if c.Immediate {
 		if len(fills) == 0 && limited {
-			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now. Sell to other pilots, or come back later."}
+			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now." + w.onServer(" Sell to other pilots, or come back later.", " Come back later.")}
 		}
 		if len(fills) == 0 {
 			return &CmdError{Code: "NOT_FOUND", Message: "That offer is gone."}

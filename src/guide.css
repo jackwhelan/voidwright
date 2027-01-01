@@ -33,7 +33,7 @@
 }
 .vw-guide-fold:hover { opacity: 1; }
 .vw-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.vw-guide-actions .vw-btn { min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 9px; }
+.vw-guide-actions .vw-btn { min-height: 44px; min-width: 0; padding: 4px 14px; white-space: normal; font-size: 14px; border-radius: 9px; }
 .vw-guide-actions .vw-btn-primary { flex: 1; }
 .vw-guide-card .vw-guide-actions { flex-wrap: nowrap; }
 .vw-guide-card .vw-btn-primary { min-width: 0; white-space: normal; }
@@ -124,7 +124,7 @@
 .vw-guide-item.is-done .vw-guide-item-head { color: var(--text-secondary); }
 .vw-guide-item-body { padding: 0 14px 14px 56px; }
 .vw-guide-item-body p { margin: 0; font-size: 14px; line-height: 1.45; color: #c3d0dd; }
-.vw-guide-more { flex: none; width: 100%; min-height: 48px; font-size: 14px; }
+.vw-guide-more { flex: none; width: 100%; min-height: 48px; font-size: 14px; white-space: normal; }
 
 .combat-mode .vw-guide-box { display: none; }
 /* The empty part beside the flag must not stop a tap on space. */
