@@ -832,13 +832,14 @@ export class VoidwrightApp {
       this.closeStart();
       this.entered('online');
       const mp = this.transport.getSnapshot().multiplayer;
+      this.alerts.online(mp?.push ? (cmd) => ws.dispatch(cmd) : null);
       if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
       if (mp?.mustRename || this.mpState.account.recoveryCode) this.openMpModal();
       else if (this.mpModalOpen) this.renderMpModal(true);
     };
     ws.onBanned = (notice) => {
       this.showBackdrop();
-      this.alerts.back('online');
+      this.alerts.signedOut();
       this.openMenu(notice);
     };
     ws.onRenewed = (token) => {
@@ -919,7 +920,7 @@ export class VoidwrightApp {
     if (this.blockLeavingCombat()) return;
     saveSession(null);
     if (this.transport.mode === 'multiplayer') this.showBackdrop();
-    this.alerts.back('online');
+    this.alerts.signedOut();
     this.mpState.statusMsg = message || 'Signed out.';
     this.openMenu(message);
   }
@@ -957,7 +958,7 @@ export class VoidwrightApp {
     this.leaveGame(); // so that a fight does not hold up leaving
     this.mpState.callsign = createInitialMpUiState().callsign;
     this.openMenu(`${session.callsign} was deleted, with everything they had on the server.`);
-    this.alerts.back('online');
+    this.alerts.signedOut();
   }
 
   /** Leaves the current game for the main menu. Being signed in lasts. */
@@ -2733,6 +2734,10 @@ export class VoidwrightApp {
       const el = body.querySelector<HTMLInputElement>(`#alert-${kind}`);
       el?.addEventListener('change', () => void this.alerts.choose({ [kind]: el.checked }).then(() => this.mpModalOpen && this.renderMpModal(true)));
     }
+    body.querySelector('[data-try-push]')?.addEventListener('click', () => {
+      this.dispatch({ type: 'TRY_PHONE' });
+      this.showToast('It comes within half a minute.', 'info');
+    });
     body.querySelector('[data-try-alerts]')?.addEventListener('click', () => void this.tryAlerts());
     const quality = body.querySelector<HTMLSelectElement>('#graphics-quality');
     const calm = body.querySelector<HTMLInputElement>('#graphics-calm');

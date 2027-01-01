@@ -14,6 +14,9 @@
       "smallIcon": "ic_notification",
       "iconColor": "#4CC9C0"
     },
+    "PushNotifications": {
+      "presentationOptions": ["alert"]
+    },
     "SystemBars": {
       "style": "DARK"
     }

@@ -55,3 +55,6 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// The Firebase project that sends push messages. Without this file the app has none. docs/DEPLOYMENT.md
+if (file('google-services.json').exists()) apply plugin: 'com.google.gms.google-services'

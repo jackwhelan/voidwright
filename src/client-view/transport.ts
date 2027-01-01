@@ -787,7 +787,7 @@ export class RemoteWsTransport implements SimTransport {
 }
 
 /** Commands that the game sends by itself or many times a second. Nobody needs to hear that one was lost. */
-const UNNOTICED = new Set(['VIEW_PLANET', 'SELECT_TARGET', 'MANUAL_THRUST', 'AIM']);
+const UNNOTICED = new Set(['VIEW_PLANET', 'SELECT_TARGET', 'MANUAL_THRUST', 'AIM', 'SET_PHONE']);
 
 /** WebSocket close code for a login the server no longer accepts. */
 const CLOSE_SIGN_IN_AGAIN = 4001;

@@ -263,7 +263,7 @@ Read from the code on 30 December 2026. The policy must match it.
 | Reports, with a copy of the text | Moderation | About 30 days |
 | Money movements | To find cheating and balance the game | Kept. After deletion they no longer name the player. |
 | Internet address | To limit sign-ins | In memory only. **Check what Caddy and the hosting company log.** |
-| *Later:* an address for phone notifications | [Colony and raid warnings](app-stores.md#phone-notifications), if the player agrees | Until turned off, signed out or deleted |
+| An address for phone notifications, which ones, and the time zone | [Colony and raid warnings](notifications.md), if the player agrees. Google delivers them. | Until turned off, signed out or deleted |
 | Solo save, settings and sign-in | On the player's device | Until cleared. Android may include them in the phone's own backup. |
 | Backups | To recover | 30 days after step 1 |
 

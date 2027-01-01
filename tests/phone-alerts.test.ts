@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { type AlertChoice, planAlerts, tryAlerts } from '../src/client-view/phone-alerts';
-import type { AheadNote } from '../src/sim-core/types';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { type AlertChoice, PhoneAlerts, planAlerts, tryAlerts } from '../src/client-view/phone-alerts';
+import type { AheadKind, AheadNote, MultiplayerCommand } from '../src/sim-core/types';
+import recorded from '../server/internal/sim/testdata/phone_plans.json';
 
 const ALL: AlertChoice = { colony: true, raid: true, done: true, quiet: true, asked: true };
 /** In the time zone of whoever runs this, as on a phone. */
@@ -37,7 +38,7 @@ describe('notifications on the phone', () => {
 
   it('puts work that is finished within an hour into one message', () => {
     const out = plan([note('done', day(5, 12), { title: 'A is done' }), note('done', day(5, 12, 50), { title: 'B is done' }), note('done', day(5, 14), { title: 'C is done' })]);
-    expect(out.map((a) => [a.at, a.title])).toEqual([[day(5, 12, 50), 'Your work is finished'], [day(5, 14), 'C is done']]);
+    expect(out.map((a) => [a.at, a.title])).toEqual([[day(5, 12, 50), 'News from your empire'], [day(5, 14), 'C is done']]);
     expect(out[0].text).toBe('A is done. B is done.');
   });
 
@@ -50,5 +51,86 @@ describe('notifications on the phone', () => {
   it('can show everything at once for a trial', () => {
     const out = tryAlerts([note('colony', day(20, 3)), raid(day(9, 3))], NOON, false);
     expect(out.map((a) => a.at - NOON)).toEqual([5000, 13_000]);
+  });
+});
+
+describe('the plan of the server', () => {
+  const zone = process.env.TZ;
+  beforeAll(() => void (process.env.TZ = 'Europe/Dublin'));
+  afterAll(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  it('is the same as the one of the phone', () => {
+    expect(recorded.plans.length).toBeGreaterThan(8);
+    for (const p of recorded.plans) {
+      const mine = planAlerts(recorded.ahead as AheadNote[], p.leftMs, { ...ALL, quiet: p.quiet, done: p.done }, false);
+      // Clocks look different from phone to phone.
+      const plain = (a: { kind: string; title: string; text: string }, at: number) => [a.kind as AheadKind, at, a.title, a.kind === 'raid' ? /on (\w+)/.exec(a.text)?.[1] : a.text];
+      expect(mine.map((a) => plain(a, a.at))).toEqual(p.plan.slice(0, 30).map((a) => plain(a, a.atMs)));
+    }
+  });
+});
+
+const phone = vi.hoisted(() => ({ scheduled: [] as string[], token: 0, listeners: new Map<string, (e: unknown) => void>(), removed: [] as string[] }));
+vi.mock('@capacitor/local-notifications', () => ({
+  LocalNotifications: {
+    addListener: async () => {},
+    createChannel: async () => {},
+    checkPermissions: async () => ({ display: 'granted' }),
+    schedule: async (o: { notifications: { title: string }[] }) => void (phone.scheduled = o.notifications.map((n) => n.title)),
+    cancel: async () => void (phone.scheduled = []),
+    removeDeliveredNotificationsById: async () => {},
+  },
+}));
+vi.mock('@capacitor/push-notifications', () => ({
+  PushNotifications: {
+    addListener: async (name: string, fn: (e: unknown) => void) => void phone.listeners.set(name, fn),
+    register: async () => phone.listeners.get('registration')!({ value: `token${phone.token}` }),
+    unregister: async () => void phone.token++,
+    getDeliveredNotifications: async () => ({ notifications: [{ id: 0, tag: 'online-raid-5' }, { id: 1001 }] }),
+    removeDeliveredNotifications: async (o: { notifications: { tag: string }[] }) => void phone.removed.push(...o.notifications.map((n) => n.tag)),
+  },
+}));
+
+describe('a server that sends the messages', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+  const ahead = [note('colony', day(5, 12))];
+
+  it('takes over the online game, and only that', async () => {
+    vi.stubGlobal('window', { localStorage: { getItem: () => null, setItem: () => {} } });
+    const sent: MultiplayerCommand[] = [];
+    const send = (cmd: MultiplayerCommand) => void sent.push(cmd);
+    const alerts = new PhoneAlerts(true, true);
+    alerts.start(() => {});
+    alerts.online(send);
+    await settle();
+    expect(sent).toEqual([]); // nobody has said yes
+
+    await alerts.choose({ colony: true });
+    await settle();
+    expect(sent).toMatchObject([{ type: 'SET_PHONE', token: 'token0', colony: true, raid: false }]);
+    alerts.left('online', ahead, false);
+    await settle();
+    expect(phone.scheduled).toEqual([]);
+    alerts.left('solo', ahead, false);
+    await settle();
+    expect(phone.scheduled).toEqual(['colony title']);
+
+    alerts.online(null); // a server without a push service
+    alerts.left('online', ahead, false);
+    await settle();
+    expect(phone.scheduled).toEqual(['colony title']);
+
+    alerts.online(send);
+    await settle();
+    await alerts.choose({ colony: false });
+    expect(sent.at(-1)).toMatchObject({ token: 'token0', colony: false });
+    alerts.signedOut();
+    await settle();
+    expect(phone.token).toBeGreaterThan(0);
+    expect(phone.removed).toContain('online-raid-5');
+    vi.unstubAllGlobals();
   });
 });

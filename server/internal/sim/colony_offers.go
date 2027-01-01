@@ -235,6 +235,7 @@ func (w *World) colonyAcceptsLocked(ctx context.Context, owner *PlayerSession, o
 		w.deliverOrderLocked(owner, o, o.SystemID, units)
 	}
 	o.Remaining -= units
+	w.tellFilledLocked(o)
 	w.savePlayerLocked(ctx, owner)
 }
 

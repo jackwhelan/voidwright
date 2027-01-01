@@ -13,11 +13,13 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+	_ "time/tzdata" // phones have quiet hours, and a container may not know the time zones
 
 	"github.com/jackwhelan/voidwright/server/internal/alert"
 	"github.com/jackwhelan/voidwright/server/internal/auth"
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/net"
+	"github.com/jackwhelan/voidwright/server/internal/push"
 	"github.com/jackwhelan/voidwright/server/internal/sim"
 	"github.com/jackwhelan/voidwright/server/internal/store"
 	"github.com/jackwhelan/voidwright/server/internal/words"
@@ -133,6 +135,15 @@ func main() {
 	go alerts.Run(ctx)
 	alerts.Send(net.StartMessage(last, time.Now()))
 	srv.StartWatch(ctx, alerts.Send, diskUsed)
+
+	phones, err := push.Open(os.Getenv("PUSH_KEY"))
+	if err != nil {
+		logger.Error("running without push messages", "err", err)
+	}
+	if phones != nil {
+		world.SetPush(true)
+		go phones.Run(ctx, world)
+	}
 
 	httpSrv := &http.Server{
 		Addr:              ":" + port,

@@ -101,6 +101,11 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 	case "BLOCK_PLAYER":
 		return true, w.blockPlayerLocked(ps, raw)
 
+	case "SET_PHONE":
+		return true, w.setPhoneLocked(ps, raw)
+	case "TRY_PHONE":
+		return true, w.tryPhoneLocked(ps)
+
 	case "PLACE_MARKET_ORDER":
 		ps.trades++
 		return true, w.placeMarketOrderLocked(ctx, ps, raw, w.now().UnixMilli())

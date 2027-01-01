@@ -1,8 +1,8 @@
 # Plan: phone notifications
 
-[Back to the plans](README.md). Messages on the phone while the game is closed. **The first step is built.**
+[Back to the plans](README.md). Messages on the phone while the game is closed. **Both steps are built.** The second one waits for its key on the live server.
 
-**Said by Jack:** phone notifications before strangers join (31 December 2026), and phone notifications next, first asking whether Firebase is needed (1 January 2027).
+**Said by Jack:** phone notifications before strangers join (31 December 2026), and phone notifications next, first asking whether Firebase is needed (1 January 2027). After hearing that it is free without a payment method: go ahead.
 
 ## No push service is needed for most of it
 
@@ -35,8 +35,23 @@ On 1 January 2027, for Android.
 - A tap opens the game it is about, with the Empire screen.
 - Phone code: `src/client-view/phone-alerts.ts`. `android/alerts-test.mjs` tries it on an emulator with every build of the app.
 
+## The push service
+
+Built on 1 January 2027. It is off until the server has a `PUSH_KEY`: see [how to set it up](../DEPLOYMENT.md#phone-notifications). **It has never run against Google**, only against a stand-in in the tests.
+
+- **The server sends everything about the online game, and the app sets no alarms for it.** Otherwise a phone would show both, or warnings that are out of date. Solo stays as it was.
+- The app tells the server its address, what the player wants to hear of, the quiet hours and the time zone, after each sign-in.
+- Within 20 seconds of a pilot leaving, the server takes their `ahead` list and keeps it with the pilot. When they play on any device, it is thrown away.
+- It counts in the time the pilot has been away, which stands still while the server is down, like the game itself.
+- If Google can't be reached, a message waits for the next try. A raid warning is dropped once the raid is there.
+- **New:** an offer on the exchange that is complete, a contract that another pilot finished, and a haul job that ended. They belong to finished work, and come at most once an hour, together.
+- The address is erased when the player turns notifications off, signs out or deletes the account, and when Google says that the app is gone. At most 5 phones for each pilot.
+- **Send me one now** in the settings shows whether it works.
+- Code: `server/internal/sim/phones.go` decides, `server/internal/push/` sends. `planPhone` in Go and `planAlerts` in TypeScript are the same rules, which `TestPhonePlans` and `tests/phone-alerts.test.ts` hold together.
+
 ## Left
 
-- A player who also plays elsewhere gets warnings that are no longer true. The text says so. A push service can take them back.
-- iPhone: the same code works there once there is an app. It keeps at most 64 messages, and the game uses at most 60.
+- Jack created the Firebase project on 1 January 2027, and its `google-services.json` is in the app. Left: the key on the live server, and trying it on a real phone.
+- iPhone: the alarms work there once there is an app. It keeps at most 64 messages, and the game uses at most 60. Firebase can reach iPhones too, with a key from Apple.
+- Under 16s: whether saying yes to notifications counts as [consent that a parent must give](launch.md). Ask when the legal texts are checked.
 - Supplies that run out are not announced. People use them for only 8 hours of an absence.

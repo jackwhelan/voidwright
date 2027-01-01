@@ -1505,6 +1505,8 @@ export interface MultiplayerSnapshotExt {
   chatClosed?: boolean;
   /** Missing on an older server. */
   notices?: Notice[];
+  /** The server can send messages to phones. */
+  push?: boolean;
 }
 
 /** A message from the operator that the player has not read yet, oldest first. */
@@ -1814,6 +1816,10 @@ export type MultiplayerCommand =
   | { type: 'ACCEPT_RULES'; version: number }
   | { type: 'DISMISS_NOTICES'; throughMs: number }
   | { type: 'BLOCK_PLAYER'; playerId: string; on: boolean }
+  /** What to send to this phone while the pilot is away. With nothing turned on, the server forgets it. */
+  | { type: 'SET_PHONE'; token: string; colony: boolean; raid: boolean; done: boolean; quiet: boolean; zone: string; hour12: boolean }
+  /** Send a message to the pilot's phones now. */
+  | { type: 'TRY_PHONE' }
   | { type: 'PLACE_MARKET_ORDER'; side: 'buy' | 'sell'; resourceId: ResourceId; price: number; quantity: number; /** Trade now or not at all. */ immediate?: boolean }
   | { type: 'CANCEL_MARKET_ORDER'; orderId: string }
   | { type: 'SET_MARKET_TAX'; structureId: string; percent: number }

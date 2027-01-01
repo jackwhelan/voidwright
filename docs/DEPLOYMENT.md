@@ -85,6 +85,23 @@ Each problem gives one message when it starts and one when it is over. Messages 
 
 **A server that is down cannot tell you so.** For that, have an outside service open `https://your-domain/healthz` every few minutes. [UptimeRobot](https://uptimerobot.com/pricing/) does so for free, every 5 minutes. `/healthz` answers with status `503` and the reason while the game is frozen or cannot save.
 
+### Phone notifications
+
+The phone app [warns players](plans/notifications.md) by itself. With a Firebase project, the server sends the warnings of the online game instead, so they stay right when somebody also plays on another device, and players hear of sold offers and finished contracts. Firebase Cloud Messaging is free and needs no payment method. Without it everything else works.
+
+The official app's project exists, so start at step 3 for it. Steps 1 and 2 are for an app of your own.
+
+1. Open the [Firebase console](https://console.firebase.google.com/), create a project, and turn Google Analytics off when asked. Stay on the free Spark plan.
+2. In the project, add an Android app with the package name `com.voidwright.app`. Download `google-services.json` and skip the other steps. The file goes into `android/app/` in the repository, and the next build of the app can then receive messages. [It is not a secret](https://firebase.google.com/docs/android/google-services-plugin-and-file.md).
+3. Open **Project settings → Service accounts** and press **Generate new private key**. **Treat this file like a password:** anyone who has it can write to your players. Never put it in the repository or a chat.
+4. Turn the file into one line, and add that line after `PUSH_KEY=` in `.env` on the server's machine. Then delete the file.
+   ```bash
+   base64 -w0 the-key.json
+   ```
+5. Restart with `docker compose up -d`. In the new app, sign in online, turn notifications on in the settings and press **Send me one now**.
+
+If something is wrong, the server's log says so, in a line with `PUSH_KEY` or `Firebase`. If the key ever leaks, delete it in the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts) and make a new one.
+
 ### Starting a New World
 
 **This deletes every account, ship, station and colony, for good.** It is needed when an update changes the galaxy map, as the systems have moved. Until then the server logs "this world was made on another version of the galaxy map" and stops, without touching the data.
