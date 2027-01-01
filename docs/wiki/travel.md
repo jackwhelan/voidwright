@@ -125,7 +125,7 @@ If no route is found, chart more systems on the way.
 - A ping also names the 3 nearest systems in range that hold relics (8 with Signal Triangulation).
 - It tells you about any [landmark](#landmarks) in the systems it charts.
 - Inside a [nebula](#nebulae) it reaches half as far.
-- It also finds any [Hive nest](combat.md#hive-nests) in range.
+- It also finds any [Hive nest](combat.md#hive-nests) or [stronghold](strongholds.md) in range.
 - In the Deep Void and beyond it can pick up unusual readings: a trail to [very rare ore](mining.md#very-rare-ore).
 - On a server, the first pilot to chart a system outside the Core is announced to everyone.
 

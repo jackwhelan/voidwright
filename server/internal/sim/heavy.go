@@ -72,7 +72,7 @@ func (w *World) followedLocked(ps *PlayerSession, inst *SystemInstance, reach fl
 	if aim.TargetID == "" {
 		return nil
 	}
-	at := slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.ID == aim.TargetID })
+	at := slices.IndexFunc(inst.State.Drones, func(d catalog.DroneEntity) bool { return d.ID == aim.TargetID && !d.Covered })
 	if at >= 0 {
 		return &inst.State.Drones[at]
 	}
@@ -111,8 +111,11 @@ func (w *World) turnGunsLocked(ps *PlayerSession, inst *SystemInstance, stats ca
 	return math.Abs(normalizeAngle(want-p.GunAngle)) <= r.Heavy.GunAlign
 }
 
-// batteryShare is how much of a heavy gun's damage a drone takes. Small ones get under it.
+// batteryShare is how much of a heavy gun's damage a drone takes. Small ones get under it, and what cannot move takes more.
 func batteryShare(heavy bool, dr *catalog.DroneEntity) float64 {
+	if heavy && catalog.DroneTypes[dr.Variant].Fixed {
+		return catalog.Rules.Combat.Heavy.SiegeShare
+	}
 	if r := catalog.Rules.Combat.Heavy; heavy && droneHitRadius(dr) < r.SmallRadius {
 		return r.SmallShare
 	}

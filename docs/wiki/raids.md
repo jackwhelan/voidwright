@@ -4,6 +4,8 @@
 
 Drones raid what you own outside the Core: outposts, colonies and stations. A raid takes some of the ore stored there and slows the work for a while. **With enough defences you never lose anything.** Other players cannot raid you.
 
+The drones come from [Hive strongholds](strongholds.md). Each raid leaves you a clue to the nearest one, and helping to destroy it gives you 7 days without raids.
+
 ## What you can lose
 
 | | |

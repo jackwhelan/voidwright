@@ -73,6 +73,7 @@ type PlayerSession struct {
 	DeepNotes         map[string]deepNote // vein ID -> what they know of it
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
+	HiveClues         map[string]int      // by stronghold ID
 	Raids             raidState
 	savedParts        map[partKey]uint64 // hash of each row as last saved
 	touchedGround     map[string]bool    // planets whose record may have changed since
@@ -182,6 +183,7 @@ type World struct {
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
+	strongholds      []*stronghold
 	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
 	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
@@ -276,6 +278,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		return nil, err
 	}
 	if err := w.loadNestsLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadStrongholdsLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	return w, nil
@@ -436,7 +441,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Monuments = saved.Monuments
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
-				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
+				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
@@ -540,6 +545,7 @@ type persistedPlayerState struct {
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	HiveClues         map[string]int                        `json:"hiveClues,omitempty"`
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
@@ -789,6 +795,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		HiveClues:         ps.HiveClues,
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
@@ -1246,6 +1253,7 @@ func (w *World) Step(dt float64) {
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
+		w.stepStrongholdLocked(inst, sdt)
 		w.stepRaidFightLocked(inst, sdt)
 	}
 
@@ -1258,6 +1266,7 @@ func (w *World) Step(dt float64) {
 		w.expireCallsLocked(mdt)
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
+		w.stepStrongholdsElsewhereLocked(mdt)
 		w.stepTownsLocked(2)
 	}
 

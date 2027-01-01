@@ -2,13 +2,15 @@ import drones from '../../server/internal/catalog/data/drones.json';
 import { hashCoords, SeededRng } from './prng';
 import type { DroneEntity, ResourceId, StarSystemDef } from './types';
 
-export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel' | 'carrier';
+export type DroneVariant = 'scout' | 'swarm' | 'marksman' | 'warden' | 'mender' | 'minelayer' | 'sentinel' | 'carrier' | 'hive_pylon' | 'hive_hangar' | 'hive_heart';
 
 export interface DroneDef {
   variant: DroneVariant;
   name: string;
   label: string;
   tip: string;
+  /** Part of a Hive stronghold: it stays where it is. */
+  fixed?: boolean;
   hull: number;
   shield: number;
   shieldRegen: number;

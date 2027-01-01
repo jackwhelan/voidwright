@@ -24,7 +24,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
 - [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
-- [Late game](late-game.md): drone raids, Hive strongholds, doctrines, and how long everything takes. Not built.
+- [Late game](late-game.md): drone raids and Hive strongholds, which are built, and doctrines and how long everything takes.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 - [Getting ready for strangers](launch.md): backups, load tests, moderation, privacy and older phones. Not built.

@@ -123,6 +123,7 @@ export function newGameSnapshot(worldSeed: number): SimStateSnapshot {
     holdings: { administration: 0, nextColony: 0, outposts: 0, unpaid: false },
     distress: [],
     nests: [],
+    strongholds: [],
     landmark: null,
     repairedRelays: [],
     board: { endsAtMs: 0, jobs: [] },
