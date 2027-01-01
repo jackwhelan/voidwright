@@ -596,6 +596,10 @@
     left: 120px;
     bottom: calc(var(--strip) + 10px);
   }
+  /* The signs of the map stand above Scan and the button to your ship. */
+  .on-map .vw-stage .vw-legend-btn {
+    bottom: calc(var(--strip) + 122px);
+  }
   /* The next step takes the other half, and everything else makes room for it. */
   .vw-stage .vw-guide-box {
     right: auto;
