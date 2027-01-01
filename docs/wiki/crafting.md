@@ -179,7 +179,7 @@ For [cruisers](cruisers.md) and [capital ships](capital-ships.md), which are bui
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³, a frigate's 160 m³ and a heavy part's 40 m³.
 
 - Press **Unpack** in the Workshop of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them under **Your ship**. Board a ship in the **Shipyard**.
-- You can own several of the same module, and up to 12 ships.
+- You can own several of the same module, and up to 14 ships.
 - You can sell crates to other pilots on the [exchange](trading.md#name-your-price).
 
 Stations do not buy anything you make. [Colonies](trading.md#what-colonies-trade) want some parts, and other pilots may want anything.

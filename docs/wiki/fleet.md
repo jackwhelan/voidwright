@@ -51,6 +51,16 @@ A hauler takes goods from your outposts, stations and warehouse in one system to
 
 An escort shoots drones in its system while a player is there. It also cancels one hazard level for your [outposts](colonies.md) there, all the time, and is worth 2 points against [drone raids](raids.md).
 
+### Flying with you
+
+After the [Fleet Command](research.md#shipwright) project, up to **4** escorts can fly with you instead of guarding a system. Open the escort's page and press **Fly with me**.
+
+- It flies to you first, and its page says how long that takes. From then on it follows you through every jump.
+- It attacks what you attack, or else the nearest drone that hunts you. Its kills count as yours, for bounties and loot too. It never starts a fight.
+- It guards no system meanwhile, so your outposts there lose its protection.
+- It costs the same upkeep as before. If you cannot pay, it stops fighting until you can.
+- To send it back to a system, press **New job**, or **Call it home**.
+
 ## A good first fleet
 
 1. One miner on Deuterium at Cradle Prime. The ore goes straight to your warehouse at Cradle Exchange.

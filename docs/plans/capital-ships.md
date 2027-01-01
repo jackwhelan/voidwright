@@ -1,6 +1,6 @@
 # Plan: bigger ships, up to capital ships
 
-[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Steps 6 to 8 are built: [the frigates](#step-6-in-detail), and [the cruisers](#step-8-in-detail) with a place of their own. The rest is not.**
+[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **All of it is built: [the frigates](#step-6-in-detail), [the cruisers](#step-8-in-detail) with a place of their own, [the capital ships](#step-9-in-detail) and [the flagship](#step-10-in-detail).**
 
 ## Decided by Jack
 
@@ -365,7 +365,7 @@ From class 4, `AIM` turns the batteries, and `MANUAL_THRUST` sets heading and sp
 | **7. Ships with a place** | a. The `vessels` list, mooring, dark ships. b. Dry Dock and building sites in stages. c. Helpers. | 6 | Restart in every state, with nothing lost or doubled. Two pilots giving the last part at once. Deleting the station's or the ship's owner. |
 | **8. Cruisers** | a. Bridge controls. b. Heavy parts, batteries, point defence, Brace. c. Fuel, crew, wages. d. Crippled ships. e. Rampart, then Caravan with its factory. | 7. Wards from production. | A person on a phone wins a Sentinel fight with 200 ms delay. An idle Rampart loses to a hazard 3 group. Losing a ship on purpose never pays. |
 | **9. Capital ships** ([built](#step-9-in-detail)) | a. Hangars, launching, docking aboard, jumping together. b. Great Slip, armour belts. c. Haven, then Monolith. d. Waking aboard. | 8, Neutronium, and the late game's strongholds for the Monolith | Six pilots aboard through a jump, a lost connection, a restart and a defeat. Two Havens and 30 pilots in one system. |
-| **10. The Leviathan** | a. Fleet Command. b. The Hive notices. c. Leviathan and its launch. | 9 | Load test: 5 Leviathans, 35 pilots and 40 drones. A year-old account loads. |
+| **10. The Leviathan** ([built](#step-10-in-detail)) | a. Fleet Command. b. The Hive notices. c. Leviathan and its launch. | 9 | Load test: 5 Leviathans, 35 pilots and 40 drones. A year-old account loads. |
 
 The economy simulator gets a scripted captain in step 6, extended in each later step.
 
@@ -512,6 +512,50 @@ Not built: the scripted captain of the simulator does not use the game's own Dry
 Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
 
 Not tried: a real phone, and two Havens with 30 pilots in one system.
+
+## Step 10 in detail
+
+**Built, 1 January 2027**, all three parts. The [wiki](../wiki/capital-ships.md#the-leviathan) has the rules as players see them. The tables above have the numbers, which were used as planned.
+
+**Chosen while building it**, all by Claude:
+
+| Point | Built | Planned, or the other way |
+|---|---|---|
+| Who is hunted | Ships that count as 4 pilots or more: class 5 and 6 | Cruisers too |
+| How the Hive finds you | 40 minutes of flight outside the Core, in one go. Each jump takes away a third, docking empties it in 10 minutes | By chance, or only in the Deep Void |
+| What comes | One carrier and a guard, sized by the ships in the system. It launches 4 swarm drones every 30 seconds, 8 at most | The full nest |
+| Getting away | Dock or jump within 60 seconds | A fight is certain |
+| Fleet Command | Works in any ship, up to 4 escorts. They can't be lost | Only from a Leviathan |
+| Escorts starting fights | Never. They attack what the pilot attacks, and what hunts them | They attack everything near |
+| Grand Reactors | All ships of class 4 to 6 charge jumps 40% faster | Only a step on the way to the Leviathan |
+| Hull for hits | A capsule as wide as all three hulls | Three capsules |
+| Limit | One Leviathan, beside 2 capital ships | It counts as one of the two |
+| Ships a pilot can own | 14 | 12, which is now one of each kind |
+| Refinery aboard | Built, for the captain and guests | |
+
+**Measured** by a scripted pilot who never misses a turn, with Siege Batteries:
+
+| Against a Hive carrier that comes looking | Time | Hull left |
+|---|---|---|
+| Monolith | 123 s | 100% |
+| Haven | 251 s | 45% |
+| Haven with 4 escorts | 151 s | 98% |
+| Leviathan | 135 s | 100% |
+| Leviathan with 4 escorts | 108 s | 100% |
+| Monolith, left alone | Beaten after 196 s | 0% |
+| Leviathan, left alone | Beaten after 266 s | 0% |
+
+| Elsewhere | Monolith | Leviathan |
+|---|---|---|
+| Deep nest | 266 s | 278 s |
+| Near stronghold | 4.9 min | 5.1 min |
+| Far stronghold | 11.0 min | 8.2 min |
+
+Neither loses hull at the nest, where the plan wanted the Leviathan to lose a third. Its shield comes back faster than the nest can hurt a perfect pilot, and real ones will lose some. A near stronghold takes as long as with a Monolith, because its heart grows with the ships that come. `go test -v -run 'MeasuredHunters|Sieges' ./internal/sim` prints these.
+
+**Load.** 5 Leviathans with 4 escorts each, 35 other pilots and 40 drones in one system, with 60 more players online, take 12 ms of the 50 ms of an update (19 to 22 ms for the slowest in a hundred). The target was 10. The same crowd without flagships and with half the drones already takes 10.5. It sends about 5 kB to each player for each update, mostly beams, which are now rounded first. `go test ./internal/sim -run '^$' -bench 'Load/5_flag' -benchtime 400x` repeats it.
+
+Not tried: a real phone, a whole 10-day build, several real pilots aboard one, and the fight of equal value between Aegis ships and a Leviathan, because pilots cannot fight each other.
 
 ## What this needs from other plans
 

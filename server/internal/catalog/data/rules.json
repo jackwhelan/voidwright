@@ -70,7 +70,7 @@
     "repeatShares": [1, 0.35, 0.2, 0.1],
     "weaponShares": [1, 0.25, 0.15, 0.1],
     "maxSlowdown": 0.25,
-    "maxShips": 12,
+    "maxShips": 14,
     "maxBuilds": 3,
     "maxBuildName": 20
   },
@@ -169,6 +169,9 @@
     "haulerLegMinSec": 10,
     "haulerRelayMult": 0.35,
     "escortPatrolSec": 45,
+    "wingMost": 4,
+    "wingSpeed": 320,
+    "wingReach": 700,
     "decommissionRefundShare": 0.5,
     "jumpRingRadius": 430,
     "cycleEpsilon": 1e-9,

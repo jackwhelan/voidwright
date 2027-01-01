@@ -2419,8 +2419,9 @@ export class TacticalRenderer {
     if (this.picture(hullId, 0, 0, unit, angle, color, zoom, 0, damage, bare)) {
       batteries.forEach((of, i) => {
         if (of.startsWith('0')) return;
-        const [ahead] = PART_SPOTS[hullId].mounts[i];
-        this.picture('battery', Math.cos(angle) * ahead * unit, Math.sin(angle) * ahead * unit, unit * BATTERY_SIZES[hullId]![i], gunAngle, color, zoom, 0, damage, of);
+        const [ahead, side] = PART_SPOTS[hullId].mounts[i];
+        const [c, s] = [Math.cos(angle) * unit, Math.sin(angle) * unit];
+        this.picture('battery', c * ahead - s * side, s * ahead + c * side, unit * BATTERY_SIZES[hullId]![i], gunAngle, color, zoom, 0, damage, of);
       });
       if (shieldPct > 0.02) {
         ctx.strokeStyle = `rgba(76, 201, 192, ${0.1 + shieldPct * 0.2})`;
@@ -2457,10 +2458,10 @@ export class TacticalRenderer {
 
     ctx.lineWidth = 3 * size;
     batteries.forEach((_, i) => {
-      const at = PART_SPOTS[hullId].mounts[i][0] * unit;
+      const [x, y] = PART_SPOTS[hullId].mounts[i].map((v) => v * unit);
       ctx.beginPath();
-      ctx.moveTo(at, 0);
-      ctx.lineTo(at + Math.cos(gunAngle - angle) * 9 * size, Math.sin(gunAngle - angle) * 9 * size);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(gunAngle - angle) * 9 * size, y + Math.sin(gunAngle - angle) * 9 * size);
       ctx.stroke();
     });
 

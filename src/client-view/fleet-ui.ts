@@ -60,6 +60,7 @@ function resolveFleetFormOptions(snap: SimStateSnapshot, st: EmpireUiState) {
 const STATES: Record<AutomatedShip['state'], string> = {
   mining: 'Mining', loading: 'Loading', transit_out: 'On the way out', unloading: 'Unloading', transit_back: 'On the way back',
   patrolling: 'On patrol', idle: 'Waiting for room or work', recalled: 'Flying home', parked: 'Waiting at home',
+  joining: 'On the way to you', wing: 'Beside you',
 };
 export const fleetStateLabel = (s: AutomatedShip): string => STATES[s.state] ?? s.state;
 
@@ -217,7 +218,8 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
   const id = escapeHtml(s.id);
   const open = st.open === `ship:${s.id}` || st.jobShipId === s.id || st.scrapShipId === s.id;
   const ore = escapeHtml(RESOURCES[s.resourceId].name);
-  const work = s.role === 'escort' ? `Guards ${name(s.targetSystemId)}` : s.role === 'miner' ? `${ore} in ${name(s.targetSystemId)}` : `${ore}, ${name(s.targetSystemId)} to ${name(s.homeSystemId)}`;
+  const along = s.state === 'wing' || s.state === 'joining';
+  const work = along ? 'Flies with you' : s.role === 'escort' ? `Guards ${name(s.targetSystemId)}` : s.role === 'miner' ? `${ore} in ${name(s.targetSystemId)}` : `${ore}, ${name(s.targetSystemId)} to ${name(s.homeSystemId)}`;
   const row = rowHtml({ icon: FLEET_ICONS[s.role], title: escapeHtml(s.name), sub: `${work}. ${fleetStateLabel(s)}`, tone: s.state === 'idle' ? 'warn' : '', attrs: `data-emp-open="ship:${id}"`, open });
   if (!open) return row;
   const reserve = s.role === 'miner' ? snap.oreReserves[s.targetSystemId]?.[s.resourceId] : undefined;
@@ -227,18 +229,23 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
     ['Kind', JOBS[s.role].name],
     ['Home', name(s.homeSystemId)],
     ...(s.state === 'recalled' ? [['Home in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
+    ...(s.state === 'joining' ? [['With you in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
     ...(s.role === 'escort' ? [] : [['Aboard', `${Math.round(aboard)} of ${s.cargoCapacity} m³`], ['Moved so far', `${s.totalUnitsMoved.toLocaleString()} units`]]),
     ...(reserve ? [['Ore left there', `${Math.round((100 * reserve.left) / reserve.max)}%`]] : []),
   ];
+  const wing = snap.fleetShips.filter((o) => o.state === 'wing' || o.state === 'joining').length;
+  const callable = s.role === 'escort' && !along && snap.unlockedResearch.includes('fleet_command');
+  const full = wing >= RULES.fleet.wingMost;
   const buttons = `<div class="vw-btn-row">
+      ${callable ? `<button type="button" class="vw-btn vw-btn-primary" data-emp-call="${id}" ${full ? 'disabled' : ''}>Fly with me</button>` : ''}
       <button type="button" class="vw-btn vw-btn-accent" data-emp-job="${id}">New job</button>
       ${s.state === 'parked' ? `<button type="button" class="vw-btn vw-btn-danger" data-emp-scrap="${id}" ${home ? '' : 'disabled'}>Scrap</button>`
         : s.state === 'recalled' ? '' : `<button type="button" class="vw-btn vw-btn-ghost" data-emp-recall="${id}">Call it home</button>`}
     </div>
-    ${s.state === 'parked' ? (home ? '' : `<p>Go to ${name(s.homeSystemId)} to scrap it.</p>`) : s.state === 'recalled' ? '' : '<p>To scrap a ship and get half its price back, call it home first.</p>'}`;
+    ${s.state === 'parked' ? (home ? '' : `<p>Go to ${name(s.homeSystemId)} to scrap it.</p>`) : s.state === 'recalled' ? '' : '<p>To scrap a ship and get half its price back, call it home first.</p>'}${callable && full ? `<p>${wing} escorts fly with you, which is the most.</p>` : along ? '<p>It follows you through every jump, attacks what you attack, and defends you. It guards no system meanwhile.</p>' : ''}`;
   return `${row}<div class="vw-row-body">
       <div class="vw-kv-grid">${facts.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${v}</div>`).join('')}</div>
-      ${s.state === 'parked' ? '' : meterHtml(s.cycleProgress, 1, 'warn')}
+      ${s.state === 'parked' || s.state === 'wing' ? '' : meterHtml(s.cycleProgress, 1, 'warn')}
       ${st.scrapShipId === s.id && s.state === 'parked' && home ? renderScrapHtml(snap, s) : st.jobShipId === s.id ? renderFleetCommissionCardHtml(snap, st, { job: s }) : buttons}
     </div>`;
 }
@@ -264,6 +271,12 @@ export function bindFleetEvents(container: HTMLElement, snap: SimStateSnapshot, 
   container.querySelectorAll<HTMLButtonElement>('[data-emp-recall]').forEach((btn) =>
     btn.addEventListener('click', () => {
       dispatch({ type: 'RECALL_FLEET_SHIP', shipId: btn.dataset.empRecall! });
+      rerender();
+    }),
+  );
+  container.querySelectorAll<HTMLButtonElement>('[data-emp-call]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      dispatch({ type: 'CALL_ESCORT', shipId: btn.dataset.empCall! });
       rerender();
     }),
   );

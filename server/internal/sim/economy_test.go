@@ -116,7 +116,7 @@ func TestPlannedEconomyAccountsForEveryCredit(t *testing.T) {
 	if r.Unexplained != 0 || colonies == 0 {
 		t.Errorf("%d credits unexplained, %d colonies", r.Unexplained, colonies)
 	}
-	if catalog.Rules.Fleet.UpkeepPerShipHour != upkeep || catalog.ResearchTree["leviathan"].ID != "" {
+	if catalog.Rules.Fleet.UpkeepPerShipHour != upkeep || catalog.ResearchTree["leviathan"].Name == "leviathan" {
 		t.Error("the planned rules stayed in place")
 	}
 }

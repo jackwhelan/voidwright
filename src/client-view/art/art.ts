@@ -257,7 +257,7 @@ export class Art {
    */
   drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0, look = ''): boolean {
     const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
-    const most = kind === 'monolith' || kind === 'haven' ? 16 : kind === 'rampart' || kind === 'caravan' ? 24 : 99; // large pictures take much memory
+    const most = kind === 'leviathan' ? 12 : kind === 'monolith' || kind === 'haven' ? 16 : kind === 'rampart' || kind === 'caravan' ? 24 : 99; // large pictures take much memory
     const steps = Math.min(most, this.rule.headings);
     const turn = heading / (Math.PI * 2);
     const step = ((Math.round(turn * steps) % steps) + steps) % steps;

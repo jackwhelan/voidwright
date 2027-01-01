@@ -20,6 +20,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['caravan', 'Fly the Caravan', 'The flying factory. Its workshop and hangar are on its Deck, on the Ship tab'],
     ['monolith', 'Fly the Monolith', 'The battleship, with three batteries and a small ship in its hangar'],
     ['haven', 'Fly the Haven', 'The carrier, with three small ships on its Deck that you can launch or refit'],
+    ['leviathan', 'Fly the Leviathan', 'The flagship: five batteries, a refinery and two small ships. Turn early'],
   ]],
   ['Colonies and planets', [
     ['colony', 'Found or grow a colony', 'Founds one in this system. Each further tap moves your colonies here up a stage, with people and supplies'],
@@ -28,6 +29,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
     ['crew', 'Give me a crew', 'One of every role, equipment for a few trips, and supplies here. Then open a planet and tap flat ground'],
     ['raid', 'Send drones to raid me', 'On a place of yours outside the Core, in one minute. Tap again to bring them at once. Without such a place, it founds a colony here first'],
     ['stronghold', 'Find a Hive stronghold', 'Puts the nearest one on your map, then the next. The Rampart can take the near one alone, and the Monolith any of them'],
+    ['hunter', 'Bring the Hive', 'A Hive carrier comes for you in 10 seconds. Fly a Monolith, a Haven or the Leviathan first'],
   ]],
   ['Travel', [
     ['jumps', 'Instant jumps on or off', 'Reach any system on your map at once, without fuel'],
@@ -42,7 +44,7 @@ const TEST_TOOLS: [string, [TestTool, string, string][]][] = [
 ];
 
 export const TOOL_ICONS: Partial<Record<TestTool, string>> = {
-  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', colony: 'ui_colony', project: 'ui_station',
+  everything: 'ui_check', goods: 'ui_hold', repair: 'ui_repair', cruiser: 'ui_ship', caravan: 'ui_workshop', monolith: 'ui_shield', haven: 'ui_shipyard', leviathan: 'ui_ship', hunter: 'ui_shield', colony: 'ui_colony', project: 'ui_station',
   monument: 'ui_monument', crew: 'ui_crew', raid: 'ui_shield', stronghold: 'ui_scan', jumps: 'ui_fuel', veins: 'ui_scan',
 };
 

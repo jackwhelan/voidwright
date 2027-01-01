@@ -117,6 +117,7 @@ export const OBJECT_KINDS = [
   'rampart', 'battery',
   'caravan', 'st_dry_dock',
   'monolith', 'haven', 'st_great_slip',
+  'leviathan',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
