@@ -192,7 +192,7 @@
         ]
       },
       {
-        "bossHull": 22000, "bossShield": 2500, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
+        "bossHull": 22000, "bossShield": 2500, "bigShipHarm": { "monolith": 1.4, "leviathan": 2.2 }, "cores": 2, "credits": 3000, "goods": { "data_combat": 80, "aetherite": 25 },
         "extra": ["scout", "marksman", "swarm", "swarm"],
         "waves": [
           ["sentinel", "mender", "scout", "scout", "scout", "minelayer"],

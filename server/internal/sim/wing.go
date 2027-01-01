@@ -4,11 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 )
 
-// With Fleet Command, AI escorts can leave their post and fly with their pilot, through every jump. A ship that
+// After research, AI escorts can leave their post and fly with their pilot, through every jump. A ship that
 // has been called is in the state "joining" until it gets there, and in "wing" from then on. Its TargetSystemID is
 // where the pilot is.
 
@@ -16,7 +17,9 @@ const (
 	fleetJoining = "joining"
 	fleetWing    = "wing"
 
-	wingSpacing = 75.0
+	wingSpacing   = 75.0
+	wingHitRadius = 18.0
+	wingWarnAt    = 0.7 // of its hull lost
 )
 
 // onPost reports whether an AI escort protects the system it was sent to.
@@ -28,14 +31,41 @@ func withPilot(ship *catalog.AutomatedShip) bool {
 	return ship.State == fleetWing || ship.State == fleetJoining
 }
 
+// wingMost is how many escorts can fly with a pilot, by their research and the ship they fly.
+func wingMost(ps *PlayerSession) int {
+	most := 0
+	for _, r := range catalog.Rules.Fleet.WingResearch {
+		if hasResearch(ps, r.ID) {
+			most = max(most, r.Most)
+		}
+	}
+	return min(most, catalog.Hulls[ps.Player.HullID].Wing)
+}
+
+// trimWingLocked sends the escorts home that are too many for the ship their pilot changed to.
+func (w *World) trimWingLocked(ps *PlayerSession) {
+	most, along := wingMost(ps), 0
+	for i := range ps.FleetShips {
+		ship := &ps.FleetShips[i]
+		if !withPilot(ship) {
+			continue
+		}
+		if along++; along > most {
+			w.recallLocked(ps, ship)
+			w.pushEvent(ps, "info", fmt.Sprintf("%s flies home. Only %d escorts can fly with this ship.", ship.Name, most))
+		}
+	}
+}
+
 // callEscortLocked sends an AI escort to fly with its pilot, from wherever it is.
 func (w *World) callEscortLocked(ps *PlayerSession, raw json.RawMessage) *CmdError {
 	var c struct {
 		ShipID string `json:"shipId"`
 	}
 	_ = json.Unmarshal(raw, &c)
-	if !hasResearch(ps, catalog.ResearchFleetCommand) {
-		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Research %s first.", catalog.ResearchTree[catalog.ResearchFleetCommand].Name)}
+	most := wingMost(ps)
+	if most == 0 {
+		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Research %s first.", catalog.ResearchTree[catalog.Rules.Fleet.WingResearch[0].ID].Name)}
 	}
 	var ship *catalog.AutomatedShip
 	along := 0
@@ -53,8 +83,8 @@ func (w *World) callEscortLocked(ps *PlayerSession, raw json.RawMessage) *CmdErr
 		return &CmdError{Code: "INVALID_INPUT", Message: "Only escorts can fly with you."}
 	case withPilot(ship):
 		return &CmdError{Code: "INVALID_STATE", Message: fmt.Sprintf("%s is with you already.", ship.Name)}
-	case along >= catalog.Rules.Fleet.WingMost:
-		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("%d escorts can fly with you. Call one home first.", catalog.Rules.Fleet.WingMost)}
+	case along >= most:
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("%d escorts can fly with this ship. Call one home first.", most)}
 	}
 	from := ship.TargetSystemID
 	left := legLeft(ship)
@@ -169,4 +199,60 @@ func (w *World) flyWingLocked(inst *SystemInstance, ps *PlayerSession, ship *cat
 		}
 	}
 	ship.Angle = normalizeAngle(ship.Angle + clamp(normalizeAngle(face-ship.Angle), -5*dt, 5*dt))
+}
+
+// drawnTo is the nearest escort in a pilot's wing, for the few drones that aim at escorts. It looks like a small ship
+// to them. It is nil if the drone aims at the pilot.
+func drawnTo(ps *PlayerSession, dr *catalog.DroneEntity, reach float64) *catalog.PlayerState {
+	if n := catalog.Rules.Fleet.WingDrawnShare; dr.Slot%n != n-1 { // never the first of a group, which leads it
+		return nil
+	}
+	var near *catalog.AutomatedShip
+	for i := range ps.FleetShips {
+		ship := &ps.FleetShips[i]
+		if d := math.Hypot(ship.X-dr.X, ship.Y-dr.Y); ship.State == fleetWing && ship.TargetSystemID == ps.CurrentSystemID && d <= reach {
+			near, reach = ship, d
+		}
+	}
+	if near == nil {
+		return nil
+	}
+	return &catalog.PlayerState{X: near.X, Y: near.Y, Angle: near.Angle}
+}
+
+// hitWingLocked damages the escorts of a pilot within reach of the line a-b, only one of them unless all is set,
+// and reports whether it hit one. Those without hull left are gone.
+func (w *World) hitWingLocked(ps *PlayerSession, ax, ay, bx, by, reach, damage float64, all bool) bool {
+	r, hit := catalog.Rules.Fleet, false
+	for i := len(ps.FleetShips) - 1; i >= 0; i-- { // backwards, as some may go
+		ship := &ps.FleetShips[i]
+		if ship.State != fleetWing || ship.TargetSystemID != ps.CurrentSystemID || segmentDistance(ax, ay, bx, by, ship.X, ship.Y) > reach {
+			continue
+		}
+		hit = true
+		before := ship.Damage
+		ship.Damage, ship.HitDelay = before+damage/r.WingHull, r.WingRestSec
+		if ship.Damage >= 1 {
+			w.pushEvent(ps, "danger", fmt.Sprintf("%s was destroyed.", ship.Name))
+			ps.FleetShips, ps.Dirty = slices.Delete(ps.FleetShips, i, i+1), true
+		} else if before < wingWarnAt && ship.Damage >= wingWarnAt {
+			w.pushEvent(ps, "warn", fmt.Sprintf("%s is badly damaged. Call it home to save it.", ship.Name))
+		}
+		if !all {
+			return true
+		}
+	}
+	return hit
+}
+
+// repairEscort mends an escort by itself once nothing has hit it for a while.
+func repairEscort(ship *catalog.AutomatedShip, dt float64) {
+	if ship.Damage == 0 {
+		return
+	}
+	if ship.HitDelay > 0 {
+		ship.HitDelay -= dt
+		return
+	}
+	ship.Damage = math.Max(0, ship.Damage-dt/catalog.Rules.Fleet.WingRepairSec)
 }

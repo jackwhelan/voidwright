@@ -185,13 +185,14 @@ type encounterData struct {
 			Level int          `json:"level"`
 		} `json:"slots"`
 		Levels []struct {
-			BossHull   float64            `json:"bossHull"`
-			BossShield float64            `json:"bossShield"`
-			Cores      int                `json:"cores"` // for every pilot who helped, as are the rest
-			Credits    int64              `json:"credits"`
-			Goods      map[ResourceID]int `json:"goods"`
-			Extra      []string           `json:"extra"` // join each wave when more pilots come, in turn
-			Waves      [][]string         `json:"waves"`
+			BossHull    float64            `json:"bossHull"`
+			BossShield  float64            `json:"bossShield"`
+			BigShipHarm map[HullID]float64 `json:"bigShipHarm"` // times the damage its drones do to some ships
+			Cores       int                `json:"cores"`       // for every pilot who helped, as are the rest
+			Credits     int64              `json:"credits"`
+			Goods       map[ResourceID]int `json:"goods"`
+			Extra       []string           `json:"extra"` // join each wave when more pilots come, in turn
+			Waves       [][]string         `json:"waves"`
 		} `json:"levels"`
 		Stages []struct {
 			At       float64  `json:"at"` // share of the boss's hull at which it begins

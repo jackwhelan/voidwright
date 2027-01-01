@@ -165,6 +165,8 @@ export interface HullDef {
   spoolSec?: number;
   /** Hive attacks count the ship as this many pilots. */
   pilots: number;
+  /** AI escorts that can fly with it, at most. */
+  wing: number;
   cost: number;
   /** No shop sells it. */
   builtOnly?: boolean;
@@ -1141,6 +1143,7 @@ export type ResearchId =
   | 'hangar_decks'
   | 'great_slips'
   | 'belt_armour'
+  | 'escort_wing' | 'wing_command'
   | 'capital_keels' | 'grand_reactors' | 'fleet_command' | 'leviathan'
   | 'grav_forging'
   | 'freight_handling'
@@ -1295,6 +1298,7 @@ export interface AutomatedShip {
   y: number;
   angle: number;
   fireCooldown?: number;
+  damage?: number; // share of its hull lost, 0 to 1, for an escort that flies along
 }
 
 /** The deep deposit of one resource in one system, worked by AI miners. */

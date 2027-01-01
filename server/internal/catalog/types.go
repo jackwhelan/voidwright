@@ -143,7 +143,6 @@ const (
 	ResearchAutomatedFreight   ResearchID = "automated_freight"
 	ResearchFieldRepairs       ResearchID = "field_repairs"
 	ResearchSurveyProbes       ResearchID = "survey_probes"
-	ResearchFleetCommand       ResearchID = "fleet_command"
 	ResearchAnomalyMapping     ResearchID = "anomaly_mapping"
 	ResearchDeepWards          ResearchID = "deep_wards"
 )
@@ -223,6 +222,7 @@ type HullDef struct {
 	Makes              []string `json:"makes,omitempty"`       // station tiles whose recipes it can make
 	Home               bool     `json:"home,omitempty"`        // small ships aboard can change parts, and pilots who lose one near it wake aboard
 	Pilots             float64  `json:"pilots"`                // Hive attacks count the ship as this many pilots
+	Wing               int      `json:"wing"`                  // AI escorts that can fly with it, at most
 	Cost               int64    `json:"cost"`
 	BuiltOnly          bool     `json:"builtOnly,omitempty"` // no shop sells it
 	MaxHull            float64  `json:"maxHull"`
@@ -1251,6 +1251,8 @@ type AutomatedShip struct {
 	X                     float64            `json:"x"`
 	Y                     float64            `json:"y"`
 	Angle                 float64            `json:"angle"`
+	Damage                float64            `json:"damage,omitempty"` // share of its hull lost, for escorts that fly with their pilot
+	HitDelay              float64            `json:"-"`                // seconds until it repairs itself
 }
 
 type RelayLink struct {

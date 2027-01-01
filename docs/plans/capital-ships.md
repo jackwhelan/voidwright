@@ -129,7 +129,7 @@ A branch of its own at the end of Shipwright, called **Great Yards**. It is open
 | 10 | Belt Armour | 5 | 60,000 | 300 Combat, 100 Precursor | – | 16 h | Armour belts |
 | 11 | Capital Keels | 6 | 110,000 | 900 Industrial, 60 Precursor | 2, and 4 Hive cores | 24 h | **Monolith, Haven** |
 | 12 | Grand Reactors | 6 | 90,000 | 600 Industrial, 60 Precursor | – | 24 h | Leviathan's power plant |
-| 13 | Fleet Command | 6 | 80,000 | 800 Combat | – | 24 h | Your AI escorts fly with you |
+| 13 | Fleet Command | 6 | 80,000 | 800 Combat | – | 24 h | 6 AI escorts fly with a capital ship. Escort Wing (tier 3, for 2) and Wing Command (tier 4, for 4) come before it |
 | 14 | The Leviathan | 7 | 180,000 | 1,500 Industrial, 150 Precursor | 2, and 12 Hive cores | 72 h | **Leviathan** |
 
 Each needs the one above it, except that 4, 5 and 6 can be done in any order, and so can 8, 9 and 10, and 12 and 13. Project 2 needs Grav-Forging and Explorer Hull Yards.
@@ -525,7 +525,7 @@ Not tried: a real phone, and two Havens with 30 pilots in one system.
 | How the Hive finds you | 40 minutes of flight outside the Core, in one go. Each jump takes away a third, docking empties it in 10 minutes | By chance, or only in the Deep Void |
 | What comes | One carrier and a guard, sized by the ships in the system. It launches 4 swarm drones every 30 seconds, 8 at most | The full nest |
 | Getting away | Dock or jump within 60 seconds | A fight is certain |
-| Fleet Command | Works in any ship, up to 4 escorts. They can't be lost | Only from a Leviathan |
+| Escorts flying along | 2 with small ships, 4 with frigates and cruisers, 6 with capital ships, each after a project of its own: Escort Wing, Wing Command and Fleet Command (Jack's choice, 1 January 2027). Drones can destroy them, and a lost one is bought again (Jack's choice, 1 January 2027) | Only from a Leviathan |
 | Escorts starting fights | Never. They attack what the pilot attacks, and what hunts them | They attack everything near |
 | Grand Reactors | All ships of class 4 to 6 charge jumps 40% faster | Only a step on the way to the Leviathan |
 | Hull for hits | A capsule as wide as all three hulls | Three capsules |
@@ -539,19 +539,23 @@ Not tried: a real phone, and two Havens with 30 pilots in one system.
 |---|---|---|
 | Monolith | 123 s | 100% |
 | Haven | 251 s | 45% |
-| Haven with 4 escorts | 151 s | 98% |
+| Haven with 4 escorts | 175 s | 97%, two escorts lost |
+| Haven with 6 escorts | 128 s | 100%, none lost |
 | Leviathan | 135 s | 100% |
-| Leviathan with 4 escorts | 108 s | 100% |
+| Leviathan with 6 escorts | 101 s | 100%, none lost |
 | Monolith, left alone | Beaten after 196 s | 0% |
 | Leviathan, left alone | Beaten after 266 s | 0% |
 
 | Elsewhere | Monolith | Leviathan |
 |---|---|---|
-| Deep nest | 266 s | 278 s |
+| Deep nest, alone | 266 s, 78% hull left | 278 s, 63% hull left |
+| Deep nest, with 4 escorts | 194 s, 100%, none lost | 224 s, 100%, none lost |
 | Near stronghold | 4.9 min | 5.1 min |
 | Far stronghold | 11.0 min | 8.2 min |
 
-Neither loses hull at the nest, where the plan wanted the Leviathan to lose a third. Its shield comes back faster than the nest can hurt a perfect pilot, and real ones will lose some. A near stronghold takes as long as with a Monolith, because its heart grows with the ships that come. `go test -v -run 'MeasuredHunters|Sieges' ./internal/sim` prints these.
+At first neither lost hull at the nest, where the plan wanted the Leviathan to lose a third, because its shield came back faster than the nest could hurt a perfect pilot. Jack chose harder nests, so drones of the Deep and Far nests do 1.4 times the damage to a Monolith and 2.2 times to a Leviathan (`bigShipHarm`). The Haven is left out: it is weakly armed, and alone it loses there already.
+
+Drones aim at escorts but keep moving against the pilot. When they followed the escorts, a Warden stayed with the carrier and the Haven lost a fight it wins alone. A near stronghold takes as long as with a Monolith, because its heart grows with the ships that come. `go test -v -run 'MeasuredHunters|Sieges' ./internal/sim` prints these.
 
 **Load.** 5 Leviathans with 4 escorts each, 35 other pilots and 40 drones in one system, with 60 more players online, take 12 ms of the 50 ms of an update (19 to 22 ms for the slowest in a hundred). The target was 10. The same crowd without flagships and with half the drones already takes 10.5. It sends about 5 kB to each player for each update, mostly beams, which are now rounded first. `go test ./internal/sim -run '^$' -bench 'Load/5_flag' -benchtime 400x` repeats it.
 

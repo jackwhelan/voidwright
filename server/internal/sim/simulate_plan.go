@@ -167,7 +167,9 @@ func planResearch() []catalog.ResearchDef {
 		def("belt_armour", 60000, 16, 0, 0, 0, 300, 100, 0, "cruiser_keels"),
 		def("capital_keels", 110000, 24, 2, 900, 0, 0, 60, 4, "hangar_decks", "great_slips", "belt_armour", "siege_shielding"),
 		def("grand_reactors", 90000, 24, 0, 600, 0, 0, 60, 0, "capital_keels"),
-		def("fleet_command", 80000, 24, 0, 0, 0, 800, 0, 0, "capital_keels"),
+		def("escort_wing", 14000, 2, 0, 0, 0, 160, 0, 0, "patrol_escorts"),
+		def("wing_command", 35000, 8, 0, 0, 0, 400, 0, 0, "frigate_keels", "escort_wing"),
+		def("fleet_command", 80000, 24, 0, 0, 0, 800, 0, 0, "capital_keels", "wing_command"),
 		def("leviathan", 180000, 72, 2, 1500, 0, 0, 150, 12, "grand_reactors", "fleet_command", "precursor_overdrive"),
 	}
 }

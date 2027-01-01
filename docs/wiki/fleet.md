@@ -53,10 +53,22 @@ An escort shoots drones in its system while a player is there. It also cancels o
 
 ### Flying with you
 
-After the [Fleet Command](research.md#shipwright) project, up to **4** escorts can fly with you instead of guarding a system. Open the escort's page and press **Fly with me**.
+Escorts can fly with you instead of guarding a system. Open the escort's page and press **Fly with me**. How many depends on your ship, and each step needs its own research:
+
+| Your ship | Escorts | Research |
+|---|---|---|
+| Small ships | 2 | [Escort Wing](research.md#defence) |
+| [Frigates](ships.md#what-is-different-about-a-frigate) and [cruisers](cruisers.md) | 4 | [Wing Command](research.md#shipwright) |
+| [Capital ships](capital-ships.md), and the Leviathan | 6 | [Fleet Command](research.md#shipwright) |
+
+A big ship also works with less research: with Escort Wing alone, 2 escorts fly with any ship. If you change to a smaller ship, those that are too many fly home.
+
 
 - It flies to you first, and its page says how long that takes. From then on it follows you through every jump.
 - It attacks what you attack, or else the nearest drone that hunts you. Its kills count as yours, for bounties and loot too. It never starts a fight.
+- **Drones can destroy it.** About one drone in three aims at your escorts, and mines do them no harm. An escort has 350 hull, shown on its page, and as a bar above it once it is damaged. A destroyed one is gone for good, and a new one costs 4,200 cr.
+- It repairs itself for free, from 5 seconds after the last hit, and fully within 2 minutes. You get a message when one is badly damaged. Press **Call it home** to save it.
+- While it guards a system or waits at home, nothing can hurt it.
 - It guards no system meanwhile, so your outposts there lose its protection.
 - It costs the same upkeep as before. If you cannot pay, it stops fighting until you can.
 - To send it back to a system, press **New job**, or **Call it home**.

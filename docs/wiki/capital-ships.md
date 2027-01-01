@@ -76,7 +76,7 @@ The flagship, and the largest ship there is: 340 units long, three hulls joined 
 
 **Building it** works like the others, in a Great Slip, and everyone online hears of the launch.
 
-1. Research [**Grand Reactors**, **Fleet Command** and **The Leviathan**](research.md#shipwright). The last one also needs Precursor Slipstream Matrix, 2 relics and 12 Hive cores.
+1. Research [**Grand Reactors**, **Fleet Command** and **The Leviathan**](research.md#shipwright). Fleet Command needs Escort Wing and Wing Command first. The last one also needs Precursor Slipstream Matrix, 2 relics and 12 Hive cores.
 2. Lay the keel. It takes 120 Keel Section, 36 Main Reactor, 50 Armour Belt and 12 Neutronium, worth 2,029,592 cr, and **10 days**. Friends can bring parts.
 3. Hire the crew of 600.
 
@@ -91,7 +91,7 @@ The flagship, and the largest ship there is: 340 units long, three hulls joined 
 
 ## Escorts that fly with you
 
-With **Fleet Command**, up to **4** of your [AI escorts](fleet.md#escorts) fly beside you, whatever ship you are in. Open the escort in your fleet and press **Fly with me**. See [flying with you](fleet.md#flying-with-you).
+With **Fleet Command**, up to **6** of your [AI escorts](fleet.md#escorts) fly beside a capital ship. Smaller ships lead 2 or 4. Open the escort in your fleet and press **Fly with me**. They take some of the fire meant for you, and drones can destroy them. See [flying with you](fleet.md#flying-with-you).
 
 ## The Hive comes looking
 

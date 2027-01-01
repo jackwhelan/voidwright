@@ -1,12 +1,12 @@
 import { chartedStars } from './starmap';
 import { starById } from '../sim-core/galaxy';
 import { getReserveMax } from '../sim-core/exchange';
-import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
+import { HULLS, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { getStorageUsed, hasSystemMarket, isResourceMineableInSystem } from '../sim-core/empire';
 import { FLEET_RESEARCH, FLEET_SHIP_DEFS, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { formatEta, sharedStations } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
-import type { AutomatedShip, AutomatedShipRole, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
+import type { AutomatedShip, AutomatedShipRole, ResearchId, ResourceId, SimCommand, SimStateSnapshot, StarSystemDef } from '../sim-core/types';
 import { type EmpireTab, type EmpireUiState, escapeHtml } from './empire-ui';
 import { FLEET_ICONS, icon } from './icons';
 import { calloutHtml, lockedHtml, meterHtml, pageHeadHtml, rowHtml } from './ui-kit';
@@ -213,6 +213,12 @@ export function bindFleetCommissionEvents(
   container.querySelectorAll<HTMLButtonElement>('[data-open-emp-tab]').forEach((btn) => btn.addEventListener('click', () => onOpenEmpireTab?.(btn.dataset.openEmpTab as EmpireTab)));
 }
 
+/** How many AI escorts can fly along, by research and the ship. */
+function wingMost(snap: SimStateSnapshot): number {
+  const known = RULES.fleet.wingResearch.filter((r) => snap.unlockedResearch.includes(r.id as ResearchId)).map((r) => r.most);
+  return Math.min(Math.max(0, ...known), HULLS[snap.player.hullId].wing);
+}
+
 function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): string {
   const name = (id: string) => escapeHtml(starById(snap.knownStars, id)?.name ?? id);
   const id = escapeHtml(s.id);
@@ -230,19 +236,21 @@ function shipHtml(snap: SimStateSnapshot, st: EmpireUiState, s: AutomatedShip): 
     ['Home', name(s.homeSystemId)],
     ...(s.state === 'recalled' ? [['Home in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
     ...(s.state === 'joining' ? [['With you in', formatEta((1 - s.cycleProgress) * s.cycleDuration)]] : []),
+    ...(s.state === 'wing' || s.damage ? [['Hull', `${Math.ceil(100 * (1 - (s.damage ?? 0)))}%`]] : []),
     ...(s.role === 'escort' ? [] : [['Aboard', `${Math.round(aboard)} of ${s.cargoCapacity} m³`], ['Moved so far', `${s.totalUnitsMoved.toLocaleString()} units`]]),
     ...(reserve ? [['Ore left there', `${Math.round((100 * reserve.left) / reserve.max)}%`]] : []),
   ];
   const wing = snap.fleetShips.filter((o) => o.state === 'wing' || o.state === 'joining').length;
-  const callable = s.role === 'escort' && !along && snap.unlockedResearch.includes('fleet_command');
-  const full = wing >= RULES.fleet.wingMost;
+  const most = wingMost(snap);
+  const callable = s.role === 'escort' && !along && most > 0;
+  const full = wing >= most;
   const buttons = `<div class="vw-btn-row">
       ${callable ? `<button type="button" class="vw-btn vw-btn-primary" data-emp-call="${id}" ${full ? 'disabled' : ''}>Fly with me</button>` : ''}
       <button type="button" class="vw-btn vw-btn-accent" data-emp-job="${id}">New job</button>
       ${s.state === 'parked' ? `<button type="button" class="vw-btn vw-btn-danger" data-emp-scrap="${id}" ${home ? '' : 'disabled'}>Scrap</button>`
         : s.state === 'recalled' ? '' : `<button type="button" class="vw-btn vw-btn-ghost" data-emp-recall="${id}">Call it home</button>`}
     </div>
-    ${s.state === 'parked' ? (home ? '' : `<p>Go to ${name(s.homeSystemId)} to scrap it.</p>`) : s.state === 'recalled' ? '' : '<p>To scrap a ship and get half its price back, call it home first.</p>'}${callable && full ? `<p>${wing} escorts fly with you, which is the most.</p>` : along ? '<p>It follows you through every jump, attacks what you attack, and defends you. It guards no system meanwhile.</p>' : ''}`;
+    ${s.state === 'parked' ? (home ? '' : `<p>Go to ${name(s.homeSystemId)} to scrap it.</p>`) : s.state === 'recalled' ? '' : '<p>To scrap a ship and get half its price back, call it home first.</p>'}${callable && full ? `<p>${wing} ${wing === 1 ? 'escort flies' : 'escorts fly'} with you, which is the most for this ship${most < HULLS[snap.player.hullId].wing ? ' until you research more' : ''}.</p>` : along ? '<p>It follows you through every jump, attacks what you attack, and defends you. It guards no system meanwhile. Drones can destroy it, and then it is gone for good. It repairs itself after a fight.</p>' : ''}`;
   return `${row}<div class="vw-row-body">
       <div class="vw-kv-grid">${facts.map(([k, v]) => `<div><div class="vw-kv-label">${k}</div>${v}</div>`).join('')}</div>
       ${s.state === 'parked' || s.state === 'wing' ? '' : meterHtml(s.cycleProgress, 1, 'warn')}

@@ -750,6 +750,12 @@ export class TacticalRenderer {
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
       this.drawName(ship.x, ship.y + 16 / cam.sysZoom, ship.role === 'miner' ? 'Mining ship' : ship.role === 'hauler' ? 'Hauler' : 'Escort', col, cam.sysZoom);
+      if (ship.damage) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(ship.x - 14, ship.y - 24, 28, 4);
+        ctx.fillStyle = ship.damage > 0.7 ? '#e05a4f' : col;
+        ctx.fillRect(ship.x - 14, ship.y - 23.5, 28 * (1 - ship.damage), 3);
+      }
       const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'freighter' : 'kestrel';
       if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
