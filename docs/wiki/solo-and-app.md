@@ -69,6 +69,7 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Skip 1 hour**, **Skip 8 hours** | Your colonies, outposts, AI ships, research and workshops work on for that long, and your crew rests |
 | **Be away for a day** | As if you had closed the game for one day. Stations have new [haul jobs](hauling.md), and those you took have a day less. A colony that [left you](colonies.md#winning-a-colony-back) then has a new job for you |
 | **Be away for 30 days** | As if you had closed the game for 30 days: eight hours of work, and then your colonies [wear down](colonies.md#condition-and-maintenance) and governors wait for you. Use it again straight away for another 30. A colony left alone for long enough is [lost](colonies.md#losing-a-colony) |
+| **Show my notifications** | Only in the phone app. Tap it, then leave the app: the next 8 [notifications](#notifications) that this game would give you over the coming months come within a few minutes, at night too. Found a colony first |
 
 To fly one of the new ships, dock at a shipyard such as Cradle Exchange and board it there.
 
@@ -83,6 +84,23 @@ They change your solo game for good, and only **Erase the offline game** starts 
 It needs Android 8 or newer. When there is a new version, the main menu says so and links to the download. Installing it over the old one keeps your save.
 
 To play the same pilot on your phone and computer, use an account rather than a guest.
+
+### Notifications
+
+The app can warn you while the game is closed, online and in solo. Once you have an outpost or a colony, **Empire** asks whether it should. You can change your mind in the [settings](controls.md#settings), under **Phone notifications**:
+
+| Switch | Tells you |
+|---|---|
+| **Colonies in trouble** | A day before a colony [starts to fall apart](colonies.md#condition-and-maintenance), 7 days before it is in disarray, 7 days and 1 day before you [lose it](colonies.md#losing-a-colony), and when it is lost |
+| **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it |
+| **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts |
+| **Quiet at night** | On at first: nothing comes from 22:00 to 08:00. Messages wait until the morning, and you hear of a raid at night the evening before |
+
+- Your phone asks for its own permission the first time. If you refused it, allow notifications for Voidwright in the phone's settings.
+- Tap a notification to open the game it is about. When you come back to a game, its notifications go away.
+- They can be up to an hour late, as the phone saves its battery.
+- The phone works them out from how you left the game. If you have played the same pilot on another device since, a warning may no longer be true.
+- There are none in the browser.
 
 ## iPhone and iPad
 

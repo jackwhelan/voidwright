@@ -76,6 +76,8 @@ sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+adb shell pm grant com.voidwright.app android.permission.POST_NOTIFICATIONS
+node "$(dirname "$0")/alerts-test.mjs" "$OUT" || report "Notifications did not work"
 PID=$(adb shell pidof -s com.voidwright.app | tr -d '\r')
 save_log
 # Android's own processes log errors too, so look only for crashes of the app and errors from its process.

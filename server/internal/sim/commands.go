@@ -213,7 +213,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		StatsTracker: ps.StatsTracker,
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
-		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
+		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps), Ahead: w.aheadLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps), GuestsAboard: w.guestsAboardLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{

@@ -63,6 +63,7 @@ import {
 } from './mp-ui';
 import { bindAccountEvents, newAccountUiState, renderRecoveryCodeHtml } from './account-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
+import { type AlertGame, PhoneAlerts } from './phone-alerts';
 import { openHolding } from './colony-ui';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { paintTownPicture } from './town-picture';
@@ -169,6 +170,11 @@ export class VoidwrightApp {
   private playing: SavedSession | null = null;
   private start: StartState = { open: false, mode: 'guest', busy: false, message: '', updateUrl: null, soloUnreadable: false, accepted: false, code: '' };
   private suspendTimer: number | null = null;
+  private alerts = new PhoneAlerts();
+  /** The game that has opened, and is not only loading. */
+  private inGame: AlertGame | null = null;
+  /** A notification about this game was tapped, so Empire opens with it. */
+  private tapped: AlertGame | null = null;
   private planetScreen: PlanetScreen;
   private combat: CombatControls;
   private zoomBeforeCombat: number | null = null;
@@ -313,6 +319,7 @@ export class VoidwrightApp {
     if (session && (!serverParam || session.url === serverParam)) this.enterShard(session);
     else this.openStart();
     void bindBackButton(() => this.goBack());
+    this.alerts.start((game) => this.openFromAlert(game));
     void findAppUpdate().then((url) => {
       if (!url) return;
       this.start.updateUrl = url;
@@ -800,7 +807,7 @@ export class VoidwrightApp {
   private enterShard(session: SavedSession): void {
     this.transport.save?.();
     const fallback = this.transport.getSnapshot();
-    this.transport.disconnect?.();
+    this.leaveGame();
 
     const ws = new RemoteWsTransport(session.url, session.token, fallback, isNativeApp);
     ws.onChat = () => {
@@ -823,6 +830,7 @@ export class VoidwrightApp {
     ws.onWelcome = () => {
       this.mpState.statusMsg = '';
       this.closeStart();
+      this.entered('online');
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
       if (mp?.mustRename || this.mpState.account.recoveryCode) this.openMpModal();
@@ -830,6 +838,7 @@ export class VoidwrightApp {
     };
     ws.onBanned = (notice) => {
       this.showBackdrop();
+      this.alerts.back('online');
       this.openMenu(notice);
     };
     ws.onRenewed = (token) => {
@@ -882,7 +891,7 @@ export class VoidwrightApp {
     }
     this.transport.save?.();
     const fallback = this.transport.getSnapshot();
-    this.transport.disconnect?.();
+    this.leaveGame();
     const solo = new SoloRulesTransport(this.worldSeed, fallback, startAgain);
     solo.onError = (msg) => this.showToast(msg, 'warn');
     solo.onFailed = (msg, unreadable) => {
@@ -899,6 +908,7 @@ export class VoidwrightApp {
       this.empireState = createInitialEmpireState(solo.getSnapshot().currentSystemId);
       this.showFreshGame();
       this.closeStart();
+      this.entered('solo');
     };
     this.transport = solo;
     this.mpState.statusMsg = '';
@@ -909,6 +919,7 @@ export class VoidwrightApp {
     if (this.blockLeavingCombat()) return;
     saveSession(null);
     if (this.transport.mode === 'multiplayer') this.showBackdrop();
+    this.alerts.back('online');
     this.mpState.statusMsg = message || 'Signed out.';
     this.openMenu(message);
   }
@@ -943,9 +954,10 @@ export class VoidwrightApp {
       if (this.mpModalOpen) this.renderMpModal(true);
       return;
     }
-    this.transport.disconnect?.(); // so that a fight does not hold up leaving
+    this.leaveGame(); // so that a fight does not hold up leaving
     this.mpState.callsign = createInitialMpUiState().callsign;
     this.openMenu(`${session.callsign} was deleted, with everything they had on the server.`);
+    this.alerts.back('online');
   }
 
   /** Leaves the current game for the main menu. Being signed in lasts. */
@@ -1057,9 +1069,46 @@ export class VoidwrightApp {
     return this.transport instanceof RemoteWsTransport ? this.transport : null;
   }
 
+  /** The game on screen has opened. */
+  private entered(game: AlertGame): void {
+    this.inGame = game;
+    if (document.visibilityState === 'visible') this.alerts.back(game);
+    if (this.tapped === game) {
+      this.closeMpModal();
+      this.openEmpireModal('summary');
+    }
+    this.tapped = null;
+  }
+
+  /** From now on the phone tells what happens in the game that is open. */
+  private alertsWhileAway(): void {
+    if (!this.inGame) return;
+    const snap = this.transport.getSnapshot();
+    // A guest's pilot is only on this device. Others may be played elsewhere, which this phone never hears of.
+    this.alerts.left(this.inGame, snap.ahead ?? [], this.inGame === 'online' && !snap.multiplayer?.guest);
+  }
+
+  private leaveGame(): void {
+    this.alertsWhileAway();
+    this.inGame = null;
+    this.transport.disconnect?.();
+  }
+
+  private openFromAlert(game: AlertGame): void {
+    this.tapped = game;
+    if (this.inGame === game) {
+      this.closeStart();
+      this.entered(game);
+    } else if (game === 'solo') this.playSolo();
+    else if (this.transport.mode !== 'multiplayer') {
+      const session = loadSession();
+      if (session) this.enterShard(session);
+    }
+  }
+
   /** Leaves a game for the still picture behind the main menu. */
   private showBackdrop(): void {
-    this.transport.disconnect?.();
+    this.leaveGame();
     this.transport = new MenuTransport(this.worldSeed);
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
     this.stationPage = null;
@@ -1116,6 +1165,7 @@ export class VoidwrightApp {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         this.transport.save?.();
+        this.alertsWhileAway();
         void this.updateWakeLock(false);
         // A quick look at another app keeps the connection. Longer than that would only use up data.
         if (isNativeApp) this.suspendTimer = window.setTimeout(() => this.remote()?.suspend(), BACKGROUND_GRACE_MS);
@@ -1123,6 +1173,7 @@ export class VoidwrightApp {
       }
       if (this.suspendTimer !== null) window.clearTimeout(this.suspendTimer);
       this.suspendTimer = null;
+      if (this.inGame) this.alerts.back(this.inGame);
       this.remote()?.resume();
       if (this.transport.getSnapshot().player.jumpTransit) void this.updateWakeLock(true);
     });
@@ -2526,6 +2577,7 @@ export class VoidwrightApp {
     if (!body) return;
     this.setText('empire-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
 
+    this.empireState.askAlerts = this.alerts.works && !this.alerts.choice.asked;
     const key = empireKey(snap, this.empireState);
     if (!force && (key === this.lastEmpireKey || isPicking(body))) return;
     this.lastEmpireKey = key;
@@ -2558,6 +2610,15 @@ export class VoidwrightApp {
         },
         close: () => this.closeEmpireModal(),
       },
+    );
+    body.querySelectorAll<HTMLElement>('[data-alerts]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const yes = btn.dataset.alerts === 'yes';
+        void this.alerts.choose({ colony: yes, raid: yes }).then(() => {
+          this.showToast(!yes ? 'You can change that in the settings.' : this.alerts.blocked ? 'Your phone blocks notifications. Allow them in its settings.' : 'Your phone will warn you.', yes && !this.alerts.blocked ? 'success' : 'info');
+          if (this.empireModalOpen) this.renderEmpireModal(this.transport.getSnapshot(), true);
+        });
+      }),
     );
     this.paintMonuments();
     restoreFocus();
@@ -2612,6 +2673,7 @@ export class VoidwrightApp {
         mustRename: Boolean(mp?.mustRename),
         updateUrl: this.start.updateUrl,
         graphics: graphicsSettingsHtml(this.graphics, this.renderer.art.works),
+        alerts: this.alerts.works ? this.alerts : undefined,
       },
       this.mpState,
     );
@@ -2667,6 +2729,11 @@ export class VoidwrightApp {
       this.audio.toggleMute();
       this.renderMpModal(true);
     });
+    for (const kind of ['colony', 'raid', 'done', 'quiet'] as const) {
+      const el = body.querySelector<HTMLInputElement>(`#alert-${kind}`);
+      el?.addEventListener('change', () => void this.alerts.choose({ [kind]: el.checked }).then(() => this.mpModalOpen && this.renderMpModal(true)));
+    }
+    body.querySelector('[data-try-alerts]')?.addEventListener('click', () => void this.tryAlerts());
     const quality = body.querySelector<HTMLSelectElement>('#graphics-quality');
     const calm = body.querySelector<HTMLInputElement>('#graphics-calm');
     for (const el of [quality, calm]) {
@@ -2746,6 +2813,13 @@ export class VoidwrightApp {
       }
     });
     restoreInputs();
+  }
+
+  private async tryAlerts(): Promise<void> {
+    const say = (text: string): void => this.setText('test-tool-result', text);
+    if (!this.transport.getSnapshot().ahead?.length) return say('There is nothing to tell you yet. Found a colony first.');
+    this.alerts.trying = await this.alerts.allow();
+    say(this.alerts.trying ? 'Now leave the app. The first one comes in a few seconds, or up to a minute later.' : 'Your phone blocks notifications. Allow them in its settings first.');
   }
 
   private handleResetSave(): void {

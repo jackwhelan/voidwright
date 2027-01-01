@@ -81,14 +81,17 @@ type PlayerSession struct {
 	triedAwaySec      float64                    // how long ToolAway pretends the pilot has been away, until they do something
 	mined             map[catalog.ResourceID]int // that the ledger has yet to hear of
 	minedDue          float64
-	saveDue           float64       // simTime from which it may be saved again
-	macroAt           float64       // simTime up to which stepPilotMacroLocked has run
-	macroDue          float64       // simTime at which it runs next
-	views             []*planetView // the planets they have open, one for each connection at most
-	commands          int           // counts orders, whose results are sent without delay
-	trades            int           // counts market orders placed or cancelled
-	chatFreeAt        float64       // simTime by which their messages so far are paid for
-	reportFreeAt      float64       // the same for reports of messages
+	saveDue           float64             // simTime from which it may be saved again
+	macroAt           float64             // simTime up to which stepPilotMacroLocked has run
+	macroDue          float64             // simTime at which it runs next
+	views             []*planetView       // the planets they have open, one for each connection at most
+	commands          int                 // counts orders, whose results are sent without delay
+	ahead             []catalog.AheadNote // as last worked out, at a simTime and a count of commands
+	aheadAt           float64
+	aheadCommands     int
+	trades            int     // counts market orders placed or cancelled
+	chatFreeAt        float64 // simTime by which their messages so far are paid for
+	reportFreeAt      float64 // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs

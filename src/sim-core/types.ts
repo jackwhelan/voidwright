@@ -1558,6 +1558,19 @@ export interface DeepReading {
   seenAtMs: number;
 }
 
+/** A neglected colony, a raid, or work that is finished. */
+export type AheadKind = 'colony' | 'raid' | 'done';
+
+export interface AheadNote {
+  kind: AheadKind;
+  /** When to show it. */
+  inSec: number;
+  /** When what it warns of happens, if that is soon after. The text has {time} in place of it. */
+  bySec?: number;
+  title: string;
+  text: string;
+}
+
 export interface SimStateSnapshot {
   worldSeed: number;
   simTime: number;
@@ -1639,6 +1652,8 @@ export interface SimStateSnapshot {
   strongholds?: Stronghold[];
   /** Missing from servers from before there were raids. */
   raids?: RaidsView;
+  /** What the player should hear of if they stop playing now. The phone app shows it while the game is closed. */
+  ahead?: AheadNote[];
   /** Of the current system. */
   landmark: LandmarkView | null;
   /** The systems of repaired Precursor relays, which everyone can use for free. */
