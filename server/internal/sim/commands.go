@@ -523,6 +523,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 			delete(ps.Player.Cargo, catalog.ResourceDeuterium)
 		}
 		ps.Player.Fuel += add
+		w.recordLedger(context.Background(), "refine", moveEntries("player:"+ps.ID, "world:fuel", string(catalog.ResourceDeuterium), int64(units)))
 	case "DUMP_CARGO":
 		var c struct {
 			ResourceID catalog.ResourceID `json:"resourceId"`
