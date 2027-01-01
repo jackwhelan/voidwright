@@ -132,9 +132,9 @@ export function empireBack(snap: SimStateSnapshot, st: EmpireUiState): boolean {
 /** What decides the look of the screen, so that it is only redrawn when that changes. */
 export function empireKey(snap: SimStateSnapshot, st: EmpireUiState): string {
   return JSON.stringify([
-    { ...st, draftName: '', scrollTo: 0 },
+    { ...st, draftName: '', scrollTo: 0, colony: 0 },
     Math.floor(snap.player.credits), snap.currentSystemId, snap.player.dockedStationId, snap.player.cargo, snap.warehouses, snap.unlockedResearch, snap.holdings,
-    snap.structures.map((s) => [s.id, Math.round(s.shield), s.storageCapacity, getStorageUsed(s.storage), s.raided?.slower]),
+    snap.structures.map((s) => [s.id, Math.round(s.shield), s.storageCapacity, getStorageUsed(s.storage), s.raided?.slower, s.grid, s.name]),
     snap.fleetUnpaid, snap.fleetShips.map((f) => [f.id, f.state, Math.round(f.cycleProgress * 10), getStorageUsed(f.cargo)]),
     researchKey(snap), homeKey(snap),
     snap.raids && [snap.raids.raids.map((r) => [r.id, r.points, r.arrived, r.wave, Math.ceil(r.secLeft / 60)]), snap.raids.reports.length, snap.raids.nextMin, snap.raids.holdings],

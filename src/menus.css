@@ -243,6 +243,9 @@
 .vw-give > span:nth-child(2) { margin-left: auto; text-align: right; }
 .vw-give small { display: block; font-size: 13px; color: var(--text-secondary); }
 
+#goals-modal { z-index: 34; }
+#planet-modal { z-index: 32; }
+
 /* Messages over the view stand below each other, so that none covers another. */
 .vw-notices {
   position: absolute;
@@ -279,7 +282,12 @@
 .vw-encounter-bar { font-size: 13px; border-radius: 10px; }
 .vw-encounter-bar > span { flex: 1; }
 @media (max-width: 900px) {
-  .on-map .vw-legend-btn,
+  .on-map .vw-legend-btn {
+    top: auto;
+    right: auto;
+    bottom: var(--float);
+    left: 12px;
+  }
   .vw-legend { right: 10px; }
   .vw-comms-drawer { bottom: 54px; }
   .vw-notices > * { width: 100%; }
@@ -289,3 +297,13 @@
   .vw-encounter-bar .vw-btn,
   .vw-transit-footer .vw-btn { min-height: 44px; }
 }
+
+/* With a screen open only the latest message matters, such as why something was refused. It stands at the bottom, clear of the buttons there. */
+#app:has(.vw-modal-backdrop:not(.hidden)) .vw-notices {
+  top: auto;
+  bottom: 76px;
+  z-index: 39;
+}
+#app:has(.vw-modal-backdrop:not(.hidden)) .vw-notices > :not(#mobile-toast) { display: none; }
+.vw-nav-btn { position: relative; }
+.vw-nav-btn.vw-has-alert::after { position: absolute; top: 5px; left: calc(50% + 12px); margin: 0; }

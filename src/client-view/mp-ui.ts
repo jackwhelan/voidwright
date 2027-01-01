@@ -221,7 +221,7 @@ export function describeContractTerms(c: ContractItem, stars: readonly StarSyste
   switch (c.kind) {
     case 'haul':
       return c.resourceId && c.quantity
-        ? `Deliver ${c.quantity} ${RESOURCES[c.resourceId]?.shortName ?? c.resourceId} to ${where}`
+        ? `Deliver ${c.quantity} ${RESOURCES[c.resourceId]?.name ?? c.resourceId} to ${where}`
         : 'No delivery terms (cannot be completed)';
     case 'move':
       return `Move ${c.quantity} ${RESOURCES[c.resourceId!].name} to ${where}`;
@@ -267,7 +267,7 @@ function contractRows(snap: SimStateSnapshot, st: Pick<MpUiState, 'nameMenuId'>,
       const mine = isContractOfMine(c, mp.playerId);
       const own = c.issuerId === mp.playerId;
       const sub = mine ? 'You took this job' : own ? (c.status === 'open' ? 'Yours, waiting for a pilot' : 'Yours, a pilot is on it') : `${KIND_NAMES[c.kind]} job from ${escapeHtml(c.issuerCallsign)}${c.status === 'open' ? '' : ', taken'}`;
-      return jobRow(`ctr:${c.id}`, open, KIND_ICONS[c.kind], escapeHtml(c.title), sub, `<b>${c.rewardCredits.toLocaleString()} cr</b>`, () => `
+      return jobRow(`ctr:${c.id}`, open, KIND_ICONS[c.kind], escapeHtml(/^[A-Z]+ Contract$/.test(c.title) ? describeContractTerms(c, snap.knownStars) : c.title), sub, `<b>${c.rewardCredits.toLocaleString()} cr</b>`, () => `
         <p class="vw-muted-note">${escapeHtml(describeContractTerms(c, snap.knownStars))}.${c.collateralCredits > 0 ? ` Whoever takes it leaves ${c.collateralCredits.toLocaleString()} cr as a deposit.` : ''}</p>
         ${c.status === 'open' && !own ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-mp-accept-ctr="${escapeHtml(c.id)}">Take the job</button>` : ''}
         ${mine && c.kind !== 'bounty' ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-mp-complete-ctr="${escapeHtml(c.id)}">It is done</button>` : ''}

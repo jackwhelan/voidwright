@@ -1784,6 +1784,9 @@ body {
   position: absolute;
   inset: -3px -4px;
 }
+.vw-chat-actions .vw-btn {
+  min-height: 40px;
+}
 .vw-chat-actions {
   grid-column: 1 / -1;
   flex-wrap: wrap;

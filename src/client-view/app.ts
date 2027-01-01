@@ -130,6 +130,7 @@ const AUTH_ERRORS: Record<string, string> = {
 
 function explainAuthError(message: string): string {
   // The server's own sentences, such as about a ban, need nothing around them.
+  if (message.startsWith('password must')) return `${message[0].toUpperCase()}${message.slice(1)}.`;
   return AUTH_ERRORS[message] ?? (/^[A-Z].*\./.test(message) ? message : `Couldn't sign in: ${message}`);
 }
 
@@ -238,7 +239,7 @@ export class VoidwrightApp {
   private lastCargoKey = '';
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
-  private pageOnDock: StationPage | null = null;
+  private pageOnDock: { id: string; page: StationPage } | null = null;
   private lastEventsKey = '';
   private lastTapBarKey = '';
   /** The actions behind "..." are open, for this selection. */
@@ -338,6 +339,9 @@ export class VoidwrightApp {
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
     if (NEW_COURSE.has(cmd.type)) this.pageOnDock = null;
+    // A docked ship stays where it is until it is told to leave.
+    const docked = this.transport.getSnapshot().player.dockedStationId;
+    if (cmd.type === 'DOCK' && docked && docked !== cmd.targetId) this.transport.dispatch({ type: 'UNDOCK' });
     if (cmd.type === 'SELECT_TARGET' && cmd.targetId !== this.confirmRecycleStructId) {
       this.confirmRecycleStructId = null;
     }
@@ -761,6 +765,7 @@ export class VoidwrightApp {
       if (this.mpModalOpen) this.renderMpModal(true);
     };
     ws.onWelcome = () => {
+      this.mpState.statusMsg = '';
       this.closeStart();
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
@@ -1417,6 +1422,7 @@ export class VoidwrightApp {
         return;
       }
       if (k === 'escape') {
+        this.toggleFlightMenu(false);
         this.guide.close();
         this.combat.leave();
         this.planetScreen.close();
@@ -1752,7 +1758,8 @@ export class VoidwrightApp {
 
   private openEmpireModal(tab?: EmpireUiState['tab'], holding?: string): void {
     this.combat.leave();
-    goTab(this.empireState, tab ?? 'summary');
+    this.toggleFlightMenu(false);
+    if (tab || !this.empireState.editingStructureId) goTab(this.empireState, tab ?? 'summary');
     if (holding) openHolding(this.empireState.colony, holding);
     this.confirmRecycleStructId = null;
     this.empireModalOpen = true;
@@ -1771,7 +1778,7 @@ export class VoidwrightApp {
   private closeEmpireModal(): void {
     if (!this.empireModalOpen) return;
     this.empireModalOpen = false;
-    goTab(this.empireState, 'summary');
+    if (!this.empireState.editingStructureId) goTab(this.empireState, 'summary'); // a station being changed waits for the player
     document.getElementById('empire-modal')?.classList.add('hidden');
     this.syncBottomNavState();
   }
@@ -1866,6 +1873,7 @@ export class VoidwrightApp {
 
   private setMode(next: ViewMode): void {
     if (next !== 'system') this.combat.leave();
+    if (this.flightMenuOpen) this.toggleFlightMenu(false);
     this.mode = next;
     const snap = this.transport.getSnapshot();
     document.getElementById('btn-view-system')?.classList.toggle('active', next === 'system');
@@ -2011,6 +2019,7 @@ export class VoidwrightApp {
       this.workshopState = newWorkshopState();
       this.closeMobileSheet();
       this.closeEmpireModal();
+      this.guide.close();
       this.lastModalKey = '';
       this.audio.playDock();
       this.buzz(14);
@@ -2306,8 +2315,8 @@ export class VoidwrightApp {
     if (!trip?.waitHours) document.getElementById('crew-modal')?.classList.add('hidden');
     const waiting = snap.outposts.some((o) => o.event || o.governor?.agenda?.length);
     for (const id of ['btn-empire', 'nav-empire']) document.getElementById(id)?.classList.toggle('vw-has-alert', waiting);
-    if (p.dockedStationId && this.pageOnDock) {
-      const page = this.pageOnDock;
+    if (this.pageOnDock && p.dockedStationId === this.pageOnDock.id) {
+      const { page } = this.pageOnDock;
       this.pageOnDock = null;
       this.openStationPage(page);
     }
@@ -2334,7 +2343,7 @@ export class VoidwrightApp {
     else {
       this.setMode('system');
       this.dispatch({ type: go.do === 'dock' ? 'DOCK' : 'MINE', targetId: go.id });
-      if (go.do === 'dock') this.pageOnDock = go.tab;
+      if (go.do === 'dock') this.pageOnDock = { id: go.id, page: go.tab };
     }
     this.renderHud(this.transport.getSnapshot(), true);
   }

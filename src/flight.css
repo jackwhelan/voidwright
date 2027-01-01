@@ -227,7 +227,7 @@
     display: block;
     padding: 8px;
     background: rgba(4, 7, 12, 0.5);
-    z-index: 30;
+    z-index: 40; /* also over the station, Empire and settings, which leave the menu button in sight */
   }
   #flight-menu-rows {
     max-width: 320px;

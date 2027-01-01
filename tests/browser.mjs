@@ -67,7 +67,8 @@ try {
   assert((await saved('table.getAllKeys()')).includes('world/mark'));
   console.log('✓ a reload continues the save');
 
-  await page.locator('#btn-mode-pill').tap();
+  await page.locator('#btn-menu').tap();
+  await page.locator('[data-menu="settings"]').tap();
   await page.locator('#btn-desktop-reset-save').tap(); // asks first
   ready = started();
   await page.locator('#btn-desktop-reset-save').tap();

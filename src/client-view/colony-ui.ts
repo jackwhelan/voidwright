@@ -154,7 +154,7 @@ export interface Fix {
 
 export interface Problem {
   /** The line of the colony's page that it belongs to. */
-  about: 'people' | 'supplies' | 'repairs' | 'governor' | 'buildings' | 'storage' | 'raid';
+  about: 'people' | 'supplies' | 'repairs' | 'governor' | 'buildings' | 'storage' | 'raid' | 'event';
   /** What to call it in a list, such as "Food runs out in 9 hours". Escaped already, as all of these are. */
   title: string;
   text: string;
@@ -240,9 +240,10 @@ export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] 
       asked ? ask : { label: 'Choose a governor', short: 'Choose a governor', attrs: toPage('hire') });
   }
   if (def && g && asked) {
+    const costs = Boolean(def.lateStep || def.trustStep);
     if (def.unrestDays !== undefined && g.since > def.unrestDays) add('governor', 95, 'bad', 'Unrest: the mines have stopped', `They start again once you hold a council with ${name}.`, '<b>The mines have stopped.</b> People want to hear from you. Answer my questions, and they go back to work.', ask);
     else if (def.sleepDays !== undefined && g.since > def.sleepDays) add('governor', 62, 'warn', 'Nobody moves here any more', `People come again once you hold a council with ${name}.`, '<b>Nobody moves here any more.</b> People come again once you answer my questions.', ask);
-    else if (g.since > def.everyDays) add('governor', 62, 'warn', `${name} has waited too long`, 'The council is late, and the colony earns less for it.', '<b>My questions have waited too long</b>, and the colony earns less for it.', ask);
+    else if (g.since > def.everyDays) add('governor', 62, 'warn', `${name} has waited too long`, `The council is late${costs ? ', and the colony earns less for it' : ''}.`, `<b>My questions have waited too long</b>${costs ? ', and the colony earns less for it' : ''}.`, ask);
     else {
       const due = hoursText((def.everyDays - g.since) * 24);
       add('governor', 30, 'warn', `${name} has ${asked} questions`, `The council is due in ${due}.`, `<b>I have ${asked} questions for you.</b> There are ${due} left to answer them.`, ask);
@@ -265,7 +266,7 @@ export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] 
     const e = COLONY_EVENTS[op.event.id];
     const left = hoursText(op.event.secLeft / 3600);
     const what = escapeHtml(e?.text ?? '');
-    add('governor', 60, 'warn', escapeHtml(e?.name ?? 'Your people ask something'), `${what} ${left} left to answer.`, `${what} <b>What shall we do?</b> You have ${left} to answer.`, { label: 'Choose what to do', short: 'Answer them', attrs: toPage('event') });
+    add('event', 60, 'warn', escapeHtml(e?.name ?? 'Your people ask something'), `${what} ${left} left to answer.`, `${what} <b>What shall we do?</b> You have ${left} to answer.`, { label: 'Choose what to do', short: 'Answer them', attrs: toPage('event') });
   }
   const cost = repairCost(op);
   if (condition(op) < CARE.stages[0].least && !op.noParts && !op.noLeader) {
@@ -393,7 +394,8 @@ export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: 
     line('storage', 'ui_hold', 'Storage', `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here ? ', ready to collect' : ''}`, toPage('storage')),
     g && def
       ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late', toPage('governor'))
-      : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage(op.event ? 'event' : 'hire')),
+      : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage('hire')),
+    op.event ? line('event', 'ui_flag', escapeHtml(COLONY_EVENTS[op.event.id]?.name ?? 'Your people ask something'), 'Choose what to do', toPage('event'), 'warn') : '',
     (op.stage ?? 0) >= PROJECT_RULES.stage
       ? rowHtml({ icon: 'ui_monument', title: op.project ? escapeHtml(PROJECTS_BY_ID[op.project.kind]?.name ?? 'Grand project') : 'Build a grand project', sub: op.project ? (op.project.done ? 'Finished' : `${Math.floor(projectShare(op.project) * 100)}% paid for`) : 'One great work for your City', attrs: toPage('project') })
       : lockedHtml('Grand project', `once it is a ${TOWN.stages[PROJECT_RULES.stage].name}`),
@@ -423,7 +425,7 @@ const outputText = (t: GovernorDef) => (t.trustMost ? `${signed(t.margin, '%')} 
 
 /** What a kind of governor means, from the rules. */
 function governorFacts(t: GovernorDef): [string, string][] {
-  const late = t.lateStep ? `−${t.lateStep}% a week, −${t.lateMost}% at most` : t.trustStep ? `Back to ${signed(t.margin, '%')}` : 'Nothing changes';
+  const late = t.lateStep ? `−${t.lateStep}% a week, −${t.lateMost}% at most` : t.trustStep ? 'No extra output until the next council on time' : 'Nothing changes';
   return [
     ['Output and wages', outputText(t)],
     ['If you are late', late],
