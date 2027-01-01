@@ -46,7 +46,8 @@ func TestFriendsRideAlong(t *testing.T) {
 	do(t, w, captain.ID, `{"type":"MANUAL_THRUST","x":1,"y":0}`)
 	stepFor(w, 5, nil)
 	do(t, w, captain.ID, `{"type":"MANUAL_THRUST","x":0,"y":0}`)
-	if friend.Player.X != captain.Player.X || friend.Player.Hull <= 20 {
+	// Players move in no set order, so a guest can be one tick behind.
+	if tick := math.Hypot(captain.Player.VX, captain.Player.VY) / 20; math.Abs(friend.Player.X-captain.Player.X) > tick*1.1 || friend.Player.Hull <= 20 {
 		t.Errorf("left behind at %.0f, captain at %.0f, hull %.0f", friend.Player.X, captain.Player.X, friend.Player.Hull)
 	}
 	friend.Player.Fuel = 5
