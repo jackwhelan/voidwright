@@ -64,6 +64,27 @@ describe('the next step', () => {
     expect(step.text).toContain('Two drones can destroy a starter ship');
   });
 
+  it('leads to rare ore away from the drones, if there is any', () => {
+    const fit = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), fuel: 100 };
+    const reach = (sys: SimStateSnapshot['activeSystem'], a: { x: number; y: number }) => Math.min(...sys.drones.map((d) => Math.hypot(d.anchorX - a.x, d.anchorY - a.y) - d.patrolRadius - d.aggroRange));
+    for (const name of ['Boreal Relay', 'Arctis Skerry']) {
+      const there = at(start.knownStars.find((x) => x.name === name)!.id);
+      const sys = there.activeSystem!;
+      const deadly = sys.asteroids.find((a) => a.resourceId === 'helion3' && reach(sys, a) < 0)!;
+      const calm = sys.asteroids.find((a) => a.resourceId === 'helion3' && reach(sys, a) > 0)!;
+      // Level with the good one, on the far side from the drones, so that only the choice of asteroid is tested.
+      const d = sys.drones[0];
+      const far = Math.hypot(calm.x - d.anchorX, calm.y - d.anchorY);
+      const from = { x: calm.x + ((calm.x - d.anchorX) / far) * 2000, y: calm.y + ((calm.y - d.anchorY) / far) * 2000 };
+      const s = (sys2 = sys) => game({ ...fit, ...from }, { ...mined, ...there, activeSystem: sys2 }, ['m1', 'm3', 'm4']);
+      expect(next(s())).toMatchObject({ id: 'exotics', go: { do: 'mine', id: calm.id }, text: expect.stringContaining('away from the drones') });
+      // With only the other left, it still says how dangerous that is, and promises nothing.
+      const left = next(s({ ...sys, asteroids: [deadly] }));
+      expect(left).toMatchObject({ go: { do: 'mine', id: deadly.id }, text: expect.stringContaining('Two drones can destroy') });
+      expect(left.text).not.toContain('away from the drones');
+    }
+  });
+
   it('says what an uninsured ship stands to lose across the gulf', () => {
     const near = start.knownStars.filter((x) => x.security === 'FRONTIER' && x.hazardLevel === 1);
     const parts = { mounts: ['mining_t2', ''], core: { drive: 'drive_t2', shield: 'shield_t2', scanner: 'scanner_t2' }, bays: ['tank_t2', ''] };
