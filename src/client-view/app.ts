@@ -1580,6 +1580,7 @@ export class VoidwrightApp {
     const star = snap.activeSystem.star;
     const haul = haulBar(snap, this.hiddenCalls);
     const risk = !p.dockedStationId && p.ambushSystemId === star.id && p.ambushRisk >= 0.25 ? ` Ambush risk ${Math.floor(p.ambushRisk * 100)}%.` : !p.dockedStationId && p.notice >= 0.5 ? ` The Hive is on your trail: ${Math.floor(p.notice * 100)}%.` : '';
+    const canBegin = !this.combat.active || isHeavy(p.hullId); // a big ship is flown there from the helm
     let next: EncounterAction = null;
     let text = '';
     let action = '';
@@ -1603,7 +1604,7 @@ export class VoidwrightApp {
       const dist = Math.hypot(nestHere.x - p.x, nestHere.y - p.y);
       danger = nestHere.state !== 'asleep';
       text = nestText(nestHere, true);
-      if (!p.dockedStationId && !this.combat.active) {
+      if (!p.dockedStationId && canBegin) {
         if (dist > ENCOUNTERS.nest.wakeRange * 0.8) {
           action = 'Fly there';
           next = { kind: 'fly', to: nestHere };
@@ -1617,7 +1618,7 @@ export class VoidwrightApp {
       const dist = Math.hypot(dx, dy) || 1;
       danger = fortHere.state !== 'quiet';
       text = strongholdText(fortHere, true);
-      if (!p.dockedStationId && !this.combat.active) {
+      if (!p.dockedStationId && canBegin) {
         const to = { id: fortHere.id, systemId: snap.currentSystemId };
         if (dist > ENCOUNTERS.stronghold.wakeRange * 0.8) {
           action = 'Fly there';
