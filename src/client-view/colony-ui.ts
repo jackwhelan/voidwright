@@ -580,7 +580,7 @@ function comfortsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiStat
   const all = comforts(op);
   if (!all.length) return '';
   const lines = all.map((c) => {
-    const does = c.work ? `Mines, Farms and Labs make ${Math.round(c.work * 100)}% more` : `People earn you ${Math.round(c.wages * 100)}% more`;
+    const does = c.work ? `Mines and Labs make ${Math.round(c.work * 100)}% more` : `People earn you ${Math.round(c.wages * 100)}% more`;
     const stored = storedAt(snap, op, c.id);
     return supplyLine(RESOURCES[c.id].name, c.met ? `${does}. ${stored ? `${stored.toLocaleString()} stored, for ${hoursText(stored / c.perHour)}.` : 'The last of it is in use.'}` : `${does} while there is some. They would use about ${Number((c.perHour * 24).toFixed(1))} a day.`, c.met ? 'good' : '', unloadParts(snap, op, c.id, st.amount));
   }).join('');

@@ -105,9 +105,11 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 
 The tests never touch the live world: fake pilots would trade, settle and fill its database.
 
+**The tool is built, and runs 1 to 4 and 6 to 9 were done on a development machine.** [How to run it, and the results](load-tests.md).
+
 ### The tool
 
-Move the tester from issue 12 into `server/cmd/loadtest`, with roles that can be mixed:
+The tester is in `server/cmd/loadtest`, with roles that can be mixed:
 
 | Role | Does | Share in the mix |
 |---|---|---|

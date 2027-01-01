@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/planet"
@@ -74,7 +75,8 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	}
 	name, account := w.npcColonyNameLocked(town), "player:"+ps.ID
 	if !selling {
-		if !w.sellsSupplies(town.SystemID) {
+		basic := c.ResourceID == catalog.Town.Care.Part || slices.ContainsFunc(catalog.Town.Needs, func(n catalog.NeedDef) bool { return n.ID == c.ResourceID })
+		if !basic || !w.sellsSupplies(town.SystemID) {
 			return &CmdError{Code: "FORBIDDEN", Message: name + " has nothing to spare."}
 		}
 		if c.Units == 0 || c.Units > w.cargoFitLocked(ps, c.ResourceID) {

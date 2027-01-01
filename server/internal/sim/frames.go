@@ -18,7 +18,7 @@ import (
 
 const (
 	slowEvery    = 5             // frames between checks of what changes rarely
-	bookEvery    = 4 * slowEvery // the same for other pilots' market orders, as the book can be long
+	bookEvery    = 4 * slowEvery // the same for other pilots' market orders and stations, as those lists can be long
 	farEvery     = 5 * bookEvery // the same for outposts in other systems
 	peerMinGap   = 2             // frames between two updates of one ship
 	peerMaxDrift = 1.0
@@ -39,7 +39,7 @@ type Feed struct {
 }
 
 // Reset makes the next frame complete, for a client that missed one.
-func (f *Feed) Reset() { f.sys = nil }
+func (f *Feed) Reset() { f.sys, f.sent = nil, nil }
 
 // systemFeed is what the clients in one system have been sent so far.
 type systemFeed struct {
@@ -95,8 +95,11 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 	}
 	sf := w.systemFrameLocked(ps.CurrentSystemID)
 	full := f.sys != sf || f.frame != w.frameNo-1
-	if full {
+	// After a jump the client still has everything of the player's own, which late in the game is most of it.
+	if f.sent == nil || f.frame != w.frameNo-1 {
 		f.sent = make(map[string][]byte)
+	}
+	if full {
 		f.outposts = make(map[string]map[string][]byte)
 	}
 
@@ -128,7 +131,9 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 			out = w.appendOffersLocked(out, start, f.sent, ps)
 			f.trades = ps.trades
 		}
-		out = appendChanged(out, start, f.sent, "multiplayer.sharedStructures", w.encodeStructuresLocked(ps))
+		if full || f.commands != ps.commands || (w.frameNo+int64(hashShipID(ps.ID)))%bookEvery == 0 {
+			out = appendChanged(out, start, f.sent, "multiplayer.sharedStructures", w.encodeStructuresLocked(ps))
+		}
 	} else {
 		out = w.enc.appendFields(out, start, f.sent, "player.", &ps.Player)
 		if ps.ScanPulse != nil || f.pulse {

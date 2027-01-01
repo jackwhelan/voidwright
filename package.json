@@ -9,7 +9,7 @@
     "build": "npm run build:solo && tsc --noEmit && vite build",
     "build:solo": "node scripts/build-solo.mjs",
     "test": "vitest run",
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/browser-online.mjs",
     "test:watch": "vitest",
     "android": "npm run build && cap sync android",
     "typecheck": "tsc --noEmit"

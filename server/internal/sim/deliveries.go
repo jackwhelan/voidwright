@@ -72,6 +72,9 @@ func (w *World) deliverSuppliesLocked(ps *PlayerSession, op *catalog.OutpostStat
 		wants = append(wants, want{id: n.ID, use: use, most: int(math.Ceil(use * catalog.Town.SupplyHours))})
 	}
 	for _, c := range planet.Comforts(op) {
+		if ps.Player.Credits < int64(deliveryPlan(op).Keep) {
+			break // the freight of what people need comes first
+		}
 		use := planet.ComfortPerHour(op, c)
 		wants = append(wants, want{id: c.ID, use: use, most: int(math.Ceil(use * catalog.Town.SupplyHours)), own: true})
 	}

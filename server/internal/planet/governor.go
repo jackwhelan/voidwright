@@ -34,13 +34,11 @@ func Margin(op *catalog.OutpostState, byHand bool) int {
 func MarginMult(op *catalog.OutpostState) float64 { return 1 + float64(op.Margin)/100 }
 
 // WorkMult is what a colony's people make, by who is in charge and the state everything is in.
-func WorkMult(op *catalog.OutpostState) float64 {
-	work, _ := Comfort(op)
-	return MarginMult(op) * work * Care(op).Output
-}
+func WorkMult(op *catalog.OutpostState) float64 { return MarginMult(op) * Care(op).Output }
 
 // DigMult is the same for ore and data, which raid damage slows too. Of damage and neglect only the worse
-// counts. Food never suffers from a raid.
+// counts. Food never suffers from a raid, and gains nothing from medicine: running out of an extra must not
+// leave people hungry.
 func DigMult(op *catalog.OutpostState) float64 {
 	work, _ := Comfort(op)
 	return MarginMult(op) * work * math.Min(Care(op).Output, op.Raided.Work())

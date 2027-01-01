@@ -61,7 +61,7 @@ The [next ten builds](plans/next-ten.md) come first. This older list says how it
 These wait for nothing and can be done at any time:
 
 - Backups, from [launch step 1](plans/launch.md). They are out of scope for now, so the public server has none that run by themselves.
-- Load tests with realistic play: [issue 12](https://github.com/jackwhelan/voidwright/issues/12), planned in [launch step 2](plans/launch.md#step-2-load-tests).
+- [Load tests](plans/load-tests.md): the tool is built, and 100 players fit with room to spare on a development machine. The final run needs a rented server, which Jack arranges.
 
 ## What only Jack can do
 

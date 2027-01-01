@@ -127,7 +127,7 @@ export const comforts = (op: OutpostState) =>
   (data.comforts as { id: string; stage: number; hoursPer100: number; work?: number; wages?: number }[]).filter((c) => c.stage <= (op.stage ?? 0))
     .map((c) => ({ id: c.id as ResourceId, perHour: op.population / 100 / c.hoursPer100, met: op.supplied?.[c.id as ResourceId] !== undefined, work: c.work ?? 0, wages: c.wages ?? 0 }));
 
-/** How much more mines, farms and labs make, or people earn, with the extras that a colony has. */
+/** How much more mines and labs make, or people earn, with the extras that a colony has. */
 export const comfort = (op: OutpostState, what: 'work' | 'wages'): number => 1 + comforts(op).reduce((sum, c) => sum + (c.met ? c[what] : 0), 0);
 
 /** What going without a supply does to a colony. */
@@ -167,7 +167,7 @@ export function getFood(def: BuildingDef, level: number, v: SurfaceView, hex: nu
 export const staffed = (op: OutpostState) => (op.works?.jobs ? Math.min(1, (op.population * data.workersShare) / op.works.jobs) : 1);
 
 /** The Food that farms grow in an hour. */
-export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * comfort(op, 'work') * (1 + (op.margin ?? 0) / 100) * careStage(op).output;
+export const grows = (op: OutpostState): number => (op.works?.food ?? 0) * staffed(op) * (1 + (op.margin ?? 0) / 100) * careStage(op).output;
 
 /** Condition and maintenance. The rules are in server/internal/planet/care.go. */
 export const CARE = data.care;

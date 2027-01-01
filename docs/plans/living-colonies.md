@@ -117,7 +117,7 @@ What a finished city digs, with four level 3 mines on size 2 deposits (two commo
 3. After 12 running hours, 1% of people leave each hour, until the colony is the size its supplies allow. A city without medicine settles at 1,500.
 4. A shortage alone never ends a colony or takes a building. Buildings without workers wait. But three days without life support or food count as neglect, and [long neglect](maintenance.md) does end in revolt or ruin.
 
-**As built, medicine and luxuries are extras, not needs.** The plan let a City without them shrink to 1,500 people. That would have made Cities that already stand easier to lose, and added warnings about goods that only expeditions bring. So going without costs nothing. While there is some, medicine adds 15% to mines, farms and labs from Town up, and luxuries 20% to a City's wages. The numbers are `comforts` in `buildings.json`. Both recipes make one.
+**As built, medicine and luxuries are extras, not needs.** The plan let a City without them shrink to 1,500 people. That would have made Cities that already stand easier to lose, and added warnings about goods that only expeditions bring. So going without costs nothing. While there is some, medicine adds 15% to mines and labs from Town up (not farms, or running out would leave people hungry), and luxuries 20% to a City's wages. The numbers are `comforts` in `buildings.json`. Both recipes make one.
 
 ## Morale
 

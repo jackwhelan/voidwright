@@ -117,6 +117,7 @@ func TestComforts(t *testing.T) {
 		}
 	}
 	hour()
+	grown := planet.Grows(op)
 	plain, rest, wants := planet.Wages(op, p), planet.RestingMorale(op), len(op.Supplied)
 	if work, pay := planet.Comfort(op); work != 1 || pay != 1 || len(op.Short) != 0 {
 		t.Errorf("without any: %v, %v, short of %v", work, pay, op.Short)
@@ -124,7 +125,7 @@ func TestComforts(t *testing.T) {
 	op.Storage["medicine"], op.Storage["luxuries"] = 1, 1
 	hour()
 	work, pay := planet.Comfort(op)
-	if work <= 1 || pay <= 1 || planet.Wages(op, p) <= plain || planet.RestingMorale(op) != rest || op.Storage["luxuries"] != 0 {
+	if work <= 1 || pay <= 1 || planet.Wages(op, p) <= plain || planet.RestingMorale(op) != rest || planet.Grows(op) != grown || op.Storage["luxuries"] != 0 {
 		t.Errorf("with some: %v, %v, wages %v of %v, stored %v", work, pay, planet.Wages(op, p), plain, op.Storage)
 	}
 	for range 24 {
@@ -139,4 +140,55 @@ func TestComforts(t *testing.T) {
 	if op.Storage["medicine"] != 5 {
 		t.Error("a Settlement used medicine")
 	}
+}
+
+// Medicine and luxuries come from players alone, and colonies that have grown enough ask for them.
+func TestComfortTrade(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	w.PlaceNPCs()
+	now := time.UnixMilli(1_800_000_000_000)
+	w.now = func() time.Time { return now }
+	if _, err := w.RegisterNewPlayer("p", "Pilot"); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p"]
+	for sys, op := range npcTowns(w) {
+		if !w.sellsSupplies(sys) {
+			continue
+		}
+		ps.CurrentSystemID, ps.Player.Credits = sys, 100_000
+		for rid, sells := range map[string]bool{"medicine": false, "luxuries": false, "food": true, "maintenance_parts": true} {
+			err := w.Dispatch("p", []byte(fmt.Sprintf(`{"type":"BUY_FROM_COLONY","planetId":%q,"resourceId":%q,"units":1}`, op.PlanetID, rid)))
+			if (err == nil) != sells {
+				t.Errorf("buying %s: %v", rid, err)
+			}
+		}
+		// A Settlement asks for none until it has grown.
+		if op.Stage != 1 {
+			continue
+		}
+		slot := -1
+		for i, s := range catalog.NPCs.Offers.Slots {
+			if s.What == "comfort" {
+				slot = i
+			}
+		}
+		asks := func() (n int) {
+			for day := range int64(20) {
+				if w.colonyOfferLocked(sys, slot, now.UnixMilli()+day*dayMs, 1) != nil {
+					n++
+				}
+			}
+			return n
+		}
+		there := w.colonyThereLocked(sys)
+		before := asks()
+		w.newTownLocked(there, 100)
+		there.Stage = 2
+		if after := asks(); before != 0 || after == 0 {
+			t.Errorf("asked %d times as a Settlement and %d as a Town", before, after)
+		}
+		return
+	}
+	t.Error("no colony to try")
 }

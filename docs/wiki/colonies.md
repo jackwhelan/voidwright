@@ -370,7 +370,7 @@ From Town up, people enjoy a little more than they need. **Nothing goes wrong wi
 
 | Extra | From | While there is some | A full colony uses |
 |---|---|---|---|
-| **Medicine** | Town | Mines, Farms and Labs make 15% more | 1 a day in a Town, 3 in a City |
+| **Medicine** | Town | Mines and Labs make 15% more | 1 a day in a Town, 3 in a City |
 | **Luxuries** | City | People pay 20% more in wages | 2 or 3 a day |
 
 You [make them](crafting.md#supplies-for-colonies) from the Biosamples that [crews](crew.md) bring home. Unload them like supplies, or let **Send mine** bring them from your warehouses. **Buy the rest** never buys them. **Supplies and deliveries** on the colony's page lists them below the supplies.

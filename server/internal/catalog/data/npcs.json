@@ -19,9 +19,9 @@
       { "side": "buy", "what": "supply", "pays": [0.9, 1.1], "worth": [500, 2000], "chance": 1 },
       { "side": "buy", "what": "ore", "pays": [0.4, 0.5], "worth": [600, 2400], "chance": 1 },
       { "side": "buy", "what": "made", "pays": [0.8, 1], "worth": [800, 2400], "chance": 0.6 },
-      { "side": "buy", "what": "comfort", "pays": [0.9, 1.1], "worth": [400, 1600], "chance": 0.5, "stage": 2 },
       { "side": "sell", "what": "ore", "pays": [1.4, 1.7], "worth": [400, 1600], "chance": 0.5 },
-      { "side": "sell", "what": "made", "pays": [1.8, 2.1], "worth": [800, 2400], "chance": 0.3 }
+      { "side": "sell", "what": "made", "pays": [1.8, 2.1], "worth": [800, 2400], "chance": 0.3 },
+      { "side": "buy", "what": "comfort", "pays": [0.9, 1.1], "worth": [400, 1600], "chance": 0.5, "stage": 2 }
     ],
     "ore": ["ferrite", "silicate", "carbon", "deuterium", "titanite", "cobalt", "helion3", "iridium", "thorium", "aetherite"],
     "made": ["plate", "glass", "coolant", "alloy", "fusion_core", "hull_frame", "circuitry", "power_unit", "life_support", "consumer_goods", "maintenance_parts"],

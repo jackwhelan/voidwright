@@ -70,7 +70,9 @@ func (c *frameClient) apply(t *testing.T, raw []byte) frame {
 	dt := f.SimTime - c.time
 	c.time = f.SimTime
 	if f.Full {
-		c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}, "offers": map[string]any{}}
+		if c.tree == nil { // the app starts with what the welcome holds
+			c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}, "offers": map[string]any{}}
+		}
 		c.peers = map[float64]map[string]any{}
 		c.outposts = map[string]map[string]any{}
 		c.drones, c.shots = map[string]map[string]any{}, map[string]map[string]any{}
