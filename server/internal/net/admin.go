@@ -137,9 +137,10 @@ func (s *Server) handleAdminCloseReport(w http.ResponseWriter, r *http.Request) 
 // handleAdminRename takes a bad name away from a station, contract or pilot.
 func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Kind string `json:"kind"`
-		ID   string `json:"id"` // for a pilot, the callsign
-		Name string `json:"name"`
+		Kind   string `json:"kind"`
+		ID     string `json:"id"` // for a pilot, the callsign
+		Name   string `json:"name"`
+		Reason string `json:"reason"` // the player sees it, here and below
 	}
 	if !s.readAdminRequest(w, r, &req) {
 		return
@@ -147,11 +148,11 @@ func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
 	result, err := "", errors.New("unknown kind of name")
 	switch req.Kind {
 	case store.ReportStation:
-		result, err = s.world.RenameStation(req.ID, req.Name)
+		result, err = s.world.RenameStation(req.ID, req.Name, req.Reason)
 	case store.ReportContract:
-		result, err = s.world.RenameContract(req.ID)
+		result, err = s.world.RenameContract(req.ID, req.Reason)
 	case store.ReportPilot:
-		result, err = s.world.RenamePilot(req.ID)
+		result, err = s.world.RenamePilot(req.ID, req.Reason)
 	}
 	s.finishAdmin(w, "admin changed a name", result, err)
 }
@@ -186,22 +187,24 @@ func (s *Server) handleAdminMute(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Callsign string `json:"callsign"`
 		Hours    int    `json:"hours"`
+		Reason   string `json:"reason"`
 	}
 	if !s.readAdminRequest(w, r, &req) {
 		return
 	}
-	result, err := s.world.Mute(req.Callsign, req.Hours)
+	result, err := s.world.Mute(req.Callsign, req.Hours, req.Reason)
 	s.finishAdmin(w, "admin changed a mute", result, err)
 }
 
 func (s *Server) handleAdminRemoveChat(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		MessageID string `json:"messageId"`
+		Reason    string `json:"reason"`
 	}
 	if !s.readAdminRequest(w, r, &req) {
 		return
 	}
-	result, err := s.world.RemoveChat(req.MessageID)
+	result, err := s.world.RemoveChat(req.MessageID, req.Reason)
 	s.finishAdmin(w, "admin removed a message", result, err)
 }
 

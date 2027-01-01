@@ -252,6 +252,15 @@ describe('chat moderation and deleting an account', () => {
     expect(html).toContain('data-chat-unblock="rude"');
   });
 
+  it("shows the operator's messages until they are read", () => {
+    const snap = chatSnap([]);
+    const notices = [{ atMs: 5, text: 'We removed "<b>"' }, { atMs: 9, text: 'Second' }];
+    const html = renderChatPanelHtml({ ...snap, multiplayer: { ...snap.multiplayer!, notices } }, st);
+    expect(html).toContain('We removed &quot;&lt;b&gt;&quot;');
+    expect(html).toContain('data-notices-read="9"');
+    expect(renderChatPanelHtml(snap, st)).not.toContain('data-notices-read');
+  });
+
   it('has no such buttons on an older server', () => {
     expect(renderChatPanelHtml(chatSnap(), st)).not.toContain('data-chat-menu');
   });

@@ -4,12 +4,12 @@ import { RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { goodsOptions, goodsRank } from './workshop-ui';
 import { createStarterStationGrid } from '../sim-core/phase1-catalog';
 import { RULES } from '../sim-core/rules';
-import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
+import type { ChatMessage, ContractItem, MarketOrder, MultiplayerCommand, MultiplayerSnapshotExt, NameKind, Notice, ReportReason, ResourceId, SimStateSnapshot, StarSystemDef, TestTool } from '../sim-core/types';
 import { type AccountUiState, newAccountUiState, renderAccountHtml } from './account-ui';
 import { escapeHtml } from './empire-ui';
 import { plainNameNote, whyNoWriting } from './forms';
 import { hasIcon, icon } from './icons';
-import { DEFAULT_SERVER_URL, LEGAL_LINKS } from './native';
+import { DEFAULT_SERVER_URL, LEGAL_LINKS, RULES_LINK } from './native';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 
 export interface MpUiState {
@@ -576,12 +576,23 @@ export function renderChatPanelHtml(snap: SimStateSnapshot, st: Pick<MpUiState, 
 
   return `
     <div class="vw-chat-wrap">
+      ${noticesHtml(mp?.notices ?? [])}
       <div class="vw-chat-log">${rows || '<div class="vw-mono-dim">No sector transmissions yet.</div>'}</div>
       ${chatInputHtml(mp, st.chatChannel)}
       ${pilotsHtml}
       ${blockedHtml}
     </div>
   `;
+}
+
+function noticesHtml(notices: Notice[]): string {
+  if (!notices.length) return '';
+  return `<div class="vw-notices" data-testid="notices">
+      <strong>From the server's operator</strong>
+      ${notices.map((n) => `<p>${escapeHtml(n.text)}</p>`).join('')}
+      <p class="vw-muted-note">Think it's wrong? The ${RULES_LINK} say what you can do.</p>
+      <button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-notices-read="${notices[notices.length - 1].atMs}">I've read this</button>
+    </div>`;
 }
 
 function chatInputHtml(mp: MultiplayerSnapshotExt | undefined, channel: MpUiState['chatChannel']): string {
@@ -627,6 +638,7 @@ export function bindChatModeration(
     dispatch({ type: 'REPORT', kind: 'pilot', id: b.dataset.chatReportPilot!, reason: 'abuse' });
   });
   onClick('#btn-chat-accept', () => dispatch({ type: 'ACCEPT_RULES', version: RULES.conductVersion }));
+  onClick('[data-notices-read]', (b) => dispatch({ type: 'DISMISS_NOTICES', throughMs: Number(b.dataset.noticesRead) }));
   onClick('#btn-chat-pilots', () => (st.showPilots = !st.showPilots));
   bindNameMenus(body, st, dispatch, redraw);
   onClick('.vw-chat-log [data-chat-block]', (b) => {

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -40,6 +41,8 @@ const usage = `usage:
   voidwright-server rename-contract <contract>        give a contract a plain title
   voidwright-server rename-pilot <callsign>           give a pilot a plain callsign. They can choose another
   voidwright-server mute <callsign> <hours|off>       keep a player out of chat, or let them back
+                                                      After any of these five you can add: because
+                                                      <reason>. The player sees it
   voidwright-server ban <callsign> <hours|forever|off> [reason]
                                                       keep a player out of the game, or let them back.
                                                       They see the reason
@@ -70,6 +73,13 @@ var switches = map[string]string{"reveal-map": sim.SwitchMap, "instant-jump": si
 // running server, which holds player state in memory: changing the database directly
 // would be overwritten.
 func runCommand(args []string, baseURL, secret string, out io.Writer) error {
+	reason := ""
+	switch args[0] {
+	case "remove-chat", "rename-station", "rename-contract", "rename-pilot", "mute":
+		if i := slices.Index(args, "because"); i > 0 {
+			args, reason = args[:i], strings.Join(args[i+1:], " ")
+		}
+	}
 	switch {
 	case args[0] == "give-credits" && len(args) == 3:
 		amount, err := strconv.ParseInt(args[2], 10, 64)
@@ -101,11 +111,11 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 	case args[0] == "close-report" && len(args) == 2:
 		return tellServer(baseURL+"/api/admin/close-report", secret, map[string]any{"id": args[1]}, out)
 	case args[0] == "rename-station" && len(args) >= 2:
-		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportStation, "id": args[1], "name": strings.Join(args[2:], " ")}, out)
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportStation, "id": args[1], "name": strings.Join(args[2:], " "), "reason": reason}, out)
 	case args[0] == "rename-contract" && len(args) == 2:
-		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportContract, "id": args[1]}, out)
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportContract, "id": args[1], "reason": reason}, out)
 	case args[0] == "rename-pilot" && len(args) == 2:
-		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportPilot, "id": args[1]}, out)
+		return tellServer(baseURL+"/api/admin/rename", secret, map[string]any{"kind": store.ReportPilot, "id": args[1], "reason": reason}, out)
 	case args[0] == "ban" && len(args) >= 3:
 		hours := 0
 		switch args[2] {
@@ -131,9 +141,9 @@ func runCommand(args []string, baseURL, secret string, out io.Writer) error {
 			}
 			hours = nums[0]
 		}
-		return tellServer(baseURL+"/api/admin/mute", secret, map[string]any{"callsign": args[1], "hours": hours}, out)
+		return tellServer(baseURL+"/api/admin/mute", secret, map[string]any{"callsign": args[1], "hours": hours, "reason": reason}, out)
 	case args[0] == "remove-chat" && len(args) == 2:
-		return tellServer(baseURL+"/api/admin/remove-chat", secret, map[string]any{"messageId": args[1]}, out)
+		return tellServer(baseURL+"/api/admin/remove-chat", secret, map[string]any{"messageId": args[1], "reason": reason}, out)
 	case args[0] == "export-player" && len(args) == 2:
 		var export json.RawMessage
 		if err := callServer(baseURL+"/api/admin/export", secret, map[string]any{"callsign": args[1]}, &export); err != nil {

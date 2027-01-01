@@ -41,7 +41,7 @@ You can have the game open on up to 5 devices or tabs at once. They all control 
 
 ## Chat
 
-Press **Comms** to talk. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
+Press **Comms** to talk. On a phone it is under **Ship**. **Global** reaches everyone, and **System** reaches pilots in the same system. Messages can be 280 characters long. You can send 5 in a row, then one every 3 seconds.
 
 The game refuses links and bad words in chat, and bad words in the names of pilots, stations and contracts. If it says so about something harmless, change the word.
 
@@ -49,7 +49,7 @@ The game refuses links and bad words in chat, and bad words in the names of pilo
 
 Press **⋯** beside someone's message to:
 
-- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told.
+- **Report** it as abuse, spam or something else, or report their callsign. The server's operator sees the text, who wrote it and who reported it, and aims to look within 24 hours. The other pilot is not told who reported them. **Comms** tells you later whether it was taken away.
 - **Block** them. You no longer see anything they write in chat, on any of your devices. They are not told, and they can still see what you write. Their stations and contracts get plain names on your screen, but you can still use them and trade.
 
 The same **⋯** is beside other pilots' stations, contracts and [haul jobs](hauling.md). For pilots who don't chat, press **Pilots here** below the chat.
@@ -62,6 +62,8 @@ The operator can:
 - **Take a callsign away.** You are then `Pilot-` and a number, and can choose another one once, in settings.
 - **Keep a pilot out of chat**, or out of the game, for a time or for good. The game then says how long is left.
 - **Close chat** for everyone for a while. You can still read it.
+
+If the operator takes away something of yours, **Comms** shows a dot, and on a phone so does **Ship**. Open it to read what was removed and why, then press **I've read this**.
 
 Messages and reports are deleted after about 30 days. If you think a decision was wrong, the [rules](https://voidwright.jackwhelan.dev/rules.html) say how to appeal. The [privacy policy](https://voidwright.jackwhelan.dev/privacy.html) lists what the game keeps about you.
 

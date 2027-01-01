@@ -219,6 +219,7 @@ export class VoidwrightApp {
   private pinchDist = 0;
   private uiAccumulator = 0;
   private toastTimer = 0;
+  private lastNoticeMs = 0;
   private lastToastEventId = 0;
   private lastFrameTime = performance.now();
   private lastHazardSoundAt = 0;
@@ -2257,6 +2258,10 @@ export class VoidwrightApp {
       this.lastToastEventId = latestEv.id;
       this.showToast(latestEv.message, latestEv.severity);
     }
+    const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
+    document.body.classList.toggle('vw-has-notice', notice > 0);
+    if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press Ship, then Comms' : 'Press Comms'} to read it.`, 'warn');
+    this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
     // Milestones (escaped)
     const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
@@ -2534,7 +2539,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 

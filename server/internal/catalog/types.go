@@ -1391,6 +1391,14 @@ type MultiplayerSnapshotExt struct {
 	MustAccept        bool                       `json:"mustAccept"` // the rules of conduct, before they write or name anything
 	MustRename        bool                       `json:"mustRename"`
 	ChatClosed        bool                       `json:"chatClosed"`
+	Notices           []Notice                   `json:"notices"`
+}
+
+// Notice is a message from the operator that a player has not read yet, such as why something of
+// theirs was removed.
+type Notice struct {
+	AtMs int64  `json:"atMs"`
+	Text string `json:"text"`
 }
 
 type SimStateSnapshot struct {

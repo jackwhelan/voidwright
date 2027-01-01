@@ -344,6 +344,10 @@ docker compose exec voidwright-server /app/voidwright-server reports
 | `ban <callsign> <hours\|forever\|off> [reason]` | Keeps a pilot out of the game. **They see the reason**, which can be 60 characters long |
 | `chat <on\|off>` | Opens or closes chat for everyone, such as for a night when nobody can answer. They can still read it |
 
+**Say why:** add `because` and a reason to `remove-chat`, `mute` or any of the three renames, such as `remove-chat chat-12 because it insults someone`. The player reads it in Comms, with what was removed. Without a reason, they only read that it broke the rules. EU law asks for a clear reason, so give one.
+
+**Those who reported it hear what came of it:** that you took it away, or, after `close-report`, that you left it as it is. They are not told about a mute or ban.
+
 Removing or renaming something also closes the reports about it. Reports keep a copy of the text for 30 days.
 
 Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
