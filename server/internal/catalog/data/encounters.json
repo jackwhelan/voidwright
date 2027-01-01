@@ -20,7 +20,7 @@
     "distance": 560,
     "alertSec": 60,
     "leaveSec": 45,
-    "snareChance": 0.25,
+    "snareChance": 0.5,
     "groups": [
       { "hazard": 1, "weight": 3, "drones": ["scout"] },
       { "hazard": 1, "weight": 3, "drones": ["swarm", "swarm", "swarm", "swarm"] },

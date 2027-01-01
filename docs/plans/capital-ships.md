@@ -524,7 +524,7 @@ Not tried: a real phone, and two Havens with 30 pilots in one system.
 | Who is hunted | Ships that count as 4 pilots or more: class 5 and 6 | Cruisers too |
 | How the Hive finds you | 40 minutes of flight outside the Core, in one go. Each jump takes away a third, docking empties it in 10 minutes | By chance, or only in the Deep Void |
 | What comes | One carrier and a guard, sized by the ships in the system. It launches 4 swarm drones every 30 seconds, 8 at most | The full nest |
-| Getting away | Dock or jump within 60 seconds. After that a Snare, which comes with the carrier and with a quarter of all ambushes, stops jumps within 420 until it is destroyed (Jack's idea and choice, 1 January 2027) | A fight is certain |
+| Getting away | Dock or jump within 60 seconds. After that a Snare, which comes with the carrier and with about half of all ambushes, stops jumps and docking within 600 until it is destroyed or outrun, and hides behind the strongest drone (Jack's idea and choice, 1 January 2027) | A fight is certain |
 | Escorts flying along | 2 with small ships, 4 with frigates and cruisers, 6 with capital ships, each after a project of its own: Escort Wing, Wing Command and Fleet Command (Jack's choice, 1 January 2027). Drones can destroy them, and a lost one is bought again (Jack's choice, 1 January 2027) | Only from a Leviathan |
 | Escorts starting fights | Never. They attack what the pilot attacks, and what hunts them | They attack everything near |
 | Grand Reactors | All ships of class 4 to 6 charge jumps 40% faster | Only a step on the way to the Leviathan |
@@ -537,14 +537,14 @@ Not tried: a real phone, and two Havens with 30 pilots in one system.
 
 | Against a Hive carrier that comes looking | Time | Hull left |
 |---|---|---|
-| Monolith | 125 s | 100% |
-| Haven | 263 s | 43% |
-| Haven with 4 escorts | 158 s | 100%, one escort lost |
-| Haven with 6 escorts | 133 s | 100%, none lost |
+| Monolith | 128 s | 100% |
+| Haven | 263 s | 48% |
+| Haven with 4 escorts | 176 s | 98%, two escorts lost |
+| Haven with 6 escorts | 131 s | 100%, none lost |
 | Leviathan | 138 s | 100% |
-| Leviathan with 6 escorts | 110 s | 100%, none lost |
-| Monolith, left alone | Beaten after 180 s | 0% |
-| Leviathan, left alone | Beaten after 254 s | 0% |
+| Leviathan with 6 escorts | 108 s | 100%, none lost |
+| Monolith, left alone | Beaten after 196 s | 0% |
+| Leviathan, left alone | Beaten after 268 s | 0% |
 
 | Elsewhere | Monolith | Leviathan |
 |---|---|---|

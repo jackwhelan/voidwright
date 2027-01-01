@@ -72,7 +72,7 @@ func (w *World) ambushLocked(ps *PlayerSession, inst *SystemInstance, snareChanc
 	from := rng.Range(0, math.Pi*2)
 	said := "Ambush! Drones attack."
 	if rng.Chance(snareChance) {
-		group, said = append(slices.Clone(group), catalog.DroneSnare), "Ambush! A Snare is with them: you can't jump near it."
+		group, said = append(slices.Clone(group), catalog.DroneSnare), "Ambush! A Snare is with them: you can't jump or dock near it."
 	}
 	for _, dr := range w.addVisitorsLocked(inst, rng, group, p.X+math.Cos(from)*a.Distance, p.Y+math.Sin(from)*a.Distance, p.X, p.Y, "") {
 		dr.AlertLeft, dr.AlertedBy = a.AlertSec, ps.ID
@@ -442,7 +442,7 @@ func (w *World) recordHitLocked(dr *catalog.DroneEntity, owner string, dealt flo
 	}
 }
 
-// heldLocked says whether a drone keeps a ship from jumping, which its pilot sees as a circle around it.
+// heldLocked says whether a drone keeps a ship from jumping and docking, which its pilot sees as a circle around it.
 func (w *World) heldLocked(ps *PlayerSession) bool {
 	inst := w.systems[ps.CurrentSystemID]
 	return inst != nil && slices.ContainsFunc(inst.State.Drones, func(dr catalog.DroneEntity) bool {
