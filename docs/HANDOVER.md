@@ -41,6 +41,7 @@ The website is public at https://voidwright.jackwhelan.dev. Nobody recorded whic
 | **[Alerts](DEPLOYMENT.md#alerts)**, from launch step 1 | Built: the server writes to a private Discord channel when it cannot save, freezes, slows down, fills its disk or restarts. | Jack makes the channel and puts its address in the server's `.env`, and sets up an outside check of `/healthz`. |
 | **[Moderation](DEPLOYMENT.md#reports-bans-and-names)**, launch step 3 | Built: a word filter, reports for names as well as chat, renaming, bans, closing chat, and messages on Discord about waiting reports. Guests can read chat, and write or name nothing until they set a password. | Nothing, once the Discord channel exists. |
 | **[Rules and privacy policy](plans/launch.md#step-4-privacy-rules-and-the-law)**, half of launch step 4 | Drafts are on the website, and players accept the rules before they write or name anything. | Jack reads both, and makes a public email address for the game, which goes in `legal.json`. The policy, `DELETION_FACTS` and the wiki must say the same about deleted accounts. |
+| **[The friendlier interface](plans/README.md#a-friendlier-interface)**, phase 9 | Built: every screen was gone over once. Jack picked the looks of the big ones from pictures on 1 January 2027. | Trying it on a real phone, Android's back button above all. Jack has the list of smaller choices to review. |
 | **[Test tools](wiki/solo-and-app.md#test-tools)** | Built, because Jack wanted to try frigates and colonies on a phone without playing for hours. Only in solo. | [Decide before launch](plans/launch.md#step-6-letting-people-in) whether players keep them. |
 
 ## What comes next
@@ -52,8 +53,6 @@ The [next ten builds](plans/next-ten.md) come first. This older list says how it
 3. (Done) [Ship slots](plans/shipyard.md#step-1-in-detail), step 1 of ship building. The next steps lead towards the first frigates.
 4. The rest of ship building up to frigates, and living colonies, which Jack asked for next. [Cruisers](plans/next-ten.md#5-cruisers) are built too. Jack still has to try their steering on a phone, and capital ships wait for the late game.
 5. The rest of production, then launch and the late game, as in the [build order](plans/README.md#build-order).
-
-Later, Jack wants [the interface of the whole game](plans/README.md#a-friendlier-interface) made more user friendly, governors among it. Not now.
 
 These wait for nothing and can be done at any time:
 

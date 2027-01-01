@@ -7,8 +7,6 @@ import type { ResearchBranch, ResearchDef, ResearchId, ResourceId, SimCommand, S
 import { type EmpireUiState, escapeHtml, formatHours, pooledCount, priceLine } from './empire-ui';
 import { icon } from './icons';
 import { meterHtml, pageHeadHtml, rowHtml } from './ui-kit';
-import { foldHtml } from './open-row';
-import { lockedHtml } from './ui-kit';
 
 const BRANCHES: Array<[ResearchBranch, string]> = [
   ['industry', 'Industry'],
@@ -108,7 +106,7 @@ function projectHtml(snap: SimStateSnapshot, st: EmpireUiState, r: ResearchDef, 
 
 /** A part of a page that is folded until the player opens it. */
 export const pageFoldHtml = (st: EmpireUiState, key: string, title: string, html: string) =>
-  `<details class="vw-fold" data-fold="${key}" ${st.folds[key] ? 'open' : ''}><summary>${title}${icon('ui_next')}</summary><div class="vw-rows">${html}</div></details>`;
+  `<details class="vw-fold" data-fold="${key}" ${st.folds[key] ? 'open' : ''}><summary><span>${title}</span></summary><div class="vw-rows">${html}</div></details>`;
 
 export function renderResearchHtml(snap: SimStateSnapshot, st: EmpireUiState): string {
   const have = (id: ResourceId) => pooledCount(snap, id, isLocal(snap));
@@ -175,11 +173,17 @@ export function canFieldRepair(snap: SimStateSnapshot): boolean {
   return snap.unlockedResearch.includes('field_repairs') && !snap.player.jumpTransit && snap.player.hull < snap.stats.maxHull;
 }
 
-/** The part of the fitting tab where modules are set up. */
+/** How the ship is tuned, in one line, or what opens tuning. */
+export function tuningStatus(snap: SimStateSnapshot): { locked: boolean; text: string } {
+  const needed = TUNING_SLOTS.map((slot) => TUNING_LIST.find((t) => t.slot === slot)!.requires);
+  if (!needed.some((id) => snap.unlockedResearch.includes(id))) return { locked: true, text: `after researching ${escapeHtml(RESEARCH_TREE[needed[0]].name)}` };
+  const set = TUNING_SLOTS.filter((slot) => snap.player.tuning?.[slot]).length;
+  return { locked: false, text: set > 0 ? `${set} of ${TUNING_SLOTS.length} set up` : 'Trade one strength for another' };
+}
+
+/** The page where modules are set up. */
 export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): string {
   const cost = RULES.research.tuneCredits;
-  const needed = TUNING_SLOTS.map((slot) => TUNING_LIST.find((t) => t.slot === slot)!.requires);
-  if (!needed.some((id) => snap.unlockedResearch.includes(id))) return `<div data-testid="tuning">${lockedHtml('Tuning', `Research ${escapeHtml(RESEARCH_TREE[needed[0]].name)} first`)}</div>`;
   const groups = TUNING_SLOTS.map((slot) => {
     const options = TUNING_LIST.filter((t) => t.slot === slot);
     const need = options[0].requires;
@@ -199,8 +203,7 @@ export function renderTuningHtml(snap: SimStateSnapshot, hasMarket: boolean): st
         })
         .join('')}</div>`;
   }).join('');
-  const set = TUNING_SLOTS.filter((slot) => snap.player.tuning?.[slot]).length;
-  return `<div data-testid="tuning">${foldHtml('tuning', 'Tuning', `<p class="vw-muted-note">Small changes that trade one strength for another.${hasMarket ? '' : ' Changing it needs a market.'}</p>${groups}`, { end: set > 0 ? `${set} set up` : 'None yet' })}</div>`;
+  return `<div data-testid="tuning"><p class="vw-muted-note">Small changes that trade one strength for another.${hasMarket ? '' : ' Changing it needs a market.'}</p>${groups}</div>`;
 }
 
 export function bindTuningEvents(container: HTMLElement, dispatch: (cmd: SimCommand) => void): void {

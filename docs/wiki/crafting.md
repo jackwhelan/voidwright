@@ -6,7 +6,7 @@ You can turn ore into parts, and parts into modules and ships. Tier II modules a
 
 1. Research **Basic Refining** in **Empire → Research**.
 2. Bring 4 Ferrite Ore to Cradle Exchange, in your hold or your warehouse there.
-3. Open **Workshop**, tap **Ferrite Plate** and press **Make 1**.
+3. Open **Make**, tap **Ferrite Plate** and press **Make 1**.
 4. The finished plate waits in your warehouse in that system.
 
 ## How jobs work

@@ -112,9 +112,13 @@
   border: 1px dashed var(--border-hairline);
   border-radius: 10px;
 }
+.vw-locked span {
+  flex: none;
+}
 .vw-locked small {
   flex: 1;
   text-align: right;
+  text-wrap: balance;
 }
 
 .vw-page-head {
@@ -197,6 +201,51 @@
   flex: 1;
   white-space: normal;
 }
+
+/* One line that folds open. */
+.vw-fold {
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: #121c28;
+}
+.vw-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c3d0dd;
+  cursor: pointer;
+  list-style: none;
+}
+.vw-fold > summary::-webkit-details-marker { display: none; }
+.vw-fold > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--text-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.vw-fold[open] > summary::after { transform: rotate(45deg); }
+.vw-fold > summary > span { flex: 1; min-width: 0; }
+.vw-fold summary strong,
+.vw-fold summary strong + small { display: block; }
+.vw-fold summary strong { font-size: 15px; font-weight: 600; }
+.vw-fold > summary:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 1px; }
+.vw-fold summary small { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.vw-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 12px;
+}
+.vw-fold .vw-fold { background: rgba(255, 255, 255, 0.03); }
+.vw-fold .vw-fold .vw-fold-body { padding: 0 8px 8px; }
 
 /* On a phone every tab is in sight. */
 @media (max-width: 900px) {

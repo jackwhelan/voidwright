@@ -89,7 +89,7 @@ import { nearby, nearbyHtml, nearbyKey } from './nearby';
 import { type Action, activityText, inspectorHtml, localFleet, plain, roadSummary, routeSummary, type Selection, selectInSystem, selectStar, stillOffered, structureById, tapBarHtml } from './selection';
 import { captainOf, isAboard } from './deck-ui';
 import { marketSub } from './market-ui';
-import { drawHome, drawPage, newStationState, pageToShow, type StationActs, stationKey, stationPages, type StationPlace, stationSub, type StationTab, type StationUi } from './station-ui';
+import { drawPage, drawTabs, newStationState, pageAbove, pageTitle, pageToShow, type StationActs, stationKey, type StationPage, type StationPlace, stationSub, type StationUi } from './station-ui';
 import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
@@ -108,8 +108,6 @@ import { SoloRulesTransport, type StartAgain, whyNoSolo } from './solo-transport
 
 /** Commands that take the ship somewhere else than a station it was sent to. */
 const NEW_COURSE = new Set(['MOVE_TO', 'ORBIT', 'MINE', 'ATTACK', 'SALVAGE', 'DOCK', 'STOP', 'MANUAL_THRUST', 'JUMP_SYSTEM']);
-/** Room for the station's home and one of its pages side by side. */
-const wideStation = (): boolean => window.matchMedia('(min-width: 901px)').matches;
 
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
@@ -176,7 +174,8 @@ export class VoidwrightApp {
   private combatCue = { cooldown: 0, health: 0, heat: 0, hum: 0 };
 
   private mode: ViewMode = 'system';
-  private stationTab: StationTab = 'home';
+  /** The page of the station that is open, or null for where a visit starts. */
+  private stationPage: StationPage | null = null;
   private station = newStationState();
   /** The player looks at the deck of their own flying factory, without being docked. */
   private deckOpen = false;
@@ -239,7 +238,7 @@ export class VoidwrightApp {
   private lastCargoKey = '';
   private guide = new Guide((go) => this.followGuide(go), () => this.clearForGoals());
   /** The page to open once docked. */
-  private pageOnDock: StationTab | null = null;
+  private pageOnDock: StationPage | null = null;
   private lastEventsKey = '';
   private lastTapBarKey = '';
   /** The actions behind "..." are open, for this selection. */
@@ -952,8 +951,7 @@ export class VoidwrightApp {
       else this.closeEmpireModal();
     } else if (this.planetScreen.isOpen) this.planetScreen.close();
     else if (this.isStationOpen()) {
-      if (this.stationTab !== 'home' && !wideStation()) this.openStationPage('home');
-      else this.closeStationModal();
+      if (!this.stationBack()) this.closeStationModal();
     } else if (this.closeLegend()) return true;
     else if (this.mode === 'archipelago') this.setMode('system');
     else return false;
@@ -980,7 +978,7 @@ export class VoidwrightApp {
     this.transport.disconnect?.();
     this.transport = new MenuTransport(this.worldSeed);
     this.empireState = createInitialEmpireState(this.transport.getSnapshot().currentSystemId);
-    this.stationTab = 'home';
+    this.stationPage = null;
     this.station = newStationState();
     this.mpState.statusMsg = '';
     this.showFreshGame();
@@ -1198,7 +1196,7 @@ export class VoidwrightApp {
 
     this.closeLegend = bindMapLegend();
 
-    document.getElementById('btn-station-back')?.addEventListener('click', () => this.openStationPage('home'));
+    document.getElementById('btn-station-back')?.addEventListener('click', () => this.stationBack());
 
     // Click backdrop to inspect space while staying docked
     document.getElementById('station-modal')?.addEventListener('click', (e) => {
@@ -1455,9 +1453,17 @@ export class VoidwrightApp {
     });
   }
 
-  /** Shows a page of the station the ship is docked at, or its home. */
-  private openStationPage(tab: StationTab): void {
-    this.stationTab = tab;
+  /** From a page back to the tab it opened from. False on a tab itself. */
+  private stationBack(): boolean {
+    const place = this.getDockedInfo(this.transport.getSnapshot());
+    const above = place && this.stationPage && pageAbove(this.stationPage, place);
+    if (above) this.openStationPage(above);
+    return Boolean(above);
+  }
+
+  /** Shows a page of the station the ship is docked at. */
+  private openStationPage(page: StationPage): void {
+    this.stationPage = page;
     this.stationModalManuallyClosed = false;
     Object.assign(this.station, newStationState());
     Object.assign(this.moveState, newAmountState());
@@ -1724,7 +1730,7 @@ export class VoidwrightApp {
   /** Shows the station, or the deck of a flying factory that is not docked. */
   private openDeck(): void {
     this.deckOpen = !this.transport.getSnapshot().player.dockedStationId;
-    if (this.deckOpen) this.stationTab = 'home';
+    if (this.deckOpen) this.stationPage = null;
     this.stationModalManuallyClosed = false;
     this.closeMobileSheet();
     this.lastModalKey = '';
@@ -2000,7 +2006,7 @@ export class VoidwrightApp {
     const isDocked = Boolean(snap.player.dockedStationId);
     if (isDocked && !this.wasDocked) {
       this.stationModalManuallyClosed = false;
-      this.stationTab = 'home';
+      this.stationPage = null;
       this.station = newStationState();
       this.workshopState = newWorkshopState();
       this.closeMobileSheet();
@@ -2962,33 +2968,31 @@ export class VoidwrightApp {
 
   private renderStationModal(snap: SimStateSnapshot, force: boolean): void {
     const modal = document.getElementById('station-modal');
-    const home = document.getElementById('station-home');
+    const tabs = document.getElementById('station-tabs');
     const content = document.getElementById('modal-tab-content');
-    if (!modal || !home || !content) return;
+    if (!modal || !tabs || !content) return;
     const place = this.getDockedInfo(snap);
-    modal.classList.toggle('hidden', !place || this.stationModalManuallyClosed);
-    if (!place || this.stationModalManuallyClosed) return;
+    const open = Boolean(place) && !this.stationModalManuallyClosed;
+    modal.classList.toggle('hidden', !open);
+    // On a phone the station's own tabs stand where the game's tabs are.
+    document.getElementById('app')?.classList.toggle('at-station', open && !this.empireModalOpen && !this.mobileSheet && !this.planetScreen.isOpen);
+    if (!place || !open) return;
 
+    const page = pageToShow(snap, place, this.stationPage);
+    this.stationPage = page;
     const ui: StationUi = {
-      tab: this.stationTab, wide: wideStation(), state: this.station, move: this.moveState, workshop: this.workshopState,
+      page, state: this.station, move: this.moveState, workshop: this.workshopState,
       fitting: this.fitting, haul: this.haulState, mp: this.mpState, empire: this.empireState,
     };
     const key = stationKey(snap, place, ui);
     if (!force && (key === this.lastModalKey || isPicking(modal))) return;
     this.lastModalKey = key;
 
-    const pages = stationPages(snap, place, ui);
-    const page = pageToShow(pages, this.stationTab, ui.wide);
-    if (!page) this.stationTab = 'home'; // this station lacks the page that was open
-    const alone = page && !ui.wide;
-    modal.classList.toggle('is-page', Boolean(alone));
-    document.getElementById('btn-station-back')!.classList.toggle('hidden', !alone);
+    const behind = pageAbove(page, place) !== null;
+    document.getElementById('btn-station-back')!.classList.toggle('hidden', !behind);
     document.getElementById('btn-undock')!.classList.toggle('hidden', !snap.player.dockedStationId);
-    const sub = page?.tab === 'market' ? marketSub(snap) : '';
-    this.setText('station-modal-title', alone ? page.title : place.name);
-    this.setText('station-modal-sub', alone ? sub || place.name : stationSub(snap, place));
-    this.setText('station-page-title', page?.title ?? '');
-    this.setText('station-page-sub', sub);
+    this.setText('station-modal-title', behind ? pageTitle(page) : place.name);
+    this.setText('station-modal-sub', behind ? place.name : page === 'market' && place.hasMarket ? marketSub(snap) : stationSub(snap, place));
     this.setText('modal-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
 
     const on: StationActs = {
@@ -2998,16 +3002,15 @@ export class VoidwrightApp {
         this.renderHud(this.transport.getSnapshot(), true);
       },
       stale: () => (this.lastModalKey = ''),
-      openPage: (tab) => this.openStationPage(tab),
+      openPage: (page) => this.openStationPage(page),
       openEmpire: (tab) => this.openEmpireModal(tab),
       make: (gear) => this.openWorkshopFor(gear),
       showOnMap: (id) => this.showOnMap(id),
       bindNames: (root) => this.bindNames(root),
       buzz: () => this.buzz(8),
     };
-    drawHome(home, snap, place, pages, ui.wide ? page!.tab : null, on);
-    if (page) drawPage(content, page.tab, snap, place, ui, on);
-    else content.innerHTML = '';
+    drawTabs(tabs, snap, place, page, on);
+    drawPage(content, page, snap, place, ui, on);
   }
 
   /** Shows how to make a module or hull that no shop sells. */

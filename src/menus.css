@@ -1,46 +1,5 @@
 /* The main menu, settings, the Ship sheet, the star map's list and legend, chat, and the messages over the view. */
 
-/* One line that folds open. */
-.vw-fold {
-  border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-  background: #121c28;
-}
-.vw-fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 14px;
-  cursor: pointer;
-  list-style: none;
-}
-.vw-fold > summary::-webkit-details-marker { display: none; }
-.vw-fold > summary::after {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border: solid var(--text-secondary);
-  border-width: 0 2px 2px 0;
-  transform: rotate(-45deg);
-}
-.vw-fold[open] > summary::after { transform: rotate(45deg); }
-.vw-fold summary > span { min-width: 0; }
-.vw-fold summary strong,
-.vw-fold summary small { display: block; }
-.vw-fold summary strong { font-size: 15px; font-weight: 600; }
-.vw-fold summary small { font-size: 13px; color: var(--text-secondary); }
-.vw-fold-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 2px 12px 12px;
-}
-.vw-fold .vw-fold { background: rgba(255, 255, 255, 0.03); }
-.vw-fold .vw-fold .vw-fold-body { padding: 0 8px 8px; }
-
 /* Settings */
 .vw-settings {
   display: flex;

@@ -71,7 +71,7 @@ until adb logcat -d 2>/dev/null | grep "Offline game started on the server's rul
   sleep 2
 done
 echo "The offline game started after $((SECONDS - STARTED)) seconds"
-shows "Contacts"
+shows "Nearby"
 sleep 3
 adb exec-out screencap -p > "$OUT/game.png"
 adb shell input keyevent KEYCODE_BACK

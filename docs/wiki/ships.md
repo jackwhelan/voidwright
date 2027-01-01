@@ -123,7 +123,7 @@ Weapons, mining lasers and everything in the bays show on the hull, in the slot 
 
 ## Your ships
 
-The **Shipyard** lists your ships. Tap one to open it. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.
+**Ship**, then **Change or buy a ship**, lists your ships. Tap one to open it. Each keeps its own parts, [tuning](#tuning) and damage, so you can keep one ready for mining and one for fighting. A damaged ship stays damaged until you repair it.
 
 - **Board and bring my parts** moves everything over, tuning too. What was on the other ship becomes spare, and so does anything it has no slot for.
 - **Board it as it is** leaves your parts where they are.
@@ -198,7 +198,7 @@ You lose them like any other module if you are destroyed outside the Core, cores
 
 ## Tuning
 
-Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done under **Your ship**, **Tuning**, at a station with a market. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
+Tuning trades one strength for another. Each costs **250 cr**, needs [research](research.md), and is done under **Ship**, **Tuning**, at a station with a market. Each kind takes one tuning at a time, which works on all your parts of that kind. Removing it is free.
 
 | Slot | Tuning | Effect | Research |
 |---|---|---|---|

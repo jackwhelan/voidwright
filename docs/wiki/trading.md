@@ -4,7 +4,7 @@ There are two ways to trade: with the **exchange**, which is run by the game, an
 
 ## The exchange
 
-Dock at any station with a market and open **Market**. Goods in your hold come first, then those stored here, then the rest.
+Dock at any station with a market and open **Trade**. Goods in your hold come first, then those stored here, then the rest.
 
 - It buys Core ores at **40%** of the market price, and everything else at **50%**. It does not buy things that pilots [make](crafting.md).
 - It sells only Ferrite, Silicate, Carbon and Deuterium, at **double** the market price.
@@ -12,7 +12,7 @@ Dock at any station with a market and open **Market**. Goods in your hold come f
 - Prices drift back to normal within a few minutes.
 - Prices stay between 65% and 175% of the base price.
 
-**Sell everything**, on the station's home page, sells everything except relics, research data and things you made, so you can't lose those by accident.
+**Sell everything**, at the top, sells everything except relics, research data and things you made, so you can't lose those by accident.
 
 Each good is one line. Tap it to open it, pick **Sell**, **Buy**, **Store** or **Load**, set how many with the slider or type a number, then press the button below. If you have some in your hold and some in your warehouse, the hold is sold first.
 
@@ -63,7 +63,7 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 
 ## Player orders (multiplayer)
 
-Open **Orders** at a station, then **Place an order**. Choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
+At a station, open **Trade**, then **Other pilots' orders**, then **Place an order**. Choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
 
 - It trades at once with the best matching orders, always at the price of the order that was already waiting.
 - It never trades with your own orders. If yours is next in line, cancel it first or trade less.

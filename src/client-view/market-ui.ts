@@ -53,13 +53,12 @@ export function renderMarketTabHtml(snap: SimStateSnapshot, move: AmountState, f
   const used = goodsVolume(snap.warehouses[snap.currentSystemId]);
   const space = `${Math.ceil(used).toLocaleString()} of ${warehouseSize(snap).toLocaleString()} m³`;
   const elsewhere = Object.entries(snap.warehouses).filter(([id, goods]) => id !== snap.currentSystemId && goodsVolume(goods) > 0);
-  const sale = sellAllEstimate(snap);
   const group = (title: string, of: typeof rows, end = '') =>
     of.length > 0 ? `<div class="vw-group" data-goods-group><div class="vw-group-head"><h3>${title}</h3>${end}</div>${of.map((r) => r.html()).join('')}</div>` : '';
 
   return `
     ${long ? `<input id="market-find" class="vw-input vw-find" type="search" autocomplete="off" placeholder="Find a good" aria-label="Find a good" value="${escapeHtml(find)}" />` : ''}
-    ${group('In your hold', rows.filter((r) => r.hold > 0), sale.sold > 0 ? `<button type="button" class="vw-btn vw-btn-ghost vw-narrow-only" data-sell-all>Sell all, about ${cr(sale.credits)}</button>` : '')}
+    ${group('In your hold', rows.filter((r) => r.hold > 0))}
     ${group('Stored here', rows.filter((r) => r.hold === 0 && r.stored > 0), `<small>${space}</small>`)}
     ${group('Everything else', rows.filter((r) => r.hold + r.stored === 0))}
     ${
@@ -102,10 +101,6 @@ export function bindMarketTabEvents(
   rerender: () => void,
   state: { find: string } = { find: '' },
 ): void {
-  container.querySelector('[data-sell-all]')?.addEventListener('click', () => {
-    dispatch({ type: 'SELL_CARGO' });
-    rerender();
-  });
   const find = container.querySelector<HTMLInputElement>('#market-find');
   // Hidden in place: drawing the list anew would close the phone's keyboard.
   const filter = () => {

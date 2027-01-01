@@ -64,27 +64,30 @@ Steering by hand undocks you and cancels a jump that is charging.
 
 ## Station screen
 
-Opens when you dock, on its home page. At the top are the three things most pilots do first:
+Opens when you dock. Its tabs are at the bottom on a phone, where the game's own tabs are otherwise, and on the left on a wide screen:
 
-- **Sell everything** sells your hold, and says about what you will get.
-- **Refuel** fills your tank, or as much of it as you can pay for.
-- **Repair** mends your hull.
+| Tab | What it is for |
+|---|---|
+| **Trade** | What your hold is worth, with **Sell everything**. Below it, every good to buy, sell or store. In multiplayer, **Other pilots' orders** is here too |
+| **Ship** | Hull and fuel, with one button to **repair and refuel**. Below it are the pages for your ship |
+| **Make** | The workshop: [make parts, modules and ships](crafting.md), and unpack crates |
+| **Jobs** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) |
+| **Undock** | Flies you out |
 
-Below are the pages of this station, each with a line on how it stands. Tap one to open it. The arrow at the top, or Android's back button, brings you back to the home page. On a wide screen both are side by side.
+A number on **Jobs** counts the haul jobs on offer. A dot on **Ship** means that it is damaged, or has less than half a tank.
 
-**Undock**, at the bottom, flies you out. **Close** puts the station away so you can look around while you stay docked. Tap the station again to reopen it.
+The **Ship** tab leads to these pages. The arrow at the top, or Android's back button, brings you back.
 
 | Page | What it is for | Needs |
 |---|---|---|
-| **Market** | Buy, sell and store goods | Market |
-| **Jobs** | [Haul jobs](hauling.md), [daily bounties](combat.md#daily-bounties), and jobs for and from other players (multiplayer) | – |
-| **Your ship** | Fit parts in your [ship's slots](ships.md#slots), save builds and [tune](ships.md#tuning). Buying parts and tuning need a market | Market or Shipyard |
-| **Shipyard** | Change between the ships you own, and buy ships and AI ships | Shipyard |
-| **Dry dock** | Build a [cruiser](cruisers.md) | A Dry Dock, or a cruiser you are building |
-| **Workshop** | [Make parts, modules and ships](crafting.md), and unpack crates | Cradle, or a Refinery, Assembly Plant or Shipyard |
-| **Orders** | Trade with other players | Market, multiplayer |
+| **Parts** | Fit parts in your [ship's slots](ships.md#slots), and save builds. Buying parts needs a market | Market or Shipyard |
 | **Insurance** | Get credits back [if you lose your ship](ships.md#insurance) | Market |
+| **Tuning** | [Trade one strength for another](ships.md#tuning) | Market, and research |
 | **Deck** | Look after the guests and hangar of a [Caravan](cruisers.md) | A Caravan |
+| **Change or buy a ship** | Change between the ships you own, and buy ships and AI ships | Shipyard |
+| **Dry dock** | Build a [cruiser](cruisers.md) | A Dry Dock, or a cruiser you are building |
+
+**Close** puts the station away, and the game's own tabs come back, so you can look at the map or your empire while you stay docked. Tap **Station** to reopen it.
 
 Lines with a small arrow open in place. What only some players want to know, such as how the prices work, is folded at the bottom of each page.
 

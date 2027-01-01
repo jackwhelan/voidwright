@@ -29,7 +29,7 @@ export type Go =
   | { do: 'ping' }
   /** Turns this much Deuterium into fuel. */
   | { do: 'refine'; units: number };
-export type StationPage = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'contracts';
+export type StationPage = 'market' | 'ship' | 'workshop' | 'fitting' | 'shipyard' | 'contracts';
 
 export interface Meter {
   label: string;
@@ -193,10 +193,10 @@ const toSystem = (star: StarSystemDef): Pick<Step, 'button' | 'go'> => ({ button
 function toEarn(v: View): { text: string } & Pick<Step, 'button' | 'go'> {
   const { s } = v;
   if (isMining(s)) return { text: 'You are mining now. Sell when the hold is full.' };
-  if (oreValue(s) > 0 && s.cargoUsed > s.stats.cargoCapacity * 0.6) return { text: 'Sell what you have mined.', ...toStation(v, 'market', 'Open the market') };
+  if (oreValue(s) > 0 && s.cargoUsed > s.stats.cargoCapacity * 0.6) return { text: 'Sell what you have mined.', ...toStation(v, 'market', 'Open Trade') };
   const ore = canMine(s) ? nearestOre(s) : null;
   if (ore) return { text: 'Mining and selling pays for it.', button: 'Mine the nearest asteroid', go: { do: 'mine', id: ore } };
-  return { text: 'Jobs at a station pay for it too.', ...toStation(v, 'contracts', 'Open the jobs') };
+  return { text: 'Jobs at a station pay for it too.', ...toStation(v, 'contracts', 'Open Jobs') };
 }
 
 function buy(v: View, text: string, cost: number, tab: StationPage): Step {
@@ -261,7 +261,7 @@ function bringHome(v: View): Step {
   const { s } = v;
   const carried = (Object.keys(s.player.cargo) as ResourceId[]).filter((id) => (s.player.cargo[id] ?? 0) > 0 && (id === 'relic' || isExotic(id)));
   const ore = canMine(s) ? nearestOre(s, isExotic) : null;
-  if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open the market', true) };
+  if (carried.length && (!ore || isFull(s) || s.cargoUsed > s.stats.cargoCapacity * 0.6)) return { text: `You carry ${RESOURCES[carried[0]].name}. Cradle pays best for it.`, ...toStation(v, 'market', 'Open Trade', true) };
   const text = 'Most systems out here have Helion-3, which is worth nine times as much as Ferrite. Sell it at Cradle.';
   if (isMining(s) && ore) return { text };
   if (ore) return { text, button: `Mine ${RESOURCES[s.activeSystem.asteroids.find((a) => a.id === ore)!.resourceId].name}`, go: { do: 'mine', id: ore } };
@@ -276,7 +276,7 @@ function cross(v: View): Step {
   const text = unsafe
     ? 'The ship you fly lasts about 14 seconds out there. Fit the tier II shield first.'
     : `Fill the tank and empty the hold first. If you lose your ship out there, what it carries stays behind.`;
-  if (unsafe) return { text, ...toStation(v, 'fitting', 'Open fitting', true) };
+  if (unsafe) return { text, ...toStation(v, 'fitting', 'Open ship parts', true) };
   return star ? { text: `${star.name} is ${Math.round(dist(star, s.activeSystem.star))} light years away. ${text}`, ...toSystem(star) } : { text };
 }
 
@@ -350,7 +350,7 @@ export const CHAPTERS: Chapter[] = [
           const ore = nearestOre(s);
           if (s.cargoUsed < s.stats.cargoCapacity * 0.6 && ore && !isMining(s)) return { text: 'Fill the hold, then sell it at Cradle Exchange.', meter, button: 'Mine the nearest asteroid', go: { do: 'mine', id: ore } };
           if (isMining(s)) return { text: 'Your hold is filling up. Once it is full, sell it at Cradle Exchange.', meter };
-          return { text: 'Cradle Exchange buys every kind of ore.', meter, ...toStation(v, 'market', 'Open the market') };
+          return { text: 'Cradle Exchange buys every kind of ore.', meter, ...toStation(v, 'market', 'Open Trade') };
         },
       },
       part('mining_t2', 'Buy a better mining laser', 'It doubles what you mine, so everything after it comes sooner.'),
@@ -412,7 +412,7 @@ export const CHAPTERS: Chapter[] = [
         why: 'Stations have jobs every day. You carry goods from one colony to another, and need no credits to start.',
         exists: (v) => !!v.s.hauls,
         done: (v) => (v.s.hauls?.record.done ?? 0) > 0,
-        step: (v) => (v.s.hauls?.taken.length ? { text: 'The bar at the top shows the way for the job you took.' } : { text: 'Carry goods from one colony to another. You need no credits to start.', ...toStation(v, 'contracts', 'Open the jobs') }),
+        step: (v) => (v.s.hauls?.taken.length ? { text: 'The bar at the top shows the way for the job you took.' } : { text: 'Carry goods from one colony to another. You need no credits to start.', ...toStation(v, 'contracts', 'Open Jobs') }),
       },
       {
         id: 'outpost', title: 'Set up an outpost', icon: 'ui_supplies',
@@ -607,9 +607,9 @@ export function situation(v: View): NextStep | null {
   const starving = s.outposts.flatMap((op) => (op.tier === 'colony' ? needs(op).filter((n) => !n.met && op.population > TOWN.needs.find((x) => x.id === n.id)!.without + 0.5).map((n) => ({ op, id: n.id })) : []))[0];
   const value = oreValue(s);
   if (docked && atMarket(s) && value >= 50)
-    return { id: 'sell-here', urgent: true, icon: 'ui_market', title: 'Sell your ore', text: `You are docked, and the ore in your hold is worth about ${about(value)}.`, button: 'Open the market', go: { do: 'station', tab: 'market' } };
+    return { id: 'sell-here', urgent: true, icon: 'ui_market', title: 'Sell your ore', text: `You are docked, and the ore in your hold is worth about ${about(value)}.`, button: 'Open Trade', go: { do: 'station', tab: 'market' } };
   if (!docked && isFull(s) && value >= 50)
-    return { id: 'full', urgent: true, icon: 'ui_hold', title: 'Your hold is full', text: `The ore in it is worth about ${about(value)}.`, ...toStation(v, 'market', 'Open the market') };
+    return { id: 'full', urgent: true, icon: 'ui_hold', title: 'Your hold is full', text: `The ore in it is worth about ${about(value)}.`, ...toStation(v, 'market', 'Open Trade') };
   if (starving) {
     const name = RESOURCES[starving.id].name;
     return { id: 'starving', urgent: true, tone: 'warn', icon: starving.id, title: `${starving.op.planetName} has no ${name}`, text: `${sentence(shortText(starving.op, starving.id))}. Bring some, or have it delivered.`, ...openHoldings() };
@@ -624,7 +624,7 @@ function fuelStep(v: View): NextStep | null {
   const share = p.fuel / s.stats.maxFuel;
   const base = { id: 'fuel', urgent: true, tone: 'warn' as const, icon: 'ui_fuel' };
   if (share >= 0.6 || s.instantJump) return null;
-  if (marketHere(s)) return share < 0.2 ? { ...base, title: 'Your tank is nearly empty', text: `${Math.floor(p.fuel)} of ${s.stats.maxFuel} fuel left. A station fills it up for 2 cr a unit.`, ...toStation(v, 'market', 'Refuel') } : null;
+  if (marketHere(s)) return share < 0.2 ? { ...base, title: 'Your tank is nearly empty', text: `${Math.floor(p.fuel)} of ${s.stats.maxFuel} fuel left. A station fills it up for 2 cr a unit.`, ...toStation(v, 'ship', 'Refuel') } : null;
   const home = marketStar(s);
   const way = planRoute(s, home.id);
   // A long way home needs stops in any case, so only the next jump counts.

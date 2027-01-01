@@ -100,6 +100,8 @@ const SIGNS: Record<string, [string, string?]> = {
   chat: ['<path d="M4 5h16v11H11l-5 4v-4H4z"/>'],
   list: ['<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>'],
   undock: ['<path d="M5 20h14M12 16V4M7 9l5-5 5 5"/>', '#e5a445'],
+  parts: ['<path d="M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9z"/><circle cx="12" cy="12" r="3.2"/>', '#4cc9c0'],
+  tune: ['<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="8" r="2.2"/>', '#b79ae8'],
   check: ['<path d="M5 12.500l4.5 4.500L19 7.5"/>', '#5bbd86'],
   lock: ['<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', '#7f93a8'],
   next: ['<path d="M9 6l6 6-6 6"/>', '#7f93a8'],

@@ -279,7 +279,7 @@ function buildsHtml(snap: SimStateSnapshot, real: Ship, ship: Ship): string {
 /** Layout pixels to one unit of the ship's shape. At this size no two slots touch. */
 export const YARD_SCALE = 150;
 /** How far the picture reaches from the ship's middle, in the same units. */
-const YARD_REACH = 1.55;
+export const YARD_REACH = 1.55;
 
 export const spotOf = (ship: Pick<Ship, 'chassis'>, at: PartPlace): [number, number] => {
   const spots = PART_SPOTS[ship.chassis];

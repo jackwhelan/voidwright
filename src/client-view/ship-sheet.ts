@@ -1,6 +1,7 @@
-import { HULLS, INSURANCE_POLICIES } from '../sim-core/catalog';
+import { HULLS } from '../sim-core/catalog';
 import type { SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml } from './empire-ui';
+import { insuranceStatus } from './insurance-ui';
 import { icon } from './icons';
 import { rowHtml } from './ui-kit';
 import { weaponPower } from './weapon-text';
@@ -79,7 +80,7 @@ export function shipSheetHtml(snap: SimStateSnapshot, parts: ShipSheetParts): st
     <section class="vw-sheet-section">
       <h3 class="vw-sub-head">Your ship <small>tap a line to see what it means</small></h3>
       <div class="vw-facts">${facts}
-        <details class="vw-fact" data-fold="fact-about"><summary>${icon('ui_ship')}<span>Insurance</span><b>${escapeHtml(INSURANCE_POLICIES[p.insuranceTier].name)}</b></summary><p>${escapeHtml(INSURANCE_POLICIES[p.insuranceTier].description)} You can change it at a station.</p></details>
+        <details class="vw-fact" data-fold="fact-about"><summary>${icon('ui_ship')}<span>Insurance</span><b>${p.insuranceTier === 'none' ? 'Not insured' : 'Insured'}</b></summary><p>${escapeHtml(insuranceStatus(snap).text)}. You can change it at a station.</p></details>
       </div>
       <p class="vw-muted-note">${escapeHtml(hull.description)}</p>
     </section>

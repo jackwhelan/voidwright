@@ -58,7 +58,7 @@ describe('the next step', () => {
     expect(next(low)).toMatchObject({ id: 'fuel', urgent: true });
     expect(next(game({ fuel: 1, cargo: { deuterium: 3 } }, at('core-1'))).go).toEqual({ do: 'refine', units: 3 });
     expect(next(game({ fuel: 100 }, at('core-1'))).id).not.toBe('fuel');
-    expect(next(game({ fuel: 5 })).go).toMatchObject({ do: 'dock', tab: 'service' });
+    expect(next(game({ fuel: 5 })).go).toMatchObject({ do: 'dock', tab: 'ship' });
   });
 
   it('sends a ship away from a hazard it cannot stand, before anything else', () => {

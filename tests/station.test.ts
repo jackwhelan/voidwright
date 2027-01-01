@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newStationState, pageToShow, renderStationHomeHtml, renderStationPageHtml, services, type StationPlace, stationPages, type StationUi } from '../src/client-view/station-ui';
+import { newStationState, pageAbove, pageToShow, renderStationPageHtml, services, type StationPage, type StationPlace, stationTabs, type StationUi } from '../src/client-view/station-ui';
 import { createInitialEmpireState } from '../src/client-view/empire-ui';
 import { newFittingState } from '../src/client-view/fitting-ui';
 import { newAmountState } from '../src/client-view/goods-move';
@@ -14,32 +14,59 @@ const [cradle] = fresh.activeSystem.stations;
 const snap: SimStateSnapshot = { ...fresh, player: { ...fresh.player, dockedStationId: cradle.id } };
 const core: StationPlace = { id: cradle.id, name: cradle.name, hasMarket: true, hasShipyard: true, isCore: true };
 const ui: StationUi = {
-  tab: 'home', wide: false, state: newStationState(), move: newAmountState(), workshop: newWorkshopState(),
+  page: 'market', state: newStationState(), move: newAmountState(), workshop: newWorkshopState(),
   fitting: newFittingState(), haul: newHaulUiState(), mp: createInitialMpUiState(), empire: createInitialEmpireState(snap.currentSystemId),
 };
-const tabs = (of: SimStateSnapshot, place: StationPlace) => stationPages(of, place, ui).map((p) => p.tab);
 const online = { ...snap, multiplayer: { playerId: 'me', callsign: 'Me', peers: [], sharedStructures: [], marketOrders: [], contracts: [], bpcs: [], chat: [] } } as unknown as SimStateSnapshot;
+const bare = { ...core, hasMarket: false, hasShipyard: false, isCore: false };
+const PAGES: StationPage[] = ['market', 'ship', 'workshop', 'contracts', 'orders', 'fitting', 'insurance', 'tuning', 'shipyard'];
+const draw = (page: StationPage, of = snap, place = core) => renderStationPageHtml(page, of, place, ui);
 
-describe('the home of a station', () => {
-  it('lists only the pages there are', () => {
-    expect(tabs(snap, core)).toEqual(['market', 'contracts', 'fitting', 'shipyard', 'workshop', 'insurance']);
-    expect(tabs(online, core)).toContain('orders');
-    const bare = { ...core, hasMarket: false, hasShipyard: false, isCore: false };
-    expect(tabs(snap, bare)).toEqual(['contracts', 'workshop']);
-    expect(renderStationHomeHtml(snap, bare, stationPages(snap, bare, ui), null)).toContain('no market and no shipyard');
-    expect(renderStationHomeHtml(snap, bare, stationPages(snap, bare, ui), null)).not.toContain('btn-refuel');
-    expect(tabs(online, { ...bare, deck: true })).toEqual(['deck', 'workshop']);
+describe('the tabs of a station', () => {
+  it('are the same four everywhere, and the deck on a ship that takes guests', () => {
+    const names = (place: StationPlace) => stationTabs(snap, place).map((t) => t.name);
+    expect(names(core)).toEqual(['Trade', 'Ship', 'Make', 'Jobs']);
+    expect(names(bare)).toEqual(names(core));
+    expect(names({ ...bare, deck: true })).toEqual(['Deck', 'Make']);
   });
 
-  it('shows the home alone on a phone, and beside a page where there is room', () => {
-    const pages = stationPages(snap, core, ui);
-    expect(pageToShow(pages, 'home', false)).toBeNull();
-    expect(pageToShow(pages, 'home', true)?.tab).toBe('market');
-    expect(pageToShow(pages, 'orders', false)).toBeNull(); // not here
+  it('marks the ship when it is damaged or low on fuel, where that can be helped', () => {
+    const badge = (of: SimStateSnapshot, place = core) => stationTabs(of, place).find((t) => t.tab === 'ship')!.badge;
+    const hurt = { ...snap, player: { ...snap.player, hull: 1 } };
+    expect(badge({ ...snap, player: { ...snap.player, hull: snap.stats.maxHull, fuel: snap.stats.maxFuel } })).toBe('');
+    expect(badge(hurt)).not.toBe('');
+    expect(badge(hurt, bare)).toBe('');
+  });
+
+  it('opens where a visit starts, and never a page that is not there', () => {
+    expect(pageToShow(snap, core, null)).toBe('market');
+    expect(pageToShow(snap, bare, null)).toBe('ship');
+    expect(pageToShow(snap, { ...bare, deck: true }, 'market')).toBe('deck');
+    expect(pageToShow(snap, core, 'orders')).toBe('market'); // only online
+    expect(pageToShow(online, core, 'orders')).toBe('orders');
+    expect(pageToShow(snap, bare, 'insurance')).toBe('ship');
+  });
+
+  it('leads back from a page to the tab it is behind', () => {
+    expect(pageAbove('fitting', core)).toBe('ship');
+    expect(pageAbove('orders', core)).toBe('market');
+    expect(pageAbove('market', core)).toBeNull();
+    expect(pageAbove('deck', { ...bare, deck: true })).toBeNull();
   });
 
   it('draws every page, online and off', () => {
-    for (const of of [snap, online]) for (const { tab } of stationPages(of, core, ui)) expect(renderStationPageHtml(tab, of, core, ui), tab).toMatch(/<\w/);
+    for (const of of [snap, online]) for (const page of PAGES) expect(draw(page, of), page).toMatch(/<\w/);
+  });
+
+  it('offers one button for repairs and fuel, or one for each when credits are short', () => {
+    const ship = (over: Partial<SimStateSnapshot['player']>) => draw('ship', { ...snap, player: { ...snap.player, ...over } });
+    const { maxFuel, maxHull } = snap.stats;
+    expect(ship({ fuel: 1, hull: 1, credits: 1e6 })).toMatch(/btn-service[^]*Repair and refuel for/);
+    expect(ship({ fuel: 1, hull: maxHull, credits: 1e6 })).toMatch(/btn-refuel/);
+    expect(ship({ fuel: 1, hull: 1, credits: 10 })).toMatch(/btn-repair"[^>]*disabled[^]*btn-refuel/);
+    expect(ship({ fuel: maxFuel, hull: maxHull })).toContain('Ready to fly');
+    expect(draw('ship', snap, bare)).toContain('no market and no shipyard');
+    expect(draw('ship', snap, bare)).not.toContain('btn-refuel');
   });
 
   it('says what fuel and repairs cost, or why not', () => {

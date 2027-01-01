@@ -171,7 +171,7 @@ Drones also raid outposts, colonies and stations outside the Core. You can fight
 
 ## Daily bounties
 
-The **Jobs** page of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
+The **Jobs** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
 
 | | Credits | Goods |
 |---|---|---|
@@ -231,7 +231,7 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 
 ## Repairs
 
-- **Repair** on the home page of a station with a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
+- On the **Ship** tab of a station with a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
 - **Field Repairs** research: press **Patch hull** to fix 2 points for each Ferrite in your hold. You must be clear of drones and hazards.
 
 ## Losing your ship

@@ -1,6 +1,6 @@
 # AI fleet
 
-AI ships work without you. Buy them in the **Shipyard**, under **AI ships**, and manage them in **Empire → AI ships**. Tap a ship there to see its cargo, give it a new job or call it home.
+AI ships work without you. Buy them at a shipyard, under **Ship**, **Change or buy a ship**, **AI ships**, and manage them in **Empire → AI ships**. Tap a ship there to see its cargo, give it a new job or call it home.
 
 | Ship | Job | Price | Hold | Research |
 |---|---|---|---|---|

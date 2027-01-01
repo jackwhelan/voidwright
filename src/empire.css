@@ -127,30 +127,6 @@
   white-space: nowrap;
 }
 
-.vw-fold summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 14px;
-  color: var(--text-secondary);
-  list-style: none;
-  cursor: pointer;
-}
-.vw-fold summary::-webkit-details-marker {
-  display: none;
-}
-.vw-fold summary small {
-  flex: 1;
-  font-size: 13px;
-}
-.vw-fold summary .vw-ico {
-  margin-left: auto;
-}
-.vw-fold[open] summary .vw-ico {
-  transform: rotate(90deg);
-}
 .vw-fold p {
   font-size: 14px;
   color: var(--text-secondary);
@@ -170,16 +146,6 @@
   content: '✓';
   color: var(--accent-success);
 }
-.vw-emp-body .vw-locked {
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-.vw-emp-body .vw-locked small {
-  flex: 0 0 100%;
-  padding-left: 30px;
-  text-align: left;
-}
-
 /* One of a few. */
 .vw-choices {
   display: grid;

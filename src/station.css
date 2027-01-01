@@ -16,43 +16,73 @@
   min-height: 0;
   display: flex;
 }
-.vw-station-home,
-.vw-station-page {
+.vw-station-cols > .vw-modal-body {
   flex: 1;
   min-width: 0;
-  min-height: 0;
+}
+.vw-station-nav {
+  flex: 0 0 200px;
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--border-hairline);
 }
-.vw-station-foot {
-  flex-shrink: 0;
-  padding: 10px 18px 14px;
+.vw-station-tabs {
+  display: contents;
 }
-.vw-undock {
+.vw-station-tab {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--accent-amber);
-  background: transparent;
-  border: 1.5px solid rgba(229, 164, 69, 0.5);
-}
-.vw-station .vw-undock.hidden {
-  display: none;
-}
-.vw-station-page-head {
-  display: flex;
-  align-items: baseline;
   gap: 12px;
-  padding: 14px 18px 0;
-}
-.vw-station-page-head h3 {
-  margin: 0;
-  font-size: 18px;
-}
-.vw-station-page-head small {
-  font-size: 13px;
+  min-height: 52px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vw-station-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.vw-station-tab:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: -2px;
+}
+.vw-station-tab.active {
+  color: var(--accent-teal);
+  background: rgba(76, 201, 192, 0.14);
+}
+.vw-station-tab em {
+  display: inline-block;
+  min-width: 19px;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 19px;
+  text-align: center;
+  color: #06110f;
+  background: #5bbd86;
+  border-radius: 10px;
+}
+.vw-station-tab em.is-dot {
+  min-width: 9px;
+  height: 9px;
+  padding: 0;
+  background: var(--accent-amber);
+}
+.vw-station-tab.vw-undock {
+  margin-top: auto;
+  color: var(--accent-amber);
+}
+.vw-station-tab.hidden {
+  display: none;
 }
 .vw-station .vw-row-ico .vw-ico,
 .vw-station .vw-line > .vw-ico {
@@ -71,71 +101,77 @@
   font-size: 13px;
 }
 
-/* What is worth doing at once: sell, refuel, repair. */
-.vw-acts {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  gap: 8px;
-}
-.vw-act {
+/* What the hold is worth, and the ship with its hull and fuel. */
+.vw-hold-card,
+.vw-ship-card {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 104px;
-  padding: 12px;
-  text-align: left;
-  font: inherit;
-  color: var(--text-primary);
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
   background: #16202e;
-  border: 1px solid rgba(76, 201, 192, 0.35);
+  border: 1px solid var(--border-hairline);
   border-radius: 14px;
-  cursor: pointer;
 }
-.vw-act strong {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.2;
+.vw-hold-card > div,
+.vw-ship-card > div {
+  flex: 1;
+  min-width: 0;
 }
-.vw-act small {
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--text-secondary);
+.vw-hold-card strong,
+.vw-hold-card small {
+  display: block;
 }
-.vw-act b {
-  margin-top: auto;
+.vw-hold-card strong {
   font-size: 16px;
-  font-weight: 650;
-  color: var(--accent-teal);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
-.vw-act:hover:not(:disabled) {
-  border-color: var(--accent-teal);
-}
-.vw-act:focus-visible {
-  outline: 2px solid var(--accent-teal);
-  outline-offset: 2px;
-}
-.vw-act:disabled {
-  border-color: var(--border-hairline);
-  background: #10171f;
-  cursor: default;
-}
-.vw-act:disabled strong,
-.vw-act:disabled b {
+.vw-hold-card small {
+  margin-top: 2px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
-.vw-act.is-main:not(:disabled) {
-  color: #171007;
-  background: linear-gradient(160deg, #f0b45a, #d8923a);
-  border-color: transparent;
+.vw-hold-card b {
+  color: var(--text-primary);
 }
-.vw-act.is-main:not(:disabled) small {
-  color: rgba(23, 16, 7, 0.82);
+.vw-station .vw-hold-card .vw-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+  border-radius: 12px;
 }
-.vw-act.is-main:not(:disabled) b {
-  font-size: 20px;
-  color: inherit;
+.vw-ship-card > span {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 104px;
+  height: 112px;
+  overflow: hidden;
+}
+.vw-ship-card strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+.vw-ship-card > div > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.vw-ship-card b {
+  grid-column: 2;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.vw-all-good {
+  margin: 0;
+  text-align: center;
+  color: var(--accent-success);
 }
 .vw-pill {
   padding: 3px 10px;
@@ -244,57 +280,6 @@
   white-space: nowrap;
 }
 
-/* What only some players want to read. */
-.vw-fold {
-  border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-}
-.vw-fold > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 6px 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #c3d0dd;
-  cursor: pointer;
-  list-style: none;
-}
-.vw-fold > summary::-webkit-details-marker {
-  display: none;
-}
-.vw-fold > summary > span {
-  flex: 1;
-}
-.vw-fold > summary > small {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-.vw-fold > summary::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin: 0 5px 0 2px;
-  border: solid #7f93a8;
-  border-width: 0 1.6px 1.6px 0;
-  transform: rotate(-45deg);
-}
-.vw-fold[open] > summary::after {
-  transform: rotate(45deg);
-}
-.vw-fold > summary:focus-visible {
-  outline: 2px solid var(--accent-teal);
-  outline-offset: 1px;
-  border-radius: 12px;
-}
-.vw-fold-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 2px 12px 12px;
-}
 .vw-fold-body ul {
   margin: 0;
   padding-left: 18px;
@@ -359,30 +344,12 @@
 
 @media (min-width: 901px) {
   .vw-station {
-    width: 1080px;
+    width: 900px;
     height: min(820px, 100%);
-  }
-  .vw-station-home {
-    flex: 0 0 380px;
-    border-right: 1px solid var(--border-hairline);
-  }
-  .vw-station-home .vw-row[aria-current='page'] {
-    border-color: var(--accent-teal);
-    background: rgba(76, 201, 192, 0.1);
-  }
-  .vw-narrow-only {
-    display: none;
   }
 }
 @media (max-width: 900px) {
-  .vw-station-page,
-  .is-page .vw-station-home {
-    display: none;
-  }
-  .is-page .vw-station-page {
-    display: flex;
-  }
-  .vw-station-page-head {
+  .at-station .vw-bottom-nav {
     display: none;
   }
   /* One height, so that nothing jumps from page to page. */
@@ -398,7 +365,35 @@
   .vw-station .vw-modal-body {
     padding: 12px 14px;
   }
-  .vw-station-foot {
-    padding: 8px 14px 12px;
+  .vw-station-cols {
+    flex-direction: column-reverse;
+  }
+  .vw-station-nav {
+    flex: none;
+    flex-direction: row;
+    gap: 2px;
+    padding: 6px 6px calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    background: var(--bg-panel-solid);
+    border-top: 1px solid var(--border-strong);
+    border-right: 0;
+  }
+  .vw-station-tab {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 0;
+    font-size: 13px;
+  }
+  .vw-station-tab em {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 8px);
+    margin: 0;
+  }
+  .vw-station-tab.vw-undock {
+    margin: 0;
   }
 }

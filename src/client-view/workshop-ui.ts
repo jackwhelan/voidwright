@@ -297,15 +297,6 @@ export function renderWorkshopHtml(snap: SimStateSnapshot, state: WorkshopState,
     )}`;
 }
 
-/** What is going on here, in one line. */
-export function workshopStatus(snap: SimStateSnapshot): string {
-  const [job, ...more] = snap.jobs ?? [];
-  if (job) return `Making ${job.count} ${escapeHtml(RESOURCES[job.makes].name)}, ${timeText(job.secLeft)} left${more.length > 0 ? `, and ${more.length} more` : ''}`;
-  const { ready, short, elsewhere } = shelfOf(snap);
-  if (ready.length > 0) return `You can make ${ready.length} ${ready.length === 1 ? 'thing' : 'things'} now`;
-  return short.length > 0 ? 'Bring more goods to make things' : elsewhere.length > 0 ? 'Nothing can be made at this station' : 'Opens with Basic Refining';
-}
-
 export function bindWorkshopEvents(container: HTMLElement, state: WorkshopState, dispatch: (cmd: SimCommand) => void, rerender: () => void): void {
   const on = (selector: string, run: (data: DOMStringMap) => void) =>
     container.querySelectorAll<HTMLButtonElement>(selector).forEach((b) =>
