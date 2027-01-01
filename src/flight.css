@@ -576,7 +576,7 @@
 @media (max-width: 900px) and (max-height: 500px) {
   .vw-tap-bar {
     left: auto;
-    width: 400px;
+    width: min(400px, calc(50% - 15px));
     margin: 0;
     gap: 8px;
     padding: 10px;
@@ -595,5 +595,47 @@
   .vw-stage .vw-combat-btn {
     left: 120px;
     bottom: calc(var(--strip) + 10px);
+  }
+  /* The next step takes the other half, and everything else makes room for it. */
+  .vw-stage .vw-guide-box {
+    right: auto;
+    margin: 0;
+    width: calc(50% - 15px);
+    max-width: none;
+  }
+  .vw-stage:has(.vw-guide-box:not(.hidden) .vw-guide-card) .vw-fab-ping {
+    right: 12px;
+    left: auto;
+    top: 10px;
+    bottom: auto;
+  }
+  .vw-stage:has(.vw-guide-box:not(.hidden) .vw-guide-card) .vw-combat-btn {
+    right: 120px;
+    left: auto;
+    top: 10px;
+    bottom: auto;
+  }
+  /* A message may cover the bar for a moment, but not hide behind it. */
+  .vw-stage .vw-notices {
+    left: 62px;
+    width: calc(100% - 72px);
+    transform: none;
+    z-index: auto;
+  }
+  .vw-stage .vw-notices > * {
+    z-index: 16;
+  }
+  .vw-stage .vw-notices > .vw-mobile-toast { z-index: 19; }
+  .vw-stage:has(.vw-guide-box:not(.hidden) .vw-guide-card) .vw-notices {
+    left: 50%;
+    width: calc(50% - 120px);
+  }
+  .vw-stage:has(.vw-guide-box:not(.hidden) .vw-guide-card):has(.vw-combat-btn:not(.hidden)) .vw-notices {
+    top: 64px;
+    width: calc(50% - 12px);
+  }
+  .vw-stage .vw-rover-pill {
+    left: 50%;
+    transform: none;
   }
 }
