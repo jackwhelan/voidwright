@@ -199,4 +199,4 @@ The rest of tier III also needs three rare ores from past the Frontier. A Meridi
 | Thorium | Verge Hollow, Solace Anchor and Draco Crown, in Ashen Drift |
 | Iridium | Cinder Anchor, in Cygnus Hollow 4. With the tier III shield as well, more systems are safe to try |
 
-**Ping** for new systems and check their ore on the map. A vein takes about a day to grow back, so visit more than one.
+**Scan** for new systems and check their ore on the map. A vein takes about a day to grow back, so visit more than one.

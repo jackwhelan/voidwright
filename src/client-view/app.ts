@@ -1,4 +1,4 @@
-import { hazardWarning, readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
+import { readingColor, readingsHtml, readingsKey, readingText } from './deep-ui';
 import { starById } from '../sim-core/galaxy';
 import type { StarSystemDef } from '../sim-core/types';
 import { isHeavy } from '../sim-core/ships';
@@ -14,18 +14,14 @@ import {
   RESOURCE_IDS,
   RESOURCES,
 } from '../sim-core/catalog';
-import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { ENCOUNTERS } from '../sim-core/encounters';
 import { raidPlace, raidText, raidToShow } from './raids-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
-import { planetCount, planetName } from '../sim-core/universe';
-import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
-import { computeStructureSalvageRefund } from '../sim-core/modular';
-import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
+import { planetName } from '../sim-core/universe';
+import { getStorageUsed } from '../sim-core/empire';
 import {
   assessJumpFromSnapshot,
-  estimateMiningFromSnapshot,
   formatEta,
   getInsuranceWarning,
   landmarksIn,
@@ -39,13 +35,10 @@ import type {
   LandmarkView,
   MultiplayerCommand,
   ResourceId,
-  SharedModularStructure,
   SimCommand,
   RelayFuelSource,
-  RemotePeerState,
   SimStateSnapshot,
   Raid,
-  Vessel,
   TestTool,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
@@ -58,7 +51,6 @@ import {
   escapeHtml,
   renderEmpireBodyHtml,
   renderFleetCommissionCardHtml,
-  fleetStateLabel,
 } from './empire-ui';
 import { isPicking, keepFocus, keepFolds, keepInputs } from './forms';
 import {
@@ -97,9 +89,12 @@ import { TOWN_LOOKS } from './art/town';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
-import { bindYardEvents, canGive, listGoods, renderYardHtml, STAGE_NAMES, yardKey } from './yard-ui';
-import { aboardId, bindDeckEvents, captainOf, deckKey, docksOf, isAboard, renderDeckHtml } from './deck-ui';
-import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
+import { bindYardEvents, renderYardHtml, yardKey } from './yard-ui';
+import { flightMenuHtml, menuBadge, placeText, topStatsHtml } from './flight-ui';
+import { nearby, nearbyHtml, nearbyKey } from './nearby';
+import { type Action, activityText, inspectorHtml, localFleet, plain, roadSummary, routeSummary, type Selection, selectInSystem, selectStar, stillOffered, structureById, tapBarHtml } from './selection';
+import { bindDeckEvents, captainOf, deckKey, isAboard, renderDeckHtml } from './deck-ui';
+import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
 import {
   authenticateServer,
   chooseCallsign,
@@ -154,8 +149,6 @@ function nestText(n: HiveNest, here: boolean): string {
   return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
 }
 
-/** How near a pilot must be to board a big ship that waits in space, as in server/internal/sim/vessels.go. */
-const BOARD_REACH = 150;
 type EncounterAction = { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null;
 
 export class VoidwrightApp {
@@ -246,6 +239,16 @@ export class VoidwrightApp {
   private lastMilestonesKey = '';
   private lastEventsKey = '';
   private lastTapBarKey = '';
+  /** The actions behind "..." are open, for this selection. */
+  private tapMore = false;
+  private tapMoreFor = '';
+  /** Kinds of asteroid whose lines are open in the Nearby list, and where "nearest" is measured from. */
+  private nearbyOpen = new Set<string>();
+  private nearbyFrom = { x: 0, y: 0 };
+  private lastContactsHtml = '';
+  private lastStats = '';
+  private flightMenuOpen = false;
+  private lastFlightMenu = '';
   private lastSheetKey = '';
   private lastCommsKey = '';
   private lastEmpireKey = '';
@@ -436,23 +439,6 @@ export class VoidwrightApp {
     return null;
   }
 
-  /** The buttons for a route, for the panel (`act`) or the bar on a phone (`tap`). */
-  private routeButtons(snap: SimStateSnapshot, legs: readonly RouteLeg[], prefix: 'act' | 'tap'): string {
-    const road = this.route.road;
-    const next = legs[0].to;
-    const end = road?.legs[road.legs.length - 1].to;
-    const ready = assessJumpFromSnapshot(snap, next.id).canJump;
-    const confirming = Boolean(road && this.confirmJumpStarId === end!.id && this.roadWarning(snap, road));
-    const travel = road
-      ? `<button id="${prefix}-road" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button">${confirming ? 'Travel Uninsured!' : `Travel ${road.legs.length} ${road.legs.length === 1 ? 'relay' : 'relays'}${prefix === 'tap' ? '' : `: ${escapeHtml(end!.name)}`}`}</button>`
-      : '';
-    const path = legs.some((l) => l.relay)
-      ? `<button id="${prefix}-path" class="vw-btn vw-btn-ghost" type="button" aria-pressed="${this.pickingPath}">${this.pickingPath ? 'Done' : 'Change path'}</button>`
-      : '';
-    const reset = this.via.length > 0 ? `<button id="${prefix}-path-reset" class="vw-btn vw-btn-ghost" type="button">Quickest path</button>` : '';
-    return `${travel}<button id="${prefix}-route" class="vw-btn ${road ? 'vw-btn-ghost' : 'vw-btn-accent'}" type="button" ${ready ? '' : 'disabled'}>Next: ${escapeHtml(next.name)}</button>${path}${reset}`;
-  }
-
   /** Asks what to use when the tank will not last, and says how far the answer gets. */
   private fuelChoiceHtml(snap: SimStateSnapshot, legs: readonly RouteLeg[]): string {
     if (!this.route.choice) return '';
@@ -475,25 +461,121 @@ export class VoidwrightApp {
       </div>`;
   }
 
-  private bindRouteButtons(root: HTMLElement, targetId: string, legs: readonly RouteLeg[], prefix: 'act' | 'tap'): void {
-    const on = (id: string, act: () => void) => root.querySelector(`#${prefix}-${id}`)?.addEventListener('click', act);
-    const redraw = () => this.renderHud(this.transport.getSnapshot(), true);
-    on('road', () => this.route.road && this.startRoad(targetId, this.route.road));
-    on('route', () => this.startRoute(targetId, legs[0]));
+  private bindFuelChoice(root: HTMLElement): void {
     root.querySelectorAll<HTMLElement>('[data-fuel-from]').forEach((b) =>
       b.addEventListener('click', () => {
         this.fuelFrom = (b.dataset.fuelFrom || undefined) as RelayFuelSource | undefined;
-        redraw();
+        this.renderHud(this.transport.getSnapshot(), true);
       }),
     );
-    on('path', () => {
-      this.pickingPath = !this.pickingPath;
-      redraw();
+  }
+
+  /** What is selected on the map, with the route and choices that lead there. */
+  private mapSelection(snap: SimStateSnapshot): Selection {
+    const star = starById(snap.knownStars, this.selectedStarId) ?? snap.activeSystem.star;
+    const legs = this.routeTo(snap);
+    const road = legs && this.route.road;
+    return selectStar(snap, star, {
+      legs,
+      road,
+      confirming: this.confirmJumpStarId === (road ? road.legs[road.legs.length - 1].to.id : star.id),
+      roadWarning: road ? this.roadWarning(snap, road) : null,
+      marked: this.bookmarks.has(star.id),
+      picking: this.pickingPath,
+      via: this.via.length,
     });
-    on('path-reset', () => {
-      this.via = [];
-      redraw();
-    });
+  }
+
+  private selection(snap: SimStateSnapshot): Selection | null {
+    return this.mode === 'archipelago' ? this.mapSelection(snap) : selectInSystem(snap, snap.player.selectedTargetId, this.confirmRecycleStructId);
+  }
+
+  /** Buttons act on the newest state of the game: one that changed since it was drawn is only drawn again. */
+  private bindSelection(root: HTMLElement, shown: Selection): void {
+    root.querySelectorAll<HTMLElement>('[data-sel-act]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const act = stillOffered(this.selection(this.transport.getSnapshot()), shown, b.dataset.selAct!);
+        if (act) this.runAction(act);
+        else this.renderHud(this.transport.getSnapshot(), true);
+      }),
+    );
+  }
+
+  /** Does what an action of the bar, the panel or the Nearby list says. */
+  private runAction(act: Action): void {
+    const { intent } = act;
+    if (act.follow) this.cameraFollow = true;
+    this.tapMore = false;
+    switch (intent.kind) {
+      case 'command':
+        if (intent.cmd.type === 'UNDOCK') return this.undock();
+        this.dispatch(intent.cmd);
+        break;
+      case 'engage':
+        this.engage(intent.id);
+        break;
+      case 'open-station':
+        return this.openDeck();
+      case 'edit-station': {
+        const own = structureById(this.transport.getSnapshot(), intent.id);
+        if (!own) break;
+        this.empireState.editingStructureId = own.id;
+        this.empireState.draftGrid = { ...own.grid };
+        this.empireState.draftName = own.name;
+        return this.openEmpireModal('build');
+      }
+      case 'recycle':
+        if (this.confirmRecycleStructId !== intent.id) {
+          this.confirmRecycleStructId = intent.id;
+          this.tapMore = true;
+          break;
+        }
+        this.confirmRecycleStructId = null;
+        this.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: intent.id });
+        break;
+      case 'planet':
+        return this.openPlanet(intent.id);
+      case 'empire':
+        return this.openEmpireModal(intent.tab);
+      case 'focus': {
+        const ship = localFleet(this.transport.getSnapshot()).find((f) => f.id === intent.id);
+        if (!ship) break;
+        this.cameraFollow = false;
+        this.cam.sysX = ship.x;
+        this.cam.sysY = ship.y;
+        break;
+      }
+      case 'jump':
+        if (this.requestJump(intent.id)) return this.setMode('system');
+        break;
+      case 'road':
+        if (this.route.road) this.startRoad(this.selectedStarId!, this.route.road);
+        break;
+      case 'next-leg':
+        if (this.route.legs) this.startRoute(intent.to, this.route.legs[0]);
+        break;
+      case 'path':
+        this.pickingPath = !this.pickingPath;
+        break;
+      case 'path-reset':
+        this.via = [];
+        break;
+      case 'bookmark':
+        this.toggleBookmark(intent.id);
+        break;
+      case 'fly-view':
+        return this.setMode('system');
+      case 'stop-road':
+        return this.stopRoad();
+    }
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  private undock(): void {
+    this.dispatch({ type: 'UNDOCK' });
+    this.stationModalManuallyClosed = false;
+    this.transport.save?.();
+    this.renderHud(this.transport.getSnapshot(), true);
   }
 
   /** While a path is being chosen, a tap on a relay puts it on the path or takes it off. */
@@ -512,28 +594,19 @@ export class VoidwrightApp {
     this.via = via;
   }
 
-  private roadSummary(road: RelayRoad, timeScale: number): string {
-    return `${road.legs.length === 1 ? '1 relay' : `${road.legs.length} relays in one go`} · ${road.distanceLY.toFixed(0)} LY · ${road.fuel} fuel · ${formatEta(road.seconds / Math.max(0.5, timeScale))}${road.deuterium > 0 ? ` · uses ${road.deuterium} Deuterium` : ''}${road.fuelCredits > 0 ? ` · fuel ${road.fuelCredits.toLocaleString()} cr` : ''}${road.toll > 0 ? ` · toll ${road.toll.toLocaleString()} cr` : ''}`;
-  }
-
-  private routeSummary(legs: readonly RouteLeg[], timeScale: number): string {
-    const sum = (f: (l: RouteLeg) => number) => legs.reduce((n, l) => n + f(l), 0);
-    return `${legs.length} jumps · ${sum((l) => l.distanceLY).toFixed(0)} LY · ${sum((l) => l.fuel)} fuel · ${formatEta(sum((l) => l.seconds) / Math.max(0.5, timeScale))}`;
-  }
-
   private routeHtml(snap: SimStateSnapshot, legs: readonly RouteLeg[]): string {
     const shown = legs.slice(0, 8);
     const road = this.route.road;
     return `
       <div class="vw-route" data-testid="route">
         <div class="vw-kv-label">Route</div>
-        ${road?.legs.length === legs.length ? '' : `<div class="text-amber">${escapeHtml(this.routeSummary(legs, snap.timeScale))}</div>`}
-        ${road ? `<div class="text-teal" data-testid="road">${escapeHtml(this.roadSummary(road, snap.timeScale))}${road.owners.length > 0 ? ` to ${escapeHtml(road.owners.join(', '))}` : ''}</div>` : ''}
+        ${road?.legs.length === legs.length ? '' : `<div class="text-amber">${escapeHtml(routeSummary(legs, snap.timeScale))}</div>`}
+        ${road ? `<div class="text-teal" data-testid="road">${escapeHtml(roadSummary(road, snap.timeScale))}${road.owners.length > 0 ? ` to ${escapeHtml(road.owners.join(', '))}` : ''}</div>` : ''}
         ${this.pickingPath ? '<div class="text-teal">Pick relays on the map to pass on the way. Pick one again to take it off.</div>' : ''}
         <ol>${shown
           .map((l) => {
             const eta = formatEta(l.seconds / Math.max(0.5, snap.timeScale));
-            return `<li>${escapeHtml(l.to.name)} <span class="vw-mono-dim">${l.distanceLY.toFixed(0)} LY · ${l.fuel}F · ${eta}${l.relay ? ' · RELAY' : ''}</span>${l.refuel ? `<br><span class="text-amber">${l.fuel > snap.stats.maxFuel ? 'Your tank is too small for this jump' : 'Fill your tank before this jump'}</span>` : ''}</li>`;
+            return `<li>${escapeHtml(l.to.name)} <span class="vw-mono-dim">${l.distanceLY.toFixed(0)} LY · ${l.fuel} fuel · ${eta}${l.relay ? ' · relay' : ''}</span>${l.refuel ? `<br><span class="text-amber">${l.fuel > snap.stats.maxFuel ? 'Your tank is too small for this jump' : 'Fill your tank before this jump'}</span>` : ''}</li>`;
           })
           .join('')}</ol>
         ${legs.length > shown.length ? `<div class="vw-mono-dim">and ${legs.length - shown.length} more</div>` : ''}
@@ -862,7 +935,8 @@ export class VoidwrightApp {
       this.renderStart();
       return true;
     }
-    if (this.combat.active) this.combat.leave();
+    if (this.flightMenuOpen) this.toggleFlightMenu(false);
+    else if (this.combat.active) this.combat.leave();
     else if (this.commsOpen) this.toggleCommsDrawer();
     else if (this.mpModalOpen) this.closeMpModal();
     else if (this.landmarkOpen) this.closeLandmark();
@@ -997,7 +1071,24 @@ export class VoidwrightApp {
     document.getElementById('btn-ping')?.addEventListener('click', runPing);
     document.getElementById('btn-mob-ping')?.addEventListener('click', runPing);
     document.getElementById('btn-speed')?.addEventListener('click', toggleSpeed);
-    document.getElementById('btn-mob-speed')?.addEventListener('click', toggleSpeed);
+    document.getElementById('btn-menu')?.addEventListener('click', () => this.toggleFlightMenu());
+    document.getElementById('flight-menu')?.addEventListener('click', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-menu]');
+      if (row?.dataset.menu === 'speed') return toggleSpeed();
+      this.toggleFlightMenu(false);
+      if (row?.dataset.menu === 'pause') document.getElementById('btn-pause')?.click();
+      if (row?.dataset.menu === 'chat') this.toggleCommsDrawer();
+      if (row?.dataset.menu === 'settings') this.openMpModal();
+    });
+    // What floats above the strip and the bar needs to know how tall they are.
+    const stage = document.querySelector<HTMLElement>('.vw-stage');
+    const size = new ResizeObserver(() => {
+      for (const [name, el] of [['--strip', document.querySelector<HTMLElement>('.vw-vitals')], ['--tapbar', document.getElementById('tap-action-bar')]] as const) {
+        const h = el?.offsetHeight ?? 0;
+        stage?.style.setProperty(name, `${name === '--tapbar' && h ? h + 10 : h}px`);
+      }
+    });
+    for (const el of [document.querySelector('.vw-vitals'), document.getElementById('tap-action-bar')]) if (el) size.observe(el);
 
     // Close modals
     document.getElementById('btn-close-empire')?.addEventListener('click', () => this.closeEmpireModal());
@@ -1025,13 +1116,18 @@ export class VoidwrightApp {
 
     // Exact 5-tab Mobile Thumb-Reach Bottom Nav
     document.getElementById('nav-system')?.addEventListener('click', () => {
+      const inside = this.isStationOpen() && !this.mobileSheet && !this.empireModalOpen;
       this.closeMobileSheet();
       this.closeEmpireModal();
       this.setMode('system');
+      // While docked this tab is the station, and a second tap shows the view again.
+      if (inside) this.closeStationModal();
+      else if (this.transport.getSnapshot().player.dockedStationId) this.openDeck();
     });
     document.getElementById('nav-map')?.addEventListener('click', () => {
       this.closeMobileSheet();
       this.closeEmpireModal();
+      if (this.isStationOpen()) this.closeStationModal();
       this.setMode('archipelago');
     });
     document.getElementById('nav-contacts')?.addEventListener('click', () => {
@@ -1090,12 +1186,7 @@ export class VoidwrightApp {
       this.openDeck();
     });
 
-    document.getElementById('btn-undock')?.addEventListener('click', () => {
-      this.dispatch({ type: 'UNDOCK' });
-      this.stationModalManuallyClosed = false;
-      this.transport.save?.();
-      this.renderHud(this.transport.getSnapshot(), true);
-    });
+    document.getElementById('btn-undock')?.addEventListener('click', () => this.undock());
 
     this.closeLegend = bindMapLegend();
 
@@ -1644,45 +1735,6 @@ export class VoidwrightApp {
     this.renderHud(this.transport.getSnapshot(), true);
   }
 
-  /** What to say about a big ship that waits, and what its owner can do with it from here. */
-  private vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
-    const p = snap.player;
-    const name = HULLS[v.hullId]?.name ?? 'Ship';
-    const sub = v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
-    const mine = v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
-    if (v.siteId) {
-      const missing = v.missing ?? {};
-      const wants = listGoods(missing);
-      const may = (mine || v.open) && canGive(snap, missing);
-      return {
-        title: `${mine ? 'Your' : `${v.callsign}'s`} ${name}, being built`,
-        sub: `${STAGE_NAMES[v.stage ?? 0] ?? ''}${wants ? `, needs ${wants}` : ''}`,
-        act: may ? { label: 'Give What I Have', cmd: { type: 'GIVE_PARTS', siteId: v.siteId, ownerId: v.ownerId } } : undefined,
-      };
-    }
-    if (!mine) return { title: `${v.callsign}'s ${name}`, sub };
-    if (v.crippled) {
-      const by = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
-      const go = v.stationId ? ({ type: 'DOCK', targetId: v.stationId } as SimCommand) : ({ type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand);
-      const act = by ? { label: 'Repair', cmd: { type: 'REPAIR_SHIP', shipId: v.shipId } as SimCommand } : { label: 'Go to It', cmd: go };
-      return { title: `Your ${name}`, sub: 'Crippled', act };
-    }
-    const near = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
-    const act = near
-      ? { label: 'Board', cmd: { type: 'BOARD_SHIP', shipId: v.shipId } as SimCommand }
-      : v.stationId
-        ? { label: 'Dock to Board', cmd: { type: 'DOCK', targetId: v.stationId } as SimCommand }
-        : { label: 'Fly There', cmd: { type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand };
-    return { title: `Your ${name}`, sub, act };
-  }
-
-  /** The same for a friend's ship that takes guests. */
-  private hostText(snap: SimStateSnapshot, host: RemotePeerState): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
-    const title = `${host.callsign}'s ${HULLS[host.hullId].name}`;
-    if (isHeavy(snap.player.hullId)) return { title, sub: 'Your ship is too big to dock with it' };
-    return { title, sub: `Takes ${docksOf(host.hullId)} guests by invitation`, act: { label: 'Dock Aboard', cmd: { type: 'DOCK', targetId: aboardId(host.playerId) } } };
-  }
-
   private syncManualThrust(): void {
     let x = 0;
     let y = 0;
@@ -1747,6 +1799,24 @@ export class VoidwrightApp {
     document.getElementById('mp-modal')?.classList.add('hidden');
   }
 
+  private toggleFlightMenu(open = !this.flightMenuOpen): void {
+    this.flightMenuOpen = open;
+    document.getElementById('flight-menu')?.classList.toggle('hidden', !open);
+    document.getElementById('btn-menu')?.setAttribute('aria-expanded', String(open));
+    this.renderFlightMenu(this.transport.getSnapshot());
+  }
+
+  private renderFlightMenu(snap: SimStateSnapshot): void {
+    const state = { solo: this.transport.mode !== 'multiplayer', speed: snap.timeScale, paused: snap.paused };
+    this.setText('menu-badge', menuBadge(state));
+    if (!this.flightMenuOpen) return;
+    const html = flightMenuHtml(state);
+    if (html === this.lastFlightMenu) return;
+    this.lastFlightMenu = html;
+    const box = document.getElementById('flight-menu-rows');
+    if (box) box.innerHTML = html;
+  }
+
   private toggleCommsDrawer(): void {
     this.commsOpen = !this.commsOpen;
     document.getElementById('comms-drawer')?.classList.toggle('hidden', !this.commsOpen);
@@ -1783,6 +1853,15 @@ export class VoidwrightApp {
     document.getElementById('nav-contacts')?.classList.toggle('active', this.mobileSheet === 'contacts');
     document.getElementById('nav-empire')?.classList.toggle('active', this.empireModalOpen);
     document.getElementById('nav-ship')?.classList.toggle('active', this.mobileSheet === 'ship');
+  }
+
+  /** While docked the first tab is the station. */
+  private syncStationTab(snap: SimStateSnapshot): void {
+    const tab = document.getElementById('nav-system');
+    const docked = Boolean(snap.player.dockedStationId);
+    if (!tab || tab.classList.contains('is-station') === docked) return;
+    tab.classList.toggle('is-station', docked);
+    this.setText('nav-system-label', docked ? (isAboard(snap.player) ? 'Deck' : 'Station') : 'Fly');
   }
 
   private setMode(next: ViewMode): void {
@@ -2058,22 +2137,21 @@ export class VoidwrightApp {
     const modePill = document.getElementById('btn-mode-pill');
     if (modePill) {
       if (!isMp) {
-        modePill.textContent = 'SOLO';
+        modePill.textContent = 'Solo';
         modePill.className = 'vw-mode-pill mode-solo';
       } else if (this.combatSecondsLeft() > 0) {
-        modePill.textContent = `${isNarrow ? 'COMBAT' : 'IN COMBAT'} · ${this.combatSecondsLeft()}s`;
+        modePill.textContent = `In combat · ${this.combatSecondsLeft()}s`;
         modePill.className = 'vw-mode-pill mode-warn';
       } else if (this.transport.connectionState === 'connected') {
-        modePill.textContent = `LIVE · ${this.transport.rttMs ?? '--'}ms`;
+        modePill.textContent = `Online · ${this.transport.rttMs ?? '--'} ms`;
         modePill.className = 'vw-mode-pill mode-live';
       } else {
-        modePill.textContent = isNarrow ? 'SYNC' : this.transport.connectionState.toUpperCase();
+        modePill.textContent = plain(this.transport.connectionState);
         modePill.className = 'vw-mode-pill mode-warn';
       }
     }
     document.getElementById('btn-speed')?.classList.toggle('hidden', isMp);
     document.getElementById('btn-pause')?.classList.toggle('hidden', isMp);
-    document.getElementById('btn-mob-speed')?.classList.toggle('hidden', isMp);
 
     // Topbar location
     if (transit) {
@@ -2084,43 +2162,26 @@ export class VoidwrightApp {
       this.setText('hud-cluster-meta', `${star.clusterName} · ${star.distanceLY.toFixed(1)} LY`);
     }
 
+    const place = placeText(snap, isMp ? { combat: this.combatSecondsLeft(), connected: this.transport.connectionState === 'connected' } : null);
     const badge = document.getElementById('hud-security-badge');
-    const isShort = window.innerWidth <= 1100;
     if (badge) {
-      if (transit) {
-        badge.textContent = transit.isRelayJump
-          ? isShort
-            ? 'RLY'
-            : 'RELAY TRANSIT'
-          : transit.isGulfCrossing
-            ? isShort
-              ? 'GULF'
-              : 'VOID GULF TRANSIT'
-            : isShort
-              ? 'SLIP'
-              : 'LIGHTSPEED';
-        badge.className = transit.isGulfCrossing ? 'vw-badge badge-warn' : 'vw-badge badge-safe';
-      } else if (star.security === 'CORE') {
-        badge.textContent = isShort ? 'CORE' : 'CORE SAFE';
-        badge.className = 'vw-badge badge-safe';
-      } else if (star.security === 'FRONTIER') {
-        badge.textContent = isShort ? `H${star.hazardLevel}` : `FRONTIER · H${star.hazardLevel} ${star.hazardType}`;
-        badge.className = 'vw-badge badge-warn';
-      } else {
-        badge.textContent = isShort ? `H${star.hazardLevel}` : `DEEP VOID · H${star.hazardLevel} ${star.hazardType.replace('_', ' ')}`;
-        badge.className = 'vw-badge badge-danger';
-      }
+      badge.textContent = place.text;
+      badge.className = `vw-badge ${{ good: 'badge-safe', warn: 'badge-warn', bad: 'badge-danger' }[place.tone]}`;
     }
+    const mobileStats = document.getElementById('mobile-header-stats');
+    const statsHtml = topStatsHtml(snap);
+    if (mobileStats && statsHtml !== this.lastStats) {
+      this.lastStats = statsHtml;
+      mobileStats.innerHTML = statsHtml;
+    }
+    this.renderFlightMenu(snap);
+    this.syncStationTab(snap);
 
     const crText = `${Math.floor(p.credits).toLocaleString()} cr`;
     this.setText('hud-credits', crText);
     this.setText('hud-cargo', `${snap.cargoUsed.toFixed(0)} / ${stats.cargoCapacity} m³`);
     this.setText('hud-fuel', `${Math.floor(p.fuel)} / ${stats.maxFuel}`);
 
-    this.setText('mob-credits', crText);
-    this.setText('mob-fuel', `${Math.floor(p.fuel)}F`);
-    this.setText('mob-cargo', `${snap.cargoUsed.toFixed(0)}/${stats.cargoCapacity}`);
-    this.setText('btn-mob-speed', `${snap.timeScale}x`);
     this.setText('btn-speed', `${snap.timeScale}x`);
     this.setText('btn-pause', snap.paused ? 'Resume' : 'Pause');
 
@@ -2167,10 +2228,10 @@ export class VoidwrightApp {
         const modeEl = document.getElementById('transit-mode-label');
         if (modeEl) {
           modeEl.textContent = transit.isRelayJump
-            ? 'Travelling by relay'
+            ? 'On the way, by relay'
             : transit.isGulfCrossing
               ? 'Crossing a void gulf'
-              : 'Travelling';
+              : 'On the way';
           modeEl.className = `vw-section-label ${transit.isGulfCrossing && !transit.isRelayJump ? 'text-amber' : 'text-teal'}`;
         }
         const ahead = roadAhead(snap);
@@ -2194,20 +2255,12 @@ export class VoidwrightApp {
 
     // Vitals strip
     this.setText('hud-hull-name', HULLS[p.hullId].name);
-    let orderLabel = p.dockedStationId ? 'DOCKED' : p.order.type.replace('_', ' ');
-    if (transit) {
-      const etaSec = Math.max(0, (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale));
-      orderLabel = `TRANSIT · ${formatEta(etaSec)}`;
-    } else if (snap.activeMiningEstimate) {
-      const est = snap.activeMiningEstimate;
-      if (est.unitsToFillCargo <= 0) orderLabel = 'CARGO FULL';
-      else if (est.depletesBeforeFull) orderLabel = `MINE · VEIN ${formatEta(est.secondsToDeplete / snap.timeScale)}`;
-      else orderLabel = `MINE · FULL ${formatEta(est.secondsToFull / snap.timeScale)}`;
-    }
+    const doing = activityText(snap);
+    const orderLabel = transit ? `On the way, ${formatEta(Math.max(0, (transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale)))}` : p.dockedStationId ? 'Docked' : doing || 'Waiting';
     this.setText('hud-order-status', orderLabel);
-    this.setText('hud-shield-val', `${Math.ceil(p.shield)}/${Math.ceil(stats.maxShield)}`);
-    this.setText('hud-hull-val', `${Math.ceil(p.hull)}/${stats.maxHull}`);
-    this.setText('hud-range-val', `${stats.jumpRangeLY.toFixed(1)} LY · H${stats.hazardRating}`);
+    this.setText('hud-shield-val', isNarrow ? `${Math.ceil(p.shield)}` : `${Math.ceil(p.shield)}/${Math.ceil(stats.maxShield)}`);
+    this.setText('hud-hull-val', isNarrow ? `${Math.ceil(p.hull)}` : `${Math.ceil(p.hull)}/${stats.maxHull}`);
+    this.setText('hud-range-val', `${stats.jumpRangeLY.toFixed(1)} LY`);
 
     const shieldBar = document.getElementById('hud-shield-bar');
     if (shieldBar) shieldBar.style.width = `${(p.shield / Math.max(1, stats.maxShield)) * 100}%`;
@@ -2220,10 +2273,12 @@ export class VoidwrightApp {
 
     this.renderCombatButton(snap);
     const deck = !p.dockedStationId && !transit && Boolean(HULLS[p.hullId]?.hangar);
-    document.getElementById('btn-open-station')?.classList.toggle('hidden', !p.dockedStationId && !deck);
+    // On a phone the bar and the Station tab lead there.
+    document.getElementById('btn-open-station')?.classList.toggle('hidden', isNarrow ? !deck : !p.dockedStationId && !deck);
     this.setText('btn-open-station', deck || isAboard(p) ? 'Deck' : 'Station');
     const showStop = !p.dockedStationId && !transit && (p.order.type !== 'IDLE' || !isNarrow);
     document.getElementById('btn-stop-ship')?.classList.toggle('hidden', !showStop);
+    document.querySelector('.vw-vitals')?.classList.toggle('is-busy', Boolean(doing) || deck);
 
     const latestEv = snap.events[0];
     if (latestEv && latestEv.id !== this.lastToastEventId) {
@@ -2549,26 +2604,19 @@ export class VoidwrightApp {
     this.playSolo('erase');
   }
 
-  private findAnyStructure(snap: SimStateSnapshot, id: string | null) {
-    if (!id) return null;
-    const shared = snap.multiplayer?.sharedStructures?.find((x) => x.id === id && x.systemId === snap.currentSystemId);
-    if (shared) return shared;
-    const own = snap.structures.find((x) => x.id === id && x.systemId === snap.currentSystemId);
-    return own ?? null;
-  }
-
   private bindNames(root: HTMLElement): void {
     bindNameMenus(root, this.mpState, (cmd) => this.dispatch(cmd), () => this.renderHud(this.transport.getSnapshot(), true));
   }
 
+  /** The bar on a phone for what is selected, or for the station the ship is docked at. */
   private renderTapActionBar(snap: SimStateSnapshot, force: boolean): void {
     const bar = document.getElementById('tap-action-bar');
     if (!bar) return;
-
-    const recenterBtn = document.getElementById('btn-recenter');
-    const pingFab = document.getElementById('btn-mob-ping');
     const p = snap.player;
     if (!HULLS[p.hullId]?.hangar) this.deckOpen = false; // launched from its hangar
+    const onMap = this.mode === 'archipelago';
+    // The system view already follows the ship.
+    document.getElementById('btn-recenter')?.classList.toggle('hidden', !onMap);
     const hideAll =
       window.innerWidth > 900 ||
       Boolean(p.jumpTransit) ||
@@ -2577,311 +2625,48 @@ export class VoidwrightApp {
       this.mpModalOpen ||
       this.landmarkOpen ||
       Boolean((p.dockedStationId || this.deckOpen) && !this.stationModalManuallyClosed);
+    const star = onMap ? starById(snap.knownStars, this.selectedStarId) : null;
+    const sel = hideAll || (onMap && (!star || star.id === snap.currentSystemId)) ? null : this.selection(snap);
+    bar.classList.toggle('hidden', !sel);
+    bar.classList.toggle('is-docked', sel?.kind === 'docked');
+    if (!sel) return;
+    if (sel.id !== this.tapMoreFor) this.tapMore = false;
+    this.tapMoreFor = sel.id;
 
-    const setFabOffset = (up: boolean) => {
-      // The bar grows with what it shows, and sits 54 px up.
-      const clear = Math.max(164, 54 + bar.offsetHeight + 10);
-      // The system view already follows the ship.
-      const onMap = this.mode === 'archipelago';
-      recenterBtn?.classList.toggle('hidden', !onMap);
-      const combatBtn = document.getElementById('btn-combat');
-      if (combatBtn) combatBtn.style.bottom = up && window.innerWidth <= 900 ? `${clear}px` : '';
-      if (recenterBtn) recenterBtn.style.bottom = `${up ? clear : 54}px`;
-      if (pingFab) pingFab.style.bottom = `${(up ? clear : 54) + (onMap ? 46 : 0)}px`;
-    };
-
-    if (hideAll) {
-      bar.classList.add('hidden');
-      setFabOffset(false);
-      return;
+    let extra = '';
+    if (star) {
+      extra = (snap.readings ?? [])
+        .filter((r) => r.systemId === star.id)
+        .map((r) => `<div class="vw-tap-note" data-testid="deep-reading" style="color:${readingColor(r)}">${escapeHtml(readingText(r))}${r.resourceId ? '' : '. Fly there to see what it is.'}</div>`)
+        .join('');
+      if (this.route.legs) extra += this.fuelChoiceHtml(snap, this.route.legs);
     }
-
-    if (this.mode === 'archipelago') {
-      const star = starById(snap.knownStars, this.selectedStarId);
-      if (!star || star.id === snap.currentSystemId) {
-        bar.classList.add('hidden');
-        setFabOffset(false);
-        return;
-      }
-      const assess = assessJumpFromSnapshot(snap, star.id);
-      const insWarn = assess.canJump ? getInsuranceWarning(snap, star) : null;
-      const confirming = Boolean(insWarn) && this.confirmJumpStarId === star.id;
-      const route = this.routeTo(snap);
-      const hazard = hazardWarning(snap, star);
-      const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
-      const key = `tap-map:${hazard}:${readingsKey(snap)}:${this.route.key}:${this.bookmarks.has(star.id)}:${insWarn?.message ?? ''}:${confirming}:${star.id}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.isRelayLinked}:${Math.floor(p.fuel)}:${snap.timeScale}`;
-      bar.classList.remove('hidden');
-      setFabOffset(true);
-      if (!force && key === this.lastTapBarKey) return;
-      this.lastTapBarKey = key;
-
-      const etaStr = formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
-      const next = route?.[0];
-      const relayTag = assess.isRelayLinked ? ' [RELAY]' : '';
-      const subText = assess.canJump
-        ? `${assess.distanceLY.toFixed(1)} LY · ${assess.fuelCost}F · ETA ${etaStr}${assess.tollCredits > 0 ? ` · TOLL ${assess.tollCredits.toLocaleString()} cr` : ''}${assess.hullCost > 0 ? ` · ${assess.hullCost} HULL` : ''}${assess.hasReturnFuel ? '' : ' · 1-WAY!'}`
-        : route
-          ? this.pickingPath
-            ? 'Pick relays on the map to pass on the way'
-            : this.route.road
-              ? this.roadSummary(this.route.road, snap.timeScale)
-              : `Route: ${this.routeSummary(route, snap.timeScale)}`
-          : `${assess.distanceLY.toFixed(1)} LY · ${assess.reason ?? 'Unavailable'}`;
-
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div>
-            <div class="vw-tap-bar-title">${escapeHtml(star.name)}${relayTag} <span class="vw-mono-dim">${escapeHtml(star.clusterName)}</span></div>
-            <div class="vw-tap-bar-sub ${assess.canJump ? (assess.hasReturnFuel ? 'text-teal' : 'text-amber') : route ? 'text-amber' : 'text-danger'}">${escapeHtml(subText)}</div>
-            ${deep.map((r) => `<div class="vw-tap-bar-sub" data-testid="deep-reading" style="color:${readingColor(r)}">${escapeHtml(readingText(r))}${r.resourceId ? '' : '. Fly there to see what it is.'}</div>`).join('')}
-            ${hazard ? `<div class="vw-tap-bar-sub" data-testid="hazard-warning"><span class="text-danger">${escapeHtml(hazard)}</span></div>` : ''}
-            ${insWarn ? `<div class="vw-tap-bar-sub"><span class="text-danger">${escapeHtml(insWarn.message)}</span></div>` : ''}
-          </div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        ${route ? this.fuelChoiceHtml(snap, route) : ''}
-        <div class="vw-tap-actions">
-          ${
-            next
-              ? this.routeButtons(snap, route!, 'tap')
-              : `<button id="tap-jump" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" type="button" ${assess.canJump ? '' : 'disabled'}>${confirming ? 'Jump Uninsured!' : `Jump (${etaStr})`}</button>`
-          }
-          <button id="tap-mark" class="vw-btn vw-btn-ghost" type="button" aria-pressed="${this.bookmarks.has(star.id)}">${this.bookmarks.has(star.id) ? 'Unmark' : 'Bookmark'}</button>
-          ${route ? '' : '<button id="tap-ping" class="vw-btn vw-btn-ghost" type="button">Ping</button>'}
-        </div>
-      `;
-      bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
-        this.selectedStarId = null;
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      bar.querySelector('#tap-mark')?.addEventListener('click', () => this.toggleBookmark(star.id));
-      if (route) this.bindRouteButtons(bar, star.id, route, 'tap');
-      bar.querySelector('#tap-jump')?.addEventListener('click', () => {
-        if (this.requestJump(star.id)) this.setMode('system');
-      });
-      bar.querySelector('#tap-ping')?.addEventListener('click', () => {
-        this.dispatch({ type: 'SCAN_DEEP_SPACE' });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      return;
-    }
-
-    const sys = snap.activeSystem;
-    const tid = p.selectedTargetId;
-    const ast = sys.asteroids.find((a) => a.id === tid);
-    const st = sys.stations.find((x) => x.id === tid);
-    const modSt = this.findAnyStructure(snap, tid);
-    const pl = sys.planets.find((x) => x.id === tid);
-    const dr = sys.drones.find((x) => x.id === tid);
-    const der = sys.derelicts.find((x) => x.id === tid);
-    const wr = sys.wrecks.find((x) => x.id === tid);
-    const fl = snap.fleetShips.find(
-      (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
-    );
-    const vessel = vesselSpots(sys).find((x) => x.id === tid);
-    const host = captainOf(snap, tid);
-
-    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl && !vessel && !host) {
-      bar.classList.add('hidden');
-      setFabOffset(false);
-      return;
-    }
-
-    bar.classList.remove('hidden');
-    setFabOffset(true);
-
-    const pos = pl
-      ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel ?? host);
-    const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
-    const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
-    if (!force && key === this.lastTapBarKey) return;
-    this.lastTapBarKey = key;
-
-    if (ast) {
-      const res = RESOURCES[ast.resourceId];
-      const heavy = isHeavy(p.hullId); // too big to mine
-      const etaTxt = heavy ? 'This ship is too big to mine' : !astEst || astEst.unitsToFillCargo <= 0 ? 'Hold Full' : `Full ${formatEta(astEst.secondsToFull / snap.timeScale)}`;
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title" style="color:${res.color}">${icon(ast.resourceId)} ${escapeHtml(res.name)} <span class="vw-mono-dim">· ${ast.amount} left</span></div><div class="vw-tap-bar-sub">${dist} u · ${escapeHtml(etaTxt)}</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions">
-          ${heavy ? '' : '<button id="tap-mine" class="vw-btn vw-btn-amber" type="button">Mine Vein</button>'}
-          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
-        </div>
-      `;
-      bar.querySelector('#tap-mine')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.dispatch({ type: 'MINE', targetId: ast.id });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-    } else if (st) {
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(st.name)}</div><div class="vw-tap-bar-sub">${dist} u · Core Exchange</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions"><button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button></div>
-      `;
-      bar.querySelector('#tap-dock')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        if (p.dockedStationId === st.id) {
-          this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.transport.getSnapshot(), true);
-        } else this.dispatch({ type: 'DOCK', targetId: st.id });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-    } else if (modSt) {
-      const isOwned = snap.structures.some((x) => x.id === modSt.id);
-      const vaultUsed = getStorageUsed(modSt.storage);
-      const refund = computeStructureSalvageRefund(modSt.grid);
-      const confirming = this.confirmRecycleStructId === modSt.id;
-      const owner = 'ownerId' in modSt ? (modSt as SharedModularStructure) : null;
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(modSt.name)}</div><div class="vw-tap-bar-sub">${dist} u · ${modSt.hasJumpRelay ? 'RELAY ' : ''}${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD' : ''}</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions">
-          <button id="tap-dock" class="vw-btn vw-btn-accent" type="button">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
-          ${isOwned ? '<button id="tap-edit-grid" class="vw-btn vw-btn-amber" type="button">Edit 5×5</button>' : ''}
-          ${
-            isOwned
-              ? vaultUsed > 0
-                ? `<button id="tap-recycle-struct" class="vw-btn vw-btn-ghost" type="button" disabled title="Empty station cargo vault before recycling">Vault (${vaultUsed} m³)</button>`
-                : `<button id="tap-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}" type="button">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
-              : ''
-          }
-          ${owner ? nameMenuButton(snap.multiplayer, 'station', owner.id, owner.ownerId, this.mpState.nameMenuId) : ''}
-        </div>
-        ${owner ? nameMenuActions(snap.multiplayer, 'station', owner.id, owner.ownerId, owner.ownerCallsign, this.mpState.nameMenuId) : ''}
-      `;
-      this.bindNames(bar);
-      bar.querySelector('#tap-dock')?.addEventListener('click', () => {
-        if (p.dockedStationId === modSt.id) {
-          this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.transport.getSnapshot(), true);
-        } else this.dispatch({ type: 'DOCK', targetId: modSt.id });
-      });
-      bar.querySelector('#tap-edit-grid')?.addEventListener('click', () => {
-        this.empireState.editingStructureId = modSt.id;
-        this.empireState.draftGrid = { ...modSt.grid };
-        this.empireState.draftName = modSt.name;
-        this.openEmpireModal('build');
-      });
-      bar.querySelector('#tap-recycle-struct')?.addEventListener('click', () => {
-        if (this.confirmRecycleStructId !== modSt.id) {
-          this.confirmRecycleStructId = modSt.id;
-          this.renderHud(this.transport.getSnapshot(), true);
-          return;
-        }
-        this.confirmRecycleStructId = null;
-        this.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: modSt.id });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-    } else if (pl) {
-      const deployCost = getOutpostDeployCost(sys.star.security);
-      const canDeploy = !outpostOnPl && snap.unlockedResearch.includes('outpost_automation') && p.credits >= deployCost;
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title">${escapeHtml(pl.name)}</div><div class="vw-tap-bar-sub">${escapeHtml(snap.planetInfo?.[pl.id]?.world ?? pl.classification)} · ${RESOURCES[pl.primaryResource].shortName}/${RESOURCES[pl.secondaryResource].shortName} · ${outpostOnPl ? outpostOnPl.tier.toUpperCase() : 'Unclaimed'}</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions">
-          ${
-            outpostOnPl
-              ? '<button id="tap-manage-pl" class="vw-btn vw-btn-accent" type="button">Manage</button><button id="tap-collect-pl" class="vw-btn vw-btn-amber" type="button">Collect</button>'
-              : `<button id="tap-deploy-pl" class="vw-btn vw-btn-amber" type="button" ${canDeploy ? '' : 'disabled'}>Deploy (${deployCost} cr)</button>`
-          }
-          <button id="tap-explore-pl" class="vw-btn vw-btn-accent" type="button">Explore</button>
-          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
-        </div>
-      `;
-      bar.querySelector('#tap-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
-      bar.querySelector('#tap-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
-      bar.querySelector('#tap-collect-pl')?.addEventListener('click', () => {
-        if (outpostOnPl) this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: outpostOnPl.id });
-      });
-      bar.querySelector('#tap-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch(orbitPlanet(this.transport.getSnapshot(), pl.id)));
-    } else if (dr) {
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-danger">${escapeHtml(dr.name)}</div><div class="vw-tap-bar-sub">SHD ${Math.ceil(dr.shield)} · HP ${Math.ceil(dr.hull)} · ${dist} u</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions">
-          <button id="tap-attack" class="vw-btn vw-btn-danger" type="button">Engage</button>
-          <button id="tap-orbit" class="vw-btn vw-btn-ghost" type="button">Orbit</button>
-        </div>
-      `;
-      bar.querySelector('#tap-attack')?.addEventListener('click', () => this.engage(dr.id));
-      bar.querySelector('#tap-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
-    } else if (der) {
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-amber">${escapeHtml(der.name)}</div><div class="vw-tap-bar-sub">${der.salvaged ? 'Cleared' : 'Precursor Relics'} · ${dist} u</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
-      `;
-      bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
-    } else if (vessel || host) {
-      const { title, sub, act } = vessel ? this.vesselText(snap, vessel) : this.hostText(snap, host!);
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(title)}</div><div class="vw-tap-bar-sub">${escapeHtml(sub)} · ${dist} u</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        ${act ? `<div class="vw-tap-actions"><button id="tap-vessel" class="vw-btn vw-btn-accent" type="button">${act.label}</button></div>` : ''}
-      `;
-      bar.querySelector('#tap-vessel')?.addEventListener('click', () => {
-        this.cameraFollow = true;
-        this.dispatch(act!.cmd);
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-    } else if (wr) {
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title text-amber">${escapeHtml(wr.name)}</div><div class="vw-tap-bar-sub">Salvage Wreck · ${dist} u</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button">Recover Cargo</button></div>
-      `;
-      bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
-    } else if (fl) {
-      const colCls = fl.role === 'escort' ? 'text-teal' : fl.role === 'hauler' ? 'text-amber' : 'text-success';
-      bar.innerHTML = `
-        <div class="vw-tap-bar-top">
-          <div><div class="vw-tap-bar-title ${colCls}">${escapeHtml(fl.name)}</div><div class="vw-tap-bar-sub">AI ${fl.role.toUpperCase()} · ${fleetStateLabel(fl)} · ${Math.round(fl.cycleProgress * 100)}% · ${dist} u</div></div>
-          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-        <div class="vw-tap-actions">
-          <button id="tap-focus-fl" class="vw-btn vw-btn-accent" type="button">Focus Camera</button>
-          <button id="tap-manage-fl" class="vw-btn vw-btn-ghost" type="button">Manage Fleet</button>
-        </div>
-      `;
-      bar.querySelector('#tap-focus-fl')?.addEventListener('click', () => {
-        this.cameraFollow = false;
-        this.cam.sysX = fl.x;
-        this.cam.sysY = fl.y;
-      });
-      bar.querySelector('#tap-manage-fl')?.addEventListener('click', () => this.openEmpireModal('fleet'));
-    }
-
-    bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
-      this.dispatch({ type: 'SELECT_TARGET', targetId: null });
+    const html = tapBarHtml(sel, { more: this.tapMore, extra, ...this.nameMenus(snap, sel) });
+    if (!force && (html === this.lastTapBarKey || bar.querySelector(':active'))) return;
+    this.lastTapBarKey = html;
+    bar.innerHTML = html;
+    this.bindSelection(bar, sel);
+    this.bindNames(bar);
+    this.bindFuelChoice(bar);
+    bar.querySelector('#tap-more')?.addEventListener('click', () => {
+      this.tapMore = !this.tapMore;
       this.renderHud(this.transport.getSnapshot(), true);
     });
+    bar.querySelector('#tap-dismiss')?.addEventListener('click', () => {
+      if (onMap) this.selectedStarId = null;
+      else this.dispatch({ type: 'SELECT_TARGET', targetId: null });
+      this.renderHud(this.transport.getSnapshot(), true);
+    });
+  }
+
+  /** The button that reports or hides the name of another pilot's station, and what it opens. */
+  private nameMenus(snap: SimStateSnapshot, sel: Selection): { menu: string; menuActions: string } {
+    const o = sel.owner;
+    if (!o) return { menu: '', menuActions: '' };
+    return {
+      menu: nameMenuButton(snap.multiplayer, 'station', sel.id, o.id, this.mpState.nameMenuId),
+      menuActions: nameMenuActions(snap.multiplayer, 'station', sel.id, o.id, o.callsign, this.mpState.nameMenuId),
+    };
   }
 
   private renderMobileSheet(snap: SimStateSnapshot, force: boolean): void {
@@ -2931,99 +2716,18 @@ export class VoidwrightApp {
         return;
       }
 
-      const sys = snap.activeSystem;
-      const localStructs = snap.multiplayer?.sharedStructures?.length
-        ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
-        : snap.structures.filter((s) => s.systemId === sys.star.id);
-      const localFleet = snap.fleetShips.filter(
-        (sh) => getAutomatedShipVisibleSystemId(sh) === sys.star.id && (sh.x !== 0 || sh.y !== 0),
-      );
-      const key = `sh-sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${localFleet.map((f) => f.id).join(',')}`;
-      if (!force && key === this.lastSheetKey) return;
-      this.lastSheetKey = key;
-
       this.setText('sheet-title', 'Nearby');
-      this.setText('sheet-subtitle', p.jumpTransit ? 'Nothing to see while you jump' : sys.star.name);
+      this.setText('sheet-subtitle', p.jumpTransit ? 'Nothing to see while you jump' : snap.activeSystem.star.name);
       if (p.jumpTransit) {
-        body.innerHTML = `<p class="vw-muted-note">You are between the stars, on the way to ${escapeHtml(p.jumpTransit.targetSystemName)}.</p>`;
+        body.innerHTML = `<p class="vw-muted-note">You will see what is there when you arrive in ${escapeHtml(p.jumpTransit.targetSystemName)}.</p>`;
         return;
       }
-
-      const items: Array<{ id: string; name: string; sub: string; color: string; icon?: string; actLabel: string; actType: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus'; btnClass: string }> = [];
-      for (const st of sys.stations) {
-        items.push({ id: st.id, name: st.name, sub: `${Math.round(Math.hypot(st.x - p.x, st.y - p.y))} u · Core Hub`, color: '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
-      }
-      for (const ms of localStructs) {
-        items.push({ id: ms.id, name: ms.name, sub: `${Math.round(Math.hypot(ms.x - p.x, ms.y - p.y))} u · ${ms.hasJumpRelay ? 'Relay Station' : 'Modular Station'}`, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', actLabel: 'Dock', actType: 'dock', btnClass: 'vw-btn-accent' });
-      }
-      for (const sh of localFleet) {
-        const col = sh.role === 'escort' ? '#4cc9c0' : sh.role === 'hauler' ? '#e5a445' : '#5bbd86';
-        items.push({ id: sh.id, name: sh.name, sub: `${Math.round(Math.hypot(sh.x - p.x, sh.y - p.y))} u · AI ${sh.role.toUpperCase()} (${sh.state.toUpperCase()})`, color: col, actLabel: 'Focus', actType: 'focus', btnClass: 'vw-btn-ghost' });
-      }
-      for (const pl of sys.planets) {
-        const op = snap.outposts.find((o) => o.planetId === pl.id);
-        items.push({ id: pl.id, name: pl.name, sub: `${snap.planetInfo?.[pl.id]?.world ?? pl.classification} · ${op ? op.tier.toUpperCase() : RESOURCES[pl.primaryResource].shortName}`, color: op ? '#5bbd86' : pl.color, actLabel: 'Orbit', actType: 'orbit', btnClass: 'vw-btn-ghost' });
-      }
-      for (const dr of sys.drones) {
-        items.push({ id: dr.id, name: dr.name, sub: `${Math.round(Math.hypot(dr.x - p.x, dr.y - p.y))} u · HP ${Math.ceil(dr.hull)}`, color: '#e05a4f', actLabel: 'Engage', actType: 'attack', btnClass: 'vw-btn-danger' });
-      }
-      for (const der of sys.derelicts) {
-        items.push({ id: der.id, name: der.name, sub: `${Math.round(Math.hypot(der.x - p.x, der.y - p.y))} u · ${der.salvaged ? 'Cleared' : 'Relics'}`, color: der.salvaged ? '#64768c' : '#f2cc8f', actLabel: 'Salvage', actType: 'salvage', btnClass: 'vw-btn-amber' });
-      }
-      for (const wr of sys.wrecks) {
-        items.push({ id: wr.id, name: wr.name, sub: `${Math.round(Math.hypot(wr.x - p.x, wr.y - p.y))} u · Wreck`, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', actLabel: 'Salvage', actType: 'salvage', btnClass: 'vw-btn-amber' });
-      }
-      for (const ast of sys.asteroids) {
-        const res = RESOURCES[ast.resourceId];
-        // Very rare ore comes first, as nobody flies there for anything else.
-        items[res.hidden ? 'unshift' : 'push']({ id: ast.id, name: `${res.name} (${ast.amount})`, sub: `${Math.round(Math.hypot(ast.x - p.x, ast.y - p.y))} u`, color: res.color, icon: ast.resourceId, actLabel: 'Mine', actType: 'mine', btnClass: 'vw-btn-amber' });
-      }
-
-      body.innerHTML = items
-        .map(
-          (it) => `
-          <div class="vw-sheet-row ${p.selectedTargetId === it.id ? 'selected' : ''}">
-            <button class="vw-sheet-row-main" data-sh-sel="${escapeHtml(it.id)}" type="button">
-              ${it.icon ? icon(it.icon) : `<span class="vw-dot" style="background:${it.color}"></span>`}
-              <span><strong>${escapeHtml(it.name)}</strong><span class="vw-sheet-row-sub">${escapeHtml(it.sub)}</span></span>
-            </button>
-            <button class="vw-btn vw-btn-xs ${it.btnClass}" data-sh-act="${it.actType}" data-sh-id="${escapeHtml(it.id)}" type="button">${it.actLabel}</button>
-          </div>`,
-        )
-        .join('');
-      body.querySelectorAll<HTMLButtonElement>('[data-sh-sel]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          this.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.shSel! });
-          this.closeMobileSheet();
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
-      body.querySelectorAll<HTMLButtonElement>('[data-sh-act]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.shId!;
-          const act = btn.dataset.shAct!;
-          if (act === 'focus') {
-            const targetFl = localFleet.find((f) => f.id === id);
-            if (targetFl) {
-              this.cameraFollow = false;
-              this.cam.sysX = targetFl.x;
-              this.cam.sysY = targetFl.y;
-              this.dispatch({ type: 'SELECT_TARGET', targetId: id });
-              this.closeMobileSheet();
-              this.renderHud(this.transport.getSnapshot(), true);
-            }
-            return;
-          }
-          this.cameraFollow = true;
-          if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
-          else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
-          else if (act === 'attack') this.engage(id);
-          else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-          else if (act === 'orbit') this.dispatch(orbitPlanet(this.transport.getSnapshot(), id));
-          this.closeMobileSheet();
-          this.renderHud(this.transport.getSnapshot(), true);
-        }),
-      );
+      const key = `sh-sys:${nearbyKey(snap)}:${[...this.nearbyOpen]}`;
+      if (!force && (key === this.lastSheetKey || body.querySelector(':active'))) return;
+      if (this.lastSheetKey === '') this.nearbyFrom = { x: p.x, y: p.y };
+      this.lastSheetKey = key;
+      body.innerHTML = nearbyHtml(nearby(snap, this.nearbyFrom), this.nearbyOpen, p.selectedTargetId);
+      this.bindNearby(body, () => this.closeMobileSheet());
       return;
     }
 
@@ -3062,110 +2766,25 @@ export class VoidwrightApp {
     });
   }
 
+  /** The panel on a computer for what is selected, with all there is to know about it. */
   private renderInspector(snap: SimStateSnapshot, force: boolean): void {
     const body = document.getElementById('inspector-target-body');
-    if (!body) return;
-
+    if (!body || window.innerWidth <= 900) return;
+    const tr = snap.player.jumpTransit;
+    let heading = 'Selected';
+    let sub = '';
+    let html: string;
+    let sel: Selection | null = null;
     if (this.mode === 'archipelago') {
       const star = starById(snap.knownStars, this.selectedStarId) ?? snap.activeSystem.star;
-      const assess = assessJumpFromSnapshot(snap, star.id);
-      const insWarn = assess.canJump ? getInsuranceWarning(snap, star) : null;
-      const confirming = Boolean(insWarn) && this.confirmJumpStarId === star.id;
-      const disc = snap.multiplayer?.discoveries?.[star.id];
-      const transit = snap.player.jumpTransit;
-      const route = this.routeTo(snap);
-      const ahead = roadAhead(snap);
-      const next = route?.[0];
-      const unreached = !route && assess.distanceLY > snap.stats.jumpRangeLY && !assess.isRelayLinked && snap.chartedSystemIds.has(star.id);
-      const canStart = next ? assessJumpFromSnapshot(snap, next.to.id) : null;
-      const marked = this.bookmarks.has(star.id);
-      const trait = star.trait ? TRAIT_INFO[star.trait] : null;
-      const note = landmarkNote(snap, star.id);
-      const monuments = monumentsBySystem(snap).get(star.id)?.map((m) => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`).join(', ');
-      const nebula = landmarksIn(snap).clouded.get(star.id);
-      const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
-      const hazard = hazardWarning(snap, star);
-      const key = `map:${star.id}:${hazard}:${readingsKey(snap)}:${note?.label}:${monuments}:${assess.hullCost}:${this.route.key}:${marked}:${canStart?.reason ?? ''}:${insWarn?.message ?? ''}:${confirming}:${snap.currentSystemId}:${assess.canJump}:${assess.reason ?? ''}:${assess.tollCredits}:${assess.tollOwners.join()}:${assess.isRelayLinked}:${Math.floor(snap.player.fuel)}:${disc?.firstChartedBy ?? ''}:${transit ? `${transit.targetSystemId}${transit.stops?.length ?? 0}:${Math.ceil(transit.duration - transit.elapsed)}` : 0}`;
-      if (!force && key === this.lastInspectorKey) return;
-      this.lastInspectorKey = key;
-
-      this.setText('inspector-heading', 'Star system');
-      this.setText('inspector-sub', star.clusterName.toUpperCase());
-      const etaStr = star.id === snap.currentSystemId ? '—' : formatEta(assess.transitDurationSec / Math.max(0.5, snap.timeScale));
-
-      body.innerHTML = `
-        <div class="vw-target-title">${escapeHtml(star.name)}${assess.isRelayLinked ? ' <span class="vw-badge badge-safe">RELAY</span>' : ''}</div>
-        ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
-        ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
-        ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
-        ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
-        ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: pings reach half as far, and pilots are harder to find.</div>` : ''}
-        ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">From the Core</div>${star.distanceLY.toFixed(1)} LY</div>
-          <div data-testid="planet-count"><div class="vw-kv-label">Planets</div>${snap.chartedSystemIds.has(star.id) ? planetCount(star) : 'Not charted'}</div>
-          <div><div class="vw-kv-label">Jump</div>${assess.distanceLY.toFixed(1)} LY</div>
-          <div><div class="vw-kv-label">Hazard</div><span class="${hazard ? 'text-danger' : 'text-success'}">H${star.hazardLevel} ${escapeHtml(star.hazardType.replace('_', ' '))}</span></div>
-          <div><div class="vw-kv-label">Fuel cost</div>${star.id === snap.currentSystemId ? '—' : `${assess.fuelCost} units`}</div>
-          <div><div class="vw-kv-label">Travel time</div><span class="text-teal">${etaStr}</span></div>
-          <div><div class="vw-kv-label">Crossing</div>${assess.hullCost > 0 ? 'Black Hole' : assess.isRelayLinked ? 'Relay Link' : assess.isGulfCrossing ? 'Void Gulf' : 'Local Link'}</div>
-          ${assess.hullCost > 0 ? `<div data-testid="hull-cost"><div class="vw-kv-label">Hull cost</div><span class="text-amber">${assess.hullCost} hull</span></div>` : ''}
-          ${assess.tollCredits > 0 ? `<div data-testid="relay-toll"><div class="vw-kv-label">Relay toll</div><span class="text-amber">${assess.tollCredits.toLocaleString()} cr</span> to ${escapeHtml(assess.tollOwners.join(', '))}</div>` : ''}
-        </div>
-        ${
-          transit
-            ? `<p class="vw-muted-note text-teal">Lightspeed transit active → ${escapeHtml(transit.targetSystemName)} (ETA ${formatEta((transit.duration - transit.elapsed) / Math.max(0.5, snap.timeScale))}).${ahead ? ` Then on to ${escapeHtml(ahead.stars[ahead.stars.length - 1].name)}, in ${formatEta(ahead.seconds / Math.max(0.5, snap.timeScale))}.` : ''}</p>`
-            : star.id === snap.currentSystemId
-              ? `<p class="vw-muted-note">Current system. Run Ping [P] to chart stars within ${scanRangeHere(snap).toFixed(0)} LY.</p>`
-              : route
-                ? (assess.hullCost > 0 ? `<p class="vw-muted-note text-amber">Black hole: ${escapeHtml(assess.reason ?? '')}.</p>` : '') + this.routeHtml(snap, route) + this.fuelChoiceHtml(snap, route) + (canStart?.canJump || this.route.road ? '' : `<p class="vw-muted-note text-danger">${escapeHtml(canStart?.reason ?? '')}</p>`)
-              : !assess.canJump
-                ? `<p class="vw-muted-note text-danger">${escapeHtml(assess.reason ?? 'Unavailable')}${unreached ? '. No route leads there yet: chart more systems on the way.' : ''}</p>`
-                : assess.hullCost > 0
-                  ? `<p class="vw-muted-note text-amber">The black hole flings you there. There is no way back but your own drive.</p>`
-                : !assess.hasReturnFuel
-                  ? `<p class="vw-muted-note text-amber">One-way fuel warning: bring Deuterium Ice for return trip.</p>`
-                  : `<p class="vw-muted-note text-success">Route clear with round-trip fuel reserve.</p>`
-        }
-        ${hazard ? `<p class="vw-muted-note text-danger" data-testid="hazard-warning">${escapeHtml(hazard)}</p>` : ''}
-        ${insWarn ? `<p class="vw-muted-note" data-testid="insurance-warning"><span class="text-danger">${escapeHtml(insWarn.message)}</span></p>` : ''}
-        <div class="vw-action-row">
-          ${
-            transit
-              ? `<button id="act-enter-sys" class="vw-btn vw-btn-accent">View Lightspeed Tunnel</button>${ahead ? '<button id="act-stop-road" class="vw-btn vw-btn-ghost">Stop at next relay</button>' : ''}`
-              : next
-                ? this.routeButtons(snap, route!, 'act')
-              : star.id !== snap.currentSystemId
-                ? `<button id="act-jump-star" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-accent'}" ${assess.canJump ? '' : 'disabled'}>${confirming ? 'Jump Uninsured!' : `Jump (${etaStr})`}</button>`
-                : `<button id="act-enter-sys" class="vw-btn vw-btn-accent">Return to System View</button>`
-          }
-          <button id="act-map-ping" class="vw-btn vw-btn-ghost" ${transit ? 'disabled' : ''}>Ping [P]</button>
-          <button id="act-mark" class="vw-btn vw-btn-ghost" aria-pressed="${marked}">${marked ? 'Remove bookmark' : 'Bookmark'}</button>
-        </div>
-      `;
-      body.querySelector('#act-mark')?.addEventListener('click', () => this.toggleBookmark(star.id));
-      if (route) this.bindRouteButtons(body, star.id, route, 'act');
-      body.querySelector('#act-stop-road')?.addEventListener('click', () => this.stopRoad());
-      body.querySelector('#act-jump-star')?.addEventListener('click', () => {
-        if (this.requestJump(star.id)) this.setMode('system');
-      });
-      body.querySelector('#act-enter-sys')?.addEventListener('click', () => this.setMode('system'));
-      body.querySelector('#act-map-ping')?.addEventListener('click', () => {
-        this.dispatch({ type: 'SCAN_DEEP_SPACE' });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-      return;
-    }
-
-    if (snap.player.jumpTransit) {
-      const tr = snap.player.jumpTransit;
+      sel = this.mapSelection(snap);
+      heading = 'Star system';
+      html = inspectorHtml(sel, { above: this.starNotes(snap, star), below: this.travelNotes(snap, star, sel) });
+    } else if (tr) {
       const etaSec = Math.max(0, (tr.duration - tr.elapsed) / Math.max(0.5, snap.timeScale));
-      const key = `transit:${tr.targetSystemId}:${Math.ceil(etaSec)}`;
-      if (!force && key === this.lastInspectorKey) return;
-      this.lastInspectorKey = key;
-      this.setText('inspector-heading', 'On the way');
-      this.setText('inspector-sub', tr.isRelayJump ? 'By relay' : tr.isGulfCrossing ? 'Across a void gulf' : 'Jump');
-      body.innerHTML = `
+      heading = 'On the way';
+      sub = tr.isRelayJump ? 'By relay' : tr.isGulfCrossing ? 'Across a void gulf' : 'Jump';
+      html = `
         <div class="vw-target-title">${escapeHtml(tr.fromSystemName)} → ${escapeHtml(tr.targetSystemName)}</div>
         <div class="vw-kv-grid">
           <div><div class="vw-kv-label">Arrives in</div><span class="text-teal">${formatEta(etaSec)}</span></div>
@@ -3173,258 +2792,58 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">Destination</div>${escapeHtml(tr.targetClusterName)}</div>
           <div><div class="vw-kv-label">Progress</div>${Math.min(100, Math.round((tr.elapsed / tr.duration) * 100))}%</div>
         </div>
-        <p class="vw-muted-note">Flight controls locked during lightspeed transit. Tech, Outpost upgrades, Map &amp; Fuel Synth remain available.</p>
-      `;
-      return;
-    }
-
-    this.setText('inspector-heading', 'Selected');
-    const tid = snap.player.selectedTargetId;
-    const sys = snap.activeSystem;
-    const p = snap.player;
-
-    const ast = sys.asteroids.find((a) => a.id === tid);
-    const st = sys.stations.find((x) => x.id === tid);
-    const modSt = this.findAnyStructure(snap, tid);
-    const pl = sys.planets.find((x) => x.id === tid);
-    const dr = sys.drones.find((x) => x.id === tid);
-    const der = sys.derelicts.find((x) => x.id === tid);
-    const wr = sys.wrecks.find((x) => x.id === tid);
-    const fl = snap.fleetShips.find(
-      (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
-    );
-    const vessel = vesselSpots(sys).find((x) => x.id === tid);
-    const host = captainOf(snap, tid);
-
-    const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const pos = pl
-      ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel ?? host);
-    const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
-    const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
-    if (!force && key === this.lastInspectorKey) return;
-    this.lastInspectorKey = key;
-
-    if (ast) {
-      const res = RESOURCES[ast.resourceId];
-      const dist = Math.hypot(ast.x - p.x, ast.y - p.y);
-      const heavy = isHeavy(p.hullId);
-      const fillLabel = heavy ? 'Too big to mine' : !astEst || astEst.unitsToFillCargo <= 0 ? 'Cargo Full' : formatEta(astEst.secondsToFull / snap.timeScale);
-      const depleteLabel = astEst && !heavy ? formatEta(astEst.secondsToDeplete / snap.timeScale) : '—';
-      this.setText('inspector-sub', 'Asteroid');
-      body.innerHTML = `
-        <div class="vw-target-title">${escapeHtml(ast.name)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Mineral</div><span class="vw-with-ico" style="color:${res.color}">${icon(ast.resourceId)}${escapeHtml(res.name)}</span></div>
-          <div><div class="vw-kv-label">Remaining</div>${ast.amount} / ${ast.maxAmount}</div>
-          <div><div class="vw-kv-label">Sells for</div>${snap.activeMarketPrices[ast.resourceId]?.sellPrice ?? res.basePrice} cr / u</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">Hold full in</div><span class="text-teal">${fillLabel}</span></div>
-          <div><div class="vw-kv-label">Runs out in</div><span class="${astEst?.depletesBeforeFull ? 'text-amber' : ''}">${depleteLabel}</span></div>
-        </div>
-        <div class="vw-action-row">
-          ${heavy ? '' : '<button id="act-mine" class="vw-btn vw-btn-amber">Mine Vein</button>'}
-          <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
-        </div>
-      `;
-      body.querySelector('#act-mine')?.addEventListener('click', () => this.dispatch({ type: 'MINE', targetId: ast.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: ast.id, radius: Math.round(ast.radius + 36) }));
-    } else if (st) {
-      const dist = Math.hypot(st.x - p.x, st.y - p.y);
-      this.setText('inspector-sub', 'Station');
-      body.innerHTML = `
-        <div class="vw-target-title">${escapeHtml(st.name)}</div>
-        <p class="vw-muted-note">${escapeHtml(st.role)}</p>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">Dock ring</div>${st.dockRadius} u</div>
-        </div>
-        <div class="vw-action-row">
-          <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === st.id ? 'Open Station' : 'Dock at Station'}</button>
-        </div>
-      `;
-      body.querySelector('#act-dock')?.addEventListener('click', () => {
-        if (p.dockedStationId === st.id) {
-          this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.transport.getSnapshot(), true);
-        } else this.dispatch({ type: 'DOCK', targetId: st.id });
-      });
-    } else if (modSt) {
-      const isOwned = snap.structures.some((x) => x.id === modSt.id);
-      const vaultUsed = getStorageUsed(modSt.storage);
-      const refund = computeStructureSalvageRefund(modSt.grid);
-      const confirming = this.confirmRecycleStructId === modSt.id;
-      const dist = Math.hypot(modSt.x - p.x, modSt.y - p.y);
-      const sharedInfo = 'ownerCallsign' in modSt ? (modSt as SharedModularStructure) : null;
-      this.setText('inspector-sub', modSt.hasJumpRelay ? 'Relay station' : 'Station');
-      body.innerHTML = `
-        <div class="vw-target-title text-teal">${escapeHtml(modSt.name)}</div>
-        ${sharedInfo ? `<div class="vw-mono-dim">Owner: ${escapeHtml(sharedInfo.ownerCallsign)} · ${escapeHtml(sharedInfo.accessMode)}${sharedInfo.tollCredits > 0 ? ` · Toll ${sharedInfo.tollCredits} cr` : ''}</div>` : ''}
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Shield</div>${Math.round(modSt.shield)} / ${Math.round(modSt.maxShield)}</div>
-          <div><div class="vw-kv-label">Dock ring</div>${STRUCTURE_DOCK_RADIUS} u</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-          <div><div class="vw-kv-label">Services</div>${modSt.hasMarket ? 'MKT ' : ''}${modSt.hasShipyard ? 'SYD ' : ''}${modSt.hasJumpRelay ? 'RLY' : 'HUB'}</div>
-        </div>
-        <div class="vw-action-row">
-          <button id="act-dock" class="vw-btn vw-btn-accent">${p.dockedStationId === modSt.id ? 'Open Station' : 'Dock'}</button>
-          ${isOwned ? '<button id="act-edit-grid" class="vw-btn vw-btn-amber">Edit 5×5 Grid</button>' : ''}
-          ${
-            isOwned
-              ? vaultUsed > 0
-                ? `<button id="act-recycle-struct" class="vw-btn vw-btn-ghost" disabled title="Empty station cargo vault before recycling">Vault (${vaultUsed} m³)</button>`
-                : `<button id="act-recycle-struct" class="vw-btn ${confirming ? 'vw-btn-danger' : 'vw-btn-ghost'}">${confirming ? 'Confirm Recycle!' : `Recycle (+${refund.credits.toLocaleString()} cr)`}</button>`
-              : ''
-          }
-          ${sharedInfo ? nameMenuButton(snap.multiplayer, 'station', modSt.id, sharedInfo.ownerId, this.mpState.nameMenuId) : ''}
-        </div>
-        ${sharedInfo ? nameMenuActions(snap.multiplayer, 'station', modSt.id, sharedInfo.ownerId, sharedInfo.ownerCallsign, this.mpState.nameMenuId) : ''}
-      `;
-      this.bindNames(body);
-      body.querySelector('#act-dock')?.addEventListener('click', () => {
-        if (p.dockedStationId === modSt.id) {
-          this.stationModalManuallyClosed = false;
-          this.renderStationModal(this.transport.getSnapshot(), true);
-        } else this.dispatch({ type: 'DOCK', targetId: modSt.id });
-      });
-      body.querySelector('#act-edit-grid')?.addEventListener('click', () => {
-        this.empireState.editingStructureId = modSt.id;
-        this.empireState.draftGrid = { ...modSt.grid };
-        this.empireState.draftName = modSt.name;
-        this.openEmpireModal('build');
-      });
-      body.querySelector('#act-recycle-struct')?.addEventListener('click', () => {
-        if (this.confirmRecycleStructId !== modSt.id) {
-          this.confirmRecycleStructId = modSt.id;
-          this.renderHud(this.transport.getSnapshot(), true);
-          return;
-        }
-        this.confirmRecycleStructId = null;
-        this.dispatch({ type: 'DECOMMISSION_STRUCTURE', structureId: modSt.id });
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
-    } else if (pl) {
-      const deployCost = getOutpostDeployCost(sys.star.security);
-      const canDeploy = !opOnPl && snap.unlockedResearch.includes('outpost_automation') && p.credits >= deployCost;
-      this.setText('inspector-sub', opOnPl ? opOnPl.tier.toUpperCase() : 'PLANET');
-      body.innerHTML = `
-        <div class="vw-target-title">${escapeHtml(pl.name)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Richness</div>${Math.round(pl.richness * 100)}%</div>
-          <div><div class="vw-kv-label">Primary</div>${escapeHtml(RESOURCES[pl.primaryResource].shortName)}</div>
-          <div><div class="vw-kv-label">Secondary</div>${escapeHtml(RESOURCES[pl.secondaryResource].shortName)}</div>
-        </div>
-        ${describePlanet(snap, pl.id)}
-        <div class="vw-action-row">
-          ${
-            opOnPl
-              ? `<button id="act-manage-pl" class="vw-btn vw-btn-accent">Manage</button>
-                 <button id="act-collect-pl" class="vw-btn vw-btn-amber">Collect Ore</button>
-                 ${opOnPl.refineryLevel > 0 ? '<button id="act-refuel-pl" class="vw-btn vw-btn-ghost">Refuel</button>' : ''}`
-              : `<button id="act-deploy-pl" class="vw-btn vw-btn-amber" ${canDeploy ? '' : 'disabled'}>Deploy Outpost (${deployCost.toLocaleString()} cr)</button>`
-          }
-          <button id="act-explore-pl" class="vw-btn vw-btn-accent">Explore</button>
-          <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
-        </div>
-      `;
-      body.querySelector('#act-explore-pl')?.addEventListener('click', () => this.openPlanet(pl.id));
-      body.querySelector('#act-manage-pl')?.addEventListener('click', () => this.openEmpireModal('outposts'));
-      body.querySelector('#act-collect-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'COLLECT_OUTPOST', outpostId: opOnPl.id }));
-      body.querySelector('#act-refuel-pl')?.addEventListener('click', () => opOnPl && this.dispatch({ type: 'REFUEL_AT_OUTPOST', outpostId: opOnPl.id }));
-      body.querySelector('#act-deploy-pl')?.addEventListener('click', () => this.dispatch({ type: 'DEPLOY_OUTPOST', planetId: pl.id }));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch(orbitPlanet(this.transport.getSnapshot(), pl.id)));
-    } else if (dr) {
-      const dist = Math.hypot(dr.x - p.x, dr.y - p.y);
-      const def = DRONE_TYPES[dr.variant];
-      const covered = wardenOver(sys.drones, dr) !== undefined;
-      this.setText('inspector-sub', def.label.toUpperCase());
-      body.innerHTML = `
-        <div class="vw-target-title text-danger">${escapeHtml(dr.name)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Shield</div>${Math.ceil(dr.shield)} / ${dr.maxShield}</div>
-          <div><div class="vw-kv-label">Hull</div>${Math.ceil(dr.hull)} / ${dr.maxHull}</div>
-          <div><div class="vw-kv-label">Damage</div>${[def.dps ? `${def.dps} DPS` : '', def.beam ? `${def.beam.damage} beam` : '', def.mines ? `${def.mines.damage} mines` : ''].filter(Boolean).join(' + ')}</div>
-          <div><div class="vw-kv-label">Armour</div>${def.armour ? `${Math.round(def.armour * 100)}%` : 'None'}</div>
-          <div><div class="vw-kv-label">Cover</div>${covered ? 'By a Warden' : 'None'}</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-        </div>
-        <p class="vw-item-desc">${def.tip}</p>
-        <div class="vw-action-row">
-          <button id="act-attack" class="vw-btn vw-btn-danger">Engage Target</button>
-          <button id="act-orbit" class="vw-btn vw-btn-ghost">Orbit</button>
-        </div>
-      `;
-      body.querySelector('#act-attack')?.addEventListener('click', () => this.engage(dr.id));
-      body.querySelector('#act-orbit')?.addEventListener('click', () => this.dispatch({ type: 'ORBIT', targetId: dr.id, radius: 130 }));
-    } else if (der) {
-      const dist = Math.hypot(der.x - p.x, der.y - p.y);
-      this.setText('inspector-sub', 'Derelict');
-      body.innerHTML = `
-        <div class="vw-target-title text-amber">${escapeHtml(der.name)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Status</div>${der.salvaged ? 'Cleared' : 'Relics Detected'}</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-        </div>
-        <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
-      `;
-      body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
-    } else if (vessel || host) {
-      const { title, sub, act } = vessel ? this.vesselText(snap, vessel) : this.hostText(snap, host!);
-      this.setText('inspector-sub', 'Big ship');
-      body.innerHTML = `
-        <div class="vw-target-title">${escapeHtml(title)}</div>
-        <p class="vw-muted-note">${escapeHtml(sub)}</p>
-        ${act ? `<div class="vw-action-row"><button id="act-vessel" class="vw-btn vw-btn-accent">${act.label}</button></div>` : ''}
-      `;
-      body.querySelector('#act-vessel')?.addEventListener('click', () => this.dispatch(act!.cmd));
-    } else if (wr) {
-      const dist = Math.hypot(wr.x - p.x, wr.y - p.y);
-      const lootDesc = Object.entries(wr.cargo)
-        .filter(([, q]) => (q ?? 0) > 0)
-        .map(([id, q]) => `${q} ${RESOURCES[id as ResourceId].shortName}`)
-        .join(', ');
-      this.setText('inspector-sub', wr.origin !== 'player' ? 'Wreck' : !snap.multiplayer || wr.name === `${snap.multiplayer.callsign} Wreck` ? 'Your wreck' : "Another pilot's wreck");
-      body.innerHTML = `
-        <div class="vw-target-title text-amber">${escapeHtml(wr.name)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">Contents</div>${escapeHtml(lootDesc || 'Empty')}</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-        </div>
-        <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber">Recover Cargo</button></div>
-      `;
-      body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: wr.id }));
-    } else if (fl) {
-      const dist = Math.hypot(fl.x - p.x, fl.y - p.y);
-      const homeName = starById(snap.knownStars, fl.homeSystemId)?.name ?? fl.homeSystemId;
-      const tgtName = starById(snap.knownStars, fl.targetSystemId)?.name ?? fl.targetSystemId;
-      const colCls = fl.role === 'escort' ? 'text-teal' : fl.role === 'hauler' ? 'text-amber' : 'text-success';
-      this.setText('inspector-sub', `AI ${fl.role.toUpperCase()}`);
-      body.innerHTML = `
-        <div class="vw-target-title ${colCls}">${escapeHtml(fl.name)}</div>
-        <div class="vw-mono-dim">${escapeHtml(tgtName)} → ${escapeHtml(homeName)}</div>
-        <div class="vw-kv-grid">
-          <div><div class="vw-kv-label">State</div>${fleetStateLabel(fl)}</div>
-          <div><div class="vw-kv-label">Cycle</div>${Math.round(fl.cycleProgress * 100)}%</div>
-          <div><div class="vw-kv-label">Resource</div>${escapeHtml(RESOURCES[fl.resourceId].shortName)}</div>
-          <div><div class="vw-kv-label">Moved</div>${fl.totalUnitsMoved}</div>
-          <div><div class="vw-kv-label">Distance</div>${Math.round(dist)} u</div>
-        </div>
-        <div class="vw-action-row">
-          <button id="act-focus-fl" class="vw-btn vw-btn-accent">Focus Camera</button>
-          <button id="act-manage-fl" class="vw-btn vw-btn-ghost">Manage Fleet</button>
-        </div>
-      `;
-      body.querySelector('#act-focus-fl')?.addEventListener('click', () => {
-        this.cameraFollow = false;
-        this.cam.sysX = fl.x;
-        this.cam.sysY = fl.y;
-      });
-      body.querySelector('#act-manage-fl')?.addEventListener('click', () => this.openEmpireModal('fleet'));
+        <p class="vw-muted-note">You cannot steer on the way. The map and your empire stay open.</p>`;
     } else {
-      this.setText('inspector-sub', 'NONE');
-      body.innerHTML = `<p class="vw-muted-note">Left-click a contact to inspect, or right-click space/objects to issue direct commands.</p>`;
+      sel = this.selection(snap);
+      html = sel
+        ? inspectorHtml(sel, { below: sel.kind === 'planet' ? describePlanet(snap, sel.id) : '', ...this.nameMenus(snap, sel) })
+        : '<p class="vw-muted-note">Click something in space or in the list below to see what it is. Right-click it to go there.</p>';
     }
+    this.setText('inspector-heading', heading);
+    this.setText('inspector-sub', sel?.type ?? sub);
+    if (!force && (html === this.lastInspectorKey || body.querySelector(':active'))) return;
+    this.lastInspectorKey = html;
+    const refocus = keepFocus(body);
+    body.innerHTML = html;
+    refocus();
+    if (sel) this.bindSelection(body, sel);
+    this.bindNames(body);
+    this.bindFuelChoice(body);
+  }
+
+  /** What there is to know about a star system. */
+  private starNotes(snap: SimStateSnapshot, star: StarSystemDef): string {
+    const disc = snap.multiplayer?.discoveries?.[star.id];
+    const trait = star.trait ? TRAIT_INFO[star.trait] : null;
+    const note = landmarkNote(snap, star.id);
+    const monuments = monumentsBySystem(snap).get(star.id)?.map((m) => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`).join(', ');
+    const nebula = landmarksIn(snap).clouded.get(star.id);
+    const deep = (snap.readings ?? []).filter((r) => r.systemId === star.id);
+    return `
+        ${trait && star.region && snap.chartedSystemIds.has(star.id) ? `<div class="vw-mono-dim" data-testid="region">${escapeHtml(star.region)} · <span style="color:${trait.color}">${trait.label}</span>. ${trait.text}</div>` : ''}
+        ${note ? `<div class="vw-mono-dim" data-testid="landmark"><span style="color:${note.color}">${note.label}</span>. ${note.text}</div>` : ''}
+        ${deep.map((r) => `<div class="vw-mono-dim" data-testid="deep-reading"><span style="color:${readingColor(r)}">${escapeHtml(readingText(r))}</span>. ${r.resourceId ? `A very rare vein, as you last saw it.` : 'Something very rare is here. Fly there to see what.'}</div>`).join('')}
+        ${monuments ? `<div class="vw-mono-dim" data-testid="monuments"><span style="color:#ffd98a">Monuments</span>: ${escapeHtml(monuments)}</div>` : ''}
+        ${nebula ? `<div class="vw-mono-dim">In the ${escapeHtml(nebula.name)} nebula: scans reach half as far, and pilots are harder to find.</div>` : ''}
+        ${disc ? `<div class="vw-mono-dim text-teal">First charted by ${escapeHtml(disc.firstChartedBy)}</div>` : ''}`;
+  }
+
+  /** What to know about the way there. */
+  private travelNotes(snap: SimStateSnapshot, star: StarSystemDef, sel: Selection): string {
+    const transit = snap.player.jumpTransit;
+    const pace = Math.max(0.5, snap.timeScale);
+    if (transit) {
+      const ahead = roadAhead(snap);
+      return `<p class="vw-muted-note text-teal">Arriving in ${formatEta((transit.duration - transit.elapsed) / pace)}.${ahead ? ` Then on to ${escapeHtml(ahead.stars[ahead.stars.length - 1].name)}, in ${formatEta(ahead.seconds / pace)}.` : ''}</p>`;
+    }
+    if (star.id === snap.currentSystemId) return `<p class="vw-muted-note">You are here. A scan [P] finds stars within ${scanRangeHere(snap).toFixed(0)} LY.</p>`;
+    const assess = assessJumpFromSnapshot(snap, star.id);
+    if (this.route.legs) return (assess.hullCost > 0 ? `<p class="vw-muted-note text-amber">Black hole: ${escapeHtml(assess.reason ?? '')}.</p>` : '') + this.routeHtml(snap, this.route.legs) + this.fuelChoiceHtml(snap, this.route.legs);
+    if (!assess.canJump) return '';
+    if (assess.hullCost > 0) return '<p class="vw-muted-note text-amber">The black hole flings you there. There is no way back but your own drive.</p>';
+    return sel.tone === 'good'
+      ? '<p class="vw-muted-note text-success">You have the fuel to get there and back.</p>'
+      : '<p class="vw-muted-note text-amber">You have no fuel for the way back. Bring Deuterium Ice, or fill up there.</p>';
   }
 
   private renderContactsList(snap: SimStateSnapshot, force: boolean): void {
@@ -3465,81 +2884,56 @@ export class VoidwrightApp {
       if (!force && key === this.lastContactsKey) return;
       this.lastContactsKey = key;
       this.setText('contacts-heading', 'Nearby');
-      this.setText('contacts-count', '—');
-      container.innerHTML = `<p class="vw-muted-note">You are between the stars, on the way to ${escapeHtml(snap.player.jumpTransit.targetSystemName)}.</p>`;
+      this.setText('contacts-count', '');
+      container.innerHTML = `<p class="vw-muted-note">You will see what is there when you arrive in ${escapeHtml(snap.player.jumpTransit.targetSystemName)}.</p>`;
       return;
     }
 
-    const sys = snap.activeSystem;
+    if (window.innerWidth <= 900) return;
     const p = snap.player;
-    const localStructs = snap.multiplayer?.sharedStructures?.length
-      ? snap.multiplayer.sharedStructures.filter((s) => s.systemId === sys.star.id)
-      : snap.structures.filter((s) => s.systemId === sys.star.id);
-    const localFleet = snap.fleetShips.filter(
-      (sh) => getAutomatedShipVisibleSystemId(sh) === sys.star.id && (sh.x !== 0 || sh.y !== 0),
-    );
-    const key = `sys:${sys.star.id}:${p.selectedTargetId}:${localStructs.length}:${sys.drones.length}:${sys.wrecks.length}:${sys.asteroids.map((a) => `${a.id}=${a.amount}`).join(',')}:${snap.outposts.length}:${localFleet.map((f) => `${f.id}:${f.state}`).join(',')}`;
-    if (!force && key === this.lastContactsKey) return;
+    // The order stays put under the pointer, and is measured anew once the ship is somewhere else.
+    const moved = Math.hypot(p.x - this.nearbyFrom.x, p.y - this.nearbyFrom.y) > 200 && !container.matches(':hover, :focus-within');
+    const key = `sys:${nearbyKey(snap)}:${[...this.nearbyOpen]}:${moved ? 'moved' : Math.floor(performance.now() / 2000)}`;
+    if (!force && (key === this.lastContactsKey || container.querySelector(':active'))) return;
+    if (moved) this.nearbyFrom = { x: p.x, y: p.y };
     this.lastContactsKey = key;
-
+    const groups = nearby(snap, this.nearbyFrom);
     this.setText('contacts-heading', 'Nearby');
-    const rows: Array<{ id: string; name: string; color: string; icon?: string; meta: string; action: 'dock' | 'mine' | 'attack' | 'salvage' | 'orbit' | 'focus' }> = [];
-    for (const st of sys.stations) rows.push({ id: st.id, name: st.name, color: '#4cc9c0', meta: 'HUB', action: 'dock' });
-    for (const ms of localStructs) rows.push({ id: ms.id, name: ms.name, color: ms.hasJumpRelay ? '#5de0d6' : '#4cc9c0', meta: ms.hasJumpRelay ? 'RELAY' : 'MOD', action: 'dock' });
-    for (const sh of localFleet) {
-      const col = sh.role === 'escort' ? '#4cc9c0' : sh.role === 'hauler' ? '#e5a445' : '#5bbd86';
-      rows.push({ id: sh.id, name: sh.name, color: col, meta: `AI ${sh.role.toUpperCase()}`, action: 'focus' });
-    }
-    for (const pl of sys.planets) {
-      const op = snap.outposts.find((o) => o.planetId === pl.id);
-      rows.push({ id: pl.id, name: pl.name, color: op ? '#5bbd86' : pl.color, meta: op ? (op.tier === 'colony' ? 'COLONY' : 'OUTPST') : 'PLANET', action: 'orbit' });
-    }
-    for (const dr of sys.drones) rows.push({ id: dr.id, name: dr.name, color: '#e05a4f', meta: DRONE_TYPES[dr.variant].label.toUpperCase(), action: 'attack' });
-    for (const der of sys.derelicts) rows.push({ id: der.id, name: der.name, color: der.salvaged ? '#64768c' : '#f2cc8f', meta: der.salvaged ? 'EMPTY' : 'RELIC', action: 'salvage' });
-    for (const wr of sys.wrecks) rows.push({ id: wr.id, name: wr.name, color: wr.origin === 'player' ? '#4cc9c0' : '#e5a445', meta: 'WRECK', action: 'salvage' });
-    for (const ast of sys.asteroids) {
-      const res = RESOURCES[ast.resourceId];
-      rows[res.hidden ? 'unshift' : 'push']({ id: ast.id, name: `${res.name} (${ast.amount})`, color: res.color, icon: ast.resourceId, meta: res.shortName, action: 'mine' });
-    }
+    this.setText('contacts-count', `${groups.reduce((n, g) => n + g.lines.reduce((m, l) => m + ('item' in l ? 1 : l.items.length), 0), 0)}`);
+    const html = nearbyHtml(groups, this.nearbyOpen, p.selectedTargetId, true);
+    if (html === this.lastContactsHtml && container.querySelector('.vw-near-group')) return;
+    this.lastContactsHtml = html;
+    const refocus = keepFocus(container);
+    container.innerHTML = html;
+    refocus();
+    this.bindNearby(container);
+  }
 
-    this.setText('contacts-count', `${rows.length}`);
-    container.innerHTML = rows
-      .map(
-        (r) => `
-          <button class="vw-contact-row ${p.selectedTargetId === r.id ? 'selected' : ''}" data-cid="${escapeHtml(r.id)}" data-act="${r.action}" type="button">
-            <span class="vw-contact-left">
-              ${r.icon ? icon(r.icon) : `<span class="vw-dot" style="background:${r.color}"></span>`}
-              <span class="vw-contact-name">${escapeHtml(r.name)}</span>
-            </span>
-            <span class="vw-contact-meta">${r.meta}</span>
-          </button>`,
-      )
-      .join('');
-    container.querySelectorAll<HTMLButtonElement>('[data-cid]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.dispatch({ type: 'SELECT_TARGET', targetId: btn.dataset.cid! });
+  /** `done` closes the sheet the list is in, if any. */
+  private bindNearby(root: HTMLElement, done?: () => void): void {
+    const run = (id: string, actionId: string) => {
+      const act = selectInSystem(this.transport.getSnapshot(), id)?.actions.find((a) => a.id === actionId);
+      if (act?.intent.kind === 'focus') this.dispatch({ type: 'SELECT_TARGET', targetId: id });
+      done?.();
+      if (act?.enabled) this.runAction(act);
+      else this.renderHud(this.transport.getSnapshot(), true);
+    };
+    root.querySelectorAll<HTMLElement>('[data-near-fold]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const kind = b.dataset.nearFold!;
+        if (!this.nearbyOpen.delete(kind)) this.nearbyOpen.add(kind);
+        this.renderHud(this.transport.getSnapshot(), true);
+      }),
+    );
+    root.querySelectorAll<HTMLElement>('[data-sh-sel]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.dispatch({ type: 'SELECT_TARGET', targetId: b.dataset.shSel! });
+        done?.();
         this.renderHud(this.transport.getSnapshot(), true);
       });
-      btn.addEventListener('dblclick', () => {
-        const id = btn.dataset.cid!;
-        const act = btn.dataset.act!;
-        if (act === 'focus') {
-          const targetFl = localFleet.find((f) => f.id === id);
-          if (targetFl) {
-            this.cameraFollow = false;
-            this.cam.sysX = targetFl.x;
-            this.cam.sysY = targetFl.y;
-          }
-          return;
-        }
-        if (act === 'mine') this.dispatch({ type: 'MINE', targetId: id });
-        else if (act === 'dock') this.dispatch({ type: 'DOCK', targetId: id });
-        else if (act === 'attack') this.engage(id);
-        else if (act === 'salvage') this.dispatch({ type: 'SALVAGE', targetId: id });
-        else if (act === 'orbit') this.dispatch(orbitPlanet(this.transport.getSnapshot(), id));
-        this.renderHud(this.transport.getSnapshot(), true);
-      });
+      if (b.dataset.dbl) b.addEventListener('dblclick', () => run(b.dataset.shSel!, b.dataset.dbl!));
     });
+    root.querySelectorAll<HTMLElement>('[data-sh-act]').forEach((b) => b.addEventListener('click', () => run(b.dataset.shId!, b.dataset.shAct === 'focus' ? 'focus-fl' : b.dataset.shAct!)));
   }
 
   private dumpOpen: ResourceId | null = null;

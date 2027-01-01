@@ -24,7 +24,7 @@ import { galaxyGlow, GLOW_REACH, knownRegions, MANY_PLANETS, NEBULA_COLORS, show
 import { LABEL_RANK, placeLabels, type MapLabel } from './map-labels';
 import { mapSize } from '../sim-core/planets';
 import { planetCount } from '../sim-core/universe';
-import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
+import type { ClusterSummary, DistressCall, DroneEntity, GridTileType, HiveNest, HullId, LandmarkKind, LandmarkView, ModularStructure, MonumentView, PlanetBody, PlayerState, AsteroidNode, ProjectileEntity, Raid, RelayLink, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
 
 export type ViewMode = 'system' | 'archipelago';
 
@@ -119,7 +119,7 @@ function systemReach(snap: SimStateSnapshot): number {
 /** How far from a planet's centre a ship circles it: just outside its edge. */
 const planetOrbit = (pl: PlanetBody): number => Math.round(pl.radius * PLANET_DRAW_SCALE + 28);
 
-const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name.toUpperCase()} · ${m.by}`;
+const monumentName = (m: MonumentView): string => `${MONUMENTS_BY_ID[m.kind].name} of ${m.by}`;
 
 /** How far a monument in space reaches from its middle, in the units of a system. */
 const MONUMENT_HALF = 120;
@@ -553,6 +553,7 @@ export class TacticalRenderer {
     const ctx = this.ctx;
     const sys = snap.activeSystem;
     const p = snap.player;
+    this.named = [];
 
     ctx.save();
     ctx.translate(this.width * 0.5, this.height * 0.5);
@@ -646,25 +647,25 @@ export class TacticalRenderer {
         this.art.drawProjects(ctx, pl.id, seen, TOWN_LOOKS[snap.planetInfo?.[pl.id]?.world ?? ''] ?? TOWN_LOOKS['Rocky Barren'], x, y, r, snap.simTime);
       }
       const monuments = monumentsBySystem(snap).get(sys.star.id)?.filter((m) => m.planetId === pl.id) ?? [];
-      monuments.forEach((m, i) => this.drawLabel(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
+      monuments.forEach((m, i) => this.drawName(x, y - r - (24 + 15 * i) / cam.sysZoom, monumentName(m), '#ffd98a', cam.sysZoom));
       if (op) {
         ctx.strokeStyle = op.tier === 'colony' ? '#5bbd86' : '#e5a445';
         ctx.lineWidth = 1.8 / cam.sysZoom;
         ctx.beginPath();
         ctx.arc(x, y, r + 7, 0, Math.PI * 2);
         ctx.stroke();
-        this.drawLabel(
+        this.drawName(
           x,
           y - r - 13 / cam.sysZoom,
-          op.tier === 'colony' ? `COLONY · ${Math.floor(op.population)}` : `OUTPOST L${op.extractorLevel}`,
+          op.tier === 'colony' ? `Colony, ${Math.floor(op.population)} people` : `Outpost, level ${op.extractorLevel}`,
           op.tier === 'colony' ? '#5bbd86' : '#e5a445',
           cam.sysZoom,
         );
       }
       const neighbour = !op && towns?.find((t) => t.name);
-      if (neighbour) this.drawLabel(x, y - r - 13 / cam.sysZoom, neighbour.name!.toUpperCase(), 'rgba(255, 213, 138, 0.8)', cam.sysZoom);
+      if (neighbour) this.drawName(x, y - r - 13 / cam.sysZoom, neighbour.name!, 'rgba(255, 213, 138, 0.8)', cam.sysZoom);
       if (selected) this.drawSelectionBrackets(x, y, r + 10, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
+      this.drawName(x, y + r + 14 / cam.sysZoom, pl.name, selected ? '#e6edf3' : 'rgba(155, 174, 196, 0.62)', cam.sysZoom);
     }
 
     // Stations (Cradle Exchange)
@@ -699,7 +700,7 @@ export class TacticalRenderer {
       }
 
       if (selected) this.drawSelectionBrackets(st.x, st.y, 34, '#4cc9c0', cam.sysZoom);
-      this.drawLabel(st.x, st.y - (this.art.works ? 42 : 24) - 10 / cam.sysZoom, st.name.toUpperCase(), '#4cc9c0', cam.sysZoom);
+      this.drawName(st.x, st.y - (this.art.works ? 42 : 36) - 10 / cam.sysZoom, st.name, '#4cc9c0', cam.sysZoom);
     }
 
     // Player & Shared Modular 5x5 Structures
@@ -727,10 +728,9 @@ export class TacticalRenderer {
       const reach = this.drawStructure(ms, sys.drones, snap.simTime, cam.sysZoom);
 
       if (selected) this.drawSelectionBrackets(ms.x, ms.y, reach + 4, '#e5a445', cam.sysZoom);
-      const tag = ms.hasJumpRelay ? `${ms.name} [RELAY]` : ms.name;
-      this.drawLabel(ms.x, ms.y - reach - 8 - 8 / cam.sysZoom, tag.toUpperCase(), ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
+      this.drawName(ms.x, ms.y - reach - 8 - 8 / cam.sysZoom, ms.name, ms.hasJumpRelay ? '#5de0d6' : '#e5a445', cam.sysZoom);
       if (ms.ownerCallsign && ms.tollCredits && ms.tollCredits > 0) {
-        this.drawLabel(ms.x, ms.y + reach + 8 + 8 / cam.sysZoom, `TOLL ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
+        this.drawName(ms.x, ms.y + reach + 8 + 8 / cam.sysZoom, `Toll ${ms.tollCredits} cr`, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -750,7 +750,7 @@ export class TacticalRenderer {
       ctx.stroke();
       ctx.restore();
       if (selected) this.drawSelectionBrackets(ship.x, ship.y, 18, col, cam.sysZoom);
-      this.drawLabel(ship.x, ship.y + 16 / cam.sysZoom, `AI ${ship.role.toUpperCase()}`, col, cam.sysZoom);
+      this.drawName(ship.x, ship.y + 16 / cam.sysZoom, ship.role === 'miner' ? 'Mining ship' : ship.role === 'hauler' ? 'Hauler' : 'Escort', col, cam.sysZoom);
       const aiHull = ship.role === 'escort' ? 'vesper' : ship.role === 'hauler' ? 'freighter' : 'kestrel';
       if (this.picture(aiHull, ship.x, ship.y, 11, ship.angle, col, cam.sysZoom)) continue;
       ctx.save();
@@ -780,7 +780,7 @@ export class TacticalRenderer {
         const speed = Math.hypot(peer.vx, peer.vy);
         const shieldPct = peer.maxShield > 0 ? peer.shield / peer.maxShield : 0;
         this.drawPlayerShip(peer.x, peer.y, peer.angle, peer.hullId, speed, shieldPct, cam.sysZoom, '#e5a445', damageLevel(peer.hull, peer.maxHull), peer.mounts && peer.bays ? lookOf({ mounts: peer.mounts, bays: peer.bays }) : '', undefined, isHeavy(peer.hullId) ? (peer.gunAngle ?? 0) : undefined);
-        this.drawLabel(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
+        this.drawName(peer.x, peer.y - 20 * (sizeOf(peer.hullId) - 1) - 19 / cam.sysZoom, peer.callsign, '#e5a445', cam.sysZoom);
       }
     }
 
@@ -810,14 +810,9 @@ export class TacticalRenderer {
       ctx.restore();
 
       if (selected) this.drawSelectionBrackets(ast.x, ast.y, ast.radius + 10, res.color, cam.sysZoom);
-      this.drawLabel(
-        ast.x,
-        ast.y + ast.radius + 15 / cam.sysZoom,
-        `${res.shortName} · ${ast.amount}`,
-        selected ? '#e6edf3' : 'rgba(180, 198, 218, 0.72)',
-        cam.sysZoom,
-      );
+      if (selected) this.nameAsteroid(ast, cam.sysZoom, true);
     }
+    for (const ast of sys.asteroids) if (ast.id !== p.selectedTargetId) this.nameAsteroid(ast, cam.sysZoom, false);
 
     // Derelict Megastructures
     for (const der of sys.derelicts) {
@@ -851,10 +846,10 @@ export class TacticalRenderer {
       ctx.restore();
 
       if (selected) this.drawSelectionBrackets(der.x, der.y, 34, '#f2cc8f', cam.sysZoom);
-      this.drawLabel(
+      this.drawName(
         der.x,
         der.y - 30 / cam.sysZoom,
-        der.salvaged ? `${der.name} (EMPTY)` : der.name.toUpperCase(),
+        der.salvaged ? `${der.name}, empty` : der.name,
         der.salvaged ? '#64768c' : '#f2cc8f',
         cam.sysZoom,
       );
@@ -877,7 +872,7 @@ export class TacticalRenderer {
       }
 
       if (selected) this.drawSelectionBrackets(wr.x, wr.y, 18, col, cam.sysZoom);
-      this.drawLabel(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
+      this.drawName(wr.x, wr.y + 18 / cam.sysZoom, wr.name, col, cam.sysZoom);
     }
 
     const convoy = snap.distress?.find((c) => c.systemId === sys.star.id);
@@ -945,7 +940,7 @@ export class TacticalRenderer {
       ctx.fillRect(bx, by + 3, bw * (dr.hull / dr.maxHull), 2);
 
       if (selected) this.drawSelectionBrackets(dr.x, dr.y, 24 * big, '#e05a4f', cam.sysZoom);
-      if (dr.variant !== 'swarm' || selected) this.drawLabel(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
+      if (dr.variant !== 'swarm' || selected) this.drawName(dr.x, dr.y + (big > 1 ? 40 : 0) + 22 / cam.sysZoom, combatAim === null ? dr.name : DRONE_TYPES[dr.variant].label, '#e05a4f', cam.sysZoom);
     }
 
     // Active Mining & Salvage Beams
@@ -1845,7 +1840,7 @@ export class TacticalRenderer {
   /** A monument in space, with its owner's name. */
   private drawMonument(m: MonumentView, snap: SimStateSnapshot, zoom: number): void {
     if (!this.art.drawMonument(this.ctx, m.kind, TOWN_LOOKS['Rocky Barren'], m.x, m.y, MONUMENT_HALF, snap.simTime)) drawBuilding(this.ctx, m.kind, 1, m.x, m.y, 48, 0);
-    this.drawLabel(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
+    this.drawName(m.x, m.y + 78 + 12 / Math.min(1, zoom), monumentName(m), '#ffd98a', zoom);
   }
 
   /** A Precursor relay, dark until it is repaired, or a trader's old hauler. */
@@ -1897,8 +1892,8 @@ export class TacticalRenderer {
       }
     }
     ctx.restore();
-    const note = l.kind === 'trader' ? 'LONE TRADER' : l.repaired ? '' : `${Math.floor(repairShare(l) * 100)}% REPAIRED`;
-    this.drawLabel(l.x, l.y + (l.kind === 'trader' ? 42 : 80) + 12 / Math.min(1, zoom), `${l.name.toUpperCase()}${note && ` · ${note}`}`, color, zoom);
+    const note = l.kind === 'trader' ? 'lone trader' : l.repaired ? '' : `${Math.floor(repairShare(l) * 100)}% repaired`;
+    this.drawName(l.x, l.y + (l.kind === 'trader' ? 42 : 80) + 12 / Math.min(1, zoom), `${l.name}${note && `, ${note}`}`, color, zoom);
   }
 
   private drawConvoy(call: DistressCall, zoom: number): void {
@@ -1928,7 +1923,7 @@ export class TacticalRenderer {
     ctx.fillStyle = '#e5a445';
     ctx.fillRect(-32, -28, 64 * Math.max(0, call.hull / call.maxHull), 5);
     ctx.restore();
-    this.drawLabel(call.x, call.y + 32 / Math.min(1, zoom), `CONVOY ${call.name.toUpperCase()}`, '#f2cc8f', zoom);
+    this.drawName(call.x, call.y + 32 / Math.min(1, zoom), `Convoy ${call.name}`, '#f2cc8f', zoom);
   }
 
   /** A red ring around what drones raid, closing in until they arrive. */
@@ -1945,7 +1940,7 @@ export class TacticalRenderer {
     ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
-    this.drawLabel(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `RAID · WAVE ${raid.wave} OF ${raid.waves}` : 'RAID') : `RAID IN ${Math.ceil(raid.secLeft / 60)} MIN`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
+    this.drawName(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `Raid, wave ${raid.wave} of ${raid.waves}` : 'Raid') : `Raid in ${Math.ceil(raid.secLeft / 60)} min`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
   }
 
   /** Seven cells that glow while the nest sleeps, and burn once it is awake. */
@@ -1982,7 +1977,7 @@ export class TacticalRenderer {
       ctx.stroke();
     }
     ctx.restore();
-    this.drawLabel(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `HIVE NEST ${nest.name.toUpperCase()}`, '#e06fa8', zoom);
+    this.drawName(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
   }
 
   private drawMissile(proj: ProjectileEntity, dx: number, dy: number, zoom: number): void {
@@ -2054,16 +2049,16 @@ export class TacticalRenderer {
     }
     let line = 44 * sizeOf(p.hullId);
     const say = (text: string, col: string) => {
-      this.drawLabel(p.x, p.y + line, text, col, zoom);
+      this.drawName(p.x, p.y + line, text, col, zoom);
       line += 16 / zoom;
     };
-    if (p.overheated) say('OVERHEATED', '#e05a4f');
+    if (p.overheated) say('Overheated', '#e05a4f');
 
     if (snap.stats.magazine > 0) {
       const left = Math.floor(p.missiles);
-      say(`${left} / ${snap.stats.magazine} MISSILES`, left > 0 ? '#5de0d6' : '#e05a4f');
+      say(`${left} / ${snap.stats.magazine} missiles`, left > 0 ? '#5de0d6' : '#e05a4f');
     }
-    if (p.lanceFocus > 0 && !p.overheated) say(`FOCUS ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6');
+    if (p.lanceFocus > 0 && !p.overheated) say(`Focus ${Math.round(p.lanceFocus * 100)}%`, '#5de0d6');
 
     const halfW = this.width / 2 / zoom - 30 / zoom;
     const halfH = this.height / 2 / zoom - 70 / zoom;
@@ -2432,17 +2427,33 @@ export class TacticalRenderer {
     ctx.closePath();
   }
 
-  private drawLabel(x: number, y: number, text: string, color: string, zoom: number): void {
+  /** The names in a system, as boxes on the screen, so that lesser ones can keep clear. */
+  private named: { x: number; y: number; w: number; h: number }[] = [];
+
+  /** The name of something in a system. A `lesser` one is left out where it would cover another. */
+  private drawName(x: number, y: number, text: string, color: string, zoom: number, lesser = false): boolean {
     const ctx = this.ctx;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(1 / zoom, 1 / zoom);
-    ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = color;
-    ctx.fillText(text, 0, 0);
+    ctx.font = '500 13px Inter, system-ui, sans-serif';
+    const box = { x: x * zoom, y: y * zoom, w: ctx.measureText(text).width / 2 + 3, h: 8 };
+    const free = !lesser || !this.named.some((o) => Math.abs(o.x - box.x) < o.w + box.w && Math.abs(o.y - box.y) < o.h + box.h);
+    if (free) {
+      this.named.push(box);
+      ctx.translate(x, y);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+    }
     ctx.restore();
+    return free;
+  }
+
+  private nameAsteroid(ast: AsteroidNode, zoom: number, selected: boolean): void {
+    const y = ast.y + ast.radius + 17 / zoom;
+    if (this.drawName(ast.x, y, RESOURCES[ast.resourceId].name, selected ? '#e6edf3' : 'rgba(195, 210, 226, 0.85)', zoom, !selected))
+      this.drawName(ast.x, y + 16 / zoom, `${ast.amount} left`, 'rgba(155, 174, 196, 0.85)', zoom, !selected);
   }
 
   /** Writes the names on the map that fit, over everything else. */
@@ -2533,13 +2544,13 @@ export class TacticalRenderer {
       else this.drawPlayerShip(v.x, v.y, v.angle, v.hullId, 0, 0, zoom, color, v.crippled ? 2 : 0, lookOf({ mounts: v.mounts, bays: v.bays }), undefined, v.angle);
       const reach = SHIP_UNIT * sizeOf(v.hullId);
       if (snap.player.selectedTargetId === v.id) this.drawSelectionBrackets(v.x, v.y, reach, color, zoom);
-      this.drawLabel(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
+      this.drawName(v.x, v.y + reach + 8 / zoom, `${mine ? 'Your' : `${v.callsign}'s`} ${HULLS[v.hullId]?.name ?? 'ship'}${v.siteId ? ', being built' : v.crippled ? ', crippled' : ''}`, v.crippled ? '#e05a4f' : color, zoom);
     }
     const more = new Map<string, number>();
     for (const v of snap.activeSystem.vessels ?? []) if (v.stationId) more.set(v.stationId, (more.get(v.stationId) ?? 0) + 1);
     for (const [id, n] of more) {
       const at = n > MOORED_SHOWN && this.findEntityPos(snap, id);
-      if (at) this.drawLabel(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
+      if (at) this.drawName(at.x, at.y - 80 - 12 / zoom, `${n - MOORED_SHOWN} more big ships moored`, '#8a9bb0', zoom);
     }
   }
 

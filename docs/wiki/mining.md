@@ -82,13 +82,13 @@ They keep growing while nobody is there. On a server everyone shares the same as
 
 **Voidglass**, **Chronite** and **Neutronium** are what [wards](ships.md#wards) are made of, and wards let you live in the outer galaxy. No list says where they are. You find them by following clues.
 
-1. **Ping** in the Deep Void or beyond. If a vein lies within half your ping range, you get "unusual readings", with a direction and a circle on your map. The vein is somewhere in that circle.
-2. **Ping again from nearer.** The circle shrinks. Pinging twice from the same place tells you nothing new.
+1. **Scan** in the Deep Void or beyond. If a vein lies within half your scan range, you get "unusual readings", with a direction and a circle on your map. The vein is somewhere in that circle.
+2. **Scan again from nearer.** The circle shrinks. Scanning twice from the same place tells you nothing new.
 3. **Fly there.** When you arrive in the right system you see what it is and how much there is. From then on your map marks the system, with what was left when you last looked.
 
-The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole ping range, and name the system. What the ore is stays a surprise.
+The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole scan range, and name the system. What the ore is stays a surprise.
 
-The list beside the map (**Contacts** on a phone) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
+The list beside the map (**Nearby** on a phone with the map open) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
 
 | Ore | Near Deep Void to 350 LY | Outer arms | Far reaches | Units in a vein | An empty vein is full again after |
 |---|---|---|---|---|---|
@@ -109,7 +109,7 @@ Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard t
 - **Frontier derelicts** hold 1 relic if they hold any, and about 40% do.
 - **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any. Past the first 82 clusters it is 1%, or 6% in [Ruins regions](travel.md#regions).
 - **Sentinels** carry 1 relic about 4% of the time.
-- **Ping** to see which nearby systems have relics left.
+- **Scan** to see which nearby systems have relics left.
 - Once looted, they come back slowly: about one a week for each active player, somewhere in the Deep Void.
 
 To loot a derelict, press **Salvage** and stay close for about 6 seconds. **Make room first: anything that does not fit in your hold is lost.**
