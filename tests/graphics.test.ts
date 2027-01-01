@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import planets from '../server/internal/catalog/data/planets.json';
 import { damageLevel, idNumber, lightDrift, onDisc, QUALITY, townWeb } from '../src/client-view/art/art';
 import { darkness, DAY_MS, GROUND_LAYERS, GROUND_WORLDS, isUnexplored, weatherOn } from '../src/client-view/art/ground';
-import { OBJECT_KINDS, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
+import { OBJECT_KINDS, type ObjectKind, PLANET_KINDS, shaderSource } from '../src/client-view/art/shaders';
 import { darkPlots, TOWN_LOOKS } from '../src/client-view/art/town';
 import { TOWN_KINDS } from '../src/client-view/art/town-models';
 import { BUILDINGS, TOWN } from '../src/sim-core/buildings';
 import { hexesWithin } from '../src/sim-core/planets';
 import { Effects } from '../src/client-view/art/effects';
 import { FLEET_ICONS, hasIcon, moduleIcon } from '../src/client-view/icons';
+import { isHive } from '../src/client-view/art/hive-hulls';
 import { lookNumbers, lookOf, PART_SPOTS } from '../src/client-view/art/ship-hulls';
 import { GraphicsSettings } from '../src/client-view/graphics-settings';
 import { EXPLORED, KNOW_TERRAIN } from '../src/sim-core/expedition';
@@ -42,6 +43,13 @@ describe('pictures', () => {
   it('has one for every hull, drone and planet class', () => {
     for (const id of [...Object.keys(HULLS), ...Object.keys(DRONE_TYPES).filter((id) => !DRONE_TYPES[id as DroneVariant].fixed)]) expect(OBJECT_KINDS).toContain(id);
     expect([...PLANET_KINDS].sort()).toEqual(planets.worlds.map((w: { name: string }) => w.name).sort());
+  });
+
+  it('draws every drone, its mines and its nest as creatures of the Hive', () => {
+    for (const id of [...Object.keys(DRONE_TYPES).filter((id) => !DRONE_TYPES[id as DroneVariant].fixed), 'mine', 'nest']) {
+      expect(isHive(id), id).toBe(true);
+      expect(shaderSource('object', OBJECT_KINDS.indexOf(id as ObjectKind)), id).toContain('vec4 map(vec3 p)');
+    }
   });
 
   it('has one for every asteroid in the starting system', () => {

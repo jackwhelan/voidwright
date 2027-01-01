@@ -1,3 +1,4 @@
+import { isHive } from './hive-hulls';
 import { isShip, lookNumbers } from './ship-hulls';
 import { TOWN_KINDS } from './town-models';
 import { PROJECT_KINDS } from './project-models';
@@ -103,6 +104,8 @@ export const TOWN_RISE = 0.4;
 /** A building's model takes this many times the work of other pictures, and after one the chip rests for this long, as the time it takes can't be measured here. */
 const TOWN_WORK = 8;
 const TOWN_REST_MS = 24;
+/** The same for a creature of the Hive, against a ship of its size. */
+const HIVE_WORK = 2;
 
 /** The light of finished grand projects and of monuments from orbit, and how far a Space Elevator reaches, in radii of its planet. */
 const PROJECT_LIGHTS: Record<string, string> = { space_elevator: '#59fff2', great_dome: '#9dffcf', university: '#ffd15c', deep_core: '#ff6a2a', aegis_spire: '#a86bff', beacon: '#ffdc73', colossus: '#8cebff', halo: '#4dd9ff', obelisk: '#bf80ff', flagship: '#59bfff' };
@@ -257,7 +260,7 @@ export class Art {
    */
   drawObject(ctx: CanvasRenderingContext2D, kind: ObjectKind, x: number, y: number, unit: number, heading: number, color: string, pxPerWorld: number, tilt = 0, damage = 0, look = ''): boolean {
     const size = this.sizeFor(unit * OBJECT_REACH * 2 * pxPerWorld);
-    const most = kind === 'leviathan' ? 12 : kind === 'monolith' || kind === 'haven' ? 16 : kind === 'rampart' || kind === 'caravan' ? 24 : 99; // large pictures take much memory
+    const most = kind === 'leviathan' ? 12 : kind === 'monolith' || kind === 'haven' ? 16 : kind === 'rampart' || kind === 'caravan' || kind === 'carrier' ? 24 : 99; // large pictures take much memory
     const steps = Math.min(most, this.rule.headings);
     const turn = heading / (Math.PI * 2);
     const step = ((Math.round(turn * steps) % steps) + steps) % steps;
@@ -651,7 +654,7 @@ export class Art {
       this.queue.delete(job.key);
       this.paint(gl, program, job);
       if (again) redrawn++;
-      px += job.w * job.h * (job.shader === 'town' ? TOWN_WORK : 1);
+      px += job.w * job.h * (job.shader === 'town' ? TOWN_WORK : job.shader === 'object' && isHive(OBJECT_KINDS[job.kind]) ? HIVE_WORK : 1);
       const spent = performance.now() - started;
       if (job.shader === 'town' && this.quality !== 'high') this.restUntil = started + TOWN_REST_MS;
       if (spent > BUDGET_MS) this.restUntil = started + spent * 3;

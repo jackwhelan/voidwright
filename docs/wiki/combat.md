@@ -79,6 +79,13 @@ Drones attack when you come close enough, and lose interest when you leave. Sele
 
 A Marksman or Mender hides behind a Warden if its group has one. A Snare hides behind whatever is strongest.
 
+**How to tell them apart.** The Hive grows its ships: dark red flesh, pale claws and a fire inside. Most glow orange, and three that change a fight have a light of their own:
+
+- **Green** lights: a Mender. Shoot it first.
+- **Blue** lights on a round, spiked shell: a Warden.
+- **Violet** lights in an open ring: a Snare.
+- One long, thin horn in front: a Marksman. Wide wings and a beak: a Sentinel.
+
 **Mines** arm after 1.5 seconds and turn orange. Coming within the dashed circle sets one off. They vanish after 16 seconds.
 
 | | Hull | Shield | Armour | Damage a second | Heavy hit | Weapon range | Speed | Notices you at |

@@ -1,144 +1,132 @@
-// The three looks of a Hive stronghold, each as a ray-marched model: 0 the comb, 1 the crown, 2 the husk.
+// The three looks of a Hive stronghold: the comb, the crown and the husk. They are made of the same flesh as the
+// Hive's ships, in src/client-view/art/hive-hulls.ts, with far more detail than a phone could draw by itself.
 // One unit is ENCOUNTERS.stronghold.size in the game. With `dead` its pylons and hangars are burnt out.
-export const strongholdShader = (v, dead) => `precision highp float;
-#define VAR ${v}
-#define DEAD ${dead}
-uniform vec2 R;uniform float Q;uniform vec2 V;uniform vec2 O;
+import { HELPERS, SURFACE } from '../../src/client-view/art/hive-hulls.ts';
+
+const NOISE = `precision highp float;
+uniform vec2 R;uniform float Q;uniform vec2 V;
 float h1(float n){return fract(sin(n)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+1.7;a*=.5;}return s/.94;}
-// material: 1 shell, 2 dark metal, 3 red plates, 4 hot glow, 5 rock, 6 pink cell light, 7 pylon crystal
-float CL;
-vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
-float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-float cap(vec3 p,vec3 a,vec3 b,float r,float s){p-=a;b-=a;float t=clamp(dot(p,b)/dot(b,b),0.,1.);return length(p-b*t)-mix(r,s,t);}
-float bx(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
-vec4 hexc(vec2 p){const vec2 s=vec2(1,1.7320508);vec4 c=floor(vec4(p,p-vec2(.5,.8660254))/s.xyxy)+.5;vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);return dot(h.xy,h.xy)<dot(h.zw,h.zw)?vec4(h.xy,c.xy):vec4(h.zw,c.zw+.5);}
-float hexd(vec2 p){p=abs(p);return max(dot(p,vec2(.5,.8660254)),p.x);}
-float prism(vec2 p,float z,float r,float h){vec2 w=vec2(hexd(p)-r,abs(z)-h);return min(max(w.x,w.y),0.)+length(max(w,0.));}
-mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
-const vec2 HG=vec2(.60,0.);
-vec2 pyl(int i){float s=i==0||i==3?1.:-1.;return vec2(i<2?.44:-.44,(i==0||i==2)?.60:-.60);}
-// What is left of a destroyed part: a broken stump.
-float stump(vec3 p,float z,float r){return max(p.z-z,length(p.xy)-r)-.07*(n3(p*16.)-.5)-.03*(n3(p*45.)-.5);}
-vec2 broken(vec2 m,vec3 p,float z,float r){
-#if DEAD
-m.x=max(m.x,stump(p,z,r));if(m.y==4.||m.y==7.)m.y=2.;
-#endif
-return m;}
-// The heart: a burning core behind a cage of cells.
-vec2 heart(vec3 p,float r){vec3 q=p/r;vec2 m=vec2(length(q)-.80-.03*sin(q.x*9.)*sin(q.y*9.)*sin(q.z*9.),4.);
-float c=9.;for(int i=0;i<26;i++){float f=float(i);float z=1.-(2.*f+1.)/26.,a=f*2.39996;c=min(c,length(q-vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z)*1.)-.225);}
-m=U(m,vec2(max(abs(length(q)-.96)-.07,-c)*.8,1.));return m*vec2(r,1.);}
-#if VAR==0
-// A city of cells, grown layer on layer.
-float HT(vec2 c,vec2 id,out float open){open=0.;float r=length(c),a=atan(c.y,c.x),e=.93+.10*sin(a*6.)*.6+.16*(n3(vec3(c*3.2,4.))-.5);
-if(r>e)return -1.;float h=.10+.40*smoothstep(e,.34,r)+.10*floor(h2(id+.1)*3.)*.35;h+=.10*step(.86,h2(id+7.3));
-h=mix(h,.10,smoothstep(.37,.33,r));if(r<.30)h=.05;
-for(int s=-1;s<=1;s+=2){float d=hexd(c-HG*float(s));if(d<.20)h=.14;else if(d<.265)h=.46;}
-for(int i=0;i<4;i++){float d=length(c-pyl(i));if(d<.15)h=.16+.30*smoothstep(.15,.04,d);}
-open=step(.60,h2(id+3.7))*step(.37,r);return h;}
-vec2 map(vec3 p){CL=9.;float S=.058;vec4 h=hexc(p.xy/S);vec2 c=p.xy-h.xy*S,id=floor(h.zw*2.+.5)+40.;float op;float H=HT(c,id,op);float ed=(.5-hexd(h.xy))*S;
-vec2 m=vec2(9.,1.);if(H>0.){float low=-.10-.28*smoothstep(1.,.2,length(c))*(.6+.6*h2(id+5.2));float mid=(H+low)*.5,hh=(H-low)*.5;float d=prism(h.xy*S,p.z-mid,.46*S,hh)-.0015;
-if(op>.5){float b=prism(h.xy*S,p.z-H,.34*S,.045);d=max(d,-b);m=U(m,vec2(max(prism(h.xy*S,p.z-H+.024,.36*S,.008),-9.),6.));}m=U(m,vec2(d,1.));}
-CL=max(ed,0.)+.008;
-if(H>0.)m=U(m,vec2(max(length(p.xy)-.9,abs(p.z+.02)-.07),2.));
-m=U(m,heart(p-vec3(0,0,.16),.27));
-{vec2 q=vec2(atan(p.y,p.x),length(p.xy));float k=6.2831853/12.;float a=mod(q.x+k*.5,k)-k*.5;vec3 w=vec3(q.y*cos(a),q.y*sin(a),p.z);m=U(m,vec2(cap(w,vec3(.37,0,.28),vec3(.20,0,.47),.030,.012),2.));}
-{vec2 P=vec2(9.,1.);for(int s=-1;s<=1;s+=2){vec3 q=p-vec3(HG*float(s),.17);P=U(P,vec2(max(abs(hexd(q.xy)-.205)-.014,abs(q.z-.16)-.16),3.));P=U(P,vec2(prism(q.xy,q.z+.01,.19,.012),4.));
-vec3 w=q;w.y=abs(w.y);P=U(P,vec2(bx(w-vec3(0,.10,.12),vec3(.17,.028,.03),.006),3.));P=U(P,vec2(bx(w-vec3(0,.0,.12),vec3(.17,.022,.03),.006),2.));}
-m=U(m,broken(P,p,.27,9.));}{vec2 P=vec2(9.,1.);for(int i=0;i<4;i++){vec2 b=pyl(i);vec3 q=p-vec3(b,0.);float w=.075*(1.-.78*smoothstep(.30,1.02,q.z));vec3 k=q;k.xy=rot(q.z*2.2)*k.xy;P=U(P,vec2((prism(k.xy,q.z-.60,w,.42))*.7,3.));P=U(P,vec2(length(q-vec3(0,0,1.08))-.055,7.));
-float a=atan(q.y,q.x);float g=6.2831853/6.;a=mod(a,g)-g*.5;vec3 z=vec3(length(q.xy)*cos(a),length(q.xy)*sin(a),q.z);P=U(P,vec2(cap(z,vec3(.17,0,.30),vec3(.06,0,.80),.022,.006),2.));}m=U(m,broken(P,p,.36,9.));}
-return m;}
-#elif VAR==1
-// A crown of blades around the heart.
-vec2 map(vec3 p){CL=9.;vec2 m=vec2(9.,1.);float r=length(p.xy),a=atan(p.y,p.x);
-{float n=36.,k=6.2831853/n;float id=floor(a/k);float b=(fract(a/k)-.5)*k*r;vec2 q=vec2(r-.52,p.z);float st=.016*step(.5,h1(id+3.))+.02*h1(id);float d=length(max(abs(q)-vec2(.125+st,.10+st),0.))-.03;d=max(d,abs(b)-k*r*.5+.004);m=U(m,vec2(d*.8,1.));
-m=U(m,vec2(length(vec2(r-.52,p.z))-.115,2.));m=U(m,vec2(length(vec2(r-.52,p.z-.145))-.022,6.));m=U(m,vec2(length(vec2(r-.345,p.z-.02))-.02,4.));}
-{float n=24.,k=6.2831853/n;float id=floor(a/k+.5);float aa=a-id*k;vec3 q=vec3(r*cos(aa),r*sin(aa),p.z);float lg=mod(id+48.,2.)<.5?1.:.62;bool hang=abs(sin(float(id)*k))<.20;bool py=abs(abs(sin(id*k))-.7071)<.02;
-if(!hang){float L=py?1.18:lg;
-// out and up, then a hooked tip
-vec3 A=vec3(.58,0,.02),B=vec3(.58+.27*L,0,.05+.03*L),C=vec3(.58+.42*L,0,.24*L+.02),D=vec3(.58+.34*L,0,.50*L);
-float w=py?.055:.036;vec3 e=q;e.y*=1.5;float d=cap(e,A,B,w*1.25,w);d=smin(d,cap(e,B,C,w,w*.62),.03);d=smin(d,cap(e,C,D,w*.62,.004),.02);m=U(m,py?broken(vec2(d*.62,3.),p,9.,.74):vec2(d*.62,1.));
-if(py){m=U(m,broken(vec2(length(q-vec3(.58+.30*L,0,.53*L))-.052,7.),p,9.,.74));}}
-// inner ribs over the heart
-float d2=cap(q,vec3(.44,0,.12),vec3(.30,0,.34),.020,.014);d2=smin(d2,cap(q,vec3(.30,0,.34),vec3(.13,0,.42),.014,.004),.015);m=U(m,vec2(d2*.85,2.));}
-m=U(m,heart(p-vec3(0,0,.06),.25));
-{float k=6.2831853/8.;float aa=mod(a+k*.5,k)-k*.5;vec3 q=vec3(r*cos(aa),r*sin(aa),p.z);m=U(m,vec2(cap(q,vec3(.22,0,.0),vec3(.42,0,.0),.035,.05),2.));}
-{vec2 P=vec2(9.,1.);{vec3 q=p;q.x=abs(q.x)-.68;P=U(P,vec2(bx(q,vec3(.21,.155-.10*clamp(q.x+.05,0.,.3),.12),.02),3.));vec3 w=q-vec3(.20,0,.0);P.x=max(P.x,-bx(w,vec3(.17,.095,.055),.01));P=U(P,vec2(bx(q-vec3(.10,0,0),vec3(.02,.09,.05),.0),4.));P=U(P,vec2(bx(vec3(abs(q.x)-.08,abs(q.y)-.07,q.z-.125),vec3(.05,.03,.02),.005),2.));P=U(P,vec2(bx(q-vec3(0.,0,.125),vec3(.17,.012,.012),.003),4.));
-P=U(P,vec2(cap(vec3(q.x,abs(q.y),q.z),vec3(.08,.16,.0),vec3(.44,.21,.05),.045,.006),1.));}m=U(m,broken(P,p,9.,.72));}
-return m;}
-#else
-// A dead moon that the Hive has dug into.
-float rock(vec3 p){vec3 q=p*vec3(1.,1.06,1.35);float n=fb(p*2.6+3.);float d=length(q)-.80-.28*(n-.5)-.06*(fb(p*9.)-.5);
-d=max(d,-(length(p-vec3(0.,0.,.66))-.40));
-d=max(d,-(length((p-vec3(.95,-.72,.3)))-.42));return d;}
-float vein(vec3 p){return abs(n3(p*2.1+7.)-.5)+.25*abs(n3(p*5.+2.)-.5);}
-vec2 map(vec3 p){CL=9.;vec2 m=vec2(9.,5.);float d=rock(p);float S=.050;
-float v=vein(vec3(p.xy,p.z*.5));
-m=vec2(d*.62,5.);
-if(d>=.22)CL=d-.2;if(d<.22){vec4 h=hexc(p.xy/S);vec2 c=p.xy-h.xy*S,id=floor(h.zw*2.+.5)+40.;float vv=vein(vec3(c,.22));float r=length(c);float on=step(vv,.075)+step(r,.50)*step(.30,r);if(r<.74&&on>.5){
- float z=.0;float lo=-.2,hi=.95;for(int i=0;i<7;i++){z=(lo+hi)*.5;if(rock(vec3(c,z))>0.)hi=z;else lo=z;}
- float H=lo+.03+.085*h2(id+.1)+.10*step(.88,h2(id+7.3));float op=step(.5,h2(id+3.7));float e=prism(h.xy*S,p.z-H+.2,.455*S,.2);if(op>.5){e=max(e,-prism(h.xy*S,p.z-H,.33*S,.03));m=U(m,vec2(prism(h.xy*S,p.z-H+.020,.36*S,.006),6.));}m=U(m,vec2(e*.8,1.));}
- CL=max((.5-hexd(h.xy))*S,0.)+.008;}
-m=U(m,heart(p-vec3(0,0,.50),.25));
-{float r=length(p.xy),a=atan(p.y,p.x),k=6.2831853/10.;a=mod(a+k*.5,k)-k*.5;vec3 q=vec3(r*cos(a),r*sin(a),p.z);float e=cap(q,vec3(.46,0,.52),vec3(.37,0,.80),.040,.022);e=smin(e,cap(q,vec3(.37,0,.80),vec3(.16,0,.88),.022,.005),.02);m=U(m,vec2(e*.85,2.));}
-{vec2 P=vec2(9.,1.);for(int s=-1;s<=1;s+=2){vec3 q=p-vec3(.70*float(s),.06*float(s),.30);q.xz=rot(-.62*float(s))*q.xz;P=U(P,vec2(max(abs(hexd(q.xy)-.17)-.022,abs(q.z-.02)-.16),3.));P=U(P,vec2(prism(q.xy,q.z-.04,.155,.012),4.));vec3 w=q;w.y=abs(w.y);P=U(P,vec2(bx(w-vec3(0,.065,.14),vec3(.15,.016,.02),.004),2.));}
-m=U(m,broken(P,p,.30,9.));}{vec2 P=vec2(9.,1.);for(int i=0;i<4;i++){vec2 b=pyl(i)*vec2(.98,.98);vec3 q=p-vec3(b,.12);q.xy-=normalize(b)*q.z*.28;float w=.062*(1.-.82*smoothstep(.1,.85,q.z));vec3 k=q;k.xy=rot(q.z*3.)*k.xy;P=U(P,vec2(prism(k.xy,q.z-.40,w,.42)*.7,3.));P=U(P,vec2(length(q-vec3(0,0,.88))-.052,7.));
- float a=atan(q.y,q.x),g=6.2831853/5.;a=mod(a,g)-g*.5;vec3 z=vec3(length(q.xy)*cos(a),length(q.xy)*sin(a),q.z);P=U(P,vec2(cap(z,vec3(.17,0,.14),vec3(.045,0,.60),.026,.006),1.));}m=U(m,broken(P,p,.28,9.));}
-return m;}
-#endif
-vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.0016;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
-float shade(vec3 o,vec3 d){float s=1.,t=.02;for(int i=0;i<90;i++){float h=map(o+d*t).x;s=min(s,10.*h/t);t+=clamp(min(h,CL),.008,.07);if(s<.01||t>1.5)break;}return clamp(s,0.,1.);}
+float fd(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n3(p);p=p*2.03+1.7;a*=.52;}return s/1.02;}
 vec3 tone(vec3 c){c=max(c,0.);return pow(clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));}
-#if VAR==0
-#define SPREAD 1.
-#define HX .60
-#elif VAR==1
-#define SPREAD vec2(1.36,1.)
-#define HX .74
-#else
-#define SPREAD 1.1
-#define HX .72
-#endif
-const vec3 PINK=vec3(1.,.20,.50),HOT=vec3(1.,.34,.10);
-void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y*Q+O;float ca=cos(V.x),sa=sin(V.x),ct=cos(V.y),st=sin(V.y);mat3 M=mat3(ca,-sa,0,sa,ca,0,0,0,1)*mat3(1,0,0,0,ct,st,0,-st,ct);
-vec3 ro=M*vec3(u,3.),rd=M*vec3(0,0,-1),L=normalize(M*normalize(vec3(-.62,.60,.50)));
-float t=0.,mn=9.,gh=0.;vec2 m;bool hit=false;for(int i=0;i<260;i++){m=map(ro+rd*t);mn=min(mn,m.x);if(m.y==4.)gh+=.0022/(.004+m.x*m.x*14.)*.03;if(m.y==7.)gh+=.0022/(.004+m.x*m.x*14.)*.02;if(m.x<.0011){hit=true;break;}t+=min(m.x*.9,CL);if(t>6.)break;}
-vec3 glow=mix(HOT,PINK,.55)*gh*.55;
-if(!hit){float a=clamp(max(glow.r,glow.b),0.,1.);gl_FragColor=vec4(tone(glow),a*.5);return;}
-vec3 p=ro+rd*t,n=nrm(p);float id=m.y;vec3 b=vec3(.1),e=vec3(0);float rg=.5;
-float grime=fb(p*7.),fine=n3(p*60.);
-if(id==1.){b=mix(vec3(.034,.020,.042),vec3(.100,.040,.074),grime);rg=.35;float st=smoothstep(.42,.5,abs(fract(p.z*26.)-.5));b*=1.-.35*st*step(n.z,.6);}
-else if(id==2.){b=mix(vec3(.045,.042,.055),vec3(.10,.09,.11),grime);rg=.3;}
-else if(id==3.){b=mix(vec3(.13,.016,.022),vec3(.26,.040,.035),grime);rg=.35;b*=1.-.4*smoothstep(.40,.48,abs(fract(p.z*16.)-.5));}
-else if(id==4.){float k=fb(p*13.);b=vec3(.2,.05,.02);e=mix(HOT*1.3,vec3(1.,.78,.42)*2.3,smoothstep(.42,.70,k));}
-else if(id==5.){b=mix(vec3(.10,.085,.085),vec3(.30,.255,.235),fb(p*4.+1.));b*=.7+.5*fine*.6;rg=.9;n=normalize(n+.35*(vec3(n3(p*34.),n3(p*34.+9.),n3(p*34.+18.))-.5));}
-else if(id==6.){float f=h3(floor(p*19.));b=vec3(.2,.03,.08);e=mix(PINK,HOT,f*.7)*(.35+1.15*f);}
-else {b=vec3(.5,.1,.3);e=mix(PINK,vec3(1.),.12)*1.05;}
-#if DEAD
-{float q=9.;for(int i=0;i<4;i++)q=min(q,length(p.xy-pyl(i)*SPREAD)-.02);q=min(q,length(vec2(abs(p.x)-HX,p.y))-.05);float burnt=smoothstep(.26,.02,q+.12*(grime-.5));b*=1.-.82*burnt;if(id==6.)e*=1.-burnt;
-e+=HOT*1.6*burnt*smoothstep(.62,.80,n3(p*23.))*smoothstep(.4,.7,n3(p*7.+4.));}
-#endif
-float d=max(dot(n,L),0.),sh=d>0.?shade(p+n*.004,L):0.;
-float ao=clamp(.2+.8*(map(p+n*.03).x*12.+map(p+n*.09).x*4.4+map(p+n*.22).x*1.4)/3.,0.,1.);
-vec3 H=normalize(L-rd);float sp=pow(max(dot(n,H),0.),mix(90.,8.,rg))*(1.-rg)*1.5;
-vec3 c=b*(vec3(1.,.93,.86)*3.4*d*sh+vec3(.20,.26,.42)*(.55+.45*n.z)*ao*1.25)+sp*sh*vec3(1.,.92,.85)*.7;
-// light that the heart and the lamps throw on their surroundings
-#if VAR==0
-vec3 HP=vec3(0,0,.34);
-#elif VAR==1
-vec3 HP=vec3(0,0,.22);
-#else
-vec3 HP=vec3(0,0,.66);
-#endif
-vec3 w=HP-p;float wl=length(w);c+=b*HOT*max(dot(n,w/wl),0.)*ao*1.15/(.02+wl*wl*3.);
-#if !DEAD
-for(int i=0;i<4;i++){vec3 k=vec3(pyl(i),1.)-p;float l=length(k);c+=b*PINK*max(dot(n,k/l),0.)*.35/(.04+l*l*3.);}
-#endif
-float fr=pow(1.-max(dot(n,-rd),0.),3.);c+=fr*ao*vec3(.55,.35,.62)*.20*(.4+.6*max(dot(n,L)+.3,0.));
-c+=e+glow;gl_FragColor=vec4(tone(c*1.05),1.);}
+float el(vec3 p,vec3 r){float k=length(p/r),j=length(p/(r*r));return k*(k-1.)/j;}
 `;
+
+/** Where the parts are, as in encounters.json but with y up, and how high each is. */
+const PARTS = {
+  comb: { pylon: [0.44, 0.6], hangars: [[0.6, 0], [-0.6, 0]], top: 0.3, heart: 0.34 },
+  crown: { pylon: [0.64, 0.64], hangars: [[0.78, 0], [-0.78, 0]], top: 0.16, heart: 0.2 },
+  husk: { pylon: [0.52, 0.72], hangars: [[0.73, 0.06], [-0.75, -0.03]], top: 0.3, heart: 0.5 },
+};
+
+const BODIES = {
+  // A mountain of wax and flesh, full of cells.
+  comb: `float a=atan(p.y,p.x),l=length(p.xy);vec3 c=p;c.xy+=.022*vec2(sin(p.y*9.+p.x*4.),sin(p.x*8.+2.));
+float d=(length(p*vec3(1.,1.,2.1))-.93-.07*cos(a*6.)-.10*(n3(p*3.1+4.)-.5))*.55;
+vec2 id;float e=cells(c.xy/.080,id)*.080,o=h2(id+.3),in1=smoothstep(.009,.026,e)*smoothstep(.34,.44,l),open=step(.34,o),free=smoothstep(.20,.26,parts(p.xy));
+m=vec4(d+.060*in1*open*free-.014*in1*(1.-open)*free,.62*(1.-in1)*smoothstep(.36,.46,l)*free,in1*open*step(.60,o)*free*1.1,0.);`,
+  // A ring of flesh with a crown of blades.
+  crown: `float a=atan(p.y,p.x),l=length(p.xy);m=vec4(length(vec2(l-.56,p.z*1.05))-.175-.022*sin(a*9.+1.)-.03*(n3(p*6.)-.5),0.,0.,0.);m.x*=.8;
+F(hn(vec3(abs(p.xy),p.z),vec3(.44,.44,-.02),vec3(PY,.0),.120,.075),.08)F(hn(vec3(abs(p.x),p.yz),vec3(.55,0,-.06),vec3(.80,0,-.06),.16,.14),.08)
+for(int k=0;k<3;k++){float f=float(k),g=k<2?.3142:.2618,i=floor(a/g+.5*f),b=a+.5*f*g-(i+.5)*g,far=clamp((parts(vec2(cos(a-b),sin(a-b))*.86)-.14)*7.,0.,1.);vec3 v=vec3(l*cos(b),l*sin(b),p.z);
+if(k<2){float z=(f<.5?1.20:1.00)+.07*sin(i*2.7),s=clamp((l-.62)/(z-.62),0.,1.);v.y-=.07*s*s*sin(i*1.7+f);if(far>.5)G(hn(v,vec3(.64,0,.05-.10*f),vec3(z,0,.10-.16*f),.062-.014*f,.005),smoothstep(.24,.55,s),.07)}
+else{G(hn(v,vec3(.45,0,.10),vec3(.33,0,.30),.040,.026),smoothstep(.42,.36,l),.05)G(hn(v,vec3(.33,0,.30),vec3(.15,0,.34+.04*sin(i*3.)),.027,.005),.95,.02)}}
+{float g=.5236,i=floor(a/g),b=a-(i+.5)*g;vec3 v=vec3(l*cos(b),l*sin(b),p.z);F((length(vec2(v.y-.02*sin(l*30.+i),v.z+.10))-.030)*.8+max(l-.5,0.),.07)L(length(v-vec3(.56+.03*sin(i*2.),0,.165))-.040-.014*sin(i*2.3),.03)}`,
+  // A dead moon that the Hive has burst out of.
+  husk: `vec3 q=p*vec3(1.,1.06,1.35);float l=length(p.xy),a=atan(p.y,p.x),n=fd(p*2.6+3.),d=length(q)-.78-.26*(n-.5)-.05*(fd(p*9.)-.5);d=max(d,-(length(p-vec3(0.,0.,.66))-.36));d=max(d,-(length(p-vec3(.95,-.72,.3))-.40));m=vec4(d*.6,0.,0.,-1.);
+float v=abs(n3(p*2.3+7.)-.5)+.22*abs(n3(p*5.5+2.)-.5);F(max(d-.050+v*.62,-.3)*.5,.035)F((length(vec2(l-.38-.02*sin(a*7.),p.z-.44))-.075-.014*sin(a*11.))*.8,.09)
+for(int k=0;k<7;k++){float f=float(k),t=a-f*.8976-.3-.55*(l-.5)-.16*sin(l*9.+f);t=mod(t+3.1416,6.2832)-3.1416;float o=clamp((l-.36)/(.66+.12*sin(f*2.3)),0.,1.);F((length(vec2(l*t,p.z-.50+.62*o*o))-mix(.085,.012,o)*(1.+.10*sin(l*46.)))*.5+max(l-1.02-.12*sin(f*2.3),0.)*.7+max(.30-l,0.),.05)}`,
+};
+
+/** Mouths, eyes and arms around the edge, which make a stronghold a horror. */
+const WILD = {
+  comb: `{float g=.5712;for(int k=0;k<2;k++){float f=float(k),t=a+(.55-.15*f)*max(l-.8,0.)+.10*sin(l*11.+f*2.)+f*.3,i=floor(t/g),z=1.16+.11*h1(i+3.+f*9.),b=t-(i+.5)*g,o=clamp((l-.75)/(z-.75),0.,1.);F((length(vec2(l*sin(b),p.z+.06+.10*f-.10*o))-mix(.090,.007,pow(o,.8))*(1.+.10*sin(l*60.)))*.55+max(l-z,0.)*.8+max(.6-l,0.),.06)}}
+Y3(vec3(.10,.60,.325),.085)Y3(vec3(-.13,-.63,.300),.070)Y3(vec3(.30,.38,.375),.044)Y3(vec3(-.35,.34,.370),.050)Y3(vec3(-.28,-.40,.360),.036)Y3(vec3(.16,-.52,.345),.042)Y3(vec3(.36,-.36,.365),.030)Y3(vec3(-.06,.74,.255),.036)`,
+  crown: `Y3(vec3(.16,.545,.175),.060)Y3(vec3(-.17,-.54,.175),.060)Y3(vec3(-.13,.57,.165),.038)Y3(vec3(.15,-.57,.165),.038)Y3(vec3(.50,.27,.175),.042)Y3(vec3(-.50,-.27,.175),.042)Y3(vec3(-.48,.27,.175),.030)Y3(vec3(.49,-.28,.175),.030)`,
+  husk: `Y3(vec3(.10,.47,.505),.075)Y3(vec3(-.20,-.43,.500),.064)Y3(vec3(.40,-.24,.500),.048)Y3(vec3(-.41,.24,.500),.052)Y3(vec3(-.08,.46,.510),.034)Y3(vec3(.02,-.48,.500),.036)`,
+};
+
+const KIT = `
+float hx(vec2 p){p=abs(p);return max(dot(p,vec2(.5,.8660254)),p.x);}
+// The way to the nearest wall between cells.
+float cells(vec2 p,out vec2 id){const vec2 s=vec2(1,1.7320508);vec4 c=floor(vec4(p,p-vec2(.5,.8660254))/s.xyxy)+.5;vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);bool k=dot(h.xy,h.xy)<dot(h.zw,h.zw);id=k?c.xy:c.zw+.5;return .5-hx(k?h.xy:h.zw);}
+// A mouth of size s that opens upwards, with two rings of teeth and fire in its throat.
+vec4 maw(vec4 m,vec3 p,float s,float lit){p/=s;float l=length(p.xy),a=atan(p.y,p.x);m=S(m,vec4((length(vec2(l-.42,p.z))-.120-.018*sin(a*11.)-.02*sin(a*3.+1.))*s*.9,0.,0.,0.),.09*s);float h=length(p-vec3(0,0,.10))-.36;m=vec4(max(m.x,-h*s),m.yzw);
+m=S(m,vec4((length((p+vec3(0,0,.24))*vec3(1.,1.,1.2))-.25)*s,0.,lit,0.),.05*s);
+for(int k=0;k<2;k++){float f=float(k),g=.3696,i=floor(a/g+.5*f),b=a+.5*f*g-(i+.5)*g;vec3 q=vec3(l*cos(b),l*sin(b),p.z);m=S(m,vec4(hn(q,vec3(.41-.06*f,0,.08-.14*f),vec3(.16+.06*sin(i*2.6+f),.02,.17-.22*f),.046,.005)*s,smoothstep(.39,.30,l),0.,0.),.03*s);}return m;}
+#define Y3(c,r) m=S(m,vec4(length(p-c)-r,0.,1.,0.),.012);PUP(c,r)
+float parts(vec2 p){return min(min(length(p-H1),length(p-H2)),length(abs(p)-PY));}
+// What is left of a destroyed part: a torn stump.
+float torn(vec3 p,float z){return p.z-z-.09*(n3(p*16.)-.5)-.04*(n3(p*45.)-.5);}
+vec4 pylon(vec4 m,vec3 p){vec2 i=sign(p.xy);p.xy=abs(p.xy)-PY;float n=i.x*1.3+i.y*2.1;vec3 q=p;q.xy+=.018*vec2(sin(p.z*13.+n),cos(p.z*11.+n))*smoothstep(1.0,.6,p.z);float l=length(q.xy),a=atan(q.y,q.x)+.9*p.z;vec4 b=vec4(1.);
+#if DEAD
+b=vec4(max((l-.088-.016*sin(a*5.))*.7,torn(p,TOP+.12)),0.,0.,0.);
+#else
+b=vec4(max((l-mix(.118,.050,smoothstep(TOP-.1,.86,p.z))-.010*sin(a*5.))*.7,p.z-.86),0.,0.,0.);b=S(b,vec4(length(p-vec3(0,0,.95))-.088,0.,1.,0.),.05);
+float g=1.2566,j=floor(a/g),c=a-(j+.5)*g;vec3 v=vec3(l*cos(c),l*sin(c),p.z);b=S(b,vec4(min(hn(v,vec3(.03,0,.74),vec3(.135,0,.90),.040,.026),hn(v,vec3(.135,0,.90),vec3(.055,.02,1.07),.026,.004)),smoothstep(.88,.97,p.z),0.,0.),.035);
+v.y=abs(v.y);b=S(b,vec4(hn(v,vec3(.10,0,TOP+.16),vec3(.245,0,TOP-.10),.032,.018),0.,0.,0.),.06);
+#endif
+return S(m,b,.08);}
+vec4 hangar(vec4 m,vec3 p,vec2 c){p.xy-=c;p.z-=TOP+.03;
+#if DEAD
+float l=length(p.xy);m=S(m,vec4(max((length(vec2(l-.17,p.z))-.060)*.8,torn(p,.02)),0.,0.,0.),.05);m.x=max(m.x,.17-length(p*vec3(1.,1.,.8)-vec3(0,0,.05)));return m;
+#else
+return maw(m,p,.44,1.);
+#endif
+}
+// How near the fire is, from the heart and from every part that stands.
+float fire(vec3 p){float k=1./(1.+dot(p-vec3(0,0,HZ),p-vec3(0,0,HZ))*9.);
+#if !DEAD
+float d=min(min(length(p-vec3(H1,TOP)),length(p-vec3(H2,TOP))),length(vec3(abs(p.xy)-PY,min(0.,p.z-TOP)))+.03);k=max(k,1./(1.+d*d*26.));
+#endif
+return k;}
+`;
+
+function swap(text, from, to) {
+  if (!text.includes(from)) throw Error(`hive-hulls.ts no longer has: ${from}`);
+  return text.replace(from, () => to);
+}
+
+export function strongholdShader(look, dead) {
+  const { pylon, hangars, top, heart } = PARTS[look];
+  const vec = (v) => `vec2(${v.map((n) => n.toFixed(3))})`;
+  let skin = SURFACE;
+  // Many more steps than a phone could take.
+  skin = swap(skin, 'i<90', 'i<420');
+  skin = swap(skin, 't+=m.x*.9', 't+=min(m.x*.75,.09)');
+  skin = swap(skin, 'if(m.x<.003)', 'if(m.x<.0009)');
+  skin = swap(skin, 't=3.-.85-1.4*abs(st)', 't=1.7');
+  skin = swap(skin, 'i<14', 'i<110');
+  skin = swap(skin, 'clamp(d,.025,.11)', 'clamp(d*.8,.006,.05)');
+  skin = swap(skin, 'so.z+L.z*s>.75', 'so.z+L.z*s>1.2');
+  skin = swap(skin, 'core=1./(1.+pow(distance(q,CORE)*CR,2.))', 'core=fire(p),rock=smoothstep(-.3,-.7,m.w)');
+  skin = swap(skin, 'vec3 e=mix(RED,HOT,core)', `{vec3 g=mix(vec3(.055,.050,.055),vec3(.20,.175,.165),fd(p*4.+1.));b=mix(b,g*(.7+.5*n3(p*60.)),rock);n=normalize(n+rock*.35*(vec3(n3(p*34.),n3(p*34.+9.),n3(p*34.+18.))-.5));}
+float burnt=0.;
+#if DEAD
+burnt=smoothstep(.25,.05,parts(p.xy)+.10*(fd(p*9.)-.5));b*=1.-.85*burnt;
+#endif
+vn*=1.-rock;vg*=1.-rock;v2*=1.-rock;thin*=1.-rock;
+vec3 e=(1.-burnt)*mix(RED,HOT,core)`);
+  skin = swap(skin, 'gl_FragColor=vec4(tone(c+e),1.)*', 'e+=HOT*1.3*burnt*smoothstep(.64,.80,n3(p*23.))*smoothstep(.4,.7,n3(p*7.+4.));gl_FragColor=vec4(tone(c+e),1.)*');
+  return `${NOISE}#define DEAD ${dead}
+#define HOT vec3(1.,.30,.05)
+#define RED vec3(1.,.08,.05)
+#define DS 3.4
+#define FW (2.*Q/R.y)
+#define PY ${vec(pylon)}
+#define H1 ${vec(hangars[0])}
+#define H2 ${vec(hangars[1])}
+#define TOP ${top.toFixed(3)}
+#define HZ ${heart.toFixed(3)}
+${HELPERS}${KIT}vec4 map(vec3 p){vec4 m;
+${BODIES[look]}
+L(length(p-vec3(0,0,HZ))-.200-.010*sin(p.x*31.)*sin(p.y*29.),.05)
+${look === 'crown' ? '' : `{float g=.5712,i=floor(a/g),b=a-(i+.5)*g;vec3 v=vec3(l*cos(b),l*sin(b),p.z-HZ);G(hn(v,vec3(.34,0,.02),vec3(.25,0,.24),.046,.030),smoothstep(.02,.16,v.z),.06)G(hn(v,vec3(.25,0,.24),vec3(.07+.03*sin(i*2.),0,.29),.030,.005),.95,.02)}`}
+${WILD[look]}
+m=hangar(m,p,H1);m=hangar(m,p,H2);m=pylon(m,p);
+return m;}
+${skin}`;
+}

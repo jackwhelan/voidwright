@@ -14,6 +14,8 @@ There are three at a time, each alone in a system of its own:
 
 The Monolith's times are with three Siege Batteries.
 
+All three are alive, with eyes and mouths full of teeth. The comb is a honeycomb with arms all round it, the husk is a dead rock that the Hive has grown over, and the crown is a ring of long spines.
+
 Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. A cruiser needs a Voidglass Ward for the near one, and a Neutronium Ward for the other two. A capital ship has one point from its hull, so it needs no ward for the near one, and a Voidglass Ward for the others.
 
 ## Finding one
@@ -27,6 +29,8 @@ Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. A cruiser needs a 
 ## The fight
 
 **It must fall in one go.** If no pilot is in space there for 2 minutes, it is whole again, and nobody can attack it for another 2 minutes. Being docked does not count.
+
+On the stronghold, the pylons are the four glowing bulbs held by claws, the hangars are the two round mouths at the sides, and the heart burns in the middle. Destroyed parts turn dark.
 
 1. Jump there and press **Fly there**, then **Attack**. In a cruiser or a bigger ship, the buttons are there at the helm too. Every pilot online is called and has 5 minutes to come. If you are the only one online, it begins after 10 seconds.
 2. **Destroy the 4 pylons.** They cover everything else. The rings show what is covered: shots pass through it, and it does not shoot back.
