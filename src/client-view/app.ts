@@ -19,7 +19,6 @@ import { raidPlace, raidText, raidToShow } from './raids-ui';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { RULES } from '../sim-core/rules';
 import { planetName } from '../sim-core/universe';
-import { } from '../sim-core/empire';
 import {
   assessJumpFromSnapshot,
   formatEta,
@@ -71,7 +70,9 @@ import {
   renderOrdersTabHtml,
 } from './mp-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
+import { openHolding } from './colony-ui';
 import { describePlanet, PlanetScreen } from './planet-ui';
+import { paintTownPicture } from './town-picture';
 import { icon, IconSheet } from './icons';
 import type { Go } from './guide';
 import { goalsRowHtml, Guide } from './guide-ui';
@@ -548,7 +549,7 @@ export class VoidwrightApp {
       case 'planet':
         return this.openPlanet(intent.id);
       case 'empire':
-        return this.openEmpireModal(intent.tab);
+        return this.openEmpireModal(intent.tab, intent.holding);
       case 'focus': {
         const ship = localFleet(this.transport.getSnapshot()).find((f) => f.id === intent.id);
         if (!ship) break;
@@ -1756,9 +1757,10 @@ export class VoidwrightApp {
     this.dispatch({ type: 'MANUAL_THRUST', x, y });
   }
 
-  private openEmpireModal(tab?: EmpireUiState['tab']): void {
+  private openEmpireModal(tab?: EmpireUiState['tab'], holding?: string): void {
     this.combat.leave();
     goTab(this.empireState, tab ?? 'summary');
+    if (holding) openHolding(this.empireState.colony, holding);
     this.confirmRecycleStructId = null;
     this.empireModalOpen = true;
     this.closeMobileSheet();
@@ -2363,7 +2365,7 @@ export class VoidwrightApp {
   /** The pictures in the Empire's list of monuments, until each is drawn. */
   private paintMonuments(): void {
     const body = document.getElementById('empire-modal-body');
-    this.modelsWait = this.empireModalOpen && Boolean(body) && paintModels(body!, this.renderer.art, TOWN_LOOKS['Rocky Barren']);
+    this.modelsWait = this.empireModalOpen && Boolean(body) && [paintModels(body!, this.renderer.art, TOWN_LOOKS['Rocky Barren']), paintTownPicture(body!, this.transport.getSnapshot(), this.renderer.art)].some(Boolean);
   }
 
   private renderEmpireModal(snap: SimStateSnapshot, force: boolean): void {

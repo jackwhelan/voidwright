@@ -29,7 +29,7 @@ export type Intent =
   | { kind: 'edit-station'; id: string }
   | { kind: 'recycle'; id: string }
   | { kind: 'planet'; id: string }
-  | { kind: 'empire'; tab: EmpireTab }
+  | { kind: 'empire'; tab: EmpireTab; holding?: string }
   | { kind: 'focus'; id: string }
   /** `toll` is the price that was shown. */
   | { kind: 'jump'; id: string; toll: number }
@@ -363,7 +363,7 @@ export function selectInSystem(snap: SimStateSnapshot, tid: string | null, confi
       actions: [
         ...(op
           ? ([
-              { id: 'manage-pl', label: 'Manage', enabled: true, place: 'main', intent: { kind: 'empire', tab: 'outposts' } },
+              { id: 'manage-pl', label: 'Manage', enabled: true, place: 'main', intent: { kind: 'empire', tab: 'outposts', holding: op.id } },
               { id: 'collect-pl', label: 'Collect ore', enabled: !full, reason: full ? COLLECT_ROOM : undefined, place: 'side', intent: command({ type: 'COLLECT_OUTPOST', outpostId: op.id }) },
               explore,
               ...(op.refineryLevel > 0 ? [{ id: 'refuel-pl', label: 'Refuel here', enabled: true, place: 'more', intent: command({ type: 'REFUEL_AT_OUTPOST', outpostId: op.id }) }] : []),

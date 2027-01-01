@@ -1,4 +1,3 @@
-import { goalsRowHtml } from './guide-ui';
 /** The first page of the Empire screen: what needs the player, then a line for each area. */
 import { CARE, careStage, condition, deliveryPlan, getDeliveryCost, needs, PART, repairCost, shortText, TOWN } from '../sim-core/buildings';
 import { RESOURCES } from '../sim-core/catalog';
@@ -10,7 +9,9 @@ import { FLEET_RESEARCH, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { COLONY_EVENTS } from '../sim-core/planets';
 import { RULES } from '../sim-core/rules';
 import type { OutpostState, ResearchId, SimStateSnapshot } from '../sim-core/types';
-import { daysText, type EmpireUiState, escapeHtml, formatHours, holdsFor, jobText, joinedToCradle, partsAt } from './empire-ui';
+import { daysText, holdsFor, jobText, joinedToCradle, partsAt } from './colony-ui';
+import { type EmpireUiState, escapeHtml, formatHours } from './empire-ui';
+import { goalsRowHtml } from './guide-ui';
 import { icon } from './icons';
 import { raidSafe, raidStakes, repairPrice } from './raids-ui';
 import { canStart, researchPace } from './research-ui';
