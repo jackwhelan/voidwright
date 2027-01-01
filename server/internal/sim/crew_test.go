@@ -230,6 +230,37 @@ func TestALostShipLeavesTheCrewWaiting(t *testing.T) {
 	}
 }
 
+// A pilot who gets away in the ship from their hangar never left the system.
+func TestACrippledCarrierKeepsItsCrew(t *testing.T) {
+	w, ps, _ := crewWorld(t, "core-0-p0")
+	id := ""
+	for i := 0; id == ""; i++ {
+		if st := w.starList[i]; st.Security == catalog.SecurityFrontier {
+			for _, p := range w.ensureSystem(st.ID).State.Planets {
+				if landingOf(w, ps, p.ID) >= 0 {
+					id = p.ID
+					break
+				}
+			}
+		}
+	}
+	orbitPlanet(w, ps, id)
+	must(t, w, "worker", map[string]any{"type": "SURVEY_PLANET", "planetId": id})
+	if err := w.boardCruiserLocked(ps, catalog.HullCaravan); err != nil {
+		t.Fatal(err)
+	}
+	land(t, w, ps, id, nil)
+	system := ps.CurrentSystemID
+	w.destroyPlayerShipLocked(ps, "test")
+	if ps.CurrentSystemID != system || catalog.Hulls[ps.Player.HullID].Heavy {
+		t.Fatalf("in %s with a %s", ps.CurrentSystemID, ps.Player.HullID)
+	}
+	if e := ps.Expedition; e == nil || e.UntilMs != 0 {
+		t.Fatalf("the crew waits for a ship that is there: %+v", e)
+	}
+	walk(t, w, ps)
+}
+
 func TestFullHoldKeepsFindsInTheWarehouse(t *testing.T) {
 	const id = "core-0-p0"
 	w, ps, _ := crewWorld(t, id)

@@ -317,6 +317,7 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 		stats := w.computeStats(ps)
 		p.Hull, p.Shield, p.Fuel = left*stats.MaxHull, stats.MaxShield, min(fuel, stats.MaxFuel)
 		w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled (%s). You got away in your %s. It waits here until you repair it.", name, source, catalog.Hulls[to.Chassis].Name))
+		w.meetCrewLocked(ps) // their ship is gone, but the pilot is not
 		return
 	}
 	w.wakeAtHomeLocked(ps)

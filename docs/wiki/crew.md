@@ -133,7 +133,7 @@ You can close the game at any step and go on later. If the crew stands **at a ca
 
 While you are away, press the truck button to see how long they still wait. **Call a rescue ship** brings them home from there for **500 cr**, with everything they had stored. After 7 days the rescue ship goes by itself, for the same price.
 
-If your ship is destroyed while a crew is on the ground, nobody is lost. They store what they carry, go to their last camp or the lander, and wait there for 7 days.
+If your ship is destroyed while a crew is on the ground, nobody is lost. They store what they carry, go to their last camp or the lander, and wait there for 7 days. If you get away in the small ship from your [Caravan](cruisers.md#the-caravan), you are still there, and can go on with the trip at once.
 
 ## Coming home
 
