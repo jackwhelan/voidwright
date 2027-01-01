@@ -9,7 +9,7 @@
 | 3 | [NPC colonies that grow](#3-npc-colonies-that-grow) | Done: [what was built](npcs.md#growth-as-built) |
 | 4 | [Cities that look like cities](#4-cities-that-look-like-cities) | Built. Not tried on a phone yet |
 | – | Wards, from item 7 | Done: [what was built](wear-and-wards.md#what-was-built) |
-| 5 | [Cruisers](#5-cruisers) | Built. Jack tries the steering on a phone |
+| 5 | [Cruisers](#5-cruisers) | Built. Jack likes the steering |
 | 6 | [Grand projects and monuments](#6-grand-projects-and-monuments) | Done: [grand projects](living-colonies.md#grand-projects-as-built) and [monuments](ledger.md#monuments-as-built) |
 | 7 | [Wards and haul contracts](#7-wards-and-haul-contracts) | Both built: [wards](wear-and-wards.md#what-was-built), [haul contracts](markets.md#haul-contracts-between-warehouses). Haul contracts are not tried on a phone yet |
 | 8 | [Alerts](#8-alerts) | Done, without backups |
@@ -59,7 +59,7 @@ How it was built: [how towns are drawn](colonisation.md#how-towns-are-drawn).
 - Flying one costs double fuel, and crew wages of 150 cr an hour in flight. Unpaid, it runs at 70%, and never makes debt.
 - The Rampart and the Caravan come together.
 
-**Built:** both, with ships that stay where you left them, wages, Dry Docks, helpers and repairs. [What was chosen](capital-ships.md#step-8-in-detail). Jack still has to say how the steering feels.
+**Built:** both, with ships that stay where you left them, wages, Dry Docks, helpers and repairs. [What was chosen](capital-ships.md#step-8-in-detail). Jack tried the steering on a phone: "it feels heavy in a good way".
 
 Plan: [bigger ships](capital-ships.md).
 

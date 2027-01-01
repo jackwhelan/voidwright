@@ -116,7 +116,7 @@ If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It
 Press **Deck** while you fly it.
 
 - **Workshop.** It has a Refinery and an Assembly Plant, as fast as those of a station and without tax. They go on while you fly. What they make goes into your hold, or to the warehouse in the system you are in if there is no room. Nothing is handed over during a jump.
-- **Hangar.** It carries one small ship, the one you came in. **Launch** it to fly on by yourself. The Caravan waits.
+- **Hangar.** It carries one small ship. The one you came in goes aboard by itself. To take another, dock at a shipyard, tap it in the **Shipyard** and press **Put it in the Caravan’s hangar**. **Launch** it to fly on by yourself. The Caravan waits.
 - **Two docks for friends** on a server. Invite pilots who are in the same system, or let anyone dock. They tap your ship and press **Dock Aboard**.
 
 Guests jump along with you, even while they are offline, and nothing can harm them. Their hull is repaired for free, they may use the workshop without tax, and they can fill their tank from yours until a quarter of it is left. They can undock whenever you are not in a jump. If the Caravan is beaten or you leave it, they are launched beside it.

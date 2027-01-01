@@ -619,6 +619,9 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 	if !w.hasDockedShipyard(ps, inst) {
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a Shipyard."}
 	}
+	if head == "STOW_SHIP" {
+		return w.stowShipLocked(ps, c.ShipID)
+	}
 	if head == "BOARD_SHIP" {
 		return w.boardShipLocked(ps, c.ShipID, c.BringParts)
 	}
