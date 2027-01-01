@@ -340,7 +340,7 @@ export class VoidwrightApp {
     if (!toast) return;
     toast.textContent = message;
     toast.className = `vw-mobile-toast sev-${severity}`;
-    this.toastTimer = 3.6;
+    this.toastTimer = Math.max(3.6, message.length / 16); // long enough to read, as when a ship is lost
   }
 
   private dispatch(cmd: SimCommand | MultiplayerCommand): void {
