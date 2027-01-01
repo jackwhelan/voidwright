@@ -19,6 +19,8 @@ export interface FittingState {
   picked: PartPlace | null;
   /** A layout being tried out. Nothing is fitted or paid for until the pilot says so. */
   trial: Ship | null;
+  /** A ship in the hangar of the one being flown, instead of that one. */
+  shipId?: number;
 }
 export const newFittingState = (): FittingState => ({ picked: null, trial: null });
 
@@ -128,6 +130,8 @@ const BAY_PLANS: Record<HullId, SlotType[]> = {
   auger: ['hold', 'hold', 'hold', 'thrusters', 'hold', 'booster'],
   rampart: ['armour', 'booster', 'armour', 'booster', 'tank', 'armour'],
   caravan: ['hold', 'hold', 'tank', 'armour', 'hold', 'hold', 'booster', 'hold', 'tank', 'hold'],
+  monolith: ['armour', 'booster', 'armour', 'booster', 'tank', 'armour', 'booster', 'armour'],
+  haven: ['armour', 'hold', 'booster', 'tank', 'hold', 'armour', 'booster', 'hold', 'tank', 'hold', 'armour', 'booster'],
 };
 
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */
@@ -156,7 +160,7 @@ export function suggestedPart(p: PlayerState, ship: Ship, at: PartPlace, hasMark
   return best(parts.filter((m) => p.parts[m.id])) ?? (hasMarket ? best(parts.filter((m) => isSold(m))) : null);
 }
 
-function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, m: ModuleDef, hasMarket: boolean, suggested: boolean): string {
+function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, m: ModuleDef, hasMarket: boolean, suggested: boolean, canMake: boolean): string {
   const p = snap.player;
   const fitted = partAt(ship, at) === m.id;
   const spare = p.parts[m.id] ?? 0;
@@ -167,7 +171,7 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
     `<button type="button" class="vw-btn vw-btn-xs ${kind}" data-part-act="${act}" data-part-id="${escapeHtml(m.id)}" ${on ? '' : 'disabled'}>${escapeHtml(text)}</button>`;
   const tryIt = button('try', 'Try it', 'vw-btn-ghost');
   const get = m.builtOnly
-    ? button('make', 'Make in the workshop', 'vw-btn-amber')
+    ? canMake ? button('make', 'Make in the workshop', 'vw-btn-amber') : ''
     : button('buy', `${from ? 'Upgrade' : 'Buy and fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
   const actions = fitted
     ? button(trying ? 'try-off' : 'off', 'Take off', 'vw-btn-ghost')
@@ -209,7 +213,7 @@ function upgradeHtml(snap: SimStateSnapshot, m: ModuleDef, hasMarket: boolean): 
 }
 
 /** What is being tried, what it still takes, and the way out. */
-function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): string {
+function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean, canMake: boolean): string {
   const p = snap.player;
   const missing = Object.entries(missingParts(p, trial)).map(([id, n]) => ({ m: MODULES[id], n }));
   const cost = missing.reduce((sum, { m, n }) => sum + (isSold(m) ? m.cost * n : 0), 0);
@@ -234,7 +238,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
       ? `<span class="vw-mono-dim">${(m.cost * n).toLocaleString()} cr</span>`
       : m.from
         ? upgradeHtml(snap, m, hasMarket)
-        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="make" data-part-id="${escapeHtml(m.id)}">${packed > 0 ? 'Unpack it' : 'Make in the workshop'}</button>`;
+        : !canMake ? '<span class="vw-mono-dim">Made in a workshop</span>' : `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="make" data-part-id="${escapeHtml(m.id)}">${packed > 0 ? 'Unpack it' : 'Make in the workshop'}</button>`;
     return `<div class="vw-list-row"><span class="vw-with-ico">${moduleIcon(m)}${n > 1 ? `${n} × ` : ''}${escapeHtml(m.name)}</span>${how}</div>`;
   });
   const problem = unsold ? 'Some parts are not sold' : cost > 0 && !hasMarket ? 'Buying needs a market' : p.credits < cost ? 'Not enough credits' : null;
@@ -306,7 +310,7 @@ function yardHtml(ship: Ship, real: Ship, at: PartPlace | null): string {
     <div class="vw-yard-key" aria-hidden="true"><span class="vw-yard-core">Core</span><span class="vw-yard-mount">Mount</span><span class="vw-yard-bay">Bay</span></div>`;
 }
 
-function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean): string {
+function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartPlace, hasMarket: boolean, canMake: boolean): string {
   const p = trying ? { ...all.player, parts: partsLeft(all.player, flownShip(all.player), ship) } : all.player;
   const snap = { ...all, player: p };
   const suggested = suggestedPart(p, ship, at, hasMarket);
@@ -328,14 +332,21 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
         ${partAt(ship, at) ? '' : `<p class="vw-muted-note">${escapeHtml(emptyText(ship, at))}</p>`}
         ${groups
           .filter(([, of]) => of.length > 0)
-          .map(([label, of]) => `<h3 class="vw-sub-head">${label}</h3>${of.map((m) => partCard(snap, ship, trying, at, m, hasMarket, m.id === suggested)).join('')}`)
+          .map(([label, of]) => `<h3 class="vw-sub-head">${label}</h3>${of.map((m) => partCard(snap, ship, trying, at, m, hasMarket, m.id === suggested, canMake)).join('')}`)
           .join('')}
       </div>
     </div>`;
 }
 
+/** The game as if the pilot flew another ship of theirs, to change its parts. */
+export function asIfFlying(snap: SimStateSnapshot, shipId: number | undefined): SimStateSnapshot {
+  const ship = snap.player.ships.find((s) => s.id === shipId);
+  if (!ship || ship.id === snap.player.shipId) return snap;
+  return { ...snap, player: { ...snap.player, shipId: ship.id, hullId: ship.chassis, tuning: ship.tuning ?? {} } };
+}
+
 /** The ship being flown with its slots, and the parts for the one that is picked. */
-export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, hasMarket: boolean): string {
+export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, hasMarket: boolean, canMake = true): string {
   const real = flownShip(snap.player);
   const trial = trialOf(state, real);
   const ship = trial ?? real;
@@ -352,8 +363,8 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
         ${yardHtml(ship, real, at)}
       </div>
       <div class="vw-yard-side">
-        ${trial ? trialHtml(snap, trial, hasMarket) : ''}
-        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
+        ${trial ? trialHtml(snap, trial, hasMarket, canMake) : ''}
+        ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket, canMake) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
         <div data-testid="ship-stats">
           <div class="vw-numbers">${first.map(number).join('')}</div>
           ${foldHtml('ship-numbers', 'More numbers', `<div class="vw-numbers">${rest.map(number).join('')}</div>`, { end: `${rest.length} more` })}
@@ -498,7 +509,7 @@ export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: st
   const own = (only ?? p.ships).filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
-    const inside = flown.carries === ship.id;
+    const inside = flown.carries?.includes(ship.id) ?? false;
     const away = !flying && ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId);
     const where = away ? escapeHtml(starById(snap.knownStars, ship.place!.systemId)?.name ?? 'another system') : '';
     const hull = Math.round((flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0)) * 100);

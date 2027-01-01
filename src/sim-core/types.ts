@@ -57,6 +57,7 @@ export type ResourceId =
   | 'grav_coil'
   | 'keel_section'
   | 'main_reactor'
+  | 'armour_belt'
   | 'packed_drive_t3'
   | 'packed_tank_t3'
   | 'packed_scanner_t3'
@@ -91,7 +92,7 @@ export type StarterSlot = 'drive' | 'tank' | 'scanner' | 'shield' | 'mining' | '
 
 export type SlotType = StarterSlot | 'hold' | 'armour' | 'booster' | 'thrusters' | 'ward';
 
-export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan';
+export type HullId = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan' | 'monolith' | 'haven';
 
 export type SecurityZone = 'CORE' | 'FRONTIER' | 'DEEP_VOID';
 
@@ -144,10 +145,12 @@ export interface HullDef {
   crew?: number;
   /** Credits an hour for the crew, in flight. */
   wagePerHour?: number;
-  /** How a Dry Dock builds it, if no workshop does. Seconds count once the goods are there. */
-  yard?: { requires: ResearchId; seconds: number; goods: Partial<Record<ResourceId, number>> };
+  /** How a yard builds it, if no workshop does: on which tile, and how many of that yard's ships a pilot may have. Seconds count once the goods are there. */
+  yard?: { requires: ResearchId; at: GridTileType; most: number; seconds: number; goods: Partial<Record<ResourceId, number>> };
   /** Ordinary ships it carries. */
   hangar?: number;
+  /** Small ships change their parts aboard, and their pilots wake there after losing one. */
+  home?: boolean;
   /** Friends who can dock with it. */
   docks?: number;
   /** Station tiles whose recipes it can make. */
@@ -758,8 +761,8 @@ export interface Ship {
   insuredFor?: number;
   /** Where a heavy ship waits while its pilot flies another. */
   place?: ShipPlace;
-  /** The ship in its hangar. */
-  carries?: number;
+  /** The ships in its hangar, the last one to come in at the end. */
+  carries?: number[];
   /** Hired for a heavy ship. */
   crew?: number;
   /** Beaten, and of no use until it is repaired. */
@@ -1042,7 +1045,8 @@ export type GridTileType =
   | 'lab'
   | 'refinery'
   | 'assembly'
-  | 'dry_dock';
+  | 'dry_dock'
+  | 'great_slip';
 
 export interface GridTileDef {
   type: GridTileType;
@@ -1119,6 +1123,10 @@ export type ResearchId =
   | 'heavy_drives'
   | 'heavy_batteries'
   | 'cruiser_keels'
+  | 'hangar_decks'
+  | 'great_slips'
+  | 'belt_armour'
+  | 'capital_keels'
   | 'grav_forging'
   | 'freight_handling'
   | 'module_tuning'
@@ -1753,7 +1761,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'monolith' | 'haven' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -98,7 +98,7 @@ Use the [exchange](trading.md) for goods. Others see your offer at every market 
 
 ## Flying together
 
-A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, jumps included. You can also bring parts to a cruiser that [someone is building](cruisers.md#building-one).
+A friend with a [Caravan](cruisers.md#the-caravan) can take two pilots aboard, jumps included, and one with a [Haven](capital-ships.md#the-haven-as-a-home) six. You can also bring parts to a big ship that [someone is building](cruisers.md#building-one).
 
 ## Contracts
 

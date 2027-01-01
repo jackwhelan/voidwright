@@ -7,7 +7,7 @@ import {
   MODULES,
   RESOURCES,
 } from './catalog';
-import { corePart, fittedParts, flownShip, hazardRating, modulesOf } from './ships';
+import { corePart, fittedParts, flownShip, hazardRating, isHeavy, modulesOf } from './ships';
 import { isRelayLinked } from './empire';
 import { LANDMARKS, type Landmarks, landmarksOf } from './landmarks';
 import { starById } from './galaxy';
@@ -483,8 +483,9 @@ export function getInsuranceWarning(
   const waits = p.insuredFor > 0 && p.claimWaitSec > 0;
   const covered = (s: StarSystemDef) => s.security === 'CORE' || (isInsuredAt(s, p.insuranceTier) && !waits);
   if (covered(star)) return null;
-  // Only the free starter ship aboard: dying uninsured replaces it like for like.
   const ship = flownShip(p);
+  if (isHeavy(ship.chassis)) return null; // never lost, only crippled
+  // Only the free starter ship aboard: dying uninsured replaces it like for like.
   if (HULLS[ship.chassis].cost === 0 && fittedParts(ship).length === 0) return null;
   const policy = INSURANCE_POLICIES[p.insuranceTier];
   const cause =

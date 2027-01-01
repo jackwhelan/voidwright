@@ -21,6 +21,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Paid jobs to carry goods, for colonies and other pilots | [Hauling](hauling.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
 | The Rampart and the Caravan | [Cruisers](cruisers.md) |
+| The Monolith and the Haven | [Capital ships](capital-ships.md) |
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
 | The fortresses the raids come from, and how to destroy them | [Hive strongholds](strongholds.md) |
@@ -29,7 +30,7 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Outposts, colonies, morale, grand projects, monuments and the colonies that are already there | [Outposts and colonies](colonies.md) |
 | Building stations and jump relays | [Stations](stations.md) |
 | AI miners, haulers and escorts | [AI fleet](fleet.md) |
-| All 37 projects, and how to get data | [Research](research.md) |
+| All 45 projects, and how to get data | [Research](research.md) |
 | Accounts and deleting them, chat, reporting and blocking, contracts and sharing | [Multiplayer](multiplayer.md) |
 | Playing offline, and the phone app | [Solo play and the app](solo-and-app.md) |
 | Every choice at a site or at a camp or in a colony event, with its odds (spoilers) | [Sites and events](sites-and-events.md) |

@@ -35,6 +35,7 @@ Later you can open the station in **Empire → Stations**, press **Add or remove
 | **Refinery** | [Makes refined goods](crafting.md#refined-goods) | 2,200 cr | 24 Ferrite, 12 Carbon | -2 | 1 | Basic Refining |
 | **Assembly plant** | [Makes components and modules](crafting.md#components) | 3,400 cr | 24 Ferrite, 12 Silicate, 8 Titanite | -3 | 1 | Component Assembly |
 | **Dry dock** | [Builds cruisers](cruisers.md#building-one), one at a time, for its owner | 25,000 cr | 60 Titan Alloy | -4 | 1 | Dry Docks |
+| **Great slip** | [Builds capital ships](capital-ships.md#building-one), one at a time, for its owner | 40,000 cr | 4 Keel Section | -6 | 1 | Great Slips |
 
 In space you see each part as it is: turning guns on a turret, a glowing reactor, rings of light from a relay. All turrets of a station fire at the drone nearest to the station, up to 400 units away.
 

@@ -51,15 +51,15 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 
 | Button | What it does |
 |---|---|
-| **Give me everything** | 100 million credits, all research, every ship but the cruisers with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. You also become a [proven hauler](hauling.md#your-record). Use it again to replace a ship you lost |
+| **Give me everything** | 100 million credits, all research, every ship but the cruisers and capital ships with tier III parts and a Neutronium Ward, 8 spares of every other part, the whole map, and 1,000 of each good in your warehouse in this system. You also become a [proven hauler](hauling.md#your-record). Use it again to replace a ship you lost |
 | **Found or grow a colony** | Founds a colony in this system, for free and without the usual conditions. After that, each tap moves your colonies here up a stage, with people, buildings and supplies. If there is too little room, it rebuilds the colony |
 | **Send drones to raid me** | Starts a [raid](raids.md) on your nearest outpost, colony or station outside the Core, and puts some ore in its store. The drones arrive after a minute, or at once if you tap again. If you own nothing outside the Core, it first founds a colony in the system you are in. In the Core, jump out first |
-| **Find a Hive stronghold** | Puts the near [stronghold](strongholds.md) on your map, then the middle one, then the far one. One that you destroyed comes back at once. **Fly the Rampart** gives you a ship that can take the near one alone |
+| **Find a Hive stronghold** | Puts the near [stronghold](strongholds.md) on your map, then the middle one, then the far one. One that you destroyed comes back at once. **Fly the Rampart** gives you a ship that can take the near one alone, and **Fly the Monolith** one that can take any |
 | **Finish a grand project** | Finishes the [grand project](colonies.md#grand-projects) you began in your City in this system, or builds one at once. Each further tap puts the next kind in its place. You need a City here first: **Found or grow a colony** four times |
 | **Raise a monument here** | Builds a [monument](colonies.md#monuments) in space in this system, at once and for free. Each further tap turns it into the next kind. It also changes one that stands in your colony here |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
-| **Fly the Rampart**, **Fly the Caravan** | Puts you in a fitted [cruiser](cruisers.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock, and skip hours |
+| **Fly the Rampart**, **Fly the Caravan**, **Fly the Monolith**, **Fly the Haven** | Puts you in a fitted [cruiser](cruisers.md) or [capital ship](capital-ships.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock or a Great Slip, and skip hours |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

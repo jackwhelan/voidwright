@@ -61,7 +61,7 @@ What each one is for:
 - **The Hive takes it more seriously.** A frigate counts as one and a half pilots in a [nest](combat.md#hive-nests) or at a [convoy](combat.md#distress-calls). Your reward stays the same.
 - You can lose it like any other ship, so think about [insurance](#insurance).
 
-**Cruisers** are bigger still, and work differently. They have [a page of their own](cruisers.md).
+**Cruisers** are bigger still, and work differently. They have [a page of their own](cruisers.md), and so do the biggest of all, [capital ships](capital-ships.md).
 
 ## Slots
 

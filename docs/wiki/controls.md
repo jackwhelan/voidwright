@@ -83,9 +83,9 @@ The **Ship** tab leads to these pages. The arrow at the top, or Android's back b
 | **Parts** | Fit parts in your [ship's slots](ships.md#slots), and save builds. Buying parts needs a market | Market or Shipyard |
 | **Insurance** | Get credits back [if you lose your ship](ships.md#insurance) | Market |
 | **Tuning** | [Trade one strength for another](ships.md#tuning) | Market, and research |
-| **Deck** | Look after the guests and hangar of a [Caravan](cruisers.md) | A Caravan |
+| **Deck** | Look after the guests and hangar of a [Caravan](cruisers.md) or a [capital ship](capital-ships.md) | One of those ships |
 | **Change or buy a ship** | Change between the ships you own, and buy ships and AI ships | Shipyard |
-| **Dry dock** | Build a [cruiser](cruisers.md) | A Dry Dock, or a cruiser you are building |
+| **Big ships** | Build a [cruiser](cruisers.md) or a [capital ship](capital-ships.md) | A Dry Dock or Great Slip, or a big ship you are building |
 
 **Close** puts the station away, and the game's own tabs come back, so you can look at the map or your empire while you stay docked. Tap **Station** to reopen it.
 

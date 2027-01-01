@@ -364,7 +364,7 @@ From class 4, `AIM` turns the batteries, and `MANUAL_THRUST` sets heading and sp
 | **6. Frigates** | a. Ships of any length: outline for hits, drone distance, camera. b. Keel sections, main reactors, research 1 to 3. c. Halberd and Auger with models. | Shipyard steps 1 to 4 | Hit tests along the hull at 20 steps a second. The ladder test shows every ore can be reached with the ship before. Fights by scripted pilots. |
 | **7. Ships with a place** | a. The `vessels` list, mooring, dark ships. b. Dry Dock and building sites in stages. c. Helpers. | 6 | Restart in every state, with nothing lost or doubled. Two pilots giving the last part at once. Deleting the station's or the ship's owner. |
 | **8. Cruisers** | a. Bridge controls. b. Heavy parts, batteries, point defence, Brace. c. Fuel, crew, wages. d. Crippled ships. e. Rampart, then Caravan with its factory. | 7. Wards from production. | A person on a phone wins a Sentinel fight with 200 ms delay. An idle Rampart loses to a hazard 3 group. Losing a ship on purpose never pays. |
-| **9. Capital ships** | a. Hangars, launching, docking aboard, jumping together. b. Great Slip, armour belts. c. Haven, then Monolith. d. Waking aboard. | 8, Neutronium, and the late game's strongholds for the Monolith | Six pilots aboard through a jump, a lost connection, a restart and a defeat. Two Havens and 30 pilots in one system. |
+| **9. Capital ships** ([built](#step-9-in-detail)) | a. Hangars, launching, docking aboard, jumping together. b. Great Slip, armour belts. c. Haven, then Monolith. d. Waking aboard. | 8, Neutronium, and the late game's strongholds for the Monolith | Six pilots aboard through a jump, a lost connection, a restart and a defeat. Two Havens and 30 pilots in one system. |
 | **10. The Leviathan** | a. Fleet Command. b. The Hive notices. c. Leviathan and its launch. | 9 | Load test: 5 Leviathans, 35 pilots and 40 drones. A year-old account loads. |
 
 The economy simulator gets a scripted captain in step 6, extended in each later step.
@@ -472,6 +472,46 @@ So today's groups are no reason to fly one; it lasts far longer instead. Left al
 | Flying factory | The speed of a station's tiles, and no tax, also for guests | – |
 
 Not built: the scripted captain of the simulator does not use the game's own Dry Dock yet, only the planned costs, which are the same.
+
+## Step 9 in detail
+
+**Built, 1 January 2027**, with both ships at once. The [wiki](../wiki/capital-ships.md) has the rules as players see them, and the tables above have the numbers, which were used as planned.
+
+**Chosen while building it**, all by Claude:
+
+| Point | Built | Planned, or the other way |
+|---|---|---|
+| Great Slip | A station tile, like the Dry Dock | The two together are `yard.at` in `ships.json` |
+| Several yards | Each tile builds one ship at a time, so a station with both builds two | One ship for each station |
+| Limits | 2 capital ships, beside the 4 cruisers | One limit for all |
+| Siege Shielding | Not needed for Capital Keels, because that project is not in the game. Add it when it is | Needed |
+| Hangar Decks | Repairs ships in any hangar, 5% of the hull every 10 seconds | Hangars themselves, which came with Cruiser Keels |
+| Changing parts on a Haven | Small ships in its hangar, and guests their own, from spares and other ships. No buying | All ordinary parts |
+| Waking aboard | In the same system and outside the Core: at the helm of your own Haven, or aboard a friend's that lets you dock | Anywhere |
+| Full hangar | The ship that was inside longest makes room at the shipyard | Refused |
+| A crippled ship | You leave in the ship that came in last, and the others stay inside | All are launched |
+| Repairs | Never take Neutronium | 15% of everything |
+| Hive notices | With step 10 | Class 5 and 6 |
+| Expeditions from hangar ships | Not built | 3 landers on a Haven |
+
+**Measured** by a scripted pilot who never misses a turn, with Siege Batteries:
+
+| | Rampart | Caravan | Monolith | Haven |
+|---|---|---|---|---|
+| 4 swarm drones | 4 s | 4 s | 2 s | 2 s |
+| Sentinel with 4 helpers | 23 s | 65 s | 13 s | 75 s |
+| 3 Sentinels | 15 s | 25 s | 5 s | 33 s |
+| Left alone with 3 Sentinels | | | Beaten after 145 s | Beaten after 111 s |
+
+| Stronghold | 1 Monolith | Monolith and Haven | For comparison |
+|---|---|---|---|
+| Near | 4.9 min | | 1 Rampart 17.4 min with mixed batteries, 6.8 min with Siege Batteries |
+| Middle | 7.6 min | | 2 Ramparts 5.3 min with Siege Batteries |
+| Far | 11.0 min | 9.3 min | 3 Ramparts 4.9 min with Siege Batteries |
+
+Real pilots take about half as long again. At the far one a Monolith takes about 2,750 damage a minute, and its shield brings back about 2,200. So it can be beaten alone, by a pilot who braces and steers out of the beams. `go test -v -run 'MeasuredCapitalShips|Sieges' ./internal/sim` prints these.
+
+Not tried: a real phone, and two Havens with 30 pilots in one system.
 
 ## What this needs from other plans
 

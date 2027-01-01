@@ -3,9 +3,9 @@ import { FLEET_RESEARCH, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { lookOf, shipLength } from './art/ship-hulls';
 import { flownShip } from '../sim-core/ships';
 import type { InsuranceTierId, MultiplayerCommand, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
-import { bindDeckEvents, deckKey, deckStatus, isAboard, renderDeckHtml } from './deck-ui';
+import { bindDeckEvents, deckKey, deckStatus, flyingFactory, isAboard, refitsAboard, renderDeckHtml } from './deck-ui';
 import { bindFleetCommissionEvents, type EmpireTab, type EmpireUiState, escapeHtml, renderFleetCommissionCardHtml } from './empire-ui';
-import { bindFittingEvents, bindHangarEvents, type FittingState, renderFittingHtml, renderHangarHtml, settleTrial, YARD_REACH } from './fitting-ui';
+import { asIfFlying, bindFittingEvents, bindHangarEvents, type FittingState, renderFittingHtml, renderHangarHtml, settleTrial, YARD_REACH } from './fitting-ui';
 import { keepFocus, keepInputs } from './forms';
 import { type AmountState, bindAmountEvents, getStationChoice } from './goods-move';
 import { icon } from './icons';
@@ -111,7 +111,7 @@ export interface Tab {
 /** The tabs of this place. A station always has the same four, and a ship that takes guests has its deck. */
 export function stationTabs(snap: SimStateSnapshot, place: StationPlace): Tab[] {
   const make: Tab = { tab: 'workshop', icon: 'ui_workshop', name: 'Make', badge: '' };
-  if (place.deck) return [{ tab: 'deck', icon: 'ui_people', name: 'Deck', badge: '' }, make];
+  if (place.deck) return [{ tab: 'deck', icon: 'ui_people', name: 'Deck', badge: '' }, ...(flyingFactory(snap) ? [make] : [])];
   const jobs = haulStatus(snap)?.count ?? 0;
   return [
     { tab: 'market', icon: 'ui_market', name: 'Trade', badge: '' },
@@ -129,23 +129,28 @@ const BEHIND: Record<Exclude<StationPage, StationTab>, { tab: StationTab; title:
   insurance: { tab: 'ship', title: 'Insurance' },
   tuning: { tab: 'ship', title: 'Tuning' },
   shipyard: { tab: 'ship', title: 'Shipyard' },
-  drydock: { tab: 'ship', title: 'Dry dock' },
+  drydock: { tab: 'ship', title: 'Big ships' },
 };
 
 /** The tab a page is behind, or null for a tab. The deck of your own ship opens from the Ship tab. */
-export function pageAbove(page: StationPage, place: StationPlace): StationTab | null {
+export function pageAbove(page: StationPage, place: StationPlace, fitting?: FittingState): StationTab | null {
   if (page === 'deck') return place.deck ? null : 'ship';
+  if (page === 'fitting' && (place.deck || fitting?.shipId)) return 'deck';
   return page in BEHIND ? BEHIND[page as keyof typeof BEHIND].tab : null;
 }
 
-export const pageTitle = (page: StationPage): string => (page === 'deck' ? 'Deck' : (BEHIND[page as keyof typeof BEHIND]?.title ?? ''));
+export function pageTitle(page: StationPage, snap: SimStateSnapshot, fitting: FittingState): string {
+  const other = page === 'fitting' && snap.player.ships.find((s) => s.id === fitting.shipId);
+  if (other) return `Parts of your ${HULLS[other.chassis].name}`;
+  return page === 'deck' ? 'Deck' : (BEHIND[page as keyof typeof BEHIND]?.title ?? '');
+}
 
 /** Whether a page is there at this station. */
 function isHere(page: StationPage, snap: SimStateSnapshot, place: StationPlace): boolean {
-  if (place.deck) return page === 'deck' || page === 'workshop';
+  if (place.deck) return page === 'deck' || (page === 'workshop' && flyingFactory(snap) !== null) || (page === 'fitting' && refitsAboard(snap).length > 0);
   switch (page) {
     case 'deck': return isDeckShip(snap);
-    case 'fitting': return place.hasMarket || place.hasShipyard;
+    case 'fitting': return place.hasMarket || place.hasShipyard || refitsAboard(snap).length > 0;
     case 'insurance':
     case 'tuning': return place.hasMarket;
     case 'shipyard': return place.hasShipyard || mooredHere(snap).length > 0;
@@ -224,7 +229,7 @@ function shipPage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): s
     ${place.hasMarket ? careHtml(snap) : ''}
     ${lacksHtml(snap, place)}
     ${group('This ship', row('fitting', 'ui_parts', 'Parts', shipStatus(snap, ui.fitting)) + row('insurance', 'ui_shield', 'Insurance', cover.text, cover.tone) + (tuning.locked ? lockedHtml('Tuning', tuning.text) : row('tuning', 'ui_tune', 'Tuning', tuning.text)) + row('deck', 'ui_people', 'Deck', isDeckShip(snap) ? deckStatus(snap) : ''))}
-    ${group('Shipyard', row('shipyard', 'ui_shipyard', place.hasShipyard ? 'Change or buy a ship' : 'Your ships here', shipyardStatus(snap)) + row('drydock', 'ui_repair', 'Dry dock', yardStatus(snap) ?? ''))}`;
+    ${group('Shipyard', row('shipyard', 'ui_shipyard', place.hasShipyard ? 'Change or buy a ship' : 'Your ships here', shipyardStatus(snap)) + row('drydock', 'ui_repair', 'Big ships', yardStatus(snap) ?? ''))}`;
 }
 
 function tradePage(snap: SimStateSnapshot, place: StationPlace, ui: StationUi): string {
@@ -287,7 +292,7 @@ const PAGES: Record<StationPage, (snap: SimStateSnapshot, place: StationPlace, u
   market: tradePage,
   ship: shipPage,
   contracts: (snap, _, ui) => jobsPage(snap, ui),
-  fitting: (snap, place, ui) => renderFittingHtml(snap, ui.fitting, place.hasMarket),
+  fitting: (snap, place, ui) => renderFittingHtml(asIfFlying(snap, ui.fitting.shipId), ui.fitting, place.hasMarket && !ui.fitting.shipId, !place.deck || flyingFactory(snap) !== null),
   tuning: (snap, place) => renderTuningHtml(snap, place.hasMarket),
   shipyard: shipyardPage,
   drydock: (snap) => renderYardHtml(snap),
@@ -334,8 +339,8 @@ function redrawn(el: HTMLElement, html: string, bind: () => void): void {
 }
 
 /** The tabs, with the one that is open or that the open page is behind. */
-export function drawTabs(el: HTMLElement, snap: SimStateSnapshot, place: StationPlace, page: StationPage, on: StationActs): void {
-  const current = pageAbove(page, place) ?? page;
+export function drawTabs(el: HTMLElement, snap: SimStateSnapshot, place: StationPlace, page: StationPage, on: StationActs, fitting?: FittingState): void {
+  const current = pageAbove(page, place, fitting) ?? page;
   const html = stationTabs(snap, place)
     .map((t) => `<button type="button" class="vw-station-tab ${t.tab === current ? 'active' : ''}" data-station-tab="${t.tab}" ${t.tab === current ? 'aria-current="page"' : ''}>${icon(t.icon, 'md')}<span>${t.name}${t.badge ? `<em${t.badge === '•' ? ' class="is-dot" aria-label="Needs a look"' : ''}>${t.badge === '•' ? '' : t.badge}</em>` : ''}</span></button>`)
     .join('');
@@ -346,7 +351,7 @@ export function drawTabs(el: HTMLElement, snap: SimStateSnapshot, place: Station
 }
 
 export function drawPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, place: StationPlace, ui: StationUi, on: StationActs): void {
-  if (page === 'fitting') settleTrial(snap.player, ui.fitting);
+  if (page === 'fitting') settleTrial(asIfFlying(snap, ui.fitting.shipId).player, ui.fitting);
   redrawn(el, renderStationPageHtml(page, snap, place, ui), () => bindPage(el, page, snap, place, ui, on));
 }
 
@@ -363,7 +368,10 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
     ui.state.open = ui.state.open === key ? null : key;
     on.redraw();
   };
-  clicks(el, '[data-station-page]', (d) => on.openPage(d.stationPage as StationPage));
+  clicks(el, '[data-station-page]', (d) => {
+    ui.fitting.shipId = undefined;
+    on.openPage(d.stationPage as StationPage);
+  });
   switch (page) {
     case 'ship':
       clicks(el, '#btn-service', () => {
@@ -374,7 +382,10 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
       clicks(el, '#btn-refuel', () => act({ type: 'REFUEL' }));
       break;
     case 'deck':
-      bindDeckEvents(el, on.dispatch);
+      bindDeckEvents(el, on.dispatch, (shipId) => {
+        ui.fitting.shipId = shipId === snap.player.shipId ? undefined : shipId;
+        on.openPage('fitting');
+      });
       break;
     case 'market':
       clicks(el, '#btn-sell-all', () => {
@@ -393,7 +404,7 @@ function bindPage(el: HTMLElement, page: StationPage, snap: SimStateSnapshot, pl
       bindTuningEvents(el, act);
       break;
     case 'fitting':
-      bindShip(el, snap, ui, on);
+      bindShip(el, asIfFlying(snap, ui.fitting.shipId), ui, on);
       break;
     case 'shipyard':
       clicks(el, '[data-yard-row]', (d) => toggle(d.yardRow!));

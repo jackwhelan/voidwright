@@ -397,7 +397,7 @@ A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later o
 
 **Chosen by Claude**
 
-- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for the capital ships to come, and three Ramparts can take it until then.
+- **One of each level at a time**, and beating one shows its helpers the next. The far one is meant for [capital ships](capital-ships.md#step-9-in-detail): a Monolith can take it alone, and three Ramparts together.
 - **Smaller than planned.** With "in one go", a fight must fit in one sitting, so the parts have 156,000 to 343,000 hull and shield in all instead of 238,000 to 570,000. The heart grows by 25% for each pilot beyond the intended number.
 - **Covered parts do not shoot.** All parts shooting at once did several times what a cruiser can take.
 - **Fewer pilots, fewer drones**, down to 35%, and the worst drones of each group stay away first.

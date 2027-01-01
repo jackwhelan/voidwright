@@ -1,6 +1,6 @@
 # Concepts: the big ships
 
-[Back to bigger ships](../capital-ships.md). Pictures of the seven ships of classes 3 to 6, drawn from the "Looks" paragraph of that plan. **Concepts only, except the two frigates, which are [in the game](../capital-ships.md#step-6-in-detail) with a shape for every part they carry.**
+[Back to bigger ships](../capital-ships.md). Pictures of the seven ships of classes 3 to 6, drawn from the "Looks" paragraph of that plan. **All but the Leviathan are in the game now, with a shape for every part they carry.** They are drawn in `src/client-view/art/ship-hulls.ts`.
 
 Jack saw them on 30 December 2026 and said "They look great". That covers the looks. Names, classes and numbers are still proposals.
 
@@ -40,8 +40,8 @@ Jack saw them on 30 December 2026 and said "They look great". That covers the lo
 |---|---|---|
 | Halberd, Auger, Rampart | 5, 6, 6 | All |
 | Caravan | 10 | All, as its ten round tanks |
-| Monolith | 8 | 6 |
-| Haven | 12 | 4 |
+| Monolith | 8 | 6 here, all in the game |
+| Haven | 12 | 4 here, all in the game |
 | Leviathan | 14 | None |
 
 **Before they can go in the game**, in [steps 6 to 10](../capital-ships.md#steps):

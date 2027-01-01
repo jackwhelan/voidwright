@@ -1,6 +1,6 @@
 # Cruisers
 
-Cruisers are the biggest ships in the game, about three times as long as an Aegis. They are a goal for late in the game: each takes days to build, needs a crew, and is a place as well as a ship. Nobody sells them.
+Cruisers are about three times as long as an Aegis, and only [capital ships](capital-ships.md) are bigger. They are a goal for late in the game: each takes days to build, needs a crew, and is a place as well as a ship. Nobody sells them.
 
 |  | **Rampart** | **Caravan** |
 |---|---|---|
@@ -23,7 +23,7 @@ Neither can mine. Both can salvage wrecks.
 You need four projects after Frigate Keels: [**Dry Docks**, **Heavy Drives**, **Heavy Batteries** and **Cruiser Keels**](research.md#shipwright). The last one also needs Deep Wards.
 
 1. Add a **Dry dock** to a [station](stations.md#parts) of yours. It costs 25,000 cr and 60 Titan Alloy, and draws 4 power.
-2. Dock there, open **Dry dock** and press **Lay the keel**. It is free. A Dry Dock builds one ship at a time.
+2. Dock there, open **Ship**, then **Big ships**, and press **Lay the keel**. It is free. A Dry Dock builds one ship at a time.
 3. Bring the parts and press **Give what I have**, as often as you like. It takes them from your hold and from everything you store in that system.
 4. Wait. Each stage starts once its parts are there, and goes on while you are away or offline.
 5. **Hire its crew** for 50 cr each. If you have a colony in the system with at least twice as many people as the crew, they can come from there for free.
@@ -109,14 +109,14 @@ A **repair** takes about 15% of its parts, from your hold or stores beside the s
 | **Rampart** | 2 Keel Section, 24 Titan Alloy |
 | **Caravan** | 2 Keel Section, 6 Circuitry |
 
-If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It is brought to your nearest Dry Dock, or to Cradle, for 1% of its value and 20 cr a light year.
+If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It is brought to your nearest Dry Dock or Great Slip, or to Cradle, for 1% of its value and 20 cr a light year.
 
 ## The Caravan
 
 Press **Deck** while you fly it.
 
 - **Workshop.** It has a Refinery and an Assembly Plant, as fast as those of a station and without tax. They go on while you fly. What they make goes into your hold, or to the warehouse in the system you are in if there is no room. Nothing is handed over during a jump.
-- **Hangar.** It carries one small ship. The one you came in goes aboard by itself. To take another, dock at a shipyard, tap it in the **Shipyard** and press **Put it in the Caravan’s hangar**. **Launch** it to fly on by yourself. The Caravan waits.
+- **Hangar.** It carries one small ship, which is repaired on the way once you know [Hangar Decks](research.md#shipwright). The one you came in goes aboard by itself. To take another, dock at a shipyard, tap it in the **Shipyard** and press **Put it in the Caravan’s hangar**. **Launch** it to fly on by yourself. The Caravan waits.
 - **Two docks for friends** on a server. Invite pilots who are in the same system, or let anyone dock. They tap your ship and press **Dock Aboard**.
 
 Guests jump along with you, even while they are offline, and nothing can harm them. Their hull is repaired for free, they may use the workshop without tax, and they can fill their tank from yours until a quarter of it is left. They can undock whenever you are not in a jump. If the Caravan is beaten or you leave it, they are launched beside it.

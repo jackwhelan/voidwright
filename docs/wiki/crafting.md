@@ -59,6 +59,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 | **Grav Coil** | 1 Aether Lattice, 1 Power Unit, 1 Iridium | 1,246 cr | 5 m³ | 5 min | Grav-Forging |
 | **Keel Section** | 12 Heavy Frame, 2 Reactor Cell, 6 Circuitry | 9,760 cr | 40 m³ | 20 min | Sectional Hulls |
 | **Main Reactor** | 8 Reactor Cell, 2 Grav Coil, 10 Coolant | 10,572 cr | 30 m³ | 30 min | Sectional Hulls |
+| **Armour Belt** | 36 Titan Alloy, 4 Heavy Frame | 8,596 cr | 30 m³ | 20 min | Belt Armour |
 
 ## Supplies for colonies
 
@@ -154,7 +155,7 @@ The ore is the same as for tier III. A Halberd takes 32 Thorium, 6 Aetherite and
 
 ## Heavy parts
 
-For [cruisers](cruisers.md), which are built in a Dry Dock and not here. Each takes tier III crates that you have not unpacked.
+For [cruisers](cruisers.md) and [capital ships](capital-ships.md), which are built in a yard of your own and not here. Each takes tier III crates that you have not unpacked.
 
 | Item | Made from | Value | Time | Research |
 |---|---|---|---|---|

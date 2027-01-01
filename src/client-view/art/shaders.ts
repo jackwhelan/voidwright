@@ -116,6 +116,7 @@ export const OBJECT_KINDS = [
   // A cruiser, and a battery of its, which turns by itself.
   'rampart', 'battery',
   'caravan', 'st_dry_dock',
+  'monolith', 'haven', 'st_great_slip',
 ] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
@@ -256,6 +257,8 @@ m=vec2(poly(p,23.,.52)*.9,14.);for(int i=0;i<3;i++){float f=float(i),r=.90-.17*f
 m=vec2(length(p)-.42,12.);float c=9.;for(int i=0;i<6;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+61.),h1(f+65.),h1(f+69.)*.8+.35)-.5);c=min(c,length(p-d*.80)-.34);}m=U(m,vec2(max(max(poly(p,25.,.86),.50-length(p)),-c)*.8,14.));m=U(m,vec2(length(vec2(length(p.xy)-.55,p.z))-.02,2.));
 #elif K==50
 vec3 q=p;q.y=abs(p.y)-.80;m=U(m,vec2(bx(q,vec3(.92,.10,.16),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.18),vec3(.80,.03,.02),.01),2.));q=p;q.x=abs(abs(p.x)-.36)-.30;m=U(m,vec2(bx(q-vec3(0,0,.44),vec3(.05,.86,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.80,p.z-.28),vec3(.05,.05,.18),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.07,.74),12.));q=p;q.x=mod(p.x+.09,.18)-.09;m=U(m,vec2(max(bx(vec3(q.x,p.yz),vec3(.025,.40,.10),.01),abs(p.x)-.66),1.));m=U(m,vec2(bx(p-vec3(-.10,0,.06),vec3(.28,.30,.12),.04),10.));
+#elif K==53
+vec3 q=p;q.y=abs(p.y)-.88;m=U(m,vec2(bx(q,vec3(.96,.07,.22),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.24),vec3(.88,.025,.02),.01),2.));q=p;q.x=p.x-clamp(floor(p.x/.62+.5),-1.,1.)*.62;m=U(m,vec2(bx(q-vec3(0,0,.56),vec3(.05,.92,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.88,p.z-.38),vec3(.05,.05,.20),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.10,.90),12.));q=p;q.x=p.x-clamp(floor(p.x/.15+.5),-5.,5.)*.15;m=U(m,vec2(bx(q,vec3(.022,.60-.16*smoothstep(.1,.9,p.x),.13),.01),1.));m=U(m,vec2(bx(p-vec3(-.34,0,.08),vec3(.44,.44,.16),.05),10.));m=U(m,vec2(bx(p-vec3(-.34,0,.28),vec3(.20,.18,.10),.03),9.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
