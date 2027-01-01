@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newGameSnapshot } from '../src/sim-core/new-game';
+import { getRelayToll } from '../src/sim-core/queries';
 import { localStructures, selectInSystem } from '../src/client-view/selection';
 import { SoloRulesTransport, type FromSolo, type SoloWorker, type ToSolo } from '../src/client-view/solo-transport';
 
@@ -63,6 +64,8 @@ describe('Solo on the server rules', () => {
     expect(localStructures(snap).map((s) => s.id)).toEqual(['mine', 'npc-relay-x']);
     expect(selectInSystem(snap, null)).toMatchObject({ kind: 'docked', title: 'Docked at npc-relay-x' });
     expect(solo.getSnapshot().gameStations).toBe(snap.gameStations);
+    // Without them the map showed no toll, and the rules then refused the jump across the gulf.
+    expect(getRelayToll({ ...snap, gameStations: [{ ...snap.gameStations![0], systemId: 'cluster-vela-0', ownerCallsign: 'Relay Authority' }] }, 'core-0', 'cluster-vela-0')).toEqual({ credits: 40, owners: ['Relay Authority'] });
   });
 
   it('waits for the worker, and plays at most a quarter of a second to catch up', () => {
