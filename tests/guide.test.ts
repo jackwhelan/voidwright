@@ -98,6 +98,13 @@ describe('the next step', () => {
     expect(next(short(30)).urgent).toBe(false);
   });
 
+  it('calls no Camp a City', () => {
+    const project = CHAPTERS.flatMap((c) => c.milestones).find((m) => m.id === 'project')!;
+    const step = (stage: number) => project.step({ s: game({}, { outposts: [colony({ stage })] }), m: {} });
+    expect(step(0)).toMatchObject({ button: 'Open the colony', text: expect.stringContaining('Only a City can build one') });
+    expect(step(3).button).toBe('Open the City');
+  });
+
   it('goes past what has to wait, and comes back to it', () => {
     const settled = ['m1', 'm2', 'm3', 'm4', 'm5'];
     const owned = { ...ship('mining_t2', 'drive_t2', 'shield_t2', 'tank_t2', 'scanner_t2'), ownedHulls: ['vesper', 'kestrel'] as PlayerState['ownedHulls'] };

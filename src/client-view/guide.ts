@@ -562,6 +562,10 @@ export const CHAPTERS: Chapter[] = [
         ready: (v) => atStage(v, 3),
         step: (v) => {
           const city = colonies(v)[0];
+          if (city && !atStage(v, 3)) {
+            const way = grow(v, 3);
+            return { ...way, text: `Only a City can build one. ${way.text}` };
+          }
           const text = city?.project ? `Bring ${city.planetName} what its grand project still needs, as slowly as you like.` : 'Each City can build one, such as a Space Elevator or a Great Dome. Beginning is free.';
           if (!city) return { text, ...openHoldings() };
           return city.systemId === v.s.currentSystemId ? { text, button: 'Open the City', go: { do: 'planet', id: city.planetId } } : { text, ...toSystem(starById(v.s.knownStars, city.systemId) ?? v.s.activeSystem.star) };
