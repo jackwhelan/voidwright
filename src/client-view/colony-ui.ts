@@ -30,6 +30,7 @@ import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
 import { getOutpostDeployCost, getOutpostUpgradeCost, getOutpostUpgradeMaxLevel, getSettlementCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { COLONY_EVENTS, createProfile, planetSeed, type PlanetProfile } from '../sim-core/planets';
+import { MONUMENTS_BY_ID } from '../sim-core/monuments';
 import { PROJECT_RULES, PROJECTS_BY_ID, projectShare, projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
@@ -702,8 +703,10 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const line = (name: string, value: string, text = '') => `<div class="co-line"><div><strong>${name}</strong>${text ? `<small>${text}</small>` : ''}</div><span>${value}</span></div>`;
   const id = escapeHtml(op.id);
   const ruin = collapses(op, joinedToCradle(snap, op));
+  const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
+  const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
   const letGo = st.confirmLetGo === op.id
-    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there. You can't undo this.`,
+    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there.${gone} You can't undo this.`,
       `${button('Let it go', `data-emp-letgo="${id}"`, 'danger')}${button('Keep it', 'data-emp-letgo=""', 'ghost')}`, 'bad')
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;

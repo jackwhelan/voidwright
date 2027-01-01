@@ -145,6 +145,13 @@ describe('governors and councils', () => {
     expect(html).not.toContain('−5% a week');
   });
 
+  it('warns that letting a colony go loses its grand project and monument', () => {
+    const ask = (over: Partial<OutpostState>) => page(town(over), { page: 'details', confirmLetGo: 'op1' });
+    expect(ask({})).not.toContain('You get nothing for');
+    expect(ask({ project: { kind: 'great_dome', hex: 9, done: true } })).toContain('You get nothing for its Great Dome. Take it down first');
+    expect(ask({ project: { kind: 'great_dome', hex: 9 }, monument: { kind: 'obelisk', hex: 3 } })).toContain('its Great Dome and Star Obelisk. Take them down first');
+  });
+
   it('reckons wages as the server does', () => {
     const op = town({ morale: 71 });
     const without = wagesOf(world([op]), op);
