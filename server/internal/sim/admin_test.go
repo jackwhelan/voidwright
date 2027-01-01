@@ -18,24 +18,7 @@ func TestItemsHaveTheirOwnIDs(t *testing.T) {
 		}
 		seen[it.ID] = true
 	}
-	planned := 0 // not in the game yet, so nobody can be given one
-	for id, m := range catalog.Modules {
-		if m.Planned {
-			planned++
-			if seen[id] {
-				t.Errorf("%s is only planned", id)
-			}
-		}
-	}
-	for id, h := range catalog.Hulls {
-		if h.Planned {
-			planned++
-			if seen[string(id)] {
-				t.Errorf("%s is only planned", id)
-			}
-		}
-	}
-	if len(seen) != len(catalog.Resources)+len(catalog.Modules)+len(catalog.Hulls)-planned {
+	if len(seen) != len(catalog.Resources)+len(catalog.Modules)+len(catalog.Hulls) {
 		t.Errorf("%d items", len(seen))
 	}
 }

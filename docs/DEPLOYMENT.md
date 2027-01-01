@@ -182,6 +182,16 @@ Every item ID:
 | Graviton Array II Crate | `packed_scanner_t2` |
 | Halberd Crate | `packed_halberd` |
 | Heavy Frame | `heavy_frame` |
+| Heavy Armour Crate | `packed_armour_h` |
+| Heavy Booster Crate | `packed_booster_h` |
+| Heavy Fold Drive Crate | `packed_drive_h` |
+| Heavy Grav Shield Crate | `packed_shield_h` |
+| Heavy Hold Crate | `packed_hold_h` |
+| Heavy Tank Crate | `packed_tank_h` |
+| Lance Battery Crate | `packed_lance_h` |
+| Seeker Battery Crate | `packed_missiles_h` |
+| Siege Battery Crate | `packed_railgun_h` |
+| Storm Battery Crate | `packed_autocannon_h` |
 | Helion-3 Isotope | `helion3` |
 | Hive Core | `hive_core` |
 | Biosample | `biosample` |
@@ -278,15 +288,27 @@ Every item ID:
 | Void-Fold Capacitor III | `drive_t3` |
 | Voidglass Ward | `ward_t2` |
 | Zero-Boil Deep Reservoir III | `tank_t3` |
+| Heavy Armour | `armour_h` |
+| Heavy Booster | `booster_h` |
+| Heavy Fold Drive | `drive_h` |
+| Heavy Grav Shield | `shield_h` |
+| Heavy Hold | `hold_h` |
+| Heavy Tank | `tank_h` |
+| Lance Battery | `lance_h` |
+| Seeker Battery | `missiles_h` |
+| Siege Battery | `railgun_h` |
+| Storm Battery | `autocannon_h` |
 
 | Ships | ID |
 |---|---|
 | Aegis | `aegis` |
 | Auger | `auger` |
+| Caravan | `caravan` |
 | Freighter | `freighter` |
 | Halberd | `halberd` |
 | Kestrel | `kestrel` |
 | Meridian | `meridian` |
+| Rampart | `rampart` |
 | Vesper Mk.I | `vesper` |
 
 ### Testing Travel
@@ -322,9 +344,22 @@ docker compose exec voidwright-server /app/voidwright-server reports
 | `ban <callsign> <hours\|forever\|off> [reason]` | Keeps a pilot out of the game. **They see the reason**, which can be 60 characters long |
 | `chat <on\|off>` | Opens or closes chat for everyone, such as for a night when nobody can answer. They can still read it |
 
+**Say why:** add `because` and a reason to `remove-chat`, `mute` or any of the three renames, such as `remove-chat chat-12 because it insults someone`. The player reads it in Comms, with what was removed. Without a reason, they only read that it broke the rules. EU law asks for a clear reason, so give one.
+
+**Those who reported it hear what came of it:** that you took it away, or, after `close-report`, that you left it as it is. They are not told about a mute or ban.
+
 Removing or renaming something also closes the reports about it. Reports keep a copy of the text for 30 days.
 
 Suggested steps, as the [rules](https://voidwright.jackwhelan.dev/rules.html) tell players: take the text away, then mute for a day (24), then for a week (168), then ban. Ban at once for threats, hate, and anything sexual about children. **Before you delete anything that may involve harm to a child, save the output of `reports` and tell the authorities.**
+
+The game is run from Ireland, so the police to tell are the **Gardaí**:
+
+- **If someone is in danger now,** call 999 or 112.
+- **A threat to someone's life or safety** must be reported [as soon as possible](https://cnam.ie/?p=334) under the EU's Digital Services Act.
+- **Information about a crime against a child** must go to the Gardaí [as soon as you can](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html). Not telling them can itself be a crime. Child abuse material can also be reported at [hotline.ie](https://hotline.ie/report).
+- **Child abuse content with a link to the UK**, such as where it was sent from, must also go to the UK's [National Crime Agency](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply). You register on its reporting portal before your first report, not before launch.
+
+Keep what you reported somewhere safe, because the game deletes its own copy after 30 days.
 
 A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
 
@@ -339,6 +374,14 @@ ALLOWED_WORDS=
 `rules.html` and `privacy.html` are pages of the website. What both share is in `legal.json`: the public contact address, the date, and whether they are still drafts. Build the website again after a change.
 
 Players accept the rules before they write or name anything. To ask everyone again after a change that matters, raise `conductVersion` in `server/internal/catalog/data/rules.json`, and update the server, website and app together.
+
+### Giving Someone Their Data
+
+Players press **Download my data** in settings. For someone who asks you instead, or asks whether others reported them, first make sure the pilot is theirs. Then:
+```bash
+docker compose exec -T voidwright-server /app/voidwright-server export-player <callsign> > data.json
+```
+Read the file before you send it, and take out anything that names or points to another person. `reportsAboutYou` lists reports about them, never who made them. Answer within a month.
 
 ### Deleting an Account
 
@@ -378,6 +421,7 @@ The server stores data in SQLite unless told otherwise:
 | `AUTH_SECRET` | none, required | Signs login tokens (16+ characters). It also decides what lies on every planet and where the very rare ores are, so changing it signs everyone out, moves those ores and redraws the ground under existing colonies. |
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres` |
 | `DB_PATH` | `./voidwright.db` | SQLite file |
+| `CPU_PROFILE` | none | File for a profile of the processor time, written when the server stops. For [load tests](plans/load-tests.md) |
 | `DATABASE_URL` | none | Required with `DB_DRIVER=postgres` |
 | `ALERT_URL` | none | The secret address of a Discord channel, for [alerts](#alerts) |
 | `BLOCKED_WORDS`, `ALLOWED_WORDS` | none | Your changes to the [word filter](#reports-bans-and-names) |

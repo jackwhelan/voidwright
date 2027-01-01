@@ -17,7 +17,8 @@ import (
 )
 
 // New returns a function that opens the test's database. Calling it again reopens
-// the same data, as a server restart would.
+// the same data, as a server restart would. Each is closed when the test ends, so that nothing
+// still writes when PostgreSQL drops the test's tables.
 func New(t testing.TB) func() store.Store {
 	t.Helper()
 	open := sqliteOpener(t)
@@ -30,16 +31,15 @@ func New(t testing.TB) func() store.Store {
 		if err != nil {
 			t.Fatalf("open store: %v", err)
 		}
+		t.Cleanup(func() { _ = st.Close() })
 		return st
 	}
 }
 
-// Open returns a fresh store that is closed when the test ends.
+// Open returns a fresh store.
 func Open(t testing.TB) store.Store {
 	t.Helper()
-	st := New(t)()
-	t.Cleanup(func() { _ = st.Close() })
-	return st
+	return New(t)()
 }
 
 func sqliteOpener(t testing.TB) func() (store.Store, error) {

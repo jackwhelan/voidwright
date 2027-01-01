@@ -78,10 +78,13 @@ export function shipWith(p: Pick<PlayerState, 'ships' | 'parts'>, id: string, no
 export const sameLayout = (a: ShipLayout, b: ShipLayout): boolean =>
   CORE_SLOTS.every((s) => (a.core[s] ?? '') === (b.core[s] ?? '')) && a.mounts.join() === b.mounts.join() && a.bays.join() === b.bays.join();
 
+/** Whether a ship was left somewhere, or is in the hangar of one that was. Its parts stay with it. */
+export const waitsElsewhere = (ships: Ship[], s: Ship): boolean => !!s.place || ships.some((c) => c.carries === s.id && c.place);
+
 /** The parts of a layout that the pilot does not have on the ship, spare or on another ship, by how many. */
 export function missingParts(p: Pick<PlayerState, 'ships' | 'parts'>, layout: ShipLayout): Record<string, number> {
   const have: Record<string, number> = { ...p.parts };
-  for (const id of p.ships.flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
+  for (const id of p.ships.filter((s) => !waitsElsewhere(p.ships, s)).flatMap(fittedParts)) have[id] = (have[id] ?? 0) + 1;
   const missing: Record<string, number> = {};
   for (const id of fittedParts(layout)) {
     if (have[id]) have[id]--;

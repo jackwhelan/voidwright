@@ -124,5 +124,17 @@
     "requiresResearch": "component_assembly",
     "maxPerStructure": 1,
     "description": "Builds hull frames, circuitry, power units and modules, twice as fast as Cradle."
+  },
+  {
+    "type": "dry_dock",
+    "name": "Dry Dock",
+    "short": "DOK",
+    "color": "#c9b27f",
+    "costCredits": 25000,
+    "costOre": { "alloy": 60 },
+    "powerDelta": -4,
+    "requiresResearch": "dry_docks",
+    "maxPerStructure": 1,
+    "description": "Builds cruisers beside the station, one at a time."
   }
 ]

@@ -3,6 +3,7 @@
 ## Transport Overview
 - **HTTP API** (JSON UTF-8, CORS configurable via `CORS_ORIGINS`)
 - **WebSocket Gateway** (`/ws`, authenticated via `?token=<token>` or first-frame `auth` envelope). `&z=1` turns on compression, which the phone app uses. `&d=1` asks for `delta` messages instead of whole snapshots, and every current client should use it. `&map=1` says that the client makes version 1 of the galaxy map itself. A login the server no longer accepts is closed with code `4001`: sign in again instead of retrying
+- **Tokens** of pilots with a password expire after 90 days. A device that connects with one older than a day finds a new one in `welcome.token`, and must use that from then on. A new password ends all older tokens. Those of guests never expire, and end when they set a password.
 - **Frame Limit:** 64 KB max per WS message, counted after unpacking it; server-side token-bucket rate limiter (30/s sustained, burst 60).
 - **Connections:** The server pings every 20 s and closes a connection it has not heard from for 60 s. Browsers answer by themselves. A player can have 5 connections; a sixth closes the oldest. An address can have 100 connections that have not signed in yet; more are closed.
 - **Sign-in limit:** `/api/auth/*` allows 20 requests in a row per network address, then one every 10 s; otherwise `429`. The address comes from `X-Forwarded-For` only when the request arrives from a loopback or private address, such as a reverse proxy.
@@ -13,8 +14,13 @@
 | `GET` | `/healthz` | Health check (`{ ok, tickHz, uptimeSec }`). `503` with `ok: false` and a `problem` while the game is frozen for everyone, or has failed to save for a minute |
 | `GET` | `/api/status` | Shard metadata (`shardName, worldSeed, onlinePlayers, activeSystems, tickHz, protocolVersion`) |
 | `POST` | `/api/auth/guest` | `{ callsign, rulesAccepted? }` → `201 { playerId, callsign, token }`. Resuming an existing guest requires its token as `Bearer`; otherwise `409` |
-| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords are 6 to 72 bytes → `201 { playerId, callsign, token }` |
+| `POST` | `/api/auth/register` | `{ callsign, password, rulesAccepted? }` (optional `Bearer` of a guest with the same callsign, who keeps their pilot; `409` once a password is set). Passwords have at least 8 characters and at most 72 bytes → `201 { playerId, callsign, token, recoveryCode }`. A guest's older tokens stop working |
 | `POST` | `/api/auth/login` | `{ callsign, password }` → `200 { playerId, callsign, token }` |
+| `POST` | `/api/auth/password` | `{ callsign, password, newPassword }` → `200 { playerId, callsign, token, recoveryCode }`. Ends every older token, and closes open connections with code `4001` |
+| `POST` | `/api/auth/recover` | `{ callsign, code, newPassword }` → the same. The code works once |
+| `POST` | `/api/auth/recovery-code` | `{ callsign, password }` → `200 { recoveryCode }`. The old one stops |
+| `POST` | `/api/auth/export` | `{}` with a `Bearer` token → `200 { path }`, where the player's data can be downloaded for 5 minutes, without a token |
+| `GET` | `/api/auth/export` | `?ticket=` from that path → a JSON file |
 | `POST` | `/api/auth/callsign` | `{ callsign }` with a `Bearer` token → `200 { playerId, callsign, token }`. Only once, after the operator took the old callsign away (`snapshot.multiplayer.mustRename`), otherwise `409` |
 | `POST` | `/api/auth/delete` | `{ callsign, password }` → `200 { deleted: true }`. Erases the pilot for good. An account always needs its password; a guest needs their own token as `Bearer`, otherwise `403`. Open connections close with code `4001` |
 | `POST` | `/api/admin/credits` | `{ callsign, credits }` → `200 { callsign, credits }`. Used by the `give-credits` server command; requires a short-lived `Bearer` token signed with `AUTH_SECRET` |
@@ -29,6 +35,7 @@
 | `POST` | `/api/admin/chat` | `{ open }` → `200 { result }`. Used by `chat`; same token |
 | `POST` | `/api/admin/mute` | `{ callsign, hours }`, where `0` ends it → `200 { result }`. Used by `mute`; same token |
 | `POST` | `/api/admin/remove-chat` | `{ messageId }` → `200 { result }`. Used by `remove-chat`; same token |
+| `POST` | `/api/admin/export` | `{ callsign }` → `200` with everything kept about a player. Used by `export-player`; same token |
 | `POST` | `/api/admin/delete-account` | `{ callsign }` → `200 { result }`. Used by `delete-account`; same token |
 | `GET` | `/metrics` | Runtime metrics (`uptime_sec, online_players, active_systems, ledger_tx_total`, and [how saving goes](DEPLOYMENT.md#when-the-database-fails): `saves_waiting, saves_failing, saves_lost`, and how long the last minute's updates took to work out, out of 50 ms each: `beat_ms_p50, beat_ms_p99, beat_ms_max`) |
 
@@ -48,6 +55,7 @@
 - `REPORT_CHAT { messageId, reason }`: `reason` is `abuse`, `spam` or `other`. Only for a message the player can still read. A second report of the same message is ignored. 5 in a row, then one a minute.
 - `REPORT { kind, id, reason }`: the same for the name of a `station`, `contract` or `pilot`. Another name of the same thing can be reported again. Reports of both sorts share the limit.
 - `ACCEPT_RULES { version }`: the player is 13 or older and accepts the rules of conduct. `version` must be `conductVersion` from `rules.json`. `rulesAccepted` does the same at sign-up.
+- `DISMISS_NOTICES { throughMs }`: the player has read the messages from the operator up to that time. `snapshot.multiplayer.notices` lists the unread ones, at most 10, as `{ atMs, text }`, oldest first: why something of theirs was removed or renamed, a mute, and what came of their reports.
 - `BLOCK_PLAYER { playerId, on }`: up to 200 pilots. `chat` messages from them are no longer sent. `snapshot.multiplayer.chat` is shared by everyone in a system and still has their messages, so clients leave out those from `snapshot.multiplayer.blocked` (`{ playerId, callsign }`). A server without this field has no reporting or blocking. Clients also hide the names those pilots gave to stations and contracts.
 
 `snapshot.multiplayer` says what the player still has to do before they can write: `guest` (set a password), `mustAccept` (accept the rules) and `chatClosed` (nothing, as the operator closed chat). Until then the server refuses chat, and gives their stations and contracts plain names. A server without `guest` has none of this, and no `REPORT`.
@@ -152,6 +160,19 @@ Hexes are numbered row by row. Ground the player has not seen is never sent.
 - `MANUAL_THRUST` sets a course that the ship keeps: `helm { angle, speed }`, with `speed` from 0 to 1. Zero, `STOP`, any other order and a lost connection end it.
 - `BRACE` halves the damage of drones for `braceSec`, with the guns silent. `brace` and `braceWait` count down.
 - Point defence fires by itself at mines and small drones. With no `AIM`, the batteries are silent, except at the target of an `ATTACK`.
+- In flight the crew is paid `wagePerHour`. While `unpaid` is true, speed, damage and shield recharge are at `combat.heavy.unpaidShare`.
+
+A heavy ship **has a place**. In `player.ships` it carries `place { systemId, stationId?, x, y, angle, fuel, cargo }` while its pilot flies another, `carries` (the id of the ship in its hangar), `crew`, `crippled` and `helpers`. `BOARD_SHIP` works only where it is: docked at `stationId`, or within 150 of it in open space. `activeSystem.vessels` shows everyone the ones that wait in the system: `{ id, ownerId, callsign, shipId, hullId, x, y, angle, stationId?, mounts, bays, crippled? }`. One that is being built has `siteId`, `stage` (0 to 4), `open` and `missing` instead of a `shipId`.
+
+**Building one** (`yard` in `ships.json`). The owner's `player.sites` lists `{ id, chassis, systemId, stationId, given, stage, secLeft, open, helpers }`.
+
+- `LAY_KEEL { chassis }` at the pilot's own station with a `dry_dock` tile. `GIVE_PARTS { siteId, ownerId? }` gives everything the pilot has in the system that it still needs; other pilots name the owner, and it must be open. `OPEN_SITE { siteId, open }` and `SCRAP_SITE { siteId }` are the owner's.
+- `CREW_SHIP { shipId, colony? }` hires its crew for credits, or takes them from the pilot's colony in the system. Without a crew nobody can board it.
+- A beaten heavy ship is `crippled`. `REPAIR_SHIP { shipId }` takes 15% of its parts, where it lies. `TOW_SHIP { shipId }` moves it to the pilot's nearest Dry Dock, or Cradle.
+
+**Aboard a ship with `docks`.** `DOCK { targetId: "aboard-<playerId>" }` docks with a pilot's ship, and `dockedStationId` is then that id. The guest goes where the captain goes, with a copy of the captain's `jumpTransit`. `OPEN_DOCKS { open }` lets anyone in and `INVITE_ABOARD { playerId, invite }` one pilot (`player.openDocks` and `player.invited`). `FUEL_ABOARD {}` fills a guest's tank. A ship with `makes` takes `START_JOB` from its captain and guests, and the job's `place` is `aboard-<captain's id>`.
+
+Fields of `player` are never left out when they are empty: deltas only carry what changed, so an old value would stay.
 
 `snapshot.player` carries `aim`, `weaponHeat` (0–1), `overheated`, `lanceFocus` (0–1), `missiles` (left in the rack, with the fraction of the one being rebuilt) and `hitDelay` (seconds until shields recharge normally). A drone with a `beam { angle, secLeft }` strikes everyone on that line when `secLeft` reaches 0. Until `secLeft` falls below its type's `lockSec`, the angle still follows the target. A drone's `variant` names its type in `drones.json`, which has its beam, cover, repair, mines and armour. A mine is a projectile of kind `mine` that does not move: it has armed once `life` is at most `lifeSec - armSec`. A Mender at work sends a `beams` entry of kind `repair`. `snapshot.stats.guns` has an entry for each type of weapon on the ship, the best first: its `type` (`autocannon`, `railgun`, `lance` or `missiles`), how many there are (`count`), and their joint `dps`, `range`, `fireInterval` and `magazine`. `weaponType` and `weaponFireInterval` are those of the first, `weaponDps` is the total and `weaponRange` the longest. Weapons of one type fire one joint shot, which carries the type as `kind`, and their number as `barrels` if it is more than one; a lance sends no shots, only a `beams` entry of kind `lance` while it burns.
 
@@ -180,7 +201,7 @@ Where landmarks are comes from the world seed (`landmarks.json`, `internal/unive
 Being targeted or hit by a drone, or firing, puts a player in combat for 15 s (`snapshot.multiplayer.combatSecondsLeft`); docking or entering jump transit ends it at once. If a player's last connection closes in combat, the ship keeps its current order and stays visible and vulnerable for up to 15 s. Reconnecting takes it back over.
 
 #### Test tools
-- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser` and `raid`, described in `server/internal/sim/testing_tools.go`.
+- `TEST_TOOL` (`{ tool }`) exists only in solo, where `server/internal/solo` handles it. A server answers `INVALID_INPUT`. The tools are `everything`, `goods`, `repair`, `crew`, `jumps`, `colony`, `veins`, `project`, `hour`, `shift`, `day`, `away`, `cruiser`, `caravan` and `raid`, described in `server/internal/sim/testing_tools.go`.
 
 ### Server → Client
 - `welcome`: `{ protocolVersion, worldSeed, playerId, callsign, tickHz, serverTimeMs, snapshot }`

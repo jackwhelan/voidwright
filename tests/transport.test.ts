@@ -4,11 +4,14 @@ import { isNewerBuild } from '../src/client-view/native';
 import {
   authenticateServer,
   computeReconnectBackoffMs,
+  accountRequest,
   deleteAccount,
+  exportAddress,
   guestTokenKey,
   hideBlockedNames,
   renameSession,
   hydrateWireSnapshot,
+  relayLinksOf,
   interpolatePeers,
   lerpAngle,
   loadSession,
@@ -30,6 +33,17 @@ describe('SimTransport & multiplayer helpers', () => {
     tr.dispatch();
     expect(tr.getSnapshot()).toEqual(before);
     expect(before.activeSystem.star.id).toBe('core-0');
+  });
+
+  it('pairs up relays that both reach each other', () => {
+    const stars = [['a', 0], ['b', 6], ['c', 14], ['d', 15]].map(([id, x]) => ({ id, x, y: 0 })) as never;
+    // a reaches any distance, b and c reach 8, and d only 5.
+    const links = relayLinksOf({ a: 0, b: 8, c: 8, d: 5, elsewhere: 0 }, stars);
+    expect(links).toEqual([
+      { fromSystemId: 'a', toSystemId: 'b', distanceLY: 6 },
+      { fromSystemId: 'b', toSystemId: 'c', distanceLY: 8 },
+      { fromSystemId: 'c', toSystemId: 'd', distanceLY: 1 },
+    ]);
   });
 
   it('hydrateWireSnapshot converts chartedSystemIds array into Set and fills omitted static catalogs', () => {
@@ -263,6 +277,16 @@ describe('SimTransport & multiplayer helpers', () => {
       vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('offline')));
       await expect(deleteAccount(url, 'Nav', 'x')).rejects.toThrow('Nothing was deleted');
       expect(loadSession()?.callsign).toBe('Nav');
+    });
+
+    it('says what is wrong with a recovery code, or with an older server', async () => {
+      const fetch = answer(401, { error: 'invalid credentials' });
+      await expect(accountRequest(url, 'recover', {})).rejects.toThrow('Wrong callsign or recovery code.');
+      expect(fetch.mock.calls[0][0]).toBe('https://a.example/api/auth/recover');
+      answer(404, 'not found');
+      await expect(accountRequest(url, 'recovery-code', {})).rejects.toThrow("can't do that yet");
+      answer(200, { path: '/api/auth/export?ticket=x' });
+      expect(await exportAddress(loadSession()!)).toBe('https://a.example/api/auth/export?ticket=x');
     });
 
     it('leaves another pilot on this device signed in', async () => {

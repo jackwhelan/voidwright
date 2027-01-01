@@ -89,6 +89,15 @@ func (w *World) dispatchMultiplayerLocked(ps *PlayerSession, cmdType string, raw
 		return true, nil
 	case "REPORT":
 		return true, w.reportNameLocked(ctx, ps, raw, now)
+	case "DISMISS_NOTICES":
+		var c struct {
+			ThroughMs int64 `json:"throughMs"`
+		}
+		if json.Unmarshal(raw, &c) != nil {
+			return true, &CmdError{Code: "INVALID_INPUT", Message: "Invalid time."}
+		}
+		ps.dismissNoticesLocked(c.ThroughMs)
+		return true, nil
 	case "BLOCK_PLAYER":
 		return true, w.blockPlayerLocked(ps, raw)
 

@@ -73,7 +73,6 @@ func (w *World) FillForLoadTest(ctx context.Context, st store.Store, o LoadWorld
 		if err := st.CreatePlayer(ctx, store.PlayerRecord{ID: id, Callsign: id, PasswordHash: loadPassword, CurrentSystemID: catalog.CoreHomeSystemID, StateJSON: js}); err != nil {
 			return nil, err
 		}
-		w.SetGuest(id, false)
 		w.AcceptRules(id, catalog.Rules.ConductVersion)
 		return w.players[id], nil
 	}

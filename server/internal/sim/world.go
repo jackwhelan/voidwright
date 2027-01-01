@@ -91,9 +91,11 @@ type PlayerSession struct {
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
 	BanReason         string
-	MustRename        bool // an operator took their callsign, and they may choose another
-	Guest             bool // has no password
-	ConductVersion    int  // of the rules of conduct they accepted, and when
+	Notices           []catalog.Notice // from the operator, until they have read them
+	MustRename        bool             // an operator took their callsign, and they may choose another
+	Guest             bool             // has no password
+	SignInEpoch       int              // see store.PlayerRecord
+	ConductVersion    int              // of the rules of conduct they accepted, and when
 	ConductAtMs       int64
 	CallWait          float64 // seconds outside the Core until a distress call goes out nearby; 0 if not set yet
 }
@@ -177,8 +179,10 @@ type World struct {
 	books            map[string]*orderBook       // by system, as pilots there see it
 	fleetsSeen       map[string][]*PlayerSession // see fleetsSeenLocked
 	fleetsDue        float64
-	list             []byte // room to write a list
-	item             []byte // room to write one item of a list
+	list             []byte                      // room to write a list
+	item             []byte                      // room to write one item of a list
+	vessels          map[string][]catalog.Vessel // heavy ships left behind, by system, as of the frame below
+	vesselsAt        int64
 	enc              encoder
 	nextProjID       int64
 	nextVisitID      int64
@@ -204,7 +208,8 @@ type World struct {
 	storeErrAt       time.Time              // when trouble with the database was last logged
 	now              func() time.Time
 	balance          balanceState
-	chatClosed       bool // by the operator, for everyone
+	chatClosed       bool                   // by the operator, for everyone
+	openReports      map[reportKey][]string // who waits for an answer
 	textRule         func(text string, use TextUse) string
 }
 
@@ -224,6 +229,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		starIndex:        uni.Index,
 		clusters:         uni.Clusters,
 		systems:          make(map[string]*SystemInstance),
+		openReports:      map[reportKey][]string{},
 		players:          make(map[string]*PlayerSession),
 		settlers:         make(map[string][]*PlayerSession),
 		markets:          make(map[string]map[catalog.ResourceID]float64),
@@ -376,6 +382,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		return err
 	}
 	w.chatClosed = closed == "true"
+	if err := w.loadOpenReports(ctx); err != nil {
+		return err
+	}
 
 	// Restore players (including IN_TRANSIT jumps surviving restart!)
 	recs, err := w.store.ListPlayers(ctx)
@@ -389,7 +398,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 	savedAt := map[string]int64{}
 	for _, r := range recs {
 		ps := w.newDefaultSession(r.ID, r.Callsign)
-		ps.Guest = r.PasswordHash == ""
+		ps.Guest, ps.SignInEpoch = r.PasswordHash == "", r.Epoch
 		if r.StateJSON != "" {
 			var saved persistedPlayerState
 			if err := json.Unmarshal([]byte(r.StateJSON), &saved); err != nil {
@@ -438,6 +447,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
+				ps.Notices = saved.Notices
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
@@ -544,6 +554,7 @@ type persistedPlayerState struct {
 	BannedUntilMs     int64                                 `json:"bannedUntilMs,omitempty"`
 	BanReason         string                                `json:"banReason,omitempty"`
 	MustRename        bool                                  `json:"mustRename,omitempty"`
+	Notices           []catalog.Notice                      `json:"notices,omitempty"`
 	ConductVersion    int                                   `json:"conductVersion,omitempty"`
 	ConductAtMs       int64                                 `json:"conductAtMs,omitempty"`
 }
@@ -793,6 +804,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BannedUntilMs:     ps.BannedUntilMs,
 		BanReason:         ps.BanReason,
 		MustRename:        ps.MustRename,
+		Notices:           ps.Notices,
 		ConductVersion:    ps.ConductVersion,
 		ConductAtMs:       ps.ConductAtMs,
 	}
@@ -947,12 +959,19 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 	}
 	miningYield, miningRange := ship.Mining()
 	bays := ship.BayEffects()
+	work := 1.0
+	if p.Unpaid {
+		work = catalog.Rules.Combat.Heavy.UnpaidShare
+	}
+	for i := range guns {
+		guns[i].DPS *= work
+	}
 
 	return catalog.ComputedShipStats{
 		MaxHull:            math.Round((hull.MaxHull + bays.Hull) * tune(p, "maxHull")),
 		MaxShield:          (shield.ShieldMax*hull.ShieldMult + bays.Shield) * tune(p, "maxShield"),
-		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen"),
-		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed"),
+		ShieldRegen:        shield.ShieldRegen * hull.ShieldRegenMult * tune(p, "shieldRegen") * work,
+		MaxSpeed:           hull.BaseSpeed * bays.Speed * tune(p, "maxSpeed") * work,
 		TurnRate:           hull.TurnRate * bays.Turn,
 		CargoCapacity:      math.Round((hull.CargoCapacity + bays.Cargo) * tune(p, "cargo")),
 		MaxFuel:            ship.FuelCapacity(),
@@ -963,7 +982,7 @@ func (w *World) computeStats(ps *PlayerSession) catalog.ComputedShipStats {
 		MiningRange:        miningRange * tune(p, "miningRange"),
 		Guns:               guns,
 		WeaponType:         main.Type,
-		WeaponDPS:          dps,
+		WeaponDPS:          dps * work,
 		WeaponRange:        reach,
 		WeaponFireInterval: main.FireInterval,
 		Magazine:           magazine,
@@ -1177,9 +1196,11 @@ func (w *World) Step(dt float64) {
 	activeMiningBySys := make(map[string]map[string]bool)
 	for _, ps := range w.players {
 		w.stepCombatTimersLocked(ps, dt)
-		if !ps.Online && ps.Player.JumpTransit == nil {
+		if !ps.Online && (isAboard(&ps.Player) || ps.Player.JumpTransit == nil) {
+			w.rideLocked(ps, dt)
 			continue
 		}
+		w.payCrewLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)
@@ -1189,6 +1210,11 @@ func (w *World) Step(dt float64) {
 			if ps.ScanPulse.Age >= ps.ScanPulse.Duration {
 				ps.ScanPulse = nil
 			}
+		}
+		if w.rideLocked(ps, dt) {
+			w.escapeAmbushLocked(ps)
+			activeSystems[ps.CurrentSystemID] = true
+			continue
 		}
 		if ps.Player.JumpTransit != nil {
 			w.escapeAmbushLocked(ps)
@@ -1449,6 +1475,7 @@ func (w *World) stepPilotMacroLocked(ps *PlayerSession, dt, most, perHour float6
 	}
 	w.stepResearchLocked(ps, dt)
 	w.stepJobsLocked(ps, dt)
+	w.stepSitesLocked(ps, dt)
 	w.stepGovernorsLocked(ps, dt)
 	w.stepCareLocked(ps, dt)
 	w.stepRaidClockLocked(ps, dt)
@@ -1625,6 +1652,10 @@ func (w *World) execOrderLocked(ps *PlayerSession, inst *SystemInstance, stats c
 		}
 		steerOrbit(p, tx, ty, r, dt, stats)
 	case "DOCK":
+		if captain := w.captainLocked(p.Order.TargetID); captain != nil {
+			w.approachLocked(ps, captain, dt, stats)
+			return
+		}
 		for _, s := range inst.State.Stations {
 			if s.ID == p.Order.TargetID {
 				if math.Hypot(s.X-p.X, s.Y-p.Y) <= s.DockRadius {

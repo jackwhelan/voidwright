@@ -104,7 +104,7 @@ func TestSystemChatIsDeliveredAndServerStaysLive(t *testing.T) {
 	defer ts.Close()
 
 	dial := func(callsign string) *websocket.Conn {
-		resp, err := http.Post(ts.URL+"/api/auth/register", "application/json", strings.NewReader(`{"callsign":"`+callsign+`","password":"secret1","rulesAccepted":1}`))
+		resp, err := http.Post(ts.URL+"/api/auth/register", "application/json", strings.NewReader(`{"callsign":"`+callsign+`","password":"secret-1","rulesAccepted":1}`))
 		if err != nil {
 			t.Fatalf("guest auth: %v", err)
 		}
@@ -280,20 +280,21 @@ func TestAppsCanSignInAndCompress(t *testing.T) {
 	}
 
 	// A guest keeps their pilot when creating an account, but only under their own callsign.
-	if _, out := post("/api/auth/register", `{"callsign":"Someone","password":"secret1"}`, guest["token"], ""); out["playerId"] == guest["playerId"] {
+	if _, out := post("/api/auth/register", `{"callsign":"Someone","password":"secret-1"}`, guest["token"], ""); out["playerId"] == guest["playerId"] {
 		t.Fatal("a guest was upgraded under another callsign")
 	}
-	if _, out := post("/api/auth/register", `{"callsign":"phone","password":"secret1"}`, guest["token"], ""); out["playerId"] != guest["playerId"] || out["callsign"] != "Phone" {
+	if _, out := post("/api/auth/register", `{"callsign":"phone","password":"secret-1"}`, guest["token"], ""); out["playerId"] != guest["playerId"] || out["callsign"] != "Phone" {
 		t.Fatalf("guest upgrade: %v", out)
 	}
-	if _, out := post("/api/auth/login", `{"callsign":"Phone","password":"secret1"}`, "", ""); out["playerId"] != guest["playerId"] {
-		t.Fatalf("login after upgrade: %v", out)
+	_, in := post("/api/auth/login", `{"callsign":"Phone","password":"secret-1"}`, "", "")
+	if in["playerId"] != guest["playerId"] {
+		t.Fatalf("login after upgrade: %v", in)
 	}
 
 	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws?token="
 	dialer := websocket.Dialer{EnableCompression: true}
 	for query, want := range map[string]bool{"": false, "&z=1": true} {
-		conn, resp, err := dialer.Dial(wsURL+guest["token"]+query, nil)
+		conn, resp, err := dialer.Dial(wsURL+in["token"]+query, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -308,7 +309,7 @@ func TestAppsCanSignInAndCompress(t *testing.T) {
 
 	// A client that makes this version of the map is not sent it.
 	for query, want := range map[string]bool{"": true, "&map=0": true, fmt.Sprintf("&map=%d", universe.MapVersion): false} {
-		conn, _, err := dialer.Dial(wsURL+guest["token"]+query, nil)
+		conn, _, err := dialer.Dial(wsURL+in["token"]+query, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -318,7 +319,7 @@ func TestAppsCanSignInAndCompress(t *testing.T) {
 		_ = conn.Close()
 	}
 
-	for name, token := range map[string]string{"forged": "x.y", "unknown player": authSvc.IssueToken("p-gone", "Gone")} {
+	for name, token := range map[string]string{"forged": "x.y", "unknown player": authSvc.IssueToken("p-gone", "Gone", 0, time.Now())} {
 		conn, _, err := dialer.Dial(wsURL+token, nil)
 		if err != nil {
 			t.Fatal(err)

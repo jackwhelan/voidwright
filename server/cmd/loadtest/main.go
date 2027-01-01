@@ -153,7 +153,7 @@ func run(o options) error {
 	for _, n := range o.players {
 		for len(r.bots) < n {
 			p := pilots[len(r.bots)]
-			r.start(p, tokens.IssueToken(p.ID, p.Callsign))
+			r.start(p, tokens.IssueToken(p.ID, p.Callsign, 0, time.Now()))
 			time.Sleep(20 * time.Millisecond)
 		}
 		time.Sleep(5 * time.Second)

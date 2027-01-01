@@ -141,6 +141,7 @@ func (w *World) catchUpTimersLocked(ps *PlayerSession, savedAtMs int64) {
 	if sec := time.Duration(w.now().UnixMilli()-savedAtMs) * time.Millisecond; savedAtMs > 0 && sec > 0 {
 		w.stepResearchLocked(ps, sec.Seconds())
 		w.stepJobsLocked(ps, sec.Seconds())
+		w.stepSitesLocked(ps, sec.Seconds())
 	}
 }
 

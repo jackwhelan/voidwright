@@ -46,7 +46,7 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 | Chat | Report, block, mute and remove (built) | A filter, and an alert when a report arrives |
 | Names | Length limits only | Reporting, a filter and a way to change one |
 | Bad players | Mute | A ban |
-| Accounts | Password or guest, no email | A way back in after a lost password. Sign-ins never expire. |
+| Accounts | Password or guest, no email, with [recovery codes](#accounts) (built) | Nothing |
 | Privacy | [Account deletion](../wiki/multiplayer.md#deleting-your-account) (built) | A policy, and rules that players accept |
 
 ## Step 1: a server you can rely on
@@ -105,9 +105,11 @@ Steps 1 to 3 below depend on no game phase. Do them early, because the server is
 
 The tests never touch the live world: fake pilots would trade, settle and fill its database.
 
+**The tool is built, and runs 1 to 4 and 6 to 9 were done on a development machine.** [How to run it, and the results](load-tests.md).
+
 ### The tool
 
-Move the tester from issue 12 into `server/cmd/loadtest`, with roles that can be mixed:
+The tester is in `server/cmd/loadtest`, with roles that can be mixed:
 
 | Role | Does | Share in the mix |
 |---|---|---|
@@ -244,7 +246,7 @@ A banned guest can start again under another name. *Proposed:* **guests can read
 
 ## Step 4: privacy, rules and the law
 
-> **Small steps 1 and 2 are built, as drafts**, on 31 December 2026: `rules.html`, `privacy.html`, and accepting the rules at sign-up or before the first message or name. **Still open:** Jack reads both texts, and creates the contact address, which goes in `legal.json`. Then set `draft` to `false` there. Jack also checks what the hosting company and Caddy log. Small steps 3 and 4 are not built: recovery codes, sign-ins that expire, longer passwords, `export-player` and the UK assessments. The table below, `privacy.html`, `DELETION_FACTS` in `src/client-view/mp-ui.ts` and the wiki must always agree.
+> **Small steps 1 and 2 are built, as drafts**, on 31 December 2026: `rules.html`, `privacy.html`, and accepting the rules at sign-up or before the first message or name. **Still open:** Jack reads both texts, and creates the contact address, which goes in `legal.json`. Then set `draft` to `false` there. Jack also checks what the hosting company and Caddy log. **Small step 3 and `export-player` are built** since 1 January 2027: see [accounts](#accounts). The [UK assessments](#the-uk-assessments) are drafted. The table below, `privacy.html`, `DELETION_FACTS` in `src/client-view/mp-ui.ts` and the wiki must always agree.
 
 **Before it starts:** a contact address. The policy names Jack, who [publishes under their own name](app-stores.md#decisions). **Who:** Claude drafts it. Jack reads it, takes responsibility for it, and publishes it. **Cost:** none, unless Jack wants a lawyer to read it.
 
@@ -254,7 +256,7 @@ Read from the code on 30 December 2026. The policy must match it.
 
 | Data | Why | Kept |
 |---|---|---|
-| Callsign, and a scrambled password | To sign in | Until the account is deleted |
+| Callsign, and a scrambled password and recovery code | To sign in | Until the account is deleted |
 | Pilot, ships, credits, colonies, contracts | To play | Until the account is deleted |
 | Chat messages | To show them | About 30 days |
 | Reports, with a copy of the text | Moderation | About 30 days |
@@ -285,26 +287,42 @@ There are no ads, no trackers, no email addresses and no location. Today's app a
 
 ### Laws to check
 
+Jack runs the game from Ireland, under their own name, so Irish and EU rules apply whoever plays. UK rules apply too, because Jack chose on 1 January 2027 to let people in the UK play from the start. Checked on 1 January 2027. This is not legal advice.
+
 | Law | What it asks | Status |
 |---|---|---|
-| **UK Online Safety Act** | It covers [games with chat](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/the-online-safety-act-and-gaming-know-the-risks-know-the-rules-know-how-to-comply) that have UK links, wherever they are run, and [very small services](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/guide-for-services) too. It wants a written [risk assessment](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/illegal-content-duties-under-the-online-safety-act) within 3 months of launch, reviewed each year, and an assessment of whether children are likely to use the game. | Claude drafts both, and Jack signs them off |
-| **EU and UK data protection** | A lawful reason for each kind of data, and answers to people who ask for theirs | Covered by the policy, deletion and a new `export-player` command |
+| **Data protection, Ireland and the EU** | The GDPR, overseen by the [Data Protection Commission](https://www.dataprotection.ie/en/individuals/exercising-your-rights/raising-concern-commission). A lawful reason for each kind of data, and an answer within a month to people who ask for theirs. Children's interests come first, and a [written check of the risks to them](https://www.dataprotection.ie/sites/default/files/uploads/2021-12/Fundamentals%20for%20a%20Child-Oriented%20Approach%20to%20Data%20Processing_FINAL_EN.pdf) is expected. | Covered by the policy, deletion, **Download my data** and `export-player`. The written check (a data protection impact assessment) is drafted, and with Jack. **Still open:** naming in the policy where the server stands if that is outside the EU |
+| **Age of consent for data, Ireland** | [16](https://www.dataprotection.ie/sites/default/files/uploads/2023-04/DPC_ChildrensData_ParentalConsent.pdf), but only where a service relies on consent. | The game does not ask for consent, so 13 and older can stay. Phone notifications would change that: ask a parent's consent below 16, or find another lawful reason |
+| **EU Digital Services Act** | [Coimisiún na Meán](https://cnam.ie/?p=334) oversees it in Ireland. Chat makes the game a hosting service. Small ones must give a contact address, have clear rules, let anyone report illegal content, give reasons for removing things, and tell the police of threats to life. [Most duties of bigger platforms](https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-19/), such as formal appeals, don't apply below 50 people and €10 million. | The rules page covers most. Players read in Comms why something of theirs was removed and what came of their reports (built). **Still open:** the contact address |
+| **Irish Online Safety Code** | Applies only to [video platforms that are named](https://www.cnam.ie/industry-and-professionals/online-safety-framework/online-safety-code/designations-and-online-safety-code-application/) | Not this game |
+| **Crimes against children, Ireland** | Anyone with [information that could help](https://revisedacts.lawreform.ie/eli/2012/act/24/section/2/revised/en/html) must tell the Gardaí | Steps are in the [deployment guide](../DEPLOYMENT.md) |
+| **EU KIDS Act, a proposal** | [Proposed on 17 September 2026](https://www.dwt.com/blogs/privacy--security-law-blog/2026/09/eu-kids-act-online-child-safety-proposal), and expected to take years. It covers online games, small makers included. As drafted, strangers could not contact a child without a parent's approval, and rewards that punish a missed day are banned. | Nothing now. Check at each launch stage |
+| **UK Online Safety Act** | Reaches a game run from Ireland only [through its links with the UK](https://www.ofcom.org.uk/siteassets/resources/documents/online-safety/information-for-industry/illegal-harms/overview-of-regulated-services.pdf): many UK players, aiming at them, or a real risk of serious harm to them. Then it wants three [written assessments](#the-uk-assessments) and more. Blocking UK players [does not rule it out](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/investigation-into-an-online-suicide-discussion-forum-and-its-compliance-with-duties-to-protect-its-users-from-illegal-content) in Ofcom's view, but counts when it decides whether to act. | Drafts are with Jack, to check and sign |
+| **UK data protection** | If the game is offered to people in the UK, a maker outside it needs a [representative there](https://westernlegal.co.uk/uk-gdpr-representative), from about [€290 a year](https://gdprrepresentative.com/compare/uk-gdpr-article-27-representative-cost-2026-prices-compared/). The yearly fee to the UK regulator [may be due too](https://ico.org.uk/media2/migrated/4032288/ic-348899-x2d6-disclosure.pdf). | Jack gets advice and appoints someone before strangers join |
+| **UK limits on chat for under-16s** | The government [plans](https://www.gov.uk/government/consultations/growing-up-in-the-online-world-a-national-consultation/outcome/growing-up-in-the-online-world-government-response-july-2026) to stop strangers communicating with under-16s, in games too, with age checks. Which games are covered, and from when, [was open](https://hansard.parliament.uk/commons/2026-12-08/debates/CECB2ED9-D5F5-44A8-9FA4-078964BD6018/OnlineGamingPlatformsChildren%E2%80%99SSafety) on 8 December 2026. | Jack keeps 13 and over for now (1 January 2027). **Read the final rules first** |
 | **EU trader status** | You declare whether you act as a business. If so, your contact details are public. | Jack declares it. See [app stores](app-stores.md#what-the-public-sees). |
 | **US state age laws** | Some states make stores share a player's age group with apps. [Apple](https://developer.apple.com/support/age-assurance/) lists Texas and California. [Google](https://support.google.com/googleplay/android-developer/answer/16569691?hl=en-GB) leaves it to developers to work out whether a law covers them. | Moving fast. Check again just before release. If it is still unclear, leave those states until later. |
 | **Australia, under 16s** | Certain [social media platforms](https://developer.apple.com/news/?id=y1bckxf8) must keep them out | Probably not a game like this. Confirm before release there. |
 
 ### Accounts
 
-- **Recovery code.** Without email there is no way back after a lost password. A code shown once at sign-up, and again from settings with the password, solves it without collecting anything.
-- **Sign-ins expire** after 90 days without playing, and a new password signs out every other device. Today a stolen sign-in works for ever. Guests are the exception: their sign-in is all they have.
+**Built on 1 January 2027.**
+
+- **Recovery code.** Without email there is no way back after a lost password. A code shown at sign-up solves it without collecting anything. It works once, and settings can make a new one with the password. It is kept as a hash, so the plan to show the same one again was dropped.
+- **Sign-ins expire** after 90 days without playing, and a new password signs out every other device. Guests are the exception: their sign-in is all they have.
 - New passwords need 8 characters instead of 6. Old ones keep working.
+- **Download my data** in settings gives players what the server keeps about them. `export-player` does the same for the operator, and adds the reports about them, without who made those. A test fails if a new table is missing from it. Three things are left out of both: where an unexplored cave leads, when the next raid comes, and the scrambled password and code.
+
+### The UK assessments
+
+Three drafts, written on 1 January 2027: illegal content, whether children can access the game, and risks to children. They are with Jack and not in this repository, because it is public and they describe weak points. Ofcom can ask to see them, but they need not be published. They are due [within 3 months](https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/) of the service opening to people in the UK, are reviewed each year, and come before any big change such as private messages or pictures.
 
 ### Small steps
 
 1. The policy, rules and contact, on the website and linked in settings.
 2. The rules screen and its record on the server.
-3. Recovery codes, expiry and a password change.
-4. `export-player`, and the UK assessments.
+3. (Built) Recovery codes, expiry and a password change.
+4. (Built) `export-player`. The UK assessments are drafted, and wait for Jack.
 
 **Tests:** compare the policy with the database tables, line by line, and add that check to the release list. A new, an old and a guest pilot each try to chat before accepting. Lose a password and get back in.
 
@@ -342,6 +360,7 @@ Each stage begins only when the one before has passed.
 - **What to watch each week:** new pilots, how many return after 1 and 7 days, credits created and destroyed, open reports, and crashes. The server counts these without tracking anyone.
 - **Economy targets still missed** when stage B starts are acceptable if credits can be corrected by the automatic allowance. An exploit that creates goods or credits is not.
 - **Solo's [test tools](../wiki/solo-and-app.md#test-tools)** are open to everyone who plays offline. Decide before stage C whether to keep, hide or remove them.
+- **Before stage B:** finish what is open in [laws to check](#laws-to-check). Also sign the [UK assessments](#the-uk-assessments) and read the UK's final rules on chat in games.
 - **Stop button.** `chat off`, `MAX_PLAYERS` and a closed sign-up, each one command, for a day that goes wrong.
 
 ## What this needs from other plans

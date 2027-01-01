@@ -92,13 +92,25 @@ func validateRecipes() error {
 		}
 	}
 	for id, m := range Modules {
-		if _, ok := crateValues[id]; m.BuiltOnly && !m.Planned && !ok {
+		if _, ok := crateValues[id]; m.BuiltOnly && !ok {
 			return fmt.Errorf("module %q can be neither bought nor made", id)
 		}
 	}
 	for id, h := range Hulls {
-		if _, ok := crateValues[string(id)]; h.BuiltOnly && !h.Planned && !ok {
+		if _, ok := crateValues[string(id)]; h.BuiltOnly && !ok {
 			return fmt.Errorf("hull %q can be neither bought nor made", id)
+		}
+		if y := h.Yard; (y != nil) != h.Heavy {
+			return fmt.Errorf("hull %q must be built in a yard if it is heavy, and not if not", id)
+		} else if y != nil {
+			if _, ok := ResearchTree[y.Requires]; !ok || y.Seconds <= 0 || len(y.Goods) == 0 {
+				return fmt.Errorf("hull %q needs known research, a time and goods", id)
+			}
+			for rid, n := range y.Goods {
+				if _, ok := Resources[rid]; !ok || n <= 0 {
+					return fmt.Errorf("hull %q is built from a bad part %q", id, rid)
+				}
+			}
 		}
 	}
 	for id, r := range Resources {

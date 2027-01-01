@@ -1,6 +1,6 @@
 # Plan: bigger ships, up to capital ships
 
-[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Step 6, the two frigates, [is built](#step-6-in-detail). The rest is not.**
+[Back to overview](README.md). Steps 6 to 10 of [ship building](shipyard.md), which must come first. **Steps 6 to 8 are built: [the frigates](#step-6-in-detail), and [the cruisers](#step-8-in-detail) with a place of their own. The rest is not.**
 
 ## Decided by Jack
 
@@ -428,9 +428,9 @@ A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
 
 ## Step 8 in detail
 
-**8a and 8b, the helm, heavy parts, batteries, point defence and Brace, are built**, with the Rampart. They came before step 7 so that Jack can try the steering first. Until it can be built, the Rampart and heavy parts are marked `planned` in `ships.json`: only the [test tools](../wiki/solo-and-app.md#trying-the-rampart) have them, and no shop or list shows them.
+**Steps 7 and 8 are built**, with the Caravan's hangar and docks from step 9, because Jack chose to release both cruisers together. The [wiki](../wiki/cruisers.md) has the rules as players see them.
 
-**Chosen while building it**, all by Claude:
+**Chosen while building the helm**, all by Claude:
 
 | Point | Choice | Why |
 |---|---|---|
@@ -455,6 +455,23 @@ A nest counts a frigate as 1.5 pilots, so it lasts about as long against both.
 | 3 Sentinels | 18.4 s | 14.7 s | 15.0 s |
 
 So today's groups are no reason to fly one; it lasts far longer instead. Left alone, it loses to a hazard 3 group in about 4 minutes, and to a hazard 4 group in 1.5. `go test -v -run MeasuredCruiser ./internal/sim` prints these.
+
+**Chosen for the rest**, where it differs from the plan above:
+
+| Point | Built | Planned |
+|---|---|---|
+| Sites and ships left behind | Saved with their owner, so parts can never be doubled or lost between two saves | With the station |
+| A station that is taken down | The ship is still finished, where it is | It moves to Cradle |
+| Who uses a Dry Dock | Only the station's owner. Friends bring parts | Others, for a fee |
+| Parts for later stages | Can be given early, so a whole ship can be built while its owner is away | Each stage asks for its own |
+| Parts come from | The hold and everything stored in that system | The hold |
+| Docking | As every ship, without a separate Moor button | Mooring |
+| Fitting heavy parts | At any station that fits parts | At a Dry Dock |
+| Crippled ships | One repair for about 15%, on the spot or after a tow | 5% to get going, 10% more to restore |
+| Research | Hangar and docks come with Cruiser Keels | Hangar Decks |
+| Flying factory | The speed of a station's tiles, and no tax, also for guests | – |
+
+Not built: the scripted captain of the simulator does not use the game's own Dry Dock yet, only the planned costs, which are the same.
 
 ## What this needs from other plans
 

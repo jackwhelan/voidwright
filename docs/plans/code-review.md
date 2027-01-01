@@ -9,7 +9,7 @@ On 31 December 2026 a reviewer opened 24 issues, 92 and 94 to 116. Jack left it 
 | [115](https://github.com/jackwhelan/voidwright/issues/115), compare more previews with the server | With the next change to routes or workshops | The test already fails if a whole table is left out. |
 | [116](https://github.com/jackwhelan/voidwright/issues/116), browser tests | Add to `npm run test:browser` as needed | It covers offline play and resetting. Touch controls and losing the connection are missing. |
 | [110](https://github.com/jackwhelan/voidwright/issues/110), drawing on phones | When an old phone is tried | It needs measuring on one. |
-| [12](https://github.com/jackwhelan/voidwright/issues/12), load tests | [Launch step 2](launch.md#step-2-load-tests) | Before strangers join. |
+| [12](https://github.com/jackwhelan/voidwright/issues/12), load tests | [Built and run here](load-tests.md). The final run waits for a rented server | Before strangers join. |
 
 ## Server speed
 
@@ -22,5 +22,7 @@ Issues 105 to 109 asked whether some loops are too slow. They were measured with
 | - of which looking through every pilot for those in sight (106) | 4% |
 | - of which stations and market orders (107) | 5% |
 | Playing the step itself (108) | 11% |
+
+[Load tests in an old world](load-tests.md#what-was-measured-on-1-january-2027) later found bigger costs, which are fixed.
 
 What colonies demand (109) took 2% with 20,000 colonies. So if the server ever needs to be faster, start with the pilot's own fields.

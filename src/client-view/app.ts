@@ -42,8 +42,10 @@ import type {
   SharedModularStructure,
   SimCommand,
   RelayFuelSource,
+  RemotePeerState,
   SimStateSnapshot,
   Raid,
+  Vessel,
   TestTool,
 } from '../sim-core/types';
 import { weaponPower } from './weapon-text';
@@ -73,6 +75,7 @@ import {
   renderMpSettingsHtml,
   renderOrdersTabHtml,
 } from './mp-ui';
+import { bindAccountEvents, newAccountUiState, renderRecoveryCodeHtml } from './account-ui';
 import { bindBackButton, findAppUpdate, isNativeApp } from './native';
 import { describePlanet, PlanetScreen } from './planet-ui';
 import { icon, IconSheet } from './icons';
@@ -91,8 +94,11 @@ import { TOWN_LOOKS } from './art/town';
 import { MONUMENTS_BY_ID, monumentsBySystem } from '../sim-core/monuments';
 import { awayHtml, waitText } from './crew-ui';
 import { keepInGalaxy, listStars, loadBookmarks, planetsLabel, planRoute, type RelayRoad, relayRoad, roadAhead, tankRunsShort, markRefuels, type RouteLeg, routeInputs, saveBookmarks, toggleStop, TRAIT_INFO } from './starmap';
-import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, type ViewMode } from './renderer';
+import { bindYardEvents, canGive, listGoods, renderYardHtml, STAGE_NAMES, yardKey } from './yard-ui';
+import { aboardId, bindDeckEvents, captainOf, deckKey, docksOf, isAboard, renderDeckHtml } from './deck-ui';
+import { GALAXY_ZOOM, type CameraState, orbitPlanet, TacticalRenderer, vesselSpots, type ViewMode } from './renderer';
 import {
+  accountRequest,
   authenticateServer,
   chooseCallsign,
   deleteAccount,
@@ -107,7 +113,7 @@ import {
 } from './transport';
 import { SoloRulesTransport, type StartAgain, whyNoSolo } from './solo-transport';
 
-type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts';
+type StationTab = 'market' | 'workshop' | 'fitting' | 'shipyard' | 'service' | 'orders' | 'contracts' | 'deck';
 type MobileSheetMode = 'contacts' | 'ship' | null;
 
 interface BeforeInstallPromptEvent extends Event {
@@ -146,6 +152,8 @@ function nestText(n: HiveNest, here: boolean): string {
   return `Hive carrier · hull ${Math.ceil((n.hull / n.maxHull) * 100)}% · stage ${n.stage} of ${n.stages}. ${share}`;
 }
 
+/** How near a pilot must be to board a big ship that waits in space, as in server/internal/sim/vessels.go. */
+const BOARD_REACH = 150;
 type EncounterAction = { kind: 'fly' | 'map' | 'wake'; to: DistressCall | HiveNest | { id: string; systemId: string; x: number; y: number } } | { kind: 'fly' | 'panel' | 'fling'; to: LandmarkView } | { kind: 'haul'; to: Haul; step: HaulStep } | null;
 
 export class VoidwrightApp {
@@ -174,6 +182,8 @@ export class VoidwrightApp {
 
   private mode: ViewMode = 'system';
   private stationTab: StationTab = 'market';
+  /** The player looks at the deck of their own flying factory, without being docked. */
+  private deckOpen = false;
   private workshopState = newWorkshopState();
   private moveState = newAmountState();
   private fitting = newFittingState();
@@ -209,6 +219,7 @@ export class VoidwrightApp {
   private pinchDist = 0;
   private uiAccumulator = 0;
   private toastTimer = 0;
+  private lastNoticeMs = 0;
   private lastToastEventId = 0;
   private lastFrameTime = performance.now();
   private lastHazardSoundAt = 0;
@@ -589,6 +600,9 @@ export class VoidwrightApp {
     return true;
   }
 
+  /** A new password is on its way, so the server ends the present sign-in. */
+  private changingSignIn = false;
+
   private async connectMultiplayer(
     actionOverride?: 'guest' | 'register' | 'login',
     password?: string,
@@ -618,7 +632,10 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
-      const auth = await authenticateServer(url, action, callsign, password, guestToken, this.start.open && this.start.accepted ? RULES.conductVersion : 0);
+      this.changingSignIn = true;
+      const auth = await authenticateServer(url, action, callsign, password, guestToken, this.start.open && this.start.accepted ? RULES.conductVersion : 0).finally(
+        () => (this.changingSignIn = false),
+      );
       const session = { url, callsign: auth.callsign, token: auth.token, guest: action === 'guest' };
       try {
         if (session.guest) window.localStorage.setItem(guestTokenKey(url, auth.callsign), auth.token);
@@ -628,6 +645,7 @@ export class VoidwrightApp {
       } catch {
         // Ignore storage errors
       }
+      this.mpState.account.recoveryCode = auth.recoveryCode ?? null;
       saveSession(session);
       this.enterShard(session);
     } catch (err) {
@@ -637,6 +655,28 @@ export class VoidwrightApp {
           ? "Can't reach the server. Check your connection, or play offline."
           : explainAuthError(err instanceof Error ? err.message : String(err)),
       );
+    }
+  }
+
+  /** Chooses a new password with a recovery code, and signs in. */
+  private async recoverAccount(code: string, password: string): Promise<void> {
+    const url = this.mpState.serverUrl.trim();
+    this.reportConnection('', true);
+    try {
+      const got = await accountRequest(url, 'recover', { callsign: this.mpState.callsign.trim(), code, newPassword: password });
+      this.mpState.account.recoveryCode = got.recoveryCode ?? null;
+      const session = { url, callsign: got.callsign!, token: got.token!, guest: false };
+      try {
+        window.localStorage.setItem('voidwright_mp_url', url);
+        window.localStorage.setItem('voidwright_mp_callsign', session.callsign);
+      } catch {
+        // Ignore storage errors
+      }
+      this.start.mode = 'login';
+      saveSession(session);
+      this.enterShard(session);
+    } catch (err) {
+      this.reportConnection(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -675,15 +715,28 @@ export class VoidwrightApp {
       this.closeStart();
       const mp = this.transport.getSnapshot().multiplayer;
       if (mp && this.playing && this.playing.callsign !== mp.callsign) this.setCallsign(renameSession(this.playing, mp.callsign));
-      if (mp?.mustRename) this.openMpModal();
+      if (mp?.mustRename || this.mpState.account.recoveryCode) this.openMpModal();
     };
     ws.onBanned = (notice) => {
       this.showBackdrop();
       this.openMenu(notice);
     };
+    ws.onRenewed = (token) => {
+      if (this.playing) this.playing = renameSession(this.playing, this.playing.callsign, token);
+    };
     ws.onRejected = () => {
-      this.showBackdrop();
-      this.signOut('Your sign-in is no longer valid. Please sign in again.');
+      if (this.changingSignIn) return; // what comes of it signs in again
+      // A new password, chosen in another tab, ends this sign-in a moment before that tab has saved the next one.
+      window.setTimeout(() => {
+        if (this.transport !== ws) return;
+        const now = loadSession();
+        if (now && now.token !== this.playing?.token && now.url === session.url && now.callsign === this.playing?.callsign) {
+          this.enterShard(now);
+          return;
+        }
+        this.showBackdrop();
+        this.signOut('Your sign-in is no longer valid. Please sign in again.');
+      }, 1500);
     };
     this.transport = ws;
     this.playing = session;
@@ -832,7 +885,9 @@ export class VoidwrightApp {
     );
     body.querySelector('#start-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      void this.connectMultiplayer(this.start.mode, body.querySelector<HTMLInputElement>('#start-password')?.value);
+      const password = body.querySelector<HTMLInputElement>('#start-password')?.value;
+      if (this.start.mode === 'recover') void this.recoverAccount(body.querySelector<HTMLInputElement>('#start-code')!.value, password ?? '');
+      else void this.connectMultiplayer(this.start.mode, password);
     });
     body.querySelector('#start-offline')?.addEventListener('click', () => this.playSolo());
     body.querySelector('#start-solo-again')?.addEventListener('click', () => this.playSolo('aside'));
@@ -860,6 +915,7 @@ export class VoidwrightApp {
 
   /** The ship stays docked. */
   private closeStationModal(): void {
+    this.deckOpen = false;
     this.stationModalManuallyClosed = true;
     this.renderHud(this.transport.getSnapshot(), true);
   }
@@ -1064,7 +1120,7 @@ export class VoidwrightApp {
       this.closeEmpireModal();
       this.stationModalManuallyClosed = false;
       this.lastModalKey = '';
-      this.renderStationModal(this.transport.getSnapshot(), true);
+      this.openDeck();
     });
 
     document.getElementById('btn-undock')?.addEventListener('click', () => {
@@ -1609,6 +1665,54 @@ export class VoidwrightApp {
     this.combatCue = { ...this.combatCue, cooldown: p.weaponCooldown, health, heat: p.weaponHeat };
   }
 
+  /** Shows the station, or the deck of a flying factory that is not docked. */
+  private openDeck(): void {
+    this.deckOpen = !this.transport.getSnapshot().player.dockedStationId;
+    this.stationModalManuallyClosed = false;
+    this.closeMobileSheet();
+    this.lastModalKey = '';
+    this.renderHud(this.transport.getSnapshot(), true);
+  }
+
+  /** What to say about a big ship that waits, and what its owner can do with it from here. */
+  private vesselText(snap: SimStateSnapshot, v: Vessel): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
+    const p = snap.player;
+    const name = HULLS[v.hullId]?.name ?? 'Ship';
+    const sub = v.stationId ? 'Moored' : 'Waiting, with nobody aboard';
+    const mine = v.ownerId === (snap.multiplayer?.playerId ?? v.ownerId);
+    if (v.siteId) {
+      const missing = v.missing ?? {};
+      const wants = listGoods(missing);
+      const may = (mine || v.open) && canGive(snap, missing);
+      return {
+        title: `${mine ? 'Your' : `${v.callsign}'s`} ${name}, being built`,
+        sub: `${STAGE_NAMES[v.stage ?? 0] ?? ''}${wants ? `, needs ${wants}` : ''}`,
+        act: may ? { label: 'Give What I Have', cmd: { type: 'GIVE_PARTS', siteId: v.siteId, ownerId: v.ownerId } } : undefined,
+      };
+    }
+    if (!mine) return { title: `${v.callsign}'s ${name}`, sub };
+    if (v.crippled) {
+      const by = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
+      const go = v.stationId ? ({ type: 'DOCK', targetId: v.stationId } as SimCommand) : ({ type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand);
+      const act = by ? { label: 'Repair', cmd: { type: 'REPAIR_SHIP', shipId: v.shipId } as SimCommand } : { label: 'Go to It', cmd: go };
+      return { title: `Your ${name}`, sub: 'Crippled', act };
+    }
+    const near = v.stationId ? p.dockedStationId === v.stationId : Math.hypot(v.x - p.x, v.y - p.y) < BOARD_REACH;
+    const act = near
+      ? { label: 'Board', cmd: { type: 'BOARD_SHIP', shipId: v.shipId } as SimCommand }
+      : v.stationId
+        ? { label: 'Dock to Board', cmd: { type: 'DOCK', targetId: v.stationId } as SimCommand }
+        : { label: 'Fly There', cmd: { type: 'MOVE_TO', x: v.x + 60, y: v.y } as SimCommand };
+    return { title: `Your ${name}`, sub, act };
+  }
+
+  /** The same for a friend's ship that takes guests. */
+  private hostText(snap: SimStateSnapshot, host: RemotePeerState): { title: string; sub: string; act?: { label: string; cmd: SimCommand } } {
+    const title = `${host.callsign}'s ${HULLS[host.hullId].name}`;
+    if (isHeavy(snap.player.hullId)) return { title, sub: 'Your ship is too big to dock with it' };
+    return { title, sub: `Takes ${docksOf(host.hullId)} guests by invitation`, act: { label: 'Dock Aboard', cmd: { type: 'DOCK', targetId: aboardId(host.playerId) } } };
+  }
+
   private syncManualThrust(): void {
     let x = 0;
     let y = 0;
@@ -1670,6 +1774,7 @@ export class VoidwrightApp {
     this.mpModalOpen = false;
     this.mpState.resetArmed = false;
     this.mpState.deleteOpen = false;
+    Object.assign(this.mpState.account, newAccountUiState());
     document.getElementById('mp-modal')?.classList.add('hidden');
   }
 
@@ -1926,9 +2031,19 @@ export class VoidwrightApp {
     isCore: boolean;
     ownerCallsign?: string;
     hasJumpRelay?: boolean;
+    /** A ship that takes guests, instead of a station. */
+    deck?: boolean;
   } | null {
     const id = snap.player.dockedStationId;
-    if (!id) return null;
+    const none = { hasMarket: false, hasShipyard: false, isCore: false, deck: true };
+    if (!id) {
+      const own = this.deckOpen && !snap.player.jumpTransit && HULLS[snap.player.hullId]?.hangar;
+      return own ? { id: 'deck', name: `Your ${HULLS[snap.player.hullId].name}`, ...none } : null;
+    }
+    const captain = captainOf(snap, id);
+    // A captain who is offline is not in sight, but their guests must still be able to leave.
+    if (isAboard(snap.player))
+      return snap.player.jumpTransit ? null : { id, name: captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'Ship'}` : 'A friend’s ship', ...none };
     const core = snap.activeSystem.stations.find((s) => s.id === id);
     if (core) {
       return { id: core.id, name: core.name, hasMarket: true, hasShipyard: true, isCore: true };
@@ -2132,7 +2247,9 @@ export class VoidwrightApp {
     }
 
     this.renderCombatButton(snap);
-    document.getElementById('btn-open-station')?.classList.toggle('hidden', !p.dockedStationId);
+    const deck = !p.dockedStationId && !transit && Boolean(HULLS[p.hullId]?.hangar);
+    document.getElementById('btn-open-station')?.classList.toggle('hidden', !p.dockedStationId && !deck);
+    this.setText('btn-open-station', deck || isAboard(p) ? 'Deck' : 'Station');
     const showStop = !p.dockedStationId && !transit && (p.order.type !== 'IDLE' || !isNarrow);
     document.getElementById('btn-stop-ship')?.classList.toggle('hidden', !showStop);
 
@@ -2141,6 +2258,10 @@ export class VoidwrightApp {
       this.lastToastEventId = latestEv.id;
       this.showToast(latestEv.message, latestEv.severity);
     }
+    const notice = snap.multiplayer?.notices?.at(-1)?.atMs ?? 0;
+    document.body.classList.toggle('vw-has-notice', notice > 0);
+    if (notice > this.lastNoticeMs && !this.commsOpen) this.showToast(`You have a message from the server's operator. ${isNarrow ? 'Press Ship, then Comms' : 'Press Comms'} to read it.`, 'warn');
+    this.lastNoticeMs = Math.max(this.lastNoticeMs, notice);
 
     // Milestones (escaped)
     const mKey = snap.milestones.map((m) => (m.done ? '1' : '0')).join('');
@@ -2293,6 +2414,34 @@ export class VoidwrightApp {
     const body = document.getElementById('mp-modal-body');
     if (!body || (!force && !this.mpModalOpen)) return;
 
+    const account = this.mpState.account;
+    const bindAccount = () =>
+      bindAccountEvents(body, account, loadSession(), {
+        redraw: () => {
+          if (!this.mpModalOpen) return;
+          const restoreInputs = keepInputs(body);
+          this.renderMpModal(true);
+          restoreInputs();
+        },
+        done: () => {
+          account.recoveryCode = null;
+          account.message = '';
+          if (this.transport.getSnapshot().multiplayer?.mustRename) this.renderMpModal(true);
+          else this.closeMpModal();
+        },
+        changing: (on) => (this.changingSignIn = on),
+        signedIn: (session) => {
+          saveSession(session);
+          this.enterShard(session);
+        },
+        blocked: () => this.blockLeavingCombat(),
+      });
+    if (account.recoveryCode) {
+      body.innerHTML = renderRecoveryCodeHtml(account.recoveryCode, this.mpState.callsign, account.message);
+      bindAccount();
+      return;
+    }
+
     const snap = this.transport.getSnapshot();
     body.innerHTML = renderMpSettingsHtml(
       this.transport.mode,
@@ -2350,6 +2499,7 @@ export class VoidwrightApp {
       (e.currentTarget as HTMLButtonElement).disabled = true;
       void this.deletePilot(body.querySelector<HTMLInputElement>('#mp-delete-password')?.value ?? '');
     });
+    bindAccount();
     body.querySelector('#btn-mp-rename')?.addEventListener('click', () => void this.changeCallsign(body.querySelector<HTMLInputElement>('#mp-new-callsign')!.value));
     body.querySelector('#btn-main-menu')?.addEventListener('click', () => this.openMenu());
     body.querySelector('#btn-mp-solo')?.addEventListener('click', () => this.playSolo());
@@ -2389,7 +2539,7 @@ export class VoidwrightApp {
     const msgs = readableChat(snap);
     const mp = snap.multiplayer;
     const blocked = (mp?.blocked ?? []).map((b) => b.playerId).join();
-    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
+    const key = `${this.transport.mode}:${this.mpState.chatChannel}:${msgs.length}:${msgs[0]?.id ?? ''}:${msgs[msgs.length - 1]?.id ?? ''}:${blocked}:${mp?.guest}${mp?.mustAccept}${mp?.chatClosed}:${mp?.notices?.at(-1)?.atMs}:${(mp?.peers ?? []).map((p) => p.playerId).join()}`;
     if (!force && key === this.lastCommsKey) return;
     this.lastCommsKey = key;
 
@@ -2466,6 +2616,7 @@ export class VoidwrightApp {
     const recenterBtn = document.getElementById('btn-recenter');
     const pingFab = document.getElementById('btn-mob-ping');
     const p = snap.player;
+    if (!HULLS[p.hullId]?.hangar) this.deckOpen = false; // launched from its hangar
     const hideAll =
       window.innerWidth > 900 ||
       Boolean(p.jumpTransit) ||
@@ -2473,7 +2624,7 @@ export class VoidwrightApp {
       this.empireModalOpen ||
       this.mpModalOpen ||
       this.landmarkOpen ||
-      Boolean(p.dockedStationId && !this.stationModalManuallyClosed);
+      Boolean((p.dockedStationId || this.deckOpen) && !this.stationModalManuallyClosed);
 
     const setFabOffset = (up: boolean) => {
       // The bar grows with what it shows, and sits 54 px up.
@@ -2575,8 +2726,10 @@ export class VoidwrightApp {
     const fl = snap.fleetShips.find(
       (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
     );
+    const vessel = vesselSpots(sys).find((x) => x.id === tid);
+    const host = captainOf(snap, tid);
 
-    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl) {
+    if (!ast && !st && !modSt && !pl && !dr && !der && !wr && !fl && !vessel && !host) {
       bar.classList.add('hidden');
       setFabOffset(false);
       return;
@@ -2587,11 +2740,11 @@ export class VoidwrightApp {
 
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel ?? host);
     const dist = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y)) : 0;
     const outpostOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
-    const key = `tap:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
+    const key = `tap:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${outpostOnPl?.tier ?? ''}:${Math.round(dist / 20)}:${modSt ? getStorageUsed(modSt.storage) : ''}:${this.confirmRecycleStructId ?? ''}:${this.mpState.nameMenuId}:${modSt?.name ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}`;
     if (!force && key === this.lastTapBarKey) return;
     this.lastTapBarKey = key;
 
@@ -2730,6 +2883,20 @@ export class VoidwrightApp {
         <div class="vw-tap-actions"><button id="tap-salvage" class="vw-btn vw-btn-amber" type="button" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
       bar.querySelector('#tap-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
+    } else if (vessel || host) {
+      const { title, sub, act } = vessel ? this.vesselText(snap, vessel) : this.hostText(snap, host!);
+      bar.innerHTML = `
+        <div class="vw-tap-bar-top">
+          <div><div class="vw-tap-bar-title text-teal">${escapeHtml(title)}</div><div class="vw-tap-bar-sub">${escapeHtml(sub)} · ${dist} u</div></div>
+          <button id="tap-dismiss" class="vw-tap-dismiss" type="button" aria-label="Dismiss">×</button>
+        </div>
+        ${act ? `<div class="vw-tap-actions"><button id="tap-vessel" class="vw-btn vw-btn-accent" type="button">${act.label}</button></div>` : ''}
+      `;
+      bar.querySelector('#tap-vessel')?.addEventListener('click', () => {
+        this.cameraFollow = true;
+        this.dispatch(act!.cmd);
+        this.renderHud(this.transport.getSnapshot(), true);
+      });
     } else if (wr) {
       bar.innerHTML = `
         <div class="vw-tap-bar-top">
@@ -2951,6 +3118,7 @@ export class VoidwrightApp {
           <div><div class="vw-kv-label">WEAPON</div>${weaponPower(stats)}</div>
           <div><div class="vw-kv-label">MINING RATE</div>${stats.miningYieldPerSec.toFixed(2)} u/s</div>
           <div><div class="vw-kv-label">FUEL TANKS</div>${Math.floor(p.fuel)} / ${stats.maxFuel}</div>
+          ${HULLS[p.hullId]?.wagePerHour ? `<div><div class="vw-kv-label">CREW OF ${HULLS[p.hullId].crew}</div>${p.unpaid ? '<span class="text-danger">Unpaid, works at 70%</span>' : `${HULLS[p.hullId].wagePerHour} cr an hour in flight`}</div>` : ''}
         </div>
       </div>
       <div class="vw-sheet-section">
@@ -2966,6 +3134,7 @@ export class VoidwrightApp {
         </ul>
       </div>
       <div class="vw-action-row">
+        ${HULLS[p.hullId]?.hangar && !p.jumpTransit ? '<button id="sh-deck" class="vw-btn vw-btn-amber" type="button">Deck</button>' : ''}
         <button id="sh-open-comms" class="vw-btn vw-btn-ghost" type="button">Comms</button>
         <button id="sh-open-mp" class="vw-btn vw-btn-accent" type="button">Shard / Settings</button>
         ${this.transport.mode === 'solo' ? `<button id="sh-pause" class="vw-btn vw-btn-ghost" type="button">${snap.paused ? 'Resume' : 'Pause'}</button>` : ''}
@@ -2978,6 +3147,7 @@ export class VoidwrightApp {
       this.closeMobileSheet();
       this.toggleCommsDrawer();
     });
+    body.querySelector('#sh-deck')?.addEventListener('click', () => this.openDeck());
     body.querySelector('#sh-open-mp')?.addEventListener('click', () => {
       this.closeMobileSheet();
       this.openMpModal();
@@ -3120,14 +3290,16 @@ export class VoidwrightApp {
     const fl = snap.fleetShips.find(
       (x) => x.id === tid && getAutomatedShipVisibleSystemId(x) === sys.star.id && (x.x !== 0 || x.y !== 0),
     );
+    const vessel = vesselSpots(sys).find((x) => x.id === tid);
+    const host = captainOf(snap, tid);
 
     const astEst = ast ? estimateMiningFromSnapshot(snap, ast.id) : null;
     const pos = pl
       ? { x: Math.cos(pl.orbitAngle) * pl.orbitRadius, y: Math.sin(pl.orbitAngle) * pl.orbitRadius }
-      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl);
+      : (ast ?? st ?? modSt ?? dr ?? der ?? wr ?? fl ?? vessel ?? host);
     const distBucket = pos ? Math.round(Math.hypot(pos.x - p.x, pos.y - p.y) / 15) : -1;
     const opOnPl = pl ? snap.outposts.find((o) => o.planetId === pl.id) : null;
-    const key = `sys:${snap.currentSystemId}:${tid}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
+    const key = `sys:${snap.currentSystemId}:${tid}:${vessel ? JSON.stringify(this.vesselText(snap, vessel)) : ''}:${ast?.amount ?? ''}:${Math.ceil(astEst?.secondsToFull ?? 0)}:${dr ? `${Math.ceil(dr.shield)}/${Math.ceil(dr.hull)}` : ''}:${opOnPl?.tier ?? ''}:${pl ? snap.planetInfo?.[pl.id]?.traits.length : ''}:${distBucket}:${p.dockedStationId ?? ''}:${modSt ? `${getStorageUsed(modSt.storage)}/${Math.round(modSt.shield)}` : ''}:${this.confirmRecycleStructId ?? ''}:${fl?.state ?? ''}:${Math.round((fl?.cycleProgress ?? 0) * 10)}:${fl?.totalCreditsGenerated ?? ''}`;
     if (!force && key === this.lastInspectorKey) return;
     this.lastInspectorKey = key;
 
@@ -3294,6 +3466,15 @@ export class VoidwrightApp {
         <div class="vw-action-row"><button id="act-salvage" class="vw-btn vw-btn-amber" ${der.salvaged ? 'disabled' : ''}>${der.salvaged ? 'Salvaged' : 'Salvage Relics'}</button></div>
       `;
       body.querySelector('#act-salvage')?.addEventListener('click', () => this.dispatch({ type: 'SALVAGE', targetId: der.id }));
+    } else if (vessel || host) {
+      const { title, sub, act } = vessel ? this.vesselText(snap, vessel) : this.hostText(snap, host!);
+      this.setText('inspector-sub', 'BIG SHIP');
+      body.innerHTML = `
+        <div class="vw-target-title">${escapeHtml(title)}</div>
+        <p class="vw-muted-note">${escapeHtml(sub)}</p>
+        ${act ? `<div class="vw-action-row"><button id="act-vessel" class="vw-btn vw-btn-accent">${act.label}</button></div>` : ''}
+      `;
+      body.querySelector('#act-vessel')?.addEventListener('click', () => this.dispatch(act!.cmd));
     } else if (wr) {
       const dist = Math.hypot(wr.x - p.x, wr.y - p.y);
       const lootDesc = Object.entries(wr.cargo)
@@ -3557,9 +3738,16 @@ export class VoidwrightApp {
     modal.classList.remove('hidden');
 
     const isMp = this.transport.mode === 'multiplayer';
-    document.querySelector('[data-tab="orders"]')?.classList.toggle('hidden', !isMp);
-    if (!isMp && this.stationTab === 'orders') {
-      this.stationTab = 'market';
+    // A ship has a deck and a workshop, and a station has everything else.
+    const own = HULLS[snap.player.hullId];
+    for (const b of document.querySelectorAll<HTMLElement>('#station-modal .vw-tab')) {
+      if (b.dataset.tab === 'deck') b.classList.toggle('hidden', !docked.deck && !own?.hangar);
+      else if (b.dataset.tab !== 'workshop' && b.dataset.tab !== 'orders') b.classList.toggle('hidden', Boolean(docked.deck));
+      else if (b.dataset.tab === 'orders') b.classList.toggle('hidden', !isMp || Boolean(docked.deck));
+    }
+    document.getElementById('btn-undock')?.classList.toggle('hidden', !snap.player.dockedStationId);
+    if (docked.deck ? this.stationTab !== 'workshop' && this.stationTab !== 'deck' : (!isMp && this.stationTab === 'orders') || (this.stationTab === 'deck' && !own?.hangar)) {
+      this.stationTab = docked.deck ? 'deck' : 'market';
       this.syncStationTabActive();
     }
 
@@ -3587,6 +3775,8 @@ export class VoidwrightApp {
       mkt: snap.activeMarketPrices,
       work: this.stationTab === 'workshop' ? workshopKey(snap, this.workshopState) : null,
       wh: snap.warehouses,
+      deck: this.stationTab === 'deck' ? deckKey(snap) : null,
+      yard: this.stationTab === 'shipyard' ? yardKey(snap) : null,
       allow: Math.floor(snap.exchangeAllowance / 50),
       allowMax: snap.allowanceMax,
       ords: snap.multiplayer?.marketOrders?.map((o) => `${o.id}:${o.remaining}`) ?? [],
@@ -3603,7 +3793,9 @@ export class VoidwrightApp {
     const p = snap.player;
     const stats = snap.stats;
     this.setText('station-modal-title', docked.name);
-    const capsLabel = docked.isCore
+    const capsLabel = docked.deck
+      ? 'Flying factory · Refinery · Assembly Plant'
+      : docked.isCore
       ? 'Core Trade Hub · Modular Fitting Bay · Shipyard · Void Underwriting'
       : [
           docked.ownerCallsign ? `Owner: ${docked.ownerCallsign}` : 'Player Station',
@@ -3635,7 +3827,11 @@ export class VoidwrightApp {
     const redraw = () => this.renderHud(getSnap(), true);
     const refocus = keepFocus(content);
     const restoreInputs = keepInputs(content);
-    if (this.stationTab === 'market') {
+    if (this.stationTab === 'deck') {
+      content.innerHTML = renderDeckHtml(snap);
+      bindDeckEvents(content, (cmd) => this.dispatch(cmd));
+      refocus();
+    } else if (this.stationTab === 'market') {
       if (!docked.hasMarket) {
         content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">This station does not have a Trade Exchange Core installed. Add an <strong>MKT</strong> tile in the 5×5 Grid Builder to trade here.</p></div>`;
         return;
@@ -3686,14 +3882,24 @@ export class VoidwrightApp {
         },
       });
     } else if (this.stationTab === 'shipyard') {
+      const yard = renderYardHtml(snap);
+      const act = (cmd: SimCommand) => {
+        this.dispatch(cmd);
+        this.renderHud(this.transport.getSnapshot(), true);
+      };
       if (!docked.hasShipyard) {
-        content.innerHTML = `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        const moored = p.ships.filter((s) => s.place?.stationId === p.dockedStationId);
+        content.innerHTML = yard || moored.length ? `${yard}${renderHangarHtml(snap, moored)}` : `<div class="vw-card"><p class="vw-muted-note">Commissioning hulls and AI fleet ships requires an Automated Shipyard Bay (SYD) tile or Core Exchange.</p></div>`;
+        bindHangarEvents(content, p, act, (id) => this.openWorkshopFor(id));
+        bindYardEvents(content, act);
         return;
       }
       content.innerHTML = `
         <div class="vw-section-label">AUTOMATED AI FLEET SHIPS</div>
         ${renderFleetCommissionCardHtml(snap, this.empireState, { showEmpireShortcuts: true })}
+        ${yard}
         ${renderHangarHtml(snap)}`;
+      bindYardEvents(content, act);
       bindFleetCommissionEvents(
         content,
         snap,
@@ -3715,10 +3921,7 @@ export class VoidwrightApp {
       bindHangarEvents(
         content,
         p,
-        (cmd) => {
-          this.dispatch(cmd);
-          this.renderHud(this.transport.getSnapshot(), true);
-        },
+        act,
         (id) => this.openWorkshopFor(id),
       );
     } else if (this.stationTab === 'orders') {

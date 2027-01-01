@@ -226,9 +226,9 @@ The same for 150 days, 2 runs of each:
 - **Expeditions cost** each pilot about 700 to 1,400 cr a day in supplies, and grand projects took a few hundred on average. Haul jobs bring in 10 to 100 cr a day, and raids hardly matter.
 - **The second ward takes about 75 hours of play** after the first, for the 4 to 6 pilots in ten who get it. The target is 15 to 25. Pilots who make straight for it need [34 to 50](wear-and-wards.md#what-was-built).
 
-**Options.** Nothing was changed. Prices and income are Jack's to decide.
+**Options.** Jack chose A on 1 January 2027, so nothing was changed.
 
-- **A. Leave it as it is (recommended).** Pilots who keep building end up on target, with or without wards, and those who stop now have projects and monuments to buy. Measure again once there are real players.
+- **A. Leave it as it is (chosen).** Pilots who keep building end up on target, with or without wards, and those who stop now have projects and monuments to buy. Measure again once there are real players.
 - **B. Make the second ward quicker**, with fewer units of Neutronium in its recipe. That is worth doing if the search feels too long on a phone, and should also bring growth nearer to what it is without wards. The effect was not measured, only that of leaving the second ward out.
 - **C. Give pilots who stop more to buy**: [hull paint, engine trails and titles](ledger.md#showing-off). Not measured.
 
