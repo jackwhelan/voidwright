@@ -84,6 +84,9 @@ const MARKER_BELOW_PX = 8;
 const TILT = 0.5;
 /** In a jump you look at the ship from behind and a little above, so that its nose points at the light ahead. */
 const CHASE_TILT = 1.12;
+/** World units to one of the nest's picture, and its mouth and sacs there: x, y and how far each shines. */
+const NEST_UNIT = 86;
+const NEST_LIGHTS = [[0, 0, 0.6], [0.5, 0.42, 0.34], [-0.62, 0.28, 0.3], [-0.2, -0.62, 0.24]];
 /** How wide one tile of a player's station is, in world units. */
 const TILE_SIZE = 18;
 
@@ -2028,39 +2031,33 @@ export class TacticalRenderer {
     this.drawName(at.x, at.y - 118 - 8 / Math.min(1, zoom), raid.arrived ? (raid.wave ? `Raid, wave ${raid.wave} of ${raid.waves}` : 'Raid') : `Raid in ${Math.ceil(raid.secLeft / 60)} min`, raidSafe(raid) ? '#4cc9c0' : '#ff8478', zoom);
   }
 
-  /** Seven cells that glow while the nest sleeps, and burn once it is awake. */
+  /** A mouth full of teeth whose fire glows while the nest sleeps, and burns once it is awake. */
   private drawNest(nest: HiveNest, simTime: number, zoom: number): void {
     const ctx = this.ctx;
     const awake = nest.state !== 'asleep';
-    const cell = 34;
     ctx.save();
     ctx.translate(nest.x, nest.y);
-    ctx.lineWidth = 2 / zoom;
-    ctx.strokeStyle = awake ? '#ff8fc4' : '#e06fa8';
-    const solid = this.picture('nest', 0, 0, 86, 0, '#e06fa8', zoom);
-    for (let c = 0; c < 7; c++) {
-      const a = (c * Math.PI) / 3 + Math.PI / 6;
-      const r = c === 6 ? 0 : cell * 1.78;
-      const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 5 : 1.2) + c);
-      if (solid) {
-        const size = awake ? 44 : 30;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = (awake ? 0.35 : 0.08) + glow * (awake ? 0.6 : 0.22);
-        ctx.drawImage(this.art.glow('#e06fa8'), Math.cos(a) * r - size, Math.sin(a) * r - size, size * 2, size * 2);
-        continue;
-      }
+    const solid = this.picture('nest', 0, 0, NEST_UNIT, 0, HIVE_COLOR, zoom);
+    if (!solid) {
+      ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
+      ctx.strokeStyle = awake ? '#ff8fc4' : HIVE_COLOR;
+      ctx.lineWidth = 2 / zoom;
       ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const b = (i * Math.PI) / 3;
-        ctx.lineTo(Math.cos(a) * r + Math.cos(b) * cell, Math.sin(a) * r + Math.sin(b) * cell);
+      for (let i = 0; i < 20; i++) {
+        const r = NEST_UNIT * (i % 2 ? 0.8 : 1.2);
+        ctx.lineTo(Math.cos((i * Math.PI) / 10) * r, Math.sin((i * Math.PI) / 10) * r);
       }
       ctx.closePath();
-      ctx.fillStyle = 'rgba(36, 14, 28, 0.92)';
-      ctx.fill();
-      ctx.fillStyle = `rgba(224, 111, 168, ${(awake ? 0.12 : 0.04) + glow * (awake ? 0.28 : 0.1)})`;
       ctx.fill();
       ctx.stroke();
     }
+    ctx.globalCompositeOperation = 'lighter';
+    NEST_LIGHTS.forEach(([x, y, r], i) => {
+      const glow = 0.5 + 0.5 * Math.sin(simTime * (awake ? 5 : 1.2) + i);
+      const size = NEST_UNIT * r * (awake ? 1.5 : 1);
+      ctx.globalAlpha = (awake ? 0.3 : 0.08) + glow * (awake ? 0.5 : 0.2);
+      ctx.drawImage(this.art.glow('#ff7a4a'), x * NEST_UNIT - size, y * NEST_UNIT - size, size * 2, size * 2);
+    });
     ctx.restore();
     this.drawName(nest.x, nest.y + 108 + 12 / Math.min(1, zoom), `Hive nest ${nest.name}`, '#e06fa8', zoom);
   }

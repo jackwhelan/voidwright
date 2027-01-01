@@ -413,7 +413,7 @@ A helper has done 100 damage. Each pilot is paid for **one raid a day**. Later o
 
 A Rampart alone takes about 2,800 damage a minute at the near one, and its shield brings back up to 2,700. One Aegis alone would need 28 minutes for the near one.
 
-**Where things are:** the rules in `server/internal/sim/strongholds.go`. The pictures are files, because drawing them takes a phone too long: `scripts/strongholds/draw.mjs` makes them. `pylonAt` and `hangarAt` must match the pictures.
+**Where things are:** the rules in `server/internal/sim/strongholds.go`. The pictures are files, because drawing them takes a phone too long: `scripts/strongholds/draw.mjs` makes them, in about two minutes, from the same flesh, bone and eyes as the Hive's ships (`src/client-view/art/hive-hulls.ts`). `pylonAt` and `hangarAt` must match the pictures.
 
 **Not done:** a load test with 15 large ships, and trying it on a phone or with several people.
 

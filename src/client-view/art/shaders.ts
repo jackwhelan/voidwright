@@ -1,6 +1,7 @@
 /** The game's pictures, as shaders. Each draws one thing from code, so there are no image files. K picks the thing. */
 
 import { townSource } from './town-models';
+import { hiveSource, isHive } from './hive-hulls';
 import { isShip, shipSource } from './ship-hulls';
 
 const COMMON = `precision highp float;
@@ -123,7 +124,7 @@ export const OBJECT_KINDS = [
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
 // Materials: 0 light plates, 1 dark plates, 2 accent light, 3 engine, 4 rock, 5 crystal, 6 gold, 7 glass, 8 red light,
-// 9 lit windows, 10 drone plates, 11 drone metal, 12 ore metal, 13 ice, 14 dark rock, 15 hive shell
+// 9 lit windows, 10 and 11 parts being built, 12 ore metal, 13 ice, 14 dark rock, 15 hive shell
 const OBJECT_HELPERS = `
 vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
 float el(vec3 p,vec3 r){float k=length(p/r),j=length(p/(r*r));return k*(k-1.)/j;}
@@ -141,55 +142,13 @@ vec2 eng(vec3 p,vec3 o,float r){p-=o;vec2 m=vec2(max(cx(p,r,.13),-cx(p+vec3(.12,
 vec2 eye(vec2 m,vec3 p,vec3 o,float r){return U(m,vec2(length(p-o)-r,8.));}
 `;
 
-/** Every object but the ships, which are in ship-hulls.ts. */
+/** Every object but the ships, which are in ship-hulls.ts, and the Hive, which is in hive-hulls.ts. */
 const THINGS = `
 vec2 map(vec3 p){vec2 m=vec2(9.,0.);
 #if K>=25&&K<34
 {vec2 q=abs(p.xy);float o=max(max(q.x,q.y)-.93,(q.x+q.y-1.62)*.707);m=vec2(ex(o,p.z+.34,.12)-.02,1.);m=U(m,vec2(ex(abs(o+.05)-.035,p.z+.20,.03),0.));}
 #endif
-#if K<12
-p.y=abs(p.y);
-#endif
-#if K>=4&&K<=11
-float d=9.,s=1.,th=.2;
-#define P2(a,b) E(p.xy,a,b,d,s);
-#if K==4
-vec2 a=vec2(1.,0),b=vec2(-.64,.72),c=vec2(-.36,0);P2(a,b)P2(b,c)Z(p.xy,c,a,s);
-#elif K==5
-vec2 a=vec2(1.05,0),b=vec2(-.62,.60),c=vec2(-.62,0);P2(a,b)P2(b,c)Z(p.xy,c,a,s);
-#elif K==6
-vec2 a=vec2(.55,0),b=vec2(.30,.24),c=vec2(-.42,.64),e=vec2(-.78,.36),f=vec2(-.78,0);P2(a,b)P2(b,c)P2(c,e)P2(e,f)Z(p.xy,f,a,s);
-#elif K==7
-vec2 a=vec2(.93,0),b=vec2(.93,.36),c=vec2(.36,.93),e=vec2(-.36,.93),f=vec2(-.93,.36),g=vec2(-.93,0);P2(a,b)P2(b,c)P2(c,e)P2(e,f)P2(f,g)Z(p.xy,g,a,s);th=.26;
-#elif K==8
-vec2 a=vec2(.86,0),b=vec2(.86,.36),c=vec2(0.,.86),e=vec2(-.86,.36),f=vec2(-.86,0);P2(a,b)P2(b,c)P2(c,e)P2(e,f)Z(p.xy,f,a,s);
-#elif K==9
-vec2 a=vec2(.93,0),b=vec2(.14,.57),c=vec2(-.86,.79),e=vec2(-.57,0);P2(a,b)P2(b,c)P2(c,e)Z(p.xy,e,a,s);
-#elif K==10
-vec2 a=vec2(1.05,0),b=vec2(.14,.42),c=vec2(-.5,.92),e=vec2(-.86,.64),f=vec2(-.5,0);P2(a,b)P2(b,c)P2(c,e)P2(e,f)Z(p.xy,f,a,s);
-#else
-vec2 a=vec2(1.1,0),b=vec2(1.1,.2),c=vec2(.62,.34),e=vec2(.41,.9),f=vec2(-.07,.62),g=vec2(-.41,1.03),i=vec2(-.96,.76),j=vec2(-.69,.28),k=vec2(-1.03,0);P2(a,b)P2(b,c)P2(c,e)P2(e,f)P2(f,g)P2(g,i)P2(i,j)P2(j,k)Z(p.xy,k,a,s);th=.26;
-#endif
-d=s*sqrt(d);m=vec2(ex(d+abs(p.z)*.75,p.z,th)*.8,10.);
-#if K==4
-m=eye(m,p,vec3(.22,0,.15),.12);m=U(m,vec2(ex(abs(d+.17)-.018,p.z-.10,.03),8.));
-#elif K==5
-m=eye(m,p,vec3(.1,0,.17),.16);
-#elif K==6
-m=U(m,vec2(cap(p,vec3(.1,0,.10),vec3(1.45,0,.06),.07),11.));m=U(m,vec2(cx(p-vec3(1.42,0,.06),.10,.10),8.));m=eye(m,p,vec3(-.32,0,.17),.15);
-#elif K==7
-m=U(m,vec2(length(vec2(length(p.xy)-.52,p.z-.2))-.06,11.));m=U(m,vec2(length(p-vec3(0,0,.18))-.24,5.));m=U(m,vec2(length(p-vec3(.0,.72,.14))-.07,8.));m=U(m,vec2(length(p-vec3(.70,.12,.14))-.07,8.));
-#elif K==8
-m=U(m,vec2(min(bx(p-vec3(0,0,.2),vec3(.42,.10,.06),.02),bx(p-vec3(0,0,.2),vec3(.10,.42,.06),.02)),5.));m=U(m,vec2(cap(p,vec3(.45,.5,.05),vec3(.95,.42,.02),.05),11.));
-#elif K==9
-m=eye(m,p,vec3(.35,0,.16),.12);m=U(m,vec2(length(p-vec3(-.12,.26,.12))-.14,11.));m=U(m,vec2(length(p-vec3(-.48,.42,.1))-.13,11.));m=eye(m,p,vec3(-.12,.26,.22),.06);m=eye(m,p,vec3(-.48,.42,.2),.055);
-#elif K==10
-m=eye(m,p,vec3(.1,0,.17),.17);m=U(m,vec2(cap(p,vec3(.3,0,.12),vec3(1.1,0,.06),.055),11.));m=U(m,vec2(ex(abs(d+.17)-.014,p.z-.12,.03),8.));m=eye(m,p,vec3(-.55,.62,.12),.08);
-#else
-m=eye(m,p,vec3(0,0,.16),.24);m=U(m,vec2(length(vec2(length(p.xy)-.36,p.z-.23))-.05,11.));m=U(m,vec2(cap(p,vec3(.35,.09,.2),vec3(1.12,.09,.08),.05),11.));
-m=eye(m,p,vec3(-.45,.52,.2),.10);m=eye(m,p,vec3(.32,.55,.16),.07);m=eye(m,p,vec3(-.72,.18,.2),.07);m=U(m,vec2(ex(abs(d+.15)-.012,p.z-.13,.03),8.));
-#endif
-#elif K==12
+#if K==12
 float st=1.0472,a=mod(atan(p.y,p.x)+st*.5,st)-st*.5;vec3 q=vec3(length(p.xy)*vec2(cos(a),sin(a)),p.z);
 m=vec2(cz(p,.30,.40),0.);m=U(m,vec2(cz(p-vec3(0,0,.44),.2,.1),1.));m=U(m,vec2(el(p-vec3(0,0,.52),vec3(.17)),2.));
 vec2 t=vec2(length(p.xy)-1.02,p.z);m=U(m,vec2(length(max(abs(t)-vec2(.10,.07),0.))-.03,9.));m=U(m,vec2(length(t-vec2(0.,.115))-.02,2.));
@@ -199,10 +158,6 @@ float a=atan(p.y,p.x);vec2 t=vec2(length(p.xy)-.92,p.z);float rg=length(max(abs(
 m=U(m,vec2(bx(p-vec3(.05,0,0),vec3(.82,.10,.09),.02)*.9,14.));m=U(m,vec2(max(length(p)-.34,-length(p-vec3(.2,.1,.35))+.26)*.8,14.));m=U(m,vec2(length(p-vec3(.05,.0,.08))-.15,5.));m=U(m,vec2(length(vec2(length(p.xy)-.92,p.z-.13))-.018+max(0.,.04-abs(sin(a*7.))*.08),5.));
 #elif K==15
 m=vec2(poly((p-vec3(.1,.1,0.))*vec3(1.,1.,1.6),4.,.42)*.6,1.);m=U(m,vec2(ex(q4(p.xy,vec2(-.2,.3),vec2(-.95,.62),vec2(-.8,-.05),vec2(-.3,-.1)),p.z+.05,.05),0.));m=U(m,vec2(ex(q4(p.xy,vec2(.3,-.2),vec2(.9,-.75),vec2(.45,-.85),vec2(.0,-.35)),p.z,.05),0.));m=U(m,vec2(bx(p-vec3(.1,.1,.24),vec3(.17,.17,.08),.03),5.));m=U(m,vec2(poly(p-vec3(.7,.6,0.),7.,.14),1.));m=U(m,vec2(poly(p-vec3(-.55,-.7,0.),9.,.12),1.));
-#elif K==16
-m=vec2(length(p)-.55,11.);for(int i=0;i<8;i++){float a=float(i)*.7854;m=U(m,vec2(cap(p,vec3(0),vec3(cos(a),sin(a),.15)*.92,.07),11.));}m=U(m,vec2(length(p-vec3(0,0,.42))-.24,8.));
-#elif K==17
-for(int i=0;i<7;i++){float a=float(i)*1.0472+.5236;vec2 o=i==6?vec2(0):vec2(cos(a),sin(a))*.70;vec2 q=abs(p.xy-o);float hx=max(q.x*.866+q.y*.5,q.y)-.36;m=U(m,vec2(max(ex(hx+abs(p.z)*.25,p.z,.26),-(length(p-vec3(o,.36))-.27))*.8,15.));m=U(m,vec2(length(p-vec3(o,.06))-.18,5.));}
 #elif K==18
 m=vec2(poly(p,1.,.82)*.9,4.);for(int i=0;i<7;i++){float f=float(i);vec3 d=normalize(vec3(h1(f+1.),h1(f+5.),h1(f+9.)*.9+.25)-.5);m=U(m,vec2(poly(p-d*.66,f+3.,.20)*.9,12.));}
 #elif K==19
@@ -261,9 +216,6 @@ m=vec2(length(p)-.42,12.);float c=9.;for(int i=0;i<6;i++){float f=float(i);vec3 
 vec3 q=p;q.y=abs(p.y)-.80;m=U(m,vec2(bx(q,vec3(.92,.10,.16),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.18),vec3(.80,.03,.02),.01),2.));q=p;q.x=abs(abs(p.x)-.36)-.30;m=U(m,vec2(bx(q-vec3(0,0,.44),vec3(.05,.86,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.80,p.z-.28),vec3(.05,.05,.18),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.07,.74),12.));q=p;q.x=mod(p.x+.09,.18)-.09;m=U(m,vec2(max(bx(vec3(q.x,p.yz),vec3(.025,.40,.10),.01),abs(p.x)-.66),1.));m=U(m,vec2(bx(p-vec3(-.10,0,.06),vec3(.28,.30,.12),.04),10.));
 #elif K==53
 vec3 q=p;q.y=abs(p.y)-.88;m=U(m,vec2(bx(q,vec3(.96,.07,.22),.03),0.));m=U(m,vec2(bx(q-vec3(0,0,.24),vec3(.88,.025,.02),.01),2.));q=p;q.x=p.x-clamp(floor(p.x/.62+.5),-1.,1.)*.62;m=U(m,vec2(bx(q-vec3(0,0,.56),vec3(.05,.92,.05),.01),6.));m=U(m,vec2(bx(vec3(q.x,abs(p.y)-.88,p.z-.38),vec3(.05,.05,.20),.01),6.));m=U(m,vec2(cx(p-vec3(0,0,.02),.10,.90),12.));q=p;q.x=p.x-clamp(floor(p.x/.15+.5),-5.,5.)*.15;m=U(m,vec2(bx(q,vec3(.022,.60-.16*smoothstep(.1,.9,p.x),.13),.01),1.));m=U(m,vec2(bx(p-vec3(-.34,0,.08),vec3(.44,.44,.16),.05),10.));m=U(m,vec2(bx(p-vec3(-.34,0,.28),vec3(.20,.18,.10),.03),9.));
-#elif K==55
-float a=atan(p.y,p.x),l=length(p.xy);m=vec2(max(length(vec2(l-.78,p.z))-.17,.62-abs(a)),10.);m=U(m,vec2(max(length(vec2(l-.78,p.z-.15))-.06,.7-abs(a)),8.));m=U(m,vec2(length(p)-.28,11.));m=eye(m,p,vec3(0,0,.2),.17);
-vec3 q=vec3(p.x,abs(p.y),p.z);m=U(m,vec2(cap(q,vec3(.62,.46,0),vec3(1.1,.34,.05),.08),11.));m=eye(m,q,vec3(1.1,.34,.05),.09);m=U(m,vec2(cap(q,vec3(-.1,.15,0),vec3(-.5,.55,0),.08),11.));
 #endif
 return m;}
 vec3 nrm(vec3 p){vec2 k=vec2(1,-1)*.004;return normalize(k.xyy*map(p+k.xyy).x+k.yyx*map(p+k.yyx).x+k.yxy*map(p+k.yxy).x+k.xxx*map(p+k.xxx).x);}
@@ -271,9 +223,6 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y*Q;float ca=cos(V.x),sa=sin(V.x),ct
 vec3 ro=M*vec3(u,3.),rd=M*vec3(0,0,-1),L=M*normalize(vec3(-.55,.62,.62));
 float t=0.,mn=9.;vec2 m;bool hit=false;float px=2.*Q/R.y;for(int i=0;i<90;i++){m=map(ro+rd*t);mn=min(mn,m.x);if(m.x<.0025){hit=true;break;}t+=m.x*.85;if(t>6.)break;}
 float id=m.y;vec3 gl=C;
-#if K>=4&&K<=11||K==55
-gl=vec3(1.,.27,.22);
-#endif
 if(!hit){float k=exp(-mn*9.)*.28*smoothstep(Q,Q*.8,length(u));gl_FragColor=mix(vec4(gl*k,k*.2),vec4(gl*.9,1.),smoothstep(px*1.2,0.,mn)*.5);return;}
 vec3 p=ro+rd*t,n=nrm(p),b,e=vec3(0);float d=dot(n,L),nv=max(dot(n,-rd),0.),rg=.5;
 float ao=clamp(.35+.65*(map(p+n*.08).x*6.25+map(p+n*.22).x*2.27),0.,1.);
@@ -408,5 +357,6 @@ const BODY: Record<Exclude<ShaderName, 'town'>, string> = { planet: PLANET, obje
 export function shaderSource(name: ShaderName, kind: number, ring = false): string {
   if (name === 'town') return townSource(kind);
   const thing = OBJECT_KINDS[kind] ?? '';
-  return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${isShip(thing) && name === 'object' ? OBJECT_HELPERS + shipSource(thing) : BODY[name]}`;
+  const own = name !== 'object' ? '' : isShip(thing) ? shipSource(thing) : isHive(thing) ? hiveSource(thing) : '';
+  return `#define K ${kind}\n#define RING ${ring ? 1 : 0}\n${COMMON}${own ? OBJECT_HELPERS + own : BODY[name]}`;
 }

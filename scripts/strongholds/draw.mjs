@@ -5,6 +5,8 @@ import { chromium } from 'playwright-core';
 import { strongholdShader } from './shader.js';
 
 const LOOKS = ['comb', 'crown', 'husk'];
+/** Where the pictures go, if not into the game. */
+const out = process.env.OUT ? new URL(`file://${process.env.OUT}/`) : new URL('../../src/client-view/art/strongholds/', import.meta.url);
 const size = Number(process.argv[2] ?? 1024);
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM ?? (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined),
@@ -52,8 +54,8 @@ await Promise.all(
     for (const dead of [0, 1]) {
       const page = await browser.newPage();
       page.setDefaultTimeout(0);
-      const webp = await page.evaluate(draw, { source: strongholdShader(LOOKS.indexOf(look), dead), size, reach: 1.3 });
-      const file = new URL(`../../src/client-view/art/strongholds/${look}${dead ? '-ruin' : ''}.webp`, import.meta.url);
+      const webp = await page.evaluate(draw, { source: strongholdShader(look, dead), size, reach: 1.3 });
+      const file = new URL(`${look}${dead ? '-ruin' : ''}.webp`, out);
       fs.writeFileSync(file, Buffer.from(webp, 'base64'));
       console.log(file.pathname);
       await page.close();
