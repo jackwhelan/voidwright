@@ -1,6 +1,8 @@
 /** Messages on the phone while the game is closed. The rules say what will happen to a pilot who stops playing now
- *  (`snapshot.ahead`), and the phone keeps that like alarms, so this works offline and without a push service. */
-import type { AheadKind, AheadNote } from '../sim-core/types';
+ *  (`snapshot.ahead`), and the phone keeps that like alarms, so this works offline and without a push service.
+ *  A server with a push service sends those of the online game itself (`server/internal/sim/phones.go`), as only it
+ *  knows what happens there later. */
+import type { AheadKind, AheadNote, MultiplayerCommand } from '../sim-core/types';
 import { isNativeApp } from './native';
 
 /** Each has its own messages, as somebody can have a game of both kinds. */
@@ -52,7 +54,7 @@ function clockText(at: number, readAt: number): string {
   return new Date(at).toDateString() === new Date(readAt).toDateString() ? time : `${time} on ${new Date(at).toLocaleDateString('en', { weekday: 'long' })}`;
 }
 
-/** What to show and when, for a player who leaves now. */
+/** What to show and when, for a player who leaves now. `planPhone` in phones.go does the same. */
 export function planAlerts(ahead: AheadNote[], now: number, choice: AlertChoice, elsewhere: boolean): PlannedAlert[] {
   const out: PlannedAlert[] = [];
   for (const n of ahead) {
@@ -73,7 +75,7 @@ export function planAlerts(ahead: AheadNote[], now: number, choice: AlertChoice,
   const done: PlannedAlert[] = [];
   const flush = (): void => {
     const last = done.at(-1);
-    if (last) kept.push(done.length === 1 ? last : { ...last, title: 'Your work is finished', text: `${done.map((d) => d.title).join('. ')}.` });
+    if (last) kept.push(done.length === 1 ? last : { ...last, title: 'News from your empire', text: `${done.map((d) => d.title).join('. ')}.` });
     done.length = 0;
   };
   for (const a of out) {
@@ -101,6 +103,10 @@ const CHANNELS: { id: AheadKind; name: string; description: string }[] = [
 ];
 
 type Plugin = (typeof import('@capacitor/local-notifications'))['LocalNotifications'];
+type PushPlugin = (typeof import('@capacitor/push-notifications'))['PushNotifications'];
+
+/** The app was built with the file of a Firebase project. Without one, asking Firebase for anything ends the app. */
+const HAS_PUSH = typeof __PUSH__ !== 'undefined' && __PUSH__;
 
 export class PhoneAlerts {
   choice: AlertChoice = { colony: false, raid: false, done: false, quiet: true, asked: false };
@@ -108,11 +114,16 @@ export class PhoneAlerts {
   blocked = false;
   /** Show everything at once the next time the game closes. */
   trying = false;
+  /** The server sends the messages of the online game to this phone. */
+  pushed = false;
+  private send: ((cmd: MultiplayerCommand) => void) | null = null;
+  private token = '';
+  private push: Promise<{ it: PushPlugin }> | null = null;
   private plugin: Promise<{ it: Plugin }> | null = null;
   /** One thing after the other, or a quick look at another app would leave the wrong messages behind. */
   private last: Promise<void> = Promise.resolve();
 
-  constructor(readonly works = isNativeApp) {
+  constructor(readonly works = isNativeApp, private readonly canPush = HAS_PUSH) {
     try {
       Object.assign(this.choice, JSON.parse(window.localStorage.getItem(KEY) ?? '{}'));
     } catch {
@@ -133,6 +144,19 @@ export class PhoneAlerts {
       for (const c of CHANNELS) await p.createChannel({ ...c, importance: 3 }).catch(() => {}); // only Android has them
       if (this.any()) this.blocked = (await p.checkPermissions()).display !== 'granted';
     });
+    if (!this.canPush) return;
+    this.push = import('@capacitor/push-notifications').then((m) => ({ it: m.PushNotifications }));
+    this.thenPush(async (p) => {
+      await p.addListener('registration', ({ value }) => {
+        this.token = value;
+        this.tellServer();
+      });
+      // No Google services on this phone, or no network: it keeps the messages itself.
+      await p.addListener('registrationError', ({ error }) => console.warn('Phone alerts:', error));
+      await p.addListener('pushNotificationActionPerformed', (a) => {
+        if (a.actionId === 'tap' && (a.notification.data as { game?: string } | undefined)?.game === 'online') onTap('online');
+      });
+    });
   }
 
   private then(run: (p: Plugin) => Promise<void>): Promise<void> {
@@ -140,6 +164,48 @@ export class PhoneAlerts {
     if (!plugin) return Promise.resolve();
     this.last = this.last.then(async () => run((await plugin).it)).catch((err: unknown) => console.warn('Phone alerts:', err));
     return this.last;
+  }
+
+  private thenPush(run: (p: PushPlugin) => Promise<void>): void {
+    const push = this.push;
+    if (push) void this.then(async () => run((await push).it));
+  }
+
+  /** The online game has opened. `send` is null if its server has no push service. */
+  online(send: ((cmd: MultiplayerCommand) => void) | null): void {
+    this.pushed = false;
+    this.send = send;
+    this.register();
+  }
+
+  private register(): void {
+    if (!this.send || !this.any()) return;
+    this.thenPush(async (p) => {
+      if (!this.blocked) await p.register(); // a token follows, also if there was one
+    });
+  }
+
+  private tellServer(): void {
+    if (!this.send || !this.token) return;
+    const { colony, raid, done, quiet } = this.choice;
+    const { timeZone, hour12 } = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions();
+    this.send({ type: 'SET_PHONE', token: this.token, colony, raid, done, quiet, zone: timeZone, hour12: hour12 ?? false });
+    this.pushed = this.any();
+  }
+
+  /** Nobody can send to this phone any more, whether or not the server hears of it. */
+  private unregister(): void {
+    this.tellServer();
+    this.token = '';
+    this.pushed = false;
+    this.thenPush((p) => p.unregister());
+  }
+
+  /** The player signed out, or their pilot is gone. */
+  signedOut(): void {
+    this.back('online');
+    this.send = null;
+    this.unregister();
   }
 
   any(): boolean {
@@ -154,8 +220,13 @@ export class PhoneAlerts {
     } catch {
       // The choice then lasts until the app closes.
     }
-    if (this.any()) await this.allow();
-    else this.blocked = false;
+    if (this.any()) {
+      await this.allow();
+      this.register();
+    } else {
+      this.blocked = false;
+      this.unregister();
+    }
   }
 
   async allow(): Promise<boolean> {
@@ -173,7 +244,7 @@ export class PhoneAlerts {
     const plan = this.trying ? tryAlerts(ahead, now, elsewhere) : planAlerts(ahead, now, this.choice, elsewhere);
     this.trying = false;
     this.back(game);
-    if (!plan.length) return;
+    if (!plan.length || game === 'online' && this.pushed) return;
     void this.then(async (p) => {
       if ((await p.checkPermissions()).display !== 'granted') return; // scheduling would ask for it
       await p.schedule({
@@ -198,6 +269,11 @@ export class PhoneAlerts {
     void this.then(async (p) => {
       await p.cancel({ notifications: ids.map((id) => ({ id })) });
       await p.removeDeliveredNotificationsById({ ids });
+    });
+    if (game !== 'online') return;
+    this.thenPush(async (p) => {
+      const notifications = (await p.getDeliveredNotifications()).notifications.filter((n) => n.tag?.startsWith('online-'));
+      if (notifications.length) await p.removeDeliveredNotifications({ notifications });
     });
   }
 }

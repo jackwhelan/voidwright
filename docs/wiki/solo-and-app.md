@@ -93,13 +93,14 @@ The app can warn you while the game is closed, online and in solo. Once you have
 |---|---|
 | **Colonies in trouble** | A day before a colony [starts to fall apart](colonies.md#condition-and-maintenance), 7 days before it is in disarray, 7 days and 1 day before you [lose it](colonies.md#losing-a-colony), and when it is lost |
 | **Drone raids** | About 2 hours before a [raid](raids.md) arrives, if your defences are too weak to stop it |
-| **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts |
+| **Finished work** | When your research, your workshops or a big ship are done, or its shipyard waits for parts. Online, if the server sends your notifications, also when your offer on the [exchange](trading.md) is complete, or another pilot finished your contract or haul job |
 | **Quiet at night** | On at first: nothing comes from 22:00 to 08:00. Messages wait until the morning, and you hear of a raid at night the evening before |
 
 - Your phone asks for its own permission the first time. If you refused it, allow notifications for Voidwright in the phone's settings.
 - Tap a notification to open the game it is about. When you come back to a game, its notifications go away.
 - They can be up to an hour late, as the phone saves its battery.
 - The phone works them out from how you left the game. If you have played the same pilot on another device since, a warning may no longer be true.
+- Some servers send the notifications of your online game themselves, through Google. Then they stay right when you play on several devices. The settings say so, and have a button **Send me one now** to see that they reach you. Signing out ends them.
 - There are none in the browser.
 
 ## iPhone and iPad

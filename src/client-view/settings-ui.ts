@@ -96,15 +96,17 @@ function serverHtml(st: MpUiState, online: boolean): string {
 const oclock = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 
 /** What the phone tells the player while the game is closed. */
-function alertsHtml(a: PhoneAlerts): string {
+function alertsHtml(a: PhoneAlerts, online: boolean): string {
   const c = a.choice;
+  const pushed = online && a.pushed;
   return `<h3 class="vw-sub-head">Phone notifications</h3>
-      <p class="vw-muted-note">They come while the game is closed.</p>
+      <p class="vw-muted-note">They come while the game is closed.${pushed ? ' The server sends those of your online game, through Google.' : ''}</p>
       ${a.blocked && a.any() ? '<p class="vw-form-note" role="status">Your phone blocks them. Open its settings, then Apps, Voidwright and Notifications, and allow them.</p>' : ''}
       ${switchHtml('alert-colony', 'Colonies in trouble', 'Before one falls apart, and before you lose it', c.colony)}
       ${switchHtml('alert-raid', 'Drone raids', 'About 2 hours before, if your defences are too weak', c.raid)}
-      ${switchHtml('alert-done', 'Finished work', 'Research, workshops and big ships', c.done)}
-      ${a.any() ? switchHtml('alert-quiet', 'Quiet at night', `Nothing from ${oclock(QUIET_FROM)} to ${oclock(QUIET_TO)}`, c.quiet) : ''}`;
+      ${switchHtml('alert-done', 'Finished work', 'Research, workshops, big ships, and online also your offers and contracts', c.done)}
+      ${a.any() ? switchHtml('alert-quiet', 'Quiet at night', `Nothing from ${oclock(QUIET_FROM)} to ${oclock(QUIET_TO)}`, c.quiet) : ''}
+      ${pushed ? rowHtml({ icon: 'ui_next', title: 'Send me one now', sub: 'To see that the server reaches this phone', attrs: 'data-try-push' }) : ''}`;
 }
 
 function testToolsHtml(native: boolean): string {
@@ -174,7 +176,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
     <div class="vw-settings">
       ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
       ${v.graphics}
-      ${v.alerts ? alertsHtml(v.alerts) : ''}
+      ${v.alerts ? alertsHtml(v.alerts, online) : ''}
       <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>
       <p class="vw-muted-note">${how}</p>
       ${noteHtml(st.statusMsg)}

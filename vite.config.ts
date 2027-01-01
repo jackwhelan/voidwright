@@ -47,7 +47,10 @@ function legalPagesPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [injectSwAssetsPlugin(), legalPagesPlugin()],
-  define: { __SOLO_RULES__: fs.existsSync(path.resolve(__dirname, 'public/solo/rules.bin')) },
+  define: {
+    __SOLO_RULES__: fs.existsSync(path.resolve(__dirname, 'public/solo/rules.bin')),
+    __PUSH__: fs.existsSync(path.resolve(__dirname, 'android/app/google-services.json')),
+  },
   worker: { format: 'es' },
   build: {
     outDir: 'dist',

@@ -1474,6 +1474,7 @@ type MultiplayerSnapshotExt struct {
 	MustRename        bool                       `json:"mustRename"`
 	ChatClosed        bool                       `json:"chatClosed"`
 	Notices           []Notice                   `json:"notices"`
+	Push              bool                       `json:"push,omitempty"` // the server can send messages to phones
 }
 
 // Notice is a message from the operator that a player has not read yet, such as why something of

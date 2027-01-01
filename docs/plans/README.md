@@ -28,7 +28,7 @@ Plans that are really one system, and one for publishing the game. Indented page
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 - [Getting ready for strangers](launch.md): backups, load tests, moderation, privacy and older phones. Not built.
-  - [Phone notifications](notifications.md): what the phone can tell by itself, and what needs a push service. The first part is built.
+  - [Phone notifications](notifications.md): what the phone can tell by itself, and what needs a push service. Both are built, and the push service waits for a Firebase project.
   - [App stores](app-stores.md): what Google Play and Apple's App Store need. Account deletion and moderation are built.
 
 Phases 0 to 4, 4A and 4C are built, and so are most of 4B and the first two steps of 5. Prices, times and rates are starting points to be tuned with the economy simulator.

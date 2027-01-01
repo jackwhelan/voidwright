@@ -89,9 +89,12 @@ type PlayerSession struct {
 	ahead             []catalog.AheadNote // as last worked out, at a simTime and a count of commands
 	aheadAt           float64
 	aheadCommands     int
-	trades            int     // counts market orders placed or cancelled
-	chatFreeAt        float64 // simTime by which their messages so far are paid for
-	reportFreeAt      float64 // the same for reports of messages
+	Phones            []phone
+	AwayPlan          []catalog.AheadNote // what they are told while away, in seconds since they left; nil if not worked out
+	phoneTryAt        float64             // simTime from which they may try their phones again
+	trades            int                 // counts market orders placed or cancelled
+	chatFreeAt        float64             // simTime by which their messages so far are paid for
+	reportFreeAt      float64             // the same for reports of messages
 	Blocked           []catalog.BlockedPilot
 	MutedUntilMs      int64 // until when an operator keeps them out of chat
 	BannedUntilMs     int64 // the same for the whole game, or foreverMs
@@ -221,6 +224,9 @@ type World struct {
 	chatClosed       bool                   // by the operator, for everyone
 	openReports      map[reportKey][]string // who waits for an answer
 	textRule         func(text string, use TextUse) string
+	push             bool                      // there is a push service
+	phoneTries       []PhoneMessage            // that pilots asked for
+	zones            map[string]*time.Location // by name, as far as phones are in them
 }
 
 func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
@@ -461,6 +467,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
 				ps.Notices = saved.Notices
 				ps.ConductVersion, ps.ConductAtMs = saved.ConductVersion, saved.ConductAtMs
+				ps.Phones, ps.AwayPlan = saved.Phones, saved.AwayPlan
 				if saved.FleetShips != nil {
 					ps.FleetShips = saved.FleetShips
 				}
@@ -574,6 +581,8 @@ type persistedPlayerState struct {
 	Notices           []catalog.Notice                      `json:"notices,omitempty"`
 	ConductVersion    int                                   `json:"conductVersion,omitempty"`
 	ConductAtMs       int64                                 `json:"conductAtMs,omitempty"`
+	Phones            []phone                               `json:"phones,omitempty"`
+	AwayPlan          []catalog.AheadNote                   `json:"awayPlan,omitempty"`
 }
 
 func (w *World) newDefaultSession(id, callsign string) *PlayerSession {
@@ -703,6 +712,7 @@ func (w *World) SetPlayerOnline(playerID string, online bool) {
 		ps.Online = true
 		ps.LingerLeft = 0
 		ps.OfflineSec = 0
+		ps.forgetAwayPlan()
 		return
 	}
 	ps.Connections = max(0, ps.Connections-1)
@@ -826,6 +836,8 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		Notices:           ps.Notices,
 		ConductVersion:    ps.ConductVersion,
 		ConductAtMs:       ps.ConductAtMs,
+		Phones:            ps.Phones,
+		AwayPlan:          ps.AwayPlan,
 	}
 	b, err := json.Marshal(st)
 	jt := ""

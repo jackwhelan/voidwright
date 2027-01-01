@@ -323,6 +323,7 @@ func (w *World) deliverOrderLocked(buyer *PlayerSession, o *catalog.MarketOrder,
 func (w *World) finishTradeLocked(ctx context.Context, o *catalog.MarketOrder, npc bool, units int, entries []store.LedgerEntry, now int64) {
 	o.Remaining -= units
 	w.offersChanged = true
+	w.tellFilledLocked(o)
 	if npc {
 		w.takeFromColonyLocked(ctx, o, units)
 		w.recordLedger(ctx, "npc_order", entries)

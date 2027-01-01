@@ -665,8 +665,10 @@ func (w *World) finishMoveLocked(ctx context.Context, ct *catalog.ContractItem, 
 		w.recordLedger(ctx, "contract_refund", append(moveEntries(contractEscrow, "player:"+issuer.ID, "credits", ct.RewardCredits-paid),
 			moveEntries(contractEscrow, "player:"+issuer.ID, string(ct.ResourceID), int64(back))...))
 		if ct.Delivered == ct.Quantity {
+			w.tellAwayLocked(issuer, "Your delivery has arrived", "Another pilot has finished your haul job.")
 			w.pushEvent(issuer, "success", fmt.Sprintf("%s finished your job: %s.", hauler.Callsign, ct.Title))
 		} else {
+			w.tellAwayLocked(issuer, "Your haul job has ended", "Not everything was delivered.")
 			msg := fmt.Sprintf("Your job ended: %s. %d delivered, %d back in your warehouse in %s.", ct.Title, ct.Delivered, back, w.stars[ct.OriginSystemID].Name)
 			if missing > 0 {
 				msg += fmt.Sprintf(" %d %s never arrived, and it is on the hauler's record.", missing, name)

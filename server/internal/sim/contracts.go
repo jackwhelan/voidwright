@@ -287,6 +287,7 @@ func (w *World) settleContractLocked(ctx context.Context, ct *catalog.ContractIt
 	w.savePlayerLocked(ctx, ps)
 	if issuer != nil {
 		w.pushEvent(issuer, "success", fmt.Sprintf("%s completed your contract: %s.", ps.Callsign, ct.Title))
+		w.tellAwayLocked(issuer, "Your contract is finished", "Another pilot has done what you asked for.")
 		w.savePlayerLocked(ctx, issuer)
 	}
 }
