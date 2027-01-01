@@ -23,7 +23,7 @@
 .vw-switch small { display: block; }
 .vw-switch strong { font-size: 15px; font-weight: 600; }
 .vw-switch small { font-size: 13px; color: var(--text-secondary); }
-.vw-switch select.vw-input { width: auto; max-width: 55%; }
+.vw-switch select.vw-input { flex: none; width: auto; max-width: 55%; }
 .vw-switch input[type='checkbox'] {
   appearance: none;
   flex: none;

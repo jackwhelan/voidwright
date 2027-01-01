@@ -13,6 +13,8 @@ export const ENCOUNTERS = encounters as unknown as {
     leaveSec: number;
     groups: (typeof DRONES)['groups'];
   };
+  /** The Hive hunts ships that count as this many pilots or more. */
+  notice: { pilots: number };
   distress: {
     waitSec: number;
     rangeLY: number;

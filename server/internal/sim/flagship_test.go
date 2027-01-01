@@ -239,6 +239,41 @@ func TestTheHiveComesForCapitalShips(t *testing.T) {
 		t.Error("the carrier launched nothing")
 	}
 
+	// Hiding in a small ship does not help the big one that waits in space.
+	w, ps, inst = flying(t, ToolHaven)
+	p = &ps.Player
+	p.DockedStationID = nil
+	big, small := p.ShipID, p.Flown().Carries[0]
+	w.stepNoticeLocked(ps, r.FillSec/2)
+	board := func(id int) { do(t, w, ps.ID, fmt.Sprintf(`{"type":"BOARD_SHIP","shipId":%d}`, id)) }
+	board(small)
+	w.stepNoticeLocked(ps, r.EmptySec)
+	if math.Abs(p.Notice-0.5) > 1e-9 {
+		t.Errorf("notice %v with the ship left in space", p.Notice)
+	}
+	board(big)
+	w.stepNoticeLocked(ps, r.FillSec)
+	board(small)
+	w.stepNoticeLocked(ps, 1)
+	if p.NoticeIn != r.WarnSec-1 {
+		t.Fatalf("%v s of warning after launching a small ship", p.NoticeIn)
+	}
+	at := *p.ShipByID(big).Place
+	p.X += 3000
+	w.stepNoticeLocked(ps, r.WarnSec)
+	if len(inst.State.Drones) == 0 || inst.State.Drones[0].MaxHull != r.HullPerPilot*catalog.Hulls[p.ShipByID(big).Chassis].Pilots {
+		t.Fatalf("%d drones came for the ship in space", len(inst.State.Drones))
+	}
+	if d := inst.State.Drones[0]; math.Hypot(d.X-at.X, d.Y-at.Y) > r.Distance*1.5 {
+		t.Errorf("came %.0f from the big ship", math.Hypot(d.X-at.X, d.Y-at.Y))
+	}
+	p.NoticeIn = 10
+	p.JumpTransit = newTransit(w.stars[ps.CurrentSystemID], w.stars[catalog.CoreHomeSystemID], 5, false, nil)
+	w.stepNoticeLocked(ps, 1)
+	if p.NoticeIn != 0 {
+		t.Error("followed a small ship through a jump")
+	}
+
 	// A small ship is nothing to it.
 	w, ps, _ = flying(t, ToolCruiser)
 	ps.Player.DockedStationID = nil

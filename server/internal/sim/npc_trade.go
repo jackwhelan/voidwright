@@ -114,7 +114,7 @@ func (w *World) colonyTradeLocked(ps *PlayerSession, selling bool, raw json.RawM
 	paid := w.paidTodayLocked(ps)
 	sold, total := colonyPays(c.ResourceID, have, paid, w.npcTradeLeftLocked(ps))
 	if sold == 0 {
-		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now. Come back tomorrow, or sell to other pilots."}
+		return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now. Come back tomorrow" + w.onServer(", or sell to other pilots.", ".")}
 	}
 	removeCargo(ps, c.ResourceID, sold)
 	w.stockTownLocked(ps, town, c.ResourceID, sold)

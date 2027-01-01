@@ -80,7 +80,7 @@ Night crosses each planet once every 20 minutes, and everyone sees it at the sam
 
 Night and weather are only for looks, and never change what the rover can do. On **Low** [graphics](controls.md) the map shows plain hexes without them, and towns without traffic or steam.
 
-**Bring it home.** Drive back to the landing site and press **Bring the rover aboard** to keep the haul. If it runs out of power or hull, or you use **Emergency recall**, you lose the haul and pay **150 cr**. What you explored stays explored.
+**Bring it home.** Drive back to the landing site and press **Bring the rover aboard** to keep the haul. If there is not enough power left for the way back, the game asks before it drives off with your haul. If it runs out of power or hull, or you use **Emergency recall**, you lose the haul and pay **150 cr**. What you explored stays explored.
 
 ## 4. Stop at sites
 

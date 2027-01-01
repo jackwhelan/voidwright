@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flyingFactory } from '../src/client-view/deck-ui';
+import { flyingFactory, renderDeckHtml } from '../src/client-view/deck-ui';
 import { nearby, nearbyHtml } from '../src/client-view/nearby';
 import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
 import { towCost } from '../src/client-view/yard-ui';
@@ -44,6 +44,17 @@ describe("a friend's cruiser", () => {
   it('can be docked with only while they fly it', () => {
     expect(selectInSystem(withFriend('caravan'), 'aboard-ann')!.actions.map((a) => a.label)).toEqual(['Dock aboard']);
     expect(selectInSystem(withFriend('vesper'), 'aboard-ann')).toBeNull();
+  });
+
+  it('lists guests who are offline too, and can send them off', () => {
+    const snap = withFriend('vesper');
+    snap.player.hullId = 'caravan';
+    snap.guestsAboard = [{ playerId: 'bob', callsign: 'Bob', online: false }];
+    const html = renderDeckHtml(snap);
+    expect(html).toContain('Guests (1 of');
+    expect(html).toContain('Aboard, offline');
+    expect(html).toContain('data-deck="off" data-pilot="bob"');
+    expect(html).toContain('data-deck="invite" data-pilot="ann"');
   });
 
   it('keeps its workshop open for guests while its captain is offline', () => {

@@ -1481,6 +1481,13 @@ type Notice struct {
 	Text string `json:"text"`
 }
 
+// GuestAboard is a pilot on a captain's ship.
+type GuestAboard struct {
+	PlayerID string `json:"playerId"`
+	Callsign string `json:"callsign"`
+	Online   bool   `json:"online"`
+}
+
 type SimStateSnapshot struct {
 	WorldSeed            uint32                               `json:"worldSeed"`
 	SimTime              float64                              `json:"simTime"`
@@ -1539,5 +1546,6 @@ type SimStateSnapshot struct {
 	Settled      []SettledSystem           `json:"settled"`        // where colonies run by NPCs stand
 	Monuments    []MonumentView            `json:"monuments"`      // of every pilot
 	HostHull     HullID                    `json:"hostHull"`       // of the ship they are a guest aboard, also while its captain is offline
+	GuestsAboard []GuestAboard             `json:"guestsAboard"`   // on the ship they fly, also those who are offline
 	Multiplayer  *MultiplayerSnapshotExt   `json:"multiplayer,omitempty"`
 }
