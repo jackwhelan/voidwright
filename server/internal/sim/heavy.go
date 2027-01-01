@@ -111,8 +111,11 @@ func (w *World) turnGunsLocked(ps *PlayerSession, inst *SystemInstance, stats ca
 	return math.Abs(normalizeAngle(want-p.GunAngle)) <= r.Heavy.GunAlign
 }
 
-// batteryShare is how much of a heavy gun's damage a drone takes. Small ones get under it.
+// batteryShare is how much of a heavy gun's damage a drone takes. Small ones get under it, and what cannot move takes more.
 func batteryShare(heavy bool, dr *catalog.DroneEntity) float64 {
+	if heavy && catalog.DroneTypes[dr.Variant].Fixed {
+		return catalog.Rules.Combat.Heavy.SiegeShare
+	}
 	if r := catalog.Rules.Combat.Heavy; heavy && droneHitRadius(dr) < r.SmallRadius {
 		return r.SmallShare
 	}

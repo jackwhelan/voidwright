@@ -25,6 +25,7 @@ type raidState struct {
 	Number  int                  `json:"number,omitempty"`  // raids so far. The first takes nothing.
 	Away    int                  `json:"away,omitempty"`    // raids in this absence
 	Last    string               `json:"last,omitempty"`    // holding ID of the last target
+	Peace   float64              `json:"peace,omitempty"`   // seconds without raids, from helping to beat a stronghold
 	PaidDay int64                `json:"paidDay,omitempty"` // the day after the one they were last paid on
 	Now     *raid                `json:"now,omitempty"`
 	Reports []catalog.RaidReport `json:"reports,omitempty"` // newest first
@@ -191,6 +192,12 @@ func oreTaken(storage map[catalog.ResourceID]int, share float64) (lost map[catal
 // stepRaidClockLocked runs a pilot's raids for a while, however long, except for the fight itself.
 func (w *World) stepRaidClockLocked(ps *PlayerSession, dt float64) {
 	rules, s := &catalog.Encounters.Raid, &ps.Raids
+	if s.Peace > 0 {
+		calm := min(dt, s.Peace)
+		if s.Peace, dt = s.Peace-calm, dt-calm; s.Peace <= 0 {
+			w.pushEvent(ps, "warn", "Your time without drone raids is over.")
+		}
+	}
 	for dt > 0 {
 		r := s.Now
 		if r == nil {
@@ -265,6 +272,9 @@ func (w *World) raidTargetLocked(ps *PlayerSession) *holding {
 	}
 	for _, n := range w.nests {
 		busy[n.SystemID] = busy[n.SystemID] || n.awake()
+	}
+	for _, h := range w.strongholds {
+		busy[h.SystemID] = true
 	}
 	if len(all) > 1 {
 		all = slices.DeleteFunc(all, func(h holding) bool { return h.id == ps.Raids.Last })
@@ -390,6 +400,7 @@ func (w *World) endRaidLocked(ps *PlayerSession) {
 			w.payRaiderLocked(w.players[id], r)
 		}
 	}
+	w.clueFromRaidLocked(ps, r)
 	w.savePlayerLocked(context.Background(), ps)
 }
 
@@ -647,6 +658,7 @@ func (w *World) raidsViewLocked(ps *PlayerSession) catalog.RaidsView {
 		v.NextMin = int(about(clock/60, 30))
 		v.AwayMin = int(math.Round(float64(v.NextMin) / rules.AwayRate))
 	}
+	v.PeaceHours = int(math.Ceil(ps.Raids.Peace / 3600))
 	for _, owner := range w.raids {
 		r := owner.Raids.Now
 		mine := owner == ps
@@ -698,6 +710,7 @@ func (w *World) raidForTestLocked(ps *PlayerSession) (string, *CmdError) {
 		}
 		all = w.raidableLocked(ps)
 	}
+	ps.Raids.Peace = 0
 	if len(all) == 0 {
 		return "", &CmdError{Code: "FORBIDDEN", Message: "Drones never raid the Core. Jump to a system outside it and use this tool again: it founds a colony there."}
 	}

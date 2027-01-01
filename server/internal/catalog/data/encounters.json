@@ -191,5 +191,60 @@
       { "at": 0.66, "everySec": 26, "launch": ["swarm", "swarm", "swarm", "swarm", "mender"] },
       { "at": 0.33, "everySec": 22, "launch": ["swarm", "swarm", "swarm", "swarm", "swarm", "marksman"] }
     ]
+  },
+  "stronghold": {
+    "returnHours": 168,
+    "gatherSec": 300,
+    "aloneSec": 10,
+    "emptySec": 120,
+    "restSec": 120,
+    "wakeRange": 900,
+    "peaceHours": 168,
+    "clues": 3,
+    "clueLY": [120, 45],
+    "maxPilots": 15,
+    "maxLaunched": 14,
+    "fewShare": 0.35,
+    "growth": 0.25,
+    "size": 280,
+    "outside": 480,
+    "pylonAt": [[0.44, 0.6], [0.44, -0.6], [-0.44, 0.6], [-0.44, -0.6]],
+    "hangarAt": [[0.6, 0], [-0.6, 0]],
+    "names": ["Widow's Keep", "The Drowned Throne", "Cinder Bastion", "Hollow Crown", "The Last Hive", "Thornhold", "The Red Silence", "Marrow Gate"],
+    "levels": [
+      {
+        "label": "Near", "look": "comb", "hazard": 3, "minLY": 150, "maxLY": 350,
+        "pilots": 4, "minDamage": 3000, "strength": 1,
+        "credits": 5000, "cores": 3, "relics": 1, "goods": { "data_combat": 120, "aetherite": 40 },
+        "extra": ["scout", "swarm", "swarm"],
+        "phases": [
+          { "everySec": 28, "launch": [["scout", "scout", "mender"], ["swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "scout", "warden"]] },
+          { "everySec": 24, "launch": [["scout", "warden", "marksman"], ["swarm", "swarm", "swarm", "swarm", "swarm", "minelayer"], ["scout", "scout", "sentinel"]] },
+          { "everySec": 24, "launch": [["scout", "mender", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "scout", "warden", "marksman"]] }
+        ]
+      },
+      {
+        "label": "Middle", "look": "husk", "hazard": 4, "minLY": 250, "maxLY": 550,
+        "pilots": 6, "minDamage": 4000, "strength": 1.5,
+        "credits": 7500, "cores": 4, "relics": 1, "goods": { "data_combat": 180, "aetherite": 60 },
+        "extra": ["scout", "marksman", "swarm", "swarm"],
+        "phases": [
+          { "everySec": 27, "launch": [["scout", "scout", "mender", "warden"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "marksman", "sentinel"]] },
+          { "everySec": 24, "launch": [["mender", "marksman", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "minelayer", "minelayer"], ["scout", "scout", "warden", "sentinel"]] },
+          { "everySec": 23, "launch": [["scout", "mender", "warden", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "marksman"], ["minelayer", "sentinel", "sentinel"]] }
+        ]
+      },
+      {
+        "label": "Far", "look": "crown", "hazard": 4, "minLY": 550, "maxLY": 950,
+        "pilots": 8, "minDamage": 5000, "strength": 2.2,
+        "credits": 10000, "cores": 6, "relics": 2, "goods": { "data_combat": 250, "aetherite": 80 },
+        "extra": ["scout", "marksman", "swarm", "swarm"],
+        "phases": [
+          { "everySec": 26, "launch": [["scout", "scout", "mender", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "swarm"], ["scout", "warden", "marksman", "marksman"]] },
+          { "everySec": 24, "launch": [["mender", "sentinel", "sentinel"], ["minelayer", "minelayer", "warden", "marksman"], ["swarm", "swarm", "swarm", "swarm", "swarm", "sentinel"]] },
+          { "everySec": 22, "launch": [["mender", "warden", "sentinel", "sentinel"], ["swarm", "swarm", "swarm", "swarm", "swarm", "swarm", "marksman", "marksman"], ["scout", "scout", "minelayer", "sentinel", "sentinel"]] }
+        ]
+      }
+    ]
   }
 }

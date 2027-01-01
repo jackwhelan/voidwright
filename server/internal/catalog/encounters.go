@@ -67,6 +67,59 @@ type Bounty struct {
 	Goods    map[ResourceID]int `json:"goods"`
 }
 
+// HivePhase is what a stronghold launches while one kind of its parts stands open.
+type HivePhase struct {
+	EverySec float64    `json:"everySec"`
+	Launch   [][]string `json:"launch"` // the groups, in turn
+}
+
+// StrongholdLevel is one of the strongholds in the world.
+type StrongholdLevel struct {
+	Label     string             `json:"label"`
+	Look      string             `json:"look"`
+	Hazard    int                `json:"hazard"` // of the systems it may be in
+	MinLY     float64            `json:"minLY"`  // from the centre of the Core
+	MaxLY     float64            `json:"maxLY"`
+	Pilots    float64            `json:"pilots"`    // it is built for this many, and grows with more
+	MinDamage float64            `json:"minDamage"` // to earn a share
+	Strength  float64            `json:"strength"`  // times the hull and shield of its parts in drones.json
+	Credits   int64              `json:"credits"`   // for every pilot who helped, as are the rest
+	Cores     int                `json:"cores"`
+	Relics    int                `json:"relics"`
+	Goods     map[ResourceID]int `json:"goods"`
+	Extra     []string           `json:"extra"` // join each launch when more pilots come, in turn
+	Phases    []HivePhase        `json:"phases"`
+}
+
+type strongholdRules struct {
+	ReturnHours float64           `json:"returnHours"`
+	GatherSec   float64           `json:"gatherSec"`
+	AloneSec    float64           `json:"aloneSec"` // the same with nobody else to wait for
+	EmptySec    float64           `json:"emptySec"` // it is whole again after this long without pilots
+	RestSec     float64           `json:"restSec"`  // then nobody can attack it for this long
+	WakeRange   float64           `json:"wakeRange"`
+	PeaceHours  float64           `json:"peaceHours"` // without raids, for those who helped to beat it
+	Clues       int               `json:"clues"`      // that show its system
+	ClueLY      []float64         `json:"clueLY"`     // radius of the circle it is somewhere in, after each clue but the last
+	MaxPilots   float64           `json:"maxPilots"`
+	MaxLaunched int               `json:"maxLaunched"` // drones around it at once
+	FewShare    float64           `json:"fewShare"`    // of the drones that come at least, however few pilots there are
+	Growth      float64           `json:"growth"`      // share of its heart's hull it gains for each pilot above Pilots
+	Size        float64           `json:"size"`        // from its middle to its edge
+	Outside     float64           `json:"outside"`     // from the last planet's path to its middle
+	PylonAt     [][2]float64      `json:"pylonAt"`     // in shares of Size
+	HangarAt    [][2]float64      `json:"hangarAt"`
+	Names       []string          `json:"names"`
+	Levels      []StrongholdLevel `json:"levels"`
+}
+
+// The parts of a stronghold.
+const (
+	DronePylon  = "hive_pylon"
+	DroneHangar = "hive_hangar"
+	DroneHeart  = "hive_heart"
+)
+
 type encounterData struct {
 	Ambush struct {
 		FillSec  map[SecurityZone]float64 `json:"fillSec"` // seconds of work until drones come
@@ -130,8 +183,9 @@ type encounterData struct {
 			Launch   []string `json:"launch"`
 		} `json:"stages"`
 	} `json:"nest"`
-	Raid  raidRules `json:"raid"`
-	Board struct {
+	Raid       raidRules       `json:"raid"`
+	Stronghold strongholdRules `json:"stronghold"`
+	Board      struct {
 		Hours     int        `json:"hours"`
 		KillShare float64    `json:"killShare"` // of a drone's strength a pilot must take for it to count
 		Slots     [][]Bounty `json:"slots"`
@@ -266,6 +320,44 @@ func validateEncounters() error {
 				if err := drones("raid", g); err != nil {
 					return err
 				}
+			}
+		}
+	}
+	h := Encounters.Stronghold
+	if err := requireNonZero(h); err != nil {
+		return fmt.Errorf("stronghold: %w", err)
+	}
+	if len(h.Levels) == 0 || len(h.ClueLY) != h.Clues-1 || len(h.PylonAt) == 0 || len(h.HangarAt) == 0 || len(h.Names) == 0 {
+		return fmt.Errorf("strongholds need levels, parts, names, and a circle for every clue but the last")
+	}
+	for _, part := range []string{DronePylon, DroneHangar, DroneHeart} {
+		if !DroneTypes[part].Fixed {
+			return fmt.Errorf("strongholds need a %s that cannot move", part)
+		}
+	}
+	for _, l := range h.Levels {
+		if err := requireNonZero(l); err != nil {
+			return fmt.Errorf("stronghold: %w", err)
+		}
+		if err := goods("stronghold", l.Credits, l.Goods); err != nil {
+			return err
+		}
+		if len(l.Phases) != 3 || l.MaxLY <= l.MinLY {
+			return fmt.Errorf("the %s stronghold is incomplete", l.Label)
+		}
+		groups := [][]string{l.Extra}
+		for _, p := range l.Phases {
+			groups = append(groups, p.Launch...)
+			if p.EverySec <= 0 || len(p.Launch) == 0 {
+				return fmt.Errorf("the %s stronghold has a phase without launches", l.Label)
+			}
+		}
+		for _, g := range groups {
+			if err := drones("stronghold", g); err != nil {
+				return err
+			}
+			if len(g) > h.MaxLaunched {
+				return fmt.Errorf("the %s stronghold launches more drones than may be around it", l.Label)
 			}
 		}
 	}

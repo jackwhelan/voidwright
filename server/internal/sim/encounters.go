@@ -239,6 +239,9 @@ func (w *World) callSiteLocked(ps *PlayerSession) string {
 	for _, n := range w.nests {
 		busy[n.SystemID] = true
 	}
+	for _, h := range w.strongholds {
+		busy[h.SystemID] = true
+	}
 	for sysID := range w.raids {
 		busy[sysID] = true
 	}
@@ -413,6 +416,11 @@ func (w *World) recordHitLocked(dr *catalog.DroneEntity, owner string, dealt flo
 	for _, n := range w.nests {
 		if dr.CallID == n.ID {
 			n.damage[owner] += dealt
+		}
+	}
+	for _, h := range w.strongholds {
+		if dr.CallID == h.ID {
+			h.damage[owner] += dealt
 		}
 	}
 	if dr.CallID != "" {
