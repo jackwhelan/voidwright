@@ -3,6 +3,7 @@ import {
   CARE,
   careStage,
   collapses,
+  collectable,
   condition,
   deliveryPlan,
   comfort,
@@ -29,13 +30,14 @@ import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
 import { getOutpostDeployCost, getOutpostUpgradeCost, getOutpostUpgradeMaxLevel, getSettlementCost, RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import { COLONY_EVENTS, createProfile, planetSeed, type PlanetProfile } from '../sim-core/planets';
+import { MONUMENTS_BY_ID } from '../sim-core/monuments';
 import { PROJECT_RULES, PROJECTS_BY_ID, projectShare, projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
 import type { LostColony, MultiplayerCommand, OutpostState, OutpostUpgradeTrack, ResearchId, ResourceId, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { hydrateStarSystem } from '../sim-core/universe';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
-import { amountChooserHtml, amountOpener, bindAmountEvents, newAmountState, type AmountChoice, type AmountState } from './goods-move';
+import { amountChooserHtml, amountOpener, bindAmountEvents, holdFits, newAmountState, type AmountChoice, type AmountState } from './goods-move';
 import { icon } from './icons';
 import { raidSafe, raidStakes, renderDefenceHtml } from './raids-ui';
 import { calloutHtml, lockedHtml, meterHtml, pageHeadHtml, rowHtml, type Tone } from './ui-kit';
@@ -183,6 +185,20 @@ function supplyFix(snap: SimStateSnapshot, op: OutpostState, id: ResourceId): { 
   return { text: ' Deliveries are on, and bring it as soon as they can.', fix: see };
 }
 
+const nothingYet = 'There is nothing to collect yet.';
+/** Why Collect would do nothing in this system, or nothing. */
+export function whyNotCollect(snap: SimStateSnapshot, op: OutpostState): string {
+  const goods = goodsList(op).filter((r) => collectable(op, r.id) > 0);
+  if (!goods.length) return nothingYet;
+  return goods.some((r) => holdFits(snap, r.id) > 0) ? '' : 'Make room in your hold first.';
+}
+
+/** The button that empties a holding, for a problem that this solves. */
+function collectFix(snap: SimStateSnapshot, op: OutpostState, label: string): Fix | null {
+  const why = whyNotCollect(snap, op);
+  return op.systemId !== snap.currentSystemId || why === nothingYet ? null : { label: why ? 'Your hold is full' : label, short: why ? 'Your hold is full' : 'Collect the ore', attrs: `data-emp-collect="${escapeHtml(op.id)}"`, disabled: Boolean(why) };
+}
+
 /** Everything a colony or outpost needs, the worst first. */
 export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] {
   const out: Problem[] = [];
@@ -196,7 +212,7 @@ export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] 
     const min = `${Math.max(1, Math.ceil(raid.secLeft / 60))} min`;
     const lose = raid.oreAtRisk ? ` We could lose ${raid.oreAtRisk.toLocaleString()} ore, and would work ${raid.slower}% slower.` : ` We would work ${raid.slower}% slower.`;
     add('raid', 90, 'bad', raid.arrived ? 'Drones are raiding it' : `Drones arrive in ${min}`, text, `<b>${raid.arrived ? 'Drones are raiding us!' : `Drones arrive in ${min}.`}</b>${lose} ${here ? 'Please fight them off.' : 'Please come and fight them off.'}`,
-      here && raid.oreAtRisk ? { label: 'Collect the ore first', short: 'Collect the ore', attrs: `data-emp-collect="${id}"` } : null);
+      raid.oreAtRisk ? collectFix(snap, op, 'Collect the ore first') : null);
   }
   const mend = snap.raids?.holdings[op.id];
   if (op.raided && mend) {
@@ -211,7 +227,7 @@ export function problemsOf(snap: SimStateSnapshot, op: OutpostState): Problem[] 
   if (used >= op.storageCapacity * 0.98 && op.storageCapacity > 0) {
     const go = here ? '' : ` Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`;
     add('storage', 45, 'warn', 'Storage is full', `Digging stops for an ore that has no room.${go}`, `<b>Our storage is full</b>, and digging stops for ore that has no room.${go}`,
-      here ? { label: 'Collect the ore', short: 'Collect the ore', attrs: `data-emp-collect="${id}"` } : null);
+      collectFix(snap, op, 'Collect the ore'));
   }
   if (!isTown(op)) return out.sort((a, b) => b.rank - a.rank);
 
@@ -393,7 +409,7 @@ export function colonyRowsHtml(snap: SimStateSnapshot, op: OutpostState, place: 
     line('supplies', 'ui_supplies', supplies, sent, toPage('supplies'), signs.supplies.tone),
     signs.repairs.tone !== 'good' || all.some((p) => p.about === 'repairs') ? line('repairs', 'ui_repair', signs.repairs.tone === 'good' ? 'Repairs' : `Repairs: ${signs.repairs.word.toLowerCase()}`, `Condition ${Math.floor(condition(op))} of 100`, toPage('repairs'), signs.repairs.tone) : '',
     line('buildings', 'ui_station', 'Buildings', `${built} of ${stage.places}, ${room > 0 ? `room for ${room} more` : 'no room for more'}`, place === 'empire' && here ? `data-emp-planet="${escapeHtml(op.planetId)}"` : toPage('buildings')),
-    line('storage', 'ui_hold', 'Storage', `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here ? ', ready to collect' : ''}`, toPage('storage')),
+    line('storage', 'ui_hold', 'Storage', `${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³ full${here && !whyNotCollect(snap, op) ? ', ready to collect' : ''}`, toPage('storage')),
     g && def
       ? line('governor', 'ui_crew', `${def.name}: ${escapeHtml(g.name)}`, def.everyDays >= g.since ? `Council due in ${hoursText((def.everyDays - g.since) * 24)}` : 'The council is late', toPage('governor'))
       : line('governor', 'ui_crew', 'Choose a governor', 'You run it yourself now', toPage('hire')),
@@ -653,12 +669,13 @@ function storageHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const here = op.systemId === snap.currentSystemId;
   const id = escapeHtml(op.id);
   const goods = goodsList(op);
+  const why = whyNotCollect(snap, op);
   return `<div class="co-facts"><div><small>Storage</small><strong>${used.toLocaleString()} of ${op.storageCapacity.toLocaleString()} m³</strong></div>${op.fuelCapacity > 0 ? `<div><small>Fuel made here</small><strong>${Math.floor(op.fuelStock)} of ${op.fuelCapacity}</strong></div>` : ''}</div>
     ${meterHtml(used, op.storageCapacity, used >= op.storageCapacity * 0.98 ? 'warn' : '')}
     ${goods.length ? `<div class="co-goods">${goods.map((r) => `<span>${icon(r.id)}${Math.floor(op.storage[r.id]!).toLocaleString()} ${escapeHtml(r.name)}</span>`).join('')}</div>` : ''}
     ${isTown(op) ? note(`Collecting leaves supplies for about ${TOWN.supplyHours} hours and all ${RESOURCES[PART].name}.`) : ''}
-    <div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : goods.length ? '' : note('There is nothing to collect yet.')}
-      ${button('Collect ore', `data-emp-collect="${id}"`, 'primary', !here || !goods.length)}
+    <div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : why ? note(why) : ''}
+      ${button('Collect ore', `data-emp-collect="${id}"`, 'primary', !here || Boolean(why))}
       ${op.refineryLevel > 0 ? button('Refuel your ship', `data-emp-refuel="${id}"`, 'ghost', !here) : ''}</div>`;
 }
 
@@ -686,8 +703,10 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const line = (name: string, value: string, text = '') => `<div class="co-line"><div><strong>${name}</strong>${text ? `<small>${text}</small>` : ''}</div><span>${value}</span></div>`;
   const id = escapeHtml(op.id);
   const ruin = collapses(op, joinedToCradle(snap, op));
+  const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
+  const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
   const letGo = st.confirmLetGo === op.id
-    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there. You can't undo this.`,
+    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there.${gone} You can't undo this.`,
       `${button('Let it go', `data-emp-letgo="${id}"`, 'danger')}${button('Keep it', 'data-emp-letgo=""', 'ghost')}`, 'bad')
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;
@@ -743,6 +762,7 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
   const id = escapeHtml(op.id);
   const used = getStorageUsed(op.storage);
   const goods = goodsList(op);
+  const why = whyNotCollect(snap, op);
   const buildCost = researchEffect(snap.unlockedResearch, 'buildCost');
   const colonies = snap.outposts.filter((o) => o.tier === 'colony').length;
   const [worst] = problemsOf(snap, op);
@@ -767,7 +787,7 @@ function outpostHtml(snap: SimStateSnapshot, op: OutpostState): string {
       ${op.fuelCapacity > 0 ? `<div><small>Fuel made here</small><strong>${Math.floor(op.fuelStock)} of ${op.fuelCapacity}</strong></div>` : ''}${turrets > 0 ? `<div><small>Turrets</small><strong>${turrets} damage a second</strong></div>` : ''}</div>
     ${meterHtml(used, op.storageCapacity)}
     ${goods.length ? `<div class="co-goods">${goods.map((r) => `<span>${icon(r.id)}${Math.floor(op.storage[r.id]!).toLocaleString()} ${escapeHtml(r.name)}</span>`).join('')}</div>` : ''}
-    ${collecting ? '' : `<div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : goods.length ? '' : note('There is nothing to collect yet.')}${button('Collect ore', `data-emp-collect="${id}"`, worst?.fix ? 'accent' : 'primary', !here || !goods.length)}</div>`}
+    ${collecting ? '' : `<div class="co-foot">${!here ? note(`Fly to ${escapeHtml(op.systemName)} to collect it, or send a hauler.`) : why ? note(why) : ''}${button('Collect ore', `data-emp-collect="${id}"`, worst?.fix ? 'accent' : 'primary', !here || Boolean(why))}</div>`}
     ${op.refineryLevel > 0 ? button('Refuel your ship', `data-emp-refuel="${id}"`, 'ghost', !here) : ''}
     <h3 class="vw-sub-head">Upgrades</h3><div class="co-lines">${upgrades}</div>
     ${renderDefenceHtml(snap, op.id, 'outpost', escapeHtml)}

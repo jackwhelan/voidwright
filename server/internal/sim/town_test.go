@@ -363,6 +363,15 @@ func TestSupplyAndCollect(t *testing.T) {
 	if op.Storage["life_support"] != 1 || op.Storage[ferrite] != 0 || ps.Player.Cargo["food"] != 20 {
 		t.Errorf("a camp keeps %v and hands over %v", op.Storage, ps.Player.Cargo)
 	}
+	// Collecting that moves nothing says why.
+	if send(`{"type":"COLLECT_OUTPOST","outpostId":"outpost-1"}`) == nil || op.Storage["life_support"] != 1 {
+		t.Errorf("collected from the %v its people keep", op.Storage)
+	}
+	op.Storage[ferrite] = 5
+	ps.Player.Cargo = map[catalog.ResourceID]int{ferrite: 10000}
+	if send(`{"type":"COLLECT_OUTPOST","outpostId":"outpost-1"}`) == nil || op.Storage[ferrite] != 5 || op.Storage["life_support"] != 1 {
+		t.Errorf("collected into a full hold, which leaves %v", op.Storage)
+	}
 }
 
 // A finished city fits in its borders, feeds its people and has power and mines for all its places.

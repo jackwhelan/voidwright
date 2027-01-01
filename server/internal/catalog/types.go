@@ -1538,5 +1538,6 @@ type SimStateSnapshot struct {
 	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays
 	Settled      []SettledSystem           `json:"settled"`        // where colonies run by NPCs stand
 	Monuments    []MonumentView            `json:"monuments"`      // of every pilot
+	HostHull     HullID                    `json:"hostHull"`       // of the ship they are a guest aboard, also while its captain is offline
 	Multiplayer  *MultiplayerSnapshotExt   `json:"multiplayer,omitempty"`
 }

@@ -9,10 +9,10 @@ const ABOARD = 'aboard-';
 export const docksOf = (hullId: HullId): number => HULLS[hullId]?.docks ?? 0;
 export const aboardId = (playerId: string): string => ABOARD + playerId;
 
-/** The pilot whose ship an ID names, if it takes guests and is in sight. */
+/** The pilot whose ship an ID names, if they still fly one that takes guests and are in sight. */
 export function captainOf(snap: SimStateSnapshot, id: string | null | undefined): RemotePeerState | undefined {
   if (!id?.startsWith(ABOARD)) return undefined;
-  return snap.multiplayer?.peers.find((p) => p.playerId === id.slice(ABOARD.length));
+  return snap.multiplayer?.peers.find((p) => p.playerId === id.slice(ABOARD.length) && docksOf(p.hullId) > 0);
 }
 
 export const isAboard = (p: PlayerState): boolean => p.dockedStationId?.startsWith(ABOARD) ?? false;
@@ -20,10 +20,9 @@ export const isAboard = (p: PlayerState): boolean => p.dockedStationId?.startsWi
 /** The place of a player's own flying factory, or that of the ship they are aboard, and the tiles it has. */
 export function flyingFactory(snap: SimStateSnapshot): { id: string; tiles: string[] } | null {
   const p = snap.player;
-  const captain = captainOf(snap, p.dockedStationId);
-  if (isAboard(p) && !captain) return null;
-  const tiles = HULLS[captain?.hullId ?? p.hullId]?.makes;
-  return tiles?.length ? { id: captain ? p.dockedStationId! : aboardId(snap.multiplayer?.playerId ?? 'solo'), tiles } : null;
+  const aboard = isAboard(p);
+  const tiles = HULLS[(aboard && snap.hostHull) || p.hullId]?.makes;
+  return tiles?.length ? { id: aboard ? p.dockedStationId! : aboardId(snap.multiplayer?.playerId ?? 'solo'), tiles } : null;
 }
 
 /** The ships in the hangar of the one being flown. */
@@ -35,7 +34,7 @@ export function hangarShips(p: PlayerState): Ship[] {
 /** The ships whose parts can be changed where the pilot is because it is a home: those in its hangar, or a guest's own. */
 export function refitsAboard(snap: SimStateSnapshot): Ship[] {
   const p = snap.player;
-  if (isAboard(p)) return HULLS[captainOf(snap, p.dockedStationId)?.hullId ?? p.hullId]?.home ? p.ships.filter((s) => s.id === p.shipId) : [];
+  if (isAboard(p)) return HULLS[snap.hostHull || p.hullId]?.home ? p.ships.filter((s) => s.id === p.shipId) : [];
   return HULLS[p.hullId]?.home ? hangarShips(p) : [];
 }
 

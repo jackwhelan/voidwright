@@ -130,6 +130,14 @@ export const comforts = (op: OutpostState) =>
 /** How much more mines and labs make, or people earn, with the extras that a colony has. */
 export const comfort = (op: OutpostState, what: 'work' | 'wages'): number => 1 + comforts(op).reduce((sum, c) => sum + (c.met ? c[what] : 0), 0);
 
+/** How much of a good Collect takes: a colony's people keep what they need soon, and its parts are for repairs. */
+export function collectable(op: OutpostState, id: ResourceId): number {
+  const n = Math.floor(op.storage[id] ?? 0);
+  if (op.tier !== 'colony') return n;
+  const need = [...needs(op), ...comforts(op)].find((x) => x.id === id);
+  return id === PART ? 0 : Math.max(0, n - (need ? Math.ceil(need.perHour * data.supplyHours) : 0));
+}
+
 /** What going without a supply does to a colony. */
 export function shortText(op: OutpostState, id: ResourceId): string {
   const { without } = data.needs.find((n) => n.id === id)!;

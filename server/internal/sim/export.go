@@ -10,7 +10,7 @@ import (
 // Deed is something in the shared galaxy that keeps a player's name.
 type Deed struct {
 	What  string `json:"what"`
-	Where string `json:"where"`
+	Where string `json:"where,omitempty"`
 	Units int    `json:"units,omitempty"`
 }
 
@@ -61,6 +61,12 @@ func (w *World) deedsLocked(id string) []Deed {
 	for _, ps := range w.players {
 		for i := range ps.Outposts {
 			project(&ps.Outposts[i])
+		}
+		for _, s := range ps.Player.Sites {
+			helped("helped build a "+catalog.Hulls[s.Chassis].Name, s.SystemID, s.Helpers)
+		}
+		for _, s := range ps.Player.Ships { // where it is now is for its owner to know
+			helped("helped build a "+catalog.Hulls[s.Chassis].Name, "", s.Helpers)
 		}
 	}
 	for _, t := range w.towns {

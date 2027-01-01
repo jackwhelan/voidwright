@@ -16,10 +16,12 @@ import (
 // boardReach is how near a pilot must fly to a heavy ship that waits in open space.
 const boardReach = 150
 
-// stationThereLocked says whether a station still stands in a system.
-func (w *World) stationThereLocked(sysID, stationID string) bool {
+// berthLocked says whether a station still stands in a system and lets a pilot dock. If not, their ship there is in open space.
+func (w *World) berthLocked(pilotID, sysID, stationID string) bool {
 	return slices.ContainsFunc(w.ensureSystem(sysID).State.Stations, func(s catalog.StationEntity) bool { return s.ID == stationID }) ||
-		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool { return s.ID == stationID })
+		slices.ContainsFunc(w.sharedStructures, func(s catalog.SharedModularStructure) bool {
+			return s.ID == stationID && (s.AccessMode != catalog.AccessPrivate || s.OwnerID == pilotID)
+		})
 }
 
 // carrierOf is the ship that has another in its hangar, or nil.
@@ -60,7 +62,7 @@ func (w *World) reachLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	if at.SystemID != ps.CurrentSystemID || p.JumpTransit != nil {
 		return &CmdError{Code: "TOO_FAR", Message: fmt.Sprintf("Your %s waits in %s. Travel there first.", name, w.stars[at.SystemID].Name)}
 	}
-	if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+	if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 		if p.DockedStationID == nil || *p.DockedStationID != at.StationID {
 			return &CmdError{Code: "NOT_DOCKED", Message: fmt.Sprintf("Dock at the station where your %s is moored.", name)}
 		}
@@ -130,7 +132,7 @@ func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
 					ID: fmt.Sprintf("vessel-%s-%d", ps.ID, s.ID), OwnerID: ps.ID, Callsign: ps.Callsign, ShipID: s.ID, HullID: s.Chassis,
 					X: at.X, Y: at.Y, Angle: at.Angle, Mounts: slices.Clone(s.Mounts), Bays: slices.Clone(s.Bays), Crippled: s.Crippled,
 				}
-				if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+				if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 					v.StationID = at.StationID
 				}
 				w.vessels[at.SystemID] = append(w.vessels[at.SystemID], v)
@@ -144,7 +146,7 @@ func (w *World) vesselsLocked(sysID string) []catalog.Vessel {
 					ID: fmt.Sprintf("site-%s-%d", ps.ID, s.ID), OwnerID: ps.ID, Callsign: ps.Callsign, HullID: s.Chassis, X: s.X, Y: s.Y,
 					Mounts: []string{}, Bays: []string{}, SiteID: s.ID, Stage: s.Stage, Open: s.Open, Missing: siteMissing(s),
 				}
-				if w.stationThereLocked(s.SystemID, s.StationID) {
+				if w.berthLocked(ps.ID, s.SystemID, s.StationID) {
 					v.StationID = s.StationID
 				}
 				w.vessels[s.SystemID] = append(w.vessels[s.SystemID], v)

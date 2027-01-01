@@ -1,6 +1,6 @@
 import { RESOURCES } from './catalog';
 import { RULES } from './rules';
-import type { ResourceId, StarSystemDef } from './types';
+import type { ResourceId, SimStateSnapshot, StarSystemDef } from './types';
 
 /** What moving goods is worth. haulPay in server/internal/sim/hauls.go does the same. */
 export function suggestedPay(resourceId: ResourceId, units: number, ly: number, hazard: number): number {
@@ -13,3 +13,12 @@ export function suggestedPay(resourceId: ResourceId, units: number, ly: number, 
 
 export const payBetween = (resourceId: ResourceId, units: number, a: StarSystemDef, b: StarSystemDef): number =>
   suggestedPay(resourceId, units, Math.hypot(a.x - b.x, a.y - b.y), Math.max(a.hazardLevel, b.hazardLevel));
+
+/** What a pilot has loaded for their jobs and not delivered yet. haulGoodsLocked in server/internal/sim/hauls.go does the same. */
+export function haulGoods(snap: SimStateSnapshot): Partial<Record<ResourceId, number>> {
+  const out: Partial<Record<ResourceId, number>> = {};
+  const mp = snap.multiplayer;
+  const moves = (mp?.contracts ?? []).filter((c) => c.kind === 'move' && c.status === 'accepted' && c.assigneeId === mp!.playerId);
+  for (const j of [...(snap.hauls?.taken ?? []), ...moves]) out[j.resourceId!] = (out[j.resourceId!] ?? 0) + (j.loaded ?? 0) - (j.delivered ?? 0);
+  return out;
+}

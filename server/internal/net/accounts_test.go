@@ -206,6 +206,10 @@ func TestExportingYourData(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if err := a.st.SaveContract(ctx, catalog.ContractItem{ID: "c1", Kind: "move", IssuerID: other, IssuerCallsign: "Bob", AssigneeID: &id, Status: "accepted", Quantity: 40, Loaded: 30, Delivered: 10, CollateralCredits: 250, DueAtMs: now}); err != nil {
+		t.Fatal(err)
+	}
+
 	link := a.post("/api/auth/export", ace["token"].(string), 200, map[string]any{})
 	get := func(path string) (int, string, http.Header) {
 		resp, err := http.Get(a.url + path)
@@ -220,6 +224,11 @@ func TestExportingYourData(t *testing.T) {
 	code, text, head := get(link["path"].(string))
 	if code != 200 || !strings.Contains(head.Get("Content-Disposition"), "attachment") || !strings.Contains(text, `"text":"mine"`) || !strings.Contains(text, `"credits"`) {
 		t.Errorf("export: %d %v %.400s", code, head, text)
+	}
+	for _, field := range []string{`"loaded":30`, `"delivered":10`, `"depositCredits":250`, `"dueAt":"20`, `"provenOnly":"no"`} {
+		if !strings.Contains(text, field) {
+			t.Errorf("the export has no %s", field)
+		}
 	}
 	rec, _ := a.st.GetPlayerByID(ctx, id)
 	for _, secret := range []string{"not-mine", "Bob", other, rec.PasswordHash, rec.RecoveryHash, store.ReportsAbout} {

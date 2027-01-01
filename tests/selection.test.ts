@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { flyingFactory } from '../src/client-view/deck-ui';
 import { nearby, nearbyHtml } from '../src/client-view/nearby';
 import { inspectorHtml, type MapChoice, type Selection, selectInSystem, selectStar, shortCredits, stillOffered, tapBarHtml } from '../src/client-view/selection';
+import { towCost } from '../src/client-view/yard-ui';
 import { planRoute } from '../src/client-view/starmap';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import { createStarterStationGrid } from '../src/sim-core/phase1-catalog';
@@ -31,6 +33,37 @@ function busy(): SimStateSnapshot {
   sys.drones.push({ id: 'dr-1', name: 'Swarm Drone', variant: 'swarm', x: 50, y: 50, shield: 5, maxShield: 5, hull: 9, maxHull: 9 } as never);
   return snap;
 }
+
+describe("a friend's cruiser", () => {
+  const withFriend = (hullId: string) => {
+    const snap = fresh();
+    snap.multiplayer = { playerId: 'me', callsign: 'Me', peers: [{ playerId: 'ann', callsign: 'Ann', hullId, x: 10, y: 10 }], sharedStructures: [] } as unknown as SimStateSnapshot['multiplayer'];
+    return snap;
+  };
+
+  it('can be docked with only while they fly it', () => {
+    expect(selectInSystem(withFriend('caravan'), 'aboard-ann')!.actions.map((a) => a.label)).toEqual(['Dock aboard']);
+    expect(selectInSystem(withFriend('vesper'), 'aboard-ann')).toBeNull();
+  });
+
+  it('keeps its workshop open for guests while its captain is offline', () => {
+    const snap = withFriend('caravan');
+    snap.player.dockedStationId = 'aboard-ann';
+    snap.hostHull = 'caravan';
+    const shown = flyingFactory(snap);
+    expect(shown!.tiles.length).toBeGreaterThan(0);
+    snap.multiplayer!.peers = [];
+    expect(flyingFactory(snap)).toEqual(shown);
+  });
+});
+
+it('shows what a tow costs before it is paid', () => {
+  const snap = fresh();
+  const at = snap.knownStars.find((s) => s.id === 'cluster-vela-0')!;
+  const ship = { id: 9, chassis: 'caravan', crippled: true, place: { systemId: at.id, x: 0, y: 0 } } as never;
+  expect(towCost(snap, ship)).toBe(2210); // what the server took for it
+  expect(towCost(snap, { ...(ship as object), place: { systemId: 'core-0', stationId: 'station-cradle-exchange' } } as never)).toBeNull();
+});
 
 describe('what is selected', () => {
   it('offers the same on a phone and on a computer', () => {
@@ -67,6 +100,27 @@ describe('what is selected', () => {
     const sel = selectStar(snap, far, { ...MAP, legs, via: 1 });
     expect(sel.actions.map((a) => a.id)).toEqual(expect.arrayContaining(['route', 'path-reset', 'mark']));
     expect(sel.actions.find((a) => a.id === 'route')!.intent).toEqual({ kind: 'next-leg', to: far.id, leg: legs[0].to.id });
+  });
+
+  it('warns of a stop on the way that the ship cannot live in', () => {
+    const snap = fresh();
+    const here = snap.activeSystem.star;
+    const away = snap.knownStars.filter((s) => s.id !== here.id);
+    snap.relayLinks = [];
+    const mid = { ...away[0], x: here.x + 5, y: here.y, hazardLevel: 4 };
+    const end = { ...away[1], x: here.x + 10, y: here.y, hazardLevel: 1 };
+    snap.knownStars = [here, mid, end];
+    for (const s of snap.knownStars) snap.chartedSystemIds.add(s.id);
+    const warnings = (hazardRating: number, flownPast = false) => {
+      snap.stats = { ...snap.stats, jumpRangeLY: 6, hazardRating };
+      const legs = planRoute(snap, end.id)!;
+      expect(legs.map((l) => l.to.id)).toEqual([mid.id, end.id]);
+      const road = flownPast ? { legs, distanceLY: 10, fuel: 1, seconds: 1, toll: 0, owners: [], deuterium: 0, fuelCredits: 0, tankLeft: 1 } : null;
+      return selectStar(snap, end, { ...MAP, legs, road }).warnings.join();
+    };
+    expect(warnings(3)).toContain(`stops in ${mid.name}`);
+    expect(warnings(4)).toBe('');
+    expect(warnings(3, true)).toBe('');
   });
 
   it('does nothing with a button that no longer means the same', () => {

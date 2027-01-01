@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"encoding/json"
 	"math"
 	"strconv"
 	"testing"
@@ -96,5 +97,19 @@ func TestACruiserOutlivesItsStation(t *testing.T) {
 	do(t, w, ps.ID, board)
 	if p.ShipID != cruiser || p.X != x || p.Y != y || p.DockedStationID != nil {
 		t.Errorf("aboard ship %d at %.0f, %.0f", p.ShipID, p.X, p.Y)
+	}
+}
+
+// A save may hold an order to mine in a ship without lasers. JSON has no number for how long that takes.
+func TestSnapshotOfMiningWithoutLasers(t *testing.T) {
+	w, _ := NewWorld(42077, 20, nil)
+	_, _ = w.RegisterNewPlayer("p", "P")
+	if err := w.UseTestTool("p", ToolCruiser); err != nil {
+		t.Fatal(err)
+	}
+	ps := w.players["p"]
+	ps.Player.Order = catalog.ShipOrder{Type: "MINE", TargetID: w.ensureSystem(ps.CurrentSystemID).State.Asteroids[0].ID}
+	if _, err := json.Marshal(w.ownSnapshotLocked(ps)); err != nil {
+		t.Error(err)
 	}
 }

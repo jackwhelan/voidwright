@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colonyProblems, councilChoices, effectChips, newColonyState, problemsOf, renderHoldingsHtml, signsOf, wagesOf, whyNoGovernor, type ColonyUiState } from '../src/client-view/colony-ui';
 import { planetStep, type PlanetFacts } from '../src/client-view/planet-next';
+import { collectable, needs } from '../src/sim-core/buildings';
 import { GOVERNORS } from '../src/sim-core/governors';
 import { newGameSnapshot } from '../src/sim-core/new-game';
 import type { OutpostState, SimStateSnapshot } from '../src/sim-core/types';
@@ -54,6 +55,23 @@ describe('what a colony needs', () => {
   it('calls a supply that only limits growth a wish, not an emergency', () => {
     const op = town({ stage: 1, population: 90, supplied: { life_support: 1 }, works: { ...town().works!, homes: 600 } });
     expect(worst(op)).toMatchObject({ title: 'It wants Food', tone: 'warn' });
+  });
+
+  it('offers to collect only what collecting takes, and says when the hold is full', () => {
+    const op = town({ storage: { maintenance_parts: 2, food: 600 } }); // 1,240 people keep 50 hours of food
+    const reserve = Math.ceil(needs(op).find((n) => n.id === 'food')!.perHour * 50);
+    expect(collectable(op, 'food')).toBe(600 - reserve);
+    const bare = town({ storage: { maintenance_parts: 2, food: reserve } });
+    expect(page(bare)).not.toContain('ready to collect');
+    expect(page(bare, { page: 'storage' })).toMatch(/nothing to collect yet[^]*data-emp-collect="op1" disabled/);
+    expect(page(op)).toContain('ready to collect');
+    expect(page(op, { page: 'storage' })).toMatch(/data-emp-collect="op1" >Collect ore/);
+    const full = { cargoUsed: base.stats.cargoCapacity };
+    expect(page(op)).not.toContain('Make room');
+    expect(page(op, { page: 'storage' }, full)).toMatch(/Make room in your hold first[^]*data-emp-collect="op1" disabled/);
+    const rock = town({ tier: 'outpost', hex: undefined, works: undefined, storage: { ferrite: 240 }, storageCapacity: 240 });
+    expect(worst(rock).fix).toMatchObject({ label: 'Collect the ore', disabled: false });
+    expect(worst(rock, full).fix).toMatchObject({ label: 'Your hold is full', disabled: true });
   });
 
   it('sorts every holding by its worst problem', () => {
@@ -127,6 +145,13 @@ describe('governors and councils', () => {
     expect(html).not.toContain('−5% a week');
   });
 
+  it('warns that letting a colony go loses its grand project and monument', () => {
+    const ask = (over: Partial<OutpostState>) => page(town(over), { page: 'details', confirmLetGo: 'op1' });
+    expect(ask({})).not.toContain('You get nothing for');
+    expect(ask({ project: { kind: 'great_dome', hex: 9, done: true } })).toContain('You get nothing for its Great Dome. Take it down first');
+    expect(ask({ project: { kind: 'great_dome', hex: 9 }, monument: { kind: 'obelisk', hex: 3 } })).toContain('its Great Dome and Star Obelisk. Take them down first');
+  });
+
   it('reckons wages as the server does', () => {
     const op = town({ morale: 71 });
     const without = wagesOf(world([op]), op);
@@ -154,7 +179,8 @@ describe('the next step on a planet', () => {
 
   it('says why a step has to wait', () => {
     expect(planetStep({ ...facts, credits: 120 }).why).toBe('You have 120 cr.');
-    expect(planetStep({ ...facts, away: true }).title).toContain('another planet');
+    expect(planetStep({ ...facts, away: 'rover' }).title).toBe('Your rover is on another planet');
+    expect(planetStep({ ...facts, away: 'crew' }).title).toBe('Your crew is on another planet');
     expect(planetStep({ ...facts, outpost: true, noColony: 'Research domes first.' }).text).toContain('Research domes first.');
     expect(planetStep({ ...facts, outpostTech: false }).text).toContain('Automated Extraction Rigs');
   });

@@ -29,7 +29,7 @@ You have room for **4 crew**. The [Expedition Rovers](research.md#exploration) r
 | **Engineer** | Mends 1 hull at each camp. Forces doors underground without a cell, for 4 air | Choices that need an Engineer cost 2 less power |
 | **Medic** | Halves how often people get hurt, and makes injuries less often fatal | One more biosample each time |
 | **Guard** | Creatures underground notice you later, and driving one off takes 3 air instead of 6 | 10% better odds in every dangerous choice |
-| **Pilot** | Ground that takes 3 or 4 power takes 1 less. Can bring the lander to the crew once a trip, onto flat ground | |
+| **Pilot** | Ground that takes 3 or 4 power takes 1 less. Can bring the lander to the crew once a trip, onto flat ground, also when the power is gone | |
 
 You may take two or three people of the same role.
 
@@ -133,7 +133,7 @@ You can close the game at any step and go on later. If the crew stands **at a ca
 
 While you are away, press the truck button to see how long they still wait. **Call a rescue ship** brings them home from there for **500 cr**, with everything they had stored. After 7 days the rescue ship goes by itself, for the same price.
 
-If your ship is destroyed while a crew is on the ground, nobody is lost. They store what they carry, go to their last camp or the lander, and wait there for 7 days.
+If your ship is destroyed while a crew is on the ground, nobody is lost. They store what they carry, go to their last camp or the lander, and wait there for 7 days. If you get away in the small ship from your [Caravan](cruisers.md#the-caravan), you are still there, and can go on with the trip at once.
 
 ## Coming home
 

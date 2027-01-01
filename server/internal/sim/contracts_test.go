@@ -95,6 +95,22 @@ func TestHaulContractRequiresDelivery(t *testing.T) {
 	refuse(t, w, "issuer", cmd("CANCEL_CONTRACT"))
 }
 
+func TestSupplyContractOutlivesTheStation(t *testing.T) {
+	w, _, worker, _ := newHaulWorld(t)
+	w.sharedStructures[0].OwnerID = "issuer"
+	cmd := post(t, w, `"kind":"haul","targetSystemId":"`+frontierSys+`","resourceId":"ferrite","quantity":10,"collateralCredits":900`)
+	worker.Player.Cargo[ferrite] = 10
+	dockAt(w, "worker", frontierSys, "")
+	worker.Player.DockedStationID = nil
+	refuse(t, w, "worker", cmd("COMPLETE_CONTRACT")) // there is a station to dock at
+	do(t, w, "issuer", `{"type":"SET_RELAY_ACCESS","structureId":"st-far","accessMode":"PRIVATE"}`)
+	do(t, w, "worker", cmd("COMPLETE_CONTRACT"))
+	credits(t, w, 600, 1400)
+	if n := w.players["issuer"].Warehouses[frontierSys][ferrite]; n != 10 {
+		t.Errorf("%d arrived", n)
+	}
+}
+
 func TestChartAndEscortContracts(t *testing.T) {
 	w := newContractWorld(t)
 	chart := post(t, w, `"kind":"chart","targetSystemId":"`+frontierSys+`"`)

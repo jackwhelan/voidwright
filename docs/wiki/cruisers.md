@@ -93,7 +93,7 @@ Leave the station, then press **Helm** (`F` on a computer).
 
 Small ships can be boarded at any shipyard. A cruiser is somewhere. When you change to another ship, it waits there with its fuel and hold, and nothing harms it.
 
-- To board it, dock at the station where it is moored, or fly up to it in open space. Tap it for the button.
+- To board it, dock at the station where it is moored, or fly up to it in open space. Tap it for the button. If that station has closed to other pilots, fly up to your ship there.
 - The [map](travel.md) marks the system, and **Your ships** in the Shipyard names it.
 - You cannot leave or board one in the middle of a fight. Changing ships calls off a jump that is charging.
 - You cannot take a Heavy Hold out of a waiting cruiser while its goods need the room.
@@ -109,7 +109,7 @@ A **repair** takes about 15% of its parts, from your hold or stores beside the s
 | **Rampart** | 2 Keel Section, 24 Titan Alloy |
 | **Caravan** | 2 Keel Section, 6 Circuitry |
 
-If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**. It is brought to your nearest Dry Dock or Great Slip, or to Cradle, for 1% of its value and 20 cr a light year.
+If it lies somewhere too dangerous, tap it in the Shipyard and press **Tow**, which shows the price. It is brought to your nearest Dry Dock or Great Slip, or to Cradle, for 1% of its value and 20 cr a light year.
 
 ## The Caravan
 

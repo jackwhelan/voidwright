@@ -3,6 +3,7 @@ import { DRONE_TYPES, wardenOver } from '../sim-core/drones';
 import { coverOf } from './strongholds-ui';
 import { getAutomatedShipVisibleSystemId, getStorageUsed } from '../sim-core/empire';
 import { sellEverything } from './exchange-plan';
+import { haulGoods } from '../sim-core/hauls';
 import { computeStructureSalvageRefund } from '../sim-core/modular';
 import { getOutpostDeployCost, STRUCTURE_DOCK_RADIUS } from '../sim-core/phase1-catalog';
 import { assessJumpFromSnapshot, estimateMiningFromSnapshot, formatEta, getInsuranceWarning } from '../sim-core/queries';
@@ -10,7 +11,7 @@ import { isHeavy } from '../sim-core/ships';
 import { planetCount } from '../sim-core/universe';
 import type { AutomatedShip, ModularStructure, MultiplayerCommand, RemotePeerState, ResourceId, SharedModularStructure, SimCommand, SimStateSnapshot, StarSystemDef, Vessel } from '../sim-core/types';
 import { aboardId, captainOf, docksOf, isAboard } from './deck-ui';
-import { hazardWarning } from './deep-ui';
+import { hazardWarning, stopWarning } from './deep-ui';
 import { escapeHtml, type EmpireTab } from './empire-ui';
 import { icon } from './icons';
 import { orbitPlanet, vesselSpots } from './renderer';
@@ -208,7 +209,8 @@ function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: str
   const name = core?.name ?? own?.name ?? (captain ? `${captain.callsign}'s ${HULLS[captain.hullId]?.name ?? 'ship'}` : 'a friend’s ship');
   const market = Boolean(core ?? own?.hasMarket);
   const worth = market ? sellEverything(snap).credits : 0;
-  const any = Object.entries(p.cargo).some(([r, n]) => (n ?? 0) > 0 && !RESOURCES[r as ResourceId].keep && !isMade(RESOURCES[r as ResourceId]));
+  const notTheirs = haulGoods(snap);
+  const any = Object.entries(p.cargo).some(([r, n]) => (n ?? 0) > (notTheirs[r as ResourceId] ?? 0) && !RESOURCES[r as ResourceId].keep && !isMade(RESOURCES[r as ResourceId]));
   const room = Math.max(0, snap.stats.maxFuel - p.fuel);
   const noMarket = aboard ? undefined : 'No market here';
   const noSale = noMarket && !market ? noMarket : !any ? 'Nothing to sell' : worth === 0 ? 'Bought all it can for now' : undefined;
@@ -220,7 +222,7 @@ function dockedSelection(snap: SimStateSnapshot, id: string, confirmRecycle: str
     type: 'Docked',
     icon: aboard ? 'ui_ship' : 'ui_market',
     title: aboard ? `Aboard ${name}` : `Docked at ${name}`,
-    line: worth > 0 ? (full ? 'Your hold is full. Sell it here' : `Your hold is worth about ${money(worth)}`) : any ? 'You are docked' : 'Your hold is empty',
+    line: worth > 0 ? (full ? 'Your hold is full. Sell it here' : `Your hold is worth about ${money(worth)}`) : any || snap.cargoUsed > 0 ? 'You are docked' : 'Your hold is empty',
     facts: [],
     warnings: [],
     actions: [
@@ -543,7 +545,7 @@ export function selectStar(snap: SimStateSnapshot, star: StarSystemDef, choice: 
             ...(a.tollCredits > 0 ? [{ label: 'Relay toll', value: `${money(a.tollCredits)} to ${a.tollOwners.join(', ')}`, tone: 'warn' }] : []),
           ] as Fact[])),
     ],
-    warnings: [hazardWarning(snap, star), insurance?.message].filter((w): w is string => Boolean(w)),
+    warnings: [hazardWarning(snap, star), !transit && legs && stopWarning(snap, legs, road), insurance?.message].filter((w): w is string => Boolean(w)),
     actions,
   };
 }

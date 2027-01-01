@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { haulBar, newHaulUiState, nextStep, ownHauls, postChoice, renderHaulsHtml } from '../src/client-view/haul-ui';
+import { doStep, haulBar, newHaulUiState, nextStep, ownHauls, postChoice, renderHaulsHtml } from '../src/client-view/haul-ui';
 import { renderContractsTabHtml } from '../src/client-view/mp-ui';
 import { payBetween } from '../src/sim-core/hauls';
 import { newGameSnapshot } from '../src/sim-core/new-game';
@@ -56,6 +56,26 @@ describe('haul jobs', () => {
     expect(haulBar(there, new Set())!.action).toBe('Deliver 40');
     snap.player.dockedStationId = 'x';
     expect(haulBar(snap, new Set())!.action).toMatch(/^Load/);
+  });
+
+  it('finishes supply and escort contracts where there is no station', () => {
+    const bar = (c: Partial<ContractItem>, cargo = {}) => {
+      const snap = game([], { at: 'core-1', cargo, contracts: [{ ...move, status: 'accepted', assigneeId: 'me', ...c }] });
+      snap.activeSystem = { ...snap.activeSystem, star: snap.knownStars.find((s) => s.id === 'core-1')! };
+      return snap;
+    };
+    const supply = bar({ kind: 'haul' }, { ferrite: 40 });
+    expect(haulBar(supply, new Set())).toBeNull(); // there is a station, whose list of jobs has the button
+    supply.multiplayer!.sharedStructures = [];
+    expect(haulBar(supply, new Set())).toMatchObject({ action: 'Deliver 40', step: { what: 'finish' } });
+    expect(haulBar({ ...supply, player: { ...supply.player, cargo: { ferrite: 39 } } }, new Set())).toBeNull();
+    const escort = bar({ kind: 'escort' });
+    expect(haulBar(escort, new Set())).toBeNull();
+    escort.multiplayer!.peers = [{ playerId: 'a' } as never];
+    const { haul, step: next } = haulBar(escort, new Set())!;
+    const sent: unknown[] = [];
+    doStep(haul, next, (cmd) => sent.push(cmd), () => {});
+    expect(sent).toEqual([{ type: 'COMPLETE_CONTRACT', contractId: 'ctr-1' }]);
   });
 
   it('lists jobs and says why one cannot be taken', () => {

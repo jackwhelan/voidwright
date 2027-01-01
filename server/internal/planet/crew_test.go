@@ -545,3 +545,30 @@ func TestLandingOnAPlaceCounts(t *testing.T) {
 		t.Error("an emptied hall was entered")
 	}
 }
+
+// With no power left, a Pilot can still bring the lander, as a camp can still be made.
+func TestALanderComesForACrewWithoutPower(t *testing.T) {
+	for _, role := range []string{"pilot", "guard"} {
+		g, e := crewTrip(t, nil, role)
+		for _, h := range Neighbors(e.Hex, g.Surface.Width, g.Surface.Height, true) {
+			if g.terrain(h).Rough == "L" {
+				e.Power = moveCost(g, e, h)
+				res := Move(g, e, h)
+				if e.Site != nil {
+					res = ResolveSite(g, e, -1, false, false)
+				}
+				if res.Ended == "lost" != (role == "guard") {
+					t.Fatalf("with a %s: %+v", role, res)
+				}
+				break
+			}
+		}
+		if role == "guard" {
+			continue
+		}
+		e.Haul["ferrite"] = 3
+		if res := MoveLander(g, e); res.Err != "" || e.Stored["ferrite"] != 3 || e.Hex != e.Landing {
+			t.Fatalf("%+v, %+v", res, e)
+		}
+	}
+}

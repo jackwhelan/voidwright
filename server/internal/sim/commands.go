@@ -173,7 +173,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		bpcs = append(bpcs, list...)
 	}
 	var est *catalog.MiningEstimate
-	if ps.Player.Order.Type == "MINE" {
+	if ps.Player.Order.Type == "MINE" && stats.MiningYieldPerSec > 0 { // JSON has no number for how long it takes without a laser
 		for _, a := range inst.State.Asteroids {
 			if a.ID == ps.Player.Order.TargetID {
 				res := catalog.Resources[a.ResourceID]
@@ -215,7 +215,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
 		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
-		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
+		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Settled: w.settledLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps), HostHull: w.hostHullLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
 			CombatSecondsLeft: combatLeft, BPCs: bpcs, Blocked: append([]catalog.BlockedPilot{}, ps.Blocked...),
@@ -1282,9 +1282,6 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 		if op.ID != outpostID || op.SystemID != ps.CurrentSystemID {
 			continue
 		}
-		if len(op.Storage) == 0 {
-			return nil
-		}
 		// A colony's people keep what they will need soon.
 		kept := map[catalog.ResourceID]int{}
 		if op.Tier == catalog.OutpostTierColony {
@@ -1301,9 +1298,17 @@ func (w *World) collectOutpostLocked(ps *PlayerSession, stats catalog.ComputedSh
 				}
 			}
 		}
+		there := modular.ComputeStorageVolume(op.Storage)
 		w.transferLootLocked(ps, stats, op.Storage)
+		left := modular.ComputeStorageVolume(op.Storage)
 		for rid, n := range kept {
 			op.Storage[rid] += n
+		}
+		switch {
+		case there == 0:
+			return &CmdError{Code: "INVALID_INPUT", Message: "There is nothing to collect yet."}
+		case left == there:
+			return &CmdError{Code: "CARGO_FULL", Message: "Make room in your hold first."}
 		}
 		return nil
 	}

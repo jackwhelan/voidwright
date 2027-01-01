@@ -201,6 +201,8 @@ func (w *World) rejoinLocked(ps *PlayerSession, l *lostColony) {
 	for _, n := range planet.Needs(&op) {
 		op.Supplied[n.ID] = 1
 	}
+	// Its own turrets only: those that its hazard called for went with the settlers who ran it.
+	planet.Rebuild(&op, w.surfaceLocked(w.planetLocked(op.PlanetID)))
 	planet.ScheduleEvent(&op, w.planetLocked(op.PlanetID).profile)
 	ps.Outposts = append(ps.Outposts, op)
 	w.settleLocked(op.PlanetID, ps)

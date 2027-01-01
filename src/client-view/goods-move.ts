@@ -1,5 +1,6 @@
 import { RESOURCES } from '../sim-core/catalog';
 import { goodsVolume } from '../sim-core/exchange';
+import { haulGoods } from '../sim-core/hauls';
 import { projectWorks } from '../sim-core/projects';
 import { researchEffect } from '../sim-core/research';
 import { RULES } from '../sim-core/rules';
@@ -219,6 +220,9 @@ function guideNote(snap: SimStateSnapshot, id: ResourceId): string {
 function sellActions(snap: SimStateSnapshot, resourceId: ResourceId, hold: number, stored: number): AmountAction[] {
   if (hold + stored === 0) return [];
   const all = planSale(snap, resourceId, hold + stored);
+  const jobs = Math.min(hold, haulGoods(snap)[resourceId] ?? 0);
+  const forJobs = jobs > 0 ? `${jobs.toLocaleString()} in your hold ${jobs === 1 ? 'is' : 'are'} for a haul job. ` : '';
+  const start = hold - jobs || stored || hold;
   const nobody = offersFor(snap, 'sell', resourceId).length === 0 && stationPrice(snap, 'sell', resourceId) === null;
   return [
     {
@@ -226,12 +230,12 @@ function sellActions(snap: SimStateSnapshot, resourceId: ResourceId, hold: numbe
       name: 'Sell',
       way: 'Sell now',
       most: all.units,
-      start: hold || stored,
+      start,
       worth: (n) => `for about ${cr(planSale(snap, resourceId, n).credits)}`,
       note:
         all.units === 0
           ? nobody ? 'Nobody wants this right now. Name your price, and wait for a buyer.' : 'You have sold all you can for now. Name your price, and other pilots can still buy.'
-          : hold > 0 && stored > 0 ? 'Your hold is sold first, then your warehouse.' : '',
+          : forJobs + (hold > 0 && stored > 0 ? 'Your hold is sold first, then your warehouse.' : ''),
       more: tradersHtml(snap, 'sell', resourceId),
       commands: (n) => planSale(snap, resourceId, n).commands,
     },
@@ -242,10 +246,10 @@ function sellActions(snap: SimStateSnapshot, resourceId: ResourceId, hold: numbe
       way: 'Name your price',
       go: 'Offer',
       most: hold + stored,
-      start: hold || stored,
+      start,
       ask: guidePrice(snap, resourceId),
       worth: (_, price) => `at ${cr(price)} each`,
-      note: `${guideNote(snap, resourceId)} Your offer waits up to ${M.orderDays} days, and pilots and colonies everywhere can take it. Making it costs ${percent(M.listingFeeShare)}, and ${percent(M.saleFeeShare)} more is taken when it sells.`,
+      note: `${forJobs}${guideNote(snap, resourceId)} Your offer waits up to ${M.orderDays} days, and pilots and colonies everywhere can take it. Making it costs ${percent(M.listingFeeShare)}, and ${percent(M.saleFeeShare)} more is taken when it sells.`,
       commands: (quantity, price = 1) => [{ type: 'PLACE_MARKET_ORDER', side: 'sell', resourceId, price, quantity }],
     },
   ];

@@ -2121,13 +2121,13 @@ body {
   min-height: 44px;
   font-size: 14px;
 }
-.vw-choices {
+.vw-planet-site .vw-choices {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 8px;
 }
-.vw-choice {
+.vw-planet-site .vw-choice {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 2px 8px;
@@ -2143,25 +2143,25 @@ body {
   text-align: left;
   cursor: pointer;
 }
-.vw-choice span {
+.vw-planet-site .vw-choice span {
   font-size: 13px;
   color: var(--text-secondary);
 }
-.vw-choice small {
+.vw-planet-site .vw-choice small {
   grid-column: 1 / -1;
   font-size: 13px;
   color: var(--text-secondary);
 }
-.vw-choice small span {
+.vw-planet-site .vw-choice small span {
   font-size: inherit;
 }
-.vw-choice small .text-danger {
+.vw-planet-site .vw-choice small .text-danger {
   color: var(--accent-danger);
 }
-.vw-choice small .text-success {
+.vw-planet-site .vw-choice small .text-success {
   color: var(--accent-success);
 }
-.vw-choice:last-child {
+.vw-planet-site .vw-choice:last-child {
   border-color: var(--border-strong);
   background: transparent;
 }

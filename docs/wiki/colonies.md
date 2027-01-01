@@ -361,7 +361,7 @@ New colonies start with one Life Support, which lasts a Camp about 100 hours or 
 - **To bring supplies,** fly there with them in your hold, open **Supplies and deliveries** on the colony's page, press **Unload** and choose how many. It shows how long they last.
 - **People also use your warehouse** in that system, if it has one. Buy or make supplies there and you need not carry them.
 - **Food:** a level 1 Farm with all its workers feeds 2,400 people. It grows a quarter more beside water, and half as much again on or beside fertile soil. What people don't eat is stored, in up to a quarter of the colony's storage, for your other colonies or for sale to other pilots.
-- **Collect ore** leaves about 50 hours of supplies behind, and all Maintenance Parts.
+- **Collect ore** leaves about 50 hours of supplies behind, and all Maintenance Parts. The button is off while there is nothing else, or no room in your hold.
 - Nothing is used while the colony is paused.
 
 #### Extras
@@ -446,7 +446,7 @@ Open its planet and use the card **Win back**. You have to be in its system to g
 - The supplies you bring also last it, so it [grows](#colonies-that-are-already-there) instead of losing people.
 - You can bring a job's goods in several trips. A job lasts 24 hours, and then a new one comes.
 - With everything done every day, a colony is yours again on the fifth day. With supplies alone it takes about two weeks.
-- **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.
+- **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. Only its own Turrets defend it again, not what its settlers added. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.
 - **Another colony of yours on the same planet** stands in its way. Limits on how many colonies you can found don't.
 
 A colony you [let go](#letting-a-colony-go), or one in ruins, can't be won back.
@@ -457,7 +457,7 @@ Open **Going away for a while?** in **Empire** and press **I'm going away**. A f
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 

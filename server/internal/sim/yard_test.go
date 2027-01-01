@@ -3,6 +3,7 @@ package sim
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -131,6 +132,9 @@ func TestACruiserIsBuiltInStages(t *testing.T) {
 	do(t, w, "p1", board)
 	if p.Credits != 0 || p.HullID != "rampart" {
 		t.Errorf("flying a %s with %d cr left", p.HullID, p.Credits)
+	}
+	if _, deeds, _ := w.ExportPilot("p2"); !slices.Contains(deeds, Deed{What: "helped build a Rampart", Units: p.Flown().Helpers[0].Units}) {
+		t.Errorf("the helper's data has %+v", deeds)
 	}
 	w.renameYardHelperLocked("p2", "", store.FormerPilot)
 	if h := p.Flown().Helpers[0]; h.ID != "" || strings.Contains(h.Name, "p2") {

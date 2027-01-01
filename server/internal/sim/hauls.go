@@ -361,6 +361,21 @@ func (w *World) haulOfLocked(ps *PlayerSession, id string) *haul {
 	return nil
 }
 
+// haulGoodsLocked is what a pilot has loaded for their jobs and not delivered yet. haulGoods in src/sim-core/hauls.ts
+// does the same.
+func (w *World) haulGoodsLocked(ps *PlayerSession) map[catalog.ResourceID]int {
+	out := map[catalog.ResourceID]int{}
+	for _, j := range ps.Haul.Taken {
+		out[j.ResourceID] += j.Loaded - j.Delivered
+	}
+	for _, ct := range w.contracts {
+		if ct.Kind == "move" && ct.Status == "accepted" && *ct.AssigneeID == ps.ID {
+			out[ct.ResourceID] += ct.Loaded - ct.Delivered
+		}
+	}
+	return out
+}
+
 // atStopLocked says why a pilot cannot load or unload in a system. Colonies send a shuttle to any ship in
 // their system. Players' goods are in a warehouse, so the ship must dock if there is anywhere to.
 func (w *World) atStopLocked(ps *PlayerSession, h *haul, sysID string) *CmdError {

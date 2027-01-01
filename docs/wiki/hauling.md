@@ -33,6 +33,7 @@ You pay for your own fuel, also on the way to the pick-up and back. An Auger bur
 
 - **Time:** 48 hours, or 7 days if it goes further than 350 LY. The clock runs while you are away, also offline.
 - **More than one trip** is fine. You can load more once what you took is delivered, or still in your hold.
+- **Sell everything** leaves the goods of your jobs aboard. Selling that good by itself does sell them, and your hold goes first.
 - **Any goods of that kind count.** If you lose the ship, buy or mine the same and deliver those.
 - **Giving up** costs nothing before you load, or if you are back at the pick-up with everything still in your hold. If you delivered part of it and nothing is missing, you are paid for that part.
 - **If time runs out, or goods are missing when you give up,** you are paid for what arrived, and the job counts as missed on your record. After missing a job for a colony, no colony gives you another for 3 days.

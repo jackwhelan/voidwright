@@ -1,4 +1,4 @@
-import { HULL_LIST, HULLS, RESOURCE_IDS, RESOURCES } from '../sim-core/catalog';
+import { gearValue, HULL_LIST, HULLS, RESOURCE_IDS, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { RESEARCH_TREE } from '../sim-core/phase1-catalog';
 import type { GridTileType, HullId, ModularStructure, ResourceId, Ship, ShipSite, SimCommand, SimStateSnapshot } from '../sim-core/types';
@@ -13,6 +13,8 @@ export const STAGE_NAMES = ['Keel', 'Frames', 'Power', 'Armour', 'Launch'];
 const YARD_BUILDS: Partial<Record<GridTileType, string>> = { dry_dock: 'cruiser', great_slip: 'capital ship' };
 const CREW_PRICE = 50;
 const REPAIR_SHARE = 0.15;
+const TOW_SHARE = 0.01;
+const TOW_PER_LY = 20;
 
 /** The yards a station has. */
 const yardsOf = (s: ModularStructure | undefined): GridTileType[] => [...new Set(HULL_LIST.flatMap((h) => h.yard?.at ?? []))].filter((at) => s && Object.values(s.grid).includes(at));
@@ -88,6 +90,20 @@ export function yardStatus(snap: SimStateSnapshot): string | null {
   return `${escapeHtml(HULLS[site.chassis].name)}: ${STAGE_NAMES[site.stage] ?? ''}, step ${site.stage + 1} of ${STAGE_NAMES.length}${waits ? ', needs parts' : `, ${formatHours(site.secLeft)} left`}`;
 }
 
+/** What a tow to the nearest yard costs, or null if the ship lies there already. The rules are in towShipLocked. */
+export function towCost(snap: SimStateSnapshot, ship: Ship): number | null {
+  const from = ship.place && starById(snap.knownStars, ship.place.systemId);
+  if (!from) return null;
+  const docks = snap.structures
+    .filter((s) => yardsOf(s).length)
+    .map((s) => ({ id: s.id, star: starById(snap.knownStars, s.systemId) }));
+  if (!docks.length) docks.push({ id: 'station-cradle-exchange', star: starById(snap.knownStars, 'core-0') });
+  const [best] = docks
+    .flatMap(({ id, star }) => (star ? [{ id, ly: Math.hypot(star.x - from.x, star.y - from.y) }] : []))
+    .sort((a, b) => a.ly - b.ly);
+  return !best || best.id === ship.place!.stationId ? null : Math.ceil(gearValue(ship.chassis) * TOW_SHARE + best.ly * TOW_PER_LY);
+}
+
 /** What a big ship that nobody can fly yet needs, or empty if it can be flown. */
 export function renderShipNeedsHtml(snap: SimStateSnapshot, ship: Ship): string {
   const h = HULLS[ship.chassis];
@@ -96,10 +112,11 @@ export function renderShipNeedsHtml(snap: SimStateSnapshot, ship: Ship): string 
   const where = ship.place && !near ? `<p class="vw-muted-note">It lies in ${escapeHtml(starName(snap, ship.place.systemId))}.</p>` : '';
   if (ship.crippled) {
     const goods = Object.fromEntries(count(h.yard.goods).filter((id) => RESOURCES[id].group !== 'ore').map((id) => [id, Math.round(h.yard!.goods[id]! * REPAIR_SHARE)])) as Goods;
+    const tow = towCost(snap, ship);
     const ready = near && count(goods).every((id) => pooledCount(snap, id, true) >= goods[id]!);
     return `<p class="vw-muted-note text-danger">Crippled. A repair takes ${escapeHtml(listGoods(goods))}, from your hold or stores beside it.</p>${where}
       <button type="button" class="vw-btn vw-btn-accent" data-yard-act="repair" data-id="${ship.id}" ${ready ? '' : 'disabled'}>Repair</button>
-      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to my nearest yard or Cradle</button>`;
+      ${tow === null ? '' : `<button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}" ${snap.player.credits >= tow ? '' : 'disabled'}>Tow to my nearest yard or Cradle for ${tow.toLocaleString()} cr</button>`}`;
   }
   const short = (h.crew ?? 0) - (ship.crew ?? 0);
   if (short <= 0 || ship.id === snap.player.shipId) return '';

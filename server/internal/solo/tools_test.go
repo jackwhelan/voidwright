@@ -132,6 +132,30 @@ func TestTestTools(t *testing.T) {
 }
 
 // The tool founds and grows colonies in every zone, whatever the limits near Cradle and without relays.
+// A cruiser has no mining lasers, so the time until its hold is full was infinite, and the save could not be opened.
+func TestCruiserToolWhileMining(t *testing.T) {
+	disk := device{}
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rock string
+	_ = g.world.WithSnapshot(pilotID, false, func(s *catalog.SimStateSnapshot) { rock = s.ActiveSystem.Asteroids[0].ID })
+	command(g, `{"type":"MINE","targetId":"`+rock+`"}`)
+	if p := pilot(t, g); p.Order.Type != "MINE" {
+		t.Fatal("not mining:", p.Order)
+	}
+	command(g, `{"type":"TEST_TOOL","tool":"`+sim.ToolCruiser+`"}`)
+	if p := pilot(t, g); p.HullID != catalog.HullRampart || p.Order.Type != "IDLE" {
+		t.Errorf("flying a %s with the order %s", p.HullID, p.Order.Type)
+	}
+	g.Save()
+	disk.keep(g)
+	if _, err := Open(42077, disk); err != nil {
+		t.Error("the save cannot be opened:", err)
+	}
+}
+
 func TestToolGrowsColoniesInEveryZone(t *testing.T) {
 	g, err := Open(42077, nil)
 	if err != nil {

@@ -484,11 +484,11 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 	p.Hull = left * w.computeStats(ps).MaxHull
 	if at != nil && w.stars[at.SystemID].ID != "" {
 		p.X, p.Y, p.VX, p.VY, p.Angle, p.DockedStationID = at.X, at.Y, 0, 0, at.Angle, nil
-		if at.StationID != "" && w.stationThereLocked(at.SystemID, at.StationID) {
+		if at.StationID != "" && w.berthLocked(ps.ID, at.SystemID, at.StationID) {
 			p.DockedStationID = &at.StationID
 		}
-		p.Order = catalog.ShipOrder{Type: "IDLE"}
 	}
+	p.Order = catalog.ShipOrder{Type: "IDLE"} // it may be one that the other ship cannot carry out, like mining
 	standDown(p)
 	if p.JumpSpool != nil { // it was charged for the other ship's drive and tank
 		p.JumpSpool = nil
