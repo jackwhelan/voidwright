@@ -222,6 +222,7 @@ A banned guest can start again under another name. *Proposed:* **guests can read
 - A word list on the server checks chat, callsigns, station names and contract titles. It ignores case, spacing and common swaps such as `0` for `o`.
 - It **refuses** the text and says why, instead of showing stars.
 - Links in chat are refused, which stops most spam and scams.
+- Phone numbers, email addresses and invitations to other apps are refused too, as the children's data check asks. A line above the chat box warns against sharing personal details.
 - It must not catch innocent words that contain a bad one. The tests include a list of those.
 - English first. The list lives in a file outside the public code, with an example in the repository.
 

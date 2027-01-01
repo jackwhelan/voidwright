@@ -43,11 +43,29 @@ func feeOn(value int64, share float64) int64 {
 	return int64(math.Ceil(float64(value)*share - 1e-9))
 }
 
-type orderFill struct{ index, units int }
+// orderFill is a part of an order that trades. Only offers of NPC colonies have npc set.
+type orderFill struct {
+	order    *catalog.MarketOrder
+	npc      bool
+	units    int
+	delivery int64
+}
 
-// placeMarketOrderLocked trades at once with the best orders on the other side, oldest
-// first, always at the waiting order's price. What is left waits in the book, unless the
-// player asked for an immediate trade only.
+func (f orderFill) value() int64 { return f.order.Price * int64(f.units) }
+
+// deliveryPerUnit is what bringing goods from one system to another costs. Whoever accepts an offer pays it.
+func (w *World) deliveryPerUnit(rid catalog.ResourceID, from, to string) float64 {
+	if from == to {
+		return 0
+	}
+	h, a, b := catalog.Rules.Haul, w.stars[from], w.stars[to]
+	trip := (h.Credits + h.PerLY*starDist(a, b)) * (1 + h.PerHazard*float64(max(a.HazardLevel, b.HazardLevel)))
+	return roundTo(catalog.Rules.Market.DeliveryShare*trip/h.Load*catalog.Resources[rid].VolumePerUnit, 100)
+}
+
+// placeMarketOrderLocked trades at once with the best orders on the other side, wherever they are,
+// always at the waiting order's price. The pilot's price includes delivery. What is left waits in
+// the book, unless the player asked for an immediate trade only.
 func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, raw json.RawMessage, now int64) *CmdError {
 	var c struct {
 		Side       string             `json:"side"`
@@ -70,19 +88,21 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange to place orders."}
 	}
 	price, qty := int64(c.Price), int(c.Quantity)
-	fills, err := w.matchOrderLocked(ps, c.Side, c.ResourceID, price, qty)
+	fills, limited, err := w.matchOrderLocked(ps, c.Side, c.ResourceID, price, qty, c.Immediate)
 	if err != nil {
 		return err
 	}
-	rest := qty
-	var traded, received int64
+	rest := qty - qtySum(fills)
+	var spent, received int64
 	for _, f := range fills {
-		value := w.orders[f.index].Price * int64(f.units)
-		rest -= f.units
-		traded += value
-		received += value - feeOn(value, catalog.Rules.Market.SaleFeeShare) - w.marketTaxLocked(ps, value)
+		value, tax := f.value(), w.marketTaxLocked(ps, f.value())
+		spent += value + f.delivery + tax
+		received += value - feeOn(value, catalog.Rules.Market.SaleFeeShare) - tax - f.delivery
 	}
 	if c.Immediate {
+		if len(fills) == 0 && limited {
+			return &CmdError{Code: "EXCHANGE_LIMIT", Message: "Colonies have bought all they can from you for now. Sell to other pilots, or come back later."}
+		}
 		if len(fills) == 0 {
 			return &CmdError{Code: "NOT_FOUND", Message: "That offer is gone."}
 		}
@@ -102,8 +122,8 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 	fee := feeOn(price*int64(rest), catalog.Rules.Market.ListingFeeShare)
 	escrow := price * int64(rest)
 	if c.Side == "buy" {
-		if ps.Player.Credits < traded+escrow+fee {
-			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("This needs %d cr, including a %d cr listing fee.", traded+escrow+fee, fee)}
+		if ps.Player.Credits < spent+escrow+fee {
+			return &CmdError{Code: "INSUFFICIENT_FUNDS", Message: fmt.Sprintf("This needs %d cr, including fees and delivery.", spent+escrow+fee)}
 		}
 	} else {
 		if ps.Player.Cargo[c.ResourceID]+ps.Warehouses[sysID][c.ResourceID] < qtySum(fills)+rest {
@@ -115,7 +135,7 @@ func (w *World) placeMarketOrderLocked(ctx context.Context, ps *PlayerSession, r
 	}
 
 	for _, f := range fills {
-		w.tradeLocked(ctx, ps, &w.orders[f.index], f.units, now)
+		w.acceptLocked(ctx, ps, f, now)
 	}
 	w.dropFinishedOrdersLocked(ctx, fills)
 	if rest == 0 {
@@ -147,81 +167,137 @@ func qtySum(fills []orderFill) int {
 	return n
 }
 
-// matchOrderLocked picks the orders a new one trades with. It refuses a new order that
-// would reach the player's own, once better offers are used up.
-func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int) ([]orderFill, *CmdError) {
-	var book []int
-	for i, o := range w.orders {
-		if o.SystemID != ps.CurrentSystemID || o.ResourceID != rid || o.Side == side || o.Remaining <= 0 ||
-			(side == "buy" && o.Price > price) || (side == "sell" && o.Price < price) {
-			continue
+// bookEntry is an offer with its price as seen from one system: with delivery added, or taken off for a seller.
+type bookEntry struct {
+	order *catalog.MarketOrder
+	npc   bool
+	each  float64 // delivery for one unit
+	price float64
+}
+
+// bookLocked lists what someone in a system can accept, best first. At the same price, pilots come
+// before colonies and then older orders before newer ones. Side is what the accepting pilot does.
+func (w *World) bookLocked(side string, rid catalog.ResourceID, sysID string) []bookEntry {
+	var book []bookEntry
+	add := func(o *catalog.MarketOrder, npc bool) {
+		if o.ResourceID != rid || o.Side == side || o.Remaining <= 0 {
+			return
 		}
-		book = append(book, i)
+		e := bookEntry{order: o, npc: npc}
+		if side == "buy" {
+			e.each = w.deliveryPerUnit(rid, o.SystemID, sysID)
+			e.price = float64(o.Price) + e.each
+		} else {
+			e.each = w.deliveryPerUnit(rid, sysID, o.SystemID)
+			e.price = float64(o.Price) - e.each
+		}
+		book = append(book, e)
 	}
-	slices.SortStableFunc(book, func(a, b int) int {
-		x, y := &w.orders[a], &w.orders[b]
-		best := cmp.Compare(x.Price, y.Price)
+	for i := range w.orders {
+		add(&w.orders[i], false)
+	}
+	for _, o := range w.colonyOffersLocked()[rid] {
+		add(o, true)
+	}
+	slices.SortStableFunc(book, func(x, y bookEntry) int {
+		best := cmp.Compare(x.price, y.price)
 		if side == "sell" {
 			best = -best
 		}
-		return cmp.Or(best, cmp.Compare(x.CreatedAtMs, y.CreatedAtMs))
+		if best == 0 && x.npc != y.npc {
+			if y.npc {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Or(best, cmp.Compare(x.order.CreatedAtMs, y.order.CreatedAtMs))
 	})
-	var fills []orderFill
-	for _, i := range book {
-		if qty == 0 {
-			break
-		}
-		if w.orders[i].OwnerID == ps.ID {
-			return nil, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first, or trade less."}
-		}
-		n := min(qty, w.orders[i].Remaining)
-		fills = append(fills, orderFill{i, n})
-		qty -= n
-	}
-	return fills, nil
+	return book
 }
 
-// tradeLocked trades units between ps and a waiting order. The seller pays the sale fee and
-// any tax set by the owner of the station ps is docked at. Goods go to the buyer's warehouse.
-func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.MarketOrder, units int, now int64) {
-	value := o.Price * int64(units)
-	owner := w.players[o.OwnerID]
-	buyer, seller := ps, owner
-	pays, gives := "player:"+ps.ID, orderEscrow
-	if o.Side == "buy" {
-		buyer, seller = owner, ps
-		pays, gives = orderEscrow, "player:"+ps.ID
-		w.takeForSaleLocked(ps, o.ResourceID, units)
-	} else {
-		ps.Player.Credits -= value
+// matchOrderLocked picks the orders a new one trades with. It refuses a new order that
+// would reach the player's own, once better offers are used up. An immediate trade passes those by.
+// It also says if colonies wanted more than their limit for this pilot allows.
+func (w *World) matchOrderLocked(ps *PlayerSession, side string, rid catalog.ResourceID, price int64, qty int, immediate bool) (fills []orderFill, limited bool, err *CmdError) {
+	allowance := ps.ExchangeAllowance
+	for _, e := range w.bookLocked(side, rid, ps.CurrentSystemID) {
+		if qty == 0 || side == "buy" && e.price > float64(price)+1e-9 || side == "sell" && e.price < float64(price)-1e-9 {
+			break
+		}
+		if e.order.OwnerID == ps.ID {
+			if immediate {
+				continue
+			}
+			return nil, false, &CmdError{Code: "FORBIDDEN", Message: "This would trade with your own order. Cancel that one first, or trade less."}
+		}
+		n := min(qty, e.order.Remaining)
+		if e.npc && side == "sell" {
+			if most := int(allowance / float64(e.order.Price)); most < n {
+				n, limited = most, true
+			}
+			allowance -= float64(e.order.Price * int64(n))
+		}
+		if n <= 0 {
+			continue
+		}
+		fills = append(fills, orderFill{e.order, e.npc, n, int64(math.Ceil(e.each*float64(n) - 1e-6))})
+		qty -= n
+	}
+	return fills, limited, nil
+}
+
+// acceptLocked trades units between ps and a waiting offer. The seller pays the sale fee. Whoever accepts
+// pays for delivery, and the tax set by the owner of the station they are docked at, which others can't see coming.
+func (w *World) acceptLocked(ctx context.Context, ps *PlayerSession, f orderFill, now int64) {
+	o, value, me, owner := f.order, f.value(), "player:"+ps.ID, w.players[f.order.OwnerID]
+	theirs := orderEscrow
+	if f.npc {
+		theirs = "npc:exchange"
 	}
 	fee, tax := feeOn(value, catalog.Rules.Market.SaleFeeShare), w.marketTaxLocked(ps, value)
-	entries := moveEntries(pays, "npc:market_fee", "credits", fee)
+	if f.npc && o.Side == "sell" {
+		fee = 0 // all of it leaves the game
+	}
+	var entries []store.LedgerEntry
 	var taxed *PlayerSession
 	if tax > 0 {
 		var account string
 		account, taxed = w.payOwnerLocked(w.dockedMarketStationLocked(ps).OwnerID, tax)
-		entries = append(entries, moveEntries(pays, account, "credits", tax)...)
+		entries = append(entries, moveEntries(me, account, "credits", tax)...)
 	}
-	sellerID, buyerID := o.OwnerID, ps.ID
-	if o.Side == "buy" {
-		sellerID, buyerID = ps.ID, o.OwnerID
+	if o.Side == "buy" { // ps sells
+		w.takeForSaleLocked(ps, o.ResourceID, f.units)
+		got := value - fee - tax - f.delivery
+		ps.Player.Credits += got
+		ps.StatsTracker.TotalCreditsEarned += max(0, got)
+		entries = append(entries, moveEntries(theirs, me, "credits", value-fee)...)
+		entries = append(entries, moveEntries(theirs, "npc:market_fee", "credits", fee)...)
+		to := "player:" + o.OwnerID
+		if f.npc {
+			to = theirs
+			w.paidByColonyLocked(ps, o, f.units)
+		}
+		entries = append(entries, moveEntries(me, to, string(o.ResourceID), int64(f.units))...)
+		w.tellSoldLocked(ps, o, f.units, got)
+		w.deliverOrderLocked(owner, o, o.SystemID, f.units)
+	} else {
+		ps.Player.Credits -= value + tax + f.delivery
+		to := "player:" + o.OwnerID
+		if f.npc {
+			to = theirs
+		}
+		entries = append(entries, moveEntries(me, to, "credits", value-fee)...)
+		entries = append(entries, moveEntries(me, "npc:market_fee", "credits", fee)...)
+		entries = append(entries, moveEntries(theirs, me, string(o.ResourceID), int64(f.units))...)
+		if owner != nil {
+			owner.Player.Credits += value - fee
+			owner.StatsTracker.TotalCreditsEarned += value - fee
+			w.tellSoldLocked(owner, o, f.units, value-fee)
+		}
+		w.deliverOrderLocked(ps, o, ps.CurrentSystemID, f.units)
 	}
-	entries = append(entries, moveEntries(pays, "player:"+sellerID, "credits", value-fee-tax)...)
-	entries = append(entries, moveEntries(gives, "player:"+buyerID, string(o.ResourceID), int64(units))...)
-	w.recordLedger(ctx, "order_trade", entries)
-	name := catalog.Resources[o.ResourceID].Name
-	if seller != nil {
-		seller.Player.Credits += value - fee - tax
-		seller.StatsTracker.TotalCreditsEarned += value - fee - tax
-		w.pushEvent(seller, "success", fmt.Sprintf("Sold %d %s at %d cr each (+%d cr after fees).", units, name, o.Price, value-fee-tax))
-	}
-	if buyer != nil {
-		buyer.addToWarehouse(o.SystemID, o.ResourceID, units)
-		w.pushEvent(buyer, "success", fmt.Sprintf("Bought %d %s at %d cr each. They are in your warehouse in %s.", units, name, o.Price, w.stars[o.SystemID].Name))
-	}
-	o.Remaining -= units
-	w.recordTradeLocked(ctx, o.SystemID, o.ResourceID, units, value, now)
+	w.finishTradeLocked(ctx, o, f.npc, f.units, entries, now)
+	w.recordLedger(ctx, "delivery", moveEntries(me, "npc:delivery", "credits", f.delivery))
 	for _, p := range []*PlayerSession{owner, taxed} {
 		if p != nil {
 			w.savePlayerLocked(ctx, p)
@@ -229,14 +305,40 @@ func (w *World) tradeLocked(ctx context.Context, ps *PlayerSession, o *catalog.M
 	}
 }
 
-// takeForSaleLocked takes goods from the warehouse here first, then the hold.
+func (w *World) tellSoldLocked(ps *PlayerSession, o *catalog.MarketOrder, units int, got int64) {
+	w.pushEvent(ps, "success", fmt.Sprintf("Sold %d %s at %d cr each (%s cr after fees).", units, catalog.Resources[o.ResourceID].Name, o.Price, signed(got)))
+}
+
+// deliverOrderLocked puts bought goods into the buyer's warehouse. NPCs have none.
+func (w *World) deliverOrderLocked(buyer *PlayerSession, o *catalog.MarketOrder, sysID string, units int) {
+	if buyer == nil {
+		return
+	}
+	buyer.addToWarehouse(sysID, o.ResourceID, units)
+	w.pushEvent(buyer, "success", fmt.Sprintf("Bought %d %s at %d cr each. They are in your warehouse in %s.", units, catalog.Resources[o.ResourceID].Name, o.Price, w.stars[sysID].Name))
+}
+
+// finishTradeLocked counts a trade off an offer and records it. Only trades between pilots make the price history.
+func (w *World) finishTradeLocked(ctx context.Context, o *catalog.MarketOrder, npc bool, units int, entries []store.LedgerEntry, now int64) {
+	o.Remaining -= units
+	w.offersChanged = true
+	if npc {
+		w.takeFromColonyLocked(ctx, o, units)
+		w.recordLedger(ctx, "npc_order", entries)
+		return
+	}
+	w.recordLedger(ctx, "order_trade", entries)
+	w.recordTradeLocked(ctx, o.ResourceID, units, o.Price*int64(units), now)
+}
+
+// takeForSaleLocked takes goods from the hold first, then the warehouse here.
 func (w *World) takeForSaleLocked(ps *PlayerSession, rid catalog.ResourceID, qty int) {
-	n := min(qty, ps.Warehouses[ps.CurrentSystemID][rid])
+	n := min(qty, ps.Player.Cargo[rid])
 	if n > 0 {
-		ps.takeFromWarehouse(ps.CurrentSystemID, rid, n)
+		removeCargo(ps, rid, n)
 	}
 	if qty > n {
-		removeCargo(ps, rid, qty-n)
+		ps.takeFromWarehouse(ps.CurrentSystemID, rid, qty-n)
 	}
 }
 
@@ -341,17 +443,20 @@ func (w *World) expireOrdersLocked(ctx context.Context, now int64) {
 
 func (w *World) dropFinishedOrdersLocked(ctx context.Context, touched []orderFill) {
 	for _, f := range touched {
+		if f.npc {
+			continue
+		}
 		status := "open"
-		if w.orders[f.index].Remaining <= 0 {
+		if f.order.Remaining <= 0 {
 			status = "closed"
 		}
-		w.saveOrderLocked(ctx, w.orders[f.index], status)
+		w.saveOrderLocked(ctx, *f.order, status)
 	}
 	w.orders = slices.DeleteFunc(w.orders, func(o catalog.MarketOrder) bool { return o.Remaining <= 0 })
 }
 
 func (w *World) saveOrderLocked(ctx context.Context, o catalog.MarketOrder, status string) {
-	delete(w.books, o.SystemID)
+	w.offersChanged = true
 	if w.store != nil {
 		w.saved("order", w.store.SaveMarketOrder(ctx, o, status))
 	}
@@ -386,12 +491,12 @@ func (w *World) upgradeOrdersLocked(ctx context.Context) {
 	w.orders = keep
 }
 
-// recordTradeLocked adds a trade to the day's total for the price history.
-func (w *World) recordTradeLocked(ctx context.Context, sysID string, rid catalog.ResourceID, units int, value, now int64) {
-	if w.history[sysID] == nil {
-		w.history[sysID] = map[catalog.ResourceID][]catalog.TradeDay{}
-	}
-	days, day := w.history[sysID][rid], now-now%dayMs
+// historyPlace stands in for a system: there is one exchange, but days were once kept for each system.
+const historyPlace = "galaxy"
+
+// recordTradeLocked adds a trade between pilots to the day's total for the price history.
+func (w *World) recordTradeLocked(ctx context.Context, rid catalog.ResourceID, units int, value, now int64) {
+	days, day := w.history[rid], now-now%dayMs
 	if len(days) == 0 || days[len(days)-1].DayMs != day {
 		days = append(days, catalog.TradeDay{DayMs: day})
 		days = days[max(0, len(days)-historyDays):]
@@ -399,20 +504,19 @@ func (w *World) recordTradeLocked(ctx context.Context, sysID string, rid catalog
 	d := &days[len(days)-1]
 	d.Units += int64(units)
 	d.Value += value
-	w.history[sysID][rid] = days
+	w.history[rid] = days
 	if w.store != nil {
-		w.saved("trade history", w.store.SaveTradeDay(ctx, store.TradeDayRow{SystemID: sysID, ResourceID: string(rid), TradeDay: *d}))
+		w.saved("trade history", w.store.SaveTradeDay(ctx, store.TradeDayRow{SystemID: historyPlace, ResourceID: string(rid), TradeDay: *d}))
 	}
 }
 
 func (w *World) loadHistory(ctx context.Context) error {
 	rows, err := w.store.LoadTradeDays(ctx, time.Now().UnixMilli()-historyDays*dayMs)
 	for _, r := range rows {
-		if w.history[r.SystemID] == nil {
-			w.history[r.SystemID] = map[catalog.ResourceID][]catalog.TradeDay{}
+		if r.SystemID == historyPlace {
+			rid := catalog.ResourceID(r.ResourceID)
+			w.history[rid] = append(w.history[rid], r.TradeDay)
 		}
-		rid := catalog.ResourceID(r.ResourceID)
-		w.history[r.SystemID][rid] = append(w.history[r.SystemID][rid], r.TradeDay)
 	}
 	return err
 }

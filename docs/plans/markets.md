@@ -4,6 +4,35 @@
 
 The point of all four: **where** something is should be worth money, and a quiet galaxy should still feel alive.
 
+# One exchange for the galaxy
+
+**Built on 1 January 2027.** Jack wants "a system like the grand exchange in runescape to power a player run economy": trading with the game pays poorly, and supplying other players pays best. What players see is in the [wiki](../wiki/trading.md), the data in the [protocol](../PROTOCOL.md#market-orders), the rules in `orders.go` and `colony_offers.go`.
+
+**Decided by Jack:**
+
+- One exchange everywhere, with a delivery fee by distance for whoever accepts an offer. Who flies there pays none.
+- The game itself pays **half** of before, for everyone, new pilots too, and the same in solo and multiplayer.
+- NPC colonies trade on it, so that it works without other players. On a live server they must add to the trade between players, not undermine it. Solo makes up for missing players with busier colonies.
+- Lone traders pay better, up to a limit.
+
+**Chosen by Claude:** all other numbers. They are in `market` of `rules.json`, `offers` of `npcs.json` and `trader` of `landmarks.json`.
+
+**How NPCs leave room for pilots:** colonies pay 40 to 50% for ore and ask 140 to 170%, so two pilots who meet anywhere between both gain. Pilots go first at the same price. What colonies trade falls from six times the normal amount with one active pilot to the normal amount with eight. What they pay counts towards the same allowance as sales to stations, so they add no new income on top.
+
+**Measured** with `simulate-economy`, 30 days, 2 runs each:
+
+| | Tier II drive | Meridian | Earned from colonies' offers |
+|---|---|---|---|
+| 10 pilots, before | 56–58 min | 12 h | – |
+| 10 pilots, half pay, no colonies | 152–156 min | 20–22 h | – |
+| 10 pilots, as built | 147–162 min | 20–22 h | 350 cr a day each, against 11,900 from stations |
+| 1 pilot, before | 46 min | 12 h | – |
+| 1 pilot, as built | 116 min | 14 h | 6,300–6,600 cr a day |
+
+The simulated pilots hardly trade with each other, so what real players add is not measured. Ten times as many offers for one pilot, instead of six, made nothing faster.
+
+**Insurance still pays 60%.** Jack chose on 1 January 2027 to keep it, knowing that at half prices, building ships to lose them pays up to about twice what stations pay for the ore, once a day for each kind of ship. `tests/ladder.test.ts` keeps it below twice. Above 39% it is always worth more than the ore.
+
 # Haul contracts between warehouses
 
 **Built** on 31 December 2026, with two changes that Jack decided: haulers leave **no collateral**, and others see their delivery record instead; and **NPC colonies offer jobs too**, so there are some from the first day and offline. The rules are in `server/internal/sim/hauls.go`, the numbers under `haul` in `rules.json`, and the [wiki](../wiki/hauling.md) describes them for players.
@@ -113,6 +142,8 @@ They can receive gifts, sell, buy and take contracts as anyone. Choosing a passw
 - Needs `createdAtMs` for each pilot. The server doesn't store it today. Pilots from before count as old.
 
 # Simulated traders
+
+**Replaced** by the offers of NPC colonies, under [one exchange for the galaxy](#one-exchange-for-the-galaxy). Kept for what it says about crates and modules, which colonies don't trade.
 
 ## What players do, and why
 

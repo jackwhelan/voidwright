@@ -227,9 +227,9 @@ Class 3 flies like today's ships. From class 4 the ship no longer turns to where
 |---|---|
 | Small: under 20 in radius, which is every drone except the Sentinel and the carrier | 35% |
 | Sentinels and Hive carriers | 100% |
-| Things that cannot move, such as strongholds | 200% |
+| Things that cannot move, which are the parts of [strongholds](late-game.md#hive-strongholds) | 200% (built) |
 
-Damage a second against a pylon of 12,000 hull and 40% armour, the size the late game plan uses for Hive strongholds, with railguns that ignore armour and hit hulls 30% harder:
+Damage a second against a pylon of 12,000 hull and 40% armour, the size first planned for Hive strongholds (they are smaller now), with railguns that ignore armour and hit hulls 30% harder:
 
 | Ship | On paper | On the pylon | Time for one pylon |
 |---|---|---|---|

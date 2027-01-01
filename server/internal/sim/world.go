@@ -73,6 +73,7 @@ type PlayerSession struct {
 	DeepNotes         map[string]deepNote // vein ID -> what they know of it
 	minedLast         string              // which asteroid Player.MiningRemainder is from
 	FoundNests        map[string]bool     // IDs of nests they know of
+	HiveClues         map[string]int      // by stronghold ID
 	Raids             raidState
 	savedParts        map[partKey]uint64         // hash of each row as last saved
 	touchedGround     map[string]bool            // planets whose record may have changed since
@@ -167,7 +168,10 @@ type World struct {
 	discoveries      map[string]catalog.SystemDiscovery
 	sharedStructures []catalog.SharedModularStructure
 	orders           []catalog.MarketOrder
-	history          map[string]map[catalog.ResourceID][]catalog.TradeDay // system ID -> recent days
+	history          map[catalog.ResourceID][]catalog.TradeDay // recent days
+	colonyOffers     colonyOffers
+	offersChanged    bool                 // since offerViews were made
+	offerViews       map[string]offerView // system ID -> the exchange as seen from there
 	minuteAccum      float64
 	contracts        []catalog.ContractItem
 	bpcs             map[string][]catalog.BlueprintCopy
@@ -176,7 +180,6 @@ type World struct {
 	frameNo          int64                       // counts BeginFrame
 	sysFeeds         map[string]*systemFeed      // systems someone is watching
 	shared           map[string][]byte           // what several players get in this frame, by system or station
-	books            map[string]*orderBook       // by system, as pilots there see it
 	fleetsSeen       map[string][]*PlayerSession // see fleetsSeenLocked
 	fleetsDue        float64
 	list             []byte                      // room to write a list
@@ -188,6 +191,7 @@ type World struct {
 	nextVisitID      int64
 	calls            []*distressCall
 	nests            []*hiveNest
+	strongholds      []*stronghold
 	raids            map[string]*PlayerSession // system ID -> whose holding drones raid there, or will soon
 	raidedStations   map[string]bool           // damaged ones, by ID
 	landmarks        *universe.Landmarks
@@ -222,7 +226,6 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		worldSeed:        worldSeed,
 		sysFeeds:         make(map[string]*systemFeed),
 		shared:           make(map[string][]byte),
-		books:            make(map[string]*orderBook),
 		tickHz:           tickHz,
 		stars:            uni.Stars,
 		starList:         uni.List,
@@ -240,7 +243,7 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		discoveries:      make(map[string]catalog.SystemDiscovery),
 		sharedStructures: make([]catalog.SharedModularStructure, 0),
 		orders:           make([]catalog.MarketOrder, 0),
-		history:          make(map[string]map[catalog.ResourceID][]catalog.TradeDay),
+		history:          make(map[catalog.ResourceID][]catalog.TradeDay),
 		contracts:        make([]catalog.ContractItem, 0),
 		bpcs:             make(map[string][]catalog.BlueprintCopy),
 		chat:             make([]catalog.ChatMessage, 0),
@@ -283,6 +286,9 @@ func NewWorld(worldSeed uint32, tickHz int, st store.Store) (*World, error) {
 		return nil, err
 	}
 	if err := w.loadNestsLocked(context.Background()); err != nil {
+		return nil, err
+	}
+	if err := w.loadStrongholdsLocked(context.Background()); err != nil {
 		return nil, err
 	}
 	return w, nil
@@ -443,7 +449,7 @@ func (w *World) loadFromStore(ctx context.Context) error {
 				ps.Monuments = saved.Monuments
 				ps.Expedition, ps.Crew = saved.Expedition, saved.Crew
 				ps.BoardDay, ps.BoardKills = saved.BoardDay, saved.BoardKills
-				ps.FoundNests, ps.DeepNotes = saved.FoundNests, saved.DeepNotes
+				ps.FoundNests, ps.DeepNotes, ps.HiveClues = saved.FoundNests, saved.DeepNotes, saved.HiveClues
 				w.loadRaidsLocked(ps, saved.Raids)
 				ps.Blocked, ps.MutedUntilMs = saved.Blocked, saved.MutedUntilMs
 				ps.BannedUntilMs, ps.BanReason, ps.MustRename = saved.BannedUntilMs, saved.BanReason, saved.MustRename
@@ -510,6 +516,9 @@ func (w *World) loadFromStore(ctx context.Context) error {
 		w.showRecordLocked(ps)
 	}
 	w.upgradeOrdersLocked(ctx)
+	if err := w.loadOffersTakenLocked(ctx); err != nil {
+		return err
+	}
 	return w.loadHistory(ctx)
 }
 
@@ -547,6 +556,7 @@ type persistedPlayerState struct {
 	BoardDay          int64                                 `json:"boardDay,omitempty"`
 	BoardKills        []int                                 `json:"boardKills,omitempty"`
 	FoundNests        map[string]bool                       `json:"foundNests,omitempty"`
+	HiveClues         map[string]int                        `json:"hiveClues,omitempty"`
 	Raids             raidState                             `json:"raids,omitzero"`
 	DeepNotes         map[string]deepNote                   `json:"deepNotes,omitempty"`
 	Blocked           []catalog.BlockedPilot                `json:"blocked,omitempty"`
@@ -797,6 +807,7 @@ func (w *World) marshalPlayerState(ps *PlayerSession) (state, transit string, er
 		BoardDay:          ps.BoardDay,
 		BoardKills:        ps.BoardKills,
 		FoundNests:        ps.FoundNests,
+		HiveClues:         ps.HiveClues,
 		Raids:             ps.Raids,
 		DeepNotes:         ps.DeepNotes,
 		Blocked:           ps.Blocked,
@@ -1267,6 +1278,7 @@ func (w *World) Step(dt float64) {
 		stepVisitors(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
+		w.stepStrongholdLocked(inst, sdt)
 		w.stepRaidFightLocked(inst, sdt)
 	}
 
@@ -1279,6 +1291,7 @@ func (w *World) Step(dt float64) {
 		w.expireCallsLocked(mdt)
 		w.placeCallsLocked(mdt)
 		w.stepNestsElsewhereLocked(mdt)
+		w.stepStrongholdsElsewhereLocked(mdt)
 		w.stepTownsLocked(2)
 	}
 
@@ -1303,7 +1316,8 @@ func (w *World) Step(dt float64) {
 
 	if w.minuteAccum += dt; w.minuteAccum >= 60 {
 		w.minuteAccum = 0
-		w.expireOrdersLocked(context.Background(), time.Now().UnixMilli())
+		w.expireOrdersLocked(context.Background(), w.now().UnixMilli())
+		w.coloniesAcceptLocked(context.Background())
 		w.expireHaulsLocked(context.Background())
 		w.returnRelicLocked(60, rand.Float64())
 		w.returnDronesLocked(60, rand.Float64)

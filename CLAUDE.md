@@ -8,4 +8,4 @@
 - Extend the scenario in `server/internal/sim/testdata/` with new rules. After changing a rule on purpose, record its results with `go test ./internal/sim -run TestRecordedResults -update` in `server/`, and check what differs.
 - `tests/messages.test.ts` replays real server messages through the client, and `tests/previews.test.ts` holds its previews of trips and jobs to what they really cost. Record both again in the same way, with `-run TestRecorded`, after changing messages, routes or workshops.
 - Commands and messages between client and server are described in `docs/PROTOCOL.md`.
-- Checks: `npm test` and `npm run build`, then `npm run test:browser` after changes to offline play or its save, then `go vet ./...` and `go test ./...` in `server/`.
+- Checks: `npm test` and `npm run build`, then `npm run test:browser` after changes to offline play or its save, touch, the start screen or the connection, then `go vet ./...` and `go test ./...` in `server/`.

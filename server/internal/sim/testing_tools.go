@@ -34,6 +34,8 @@ const (
 
 	ToolRaid = "raid" // sends drones to raid a holding, and brings them at once when used again
 
+	ToolStronghold = "stronghold" // shows where the nearest Hive stronghold is, then the next
+
 	toolCredits = 100_000_000
 	toolGoods   = 1000 // of each kind
 	toolSpares  = 8    // of each part
@@ -116,6 +118,8 @@ func (w *World) UseTestTool(playerID, tool string) *CmdError {
 		w.stepSitesLocked(ps, 30*24*3600)
 		ps.triedAwaySec = w.leaveSoloLocked(ps, ps.triedAwaySec, 30*24*3600)
 		said = "It is as if you had been away for 30 days. Look at your colonies in Empire."
+	case ToolStronghold:
+		said = w.strongholdForTestLocked(ps)
 	case ToolRaid:
 		var err *CmdError
 		if said, err = w.raidForTestLocked(ps); err != nil {
@@ -193,6 +197,11 @@ func (w *World) boardCruiserLocked(ps *PlayerSession, chassis catalog.HullID) *C
 	own.Crew, own.Crippled = catalog.Hulls[chassis].Crew, false
 	if err := w.boardShipLocked(ps, own.ID, false); err != nil {
 		return err
+	}
+	if own = p.Flown(); catalog.Hulls[chassis].Hangar > 0 && own.Carries == 0 { // they came in another cruiser
+		if i := slices.IndexFunc(p.Ships, func(s catalog.Ship) bool { return !catalog.Hulls[s.Chassis].Heavy && carrierOf(p, s.ID) == nil }); i >= 0 {
+			own.Carries = p.Ships[i].ID
+		}
 	}
 	w.restoreShipLocked(ps)
 	return nil

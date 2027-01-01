@@ -55,7 +55,7 @@ describe('trying parts', () => {
     expect(snap.player.ships[0].mounts).toEqual(['', '', '']);
     expect(missingParts(snap.player, state.trial!)).toEqual({ mining_t2: 1 });
     const html = renderFittingHtml(snap, state, true);
-    expect(html).toContain('Buy &amp; Fit All · 2,000 cr'.replace('&amp;', '&'));
+    expect(html).toContain('Buy and fit all · 2,000 cr');
     expect(pressFitting(snap, state, 'fit-all')).toEqual({ type: 'FIT_LAYOUT', shipId: 1, core: {}, mounts: ['mining_t2', 'mining_t2', ''], bays: ['', '', '', '', ''], buy: true });
     expect(state.trial).not.toBeNull(); // the server may refuse
     snap.player.ships[0] = { ...state.trial! };
@@ -116,7 +116,7 @@ describe('trying parts', () => {
     pressFitting(snap, state, 'try', 'mining_t3');
     const html = renderFittingHtml(snap, state, true);
     expect(html).toContain('Resonance Siphon III from your Vesper Mk.I');
-    expect(html).toContain('>Fit All<');
+    expect(html).toContain('>Fit all<');
   });
 });
 
@@ -193,6 +193,6 @@ describe('the fitting screen', () => {
   it('works with a server from before ships had slots, also on the first snapshot', () => {
     const { ships: _ships, shipId: _shipId, parts: _parts, ...player } = structuredClone(new MenuTransport(42077).getSnapshot().player);
     const snap = hydrateWireSnapshot({ ...new MenuTransport(42077).getSnapshot(), player });
-    expect(renderFittingHtml(snap, newFittingState(), true) + renderHangarHtml(snap)).toContain('You Fly This');
+    expect(renderFittingHtml(snap, newFittingState(), true) + renderHangarHtml(snap)).toContain('You fly this one');
   });
 });

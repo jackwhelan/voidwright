@@ -6,7 +6,7 @@
 The system's hazard is higher than your ship's rating. Leave, then fit a better shield or a [ward](ships.md#wards). See [Hazards](travel.md#hazards).
 
 **Why can't I jump there?**
-The system is uncharted (Ping closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
+The system is uncharted (press **Scan** closer to it), out of range, or too far for your fuel. For a charted system out of range, the map plans a [route](travel.md#the-map). A rover on the ground also stops you, and so does a [crew](crew.md#leaving-them-there) that is not at a camp.
 
 **I'm out of fuel. What now?**
 Mine Deuterium Ice and press **+18 Fuel**. Every zone has some, and [lone traders](travel.md#lone-traders) sell fuel. If your hold is full, press **Dump** beside something you can spare to make room.
@@ -21,12 +21,15 @@ You worked in one system for too long. See [Ambushes](combat.md#ambushes).
 The credits are yours at once. The goods are in your warehouse at Cradle Prime.
 
 **How do I get tier IV modules?**
-With Hive cores, from [Hive nests](combat.md#hive-nests). See [tier IV modules](ships.md#tier-iv-modules).
+With Hive cores, from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). See [tier IV modules](ships.md#tier-iv-modules).
 
 **How do I earn credits without mining or fighting?**
-[Haul goods](hauling.md) for colonies. Look on the **Contracts** tab of any station.
+[Haul goods](hauling.md) for colonies. Look under **Jobs** at any station.
 
-**Why won't the exchange buy any more?**
+**Why does the station pay so little?**
+It is there so that you can always sell. Pilots and colonies pay far more for [what they need](trading.md#buying-and-selling).
+
+**Why won't the station buy any more?**
 You have used your [allowance](trading.md#your-allowance). It normally refills by 6,000 cr an hour. In multiplayer the amount changes with how many credits players hold.
 
 **Can I build my own gear?**
@@ -57,10 +60,10 @@ A mine digs only the deposit under it, and only with enough workers. Open the co
 Bring [supplies](colonies.md#supplies), build Clinics and Parks, keep homes away from mines, and answer colony events. Event options that cost credits usually raise it.
 
 **Why are people leaving my colony?**
-It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or it has too few homes. The colony's card in **Empire → Outposts** shows what is missing. Turn on **Buy the rest** there to have it sent.
+It has been without one of its [supplies](colonies.md#supplies) for 12 hours, or it has too few homes. The colony's page in **Empire → Colonies and outposts** shows what is missing, and its button has it bought and sent.
 
 **Where do I find relics?**
-Ping in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
+Scan in the Frontier, and follow the systems it names. Vaults outside the Core also hold one.
 
 **Can other players attack me?**
 No. Only drones do, and outside the Core they also [raid your outposts, colonies and stations](raids.md).
@@ -81,7 +84,7 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 
 | Word | Meaning |
 |---|---|
-| **Allowance** | How much the exchange will still buy from you |
+| **Allowance** | How much stations, colonies and lone traders together will still pay you |
 | **Ambush risk** | How close drones are to finding you while you mine or salvage |
 | **Belt** | The asteroids in a system |
 | **Bounty** | A reward for destroying drones, from the game each day or from another player |
@@ -96,13 +99,14 @@ Buy the tier 2 mining laser, then a Kestrel. After that, carry Helion-3 from the
 | **Derelict** | An ancient wreck that may hold relics |
 | **Distress call** | A convoy under attack that you can save for a reward |
 | **DPS** | Damage a second |
-| **Exchange** | The game's own buyer and seller at a market |
+| **Exchange** | Where pilots, colonies and stations trade. It is the same one at every market |
 | **H0–H5** | Hazard level of a system, or hazard rating of a ship (up to H5 with a [ward](ships.md#wards)) |
 | **LY** | Light years |
 | **m³** | Cubic metres of cargo space |
 | **Outpost** | An unmanned mine on a planet |
-| **Ping** | A long-range scan that charts systems |
+| **Scan** | Charts the systems around you. Also called a ping |
 | **Raid** | An attack of drones on something you own, for its ore |
+| **Stronghold** | A [Hive fortress](strongholds.md) that raids come from |
 | **Relay** | A station tile for cheap, fast jumps of up to 150 LY |
 | **Relic** | A rare Precursor object |
 | **Richness** | How much ore a planet's outpost digs |

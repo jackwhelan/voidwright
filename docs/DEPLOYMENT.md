@@ -363,7 +363,7 @@ Keep what you reported somewhere safe, because the game deletes its own copy aft
 
 A ban is for the pilot, not the person: the game knows no email or real name, so someone banned can start again with a new pilot. Ban that one too, or close chat for a while if it goes on.
 
-**The word filter** refuses bad words and links in chat, and bad words in callsigns, station names and contract titles. Its list is in the server. Add your own words, or allow some, in `.env`, with commas between them, then restart. A word with stars around it, such as `*word*`, is also refused inside other words:
+**The word filter** refuses bad words and links in chat, and bad words in callsigns, station names and contract titles. It also refuses phone numbers, email addresses and invitations to other apps, because children play too. That part has no setting. Its list of words is in the server. Add your own words, or allow some, in `.env`, with commas between them, then restart. A word with stars around it, such as `*word*`, is also refused inside other words:
 ```bash
 BLOCKED_WORDS=
 ALLOWED_WORDS=

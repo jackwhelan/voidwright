@@ -24,7 +24,7 @@ Plans that are really one system, and one for publishing the game. Indented page
   - [NPC colonies and relays](npcs.md): customers and first roads run by the game, which also take over what deleted players leave behind.
 - [One set of rules](one-engine.md): solo runs the server's rules, so each is written once. Built.
 - [Combat](combat.md): fights with decisions in them, varied enemies and reasons to fight.
-- [Late game](late-game.md): drone raids, Hive strongholds, doctrines, and how long everything takes. Not built.
+- [Late game](late-game.md): drone raids and Hive strongholds, which are built, and doctrines and how long everything takes.
 - [Open galaxy](galaxy.md): a disc of about 19,000 systems whose edge you never see.
 - [Graphics](graphics.md): a much better-looking game, drawn on the player's device at almost no cost to the server.
 - [Getting ready for strangers](launch.md): backups, load tests, moderation, privacy and older phones. Not built.
@@ -93,7 +93,7 @@ Each phase is playable by itself and can be released separately. The rows are in
 | **8. Launch and app stores** ([plan](launch.md), [stores](app-stores.md#build-order)) | A server to rely on, load tests, moderation, privacy, older phones, then Google Play and Apple's App Store. Launch steps 1, 3 and 4 wait for no other phase and **can start now**. | Large |
 | *Strangers join* | | |
 | **7. Late game** ([plan](late-game.md#build-order)) | Updates to the live world: raids, Hive strongholds, the rest of the research tree, doctrines, salvage choices, relay passes, and [capital ships and the flagship](capital-ships.md#steps) (steps 9 and 10). | Large |
-| **9. A friendlier interface** ([list](#a-friendlier-interface)) | One pass over every screen of the game, to make it easier to use. When it comes is open. | Not sized |
+| **9. A friendlier interface** ([list](#a-friendlier-interface)) | One pass over every screen of the game, to make it easier to use. Built on 1 January 2027. | Done |
 
 Simulated traders, the last step of production, and prices that show their age can come after launch. So can public works, monuments and other [extras](ledger.md#optional-extras).
 
@@ -287,9 +287,23 @@ Expeditions are not acted out: a scripted pilot pays the supplies and gets the a
 
 ## A friendlier interface
 
-Jack, 31 December 2026: "we can maybe work on making the ui more user friendly in future, as part of a later phase to improve game wide ui". Nothing is designed yet. Add screens here as they come up:
+Built on 1 January 2027. Jack: "I want the game to have depth but not be too daunting to approach." Jack picked the big screens from pictures:
 
-- **Governors.** They work, but choosing one and holding a council could be easier to follow.
+| Screen | Picked |
+|---|---|
+| Guidance | A card with one next step. Behind **Why this?** are chapters with goals. |
+| Station | Four tabs under the thumb: Trade, Ship, Make and Jobs. |
+| Empire | Opens with what needs you, each with one button. |
+| Colonies and governors | The governor, or the people, say what they need, with one button to answer. |
+| Flying | The layout stayed. It became easier to read, and shows one main button for what is selected. |
+
+Rules for new screens:
+
+- **One line for each thing**, which opens when tapped. One main button for each screen, in sight without scrolling.
+- **Say how it stands, not what it is called**: "Food runs out in 9 hours" instead of a number without a meaning.
+- **What is not open yet** is one grey line that says how to open it. Rare facts are folded at the bottom.
+- **Text is 12 pixels or larger**, in sentence case, and things to tap are at least 44 pixels high.
+- **Shared pieces** are in `src/client-view/ui-kit.ts`, `open-row.ts` and `src/ui-kit.css`. Each area has its own stylesheet, and `src/game.css` loads them in order.
 
 ## Design notes for later phases
 

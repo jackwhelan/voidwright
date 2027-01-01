@@ -13,7 +13,7 @@ const move: ContractItem = {
 
 function game(taken: HaulJob[], over: { cargo?: Record<string, number>; at?: string; offers?: HaulJob[]; contracts?: ContractItem[] } = {}): SimStateSnapshot {
   const snap = newGameSnapshot(42077);
-  const mp = { playerId: 'me', callsign: 'Me', onlineCount: 1, serverTickHz: 20, peers: [], sharedStructures: over.contracts ? [{ systemId: 'core-1', accessMode: 'PUBLIC' } as never] : [], discoveries: {}, marketOrders: [], contracts: over.contracts ?? [], bpcs: [], chat: [] };
+  const mp = { playerId: 'me', callsign: 'Me', onlineCount: 1, serverTickHz: 20, peers: [], sharedStructures: over.contracts ? [{ systemId: 'core-1', accessMode: 'PUBLIC' } as never] : [], discoveries: {}, contracts: over.contracts ?? [], bpcs: [], chat: [] };
   return {
     ...snap, currentSystemId: over.at ?? 'core-0', player: { ...snap.player, cargo: over.cargo ?? {} }, cargoUsed: 0,
     hauls: { offers: over.offers ?? [], taken, record: { done: 2, missed: 1 }, proven: false, atOnce: 1 },
@@ -75,7 +75,7 @@ describe('haul jobs', () => {
     expect(html).toContain('Only for proven haulers');
     expect(html).toContain('&lt;b&gt;');
     expect(html).not.toContain('data-haul-accept');
-    expect(renderContractsTabHtml(game([], { contracts: [move] }))).toContain('Active Board (0)');
+    expect(renderContractsTabHtml(game([], { contracts: [move] }))).toContain('No pilot has posted one right now');
   });
 
   it('shows who took your goods, and offers to withdraw until they are loaded', () => {

@@ -1,6 +1,6 @@
 # Getting started
 
-This is one good route through your first hours. Nothing forces you to follow it.
+This is one good route through your first hours. Nothing forces you to follow it. In the game, the [Next step card](#the-next-step-and-your-chapters) leads you along it.
 
 In the [main menu](solo-and-app.md#the-main-menu), pick a callsign and press **Play now** to play online, or press **Play offline**.
 
@@ -8,7 +8,7 @@ In the [main menu](solo-and-app.md#the-main-menu), pick a callsign and press **P
 
 You begin in **Cradle Prime**, in the safe Core, next to a station called **Cradle Exchange**.
 
-1. Tap an asteroid, or pick one from **Contacts**.
+1. Tap an asteroid, or pick one from **Nearby**.
 2. Press **Mine**. Your ship flies over and starts by itself.
 3. Wait for the hold to fill. The starter ship holds 60 m³, which takes about a minute and a half.
 
@@ -17,13 +17,15 @@ You begin in **Cradle Prime**, in the safe Core, next to a station called **Crad
 ## 2. Sell it
 
 1. Tap Cradle Exchange and press **Dock**.
-2. Open the **Market** tab and press **Sell Hold**.
+2. The station opens on **Trade**. Press **Sell everything**. Beside it stands about what you will get.
 
-Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over. See [Trading](trading.md).
+Each unit you sell lowers the price a little, and it recovers over the next few minutes. Mixing ores earns more than selling one kind over and over.
+
+The station pays little. Pilots and colonies pay more for what they need: scroll down on **Trade** to see what they want. See [Trading](trading.md).
 
 ## 3. Refuel, then repeat
 
-The **Service** tab refuels and repairs you. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
+Open **Ship** and press the button under the picture, which repairs and refuels at once. Fuel costs 2 cr a unit, and you get as much as you can afford. A repair needs the full price. Every Core system is safe, so visit the others for more asteroids: open the **Map**, tap a system and press **Jump**.
 
 If you lose your ship in the Core, you are towed home for free with your cargo.
 
@@ -40,11 +42,11 @@ If you lose your ship in the Core, you are towed home for free with your cargo.
 
 The **Kestrel** hull (4,500 cr) is the other early purchase to consider. It holds 150 m³ and mines 50% faster, so it pays for itself quickly if you mainly mine. It also has a [slot](ships.md#slots) for a second mining laser and room for more fuel tanks.
 
-You can only jump to systems you have charted. Press **Ping** to chart everything in scanner range.
+You can only jump to systems you have charted. Press **Scan** to chart everything in scanner range.
 
 ## 5. Start some research
 
-Open **Empire → Tech**. The first tier costs 1,000 cr, 20 research data and 5 minutes each. Mining by hand gives you 1 Industrial Data for every 50 ore, so you will have some already.
+Open **Empire → Research**. The first tier costs 1,000 cr, 20 research data and 5 minutes each. Mining by hand gives you 1 Industrial Data for every 50 ore, so you will have some already.
 
 Good first picks are **Deposit Analysis** (+10% mining speed) and **Automated Extraction Rigs** (lets you build outposts). See [Research](research.md).
 
@@ -57,7 +59,7 @@ Before you go:
 - [ ] Drive II and shield II are fitted
 - [ ] The tank is full, and there is enough fuel for the way back
 - [ ] The hold is empty, since dying outside the Core leaves your cargo behind
-- [ ] You have insurance if losing the ship would hurt (**Service** tab)
+- [ ] You have insurance if losing the ship would hurt (**Ship**, then **Insurance**, at a station)
 
 Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much as Ferrite. Bring it back to Cradle, where it sells above its base price. That includes the closest, Boreal Relay. Caldera Vigil and Verge Relay have none. Drones patrol out here, so read [Combat](combat.md) first.
 
@@ -72,18 +74,27 @@ Asteroids in most Frontier systems hold **Helion-3**, worth nine times as much a
 
 All but the haul jobs keep working for **8 hours** after you leave. Research never stops.
 
-## Objectives
+## The next step, and your chapters
 
-The game tracks these for you. They give no reward, but they make a good checklist.
+A card at the top of the flight screen always says what to do next, and why. Its button does it for you: it mines the nearest asteroid, docks, or opens the right page. While you save up for something, the card shows how far you are.
 
-1. Mine Core ore and sell it at Cradle Exchange
-2. Upgrade your jump drive, scanner or shield (any tier 2 module or new hull counts)
-3. Ping to chart a system in an outer cluster
-4. Cross the Void Gulf into Frontier space
-5. Bring Frontier exotics or relics back to Cradle (ticks when you sell them)
-6. Finish a research project
-7. Deploy an outpost
-8. Build a station
-9. Build a jump relay
-10. Commission an AI ship
-11. Explore a planet and found a colony
+- **Some things come before goals:** a full hold, a tank too empty to get home, a system that wears your ship down, or a colony that is losing people.
+- **Why this?** opens all chapters. Tap a goal to read what it is for, and to start on it.
+- **✕** folds the card into a small flag. Tap the flag to bring it back. It stays folded until you do.
+- **Leave it out** skips a goal you don't care for. **Put it back** undoes that.
+
+The card hides in a fight, during a jump and while another screen is open. You can also open the chapters from **Goals** on the **Ship** tab and in **Empire**.
+
+| Chapter | Goals |
+|---|---|
+| 1. First credits | Mine ore, sell it, and buy the tier II mining laser |
+| 2. Ready for the Frontier | The tier II drive, shield, tank and scanner, and a system across the gulf on your map |
+| 3. Across the gulf | Jump there, sell rare ore or relics, and buy a Kestrel or any other ship |
+| 4. Work that runs itself | A research project, a haul job, an outpost and an AI ship |
+| 5. Your first colony | Explore a planet, found a colony, grow it to a Settlement and a Town, and choose a governor |
+| 6. Further out | A station, a jump relay, a crew on the ground, a tier III part and a ward |
+| 7. Great works | A City, a frigate, a grand project, a cruiser and a monument |
+
+Take them in any order. They give no reward. If you already own something better than what the first three chapters ask for, those goals count as done.
+
+The goals you leave out and the folded card are remembered on the device you play on.

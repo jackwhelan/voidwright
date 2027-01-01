@@ -55,8 +55,8 @@ func TestMultiplayerLedgerOrdersContractsAndRestart(t *testing.T) {
 	if err := w.Dispatch("p1", json.RawMessage(`{"type":"PLACE_MARKET_ORDER","side":"sell","resourceId":"ferrite","price":12,"quantity":10}`)); err != nil {
 		t.Fatalf("place order: %v", err)
 	}
-	snap2, _ := w.BuildSnapshot("p2")
-	if len(snap2.Multiplayer.MarketOrders) != 1 {
+	snap1, _ := w.BuildSnapshot("p1")
+	if len(snap1.Orders) != 1 {
 		t.Fatalf("expected 1 open order")
 	}
 	if err := w.Dispatch("p2", json.RawMessage(`{"type":"PLACE_MARKET_ORDER","side":"buy","resourceId":"ferrite","price":12,"quantity":10}`)); err != nil {

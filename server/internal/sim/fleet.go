@@ -798,7 +798,7 @@ func (w *World) stepActiveSystemFleetLocked(inst *SystemInstance, pilots []*Play
 				bestDist := math.MaxFloat64
 				for idx := range sys.Drones {
 					dr := &sys.Drones[idx]
-					if dr.Hull <= 0 {
+					if dr.Hull <= 0 || dr.Covered {
 						continue
 					}
 					dAnchor := math.Hypot(dr.X-anchorX, dr.Y-anchorY)

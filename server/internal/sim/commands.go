@@ -49,7 +49,9 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		snap.KnownStars, snap.Clusters = w.mapForLocked(ps)
 	}
 	mp.OnlineCount, mp.Discoveries, mp.Contracts = w.onlineLocked(), w.discoveriesNearLocked(sysID), w.contracts
-	mp.MarketHistory, mp.Chat = w.history[sysID], w.chatLocked(sysID)
+	mp.Chat = w.chatLocked(sysID)
+	snap.Offers = w.offersSeenLocked(ps).offers
+	snap.Orders, snap.TradeHistory = w.ownOrdersLocked(ps), w.history
 	mp.SharedStructures = make([]catalog.SharedModularStructure, 0, len(w.sharedStructures))
 	for _, st := range w.sharedStructures {
 		if st.OwnerID == playerID {
@@ -57,11 +59,6 @@ func (w *World) buildSnapshotLocked(playerID string, includeStatic bool) (*catal
 		} else if st.AccessMode == catalog.AccessPublic {
 			mp.SharedStructures = append(mp.SharedStructures, publicStructure(st))
 		}
-	}
-	book := w.bookLocked(sysID)
-	mp.MarketOrders = slices.Clone(book.best)
-	for _, o := range w.ordersFurtherLocked(ps, book) {
-		mp.MarketOrders = append(mp.MarketOrders, *o)
 	}
 	mp.Peers = make([]catalog.RemotePeerState, 0)
 	for _, other := range w.players {
@@ -217,7 +214,7 @@ func (w *World) ownSnapshotLocked(ps *PlayerSession) *catalog.SimStateSnapshot {
 		Warehouses:   ps.Warehouses, ExchangeAllowance: math.Floor(ps.ExchangeAllowance), NPCTradePaid: w.paidTodayLocked(ps), AllowanceMax: allowanceMax, AllowancePerHour: allowancePerHour,
 		FleetLimit: fleetLimit(ps), FleetUnpaid: ps.FleetUnpaid, OreReserves: w.fleetReservesLocked(ps),
 		PlanetInfo: w.planetInfoLocked(ps, inst), Expedition: w.expeditionViewLocked(ps), Crew: w.crewViewLocked(ps), Holdings: w.holdingCostsLocked(ps),
-		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
+		Distress: w.callsHeardLocked(ps), Nests: w.nestsKnownLocked(ps), Strongholds: w.strongholdsKnownLocked(ps), Raids: w.raidsViewLocked(ps), Board: w.boardLocked(ps), Hauls: w.haulViewLocked(ps),
 		Landmark: w.landmarkViewLocked(ps.CurrentSystemID), OpenRelays: w.repairedRelaysLocked(), Monuments: w.monumentsLocked(), Readings: w.readingsLocked(ps),
 		Multiplayer: &catalog.MultiplayerSnapshotExt{
 			PlayerID: playerID, Callsign: ps.Callsign, ServerTickHz: w.tickHz,
@@ -413,6 +410,10 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 			ps.Player.ManualThrust = catalog.ManualThrust{}
 			setHelm(&ps.Player, c.X, c.Y)
 		}
+	case "ATTACK_STRONGHOLD":
+		if err := w.attackStrongholdLocked(ps); err != nil {
+			return err
+		}
 	case "WAKE_NEST":
 		if err := w.wakeNestLocked(ps); err != nil {
 			return err
@@ -423,6 +424,17 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 	case "TRADER_FUEL", "TRADER_REPAIR":
 		if err := w.traderServiceLocked(ps, stats, head.Type == "TRADER_REPAIR"); err != nil {
+			return err
+		}
+	case "SELL_TO_TRADER":
+		var c struct {
+			ResourceID catalog.ResourceID `json:"resourceId"`
+			Units      float64            `json:"units"`
+		}
+		if json.Unmarshal(raw, &c) != nil || !isWholeInRange(c.Units, 1, maxOrderQuantity) {
+			return &CmdError{Code: "INVALID_INPUT", Message: "Units must be a whole number from 1 to 100,000."}
+		}
+		if err := w.traderBuysLocked(ps, c.ResourceID, int(c.Units)); err != nil {
 			return err
 		}
 	case "TRADER_SWAP":
@@ -560,7 +572,7 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		ps.Player.Credits -= cost
 		ps.Player.Hull = stats.MaxHull
 		w.recordLedger(context.Background(), "repair", moveEntries("player:"+ps.ID, "npc:exchange", "credits", cost))
-	case "BUY_MODULE", "EQUIP_MODULE", "FIT_PART", "FIT_LAYOUT", "BUY_HULL", "EQUIP_HULL", "BOARD_SHIP", "SAVE_BUILD", "DELETE_BUILD":
+	case "BUY_MODULE", "EQUIP_MODULE", "FIT_PART", "FIT_LAYOUT", "BUY_HULL", "EQUIP_HULL", "BOARD_SHIP", "STOW_SHIP", "SAVE_BUILD", "DELETE_BUILD":
 		if err := w.dispatchFittingLocked(ps, inst, head.Type, raw); err != nil {
 			return err
 		}
@@ -867,6 +879,7 @@ func (w *World) runScanLocked(ps *PlayerSession, stats catalog.ComputedShipStats
 	w.addDataLocked(ps, catalog.ResourceData, newly*catalog.Rules.Research.DataPerChart, "world:survey")
 	w.reportRelicSignalsLocked(ps, cur, rangeLY)
 	w.scanForNestsLocked(ps, cur, rangeLY)
+	w.scanForStrongholdsLocked(ps, cur, rangeLY)
 	w.deepPingLocked(ps, cur, rangeLY)
 }
 

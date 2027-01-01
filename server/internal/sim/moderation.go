@@ -609,7 +609,7 @@ func (w *World) replaceCallsignLocked(ctx context.Context, ps *PlayerSession, fr
 	for i := range w.orders {
 		if w.orders[i].OwnerID == id {
 			w.orders[i].OwnerCallsign = to
-			delete(w.books, w.orders[i].SystemID)
+			w.offersChanged = true
 		}
 	}
 	for i := range w.contracts {

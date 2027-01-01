@@ -870,7 +870,7 @@ func (c *wsClient) readLoop() {
 				var data interface{}
 				switch q.Topic {
 				case "market_orders":
-					data = snap.Multiplayer.MarketOrders
+					data = snap.Orders
 				case "contracts":
 					data = snap.Multiplayer.Contracts
 				case "discoveries":

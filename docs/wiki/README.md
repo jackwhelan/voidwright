@@ -17,12 +17,13 @@ You start with a small ship and 120 credits. From there you mine, trade, explore
 | Zones, jumping, fuel, scanning, hazards, black holes, nebulae, lone traders and dead relays | [Space and travel](travel.md) |
 | Ores, asteroids, relics and research data | [Mining and resources](mining.md) |
 | Refining ore, and building parts, modules and ships | [Making things](crafting.md) |
-| Prices, warehouses and player orders | [Trading](trading.md) |
+| The exchange, prices and warehouses | [Trading](trading.md) |
 | Paid jobs to carry goods, for colonies and other pilots | [Hauling](hauling.md) |
 | Hulls, modules, tuning and insurance | [Ships and fitting](ships.md) |
 | The Rampart and the Caravan | [Cruisers](cruisers.md) |
 | Drones, ambushes, distress calls, bounties, Hive nests, wrecks and losing your ship | [Combat](combat.md) |
 | Drone raids on what you own, defences against them and repairs | [Drone raids](raids.md) |
+| The fortresses the raids come from, and how to destroy them | [Hive strongholds](strongholds.md) |
 | Scanning planets, driving rovers and opening vaults | [Exploring planets](planets.md) |
 | Hiring a crew, packing, camps, caves and Precursor halls | [Expeditions with a crew](crew.md) |
 | Outposts, colonies, morale, grand projects, monuments and the colonies that are already there | [Outposts and colonies](colonies.md) |

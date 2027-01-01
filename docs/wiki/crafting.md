@@ -1,12 +1,12 @@
 # Making things
 
-You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules and the bigger ships, from the Aegis up, are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** tab at a station.
+You can turn ore into parts, and parts into modules and ships. Tier II modules and the Kestrel cost less this way than in the shop. **Tier III modules and the bigger ships, from the Aegis up, are not sold anywhere**, so you make them or buy them from another pilot. It takes ore, time and [research](research.md). Open the **Workshop** at a station.
 
 ## Your first job
 
-1. Research **Basic Refining** in **Empire → Tech**.
+1. Research **Basic Refining** in **Empire → Research**.
 2. Bring 4 Ferrite Ore to Cradle Exchange, in your hold or your warehouse there.
-3. Open **Workshop**, choose **Ferrite Plate** and press **Make 1**.
+3. Open **Make**, tap **Ferrite Plate** and press **Make 1**.
 4. The finished plate waits in your warehouse in that system.
 
 ## How jobs work
@@ -32,7 +32,7 @@ You can turn ore into parts, and parts into modules and ships. Tier II modules a
 
 You can use any public station. If its owner has set a market tax, you also pay them that share of the item's value.
 
-If a station has no market, finished goods are listed in its Workshop tab. Press **Load** and choose how many to take.
+If a station has no market, finished goods are listed in its Workshop. Tap one and choose how many to take.
 
 ## Refined goods
 
@@ -62,7 +62,7 @@ The times on this page are for a station with the right tile. Double them at Cra
 
 ## Supplies for colonies
 
-All are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need the first two, and Maintenance Parts keep a colony [in good condition](colonies.md#condition-and-maintenance). The exchange doesn't buy them. Other pilots may, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for Life Support and Consumer Goods.
+All are made at an Assembly Plant, after Component Assembly. The people in your [colonies](colonies.md#supplies) need the first two, and Maintenance Parts keep a colony [in good condition](colonies.md#condition-and-maintenance). Stations don't buy them. On the [exchange](trading.md), other pilots and colonies do, and [colonies run by the game](colonies.md#colonies-that-are-already-there) pay up to 2,500 cr a day for Life Support and Consumer Goods.
 
 | Supply | Needs | Worth | Size | Time |
 |---|---|---|---|---|
@@ -173,11 +173,11 @@ For [cruisers](cruisers.md), which are built in a Dry Dock and not here. Each ta
 
 A finished module or ship comes in a **crate**. A module's crate takes 8 m³, the Kestrel's 60 m³, the Aegis's 90 m³, the Meridian's 120 m³, the Freighter's 130 m³, a frigate's 160 m³ and a heavy part's 40 m³.
 
-- Press **Unpack** in the Workshop tab of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them in the **Fitting** tab. Board a ship in the **Shipyard** tab.
+- Press **Unpack** in the Workshop of a station with a market to own what is inside. A module you did not own yet is fitted at once. It replaces the first module of its type on your ship, which becomes a [spare](ships.md#slots). If you own one already, or your ship has no slot for it, the new one is the spare. Cargo holds, armour, shield boosters, thrusters and wards always become spares: fit them under **Your ship**. Board a ship in the **Shipyard**.
 - You can own several of the same module, and up to 12 ships.
-- On a server you can sell crates to other pilots with [player orders](trading.md#player-orders-multiplayer).
+- You can sell crates to other pilots on the [exchange](trading.md#name-your-price).
 
-The exchange does not buy anything you make, so make things for yourself or for other pilots.
+Stations do not buy anything you make. [Colonies](trading.md#what-colonies-trade) want some parts, and other pilots may want anything.
 
 ## Where to find the ore
 
@@ -199,4 +199,4 @@ The rest of tier III also needs three rare ores from past the Frontier. A Meridi
 | Thorium | Verge Hollow, Solace Anchor and Draco Crown, in Ashen Drift |
 | Iridium | Cinder Anchor, in Cygnus Hollow 4. With the tier III shield as well, more systems are safe to try |
 
-**Ping** for new systems and check their ore on the map. A vein takes about a day to grow back, so visit more than one.
+**Scan** for new systems and check their ore on the map. A vein takes about a day to grow back, so visit more than one.

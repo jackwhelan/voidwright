@@ -495,12 +495,13 @@ type DroneEntity struct {
 	HitDelay        float64            `json:"-"` // shields do not recharge until it runs out
 	AlertLeft       float64            `json:"-"` // hunts AlertedBy from further away until it runs out
 	AlertedBy       string             `json:"-"`
-	Hunting         bool               `json:"-"` // has a player to hunt
-	HitBy           map[string]float64 `json:"-"` // damage done by each pilot
-	Visitor         bool               `json:"-"` // came for an encounter, and leaves instead of returning
-	LeaveIn         float64            `json:"-"` // for visitors with nobody to hunt
-	CallID          string             `json:"-"` // belongs to this distress call or nest, and stays until it ends
-	Launched        bool               `json:"-"` // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
+	Hunting         bool               `json:"-"`                 // has a player to hunt
+	HitBy           map[string]float64 `json:"-"`                 // damage done by each pilot
+	Visitor         bool               `json:"-"`                 // came for an encounter, and leaves instead of returning
+	LeaveIn         float64            `json:"-"`                 // for visitors with nobody to hunt
+	CallID          string             `json:"-"`                 // belongs to this distress call or nest, and stays until it ends
+	Covered         bool               `json:"covered,omitempty"` // nothing harms it, as other parts of its stronghold still stand
+	Launched        bool               `json:"-"`                 // by a Hive carrier, or shot by an NPC colony alone; there is nothing to salvage
 }
 
 // DroneBeam is a heavy attack along a fixed line. It strikes when SecLeft reaches zero and
@@ -929,11 +930,12 @@ type HoldingDefence struct {
 }
 
 type RaidsView struct {
-	Raids    []Raid                    `json:"raids"`   // on the player's holdings, and those they are called to
-	NextMin  int                       `json:"nextMin"` // minutes of play until the next warning, about. 0 if none will come
-	AwayMin  int                       `json:"awayMin"` // the same if the player stays away
-	Holdings map[string]HoldingDefence `json:"holdings"`
-	Reports  []RaidReport              `json:"reports"` // newest first
+	Raids      []Raid                    `json:"raids"`   // on the player's holdings, and those they are called to
+	NextMin    int                       `json:"nextMin"` // minutes of play until the next warning, about. 0 if none will come
+	AwayMin    int                       `json:"awayMin"` // the same if the player stays away
+	Holdings   map[string]HoldingDefence `json:"holdings"`
+	Reports    []RaidReport              `json:"reports"`    // newest first
+	PeaceHours int                       `json:"peaceHours"` // without raids, from helping to beat a stronghold. 0 if there is no such time
 }
 
 // NestState is what a Hive nest is doing.
@@ -967,6 +969,38 @@ type HiveNest struct {
 	Helpers    int       `json:"helpers"` // pilots who have earned a share
 	DamageDone float64   `json:"damageDone"`
 	DamageNeed float64   `json:"damageNeed"`
+}
+
+// StrongholdState is what a Hive stronghold is doing.
+type StrongholdState string
+
+const (
+	StrongholdQuiet     StrongholdState = "quiet"
+	StrongholdWaking    StrongholdState = "waking" // pilots gather
+	StrongholdFight     StrongholdState = "fight"
+	StrongholdReturning StrongholdState = "returning" // beaten, and not back yet; players never see it
+)
+
+// Stronghold is a Hive stronghold as one player sees it. Until they have found it there is only a circle on the map.
+type Stronghold struct {
+	ID         string          `json:"id"`
+	Name       string          `json:"name"`
+	Level      int             `json:"level"` // from 1, the nearest and weakest
+	MapX       float64         `json:"mapX"`  // of its system, or of a circle it is somewhere in
+	MapY       float64         `json:"mapY"`
+	RadiusLY   float64         `json:"radiusLY"`           // 0 once found
+	Clues      int             `json:"clues"`              // the player has, of those it takes
+	SystemID   string          `json:"systemId,omitempty"` // this and the rest only once found
+	X          float64         `json:"x"`
+	Y          float64         `json:"y"`
+	State      StrongholdState `json:"state"`
+	SecLeft    float64         `json:"secLeft"` // until the fight, or until a quiet one can be attacked
+	Phase      int             `json:"phase"`   // 1 pylons, 2 hangars, 3 the heart
+	Left       int             `json:"left"`    // parts left to destroy in this phase
+	Hull       float64         `json:"hull"`    // of all parts together, a share from 0 to 1
+	Helpers    int             `json:"helpers"` // pilots who have earned a share
+	DamageDone float64         `json:"damageDone"`
+	DamageNeed float64         `json:"damageNeed"`
 }
 
 // BountyProgress is a job on the game's board as one player sees it.
@@ -1282,7 +1316,25 @@ type MarketOrder struct {
 	Uncollected int `json:"-"`
 }
 
-// TradeDay totals the trades between players in one resource in one system on one UTC day.
+// ExchangeOffer is an offer as it looks from one system.
+type ExchangeOffer struct {
+	ID         string  `json:"id"`
+	SystemID   string  `json:"systemId"`
+	SystemName string  `json:"systemName"`
+	OwnerID    string  `json:"ownerId"`
+	Owner      string  `json:"owner"`
+	Price      int64   `json:"price"`
+	Units      int     `json:"units"`
+	Delivery   float64 `json:"delivery"` // credits for each unit, to or from this system
+}
+
+// OfferBook is the best offers for one good, after delivery. Buy is what others want to buy.
+type OfferBook struct {
+	Buy  []ExchangeOffer `json:"buy,omitempty"`
+	Sell []ExchangeOffer `json:"sell,omitempty"`
+}
+
+// TradeDay totals the trades between players in one resource on one UTC day.
 type TradeDay struct {
 	DayMs int64 `json:"dayMs"`
 	Units int64 `json:"units"`
@@ -1381,10 +1433,8 @@ type MultiplayerSnapshotExt struct {
 	Peers             []RemotePeerState          `json:"peers"`
 	SharedStructures  []SharedModularStructure   `json:"sharedStructures"`
 	Discoveries       map[string]SystemDiscovery `json:"discoveries"`
-	MarketOrders      []MarketOrder              `json:"marketOrders"`
 	Contracts         []ContractItem             `json:"contracts"`
 	BPCs              []BlueprintCopy            `json:"bpcs"`
-	MarketHistory     map[ResourceID][]TradeDay  `json:"marketHistory"` // this system
 	Chat              []ChatMessage              `json:"chat"`
 	Blocked           []BlockedPilot             `json:"blocked"`    // the client leaves out what they say
 	Guest             bool                       `json:"guest"`      // who can write and name nothing
@@ -1439,18 +1489,23 @@ type SimStateSnapshot struct {
 	FleetUnpaid          bool                                 `json:"fleetUnpaid"`
 	OreReserves          map[string]map[ResourceID]OreReserve `json:"oreReserves"` // where the player's AI miners work
 	// Planets in the current system, and the player's rover, as the player knows them.
-	PlanetInfo  map[string]PlanetInfo   `json:"planetInfo"`
-	Expedition  *ExpeditionView         `json:"expedition"`
-	Crew        *CrewView               `json:"crew"`
-	Holdings    HoldingCosts            `json:"holdings"`
-	Distress    []DistressCall          `json:"distress"` // calls the player can hear
-	Nests       []HiveNest              `json:"nests"`
-	Raids       RaidsView               `json:"raids"`
-	Board       BountyBoard             `json:"board"`
-	Hauls       HaulView                `json:"hauls"`
-	Landmark    *LandmarkView           `json:"landmark"`       // of the current system
-	Readings    []DeepReading           `json:"readings"`       // very rare veins they know of
-	OpenRelays  []string                `json:"repairedRelays"` // system IDs of repaired Precursor relays
-	Monuments   []MonumentView          `json:"monuments"`      // of every pilot
-	Multiplayer *MultiplayerSnapshotExt `json:"multiplayer,omitempty"`
+	PlanetInfo  map[string]PlanetInfo `json:"planetInfo"`
+	Expedition  *ExpeditionView       `json:"expedition"`
+	Crew        *CrewView             `json:"crew"`
+	Holdings    HoldingCosts          `json:"holdings"`
+	Distress    []DistressCall        `json:"distress"` // calls the player can hear
+	Nests       []HiveNest            `json:"nests"`
+	Strongholds []Stronghold          `json:"strongholds"`
+	Raids       RaidsView             `json:"raids"`
+	Board       BountyBoard           `json:"board"`
+	// The exchange: the best offers, while docked at a market, the pilot's own orders, and a week of trades.
+	Offers       map[ResourceID]OfferBook  `json:"offers"`
+	Orders       []MarketOrder             `json:"orders"`
+	TradeHistory map[ResourceID][]TradeDay `json:"tradeHistory"`
+	Hauls        HaulView                  `json:"hauls"`
+	Landmark     *LandmarkView             `json:"landmark"`       // of the current system
+	Readings     []DeepReading             `json:"readings"`       // very rare veins they know of
+	OpenRelays   []string                  `json:"repairedRelays"` // system IDs of repaired Precursor relays
+	Monuments    []MonumentView            `json:"monuments"`      // of every pilot
+	Multiplayer  *MultiplayerSnapshotExt   `json:"multiplayer,omitempty"`
 }

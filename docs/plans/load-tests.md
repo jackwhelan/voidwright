@@ -47,7 +47,7 @@ What had made it slow, and what changed:
 1. **Relay links were sent as every pair of relays that reach each other**, 800 KB for each player with 500 relays, and compared four times a second. The server now sends each relay and its reach, and the client pairs them up.
 2. **Every AI ship was looked at once for each system with a player in it.** It is now one look for all of them.
 3. **Everyone was saved in the same step** every three seconds, a hitch of 0.1 to 0.15 s. Pilots now take turns, at most eight in a step.
-4. **A market's whole order list went to everyone in its system** whenever one order changed. Pilots now see the 20 best offers of each good, and all of their own.
+4. **A market's whole order list went to everyone in its system** whenever one order changed. The exchange that replaced it sends the 5 best offers of each good, and a pilot's own orders, and takes under 3% of the server's time.
 5. **After a jump, all of a player's own data came again.** The client kept it all along, so only changes come.
 6. **Each shot of a mining laser was two ledger rows.** What a pilot mines is now added up for a minute.
 

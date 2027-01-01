@@ -20,6 +20,7 @@ type DroneDef struct {
 	Name         string    `json:"name"`
 	Label        string    `json:"label"`
 	Tip          string    `json:"tip"`
+	Fixed        bool      `json:"fixed"` // part of a stronghold, which cannot move
 	Hull         float64   `json:"hull"`
 	Shield       float64   `json:"shield"`
 	ShieldRegen  float64   `json:"shieldRegen"`
@@ -108,8 +109,8 @@ func validateDrones() error {
 		return fmt.Errorf("drones need a wreck merge range and a cover distance")
 	}
 	for id, d := range DroneTypes {
-		if d.Name == "" || d.Label == "" || d.Tip == "" || d.Hull <= 0 || d.Radius <= 0 || d.Speed <= 0 || d.AggroRange <= 0 ||
-			d.Standoff <= 0 || d.WeaponRange <= 0 || d.Data <= 0 || len(d.Loot) == 0 {
+		if d.Name == "" || d.Label == "" || d.Tip == "" || d.Hull <= 0 || d.Radius <= 0 || (d.Speed > 0) == d.Fixed || d.AggroRange <= 0 ||
+			d.Standoff <= 0 || d.WeaponRange <= 0 || !d.Fixed && (d.Data <= 0 || len(d.Loot) == 0) {
 			return fmt.Errorf("drone %q is incomplete", id)
 		}
 		if d.Armour < 0 || d.Armour >= 1 || (d.DPS > 0) != (d.FireInterval > 0) || (d.DPS > 0) != (d.ShotSpeed > 0) || (d.DPS <= 0 && d.Beam == nil) {

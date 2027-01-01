@@ -1,4 +1,5 @@
 import { escapeHtml } from './empire-ui';
+import { rowHtml } from './ui-kit';
 import { accountRequest, exportAddress, type SavedSession } from './transport';
 
 /** What the account card in settings is doing. */
@@ -21,7 +22,7 @@ export function renderRecoveryCodeHtml(code: string, callsign: string, message: 
       ${message ? `<p class="vw-muted-note" role="status">${escapeHtml(message)}</p>` : ''}
       <div class="vw-btn-row" style="margin-top:8px;">
         <button id="btn-code-copy" type="button" class="vw-btn vw-btn-ghost">Copy</button>
-        <button id="btn-code-saved" type="button" class="vw-btn vw-btn-accent">I saved it</button>
+        <button id="btn-code-saved" type="button" class="vw-btn vw-btn-primary">I saved it</button>
       </div>
     </div>`;
 }
@@ -43,23 +44,17 @@ export function renderAccountHtml(st: AccountUiState, session: SavedSession): st
       </div>
       ${message}
       <div class="vw-btn-row" style="margin-top:8px;">
-        <button id="btn-account-send" type="submit" class="vw-btn vw-btn-xs vw-btn-accent">${password ? 'Change password' : 'Make a new code'}</button>
-        <button id="btn-account-cancel" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Cancel</button>
+        <button id="btn-account-send" type="submit" class="vw-btn vw-btn-primary">${password ? 'Change password' : 'Make a new code'}</button>
+        <button id="btn-account-cancel" type="button" class="vw-btn vw-btn-ghost">Cancel</button>
       </div>
     </form>`;
   }
+  const row = (id: string, icon: string, title: string, sub: string) => rowHtml({ icon, title, sub, attrs: `id="${id}"` });
   return `
-    <div class="vw-card" data-testid="account">
-      <div class="vw-card-title">Your account</div>
-      <div class="vw-btn-row">
-        ${
-          session.guest
-            ? ''
-            : `<button id="btn-account-password" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Change password</button>
-        <button id="btn-account-code" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">New recovery code</button>`
-        }
-        <button id="btn-account-export" type="button" class="vw-btn vw-btn-xs vw-btn-ghost">Download my data</button>
-      </div>
+    <div class="vw-rows" data-testid="account">
+      <h3 class="vw-sub-head">Your account</h3>
+      ${session.guest ? '' : row('btn-account-password', 'ui_lock', 'Change password', 'Signs out your other devices') + row('btn-account-code', 'ui_shield', 'New recovery code', 'For when you forget your password')}
+      ${row('btn-account-export', 'ui_down', 'Download my data', 'Everything this server keeps about you')}
       ${message}
     </div>`;
 }

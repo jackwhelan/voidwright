@@ -127,7 +127,8 @@ func (w *World) EncodeFrame(f *Feed) []byte {
 		out = w.enc.appendFields(out, start, f.sent, "player.", &snap.Player)
 		out = w.enc.appendFields(out, start, f.sent, "multiplayer.", snap.Multiplayer)
 		if full || f.trades != ps.trades || (w.frameNo+int64(hashShipID(ps.ID)))%bookEvery == 0 {
-			out = appendChanged(out, start, f.sent, "multiplayer.marketOrders", w.encodeOrdersLocked(ps))
+			out = appendChanged(out, start, f.sent, "orders", encode(w.ownOrdersLocked(ps)))
+			out = w.appendOffersLocked(out, start, f.sent, ps)
 			f.trades = ps.trades
 		}
 		if full || f.commands != ps.commands || (w.frameNo+int64(hashShipID(ps.ID)))%bookEvery == 0 {
@@ -257,17 +258,6 @@ func (e *encoder) appendItem(item []byte, sent map[string][]byte, id string, v a
 	return append(appendField(item, 1, "id", encode(id)), '}')
 }
 
-// encodeOrdersLocked writes the orders a pilot sees: the best of those here, and all of their own.
-func (w *World) encodeOrdersLocked(ps *PlayerSession) []byte {
-	book := w.bookLocked(ps.CurrentSystemID)
-	out := append(append(w.list[:0], '['), book.raw...)
-	for _, o := range w.ordersFurtherLocked(ps, book) {
-		out = append(nextItem(out), w.enc.encode(o)...)
-	}
-	w.list = append(out, ']')
-	return w.list
-}
-
 // encodeStructuresLocked writes the stations a pilot can use. What others see of a station is
 // encoded once a frame.
 func (w *World) encodeStructuresLocked(ps *PlayerSession) []byte {
@@ -301,9 +291,9 @@ func nextItem(list []byte) []byte {
 // notOwn are fields that never belong to one player, or that EncodeFrame adds in another way.
 var notOwn = map[string]bool{
 	"simTime": true, "activeSystem": true, "activeMarketPrices": true, "player": true, "multiplayer": true,
-	"outposts": true, "multiplayer.sharedStructures": true, "multiplayer.marketOrders": true,
+	"outposts": true, "multiplayer.sharedStructures": true, "offers": true, "orders": true, "tradeHistory": true,
 	"multiplayer.onlineCount": true, "multiplayer.peers": true, "multiplayer.discoveries": true,
-	"multiplayer.contracts": true, "multiplayer.marketHistory": true, "multiplayer.chat": true,
+	"multiplayer.contracts": true, "multiplayer.chat": true,
 }
 
 func (w *World) systemFrameLocked(sysID string) *systemFeed {
@@ -337,7 +327,7 @@ func (w *World) systemFrameLocked(sysID string) *systemFeed {
 		add("multiplayer.onlineCount", w.onlineLocked())
 		add("multiplayer.discoveries", w.discoveriesNearLocked(sysID))
 		add("multiplayer.contracts", w.contracts)
-		add("multiplayer.marketHistory", w.history[sysID])
+		add("tradeHistory", w.history)
 		add("multiplayer.chat", w.chatLocked(sysID))
 	}
 	out = append(out, `},"peers":{`...)

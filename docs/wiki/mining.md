@@ -23,7 +23,7 @@
 | **Industrial Data** | 40 cr | 0.1 m³ | Not mined |
 | **Combat Data** | 40 cr | 0.1 m³ | Not mined |
 | **Precursor Data** | 120 cr | 0.1 m³ | Not mined |
-| **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests). |
+| **Hive Core** | 1,500 cr | 1 m³ | Not mined. Only from [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md). |
 
 Bulky goods fill your hold faster. Per cubic metre, and apart from [very rare ore](#very-rare-ore), Thorium is the best ore to carry, then Iridium and Aetherite.
 
@@ -82,13 +82,13 @@ They keep growing while nobody is there. On a server everyone shares the same as
 
 **Voidglass**, **Chronite** and **Neutronium** are what [wards](ships.md#wards) are made of, and wards let you live in the outer galaxy. No list says where they are. You find them by following clues.
 
-1. **Ping** in the Deep Void or beyond. If a vein lies within half your ping range, you get "unusual readings", with a direction and a circle on your map. The vein is somewhere in that circle.
-2. **Ping again from nearer.** The circle shrinks. Pinging twice from the same place tells you nothing new.
+1. **Scan** in the Deep Void or beyond. If a vein lies within half your scan range, you get "unusual readings", with a direction and a circle on your map. The vein is somewhere in that circle.
+2. **Scan again from nearer.** The circle shrinks. Scanning twice from the same place tells you nothing new.
 3. **Fly there.** When you arrive in the right system you see what it is and how much there is. From then on your map marks the system, with what was left when you last looked.
 
-The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole ping range, and name the system. What the ore is stays a surprise.
+The research project [Anomaly Mapping](research.md#exploration) makes this much quicker: readings come from your whole scan range, and name the system. What the ore is stays a surprise.
 
-The list beside the map (**Contacts** on a phone) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
+The list beside the map (**Nearby** on a phone with the map open) shows the nearest veins you know of under **Very rare ore**. Tap one to see it on the map.
 
 | Ore | Near Deep Void to 350 LY | Outer arms | Far reaches | Units in a vein | An empty vein is full again after |
 |---|---|---|---|---|---|
@@ -100,21 +100,21 @@ The list beside the map (**Contacts** on a phone) shows the nearest veins you kn
 - **Getting it out is slow and dangerous.** Your laser works at a tenth of its speed, and the risk of an [ambush](combat.md#ambushes) rises five times as fast. Expect drones before you are done.
 - **Only pilots can mine it**, by hand. AI miners, outposts and colonies cannot.
 - **Everyone on a server shares the same veins.** Whoever comes first gets it. Readings only show veins that have something left.
-- The exchange buys it at half its price, within your usual limit. Other pilots may pay more.
+- Stations buy it at a quarter of its price, within your usual limit. Other pilots may pay much more.
 
 ## Relics
 
-Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard them, from [vaults](planets.md#vaults), and from the [Precursor halls](crew.md#precursor-halls) and ruins that a crew explores. They are rare on purpose.
+Relics come from ancient wrecks (**derelicts**), from the Sentinels that guard them, from [vaults](planets.md#vaults), and from the [Precursor halls](crew.md#precursor-halls) and ruins that a crew explores. [Hive strongholds](strongholds.md) give 1 or 2. They are rare on purpose.
 
 - **Frontier derelicts** hold 1 relic if they hold any, and about 40% do.
 - **Deep Void derelicts** ("Precursor Vaults") hold 2–3, but only about 4% hold any. Past the first 82 clusters it is 1%, or 6% in [Ruins regions](travel.md#regions).
 - **Sentinels** carry 1 relic about 4% of the time.
-- **Ping** to see which nearby systems have relics left.
+- **Scan** to see which nearby systems have relics left.
 - Once looted, they come back slowly: about one a week for each active player, somewhere in the Deep Void.
 
 To loot a derelict, press **Salvage** and stay close for about 6 seconds. **Make room first: anything that does not fit in your hold is lost.**
 
-A relic can be sold, spent on a tier 4 research project, or studied in **Empire → Tech** for 20 Precursor Data.
+A relic can be sold, spent on a tier 4 research project, or studied in **Empire → Research**, under **Where data comes from**, for 20 Precursor Data.
 
 ## Research data
 
@@ -124,7 +124,7 @@ Data is cargo. You can store it, sell it to other players, or lose it with your 
 |---|---|
 | **Survey** | 1 for each system you chart, 3 for each close scan of a planet, and from planet sites |
 | **Industrial** | 1 for every 50 units you mine by hand |
-| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry). [Distress calls](combat.md#distress-calls) and [daily bounties](combat.md#daily-bounties) pay more, and [Hive nests](combat.md#hive-nests) the most. |
+| **Combat** | Salvage destroyed drones: [1 to 10 each](combat.md#what-they-carry). [Distress calls](combat.md#distress-calls) and [daily bounties](combat.md#daily-bounties) pay more, and [Hive nests](combat.md#hive-nests) and [strongholds](strongholds.md) the most. |
 | **Precursor** | Study a relic (20), open a vault (12–18), or explore ruins |
 
 You collect data only if it fits in your hold. It takes 0.1 m³ a unit.

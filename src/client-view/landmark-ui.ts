@@ -1,9 +1,10 @@
-import { RESOURCES } from '../sim-core/catalog';
+import { isMade, RESOURCE_LIST, RESOURCES } from '../sim-core/catalog';
 import { LANDMARKS } from '../sim-core/landmarks';
 import { landmarksIn } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import type { LandmarkView, ResourceId, SimStateSnapshot } from '../sim-core/types';
 import { icon } from './icons';
+import { meterHtml } from './ui-kit';
 
 const goodsIds = (goods: Partial<Record<ResourceId, number>>) => Object.keys(goods) as ResourceId[];
 
@@ -32,7 +33,7 @@ export function landmarkBar(snap: SimStateSnapshot, l: LandmarkView): { text: st
     if (l.repaired) return { text: 'Precursor relay · working, and free for everyone.', action: near ? 'Details' : '', kind: 'panel' };
     return { text: `Dead relay · ${Math.floor(repairShare(l) * 100)}% repaired.`, action: near ? 'Repair' : 'Fly there', kind: near ? 'panel' : 'fly' };
   }
-  return { text: `${l.name} · lone trader. Fuel, repairs and swaps.`, action: near ? 'Trade' : 'Fly there', kind: near ? 'panel' : 'fly' };
+  return { text: `${l.name} · lone trader. Buys ore, sells fuel and swaps goods.`, action: near ? 'Trade' : 'Fly there', kind: near ? 'panel' : 'fly' };
 }
 
 /** What a charted system is known for, or null. */
@@ -42,7 +43,7 @@ export function landmarkNote(snap: SimStateSnapshot, systemId: string): { label:
     case 'black_hole':
       return { label: 'Black hole', color: '#ff9a4a', text: `Flings ships up to ${LANDMARKS.blackHole.flingLY} LY, for some hull.` };
     case 'trader':
-      return { label: 'Lone trader', color: '#8fd68a', text: 'Sells fuel and repairs, and swaps goods.' };
+      return { label: 'Lone trader', color: '#8fd68a', text: 'Pays well for ore, sells fuel and repairs, and swaps goods.' };
     case 'relay':
       return snap.repairedRelays.includes(systemId)
         ? { label: 'Precursor relay', color: '#5de0d6', text: `Free for everyone. Links to relays within ${LANDMARKS.relay.rangeLY} LY that reach as far.` }
@@ -50,6 +51,17 @@ export function landmarkNote(snap: SimStateSnapshot, systemId: string): { label:
     default:
       return null;
   }
+}
+
+/** What a trader buys of what you carry, as units and credits. The rules are in `traderBuysLocked` on the server. */
+export function traderSales(snap: SimStateSnapshot, l: LandmarkView): { id: ResourceId; held: number; units: number; credits: number; each: number }[] {
+  const left = Math.min(l.purse ?? 0, snap.exchangeAllowance);
+  return RESOURCE_LIST.filter((r) => !isMade(r) && (snap.player.cargo[r.id] ?? 0) > 0).map((r) => {
+    const each = LANDMARKS.trader.buysAt * r.basePrice;
+    const held = snap.player.cargo[r.id]!;
+    const units = Math.min(held, Math.floor(left / each + 1e-9));
+    return { id: r.id, held, units, credits: Math.floor(units * each + 1e-9), each };
+  });
 }
 
 const have = (snap: SimStateSnapshot, id: ResourceId) => snap.player.cargo[id] ?? 0;
@@ -73,15 +85,14 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
         .map((id) => {
           const done = given[id] ?? 0;
           return `
-        <div class="vw-landmark-row">
-          <span class="vw-with-ico">${icon(id)}${escape(RESOURCES[id].name)}</span>
-          <span>${done} / ${need[id]}${l.repaired ? '' : ` <span class="vw-mono-dim">· you carry ${have(snap, id)}</span>`}</span>
-          <div class="vw-bar-track"><div class="vw-bar-fill fill-teal" style="width:${Math.min(100, (done / need[id]!) * 100)}%"></div></div>
+        <div class="vw-landmark-item">
+          <div class="vw-give"><span class="vw-with-ico">${icon(id)}${escape(RESOURCES[id].name)}</span><span>${done} of ${need[id]}${l.repaired ? '' : `<small>you carry ${have(snap, id)}</small>`}</span></div>
+          ${meterHtml(done, need[id]!, done >= need[id]! ? 'good' : '')}
         </div>`;
         })
         .join('')}
-      ${l.repaired ? '' : `<button id="lm-give" class="vw-btn vw-btn-accent" type="button" ${useful ? '' : 'disabled'}>${useful ? 'Give what it needs' : 'You carry nothing it needs'}</button>`}
-      ${helpers.length ? `<h3 class="vw-section-label">REPAIRED BY</h3><p>${helpers.map((h) => `${escape(h.name)} <span class="vw-mono-dim">${h.units}</span>`).join(' · ')}</p>` : ''}
+      ${l.repaired ? '' : `<button id="lm-give" class="vw-btn vw-btn-big vw-btn-primary" type="button" ${useful ? '' : 'disabled'}>${useful ? 'Give what it needs' : 'You carry nothing it needs'}</button>`}
+      ${helpers.length ? `<h3 class="vw-sub-head">Repaired by</h3><p>${helpers.map((h) => `${escape(h.name)} <span class="vw-mono-dim">${h.units}</span>`).join(' · ')}</p>` : ''}
     `;
   }
   const { player, stats } = snap;
@@ -90,26 +101,42 @@ export function landmarkHtml(snap: SimStateSnapshot, l: LandmarkView, escape: (s
     const units = Math.min(need, Math.floor(player.credits / price));
     const cost = Math.ceil((player.credits < Math.ceil(need * price) ? units : need) * price);
     const can = need > 0 && (units > 0 || player.credits >= Math.ceil(need * price));
-    return `<button id="${id}" class="vw-btn vw-btn-amber" type="button" ${can ? '' : 'disabled'}>${label} · ${need <= 0 ? 'full' : can ? `${cost.toLocaleString()} cr` : 'not enough credits'}</button>`;
+    return `<button id="${id}" class="vw-btn vw-btn-ghost" type="button" ${can ? '' : 'disabled'}>${label} · ${need <= 0 ? 'full' : can ? `${cost.toLocaleString()} cr` : 'not enough credits'}</button>`;
   };
   return `
-    <p class="vw-muted-note">Fuel costs ${fuelPrice} cr a unit here and repairs ${repairPrice} cr a point. You have ${Math.floor(player.credits).toLocaleString()} cr.</p>
+    <p class="vw-muted-note">Fuel costs ${fuelPrice} cr a unit here, and repairs cost ${repairPrice} cr a point. You have ${Math.floor(player.credits).toLocaleString()} cr.</p>
     <div class="vw-action-row">
       ${service('lm-fuel', 'Refuel', stats.maxFuel - player.fuel, fuelPrice)}
       ${service('lm-repair', 'Repair hull', stats.maxHull - player.hull, repairPrice)}
     </div>
-    <h3 class="vw-section-label">SWAPS TODAY</h3>
+    ${
+      l.purse === undefined
+        ? ''
+        : `<h3 class="vw-sub-head">Sell ore</h3>
+    <p class="vw-muted-note">${l.purse >= 1 ? `Pays more than a station, until the ${Math.floor(l.purse).toLocaleString()} cr left for today are spent.` : 'Has spent all there was for today.'}</p>
+    ${
+      traderSales(snap, l)
+        .map(
+          (s) => `
+      <div class="vw-swap">
+        <div>${goods(s.id, s.held)}<small>${Math.round(s.each * 10) / 10} cr each</small></div>
+        <button class="vw-btn vw-btn-accent" data-lm-sell="${s.id}" data-units="${s.units}" type="button" ${s.units > 0 ? '' : 'disabled'}>${s.units > 0 ? `Sell ${s.units.toLocaleString()} for ${s.credits.toLocaleString()} cr` : 'Can’t buy more'}</button>
+      </div>`,
+        )
+        .join('') || '<p class="vw-muted-note">You carry nothing to sell here.</p>'
+    }`
+    }
+    <h3 class="vw-sub-head">Swaps today</h3>
     ${(l.offers ?? [])
       .map((o, i) => {
         const enough = have(snap, o.give) >= o.units;
         return `
-      <div class="vw-landmark-row">
-        <span>${goods(o.give, o.units)}<br>for ${goods(o.get, o.gets)}</span>
-        <span class="vw-mono-dim">${o.left > 0 ? `${o.left} left · you carry ${have(snap, o.give)}` : 'Gone for today'}</span>
+      <div class="vw-swap">
+        <div>${goods(o.give, o.units)}<br>for ${goods(o.get, o.gets)}<small>${o.left <= 0 ? 'Gone for today' : enough ? `${o.left} left today` : `You carry ${have(snap, o.give)}, and it takes ${o.units}`}</small></div>
         <button class="vw-btn vw-btn-accent" data-lm-swap="${i}" type="button" ${enough && o.left > 0 ? '' : 'disabled'}>Swap</button>
       </div>`;
       })
       .join('')}
-    <p class="vw-muted-note">New swaps every day at midnight UTC. Every pilot shares the stock.</p>
+    <p class="vw-muted-note">New swaps and new credits every day at midnight UTC. Every pilot shares them.</p>
   `;
 }

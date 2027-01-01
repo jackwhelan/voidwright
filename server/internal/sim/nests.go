@@ -94,7 +94,8 @@ func (w *World) nestSiteLocked(slot int, number int32) string {
 	for _, s := range w.starList {
 		ly := math.Hypot(s.X, s.Y)
 		if s.Security == def.Zone && ly >= def.MinLY && ly <= def.MaxLY &&
-			!slices.ContainsFunc(w.nests, func(n *hiveNest) bool { return n.SystemID == s.ID }) {
+			!slices.ContainsFunc(w.nests, func(n *hiveNest) bool { return n.SystemID == s.ID }) &&
+			!slices.ContainsFunc(w.strongholds, func(h *stronghold) bool { return h.SystemID == s.ID }) {
 			sites = append(sites, s.ID)
 		}
 	}

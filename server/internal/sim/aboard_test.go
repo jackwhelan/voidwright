@@ -262,3 +262,32 @@ func TestATowLeavesGuestsWithTheirRover(t *testing.T) {
 		t.Errorf("dragged to %s", friend.CurrentSystemID)
 	}
 }
+
+func TestASmallShipIsPutInTheHangar(t *testing.T) {
+	w, captain, _ := aCaravan(t)
+	p := &captain.Player
+	// Coming from another cruiser brings no small ship, but the test tool finds one.
+	p.Flown().Carries = 0
+	for _, tool := range []string{ToolCruiser, ToolCaravan} {
+		if err := w.UseTestTool(captain.ID, tool); err != nil {
+			t.Fatal(err)
+		}
+	}
+	vesper := p.ShipOf(catalog.HullVesper).ID
+	if p.Flown().Carries != vesper {
+		t.Error("the test tool left the hangar empty")
+	}
+	kestrel := addShip(p, catalog.HullKestrel)
+	stow := func(id int) string { return `{"type":"STOW_SHIP","shipId":` + strconv.Itoa(id) + `}` }
+	refuse(t, w, captain.ID, stow(kestrel)) // not at a shipyard
+	cradle := w.ensureSystem("core-0").State.Stations[0]
+	captain.CurrentSystemID, p.DockedStationID = "core-0", &cradle.ID
+	refuse(t, w, captain.ID, stow(p.ShipOf(catalog.HullRampart).ID))
+	refuse(t, w, captain.ID, stow(99))
+	do(t, w, captain.ID, stow(kestrel))
+	if p.Flown().Carries != kestrel || carrierOf(p, vesper) != nil {
+		t.Errorf("carries %d, not the Kestrel", p.Flown().Carries)
+	}
+	do(t, w, captain.ID, `{"type":"BOARD_SHIP","shipId":`+strconv.Itoa(vesper)+`}`)
+	refuse(t, w, captain.ID, stow(kestrel)) // no hangar
+}

@@ -360,7 +360,9 @@ export interface DroneEntity {
   leaveIn?: number;
   /** Belongs to this distress call or nest, and stays until it ends. */
   callId?: string;
-  /** By a Hive carrier. There is nothing to salvage. */
+  /** Part of a stronghold that can't be harmed until others are gone. */
+  covered?: boolean;
+  /** By a Hive carrier or stronghold. There is nothing to salvage. */
   launched?: boolean;
 }
 
@@ -397,6 +399,41 @@ export interface LandmarkView {
   helpers?: { id: string; name: string; units: number }[];
   repaired?: boolean;
   offers?: TraderOffer[];
+  /** Credits a trader still has today to buy goods with. */
+  purse?: number;
+}
+
+/** A Hive stronghold as the player sees it. Until it is found there is only a circle on the map. */
+export interface Stronghold {
+  id: string;
+  name: string;
+  /** From 1, the nearest and weakest. */
+  level: number;
+  /** Of its system, or of a circle it is somewhere in. */
+  mapX: number;
+  mapY: number;
+  /** 0 once found. */
+  radiusLY: number;
+  /** That the player has, of those it takes. */
+  clues: number;
+  /** This and the rest only once found. */
+  systemId?: string;
+  x: number;
+  y: number;
+  /** While it is waking, pilots gather. */
+  state: 'quiet' | 'waking' | 'fight';
+  /** Until the fight, or until a quiet one can be attacked. */
+  secLeft: number;
+  /** 1 pylons, 2 hangars, 3 the heart. */
+  phase: number;
+  /** Parts left to destroy in this phase. */
+  left: number;
+  /** Of all parts together, from 0 to 1. */
+  hull: number;
+  /** Pilots who have earned a share. */
+  helpers: number;
+  damageDone: number;
+  damageNeed: number;
 }
 
 /** A Hive nest as the player sees it. */
@@ -503,6 +540,8 @@ export interface RaidsView {
   /** Minutes of play until about the next warning, and minutes if the player stays away. 0 if none will come. */
   nextMin: number;
   awayMin: number;
+  /** Without any raid, after helping to destroy a stronghold. */
+  peaceHours?: number;
   /** By outpost or station ID, outside the Core. The credits include parts that have to be bought. */
   holdings: Record<string, { points: number; need: number; credits?: number; parts?: number; boughtParts?: number }>;
   /** Newest first. */
@@ -1076,6 +1115,10 @@ export type ResearchId =
   | 'freight_hull_yards'
   | 'sectional_hulls'
   | 'frigate_keels'
+  | 'dry_docks'
+  | 'heavy_drives'
+  | 'heavy_batteries'
+  | 'cruiser_keels'
   | 'grav_forging'
   | 'freight_handling'
   | 'module_tuning'
@@ -1298,6 +1341,27 @@ export interface MarketOrder {
 }
 
 /** Trades between players in one resource and system on one UTC day. */
+/** An offer on the exchange, as seen from the station you are docked at. */
+export interface ExchangeOffer {
+  /** Starts with "colony:" when an NPC colony made it. */
+  id: string;
+  systemId: string;
+  systemName: string;
+  ownerId: string;
+  owner: string;
+  price: number;
+  units: number;
+  /** Credits for each unit, paid by whoever accepts the offer. */
+  delivery: number;
+}
+
+/** The best offers for one good, counting delivery. */
+export interface OfferBook {
+  /** What others want to buy. */
+  buy?: ExchangeOffer[];
+  sell?: ExchangeOffer[];
+}
+
 export interface TradeDay {
   dayMs: number;
   units: number;
@@ -1400,9 +1464,7 @@ export interface MultiplayerSnapshotExt {
   peers: RemotePeerState[];
   sharedStructures: SharedModularStructure[];
   discoveries: Record<string, SystemDiscovery>;
-  marketOrders: MarketOrder[];
   contracts: ContractItem[];
-  marketHistory?: Partial<Record<ResourceId, TradeDay[]>>;
   bpcs: BlueprintCopy[];
   chat: ChatMessage[];
   /** Missing on a server older than blocking and reporting. */
@@ -1501,6 +1563,12 @@ export interface SimStateSnapshot {
   /** Stations speeding up research. */
   labs: number;
   activeMarketPrices: Record<ResourceId, MarketQuote>;
+  /** The exchange, while docked at a market. */
+  offers: Partial<Record<ResourceId, OfferBook>>;
+  /** The player's own offers, in every system. */
+  orders: MarketOrder[];
+  /** What pilots traded with each other over the last days. */
+  tradeHistory: Partial<Record<ResourceId, TradeDay[]>>;
   scanPulse: ScanPulseEffect | null;
   events: TelemetryEvent[];
   milestones: MilestoneItem[];
@@ -1540,6 +1608,8 @@ export interface SimStateSnapshot {
   distress: DistressCall[];
   /** Those the player has found, and any that are awake. */
   nests: HiveNest[];
+  /** Missing from servers from before there were strongholds. */
+  strongholds?: Stronghold[];
   /** Missing from servers from before there were raids. */
   raids?: RaidsView;
   /** Of the current system. */
@@ -1568,6 +1638,8 @@ export type SimCommand =
   | { type: 'STOP' }
   /** Starts the fight at the nest nearby. */
   | { type: 'WAKE_NEST' }
+  /** Starts the fight at the stronghold nearby. */
+  | { type: 'ATTACK_STRONGHOLD' }
   /** Hands over everything in the hold that the dead relay here still needs. */
   | { type: 'REPAIR_RELAY' }
   | { type: 'TAKE_HAUL'; jobId: string }
@@ -1577,6 +1649,7 @@ export type SimCommand =
   | { type: 'DROP_HAUL'; jobId: string }
   | { type: 'TRADER_FUEL' }
   | { type: 'TRADER_REPAIR' }
+  | { type: 'SELL_TO_TRADER'; resourceId: ResourceId; units: number }
   /** The goods are named as well, because the offers change at midnight. */
   | { type: 'TRADER_SWAP'; offer: number; give: ResourceId; get: ResourceId }
   | { type: 'MANUAL_THRUST'; x: number; y: number }
@@ -1615,6 +1688,8 @@ export type SimCommand =
   | ({ type: 'SAVE_BUILD' } & Build)
   | { type: 'DELETE_BUILD'; chassis: HullId; name: string }
   | { type: 'BOARD_SHIP'; shipId: number; bringParts: boolean }
+  /** Puts a small ship in the hangar of the one flown, at a shipyard. */
+  | { type: 'STOW_SHIP'; shipId: number }
   | { type: 'EQUIP_MODULE'; moduleId: string }
   | { type: 'BUY_HULL'; hullId: HullId; /** Buy one even if you own one, and leave it in the hangar. */ another?: boolean }
   | { type: 'EQUIP_HULL'; hullId: HullId }
@@ -1678,7 +1753,7 @@ export type SimCommand =
   /** Solo only: a server refuses it. */
   | { type: 'TEST_TOOL'; tool: TestTool };
 
-export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid';
+export type TestTool = 'everything' | 'cruiser' | 'caravan' | 'goods' | 'crew' | 'repair' | 'jumps' | 'colony' | 'veins' | 'project' | 'monument' | 'hour' | 'shift' | 'day' | 'away' | 'raid' | 'stronghold';
 
 export type MultiplayerCommand =
   | { type: 'SEND_CHAT'; channel: 'system' | 'global'; text: string }

@@ -1,24 +1,78 @@
 # Trading
 
-There are two ways to trade: with the **exchange**, which is run by the game, and with **other players**, who often pay more.
+Everything is traded on the **Exchange**, and it is the same one at every market. Pilots and colonies post offers there, in multiplayer and offline. The station itself also trades a few things, but it pays little. **You earn most by bringing others what they need.**
 
-## The exchange
+Dock at any station with a market and open **Trade**.
 
-Dock at any station with a market and open the **Market** tab.
+## Buying and selling
 
-- It buys Core ores at **40%** of the market price, and everything else at **50%**. It does not buy things that pilots [make](crafting.md).
-- It sells only Ferrite, Silicate, Carbon and Deuterium, at **double** the market price.
+Goods in your hold come first, then those stored here, then the rest. Each good is one line with the best price you can **sell** and **buy** it for right now, after fees and delivery. A green price means that a pilot or colony pays more than the station.
+
+1. Tap a good to open it.
+2. Pick **Sell** or **Buy**. Below the button you see who trades it, best price first.
+3. Set how many with the slider, or type a number.
+4. Press the button. It says what you get or pay in all.
+
+The game picks the best offers for you, one after the other, and uses the station for the rest. Goods you sell come from your hold first, then your warehouse here. Goods from other pilots and colonies arrive in your **warehouse in this system**, and those from the station in your hold.
+
+**Sell everything**, at the top, does this for your whole hold, except relics, research data and things you made, so you can't lose those by accident.
+
+### Delivery
+
+Offers come from the whole galaxy. If one is in another system, whoever accepts it pays for delivery, and the goods arrive at once. The further the trip, the more dangerous the systems and the bulkier the good, the more it costs. Delivery is worth it for dear goods, but hardly for Ferrite. Fly the goods there yourself and you pay nothing.
+
+### Name your price
+
+Choose **Name your price** to post an offer of your own. Say what you want for each, or what you pay, and how many. The game suggests a price: what pilots paid each other this week, or else what the good is worth.
+
+- If a better offer is already there, you trade with it at once, at the price of the offer that was waiting.
+- Whatever is left waits for up to **7 days**, also while you are away. Any pilot or colony can accept it, or a part of it.
+- What you offer is set aside: the goods, or the credits.
+- You never trade with yourself. If your own offer is next in line, cancel it first.
+- You can have **20** offers waiting (40 with Brokerage). **Your offers**, at the top of the list, shows them.
+- **Cancel** works from any market. You get everything back except the 1% for making the offer. Goods return to your warehouse in the system where you offered them.
+
+### Fees
+
+| Fee | Who pays | How much |
+|---|---|---|
+| Making an offer that waits | Whoever makes it | 1% of its value |
+| Sale fee | The seller | 3% |
+| Delivery | Whoever accepts the offer | By distance, danger and size |
+| Station tax | Whoever accepts, to the owner of the station they are docked at | 0–10% |
+
+The prices you see already count everything you would pay.
+
+## What colonies trade
+
+The [colonies run by the game](colonies.md#colonies-that-are-already-there) post offers every day, each at its own hour.
+
+| They | Goods | Price, as a share of what it is worth |
+|---|---|---|
+| Buy | Supplies they run short of | 90–110% |
+| Buy | Ore | 40–50% |
+| Buy | Parts such as Ferrite Plate and Circuitry | 80–100% |
+| Sell | Ore | 140–170% |
+| Sell | Parts | 180–210% |
+
+- Another pilot can nearly always offer you more, and ask less. At the same price, pilots trade first.
+- **The fewer pilots play, the more colonies trade.** Offline they want and sell six times as much as on a busy server.
+- Supplies you sell them reach their people, and help the colony [grow](colonies.md#colonies-that-are-already-there).
+- They also accept offers of yours that suit them.
+
+[Lone traders](travel.md#lone-traders) pay 60% for ore, until their credits for the day run out.
+
+## What the station trades
+
+- It buys Ferrite, Silicate, Carbon and Deuterium at **20%** of the market price, and other ores, relics and research data at **25%**. It does not buy things that pilots [make](crafting.md).
+- It sells only those first four, at **double** the market price.
 - Each unit you sell lowers the price by 0.22 percentage points. Buying raises it by the same.
 - Prices drift back to normal within a few minutes.
 - Prices stay between 65% and 175% of the base price.
 
-**Sell Hold** sells everything except relics, research data and things you made, so you can't lose those by accident.
+## Your allowance
 
-Each good is one line. Tap it to open it, pick **Sell**, **Buy**, **Store** or **Load**, set how many with the slider or type a number, then press the button below. If you have some in your hold and some in your warehouse, the hold is sold first.
-
-### Your allowance
-
-The exchange buys up to **24,000 cr** of goods from you, then stops. The allowance refills by **6,000 cr an hour**. Other players' orders do not count towards it. What [colonies run by the game](colonies.md#colonies-that-are-already-there) pay you for supplies does count.
+Stations, colonies and lone traders together pay you up to **24,000 cr**, then stop. The allowance refills by **6,000 cr an hour**. What other pilots pay you has no limit.
 
 **In multiplayer these amounts change.** Once a day the server compares the credits each active player holds, on average, with a week earlier:
 
@@ -28,9 +82,9 @@ The exchange buys up to **24,000 cr** of goods from you, then stops. The allowan
 | Shrank by more than 5% | Goes up by 10% of the normal amount |
 | Anything between | Stays the same |
 
-It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). The **Market** tab shows today's amounts. When the allowance is low, selling to other players matters more.
+It stays between **12,000 cr** (refilling by 3,000 an hour) and **48,000 cr** (refilling by 12,000). **How the exchange works**, at the bottom of **Trade**, shows today's amounts. When the allowance is low, selling to other players matters more.
 
-### Where to sell
+## Where stations pay most
 
 Normal price as a share of the base price:
 
@@ -61,26 +115,6 @@ You have a private warehouse in every system with a market. Each holds **2,000 m
 - Your warehouse is safe when you lose your ship.
 - If the market closes, you get your goods back when you next visit, as far as they fit in your hold.
 
-## Player orders (multiplayer)
+## Sending credits (multiplayer)
 
-In the **Orders** tab, choose buy or sell, a price for each unit and a quantity. You can trade every ore, part and crate.
-
-- It trades at once with the best matching orders, always at the price of the order that was already waiting.
-- You see the **20** best offers of each good, for sale and wanted, and all of your own. The rest wait their turn.
-- It never trades with your own orders. If yours is next in line, cancel it first or trade less.
-- Whatever is left waits for up to **7 days**, and works while you are offline.
-- Sold goods come from your warehouse first, then your hold. Bought goods go to your warehouse **in that system**.
-- You can have **20** open orders (40 with Brokerage).
-- You can cancel an order from anywhere and get everything back except the listing fee.
-
-| Fee | Who pays | How much |
-|---|---|---|
-| Listing fee | Whoever leaves an order waiting | 1% of its value |
-| Sale fee | The seller | 3% |
-| Station tax | The seller | 0–10%, set by the station's owner |
-
-**Example.** The exchange pays about 42 cr for Helion-3 in the Core. If another player buys at 60 cr, you keep about 58 cr after the sale fee.
-
-The tab also shows average prices over the last 7 days.
-
-To give credits to another pilot, dock in the same system and use **Send Credits** at the bottom of the tab.
+To give credits to another pilot, dock in the same system and use **Send credits to a pilot** at the bottom of **Trade**.

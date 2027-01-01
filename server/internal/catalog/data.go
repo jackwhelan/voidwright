@@ -162,15 +162,17 @@ type GameRules struct {
 			MinPercent  int     `json:"minPercent"`
 			MaxPercent  int     `json:"maxPercent"`
 		} `json:"balance"`
-		WarehouseCapacity float64                                 `json:"warehouseCapacity"`
-		ListingFeeShare   float64                                 `json:"listingFeeShare"`
-		SaleFeeShare      float64                                 `json:"saleFeeShare"`
-		MaxTaxPercent     float64                                 `json:"maxTaxPercent"`
-		OrderDays         int64                                   `json:"orderDays"`
-		MaxOpenOrders     int                                     `json:"maxOpenOrders"`
-		ImpactPerUnit     float64                                 `json:"impactPerUnit"`
-		ReversionPerSec   float64                                 `json:"reversionPerSec"`
-		Baselines         map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
+		WarehouseCapacity float64 `json:"warehouseCapacity"`
+		ListingFeeShare   float64 `json:"listingFeeShare"`
+		SaleFeeShare      float64 `json:"saleFeeShare"`
+		// DeliveryShare is what bringing goods from another system costs, times what a pilot would get for it.
+		DeliveryShare   float64                                 `json:"deliveryShare"`
+		MaxTaxPercent   float64                                 `json:"maxTaxPercent"`
+		OrderDays       int64                                   `json:"orderDays"`
+		MaxOpenOrders   int                                     `json:"maxOpenOrders"`
+		ImpactPerUnit   float64                                 `json:"impactPerUnit"`
+		ReversionPerSec float64                                 `json:"reversionPerSec"`
+		Baselines       map[SecurityZone]map[ResourceID]float64 `json:"baselines"`
 	} `json:"market"`
 	Outpost struct {
 		FreeCount                    int                                  `json:"freeCount"` // outposts that cost no upkeep
@@ -278,6 +280,7 @@ type GameRules struct {
 			GunAlign     float64 `json:"gunAlign"`     // guns this close to their aim fire
 			SmallRadius  float64 `json:"smallRadius"`  // drones below this get under the guns
 			SmallShare   float64 `json:"smallShare"`   // and take this share of the damage
+			SiegeShare   float64 `json:"siegeShare"`   // things that cannot move take this much of it
 			DefenceRange float64 `json:"defenceRange"` // of point defence, from the hull
 			BraceSec     float64 `json:"braceSec"`
 			BraceWaitSec float64 `json:"braceWaitSec"` // from the end of bracing until the next

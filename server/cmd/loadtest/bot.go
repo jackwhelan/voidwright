@@ -373,7 +373,7 @@ func trade(b *bot) {
 	case 2:
 		b.do("PLACE_MARKET_ORDER", args{"side": "sell", "resourceId": res, "price": price, "quantity": 1})
 	case 3, 4: // they tidy up, as a pilot may only have so many
-		for _, o := range get[[]struct{ ID, OwnerID string }](b, "multiplayer.myOrders") {
+		for _, o := range get[[]struct{ ID, OwnerID string }](b, "orders") {
 			b.do("CANCEL_MARKET_ORDER", args{"orderId": o.ID})
 			return
 		}

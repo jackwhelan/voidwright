@@ -3,11 +3,12 @@ import { CRATES, HULL_LIST, HULLS, INSURANCE_POLICIES, MODULES } from '../sim-co
 import { computeShipStats } from '../sim-core/queries';
 import { RULES } from '../sim-core/rules';
 import { BAY_SLOTS, CORE_SLOTS, fittedParts, flownShip, hazardRating, isHeavy, isStarter, missingParts, partAt, partsFor, sameLayout, shipWith, waitsElsewhere, withPart } from '../sim-core/ships';
-import type { ComputedShipStats, HullId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
+import type { ComputedShipStats, HullId, InsuranceTierId, ModuleDef, PartPlace, PlayerState, Ship, SimCommand, SimStateSnapshot, SlotType } from '../sim-core/types';
 import type { Art } from './art/art';
 import { lookOf, PART_SPOTS, shipLength, traceShip } from './art/ship-hulls';
 import { escapeHtml, pooledCount } from './empire-ui';
-import { icon, moduleIcon } from './icons';
+import { moduleIcon } from './icons';
+import { foldHtml, openRowHtml } from './open-row';
 import { renderShipNeedsHtml } from './yard-ui';
 import { weaponPower } from './weapon-text';
 
@@ -45,6 +46,9 @@ function emptyText(ship: Ship, at: PartPlace): string {
   const basic = [!has('weapon') && MODULES.weapon_t1.name, !has('mining') && !isHeavy(ship.chassis) && MODULES.mining_t1.name].filter(Boolean);
   return basic.length > 0 ? `Empty. Your ship works with the free ${basic.join(' and ')}, until you fit your own.` : 'Empty. Another weapon or mining laser adds part of its strength.';
 }
+
+/** What a new pilot looks at first. The rest is behind a fold. */
+const FIRST_STATS = ['Jump range', 'Fuel', 'Hold', 'Mining', 'Damage', 'Shield', 'Hull', 'Hazard rating'];
 
 /** Name, value, unit, digits, and whether less is better. */
 const STATS: Array<[string, (s: ComputedShipStats) => number, string, number, boolean?]> = [
@@ -161,14 +165,14 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   const canBuy = hasMarket && p.credits >= m.cost && (!from || (p.ownedModules.includes(from.id) && pooledCount(snap, 'hive_core', true) >= m.cores!));
   const button = (act: string, text: string, kind: string, on = true) =>
     `<button type="button" class="vw-btn vw-btn-xs ${kind}" data-part-act="${act}" data-part-id="${escapeHtml(m.id)}" ${on ? '' : 'disabled'}>${escapeHtml(text)}</button>`;
-  const tryIt = button('try', 'Try It', 'vw-btn-ghost');
+  const tryIt = button('try', 'Try it', 'vw-btn-ghost');
   const get = m.builtOnly
-    ? button('make', 'Make in Workshop', 'vw-btn-amber')
-    : button('buy', `${from ? 'Upgrade' : 'Buy & Fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
+    ? button('make', 'Make in the workshop', 'vw-btn-amber')
+    : button('buy', `${from ? 'Upgrade' : 'Buy and fit'} · ${m.cost.toLocaleString()} cr`, 'vw-btn-amber', canBuy);
   const actions = fitted
-    ? button(trying ? 'try-off' : 'off', 'Take Off', 'vw-btn-ghost')
+    ? button(trying ? 'try-off' : 'off', 'Take off', 'vw-btn-ghost')
     : trying
-      ? button('try', 'Try It', 'vw-btn-accent')
+      ? button('try', 'Try it', 'vw-btn-accent')
       : spare > 0
         ? button('fit', 'Fit', 'vw-btn-accent') + tryIt
         : other
@@ -178,7 +182,7 @@ function partCard(snap: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
   return `
     <div class="vw-item-card ${fitted ? 'equipped' : ''}" data-part-card="${escapeHtml(m.id)}">
       <div>
-        <div class="vw-item-top"><span class="vw-with-ico vw-item-name">${moduleIcon(m)}${escapeHtml(m.name)}</span><span class="vw-mono-dim">${spare > 0 ? `${spare} spare · ` : ''}T${m.tier}</span></div>
+        <div class="vw-item-top"><span class="vw-with-ico vw-item-name">${moduleIcon(m)}${escapeHtml(m.name)}</span><span class="vw-mono-dim">${spare > 0 ? `${spare} spare · ` : ''}Tier ${m.tier}</span></div>
         ${suggested ? '<p class="vw-item-desc"><strong class="text-teal">Suggested for this slot</strong></p>' : ''}
         ${m.weaponType ? `<p class="vw-item-desc">${weaponPower(m)} · range ${m.weaponRange}</p>` : ''}
         <p class="vw-item-desc">${escapeHtml(m.description)}</p>
@@ -201,7 +205,7 @@ function upgradeHtml(snap: SimStateSnapshot, m: ModuleDef, hasMarket: boolean): 
         ? 'Needs a market'
         : null;
   if (text) return `<span class="vw-mono-dim">${escapeHtml(text)}</span>`;
-  return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="upgrade" data-part-id="${escapeHtml(m.id)}" ${snap.player.credits < m.cost ? 'disabled' : ''}>Upgrade Now · ${m.cost.toLocaleString()} cr, ${m.cores} cores</button>`;
+  return `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="upgrade" data-part-id="${escapeHtml(m.id)}" ${snap.player.credits < m.cost ? 'disabled' : ''}>Upgrade now · ${m.cost.toLocaleString()} cr, ${m.cores} cores</button>`;
 }
 
 /** What is being tried, what it still takes, and the way out. */
@@ -230,7 +234,7 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
       ? `<span class="vw-mono-dim">${(m.cost * n).toLocaleString()} cr</span>`
       : m.from
         ? upgradeHtml(snap, m, hasMarket)
-        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="make" data-part-id="${escapeHtml(m.id)}">${packed > 0 ? 'Unpack It' : 'Make in Workshop'}</button>`;
+        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-amber" data-part-act="make" data-part-id="${escapeHtml(m.id)}">${packed > 0 ? 'Unpack it' : 'Make in the workshop'}</button>`;
     return `<div class="vw-list-row"><span class="vw-with-ico">${moduleIcon(m)}${n > 1 ? `${n} × ` : ''}${escapeHtml(m.name)}</span>${how}</div>`;
   });
   const problem = unsold ? 'Some parts are not sold' : cost > 0 && !hasMarket ? 'Buying needs a market' : p.credits < cost ? 'Not enough credits' : null;
@@ -238,10 +242,10 @@ function trialHtml(snap: SimStateSnapshot, trial: Ship, hasMarket: boolean): str
     <div class="vw-card vw-trial" data-testid="trial">
       <div class="vw-card-title">Trying a layout</div>
       <p class="vw-muted-note">Nothing is fitted or paid for yet.${taken.length > 0 ? ` Takes your ${escapeHtml(taken.join(', '))}.` : ''}</p>
-      ${rows.length > 0 ? `<div class="vw-mono-dim">STILL MISSING</div>${rows.join('')}` : ''}
+      ${rows.length > 0 ? `<div class="vw-sub-head">Still missing</div>${rows.join('')}` : ''}
       <div class="vw-btn-row">
-        <button type="button" class="vw-btn vw-btn-accent" data-trial="fit" ${problem ? 'disabled' : ''}>${problem ?? (cost > 0 ? `Buy & Fit All · ${cost.toLocaleString()} cr` : 'Fit All')}</button>
-        <button type="button" class="vw-btn vw-btn-ghost" data-trial="stop">Stop Trying</button>
+        <button type="button" class="vw-btn vw-btn-accent" data-trial="fit" ${problem ? 'disabled' : ''}>${problem ?? (cost > 0 ? `Buy and fit all · ${cost.toLocaleString()} cr` : 'Fit all')}</button>
+        <button type="button" class="vw-btn vw-btn-ghost" data-trial="stop">Stop trying</button>
       </div>
     </div>`;
 }
@@ -260,25 +264,22 @@ function buildsHtml(snap: SimStateSnapshot, real: Ship, ship: Ship): string {
     const use = sameLayout(b, real)
       ? '<span class="vw-mono-dim">Fitted</span>'
       : note
-        ? `<span class="vw-mono-dim">${note}</span><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try It</button>`
-        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-build="fit" data-build-at="${at}">Fit</button><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try It</button>`;
+        ? `<span class="vw-mono-dim">${note}</span><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try it</button>`
+        : `<button type="button" class="vw-btn vw-btn-xs vw-btn-accent" data-build="fit" data-build-at="${at}">Fit</button><button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="try" data-build-at="${at}">Try it</button>`;
     return `<div class="vw-list-row" data-testid="build"><span>${escapeHtml(b.name)}</span><span class="vw-btn-row" style="align-items:center">${use}<button type="button" class="vw-btn vw-btn-xs vw-btn-ghost" data-build="delete" data-build-at="${at}" aria-label="Delete ${escapeHtml(b.name)}">Delete</button></span></div>`;
   });
   const save = shown
     ? ''
-    : `<form class="vw-btn-row" data-build-save><input id="build-name" class="vw-input" maxlength="${maxBuildName}" placeholder="Name" aria-label="Name of the build" autocomplete="off" required /><button type="submit" class="vw-btn vw-btn-ghost">Save This Layout</button></form>${builds.length >= maxBuilds ? '<p class="vw-muted-note">All places are taken. Use the name of one of these to replace it.</p>' : ''}`;
-  return `
-    <div class="vw-card" data-testid="builds">
-      <div class="vw-card-title">Saved builds (${builds.length} of ${maxBuilds})</div>
+    : `<form class="vw-btn-row" data-build-save><input id="build-name" class="vw-input" maxlength="${maxBuildName}" placeholder="Name" aria-label="Name of the build" autocomplete="off" required /><button type="submit" class="vw-btn vw-btn-ghost">Save this layout</button></form>${builds.length >= maxBuilds ? '<p class="vw-muted-note">All places are taken. Use the name of one of these to replace it.</p>' : ''}`;
+  return `<div data-testid="builds">${foldHtml('builds', 'Saved builds', `
       ${builds.length === 0 ? `<p class="vw-muted-note">Save this layout to fit it again with one tap. Each build is for one kind of ship, here the ${escapeHtml(HULLS[real.chassis].name)}.</p>` : rows.join('')}
-      ${save}
-    </div>`;
+      ${save}`, { end: `${builds.length} of ${maxBuilds}` })}</div>`;
 }
 
 /** Layout pixels to one unit of the ship's shape. At this size no two slots touch. */
 export const YARD_SCALE = 150;
 /** How far the picture reaches from the ship's middle, in the same units. */
-const YARD_REACH = 1.55;
+export const YARD_REACH = 1.55;
 
 export const spotOf = (ship: Pick<Ship, 'chassis'>, at: PartPlace): [number, number] => {
   const spots = PART_SPOTS[ship.chassis];
@@ -314,11 +315,11 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
     .sort((a, b) => (at.slot === 'bay' ? BAY_SLOTS.indexOf(a.slot) - BAY_SLOTS.indexOf(b.slot) : 0));
   const isYours = (m: ModuleDef) => partAt(ship, at) === m.id || !!p.parts[m.id] || !!shipWith(p, m.id, ship.id);
   const groups: Array<[string, ModuleDef[]]> = [
-    ['YOURS', parts.filter(isYours)],
-    ['SOLD HERE', parts.filter((m) => !isYours(m) && isSold(m))],
-    ['MADE BY PILOTS', parts.filter((m) => !isYours(m) && !isSold(m))],
+    ['Yours', parts.filter(isYours)],
+    ['Sold here', parts.filter((m) => !isYours(m) && isSold(m))],
+    ['Made by pilots', parts.filter((m) => !isYours(m) && !isSold(m))],
   ];
-  if (!hasMarket) groups[1][0] = 'SOLD AT MARKETS';
+  if (!hasMarket) groups[1][0] = 'Sold at markets';
   for (const [, of] of groups) of.sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested));
   return `
     <div class="vw-yard-sheet" data-testid="slot-parts" role="group" aria-label="${placeName(at)}">
@@ -327,7 +328,7 @@ function partsHtml(all: SimStateSnapshot, ship: Ship, trying: boolean, at: PartP
         ${partAt(ship, at) ? '' : `<p class="vw-muted-note">${escapeHtml(emptyText(ship, at))}</p>`}
         ${groups
           .filter(([, of]) => of.length > 0)
-          .map(([label, of]) => `<div class="vw-section-label">${label}</div>${of.map((m) => partCard(snap, ship, trying, at, m, hasMarket, m.id === suggested)).join('')}`)
+          .map(([label, of]) => `<h3 class="vw-sub-head">${label}</h3>${of.map((m) => partCard(snap, ship, trying, at, m, hasMarket, m.id === suggested)).join('')}`)
           .join('')}
       </div>
     </div>`;
@@ -341,17 +342,21 @@ export function renderFittingHtml(snap: SimStateSnapshot, state: FittingState, h
   // Another ship may have fewer places than the one the slot was picked on.
   const at = placesOf(ship).find((x) => x.slot === state.picked?.slot && x.index === state.picked.index) ?? null;
   const stats = statChanges(statsWith(snap, real), statsWith(snap, ship));
+  const number = (c: StatChange) => `<div><span>${c.name}</span>${c.way ? `<b>${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong></b>` : `<b>${c.now}</b>`}</div>`;
+  // A number that the tried layout changes is never hidden.
+  const first = FIRST_STATS.map((name) => stats.find((c) => c.name === name)!).concat(stats.filter((c) => c.way && !FIRST_STATS.includes(c.name)));
+  const rest = stats.filter((c) => !first.includes(c));
   return `
     <div class="vw-yard-cols ${at ? 'picked' : ''}">
       <div>
-        <div class="vw-section-label">${escapeHtml(shipName(snap.player, real).toUpperCase())}</div>
         ${yardHtml(ship, real, at)}
       </div>
       <div class="vw-yard-side">
         ${trial ? trialHtml(snap, trial, hasMarket) : ''}
         ${at ? partsHtml(snap, ship, trial !== null, at, hasMarket) : '<p class="vw-muted-note" data-testid="yard-hint">Tap a slot to see what fits. A plus marks an empty one.</p>'}
-        <div class="vw-kv-grid" data-testid="ship-stats">
-          ${stats.map((c) => `<div><div class="vw-kv-label">${c.name.toUpperCase()}</div>${c.way ? `${c.was} → <strong class="${c.way > 0 ? 'text-success' : 'text-danger'}">${c.now}</strong>` : c.now}</div>`).join('')}
+        <div data-testid="ship-stats">
+          <div class="vw-numbers">${first.map(number).join('')}</div>
+          ${foldHtml('ship-numbers', 'More numbers', `<div class="vw-numbers">${rest.map(number).join('')}</div>`, { end: `${rest.length} more` })}
         </div>
         ${buildsHtml(snap, real, ship)}
       </div>
@@ -474,81 +479,84 @@ export function paintYard(art: Art): void {
   canvas.dataset.drawn = picture ? 'picture' : 'outline';
 }
 
-/** Every ship the pilot owns, and those they can get. */
-export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[]): string {
+/** The key of a ship's row, for `open`. */
+export const shipRow = (ship: Pick<Ship, 'id'>): string => `ship:${ship.id}`;
+
+const coverText = (tier: InsuranceTierId): string => {
+  const { maxDistanceLY } = INSURANCE_POLICIES[tier];
+  return Number.isFinite(maxDistanceLY) ? `Insured up to ${maxDistanceLY.toLocaleString()} light years out` : 'Insured everywhere';
+};
+
+/** Every ship the pilot owns, and those they can get. `open` is the key of the row that is open. */
+export function renderHangarHtml(snap: SimStateSnapshot, only?: Ship[], open: string | null = null): string {
   const p = snap.player;
   const full = p.ships.length >= RULES.fitting.maxShips;
+  const flown = flownShip(p);
+  const hangar = HULLS[flown.chassis]?.hangar;
+  const carrier = escapeHtml(HULLS[flown.chassis]?.name ?? 'ship');
   // A newer server may know ships that this version does not.
   const own = (only ?? p.ships).filter((ship) => HULLS[ship.chassis]).map((ship) => {
     const needs = renderShipNeedsHtml(snap, ship);
     const flying = ship.id === p.shipId;
-    const hull = flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0);
+    const inside = flown.carries === ship.id;
+    const away = !flying && ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId);
+    const where = away ? escapeHtml(starById(snap.knownStars, ship.place!.systemId)?.name ?? 'another system') : '';
+    const hull = Math.round((flying ? p.hull / snap.stats.maxHull : 1 - (ship.damage ?? 0)) * 100);
     const parts = fittedParts(ship).map((id) => MODULES[id].name);
     const tier = flying ? p.insuranceTier : (ship.insuranceTier ?? 'none');
-    const policy = INSURANCE_POLICIES[tier];
     const worthless = HULLS[ship.chassis].cost === 0 && parts.length === 0;
-    return `
-      <div class="vw-item-card ${flying ? 'equipped' : ''}">
-        <div>
-          <div class="vw-hull-head">
-            ${icon(ship.chassis, 'lg')}
-            <div>
-              <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(shipName(p, ship))}</span><span class="vw-mono-dim">${Math.round(hull * 100)}% hull</span></div>
-              <p class="vw-item-desc">${parts.length > 0 ? escapeHtml(parts.join(', ')) : 'Only its basic parts'}</p>
-              ${policy?.premiumRate > 0 ? `<p class="vw-item-desc">Insured: ${escapeHtml(policy.name)}</p>` : worthless ? '' : '<p class="vw-item-desc">Not insured</p>'}
-            </div>
-          </div>
-        </div>
+    const sub = flying ? 'You fly this one' : ship.crippled ? 'Crippled' : needs ? 'Needs a crew' : away ? `Waits in ${where}` : inside ? `Aboard your ${carrier}` : 'In your hangar';
+    return openRowHtml(
+      { icon: ship.chassis, title: escapeHtml(shipName(p, ship)), sub, end: `Hull ${hull}%`, tone: flying ? 'good' : needs ? 'warn' : '', attrs: `data-yard-row="${shipRow(ship)}"`, open: open === shipRow(ship) },
+      () => `
+        <p class="vw-muted-note">${parts.length > 0 ? `Fitted: ${escapeHtml(parts.join(', '))}.` : 'It has only its basic parts.'}${INSURANCE_POLICIES[tier]?.premiumRate > 0 ? ` ${coverText(tier)}.` : worthless ? '' : ' Not insured.'}</p>
         ${
-          needs ? needs : ship.place && (ship.place.systemId !== snap.activeSystem.star.id || (ship.place.stationId ?? '') !== p.dockedStationId)
-            ? `<p class="vw-muted-note" data-testid="ship-place">Waits in ${escapeHtml(starById(snap.knownStars, ship.place.systemId)?.name ?? 'another system')}. Fly there to board it.</p>`
+          needs || (away
+            ? `<p class="vw-muted-note" data-testid="ship-place">Fly to ${where} to board it.</p>`
             : flying
-            ? '<button type="button" class="vw-btn vw-btn-ghost" disabled>You Fly This</button>'
-            : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-accent" data-board="${ship.id}" data-bring="1">Board and Bring My Parts</button>` : ''}
-               <button type="button" class="vw-btn" data-board="${ship.id}">Board As It Is</button>`
-        }
-      </div>`;
+              ? '<button type="button" class="vw-btn vw-btn-accent" data-station-page="fitting">Change its parts</button>'
+              : `${isHeavy(ship.chassis) === isHeavy(p.hullId) ? `<button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-board="${ship.id}" data-bring="1">Board and bring my parts</button>` : ''}
+               <button type="button" class="vw-btn vw-btn-ghost" data-board="${ship.id}">Board it as it is</button>
+                ${!hangar || isHeavy(ship.chassis) || inside ? '' : `<button type="button" class="vw-btn vw-btn-ghost" data-stow="${ship.id}">Put it in the ${carrier}’s hangar</button>`}`)
+        }`,
+    );
   });
-  if (only) return own.length ? `<div class="vw-section-label" style="margin-top:12px">MOORED HERE</div><div class="vw-grid-2">${own.join('')}</div>` : '';
+  const group = (title: string, end: string, rows: string[], id = '') => `<div class="vw-group" ${id}><div class="vw-group-head"><h3>${title}</h3>${end ? `<small>${end}</small>` : ''}</div>${rows.join('')}</div>`;
+  if (only) return own.length ? group('Your ships here', '', own) : '';
   const shop = HULL_LIST.filter((h) => h.cost > 0 && !h.yard).map((h) => {
     const owned = p.ownedHulls.includes(h.id);
-    return `
-      <div class="vw-item-card">
-        <div>
-          <div class="vw-hull-head">
-            ${icon(h.id, 'lg')}
-            <div>
-              <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
-              <p class="vw-item-desc">${escapeHtml(h.description)}</p>
-            </div>
-          </div>
-          <div class="vw-kv-grid" style="margin-top:8px">
-            <div><div class="vw-kv-label">HULL</div>${h.maxHull} HP</div>
-            <div><div class="vw-kv-label">CARGO</div>${h.cargoCapacity} m³</div>
-            <div><div class="vw-kv-label">SPEED</div>${h.baseSpeed} u/s</div>
-            <div><div class="vw-kv-label">JUMP MULT</div>×${h.jumpRangeMult.toFixed(2)}</div>
-            <div><div class="vw-kv-label">MOUNTS</div>${h.mounts}</div>
-            <div><div class="vw-kv-label">BAYS</div>${h.bays}</div>
-          </div>
+    const why = h.builtOnly ? '' : full ? 'Your hangar is full.' : p.credits < h.cost ? `You need ${(h.cost - Math.floor(p.credits)).toLocaleString()} cr more.` : '';
+    return openRowHtml(
+      { icon: h.id, title: escapeHtml(h.name), sub: escapeHtml(h.role), end: h.builtOnly ? 'Made in the<br>workshop' : `${h.cost.toLocaleString()} cr`, attrs: `data-yard-row="hull:${h.id}"`, open: open === `hull:${h.id}` },
+      () => `
+        <p class="vw-muted-note">${escapeHtml(h.description)}</p>
+        <div class="vw-numbers">
+          <div><span>Hull</span><b>${h.maxHull}</b></div>
+          <div><span>Hold</span><b>${h.cargoCapacity} m³</b></div>
+          <div><span>Speed</span><b>${h.baseSpeed}</b></div>
+          <div><span>Jump range</span><b>×${h.jumpRangeMult.toFixed(2)}</b></div>
+          <div><span>Mounts for weapons and lasers</span><b>${h.mounts}</b></div>
+          <div><span>Bays for other parts</span><b>${h.bays}</b></div>
         </div>
-        <button type="button" class="vw-btn vw-btn-amber" data-get-hull="${escapeHtml(h.id)}" ${!h.builtOnly && (full || p.credits < h.cost) ? 'disabled' : ''}>
-          ${h.builtOnly ? 'Make in Workshop' : `${owned ? 'Buy Another' : 'Commission'} · ${h.cost.toLocaleString()} cr`}
-        </button>
-      </div>`;
+        <button type="button" class="vw-btn vw-btn-primary vw-btn-big" data-get-hull="${escapeHtml(h.id)}" ${why ? 'disabled' : ''}>${h.builtOnly ? 'Make in the workshop' : `${owned ? 'Buy another' : 'Buy'} for ${h.cost.toLocaleString()} cr`}</button>
+        <div class="vw-mono-dim">${why || (h.builtOnly ? '' : owned ? 'It will wait in your hangar.' : 'You board it at once, with your parts.')}</div>`,
+    );
   });
   return `
-    <div class="vw-section-label" style="margin-top:12px">YOUR SHIPS (${p.ships.length} OF ${RULES.fitting.maxShips})</div>
-    <p class="vw-muted-note">Each ship keeps its own parts, tuning, damage and insurance. If you bring your parts, what is on the other ship becomes spare.</p>
-    <div class="vw-grid-2" data-testid="hangar">${own.join('')}</div>
-    <div class="vw-section-label" style="margin-top:12px">GET A SHIP</div>
-    <p class="vw-muted-note">You board your first ship of a kind at once, with your parts. Another waits in your hangar.</p>
-    <div class="vw-grid-2">${shop.join('')}</div>`;
+    ${group('Your ships', `${p.ships.length} of ${RULES.fitting.maxShips}`, own, 'data-testid="hangar"')}
+    ${group('Ships to get', '', shop)}
+    ${foldHtml(
+      'how-ships',
+      'How owning several ships works',
+      '<ul><li>Each ship keeps its own parts, tuning, damage and insurance.</li><li>If you bring your parts to another ship, what was on it becomes spare.</li><li>You board your first ship of a kind at once. Another one waits in your hangar.</li></ul>',
+    )}`;
 }
 
 export function bindHangarEvents(root: HTMLElement, p: PlayerState, dispatch: (cmd: SimCommand) => void, make: (id: string) => void): void {
   root.querySelectorAll<HTMLButtonElement>('[data-board]').forEach((b) =>
     b.addEventListener('click', () => dispatch({ type: 'BOARD_SHIP', shipId: Number(b.dataset.board), bringParts: b.dataset.bring === '1' })),
   );
+  root.querySelectorAll<HTMLButtonElement>('[data-stow]').forEach((b) => b.addEventListener('click', () => dispatch({ type: 'STOW_SHIP', shipId: Number(b.dataset.stow) })));
   root.querySelectorAll<HTMLButtonElement>('[data-get-hull]').forEach((b) =>
     b.addEventListener('click', () => {
       const h = HULLS[b.dataset.getHull as keyof typeof HULLS];

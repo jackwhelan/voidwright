@@ -4,7 +4,7 @@ Drones guard derelicts in the Frontier and Deep Void, in groups that fight toget
 
 ## Fighting a drone
 
-You fly, aim and shoot yourself, in **combat mode**. Press **Combat** (`F` on a keyboard), or select a drone and press **Engage**.
+You fly, aim and shoot yourself, in **combat mode**. Press **Combat** (`F` on a keyboard), or select a drone and press **Attack**.
 
 | | Computer | Phone |
 |---|---|---|
@@ -57,7 +57,7 @@ You can put a weapon in every [mount](ships.md#slots). They all fire together wh
 - **They share one heat ring.** It fills at a rate between those of your weapons, mostly that of the strongest.
 - A mount with a weapon in it is a mount without a mining laser.
 
-Change weapons in the **Fitting** tab of a station, or keep [several ships](ships.md#your-ships) ready.
+Change weapons on the **Your ship** page of a station, or keep [several ships](ships.md#your-ships) ready.
 
 ## Drones
 
@@ -167,11 +167,11 @@ Credits are paid at once. Goods go to your warehouse at Cradle Prime. Press **âœ
 
 ## Raids
 
-Drones also raid outposts, colonies and stations outside the Core. You can fight them off there for a reward: see [Drone raids](raids.md#fighting-a-raid).
+Drones also raid outposts, colonies and stations outside the Core. You can fight them off there for a reward: see [Drone raids](raids.md#fighting-a-raid). They come from [Hive strongholds](strongholds.md), which pilots can destroy.
 
 ## Daily bounties
 
-The **Contracts** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
+The **Jobs** tab of any station lists three bounties from the game, two in the Frontier and one in the Deep Void. Everyone has the same three, and new ones appear every day at midnight UTC.
 
 | | Credits | Goods |
 |---|---|---|
@@ -183,7 +183,7 @@ There is nothing to accept or hand in. A drone counts if you did at least 20% of
 
 ## Hive nests
 
-The hardest fights in the game, and the only source of **Hive cores**. There are three nests at a time, each asleep in a system of its own:
+Hard fights for a group, for **Hive cores**. Only [strongholds](strongholds.md) are harder. There are three nests at a time, each asleep in a system of its own:
 
 | Nest | Where | You need |
 |---|---|---|
@@ -195,7 +195,7 @@ Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that 
 
 ### Finding and waking one
 
-1. **Ping** near it, or fly into its system. It then stays on your map.
+1. **Scan** near it, or fly into its system. It then stays on your map.
 2. Press **Fly there**, then **Wake the nest** once you are close.
 3. **Every pilot online is called**, wherever they are, and has **5 minutes** to get there. If you are the only one online, or playing solo, it wakes after 10 seconds.
 
@@ -227,11 +227,11 @@ Cores turn a tier III module into a [tier IV one](ships.md#tier-iv-modules), the
 
 ## Wrecks
 
-A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Recover Cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
+A destroyed drone leaves a wreck. Drones destroyed close together share one. Press **Take the cargo** to take what fits. The rest stays there. Drones come back after about a day, and never while someone is in the system. Returning drones carry no relics.
 
 ## Repairs
 
-- **Service** tab at a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
+- On the **Ship** tab of a station with a market: 2.5 cr for each point of hull. Armour does not make it dearer: a ship at half hull costs the same to repair with or without it.
 - **Field Repairs** research: press **Patch hull** to fix 2 points for each Ferrite in your hold. You must be clear of drones and hazards.
 
 ## Losing your ship
@@ -249,7 +249,7 @@ A [cruiser](cruisers.md#losing-one) is never lost, only crippled.
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 
-Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back with Contacts open to find it.
+Your wreck stays where you died until someone empties it, and **anyone can take it**. Fly back and look under **Nearby** to find it.
 
 ## Leaving a fight (multiplayer)
 

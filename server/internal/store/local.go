@@ -1,9 +1,12 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 
@@ -12,7 +15,7 @@ import (
 
 // LocalStore keeps one pilot's world on their own device, for solo. It holds everything as
 // key and JSON value, and TakeChanges hands over what to write to the device.
-// There is nobody to trade or talk with, so it keeps no ledger, orders, contracts or chat.
+// There is nobody to talk with, so it keeps no ledger, contracts, chat or history of trades.
 type LocalStore struct {
 	mu      sync.Mutex
 	values  map[string]string
@@ -25,6 +28,7 @@ const (
 	localDiscovery = "discovery/"
 	localWorld     = "world/"
 	localStation   = "station/"
+	localOrder     = "order/"
 	localPart      = "part/" // then the owner, the kind and the ID
 )
 
@@ -247,12 +251,25 @@ func (s *LocalStore) DeleteSharedStructure(_ context.Context, id string) error {
 	return nil
 }
 
+func (s *LocalStore) SaveMarketOrder(_ context.Context, o catalog.MarketOrder, status string) error {
+	if status != "open" {
+		s.remove(localOrder + o.ID)
+		return nil
+	}
+	return s.put(localOrder+o.ID, o)
+}
+
+func (s *LocalStore) LoadOpenMarketOrders(context.Context) ([]catalog.MarketOrder, error) {
+	rows, err := load[catalog.MarketOrder](s, localOrder)
+	out := slices.Collect(maps.Values(rows))
+	slices.SortFunc(out, func(a, b catalog.MarketOrder) int {
+		return cmp.Or(cmp.Compare(a.CreatedAtMs, b.CreatedAtMs), cmp.Compare(a.ID, b.ID))
+	})
+	return out, err
+}
+
 // The rest is between players, and solo has no commands for it.
 
-func (s *LocalStore) SaveMarketOrder(context.Context, catalog.MarketOrder, string) error { return nil }
-func (s *LocalStore) LoadOpenMarketOrders(context.Context) ([]catalog.MarketOrder, error) {
-	return nil, nil
-}
 func (s *LocalStore) SaveTradeDay(context.Context, TradeDayRow) error             { return nil }
 func (s *LocalStore) LoadTradeDays(context.Context, int64) ([]TradeDayRow, error) { return nil, nil }
 func (s *LocalStore) SaveContract(context.Context, catalog.ContractItem) error    { return nil }

@@ -7,6 +7,7 @@ import { newGameSnapshot } from '../sim-core/new-game';
 import { shipsFromModules } from '../sim-core/ships';
 import type {
   ChatMessage,
+  ExchangeOffer,
   ClusterSummary,
   DroneEntity,
   MultiplayerCommand,
@@ -196,6 +197,9 @@ export function hydrateWireSnapshot(
     // A server from before ships had slots does not send ships.
     player: base.player?.equipped && !base.player.ships ? { ...base.player, ...shipsFromModules(base.player) } : base.player,
     // Nor does one from before colonies had rising costs send those.
+    offers: base.offers ?? {},
+    orders: base.orders ?? [],
+    tradeHistory: base.tradeHistory ?? {},
     holdings: base.holdings ?? { administration: 0, nextColony: 0, outposts: 0, unpaid: false },
     knownStars,
     clusters,
@@ -209,14 +213,15 @@ export function hideBlockedNames(snap: SimStateSnapshot): SimStateSnapshot {
   if (!mp?.blocked?.length) return snap;
   const blocked = new Set(mp.blocked.map((b) => b.playerId));
   const who = 'Blocked pilot';
+  const renamed = (list?: ExchangeOffer[]) => list?.map((o) => (blocked.has(o.ownerId) ? { ...o, owner: who } : o));
   return {
     ...snap,
+    offers: Object.fromEntries(Object.entries(snap.offers ?? {}).map(([id, b]) => [id, { buy: renamed(b.buy), sell: renamed(b.sell) }])),
     multiplayer: {
       ...mp,
       peers: mp.peers.map((p) => (blocked.has(p.playerId) ? { ...p, callsign: who } : p)),
       sharedStructures: mp.sharedStructures.map((s) => (blocked.has(s.ownerId) ? { ...s, name: 'Station', ownerCallsign: who } : s)),
       contracts: mp.contracts.map((c) => (blocked.has(c.issuerId) ? { ...c, title: `${c.kind.toUpperCase()} Contract`, issuerCallsign: who } : c)),
-      marketOrders: mp.marketOrders.map((o) => (blocked.has(o.ownerId) ? { ...o, ownerCallsign: who } : o)),
     },
   };
 }
@@ -327,6 +332,7 @@ export class SnapshotMirror {
     const dt = delta.simTime - Number(this.tree.simTime ?? 0);
     const groups: Record<string, Tree> = {};
     for (const key of ['player', 'activeSystem', 'multiplayer']) groups[key] = { ...(this.tree[key] as Tree | undefined) };
+    groups.offers = delta.full ? {} : { ...(this.tree.offers as Tree | undefined) };
     const next: Tree = { ...this.tree, ...groups, simTime: delta.simTime };
     // The server leaves out what clients can work out: planets keep their orbit, ships their course.
     if (!delta.full) {
@@ -337,6 +343,7 @@ export class SnapshotMirror {
       for (const [path, value] of Object.entries(fields)) {
         const dot = path.indexOf('.');
         if (dot < 0) next[path] = value;
+        else if (value === null && path.startsWith('offers.')) delete groups.offers[path.slice(dot + 1)];
         else groups[path.slice(0, dot)][path.slice(dot + 1)] = value;
       }
     }

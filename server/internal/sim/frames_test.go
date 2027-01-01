@@ -71,7 +71,7 @@ func (c *frameClient) apply(t *testing.T, raw []byte) frame {
 	c.time = f.SimTime
 	if f.Full {
 		if c.tree == nil { // the app starts with what the welcome holds
-			c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}}
+			c.tree = map[string]any{"player": map[string]any{}, "multiplayer": map[string]any{}, "activeSystem": map[string]any{}, "offers": map[string]any{}}
 		}
 		c.peers = map[float64]map[string]any{}
 		c.outposts = map[string]map[string]any{}
@@ -86,6 +86,9 @@ func (c *frameClient) apply(t *testing.T, raw []byte) frame {
 		for path, v := range set {
 			if group, field, ok := strings.Cut(path, "."); ok {
 				c.tree[group].(map[string]any)[field] = v
+				if group == "offers" && v == nil {
+					delete(c.tree[group].(map[string]any), field)
+				}
 			} else {
 				c.tree[path] = v
 			}
@@ -421,7 +424,7 @@ func BenchmarkCrowd(b *testing.B) {
 func TestSharedListsMatchTheSnapshot(t *testing.T) {
 	w, all, _ := oldWorld(t, 12)
 	for _, ps := range all {
-		ps.CurrentSystemID = w.orders[0].SystemID
+		ps.CurrentSystemID = all[0].CurrentSystemID
 	}
 	w.sharedStructures[1].AccessMode = catalog.AccessPrivate
 	for range 2 {
@@ -430,9 +433,6 @@ func TestSharedListsMatchTheSnapshot(t *testing.T) {
 			snap, err := w.BuildSnapshot(ps.ID)
 			if err != nil {
 				t.Fatal(err)
-			}
-			if got, want := string(w.encodeOrdersLocked(ps)), string(encode(snap.Multiplayer.MarketOrders)); got != want || len(got) < 10 {
-				t.Fatalf("orders: %s\nwant %s", got, want)
 			}
 			if got, want := string(w.encodeStructuresLocked(ps)), string(encode(snap.Multiplayer.SharedStructures)); got != want || len(got) < 10 {
 				t.Fatalf("stations: %s\nwant %s", got, want)
@@ -454,9 +454,9 @@ func TestTradesShowInTime(t *testing.T) {
 			}
 			f := clients[id].apply(t, w.EncodeFrame(&clients[id].feed))
 			if id == "worker" {
-				own = f.Own["multiplayer.marketOrders"] != nil
+				own = f.Own["offers.ferrite"] != nil
 			} else {
-				others = f.Own["multiplayer.marketOrders"] != nil
+				others = f.Own["offers.ferrite"] != nil
 			}
 		}
 		return own, others

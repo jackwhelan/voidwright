@@ -173,3 +173,33 @@ func TestEmpireSurvivesRestart(t *testing.T) {
 		t.Error("the AI miner does nothing")
 	}
 }
+
+func TestOffersOnTheExchangeAreSaved(t *testing.T) {
+	d := device{}
+	g, err := Open(42077, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	command(g, `{"type":"DOCK","targetId":"station-cradle-exchange"}`)
+	for range 1200 {
+		if g.Tick(0.05); pilot(t, g).DockedStationID != nil {
+			break
+		}
+	}
+	command(g, `{"type":"TEST_TOOL","tool":"goods"}`)
+	command(g, `{"type":"PLACE_MARKET_ORDER","side":"sell","resourceId":"ferrite","price":900,"quantity":2}`)
+	for _, m := range g.TakeMessages() {
+		if strings.Contains(m, "cmd_error") {
+			t.Fatal(m)
+		}
+	}
+	g.Save()
+	d.keep(g)
+	again, err := Open(42077, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if welcome := strings.Join(again.TakeMessages(), ""); !strings.Contains(welcome, `"price":900`) {
+		t.Fatal("the offer is gone after loading the save")
+	}
+}
