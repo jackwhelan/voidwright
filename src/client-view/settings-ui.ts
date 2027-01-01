@@ -3,6 +3,7 @@ import { escapeHtml } from './empire-ui';
 import type { MpUiState } from './mp-ui';
 import { renderAccountHtml } from './account-ui';
 import { LEGAL_LINKS } from './native';
+import { type PhoneAlerts, QUIET_FROM, QUIET_TO } from './phone-alerts';
 import type { ConnectionState, SavedSession, TransportMode } from './transport';
 import { calloutHtml, rowHtml } from './ui-kit';
 
@@ -92,13 +93,28 @@ function serverHtml(st: MpUiState, online: boolean): string {
       </form>`);
 }
 
-function testToolsHtml(): string {
+const oclock = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+
+/** What the phone tells the player while the game is closed. */
+function alertsHtml(a: PhoneAlerts): string {
+  const c = a.choice;
+  return `<h3 class="vw-sub-head">Phone notifications</h3>
+      <p class="vw-muted-note">They come while the game is closed.</p>
+      ${a.blocked && a.any() ? '<p class="vw-form-note" role="status">Your phone blocks them. Open its settings, then Apps, Voidwright and Notifications, and allow them.</p>' : ''}
+      ${switchHtml('alert-colony', 'Colonies in trouble', 'Before one falls apart, and before you lose it', c.colony)}
+      ${switchHtml('alert-raid', 'Drone raids', 'About 2 hours before, if your defences are too weak', c.raid)}
+      ${switchHtml('alert-done', 'Finished work', 'Research, workshops and big ships', c.done)}
+      ${a.any() ? switchHtml('alert-quiet', 'Quiet at night', `Nothing from ${oclock(QUIET_FROM)} to ${oclock(QUIET_TO)}`, c.quiet) : ''}`;
+}
+
+function testToolsHtml(native: boolean): string {
   const groups = TEST_TOOLS.map(([title, tools], i) =>
     foldHtml(`tools-${i}`, title, '', `<div class="vw-rows">${tools.map(([tool, label, note]) => rowHtml({ icon: TOOL_ICONS[tool] ?? 'ui_next', title: label, sub: note, attrs: `data-test-tool="${tool}"` })).join('')}</div>`)).join('');
   return foldHtml('test-tools', 'Test tools', 'Try things without playing for hours first', `
       <p class="vw-muted-note">They change this offline game for good. Only “Erase the offline game” below starts over.</p>
       <p id="test-tool-result" role="status"></p>
-      ${groups}`);
+      ${groups}
+      ${native ? rowHtml({ icon: 'ui_next', title: 'Show my notifications', sub: 'Tap this, then leave the app. Everything this game would tell you over the next months comes within a few minutes', attrs: 'data-try-alerts' }) : ''}`);
 }
 
 function deleteHtml(st: MpUiState, session: SavedSession): string {
@@ -140,6 +156,8 @@ export interface SettingsView {
   updateUrl: string | null;
   /** The part about pictures, from graphics-settings.ts. */
   graphics: string;
+  /** Only in the phone app. */
+  alerts?: PhoneAlerts;
 }
 
 /** What people look for first comes first, and what erases things comes last. */
@@ -156,6 +174,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
     <div class="vw-settings">
       ${switchHtml('btn-toggle-audio', 'Sound', '', !v.muted)}
       ${v.graphics}
+      ${v.alerts ? alertsHtml(v.alerts) : ''}
       <h3 class="vw-sub-head">${online ? 'Online' : 'Offline'}</h3>
       <p class="vw-muted-note">${how}</p>
       ${noteHtml(st.statusMsg)}
@@ -168,7 +187,7 @@ export function renderSettingsHtml(v: SettingsView, st: MpUiState): string {
       </div>
       ${!v.canInstall && !v.native ? '<p class="vw-muted-note">On an iPhone, tap Share and then “Add to Home Screen” to play full screen.</p>' : ''}
       ${serverHtml(st, online)}
-      ${online ? '' : testToolsHtml()}
+      ${online ? '' : testToolsHtml(Boolean(v.alerts))}
       ${v.session ? renderAccountHtml(st.account, v.session) : ''}
       <p class="vw-legal">${LEGAL_LINKS}</p>
       ${!online || v.session ? `<div class="vw-danger-zone"><h3 class="vw-sub-head">Erase</h3>${online ? '' : resetHtml(st.resetArmed)}${v.session ? deleteHtml(st, v.session) : ''}</div>` : ''}

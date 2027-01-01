@@ -171,6 +171,8 @@ If Apple refuses, fix what it names and answer in its review centre. The website
 
 ## Phone notifications
 
+**The first step is built**, without a push service: see [phone notifications](notifications.md). Where that page differs from this section, it is right.
+
 Two plans want to reach a player whose game is closed. Nothing does so today.
 
 | Message | When | Built |

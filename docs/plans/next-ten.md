@@ -16,7 +16,7 @@
 | 9 | [Moderation and privacy](#9-moderation-and-privacy) | Done. The rules and privacy policy are drafts |
 | 10 | [Drone raids](#10-drone-raids) | Built: [what was built](late-game.md#raids-as-built). Not tried on a phone yet |
 
-Phone notifications come after these and before strangers join. They need a free Firebase project that Jack creates.
+[Phone notifications](notifications.md) come after these and before strangers join. The first part is built and needs no Firebase project.
 
 ## 1. Revolts and ruins
 

@@ -24,6 +24,8 @@ export interface EmpireUiState {
   folds: Record<string, boolean>;
   /** All that needs the player is listed, not only the most urgent. */
   moreNeeds: boolean;
+  /** The phone app has yet to ask whether to send notifications. */
+  askAlerts: boolean;
   /** The one of these that is there is brought into sight at the next redraw. */
   scrollTo: string[];
   /** A new station is being put together. */
@@ -55,6 +57,7 @@ export function createInitialEmpireState(currentSystemId = 'core-0'): EmpireUiSt
     open: null,
     folds: {},
     moreNeeds: false,
+    askAlerts: false,
     scrollTo: [],
     building: false,
     selectedBrush: 'reactor',
