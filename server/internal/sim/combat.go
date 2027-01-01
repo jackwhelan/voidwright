@@ -647,6 +647,27 @@ func stepDroneSupport(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, d
 	}
 }
 
+// leadOf is the drone of its group that another one hides behind: a Warden, or for a Snare the strongest that is
+// stronger than itself. It is nil if there is none.
+func leadOf(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *catalog.DroneDef) *catalog.DroneEntity {
+	var lead *catalog.DroneEntity
+	most := dr.MaxHull + dr.MaxShield
+	for i := range sys.Drones {
+		o := &sys.Drones[i]
+		if o.AnchorX != dr.AnchorX || o.AnchorY != dr.AnchorY {
+			continue
+		}
+		if def.Hold == nil {
+			if catalog.DroneTypes[o.Variant].Ward != nil {
+				return o
+			}
+		} else if s := o.MaxHull + o.MaxShield; s > most {
+			lead, most = o, s
+		}
+	}
+	return lead
+}
+
 // huntVelocity is where a drone wants to go while it hunts a player whose hull is dist away.
 func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *catalog.DroneDef, target *catalog.PlayerState, dist, now float64) (float64, float64) {
 	d := math.Max(1, dist)
@@ -672,16 +693,15 @@ func huntVelocity(sys *catalog.ActiveSystemState, dr *catalog.DroneEntity, def *
 		a := math.Atan2(dr.Y-dr.AnchorY, dr.X-dr.AnchorX) + side*0.5
 		return goTo(dr.AnchorX+math.Cos(a)*def.Standoff, dr.AnchorY+math.Sin(a)*def.Standoff)
 	case catalog.MoveSupport:
-		for i := range sys.Drones {
-			w := &sys.Drones[i]
-			if catalog.DroneTypes[w.Variant].Ward == nil || w.AnchorX != dr.AnchorX || w.AnchorY != dr.AnchorY {
-				continue
-			}
-			wx, wy := w.X-target.X, w.Y-target.Y
+		if lead := leadOf(sys, dr, def); lead != nil {
+			wx, wy := lead.X-target.X, lead.Y-target.Y
 			l := math.Max(1, math.Hypot(wx, wy))
 			wx, wy = wx/l, wy/l
 			back := catalog.Drones.CoverDistance
-			return goTo(w.X+wx*back-wy*side*40, w.Y+wy*back+wx*side*40)
+			if def.Hold != nil {
+				back = def.Hold.Behind
+			}
+			return goTo(lead.X+wx*back-wy*side*40, lead.Y+wy*back+wx*side*40)
 		}
 	}
 	if d > def.Standoff+26 {

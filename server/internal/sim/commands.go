@@ -375,6 +375,8 @@ func (w *World) DispatchFrom(playerID string, conn int64, raw json.RawMessage) *
 		}
 		if head.Type != "DOCK" {
 			ps.Player.DockedStationID = nil
+		} else if ps.Player.DockedStationID == nil && w.heldLocked(ps) {
+			w.pushEvent(ps, "warn", "A Snare keeps you from docking. You dock once you have destroyed it or left its circle.")
 		}
 		ps.Player.JumpSpool = nil
 		tid := c.TargetID

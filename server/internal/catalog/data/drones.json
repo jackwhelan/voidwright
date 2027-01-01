@@ -44,10 +44,10 @@
       "data": 6, "loot": [{ "id": "deuterium", "min": 5, "max": 9 }, { "id": "ferrite", "min": 6, "max": 12 }]
     },
     {
-      "variant": "snare", "name": "Hive Snare", "label": "Snare", "tip": "Nobody can jump inside its circle. Destroy it, or fly out.",
-      "hull": 240, "shield": 120, "shieldRegen": 2, "armour": 0.15, "radius": 18, "speed": 100, "aggroRange": 480,
-      "move": "circle", "standoff": 230, "dps": 5, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 280,
-      "hold": { "radius": 420 },
+      "variant": "snare", "name": "Hive Snare", "label": "Snare", "tip": "Nobody can jump or dock inside its circle. It hides behind the strongest drone. Destroy it, or fly out.",
+      "hull": 240, "shield": 120, "shieldRegen": 2, "armour": 0.15, "radius": 18, "speed": 90, "aggroRange": 640,
+      "move": "support", "standoff": 420, "dps": 4, "fireInterval": 1, "shotSpeed": 440, "weaponRange": 320,
+      "hold": { "radius": 600, "behind": 160 },
       "data": 8, "loot": [{ "id": "aetherite", "min": 2, "max": 4 }, { "id": "helion3", "min": 5, "max": 9 }]
     },
     {
