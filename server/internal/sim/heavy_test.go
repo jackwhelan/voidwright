@@ -182,6 +182,7 @@ func TestHeavyPartsOnlyFitHeavyShips(t *testing.T) {
 }
 
 func TestMeasuredCruiser(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	groups := map[string][]string{
 		"4 swarm drones":              repeat("swarm", 4),
 		"warden, marksman and mender": {"warden", "marksman", "mender"},

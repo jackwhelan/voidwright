@@ -237,6 +237,9 @@ type GameRules struct {
 		HaulerLegMinSec         float64 `json:"haulerLegMinSec"`
 		HaulerRelayMult         float64 `json:"haulerRelayMult"`
 		EscortPatrolSec         float64 `json:"escortPatrolSec"`
+		WingMost                int     `json:"wingMost"`  // escorts that can fly with a pilot
+		WingSpeed               float64 `json:"wingSpeed"` // theirs, to keep up with any ship
+		WingReach               float64 `json:"wingReach"` // from the pilot's ship, for what they attack
 		DecommissionRefundShare float64 `json:"decommissionRefundShare"`
 		JumpRingRadius          float64 `json:"jumpRingRadius"`
 		CycleEpsilon            float64 `json:"cycleEpsilon"`
@@ -532,7 +535,7 @@ func validate() error {
 			return fmt.Errorf("market baselines for %s name an unknown resource", zone)
 		}
 	}
-	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan, HullMonolith, HullHaven} {
+	for _, id := range []HullID{HullVesper, HullKestrel, HullAegis, HullMeridian, HullFreighter, HullHalberd, HullAuger, HullRampart, HullCaravan, HullMonolith, HullHaven, HullLeviathan} {
 		if Hulls[id].MaxHull <= 0 || Hulls[id].FuelEfficiencyMult <= 0 {
 			return fmt.Errorf("hull %q is missing or incomplete", id)
 		}
@@ -678,7 +681,7 @@ func validate() error {
 
 // multipliers and bonuses are every effect research can have. Effect and Bonus read them.
 var (
-	multipliers = []string{"mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
+	multipliers = []string{"heavySpool", "mining", "jumpRange", "scanRange", "weapon", "damageTaken", "output", "buildCost", "warehouse", "droneSight", "roverStrain", "haulTime", "administration"}
 	bonuses     = []string{"hangarRepair", "fleetSlots", "scanPasses", "marketOrders", "relicSignals", "landerSlots", "crewRoster", "crewCamps"}
 	tuningStats = []string{"jumpRange", "fuelPerLY", "maxShield", "shieldRegen", "miningYield", "miningRange", "weaponDps", "weaponRange",
 		"shieldDamage", "hullDamage", "cargo", "maxHull", "maxSpeed"}

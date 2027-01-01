@@ -134,6 +134,7 @@ func TestMeasuredFightsWithSeveralGuns(t *testing.T) {
 
 // Another weapon must never make a long fight longer.
 func TestAnotherWeaponNeverHurts(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	for _, tc := range [][2]string{{"autocannon_t2", "missiles_t2"}, {"railgun_t1", "missiles_t1"}, {"weapon_t2", "missiles_t2"}, {"railgun_t3", "missiles_t3"}, {"weapon_t1", "missiles_t2"}, {"autocannon_t2", "railgun_t1"}} {
 		gun := tc[0]
 		one := clearTime(t, catalog.HullAegis, []string{gun}, 400, "sentinel", "warden", "mender", "scout", "scout")
@@ -147,6 +148,7 @@ func TestAnotherWeaponNeverHurts(t *testing.T) {
 
 // Pilots who dodge and fall back take about half as long again as these, who cannot die.
 func TestMeasuredNests(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	for _, n := range []int{1, 2, 4} {
 		crew := [][]string{repeat("railgun_t3", n), repeat("weapon_t3", n), repeat("autocannon_t3", n)}
 		for slot := range 2 {
@@ -161,6 +163,7 @@ func TestMeasuredNests(t *testing.T) {
 
 // What a frigate adds over the Aegis before it, for docs/plans/capital-ships.md.
 func TestMeasuredFrigateFights(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	groups := map[string][]string{
 		"4 swarm drones":     {"swarm", "swarm", "swarm", "swarm"},
 		"warden and 2":       {"warden", "marksman", "mender"},

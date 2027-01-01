@@ -59,7 +59,8 @@ Solo has tools for trying things without playing for hours first. Open the [sett
 | **Raise a monument here** | Builds a [monument](colonies.md#monuments) in space in this system, at once and for free. Each further tap turns it into the next kind. It also changes one that stands in your colony here |
 | **Give me a crew** | A rested [crew](crew.md) with one of each role, all equipment, and Life Support and Food in your warehouse here. Use it again to rest and heal everyone. *Give me everything* includes it |
 | **Find very rare ore** | Marks the nearest vein of Voidglass, Chronite and Neutronium [on your map](mining.md#very-rare-ore), as a scan would |
-| **Fly the Rampart**, **Fly the Caravan**, **Fly the Monolith**, **Fly the Haven** | Puts you in a fitted [cruiser](cruisers.md) or [capital ship](capital-ships.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock or a Great Slip, and skip hours |
+| **Fly the Rampart**, **Fly the Caravan**, **Fly the Monolith**, **Fly the Haven**, **Fly the Leviathan** | Puts you in a fitted [cruiser](cruisers.md) or [capital ship](capital-ships.md) with its crew, where you are now. Use it again for a repaired one. To try building one instead, take *Give me everything*, build a station with a Dry Dock or a Great Slip, and skip hours |
+| **Bring the Hive** | A [Hive carrier](capital-ships.md#the-hive-comes-looking) comes for your capital ship after 10 seconds. Fly a Monolith, a Haven or the Leviathan first, and undock |
 | **Instant jumps on or off** | You reach any system on your map at once, without fuel |
 | **Repair and refuel** | Restores hull, shields and fuel anywhere |
 | **Fill the warehouse here** | 1,000 of each good in the system you are in |

@@ -312,6 +312,7 @@ Every item ID:
 | Freighter | `freighter` |
 | Halberd | `halberd` |
 | Kestrel | `kestrel` |
+| Leviathan | `leviathan` |
 | Meridian | `meridian` |
 | Rampart | `rampart` |
 | Vesper Mk.I | `vesper` |

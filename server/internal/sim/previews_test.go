@@ -25,6 +25,7 @@ type recordedPreview struct {
 }
 
 func TestRecordedPreviews(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	var got []recordedPreview
 	// try plays one case and returns what it took.
 	try := func(name, kind, command string, setUp func(t *testing.T) (*World, *PlayerSession), change func(*PlayerSession)) recordedPreview {

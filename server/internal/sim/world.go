@@ -1216,6 +1216,7 @@ func (w *World) Step(dt float64) {
 		}
 		w.payCrewLocked(ps, dt)
 		w.mendHangarLocked(ps, dt)
+		w.stepNoticeLocked(ps, dt)
 		stats := w.computeStats(ps)
 		if ps.Player.EmergenceFlash > 0 {
 			ps.Player.EmergenceFlash = math.Max(0, ps.Player.EmergenceFlash-dt*1.6)
@@ -1280,6 +1281,7 @@ func (w *World) Step(dt float64) {
 		w.stepActiveSystemFleetLocked(inst, w.fleetsSeen[sysID], sdt)
 		w.stepDronesLocked(inst, sdt)
 		stepVisitors(inst, sdt)
+		w.stepHuntersLocked(inst, sdt)
 		w.stepCallsLocked(inst, sdt)
 		w.stepNestLocked(inst, sdt)
 		w.stepStrongholdLocked(inst, sdt)
@@ -1526,7 +1528,7 @@ func (w *World) stepPlayerOutpostsLocked(ps *PlayerSession, dt float64, paid boo
 	r, c, bonus := catalog.Rules.Outpost, catalog.Rules.Colony, ps.effect("output")
 	escorts := make(map[string]int)
 	for i := range ps.FleetShips {
-		if ps.FleetShips[i].Role == catalog.RoleEscort && !isRecalled(&ps.FleetShips[i]) {
+		if onPost(&ps.FleetShips[i]) {
 			escorts[ps.FleetShips[i].TargetSystemID]++
 		}
 	}

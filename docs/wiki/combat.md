@@ -142,6 +142,7 @@ Inside a [nebula](travel.md#nebulae) the risk rises at half the speed, and all d
 
 - The risk belongs to one system. Selling your load and coming back does not lower it.
 - Working in another system starts again from zero. So does an ambush, or escaping one.
+- Pilots of [capital ships](capital-ships.md#the-hive-comes-looking) are also hunted for the size of their ship.
 - Ambushers leave 45 seconds after they lose you. If you destroy them, they leave wrecks as usual.
 - Your AI miners and haulers are never ambushed.
 

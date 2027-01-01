@@ -180,9 +180,9 @@ func standDown(p *catalog.PlayerState) {
 }
 
 // spoolSec is how long a ship charges a jump.
-func spoolSec(p *catalog.PlayerState) float64 {
-	if sec := catalog.Hulls[p.HullID].SpoolSec; sec > 0 {
-		return sec
+func spoolSec(ps *PlayerSession) float64 {
+	if sec := catalog.Hulls[ps.Player.HullID].SpoolSec; sec > 0 {
+		return sec * ps.effect("heavySpool")
 	}
 	return catalog.Rules.Travel.SpoolSec
 }

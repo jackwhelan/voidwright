@@ -16,6 +16,7 @@ import (
 // A colony asks for two goods a week. They pay more than their value within the limit of the day, and a
 // colony that gets everything is closer to its next stage.
 func TestTownWorks(t *testing.T) {
+	t.Parallel() // long, and only reads the rules
 	w, err := NewWorld(42077, 20, nil)
 	if err != nil {
 		t.Fatal(err)

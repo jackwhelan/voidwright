@@ -132,6 +132,7 @@ const BAY_PLANS: Record<HullId, SlotType[]> = {
   caravan: ['hold', 'hold', 'tank', 'armour', 'hold', 'hold', 'booster', 'hold', 'tank', 'hold'],
   monolith: ['armour', 'booster', 'armour', 'booster', 'tank', 'armour', 'booster', 'armour'],
   haven: ['armour', 'hold', 'booster', 'tank', 'hold', 'armour', 'booster', 'hold', 'tank', 'hold', 'armour', 'booster'],
+  leviathan: ['armour', 'booster', 'hold', 'tank', 'armour', 'booster', 'armour', 'booster', 'armour', 'booster', 'tank', 'hold', 'armour', 'booster'],
 };
 
 /** A part worth having in an empty slot: the best spare, or else the best one sold. */

@@ -62,7 +62,7 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
   const free = yards.filter((at) => !sites.some((s) => s.stationId === here!.id && HULLS[s.chassis].yard!.at === at));
   for (const h of HULL_LIST) {
     if (!h.yard || !free.includes(h.yard.at)) continue;
-    const have = [...p.ships, ...sites].filter((s) => HULLS[s.chassis]?.yard?.at === h.yard!.at).length;
+    const have = [...p.ships, ...sites].filter((s) => HULLS[s.chassis]?.yard?.requires === h.yard!.requires).length;
     const why = !snap.unlockedResearch.includes(h.yard.requires) ? `Needs ${RESEARCH_TREE[h.yard.requires].name}` : have >= h.yard.most ? `You have ${have}, the most there can be` : '';
     cards.push(`
       <div class="vw-item-card">

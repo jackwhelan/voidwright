@@ -85,7 +85,7 @@ Leave the station, then press **Helm** (`F` on a computer).
 
 ## What it costs to fly
 
-- A cruiser burns **twice the fuel** for each light year, and takes 4 seconds to charge a jump.
+- A cruiser burns **twice the fuel** for each light year, and takes 4 seconds to charge a jump. [Grand Reactors](research.md#shipwright) make that 40% shorter.
 - Its crew wants **150 cr an hour in flight**. Docked, or while you fly another ship, they cost nothing.
 - If you cannot pay, you never get into debt. The ship works at **70%** of its speed, damage and shield recharge until you can.
 

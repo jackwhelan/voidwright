@@ -121,6 +121,22 @@ const (
 )
 
 type encounterData struct {
+	// Notice is how the Hive comes for capital ships that fly outside the Core.
+	Notice struct {
+		Pilots         float64  `json:"pilots"`    // it notices ships worth this many
+		FillSec        float64  `json:"fillSec"`   // in flight, until it comes
+		EmptySec       float64  `json:"emptySec"`  // docked, until it has forgotten
+		JumpShare      float64  `json:"jumpShare"` // forgotten with each jump
+		WarnSec        float64  `json:"warnSec"`
+		Distance       float64  `json:"distance"`
+		HullPerPilot   float64  `json:"hullPerPilot"` // of its carrier
+		ShieldPerPilot float64  `json:"shieldPerPilot"`
+		Drones         []string `json:"drones"` // beside the carrier
+		Extra          []string `json:"extra"`  // more of them for more pilots
+		Launch         []string `json:"launch"`
+		LaunchSec      float64  `json:"launchSec"`
+		MaxLaunched    int      `json:"maxLaunched"`
+	} `json:"notice"`
 	Ambush struct {
 		FillSec  map[SecurityZone]float64 `json:"fillSec"` // seconds of work until drones come
 		WarnSec  float64                  `json:"warnSec"`
@@ -224,6 +240,15 @@ func validateEncounters() error {
 			}
 		}
 		return nil
+	}
+	hunt := Encounters.Notice
+	if hunt.Pilots <= 0 || hunt.FillSec <= 0 || hunt.EmptySec <= 0 || hunt.JumpShare <= 0 || hunt.WarnSec < 30 || hunt.HullPerPilot <= 0 || hunt.LaunchSec <= 0 || hunt.MaxLaunched < len(hunt.Launch) {
+		return fmt.Errorf("the Hive's notice of capital ships needs times, a hull and a warning of 30 seconds or more")
+	}
+	for _, group := range [][]string{hunt.Drones, hunt.Extra, hunt.Launch} {
+		if err := drones("notice", group); err != nil {
+			return err
+		}
 	}
 	found := map[int]bool{}
 	for _, g := range a.Groups {
