@@ -1,5 +1,7 @@
 package catalog
 
+import "encoding/json"
+
 type ResourceID string
 
 const (
@@ -59,6 +61,8 @@ const (
 	HullFreighter HullID = "freighter"
 	HullRampart   HullID = "rampart"
 	HullCaravan   HullID = "caravan"
+	HullMonolith  HullID = "monolith"
+	HullHaven     HullID = "haven"
 	HullHalberd   HullID = "halberd"
 	HullAuger     HullID = "auger"
 )
@@ -118,6 +122,7 @@ const (
 	TileTurret   GridTileType = "turret"
 	TileShipyard GridTileType = "shipyard"
 	TileDryDock  GridTileType = "dry_dock"
+	TileSlip     GridTileType = "great_slip"
 	TileLab      GridTileType = "lab"
 	TileRefinery GridTileType = "refinery"
 	TileAssembly GridTileType = "assembly"
@@ -205,7 +210,7 @@ type HullDef struct {
 	HitLine            float64  `json:"hitLine,omitempty"`      // how far from the centre the line reaches, fore and aft, that hits are measured to
 	HitRadius          float64  `json:"hitRadius"`              // a shot this close to that line hits
 	Heavy              bool     `json:"heavy,omitempty"`        // takes heavy parts, holds its course and turns its guns by themselves
-	Yard               *YardDef `json:"yard,omitempty"`         // how a Dry Dock builds it, if no workshop does
+	Yard               *YardDef `json:"yard,omitempty"`         // how a yard beside a station builds it, if no workshop does
 	GunAt              float64  `json:"gunAt,omitempty"`        // how far ahead of the centre those guns stand
 	PointDefence       float64  `json:"pointDefence,omitempty"` // damage a second to whatever comes close
 	SpoolSec           float64  `json:"spoolSec,omitempty"`     // to charge a jump, if not the usual time
@@ -214,6 +219,7 @@ type HullDef struct {
 	Hangar             int      `json:"hangar,omitempty"`      // ordinary ships it carries
 	Docks              int      `json:"docks,omitempty"`       // friends who can dock with it
 	Makes              []string `json:"makes,omitempty"`       // station tiles whose recipes it can make
+	Home               bool     `json:"home,omitempty"`        // small ships aboard can change parts, and pilots who lose one near it wake aboard
 	Pilots             float64  `json:"pilots"`                // Hive attacks count the ship as this many pilots
 	Cost               int64    `json:"cost"`
 	BuiltOnly          bool     `json:"builtOnly,omitempty"` // no shop sells it
@@ -237,6 +243,8 @@ type HullDef struct {
 
 // YardDef is what a ship too big for a workshop takes to build, in stages.
 type YardDef struct {
+	At       GridTileType       `json:"at"`   // the station tile that builds it
+	Most     int                `json:"most"` // how many ships from such a tile a pilot can have
 	Requires ResearchID         `json:"requires"`
 	Seconds  float64            `json:"seconds"` // once the goods are there
 	Goods    map[ResourceID]int `json:"goods"`
@@ -800,11 +808,27 @@ type Ship struct {
 	InsuredFor    int64           `json:"insuredFor,omitempty"`
 	// Where a heavy ship waits while its pilot flies another. Ordinary ships have no place, and can be boarded at any shipyard.
 	Place   *ShipPlace `json:"place,omitempty"`
-	Carries int        `json:"carries,omitempty"` // the ship in its hangar
-	Crew    int        `json:"crew,omitempty"`    // of a heavy ship, once hired
+	Carries Hangar     `json:"carries,omitempty"`
+	Crew    int        `json:"crew,omitempty"` // of a heavy ship, once hired
 	// A heavy ship that was beaten stays where it was, and nobody can fly it until it is repaired.
 	Crippled bool          `json:"crippled,omitempty"`
 	Helpers  []RelayHelper `json:"helpers,omitempty"` // who brought parts when it was built
+}
+
+// Hangar lists the ships inside another by their IDs, the one that came in last at the end. Saves from when
+// there was room for one have a number.
+type Hangar []int
+
+func (h *Hangar) UnmarshalJSON(raw []byte) error {
+	var one int
+	if json.Unmarshal(raw, &one) == nil {
+		*h = nil
+		if one != 0 {
+			*h = Hangar{one}
+		}
+		return nil
+	}
+	return json.Unmarshal(raw, (*[]int)(h))
 }
 
 // Site is a ship being built. It stays by itself, even if the station is taken down.

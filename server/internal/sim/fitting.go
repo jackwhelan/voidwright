@@ -396,6 +396,7 @@ func (w *World) refitLocked(ps *PlayerSession, change func()) *CmdError {
 	tier, insured := p.InsuranceTier, p.InsuredFor
 	for i := range ships {
 		s := &ships[i]
+		s.Carries = slices.Clone(s.Carries)
 		s.Core, s.Mounts, s.Bays, s.Tuning = maps.Clone(s.Core), slices.Clone(s.Mounts), slices.Clone(s.Bays), maps.Clone(s.Tuning)
 	}
 	change()
@@ -472,13 +473,9 @@ func (w *World) boardShipLocked(ps *PlayerSession, id int, bring bool) *CmdError
 		p.ShipID, p.Tuning = to.ID, tuning
 		from.Damage, to.Tuning, to.Damage = damage, nil, 0
 		from.Place, to.Place = place, nil
-		if from.Carries == to.ID {
-			from.Carries = 0
-		} else if c := carrierOf(p, to.ID); c != nil {
-			c.Carries = 0
-		}
+		leaveHangar(p, to.ID)
 		if catalog.Hulls[to.Chassis].Hangar > 0 && !catalog.Hulls[from.Chassis].Heavy {
-			to.Carries = from.ID
+			enterHangar(p, to, from.ID)
 		}
 	}); err != nil {
 		p.Cargo, p.Fuel = cargo, fuel
@@ -595,13 +592,13 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		}
 		return w.buyModuleLocked(ps, m, c.partPlace)
 	case "FIT_PART":
-		if !w.hasDockedMarket(ps, inst) && !w.hasDockedShipyard(ps, inst) {
+		if !w.hasDockedMarket(ps, inst) && !w.hasDockedShipyard(ps, inst) && !w.refitsAboardLocked(ps, c.ShipID) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange or a shipyard to change parts."}
 		}
 		return w.fitPartLocked(ps, c.ShipID, c.partPlace, c.PartID)
 	case "FIT_LAYOUT":
 		market := w.hasDockedMarket(ps, inst)
-		if !market && !w.hasDockedShipyard(ps, inst) {
+		if !market && !w.hasDockedShipyard(ps, inst) && !w.refitsAboardLocked(ps, c.ShipID) {
 			return &CmdError{Code: "NOT_DOCKED", Message: "Dock at an Exchange or a shipyard to change parts."}
 		}
 		if c.Buy && !market {
@@ -610,7 +607,7 @@ func (w *World) dispatchFittingLocked(ps *PlayerSession, inst *SystemInstance, h
 		return w.fitLayoutLocked(ps, c.ShipID, c.shipLayout, c.Buy)
 	}
 	// A heavy ship is boarded where it is, with or without a shipyard.
-	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && (s.Place != nil || p.Flown().Carries == s.ID) {
+	if s := p.ShipByID(c.ShipID); head == "BOARD_SHIP" && s != nil && (s.Place != nil || slices.Contains(p.Flown().Carries, s.ID)) {
 		if ps.CombatLeft > 0 && p.DockedStationID == nil {
 			return &CmdError{Code: "FORBIDDEN", Message: "Not in a fight."}
 		}

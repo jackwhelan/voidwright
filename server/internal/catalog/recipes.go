@@ -103,8 +103,8 @@ func validateRecipes() error {
 		if y := h.Yard; (y != nil) != h.Heavy {
 			return fmt.Errorf("hull %q must be built in a yard if it is heavy, and not if not", id)
 		} else if y != nil {
-			if _, ok := ResearchTree[y.Requires]; !ok || y.Seconds <= 0 || len(y.Goods) == 0 {
-				return fmt.Errorf("hull %q needs known research, a time and goods", id)
+			if _, ok := ResearchTree[y.Requires]; !ok || y.Seconds <= 0 || len(y.Goods) == 0 || GridTiles[y.At].Type == "" || y.Most < 1 {
+				return fmt.Errorf("hull %q needs known research, a time, goods, a tile that builds it and a limit", id)
 			}
 			for rid, n := range y.Goods {
 				if _, ok := Resources[rid]; !ok || n <= 0 {

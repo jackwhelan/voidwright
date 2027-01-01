@@ -28,6 +28,7 @@ const PARTS: Record<GridTileType, { name: string; does: string }> = {
   refinery: { name: 'Refinery', does: 'Turns ore into materials, twice as fast as in Cradle' },
   assembly: { name: 'Assembly plant', does: 'Builds modules and their parts, twice as fast as in Cradle' },
   dry_dock: { name: 'Dry dock', does: 'Builds cruisers, one at a time' },
+  great_slip: { name: 'Great slip', does: 'Builds capital ships, one at a time' },
 };
 
 /** The stations to start from. */
@@ -89,7 +90,7 @@ function stationHtml(snap: SimStateSnapshot, st: EmpireUiState, s: ModularStruct
   const used = getStorageUsed(s.storage);
   const refund = computeStructureSalvageRefund(s.grid);
   const sure = st.confirmDecommStructId === s.id;
-  const other = Object.entries(s.grid).map(([, t]) => t).filter((t) => ['lab', 'refinery', 'assembly', 'dry_dock'].includes(t)).map((t) => PARTS[t].name.toLowerCase());
+  const other = Object.entries(s.grid).map(([, t]) => t).filter((t) => ['lab', 'refinery', 'assembly', 'dry_dock', 'great_slip'].includes(t)).map((t) => PARTS[t].name.toLowerCase());
   const shared = snap.multiplayer?.sharedStructures.find((x) => x.id === s.id && x.ownerId === snap.multiplayer?.playerId);
   const mode = (m: 'PUBLIC' | 'PRIVATE', label: string) => `<button type="button" class="vw-choice ${shared?.accessMode === m ? 'active' : ''}" data-mp-access-toggle="${id}" data-mode="${m}" aria-pressed="${shared?.accessMode === m}"><span><strong>${label}</strong></span></button>`;
   const access = shared

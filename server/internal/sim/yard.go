@@ -12,14 +12,13 @@ import (
 	"github.com/jackwhelan/voidwright/server/internal/store"
 )
 
-// Ships too big for a workshop are built beside a station with a Dry Dock, in stages. Each stage waits for its
+// Ships too big for a workshop are built beside a station with a Dry Dock or a Great Slip, in stages. Each stage waits for its
 // share of the parts, which anyone may bring if the owner allows it, and then takes its share of the time.
 // Such a ship is never lost either: beaten, it stays where it was until it is repaired.
 
 const (
 	yardAccount  = "npc:yard"
 	yardReason   = "yard"
-	maxHeavy     = 4    // ships a pilot can have, those being built included
 	crewPrice    = 50   // credits a head
 	cityHaste    = 0.75 // of the time, with a City of the owner in the system
 	repairShare  = 0.15 // of the parts, for a crippled ship
@@ -78,31 +77,48 @@ func siteOf(ps *PlayerSession, id int) *catalog.Site {
 	return nil
 }
 
+// sameYard says whether the same kind of yard builds both.
+func sameYard(a, b catalog.HullID) bool {
+	x, y := catalog.Hulls[a].Yard, catalog.Hulls[b].Yard
+	return x != nil && y != nil && x.At == y.At
+}
+
+// hasYard is whether big ships are built at a station.
+func hasYard(st *catalog.SharedModularStructure) bool {
+	return st.HasTile(catalog.TileDryDock) || st.HasTile(catalog.TileSlip)
+}
+
 // layKeelLocked starts a ship at the pilot's own station.
 func (w *World) layKeelLocked(ps *PlayerSession, inst *SystemInstance, chassis catalog.HullID) *CmdError {
 	h := catalog.Hulls[chassis]
 	if h.Yard == nil {
-		return &CmdError{Code: "INVALID_INPUT", Message: "No Dry Dock builds that."}
+		return &CmdError{Code: "INVALID_INPUT", Message: "No yard builds that."}
 	}
+	yard := catalog.GridTiles[h.Yard.At].Name
 	_, st, _ := w.workshopLocked(ps, inst)
-	if st == nil || !st.HasTile(catalog.TileDryDock) || st.OwnerID != ps.ID {
-		return &CmdError{Code: "NOT_DOCKED", Message: "Dock at a station of yours with a Dry Dock."}
+	if st == nil || !st.HasTile(h.Yard.At) || st.OwnerID != ps.ID {
+		return &CmdError{Code: "NOT_DOCKED", Message: fmt.Sprintf("Dock at a station of yours with a %s.", yard)}
 	}
 	if !hasResearch(ps, h.Yard.Requires) {
 		return &CmdError{Code: "FORBIDDEN", Message: fmt.Sprintf("Research %s first.", catalog.ResearchTree[h.Yard.Requires].Name)}
 	}
 	p := &ps.Player
-	if slices.ContainsFunc(p.Sites, func(s catalog.Site) bool { return s.StationID == st.ID }) {
-		return &CmdError{Code: "LIMIT", Message: "This Dry Dock is busy. It builds one ship at a time."}
+	if slices.ContainsFunc(p.Sites, func(s catalog.Site) bool { return s.StationID == st.ID && sameYard(s.Chassis, chassis) }) {
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("This %s is busy. It builds one ship at a time.", yard)}
 	}
-	heavy, id := len(p.Sites), 0
+	have, id := 0, 0
 	for _, s := range p.Ships {
-		if catalog.Hulls[s.Chassis].Heavy {
-			heavy++
+		if sameYard(s.Chassis, chassis) {
+			have++
 		}
 	}
-	if heavy >= maxHeavy {
-		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can have %d cruisers, with those being built.", maxHeavy)}
+	for _, s := range p.Sites {
+		if sameYard(s.Chassis, chassis) {
+			have++
+		}
+	}
+	if have >= h.Yard.Most {
+		return &CmdError{Code: "LIMIT", Message: fmt.Sprintf("You can have %d ships from a %s, with those being built.", h.Yard.Most, yard)}
 	}
 	if len(p.Ships)+len(p.Sites) >= catalog.Rules.Fitting.MaxShips {
 		return hangarFull()
@@ -279,14 +295,14 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 	from.Crippled, from.Damage, from.Tuning = true, 1-repairedHull, p.Tuning
 	stowPolicy(p, from)
 	to, fuel := p.ShipOf(catalog.HullVesper), p.Fuel
-	boat := p.ShipByID(from.Carries)
+	boat := (*catalog.Ship)(nil)
+	if n := len(from.Carries); n > 0 { // the others stay in its hangar
+		boat = p.ShipByID(from.Carries[n-1])
+	}
 	if boat != nil {
 		to = boat
 	}
-	from.Carries = 0
-	if c := carrierOf(p, to.ID); c != nil {
-		c.Carries = 0
-	}
+	leaveHangar(p, to.ID)
 	left := 1 - to.Damage
 	p.ShipID, p.Tuning, to.Tuning, to.Damage = to.ID, to.Tuning, nil, 0
 	if p.Tuning == nil {
@@ -307,11 +323,11 @@ func (w *World) crippleLocked(ps *PlayerSession, source string) {
 	w.pushEvent(ps, "danger", fmt.Sprintf("Your %s is crippled in %s (%s). It waits there until you repair it. You are in your %s at Cradle.", name, where, source, catalog.Hulls[to.Chassis].Name))
 }
 
-// repairGoods is what it takes to get a crippled ship going.
+// repairGoods is what it takes to get a crippled ship going. That is never ore, as Neutronium takes a journey to find.
 func repairGoods(chassis catalog.HullID) map[catalog.ResourceID]int {
 	out := map[catalog.ResourceID]int{}
 	for rid, n := range catalog.Hulls[chassis].Yard.Goods {
-		if k := int(math.Round(float64(n) * repairShare)); k > 0 {
+		if k := int(math.Round(float64(n) * repairShare)); k > 0 && catalog.Resources[rid].Group != "ore" {
 			out[rid] = k
 		}
 	}
@@ -339,7 +355,7 @@ func (w *World) repairShipLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 
 func starsApart(a, b catalog.StarSystemDef) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
 
-// towShipLocked brings a crippled ship to the pilot's nearest Dry Dock, or to Cradle.
+// towShipLocked brings a crippled ship to the pilot's nearest Dry Dock or Great Slip, or to Cradle.
 func (w *World) towShipLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	from := w.stars[s.Place.SystemID]
 	home := w.stars[catalog.CoreHomeSystemID]
@@ -348,7 +364,7 @@ func (w *World) towShipLocked(ps *PlayerSession, s *catalog.Ship) *CmdError {
 	dist := math.Inf(1)
 	for i := range w.sharedStructures {
 		st := &w.sharedStructures[i]
-		if d := starsApart(from, w.stars[st.SystemID]); st.OwnerID == ps.ID && st.HasTile(catalog.TileDryDock) && d < dist {
+		if d := starsApart(from, w.stars[st.SystemID]); st.OwnerID == ps.ID && hasYard(st) && d < dist {
 			dist, to.SystemID, to.StationID, to.X, to.Y = d, st.SystemID, st.ID, st.X, st.Y
 		}
 	}

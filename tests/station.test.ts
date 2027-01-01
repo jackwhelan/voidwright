@@ -7,7 +7,7 @@ import { newHaulUiState } from '../src/client-view/haul-ui';
 import { createInitialMpUiState } from '../src/client-view/mp-ui';
 import { newWorkshopState } from '../src/client-view/workshop-ui';
 import { newGameSnapshot } from '../src/sim-core/new-game';
-import type { SimStateSnapshot } from '../src/sim-core/types';
+import type { HullId, SimStateSnapshot } from '../src/sim-core/types';
 
 const fresh = newGameSnapshot(42077);
 const [cradle] = fresh.activeSystem.stations;
@@ -24,10 +24,30 @@ const draw = (page: StationPage, of = snap, place = core) => renderStationPageHt
 
 describe('the tabs of a station', () => {
   it('are the same four everywhere, and the deck on a ship that takes guests', () => {
-    const names = (place: StationPlace) => stationTabs(snap, place).map((t) => t.name);
+    const names = (place: StationPlace, of = snap) => stationTabs(of, place).map((t) => t.name);
     expect(names(core)).toEqual(['Trade', 'Ship', 'Make', 'Jobs']);
     expect(names(bare)).toEqual(names(core));
-    expect(names({ ...bare, deck: true })).toEqual(['Deck', 'Make']);
+    const aboard = (hullId: HullId) => names({ ...bare, deck: true }, { ...snap, player: { ...snap.player, hullId } });
+    expect(aboard('caravan')).toEqual(['Deck', 'Make']);
+    expect(aboard('haven')).toEqual(['Deck']); // which has no workshop
+  });
+
+  it('lists the ships in a hangar, and lets a carrier change their parts', () => {
+    const flying = (hullId: HullId) => {
+      const [first] = snap.player.ships;
+      const ships = [{ ...first, id: 1, chassis: hullId, carries: [2, 3] }, { ...first, id: 2, damage: 0.2 }, { ...first, id: 3, chassis: 'aegis' as const }];
+      return { ...snap, player: { ...snap.player, hullId, shipId: 1, ships } };
+    };
+    const buttons = (html: string) => [...html.matchAll(/data-deck="(\w+)" data-ship="(\d)"/g)].map((m) => m[1] + m[2]);
+    const deck = { ...bare, deck: true };
+    expect(buttons(draw('deck', flying('haven'), deck))).toEqual(['parts2', 'launch2', 'parts3', 'launch3']);
+    expect(buttons(draw('deck', flying('caravan'), deck))).toEqual(['launch2', 'launch3']);
+    expect(draw('deck', flying('haven'), deck)).toContain('Hull 80%');
+    expect(pageToShow(flying('haven'), deck, 'fitting')).toBe('fitting');
+    expect(pageToShow(flying('caravan'), deck, 'fitting')).toBe('deck');
+    const other = { ...ui, fitting: { ...newFittingState(), shipId: 3 } };
+    expect(pageAbove('fitting', core, other.fitting)).toBe('deck');
+    expect(renderStationPageHtml('fitting', flying('haven'), core, other)).toContain('data-yard="aegis"');
   });
 
   it('marks the ship when it is damaged or low on fuel, where that can be helped', () => {

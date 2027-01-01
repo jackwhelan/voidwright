@@ -2,17 +2,19 @@
 
 [Back to the wiki](README.md)
 
-[Drone raids](raids.md) come from Hive strongholds: fortresses in space, much bigger than any ship. Destroy one and you get the best reward for a fight, and **7 days without raids**. They are what [cruisers](cruisers.md) are for, and a group of smaller ships can do it too.
+[Drone raids](raids.md) come from Hive strongholds: fortresses in space, much bigger than any ship. Destroy one and you get the best reward for a fight, and **7 days without raids**. They are what [cruisers](cruisers.md) and the [Monolith](capital-ships.md) are for, and a group of smaller ships can do it too.
 
 There are three at a time, each alone in a system of its own:
 
-| Stronghold | Where | Built for | Alone in a Rampart |
-|---|---|---|---|
-| **Near** (the comb) | H3, 150 to 350 LY from Cradle Prime | 4 well-armed pilots | About 20 minutes |
-| **Middle** (the husk) | H4, 250 to 550 LY | 6 pilots, or 2 cruisers | Very long |
-| **Far** (the crown) | H4, 550 to 950 LY | 8 pilots, or 3 cruisers | Very long |
+| Stronghold | Where | Built for | Alone in a Rampart | Alone in a Monolith |
+|---|---|---|---|---|
+| **Near** (the comb) | H3, 150 to 350 LY from Cradle Prime | 4 well-armed pilots | About 20 minutes | 5 to 10 minutes |
+| **Middle** (the husk) | H4, 250 to 550 LY | 6 pilots, or 2 cruisers | Very long | 10 to 15 minutes |
+| **Far** (the crown) | H4, 550 to 950 LY | 8 pilots, or 3 cruisers | Very long | 15 to 20 minutes, and hard |
 
-Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. For a cruiser that means a Voidglass Ward for the near one, and a Neutronium Ward for the other two.
+The Monolith's times are with three Siege Batteries.
+
+Your ship needs [hazard rating](ships.md#wards) 3 or 4 there. A cruiser needs a Voidglass Ward for the near one, and a Neutronium Ward for the other two. A capital ship has one point from its hull, so it needs no ward for the near one, and a Voidglass Ward for the others.
 
 ## Finding one
 
@@ -39,7 +41,7 @@ The bar at the top says what to shoot at and how much is left. Pylons and the he
 | Hull of a hangar | 20,000 | 30,000 | 44,000 |
 | Hull and shield of the heart | 75,000 and 5,000 | 112,500 and 7,500 | 165,000 and 11,000 |
 
-All parts have 40% armour, and **the heavy batteries of a cruiser do double damage** to them. For each pilot more than it is built for, up to 15, the heart gets 25% of its first hull more, and launches get bigger. A frigate counts as one and a half pilots and a cruiser as two and a half.
+All parts have 40% armour, and **the heavy batteries of a big ship do double damage** to them. For each pilot more than it is built for, up to 15, the heart gets 25% of its first hull more, and launches get bigger. A frigate counts as one and a half pilots a cruiser as two and a half, and a capital ship as four.
 
 ## Rewards
 

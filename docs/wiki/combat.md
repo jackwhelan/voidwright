@@ -191,7 +191,7 @@ Hard fights for a group, for **Hive cores**. Only [strongholds](strongholds.md) 
 | Deep | 30–100 LY from the centre of the Core | A Meridian with shield III, and tier III weapons |
 | Far | 100–180 LY from the centre of the Core | The same |
 
-Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. A [frigate](ships.md#what-is-different-about-a-frigate) counts as one and a half pilots, and a [cruiser](cruisers.md) as two and a half. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
+Nests are built for **3 well-equipped pilots who dodge**. Each pilot after that adds 2 drones to every wave, and makes the carrier 45% tougher once they have done their part, up to 15 pilots. A [frigate](ships.md#what-is-different-about-a-frigate) counts as one and a half pilots, a [cruiser](cruisers.md) as two and a half, and a [capital ship](capital-ships.md) as four. Beating a nest alone is possible in the Frontier with tier III gear and a lot of skill.
 
 ### Finding and waking one
 
@@ -245,7 +245,7 @@ A destroyed drone leaves a wreck. Drones destroyed close together share one. Pre
 | [Crew](crew.md#leaving-them-there) on the ground | Waits 7 days | Waits 7 days | Waits 7 days |
 | The ship's insurance | Kept | Used up | Lost with the ship, but the Vesper keeps its own |
 
-A [cruiser](cruisers.md#losing-one) is never lost, only crippled.
+A [cruiser](cruisers.md#losing-one) or a [capital ship](capital-ships.md#losing-one) is never lost, only crippled. If you lose a small ship near your [Haven](capital-ships.md#the-haven-as-a-home), you wake aboard.
 
 You wake up docked at Cradle Exchange, repaired, with at least half a tank. If you lost your ship, you fly the free Vesper with whatever you left on it. Your other ships and what is on them, spare modules, your credits and your warehouses are safe.
 

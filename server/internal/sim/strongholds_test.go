@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -75,8 +76,12 @@ func siegeTime(t *testing.T, level int, limit float64, fleet ...catalog.HullID) 
 		_, _ = w.RegisterNewPlayer(id, id)
 		ps := atStronghold(w, id, h)
 		if catalog.Hulls[chassis].Heavy {
-			if err := w.UseTestTool(id, ToolCruiser); err != nil {
+			tool := map[catalog.HullID]string{catalog.HullMonolith: ToolMonolith, catalog.HullHaven: ToolHaven}[chassis]
+			if err := w.UseTestTool(id, cmp.Or(tool, ToolCruiser)); err != nil {
 				t.Fatal(err)
+			}
+			if tool == ToolMonolith { // armed for the job
+				ps.Player.Flown().Mounts = []string{"railgun_h", "railgun_h", "railgun_h"}
 			}
 			ps.Player.X, ps.Player.Y = h.X+450, h.Y+float64(i)*60
 			pilots = append(pilots, &scriptedPilot{ps: ps})
@@ -441,7 +446,7 @@ func TestStrongholdTestTool(t *testing.T) {
 
 // Real pilots, who dodge, flee and come back, take about half as long again as these, who never die.
 func TestSieges(t *testing.T) {
-	aegis, halberd, rampart := catalog.HullAegis, catalog.HullHalberd, catalog.HullRampart
+	aegis, halberd, rampart, monolith := catalog.HullAegis, catalog.HullHalberd, catalog.HullRampart, catalog.HullMonolith
 	for _, tc := range []struct {
 		level     int
 		fleet     []catalog.HullID
@@ -455,6 +460,9 @@ func TestSieges(t *testing.T) {
 		{2, slices.Repeat([]catalog.HullID{aegis}, 6), 5, 12, 3500},
 		{3, slices.Repeat([]catalog.HullID{rampart}, 3), 7, 18, 4000},
 		{3, slices.Repeat([]catalog.HullID{aegis}, 8), 5, 14, 3500},
+		{1, []catalog.HullID{monolith}, 3, 9, 4000},
+		{3, []catalog.HullID{monolith}, 8, 18, 4000},
+		{3, []catalog.HullID{monolith, catalog.HullHaven}, 5, 13, 4000},
 	} {
 		t.Run(fmt.Sprintf("%d/%d %s", tc.level, len(tc.fleet), tc.fleet[0]), func(t *testing.T) {
 			t.Parallel()

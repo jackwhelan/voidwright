@@ -22,7 +22,8 @@ See [where to find each kind of data](mining.md#research-data).
 | 2 | 4,000 | 30 min |
 | 3 | 14,000 | 2 h |
 | 4 | 45,000 and 1 relic. Without a relic: Sectional Hulls and Dry Docks 30,000, Heavy Drives and Heavy Batteries 35,000, Frigate Keels 40,000 | 8 h |
-| 5 | 70,000 and 1 relic | 16 h |
+| 5 | 70,000 and 1 relic. Without a relic: Hangar Decks, Great Slips and Belt Armour 60,000 | 16 h |
+| 6 | 110,000 and 2 relics | 24 h |
 
 ## Projects
 
@@ -55,6 +56,10 @@ See [where to find each kind of data](mining.md#research-data).
 | **Heavy Drives** | 4 | Make the [heavy drive, tank and hold](crafting.md#heavy-parts) | 100 Industrial, 300 Survey | Frigate Keels |
 | **Heavy Batteries** | 4 | Make batteries, and the heavy shield, armour and booster | 400 Combat | Frigate Keels |
 | **Cruiser Keels** | 5 | Build the [Rampart and the Caravan](cruisers.md) | 500 Industrial, 200 Combat, 1 relic | Dry Docks, Heavy Drives, Heavy Batteries, Deep Wards |
+| **Hangar Decks** | 5 | Ships in a [hangar](capital-ships.md#the-hangar) are repaired as you fly | 300 Industrial, 300 Survey | Cruiser Keels |
+| **Great Slips** | 5 | The [Great Slip tile](capital-ships.md#building-one) | 600 Industrial | Cruiser Keels |
+| **Belt Armour** | 5 | Make [armour belts](crafting.md#components) | 300 Combat, 100 Precursor | Cruiser Keels |
+| **Capital Keels** | 6 | Build the [Monolith and the Haven](capital-ships.md) | 900 Industrial, 60 Precursor, 2 relics, 4 Hive cores | Hangar Decks, Great Slips, Belt Armour |
 
 ### Exploration
 

@@ -146,7 +146,8 @@ export function vesselSpots(sys: SimStateSnapshot['activeSystem']): Vessel[] {
     const n = (moored[v.stationId] = (moored[v.stationId] ?? 0) + 1);
     if (n > MOORED_SHOWN) return [];
     const at = Math.PI * (0.1 + 0.55 * n);
-    return [{ ...v, x: v.x + Math.cos(at) * 95, y: v.y + Math.sin(at) * 95, angle: at + Math.PI / 2 }];
+    const off = 95 + Math.max(0, sizeOf(v.hullId) - 3.4) * 22; // the longest ones would cover the station
+    return [{ ...v, x: v.x + Math.cos(at) * off, y: v.y + Math.sin(at) * off, angle: at + Math.PI / 2 }];
   });
 }
 

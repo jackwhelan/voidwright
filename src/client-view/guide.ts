@@ -576,6 +576,19 @@ export const CHAPTERS: Chapter[] = [
         },
       },
       {
+        id: 'capital', title: 'Build a capital ship', icon: 'monolith',
+        why: 'The Monolith can beat any Hive stronghold, and the Haven is a home for you and six friends.',
+        done: (v) => hulls(v).some((h) => HULLS[h]?.yard?.at === 'great_slip'),
+        ready: (v) => canResearch(v, 'capital_keels'),
+        step: (v) => {
+          const text = 'It is built in a Great Slip, in 4 days, and needs a crew of 200 or more.';
+          if (!knows(v, 'capital_keels')) return research(v, 'capital_keels', text);
+          if (v.s.player.sites?.length) return { text: 'Your ship is being built. Bring the parts that it still needs.', ...toStation(v, 'shipyard', 'Open the shipyard') };
+          const slip = v.s.structures.some((x) => Object.values(x.grid).includes('great_slip'));
+          return slip ? { text: `${text} Dock at the station that has yours.`, button: 'Show your stations', go: { do: 'empire', tab: 'build' } } : { text: `${text} Add one to a station of yours.`, button: 'Open the station builder', go: { do: 'empire', tab: 'build' } };
+        },
+      },
+      {
         id: 'monument', title: 'Raise a monument', icon: 'ui_monument',
         why: 'It does nothing but stand there, with your callsign, on the map of everyone.',
         exists: (v) => !!v.s.monuments,

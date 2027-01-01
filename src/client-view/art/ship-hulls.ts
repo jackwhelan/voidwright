@@ -6,7 +6,7 @@
 import { HULLS, MODULES } from '../../sim-core/catalog';
 import type { HullId } from '../../sim-core/types';
 
-export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan';
+export type ShipKind = 'vesper' | 'kestrel' | 'aegis' | 'meridian' | 'freighter' | 'halberd' | 'auger' | 'rampart' | 'caravan' | 'monolith' | 'haven';
 
 // Materials: 0 armour, 1 dark underlayer, 3 engine, 5 decks with windows (5.5 has none), 6 cargo in the accent colour, 7 closed hatch, 8 tank, 9 fitted armour
 /** B is a tapered block from x0 to x1 with chamfered edges, k cuts a corner off it, RB is one with round corners (e) and edges (r). */
@@ -28,8 +28,9 @@ vec2 bay(vec2 m,vec3 p,vec2 a,float h,vec4 t){float d=B(p,-a.x,a.x,a.y,a.y,-.03,
 return U(m,vec2(RB(p,-a.x,a.x,a.y,a.y,h,min(a.x,a.y)*t.y,min(h,t.z)),t.x));}
 `;
 
-/** For the big ships: bat is a battery, whose barrels take the same numbers as a mount's, and hou is a row of small deck houses from x0 to x1. */
+/** For the big ships: mini is a small ship parked on a deck, bat is a battery, whose barrels take the same numbers as a mount's, and hou is a row of small deck houses from x0 to x1. */
 const HEAVY_HELPERS = `
+vec2 mini(vec2 m,vec3 p,float s){p/=s;p.y=abs(p.y);float d=B(p,-1.,1.1,.42,.16,.02,.24,.08);d=min(d,B(p,-.9,.3,.66,.50,.02,.16,.06));m=U(m,vec2(d*s,9.));m=U(m,vec2(B(p,-.6,.1,.18,.12,.2,.36,.05)*s,5.));return U(m,vec2(B(p,-1.15,-.98,.34,.34,.05,.2,.02)*s,3.));}
 vec2 bat(vec2 m,vec3 p,float s,vec4 t){p/=s;float r=length(p.xy)-.150,no=step(t.w,0.)*9.;m=U(m,vec2(max(max(r,abs(p.z)-.03),-r-.045)*s,5.5));m=U(m,vec2(max(r,abs(p.z)-.012)*s,1.));
 m=U(m,vec2(B(p,-.135,.125,.125,.080,.0,.115,.045)*s+no,9.));m=U(m,vec2(B(p,-.10,.0,.05,.04,.1,.145,.02)*s+no,5.5));
 p.y=abs(p.y);p.y=min(p.y,abs(p.y-t.x*1.24));float l=abs(t.z)*.8;
@@ -163,6 +164,41 @@ m=bat(m,w-vec3(-1.04,0.,.20),.9,FM[0]);`,
     windows: 70,
     heavy: true,
   },
+  monolith: {
+    shape: `float d=B(p,-1.08,1.22,.44,.27,-.28,.11,.08);d=k(d,p,vec2(1.22,.12),vec2(1.02,.30),.11,.07);d=max(d,-B(p,1.02,1.5,.03,.05,-1.,1.,0.));m=vec2(d,0.);
+m=U(m,vec2(B(p,1.0,1.32,.075,.05,-.20,-.02,.03),1.));
+d=B(p,-.94,.82,.52,.36,-.20,.03,.05);m=U(m,vec2(d,0.));d=B(p,-.80,.30,.60,.52,-.16,.0,.04);d=k(d,p,vec2(.30,.40),vec2(.18,.54),.0,.04);m=U(m,vec2(d,0.));
+m=U(m,vec2(B(p,-1.0,.92,.33,.19,.05,.17,.05),0.));m=U(m,vec2(B(p,-.80,.46,.27,.20,.1,.235,.04),0.));
+d=B(p,-.46,.16,.24,.24,.15,.43,.03);d=max(d,-B(p,-.40,.10,.018,.018,.38,1.,0.));m=U(m,vec2(d,5.));m=U(m,vec2(B(p,-.52,.22,.13,.13,.15,.33,.03),5.));m=U(m,vec2(B(p,-.36,.06,.16,.16,.4,.52,.02),5.));m=U(m,vec2(B(p,-.24,-.08,.09,.09,.5,.60,.015),5.));
+m=hou(m,p-vec3(0,.465,.02),-.84,.42,.075,.030,.06);m=hou(m,p-vec3(0,.555,.0),-.72,.14,.06,.018,.035);
+m=U(m,vec2(B(p,-1.20,-.88,.50,.56,-.29,.16,.07),0.));m=noz(m,p-vec3(0,.43,0),-1.29,.085,.17);m=noz(m,p-vec3(0,.24,0),-1.30,.085,.17);m=noz(m,p-vec3(0,.05,0),-1.29,.075,.17);
+m=bat(m,w-vec3(.76,0.,.17),.78,FM[0]);m=bat(m,w-vec3(.38,0.,.235),.78,FM[1]);vec3 q=w-vec3(-.68,0.,.235);q.x=-q.x;m=bat(m,q,.78,FM[2]);
+q=p-vec3(0,.325,0);m=U(m,vec2(B(q,-.84,.70,.085,.085,-.1,.12,.03),0.));m=bay(m,q-vec3(.57,0.,.12),vec2(.11,.065),.05,S(FB[0],FB[1]));m=bay(m,q-vec3(.22,0.,.12),vec2(.11,.065),.05,S(FB[2],FB[3]));
+m=bay(m,q-vec3(-.72,0.,.15),vec2(.12,.075),.05,S(FB[4],FB[5]));m=bay(m,q-vec3(-1.04,0.,.16),vec2(.11,.11),.06,S(FB[6],FB[7]));`,
+    paint: `ac=bd(q.x,.96,.99)+bd(q.x+q.y*.4,-.60,-.57)*step(.34,q.y);wi=max(max(ws(q,-.95,.9,.345),ws(q,-.8,.7,.495)),ws(q,.1,1.05,.215));mk=bd(q.x,-.86,-.845)*bd(q.y,.30,.54);lt=li(q,vec2(1.13,.18))+li(q,vec2(.24,.44))+li(q,vec2(-.77,.57))+li(q,vec2(-1.14,.46))+li(q,vec2(.72,.35));`,
+    engine: 'vec3(-1.30,.25,0.)',
+    scale: 4,
+    windows: 110,
+    heavy: true,
+  },
+  haven: {
+    shape: `vec3 q=p-vec3(0,.56,0);float d=B(q,-1.12,1.16,.22,.15,-.27,.14,.07);d=k(d,q,vec2(1.16,.02),vec2(.94,.16),.14,.07);m=vec2(d,0.);
+m=U(m,vec2(B(q,1.05,1.30,.05,.04,-.15,-.03,.02),1.));m=U(m,vec2(B(q,-.86,.60,.27,.23,-.18,.04,.05),0.));m=U(m,vec2(B(q,-.90,.96,.14,.11,.1,.18,.04),0.));
+m=U(m,vec2(B(p,-1.0,.74,.40,.40,-.20,-.02,.02),4.));m=U(m,vec2(B(p,.70,.90,.40,.30,-.18,-.05,.03),1.));
+m=U(m,vec2(B(p,-1.12,-.74,.45,.45,-.25,.12,.06),0.));m=U(m,vec2(B(p,-1.04,-.82,.26,.22,.1,.24,.04),5.));m=U(m,vec2(B(p,-.80,-.725,.30,.30,-.02,.075,.01),1.));m=U(m,vec2(B(p,-.735,-.722,.28,.28,.055,.07,.0),3.));
+m=U(m,vec2(B(q,-.60,-.26,.10,.09,.15,.32,.03),5.));m=hou(m,q-vec3(0,.215,.04),-.78,.50,.06,.016,.045);
+d=w.y>0.?0.:9.;m=U(m,vec2(B(q,-.54,-.32,.075,.065,.3,.43,.025)+d,5.));m=U(m,vec2(B(q,-.48,-.38,.045,.04,.4,.52,.015)+d,5.));
+m=noz(m,q,-1.29,.13,.17);m=noz(m,p-vec3(0,.12,0),-1.25,.09,.13);
+m=mini(m,w-vec3(.46,.19,-.02),.165);m=mini(m,w-vec3(.02,-.18,-.02),.165);m=mini(m,w-vec3(-.42,.16,-.02),.165);
+m=bat(m,w-vec3(-.93,0.,.24),.72,FM[0]);
+m=bay(m,q-vec3(.84,0.,.17),vec2(.12,.075),.05,S(FB[0],FB[1]));m=bay(m,q-vec3(.52,0.,.18),vec2(.13,.085),.06,S(FB[2],FB[3]));m=bay(m,q-vec3(.20,0.,.18),vec2(.13,.09),.06,S(FB[4],FB[5]));
+m=bay(m,q-vec3(-.12,0.,.18),vec2(.12,.09),.06,S(FB[6],FB[7]));m=bay(m,q-vec3(-.74,0.,.18),vec2(.12,.095),.06,S(FB[8],FB[9]));m=bay(m,q-vec3(-1.04,0.,.14),vec2(.11,.13),.06,S(FB[10],FB[11]));`,
+    paint: `ac=bd(q.x,.99,1.015)*step(.35,q.y)+bd(q.x,-.915,-.90)*step(.4,q.y);wi=max(ws(q,-.95,.85,.395),ws(q,-.9,.9,.72));mk=0.;if(id==4.){ac=0.;wi=0.;b=METAL*.8;mk=max(bd(q.y,.352,.362),bd(q.y,.0,.006)*step(.5,fract(q.x*12.)));mk=max(mk,bd(abs(length(p.xy-vec2(.46,.19))-.13),.0,.007));mk=max(mk,bd(abs(length(p.xy-vec2(.02,-.18))-.13),.0,.007));mk=max(mk,bd(abs(length(p.xy-vec2(-.42,.16))-.13),.0,.007));mk=max(mk,bd(q.x,.70,.715));float g=fract(q.x*8.+.25);lt=smoothstep(.022,.008,length(vec2((g-.5)/8.,q.y-.385)))*1.6;}else lt=li(q,vec2(1.08,.58))+li(q,vec2(.62,.77))+li(q,vec2(-1.06,.74));`,
+    engine: 'vec3(-1.30,.56,0.)',
+    scale: 4,
+    windows: 110,
+    heavy: true,
+  },
   battery: {
     shape: 'm=bat(vec2(9.,0.),w,2.,FM[0]);',
     paint: '',
@@ -247,7 +283,7 @@ const BAY_LOOKS: [string, Shape][] = [
 ];
 
 /** Looks of ships that are nobody's in particular, such as on icons and for automated ships. */
-const USUAL_LOOKS: Record<DrawnKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221', halberd: '22112|34343', auger: '5511|111134', rampart: '12|334433', caravan: '1|2222222222', battery: '1|0' };
+const USUAL_LOOKS: Record<DrawnKind, string> = { vesper: '11|22', kestrel: '551|11112', aegis: '1111|332', meridian: '111|22112', freighter: '11|11111221', halberd: '22112|34343', auger: '5511|111134', rampart: '12|334433', caravan: '1|2222222222', monolith: '222|33443322', haven: '1|123411341122', battery: '1|0' };
 
 /** How a ship's parts look, in a few letters: a digit for each mount, then one for each bay. Tiers look alike. */
 export function lookOf(ship: { mounts: readonly string[]; bays: readonly string[] }): string {
@@ -280,6 +316,8 @@ export const PART_SPOTS: Record<ShipKind, { drive: Spot; shield: Spot; scanner: 
   halberd: { drive: [-1.33, 0], shield: [0, 0], scanner: [1.15, 0], mounts: [[0.8, -0.19], [0.8, 0.19], [0.2, -0.37], [0.2, 0.37], [-0.71, 0]], bays: [[-0.4, -0.27], [-0.4, 0.27], [-0.86, -0.34], [-0.86, 0.34], [-1.02, 0]] },
   rampart: { drive: [-1.35, 0], shield: [-0.35, 0], scanner: [1.12, 0], mounts: [[0.72, 0], [0.24, 0]], bays: [[0.16, -0.34], [0.16, 0.34], [-0.46, -0.33], [-0.46, 0.33], [-0.94, -0.38], [-0.94, 0.38]] },
   caravan: { drive: [-1.35, 0], shield: [-0.4, 0], scanner: [1.15, 0], mounts: [[-1.04, 0]], bays: [0.41, 0.1, -0.21, -0.52, -0.83].flatMap((x): Spot[] => [[x, -0.335], [x, 0.335]]) },
+  monolith: { drive: [-1.35, 0], shield: [-0.15, 0], scanner: [1.15, 0], mounts: [[0.76, 0], [0.38, 0], [-0.68, 0]], bays: [0.57, 0.22, -0.72, -1.04].flatMap((x): Spot[] => [[x, -0.325], [x, 0.325]]) },
+  haven: { drive: [-1.28, 0], shield: [-0.3, 0], scanner: [0.6, 0], mounts: [[-0.93, 0]], bays: [0.84, 0.52, 0.2, -0.12, -0.74, -1.05].flatMap((x): Spot[] => [[x, -0.56], [x, 0.56]]) },
   auger: { drive: [-1.29, 0], shield: [0.15, 0], scanner: [0.47, 0], mounts: [[0.28, -0.6], [0.28, 0.6], [-0.3, -0.6], [-0.3, 0.6]], bays: [[-0.2, -0.17], [-0.2, 0.17], [-0.56, -0.17], [-0.56, 0.17], [-0.93, -0.22], [-0.93, 0.22]] },
 };
 
@@ -293,6 +331,8 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
   halberd: [[0.42, 0.03], [1.34, 0.1], [1.34, 0.22], [0.62, 0.32], [0.62, 0.4], [0.44, 0.66], [-0.02, 0.62], [-0.3, 0.45], [-0.62, 0.5], [-1.14, 0.44], [-1.27, 0.45], [-1.27, 0]],
   rampart: [[1.25, 0.27], [1.1, 0.4], [0.86, 0.82], [0.6, 0.88], [0.36, 0.62], [-0.7, 0.6], [-1.17, 0.56], [-1.28, 0.56]],
   caravan: [[1.28, 0.09], [1.2, 0.16], [1, 0.42], [0.66, 0.5], [-0.96, 0.52], [-1.19, 0.5], [-1.29, 0.45]],
+  monolith: [[1.32, 0.05], [1.22, 0.12], [1.02, 0.3], [0.82, 0.36], [0.3, 0.41], [0.18, 0.54], [-0.8, 0.6], [-0.88, 0.56], [-1.2, 0.5], [-1.3, 0.5]],
+  haven: [[0.9, 0.3], [0.9, 0.4], [1.16, 0.54], [1.3, 0.52], [1.3, 0.6], [1.16, 0.58], [0.94, 0.72], [0.6, 0.79], [-0.86, 0.83], [-1.12, 0.78], [-1.29, 0.7], [-1.29, 0.42], [-1.12, 0.42], [-1.12, 0.21], [-1.25, 0.21], [-1.25, 0]],
   auger: [[0.5, 0.16], [0.36, 0.43], [0.72, 0.45], [1.32, 0.6], [0.72, 0.76], [-0.62, 0.77], [-0.72, 0.52], [-1.13, 0.46], [-1.26, 0.46], [-1.26, 0]],
 };
 
@@ -300,7 +340,7 @@ const OUTLINES: Record<ShipKind, [number, number][]> = {
 export const sizeOf = (hullId: HullId): number => (HULLS[hullId]?.length ?? 39) / 39;
 
 /** How large the batteries of a big ship are, from the bow, against their picture. */
-export const BATTERY_SIZES: Partial<Record<ShipKind, number[]>> = { rampart: [1.15 / 2, 1.05 / 2], caravan: [0.9 / 2] };
+export const BATTERY_SIZES: Partial<Record<ShipKind, number[]>> = { rampart: [1.15 / 2, 1.05 / 2], caravan: [0.9 / 2], monolith: [0.78 / 2, 0.78 / 2, 0.78 / 2], haven: [0.72 / 2] };
 
 /** A big ship's look without its batteries, which turn by themselves, and the look of each of those. */
 export function apart(look: string): [string, string[]] {

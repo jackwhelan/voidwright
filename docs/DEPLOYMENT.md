@@ -204,6 +204,7 @@ Every item ID:
 | Life Support | `life_support` |
 | Luxuries | `luxuries` |
 | Main Reactor | `main_reactor` |
+| Armour Belt | `armour_belt` |
 | Maintenance Parts | `maintenance_parts` |
 | Mass Driver III Crate | `packed_railgun_t3` |
 | Medicine | `medicine` |
@@ -306,6 +307,8 @@ Every item ID:
 | Aegis | `aegis` |
 | Auger | `auger` |
 | Caravan | `caravan` |
+| Monolith | `monolith` |
+| Haven | `haven` |
 | Freighter | `freighter` |
 | Halberd | `halberd` |
 | Kestrel | `kestrel` |

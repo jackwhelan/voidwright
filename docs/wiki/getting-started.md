@@ -93,7 +93,7 @@ The card hides in a fight, during a jump and while another screen is open. You c
 | 4. Work that runs itself | A research project, a haul job, an outpost and an AI ship |
 | 5. Your first colony | Explore a planet, found a colony, grow it to a Settlement and a Town, and choose a governor |
 | 6. Further out | A station, a jump relay, a crew on the ground, a tier III part and a ward |
-| 7. Great works | A City, a frigate, a grand project, a cruiser and a monument |
+| 7. Great works | A City, a frigate, a grand project, a cruiser, a capital ship and a monument |
 
 Take them in any order. They give no reward. If you already own something better than what the first three chapters ask for, those goals count as done.
 

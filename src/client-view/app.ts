@@ -1514,7 +1514,7 @@ export class VoidwrightApp {
   /** From a page back to the tab it opened from. False on a tab itself. */
   private stationBack(): boolean {
     const place = this.getDockedInfo(this.transport.getSnapshot());
-    const above = place && this.stationPage && pageAbove(this.stationPage, place);
+    const above = place && this.stationPage && pageAbove(this.stationPage, place, this.fitting);
     if (above) this.openStationPage(above);
     return Boolean(above);
   }
@@ -1777,7 +1777,7 @@ export class VoidwrightApp {
       const { width, height } = this.renderer.getSize();
       const fit = Math.min(width, height - 160) / 2 / (Math.max(snap.stats.weaponRange, 280) + 40 + (HULLS[snap.player.hullId]?.hitLine ?? 0));
       this.zoomBeforeCombat = this.cam.sysZoom;
-      this.zoomTarget = Math.max(0.5, Math.min(this.cam.sysZoom, fit));
+      this.zoomTarget = Math.max((HULLS[snap.player.hullId]?.length ?? 0) > 200 ? 0.4 : 0.5, Math.min(this.cam.sysZoom, fit));
     } else if (!this.combat.active && this.zoomBeforeCombat !== null) {
       this.zoomTarget = this.zoomBeforeCombat;
       this.zoomBeforeCombat = null;
@@ -3127,10 +3127,10 @@ export class VoidwrightApp {
     if (!force && (key === this.lastModalKey || isPicking(modal))) return;
     this.lastModalKey = key;
 
-    const behind = pageAbove(page, place) !== null;
+    const behind = pageAbove(page, place, this.fitting) !== null;
     document.getElementById('btn-station-back')!.classList.toggle('hidden', !behind);
     document.getElementById('btn-undock')!.classList.toggle('hidden', !snap.player.dockedStationId);
-    this.setText('station-modal-title', behind ? pageTitle(page) : place.name);
+    this.setText('station-modal-title', behind ? pageTitle(page, snap, this.fitting) : place.name);
     this.setText('station-modal-sub', behind ? place.name : page === 'market' && place.hasMarket ? marketSub(snap) : stationSub(snap, place));
     this.setText('modal-credits', `${Math.floor(snap.player.credits).toLocaleString()} cr`);
 
@@ -3148,7 +3148,7 @@ export class VoidwrightApp {
       bindNames: (root) => this.bindNames(root),
       buzz: () => this.buzz(8),
     };
-    drawTabs(tabs, snap, place, page, on);
+    drawTabs(tabs, snap, place, page, on, ui.fitting);
     drawPage(content, page, snap, place, ui, on);
   }
 

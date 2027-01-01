@@ -1,17 +1,22 @@
 import { HULL_LIST, HULLS, RESOURCE_IDS, RESOURCES } from '../sim-core/catalog';
 import { starById } from '../sim-core/galaxy';
 import { RESEARCH_TREE } from '../sim-core/phase1-catalog';
-import type { HullId, ResourceId, Ship, ShipSite, SimCommand, SimStateSnapshot } from '../sim-core/types';
+import type { GridTileType, HullId, ModularStructure, ResourceId, Ship, ShipSite, SimCommand, SimStateSnapshot } from '../sim-core/types';
 import { escapeHtml, formatHours, pooledCount } from './empire-ui';
 import { icon } from './icons';
 
-/** Building, crewing and repairing cruisers. The rules are in server/internal/sim/yard.go. */
+/** Building, crewing and repairing cruisers and capital ships. The rules are in server/internal/sim/yard.go. */
 
 type Goods = Partial<Record<ResourceId, number>>;
 
 export const STAGE_NAMES = ['Keel', 'Frames', 'Power', 'Armour', 'Launch'];
+const YARD_BUILDS: Partial<Record<GridTileType, string>> = { dry_dock: 'cruiser', great_slip: 'capital ship' };
 const CREW_PRICE = 50;
 const REPAIR_SHARE = 0.15;
+
+/** The yards a station has. */
+const yardsOf = (s: ModularStructure | undefined): GridTileType[] => [...new Set(HULL_LIST.flatMap((h) => h.yard?.at ?? []))].filter((at) => s && Object.values(s.grid).includes(at));
+const dockedAt = (snap: SimStateSnapshot) => snap.structures.find((s) => s.id === snap.player.dockedStationId);
 
 const count = (goods: Goods) => RESOURCE_IDS.filter((id) => (goods[id] ?? 0) > 0);
 export const listGoods = (goods: Goods): string => count(goods).map((id) => `${goods[id]} ${RESOURCES[id].name}`).join(', ');
@@ -27,12 +32,13 @@ export const canGive = (snap: SimStateSnapshot, missing: Goods): boolean => coun
 
 export const yardKey = (snap: SimStateSnapshot): unknown => [(snap.player.sites ?? []).map((s) => [s.id, s.stage, s.open, s.given, Math.ceil(s.secLeft / 60)]), snap.player.ships.map((s) => [s.id, s.crew, s.crippled])];
 
-/** Ships being built, and at a Dry Dock those that can be begun there. */
+/** Ships being built, and at a station with a yard those that can be begun there. */
 export function renderYardHtml(snap: SimStateSnapshot): string {
   const p = snap.player;
-  const here = snap.structures.find((s) => s.id === p.dockedStationId && Object.values(s.grid).includes('dry_dock'));
+  const here = dockedAt(snap);
+  const yards = yardsOf(here);
   const sites = (p.sites ?? []).filter((s) => HULLS[s.chassis]?.yard);
-  if (!here && !sites.length) return '';
+  if (!yards.length && !sites.length) return '';
   const cards = sites.map((s) => {
     const missing = missingOf(s);
     const near = s.systemId === snap.currentSystemId;
@@ -53,48 +59,47 @@ export function renderYardHtml(snap: SimStateSnapshot): string {
         ${needs.length && !(near && canGive(snap, missing)) ? `<p class="vw-muted-note">${near ? 'You have none of these parts here.' : 'Fly there to give it parts.'}</p>` : ''}
       </div>`;
   });
-  const busy = here && sites.some((s) => s.stationId === here.id);
-  if (here && !busy) {
-    for (const h of HULL_LIST) {
-      if (!h.yard) continue;
-      const known = snap.unlockedResearch.includes(h.yard.requires);
-      cards.push(`
-        <div class="vw-item-card">
-          <div class="vw-hull-head">${icon(h.id, 'lg')}<div>
-            <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
-            <p class="vw-item-desc">${escapeHtml(h.description)}</p>
-            <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds)} in the dock. Crew of ${h.crew}.</p>
-          </div></div>
-          <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${known ? '' : 'disabled'}>${known ? 'Lay the keel' : `Needs ${escapeHtml(RESEARCH_TREE[h.yard.requires].name)}`}</button>
-        </div>`);
-    }
+  const free = yards.filter((at) => !sites.some((s) => s.stationId === here!.id && HULLS[s.chassis].yard!.at === at));
+  for (const h of HULL_LIST) {
+    if (!h.yard || !free.includes(h.yard.at)) continue;
+    const have = [...p.ships, ...sites].filter((s) => HULLS[s.chassis]?.yard?.at === h.yard!.at).length;
+    const why = !snap.unlockedResearch.includes(h.yard.requires) ? `Needs ${RESEARCH_TREE[h.yard.requires].name}` : have >= h.yard.most ? `You have ${have}, the most there can be` : '';
+    cards.push(`
+      <div class="vw-item-card">
+        <div class="vw-hull-head">${icon(h.id, 'lg')}<div>
+          <div class="vw-item-top"><span class="vw-item-name">${escapeHtml(h.name)}</span><span class="vw-mono-dim">${escapeHtml(h.role)}</span></div>
+          <p class="vw-item-desc">${escapeHtml(h.description)}</p>
+          <p class="vw-item-desc">${escapeHtml(listGoods(h.yard.goods))}. ${formatHours(h.yard.seconds)} to build. Crew of ${h.crew}.</p>
+        </div></div>
+        <button type="button" class="vw-btn vw-btn-amber" data-yard-act="lay" data-chassis="${h.id}" ${why ? 'disabled' : ''}>${why ? escapeHtml(why) : 'Lay the keel'}</button>
+      </div>`);
   }
   return `
     <p class="vw-muted-note">Laying a keel is free. Each stage starts once its parts are there, and goes on while you are away.</p>
     <div class="vw-grid-2">${cards.join('')}</div>`;
 }
 
-/** How the biggest ship in the works stands, or null where there is nothing to do with a dry dock. */
+/** How the biggest ship in the works stands, or null where there is nothing to do with a yard. */
 export function yardStatus(snap: SimStateSnapshot): string | null {
-  const here = snap.structures.some((s) => s.id === snap.player.dockedStationId && Object.values(s.grid).includes('dry_dock'));
-  const site = (snap.player.sites ?? []).find((s) => HULLS[s.chassis]?.yard);
-  if (!site) return here ? 'Free. You can build a cruiser here' : null;
+  const yards = yardsOf(dockedAt(snap));
+  const site = (snap.player.sites ?? []).filter((s) => HULLS[s.chassis]?.yard).sort((a, b) => HULLS[b.chassis].length - HULLS[a.chassis].length)[0];
+  if (!site) return yards.length ? `Free. You can build a ${yards.map((at) => YARD_BUILDS[at]).join(' or a ')} here` : null;
   const waits = count(missingOf(site)).length > 0;
   return `${escapeHtml(HULLS[site.chassis].name)}: ${STAGE_NAMES[site.stage] ?? ''}, step ${site.stage + 1} of ${STAGE_NAMES.length}${waits ? ', needs parts' : `, ${formatHours(site.secLeft)} left`}`;
 }
 
-/** What a cruiser that nobody can fly yet needs, or empty if it can be flown. */
+/** What a big ship that nobody can fly yet needs, or empty if it can be flown. */
 export function renderShipNeedsHtml(snap: SimStateSnapshot, ship: Ship): string {
   const h = HULLS[ship.chassis];
   if (!h.yard) return '';
   const near = !ship.place || (ship.place.systemId === snap.currentSystemId && (ship.place.stationId ?? '') === (snap.player.dockedStationId ?? ''));
   const where = ship.place && !near ? `<p class="vw-muted-note">It lies in ${escapeHtml(starName(snap, ship.place.systemId))}.</p>` : '';
   if (ship.crippled) {
-    const goods = Object.fromEntries(count(h.yard.goods).map((id) => [id, Math.round(h.yard!.goods[id]! * REPAIR_SHARE)])) as Goods;
+    const goods = Object.fromEntries(count(h.yard.goods).filter((id) => RESOURCES[id].group !== 'ore').map((id) => [id, Math.round(h.yard!.goods[id]! * REPAIR_SHARE)])) as Goods;
     const ready = near && count(goods).every((id) => pooledCount(snap, id, true) >= goods[id]!);
     return `<p class="vw-muted-note text-danger">Crippled. A repair takes ${escapeHtml(listGoods(goods))}, from your hold or stores beside it.</p>${where}
       <button type="button" class="vw-btn vw-btn-accent" data-yard-act="repair" data-id="${ship.id}" ${ready ? '' : 'disabled'}>Repair</button>
-      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to my dry dock or Cradle</button>`;
+      <button type="button" class="vw-btn" data-yard-act="tow" data-id="${ship.id}">Tow to my nearest yard or Cradle</button>`;
   }
   const short = (h.crew ?? 0) - (ship.crew ?? 0);
   if (short <= 0 || ship.id === snap.player.shipId) return '';
