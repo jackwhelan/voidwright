@@ -457,7 +457,7 @@ Open **Going away for a while?** in **Empire** and press **I'm going away**. A f
 
 #### Letting a colony go
 
-If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
+If a colony is not worth the trouble, open **All details** on its page and press **Let this colony go**, from anywhere. It asks once more first. What it has stored and half of the goods in its buildings go to your warehouse in that system. If it has no market, they go to your hold if you are there, and otherwise when you next arrive. What doesn't fit waits for your next visit. You get nothing for a grand project or monument there, so take it down first if you want half of it back. The colony then runs itself or falls into ruin, by the same rule as above. You can't undo it, and you have no claim on its ruins.
 
 ### Events
 

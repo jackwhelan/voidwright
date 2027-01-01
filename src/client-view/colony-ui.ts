@@ -24,7 +24,7 @@ import {
   staffed,
   TOWN,
 } from '../sim-core/buildings';
-import { getOutpostDefenseModifiers, getStorageUsed, isSystemInRelayNetwork } from '../sim-core/empire';
+import { getOutpostDefenseModifiers, getStorageUsed, hasSystemMarket, isSystemInRelayNetwork } from '../sim-core/empire';
 import { moraleLoss, moraleMult, restingMorale } from '../sim-core/expedition';
 import { starById } from '../sim-core/galaxy';
 import { COUNCILS, GOVERNORS, type GovernorDef } from '../sim-core/governors';
@@ -705,8 +705,11 @@ function detailsHtml(snap: SimStateSnapshot, op: OutpostState, st: ColonyUiState
   const ruin = collapses(op, joinedToCradle(snap, op));
   const works = [op.project && (PROJECTS_BY_ID[op.project.kind]?.name ?? 'grand project'), op.monument && (MONUMENTS_BY_ID[op.monument.kind]?.name ?? 'monument')].filter(Boolean);
   const gone = works.length ? ` You get nothing for its ${works.join(' and ')}. Take ${works.length > 1 ? 'them' : 'it'} down first to get half back.` : '';
+  const open = (snap.multiplayer?.sharedStructures ?? []).filter((x) => x.accessMode === 'PUBLIC');
+  const where = hasSystemMarket(op.systemId, snap.knownStars, [...snap.structures, ...open]) ? ', in your warehouse there.'
+    : op.systemId === snap.currentSystemId ? '. What does not fit in your hold waits until you arrive there again.' : '. There is no market there, so they come aboard the next time you arrive there, as far as they fit.';
   const letGo = st.confirmLetGo === op.id
-    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings, in your warehouse there.${gone} You can't undo this.`,
+    ? calloutHtml(`Let ${escapeHtml(op.planetName)} go?`, `${ruin ? 'Its people leave and it falls into ruin.' : 'It will run itself from now on.'} You get what it has stored and half the goods in its buildings${where}${gone} You can't undo this.`,
       `${button('Let it go', `data-emp-letgo="${id}"`, 'danger')}${button('Keep it', 'data-emp-letgo=""', 'ghost')}`, 'bad')
     : button('Let this colony go', `data-emp-letgo="${id}"`, 'ghost');
   const turrets = getOutpostDefenseModifiers(op, starById(snap.knownStars, op.systemId)).orbitalTurretDps;

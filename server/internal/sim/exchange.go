@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/jackwhelan/voidwright/server/internal/catalog"
 	"github.com/jackwhelan/voidwright/server/internal/modular"
@@ -231,15 +232,25 @@ func (w *World) canCollectLocked(ps *PlayerSession, sysID string) bool {
 	return w.hasDockedMarket(ps, w.ensureSystem(sysID)) || !w.hasSystemMarket(ps, sysID)
 }
 
-// collectStrandedGoodsLocked hands over goods on arrival where there is no market left to dock at.
+// collectStrandedGoodsLocked hands over goods where there is no market to dock at, on arrival or when a
+// colony there is let go.
 func (w *World) collectStrandedGoodsLocked(ps *PlayerSession) {
 	if w.hasSystemMarket(ps, ps.CurrentSystemID) {
 		return
 	}
+	var got []string
+	left := 0
 	for _, rid := range catalog.ResourceOrder {
 		if n := w.withdrawLocked(ps, rid, ps.Warehouses[ps.CurrentSystemID][rid]); n > 0 {
-			w.pushEvent(ps, "success", fmt.Sprintf("Recovered %d %s left here by a closed market.", n, catalog.Resources[rid].Name))
+			got = append(got, fmt.Sprintf("%d %s", n, catalog.Resources[rid].Name))
 		}
+		left += ps.Warehouses[ps.CurrentSystemID][rid]
+	}
+	if len(got) > 0 {
+		w.pushEvent(ps, "success", "You took aboard what you had stored here: "+strings.Join(got, ", ")+".")
+	}
+	if left > 0 {
+		w.pushEvent(ps, "info", fmt.Sprintf("You have %d units more stored here. Without a market here, you get them each time you arrive with room in your hold.", left))
 	}
 }
 

@@ -159,6 +159,16 @@ describe('governors and councils', () => {
     expect(ask({ project: { kind: 'great_dome', hex: 9 }, monument: { kind: 'obelisk', hex: 3 } })).toContain('its Great Dome and Star Obelisk. Take them down first');
   });
 
+  it('says where the goods of a colony that is let go will be', () => {
+    const ask = (systemId: string, over: Partial<SimStateSnapshot> = {}) => page(town({ systemId }), { page: 'details', confirmLetGo: 'op1' }, over);
+    const far = base.knownStars.find((s) => !s.hasCoreStation)!.id;
+    expect(ask('core-0')).toContain('in your warehouse there');
+    expect(ask(far)).toContain('the next time you arrive there');
+    expect(ask(far, { currentSystemId: far })).toContain('What does not fit in your hold waits until you arrive there again.');
+    const market = { sharedStructures: [{ systemId: far, hasMarket: true, accessMode: 'PUBLIC' }] } as unknown as SimStateSnapshot['multiplayer'];
+    expect(ask(far, { multiplayer: market })).toContain('in your warehouse there');
+  });
+
   it('reckons wages as the server does', () => {
     const op = town({ morale: 71 });
     const without = wagesOf(world([op]), op);
