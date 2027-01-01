@@ -446,7 +446,7 @@ Open its planet and use the card **Win back**. You have to be in its system to g
 - The supplies you bring also last it, so it [grows](#colonies-that-are-already-there) instead of losing people.
 - You can bring a job's goods in several trips. A job lasts 24 hours, and then a new one comes.
 - With everything done every day, a colony is yours again on the fifth day. With supplies alone it takes about two weeks.
-- **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.
+- **It comes back** at condition 50, with its land, buildings and people, new Maintenance Parts for 30 days, and nobody in charge but you. Only its own Turrets defend it again, not what its settlers added. An outpost you have on the planet becomes part of it, what it stored goes to your warehouse there, and you get back half of what its upgrades cost.
 - **Another colony of yours on the same planet** stands in its way. Limits on how many colonies you can found don't.
 
 A colony you [let go](#letting-a-colony-go), or one in ruins, can't be won back.

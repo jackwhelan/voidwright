@@ -99,6 +99,24 @@ func TestWinningAColonyBack(t *testing.T) {
 	}
 }
 
+// The turrets that settlers get for the hazard are not the pilot's: they would vanish with the next building.
+func TestWonBackWithItsOwnTurrets(t *testing.T) {
+	w, ps, l, _ := revolted(t)
+	w.towns[l.Colony.ID].op.DefenseLevel = 3 // as at hazard 3 and more
+	ps.Player.Cargo["food"] = 5
+	l.Trust = 99.9
+	if err := help(w, "p", l, "food", 0); err != nil || len(ps.Outposts) != 1 {
+		t.Fatal(err, "not won back")
+	}
+	op := &ps.Outposts[0]
+	if op.DefenseLevel != 0 {
+		t.Errorf("it has turrets of level %d and no building with any", op.DefenseLevel)
+	}
+	if got := w.defencePointsLocked(ps)[op.SystemID]; got != 0 {
+		t.Errorf("%d points against raids from nothing", got)
+	}
+}
+
 func TestWinningBackHasAnEnd(t *testing.T) {
 	w, ps, l, now := revolted(t)
 	ps.Player.Cargo["food"] = 5
