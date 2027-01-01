@@ -216,6 +216,15 @@ func TestTheHiveComesForCapitalShips(t *testing.T) {
 	}
 	p.DockedStationID = nil
 	w.stepNoticeLocked(ps, r.FillSec+1)
+	from := ps.CurrentSystemID // and an instant jump, which takes no time at all
+	ps.InstantJump, ps.Charted[catalog.CoreHomeSystemID] = true, true
+	do(t, w, ps.ID, `{"type":"JUMP_SYSTEM","targetSystemId":"`+catalog.CoreHomeSystemID+`"}`)
+	w.Step(0.05)
+	if ps.CurrentSystemID == from || p.NoticeIn != 0 {
+		t.Errorf("in %s, with a carrier in %v s", ps.CurrentSystemID, p.NoticeIn)
+	}
+	ps.InstantJump, ps.CurrentSystemID = false, from
+	w.stepNoticeLocked(ps, r.FillSec+1)
 	w.stepNoticeLocked(ps, r.WarnSec)
 	if len(inst.State.Drones) != 1+len(r.Drones) || inst.State.Drones[0].MaxHull != r.HullPerPilot*4 {
 		t.Fatalf("%d drones came", len(inst.State.Drones))

@@ -1248,6 +1248,7 @@ func (w *World) Step(dt float64) {
 				w.enterJumpTransitLocked(ps)
 				if ps.InstantJump {
 					w.escapeAmbushLocked(ps)
+					w.stepNoticeLocked(ps, 0) // a carrier loses track of them as well
 					w.completeTransitArrivalLocked(ps)
 				}
 				continue
